@@ -668,12 +668,12 @@ LogEntry        { time, level, category, message, details }
 | `Settings` | [`datedCollections`](configuration.md#datedcollections) | the dated collections are used. True by default. When false, the dated collection in progress pauses and the trophies stay as they are. The scans record nothing in them. What is found meanwhile never counts |
 | `Settings` | [`maxFloatingCards`](configuration.md#maxfloatingcards) | the highest number of floating cards open at the same time on one screen. 10 by default, at least 1. Set in `settings.json` only: a change request ignores it |
 | `Settings` | [`overlayOpacity`](configuration.md#overlayopacity) | the opacity of the surfaces of the overlay, in percent. A whole number from 10 to 100, 50 by default |
-| `Settings` | [`overlayStartWithGame`](configuration.md#overlaystartwithgame) | whether the overlay starts when the game starts. True by default. The overlay stops when the game closes, whatever the value |
+| `Settings` | [`overlayStartWithGame`](configuration.md#overlaystartwithgame) | whether the overlay starts when the game starts. True by default. At the end of the game, the application asks the overlay to stop, whatever the value |
 | `Settings` | [`overlayPlace`](configuration.md#overlayplace) | where the band and the panel of the overlay sit at the top of the screen: `left`, `centre` (default) or `right` |
 | `Settings` | [`overlayShortcut`](configuration.md#overlayshortcut) | the shortcut that opens and folds the overlay. Its text follows a [fixed form](configuration.md#shortcut-of-the-overlay), such as `Ctrl+Alt+F5`. `Ctrl+Space` by default |
 | `Settings` | [`logLevel`](configuration.md#loglevel) | the lowest level written to the logs: `error`, `warn`, `info` (default) or `debug` |
 | `RecentLogs` | `entries` | the last events of the logs, from the oldest to the newest |
-| `RecentLogs` | `categories` | every category the application writes, sorted |
+| `RecentLogs` | `categories` | every category of the logs, sorted. The list is the same for the logs of the application and for those of the overlay |
 | `LogEntry` | `time` | the local date and time as written in the log (`2026-12-18 13:20:56.508`). A text, not a date of the API |
 | `LogEntry` | `level` | `ERROR`, `WARN`, `INFO` or `DEBUG` |
 | `LogEntry` | `category` | the part of the application that wrote the line (`scan`, `git`, `move`…, see [configuration.md](configuration.md#categories)) |

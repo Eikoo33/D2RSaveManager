@@ -4,13 +4,13 @@
 
 use std::time::{Duration, Instant};
 
-use tao::dpi::LogicalSize;
+use tao::dpi::{LogicalSize, PhysicalPosition};
 use tao::event::WindowEvent;
 use tao::event_loop::ControlFlow as LoopFlow;
 
 use crate::event;
-use crate::look::{PageLook, WindowLook};
-use crate::overlay::{Event, Foreground, Window};
+use crate::look::{self, PageLook, WindowLook};
+use crate::overlay::{CardId, Event, Foreground, Window};
 use crate::placement::{Place, Places, Screen};
 use crate::shell::{Failure, OverlayWindows, Shell};
 use crate::startup::Launch;
@@ -43,8 +43,8 @@ pub(crate) trait System {
     /// Lets the mouse go through `window`.
     fn let_mouse_through(&self, window: &Self::Window) -> Result<(), Failure>;
 
-    /// Makes `page` receive neither the mouse nor the keyboard.
-    fn disable(&self, page: &Self::Page);
+    /// Whether `page` receives the mouse and the keyboard.
+    fn enable(&self, page: &Self::Page, enabled: bool);
 
     /// Makes `window` refuse to be activated by a click. False when Windows refuses the change.
     fn never_activate(&self, window: &Self::Window) -> bool;
@@ -64,6 +64,12 @@ pub(crate) trait System {
     fn load(&self, page: &Self::Page, address: &str) -> Result<(), Failure>;
 
     fn resize(&self, window: &Self::Window, size: LogicalSize<f64>);
+
+    /// Moves the top left corner of `window`, without activating it.
+    fn move_to(&self, window: &Self::Window, corner: PhysicalPosition<i32>);
+
+    /// Puts `window` above the other ones, without activating it.
+    fn raise(&self, window: &Self::Window);
 
     fn now(&self) -> Instant;
 
@@ -120,7 +126,7 @@ impl<S: System> Session<S> {
         let look = PageLook::of(Window::Band, &address, interface_url);
         let page = system.page(&band, look)?;
         let band = Surface { page, window: band };
-        system.disable(&band.page);
+        system.enable(&band.page, false);
         let button = window(&system, places.button, visible, false)?;
         for window in [&band.window, &button] {
             system
@@ -141,7 +147,7 @@ impl<S: System> Session<S> {
         Ok(Session {
             shell: Shell::start(interface_url, &places),
             windows: Windows {
-                card: None,
+                cards: vec![],
                 panel,
                 band,
                 button,
@@ -191,7 +197,8 @@ struct Surface<S: System> {
 
 /// The windows, then the system that they come from, closed after them.
 struct Windows<S: System> {
-    card: Option<Surface<S>>,
+    /// The cards, the oldest window first.
+    cards: Vec<(CardId, Surface<S>)>,
     panel: Surface<S>,
     /// Kept open: no command changes it.
     band: Surface<S>,
@@ -216,10 +223,10 @@ impl<S: System> Windows<S> {
         let Some(foreground) = self.system.foreground() else {
             return Some(Foreground::None);
         };
-        let card = self.card.as_ref().map(|card| &card.window);
+        let cards = self.cards.iter().map(|(_, card)| &card.window);
         let mut ours = [&self.band.window, &self.button, &self.panel.window]
             .into_iter()
-            .chain(card);
+            .chain(cards);
         if ours.any(|window| self.system.handle(window) == foreground) {
             Some(Foreground::Overlay)
         } else {
@@ -227,11 +234,22 @@ impl<S: System> Windows<S> {
         }
     }
 
-    /// Gives the window of `surface`, if it exists, this size in logical pixels.
-    fn resize(&self, surface: Option<&Surface<S>>, width: f64, height: f64) {
-        if let Some(surface) = surface {
-            let size = LogicalSize::new(width, height);
-            self.system.resize(&surface.window, size);
+    /// Puts the open panel in the foreground when `card` has it. Closing the card would give the
+    /// keyboard to any window, and hiding the panel would leave it to a pinned card. A hidden
+    /// panel is left alone: it would keep the keyboard from the game.
+    fn take_keyboard_back(&self, card: &Surface<S>) {
+        let system = &self.system;
+        let panel_shown = self.next_look.is_some();
+        let held = system.foreground() == Some(system.handle(&card.window));
+        if panel_shown && held && !system.bring_to_front(&self.panel.window) {
+            tracing::warn!("Windows left the keyboard to a card of the overlay");
+        }
+    }
+
+    /// Does `gesture` on the window of `card`, unless it could not be created.
+    fn on_card(&self, card: CardId, gesture: impl Fn(&Self, &Surface<S>)) {
+        for (_, surface) in self.cards.iter().filter(|(id, _)| *id == card) {
+            gesture(self, surface);
         }
     }
 }
@@ -254,6 +272,9 @@ impl<S: System> OverlayWindows for OnTarget<'_, S> {
     }
 
     fn hide_panel(&mut self) {
+        for (_, card) in &self.windows.cards {
+            self.windows.take_keyboard_back(card);
+        }
         self.windows.next_look = None;
         self.windows.system.hide(&self.windows.panel.window);
     }
@@ -265,40 +286,74 @@ impl<S: System> OverlayWindows for OnTarget<'_, S> {
     /// The window is created with its card and removed with it: `tao` shows a new window
     /// without activating it, but activates one that it shows again, which would take the
     /// keyboard from the search.
-    fn show_card(&mut self, address: &str) -> Result<(), Failure> {
+    fn show_card(&mut self, card: CardId, address: &str, place: Place) -> Result<(), Failure> {
         let Windows {
-            card,
+            cards,
             interface_url,
-            places,
             scale_factor,
             visible,
             system,
             ..
         } = &mut *self.windows;
-        if let Some(card) = card {
-            return system.load(&card.page, address);
-        }
-        let look = WindowLook::at(places.card, *scale_factor, *visible, false);
+        let look = WindowLook::at(place, *scale_factor, *visible, false);
         let window = system.window(self.target, look)?;
-        let look = PageLook::of(Window::Card, address, interface_url);
+        system
+            .never_activate(&window)
+            .then_some(())
+            .ok_or("a card can take the keyboard")?;
+        let look = PageLook::of(Window::Card(card), address, interface_url);
         let page = system.page(&window, look)?;
-        *card = Some(Surface { page, window });
+        cards.push((card, Surface { page, window }));
         Ok(())
     }
 
-    fn close_card(&mut self) {
-        self.windows.card = None;
+    fn load_in_card(&mut self, card: CardId, address: &str) -> Result<(), Failure> {
+        let Windows { cards, system, .. } = &*self.windows;
+        cards
+            .iter()
+            .filter(|(id, _)| *id == card)
+            .try_for_each(|(_, card)| system.load(&card.page, address))
+    }
+
+    fn raise_card(&mut self, card: CardId) {
+        self.windows
+            .on_card(card, |windows, card| windows.system.raise(&card.window));
+    }
+
+    fn move_card(&mut self, card: CardId, left: f64, top: f64) {
+        let corner = look::corner(left, top, self.windows.scale_factor);
+        self.windows.on_card(card, |windows, card| {
+            windows.system.move_to(&card.window, corner);
+        });
+    }
+
+    fn freeze_card(&mut self, card: CardId, frozen: bool) {
+        self.windows.on_card(card, |windows, card| {
+            windows.system.enable(&card.page, !frozen);
+        });
+    }
+
+    fn close_card(&mut self, card: CardId) {
+        self.windows.on_card(card, Windows::take_keyboard_back);
+        self.windows.cards.retain(|(id, _)| *id != card);
     }
 
     fn resize_panel(&mut self, height: f64) {
-        let Windows { panel, places, .. } = &*self.windows;
-        self.windows.resize(Some(panel), places.panel.width, height);
+        let Windows {
+            panel,
+            places,
+            system,
+            ..
+        } = &*self.windows;
+        let size = LogicalSize::new(places.panel.width, height);
+        system.resize(&panel.window, size);
     }
 
-    fn resize_card(&mut self, height: f64) {
-        let Windows { card, places, .. } = &*self.windows;
-        self.windows
-            .resize(card.as_ref(), places.card.width, height);
+    fn resize_card(&mut self, card: CardId, height: f64) {
+        let size = LogicalSize::new(self.windows.places.card.width, height);
+        self.windows.on_card(card, |windows, card| {
+            windows.system.resize(&card.window, size);
+        });
     }
 }
 
@@ -319,7 +374,7 @@ mod tests {
 
     use super::{Happened, LOOK_PAUSE, Session, System};
     use crate::look::{PageLook, WindowLook};
-    use crate::overlay::{Event, TrayOrder, Window};
+    use crate::overlay::{CardId, Event, TrayOrder, Window};
     use crate::page_message::PageMessage;
     use crate::placement::Screen;
     use crate::shell::Failure;
@@ -354,7 +409,11 @@ mod tests {
     }
 
     /// The windows of the overlay, in the order of their creation.
-    const NAMES: [&str; 4] = ["the band", "the button", "the panel", "the card"];
+    /// Each card then has a name of its own, `card 0` for the first one.
+    const NAMES: [&str; 3] = ["the band", "the button", "the panel"];
+
+    /// The handle of the first card: see [`FakeSystem::handle`].
+    const FIRST_CARD: isize = 3;
 
     /// The time when the tests start.
     fn start() -> Instant {
@@ -411,14 +470,17 @@ mod tests {
             let window = look.attributes.window;
             let PhysicalPosition { x, y } = window.position.unwrap().to_physical::<i32>(1.0);
             let LogicalSize { width, height } = window.inner_size.unwrap().to_logical::<f64>(1.0);
-            let name = NAMES[self.created.get().min(3)];
-            self.created.set(self.created.get() + 1);
+            let rank = self.created.replace(self.created.get() + 1);
+            let name = match NAMES.get(rank) {
+                Some(name) => (*name).to_owned(),
+                None => format!("card {}", rank - NAMES.len()),
+            };
             let seen = if window.visible { "visible" } else { "hidden" };
             let keyboard = if window.focusable { ", focusable" } else { "" };
             self.tried(&format!(
                 "create {name} at {x}, {y}, {width} x {height}, {seen}{keyboard}"
             ))?;
-            Ok(self.part(name.to_owned()))
+            Ok(self.part(name))
         }
 
         fn id(&self, window: &Part) -> String {
@@ -444,8 +506,9 @@ mod tests {
             self.tried(&format!("let the mouse through {}", window.name))
         }
 
-        fn disable(&self, page: &Part) {
-            self.done(&format!("disable {}", page.name));
+        fn enable(&self, page: &Part, enabled: bool) {
+            let gesture = if enabled { "enable" } else { "disable" };
+            self.done(&format!("{gesture} {}", page.name));
         }
 
         fn never_activate(&self, window: &Part) -> bool {
@@ -483,14 +546,28 @@ mod tests {
             self.done(&format!("resize {} to {width} x {height}", window.name));
         }
 
+        fn move_to(&self, window: &Part, corner: PhysicalPosition<i32>) {
+            let PhysicalPosition { x, y } = corner;
+            self.done(&format!("move {} to {x}, {y}", window.name));
+        }
+
+        fn raise(&self, window: &Part) {
+            self.done(&format!("raise {}", window.name));
+        }
+
         fn now(&self) -> Instant {
             start() + self.elapsed.get()
         }
 
-        /// The rank of the window in [`NAMES`].
+        /// The rank of the window: in [`NAMES`], then in the order of the cards.
         fn handle(&self, window: &Part) -> isize {
-            let rank = NAMES.iter().position(|name| *name == window.name);
-            rank.unwrap().try_into().unwrap()
+            match window.name.strip_prefix("card ") {
+                Some(rank) => FIRST_CARD + rank.parse::<isize>().unwrap(),
+                None => {
+                    let rank = NAMES.iter().position(|name| *name == window.name);
+                    rank.unwrap().try_into().unwrap()
+                }
+            }
         }
 
         fn foreground(&self) -> Option<isize> {
@@ -505,8 +582,9 @@ mod tests {
     const CREATE_PANEL: &str = "create the panel at 640, 26, 640 x 544, hidden, focusable";
     const CREATE_PANEL_PAGE: &str = "create the page of the panel, Page(Panel, Fold): \
                                      http://127.0.0.1:8080/overlay.html#/panel";
-    const CREATE_CARD: &str = "create the card at 1296, 60, 304 x 728, visible";
-    const CREATE_CARD_PAGE: &str = "create the page of the card, Page(Card, Fold): \
+    const CREATE_CARD: &str = "create card 0 at 1296, 60, 304 x 728, visible";
+    const NEVER_ACTIVATE_CARD: &str = "never activate card 0";
+    const CREATE_CARD_PAGE: &str = "create the page of card 0, Page(Card(CardId(0)), Fold): \
                                     http://127.0.0.1:8080/overlay.html#/card/7";
     const SHOW_PANEL: [&str; 3] = [
         "show the panel",
@@ -566,6 +644,13 @@ mod tests {
         Event::Page(Window::Panel, PageMessage::OpenCard(id.to_owned()))
     }
 
+    const CARD: Window = Window::Card(CardId(0));
+
+    /// The message of the first card.
+    fn from_card(message: PageMessage) -> Event {
+        Event::Page(CARD, message)
+    }
+
     fn height(window: Window, height: u32) -> Event {
         let height = NonZeroU32::new(height).unwrap();
         Event::Page(window, PageMessage::ContentHeight(height))
@@ -611,7 +696,7 @@ mod tests {
             "create the band at 1809, 0, 148 x 26, visible",
             "create the button at 1890, 0, 40 x 26, visible",
             "create the panel at 1440, 39, 640 x 544, hidden, focusable",
-            "create the card at 2424, 90, 304 x 728, visible",
+            "create card 0 at 2424, 90, 304 x 728, visible",
         ] {
             assert!(
                 gestures.iter().any(|gesture| gesture == created),
@@ -716,28 +801,30 @@ mod tests {
     }
 
     #[test]
-    fn the_card_is_created_at_its_opening_and_ends_with_its_page_first() {
-        let (mut session, gestures) = started("");
-        let close = Event::Page(Window::Panel, PageMessage::CloseCard);
-        follow(&mut session, &[Event::ShortcutPressed]);
-        gestures.taken();
-        // a second opening creates it again
-        for _ in 0..2 {
-            follow(&mut session, &[open_card("7"), height(Window::Card, 200)]);
-            assert_eq!(
-                gestures.taken(),
-                [
-                    CREATE_CARD,
-                    CREATE_CARD_PAGE,
-                    "resize the card to 304 x 200"
-                ]
-            );
-            follow(&mut session, std::slice::from_ref(&close));
-            assert_eq!(
-                gestures.taken(),
-                ["end of the page of the card", "end of the card"]
-            );
-        }
+    fn a_card_is_created_at_its_opening_and_ends_with_its_page_first() {
+        let events = [
+            Event::ShortcutPressed,
+            open_card("7"),
+            height(CARD, 200),
+            from_card(PageMessage::CloseCard),
+            open_card("7"),
+        ];
+        let (gestures, _) = after("", &events);
+        assert_eq!(
+            gestures[3..],
+            [
+                CREATE_CARD,
+                NEVER_ACTIVATE_CARD,
+                CREATE_CARD_PAGE,
+                "resize card 0 to 304 x 200",
+                "end of the page of card 0",
+                "end of card 0",
+                "create card 1 at 1296, 60, 304 x 728, visible",
+                "never activate card 1",
+                "create the page of card 1, Page(Card(CardId(1)), Fold): \
+                 http://127.0.0.1:8080/overlay.html#/card/7",
+            ]
+        );
     }
 
     #[test]
@@ -745,41 +832,204 @@ mod tests {
         let events = [Event::ShortcutPressed, open_card("7"), open_card("8")];
         let (gestures, _) = after("", &events);
         assert_eq!(
-            gestures[3..],
+            gestures[6..],
             [
-                CREATE_CARD,
-                CREATE_CARD_PAGE,
-                "load in the page of the card: http://127.0.0.1:8080/overlay.html#/card/8",
+                "raise card 0",
+                "load in the page of card 0: http://127.0.0.1:8080/overlay.html#/card/8",
             ]
         );
     }
 
     #[test]
-    fn the_height_of_a_card_already_closed_changes_nothing() {
-        let (gestures, logs) = after("", &[height(Window::Card, 200)]);
-        assert_eq!(gestures, Vec::<String>::new());
+    fn a_pinned_card_keeps_its_window_and_the_next_one_has_its_own() {
+        let events = [
+            Event::ShortcutPressed,
+            open_card("7"),
+            from_card(PageMessage::PinCard),
+            open_card("8"),
+            Event::ShortcutPressed,
+            Event::ShortcutPressed,
+        ];
+        let (gestures, logs) = after("", &events);
+        assert_eq!(
+            gestures[6..],
+            [
+                "load in the page of card 0: http://127.0.0.1:8080/overlay.html#/card/7/pinned",
+                "create card 1 at 1616, 60, 304 x 728, visible",
+                "never activate card 1",
+                "create the page of card 1, Page(Card(CardId(1)), Fold): \
+                 http://127.0.0.1:8080/overlay.html#/card/8",
+                "disable the page of card 0",
+                "end of the page of card 1",
+                "end of card 1",
+                "hide the panel",
+                "enable the page of card 0",
+                "show the panel",
+                "bring the panel to the front",
+                "give the keyboard to the page of the panel",
+            ]
+        );
         assert_eq!(logs, []);
+    }
+
+    #[test]
+    fn a_card_moves_in_the_physical_pixels_of_the_screen() {
+        let screen = Some(Screen {
+            width: 3840,
+            height: 2160,
+            scale_factor: 1.5,
+        });
+        let (session, gestures) = started_on(screen, true, "");
+        let mut session = session.unwrap();
+        follow(
+            &mut session,
+            &[
+                Event::ShortcutPressed,
+                open_card("7"),
+                from_card(PageMessage::GrabCard),
+                from_card(PageMessage::MoveCard(-16, 41)),
+            ],
+        );
+        let made = gestures.taken();
+        // 1616 - 16 and 60 + 41 logical pixels
+        assert_eq!(
+            made[made.len() - 2..],
+            ["raise card 0", "move card 0 to 2400, 152"]
+        );
+    }
+
+    /// Windows would give the keyboard to any window once the card closes, and a pinned card
+    /// would keep it once the panel is hidden: the panel takes it back first.
+    #[test]
+    fn the_keyboard_held_by_a_card_goes_back_to_the_panel_first() {
+        let pin = from_card(PageMessage::PinCard);
+        let close = from_card(PageMessage::CloseCard);
+        let front = "bring the panel to the front";
+        for (events, made) in [
+            (
+                &[close][..],
+                &[front, "end of the page of card 0", "end of card 0"][..],
+            ),
+            (
+                &[Event::ShortcutPressed],
+                &[
+                    front,
+                    "end of the page of card 0",
+                    "end of card 0",
+                    "hide the panel",
+                ],
+            ),
+            (
+                &[pin, Event::ShortcutPressed],
+                &[
+                    "load in the page of card 0: http://127.0.0.1:8080/overlay.html#/card/7/pinned",
+                    "disable the page of card 0",
+                    front,
+                    "hide the panel",
+                ],
+            ),
+        ] {
+            let (mut session, gestures) = started("");
+            follow(&mut session, &[Event::ShortcutPressed, open_card("7")]);
+            gestures.taken();
+            session.windows.system.foreground.set(Some(FIRST_CARD));
+            let ((), logs) = captured(|| follow(&mut session, events));
+            assert_eq!(gestures.taken(), made);
+            assert_eq!(logs, []);
+        }
+    }
+
+    /// The panel is hidden: in the foreground, it would keep the keyboard from the game.
+    #[test]
+    fn a_card_that_closes_while_the_overlay_is_folded_leaves_the_panel_alone() {
+        let (mut session, gestures) = started("");
+        follow(
+            &mut session,
+            &[
+                Event::ShortcutPressed,
+                open_card("7"),
+                from_card(PageMessage::PinCard),
+                Event::ShortcutPressed,
+            ],
+        );
+        gestures.taken();
+        session.windows.system.foreground.set(Some(FIRST_CARD));
+        follow(&mut session, &[from_card(PageMessage::CloseCard)]);
+        assert_eq!(
+            gestures.taken(),
+            ["end of the page of card 0", "end of card 0"]
+        );
+    }
+
+    #[test]
+    fn a_keyboard_that_windows_leaves_to_a_card_is_logged() {
+        let (mut session, _) = started("bring the panel to the front");
+        let ((), _) = captured(|| {
+            follow(
+                &mut session,
+                &[
+                    Event::ShortcutPressed,
+                    open_card("7"),
+                    from_card(PageMessage::PinCard),
+                ],
+            );
+        });
+        session.windows.system.foreground.set(Some(FIRST_CARD));
+        let ((), logs) = captured(|| follow(&mut session, &[Event::ShortcutPressed]));
+        let line = "Windows left the keyboard to a card of the overlay".to_owned();
+        assert_eq!(logs, [(Level::WARN, line)]);
     }
 
     /// Nothing is left of a card that failed: the next opening creates it whole.
     #[test]
     fn a_card_that_cannot_be_created_is_logged_and_tried_again_at_the_next_opening() {
-        for (refused, tried) in [
-            (CREATE_CARD, &[CREATE_CARD][..]),
+        let end = "end of card 0";
+        for (refused, tried, reason) in [
+            (CREATE_CARD, &[CREATE_CARD][..], "refused"),
+            (
+                NEVER_ACTIVATE_CARD,
+                &[CREATE_CARD, NEVER_ACTIVATE_CARD, end],
+                "a card can take the keyboard",
+            ),
             (
                 CREATE_CARD_PAGE,
-                &[CREATE_CARD, CREATE_CARD_PAGE, "end of the card"],
+                &[CREATE_CARD, NEVER_ACTIVATE_CARD, CREATE_CARD_PAGE, end],
+                "refused",
             ),
         ] {
             let events = [Event::ShortcutPressed, open_card("7"), open_card("7")];
             let (gestures, logs) = after(refused, &events);
-            assert_eq!(gestures[3..], [tried, tried].concat());
-            let failure = "Cannot show the card of the overlay: refused".to_owned();
+            assert_eq!(gestures[3..3 + tried.len()], *tried);
             assert_eq!(
-                logs,
-                [(Level::ERROR, failure.clone()), (Level::ERROR, failure)]
+                gestures[3 + tried.len()..],
+                [
+                    "create card 1 at 1296, 60, 304 x 728, visible",
+                    "never activate card 1",
+                    "create the page of card 1, Page(Card(CardId(1)), Fold): \
+                     http://127.0.0.1:8080/overlay.html#/card/7",
+                ]
             );
+            let failure = format!("Cannot show a card of the overlay: {reason}");
+            assert_eq!(logs, [(Level::ERROR, failure)]);
         }
+    }
+
+    #[test]
+    fn a_card_that_cannot_load_its_page_closes() {
+        let refused = "load in the page of card 0: http://127.0.0.1:8080/overlay.html#/card/8";
+        let events = [Event::ShortcutPressed, open_card("7"), open_card("8")];
+        let (gestures, logs) = after(refused, &events);
+        assert_eq!(
+            gestures[6..],
+            [
+                "raise card 0",
+                refused,
+                "end of the page of card 0",
+                "end of card 0"
+            ]
+        );
+        let failure = "Cannot change a card of the overlay: refused";
+        assert_eq!(logs, [(Level::ERROR, failure.to_owned())]);
     }
 
     #[test]
@@ -847,8 +1097,8 @@ mod tests {
         assert_eq!(
             gestures.taken(),
             [
-                "end of the page of the card",
-                "end of the card",
+                "end of the page of card 0",
+                "end of card 0",
                 "hide the panel"
             ]
         );
@@ -868,8 +1118,10 @@ mod tests {
         follow(&mut session, &[Event::ShortcutPressed, open_card("7")]);
         wake(&mut session, LOOK_PAUSE, PANEL);
         gestures.taken();
-        let windows = 0..NAMES.len();
-        for window in windows.map(|window| Some(window.try_into().unwrap())) {
+        let pin = from_card(PageMessage::PinCard);
+        follow(&mut session, &[pin, open_card("8")]);
+        gestures.taken();
+        for window in (0..FIRST_CARD + 2).map(Some) {
             // two looks: a window taken for another application would fold the panel
             wake(&mut session, LOOK_PAUSE, window);
             wake(&mut session, LOOK_PAUSE, window);
@@ -880,14 +1132,18 @@ mod tests {
         wake(&mut session, LOOK_PAUSE, None);
         assert_eq!(gestures.taken(), Vec::<String>::new());
         // the handle of a card already closed is no longer one of the overlay
-        follow(
-            &mut session,
-            &[Event::Page(Window::Card, PageMessage::CloseCard)],
-        );
+        follow(&mut session, &[from_card(PageMessage::CloseCard)]);
         gestures.taken();
-        wake(&mut session, LOOK_PAUSE, Some(3));
-        wake(&mut session, LOOK_PAUSE, Some(3));
-        assert_eq!(gestures.taken(), ["hide the panel"]);
+        wake(&mut session, LOOK_PAUSE, Some(FIRST_CARD));
+        wake(&mut session, LOOK_PAUSE, Some(FIRST_CARD));
+        assert_eq!(
+            gestures.taken(),
+            [
+                "end of the page of card 1",
+                "end of card 1",
+                "hide the panel"
+            ]
+        );
     }
 
     #[test]
@@ -911,8 +1167,8 @@ mod tests {
         assert_eq!(
             gestures.taken(),
             [
-                "end of the page of the card",
-                "end of the card",
+                "end of the page of card 0",
+                "end of card 0",
                 "end of the page of the panel",
                 "end of the panel",
                 "end of the page of the band",

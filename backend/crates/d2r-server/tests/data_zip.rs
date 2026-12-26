@@ -126,6 +126,17 @@ async fn the_zip_of_the_data_holds_the_manifest_and_the_files_of_the_data_folder
     fs::create_dir_all(data.join("favourites/rotw")).unwrap();
     fs::write(data.join("favourites/rotw/Runes.json"), "{\"version\":1}").unwrap();
     fs::write(data.join("move-buffer-rotw.json"), "{}").unwrap();
+    fs::create_dir_all(data.join("logs")).unwrap();
+    fs::create_dir_all(data.join("webview2")).unwrap();
+    for file in [
+        "logs/d2r-overlay.log",
+        "logs/d2r-overlay.1.log",
+        "logs/d2r-save-manager.log",
+        "d2r-overlay.lock",
+        "webview2/Local State",
+    ] {
+        fs::write(data.join(file), file).unwrap();
+    }
     // the scan of the status writes the history of the scans
     assert_eq!(get(&app, "/api/status").await.status(), 200);
 
@@ -150,7 +161,9 @@ async fn the_zip_of_the_data_holds_the_manifest_and_the_files_of_the_data_folder
         [
             "manifest.json",
             "favourites/rotw/Runes.json",
-            "history/scans.json"
+            "history/scans.json",
+            "logs/d2r-overlay.log",
+            "logs/d2r-overlay.1.log",
         ]
     );
     let manifest: Value = serde_json::from_slice(&entries[0].1).unwrap();
@@ -196,6 +209,11 @@ async fn an_export_imported_into_another_data_folder_replaces_its_files_and_is_r
     )
     .await;
     assert_eq!(status, 201);
+    let logs = |of: &TempDir| of.path().join("data/logs");
+    fs::create_dir_all(logs(&source)).unwrap();
+    for file in ["d2r-overlay.log", "d2r-overlay.1.log"] {
+        fs::write(logs(&source).join(file), "exported").unwrap();
+    }
     let export = get(&exporting, "/api/data/export").await;
     let zip = to_bytes(export.into_body(), usize::MAX)
         .await
@@ -204,6 +222,9 @@ async fn an_export_imported_into_another_data_folder_replaces_its_files_and_is_r
 
     let target = TempDir::new().unwrap();
     let importing = application(target.path());
+    // the overlay of the machine that imports has its own log
+    fs::create_dir_all(logs(&target)).unwrap();
+    fs::write(logs(&target).join("d2r-overlay.log"), "of this machine").unwrap();
     let before = read(&importing, "/api/settings").await;
     let zip_type = "application/zip";
     let inspect = "/api/data/import/inspect";
@@ -243,11 +264,17 @@ async fn an_export_imported_into_another_data_folder_replaces_its_files_and_is_r
     // the files as they are, but those the scan after the import writes again
     let rescanned = ["collection/rotw.json", "history/scans.json"];
     for (name, content) in &entries(zip)[1..] {
-        if !rescanned.contains(&name.as_str()) {
+        if !rescanned.contains(&name.as_str()) && !name.starts_with("logs/") {
             let written = fs::read(target.path().join("data").join(name)).unwrap();
             assert_eq!(&written, content, "{name}");
         }
     }
+    // the log of the overlay stays the one of this machine
+    assert_eq!(
+        fs::read_to_string(logs(&target).join("d2r-overlay.log")).unwrap(),
+        "of this machine"
+    );
+    assert!(!logs(&target).join("d2r-overlay.1.log").exists());
     // the collection imported, then completed by the scan after the import
     let collection = read(&importing, "/api/collection").await;
     assert_eq!(collection["state"], "started");

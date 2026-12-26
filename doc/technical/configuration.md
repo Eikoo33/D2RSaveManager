@@ -130,9 +130,9 @@ Each key has one anchor in the table below. Every other mention of a key links t
 | **Backups** tab | "Commit message" | <a id="backupgitmessage"></a>`backupGitMessage` | the template of the commit message |
 | **Backups** tab | "SSH key (push)" | <a id="backupgitsshkey"></a>`backupGitSshKey` | the SSH private key for the push, path used as typed; empty = the machine's ssh; no property |
 | **Backups** tab | "Dated backups kept per game mode" | <a id="backupkeptcopies"></a>`backupKeptCopies` | the number of dated backups kept for each game mode ([`EF-COP-04`](../functional/functional-specification.md#ef-cop-04), [`RG-COP-08`](../functional/functional-specification.md#rg-cop-08)); `10` by default, `0` = keep everything; no property |
-| none: in the file only | none | <a id="maxfloatingcards"></a>`maxFloatingCards` | the highest number of floating cards open at the same time, on the sheet of a character ([`EF-PERS-12`](../functional/functional-specification.md#ef-pers-12)), on the collection wall ([`EF-COL-07`](../functional/functional-specification.md#ef-col-07)) and in the Move ([`EF-DEP-04`](../functional/functional-specification.md#ef-dep-04)) and Favourites ([`EF-FAV-02`](../functional/functional-specification.md#ef-fav-02)) sub-tabs of the Transfer tab, each counted apart; `10` by default, at least `1`, no property |
+| none: in the file only | none | <a id="maxfloatingcards"></a>`maxFloatingCards` | the highest number of cards open at the same time, counted apart in [each place](#number-of-floating-cards); `10` by default, at least `1`, no property |
 | settings of the overlay | "Opacity" | <a id="overlayopacity"></a>`overlayOpacity` | the opacity of the surfaces of the overlay, in percent, from `10` to `100`; `50` by default, no property |
-| settings of the overlay | "Start the overlay with the game" | <a id="overlaystartwithgame"></a>`overlayStartWithGame` | whether the overlay starts with the game; `true` by default, no property. The overlay stops when the game closes |
+| settings of the overlay | "Start the overlay with the game" | <a id="overlaystartwithgame"></a>`overlayStartWithGame` | whether the overlay starts with the game; `true` by default, no property. At the end of the game, the application asks the overlay to stop, whatever the value |
 | settings of the overlay | "Place on the top edge" | <a id="overlayplace"></a>`overlayPlace` | where the band and the panel of the overlay sit at the top of the screen: `left`, `centre` (default) or `right`; no property |
 | settings of the overlay | "Open and fold" | <a id="overlayshortcut"></a>`overlayShortcut` | the keyboard shortcut that opens and folds the overlay; `Ctrl+Space` by default, no property. See [Shortcut of the overlay](#shortcut-of-the-overlay) |
 
@@ -176,6 +176,14 @@ Details of some keys:
 - The application does not check whether another program already uses the shortcut.
 
 ### Number of floating cards
+
+The limit applies to the cards of each of these places. Each place counts its own cards.
+
+- the sheet of a character ([`EF-PERS-12`](../functional/functional-specification.md#ef-pers-12));
+- the collection wall ([`EF-COL-07`](../functional/functional-specification.md#ef-col-07));
+- the Move sub-tab of the Transfer tab ([`EF-DEP-04`](../functional/functional-specification.md#ef-dep-04));
+- the Favourites sub-tab of the Transfer tab ([`EF-FAV-02`](../functional/functional-specification.md#ef-fav-02));
+- the overlay ([`EF-OVL-04`](../functional/functional-specification.md#ef-ovl-04)).
 
 The user changes [`maxFloatingCards`](#maxfloatingcards) by hand in `settings.json`. It is the only key that the API does not change.
 
@@ -268,7 +276,7 @@ The logs are written:
 - to the console of `d2r-server.exe`, and to the console of `d2r-save-manager.exe` only when its output is redirected;
 - to `logs/d2r-save-manager.log` in the data folder: a single file for the whole application.
 
-The overlay is another process. It writes its own file, `logs/d2r-overlay.log`, beside the first one. The format, the size and the number of files kept are the same. The overlay always writes from the level `info`. The setting [`logLevel`](#loglevel) has no effect on it. The Log tab of the application does not show this file.
+The overlay is another process. It writes its own file, `logs/d2r-overlay.log`, beside the first one. The format, the size and the number of files kept are the same. The overlay always writes from the level `info`. The setting [`logLevel`](#loglevel) has no effect on it. The application can read this file ([Reading the logs](#reading-the-logs)).
 
 The messages are short English sentences.
 
@@ -345,7 +353,9 @@ The setting [`logLevel`](#loglevel) gives the lowest level written. It is applie
 | A page of the overlay asks for an address other than the backend | `WARN` | `Page refused, not the backend: <scheme and host>` |
 | A page of the overlay asks for a new window | `WARN` | `New window refused: <scheme and host>` |
 | A page of the overlay sends a message outside the list | `WARN` | `Message of the <band, panel or card> page refused: <reason>` |
-| A window of the overlay cannot be changed. The overlay goes on | `ERROR` | `Cannot <show the panel, change the view of the panel or show the card> of the overlay: <error>` |
+| The panel or a card of the overlay cannot be shown or changed. The overlay goes on. A card that fails closes | `ERROR` | `Cannot <show the panel, change the view of the panel, show a card or change a card> of the overlay: <error>` |
+| A new card of the overlay goes beyond the limit ([`maxFloatingCards`](#maxfloatingcards)). The oldest card closes | `INFO` | `Oldest card closed: at most <n> cards are open` |
+| Windows refuses to move the keyboard from a card of the overlay to the panel, when the card closes or the overlay folds | `WARN` | `Windows left the keyboard to a card of the overlay` |
 | The application starts the overlay | `INFO` | `Overlay started from the menu of the notification-area icon` / `Overlay started with the game`. The category is `server`, as for the next lines on the overlay |
 | The application does not start the overlay, because one already runs | `INFO` | `Overlay not started again: it already runs` |
 | The program of the overlay is not beside the executable when the application starts | `INFO` | `The overlay is not installed: the application runs without it`. It is written once per start, and never when [`d2r.tray`](#notification-area-icon) is `false` |
@@ -441,11 +451,11 @@ The setting [`logLevel`](#loglevel) gives the lowest level written. It is applie
 | A rune not found yet that a scan takes as made in the Horadric Cube from the runes just below, so does not record ([`EF-COL-09`](../functional/functional-specification.md#ef-col-09)) | `INFO` | `Collection of <mode>: <rune> (<code>) taken as made in the Horadric Cube, not recorded` (category `collection`), the rune by its English name, as `Gul Rune (r25)` |
 | A Chronicle that cannot be read after a scan | `DEBUG` | `The Chronicle of <stash> cannot be read, the scan records the items alone: <error>` (category `collection`) |
 | The novelties of a collection cleared once seen ([`EF-COL-04`](../functional/functional-specification.md#ef-col-04)) | `DEBUG` | `Collection of <mode>: <n> novelties seen` (category `collection`) |
-| An export of the data ([`EF-DON-01`](../functional/functional-specification.md#ef-don-01)) | `INFO` | `Data exported: <n> files, <n> bytes` (category `data`): the files of the data folder in the zip, the manifest not counted, and the size of the zip |
+| An export of the data ([`EF-DON-01`](../functional/functional-specification.md#ef-don-01)) | `INFO` | `Data exported: <n> files, <n> bytes` (category `data`). The first number counts the files of the data folder in the zip, the logs of the overlay included. It does not count the manifest. The second number is the size of the zip |
 | A history of the scans or of the backups that cannot be read, at start-up or after an import of the data: it starts empty | `WARN` | `The history of the <scans or backups> cannot be read, it starts empty: <reason>` (category `history`) |
 | A history of the scans or of the backups that cannot be written: the record stays in memory | `WARN` | `Cannot write the history of the <scans or backups>: <reason>` (category `history`) |
 | An export of the data that fails on a file or a folder of the data folder that cannot be read | `ERROR` | `The data cannot be exported: <path>: <reason>` (category `data`), `<path>` in the data folder (`history/scans.json`); the route that answers the refusal (500 [`DATA_EXPORT_FAILED`](api.md#data-export-failed)) logs nothing more |
-| An import of the data inspected ([`EF-DON-02`](../functional/functional-specification.md#ef-don-02)) | `INFO` | `Data import inspected: <n> files, exported by version <version>` (category `data`), the manifest not counted |
+| An import of the data inspected ([`EF-DON-02`](../functional/functional-specification.md#ef-don-02)) | `INFO` | `Data import inspected: <n> files, exported by version <version>` (category `data`). The number does not count the manifest nor the logs of the overlay |
 | An import of the data refused by a rule | `INFO` | `The data import is refused: <reason>` (category `data`): `not an export of the data: <reason>`, `the file <path> cannot be read: <reason>`, `another import of the data is running`, `a backup is running`, `a backup deletion is running`, `a restore of the collection is running` or `the zip holds another dated collection than the one in progress for <modes, separated by semicolons>: a choice is required` |
 | A collection replaced by an import | `INFO` | `Collection of <mode> replaced by the import: <before> before, <n> finds after` (category `data`), `<before>` being `<n> finds`, `not started` or `unreadable` |
 | The trophies of a mode merged by an import | `INFO` | `Trophies of <mode> merged by the import: <n> before, <n> after, <n> added` (category `data`) |
@@ -481,7 +491,7 @@ What becomes of a dated collection brought back by a restore or an import: one l
 
 - **Folder of the Windows user.** In every line, in the file and on the console, the folder of the user is written `%USERPROFILE%`, whatever its case. This folder is the value of `USERPROFILE` read at start-up. It is replaced only as a whole folder name: with `C:\Users\Me`, the path `C:\Users\Me2` is left as it is. The short form of a path (`C:\Users\ALEXAN~1`) is not recognised.
 - **git.** A user name, a password or a token in an `http://` or `https://` address is removed from the arguments and from the output of git before they are written (`https://me:token@host/…` becomes `https://host/…`).
-- The names of the characters and the other paths are written as they are: the logs stay on the machine.
+- The names of the characters and the other paths are written as they are, because the application never sends the logs anywhere. The zip of an [export of the data](storage.md#export-of-the-data) holds the log of the overlay.
 
 ### Rolling
 
@@ -491,7 +501,9 @@ What becomes of a dated collection brought back by a restore or an import: one l
 
 ### Reading the logs
 
-- The **Log** tab of the Settings window shows the last events (see [frontend.md](frontend.md)). It shows 200 at first and 1000 at most. It reads them with `GET /api/logs` (see [api.md](api.md)).
+- The **Log** tab of the Settings window shows the last events (see [frontend.md](frontend.md)). It shows 200 at first and 1000 at most. It reads them with `GET /api/logs` (see [api.md](api.md#logs)).
+- The same route reads the log of the overlay, with the parameter `source=overlay`.
+- The [export of the data](storage.md#export-of-the-data) holds the log of the overlay. It does not hold the log of the application.
 - Two commands open the folder `logs` in the Explorer:
   - the button "Open the logs folder" of that tab;
   - the entry of the same name in the menu of the notification-area icon.
@@ -516,6 +528,8 @@ Only one overlay runs per data folder too. It holds a lock of its own, on `d2r-o
 - Its menu holds: open the interface, back up now, rescan, the commands of the overlay, status of the game, of the overlay and of the last backup, open the logs folder, quit.
 - The commands of the overlay start it, stop it and open its settings (see [One icon](../design/overlay-study.md#one-icon)).
 - The program of the overlay is `d2r-overlay.exe`, beside the executable. Without it, the menu has no command and no status of the overlay.
-- Quit stops the overlay, then the application. If the application started the overlay, Quit waits for its end. It waits 5 s at most.
+- Quit stops the overlay, then the application. Its wait depends on who started the overlay:
+  - If the application started the overlay, Quit waits for its end. If the overlay still runs 5 s after its stop was asked, Quit ends it by force.
+  - For an overlay started without the application, Quit only waits until the overlay takes the order. It waits 2 s at most.
 - A failure to show the icon is logged and the server goes on without it. The overlay still follows the game. Only the value of `d2r.tray` counts.
 - With `false`, the application neither starts nor stops the overlay, not even with the game. Give `false` to every test server. Otherwise the overlay would open above the game of the person who plays.

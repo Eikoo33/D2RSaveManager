@@ -35,9 +35,10 @@ Each new feature is developed on its own branch `feature/<short-name>`, created 
 The licence notice is generated from `backend/`:
 
 ```bash
-cargo.exe about generate --manifest-path crates/d2r-server/Cargo.toml --locked --fail about.hbs -o THIRD-PARTY-LICENSES.html
+cargo.exe about generate --manifest-path crates/d2r-overlay/Cargo.toml --locked --fail about.hbs -o THIRD-PARTY-LICENSES.html
 ```
 
+- The command starts from the crate `d2r-overlay`. This crate depends on `d2r-server`. The notice therefore covers both delivered executables.
 - `THIRD-PARTY-LICENSES.html` is a generated file, not versioned.
 - The accepted licences of `backend/about.toml` are exactly the `allow` list of `backend/deny.toml`.
 
@@ -58,7 +59,7 @@ cargo.exe xtask mutants-check <outcomes.json>...  # total of the shares and ledg
 cargo.exe xtask measure --port 18192 --env D2R_SETTINGS_FILE='C:\tmp\settings.json' --env D2R_SAVES_DIR='C:\path\to\copy' -- target/release/d2r-server.exe
                                       # start-up, cold and warm scans, peak memory of a server (copies only, never 8080)
 cargo.exe xtask compare --reference http://127.0.0.1:18191 --candidate http://127.0.0.1:18192
-                                      # the 123 GET of the golden files sent to two servers, first gap per request
+                                      # the 125 GET of the golden files sent to two servers, first gap per request
 cargo.exe xtask compare --reference … --candidate … --writes
                                       # + the golden writes, a real sequence of writes, then the GET again: disposable COPIES only
 
@@ -121,12 +122,12 @@ Not normalised: the `version` of the status and the `build` of the scans. Two se
 
 The run has three parts:
 
-1. **The golden requests**: the 228 of the index (123 GET and 105 writes), in the order of the index.
+1. **The golden requests**: the 230 of the index (125 GET and 105 writes), in the order of the index.
    - Eleven of them are not sent, refusals included:
      - the six that ask to open a folder in the Explorer (`POST /api/backup/open-folder`, `POST /api/backup/copies/{day}/open-folder`, `POST /api/logs/open-folder`). They would open a window on the machine;
      - the four deletions of a backup (`DELETE /api/backup/copies/{day}`). They would send a dated backup of a server to the real Recycle Bin;
      - the import of the data (`POST /api/data/import`). It would replace the files of the data folder of a server.
-   - None of these eleven is a GET. So 217 requests are sent: the 123 GET and 94 writes.
+   - None of these eleven is a GET. So 219 requests are sent: the 125 GET and 94 writes.
    - `<SAVES_DIR>` and `<BACKUP_DIR>` in their bodies are replaced by the folders of each server. With no backup folder, `<BACKUP_DIR>` becomes an empty string.
    - Among the requests sent, `PUT /api/backup` with `{"dir":""}` clears the backup folder of both servers for three errors. Then `{"dir":"<BACKUP_DIR>"}` sets it back.
    - Among the requests sent, the start and the deletion of a dated collection write in the data folder of each server. The deletion sets the file aside there.
@@ -136,7 +137,7 @@ The run has three parts:
    - archive, then restore, the first character active on both sides;
    - `PUT /api/settings` with `|^XtaskCompare$` added to the mule pattern, then restored;
    - `POST /api/backup/run`.
-3. **The 123 GET again**: the same GET as in the first part. Their gaps are prefixed `after the writes: `.
+3. **The 125 GET again**: the same GET as in the first part. Their gaps are prefixed `after the writes: `.
 
 A step without its precondition is skipped and shown. It does not count as a gap.
 
@@ -349,7 +350,7 @@ An invalid value of another property of the backend also stops the overlay.
 | second start | a second overlay on the same data folder ends at once. The log says so |
 | shortcut | Ctrl + Space. No other program receives it while the overlay runs |
 | need | WebView2. Windows 11 has it |
-| folding | the panel folds by itself when another application takes the foreground, a terminal for example (see [Automatic folding](../design/overlay-study.md#automatic-folding)) |
+| folding | the panel folds by itself when another application takes the foreground, a terminal for example (see [Automatic folding](../design/overlay-study.md#automatic-folding)). A pinned card stays on the screen |
 
 **The test of the real windows** is ignored by default. It creates hidden windows and starts WebView2. It never shows a window. It takes neither the keyboard nor the shortcut. Run it only with the agreement of whoever uses the machine:
 
@@ -593,7 +594,7 @@ To run one share locally: `cargo.exe xtask mutants --shard 0/40`, then `cargo.ex
    - A tag `X.Y.Z` must be on the patch branch `X.Y.x`.
 3. The `version` job refuses a tag without the release note `doc/versions/release-notes/<tag>.md` (new features and bug fixes), unless the release already exists.
 4. It reruns the full CI: `ci.yml` called as `workflow_call`, with `mutations: false`. No full mutation run until further notice.
-5. It builds the setup of the Rust binary on `windows-latest` with `installer/windows/build.sh`: Rust toolchain, `cargo-about` 0.9.3 through `taiki-e/install-action`, Node 22, Inno Setup.
+5. It builds the setup of the application and of its overlay on `windows-latest` with `installer/windows/build.sh`: Rust toolchain, `cargo-about` 0.9.3 through `taiki-e/install-action`, Node 22, Inno Setup.
 6. It publishes the GitHub release, whose note is the file `doc/versions/release-notes/<tag>.md`.
 
 The installer it builds: [windows-installer.md](../installation/windows-installer.md). How to test it by hand: [installer-manual-test.md](../procedures/installer-manual-test.md). The full procedure is in [release.md](release.md). `release.sh` runs its mechanical steps.

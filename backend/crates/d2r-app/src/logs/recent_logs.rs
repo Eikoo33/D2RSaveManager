@@ -10,6 +10,28 @@ use crate::settings::log_level::LogLevel;
 /// Number of entries asked for: from 1 to 1000, 200 when none is asked for.
 pub type LogLineCount = PageSize<1000, 200>;
 
+/// The process whose logs are read, each one writing its own files.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub enum LogSource {
+    /// The backend.
+    #[default]
+    Application,
+    /// The overlay above the game.
+    Overlay,
+}
+
+impl LogSource {
+    /// The source whose key in the API is exactly `key` (`application` or `overlay`), none for
+    /// any other text.
+    pub fn from_key(key: &str) -> Option<LogSource> {
+        match key {
+            "application" => Some(LogSource::Application),
+            "overlay" => Some(LogSource::Overlay),
+            _ => None,
+        }
+    }
+}
+
 /// The entries asked for.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct LogQuery {
@@ -19,6 +41,8 @@ pub struct LogQuery {
     pub level: Option<LogLevel>,
     /// The only category kept, exactly; none = every category.
     pub category: Option<String>,
+    /// The process whose logs are read.
+    pub source: LogSource,
 }
 
 impl LogQuery {
@@ -77,7 +101,7 @@ fn entries_of(lines: &[String]) -> Vec<LogEntry> {
 
 #[cfg(test)]
 mod tests {
-    use super::{LogLineCount, LogQuery, recent_logs};
+    use super::{LogLineCount, LogQuery, LogSource, recent_logs};
     use crate::logs::log_line::categories;
     use crate::logs::logs_dto::LogEntry;
     use crate::settings::log_level::LogLevel;
@@ -123,6 +147,18 @@ mod tests {
             lines: LogLineCount::new(count).expect("a count"),
             ..LogQuery::default()
         }
+    }
+
+    #[test]
+    fn a_source_is_read_from_its_exact_key() {
+        assert_eq!(
+            LogSource::from_key("application"),
+            Some(LogSource::Application)
+        );
+        assert_eq!(LogSource::from_key("overlay"), Some(LogSource::Overlay));
+        assert_eq!(LogSource::from_key("Overlay"), None);
+        assert_eq!(LogSource::from_key(""), None);
+        assert_eq!(LogSource::default(), LogSource::Application);
     }
 
     #[test]

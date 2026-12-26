@@ -6,7 +6,8 @@
 //!
 //! The stores write each file through a temporary file then rename it: a file read here is
 //! always whole, the old one or the new one. Their temporary files (`.tmp`, `.renamed`) are
-//! left out.
+//! left out. The log of the overlay is not written that way: the overlay appends to it, so it is
+//! read up to what it holds at that moment.
 
 use std::fs;
 use std::io::{self, Cursor, Read, Write};
@@ -126,9 +127,12 @@ impl DataFolder for FsDataFolder {
             candidates.extend(self.favourite_lists(mode)?);
         }
         candidates.extend([DataFile::ScanHistory, DataFile::BackupHistory]);
+        let overlay_logs =
+            (0..).map_while(|number| self.read(DataFile::OverlayLog(number)).transpose());
         candidates
             .into_iter()
             .filter_map(|file| self.read(file).transpose())
+            .chain(overlay_logs)
             .collect()
     }
 
@@ -187,6 +191,8 @@ impl DataFolder for FsDataFolder {
             DataFile::BackupHistory => {
                 versioned_json::parse::<BackupHistoryData>(text).map(|_| CheckedContent::Other)
             }
+            // any text: a log has no parser, and the import leaves it out
+            DataFile::OverlayLog(_) => Ok(CheckedContent::Other),
         }
     }
 
@@ -390,13 +396,70 @@ mod tests {
     }
 
     #[test]
-    fn the_buffer_the_versions_set_aside_the_logs_and_the_other_files_are_left_out() {
+    fn the_logs_of_the_overlay_are_exported_after_the_other_files_up_to_the_first_missing_one() {
+        let dir = TempDir::new().expect("temporary folder");
+        for path in [
+            "logs/d2r-overlay.log",
+            "logs/d2r-overlay.1.log",
+            "logs/d2r-overlay.2.log",
+            "logs/d2r-overlay.4.log",
+            "logs/d2r-save-manager.log",
+            "history/backups.json",
+        ] {
+            write(dir.path(), path, path.as_bytes());
+        }
+        // the overlay runs: it keeps its file open, and writes in it
+        let mut overlay = OpenOptions::new()
+            .append(true)
+            .open(dir.path().join("logs/d2r-overlay.log"))
+            .expect("open");
+        overlay.write_all(b" more").expect("written");
+
+        let held: Vec<(String, String)> = exported(dir.path())
+            .into_iter()
+            .map(|held| {
+                let text = String::from_utf8(held.bytes).expect("text");
+                (held.file.path(), text)
+            })
+            .collect();
+
+        let entry = |path: &str, text: &str| (path.to_owned(), text.to_owned());
+        assert_eq!(
+            held,
+            [
+                entry("history/backups.json", "history/backups.json"),
+                entry("logs/d2r-overlay.log", "logs/d2r-overlay.log more"),
+                entry("logs/d2r-overlay.1.log", "logs/d2r-overlay.1.log"),
+                entry("logs/d2r-overlay.2.log", "logs/d2r-overlay.2.log"),
+            ]
+        );
+    }
+
+    #[test]
+    fn a_log_of_the_overlay_that_cannot_be_read_fails_the_export_with_its_path() {
+        let dir = TempDir::new().expect("temporary folder");
+        // a folder in place of the rolled file: it exists, but cannot be read
+        fs::create_dir_all(dir.path().join("logs/d2r-overlay.1.log")).expect("folder");
+        write(dir.path(), "logs/d2r-overlay.log", b"");
+        let error = FsDataFolder::new(dir.path())
+            .exported_files()
+            .expect_err("unreadable");
+        assert_eq!(error.path, "logs/d2r-overlay.1.log");
+    }
+
+    #[test]
+    fn the_buffer_the_versions_set_aside_the_logs_of_the_backend_and_the_other_files_are_left_out()
+    {
         let dir = TempDir::new().expect("temporary folder");
         for path in [
             "move-buffer-rotw.json",
             "set-aside/20261220/Eikar-101500/Eikar.d2s",
             "logs/d2r-save-manager.log",
+            "logs/d2r-save-manager.1.log",
+            "logs/other.log",
             "d2r-save-manager.lock",
+            "d2r-overlay.lock",
+            "webview2/EBWebView/Local State",
             "known_hosts",
             "settings.json.tmp",
             "collection/rotw.json.tmp",
@@ -707,6 +770,8 @@ mod tests {
                 DataFile::BackupHistory,
                 versioned(&BackupHistoryData::default()),
             ),
+            // a log has no reader: any text is accepted
+            (DataFile::OverlayLog(1), b"cut li".to_vec()),
         ] {
             assert_eq!(
                 folder.check(&file, &bytes),

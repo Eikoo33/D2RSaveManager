@@ -428,7 +428,7 @@ frontend/public/favicon.svg      the detailed drawing of the application icon (s
 frontend/public/favicon-16.svg, favicon-24.svg, favicon-32.svg  the simplified drawing, one tracing per size
 frontend/public/favicon-16.png, favicon-32.png  the icons of the browser tab, written by installer/windows/make_icon.py
 
-installer/windows/  Windows installer of the Rust binary (Inno Setup, build.sh, make_icon.py; see windows-installer.md)
+installer/windows/  Windows installer of the Rust binary (Inno Setup, build.sh, make_icon.py, LICENSE-WebView2Loader.txt; see windows-installer.md)
 tools/              groma_lint.py: groma lint without the accepted findings (groma-accepted.txt), and its tests (see development.md)
                     doc_links.py: links from the identifiers of the documentation (requirements, API error codes, keys of settings.json) to their definitions, and its tests (see development.md)
 ```
@@ -1008,7 +1008,7 @@ A top-level module of `d2r-app` is a file or a folder directly under `crates/d2r
 | `CollectionCopyStore` | `collection::copy_store` | the backups of the collections, in the dated folders: the global collection, the dated collection and the trophies of a mode, and `set_aside` (below) | `JsonCollectionStore` |
 | `DataFolder` | `data::data_folder` | the data folder as a whole, for the export and the import of the data (below) | `FsDataFolder` |
 | `LogLevelSwitch` | `settings::log_level` | `set` changes at once the lowest level written to the logs | `LevelSwitch` (in `d2r-server` `logging`) |
-| `LogFiles` | `logs::log_files` | `lines(number)`: the lines of the current log file (0), then of each rolled one; nothing for a file that does not exist | `LogFolder` |
+| `LogFiles` | `logs::log_files` | `lines(number)`: the lines of the current log file (0), then of each rolled one; nothing for a file that does not exist. The facade holds two `LogFiles`: one for the backend, one for the overlay | `LogFolder` |
 | `FolderOpener` | `folder_opener` | `open` shows a folder to the user; used for the folder of the logs and for the folders of the backups (`backup::explorer`) | `InExplorer` (in `d2r-server` `browser`) |
 
 **`SaveStore::list_with_kinds`** lists a folder with the kind of each entry (`ListedEntry`, `EntryKind`: file, folder, other), in one call. Every store writes its own `list_with_kinds`.
@@ -1183,7 +1183,7 @@ The tests follow the same split. `facade/tests.rs` holds the fixtures and the fu
 |---|---|---|
 | `Application` | HTTP | the whole application; the command traits below marked "part of Application" are part of it |
 | `ArchiveCommands`, `BackupCommands`, `SettingsCommands` | HTTP | archiving, backup and settings commands |
-| `LogCommands` | HTTP, routes `/api/logs…` | `recent_logs` (the last events of the logs) and `open_logs_folder`. Part of Application |
+| `LogCommands` | HTTP, routes `/api/logs…` | `recent_logs` (the last events of the logs of the backend or of the overlay) and `open_logs_folder`. Part of Application |
 | `BufferCommands` | HTTP, buffer routes | add, list, remove and clear the move buffer, on the saves folder and in the item language of the settings. Part of Application |
 | `MoveCommands` | HTTP, routes of the move | preview and execute a move, the execution under the write lock. Part of Application |
 | `RestoreCommands` | HTTP, routes `/api/backup/copies/…` and `/api/backup/open-folder` | the dated backups, their restore, their deletion and the opening of the folders of the backups (below). Part of Application |
@@ -1514,7 +1514,7 @@ Types of `data_folder`:
 
 | Type | What it is |
 |---|---|
-| `DataFile` | a file an export holds, named by its kind (`Settings`, `Collection(mode)`, `DatedCollection(mode)`, `Trophies(mode)`, `FavouriteList { mode, file }`, `ScanHistory`, `BackupHistory`), with its `path` in the data folder and in the zip |
+| `DataFile` | a file an export holds, named by its kind (`Settings`, `Collection(mode)`, `DatedCollection(mode)`, `Trophies(mode)`, `FavouriteList { mode, file }`, `ScanHistory`, `BackupHistory`, `OverlayLog(number)`), with its `path` in the data folder and in the zip |
 | `DataFileBytes` | a file of the data folder and its bytes |
 | `UnreadableDataFile` | the path and the reason of a file that cannot be read |
 | `Manifest` | the version of the application and the date of an export |
@@ -1526,7 +1526,7 @@ Types of `data_folder`:
 - `check` reads the whole zip before any write, into a `CheckedImport`:
   1. the manifest first;
   2. each path, through `DataFile::parse`;
-  3. each file, by `DataFolder::check`.
+  3. each file, by `DataFolder::check`. `check` leaves out an `OverlayLog` before this step. The import neither checks nor writes it.
 - `inspect` compares it with the data folder (`DataImportInspection`, `data_dto`). For the dated collections, it uses the same modes and the same `decide` as `write`, without a choice. For the trophies of each mode, it gives their number and the number the import adds (`ImportedTrophies`).
 - `write` writes its files in the order of the zip. It counts the finds of each collection before and after.
 - The trophies of a mode are merged, not replaced. `write` first reads the trophies in place. It adds the trophies of the zip whose start date is new (`merged_trophies`). It writes the list through `DataFolder::write_trophies`. Trophies in place that cannot be read stop the import before its first write. `merged_counting` gives the merged list and the number added, for `inspect` and `write` alike. The result gives that number per mode (`TrophiesImported`).
@@ -1817,9 +1817,9 @@ The format of the log lines and the reading of the logs ([`EF-JRN-01`](../functi
 
 | Module | What it does |
 |---|---|
-| `logs` | `logs_folder(data_dir)`: the folder `logs` of the data folder |
+| `logs` | `logs_folder(data_dir)`: the folder `logs` of the data folder. `OVERLAY_LOG`: the name of the log files of the overlay. `log_file_name(name, number)`: the name of the current file (0) or of a rolled one |
 | `log_line` | the single source of the format of a line (below) |
-| `recent_logs` | `recent_logs(files, query)`: the last events that pass the `LogQuery` (`lines`, lowest `level`, `category`), from the oldest to the newest, read file after file through `LogFiles`. `LogLineCount` is `PageSize<1000, 200>` |
+| `recent_logs` | `recent_logs(files, query)`: the last events that pass the `LogQuery` (`lines`, lowest `level`, `category`), from the oldest to the newest, read file after file through `LogFiles`. `LogLineCount` is `PageSize<1000, 200>`. The `source` of the query (`LogSource`: `Application` or `Overlay`) tells the facade which files to give |
 | `log_files` | the port `LogFiles` |
 | `logs_dto` | the API DTOs of the logs: `RecentLogs` and its `LogEntry` |
 
@@ -1923,7 +1923,7 @@ The outbound adapters.
   - Before a restore, it copies the file of a mode as it is to `set-aside/`.
   - Its submodule `dated` serves the port `DatedCollectionStore`: the dated collection and the trophies of each mode. The finds are written as in the file of the global collection. Being a submodule, it logs in the category `collection`.
 - **`FsDataFolder`**, for the export of the data ([storage.md](storage.md#export-of-the-data)):
-  - it reads the files an export holds as they are on the disk: `settings.json`, `collection/<mode>.json`, `collection/<mode>-dated.json`, `collection/<mode>-trophies.json`, the `.json` files of `favourites/<mode>/`, the two histories. A missing one is skipped;
+  - it reads the files an export holds as they are on the disk: `settings.json`, `collection/<mode>.json`, `collection/<mode>-dated.json`, `collection/<mode>-trophies.json`, the `.json` files of `favourites/<mode>/`, the two histories, then the logs of the overlay. A missing file is skipped. The logs of the overlay stop at the first missing number;
   - it writes the zip in memory, deflated, its `manifest.json` first.
 - **`FsDataFolder`**, for the import of the data ([storage.md](storage.md#import-of-the-data)):
   - it reads the entries of a zip within `IMPORT_BOUNDS`: 10,000 entries, 256 MiB inflated, each entry through a reader bounded by what is left;
@@ -2041,7 +2041,7 @@ Assembly and life cycle.
 | `services` | `ServerPorts<C>`, `services`, `services_at`: the construction of the application facade, no logic (below) |
 | `timer` | tokio tasks that run the `Job`s of a `Jobs` |
 | `server` | axum + front-end files |
-| `startup` | launch, `--open`. `Session` groups what the backend opens in the session of the user: the browser, the icon, the program of the overlay. `serve` leaves the overlay out when its program is not installed |
+| `startup` | launch, `--open`. `Session` groups what the backend opens in the session of the user: the browser, the icon, the program of the overlay. `serve` leaves the overlay out when its program is not installed, or when `d2r.tray` is `false` |
 | `single_instance` | a single backend per data folder |
 | `stop_signal` | the console events that stop the backend cleanly |
 | `quit` | `--quit` through a named pipe of the data folder |
@@ -2056,8 +2056,8 @@ Assembly and life cycle.
 | `http_client` | a minimal HTTP client, tests only |
 | `src/main.rs` | `d2r-server.exe` |
 | `src/bin/d2r-save-manager.rs` | `d2r-save-manager.exe`, no console |
-| `build.rs` + `resources.rc` | the icon embedded in both executables, through embed-resource |
-| `icons/d2r-save-manager.ico` | the icon of both executables, at 16, 24, 32, 48, 64 and 256 px. `installer/windows/make_icon.py` writes it |
+| `build.rs` + `resources.rc` | the icon embedded in both executables, through the crate `embed-resource` |
+| `icons/d2r-save-manager.ico` | the icon of both executables and of `d2r-overlay.exe`, at 16, 24, 32, 48, 64 and 256 px. `installer/windows/make_icon.py` writes it |
 | `icons/tray-32.rgba` | the icon of the notification area: the simplified drawing at 32 × 32, raw RGBA, rows top to bottom. `make_icon.py` writes it |
 
 **`services`.**
@@ -2105,13 +2105,13 @@ Assembly and life cycle.
 | `OverlayControl::watch` | looks at the process it started. It logs an end that nobody asked for. It ends by force an overlay that takes too long to stop (below) |
 | `StartedBy`, `StoppedBy` | who starts or stops the overlay, for the log |
 
-- `serve` of `startup` asks `OverlayProgram::installed` once, when the application starts. Without the program, `serve` creates no `OverlayControl` and no `GameFollower`. It writes one line in the log.
+- `serve` of `startup` asks `OverlayProgram::installed` once, at the start of the application. It only asks when [`d2r.tray`](configuration.md#notification-area-icon) is `true`. Without the program, `serve` creates no `OverlayControl` and no `GameFollower`. It writes one line in the log.
 - `stop` and `open_settings` can wait 2 s.
 - After its call to `stop`, `stop_and_wait` waits 5 s at most (`LONGEST_END`). It stops waiting then, even if an overlay still closes.
 - `watch` and `stop_and_wait` end by force an overlay started by the application that still runs 5 s after its stop was asked.
 - `TrayLoop` runs the actions of the menu on a blocking thread, never on its loop.
 - `TrayLoop` calls `running` when the pointer is on the icon. This read is short. It only waits while `start` launches the program. This wait lasts the time Windows takes to create the process.
-- When the overlay started by the application was already asked to stop, `stop` only writes a line in the log. An overlay started without the application receives the order again.
+- When the overlay started by the application was already asked to stop, `stop` only writes a line in the log. For an overlay started without the application, `stop` sends the order again.
 - An overlay started without the application is never ended by force. `OverlayControl` does not hold its process.
 
 **`game_follower`.** `GameFollower::look` first calls `OverlayControl::watch`. It then compares the state of the game with that of the previous look. `follow` runs `look` every second on a blocking thread. The study gives [the rules](../design/overlay-study.md#when-the-overlay-runs).
@@ -2135,7 +2135,7 @@ flowchart LR
   icon["overlay_link::send of d2r-server"] -->|"pipe of the overlay"| channel
   channel -->|"order of the icon"| native
   server["HTTP server of the backend"] -->|"answers, or not"| backend
-  backend -->|"loss of the backend"| native
+  backend -->|"loss of the backend, limit of the cards"| native
   session -->|"click, closing"| event
   win32 -->|"window in the foreground"| native
   session -->|"Event"| shell
@@ -2158,35 +2158,43 @@ The logic, without any window:
 
 | Module | Main types | What it does |
 |---|---|---|
-| `overlay` | `Overlay`, `Event`, `Window`, `Foreground`, `TrayOrder`, `Command` | the state of the overlay: folded, open or stopped. `Overlay::handle` receives an event and returns the ordered commands to apply to the windows |
+| `overlay` | `Overlay`, `Event`, `Window`, `CardId`, `Foreground`, `TrayOrder`, `Command` | the state of the overlay and its cards. The overlay is folded, open or stopped. `CardId` is the number of a card. No number serves twice. `Overlay::handle` receives an event and returns the ordered commands to apply to the windows |
 | `page_message` | `PageMessage`, `RefusedMessage` | the messages of the page. `PageMessage::parse` reads their JSON text and refuses any message outside the closed list |
-| `placement` | `Screen`, `Place`, `Places` | the place of the windows. `Places::on` computes it from the size and the scale factor of the main screen, in logical pixels. No window covers another one |
-| `view` | `View` | the views of the page. `View::address` gives the address of a view. In the address of a card, it encodes the key of the row of the search results |
+| `placement` | `Screen`, `Place`, `Places` | the place of the windows. `Places::on` computes it from the size and the scale factor of the main screen, in logical pixels. The button is over the band. Otherwise, the band, the panel and the first card do not cover one another at their opening. Other functions give the place of a card (list below) |
+| `view` | `View` | the views of the page. `View::address` gives the address of a view. The address of a card holds the encoded key of the row of the search results. The address of a pinned card ends with `/pinned` |
 | `event` | functions `shortcut`, `on_shortcut`, `of_page`, `of_window`, `registered` | names the shortcut, Ctrl + Space. It turns what happens into an `Event` (list below). It logs a refused message and a refused shortcut |
 | `channel` | `Channel`, function `listen` | listens on the pipe of the overlay. It turns each order of the icon into an `Event`. It logs the orders received, the refusals and a pipe that cannot be created or that stops working |
-| `backend` | `Pace`, functions `watch`, `until_lost`, `answer` | watches the backend on a thread of its own. When the backend no longer answers, it logs the loss and gives `Event::BackendLost` (rule below) |
+| `backend` | `Pace`, functions `watch`, `until_lost`, `answer`, `card_limit` | watches the backend on a thread of its own. It gives `Event::CardLimit` when the limit of the cards changes. When the backend no longer answers, it logs the loss and gives `Event::BackendLost` (rule below) |
 | `page_guard` | functions `may_load`, `refuse_new_window` | lets a window load only the addresses of the backend. It logs each refusal, without the path nor the query of the address |
 | `shell` | `Shell`, trait `OverlayWindows` | gives each event to `Overlay`, then applies its commands to the windows through the trait. It logs a failure and goes on |
 | `look` | `WindowLook`, `PageLook`, `Gate` | describes each window and its page before their creation: place in physical pixels, size, properties, address. `Gate` says which messages a page may send and which addresses it may load |
 | `session` | `Session`, `Happened`, trait `System` | creates the windows in their order, then does what each event of the loop asks. It looks at the foreground while the panel is open (below). It implements `OverlayWindows`. It acts on the windows through the trait `System` |
 | `startup` | `run`, `Launch`, functions `arguments`, `variable` | starts the overlay (steps below) |
 
+Three functions of `Places` give the place of a card:
+
+- `Places::next_card`: a new card;
+- `moved`: a card that the player moves;
+- `resized`: a card whose height changes.
+
 `event` makes an `Event` from each of these:
 
 - a press of the shortcut;
 - a message of a page;
 - a click on the button of the band;
-- the closing of a window.
+- a request to close a window.
 
 Each function of the trait `System` makes a single gesture or asks a single question:
 
-- the gestures: create, show, hide, load, resize, give the keyboard;
-- the questions: the time, the handle of a window, the handle of the window in the foreground.
+- the gestures on a window: create it, show it, hide it, resize it, move it, put it above the other ones, put it in the foreground, let the mouse go through it, make it refuse the activation by a click;
+- the gestures on a page: create it, load an address, give it the keyboard, disable it, enable it again;
+- the gesture on the keyboard: take the shortcut;
+- the questions: the main screen, the time, the identifier of a window, its handle, the handle of the window in the foreground.
 
 **Look at the foreground.** `Session::follow` tells the event loop when to wake up.
 
 1. The opening of the panel plans the first look 100 ms later (`LOOK_PAUSE`).
-2. At each look, `Session` asks for the handle of the window in the foreground. It compares this handle with those of the band, of its button, of the panel and of the card.
+2. At each look, `Session` asks for the handle of the window in the foreground. It compares this handle with those of the band, of its button, of the panel and of the cards.
 3. `Session` gives `Overlay` the event `Event::Foreground`, with `Overlay`, `Other` or `None`.
 4. While the panel is open, `Session` plans the next look. Once the panel is folded, it plans none. The loop then waits for the next event.
 
@@ -2213,11 +2221,17 @@ Each function of the trait `System` makes a single gesture or asks a single ques
 **Loss of the backend.** `watch` starts a thread. This thread does not block the event loop. `until_lost` waits, sends a request with `answer`, then starts again.
 
 - The request is `GET /api/settings`. This route does not wait for a scan.
-- The first byte of any answer is enough.
+- The first byte of any answer is enough to know that the backend runs.
 - `PACE` holds two times of 5 s: the pause before each request and the longest wait for an answer. The wait for an answer starts once the connection is made. The connection has no longest wait of its own.
 - `LIMIT` is 3. The overlay stops after this number of failures in a row. An answer sets the count back to zero.
 
 The study gives [the reasons for these values](../design/overlay-study.md#when-the-overlay-runs).
+
+**Limit of the cards.** The same answer gives the limit of the cards. `card_limit` reads [`maxFloatingCards`](configuration.md#maxfloatingcards) in it.
+
+- `until_lost` gives `Event::CardLimit` for the first value and for each new one.
+- An answer without a readable value changes nothing.
+- `Overlay` uses 10 (`CARD_LIMIT`) before the first value.
 
 The windows:
 
@@ -2225,8 +2239,9 @@ The windows:
 |---|---|---|
 | `native` | `run`, trait `Desktop` | runs the event loop of `tao` and gives its events to `Session`. It implements `System`, with `tao` for the windows and `wry` for their pages. It decides nothing |
 | `desktop` | `UserDesktop`, `launch` | implements `Desktop` on the Windows session of the user. It shows the panel, gives it the keyboard and takes the shortcut with `global-hotkey` |
-| `win32` | functions `take_foreground`, `foreground`, `disable`, `never_activate` | the Win32 calls that `tao` and `wry` do not offer. It is the only module with `unsafe` code |
+| `win32` | functions `take_foreground`, `foreground`, `enable`, `raise`, `never_activate` | the Win32 calls that `tao` and `wry` do not offer. It is the only module with `unsafe` code |
 | `src/main.rs` | | `d2r-overlay.exe`, no console |
+| `build.rs` + `resources.rc` | | the icon embedded in `d2r-overlay.exe`, through the crate `embed-resource`. It is the file `icons/d2r-save-manager.ico` of `d2r-server`, not a copy |
 
 **What the tests run.**
 
@@ -2244,33 +2259,46 @@ The mutations leave out `native`, `desktop`, `main` and `take_foreground`. The [
 - The band is created visible. The mouse goes through it. Its page is disabled.
 - The button of the band is a transparent window without a page. A left click on it gives the same event as the message `toggle`.
 - The panel is created hidden, on the search.
-- The window of the card is created with the card and destroyed with it.
+- The window of a card is created with the card and destroyed with it. It refuses to be activated by a click.
 
-Closing any window stops the overlay, like the order "stop".
+While the panel is shown, `session` looks at the foreground before it closes a card or hides the panel. When a card is in the foreground, `session` first puts the panel there. The study gives [the reason](../design/overlay-study.md#the-keyboard-and-the-cards).
 
-The panel and the card start at their height in `Places`. This height is also their largest height.
+A request to close any window stops the overlay, like the order "stop". This request comes from Alt + F4 or from Windows.
+
+The panel and the cards start at their height in `Places`. This height is also their largest height.
 
 **Events and commands of `overlay`.** The table lists the events that give commands in each state. Any other event gives no command.
 
 | State | Event | Commands, in their order |
 |---|---|---|
-| folded | the shortcut or `toggle` | show the panel, on the last view it showed |
-| open | the shortcut, `toggle` or `fold` | close the card if one is shown, then hide the panel |
-| open | two looks in a row find another application in the foreground, after the overlay had it | close the card if one is shown, then hide the panel |
-| open | `openCard` | show the card, which replaces any card already shown |
-| open | `closeCard` | close the card if one is shown |
+| folded | the shortcut or `toggle` | unfreeze the pinned cards, then show the panel, on the last view it showed |
+| open | the shortcut, `toggle` or `fold` | close each card that is not pinned and freeze each pinned one, then hide the panel |
+| open | two looks in a row find another application in the foreground, after the overlay had it | close each card that is not pinned and freeze each pinned one, then hide the panel |
+| open | `openCard`, when the card of this key is open | put this card above the others |
+| open | `openCard`, when a card is not pinned | close the oldest cards beyond the limit. Take the card not pinned that was opened last. Put it above the others, then load the new address in it |
+| open | `openCard`, in the other cases | close the oldest cards beyond the limit, then show a new card |
+| open | `pinCard`, `unpinCard` | load the new address of the card, unless nothing changes |
+| open | `grabCard` | put the card above the others |
+| open | `moveCard`, after `grabCard` | move the card, unless it is there already |
+| folded or open | `closeCard` | close the card |
+| folded | `unpinCard` | close the card |
 | open | `openSettings`, `openSearch` | load this view in the panel, unless the panel already shows it |
-| folded or open | `contentHeight` | give this height to the window that sent the message. The height of this window in `Places` is the limit |
-| folded or open | "open the settings" from the notification-area icon | load the settings in the panel, unless the panel already shows them, then show the panel |
+| folded or open | `contentHeight` | give this height to the window that sent the message. The height of this window in `Places` is the limit. A card that would pass the bottom of the screen first goes up |
+| folded | "open the settings" from the notification-area icon | load the settings in the panel, unless the panel already shows them. Unfreeze the pinned cards, then show the panel |
+| open | "open the settings" from the notification-area icon | load the settings in the panel, unless the panel already shows them. Then show the panel |
 | folded or open | "stop" from the icon, or the backend no longer answers | stop |
 
 The looks at the foreground come from the module `session`.
 
 The orders of the icon come from the module `channel`. The menu of the icon, the end of the game and Quit send them.
 
-The loss of the backend comes from the module `backend`.
+The loss of the backend and the limit of the cards come from the module `backend`. A new limit gives no command. It counts at the next `openCard`.
 
-A stopped overlay gives no more commands.
+A stopped overlay gives no more commands. A message of a card already closed gives none either.
+
+A frozen card receives neither the mouse nor the keyboard.
+
+When the window of a card cannot be created or cannot load its page, `Shell` closes this card. It then calls `Overlay::forget`. The same row can open the card again.
 
 **Messages of the page.** `Event::Page` carries the window that sent the message. The table gives the closed list of `PageMessage`. It also gives the windows that may send each message. A message from another window gives no command.
 
@@ -2279,12 +2307,16 @@ A stopped overlay gives no more commands.
 | `toggle` | none | band |
 | `fold` | none | panel, card |
 | `openCard` | `itemId`, the key of a row of the search results | panel |
-| `closeCard` | none | panel, card |
+| `closeCard` | none | card |
+| `pinCard` | none | card |
+| `unpinCard` | none | card |
+| `grabCard` | none | card |
+| `moveCard` | `x` and `y`, the distances of the mouse from the point of `grabCard`, to the right and down, in logical pixels | card |
 | `openSettings` | none | panel |
 | `openSearch` | none | panel |
 | `contentHeight` | `height`, the height of the content in logical pixels | panel, card |
 
-The search and the settings of the panel send `contentHeight`. The card sends it too. The study gives [the rules for the page](../design/overlay-study.md#the-page).
+The search and the settings of the panel send `contentHeight`. The card sends it too. A card only acts for itself. The study gives [the rules for the page](../design/overlay-study.md#the-page).
 
 `PageMessage::parse` refuses these texts:
 
@@ -2294,15 +2326,26 @@ The search and the settings of the panel send `contentHeight`. The card sends it
 | a field that no message has, or a field written twice | `Unknown` |
 | an `itemId` that is not a text | `Unknown` |
 | a `height` that is not an integer from 1 to 4294967295 | `Unknown` |
+| an `x` or a `y` that is not an integer from -2147483648 to 2147483647 | `Unknown` |
 | `openCard` when its `itemId` is missing, empty or `null` | `Field` |
 | `contentHeight` when its `height` is missing or `null` | `Field` |
-| an `itemId` outside `openCard`, or a `height` outside `contentHeight` | `Field` |
+| `moveCard` when its `x` or its `y` is missing or `null` | `Field` |
+| an `itemId` outside `openCard`, a `height` outside `contentHeight`, or an `x` or a `y` outside `moveCard` | `Field` |
 
-**Rules on the keyboard.** The tests of `overlay` check these rules over every sequence of four events. The looks at the foreground are among these events.
+**Rules on the keyboard.** The tests of `overlay` check these rules over every sequence of three events. The looks at the foreground are among these events. The sequences start from five states:
+
+- the start of the overlay;
+- one card;
+- two cards, one of them pinned;
+- the same, folded;
+- two cards, none of them pinned.
+
+The rules:
 
 - `Command::ShowPanel` is the only command that gives the keyboard to a window. That window is the panel.
 - Only the shortcut, a click on the band and the order "open the settings" of the icon produce this command.
 - Folding always hides the panel. Hiding it gives the keyboard back to the game.
+- The folded overlay shows no card but the pinned ones. All of them are frozen.
 
 These rules cover the commands. They do not prove what Windows does with them.
 

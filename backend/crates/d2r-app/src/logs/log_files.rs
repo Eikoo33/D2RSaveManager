@@ -1,4 +1,4 @@
-//! The log files of the backend, read line by line (`LogFiles` port); the adapter lives in
+//! The log files of a process (the backend or the overlay), read line by line (`LogFiles` port); the adapter lives in
 //! `d2r-infra`.
 
 /// The log files: the current one, then the rolled ones, from the most recent.

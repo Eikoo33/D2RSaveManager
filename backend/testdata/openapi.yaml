@@ -1434,12 +1434,13 @@ paths:
     get:
       operationId: exportData
       tags: [data]
-      summary: Export of the data of the data folder (settings, collections, dated collections, trophies, favourite lists, histories) as a zip to download
+      summary: Export of the data of the data folder (settings, collections, dated collections, trophies, favourite lists, histories, log of the overlay) as a zip to download
       description: |
         The zip holds a `manifest.json` at its root (`format` `d2r-save-manager-data`, `version` 1, `applicationVersion`,
         `exportedAt` in milliseconds since 1970), then, at their path of the data folder and as they are on the disk,
         `settings.json`, `collection/<mode>.json`, `collection/<mode>-dated.json`, `collection/<mode>-trophies.json`,
-        `favourites/<mode>/<list>.json`, `history/scans.json` and `history/backups.json`, each only when it exists. The move buffers, the versions set aside, the logs, the lock,
+        `favourites/<mode>/<list>.json`, `history/scans.json`, `history/backups.json`, `logs/d2r-overlay.log` and its rolled files `logs/d2r-overlay.<number>.log`,
+        each only when it exists. The move buffers, the versions set aside, the logs of the application, the locks, the files of WebView2,
         `known_hosts` and the temporary files are left out. Nothing is written.
       responses:
         '200':
@@ -1467,7 +1468,7 @@ paths:
       summary: What the zip of an export holds, compared with the data folder, before an import; nothing is written
       description: |
         The zip is checked whole, as by the import: its manifest, the path of each entry, each file by the reader of its
-        kind. Each collection is compared with the one of its mode in the data folder; each favourite list and history
+        kind. The logs of the overlay are left out: their content is not read. Each collection is compared with the one of its mode in the data folder; each favourite list and history
         says whether the data folder holds that file already.
       requestBody:
         required: true
@@ -1522,7 +1523,8 @@ paths:
       summary: Imports the zip of an export, each of its files replacing the one of the data folder, the trophies added
       description: |
         The zip is checked whole first (as by `POST /data/import/inspect`); then each file is written over the one of the
-        data folder, through a temporary file renamed over it, in the order of the zip. The trophies of a mode are not
+        data folder, through a temporary file renamed over it, in the order of the zip. The logs of the overlay are not
+        written. The trophies of a mode are not
         replaced: those of the zip are added to those of the mode, one per start date, and trophies of the data folder
         that cannot be read stop the import before its first write. A dated collection of the zip follows the rules of
         `POST /collection/restore`: put back, not put back when a trophy has its start date, or replaced. When another
@@ -1616,9 +1618,9 @@ paths:
     get:
       operationId: getLogs
       tags: [logs]
-      summary: The last entries of the log files, oldest first, and every category of the logs
+      summary: The last entries of the log files of the application or of the overlay, oldest first, and every category of the logs
       description: |
-        An entry is a dated line of a log file and its further lines. The entries are read from the current log file,
+        The overlay is another process, which writes its own files. `source` chooses whose log files are read. An entry is a dated line of a log file and its further lines. The entries are read from the current log file,
         then from the rolled ones from the most recent, until `lines` entries pass the filters. A line that does not
         follow the format is a further line of the entry before it (left out at the start of a file); a missing or
         unreadable file has no entry. An empty parameter is absent.
@@ -1638,6 +1640,11 @@ paths:
           required: false
           description: 'the only category kept, exactly (`LogEntry.category`); an unknown one keeps no entry; absent: every category'
           schema: { type: string }
+        - name: source
+          in: query
+          required: false
+          description: 'whose logs are read: those of the application (`d2r-save-manager.log`) or those of the overlay (`d2r-overlay.log`, no entry when it never ran); any other value is refused (400 `BAD_REQUEST`)'
+          schema: { type: string, enum: [application, overlay], default: application }
       responses:
         '200':
           description: The last entries and the categories
@@ -1980,7 +1987,7 @@ components:
         gameModeLocked: { type: boolean, description: 'the mode chosen is locked: a change of gameKind or hardcore is refused until it is unlocked (false by default)' }
         maxFloatingCards: { type: integer, format: int32, minimum: 1, description: 'highest number of item cards shown at once (10 by default); set only in the file settings.json, never by this API' }
         overlayOpacity: { type: integer, format: int32, minimum: 10, maximum: 100, description: 'opacity of the surfaces of the overlay, in percent (50 by default)' }
-        overlayStartWithGame: { type: boolean, description: 'whether the overlay starts when the game starts (true by default); it stops when the game closes, whatever the value' }
+        overlayStartWithGame: { type: boolean, description: 'whether the overlay starts when the game starts (true by default); at the end of the game, the application asks it to stop, whatever the value' }
         overlayPlace: { type: string, enum: [left, centre, right], description: 'where the band and the panel of the overlay sit at the top of the screen (centre by default)' }
         overlayShortcut: { type: string, pattern: '^(Ctrl\+(Alt\+)?(Shift\+)?|Alt\+(Shift\+)?|Shift\+)(Space|Tab|[A-Z0-9]|F[1-9]|F1[0-2])$', description: 'keyboard shortcut that opens and folds the overlay (Ctrl+Space by default): at least one of Ctrl, Alt and Shift, in this order, then one key' }
         settingsVersion: { type: integer, format: int64, minimum: 1, description: 'version of the settings: 1 when the application starts, 1 more at each change of a value (an update that changes nothing keeps it); not saved' }
