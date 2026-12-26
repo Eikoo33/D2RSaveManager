@@ -35,9 +35,10 @@ Each new feature is developed on its own branch `feature/<short-name>`, created 
 The licence notice is generated from `backend/`:
 
 ```bash
-cargo.exe about generate --manifest-path crates/d2r-server/Cargo.toml --locked --fail about.hbs -o THIRD-PARTY-LICENSES.html
+cargo.exe about generate --manifest-path crates/d2r-overlay/Cargo.toml --locked --fail about.hbs -o THIRD-PARTY-LICENSES.html
 ```
 
+- It starts from `d2r-overlay`. This crate depends on `d2r-server`, so the notice covers both delivered executables.
 - `THIRD-PARTY-LICENSES.html` is a generated file, not versioned.
 - The accepted licences of `backend/about.toml` are exactly the `allow` list of `backend/deny.toml`.
 
@@ -591,7 +592,7 @@ To run one share locally: `cargo.exe xtask mutants --shard 0/40`, then `cargo.ex
    - A tag `X.Y.Z` must be on the patch branch `X.Y.x`.
 3. The `version` job refuses a tag without the release note `doc/versions/release-notes/<tag>.md` (new features and bug fixes), unless the release already exists.
 4. It reruns the full CI: `ci.yml` called as `workflow_call`, with `mutations: false`. No full mutation run until further notice.
-5. It builds the setup of the Rust binary on `windows-latest` with `installer/windows/build.sh`: Rust toolchain, `cargo-about` 0.9.3 through `taiki-e/install-action`, Node 22, Inno Setup.
+5. It builds the setup of the application and of its overlay on `windows-latest` with `installer/windows/build.sh`: Rust toolchain, `cargo-about` 0.9.3 through `taiki-e/install-action`, Node 22, Inno Setup.
 6. It publishes the GitHub release, whose note is the file `doc/versions/release-notes/<tag>.md`.
 
 The installer it builds: [windows-installer.md](../installation/windows-installer.md). How to test it by hand: [installer-manual-test.md](../procedures/installer-manual-test.md). The full procedure is in [release.md](release.md). `release.sh` runs its mechanical steps.
