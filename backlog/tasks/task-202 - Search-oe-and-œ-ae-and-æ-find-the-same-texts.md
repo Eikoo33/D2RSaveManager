@@ -4,7 +4,7 @@ title: 'Search: oe and œ, ae and æ find the same texts'
 status: In Progress
 assignee: []
 created_date: '2026-12-26T17:14:03Z'
-updated_date: '2026-12-26T17:34:53Z'
+updated_date: '2026-12-26T20:49:32Z'
 labels:
   - backend
 milestone: m-12
@@ -34,3 +34,12 @@ User's decision (2026-12-26): the search for 'oeil' does not find 'Œil' today, 
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| 2026-12-26 | Lists sorted by the server: a name with œ is sorted at oe, æ at ae | user |
+| 2026-12-26 | The character filter and Find by name treat the apostrophe and the space like the item search: l oeil finds the name | user |
+| 2026-12-26 | These two filters keep finding a typed word anywhere in the name, not only at the start of a word | user |
+| 2026-12-26 | Merge into main approved after these are applied and revalidated | user |
+<!-- SECTION:NOTES:END -->

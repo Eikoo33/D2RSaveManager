@@ -117,7 +117,7 @@ flowchart TD
   sheet --> header["header: portrait, name, badges and slot marks, two GoldLine, restore button, slot actions, HardcoreBanner, close button"]
   sheet --> lines["partial-read line, CarryConflicts, modification line"]
   sheet --> tabbar["div.subtabs: the tab bar"]
-  sheet --> bar["div.sheet-bar: MoveMenu and filter on the Overview, ExperienceBar on the Character tab, help sentence on the Skills tab, ViewSelector of the weapon set"]
+  sheet --> bar["div.sheet-bar: MoveMenu and filter on the Overview, ExperienceBar on the Character tab, help sentence on the Skills tab, ViewSelector of the weapon set. No ViewSelector for a mule nor for a save that could not be read"]
   sheet --> body["div.body: one column, or two with a side window; one under 800 px of sheet, 1000 px on the Skills tab"]
   body --> left["div.tabs-column"]
   body -- "Overview, Character, Mercenary" --> floating["div.item-cards: one floating ItemCardColumn per open card"]
@@ -125,7 +125,7 @@ flowchart TD
   left --> pickbar["MoveSelectionBar"]
   left --> panel["the tab shown, role tabpanel"]
   panel --> overview["SheetOverview: FreeSpacePanel of a mule, LayoutLegend, CharacterLayout"]
-  panel --> character["SheetCharacter: LegendRow, CharacterLayout part equipment, StatsPanel main with the combat table, StatsPanel resistances, AdvancedStats"]
+  panel --> character["SheetCharacter: LegendRow, CharacterLayout part equipment, StatsPanel main with the combat table, StatsPanel resistances, AdvancedStats. Only CharacterLayout for a save that could not be read"]
   panel --> mercenary["SheetMercenary: MercenaryCard, CharacterLayout part mercenary, StatsPanel main with the combat table, StatsPanel resistances, AdvancedStats"]
   panel --> skills["SkillTreesPanel: one SkillArrows per tree, one SkillLevel per level"]
   panel --> quests["QuestsPanel: ViewSelector, one block per act"]
@@ -300,8 +300,11 @@ Two readings can cross, and a reading can fail:
 
 **The choice of the weapon set** is a [`ViewSelector`](#viewselector-and-weaponsetsts) with `show-label`, at the right end of the bar. It is bound to `weaponSet`.
 
-- `hasWeaponSets` tells whether there is a choice. The second set must hold an item, a hidden quiver included (`hasSecondWeaponSet`). A mule has no choice, since its sheet shows no equipment.
-- Without a choice, `weaponSet` is 0: the tabs show the set I.
+- `offersWeaponSets` tells whether the tab shown offers the choice. The content of the second set does not matter. With an empty set II, the doll shows empty hands. The values are those with bare hands.
+- A mule has no choice, since its sheet shows no equipment. Its `weaponSet` is always 0: the tabs show the set I.
+- A save that could not be read has no choice either. Its character has no class (`classId` -1). The bar of its Skills tab holds the help sentence alone. Its Character tab has no bar.
+- A save read in part keeps the choice.
+- `chosenWeaponSet` keeps the set chosen. It goes back to 0 (the set I) whenever the character id changes. The chosen tab goes back to the Overview at the same time. A reload of the same character keeps the set chosen.
 - `WEAPON_SET_TABS` lists the tabs that offer the choice: Overview, Character, Skills.
 - The mercenary has a single set.
 
@@ -312,7 +315,7 @@ Each tab says in one line what a click does. The texts are in the interface lang
 | Tab | Key | Place |
 |---|---|---|
 | Overview | `detail.pick` | slot `help` of the `LegendRow` of `LayoutLegend` |
-| Character | `stats.help` | slot `help` of the `LegendRow` of `SheetCharacter` |
+| Character | `stats.help` | slot `help` of the `LegendRow` of `SheetCharacter`. Absent for a save that could not be read |
 | Mercenary | `stats.help` | `p.help-line` of `SheetMercenary`, under the card. Absent without statistics |
 | Skills | `skills.detail.pick` | `p.help-line` of the bar under the tabs |
 | Quests and Waypoints | `quests.help.quests` or `quests.help.waypoints`, by the view shown | `p.help-line` of `QuestsPanel`, beside the `ViewSelector` |
@@ -935,7 +938,7 @@ The layouts are drawn by `CharacterLayout`, in the Overview, Character and Merce
 - Panels have 18 to 34 px per cell on the sheet, 24 to 34 px in the Transfer tab. They wrap if the column is narrow.
 - The I / II toggle is a [`ViewSelector`](#viewselector-and-weaponsetsts) with the prop `compact`, in the `.swap` of the equipment title. It is rendered when both hold:
   - slot 11 or 12 of the doll holds an item, hidden items included (`hasSwap`, from `hasSecondWeaponSet` of `weaponSets.ts`);
-  - the parent does not pass `hideWeaponSets`. The sheet passes it, since its [bar under the tabs](#bar-under-the-tabs) offers the choice.
+  - the parent does not pass `hideWeaponSets`. The sheet passes it, since the choice is in its [bar under the tabs](#bar-under-the-tabs). The bar offers it even when set II is empty, but never for a mule nor for a save that could not be read.
 - The prop `filter` dims the items that do not match the text. `CharacterLayout` gives their ids to `ItemGrid` and `EquipmentDoll` (prop `dimmed`). The tile gets the class `dimmed`, with an opacity of 0.22. It can still be clicked. The hidden items are filtered too.
 - In `EquipmentDoll`, each item keeps its inventory size `invWidth × invHeight`, capped to that of the slot and centred (`tileSize`).
 - `CharacterLayout` takes the required `name` of the character.
@@ -1133,6 +1136,8 @@ Each wearer has its own tab (character sheet in tabs).
 
 - Beside the two others, `.stats-side` has no room for its two parts on one line. The two parts then stack. Below the two others, they stand side by side. The rows by width are in [ui-design-character-sheet.md, Character tab](ui-design-character-sheet.md#character-tab).
 - A mule has no doll.
+- A save that could not be read has no legend, no `.stats-main` and no `.stats-side`. Only the doll stays. Its character has no class (`classId` -1). The API gives zeros for its values.
+- A save read in part has a class. `SheetCharacter` draws its legend and its statistics, although `character.error` is set.
 - The level and the experience of the character are in the [bar under the tabs](#bar-under-the-tabs).
 
 #### Mercenary tab
@@ -1264,7 +1269,7 @@ The look is in [ui-design-character-sheet.md, Auras of the mercenary](ui-design-
 
 #### Columns
 
-The statistics are rendered once the sheet is read.
+The statistics are rendered once the sheet is read. The sheet shows none for a character whose save could not be read (see [Character tab](#character-tab)).
 
 - Each block is a framed `.stats-column.panel` with an `h4.panel-title`. See [Character tab](#character-tab) and [Mercenary tab](#mercenary-tab) for their places and widths.
 - The Statistics and Resistances blocks each hold a `StatsPanel`, with `only` set to their part.
@@ -1485,7 +1490,7 @@ The three props draw `table.stats.combat`, under the main table:
 - The cell of the Damage row is a `SourcedValue` with `colspan="2"`, `damage` and `enhanced="damage"`. Its detail names no item as a link.
 - The Damage row is not drawn when `damage` is empty.
 - When `damage` is null, the row shows a faint dash `—`. Its `title` is the text `stats.damage.twoWeapons`: "The damage with two weapons is not computed yet."
-- The API also gives a null damage for a save that could not be read. Such a character has no class (`classId` -1). `SheetCharacter` then passes an empty `damage`, so the row is not drawn.
+- The API also gives a null damage for a save that could not be read. `SheetCharacter` draws no statistics for it (see [Character tab](#character-tab)).
 - The damage range goes through `formatRange` (`i18n.ts`): `stats.damage.range` "{min}–{max}", or a single number when the minimum equals the maximum.
 - The Damage row has the classes `damage <kind>` of its largest elemental part:
   - the elements are fire, cold, lightning or poison, compared by `(min + max)`;
@@ -1667,7 +1672,7 @@ The gold of a character or of a shared stash, on one line. See [frontend.md, Gol
 `ViewSelector` is the choice among a few views. `weaponSets.ts` holds two functions:
 
 - `weaponSetOptions()` gives the two options of the weapon set, I and II;
-- `hasSecondWeaponSet(items)` tells whether the second set holds an item.
+- `hasSecondWeaponSet(items)` tells whether the second set holds an item. Only `CharacterLayout` uses it, for the toggle of the Transfer tab.
 
 See [frontend.md, View selector](frontend.md#view-selector-viewselector) and [frontend.md, Weapon set options](frontend.md#weapon-set-options-weaponsetsts).
 

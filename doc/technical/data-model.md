@@ -406,7 +406,7 @@ CharacterStats  { unusedStatPoints, unusedSkillPoints, base: StatValues, equippe
 The `damage` of a weapon set of a character is null in two cases:
 
 - The character can use the weapon of each of its two hands. The application does not compute these damages (Backlog task TASK-196). The interface shows a dash.
-- The save could not be read. The defenses and the attack ratings are then 0, without sources.
+- The save could not be read. The defenses and the attack ratings are then 0, without sources. The interface shows no statistics.
 
 ```ts
 MercenaryStats  { level, base: StatValues, equipped: StatValues, equippedSources: StatBreakdown,

@@ -98,7 +98,7 @@ The full, numbered list of requirements is in the [functional specification](fun
   | **Items** | the list of the items, grouped by location: equipment, mercenary, inventory, belt, cube, stash, corpse, golem |
 
 - **Bar of the Overview tab:** the list **Archive to…**, which moves the character to a folder (**Move to…** for an archived character), and a filter. The items that do not match the filter are dimmed.
-- **Weapon set:** a choice **I** / **II** at the right of the Overview, Character and Skills tabs. It shows only when the second set holds an item. The three tabs share it.
+- **Weapon set:** a choice **I** / **II** at the right of the Overview, Character and Skills tabs. The three tabs share it. You can choose set **II** even when it is empty. The sheet then shows the values of the character with bare hands. Each character opens on set **I**.
 - **Sheet of a mule:** it draws no equipment, and has no choice of weapon set. The equipment of a mule is only in the list of the **Items** tab.
 - **In-game layout:** the inventory (10 × 4) and the personal stash (10 × 10). The Horadric Cube is right below the inventory, when the character owns one and is not a mule. Each item is shown at its real size and position. A **Legend** line above the layout explains the marks of the items.
   - **Red background:** as in the game, it marks an item its wearer cannot use. The level, the strength or the dexterity of the wearer is too low, or the item is for another class. Such an item gives nothing to the statistics.
@@ -1141,7 +1141,7 @@ The application writes what it does to a log file: the scans, the backups, each 
 - **A list does not show.** Its file in the folder of its game mode, `favourites/<mode>/` (data folder), could not be read: it is left as it is and noted in the log, and its name stays taken. Fix or remove the file by hand. A file left directly in `favourites/` could not be read or moved to `rotw`: it is noted in the log once per start of the application, and moved as soon as it can be.
 - **A search finds nothing.** The search is made in the item language (⚙ Settings): search `"all resistances"` in English, `"toutes les résistances"` in French. **Reset filters** clears the filters left on.
 - **A save just written by the game does not show up.** While the game runs, the continuous scan picks it up within seconds; otherwise, ⟳ rereads the saves at once (see the **Scans** tab).
-- **A card says "⚠ partial read".** The save could not be read entirely: an item that cannot be read hides the rest of its list (for a character, also the lists after it: corpse, mercenary, golem; for a shared stash, only that tab). The items read are still shown, and the error is on the sheet and in the scan history.
+- **A card says "⚠ partial read".** The save could not be read entirely: an item that cannot be read hides the rest of its list (for a character, also the lists after it: corpse, mercenary, golem; for a shared stash, only that tab). The items read are still shown, and the error is on the sheet and in the scan history. When nothing could be read, the sheet shows no statistics, no legend of the colours and no **I** / **II** choice of weapon set.
 - **Windows warns at the first launch.** The executables and the installer are not signed: Windows SmartScreen shows a warning, "More info" then "Run anyway" goes on.
 - **A second launch opens a browser tab.** Only one instance runs per data folder: a second launch opens the interface of the running one.
 - **"The dated collection cannot be read. It can only be deleted."** The file `collection/<mode>-dated.json` of the data folder is damaged. The application never overwrites it. It records nothing in it. Delete the dated collection from the Collection tab: its file is set aside first. Then start a new one.
@@ -1155,6 +1155,7 @@ The application writes what it does to a log file: the scans, the backups, each 
   - When the only errors are damaged files or unknown formats, the older backups are still deleted, beyond the number kept. The last good copy of a character can then be deleted too. Copy it elsewhere before that.
   - With any other error, for example a locked file, no older backup is deleted.
   - Close the program that locks the file. If the file is damaged, restore the character from an earlier backup, or move the file out of the saves folder.
+- **"This view could not be loaded."** This message takes the place of a tab or of a character sheet. Most of the time, the application was updated while the page stayed open. Click **Reload the page**: the page comes back on the same tab. If the page no longer opens, the application is stopped: start it again.
 - **Another problem, or a question.** ⓘ **About** in the header, then **Report a problem or ask a question**: it opens the issues of the GitHub repository, where you can describe it.
 
 ## Known limitations

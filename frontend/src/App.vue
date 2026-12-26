@@ -6,17 +6,20 @@ import { scanNow, scans } from './scans'
 import { formatDate, formatNumber, lang, t, tCount } from './i18n'
 import { USER_GUIDE } from './links'
 import { newerRelease } from './updateCheck'
-import CharactersView from './components/CharactersView.vue'
-import ItemsView from './components/ItemsView.vue'
-import CollectionView from './components/CollectionView.vue'
-import BackupView from './components/BackupView.vue'
-import ScansView from './components/ScansView.vue'
-import TransferView from './components/TransferView.vue'
+import { onDemand } from './onDemand'
+import { views } from './views'
 import SettingsDialog from './components/SettingsDialog.vue'
 import AboutDialog from './components/AboutDialog.vue'
 import DialogHost from './components/DialogHost.vue'
 import UpdateBanner from './components/UpdateBanner.vue'
 import GameModePicker from './components/GameModePicker.vue'
+
+const CharactersView = onDemand(views.characters)
+const ItemsView = onDemand(views.items)
+const CollectionView = onDemand(views.collection)
+const TransferView = onDemand(views.transfer)
+const BackupView = onDemand(views.backup)
+const ScansView = onDemand(views.scans)
 
 type Tab = 'characters' | 'items' | 'collection' | 'transfer' | 'backup' | 'scans'
 /** tabs of the header, in their display order */
@@ -192,7 +195,9 @@ onUnmounted(() => clearTimeout(poll))
     <UpdateBanner />
 
     <div class="content">
-      <KeepAlive>
+      <!-- a view is kept alive once its file is loaded: `include` matches no name before. Left while its file loads, it
+           would otherwise be mounted behind the tab shown, and Collection would mark its finds as seen -->
+      <KeepAlive :include="/./">
         <CharactersView v-if="tab === 'characters'" />
         <ItemsView v-else-if="tab === 'items'" />
         <CollectionView v-else-if="tab === 'collection'" />

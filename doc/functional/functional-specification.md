@@ -258,7 +258,7 @@ The interface is a web application, served on the user's machine by the backend,
     | Tab | Sentence (en / fr) | Place |
     |---|---|---|
     | Overview | "Click an item to see its properties." / « Cliquez sur un objet pour voir ses propriétés. » | at the end of the legend |
-    | Character | "Click an underlined value to see where it comes from." / « Cliquez sur une valeur soulignée pour voir d'où elle vient. » | at the end of the legend |
+    | Character | "Click an underlined value to see where it comes from." / « Cliquez sur une valeur soulignée pour voir d'où elle vient. » | at the end of the legend. Not shown for a save that cannot be read |
     | Mercenary | the same as on the Character tab | under the card of the mercenary |
     | Skills | "Click a skill to see the detail of its level. Blue: raised by items. Dashed: from items only." / « Cliquez sur une compétence pour voir le détail de son niveau. Bleu : augmenté par les objets. Pointillés : donné seulement par les objets. » | above the trees |
     | Quests | "Click a quest to see what it gives. What is done is dimmed. What is left stands out." / « Cliquez sur une quête pour voir ce qu'elle donne. Ce qui est fait est estompé. Ce qui reste ressort. » | beside the choice of the view |
@@ -266,7 +266,12 @@ The interface is a web application, served on the user's machine by the backend,
     | Items | "Tick items to move them. Click a row to see the item and where it sits." / « Cochez des objets pour les déplacer. Cliquez sur une ligne pour voir l'objet et son emplacement. » | beside the filter |
 
     On the sheet of a backup, the sentence of the Items tab leaves out the ticks: nothing can be moved there.
-  - **Weapon set**: a choice I / II at the right end of this bar. The Overview, Character and Skills tabs share it. It is shown only when the second set holds an item. It is never shown for a mule.
+  - **Weapon set**: a choice I / II at the right end of this bar. The Overview, Character and Skills tabs share it.
+    - It is shown even when the second set is empty. With the empty set, the equipment doll shows empty hands. The values are then those with bare hands.
+    - It is never shown for a mule.
+    - It is not shown for a save that cannot be read. It is shown for a save read in part ([`EF-SCAN-03`](#ef-scan-03)).
+    - The sheet opens on set I. It goes back to set I when another character is opened.
+    - The sheet keeps the set chosen as long as it shows the same character. A change of tab or a new scan does not change it.
   - **Filter**: a text, shared by the Overview and the Items tab. An item matches when its name, its base or its properties hold every word of the text. Case and accents do not count. "œ" and "oe" are the same text, and so are "æ" and "ae". The apostrophes `’` and `'` are the same too ([business-rules.md](business-rules.md#ligatures-in-the-searched-text)).
 
     | Tab | Items that do not match |
@@ -400,6 +405,8 @@ The interface is a web application, served on the user's machine by the backend,
   - **Resistances**: one column each for Normal, Nightmare and Hell. Each cell gives the value with its items, then the base in parentheses. The header of the table says it: "with items (base)" / « avec objets (base) ». The maximum resistance is shown by each label.
   - **Advanced statistics**: one line of text per statistic. They have no base column. Every line comes from the items. A click on a line opens its detail by source.
   - **Weapon set**: the "with its items" column, the damage and the advanced statistics follow the weapon set chosen in the bar under the tabs ([`EF-PERS-05`](#ef-pers-05)). Switching the set switches the values.
+  - **Save that cannot be read**: the tab shows no statistics, no resistances and no advanced statistics. The values of the character are not known. The tab also hides the legend of the colours and its help sentence. The equipment doll stays, except for a mule. The sheet of a mule never draws the equipment, so this tab is then empty. The error stays at the top of the sheet.
+  - **Save read in part** ([`EF-SCAN-03`](#ef-scan-03)): the statistics are shown. They only count the items read.
   - **Unused points**: the items do not change them. Their number is written once, in gold above 0.
   - **Detail**: a value of the "with its items" column gives its detail by source ([`RG-PERS-05`](#rg-pers-05)).
   - **Colours**: a legend at the top of the tab explains them.
@@ -671,7 +678,7 @@ The interface is a web application, served on the user's machine by the backend,
   - **Difference with the game**: the game shows two lines of attack rating and two lines of damage. The application shows one of each.
   - **Bare hands**: a character without a weapon has the damage of its bare hands.
   - **Two weapons**: when the character holds a weapon in each hand and can use both, the line shows a dash instead of the damage. The tip of the dash says "The damage with two weapons is not computed yet." / « Les dégâts avec deux armes ne sont pas encore calculés. »
-  - **Save that cannot be read**: the sheet has no damage line. The values of the character are not known.
+  - **Save that cannot be read**: the sheet does not show these lines ([`EF-PERS-08`](#ef-pers-08)).
   - **To check in the game**:
 
     | Value | What is to check |
@@ -3508,6 +3515,11 @@ API errors are rendered in the interface language.
 - <a id="enf-07"></a>**ENF-07 Quality**: 100% line and branch coverage, and mutation tests on the backend: parsers, code that writes to disk, domain and use cases (see [testing.md](../development/testing.md)).
 
 - <a id="enf-08"></a>**ENF-08 Reference volume**: validated on 89 characters and 3,412 items, with no read error.
+
+- <a id="enf-09"></a>**ENF-09 Loading of the screens**: each tab and the character sheet are loaded the first time they are shown.
+  - **Long load**: "Loading…" / « Chargement… » shows in their place. A short load shows nothing.
+  - **Failure**: "This view could not be loaded." / « Cette vue n'a pas pu être chargée. » shows in their place. The button "Reload the page" / « Recharger la page » starts the page again on the same tab. This failure mostly happens when the application was updated while the page was open. It also happens when the application is stopped.
+  - **Link to a sheet or to the favourites**: it opens its target, even when the tab is not loaded yet.
 
 ## 7. Known limitations
 

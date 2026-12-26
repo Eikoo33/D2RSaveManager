@@ -695,6 +695,8 @@ const messages = {
   'buffer.removed': 'Removed from the buffer: {name}. {message}',
   'buffer.unverified': 'Not checked: {name} ({file} cannot be read), kept in the buffer.',
   'loading': 'Loading…',
+  'view.failed': 'This view could not be loaded.',
+  'view.reload': 'Reload the page',
   'chars.noMatch': 'No character matches.',
   'chars.spaceLabel': 'Free space',
   'chars.spaceAny': 'any',
@@ -918,7 +920,6 @@ const messages = {
   'group.other': 'Other',
 
   // statistics of a wearer (character sheet)
-  'stats.title': 'Statistics',
   'stats.main': 'Statistics',
   'stats.resistances': 'Resistances',
   'stats.advanced': 'Advanced statistics',

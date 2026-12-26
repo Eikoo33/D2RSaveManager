@@ -243,6 +243,10 @@ frontend/src/
   store.ts          global state: status, offline, revision, toasts, navigate/openOwner, openFavourites(item?, list?) (opens
                     Transfer › Favourites on the lists of an item, and on the list named. ItemFavourites gives the item,
                     ItemFavouriteLists gives the item and the list), muleRegex()/isMule()
+  views.ts          views: the file of each view loaded on demand, as an import(). These views are the six tabs and the
+                    character sheet
+  onDemand.ts       onDemand(): component of a view loaded on demand. It shows "Loading…" after 200 ms, and an error when
+                    the load fails. Used by App and CharactersView (see frontend.md, Views loaded on demand)
   i18n.ts           LANGUAGES (single list of the languages, Lang type), t(), tCount(), tItem(), tItemCount(),
                     formatNumber, formatDate, formatDay (a calendar day YYYY-MM-DD), formatDayOf and
                     formatTime (local day and time of an instant)…
@@ -313,7 +317,8 @@ frontend/src/
   rereadItem.ts     rereadItem(): finds an item again in a new read of its owner. It looks for the game identifier of
                     the item, otherwise for its place and its content. Used by sheetCards.ts and MoveView after a scan
   weaponSets.ts     weaponSetOptions(): the two views (I, II) of the choice of the weapon set, for ViewSelector.
-                    hasSecondWeaponSet(): the second set holds an item. Shared by CharacterLayout and CharacterDetail
+                    hasSecondWeaponSet(): the second set holds an item. Used by CharacterLayout only,
+                    for the Transfer tab. CharacterLayout and CharacterDetail share weaponSetOptions()
   updateCheck.ts    new version (EF-ETAT-04): comparison of versions, latest release read from the GitHub API (null on any
                     error, never for a beta), version ignored kept in localStorage (d2r.dismissedVersion).
                     checkForUpdate() keeps the result for the page. newerRelease and versionState read it. Shared by
@@ -884,7 +889,7 @@ A skill of `class`:
 
 `dexterity` is the dexterity with the items. `base_dexterity` is the one without them.
 
-Both give a `Defense`. `MercenaryDefense` is another name of the same type. `Defense` holds:
+Both give a `Defense`:
 
 - `base`: the defense without the items. It is a quarter of the dexterity. A mercenary adds the defense of `hireling.txt` at its level;
 - `with_items`;
@@ -2221,6 +2226,8 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Windows and banners | `DataImportDialog` | window "Import data", on PopWindow, inside the Settings window. It shows what the chosen zip holds and what it replaces. It imports the zip after an explicit confirmation |
 | Windows and banners | `AboutDialog` | About, on PopWindow: the version and its state, the links to the guide, the licences and the repository |
 | Windows and banners | `DialogHost` | window of a question, on PopWindow. It shows the confirm / alert / prompt dialogs of dialogs.ts |
+| Shared controls | `ViewLoading` | "Loading…", in place of a view whose file loads |
+| Shared controls | `ViewFailed` | error in place of a view whose file could not be loaded. Its button reloads the page |
 | Shared controls | `ViewSelector` | choice among a few views, as joined buttons with their counts. It serves the choice of the saves in the Items tab, the filter of the collection wall, the period of the pace of the finds, the weapon set, and the quests or the waypoints of a character |
 | Shared controls | `LegendRow` | row of samples that starts with the word "Legend". Shared by CollectionWall, LayoutLegend and SheetCharacter |
 | Shared controls | `SlottedText` | a text of the dictionaries with elements inside it, such as a link. Used by SettingsDialog, LogPanel, DataPanel and ImportRule |
