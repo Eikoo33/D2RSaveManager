@@ -60,8 +60,14 @@ describe('Data tab', () => {
       'the collections, with the dated collections and the trophies',
       'the favourite lists',
       'the histories of the scans and backups',
+      'the log of the overlay',
     ])
-    expect(items(w, '.left-out')).toEqual(['the move buffer', 'the versions set aside', 'the logs', 'the saves'])
+    expect(items(w, '.left-out')).toEqual([
+      'the move buffer',
+      'the versions set aside',
+      'the log of the application',
+      'the saves',
+    ])
     store.status!.language = 'fr'
     const fr = mount(DataPanel)
     expect(fr.findAll('.export h5').map((title) => title.text())).toEqual([
@@ -73,11 +79,12 @@ describe('Data tab', () => {
       'les collections, avec les collections datées et les trophées',
       'les listes de favoris',
       'les historiques des scans et des backups',
+      "le journal de l'overlay",
     ])
     expect(items(fr, '.left-out')).toEqual([
       'le tampon de déplacement',
       'les versions mises de côté',
-      'les journaux',
+      "le journal de l'application",
       'les sauvegardes du jeu',
     ])
   })

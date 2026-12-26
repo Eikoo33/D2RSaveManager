@@ -179,21 +179,22 @@ describe('variables of the colours shared by the components', () => {
 
 describe('fixes of the local styles', () => {
   it('keeps the header of the log on the background of its window', () => {
-    expect(rule('LogPanel', 'th')).toContain('background: var(--panel);')
+    expect(rule('LogList', 'th')).toContain('background: var(--panel);')
   })
 
   it('fills the height of its tab with the log, whose list is the only part that scrolls', () => {
     expect(rule('SettingsDialog', '.fills')).toContain('flex: 1 0 0;')
     expect(sources.SettingsDialog).toContain(`role="tabpanel" :class="{ fills: tab === 'log' }"`)
     expect(rule('LogPanel', '.log-panel')).toContain('flex: 1 1 0;')
-    expect(rule('LogPanel', '.table-wrap')).toContain('flex: 1 1 0;')
-    expect(rule('LogPanel', '.table-wrap')).toContain('overflow: auto;')
-    expect(rule('LogPanel', '.table-wrap')).not.toContain('max-height')
+    expect(rule('LogList', '.log-list')).toContain('flex: 1 1 0;')
+    expect(rule('LogList', '.table-wrap')).toContain('flex: 1 1 0;')
+    expect(rule('LogList', '.table-wrap')).toContain('overflow: auto;')
+    expect(rule('LogList', '.table-wrap')).not.toContain('max-height')
   })
 
   it('gives the row of an error and of a warning a coloured edge', () => {
-    expect(rule('LogPanel', '.error > td:first-child')).toContain('box-shadow: inset 3px 0 0 var(--game-red);')
-    expect(rule('LogPanel', '.warn > td:first-child')).toContain('box-shadow: inset 3px 0 0 var(--warn);')
+    expect(rule('LogList', '.error > td:first-child')).toContain('box-shadow: inset 3px 0 0 var(--game-red);')
+    expect(rule('LogList', '.warn > td:first-child')).toContain('box-shadow: inset 3px 0 0 var(--warn);')
   })
 
   it('derives the border of a tinted badge from its text, whatever the form of the colour', () => {

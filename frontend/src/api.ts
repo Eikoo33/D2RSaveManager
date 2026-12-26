@@ -124,8 +124,14 @@ export interface LogView {
 /** most events of the log that one request gives, the limit of the route */
 export const MAX_LOG_LINES = 1000
 
-/** filters of the log, each one optional: minimum level, category, number of events (200 by default) */
+/** the two logs, each one written by its own process: the application, and the overlay above the game */
+export const LOG_SOURCES = ['application', 'overlay'] as const
+export type LogSource = (typeof LOG_SOURCES)[number]
+
+/** filters of the log, each one optional: log read, minimum level, category, number of events (200 by default) */
 export interface LogFilter {
+  /** the log of the application by default */
+  source?: LogSource
   level?: LogLevel
   category?: string
   /** from 1 to `MAX_LOG_LINES` */
@@ -1589,7 +1595,7 @@ export const api = {
   /** empties the buffer; the items stay in their saves */
   clearBuffer: () => request<BufferView>('DELETE', '/api/buffer'),
 
-  /** last lines of the log, filtered by minimum level and by category when they are given */
+  /** last lines of a log, that of the application unless `source` says otherwise, with the filters given */
   logs: (filter: LogFilter = {}) => {
     const qs = Object.entries(filter)
       .filter(([, v]) => v)

@@ -337,3 +337,143 @@ describe('level written at present', () => {
     expect(levelOptions(w).map((o) => o.text())[3]).toBe('Débogage et plus graves (non écrit actuellement)')
   })
 })
+
+describe('sub-tabs, one per log', () => {
+  /** log of the overlay: the categories are those of every log, whatever the source */
+  const OVERLAY: LogView = {
+    entries: [
+      { time: '2026-12-26 20:15:00.000', level: 'WARN', category: 'overlay', message: 'Page refused', details: [] },
+    ],
+    categories: VIEW.categories,
+  }
+  const tabs = (w: Wrapper) => w.findAll('.subtabs [role="tab"]')
+  const show = async (w: Wrapper, name: string) => {
+    await tabs(w).find((b) => b.text() === name)!.trigger('click')
+    await flushPromises()
+  }
+  /** opens the panel, then the sub-tab of the overlay */
+  const openOverlay = async () => {
+    vi.mocked(api.logs).mockImplementation(async ({ source } = {}) => (source === 'overlay' ? OVERLAY : VIEW))
+    const w = await open()
+    await show(w, 'Overlay')
+    return w
+  }
+
+  it('opens on the log of the application, beside the one of the overlay', async () => {
+    const w = await open()
+    expect(tabs(w).map((b) => [b.text(), b.attributes('aria-selected')])).toEqual([
+      ['Application', 'true'],
+      ['Overlay', 'false'],
+    ])
+    expect(w.get('.subtabs').attributes('role')).toBe('tablist')
+    expect(w.get('[role="tabpanel"]').find('table').exists()).toBe(true)
+  })
+
+  it('reads the log of the overlay on its sub-tab, from the level it always writes, without a category', async () => {
+    const w = await openOverlay()
+    expect(tabs(w).map((b) => b.attributes('aria-selected'))).toEqual(['false', 'true'])
+    expect(api.logs).toHaveBeenCalledTimes(2)
+    expect(api.logs).toHaveBeenLastCalledWith({ source: 'overlay', level: 'info', lines: 200 })
+    expect(rows(w).map((r) => r.at(-1))).toEqual(['Page refused'])
+  })
+
+  it('offers on the overlay the same filter by level, without a category, a level written nor a mark', async () => {
+    config.settings = written('error')
+    const w = await openOverlay()
+    expect(w.findAll('.field-label').map((s) => s.text())).toEqual(['Minimum level'])
+    expect((selects(w)[0].element as HTMLSelectElement).value).toBe('info')
+    expect(levelOptions(w).map((o) => o.text())).toEqual([
+      'Error only',
+      'Warning and more serious',
+      'Information and more serious',
+      'Debug and more serious',
+    ])
+    expect(summary(w)).toEqual(['1 event.', '0 errors 1 warning'])
+    await selects(w)[0].setValue('error')
+    await flushPromises()
+    expect(api.logs).toHaveBeenLastCalledWith({ source: 'overlay', level: 'error', lines: 200 })
+  })
+
+  it('has no column of the category on the overlay, the message staying above its further lines', async () => {
+    const [entry] = OVERLAY.entries
+    const w = await openOverlay()
+    vi.mocked(api.logs).mockResolvedValue({ ...OVERLAY, entries: [{ ...entry, details: ['taken'] }] })
+    await buttonNamed(w, 'Refresh').trigger('click')
+    await flushPromises()
+    expect(w.findAll('thead th').map((c) => c.text())).toEqual(['Time', 'Level', 'Message'])
+    expect(rows(w)).toEqual([['20:15:00.000', 'Warning', 'Page refused Details (1)']])
+    expect(w.get('tr.day td').attributes('colspan')).toBe('3')
+    await w.get('tr.entry button').trigger('click')
+    expect(w.findAll('tr.details td').map((c) => [c.attributes('colspan'), c.text()])).toEqual([
+      ['2', ''],
+      [undefined, 'taken'],
+    ])
+  })
+
+  it('says that the overlay has written nothing yet, not when the filter may hide what it wrote', async () => {
+    vi.mocked(api.logs).mockResolvedValue({ entries: [], categories: VIEW.categories })
+    const w = await open()
+    expect(w.get('.empty').text()).toBe('No lines')
+    await show(w, 'Overlay')
+    const empty = 'The overlay has not written any event yet.'
+    expect(w.get('.empty').text()).toBe(empty)
+    expect(summary(w)).toEqual([])
+    for (const [level, text] of [['warn', 'No lines'], ['error', 'No lines'], ['debug', empty]]) {
+      await selects(w)[0].setValue(level)
+      await flushPromises()
+      expect(w.get('.empty').text()).toBe(text)
+    }
+  })
+
+  it('keeps the filters of each sub-tab while the tab stays open, and reads its log each time it opens', async () => {
+    const w = await openOverlay()
+    await selects(w)[0].setValue('error')
+    await show(w, 'Application')
+    expect(api.logs).toHaveBeenLastCalledWith({ level: 'debug', category: '', lines: 200 })
+    await selects(w)[0].setValue('warn')
+    await selects(w)[1].setValue('git')
+    vi.mocked(api.logs).mockClear()
+    await show(w, 'Overlay')
+    await show(w, 'Application')
+    expect(vi.mocked(api.logs).mock.calls).toEqual([
+      [{ source: 'overlay', level: 'error', lines: 200 }],
+      [{ level: 'warn', category: 'git', lines: 200 }],
+    ])
+    expect(selects(w).map((s) => (s.element as HTMLSelectElement).value)).toEqual(['warn', 'git'])
+  })
+
+  it('never shows under one sub-tab the answer of the other one, even late', async () => {
+    let answer = (_: LogView) => {}
+    vi.mocked(api.logs).mockImplementation(({ source } = {}) =>
+      source === 'overlay' ? Promise.resolve(OVERLAY) : new Promise((resolve) => (answer = resolve)),
+    )
+    const w = await open()
+    await show(w, 'Overlay')
+    answer(VIEW)
+    await flushPromises()
+    expect(rows(w).map((r) => r.at(-1))).toEqual(['Page refused'])
+  })
+
+  it('reads the log of the overlay again with Refresh, and 200 more events at a request', async () => {
+    const w = await openOverlay()
+    await buttonNamed(w, 'Refresh').trigger('click')
+    await flushPromises()
+    expect(api.logs).toHaveBeenCalledTimes(3)
+    expect(api.logs).toHaveBeenLastCalledWith({ source: 'overlay', level: 'info', lines: 200 })
+    vi.mocked(api.logs).mockImplementation(async ({ lines } = {}) => many(lines!))
+    await buttonNamed(w, 'Refresh').trigger('click')
+    await flushPromises()
+    await w.get('button.more').trigger('click')
+    await flushPromises()
+    expect(api.logs).toHaveBeenLastCalledWith({ source: 'overlay', level: 'info', lines: 400 })
+  })
+
+  it('shows its texts in French', async () => {
+    store.status = { language: 'fr' } as Status
+    vi.mocked(api.logs).mockResolvedValue({ entries: [], categories: [] })
+    const w = await open()
+    expect(tabs(w).map((b) => b.text())).toEqual(['Application', 'Overlay'])
+    await show(w, 'Overlay')
+    expect(w.get('.empty').text()).toBe("L'overlay n'a encore écrit aucun événement.")
+  })
+})

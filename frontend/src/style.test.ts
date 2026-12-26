@@ -709,6 +709,7 @@ describe('tabs of the header and sub-tabs', () => {
     expect(tabBars).toEqual([
       './App.vue',
       './components/CharacterDetail.vue',
+      './components/LogPanel.vue',
       './components/SettingsDialog.vue',
       './components/StashDetail.vue',
       './components/StashTabs.vue',

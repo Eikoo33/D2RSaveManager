@@ -1203,7 +1203,7 @@ A tab is a button too, with its own look (below). The rule of the text buttons l
 
 ### Tabs and sub-tabs
 
-A tab is a `button` with `role="tab"`. One shared rule of `style.css` draws every tab of the application: the six tabs of the header and the three sub-tab bars.
+A tab is a `button` with `role="tab"`. One shared rule of `style.css` draws every tab of the application: the six tabs of the header and the tabs of every sub-tab bar.
 
 | State | Look |
 |---|---|
@@ -1216,9 +1216,11 @@ The gem and the line rely on `aria-selected`: a test checks that every tab bar s
 **Sub-tab bars** carry the class `.subtabs`. The tabs are in a row that wraps, on a divider as wide as their content. The divider is a strip of worn gold between two dark lines, 4 px high ([Textures](#textures)). The gold line and the gem of the open tab lie on it. None styles its tabs locally. The bars are those of:
 
 - the Transfer tab;
-- a shared stash in the Transfer tab;
+- a shared stash shown on a side of the Transfer tab;
 - the Settings window;
-- the character sheet.
+- the Log tab of the Settings window;
+- the character sheet;
+- the sheet of a shared stash, in the Characters tab.
 
 A bar changes the look of its tabs with variables only:
 
@@ -1921,7 +1923,9 @@ A boxed note closes the right column. It says that the scan settings are in the 
 
 When the user unticks "Dated collections", Save first asks a confirmation. Its confirm button is "Turn off" (`primary`). The confirmation says what is kept, and what never counts while the setting is off.
 
-**Log tab**, top → bottom:
+**Log tab.** It has two sub-tabs, Application and Overlay. Application is open first. They are a sub-tab bar (`.subtabs`, section 5), at the top of the tab. The bar stays in view while the table of the events scrolls. In a very low window, the whole tab scrolls, and the bar scrolls with it. Each sub-tab shows one log.
+
+A sub-tab, top → bottom:
 
 1. the line of the filters:
    - the filter by lowest level, the filter by category, then the text button "Refresh";
@@ -1933,9 +1937,14 @@ When the user unticks "Dated collections", Save first asks a confirmation. Its c
 3. the table of the events, in a zone boxed by a `--border` line. The zone takes the height left. Only the zone scrolls. In a very low window, the tab scrolls too. The header of the table is sticky;
 4. after the oldest event, "Show more events", centred. It shows while the log may hold others. It disappears at 1000 events, the limit.
 
+The Overlay sub-tab has the same look. It leaves out what would be false or useless there:
+
+- It has no filter by category, and no column of the category in the table. Every event of the overlay has the same category.
+- It has no level written at present, and no mark on the entries of the filter. The setting of the log level does not concern the overlay.
+
 The filter by level of the Log tab is a minimum, and says so:
 
-- It opens on the level written at present. While this level is not known yet, it opens on Debug.
+- It opens on the level written at present. While this level is not known yet, it opens on Debug. On the Overlay sub-tab, it opens on Information.
 - Each entry names what it shows ("Warning and more serious", "Error only"). An entry never names a single level: it would read as an exact filter.
 - An entry below the level written is marked "(not written at present)". It stays selectable. Nothing new is written at that level, but the file may hold older lines.
 

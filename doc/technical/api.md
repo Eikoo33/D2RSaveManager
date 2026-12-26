@@ -178,7 +178,7 @@ The `page` and `size` of the paginated routes (`GET /items`, `GET /scans`, `GET 
 | POST | `/collection/restore` | `{ day, dated? }` → `CollectionRestored`: replaces the collection of the mode shown by the one kept in a dated backup, and brings back its dated collection and its trophies |
 | GET | `/data/export` | the zip of the data of the data folder, as a file to download, see [Export of the data](#export-of-the-data) |
 | POST | `/data/import/inspect` | the zip of an export (`application/zip`) → `DataImportInspection`: what it holds, compared with the data folder; nothing is written, see [Import of the data](#import-of-the-data) |
-| POST | `/data/import?dated=` | the zip of an export (`application/zip`) → `DataImportResult`: its files written over those of the data folder, then read again. `dated` (`keep` or `replace`) chooses between two dated collections |
+| POST | `/data/import?dated=` | the zip of an export (`application/zip`) → `DataImportResult`: its files written over those of the data folder, then read again. The logs of the overlay are not written. `dated` (`keep` or `replace`) chooses between two dated collections |
 | GET | `/logs?lines=&level=&category=&source=` | `RecentLogs`: the last events of the logs of the application or of the overlay, see [Logs](#logs) |
 | POST | `/logs/open-folder` | opens the logs folder in the Explorer, response **204** without a body, see [Logs](#logs) |
 | GET | `/items/export?format=` | export of the whole inventory as a file to download, see below. `format` is required: `csv`, `json` or `xlsx` |
@@ -972,6 +972,7 @@ A mode whose trophies end no dated collection has an entry in `trophies` and non
 
 1. The import is refused at once while another import runs. It is then refused while one of these runs: a backup of the saves, the deletion of a backup, or a restore of the collection.
 2. Each file is written over the one of the data folder, in the order of the zip, through a temporary file renamed over it. The first failure stops the import.
+   - The logs of the overlay are never written.
    - The trophies of a mode are not replaced: those of the zip are added to those of the mode, one per start date.
    - The trophies of the mode are read before anything is written. When they cannot be read, the import stops before its first write.
    - Each dated collection of the zip follows the rules of the restore of a backup of the collection (see [Collection](#collection)). When another dated collection is in progress and no choice is sent, the import is refused before any write (409 [`DATED_COLLECTION_CHOICE_REQUIRED`](#dated-collection-choice-required)). A dated collection put back is written. A dated collection kept or already a trophy is not written.

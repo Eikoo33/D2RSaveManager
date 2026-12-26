@@ -12,8 +12,8 @@ import SlottedText from './SlottedText.vue'
 // shows what it holds and what it replaces, and imports it on confirmation only.
 
 /** what the export holds, and what it leaves out */
-const HELD = ['settings', 'collections', 'favourites', 'histories'] as const
-const LEFT_OUT = ['buffer', 'setAside', 'logs', 'saves'] as const
+const HELD = ['settings', 'collections', 'favourites', 'histories', 'overlayLog'] as const
+const LEFT_OUT = ['buffer', 'setAside', 'applicationLog', 'saves'] as const
 
 /** download link of the export, followed by the button of the tab: the backend names the file */
 const download = ref<HTMLAnchorElement | null>(null)
