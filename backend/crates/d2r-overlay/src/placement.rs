@@ -1,4 +1,4 @@
-//! The place of the windows of the overlay on the main screen.
+//! The place of the windows of the overlay on their screen.
 
 /// Width and height of the band.
 const BAND: (f64, f64) = (148.0, 26.0);
@@ -15,7 +15,7 @@ const CARD_TOP: f64 = 60.0;
 /// Distance between the corners of two cards that share a column.
 const CASCADE: f64 = 32.0;
 
-/// The main screen, whose top left corner is the origin of the places.
+/// The screen of the overlay, whose top left corner is the origin of the places.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Screen {
     /// Width in physical pixels.
@@ -76,10 +76,13 @@ pub struct Places {
     pub screen_width: f64,
     /// Height of the screen.
     pub screen_height: f64,
+    /// Where the top left corner of the screen is on the desktop, in physical pixels: it tells a
+    /// screen from the others.
+    pub corner: (i32, i32),
 }
 
 impl Places {
-    /// The places on `screen`.
+    /// The places on `screen`, at the corner of the desktop.
     pub fn on(screen: Screen) -> Places {
         let screen_width = f64::from(screen.width) / screen.scale_factor;
         let screen_height = f64::from(screen.height) / screen.scale_factor;
@@ -115,6 +118,7 @@ impl Places {
             },
             screen_width,
             screen_height,
+            corner: (0, 0),
         }
     }
 
@@ -207,6 +211,7 @@ mod tests {
                 card: place(1296.0, 60.0, 304.0, 728.0),
                 screen_width: 1920.0,
                 screen_height: 1080.0,
+                corner: (0, 0),
             }
         );
     }
@@ -222,6 +227,7 @@ mod tests {
                 card: place(1616.0, 60.0, 304.0, 728.0),
                 screen_width: 2560.0,
                 screen_height: 1440.0,
+                corner: (0, 0),
             }
         );
     }

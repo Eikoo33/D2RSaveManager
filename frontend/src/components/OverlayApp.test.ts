@@ -24,6 +24,8 @@ function serve(settings: Partial<Settings>, settingsVersion: number, status: Par
   vi.spyOn(api, 'settings').mockResolvedValue({
     overlayOpacity: 50,
     overlayStartWithGame: true,
+    overlayPlace: 'centre',
+    overlayShortcut: 'Ctrl+Space',
     ...settings,
     settingsVersion,
   } as Settings)
