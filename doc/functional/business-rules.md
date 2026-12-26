@@ -561,7 +561,7 @@ Names and case:
 - names are unique **regardless of case** (Unicode lower case);
 - the names of the list files that cannot be read count too: such a file is never overwritten;
 - a rename may change the case only;
-- lists are sorted by name regardless of case, a [ligature](#ligatures-in-the-sorted-names) as its two letters;
+- lists are sorted by name regardless of case. The sort reads a [ligature](#ligatures-in-the-sorted-names) as its two letters;
 - every action finds a list regardless of case (`Runes`, `runes`).
 
 ### Deleting a list, removing an entry
@@ -1254,7 +1254,9 @@ The rule holds for every search. The searches differ in how they read the text t
 The filter of the characters and "Find by name" read the text in two steps:
 
 1. The spaces cut the text into parts.
-2. Every character that is neither a letter nor a digit cuts a part into words. An apostrophe is such a character. The words of a part must follow each other in the name.
+2. Every character that is neither a letter nor a digit cuts a part into words. An apostrophe is such a character.
+
+The words of one part must follow each other in the name.
 
 | Text typed | What the two filters do |
 |---|---|
@@ -1279,9 +1281,9 @@ The sorted lists read the ligatures in the same way: see [Ligatures in the sorte
 
 ([`EF-RECH-02`](functional-specification.md#ef-rech-02), [`EF-FAV-02`](functional-specification.md#ef-fav-02))
 
-A list sorted by name reads a ligature as its two letters, as a French dictionary does: `œ` as `oe`, `æ` as `ae`. The capital ligatures follow the same rule. The rule is a choice of the application.
+A list sorted by name reads a ligature as its two letters: `œ` as `oe`, `æ` as `ae`. A French dictionary does the same. The capital ligatures follow the same rule. The rule is a choice of the application.
 
-Example: "Maître de la bête", "Œil de l’aigle", "Paix de la nature". "Œil" is among the names in "O", not after "Z".
+Example: "Maître de la bête", "Œil de l’aigle" and "Paix de la nature" are sorted in this order. "Œil" is among the names in "O", not after "Z".
 
 A ligature inside a name follows the rule too: "Cœur de serval" comes before "Corbeau".
 

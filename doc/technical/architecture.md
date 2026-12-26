@@ -2245,7 +2245,8 @@ flowchart LR
 ```
 
 1. **Walk.** `scan::snapshot::scan_saves` walks the saves folder through the `SaveStore` port.
-   - It reads the root, then its direct subfolders that are archive folders, sorted by lower-case name (code-point order, [a ligature as its two letters](../functional/business-rules.md#ligatures-in-the-sorted-names)).
+   - It reads the root, then its direct subfolders that are archive folders.
+   - It sorts these subfolders by lower-case name, in code-point order. The sort reads [a ligature as its two letters](../functional/business-rules.md#ligatures-in-the-sorted-names).
    - An archive folder (`save_files::is_archive_folder`) is a folder, not hidden, not named like a save file (`d2r_core::save_files::may_be_archive_folder`).
    - Only the `.d2s` and `.d2i` are read.
 2. **Read through the cache** ([`EF-SCAN-06`](../functional/functional-specification.md#ef-scan-06)). Each save goes through `scan::cached_read`.

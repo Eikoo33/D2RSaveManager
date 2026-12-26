@@ -194,7 +194,8 @@ The interface is a web application, served on the user's machine by the backend,
   - "œ" and "oe" are the same text, and so are "æ" and "ae" ([business-rules.md](business-rules.md#ligatures-in-the-searched-text)).
   - The spaces cut the text into parts. The name must hold every part, in any order.
   - A part is found anywhere in the name, even in the middle of a word.
-  - The apostrophes `’` and `'` are the same. An apostrophe, a hyphen or an underscore in the name can also be typed as a space. So `l'oeil` and `l oeil` both find "L’Œil".
+  - The apostrophes `’` and `'` are the same.
+  - An apostrophe, a hyphen or an underscore in the name can also be typed as a space. So `l'oeil` and `l oeil` both find "L’Œil".
   - An apostrophe cannot be left out: `loeil` does not find "L’Œil".
 
   The values of "Free space" and "Sort" are never cut. Beside an open sheet, these two controls stand side by side on one line.

@@ -4065,7 +4065,7 @@ A function needed by several components lives in one module of `src/`, never cop
 
 `nameFilter(text)` gives a function. This function tells whether a name holds the text. It works in these steps:
 
-1. It cuts the text into parts, at the spaces. No-break spaces count.
+1. It cuts the text into parts, at the spaces. A no-break space counts as a space.
 2. It turns each part, and the name, into words of letters and digits separated by one space. `l'oeil` becomes `l oeil`.
 3. It looks for each part anywhere in the name. The words of one part must follow each other. The parts can be in any order.
 
@@ -4075,9 +4075,9 @@ The item search of the backend cuts the text in the same way (`word_list` and `p
 
 | Text typed | Item search | `nameFilter` |
 |---|---|---|
-| `quin` | finds a part at the start of a word only. It does not find "Harlequin" | finds a part inside a word too. It finds "Harlequin" |
-| `-` before a word | leaves out what holds the word | the `-` is ignored |
-| double quotes, or `\|` between words | a phrase, or a choice between words | these signs only separate words |
+| `quin` | looks at the start of a word only. It does not find "Harlequin" | looks inside a word too. It finds "Harlequin" |
+| `-` before a word | leaves out what holds the word | ignores the `-` |
+| double quotes, or `\|` between words | looks for a phrase, or for one of the words | reads these signs as separators of words only |
 
 `itemFilter(text)` gives a function. This function tells whether an item matches the text:
 

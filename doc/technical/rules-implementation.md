@@ -764,16 +764,16 @@ Both sides of the search go through `word_list`:
 
 The filters of the front end go through `normalizeSearchText` of `frontend/src/searchText.ts`. It makes the replacements of `normalize`, and writes the ligatures as two letters. It does not cut the text into words. No sort uses it.
 
-`nameFilter`, in the same file, cuts the text into words. It serves the filter of the characters and "Find by name". It cuts the text at the spaces, then each part at every character that is neither a letter nor a digit. It looks for each part anywhere in the name. The steps and the callers of both functions are in [frontend.md](frontend.md#shared-helpers).
+`nameFilter`, in the same file, serves the filter of the characters and "Find by name". It first cuts the text into parts, at the spaces. It then cuts each part into words, at every character that is neither a letter nor a digit. It looks for each part anywhere in the name. The steps and the callers of both functions are in [frontend.md](frontend.md#shared-helpers).
 
 ### Ligatures in the sorted names
 
 Two functions of `d2r-core` `search` give the place of a name:
 
 - `spell_ligatures(s)` writes each ligature as its two letters and changes nothing else. A capital ligature gives a capital, then a small letter: `Œ` gives `Oe`, `Æ` gives `Ae`. The search uses it too, through `word_list`.
-- `sort_text(name)` is `normalize`, then `spell_ligatures`. Accents and capitals do not matter in its order.
+- `sort_text(name)` calls `normalize`, then `spell_ligatures`. So the order ignores accents and capitals.
 
-A list that compares its names in another way keeps this way. It only adds `spell_ligatures`:
+Some lists do not use `sort_text`. They compare the names as they are written, or in lower case. They only add `spell_ligatures`. The table gives the text that each list compares:
 
 | List | Compared text | Function | File in `d2r-app` |
 |---|---|---|---|
