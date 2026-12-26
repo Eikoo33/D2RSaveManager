@@ -81,7 +81,7 @@ The state `card` shows the search with the card of an item. It is the best start
 
 ## Limits of the overlay
 
-- The overlay reads nothing from the game: no process, no memory, no window, no network.
+- The overlay reads nothing inside the game: no memory, no content of its window, no network. It only asks Windows [which window is the one of the game](../overlay-study.md#questions-to-windows).
 - It shows the data of the save files, through the backend. This data is as old as the last save of the game.
 - It never moves an item while the game runs.
 

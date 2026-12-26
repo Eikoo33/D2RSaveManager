@@ -615,7 +615,13 @@ WebView2 is the engine that shows the pages of the overlay. It keeps its cache a
 
 - The overlay gives this folder to WebView2. By default, WebView2 would write beside the executable.
 - WebView2 creates the folder and manages its content. The application never reads it.
-- The page of the overlay keeps one value in the local storage: the last 8 searches. Their key is `d2r.overlay.recentSearches`. [frontend.md](frontend.md#recent-searches-of-the-overlay) describes them.
+- The page of the overlay keeps two values in the local storage:
+
+  | Key | Value |
+  |---|---|
+  | `d2r.overlay.recentSearches` | the last 8 searches (see [frontend.md](frontend.md#recent-searches-of-the-overlay)) |
+  | `lang` | the last interface language read. The page uses it until the backend answers |
+
 - The folder can be deleted while the overlay is stopped. WebView2 creates it again. The recent searches are then lost.
 - The installer does not copy this folder when it moves the data (see [Data move](../installation/windows-installer.md#data-move)). The recent searches are then lost too.
 

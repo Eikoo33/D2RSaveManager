@@ -900,7 +900,7 @@ The row of a command has three parts:
 | the row under the pointer | a veil of 12 % gold |
 | the chosen row | a veil of 28 % gold, and the gold bar on its left |
 
-Only the rows scroll. The whole panel fits in its window of 640 × 544 px.
+The head, the filters and the foot never scroll. The whole panel fits in its window of 640 × 544 px.
 
 **Scroll bars.** No surface of the overlay has a scroll bar around it. Three parts scroll with a bar: the list of the panel, a long result of a command and the copies of a card. A card higher than its window scrolls with the wheel, without a bar.
 
@@ -910,8 +910,14 @@ Only the rows scroll. The whole panel fits in its window of 640 × 544 px.
 
 - The opacity is a slider. Its name is on the left and its value on the right.
 - The surfaces follow the slider at once. So the user judges the result above the game.
+- The place has three flat buttons: left, centre, right. There is no gap between them. They have the look of the quick filters. The chosen one has a `--gold` outline and a veil of 28 % gold.
+- The shortcut is a text button. During the capture, it says "Press the keys (Esc cancels)" / "Pressez les touches (Échap annule)".
+  - A smaller button beside it gives the default shortcut back.
+  - The line under them is in `--muted`. It turns red to say what is expected, or to give a refusal of the backend.
+- The [mockup](../design/overlay-v1-mockup/README.md) also shows three checkboxes for the pinned cards, the mouse and the new finds. They do not exist yet.
+- There is no choice of the screen.
 - There is no "Save" button. A choice is saved as soon as it is made.
-- A refusal is a red line under the settings.
+- A refusal is a red line under the settings. A refusal of the shortcut is under its field.
 
 **Arrows.** The arrow of the band points up, whether the panel is open or folded. The arrow of the button "Fold (Esc)" / "Replier (Échap)" points down. This button is in the head of the search and of the settings.
 
