@@ -1279,7 +1279,7 @@ The sorted lists read the ligatures in the same way: see [Ligatures in the sorte
 
 ### Ligatures in the sorted names
 
-([`EF-RECH-02`](functional-specification.md#ef-rech-02), [`EF-FAV-02`](functional-specification.md#ef-fav-02))
+([`EF-RECH-02`](functional-specification.md#ef-rech-02), [`EF-RECH-04`](functional-specification.md#ef-rech-04), [`EF-OBJ-06`](functional-specification.md#ef-obj-06), [`EF-FAV-02`](functional-specification.md#ef-fav-02))
 
 A list sorted by name reads a ligature as its two letters: `œ` as `oe`, `æ` as `ae`. A French dictionary does the same. The capital ligatures follow the same rule. The rule is a choice of the application.
 
@@ -1292,13 +1292,21 @@ The rule holds for these lists:
 | List | Names sorted |
 |---|---|
 | the results of the item search | the items, or their owners when the list is sorted by owner |
+| the copies of a group, in the results of the item search | the owners |
 | the copies of a unique, of a runeword, of a set item or of an entry of the collection | the owners |
 | the favourite lists | the lists |
 | the archive folders, and so the order of the scan | the folders |
+| the folders of a character, in the message of a refused restore | the archive folders |
 | the [skill bonuses](#skill-bonuses-of-the-items) of a character | the sources, then the targets |
 | the list of the characters | the characters |
 
-The German `ß` is not a ligature for this rule. It stays as it is, in the searches too.
+The German `ß` is not a ligature for this rule. Each side treats it in its own way:
+
+| Where | How `ß` is read |
+|---|---|
+| the searches and the filters | it stays as it is. `ss` does not find `ß` |
+| the lists sorted by the server | it stays as it is. It comes after `z` |
+| the list of the characters, sorted by the browser | it is sorted as `ss` |
 
 ### Sockets in the searched text
 

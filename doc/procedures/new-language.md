@@ -514,12 +514,16 @@ The rest of the search is the same for every language.
    |---|---|
    | `writes a ligature as its two letters, whatever its case` | `frontend/src/searchText.test.ts` |
    | `finds a ligature by its two letters, and the two letters by the ligature` | `frontend/src/itemMatch.test.ts` and `frontend/src/collectionWall.test.ts` |
+   | `filters by name, a ligature being the same as its two letters` | `frontend/src/components/CharactersView.test.ts` |
+   | `wants the words of one part one after the other` (`nameFilter`) | `frontend/src/searchText.test.ts` |
+   | `finds a part in the middle of a word, unlike the item search` (`nameFilter`) | `frontend/src/searchText.test.ts` |
 
 4. **Front end, code**: the same replacement in `normalizeSearchText`, one more `.replaceAll(…)`.
-5. **Documents**, three sections:
+5. **Documents**, four sections:
    - [Ligatures in the searched text](../functional/business-rules.md#ligatures-in-the-searched-text) of the business rules;
    - [its implementation](../technical/rules-implementation.md#ligatures-in-the-searched-text);
-   - [Ligatures in the sorted names](../functional/business-rules.md#ligatures-in-the-sorted-names) of the business rules. This section says what happens to `ß`.
+   - [Ligatures in the sorted names](../functional/business-rules.md#ligatures-in-the-sorted-names) of the business rules, which says what happens to `ß`;
+   - [its implementation](../technical/rules-implementation.md#ligatures-in-the-sorted-names).
 
 The search suits the languages written in the Latin alphabet, the only ones the application will offer ([`RG-LANG-02`](../functional/functional-specification.md#rg-lang-02)).
 

@@ -4071,13 +4071,14 @@ A function needed by several components lives in one module of `src/`, never cop
 
 A text without words keeps every name.
 
-The item search of the backend cuts the text in the same way (`word_list` and `parse_query` of `d2r-core` `search.rs`). Three things differ:
+The item search of the backend cuts the text in the same way (`word_list` and `parse_query` of `d2r-core` `search.rs`). Four things differ:
 
 | Text typed | Item search | `nameFilter` |
 |---|---|---|
 | `quin` | looks at the start of a word only. It does not find "Harlequin" | looks inside a word too. It finds "Harlequin" |
 | `-` before a word | leaves out what holds the word | ignores the `-` |
 | double quotes, or `\|` between words | looks for a phrase, or for one of the words | reads these signs as separators of words only |
+| a number, then a word of the sockets: `2 sockets` | joins them into one phrase (`join_socket_counts`, same file). It finds the items with exactly 2 sockets | reads two parts, as for any other text |
 
 `itemFilter(text)` gives a function. This function tells whether an item matches the text:
 
