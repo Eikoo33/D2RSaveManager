@@ -1082,7 +1082,7 @@ The tree of the wall:
 
 | Field | Type | Meaning |
 |---|---|---|
-| `key` | string | `unique:<id>`, `set:<id>`, `rune:<code>` or `runeword:<name>` (the English name, normalized). The keys `unique:` and `set:` are those of the result grouping (`ItemGroup.key`). A runeword row of the results has another key, which adds the category of its base. The field `ItemGroup.catalogueKey` holds the key of the entry for every row |
+| `key` | string | `unique:<id>`, `set:<id>`, `rune:<code>` or `runeword:<name>` (the English name, normalized). The keys `unique:` and `set:` are those of the result grouping (`ItemGroup.key`). A runeword row of the results has another key, which adds the category of its base. The field `ItemGroup.catalogueKey` of a row holds the key of its entry, or null |
 | `name` | string | in the item language |
 | `code` | string or null | the code of the base, for its picture. Null for a runeword |
 | `category` | string or null | the category of the base (`DescribedItem.category`), for its pictogram when no picture exists. Null for a runeword |
