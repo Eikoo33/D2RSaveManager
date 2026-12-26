@@ -1,0 +1,37 @@
+---
+id: TASK-208
+title: Escape closes the card of the selected item first, then the character sheet
+status: To Do
+assignee: []
+created_date: '2026-12-26T18:52:13Z'
+labels:
+  - frontend
+  - docs
+milestone: m-12
+dependencies: []
+type: enhancement
+ordinal: 216000
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+The user asked on 2026-12-26 for two behaviours of the Escape key. In the Items tab, when an item is selected, Escape closes its card. In the sheet of a character, sub-tab Items, when an item is selected, Escape closes the card of the item. Escape closes the sheet of the character only when no item card is open. Open points to ask when the task is launched: what Escape does today in each place; whether the same rule holds for the other sub-tabs of the sheet (floating cards of the Overview and Character sub-tabs, pinned detail of a value), for the sheet of a shared stash and for the sheet of a backup; whether closing the card also clears the selection of the row.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 In the Items tab, Escape closes the card of the selected item
+- [ ] #2 In the sub-tab Items of a character sheet, Escape closes the card of the selected item and leaves the sheet open
+- [ ] #3 In a character sheet, Escape closes the sheet only when no item card is open
+- [ ] #4 The behaviour is written in functional-specification.md and in the front-end documents
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [ ] #4 groma scan and groma lint run after the merge and reported
+- [ ] #5 Final Summary with the merge commit and the release it ships in
+<!-- DOD:END -->
