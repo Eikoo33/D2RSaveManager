@@ -663,7 +663,7 @@ Refusals:
 
 In the example of `code`, `cm3` is the Grand Charm and `cs2` the Crafted Sunder Charm (column `code` of `misc.txt`).
 
-**Syntax of `q`.** It is normalised without accents or capitals. It searches the name, the base, the properties, the sockets, the socketed items and the owner. Terms are separated by any Unicode whitespace, no-break spaces included, and trimmed of it.
+**Syntax of `q`.** It is normalised without accents or capitals. The ligatures `œ` and `æ` are read as `oe` and `ae`. It searches the name, the base, the properties, the sockets, the socketed items and the owner. Terms are separated by any Unicode whitespace, no-break spaces included, and trimmed of it.
 
 | Example | Meaning |
 |---|---|

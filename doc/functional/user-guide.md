@@ -432,6 +432,8 @@ Classic, the game without its expansions, is not supported: the application exis
 | `2 sockets` | items with exactly 2 sockets, filled or empty |
 | `"2 sockets\|3 sockets"` | items with exactly 2 or exactly 3 sockets |
 
+You can type `oeil` or `œil`: both find "Œil". It is the same for `ae` and `æ`.
+
 Search covers:
 - the name, base type and quality;
 - the properties, set bonuses included;

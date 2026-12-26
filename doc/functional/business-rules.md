@@ -1230,6 +1230,23 @@ The properties of an item are merged into one list, from four origins:
 - Each socketed item is still described on its own: a jewel keeps its own properties.
 - The search and the export use these merged properties.
 
+### Ligatures in the searched text
+
+([`EF-RECH-02`](functional-specification.md#ef-rech-02))
+
+The French texts of the game write some names with the ligature `œ`, such as "Œil sans paupière de Tal Rasha". A keyboard has no key for it. The rule is a choice of the application.
+
+- A ligature is searched as its two letters: `œ` as `oe`, `æ` as `ae`.
+- The rule holds for the searched text and for the words typed.
+- Capitals do not matter.
+
+| Search | What it finds |
+|---|---|
+| `oeil`, `OEIL` or `œil` | the items with a word starting with "Œil" or "Oeil" |
+| `eil` | not "Œil": a word is found by its start |
+
+The order of the names does not follow this rule. In a list sorted by name, "Œ" comes after "Z".
+
 ### Sockets in the searched text
 
 ([`EF-RECH-02`](functional-specification.md#ef-rech-02))
