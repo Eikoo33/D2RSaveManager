@@ -4441,7 +4441,7 @@ One window shows one view. The hash of the address names the view. `viewOf(hash)
 
 | Address | Component | Width × height |
 |---|---|---|
-| `overlay.html#/band` | `OverlayBand`: a dot, an arrow that points up and the place of a count | 148 × 26 px |
+| `overlay.html#/band` | `OverlayBand`: a dot, an arrow that points down and the place of a count | 148 × 26 px |
 | `overlay.html#/panel` | `OverlayPanel`: the search | 640 px × its content |
 | `overlay.html#/settings` | `OverlaySettings`: the settings of the overlay | 640 px × its content |
 | `overlay.html#/card/<key>` | `OverlayCard`: the [card of an item](#card-of-an-item-in-the-overlay) | 304 px × its content |

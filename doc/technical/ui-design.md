@@ -939,7 +939,14 @@ The head, the filters and the foot never scroll. The whole panel fits in its win
 - There is no "Save" button. A choice is saved as soon as it is made.
 - A refusal is a red line under the settings. A refusal of the shortcut is under its field.
 
-**Arrows.** The arrow of the band points up, whether the panel is open or folded. The arrow of the button "Fold (Esc)" / "Replier (Échap)" points down. This button is in the head of the search and of the settings.
+**Arrows.** An arrow that opens points down. An arrow that folds points up.
+
+| Arrow | Direction |
+|---|---|
+| the one of the band | down, whether the panel is folded or open |
+| the one of the button "Fold (Esc)" / "Replier (Échap)", in the head of the search and of the settings | up |
+
+The page of the band does not know whether the panel is open. So its arrow does not turn.
 
 **Buttons.** The band and the icon buttons have no plate, even under the pointer. A plate would be an opaque surface above the game.
 

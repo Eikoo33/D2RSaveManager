@@ -140,9 +140,9 @@ describe('page of a window of the overlay', () => {
   })
 
   it.each([
-    ['#/band', 'Open or fold the overlay', 'up', 'M6 15l6-6 6 6'],
-    ['#/panel', 'Fold (Esc)', 'down', 'M6 9l6 6 6-6'],
-    ['#/settings', 'Fold (Esc)', 'down', 'M6 9l6 6 6-6'],
+    ['#/band', 'Open or fold the overlay', 'down', 'M6 9l6 6 6-6'],
+    ['#/panel', 'Fold (Esc)', 'up', 'M6 15l6-6 6 6'],
+    ['#/settings', 'Fold (Esc)', 'up', 'M6 15l6-6 6 6'],
   ])('at %s, the arrow of the button "%s" points %s', async (hash, label, _, arrow) => {
     nativeShell()
     expect(button(await open(hash), label).get('path').attributes('d')).toBe(arrow)
