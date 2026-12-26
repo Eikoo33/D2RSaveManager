@@ -376,9 +376,12 @@ An end that nobody asked for has one of these causes:
 - a crash;
 - a window closed from outside, except the open panel;
 - a process ended from outside, for example by the Task Manager;
-- a start that fails: WebView2 is missing, the lock cannot be taken or the windows cannot be created;
+- a start that fails: WebView2 is missing, the lock cannot be taken or the panel cannot be created;
+- a band that cannot be created, after the start. The overlay ends with the exit code 1;
 - another overlay that took the lock first;
 - the backend that no longer answered for a while.
+
+The table [Exit code of a stop](../technical/architecture.md#exit-code-of-a-stop) gives the codes of the stops that the overlay decides itself. A start that fails also gives the code 1.
 
 The log of the overlay often gives the cause. It says nothing of a crash. The application does not see the exit code of an overlay started without it.
 
@@ -648,9 +651,12 @@ flowchart TB
 - The overlay asks for the settings as soon as it starts. If the backend does not answer, the overlay asks again about every 5 s. Nothing shows in the meantime.
 - An answer without a valid place shows nothing either. The overlay waits for the next one. The application always gives a valid place with its settings.
 - Without any answer, the overlay stops by the [rule of the lost backend](#when-the-overlay-runs). It has then shown nothing.
-- Before the band shows, the shortcut and the order "open the settings" of the icon open nothing. The log says so. The overlay does not open later by itself: its panel would take the keyboard from the game.
+- Before the first answer, the overlay has taken no shortcut from Windows. A press of the keys does not reach it. The log says nothing of it.
+- One answer gives the shortcut, then the place. The overlay takes them in this order. A press can reach it between the two, for an instant. It can also reach it when an answer holds a valid shortcut without a valid place. The overlay then ignores the press, and its log says so.
+- The order "open the settings" of the icon can come at any time before the band shows. The overlay ignores it, and its log says so.
+- The overlay does not keep these requests for later: its panel would take the keyboard from the game.
 - The overlay creates the band visible, at its place. It never hides the band to show it again later: `tao` would activate its window.
-- If the band cannot be created, the overlay stops. The log gives the reason.
+- If the band cannot be created, the overlay stops with the [exit code 1](../technical/architecture.md#exit-code-of-a-stop). Its log gives the reason. If the application started the overlay, the log of the application holds a warning too (see [When the overlay runs](#when-the-overlay-runs)).
 - The overlay keeps its place when it goes to another screen. The open cards follow it there (see [Screen of the overlay](#screen-of-the-overlay)).
 
 ### Screen of the overlay
@@ -728,7 +734,7 @@ The background of a WebView2 page is opaque or fully transparent, with nothing b
 
 | Situation | Behaviour | Means |
 |---|---|---|
-| before the overlay has read its place | nothing shows. The shortcut opens nothing | see [Place on the top edge](#place-on-the-top-edge) |
+| before the overlay has read its place | nothing shows. The overlay has no shortcut yet | see [Place on the top edge](#place-on-the-top-edge) |
 | band folded | visible, never takes the keyboard. A click on its button opens the panel | three measures: see [The keyboard pitfall](#the-keyboard-pitfall) |
 | opening | the shortcut, or a click on the button of the band. The search field receives the keys | the panel is shown, then it takes the keyboard without any simulated key |
 | opening refused by Windows | the panel is shown without the keyboard | the log records the refusal. The overlay simulates no key |

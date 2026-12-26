@@ -363,7 +363,7 @@ An invalid value of another property of the backend also stops the overlay.
 | need | WebView2. Windows 11 has it |
 | folding | the panel folds by itself when the game takes the foreground. It stays open when another application takes it, a terminal for example (see [Automatic folding](../design/overlay-study.md#automatic-folding)). A pinned card stays on the screen |
 | place | the one of the settings, the centre of the top edge by default. The band shows only once the overlay has read it (see [Place on the top edge](../design/overlay-study.md#place-on-the-top-edge)) |
-| screen | the overlay goes to the screen of the game when it starts and when its panel opens. Without the game, it uses the main screen. A pinned card goes with it, at the same place (see [Screen of the overlay](../design/overlay-study.md#screen-of-the-overlay)) |
+| screen | the overlay goes to the screen of the game when it starts, just before its band shows for the first time and when its panel opens. Without the game, it uses the main screen. A pinned card goes with it, at the same place (see [Screen of the overlay](../design/overlay-study.md#screen-of-the-overlay)) |
 
 **The test of the real windows** is ignored by default. It creates hidden windows and starts WebView2. It never shows a window. It takes neither the keyboard nor a shortcut. Run it only with the agreement of whoever uses the machine:
 

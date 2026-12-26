@@ -2443,7 +2443,7 @@ The search and the settings of the panel send `contentHeight`. The card sends it
 
 `quit` stops the overlay. `Shell` logs who asked for it.
 
-**Exit code of a stop.** The command `Stop` carries a `StopCause`. `StopCause::exit_code` gives the exit code of the process:
+<a id="exit-code-of-a-stop"></a>**Exit code of a stop.** The command `Stop` carries a `StopCause`. `StopCause::exit_code` gives the exit code of the process:
 
 | `StopCause` | Exit code |
 |---|---|

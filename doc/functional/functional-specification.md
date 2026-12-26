@@ -2612,6 +2612,8 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | an order of the notification-area icon received by the overlay | information |
   | a stop of the overlay asked in its panel | information |
   | the shortcut that the overlay listens to, at its start and after a change | information |
+  | the band of the overlay shown for the first time | information |
+  | an opening of the overlay asked before its band shows, and ignored | information |
   | the place that the overlay takes on the top edge of the screen, at its start or after a change. Nothing is recorded at the start when this place is the centre | information |
   | an order of the notification-area icon refused by the overlay | warning |
   | the overlay that cannot receive the orders of the notification-area icon | warning |
@@ -2619,7 +2621,8 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | the shortcut or the keyboard that Windows refuses to the overlay | warning |
   | the keyboard that Windows leaves to a card of the overlay | warning |
   | an address or a message of the page of the overlay, refused | warning |
-  | the overlay that cannot start: WebView2 is missing, its data folder cannot be locked or its windows cannot be created | error |
+  | the overlay that cannot start: WebView2 is missing, its data folder cannot be locked or its first window cannot be created | error |
+  | the overlay that stops just after its start, because its band cannot be created | error |
   | a dated collection paused, then resumed with the number of items added to its start ([EF-COL-16](#ef-col-16)) | information |
   | a resume of a dated collection that waits for a save that cannot be read, the first time; then while it still waits ([EF-COL-16](#ef-col-16)) | information; debug |
   | an export of the data, with its number of files and its size ([EF-DON-01](#ef-don-01)) | information |
@@ -3504,8 +3507,9 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   - The overlay shows on the screen of the game. It shows on the main screen when the window of the game is minimised or not found. No setting chooses the screen.
   - When the overlay starts, nothing shows until it knows its place. The band then shows at once at this place. It never jumps from one place to another at the start.
     - This wait is short when the application answers. If the application does not answer, nothing shows. The overlay then stops by itself ([EF-OVL-05](#ef-ovl-05)).
-    - During this wait, the shortcut and the menu of the icon do not open the overlay.
-  - The overlay looks for the screen of the game when it starts and each time it opens. If the game changed screen, the band goes there at the next opening.
+    - During this wait, the overlay has no shortcut yet. The keys go to the game as usual.
+    - The user can ask for the settings of the overlay from the menu of the icon during this wait. Nothing opens. The request is lost: the settings do not open later by themselves. The user asks again once the band shows.
+  - The overlay looks for the screen of the game when it starts, just before the band shows for the first time and each time it opens. If the game changed screen, the band goes there at the next opening.
   - The open cards go to the new screen with the overlay ([EF-OVL-04](#ef-ovl-04)).
   - **Place on the top edge**: the band stands at the left, at the centre or at the right of the top edge of the screen. The place is a setting ([EF-OVL-01](#ef-ovl-01)).
     - At the left and at the right, the band keeps a small margin from the side of the screen. So do the search and the settings.
@@ -3652,6 +3656,8 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   | the installer updates the application, or the uninstaller removes it | the application stops, then the overlay ([`EF-INS-06`](#ef-ins-06)) |
   | the application stops in another way, for example with Ctrl+C | the overlay stops by itself, about 20 s later |
   | the application is frozen | the overlay stops by itself, about 30 s after the last answer |
+  | the application has never answered the overlay | the overlay stops by itself, about 20 s after its start. If the application is frozen, this takes about 35 s. The overlay has shown nothing ([EF-OVL-02](#ef-ovl-02)) |
+  | the band cannot be created | the overlay stops at once. The log gives the reason. The overlay starts again with the next start of the game, if the setting asks for it. The user can also start it from the menu of the icon |
 
   - A short silence of the application does not stop the overlay.
   - Another program can close the open panel. The overlay takes this for Alt + F4. The log then says that the user stopped the overlay.
