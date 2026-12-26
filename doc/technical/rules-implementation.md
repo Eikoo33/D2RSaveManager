@@ -1555,7 +1555,7 @@ Tests:
 
 | File | What it checks |
 |---|---|
-| `collection/collection_service/tests.rs` | built snapshots for each rule of the take-over (Chronicle, socketed items, catalogue of the kind of game, logs, an unreadable collection, the lock); the reference saves: Reign of the Warlock softcore gives 509 finds from the Chronicle (its 126 set items, 363 uniques and 20 runewords, all in the catalogue) and 49 found before (33 runes, 6 runewords, 2 set items, 8 uniques), the same with [`showMiscItems`](configuration.md#showmiscitems); the other modes are taken over with none, shown or not |
+| `collection/collection_service/tests.rs` | built snapshots for each rule of the take-over (Chronicle, socketed items, catalogue of the kind of game, logs, an unreadable collection, the lock); the reference saves: Reign of the Warlock softcore gives 509 finds from the Chronicle (its 126 set items, 363 uniques and 20 runewords, all in the catalogue) and 50 found before (33 runes, 7 runewords, 2 set items, 8 uniques), the same with [`showMiscItems`](configuration.md#showmiscitems); the other modes are taken over with none, shown or not |
 | `collection/collection_service/scan_tests.rs`, `other_mode_tests.rs` | the start at the first scan that finds saves of a mode, shown or not, without novelties and with the numbers of runes; no start for a mode without saves; a start that cannot be written, kept and written at the next scan |
 | `collection/collection_error_reports.rs` | the code and the messages of each `CollectionError` |
 | `scan/stash_scan.rs`, `scan/snapshot.rs` | the Chronicle of a stash, read or not, and the Chronicles of the mode shown in the snapshot |

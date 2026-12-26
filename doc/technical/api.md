@@ -1445,7 +1445,7 @@ No golden file holds a trophy. The reference saves cannot complete a dated colle
 
 The golden files record 5 exchanges of the global collection, between `collection-dated-delete` and `logs`:
 
-- the collection taken over by the first scan of the reference saves (558 found of 676);
+- the collection taken over by the first scan of the reference saves (559 found of 676);
 - its novelties cleared;
 - the list of its backups (`[]`: the backup of the replay holds none);
 - the restores refused for a missing `day` and for a backup without the collection.

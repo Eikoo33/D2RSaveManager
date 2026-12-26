@@ -2603,7 +2603,7 @@ Why the number is counted from 0:
 
 - it follows d2s-rs, where the number 0 is valid;
 - it is the only reading that reaches the last name of a list;
-- the reference saves (act 2, numbers 1, 9, 18) cannot tell it apart from counting from 1;
+- the reference saves (act 2, numbers 1, 9, 14, 16, 17 and 18) cannot tell it apart from counting from 1;
 - checked in the game on 2026-12-14: Ilda's mercenary, shown as Zanarhi, has that name in the game.
 
 #### Kind
