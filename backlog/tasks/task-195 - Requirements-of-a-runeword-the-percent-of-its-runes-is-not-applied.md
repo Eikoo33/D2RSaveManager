@@ -1,9 +1,10 @@
 ---
 id: TASK-195
 title: 'Requirements of a runeword: the percent of its runes is not applied'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-26T14:06:37Z'
+updated_date: '2026-12-26T15:16:26Z'
 labels:
   - backend
   - game-data
