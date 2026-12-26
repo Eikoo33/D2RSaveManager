@@ -8,12 +8,14 @@ import {
   type Settings,
   type Status,
 } from './api'
-import { openFavourites, store, toast } from './store'
+import { openFavourites, openOwner, store, toast } from './store'
 import { config } from './config'
+import { CHARACTER, resetSheet } from './characterSheet.fixture'
 import { newScans, refreshScans, scanNow, scans } from './scans'
 import { scanPage, scanRun } from './scans.fixture'
 import { dismissVersion, newUpdateCheck, updateCheck } from './updateCheck'
 import { formatDate } from './i18n'
+import { views } from './views'
 import App from './App.vue'
 import source from './App.vue?raw'
 import CharactersView from './components/CharactersView.vue'
@@ -79,8 +81,8 @@ function collectionView(novelties: number): Collection {
   }
 }
 
-/** application mounted, child views replaced by stubs, first status read */
-async function open() {
+/** application mounted, child views replaced by stubs but the ones that `stubs` sets to false, first status read */
+async function open(stubs: Record<string, boolean> = {}) {
   const w = mount(App, {
     global: {
       stubs: {
@@ -93,6 +95,7 @@ async function open() {
         AboutDialog: true,
         DialogHost: true,
         UpdateBanner: true,
+        ...stubs,
       },
     },
   })
@@ -411,6 +414,8 @@ describe('tabs', () => {
       ['Characters', 'characters'],
     ] as const) {
       await tabButton(w, label).trigger('click')
+      // the file of the view is loaded
+      await flushPromises()
       expect(shownView(w)).toEqual([view])
       expect(w.findAll('[role="tab"][aria-selected="true"]').map((tab) => tab.text())).toEqual([label])
       expect(w.findAll('[role="tab"][aria-selected="false"]')).toHaveLength(5)
@@ -484,6 +489,92 @@ describe('tabs', () => {
     store.navigate = null
     await flushPromises()
     expect(shownView(w)).toEqual(['scans'])
+  })
+})
+
+describe('views loaded on demand', () => {
+  type View = keyof typeof VIEWS
+  /** holds the load of the file of a view; the function returned ends it */
+  function holdLoad(view: View) {
+    const load = views[view]
+    let end!: () => void
+    const held = new Promise<void>((resolve) => (end = resolve))
+    vi.spyOn(views, view).mockImplementation((() => held.then(load)) as never)
+    return end
+  }
+
+  it('loads the file of a tab only when the tab is opened', async () => {
+    const loads = (Object.keys(VIEWS) as View[]).map((k) => [k, vi.spyOn(views, k)] as const)
+    const loaded = () => loads.filter(([, load]) => load.mock.calls.length > 0).map(([k]) => k)
+    const w = await open()
+    expect(loaded()).toEqual(['characters'])
+    await tabButton(w, 'Transfer').trigger('click')
+    expect(loaded()).toEqual(['characters', 'transfer'])
+  })
+
+  it('a tab left while its file loads is neither shown nor consulted; it is when the user comes back', async () => {
+    vi.mocked(api.status).mockResolvedValue(status({ collectionNovelties: 3 }))
+    vi.mocked(api.collection).mockResolvedValue(collectionView(3))
+    const seen = vi.spyOn(api, 'markCollectionSeen').mockResolvedValue({ seen: 3 })
+    const end = holdLoad('collection')
+    const w = await open()
+    await w.findAll('[role="tab"]')[2].trigger('click')
+    await tabButton(w, 'Items').trigger('click')
+    end()
+    await flushPromises()
+    expect(shownView(w)).toEqual(['items'])
+    expect(seen).not.toHaveBeenCalled()
+    await w.findAll('[role="tab"]')[2].trigger('click')
+    await flushPromises()
+    expect(shownView(w)).toEqual(['collection'])
+    expect(seen).toHaveBeenCalledOnce()
+  })
+
+  it('keeps a loaded view alive behind the other tabs', async () => {
+    const w = await open()
+    const first = w.getComponent(CharactersView).element
+    await tabButton(w, 'Items').trigger('click')
+    await flushPromises()
+    expect(first.isConnected).toBe(false)
+    await tabButton(w, 'Characters').trigger('click')
+    await flushPromises()
+    expect(w.getComponent(CharactersView).element).toBe(first)
+  })
+
+  it('opens the sheet asked while the Characters tab loads, once the tab is there', async () => {
+    localStorage.setItem('tab', 'items')
+    vi.spyOn(api, 'folders').mockResolvedValue([
+      { name: '', label: 'Saves', active: true, characterCount: 1, holdsOtherModes: false },
+    ])
+    vi.spyOn(api, 'characters').mockResolvedValue([CHARACTER])
+    vi.spyOn(api, 'stashes').mockResolvedValue([])
+    resetSheet()
+    // the status is read by the application
+    store.status = null
+    const end = holdLoad('characters')
+    const w = await open({ CharactersView: false })
+    openOwner('character', CHARACTER.id)
+    await flushPromises()
+    expect(shownView(w)).toEqual([])
+    expect(api.character).not.toHaveBeenCalled()
+    end()
+    await flushPromises()
+    expect(w.get('.drawer .sheet-name').text()).toBe('Azula')
+    expect(store.navigate).toBeNull()
+  })
+
+  it('shows the favourites asked while the Transfer tab loads, once the tab is there', async () => {
+    vi.spyOn(api, 'favourites').mockResolvedValue({ lists: [] })
+    vi.spyOn(api, 'buffer').mockResolvedValue({ entries: [], removed: [], unverified: [] })
+    const end = holdLoad('transfer')
+    const w = await open({ TransferView: false })
+    openFavourites({ id: '1a2b3c4d', name: 'Venom Grip' })
+    await flushPromises()
+    expect(shownView(w)).toEqual([])
+    end()
+    await flushPromises()
+    expect(w.get('.transfer-view [aria-selected="true"]').text()).toBe('Favourites')
+    expect(w.get('.transfer-view .item-filter').text()).toContain('Lists of Venom Grip')
   })
 })
 

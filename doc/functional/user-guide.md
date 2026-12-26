@@ -1144,6 +1144,7 @@ The application writes what it does to a log file: the scans, the backups, each 
   - When the only errors are damaged files or unknown formats, the older backups are still deleted, beyond the number kept. The last good copy of a character can then be deleted too. Copy it elsewhere before that.
   - With any other error, for example a locked file, no older backup is deleted.
   - Close the program that locks the file. If the file is damaged, restore the character from an earlier backup, or move the file out of the saves folder.
+- **"This view could not be loaded."** This message takes the place of a tab or of a character sheet. Most of the time, the application was updated while the page stayed open. Click **Reload the page**: the page comes back on the same tab. If the page no longer opens, the application is stopped: start it again.
 - **Another problem, or a question.** ⓘ **About** in the header, then **Report a problem or ask a question**: it opens the issues of the GitHub repository, where you can describe it.
 
 ## Known limitations

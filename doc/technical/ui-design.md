@@ -1368,9 +1368,11 @@ The new version banner comes after the red and yellow banners.
 
 #### Content
 
-- The six tabs are kept alive (`KeepAlive`): coming back to a tab finds it as it was left.
+- Each tab already loaded is kept alive (`KeepAlive`): coming back to it finds it as it was left.
 - The active tab is remembered (`localStorage`).
 - A click on an owner name anywhere switches to Characters.
+- **A view that loads** (a tab, or the sheet in its window) shows "Loading…" in its place. The text appears only after 200 ms. It is centred at the top, in `--muted` (`.empty`). A shorter load shows nothing. The text has no minimum time: a load just over 200 ms shows it briefly.
+- **A view that could not be loaded** shows its error in the same place, in `.error-text`. The small framed button "Reload the page" is 12 px under the error.
 
 #### Place of the toasts
 
@@ -3401,6 +3403,7 @@ A toast is the message of the last action.
 - The class `.error-text` is used by:
   - the failed rows of the histories;
   - the sheet read errors;
+  - the view that could not be loaded;
   - the invalid mule regex;
   - the git repository line in error;
   - the refusal of the start of a collection;

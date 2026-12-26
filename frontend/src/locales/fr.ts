@@ -703,6 +703,8 @@ const messages: Record<Key, string> = {
   'buffer.removed': 'Retiré du tampon : {name}. {message}',
   'buffer.unverified': 'Non vérifié : {name} ({file} ne peut pas être lu), gardé dans le tampon.',
   'loading': 'Chargement…',
+  'view.failed': "Cette vue n'a pas pu être chargée.",
+  'view.reload': 'Recharger la page',
   'chars.noMatch': 'Aucun personnage ne correspond.',
   'chars.spaceLabel': 'Place libre',
   'chars.spaceAny': 'toutes',

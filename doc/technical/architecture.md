@@ -243,6 +243,10 @@ frontend/src/
   store.ts          global state: status, offline, revision, toasts, navigate/openOwner, openFavourites(item?, list?) (opens
                     Transfer › Favourites on the lists of an item, and on the list named. ItemFavourites gives the item,
                     ItemFavouriteLists gives the item and the list), muleRegex()/isMule()
+  views.ts          views: the file of each view loaded on demand, as an import(). These views are the six tabs and the
+                    character sheet
+  onDemand.ts       onDemand(): component of a view loaded on demand. It shows "Loading…" after 200 ms, and an error when
+                    the load fails. Used by App and CharactersView (see frontend.md, Views loaded on demand)
   i18n.ts           LANGUAGES (single list of the languages, Lang type), t(), tCount(), tItem(), tItemCount(),
                     formatNumber, formatDate, formatDay (a calendar day YYYY-MM-DD), formatDayOf and
                     formatTime (local day and time of an instant)…
@@ -2222,6 +2226,8 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Windows and banners | `DataImportDialog` | window "Import data", on PopWindow, inside the Settings window. It shows what the chosen zip holds and what it replaces. It imports the zip after an explicit confirmation |
 | Windows and banners | `AboutDialog` | About, on PopWindow: the version and its state, the links to the guide, the licences and the repository |
 | Windows and banners | `DialogHost` | window of a question, on PopWindow. It shows the confirm / alert / prompt dialogs of dialogs.ts |
+| Shared controls | `ViewLoading` | "Loading…", in place of a view whose file loads |
+| Shared controls | `ViewFailed` | error in place of a view whose file could not be loaded. Its button reloads the page |
 | Shared controls | `ViewSelector` | choice among a few views, as joined buttons with their counts. It serves the choice of the saves in the Items tab, the filter of the collection wall, the period of the pace of the finds, the weapon set, and the quests or the waypoints of a character |
 | Shared controls | `LegendRow` | row of samples that starts with the word "Legend". Shared by CollectionWall, LayoutLegend and SheetCharacter |
 | Shared controls | `SlottedText` | a text of the dictionaries with elements inside it, such as a link. Used by SettingsDialog, LogPanel, DataPanel and ImportRule |
