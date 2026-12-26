@@ -1,9 +1,10 @@
 //! The routes of the collection of the mode shown: the collection read (the global one, the
-//! dated one or a trophy), its novelties cleared once seen, its copies in the backups listed
-//! and one of them restored, its dated collection listed, started and deleted. They write no save:
-//! they are served while the game runs. A failure is logged by the use case, with its technical
+//! dated one or a trophy), its catalogue searched by name, its novelties cleared once
+//! seen, its copies in the backups listed and one of them restored, its dated collection listed,
+//! started and deleted. They write no save: they are served while the game runs. A failure is logged by the use case, with its technical
 //! detail, which its message does not give.
 
+use d2r_app::collection::catalogue_dto::CatalogueMatch;
 use d2r_app::collection::collection_dto::{CollectionBackup, CollectionRestored, CollectionView};
 use d2r_app::collection::dated_collections_dto::{
     DatedCollectionDeleted, DatedCollectionStarted, DatedCollections,
@@ -105,6 +106,22 @@ fn shown(params: CollectionParams) -> Result<Shown, ShownRefusal> {
             expected: ParameterType::CollectionShown,
         })),
     }
+}
+
+/// Parameters of `GET /api/catalogue`.
+#[derive(Deserialize)]
+pub(super) struct CatalogueParams {
+    /// Name searched, required; blank, it finds nothing.
+    q: String,
+}
+
+/// `GET /api/catalogue?q=`: every entry of the catalogue of the mode shown whose name matches
+/// `q`, owned or not.
+pub(super) fn catalogue(
+    state: &ApiState,
+    Query(params): Query<CatalogueParams>,
+) -> Result<Vec<CatalogueMatch>, Failure> {
+    Ok(state.app.search_catalogue(&params.q))
 }
 
 /// `GET /api/collection/dated`: the dated collection of the mode shown and its trophies; none

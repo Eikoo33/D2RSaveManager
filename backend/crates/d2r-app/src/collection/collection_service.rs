@@ -19,6 +19,8 @@ use d2r_save::chronicle::{Chronicle, ChronicleFind};
 use d2r_save::error::ReadError;
 use thiserror::Error;
 
+use crate::collection::catalogue_dto::CatalogueMatch;
+use crate::collection::catalogue_search::search_catalogue;
 use crate::collection::collection_dto::CollectionView;
 use crate::collection::collection_store::{CollectionStore, LoadedCollection};
 use crate::collection::collection_view::collection_view;
@@ -315,6 +317,15 @@ impl CollectionService<'_> {
         let mut known = self.known();
         let kept = known.of(self.store, snapshot.game_mode);
         collection_view(&kept.collection, snapshot, self.clock)
+    }
+
+    /// The entries of the catalogue of the mode of `snapshot` (the mode shown) whose name
+    /// matches `text`, with their copies in `snapshot` and their state in the global
+    /// collection. Records nothing.
+    pub fn search_catalogue(&self, snapshot: &Snapshot, text: &str) -> Vec<CatalogueMatch> {
+        let mut known = self.known();
+        let kept = known.of(self.store, snapshot.game_mode);
+        search_catalogue(&kept.collection, snapshot, text)
     }
 
     /// Writes `collection` as the collection of `mode`; a failure is logged by
@@ -644,6 +655,8 @@ pub(super) fn with_socketed(item: &DescribedItem) -> Vec<&DescribedItem> {
     items
 }
 
+#[cfg(test)]
+mod catalogue_tests;
 #[cfg(test)]
 mod dated_tests;
 #[cfg(test)]

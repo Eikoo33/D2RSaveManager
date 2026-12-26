@@ -1,0 +1,42 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/catalogue",
+    "params": {
+      "q": "gheed"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": [
+      {
+        "key": "unique:359",
+        "kind": "unique",
+        "name": "Fortune de Gheed",
+        "baseName": "Charme majeur",
+        "code": "cm3",
+        "category": "char",
+        "uniqueId": 359,
+        "setItemId": null,
+        "runes": [],
+        "state": "owned",
+        "copyCount": 5
+      },
+      {
+        "key": "unique:418",
+        "kind": "unique",
+        "name": "Pari de Gheed",
+        "baseName": "Ceinture trolle",
+        "code": "utc",
+        "category": "belt",
+        "uniqueId": 418,
+        "setItemId": null,
+        "runes": [],
+        "state": "notOwned",
+        "copyCount": 0
+      }
+    ]
+  }
+}

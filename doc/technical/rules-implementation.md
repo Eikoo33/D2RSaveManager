@@ -1711,6 +1711,7 @@ The functions of `collection_view.rs`:
 | `tier_key` | the key and the text key of a tier |
 | `split_by` | a list split by a key, in the order each key first appears: the order of the sub-groups |
 | `group` | a `CollectionGroup` with `found` (entries with a find) and `total` summed over its entries and its sub-groups |
+| `EntryPicture::of(entry, base)` (`collection_dto.rs`) | the fields that show the picture of an entry: the code and the category of its base, its identifiers and its runes |
 | `copies` | the copies of each catalogue key in `Snapshot.items` (below) |
 | `origin_labels` | the texts `collection.origin.chronicle`, `collection.origin.scan`, `collection.origin.foundBefore` in `languages.ui` |
 
@@ -1768,6 +1769,49 @@ The tests:
 - `socketed_in` is the `DescribedItem.name` of that record when the copy is one of its socketed items, at any depth.
 - The copies are sorted by `(archived, search::normalize(owner_name))`, as `unique_info` does.
 - `EntryFind.source` is `chronicle_sources::source_name(source, languages.items)` for `Origin::Chronicle { source: Some(_) }`. It is null for a source the strings do not know, and for the other origins.
+
+### Search of the catalogue
+
+`CollectionService::search_catalogue(&Snapshot, text) -> Vec<CatalogueMatch>` finds the entries of the catalogue by their name. The function behind it is `search_catalogue` of `d2r-app` `collection/catalogue_search.rs`:
+
+1. `copy_counts` counts the copies of each entry in `Snapshot.items`.
+2. `d2r_core::collection_catalogue::search_names` finds the entries, in the kind of game and in the item language of the snapshot.
+3. Each entry becomes a `CatalogueMatch`. `EntryPicture::of` gives the fields that show its picture, as on the wall.
+
+`copy_counts` takes each record and the items socketed in it (`with_socketed`). `Catalogue::key_of(item, languages.items)` gives the key of each one:
+
+- An item of `Snapshot.items` counts `units(record)`: 1, or the quantity of a stack of the materials tab.
+- An item in a socket counts 0. Its key is in the result all the same.
+- `key_of` gives a runeword one key, whatever its base. The key of its row in the results (`group_key`) adds the category of the base. So the count of a runeword is the sum of its rows.
+- `Snapshot.items` leaves out the hidden items. No entry of the catalogue is a hidden item.
+
+The state comes from `EntryState::of(found, held)`. The wall uses the same function.
+
+| `LoadedCollection` | `state` |
+|---|---|
+| `Started(collection)` | the result of `EntryState::of` |
+| `NotStarted`, `Unreadable { .. }` | none |
+
+- `found` is true when the collection has a find of the entry.
+- `held` is true when `copy_counts` has the key of the entry.
+
+Tests:
+
+| File | What it checks |
+|---|---|
+| `collection/collection_service/catalogue_tests.rs` | the cases of the search, listed below |
+| `collection/catalogue_dto.rs` | the JSON names of the DTO |
+| `facade/tests/collection_commands.rs` | the search on the mode shown, then on another mode |
+
+The cases of `catalogue_tests.rs`:
+
+- each kind of entry;
+- the copies of a runeword in several bases and in French;
+- a stack of runes;
+- the copies in a socket;
+- the three states;
+- a collection not started or unreadable;
+- the reference saves, where the counts are those of the groups of `search_items`.
 
 ### Percentages of the collection
 
@@ -2130,6 +2174,7 @@ The routes reach the use case through the inbound port `CollectionCommands` (`d2
 | Command | Route | Use case |
 |---|---|---|
 | `collection()` | `GET /api/collection` | `CollectionService::view` |
+| `search_catalogue(text)` | `GET /api/catalogue` | `CollectionService::search_catalogue` (see [Search of the catalogue](#search-of-the-catalogue)) |
 | `mark_collection_seen()` | `POST /api/collection/seen` | `CollectionService::mark_seen` of the mode shown |
 | `collection_novelties(GameMode)` | `GET /api/status` (`collectionNovelties`), the mode of its snapshot | `CollectionService::novelties` |
 | `collection_copies()` | `GET /api/collection/copies` | `backup::copies::dated_folders` of the mode shown, then `SharedCollections::list_copies` of `collection::backup_copies` (see [Backups of a collection](#backups-of-a-collection)) |

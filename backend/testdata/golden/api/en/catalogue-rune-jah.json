@@ -1,0 +1,29 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/catalogue",
+    "params": {
+      "q": "jah"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": [
+      {
+        "key": "rune:r31",
+        "kind": "rune",
+        "name": "Jah Rune",
+        "baseName": "Jah Rune",
+        "code": "r31",
+        "category": "rune",
+        "uniqueId": null,
+        "setItemId": null,
+        "runes": [],
+        "state": "owned",
+        "copyCount": 1
+      }
+    ]
+  }
+}

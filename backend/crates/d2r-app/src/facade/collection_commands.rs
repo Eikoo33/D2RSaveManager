@@ -1,5 +1,6 @@
-//! The collection commands of the facade: the collection of the mode shown, its novelties,
-//! its copies in the backups and their restore, and its dated collections.
+//! The collection commands of the facade: the collection of the mode shown, the search of its
+//! catalogue, its novelties, its copies in the backups and their restore, and its dated
+//! collections.
 
 use d2r_core::game_mode::GameMode;
 
@@ -7,6 +8,7 @@ use crate::backup::copies::{dated_folders, day_dir};
 use crate::collection::backup_copies::{
     CollectionCopyError, CopyRestore, restore_refused_while_running,
 };
+use crate::collection::catalogue_dto::CatalogueMatch;
 use crate::collection::collection_dto::{CollectionBackup, CollectionRestored, CollectionView};
 use crate::collection::collection_service::{CollectionError, CollectionService};
 use crate::collection::dated_collections_dto::{
@@ -33,6 +35,11 @@ impl<P: Ports> CollectionCommands for AppFacade<P> {
     fn collection(&self) -> CollectionView {
         let snapshot = self.snapshot_of(&self.settings.current());
         self.collection_service().view(&snapshot)
+    }
+
+    fn search_catalogue(&self, text: &str) -> Vec<CatalogueMatch> {
+        let snapshot = self.snapshot_of(&self.settings.current());
+        self.collection_service().search_catalogue(&snapshot, text)
     }
 
     fn mark_collection_seen(&self) -> Result<usize, CollectionError> {

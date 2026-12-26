@@ -16,7 +16,7 @@ use super::tests::{
 use super::{CollectionService, KnownCollections};
 use crate::collection::collection_dto::{
     CollectionCopy, CollectionEntry, CollectionGroup, CollectionState, CollectionView, EntryFind,
-    EntryState, FindOrigin, OriginLabels, ProgressPoint, RecentFind,
+    EntryPicture, EntryState, FindOrigin, OriginLabels, ProgressPoint, RecentFind,
 };
 use crate::collection::mode_collection::{Collection, Find, Origin};
 use crate::scan::MiscItems;
@@ -400,7 +400,11 @@ fn the_wall_has_four_categories_and_the_uniques_three_families_split_by_type_the
                 .flat_map(|kind| std::iter::once(kind).chain(&kind.groups)),
         )
     }) {
-        let ids: Vec<i32> = group.entries.iter().filter_map(|e| e.unique_id).collect();
+        let ids: Vec<i32> = group
+            .entries
+            .iter()
+            .filter_map(|e| e.picture.unique_id)
+            .collect();
         assert!(ids.is_sorted(), "{}", group.key);
         assert_eq!(ids.len(), group.entries.len());
     }
@@ -433,11 +437,13 @@ fn a_missing_entry_gives_its_name_and_its_picture_without_find() {
             CollectionEntry {
                 key: String::from(key),
                 name: name.to_owned(),
-                code: code.map(str::to_owned),
-                category,
-                unique_id,
-                set_item_id,
-                runes: runes.iter().map(|rune| (*rune).to_owned()).collect(),
+                picture: EntryPicture {
+                    code: code.map(str::to_owned),
+                    category,
+                    unique_id,
+                    set_item_id,
+                    runes: runes.iter().map(|rune| (*rune).to_owned()).collect(),
+                },
                 state: EntryState::Missing,
                 find: None,
                 copies: Vec::new(),

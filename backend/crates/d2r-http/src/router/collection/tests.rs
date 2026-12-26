@@ -7,7 +7,8 @@ use axum::body::{Body, to_bytes};
 use axum::http::Request;
 use axum::http::header::CONTENT_TYPE;
 use d2r_app::collection::backup_copies::CollectionCopyError;
-use d2r_app::collection::collection_dto::CollectionBackup;
+use d2r_app::collection::catalogue_dto::{CatalogueKind, CatalogueMatch};
+use d2r_app::collection::collection_dto::{CollectionBackup, EntryPicture, EntryState};
 use d2r_app::collection::collection_service::CollectionError;
 use d2r_app::collection::dated_collections_dto::{
     DatedCollectionState, DatedCollectionSummary, DatedCollections, TrophyEntry,
@@ -17,6 +18,7 @@ use d2r_app::collection::dated_service::{DatedAction, DatedBlocked, DatedCollect
 use d2r_app::exclusive_work::ExclusiveWork;
 use d2r_app::save_store::SaveStoreError;
 use d2r_app::time::timestamp::Timestamp;
+use d2r_core::codec_tables::Category;
 use d2r_core::game_mode::{GameKind, GameMode};
 use d2r_core::language::Language;
 use serde_json::{Value, json};
@@ -75,6 +77,96 @@ async fn the_collection_of_the_mode_shown_is_read() {
         )
     );
     assert_eq!(received(&app), [CollectionCommand::View]);
+}
+
+#[tokio::test]
+async fn the_catalogue_is_searched_by_name() {
+    let mut app = FakeApp::new();
+    app.collections.catalogue = || {
+        vec![CatalogueMatch {
+            key: "unique:248".to_owned(),
+            kind: CatalogueKind::Unique,
+            name: "Harlequin Crest".to_owned(),
+            base_name: Some("Shako".to_owned()),
+            picture: EntryPicture {
+                code: Some("uap".to_owned()),
+                category: Some(Category::Helm),
+                unique_id: Some(248),
+                set_item_id: None,
+                runes: Vec::new(),
+            },
+            state: Some(EntryState::Owned),
+            copy_count: 3,
+        }]
+    };
+    let app = Arc::new(app);
+    assert_eq!(
+        send(&app, "GET", "/api/catalogue?q=harlequin%20cr", None).await,
+        (
+            200,
+            json!([{"key": "unique:248", "kind": "unique", "name": "Harlequin Crest",
+                "baseName": "Shako", "code": "uap", "category": "helm", "uniqueId": 248,
+                "setItemId": null, "runes": [], "state": "owned", "copyCount": 3}])
+        )
+    );
+    assert_eq!(
+        received(&app),
+        [CollectionCommand::SearchCatalogue(
+            "harlequin cr".to_owned()
+        )]
+    );
+}
+
+#[tokio::test]
+async fn an_entry_without_a_state_respects_the_contract() {
+    let mut app = FakeApp::new();
+    app.collections.catalogue = || {
+        vec![CatalogueMatch {
+            key: "runeword:spirit".to_owned(),
+            kind: CatalogueKind::Runeword,
+            name: "Spirit".to_owned(),
+            base_name: None,
+            picture: EntryPicture {
+                code: None,
+                category: None,
+                unique_id: None,
+                set_item_id: None,
+                runes: vec!["r07".to_owned(), "r10".to_owned()],
+            },
+            state: None,
+            copy_count: 2,
+        }]
+    };
+    let (status, body) = send(&Arc::new(app), "GET", "/api/catalogue?q=spirit", None).await;
+    assert_eq!((status, &body[0]["state"]), (200, &Value::Null));
+    let exchange = json!({
+        "request": {"method": "GET", "path": "/api/catalogue", "params": {"q": "spirit"},
+            "body": null},
+        "response": {"status": status, "contentType": "application/json", "body": body},
+    });
+    let errors = super::super::tests::contract().check(&exchange).unwrap();
+    assert!(errors.is_empty(), "{errors:?}");
+}
+
+#[tokio::test]
+async fn the_name_searched_in_the_catalogue_is_required_but_may_be_blank() {
+    let app = app_with(None, Language::Fr);
+    assert_eq!(
+        send(&app, "GET", "/api/catalogue", None).await,
+        (
+            400,
+            error_now("MISSING_PARAMETER", "Paramètre manquant : q")
+        )
+    );
+    assert_eq!(received(&app), []);
+    assert_eq!(
+        send(&app, "GET", "/api/catalogue?q=", None).await,
+        (200, json!([]))
+    );
+    assert_eq!(
+        received(&app),
+        [CollectionCommand::SearchCatalogue(String::new())]
+    );
 }
 
 #[tokio::test]

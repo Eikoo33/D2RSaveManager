@@ -17,7 +17,7 @@ use d2r_core::translations::text;
 
 use crate::collection::collection_dto::{
     CollectionCopy, CollectionEntry, CollectionGroup, CollectionState, CollectionView, EntryFind,
-    EntryState, FindOrigin, OriginLabels, ProgressPoint, RecentFind,
+    EntryPicture, EntryState, FindOrigin, OriginLabels, ProgressPoint, RecentFind,
 };
 use crate::collection::collection_service::with_socketed;
 use crate::collection::collection_store::LoadedCollection;
@@ -118,48 +118,31 @@ fn wall(
     let mut wall = Wall::default();
     for entry in catalogue.entries() {
         let base = entry.code.as_deref().and_then(|code| codec.item(code));
-        let category = base.map(|base| base.category);
         let find = collection.and_then(|collection| collection.find(&entry.key));
         let copies = match find {
             Some(_) => copies.remove(entry.key.as_str()).unwrap_or_default(),
             None => Vec::new(),
         };
-        let state = match (find, copies.is_empty()) {
-            (None, _) => EntryState::Missing,
-            (Some(_), false) => EntryState::Owned,
-            (Some(_), true) => EntryState::NotOwned,
-        };
-        let mut shown = CollectionEntry {
+        let shown = CollectionEntry {
             key: entry.key.clone(),
             name: entry.name.text(languages.items).to_owned(),
-            code: entry.code.clone(),
-            category,
-            unique_id: None,
-            set_item_id: None,
-            runes: Vec::new(),
-            state,
+            picture: EntryPicture::of(entry, base),
+            state: EntryState::of(find.is_some(), !copies.is_empty()),
             find: find.map(|find| entry_find(find, languages.items)),
             copies,
         };
         match &entry.kind {
-            EntryKind::Unique { id, family, .. } => {
-                shown.unique_id = Some(*id);
+            EntryKind::Unique { family, .. } => {
                 wall.uniques.push((Place::of(*family, base), shown));
             }
             EntryKind::SetItem {
-                id,
-                set_key,
-                set_name,
+                set_key, set_name, ..
             } => {
-                shown.set_item_id = Some(*id);
                 let name = set_name.text(languages.items).to_owned();
                 wall.set_items.push((set_key, name, shown));
             }
             EntryKind::Rune => wall.runes.push(shown),
-            EntryKind::Runeword { runes, .. } => {
-                shown.runes = runes.clone();
-                wall.runewords.push(shown);
-            }
+            EntryKind::Runeword { .. } => wall.runewords.push(shown),
         }
     }
     let ui = languages.ui;

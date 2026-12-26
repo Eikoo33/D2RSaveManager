@@ -1,0 +1,42 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/catalogue",
+    "params": {
+      "q": "protect"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": [
+      {
+        "key": "unique:422",
+        "kind": "unique",
+        "name": "Givre du Protecteur",
+        "baseName": "Joyau",
+        "code": "cjw",
+        "category": "jewl",
+        "uniqueId": 422,
+        "setItemId": null,
+        "runes": [],
+        "state": "notOwned",
+        "copyCount": 0
+      },
+      {
+        "key": "unique:424",
+        "kind": "unique",
+        "name": "Pierre du Protecteur",
+        "baseName": "Joyau",
+        "code": "cjw",
+        "category": "jewl",
+        "uniqueId": 424,
+        "setItemId": null,
+        "runes": [],
+        "state": "owned",
+        "copyCount": 0
+      }
+    ]
+  }
+}

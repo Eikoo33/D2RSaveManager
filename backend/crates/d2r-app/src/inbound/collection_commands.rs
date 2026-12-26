@@ -1,11 +1,12 @@
 //! The commands of the collections (`CollectionService`), on the collection of the mode shown
-//! by the last scan of the saves folder of the settings: the collection read, its
-//! novelties counted and cleared once seen, its copies in the backups listed and restored;
-//! its dated collection started, shown and deleted, and its trophies shown.
+//! by the last scan of the saves folder of the settings: the collection read, its catalogue
+//! searched by name, its novelties counted and cleared once seen, its copies in the backups
+//! listed and restored; its dated collection started, shown and deleted, and its trophies shown.
 
 use d2r_core::game_mode::GameMode;
 
 use crate::collection::backup_copies::CollectionCopyError;
+use crate::collection::catalogue_dto::CatalogueMatch;
 use crate::collection::collection_dto::{CollectionBackup, CollectionRestored, CollectionView};
 use crate::collection::collection_service::CollectionError;
 use crate::collection::dated_collections_dto::{
@@ -20,6 +21,11 @@ pub trait CollectionCommands {
     /// The collection of the mode shown, as the Collection tab shows it with the items of the
     /// last scan. Records nothing.
     fn collection(&self) -> CollectionView;
+
+    /// The entries of the catalogue of the mode shown whose name, in the language of the items,
+    /// matches `text`, owned or not, each with its number of copies in the last scan and its
+    /// state in the collection. Records nothing.
+    fn search_catalogue(&self, text: &str) -> Vec<CatalogueMatch>;
 
     /// The user has seen the collection of the mode shown: none of its finds is a novelty any
     /// more. Returns how many were, 0 when it is not started.

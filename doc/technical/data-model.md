@@ -28,7 +28,8 @@ The JSON DTOs returned by the API.
 | `backend/crates/d2r-app/src/logs/logs_dto.rs` | `RecentLogs`, `LogEntry` |
 | `backend/crates/d2r-app/src/backup/restore_dto.rs` | `BackupCopy`, `RestoreResult` |
 | `backend/crates/d2r-app/src/export/export_dto.rs` | `ExportSheet` |
-| `backend/crates/d2r-app/src/collection/collection_dto.rs` | `CollectionView`, `CollectionState`, `OriginLabels`, `CollectionGroup`, `CollectionEntry`, `EntryState`, `EntryFind`, `FindOrigin`, `CollectionCopy`, `RecentFind`, `ProgressPoint`, `CollectionBackup`, `CollectionRestored`, `DatedOutcome` |
+| `backend/crates/d2r-app/src/collection/collection_dto.rs` | `CollectionView`, `CollectionState`, `OriginLabels`, `CollectionGroup`, `CollectionEntry`, `EntryPicture`, `EntryState`, `EntryFind`, `FindOrigin`, `CollectionCopy`, `RecentFind`, `ProgressPoint`, `CollectionBackup`, `CollectionRestored`, `DatedOutcome` |
+| `backend/crates/d2r-app/src/collection/catalogue_dto.rs` | `CatalogueMatch`, `CatalogueKind` |
 | `backend/crates/d2r-app/src/collection/dated_collections_dto.rs` | `DatedCollections`, `DatedCollectionSummary`, `DatedCollectionState`, `TrophyEntry`, `DatedCollectionStarted`, `DatedCollectionDeleted` |
 | `backend/crates/d2r-app/src/data/data_dto.rs` | `DataImportInspection`, `ImportedCollection`, `CurrentCollection`, `ImportedFavouriteList`, `ImportedHistory`, `ImportedDatedCollection`, `ImportedTrophies`, `HistoryKind`, `DataImportResult`, `DatedImported`, `TrophiesImported` |
 | `backend/crates/d2r-app/src/item_move/move_answer.rs` | `MovePreview` (`MoveAnswer`), `MoveSeriesPreview` (`SeriesAnswer`, one `SeriesItemAnswer` per item), `MoveWarning` |
@@ -1003,6 +1004,8 @@ DatedCollectionSummary { state, startedAt, endedAt, found }
 TrophyEntry        { startedAt, endedAt, found }
 DatedCollectionStarted { startedAt }
 DatedCollectionDeleted { found, setAside }
+CatalogueMatch     { key, kind, name, baseName, code, category, uniqueId, setItemId, runes: string[], state,
+                     copyCount }
 ```
 
 **`CollectionView`**: the collection of the game mode shown, for the Collection tab (Backlog task TASK-25). Rules in [business-rules.md](../functional/business-rules.md#collection). The same view also shows the dated collection of the mode and its trophies. The parameter `which` of `GET /api/collection` chooses which one (see [api.md](api.md#collection)). It is built from:
@@ -1093,6 +1096,31 @@ The tree of the wall:
 | `notOwned` | found, but no copy in the last scan |
 
 An entry has no picture variant (`DescribedItem.graphic`). A ring, an amulet, a jewel or a charm without an own picture shows its first variant.
+
+**`CatalogueMatch`**: an entry of the catalogue whose name matches a search. The answer of `GET /api/catalogue` is a list of them (see [api.md](api.md#search-of-the-catalogue)). The list gives an entry whether the saves hold it or not.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `key`, `name`, `code`, `category`, `uniqueId`, `setItemId`, `runes` | as in `CollectionEntry` | the entry, its name and its picture |
+| `kind` | string | `unique`, `setItem`, `rune` or `runeword` |
+| `baseName` | string or null | the name of the base, in the item language. Null for a runeword |
+| `state` | string or null | the `state` of `CollectionEntry`, in the global collection of the mode shown. Null when this collection is not started or cannot be read |
+| `copyCount` | integer | the number of copies the last scan lists, see below |
+
+`copyCount` by kind of entry:
+
+| Entry | Counted |
+|---|---|
+| a unique, a set item | the items of its row in the search results (`unique:<id>`, `set:<id>`) |
+| a runeword | the items of all its rows in the search results. It has one row per category of base |
+| a rune | the runes outside a socket. A stack counts its quantity |
+
+`copyCount` leaves out a copy in a socket, as the search results do. `state` takes this copy into account. So the two fields can differ:
+
+| `state` | `copyCount` | When |
+|---|---|---|
+| `owned` | 0 | the only copies are in sockets: a unique jewel, a rune |
+| `missing` | 1 or more | the collection does not count the copy as a find: a rune made in the Horadric Cube |
 
 **`EntryFind`**:
 

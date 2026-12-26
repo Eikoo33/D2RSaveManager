@@ -1428,6 +1428,33 @@ paths:
                 allOf:
                   - $ref: '#/components/schemas/ApiError'
                   - properties: { code: { const: IO_ERROR } }
+  /catalogue:
+    get:
+      operationId: searchCatalogue
+      tags: [collection]
+      summary: The entries of the catalogue whose name matches a text, owned or not, for the game mode shown
+      description: |
+        Built from the catalogue of the kind of game of the mode shown, the items of the last scan and the global
+        collection of the mode. The name is read in the language of the items. Every match is given, without a page: the
+        entries named exactly `q` first, then the order of the catalogue. Records nothing; served while the game runs.
+      parameters:
+        - name: q
+          in: query
+          required: true
+          description: |
+            name searched, without accents or capitals, by the syntax of `GET /items`: each word at the start of a word
+            of the name (AND), `a|b` (OR), `-word` (exclusion), `"exact phrase"`; an exclusion alone keeps every other
+            entry; blank or without a word = no entry
+          schema: { type: string }
+      responses:
+        '200':
+          description: The entries that match, `[]` when none does
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/CatalogueMatch' }
+        '400': { $ref: '#/components/responses/BadRequestQuery' }
 
   # ---------------------------------------------------------------- data
   /data/export:
@@ -3655,6 +3682,30 @@ components:
             - $ref: '#/components/schemas/EntryFind'
             - type: 'null'
         copies: { type: array, items: { $ref: '#/components/schemas/CollectionCopy' }, description: 'the copies of the last scan, active owners first, then by owner name; empty unless owned' }
+    CatalogueMatch:
+      description: an entry of the catalogue whose name matches a search, owned or not
+      type: object
+      additionalProperties: false
+      required: [key, kind, name, baseName, code, category, uniqueId, setItemId, runes, state, copyCount]
+      properties:
+        key: { type: string, pattern: '^(unique|set|rune|runeword):.+$' }
+        kind: { type: string, enum: [unique, setItem, rune, runeword] }
+        name: { type: string, description: 'in the language of the items' }
+        baseName: { type: [string, 'null'], description: 'name of the base, in the language of the items; null for a runeword' }
+        code: { type: [string, 'null'], description: 'code of the base; null for a runeword' }
+        category:
+          description: 'category of the base; null for a runeword'
+          oneOf:
+            - $ref: '#/components/schemas/Category'
+            - type: 'null'
+        uniqueId: { type: [integer, 'null'], format: int32, minimum: 0 }
+        setItemId: { type: [integer, 'null'], format: int32, minimum: 0 }
+        runes: { type: array, items: { type: string }, description: 'codes of the runes of a runeword, in their order; empty for the other entries' }
+        state:
+          description: 'state in the global collection of the game mode shown, as `state` of `CollectionEntry`; null when that collection is not started or unreadable'
+          type: [string, 'null']
+          enum: [missing, owned, notOwned, null]
+        copyCount: { type: integer, format: int32, minimum: 0, description: 'copies the last scan lists, those in a socket left out; a stack of runes counts its quantity' }
     EntryFind:
       type: object
       additionalProperties: false
