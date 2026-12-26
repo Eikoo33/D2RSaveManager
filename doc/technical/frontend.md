@@ -4710,18 +4710,17 @@ flowchart TD
 | `OverlayAnswer` | an `OverlayEntry`, then `OverlayCopies` |
 | `OverlayResult`, with its property `entry` | the row of the result. `OverlayCopies` takes the place of its number of copies. The quantity after the name is absent |
 
-- `rowsOf` finds the rows of an entry in the results. It compares the `key` of the entry with the `key` of each row (`ItemGroup`). For a rune, it compares the `code`. It never compares the names shown.
+- `rowsOf` finds the rows of an entry in the results. A row (`ItemGroup`) carries the key of its entry in [`catalogueKey`](api.md#item-search). `rowsOf` compares it with the `key` of the entry. It never compares the names shown.
 
-  | Entry | Its `key` | Rows that `rowsOf` finds |
+  | Entry | Its `key` | Its rows |
   |---|---|---|
-  | a unique | `unique:<id>` | the row with the same key |
-  | a set item | `set:<id>` | the row with the same key |
-  | a runeword | `runeword:<English name>`, normalised: lower case, without accents | the rows whose key is this one, then ":" and the family of the base |
-  | a rune | `rune:<code>` | the rows whose item has the `code` of the entry |
+  | a unique | `unique:<id>` | one |
+  | a set item | `set:<id>` | one |
+  | a runeword | `runeword:<English name>` | one per family of bases |
+  | a rune | `rune:<code>` | one per item or stack |
 
-  A runeword has one row per family of bases. The row of a rune has the key of its item, `item:<id>`.
-
-- The key of a runeword row holds the normalised name in the item language. The key of the entry holds the normalised English name. When the two names differ, `rowsOf` finds no row for the runeword. No field of the API links the two keys.
+- The item language does not change `catalogueKey`. So a runeword finds its rows in every language.
+- A row without an entry has a null `catalogueKey`. It is a plain row, like a magic item.
 - `rowsOf` only sees the first page of the results, 100 rows. Beyond that, an entry can look like it has fewer rows, or none. `copyCount` stays right, because the backend counts it.
 - `merged` holds the entries that have exactly one row. The key of the row gives its entry. The panel gives this entry to the `OverlayResult` of the row.
 - `unmerged` holds the other entries. They have no row, or several rows. Each one needs a line `OverlayAnswer`. The entries with a copy (`copyCount`) come first.

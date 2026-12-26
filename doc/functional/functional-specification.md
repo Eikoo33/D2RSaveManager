@@ -3796,7 +3796,6 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   - **Answer on a result**: the result keeps its name, its base, its quality and its owners. The answer is at its end, in place of the number of copies. So this number shows only once. For the same reason, a rune has no quantity after its name.
     - The answer counts every copy in the saves. The result names only the owners of the copies that the search finds. An exclusion in the text can leave out some copies.
   - **Line of an entry**: it shows the picture of the entry, its name, its base, then the answer. A runeword shows its runes.
-  - **Runeword in another language**: the name of a runeword in the item language can differ from its English name. Such a runeword keeps its line above all the results, even when it has one result. A click on this line opens nothing.
   - **The answer** gives two facts: the copies in the saves, then the state of the entry in the Collection.
 
     | Case | Text |
