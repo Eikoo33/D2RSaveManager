@@ -6,7 +6,8 @@ use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
 use windows::Win32::UI::Input::KeyboardAndMouse::EnableWindow;
 use windows::Win32::UI::Shell::{DefSubclassProc, SetWindowSubclass};
 use windows::Win32::UI::WindowsAndMessaging::{
-    GetForegroundWindow, MA_NOACTIVATE, SetForegroundWindow, WM_MOUSEACTIVATE,
+    GetForegroundWindow, HWND_TOP, MA_NOACTIVATE, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE,
+    SetForegroundWindow, SetWindowPos, WM_MOUSEACTIVATE,
 };
 
 /// Number of the subclass of [`never_activate`], its own among those of a window.
@@ -28,11 +29,19 @@ pub(crate) fn foreground() -> Option<isize> {
     (!window.is_invalid()).then_some(window.0 as isize)
 }
 
-/// Disables `window`: it receives neither the mouse nor the keyboard any more.
-pub(crate) fn disable(window: HWND) {
+/// Enables or disables `window`: disabled, it receives neither the mouse nor the keyboard.
+pub(crate) fn enable(window: HWND, enabled: bool) {
     // SAFETY: the call takes no pointer to data, and refuses a window that does not exist. Its
-    // answer only says whether the window was already disabled.
-    let _ = unsafe { EnableWindow(window, false) };
+    // answer only says whether the window was disabled before.
+    let _ = unsafe { EnableWindow(window, enabled) };
+}
+
+/// Puts `window` above the others of its kind (those always on top, for the overlay), without
+/// activating it.
+pub(crate) fn raise(window: HWND) {
+    let only_the_order = SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE;
+    // SAFETY: the call takes no pointer to data, and refuses a window that does not exist.
+    let _ = unsafe { SetWindowPos(window, Some(HWND_TOP), 0, 0, 0, 0, only_the_order) };
 }
 
 /// Makes `window` refuse to be activated by a click, which would take the keyboard. The style
@@ -89,13 +98,13 @@ mod tests {
     use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
     use windows::Win32::UI::Input::KeyboardAndMouse::IsWindowEnabled;
     use windows::Win32::UI::WindowsAndMessaging::{
-        CreateWindowExW, DestroyWindow, GetForegroundWindow, HWND_MESSAGE, MA_ACTIVATE,
-        MA_NOACTIVATE, SendMessageW, WINDOW_EX_STYLE, WINDOW_STYLE, WM_GETTEXTLENGTH,
+        CreateWindowExW, DestroyWindow, GW_HWNDNEXT, GetForegroundWindow, GetWindow, HWND_MESSAGE,
+        MA_ACTIVATE, MA_NOACTIVATE, SendMessageW, WINDOW_EX_STYLE, WINDOW_STYLE, WM_GETTEXTLENGTH,
         WM_MOUSEACTIVATE,
     };
     use windows::core::w;
 
-    use super::{disable, foreground, never_activate};
+    use super::{enable, foreground, never_activate, raise};
 
     /// A message-only window whose text is `seven..`, destroyed once dropped.
     struct Hidden(HWND);
@@ -135,6 +144,18 @@ mod tests {
         }
     }
 
+    impl Hidden {
+        /// Whether the window comes before `other`, from the top to the bottom.
+        fn is_above(&self, other: &Hidden) -> bool {
+            let next = |window: HWND| {
+                // SAFETY: the call only reads the order of the windows, and refuses a window
+                // that no longer exists.
+                unsafe { GetWindow(window, GW_HWNDNEXT) }.ok()
+            };
+            std::iter::successors(Some(self.0), |window| next(*window)).any(|it| it == other.0)
+        }
+    }
+
     impl Drop for Hidden {
         fn drop(&mut self) {
             // SAFETY: the window was created by this thread and is destroyed once.
@@ -143,11 +164,24 @@ mod tests {
     }
 
     #[test]
-    fn a_disabled_window_no_longer_receives_the_mouse() {
+    fn a_disabled_window_no_longer_receives_the_mouse_until_it_is_enabled() {
         let window = Hidden::new();
         assert!(window.enabled());
-        disable(window.0);
+        enable(window.0, false);
         assert!(!window.enabled());
+        enable(window.0, true);
+        assert!(window.enabled());
+    }
+
+    /// The other tests also create windows: only the order of these two counts.
+    #[test]
+    fn a_raised_window_goes_above_the_others() {
+        let [one, other] = [Hidden::new(), Hidden::new()];
+        for (above, below) in [(&one, &other), (&other, &one), (&one, &other)] {
+            raise(above.0);
+            assert!(above.is_above(below));
+            assert!(!below.is_above(above));
+        }
     }
 
     #[test]
