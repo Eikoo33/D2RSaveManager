@@ -842,7 +842,7 @@ The panel shows the search or the settings.
 
 **Card of an item.** The card is 304 px wide.
 
-The card has up to four parts, from top to bottom:
+The card has up to five parts, from top to bottom:
 
 1. The head tells where the copy described is.
    - The owner is in bold. The badges of a mule and of an archive folder are beside it.
@@ -856,12 +856,19 @@ The card has up to four parts, from top to bottom:
    - The first one says "Put in the buffer". When the item is in the buffer, the button says "In the buffer". Its text and its border are then in `--buffer`.
    - The second one says "☆ Favourite". When the item is in a list, the button turns gold and its star is filled. The button is also gold while its menu is open.
    - Together they take the whole width. A longer text gets more of it. A button alone takes the whole width.
-   - The menu of the lists opens under the buttons and pushes the copies down. It has one line per list, and no field. The card has no text field at all.
+   - The menu of the lists opens under the buttons and pushes the tabs down. It has one line per list, and no field. The card has no text field at all.
    - Without any list, a click on the second button shows a centred line in place of the menu.
    - A refusal is a red line under the buttons.
-4. The copies come last. The card shows this part only when the item has at least two copies.
-   - Their number is in `--gold`, in the display font.
-   - Each copy has two lines, like the head. A hairline separates two copies.
+4. The tab bar is under the buttons: "Copies" / "Exemplaires", then "Set" / "Ensemble".
+   - It is a [sub-tab bar](#tabs-and-sub-tabs), with its gold strip and its gem. Its tabs are 36 px high and share the width of the card. Their letters are closer than in the application (0.03em).
+   - A tab exists only when it has something to show.
+   - A single tab has no bar. A `--gold-deep` line then separates the buttons from its content.
+5. The content of the open tab comes last.
+   - **Copies**: only for an item that has at least two copies. Their number is in `--gold`, in the display font. Each copy has two lines, like the head. A hairline separates two copies.
+   - **Set**: only for an item of a set. The name of the set is in the green of the sets, in the display font. The number of pieces owned follows it, in `--muted`.
+     - A hairline separates two pieces. The name of a piece is in bold.
+     - A piece owned is in the green of the sets. Its owners are under it, one line each. They have no underline, because a click on them does nothing.
+     - A piece not owned is in `--muted`, with "Not owned" / "Non possédé" under it. The collection wall also writes a missing entry in `--muted`. The mockup shows it in red. The application keeps this red for the errors.
 
 The copy described stands out in the list of the copies:
 
@@ -869,11 +876,13 @@ The copy described stands out in the list of the copies:
 - Its owner is in `--gold-pale`.
 - It has no background, because a background would hide the game.
 
-The list of the copies shows five copies and a half, then scrolls. The half copy tells that the list goes on.
+In the tab "Set", the piece described has the same gold bar. The copy described is in bold and `--gold-pale` among its owners.
 
-**Fixed card.** The card never slides inside its window. Its head and its two buttons always stay in view. When the window is too low:
+The list of a tab is at most 240 px high, then scrolls. This is five copies and a half. The half copy tells that the list goes on.
 
-1. The list of the copies gets shorter first, down to a copy and a half.
+**Fixed card.** The card never slides inside its window. Its head, its two buttons and its tab bar always stay in view. When the window is too low:
+
+1. The list of the open tab gets shorter first, down to a copy and a half.
 2. If this is not enough, the description scrolls in its own area, between the head and the buttons. Its bar is over its right padding.
 
 A message can take the place of the item in three cases:
@@ -886,7 +895,7 @@ The message is centred, and the card shrinks to it. The head then shows the titl
 
 **Pinned card.** Its pin is filled and `--gold`. The pin of the other cards is only an outline, in the colour of the ✕. The pin has no background, because a background would hide the game. Like every icon of the overlay, it stays opaque.
 
-**Card without buttons.** While the overlay is folded, a card shows no button at all: no pin, no ✕, no text button. Its head has no dots. The clicks go through the card to the game, so a button would be a false promise. The hidden buttons keep their room. So nothing moves in the card when the overlay folds or opens. There is one exception. An open menu of the lists closes, and the card gets shorter.
+**Card without buttons.** While the overlay is folded, a card shows no button at all: no pin, no ✕, no text button, no tab. Its head has no dots. The clicks go through the card to the game, so a button would be a false promise. The hidden buttons keep their room. So nothing moves in the card when the overlay folds or opens. The open tab keeps its content, and the gold strip above it. There is one exception. An open menu of the lists closes, and the card gets shorter.
 
 **Opacity.** `--overlay-opacity` sets the opacity of all the surfaces. It goes from 10 % to 100 %. It is 50 % by default. The user chooses it in the settings of the overlay. Below 100 %, the game shows through every surface.
 
@@ -944,7 +953,7 @@ The head, the filters and the foot never scroll. The whole panel fits in its win
 
 - the list of the panel;
 - a long result of a command;
-- the copies of a card;
+- the open tab of a card: the copies, or the pieces of a set;
 - the description of a card, when the window is too low;
 - the menu of the favourite lists of a card.
 
@@ -1265,7 +1274,8 @@ The gem and the line rely on `aria-selected`: a test checks that every tab bar s
 - the Settings window;
 - the Log tab of the Settings window;
 - the character sheet;
-- the sheet of a shared stash, in the Characters tab.
+- the sheet of a shared stash, in the Characters tab;
+- a card of the overlay ([Surfaces of the overlay](#surfaces-of-the-overlay)).
 
 A bar changes the look of its tabs with variables only:
 

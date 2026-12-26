@@ -3600,8 +3600,24 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     - The card has no link to manage the lists. The application does it.
     - A refusal shows in red under the buttons. It leaves at the next action, or when the saves change.
     - An item gone from the saves leaves the buffer ([RG-DEP-15](#rg-dep-15)). The card can be the first to learn it. The message then shows under its buttons until the user closes it. The application does not show it again.
+  - **Tabs**: they are under the buttons. A tab shows only when it has something to say about the item.
+
+    | Tab | When it shows | Content |
+    |---|---|---|
+    | "Copies" / "Exemplaires" | the item has at least two copies | the copies |
+    | "Set" / "Ensemble" | the item belongs to a set | the pieces of the set |
+
+    - A click opens a tab. The card opens on the first one.
+    - With a single tab, the card has no tab bar. It shows the content of this tab under the buttons.
+    - The tab chosen stays open when the card takes another item that has this tab.
   - **Copies**: the number of copies, then the list of the copies with their owner and their place. The list marks the copy described. A single copy has no list. A click on a copy does nothing.
-  - **Fixed parts**: the head and the two buttons never move. The list of the copies scrolls. When the window is too low for the whole card, the list gets shorter first. If the room is still too small, the description scrolls in its own area.
+  - **Set**: the name of the set and the number of pieces owned, then every piece of the set. The names are in the item language.
+    - Each piece shows all its owners with their place. The active owners come first. The archived ones follow, with the name of their folder.
+    - A piece that nobody has shows "Not owned" / "Non possédé".
+    - The list marks the piece and the copy described.
+    - The user cannot open an owner from the card. A click on a piece or on an owner does nothing.
+    - When the pieces cannot be read, the tab gives the reason in red. The card tries again every few seconds while the application runs.
+  - **Fixed parts**: the head, the two buttons and the tab bar never move. The list of the open tab scrolls. When the window is too low for the whole card, the list gets shorter first. If the room is still too small, the description scrolls in its own area.
   - **Changes**: the card follows the saves. With several copies, the first copy can change after a save. The card then describes the new first copy.
   - **Item gone**: the card says "This item is no longer in the saves." / "Cet objet n'est plus dans les sauvegardes." when no copy is left.
   - **Item lost by the card**: the card shows the same message when it no longer recognises its item. The item can still be in the saves. A new search then finds it.
@@ -3637,8 +3653,8 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     5. exactly on the place of the first card, when no place is free.
 
   - **Pin**: a button of the head. Its tooltip is "Pin this card" / "Épingler cette fiche". On a pinned card, its tooltip is "Unpin this card" / "Détacher cette fiche". A new card is not pinned. A pinned card stays on the screen when the overlay folds. While the overlay is folded:
-    - the card keeps its description and its copies, at the same place;
-    - the card shows no button: no pin, no ✕, no "Put in the buffer", no "☆ Favourite". Its head no longer shows the dots of the move. An open menu of the lists closes;
+    - the card keeps its description and the content of its open tab, at the same place;
+    - the card shows no button: no pin, no ✕, no "Put in the buffer", no "☆ Favourite", no tab. Their places stay empty. Its head no longer shows the dots of the move. An open menu of the lists closes;
     - the card never takes the keyboard from the game;
     - a click on the card goes through it and reaches the game;
     - the user cannot move, unpin nor close the card. The user opens the overlay first. The buttons then come back, and the card receives the clicks again.
