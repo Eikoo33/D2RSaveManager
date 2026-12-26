@@ -3512,7 +3512,7 @@ How `raisedPlace` chooses the `top`:
 
 #### Card that closes by itself (`useCardAutoClose`)
 
-`useCardAutoClose(page)` of `cardAutoClose.ts` closes a card 2 seconds after it is left. Only `useHoverCards` calls it. So the rule holds in `MoveView` and `FavouritesView`, for every source: grids, dolls, buffer, favourites and search results. The other pages keep their cards open.
+`useCardAutoClose(page)` of `cardAutoClose.ts` closes a card 2 seconds after it is left. Only `useHoverCards` calls it. So the rule holds in `MoveView` and `FavouritesView`. It holds for every source: grids, dolls, buffer, favourites and search results. The other pages keep their cards open.
 
 **What `useHoverCards` gives** (`AutoClosePage`):
 
@@ -3523,7 +3523,7 @@ How `raisedPlace` chooses the `top`:
 | `elementOf(card)` | the element drawn for a card |
 | `close(card)` | removes the card |
 
-`close` gives the focus to nothing. A focus left inside the card by a click goes away with the card.
+`close` gives the focus to no element. A click can leave the focus inside the card. This focus goes away with the card.
 
 **A card is held** in these cases:
 
@@ -3531,7 +3531,7 @@ How `raisedPlace` chooses the `top`:
 - the pointer is on the card, or on an element whose `data-item-id` is the id of its item;
 - the keyboard focus (`:focus-visible`) is on one of them.
 
-The focus left by a click of the mouse does not match this selector. So it does not hold the card.
+A click of the mouse also leaves a focus. This focus does not match the selector, so it does not hold the card.
 
 `update()` looks at each open card. Each card has its own timer:
 
@@ -3560,8 +3560,8 @@ flowchart TD
 
 - When another tab takes the page away, the timers stop (`onDeactivated`). The page also forgets where the pointer was.
 - When the page is unmounted, the timers stop.
-- The timer of a card closed in another way, by Escape for example, stops too. So it never closes the next card.
-- Escape can [empty a search field](#escape-and-the-character-sheet) instead. No timer starts nor stops then.
+- A card can close in another way, by Escape for example. Its timer then stops too. So it never closes the next card.
+- Escape can [empty a search field](#escape-and-the-character-sheet) instead of closing a card. No timer starts nor stops then.
 
 **Mark of the item.** `shownId` is the id of the item of the front card. When this card closes by itself, `shownId` stays on its item. `useHoverCards` keeps this item in `left`. A card that closes behind the front card does not change `left`. So its item gets no mark. `shownId` leaves the item in `left` in three cases:
 

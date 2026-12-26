@@ -1845,17 +1845,24 @@ Moving items between saves, and inside one save.
     - **Place at the opening**: the card opens beside the grid or the doll of the item. For an item of the buffer or of the Favourites panel, it opens beside its tile.
     - **Grid that moves**: the grid or the tile moves when the window changes its size, when a message comes above the grids, or when the buffer changes. The card stays beside it. A card moved by the user keeps its place. A scroll does not move the cards.
     - **Tab of a shared stash**: when the tab of the item closes, its card stays where it is. When the tab opens again, the card is beside its grid.
-    - **Highlight**: the item of one card is marked in gold, wherever the sub-tab draws it. This card is the one focused or opened last. When this card closes by itself, its item keeps the mark. The mark then goes to the item of the next card that opens or comes to the front. A card that closes by itself behind another one leaves no mark. A card closed by ✕ or Escape leaves none either.
+    - **Highlight**: the item of one card is marked in gold, wherever the sub-tab draws it. This card is the one focused or opened last. When a card closes, the mark depends on the case:
+
+      | Case | Mark |
+      |---|---|
+      | the card in front closes by itself | its item keeps the mark. The mark then goes to the item of the next card that opens or comes to the front |
+      | a card behind another one closes by itself | its item gets no mark |
+      | ✕ or Escape closes a card | its item keeps no mark |
+
     - **Closing by itself**: a card closes once the mouse has been off its item and off the card for 2 seconds. This holds for the items of the grids, of the dolls, of the buffer and of the Favourites panel.
       - The mouse can come back on the item or on the card within the 2 seconds. The card then stays. The 2 seconds start again the next time the mouse leaves.
       - A pinned card stays open. Once unpinned, it follows the rule again.
-      - The card stays while the keyboard focus is on its item or inside the card. The focus that a click of the mouse leaves there does not count.
+      - The card stays while the keyboard focus is on its item or inside the card. A click of the mouse can also leave the focus there. This focus does not count.
       - The item keeps its gold mark when its card was in front. It always keeps its tick for a move.
       - The card opens again as soon as the mouse comes back on the item. A click there ticks or unticks the item, as usual.
-      - A keyboard focus outside the card does not move. A focus that a click left inside the card is lost with it.
-      - When Escape empties a search field, the 2 seconds do not change.
-      - The 2 seconds do not run while another tab or sub-tab is shown. They start again at the return.
-    - **Like the cards of a character sheet** ([EF-PERS-12](#ef-pers-12)): the move by the band, the pin, the fold, the limit of the number of cards, ✕ and the click outside work the same way. Escape closes one card at a time: the one focused last, even pinned. A search field that has the focus and holds a text empties first. A card that grows stays inside the window. Each tab counts its own cards.
+      - When the card closes, a keyboard focus outside it does not move. A focus left inside it by a click is lost.
+      - Escape can empty a search field. This does not change the 2 seconds.
+      - The 2 seconds do not run while another tab or sub-tab is shown. They start again when the user comes back.
+    - **Like the cards of a character sheet** ([EF-PERS-12](#ef-pers-12)): the move by the band, the pin, the fold, the limit of the number of cards, ✕ and the click outside work the same way. Escape closes one card at a time. It closes the one focused last, even pinned. A search field that has the focus and holds a text empties first. A card that grows stays inside the window. Each tab counts its own cards.
 
     What a hover does. The first case that applies wins:
 
