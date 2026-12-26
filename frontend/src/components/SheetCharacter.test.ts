@@ -17,6 +17,7 @@ import {
   column,
   strength,
   advanced,
+  combat,
 } from '../characterSheet.fixture'
 
 // the views that follow the favourites close after each test: the next one reads them again when it opens
@@ -43,6 +44,22 @@ describe('Character tab', () => {
     expect(layoutPart(w, 'equipment').props('weaponSet')).toBe(1)
     expect(strength(w, 'character', 'Statistics')).toEqual(['30', '60'])
     expect(advanced(w, 'character')).toEqual(['+20% Faster Cast Rate'])
+  })
+
+  it('Character: its defence, its attack rating and its damage, those of the weapon set shown', async () => {
+    answer({ items: [...ITEMS, SECOND_WEAPON] })
+    const w = await sheet(CHARACTER, {}, 'Character')
+    expect(combat(w, 'character')).toEqual([
+      ['Defense', '5', '383'],
+      ['Attack rating', '70', '209'],
+      ['Damage', '1–4'],
+    ])
+    await chooseWeaponSet(w, 'II')
+    expect(combat(w, 'character')).toEqual([
+      ['Defense', '5', '259'],
+      ['Attack rating', '70', '180'],
+      ['Damage', '—'],
+    ])
   })
 
   it('Character: shows the card of an item named in the detail of a value, from each block', async () => {

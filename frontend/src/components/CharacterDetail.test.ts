@@ -49,7 +49,7 @@ import {
   rows,
   strength,
 } from '../characterSheet.fixture'
-import { breakdown, statValues } from '../statValues.fixture'
+import { breakdown, detailedValue, statValues } from '../statValues.fixture'
 import { favourites } from '../favourites'
 import { moveBuffer } from '../moveBuffer'
 import { store } from '../store'
@@ -1206,7 +1206,8 @@ describe('sheet of the character', () => {
       base: statValues(),
       equipped: statValues({ strength: 90, dexterity: 40 }),
       equippedSources: breakdown(),
-      defense: { base: 0, withItems: 0, sources: [] },
+      defense: detailedValue(),
+      attackRating: detailedValue(),
       damage: [],
       unusableItems: [],
       advanced: [],
@@ -1481,18 +1482,21 @@ describe('sheet of the character', () => {
       expect(overviewLayout(failed).props('unusable')).toBeUndefined()
     })
 
-    it('gives the mercenary alone its defence and its damage, in its main statistics', async () => {
+    it('gives the defence and the damage of each wearer to its main statistics only', async () => {
       answer({ mercenaryStats: MERC, mercenary: INFO })
       const w = await sheet(WITH_MERC, {}, 'Character')
       const panels = () =>
         w.findAllComponents({ name: 'StatsPanel' }).map((p) => [p.props('defense'), p.props('damage')])
-      expect(panels()).toEqual(Array(2).fill([undefined, []]))
+      expect(panels()).toEqual([
+        [WEARER_STATS.defense[0], WEARER_STATS.damage[0]],
+        [undefined, []],
+      ])
       await openTab(w, 'Mercenary')
       expect(panels()).toEqual([
         [MERC.defense, MERC.damage],
         [undefined, []],
       ])
-      expect(wearer(w, 'mercenary').get('table.combat tr:nth-child(2) td').text()).toBe('5–12')
+      expect(wearer(w, 'mercenary').get('table.combat tr:nth-child(3) td').text()).toBe('5–12')
     })
 
     it('in French', async () => {

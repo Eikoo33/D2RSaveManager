@@ -19,6 +19,7 @@ import {
   column,
   strength,
   advanced,
+  combat,
 } from '../characterSheet.fixture'
 
 // the views that follow the favourites close after each test: the next one reads them again when it opens
@@ -52,7 +53,12 @@ describe('Mercenary tab', () => {
     expect(layoutPart(w, 'equipment')).toBeUndefined()
     expect(columns(w, 'mercenary')).toEqual([['Statistics'], ['Resistances'], ['Advanced statistics']])
     expect(strength(w, 'mercenary', 'Statistics')).toEqual(['100', '130'])
-    // its defence and its damage with its main statistics, only there; each panel shows its part
+    expect(combat(w, 'mercenary')).toEqual([
+      ['Defense', '200', '450'],
+      ['Attack rating', '2,506', '7,137'],
+      ['Damage', '5–12'],
+    ])
+    // its defence, its attack rating and its damage with its main statistics, only there; each panel shows its part
     const tables = (title: string) =>
       column(w, 'mercenary', title)
         .findAll('table')

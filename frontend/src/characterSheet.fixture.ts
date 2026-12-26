@@ -15,7 +15,7 @@ import {
 import CharacterDetail from './components/CharacterDetail.vue'
 import { favourites } from './favourites'
 import { moveBuffer } from './moveBuffer'
-import { advancedLine, breakdown, characterStats, statValues } from './statValues.fixture'
+import { advancedLine, breakdown, characterStats, detailedValue, statValues } from './statValues.fixture'
 import { store } from './store'
 
 // Shared test data of the character sheet: the sheet (CharacterDetail) and its tabs (SheetOverview, SheetCharacter,
@@ -195,6 +195,9 @@ export const WEARER_STATS: CharacterStats = {
   equipped: [SET_I, SET_II],
   equippedSources: [breakdown({ strength: [line(45)] }), breakdown({ strength: [line(60)] })],
   unusableItems: [['Shako'], ['Épée']],
+  defense: [detailedValue(5, 383), detailedValue(5, 259)],
+  attackRating: [detailedValue(70, 209), detailedValue(70, 180)],
+  damage: [[{ kind: 'physical', min: 1, max: 4, seconds: null, sources: [] }], null],
   advanced: [
     [advancedLine()],
     [advancedLine({ stat: 'item_fastercastrate', text: '+20% Faster Cast Rate', value: 20 })],
@@ -205,7 +208,8 @@ export const MERC: MercenaryStats = {
   base: statValues({ strength: 100 }),
   equipped: statValues({ strength: 130 }),
   equippedSources: breakdown({ strength: [line(130)] }),
-  defense: { base: 200, withItems: 450, sources: [] },
+  defense: detailedValue(200, 450),
+  attackRating: detailedValue(2506, 7137),
   damage: [{ kind: 'cold', min: 5, max: 12, seconds: null, sources: [] }],
   unusableItems: ['Insight'],
   advanced: [
@@ -277,6 +281,11 @@ export const strength = (w: W, who: 'character' | 'mercenary', title: string) =>
     .findAll('tbody tr')[0]
     .findAll('td')
     .map((c) => c.text())
+/** rows of the defence, of the attack rating and of the damage of a wearer: [label, values…] */
+export const combat = (w: W, who: 'character' | 'mercenary') =>
+  wearer(w, who)
+    .findAll('table.combat tbody tr')
+    .map((tr) => tr.findAll('th, td').map((c) => c.text()))
 /** texts of the advanced statistics of a wearer */
 export const advanced = (w: W, who: 'character' | 'mercenary') =>
   column(w, who, 'Advanced statistics')

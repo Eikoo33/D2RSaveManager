@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { DamageKind, DamageLine, MercenaryStats, SourceLine, StatBreakdown, StatValues } from '../api'
+import type { DamageKind, DamageLine, DetailedValue, SourceLine, StatBreakdown, StatValues } from '../api'
 import { formatNumber, formatRange, t } from '../i18n'
 import SourcedValue from './SourcedValue.vue'
 
@@ -21,10 +21,11 @@ const props = withDefaults(
     only: 'main' | 'resistances'
     /** detail by source of the values with items, shown by each value (`SourcedValue`) */
     sources?: StatBreakdown
-    /** defence of the mercenary, in a table under the main statistics */
-    defense?: MercenaryStats['defense']
-    /** damage of the mercenary, under its defence; none for a character */
-    damage?: DamageLine[]
+    /** defence and attack rating, in a table under the main statistics */
+    defense?: DetailedValue
+    attackRating?: DetailedValue
+    /** damage, under them; null: not computed (a weapon in each hand) */
+    damage?: DamageLine[] | null
   }>(),
   { damage: () => [] },
 )
@@ -40,6 +41,7 @@ type Values = { base: number; equipped: number }
 /** value of a resistance cell, with its detail */
 type Cell = Values & { sources: SourceLine[] }
 type Row = Values & { key: string; label: string; remaining?: boolean; sources: SourceLine[] }
+type CombatRow = Row & { key: 'defense' | 'attackRating' }
 /** resistance: its maximum, shown under the label, and its values by difficulty (normal, nightmare, hell) */
 type Resistance = { key: string; label: string; max: number; cells: Cell[] }
 type Simple = 'strength' | 'dexterity' | 'vitality' | 'energy' | 'stamina' | 'life' | 'mana'
@@ -82,24 +84,19 @@ const head = computed(() => [
   ...simple('life'),
   ...simple('mana'),
 ])
-/** defence of the mercenary, like a main statistic */
-const defense = computed((): Row[] =>
-  props.defense
-    ? [
-        {
-          key: 'defense',
-          label: t('stats.defense'),
-          base: props.defense.base,
-          equipped: props.defense.withItems,
-          sources: props.defense.sources,
-        },
-      ]
-    : [],
-)
+/** row of the defence or of the attack rating, like a main statistic; none without its value */
+const combatRow = (key: CombatRow['key'], v?: DetailedValue): CombatRow[] =>
+  v ? [{ key, label: t(`stats.${key}`), base: v.base, equipped: v.withItems, sources: v.sources }] : []
+const combat = computed(() => [
+  ...combatRow('defense', props.defense),
+  ...combatRow('attackRating', props.attackRating),
+])
 const resistances = computed(() => (['fire', 'cold', 'lightning', 'poison'] as const).map(resistance))
+/** damage by type; none when it is not computed */
+const damageLines = computed(() => props.damage ?? [])
 /** damage of every type added up, the poison for its total over its duration */
 const damageTotal = computed(() =>
-  props.damage.reduce((sum, d) => ({ min: sum.min + d.min, max: sum.max + d.max }), { min: 0, max: 0 }),
+  damageLines.value.reduce((sum, d) => ({ min: sum.min + d.min, max: sum.max + d.max }), { min: 0, max: 0 }),
 )
 const damageRange = computed(() => formatRange(damageTotal.value.min, damageTotal.value.max))
 /** elemental types, in the order that settles a tie (neither the physical damage nor the magic) */
@@ -107,7 +104,7 @@ const ELEMENTS: DamageKind[] = ['fire', 'cold', 'lightning', 'poison']
 /** colour of the damage row, as in the game: the one of the elemental share with the highest average (the poison for
  *  its total), none without an elemental share */
 const damageColor = computed(() => {
-  const parts = props.damage.filter((d) => ELEMENTS.includes(d.kind))
+  const parts = damageLines.value.filter((d) => ELEMENTS.includes(d.kind))
   parts.sort((a, b) => b.min + b.max - (a.min + a.max) || ELEMENTS.indexOf(a.kind) - ELEMENTS.indexOf(b.kind))
   return parts.length ? ['damage', parts[0].kind] : []
 })
@@ -142,10 +139,10 @@ const maxLabel = (r: Resistance) => t('stats.max', { n: t('stats.percent', { n: 
       </tr>
     </tbody>
   </table>
-  <!-- defence and damage of the mercenary: same columns as the main statistics, without a header -->
-  <table v-if="defense.length" class="stats combat">
+  <!-- defence, attack rating and damage: same columns as the main statistics, without a header -->
+  <table v-if="combat.length" class="stats combat">
     <tbody>
-      <tr v-for="r in defense" :key="r.key">
+      <tr v-for="r in combat" :key="r.key">
         <th>{{ r.label }}</th>
         <td class="base">{{ formatNumber(r.base) }}</td>
         <SourcedValue
@@ -153,18 +150,22 @@ const maxLabel = (r: Resistance) => t('stats.max', { n: t('stats.percent', { n: 
           :class="change(r)"
           :lines="r.sources"
           :total="r.equipped"
-          enhanced="defense"
+          :enhanced="r.key"
           @pick="emit('pick', $event)"
           >{{ formatNumber(r.equipped) }}</SourcedValue
         >
       </tr>
       <!-- damage: a single row without a base, the value (sum of every type) takes the two columns; its detail shows
-           each type in its colour, as in the game -->
-      <tr v-if="damage.length">
+           each type in its colour, as in the game; a dash when it is not computed -->
+      <tr v-if="damageLines.length">
         <th>{{ t('stats.damage.total') }}</th>
-        <SourcedValue colspan="2" :class="damageColor" :damage="damage" :total="damageTotal" enhanced="damage">{{
+        <SourcedValue colspan="2" :class="damageColor" :damage="damageLines" :total="damageTotal" enhanced="damage">{{
           damageRange
         }}</SourcedValue>
+      </tr>
+      <tr v-else-if="damage === null">
+        <th>{{ t('stats.damage.total') }}</th>
+        <td colspan="2" class="faint" :title="t('stats.damage.twoWeapons')">—</td>
       </tr>
     </tbody>
   </table>

@@ -693,6 +693,11 @@ export interface CharacterStats {
    * not counted with this weapon set, because their requirements are not met (red background, as in the game)
    */
   unusableItems: string[][]
+  /** defence, attack rating and damage of each weapon set, always two: I, II */
+  defense: DetailedValue[]
+  attackRating: DetailedValue[]
+  /** null: a weapon in each hand, whose damage is not computed yet */
+  damage: (DamageLine[] | null)[]
   /** advanced statistics, always two lists: weapon set I, weapon set II */
   advanced: AdvancedStatLine[][]
 }
@@ -703,8 +708,8 @@ export interface MercenaryStats {
   base: StatValues
   equipped: StatValues
   equippedSources: StatBreakdown
-  /** defence, without and with items; `sources` add up to `withItems` */
-  defense: { base: number; withItems: number; sources: SourceLine[] }
+  defense: DetailedValue
+  attackRating: DetailedValue
   /**
    * damage with items, one type per line and only those that are not zero, in the order physical, fire, cold,
    * lightning, poison, magic; [] without damage
@@ -748,6 +753,8 @@ export interface DamageSourceLine {
   name: string | null
   /** setBonus only: number of pieces worn */
   pieces: number | null
+  /** `ItemRecord.id` of the item (item, ownSetBonus); null otherwise */
+  itemId: string | null
   min: number
   max: number
 }
@@ -775,6 +782,13 @@ export interface SourceLine {
   /** `ItemRecord.id` of the item (item, ownSetBonus); null otherwise */
   itemId: string | null
   value: number
+}
+
+/** value of a wearer (defence, attack rating), without and with items; `sources` add up to `withItems` */
+export interface DetailedValue {
+  base: number
+  withItems: number
+  sources: SourceLine[]
 }
 
 /** line of the Advanced Stats screen of the game; `stat` and `layer` together identify it in its list */

@@ -7,9 +7,9 @@ import LegendRow from './LegendRow.vue'
 import StatsPanel from './StatsPanel.vue'
 
 /**
- * Character tab of the sheet, in three blocks: the doll (none for a mule), the main statistics, then the
- * resistances and the advanced statistics, under the first two or, in a wide window, beside them. A legend explains the
- * colours of the values.
+ * Character tab of the sheet, in three blocks: the doll (none for a mule), the main statistics (with the
+ * defence, the attack rating and the damage), then the resistances and the advanced statistics, under the first two or,
+ * in a wide window, beside them. A legend explains the colours of the values.
  */
 defineProps<{
   character: CharacterInfo
@@ -68,6 +68,9 @@ const COLOURS = ['raised', 'lowered', 'capped'] as const
             :base="stats.base"
             :equipped="stats.equipped[weaponSet]"
             :sources="stats.equippedSources[weaponSet]"
+            :defense="stats.defense[weaponSet]"
+            :attack-rating="stats.attackRating[weaponSet]"
+            :damage="stats.damage[weaponSet]"
             :points="{ stat: stats.unusedStatPoints, skill: stats.unusedSkillPoints }"
             @pick="emit('pick', $event)"
           />

@@ -107,6 +107,16 @@ describe('value with its detail by source', () => {
     expect(isOpen(w)).toBe(true)
   })
 
+  it('names the items of a damage without a link, even once pinned', async () => {
+    const source = { kind: 'item' as const, name: 'Shako', pieces: null, itemId: 'shako', min: 1, max: 4 }
+    const damage = [{ kind: 'physical' as const, min: 1, max: 4, seconds: null, sources: [source] }]
+    const w = cell({ lines: [], damage, total: { min: 1, max: 4 } })
+    value(w).element.focus()
+    await w.vm.$nextTick()
+    expect(w.get('.sources').text()).toContain('Shako')
+    expect(w.find('.sources button').exists()).toBe(false)
+  })
+
   it('gives the focus back to the value when Escape closes the detail from one of its links', async () => {
     const w = cell()
     value(w).element.focus()

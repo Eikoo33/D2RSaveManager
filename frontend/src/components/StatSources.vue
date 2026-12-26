@@ -22,8 +22,9 @@ const props = withDefaults(
     damage?: DamageLine[]
     /** value, or minimum and maximum of damage; null for a text without a number: neither share nor total is shown */
     total: number | { min: number; max: number } | null
-    /** defense or damage: the `percent` line is the enhanced defense or damage, not a percentage of the maximum */
-    enhanced?: 'defense' | 'damage'
+    /** the `percent` line is the enhanced defense or damage, or the bonus of the attack rating, not a percentage of the
+     *  maximum */
+    enhanced?: 'defense' | 'attackRating' | 'damage'
     /** labels in the language of the items (`tItem`) instead of the one of the interface */
     itemTexts?: boolean
     /** clickable item names: `pick` asks to show the item */
@@ -66,15 +67,15 @@ const totals = computed(() => {
 const signed = (l: SourceLine | DamageSourceLine, n: number) =>
   (l.kind !== 'base' && n > 0 ? '+' : '') + formatNumber(n)
 /** item of a clickable line; null without `pickable` or without an item */
-const pickId = (l: SourceLine | DamageSourceLine) => (props.pickable ? (l as SourceLine).itemId : null)
+const pickId = (l: SourceLine | DamageSourceLine) => (props.pickable ? l.itemId : null)
 /** set bonus: an item's own bonus in the green of the sets, the one of a complete set in the gold of the game (ÿc4) */
 const set = (l: SourceLine | DamageSourceLine) => ({
   'q-set': l.kind === 'ownSetBonus',
   'q-set-bonus': l.kind === 'setBonus',
 })
-/** colour of a charm source; a damage share has no item */
+/** colour of a charm source */
 const sourceTone = useSourceTone()
-const tone = (l: SourceLine | DamageSourceLine) => sourceTone((l as SourceLine).itemId)
+const tone = (l: SourceLine | DamageSourceLine) => sourceTone(l.itemId)
 </script>
 
 <template>
