@@ -16,7 +16,7 @@ use crate::placement::attributes::{
     mercenary_items_detailed_totals, mercenary_level,
 };
 
-/// A line of the advanced statistics: the sum of a statistic, never 0 in the unit of the items.
+/// A line of the advanced statistics: the sum of a statistic, never 0.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct AdvancedLine {
     /// Identifier of the statistic (`*ID` of `itemstatcost.txt`).
@@ -71,7 +71,8 @@ fn advanced_lines(
     let mut lines = Vec::new();
     for stat in CodecTables::game(kind).advanced_stats() {
         for (layer, value) in detailed.total.layers(stat.id) {
-            if value == 0 {
+            let shown = shown_value(stat.desc_func, value);
+            if shown == 0 {
                 continue;
             }
             let Some(summed) = describer.summed_stat_text(stat.id, layer, value, language) else {
@@ -87,15 +88,14 @@ fn advanced_lines(
                     )
                 })
                 .collect();
-            let value = shown_value(stat.desc_func, value);
             lines.push(AdvancedLine {
                 stat_id: stat.id,
                 stat: &stat.name,
                 layer,
-                value,
+                value: shown,
                 text: summed.text,
                 numbered: summed.numbered,
-                detail: closed(parts, value),
+                detail: closed(parts, shown),
             });
         }
     }
@@ -358,6 +358,13 @@ mod tests {
                 detail(&[(Source::Item { index: 0 }, 50)])
             )]
         );
+    }
+
+    #[test]
+    fn a_statistic_shown_as_zero_gives_no_line() {
+        // 1 / 128 is 0 %
+        let character = amazon(vec![ring(6, &[(FLEE, 0, 1)])]);
+        assert_eq!(lines(&character), []);
     }
 
     #[test]

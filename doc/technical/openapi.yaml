@@ -2431,7 +2431,7 @@ components:
       type: array
       items: { $ref: '#/components/schemas/AdvancedStatLine' }
     AdvancedStatLine:
-      description: 'a line of the Advanced Stats screen of the game: the sum of a statistic over the active items of the wearer, never 0 in the unit of the save; stat and layer together identify the line in its list'
+      description: 'a line of the Advanced Stats screen of the game: the sum of a statistic over the active items of the wearer, never 0; stat and layer together identify the line in its list'
       type: object
       additionalProperties: false
       required: [stat, layer, text, value, numbered, sources]
