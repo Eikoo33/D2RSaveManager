@@ -2609,6 +2609,8 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | the overlay that stops because the application no longer answers | information |
   | a second overlay that ends at once, because one already runs on the same data folder | information |
   | an order of the notification-area icon received by the overlay | information |
+  | a stop of the overlay asked in its panel | information |
+  | the shortcut that the overlay listens to, at its start and after a change | information |
   | an order of the notification-area icon refused by the overlay | warning |
   | the overlay that cannot receive the orders of the notification-area icon | warning |
   | a card of the overlay closed because too many cards are open | information |
@@ -3424,6 +3426,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   | "Opacity" / "Opacité" | a slider from 10 to 100 %, in steps of 5, with its value | 50 % |
   | "Start the overlay with the game" / "Lancer l'overlay avec le jeu" | a checkbox | ticked |
 
+  - The shortcut that opens the overlay is a setting too. It has no field yet. Its default is Ctrl + Space. [EF-OVL-02](#ef-ovl-02) says how the overlay follows it.
   - The opacity applies to the background of every surface of the overlay. It also applies to the gold strip under the band and under the head of the panel.
   - The texts, the images and the outlines stay opaque.
   - Three light gold backgrounds do not follow the opacity: the chosen filter, the chosen row and the row under the pointer.
@@ -3435,6 +3438,16 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 
 - <a id="ef-ovl-02"></a>**EF-OVL-02** Opening of the overlay.
 
+  - A keyboard shortcut opens the overlay above the game. The same shortcut folds it. It is Ctrl + Space by default.
+  - The shortcut is a setting of the overlay ([EF-OVL-01](#ef-ovl-01)). The overlay follows a change after about 5 s, without a restart.
+  - Another program may already use the shortcut:
+
+    | Case | What happens |
+    |---|---|
+    | the user changes the shortcut | the overlay keeps the former one. The former one still works |
+    | the overlay starts | the overlay goes on without a shortcut. The user opens it with a click on the band |
+
+    In both cases, the log gives the refusal. The overlay tries again every few seconds. It takes the shortcut once the other program no longer uses it.
   - The overlay opens on the last view shown. This view is the search or the settings.
   - The first time, the overlay opens on the search.
   - The search and the settings open right under the band. The first card opens beside them. These windows do not cover one another when they open. The next cards have [their own places](#ef-ovl-04).
@@ -3551,6 +3564,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   | the game closes | the application asks the overlay to stop, whatever the setting and however the overlay was started |
   | the user quits the application from its icon | the application asks the overlay to stop, then stops itself |
   | a window of the overlay is closed from outside, by Alt + F4 or by Windows | the overlay stops |
+  | the panel of the overlay asks for the stop | the overlay stops, as with the menu of the icon |
   | the installer updates the application, or the uninstaller removes it | the application stops, then the overlay ([`EF-INS-06`](#ef-ins-06)) |
   | the application stops in another way, for example with Ctrl+C | the overlay stops by itself, about 20 s later |
   | the application is frozen | the overlay stops by itself, about 30 s after the last answer |

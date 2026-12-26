@@ -5,6 +5,7 @@
 
 use std::time::Instant;
 
+use global_hotkey::hotkey::HotKey;
 use tao::dpi::{LogicalSize, PhysicalPosition};
 use tao::event::Event as LoopEvent;
 use tao::event_loop::{EventLoopBuilder, EventLoopProxy, EventLoopWindowTarget};
@@ -39,9 +40,10 @@ pub trait Desktop {
     /// The shortcut, taken until dropped.
     type Shortcut;
 
-    /// Takes the shortcut: each press sends its event to `events`.
+    /// Takes the shortcut `key`: each press sends its event to `events`.
     fn take_shortcut(
         &self,
+        key: HotKey,
         events: EventLoopProxy<Event>,
     ) -> Result<Self::Shortcut, global_hotkey::Error>;
 
@@ -166,8 +168,8 @@ impl<D: Desktop> System for Native<D> {
         win32::never_activate(handle(window))
     }
 
-    fn take_shortcut(&self) -> Result<D::Shortcut, global_hotkey::Error> {
-        self.desktop.take_shortcut(self.events.clone())
+    fn take_shortcut(&self, key: HotKey) -> Result<D::Shortcut, global_hotkey::Error> {
+        self.desktop.take_shortcut(key, self.events.clone())
     }
 
     fn show(&self, window: &Window) {
@@ -188,6 +190,10 @@ impl<D: Desktop> System for Native<D> {
 
     fn load(&self, page: &WebView, address: &str) -> Result<(), Failure> {
         Ok(page.load_url(address)?)
+    }
+
+    fn run_script(&self, page: &WebView, script: &str) -> Result<(), Failure> {
+        Ok(page.evaluate_script(script)?)
     }
 
     fn resize(&self, window: &Window, size: LogicalSize<f64>) {

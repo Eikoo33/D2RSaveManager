@@ -32,6 +32,10 @@ pub enum PageMessage {
     OpenSearch,
     /// The height of the content of the window, in logical pixels.
     ContentHeight(NonZeroU32),
+    /// Asks which shortcut the overlay listens to, and which one it was refused.
+    AskShortcut,
+    /// Stops the overlay.
+    Quit,
 }
 
 impl PageMessage {
@@ -61,6 +65,8 @@ impl PageMessage {
                 Kind::GrabCard => Ok(PageMessage::GrabCard),
                 Kind::OpenSettings => Ok(PageMessage::OpenSettings),
                 Kind::OpenSearch => Ok(PageMessage::OpenSearch),
+                Kind::AskShortcut => Ok(PageMessage::AskShortcut),
+                Kind::Quit => Ok(PageMessage::Quit),
                 Kind::OpenCard | Kind::ContentHeight | Kind::MoveCard => Err(RefusedMessage::Field),
             },
             _ => Err(RefusedMessage::Field),
@@ -110,6 +116,8 @@ enum Kind {
     OpenSettings,
     OpenSearch,
     ContentHeight,
+    AskShortcut,
+    Quit,
 }
 
 #[cfg(test)]
@@ -154,6 +162,8 @@ mod tests {
                 r#"{"type":"contentHeight","height":4294967295}"#,
                 PageMessage::ContentHeight(NonZeroU32::MAX),
             ),
+            (r#"{"type":"askShortcut"}"#, PageMessage::AskShortcut),
+            (r#"{"type":"quit"}"#, PageMessage::Quit),
         ] {
             assert_eq!(parsed(text), Ok(message), "{text}");
         }
@@ -212,6 +222,10 @@ mod tests {
             r#"{"type":"closeCard","height":300}"#,
             r#"{"type":"openSettings","height":300}"#,
             r#"{"type":"openSearch","height":300}"#,
+            r#"{"type":"askShortcut","itemId":"/Eikar#0"}"#,
+            r#"{"type":"askShortcut","height":300}"#,
+            r#"{"type":"quit","itemId":"/Eikar#0"}"#,
+            r#"{"type":"quit","height":300}"#,
             r#"{"type":"moveCard"}"#,
             r#"{"type":"moveCard","x":1}"#,
             r#"{"type":"moveCard","y":1}"#,

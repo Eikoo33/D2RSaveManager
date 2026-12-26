@@ -103,7 +103,7 @@ These settings are stored in `settings.json` of the data folder. The labels are 
 
 [`overlayOpacity`](#overlayopacity) and [`overlayStartWithGame`](#overlaystartwithgame) are the settings of the overlay above the game. Their fields are in the [settings view of the overlay](frontend.md#settings-view-of-the-overlay), not in the Settings window of the application.
 
-[`overlayPlace`](#overlayplace) and [`overlayShortcut`](#overlayshortcut) also belong to the overlay. They have no field in the interface yet. The overlay does not read them yet. The user changes them through the API or in the file.
+[`overlayPlace`](#overlayplace) and [`overlayShortcut`](#overlayshortcut) also belong to the overlay. They have no field in the interface yet. The overlay does not read the place yet. The user changes them through the API or in the file.
 
 Each key has one anchor in the table below. Every other mention of a key links to it, here and in the other documents (see [documentation.md](../development/documentation.md#a-new-setting-key)).
 
@@ -172,7 +172,10 @@ Details of some keys:
 
 - Only this exact form is accepted. `ctrl+space` and `Shift+Ctrl+A` are refused. They are not corrected.
 - `Esc` is refused, because this key folds the panel. `Enter` is refused too.
-- The application does not check whether another program already uses the shortcut.
+- The application does not check whether another program already uses the shortcut. The overlay finds out when it tries to take the shortcut.
+- The overlay reads the setting at its start, then every 5 s. A change needs no restart.
+- When Windows refuses the new shortcut, the overlay keeps the former one. When Windows refuses the shortcut at the start, the overlay goes on without a shortcut. In both cases, it tries again at each reading.
+- The log of the overlay says which shortcut works and which one is refused (see [What the logs record](#what-the-logs-record)).
 
 ### Number of floating cards
 
@@ -345,14 +348,17 @@ The setting [`logLevel`](#loglevel) gives the lowest level written. It is applie
 | The overlay receives an order of the notification-area icon | `INFO` | `Order of the notification-area icon received: <open-settings or stop>` |
 | The overlay refuses a message written on its pipe | `WARN` | `Order of the notification-area icon refused: <reason>`. The reason is `unknown order`, `not whole within 1s` or the error of Windows. The line never holds the refused text |
 | The pipe of the overlay cannot be opened or stops working. The overlay goes on without the orders of the icon | `WARN` | `Cannot listen to the notification-area icon: <error>` |
-| Windows refuses the shortcut to the overlay. The overlay goes on without it | `WARN` | `Shortcut Ctrl + Space refused: another program uses it already`, or the error of Windows |
+| The page of the panel stops the overlay | `INFO` | `Order of the panel page received: quit` |
+| The overlay takes the shortcut of the settings, at its start or after a change | `INFO` | `The overlay listens to the shortcut <shortcut>` |
+| Windows refuses the shortcut to the overlay. The overlay keeps the former one | `WARN` | `Shortcut <shortcut> refused, the overlay keeps <former shortcut>: <reason>`. The reason is `another program uses it already` or the error of Windows. The line is written once per shortcut refused |
+| Windows refuses the shortcut at the start of the overlay. The overlay goes on without any | `WARN` | `Shortcut <shortcut> refused, the overlay has none: <reason>` |
 | WebView2 is not found at the start of the overlay. The overlay stops | `ERROR` | `WebView2 is missing, the overlay cannot start: <error>` |
 | The windows of the overlay cannot be created. The overlay stops | `ERROR` | `Cannot create the windows of the overlay: <error>` |
 | Windows refuses the foreground to the panel. The panel is shown without the keyboard | `WARN` | `Windows refused the keyboard to the panel of the overlay` |
 | A page of the overlay asks for an address other than the backend | `WARN` | `Page refused, not the backend: <scheme and host>` |
 | A page of the overlay asks for a new window | `WARN` | `New window refused: <scheme and host>` |
 | A page of the overlay sends a message outside the list | `WARN` | `Message of the <band, panel or card> page refused: <reason>` |
-| The panel or a card of the overlay cannot be shown or changed. The overlay goes on. A card that fails closes | `ERROR` | `Cannot <show the panel, change the view of the panel, show a card or change a card> of the overlay: <error>` |
+| The panel or a card of the overlay cannot be shown or changed. The overlay goes on. A card that fails closes | `ERROR` | `Cannot <show the panel, change the view of the panel, show a card, change a card or tell the shortcut to the settings> of the overlay: <error>` |
 | A new card of the overlay goes beyond the limit ([`maxFloatingCards`](#maxfloatingcards)). The oldest card closes | `INFO` | `Oldest card closed: at most <n> cards are open` |
 | Windows refuses to move the keyboard from a card of the overlay to the panel, when the card closes or the overlay folds | `WARN` | `Windows left the keyboard to a card of the overlay` |
 | The application starts the overlay | `INFO` | `Overlay started from the menu of the notification-area icon` / `Overlay started with the game`. The category is `server`, as for the next lines on the overlay |
@@ -366,7 +372,7 @@ The setting [`logLevel`](#loglevel) gives the lowest level written. It is applie
 | An overlay started without the application takes no order. It goes on | `WARN` | `Cannot stop the overlay (<reason of the stop>): <error>` |
 | The menu of the icon opens the settings of the overlay | `INFO` | `Settings of the overlay asked`, or `Settings of the overlay not opened: it does not run` |
 | The overlay runs but does not take the order that opens its settings | `WARN` | `Cannot open the settings of the overlay: <error>` |
-| The overlay started by the application ends without being asked. It is not started again | `WARN` | `The overlay stopped without being asked (exit code: <code>)` |
+| The overlay started by the application ends without being asked by the application. A stop asked in the panel counts too, with the code 0. The overlay is not started again | `WARN` | `The overlay stopped without being asked (exit code: <code>)` |
 | A look at the game for the overlay fails. The next ones go on | `WARN` | `Check of the game for the overlay failed: <error>` |
 | The start of the application | `INFO` | `Data folder: <folder of settings.json>` (category `server`), the folder of the settings, the histories, the logs and the lock |
 | The saves folder in use, at the start | `INFO` | `Saves folder: <folder>` (category `settings`). The line ends with ` (given at the start)` when `d2r.saves-dir` or `D2R_SAVES_DIR` gives the folder |

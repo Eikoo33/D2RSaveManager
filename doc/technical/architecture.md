@@ -17,7 +17,7 @@ The Rust backend (`backend/`, Cargo workspace) separates four zones. Dependencie
 
 The adapters are assembled in `d2r-server` by constructor injection.
 
-The crate `d2r-overlay` is outside these zones. It is another process, the overlay above the game. Its pages talk to the backend over HTTP. The overlay itself asks the backend whether it still answers. `d2r-server` starts the overlay. It also sends it orders, through the pipe of the overlay. The crate reuses the configuration, the logs and the module `overlay_link` of `d2r-server`. No crate depends on it.
+The crate `d2r-overlay` is outside these zones. It is another process, the overlay above the game. Its pages talk to the backend over HTTP. The overlay itself asks the backend for the settings. The answer holds its shortcut. It also shows that the backend still answers. `d2r-server` starts the overlay. It also sends it orders, through the pipe of the overlay. The crate reuses the configuration, the logs and the module `overlay_link` of `d2r-server`. No crate depends on it.
 
 **Inbound ports.** There is one trait per inbound adapter:
 
@@ -85,6 +85,7 @@ graph TD
   xtask["xtask"] --> replay
   overlay["d2r-overlay"] --> server
   overlay --> infra
+  overlay --> app
 ```
 
 ### Crates
@@ -97,7 +98,7 @@ graph TD
 | `d2r-infra` | outbound adapters | file system (`FsSaveStore`, `FsBackupTarget`: temporary file then rename), the Windows Recycle Bin (`RecycleBin`), `settings.json`, histories, move buffer and favourite lists in JSON, git process, D2R process detection, system clock, rolling log file, writers of the inventory export (zip of CSV files, `.xlsx`), the data folder as a whole and the zip of its export (`FsDataFolder`) | `d2r-app`, `d2r-core` | `jiff`, `process-wrap`, `serde`, `serde_json`, `sysinfo`, `trash`, `zip`, `rust_xlsxwriter` |
 | `d2r-http` | inbound adapter | axum router of `/api/*`: parameters, strict JSON bodies, views, HTTP status of each error code, `{ code, message, timestamp }` errors, those of the HTTP layer included (unknown route, method not allowed, refused body, missing parameter); OpenAPI validator (test-only feature) | `d2r-app`, `d2r-core` | `axum`, `serde`, `serde_json`, `regex`, `serde-saphyr` |
 | `d2r-server` | assembly, inbound adapters | configuration, choice of the real outbound adapters and construction of the application facade (`services`), timers of the schedulers, HTTP server and front-end files, single instance, clean stop, `--quit` (named pipe) and `--open`, notification-area icon, start and stop of the overlay, logs; the two executables | `d2r-app`, `d2r-core`, `d2r-http`, `d2r-infra` | `tokio`, `axum`, `tower-http`, `tracing-subscriber`, `tray-icon`, `winit` |
-| `d2r-overlay` | overlay above the game, a separate process | the executable `d2r-overlay.exe`: logic of the overlay (events, commands, messages of the page, places, addresses), its windows behind a trait, its shortcut, the orders of the icon, the watch of the backend. Modules: [d2r-overlay modules](#d2r-overlay-modules) | `d2r-server`, `d2r-infra` | `tao`, `wry`, `global-hotkey`, `windows`, `serde`, `serde_json`, `thiserror`, `tokio`, `tracing`, `tracing-subscriber` |
+| `d2r-overlay` | overlay above the game, a separate process | the executable `d2r-overlay.exe`: logic of the overlay (events, commands, messages of the page, places, addresses), its windows behind a trait, its shortcut, the orders of the icon, the watch of the backend. Modules: [d2r-overlay modules](#d2r-overlay-modules) | `d2r-server`, `d2r-infra`, `d2r-app` (the type of the shortcut) | `tao`, `wry`, `global-hotkey`, `windows`, `serde`, `serde_json`, `thiserror`, `tokio`, `tracing`, `tracing-subscriber` |
 | `d2r-replay` | tooling | test bench of the API golden files: replay against a router, normalisations, update mode (`Replay::update`, `D2R_GOLDEN_UPDATE=1`) that rewrites them; also used by `cargo xtask compare` | `d2r-http` | `axum`, `tower` |
 | `xtask` | tooling | development tasks: `verify` (gates), `mutants` / `mutants-check` (CI shards), `measure`, `compare` | `d2r-replay` | `clap`, `serde_json` |
 
@@ -2134,7 +2135,8 @@ flowchart LR
   icon["overlay_link::send of d2r-server"] -->|"pipe of the overlay"| channel
   channel -->|"order of the icon"| native
   server["HTTP server of the backend"] -->|"answers, or not"| backend
-  backend -->|"loss of the backend, limit of the cards"| native
+  backend -->|"text of the answer"| answer["settings_answer"]
+  backend -->|"shortcut of the settings, limit of the cards, loss of the backend"| native
   session -->|"click, closing"| event
   win32 -->|"window in the foreground"| native
   session -->|"Event"| shell
@@ -2142,6 +2144,7 @@ flowchart LR
   overlay -->|"Command"| shell
   shell -->|"trait OverlayWindows"| session
   session -->|"WindowLook, PageLook"| look
+  session -->|"shortcut of the settings"| shortcut
   session -->|"trait System"| native
   native -->|"message, address"| look
   look -->|"message"| event
@@ -2161,9 +2164,11 @@ The logic, without any window:
 | `page_message` | `PageMessage`, `RefusedMessage` | the messages of the page. `PageMessage::parse` reads their JSON text and refuses any message outside the closed list |
 | `placement` | `Screen`, `Place`, `Places` | the place of the windows. `Places::on` computes it from the size and the scale factor of the main screen, in logical pixels. The button is over the band. Otherwise, the band, the panel and the first card do not cover one another at their opening. Other functions give the place of a card (list below) |
 | `view` | `View` | the views of the page. `View::address` gives the address of a view. The address of a card holds the encoded key of the row of the search results. The address of a pinned card ends with `/pinned` |
-| `event` | functions `shortcut`, `on_shortcut`, `of_page`, `of_window`, `registered` | names the shortcut, Ctrl + Space. It turns what happens into an `Event` (list below). It logs a refused message and a refused shortcut |
+| `event` | functions `on_shortcut`, `of_page`, `of_window` | turns what happens into an `Event` (list below). It logs a refused message |
+| `shortcut` | `Shortcut`, function `hot_key` | holds the shortcut that the overlay listens to and the one refused. `hot_key` turns an `OverlayShortcut` of `d2r-app` into a `HotKey` of `global-hotkey`. `Shortcut::follow` takes the shortcut of the settings and logs the result. `Shortcut::order` writes the [order of the shortcut](#order-of-the-shortcut) |
+| `settings_answer` | `Settings`, function `read` | reads the shortcut and the limit of the cards in the answer of the backend. One reading gives both. A setting that is missing or invalid gives no value. An error, or an answer that is not whole, gives no value either |
 | `channel` | `Channel`, function `listen` | listens on the pipe of the overlay. It turns each order of the icon into an `Event`. It logs the orders received, the refusals and a pipe that cannot be created or that stops working |
-| `backend` | `Pace`, functions `watch`, `until_lost`, `answer`, `card_limit` | watches the backend on a thread of its own. It gives `Event::CardLimit` when the limit of the cards changes. When the backend no longer answers, it logs the loss and gives `Event::BackendLost` (rule below) |
+| `backend` | `Pace`, functions `watch`, `until_lost`, `answer` | watches the backend on a thread of its own. It gives `Event::ShortcutChosen` at each reading of the settings. It gives `Event::CardLimit` when the limit of the cards changes. When the backend no longer answers, it logs the loss and gives `Event::BackendLost` (rule below) |
 | `page_guard` | functions `may_load`, `refuse_new_window` | lets a window load only the addresses of the backend. It logs each refusal, without the path nor the query of the address |
 | `shell` | `Shell`, trait `OverlayWindows` | gives each event to `Overlay`, then applies its commands to the windows through the trait. It logs a failure and goes on |
 | `look` | `WindowLook`, `PageLook`, `Gate` | describes each window and its page before their creation: place in physical pixels, size, properties, address. `Gate` says which messages a page may send and which addresses it may load |
@@ -2186,8 +2191,8 @@ Three functions of `Places` give the place of a card:
 Each function of the trait `System` makes a single gesture or asks a single question:
 
 - the gestures on a window: create it, show it, hide it, resize it, move it, put it above the other ones, put it in the foreground, let the mouse go through it, make it refuse the activation by a click;
-- the gestures on a page: create it, load an address, give it the keyboard, disable it, enable it again;
-- the gesture on the keyboard: take the shortcut;
+- the gestures on a page: create it, load an address, run a script, give it the keyboard, disable it, enable it again;
+- the gesture on the keyboard: take a shortcut. This gesture returns a value. Dropping this value gives the shortcut back;
 - the questions: the main screen, the time, the identifier of a window, its handle, the handle of the window in the foreground.
 
 **Look at the foreground.** `Session::follow` tells the event loop when to wake up.
@@ -2217,16 +2222,18 @@ Each function of the trait `System` makes a single gesture or asks a single ques
 3. It watches the backend (`backend::watch`).
 4. It runs the event loop.
 
-**Loss of the backend.** `watch` starts a thread. This thread does not block the event loop. `until_lost` waits, sends a request with `answer`, then starts again.
+**Loss of the backend.** `watch` starts a thread. This thread does not block the event loop. `until_lost` sends a first request with `answer`. It then waits and sends another request, again and again.
 
 - The request is `GET /api/settings`. This route does not wait for a scan.
-- The first byte of any answer is enough to know that the backend runs.
-- `PACE` holds two times of 5 s: the pause before each request and the longest wait for an answer. The wait for an answer starts once the connection is made. The connection has no longest wait of its own.
+- The first byte of any answer is enough to know that the backend answers.
+- `until_lost` reads the rest of the answer too. `settings_answer::read` finds the shortcut and the limit of the cards in it.
+- The first request goes without a pause. Its failure does not count.
+- `PACE` holds two times of 5 s: the pause before each of the next requests and the longest wait for an answer. The wait for an answer starts once the connection is made. The connection has no longest wait of its own.
 - `LIMIT` is 3. The overlay stops after this number of failures in a row. An answer sets the count back to zero.
 
 The study gives [the reasons for these values](../design/overlay-study.md#when-the-overlay-runs).
 
-**Limit of the cards.** The same answer gives the limit of the cards. `card_limit` reads [`maxFloatingCards`](configuration.md#maxfloatingcards) in it.
+**Limit of the cards.** The same answer gives the limit of the cards. `settings_answer::read` reads [`maxFloatingCards`](configuration.md#maxfloatingcards) in it.
 
 - `until_lost` gives `Event::CardLimit` for the first value and for each new one.
 - An answer without a readable value changes nothing.
@@ -2237,7 +2244,7 @@ The windows:
 | Module | Main types | What it does |
 |---|---|---|
 | `native` | `run`, trait `Desktop` | runs the event loop of `tao` and gives its events to `Session`. It implements `System`, with `tao` for the windows and `wry` for their pages. It decides nothing |
-| `desktop` | `UserDesktop`, `launch` | implements `Desktop` on the Windows session of the user. It shows the panel, gives it the keyboard and takes the shortcut with `global-hotkey` |
+| `desktop` | `UserDesktop`, `launch` | implements `Desktop` on the Windows session of the user. It shows the panel, gives it the keyboard and takes the shortcuts with `global-hotkey` |
 | `win32` | functions `take_foreground`, `foreground`, `enable`, `raise`, `never_activate` | the Win32 calls that `tao` and `wry` do not offer. It is the only module with `unsafe` code |
 | `src/main.rs` | | `d2r-overlay.exe`, no console |
 | `build.rs` + `resources.rc` | | the icon embedded in `d2r-overlay.exe`, through the crate `embed-resource`. It is the file `icons/d2r-save-manager.ico` of `d2r-server`, not a copy |
@@ -2262,6 +2269,8 @@ The mutations leave out `native`, `desktop`, `main` and `take_foreground`. The [
 
 While the panel is shown, `session` looks at the foreground before it closes a card or hides the panel. When a card is in the foreground, `session` first puts the panel there. The study gives [the reason](../design/overlay-study.md#the-keyboard-and-the-cards).
 
+`session` takes no shortcut while it creates the windows. It takes the shortcut at the first `Event::ShortcutChosen`.
+
 A request to close any window stops the overlay, like the order "stop". This request comes from Alt + F4 or from Windows.
 
 The panel and the cards start at their height in `Places`. This height is also their largest height.
@@ -2285,13 +2294,15 @@ The panel and the cards start at their height in `Places`. This height is also t
 | folded or open | `contentHeight` | give this height to the window that sent the message. The height of this window in `Places` is the limit. A card that would pass the bottom of the screen first goes up |
 | folded | "open the settings" from the notification-area icon | load the settings in the panel, unless the panel already shows them. Unfreeze the pinned cards, then show the panel |
 | open | "open the settings" from the notification-area icon | load the settings in the panel, unless the panel already shows them. Then show the panel |
-| folded or open | "stop" from the icon, or the backend no longer answers | stop |
+| folded or open | the shortcut of the settings (`ShortcutChosen`) | take this shortcut |
+| folded or open | `askShortcut` | tell the shortcut to the page of the panel |
+| folded or open | "stop" from the icon, `quit`, or the backend no longer answers | stop |
 
 The looks at the foreground come from the module `session`.
 
 The orders of the icon come from the module `channel`. The menu of the icon, the end of the game and Quit send them.
 
-The loss of the backend and the limit of the cards come from the module `backend`. A new limit gives no command. It counts at the next `openCard`.
+The shortcut of the settings, the limit of the cards and the loss of the backend come from the module `backend`. A new limit gives no command. It counts at the next `openCard`.
 
 A stopped overlay gives no more commands. A message of a card already closed gives none either.
 
@@ -2314,6 +2325,8 @@ When the window of a card cannot be created or cannot load its page, `Shell` clo
 | `openSettings` | none | panel |
 | `openSearch` | none | panel |
 | `contentHeight` | `height`, the height of the content in logical pixels | panel, card |
+| `askShortcut` | none | panel |
+| `quit` | none | panel |
 
 The search and the settings of the panel send `contentHeight`. The card sends it too. A card only acts for itself. The study gives [the rules for the page](../design/overlay-study.md#the-page).
 
@@ -2330,6 +2343,38 @@ The search and the settings of the panel send `contentHeight`. The card sends it
 | `contentHeight` when its `height` is missing or `null` | `Field` |
 | `moveCard` when its `x` or its `y` is missing or `null` | `Field` |
 | an `itemId` outside `openCard`, a `height` outside `contentHeight`, or an `x` or a `y` outside `moveCard` | `Field` |
+
+`quit` stops the overlay like the order "stop" of the icon. `Shell` logs who asked for it.
+
+<a id="order-of-the-shortcut"></a>**Order of the shortcut.** The overlay tells the page of the panel which shortcut works. It runs this script in the page:
+
+```js
+window.overlayShell?.receive({"listened":"Ctrl+Space","refused":"Ctrl+Alt+F5","type":"shortcut"})
+```
+
+| Field | Type | Value |
+|---|---|---|
+| `type` | text | always `shortcut` |
+| `listened` | text or `null` | the shortcut that opens the overlay now. `null` when none works |
+| `refused` | text or `null` | the shortcut of the settings, when Windows refused it. `null` when nothing is refused |
+
+`listened` and `refused` are always there. Their text has the [form of the setting](configuration.md#shortcut-of-the-overlay).
+
+| `listened` | `refused` | Meaning |
+|---|---|---|
+| `null` | `null` | the overlay has not read its settings yet |
+| X | `null` | the overlay listens to X |
+| Y | X | X was refused. The overlay still listens to Y |
+| `null` | X | X was refused at the start. The overlay has no shortcut |
+
+The order goes to the page of the panel only. It goes in two cases:
+
+- one of the two fields has changed;
+- the page has sent `askShortcut`.
+
+An order sent before the page is loaded is lost. A view that shows the shortcut therefore sends `askShortcut` when it appears.
+
+After a change of the setting, the order comes at the next reading of the settings. This reading comes about 5 s later. Until then, the change is waiting. The shortcut of the setting is neither `listened` nor `refused`. No order comes when nothing changed for the overlay. This happens when the user saves the same value again.
 
 **Rules on the keyboard.** The tests of `overlay` check these rules over every sequence of three events. The looks at the foreground are among these events. The sequences start from five states:
 
