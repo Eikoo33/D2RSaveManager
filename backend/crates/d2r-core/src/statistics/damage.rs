@@ -420,6 +420,7 @@ mod tests {
     use crate::codec_tables::CodecTables;
     use crate::game_mode::GameKind;
     use crate::placement::attributes::WeaponSet;
+    use crate::skills_and_classes::SkillsAndClasses;
     use crate::statistics::Source;
 
     /// A desert mercenary of act 2 in Hell (type 34) of level 94, strength 206 and dexterity
@@ -984,6 +985,16 @@ mod tests {
 
     #[test]
     fn a_two_handed_sword_has_its_damage_in_one_hand_for_a_barbarian_only() {
+        let classes = SkillsAndClasses::game(GameKind::Warlock);
+        let only = |class_id: u8| {
+            classes
+                .class_def(i32::from(class_id))
+                .map(|class| &class.class_only[..])
+        };
+        assert_eq!(
+            (only(BARBARIAN), only(PALADIN)),
+            (Some("BarOnly"), Some("PalOnly"))
+        );
         let sword = || barbarian(vec![worn("2hs", 4, &[])]);
         // Two-Handed Sword: 2–9 in one hand, 8–17 in both, 1 % per point of strength
         assert_eq!(
