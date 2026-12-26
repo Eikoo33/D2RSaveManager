@@ -481,10 +481,20 @@ It is null when its save could not be read.
 
 The statistics of its mercenary and its level. It is `null` without a mercenary of known type and experience ([`EF-PERS-09`](../functional/functional-specification.md#ef-pers-09)). It also holds:
 
-- **`defense`**: `MercenaryDefense { base, withItems, sources }`, as the mercenary panel of the game shows it. `sources` are the `SourceLine`s adding up to `withItems`: base, then items and set bonuses.
+- **`defense`**: a `DetailedValue { base, withItems, sources }`, as the mercenary panel of the game shows it. `sources` are the `SourceLine`s adding up to `withItems`: base, items and set bonuses, then the dexterity of the items.
+- **`attackRating`**: a `DetailedValue` too. Its `sources` can end with a percent line and a rounding line.
 - **`damage`**: one `DamageLine { kind, min, max, seconds, sources }` per kind that is not 0, in the order physical, fire, cold, lightning, poison, magic.
   - `seconds` is the length of the poison.
   - `sources` are the `DamageSourceLine { kind, name, itemId, pieces, min, max }` adding up to `min` and `max`: base, items and set bonuses, then strength, dexterity, percent and rounding for the physical damage. See [data-model.md](data-model.md).
+
+#### `defense`, `attackRating` and `damage` of `stats`
+
+Each one is an array of two elements, one per weapon set, parallel to `equipped`. The auras and the skills do not count.
+
+- **`defense`** and **`attackRating`** hold a `DetailedValue`, the shape of the mercenary above.
+- **`damage`** holds a list of `DamageLine`, as for the mercenary.
+- An element of `damage` is null when the character can use the weapon of each of its two hands. These damages are not computed (Backlog task TASK-196). The interface shows a dash.
+- When the save could not be read, both elements of `damage` are null. The defenses and the attack ratings are 0, without sources.
 
 #### `unusableItems` and `equippedSources`
 
@@ -504,6 +514,27 @@ Both are in `stats` (one per weapon set) and in `mercenaryStats` (one).
 - The items and sets are named in the item language.
 
 See [data-model.md](data-model.md).
+
+#### `advanced`
+
+The advanced statistics are the lines of the Advanced Stats screen of the game ([Advanced statistics](../functional/business-rules.md#advanced-statistics)). `advanced` is in `stats` and in `mercenaryStats`:
+
+- In `stats`, there is one list of lines per weapon set, parallel to `equipped`.
+- In `mercenaryStats`, there is one list.
+- A list is empty when the active items give no advanced statistic. The two lists of `stats` are empty too when the save could not be read.
+
+A line is an `AdvancedStatLine { stat, layer, text, value, numbered, sources }`:
+
+| Field | What it gives |
+|---|---|
+| `stat` | the name of the statistic in `itemstatcost.txt`, the same in every language |
+| `layer` | the parameter of the statistic, such as the skill of an aura. 0 without one |
+| `text` | the text of the game with the sum, in the item language |
+| `value` | the sum, in the unit of the text |
+| `numbered` | false when the text shows no number, such as "Cannot Be Frozen". The values of the line are then not to be shown |
+| `sources` | the `SourceLine`s adding up to `value`: items and set bonuses, then rounding |
+
+`stat` and `layer` together identify a line in its list. See [data-model.md](data-model.md).
 
 #### `quests`
 

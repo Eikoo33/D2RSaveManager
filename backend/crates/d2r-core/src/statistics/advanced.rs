@@ -8,6 +8,7 @@ use d2r_save::character::Character;
 use super::{Detail, Source, closed};
 use crate::codec_tables::CodecTables;
 use crate::describe::item_describer::ItemDescriber;
+use crate::describe::stat::shown_value;
 use crate::game_mode::GameKind;
 use crate::language::Language;
 use crate::placement::attributes::{
@@ -15,7 +16,7 @@ use crate::placement::attributes::{
     mercenary_items_detailed_totals, mercenary_level,
 };
 
-/// A line of the advanced statistics: the sum of a statistic, never 0.
+/// A line of the advanced statistics: the sum of a statistic, never 0 in the unit of the items.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct AdvancedLine {
     /// Identifier of the statistic (`*ID` of `itemstatcost.txt`).
@@ -25,7 +26,7 @@ pub struct AdvancedLine {
     /// The parameter of the statistic: the skill of an aura, the skill × 64 + the level of a
     /// chance to cast, the monster of a reanimation; 0 for a statistic without parameter.
     pub layer: i32,
-    /// The sum over the active items, in the unit of the items.
+    /// The sum over the active items, in the unit of the text (see `shown_value`).
     pub value: i64,
     /// The text of the game for that sum, in the language of the items.
     pub text: String,
@@ -82,10 +83,11 @@ fn advanced_lines(
                 .map(|source| {
                     (
                         Source::from(source.source.clone()),
-                        on_layer(&source.totals, stat.id, layer),
+                        shown_value(stat.desc_func, on_layer(&source.totals, stat.id, layer)),
                     )
                 })
                 .collect();
+            let value = shown_value(stat.desc_func, value);
             lines.push(AdvancedLine {
                 stat_id: stat.id,
                 stat: &stat.name,
@@ -128,6 +130,7 @@ mod tests {
     const RUN_WALK: i32 = 96;
     const AURA: i32 = 151;
     const REANIMATE: i32 = 155;
+    const FLEE: i32 = 112;
     const CAST_ON_HIT: i32 = 198;
     const CAST_WHEN_STRUCK: i32 = 201;
     const MAGIC_FIND_PER_LEVEL: i32 = 240;
@@ -149,6 +152,7 @@ mod tests {
             (RUN_WALK, "item_fastermovevelocity"),
             (AURA, "item_aura"),
             (REANIMATE, "item_reanimate"),
+            (FLEE, "item_howl"),
             (CAST_ON_HIT, "item_skillonhit"),
             (CAST_WHEN_STRUCK, "item_skillongethit"),
             (MAGIC_FIND_PER_LEVEL, "item_find_magic_perlevel"),
@@ -320,6 +324,40 @@ mod tests {
                 (Source::Item { index: 1 }, 12),
                 (Source::Rounding, 1),
             ])
+        );
+    }
+
+    #[test]
+    fn a_statistic_in_128ths_is_in_percent_like_its_text_with_a_part_for_the_rounding() {
+        let flee = |parts: [i32; 2]| {
+            let [first, second] = parts.map(|value| [(FLEE, 0, value)]);
+            let lines = lines(&amazon(vec![ring(6, &first), ring(7, &second)]));
+            let [line] = &lines[..] else {
+                panic!("one line: {lines:?}")
+            };
+            (line.value, line.text.clone(), line.detail.clone())
+        };
+        // 20 / 128 is 15 %, 10 / 128 is 7 %
+        assert_eq!(
+            flee([10, 10]),
+            (
+                15,
+                "Hit Causes Monster to Flee +15%".to_owned(),
+                detail(&[
+                    (Source::Item { index: 0 }, 7),
+                    (Source::Item { index: 1 }, 7),
+                    (Source::Rounding, 1),
+                ])
+            )
+        );
+        // 1 / 128 is 0 %: neither its part nor a rounding at 0
+        assert_eq!(
+            flee([64, 1]),
+            (
+                50,
+                "Hit Causes Monster to Flee +50%".to_owned(),
+                detail(&[(Source::Item { index: 0 }, 50)])
+            )
         );
     }
 

@@ -19,7 +19,7 @@ The JSON DTOs returned by the API.
 | `backend/crates/d2r-app/src/scan/saves_dto.rs` | `CharacterInfo`, `StashInfo`, `CharacterDetail`, `StashDetail`, `CharacterExperience`, `MercenaryInfo`, `MercenaryAura`, `CarryConflict`, `OccupiedCells`, `FolderInfo` |
 | `backend/crates/d2r-app/src/scan/quests_dto.rs` | `QuestAct`, `QuestLine`, `WaypointLine`. `QuestStatus` is `d2r_core::quest_status::QuestStatus` |
 | `backend/crates/d2r-app/src/scan/skills_dto.rs` | `SkillTrees`, `SkillTree`, `SkillCell`, `SkillBonus`, `ItemSkillLine`. Made from the skill levels of `d2r_core::statistics::skills` for both weapon sets, with their sources as `SourceLine`s |
-| `backend/crates/d2r-app/src/scan/statistics_dto.rs` | `CharacterStats`, `MercenaryStats`, `MercenaryDefense`, `StatValues`, `Elements`, `StatBreakdown`, `SourceLine`, `SourceKind`, `DamageLine`, `DamageKind`, `DamageSourceLine`. Made from the values and the breakdowns of `d2r_core::statistics`, the defense of `d2r_core::statistics::defense` and the damages of `d2r_core::statistics::damage` |
+| `backend/crates/d2r-app/src/scan/statistics_dto.rs` | `CharacterStats`, `MercenaryStats`, `DetailedValue`, `StatValues`, `Elements`, `StatBreakdown`, `SourceLine`, `SourceKind`, `AdvancedStatLine`, `DamageLine`, `DamageKind`, `DamageSourceLine`. Made from the values and the breakdowns of `d2r_core::statistics`, the defense of `d2r_core::statistics::defense`, the attack rating of `d2r_core::statistics::attack` and the damages of `d2r_core::statistics::damage` |
 | `backend/crates/d2r-app/src/scan/items_dto.rs` | `ItemRecord`, `ItemPage`, `ItemGroup`, `Facet`, and `OwnerKind`, the type of an owner, written `character` or `stash` |
 | `backend/crates/d2r-app/src/scan/sets_and_uniques_dto.rs` | `SetInfo`, `SetMember`, `UniqueInfo`, `RunewordInfo`, `SetOwner` |
 | `backend/crates/d2r-app/src/archive/archive_dto.rs` | `MoveResult` |
@@ -388,7 +388,8 @@ WaypointLine    { name: string, active: boolean[3] }
 
 ```ts
 CharacterStats  { unusedStatPoints, unusedSkillPoints, base: StatValues, equipped: StatValues[],
-                  equippedSources: StatBreakdown[], unusableItems: string[][] }
+                  equippedSources: StatBreakdown[], advanced: AdvancedStatLine[][], defense: DetailedValue[],
+                  attackRating: DetailedValue[], damage: (DamageLine[] | null)[], unusableItems: string[][] }
 ```
 
 | Field | Meaning |
@@ -396,11 +397,16 @@ CharacterStats  { unusedStatPoints, unusedSkillPoints, base: StatValues, equippe
 | `base` | the values of the save, without the items |
 | `equipped` | two values with the active items ([`RG-PERS-01`](../functional/functional-specification.md#rg-pers-01)): with the weapon set I (slots 4 / 5), then the weapon set II (slots 11 / 12) |
 | `equippedSources` | the detail by source of each, parallel to `equipped` |
+| `advanced` | the advanced statistics, parallel to `equipped`: one list of lines per weapon set. See `AdvancedStatLine` |
+| `defense` | the defense with each weapon set, parallel to `equipped`. See `DetailedValue` |
+| `attackRating` | the attack rating with each weapon set, parallel to `equipped`. The skills do not count. See `DetailedValue` |
+| `damage` | the damages with each weapon set, parallel to `equipped`. Only the kinds that are not 0 are there, in the order physical, fire, cold, lightning, poison, magic. The skills do not count. See `DamageLine` |
 | `unusableItems` | parallel to `equipped`. The ids (`ItemRecord.id`) of the active items (worn items, charms of the inventory) that do not count with that weapon set, because the character does not meet their requirements ([`RG-PERS-01`](../functional/functional-specification.md#rg-pers-01)). `[]` when everything counts. An item the scan ignores ([`RG-OBJ-07`](../functional/functional-specification.md#rg-obj-07)) is never there. Computed by `d2r-core` `placement::attributes::character_unusable` |
 
 ```ts
 MercenaryStats  { level, base: StatValues, equipped: StatValues, equippedSources: StatBreakdown,
-                  defense: MercenaryDefense, damage: DamageLine[], unusableItems: string[] }
+                  advanced: AdvancedStatLine[], defense: DetailedValue, attackRating: DetailedValue,
+                  damage: DamageLine[], unusableItems: string[] }
 ```
 
 | Field | Meaning |
@@ -409,21 +415,60 @@ MercenaryStats  { level, base: StatValues, equipped: StatValues, equippedSources
 | `base` | the values of its type at its level |
 | `equipped` | with the items it wears (no weapon swap) |
 | `equippedSources` | its detail by source |
-| `defense` | see `MercenaryDefense` |
+| `advanced` | its advanced statistics with the items it wears. `[]` when they give none. See `AdvancedStatLine` |
+| `defense` | its defense. See `DetailedValue` |
+| `attackRating` | its attack rating. The skills do not count. See `DetailedValue` |
 | `damage` | its damages with the items it wears, only the kinds that are not 0, in the order physical, fire, cold, lightning, poison, magic. `[]` without any damage. Rules: [Damage of the mercenary](../functional/business-rules.md#damage-of-the-mercenary). Computed by `d2r-core` `statistics::damage` |
 | `unusableItems` | the ids (`ItemRecord.id`) of the items it wears that do not count, because the mercenary does not meet their requirements. `[]` when everything counts. An item the scan ignores ([`RG-OBJ-07`](../functional/functional-specification.md#rg-obj-07)) is never there. Computed by `d2r-core` `placement::attributes::mercenary_unusable` |
 
+The `damage` of a weapon set of a character is null in two cases:
+
+- The character can use the weapon of each of its two hands. The application does not compute these damages (Backlog task TASK-196). The interface shows a dash.
+- The save could not be read. The defenses and the attack ratings are then 0, without sources.
+
 ```ts
-MercenaryDefense { base, withItems, sources: SourceLine[] }
+AdvancedStatLine { stat, layer, text, value, numbered: boolean, sources: SourceLine[] }
 ```
 
-The defense of the mercenary. Rules: [Defense of the mercenary](../functional/business-rules.md#defense-of-the-mercenary). Computed by `d2r-core` `statistics::defense`.
+A line of the Advanced Stats screen of the game: the sum of one statistic over the active items. Rules: [Advanced statistics](../functional/business-rules.md#advanced-statistics). Computed by `d2r-core` `statistics::advanced`.
 
 | Field | Meaning |
 |---|---|
-| `base` | the defense without items, its base dexterity included ([Base](../functional/business-rules.md#base)) |
-| `withItems` | the defense with the items it wears ([With its items](../functional/business-rules.md#with-its-items)) |
-| `sources` | its detail, adding up to `withItems`: a base line (= `base`), then item / ownSetBonus / setBonus lines, then a dexterity line (what the dexterity of the items adds). A line at 0 is left out |
+| `stat` | the name of the statistic, column `Stat` of `itemstatcost.txt` (`item_magicbonus` is the magic find). It does not depend on the language |
+| `layer` | the parameter of the statistic: the skill of an aura, the skill × 64 + the level of a chance to cast, the monster of a reanimation. 0 without parameter |
+| `text` | the text of the game with the sum, in the item language |
+| `value` | the sum, in the unit of the text |
+| `numbered` | whether the text shows a number |
+| `sources` | the parts of `value`, adding up to it: `item`, `ownSetBonus`, `setBonus` and `rounding` lines. There is no `base` line. A part at 0 is left out |
+
+- **Order.** The lines are in the order of the screen of the game.
+- **Key.** Two lines can have the same `stat`, such as two auras. `stat` and `layer` together identify a line in its list.
+- **Text without number.** `numbered` is false for "Monster Fire Immunity is Sundered". Its `value` is 300. This number means nothing to a player. The interface lists the sources of such a line and shows no value.
+- **Monsters that flee** (`item_howl`). The save counts this statistic in 128ths. `value` and the parts are the percentages of the text, value × 100 / 128 rounded toward 0. A `rounding` part closes the difference.
+
+```ts
+DetailedValue   { base, withItems, sources: SourceLine[] }
+```
+
+A defense or an attack rating, of a character or of its mercenary. Computed by `d2r-core` `statistics::defense` and `statistics::attack`. Rules:
+
+- [Defense of the character](../functional/business-rules.md#defense-of-the-character)
+- [Defense of the mercenary](../functional/business-rules.md#defense-of-the-mercenary)
+- [Attack rating of the character](../functional/business-rules.md#attack-rating-of-the-character)
+- [Attack rating of the mercenary](../functional/business-rules.md#attack-rating-of-the-mercenary)
+
+| Field | Meaning |
+|---|---|
+| `base` | the value without the items. What its own dexterity gives is included |
+| `withItems` | the value with the active items |
+| `sources` | the detail, adding up to `withItems`. A line at 0 is left out |
+
+Order of the lines of `sources`:
+
+1. a `base` line, equal to `base`;
+2. the `item`, `ownSetBonus` and `setBonus` lines;
+3. a `dexterity` line: what the dexterity of the items adds;
+4. for an attack rating, a `percent` line (the percent bonuses of the items) then a `rounding` line.
 
 ```ts
 StatValues      { strength, dexterity, vitality: number | null, energy: number | null, life, mana: number | null,
@@ -470,8 +515,8 @@ One part of a value.
 | `item` | an active item: its own stats, runeword, socketed items |
 | `ownSetBonus` | the own set bonuses of an active set item |
 | `setBonus` | the bonuses of a whole set |
-| `percent` | the percent bonuses of life / mana |
-| `dexterity` | what the dexterity of the items adds (`MercenaryDefense.sources` only) |
+| `percent` | the percent bonuses of life / mana, or of an attack rating |
+| `dexterity` | what the dexterity of the items adds (`DetailedValue.sources` only) |
 | `rounding` | the rounding |
 | `penalty` | the penalty of the difficulty |
 | `cap` | the bound of a resistance: its maximum, or -100 |
@@ -505,11 +550,11 @@ DamageSourceLine { kind: "base" | "item" | "ownSetBonus" | "setBonus" | "percent
                   | "rounding", name: string | null, itemId: string | null, pieces: number | null, min, max }
 ```
 
-The lines of a `DamageLine` add up to its `min` and to its `max`. A line at 0 on both is left out. Rules of each line: [Damage of the mercenary](../functional/business-rules.md#damage-of-the-mercenary). In order:
+The lines of a `DamageLine` add up to its `min` and to its `max`. A line at 0 on both is left out. Rules of each line: [Damage of the mercenary](../functional/business-rules.md#damage-of-the-mercenary) and [Damage of the character](../functional/business-rules.md#damage-of-the-character). In order:
 
 | `kind` | What the line holds |
 |---|---|
-| `base` | the damage of its type at its level. Physical only |
+| `base` | the damage of a mercenary for its type at its level, or that of the bare hands of a character. Physical only |
 | `item`, `ownSetBonus`, `setBonus` | as in `SourceLine`. The line of the weapon also holds the damage of the weapon itself |
 | `strength`, `dexterity` | physical only: the damage the attribute gives with the weapon |
 | `percent` | physical only: the damage the enhanced damage of the other items gives |

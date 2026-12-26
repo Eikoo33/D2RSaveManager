@@ -16,6 +16,15 @@ pub struct SummedStatText {
     pub numbered: bool,
 }
 
+/// The number the text of description function `func` shows for the value `value` of the save:
+/// a percentage for the functions 5 and 10, whose value is in 128ths, rounded toward 0.
+pub(crate) const fn shown_value(func: i32, value: i64) -> i64 {
+    match func {
+        5 | 10 => value * 100 / 128,
+        _ => value,
+    }
+}
+
 impl ItemDescriber<'_> {
     /// Text of the sum `value` of stat `id` over several items, with its parameter `layer`. The
     /// sum of a stat "per level" is already resolved: it is shown as it is. `None` if the stat is
@@ -90,7 +99,7 @@ impl ItemDescriber<'_> {
     ) -> Option<String> {
         let text = self.text(key, language);
         let text = match func {
-            5 | 10 => format(text, &[Arg::Int(value * 100 / 128)]),
+            5 | 10 => format(text, &[Arg::Int(shown_value(func, value))]),
             11 => self.repair_text(value, language),
             // texts without value to insert ("Freezes target"): the value follows over 1
             12 => {
