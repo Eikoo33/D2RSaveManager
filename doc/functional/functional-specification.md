@@ -662,6 +662,7 @@ The interface is a web application, served on the user's machine by the backend,
   - **Difference with the game**: the game shows two lines of attack rating and two lines of damage. The application shows one of each.
   - **Bare hands**: a character without a weapon has the damage of its bare hands.
   - **Two weapons**: when the character holds a weapon in each hand and can use both, the line shows a dash instead of the damage. The tip of the dash says "The damage with two weapons is not computed yet." / « Les dégâts avec deux armes ne sont pas encore calculés. »
+  - **Save that cannot be read**: the sheet has no damage line. The values of the character are not known.
   - **To check in the game**:
 
     | Value | What is to check |

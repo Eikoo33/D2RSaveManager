@@ -19,6 +19,7 @@ import {
   advanced,
   combat,
 } from '../characterSheet.fixture'
+import { characterStats } from '../statValues.fixture'
 
 // the views that follow the favourites close after each test: the next one reads them again when it opens
 enableAutoUnmount(afterEach)
@@ -59,6 +60,15 @@ describe('Character tab', () => {
       ['Defense', '5', '259'],
       ['Attack rating', '70', '180'],
       ['Damage', '—'],
+    ])
+  })
+
+  it('Character: no damage for a save that could not be read, rather than the reason of the two weapons', async () => {
+    answer({ items: [], stats: characterStats([null, null]) })
+    const w = await sheet({ ...CHARACTER, classId: -1, error: 'Unexpected end of file' }, {}, 'Character')
+    expect(combat(w, 'character')).toEqual([
+      ['Defense', '0', '0'],
+      ['Attack rating', '0', '0'],
     ])
   })
 

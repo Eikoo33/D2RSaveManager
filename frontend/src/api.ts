@@ -696,7 +696,7 @@ export interface CharacterStats {
   /** defence, attack rating and damage of each weapon set, always two: I, II */
   defense: DetailedValue[]
   attackRating: DetailedValue[]
-  /** null: a weapon in each hand, whose damage is not computed yet */
+  /** null: a usable weapon in each hand, whose damage is not computed yet, or a save that could not be read */
   damage: (DamageLine[] | null)[]
   /** advanced statistics, always two lists: weapon set I, weapon set II */
   advanced: AdvancedStatLine[][]

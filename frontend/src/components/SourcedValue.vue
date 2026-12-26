@@ -18,7 +18,7 @@ const props = withDefaults(
     /** element of the cell */
     tag?: 'td' | 'span'
     lines?: SourceLine[]
-    /** damage of the mercenary, by type: replaces `lines` */
+    /** damage of the character or of the mercenary, by type: replaces `lines` */
     damage?: DamageLine[]
     /** value, or minimum and maximum of damage; null for a text without a number, whose sources are only named */
     total: number | { min: number; max: number } | null

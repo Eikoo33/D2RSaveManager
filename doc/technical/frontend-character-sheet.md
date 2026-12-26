@@ -1485,6 +1485,7 @@ The three props draw `table.stats.combat`, under the main table:
 - The cell of the Damage row is a `SourcedValue` with `colspan="2"`, `damage` and `enhanced="damage"`. Its detail names no item as a link.
 - The Damage row is not drawn when `damage` is empty.
 - When `damage` is null, the row shows a faint dash `—`. Its `title` is the text `stats.damage.twoWeapons`: "The damage with two weapons is not computed yet."
+- The API also gives a null damage for a save that could not be read. Such a character has no class (`classId` -1). `SheetCharacter` then passes an empty `damage`, so the row is not drawn.
 - The damage range goes through `formatRange` (`i18n.ts`): `stats.damage.range` "{min}–{max}", or a single number when the minimum equals the maximum.
 - The Damage row has the classes `damage <kind>` of its largest elemental part:
   - the elements are fire, cold, lightning or poison, compared by `(min + max)`;

@@ -18,7 +18,7 @@ import { useSourceTone } from '../charmTones'
 const props = withDefaults(
   defineProps<{
     lines?: (SourceLine | DamageSourceLine)[]
-    /** damage of the mercenary, by type: replaces `lines` */
+    /** damage of the character or of the mercenary, by type: replaces `lines` */
     damage?: DamageLine[]
     /** value, or minimum and maximum of damage; null for a text without a number: neither share nor total is shown */
     total: number | { min: number; max: number } | null

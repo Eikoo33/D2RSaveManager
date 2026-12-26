@@ -236,6 +236,7 @@ export const INFO: MercenaryInfo = {
 export const MERC_ITEM = full('Insight', 'mercenary')
 export const WITH_MERC = { ...CHARACTER, hasMercenary: true }
 export type Answer = {
+  stats?: CharacterStats
   mercenaryStats?: MercenaryStats | null
   mercenary?: MercenaryInfo | null
   items?: ItemRecord[]

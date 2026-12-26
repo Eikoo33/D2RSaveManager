@@ -63,6 +63,7 @@ const COLOURS = ['raised', 'lowered', 'capped'] as const
         />
         <div class="stats-column panel stats-main">
           <h4 class="panel-title">{{ t('stats.main') }}</h4>
+          <!-- a save that could not be read has no class: its damage is unknown, not the one of two weapons -->
           <StatsPanel
             only="main"
             :base="stats.base"
@@ -70,7 +71,7 @@ const COLOURS = ['raised', 'lowered', 'capped'] as const
             :sources="stats.equippedSources[weaponSet]"
             :defense="stats.defense[weaponSet]"
             :attack-rating="stats.attackRating[weaponSet]"
-            :damage="stats.damage[weaponSet]"
+            :damage="character.classId < 0 ? [] : stats.damage[weaponSet]"
             :points="{ stat: stats.unusedStatPoints, skill: stats.unusedSkillPoints }"
             @pick="emit('pick', $event)"
           />

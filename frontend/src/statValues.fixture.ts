@@ -63,7 +63,7 @@ export const advancedLine = (over: Partial<AdvancedStatLine> = {}): AdvancedStat
 export const detailedValue = (base = 0, withItems = base): DetailedValue => ({ base, withItems, sources: [] })
 
 /** statistics of a character without points to spend, same values for the base and the two weapon sets */
-export const characterStats = (): CharacterStats => ({
+export const characterStats = (damage: CharacterStats['damage'] = [[], []]): CharacterStats => ({
   unusedStatPoints: 0,
   unusedSkillPoints: 0,
   base: statValues(),
@@ -72,6 +72,6 @@ export const characterStats = (): CharacterStats => ({
   unusableItems: [[], []],
   defense: [detailedValue(), detailedValue()],
   attackRating: [detailedValue(), detailedValue()],
-  damage: [[], []],
+  damage,
   advanced: [[], []],
 })
