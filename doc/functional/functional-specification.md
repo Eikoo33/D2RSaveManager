@@ -3439,7 +3439,8 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   - To change the shortcut, the user activates its field, then presses the keys. The shortcut is saved at once.
     - A shortcut needs Ctrl or Alt. Shift can be added. The last key is a letter, a digit, F1 to F12, Space or Tab.
     - Shift without Ctrl or Alt is refused. Such a shortcut would take the capital letters from every program.
-    - Alt + Tab and Alt + F4 are refused, because Windows uses them.
+    - Alt + Tab and Alt + F4 are refused, because Windows uses them. They are also refused with Ctrl or Shift added.
+    - The settings file follows the same rule. A refused shortcut in the file is ignored, and the default one is used.
     - When the keys are refused, a red line under the field says what is expected. Nothing is saved. The field still waits for the keys.
     - Escape stops the capture without any change. This Escape does not fold the overlay.
     - The capture also stops when the field loses the keyboard.

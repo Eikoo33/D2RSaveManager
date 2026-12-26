@@ -167,12 +167,14 @@ Details of some keys:
 
 | Part | Values |
 |---|---|
-| modifiers, at least one | `Ctrl`, `Alt`, `Shift`, always in this order |
+| modifiers, at least `Ctrl` or `Alt` | `Ctrl`, `Alt`, `Shift`, always in this order |
 | key, exactly one | `Space`, `Tab`, `A` to `Z`, `0` to `9`, `F1` to `F12` |
 
 - Only this exact form is accepted. `ctrl+space` and `Shift+Ctrl+A` are refused. They are not corrected.
 - `Esc` is refused, because this key folds the panel. `Enter` is refused, because this key opens a result of the search.
-- The [settings view of the overlay](frontend.md#capture-of-the-shortcut) accepts fewer shortcuts than this form. It refuses `Shift` without `Ctrl` or `Alt`. It also refuses `Alt` with `Tab` or `F4`. The API and the file accept these shortcuts.
+- `Shift` without `Ctrl` or `Alt` is refused. Such a shortcut would take the capital letters from every program.
+- `Alt` with `Tab` or `F4` is refused, even with `Ctrl` or `Shift`. Windows uses these keys to change or close a window.
+- The [settings view of the overlay](frontend.md#capture-of-the-shortcut), the API and the file follow the same rule.
 - The application does not check whether another program already uses the shortcut. The overlay finds out when it tries to take the shortcut.
 - The overlay reads the setting at its start, then every 5 s. A change needs no restart.
 - When Windows refuses the new shortcut, the overlay keeps the former one. If Windows has granted it no shortcut since its start, the overlay goes on without one. In both cases, it tries again at each reading.

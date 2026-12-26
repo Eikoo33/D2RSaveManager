@@ -226,7 +226,7 @@
   "error.settings.invalidDailyTime": "Invalid daily backup time (HH:mm): {time}",
   "error.settings.invalidGitMessage": "The commit message must fit on one line of at most {max} characters",
   "error.settings.invalidMuleRegex": "Invalid mule pattern: {description}",
-  "error.settings.invalidOverlayShortcut": "Invalid overlay shortcut: {value}. Write one or more of Ctrl, Alt and Shift, in this order, then one key: a letter, a digit, F1 to F12, Space or Tab. Examples: Ctrl+Space, Ctrl+Alt+F5",
+  "error.settings.invalidOverlayShortcut": "Invalid overlay shortcut: {value}. Write Ctrl, Alt or both, then Shift if needed, in this order, then one key: a letter, a digit, F1 to F12, Space or Tab. Windows keeps Alt+Tab and Alt+F4. Examples: Ctrl+Space, Ctrl+Alt+F5",
   "error.settings.liveScanOutOfRange": "Continuous scan must be between 0 and {max} seconds",
   "error.settings.missingBackupDir": "Choose a backup folder",
   "error.settings.negativeKeptCopies": "The number of backups kept cannot be negative",

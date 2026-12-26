@@ -875,7 +875,7 @@ The rule of 100 % holds for everything that decides. Only the direct calls to th
 | properties of each window and of its page (`look.rs`) | the tests compare them before any window is created |
 | creation of the windows, their order, opening, card, end (`session.rs`) | behind the trait `System`, with a fake written by hand |
 | calls to `tao`, `wry`, `global-hotkey` and Win32 (`native.rs`, `desktop.rs`, `main.rs` and `take_foreground` of `win32.rs`) | no automatic test covers them. This code decides nothing |
-| shortcut of the settings (`shortcut.rs`, `settings_answer.rs`) | every key and every set of modifiers. A fake system gives or refuses the shortcuts. No test takes a real one |
+| shortcut of the settings (`shortcut.rs`, `settings_answer.rs`) | every key and every set of modifiers that the setting accepts. A fake system gives or refuses the shortcuts. No test takes a real one |
 | loss of the backend, reading of the settings, limit of the cards (`backend.rs`) | a fake backend on a free port, which answers, answers too late or closes the connection |
 | orders of the icon (`channel.rs`, and `overlay_link.rs` of `d2r-server`) | real named pipes, named after a temporary folder |
 | start, stop and end of the overlay (`overlay_control.rs` and `game_follower.rs` of `d2r-server`) | the program is behind the trait `OverlayProgram`, with a fake written by hand. The real start is tried with programs of Windows. No test starts `d2r-overlay.exe` |
