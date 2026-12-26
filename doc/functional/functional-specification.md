@@ -3565,10 +3565,10 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     1. at the right of the panel;
     2. at the left of the panel;
     3. a little lower than the first card, step by step. The head of the card below stays in view;
-    4. when the bottom of the screen stops these steps, the same steps a little further to the left;
-    5. without any free place, exactly on the place of the first card.
+    4. the same steps a little further to the left, when the bottom of the screen stops the previous ones;
+    5. exactly on the place of the first card, when no place is free.
 
-  - **Pin**: a button of the head. It is "Pin this card" / "Épingler cette fiche". On a pinned card, it is "Unpin this card" / "Détacher cette fiche". A new card is not pinned. A pinned card stays on the screen when the overlay folds. While the overlay is folded:
+  - **Pin**: a button of the head. Its tooltip is "Pin this card" / "Épingler cette fiche". On a pinned card, its tooltip is "Unpin this card" / "Détacher cette fiche". A new card is not pinned. A pinned card stays on the screen when the overlay folds. While the overlay is folded:
     - the card never takes the keyboard from the game;
     - a click on the card does nothing. It does not reach the game;
     - the user cannot move, unpin nor close the card. The user opens the overlay first.

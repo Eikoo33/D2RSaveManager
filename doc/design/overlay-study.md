@@ -471,7 +471,7 @@ While the overlay is folded, only these messages have an effect:
 
 1. A new card is not pinned. Its address is `#/card/<key>`.
 2. The page sends `pinCard`. The page changes nothing by itself.
-3. The process loads `#/card/<key>/pinned` in the page. Only the part after `#` changes. The page therefore stays and receives the event `hashchange` (deduced: nobody has seen it in a real window).
+3. The process loads `#/card/<key>/pinned` in the page. Only the part after `#` changes. The page therefore stays and receives the event `hashchange`. This is deduced: nobody has seen it in a real window.
 4. The page shows the card as pinned. It does not read the item again. `unpinCard` works in the same way, in the other direction.
 
 The encoded key never holds a `/`. A `/pinned` at the end of the address is therefore never a part of the key.
@@ -484,7 +484,7 @@ The encoded key never holds a `/`. A `/pinned` at the end of the address is ther
 
 - The page takes `screenX` and `screenY`, not `clientX` and `clientY`. The page moves with its window. `clientX` therefore hardly changes.
 - The distances are integers, in logical pixels. The page rounds them.
-- The page does not send the same distances twice in a row. The browser can tell a move when the window moves under a still pointer.
+- The page does not send the same distances twice in a row. The window can move under a still pointer. The browser can then report a move.
 - Without `grabCard`, `moveCard` does nothing. A fold ends the move. Another item in the same card ends it too.
 
 **The height of the content.** The empty part of a transparent window takes the clicks meant for the game. The panel and the card therefore take the height of their content. The search and the settings of the panel send `contentHeight`. The card sends it too. These rules apply:
@@ -1178,7 +1178,7 @@ The front end reads the commands. Each command arrives with the view or the func
 
 | State | Exists | Missing |
 |---|---|---|
-| `pinned` | the item card and its window. This window stays when the overlay is folded. The button that pins it | the mouse going through it |
+| `pinned` | the item card, its window and the button that pins it. The window of a pinned card stays when the overlay is folded | the mouse going through it |
 | `hud` | nothing | the window of the goals, and the goals themselves |
 | `toast` | each scan records the new finds ([`EF-COL-03`](../functional/functional-specification.md#ef-col-03)) and marks them as new ([`EF-COL-04`](../functional/functional-specification.md#ef-col-04)) | the window, and showing each find once |
 

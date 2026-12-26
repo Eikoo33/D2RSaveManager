@@ -829,7 +829,7 @@ The card has up to three parts, from top to bottom:
    - The owner is in bold. The badges of a mule and of an archive folder are beside it.
    - The place is under the owner, in `--muted`.
    - The ✕ is in the corner. The pin is at its left. These are the buttons of the floating cards of the application.
-   - The head is a grip: it has the six dots at its left edge and the move cursor. The user drags the card by it.
+   - The head is a grip. It has the six dots at its left edge, and the move cursor. The user drags the card by it.
 2. The description is the one of the item card of the application.
 3. The copies come last. The card shows this part only when the item has at least two copies.
    - Their number is in `--gold`, in the display font.
