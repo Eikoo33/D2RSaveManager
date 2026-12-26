@@ -4,9 +4,10 @@ title: 'Game check: poison damage of a mercenary with two poison sources'
 status: To Do
 assignee: []
 created_date: '2026-12-16T19:01:55Z'
-updated_date: '2026-12-16T19:50:52Z'
+updated_date: '2026-12-26T00:04:54Z'
 labels:
   - game-data
+milestone: m-12
 dependencies: []
 type: game-check
 ordinal: 31000

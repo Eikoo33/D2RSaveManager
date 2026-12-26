@@ -7,10 +7,11 @@
 //! - `collection-trophies.json`: the trophies, when there is at least one.
 //!
 //! One copy of each per day and per mode: the copy of the day is replaced when what it copies
-//! changed since. A collection not started, or nothing to copy, gives no copy. What cannot be
-//! read is not copied either, so that it never replaces the copy of the day. It is logged once:
-//! by this module for the collection, read from memory; by the store for the dated collection
-//! and the trophies, read from it at each backup.
+//! changed since. A collection not started, or nothing to copy, gives no copy. Neither does an
+//! empty collection, dated or not, of a mode without character. What cannot be read is not
+//! copied either, so that it never replaces the copy of the day. It is logged once: by this
+//! module for the collection, read from memory; by the store for the dated collection and the
+//! trophies, read from it at each backup.
 
 use std::io;
 use std::path::Path;
@@ -24,6 +25,7 @@ use crate::collection::copy_store::{
     COPY_FILE, CollectionCopyStore, DATED_COPY_FILE, TROPHIES_COPY_FILE,
 };
 use crate::collection::dated_store::{DatedCollectionStore, LoadedDatedCollection};
+use crate::collection::mode_collection::Collection;
 use crate::time::clock::Clock;
 
 /// What the copy of one collection file of a mode did.
@@ -32,6 +34,8 @@ pub(crate) enum CollectionCopy {
     /// Nothing to copy: the collection is not started, or there is no dated collection or no
     /// trophy.
     Nothing,
+    /// The collection is empty and its mode has no character: left out of the backup.
+    LeftOut,
     /// What is copied cannot be read: not copied.
     Unreadable,
     /// The copy of the day was already up to date.
@@ -61,6 +65,16 @@ pub(crate) struct CopyTarget<'a> {
     pub(crate) target: &'a Path,
     /// The name of that folder, `YYYYMMDD-<suffix of the mode>`.
     pub(crate) folder: &'a str,
+    /// The backup takes at least one character of the mode, active or archived.
+    pub(crate) has_character: bool,
+}
+
+impl CopyTarget<'_> {
+    /// Whether `collection` is left out of the backup: nothing was found yet, and its mode has
+    /// no character.
+    fn leaves_out(&self, collection: &Collection) -> bool {
+        !self.has_character && collection.is_empty()
+    }
 }
 
 /// What the copies of the dated collection and of the trophies of a mode did.
@@ -123,6 +137,7 @@ fn copy_one<T>(
         mode,
         target,
         folder,
+        ..
     } = *to;
     let value = match kept {
         Ok(None) => return CollectionCopy::Nothing,
@@ -156,7 +171,8 @@ fn copy_one<T>(
 }
 
 /// Copies the collection of `to.mode`, as `collections` knows it (read with `clock`), into the
-/// dated folder of `to`, as `collection.json` (see [`copy_one`]).
+/// dated folder of `to`, as `collection.json` (see [`copy_one`]), unless it is left out
+/// ([`CopyTarget::leaves_out`]).
 pub(crate) fn copy_collection(
     collections: &SharedCollections,
     clock: &dyn Clock,
@@ -166,6 +182,9 @@ pub(crate) fn copy_collection(
     // only the global collection is read: the setting of the dated collections does not matter
     let kept = match collections.service(clock, false).current(to.mode) {
         LoadedCollection::NotStarted => Ok(None),
+        LoadedCollection::Started(collection) if to.leaves_out(&collection) => {
+            return CollectionCopy::LeftOut;
+        }
         LoadedCollection::Started(collection) => Ok(Some(collection)),
         LoadedCollection::Unreadable { reason } => Err(reason),
     };
@@ -184,22 +203,24 @@ pub(crate) fn copy_collection(
     )
 }
 
-/// Copies the dated collection and the trophies of `to.mode`, as `dated` keeps them, into the
-/// dated folder of `to` through `copies`, as `collection-dated.json` and
-/// `collection-trophies.json` (see [`copy_one`]). Nothing is copied when there is no dated
-/// collection, nor when there is no trophy. What cannot be read is logged by the store.
-pub(crate) fn copy_dated_collections(
+/// Copies the dated collection of `to.mode`, as `dated` keeps it, into the dated folder of `to`
+/// through `copies`, as `collection-dated.json` (see [`copy_one`]), unless it is left out
+/// ([`CopyTarget::leaves_out`]).
+fn copy_dated_collection(
     dated: &dyn DatedCollectionStore,
     copies: &dyn CollectionCopyStore,
     to: &CopyTarget<'_>,
     report: &mut CopyReport,
-) -> DatedCopies {
+) -> CollectionCopy {
     let kept = match dated.load_dated(to.mode) {
         LoadedDatedCollection::Absent => Ok(None),
+        LoadedDatedCollection::Kept(dated) if to.leaves_out(dated.collection()) => {
+            return CollectionCopy::LeftOut;
+        }
         LoadedDatedCollection::Kept(collection) => Ok(Some(collection)),
         LoadedDatedCollection::Unreadable { reason } => Err(reason),
     };
-    let dated_copy = copy_one(
+    copy_one(
         Kept {
             what: "dated collection",
             file: DATED_COPY_FILE,
@@ -212,7 +233,21 @@ pub(crate) fn copy_dated_collections(
             copies.load_dated_copy(file) == LoadedDatedCollection::Kept(collection.clone())
         },
         |file, collection| copies.save_dated_copy(file, collection),
-    );
+    )
+}
+
+/// Copies the dated collection and the trophies of `to.mode`, as `dated` keeps them, into the
+/// dated folder of `to` through `copies`, as `collection-dated.json` and
+/// `collection-trophies.json` (see [`copy_one`]). Nothing is copied when there is no dated
+/// collection, nor when there is no trophy, nor of a dated collection left out. What cannot be
+/// read is logged by the store.
+pub(crate) fn copy_dated_collections(
+    dated: &dyn DatedCollectionStore,
+    copies: &dyn CollectionCopyStore,
+    to: &CopyTarget<'_>,
+    report: &mut CopyReport,
+) -> DatedCopies {
+    let dated_copy = copy_dated_collection(dated, copies, to, report);
     let kept = dated
         .trophies(to.mode)
         .map(|trophies| (!trophies.is_empty()).then_some(trophies));
@@ -246,6 +281,7 @@ mod tests {
     use super::{CollectionCopy, CopyTarget, DatedCopies, copy_dated_collections};
     use crate::backup::{CopyFailure, CopyReport};
     use crate::collection::dated_collection::DatedCollection;
+    use crate::collection::mode_collection::{Collection, Recording, Sighting};
     use crate::collection::rune_counts::RuneCounts;
     use crate::collection::start_snapshot::StartSnapshot;
     use crate::collection::trophy::Trophy;
@@ -284,11 +320,21 @@ mod tests {
         dated: &FakeDatedCollectionStore,
         copies: &FakeCollectionStore,
     ) -> (DatedCopies, CopyReport, Vec<(Level, String)>) {
+        copied_with(true, dated, copies)
+    }
+
+    /// Like [`copied`], the mode having a character or not.
+    fn copied_with(
+        has_character: bool,
+        dated: &FakeDatedCollectionStore,
+        copies: &FakeCollectionStore,
+    ) -> (DatedCopies, CopyReport, Vec<(Level, String)>) {
         let mut report = CopyReport::default();
         let target = CopyTarget {
             mode: WARLOCK,
             target: Path::new(DAY),
             folder: "20261210-ROTW",
+            has_character,
         };
         let (done, logs) = captured(|| copy_dated_collections(dated, copies, &target, &mut report));
         (done, report, logs)
@@ -334,6 +380,47 @@ mod tests {
         assert_eq!(report, CopyReport::default());
         assert_eq!(copies.copy_files(), Vec::<PathBuf>::new());
         assert_eq!(logs, []);
+    }
+
+    #[test]
+    fn without_a_character_an_empty_dated_collection_is_left_out_and_the_trophies_are_copied() {
+        let dated_store = FakeDatedCollectionStore::default()
+            .with_dated(WARLOCK, dated(1))
+            .with_trophy(WARLOCK, trophy(0));
+        let copies = FakeCollectionStore::default().with_dated_copy(DATED_COPY, dated(1));
+        let (done, report, logs) = copied_with(false, &dated_store, &copies);
+        assert_eq!(
+            done,
+            DatedCopies {
+                dated: CollectionCopy::LeftOut,
+                trophies: CollectionCopy::Copied
+            }
+        );
+        assert!(!done.dated.fills_folder());
+        assert_eq!(report.names, "20261210-ROTW/collection-trophies.json");
+        assert_eq!(report.unchanged, 0);
+        assert_eq!(copies.dated_copy(DATED_COPY), Some(dated(1)));
+        assert_eq!(logs, []);
+    }
+
+    #[test]
+    fn without_a_character_a_dated_collection_with_a_find_is_copied() {
+        let mut collection = Collection::start(Timestamp::from_millis(1));
+        collection.record(
+            Sighting::scan("set:7", Timestamp::from_millis(2)),
+            Recording::AfterStart,
+        );
+        let found = DatedCollection::restore(
+            collection,
+            StartSnapshot::new([], RuneCounts::default()),
+            None,
+            Vec::new(),
+        );
+        let dated_store = FakeDatedCollectionStore::default().with_dated(WARLOCK, found.clone());
+        let copies = FakeCollectionStore::default();
+        let (done, _, _) = copied_with(false, &dated_store, &copies);
+        assert_eq!(done.dated, CollectionCopy::Copied);
+        assert_eq!(copies.dated_copy(DATED_COPY), Some(found));
     }
 
     #[test]

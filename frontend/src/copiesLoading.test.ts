@@ -74,6 +74,17 @@ describe('useCopiesLoading', () => {
     expect(fetch).toHaveBeenCalledTimes(2)
   })
 
+  it('forgets the answer of the former key at once when the key changes', async () => {
+    state.key = 'a'
+    const w = mount(Loaded)
+    await flushPromises()
+    const second = deferred<string>()
+    fetch.mockReturnValueOnce(second.promise)
+    state.key = 'b'
+    await flushPromises()
+    expect(w.vm.info).toBeNull()
+  })
+
   it('ignores an answer that arrives after a change of key', async () => {
     const old = deferred<string>()
     fetch.mockReturnValueOnce(old.promise)
@@ -84,6 +95,36 @@ describe('useCopiesLoading', () => {
     old.resolve('périmée')
     await flushPromises()
     expect(w.find('.state').text()).toBe('-')
+  })
+
+  it('keeps the answer of the last request when two requests for the same key cross', async () => {
+    const [older, newer] = [deferred<string>(), deferred<string>()]
+    fetch.mockReturnValueOnce(older.promise).mockReturnValueOnce(newer.promise)
+    state.key = 'a'
+    const w = mount(Loaded)
+    store.revision++
+    await flushPromises()
+    newer.resolve('new copies')
+    await flushPromises()
+    older.resolve('old copies')
+    await flushPromises()
+    expect(w.find('.state').text()).toBe('new copies')
+  })
+
+  it('tells the loading until the last request has answered, without the failure of the older one', async () => {
+    const [older, newer] = [deferred<string>(), deferred<string>()]
+    fetch.mockReturnValueOnce(older.promise).mockReturnValueOnce(newer.promise)
+    state.key = 'a'
+    const w = mount(Loaded)
+    store.revision++
+    await flushPromises()
+    older.reject(new Error('out of date'))
+    await flushPromises()
+    expect(w.find('.state').text()).toBe('…')
+    expect(store.toasts).toEqual([])
+    newer.resolve('new copies')
+    await flushPromises()
+    expect(w.find('.state').text()).toBe('new copies')
   })
 
   it('reports a failure with a message and stays empty', async () => {

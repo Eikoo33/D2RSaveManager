@@ -28,8 +28,8 @@ How a version of D2R Save Manager is published, from the request to the GitHub r
   |---|---|---|---|
   | `main` | the release `X.Y` | `X.(Y+1).0-beta` | `1.3.0-beta` after `1.2` |
   | `main` | the release `X.Y`, when the request asks for the next major version afterwards | `(X+1).0.0-beta` | `2.0.0-beta` after `1.2` |
-  | `X.Y.x` | its creation from the tag `X.Y` | `X.Y.1-beta` | `1.8.1-beta` on `1.8.x` |
-  | `X.Y.x` | the patch release `X.Y.Z` | `X.Y.(Z+1)-beta` | `1.8.2-beta` after `1.8.1` |
+  | `X.Y.x` | its creation from the tag `X.Y` | `X.Y.1-beta` | `1.2.1-beta` on `1.2.x` |
+  | `X.Y.x` | the patch release `X.Y.Z` | `X.Y.(Z+1)-beta` | `1.2.2-beta` after `1.2.1` |
 
   - Step 2 of the release replaces the beta with the version of the release.
   - Step 7 sets the next beta, once the release is pushed.

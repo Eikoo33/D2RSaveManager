@@ -1,18 +1,19 @@
-//! Copy of the saves, mode by mode: the files of each game mode ([`mode_files`]: its
-//! characters, at the root and in the archive folders, and its shared stashes) are copied into
-//! `<folder of the copies>/YYYYMMDD-<suffix of the mode>` ([`GameMode::backup_suffix`]), at the
-//! local date of the day; a mode without files nor started collection gets no folder, and the files of no supported
-//! mode are not copied. Only the new or modified files are copied, and each file is written
-//! whole or not at all (temporary file, then rename). A character has one copy in the folder of
-//! the day of its mode: the newest one of its name in the saves ([`mode_files`]), whose files
-//! left in another folder of that folder by an earlier copy of the day are deleted once it is
-//! copied (`older_copies`). The started collection of each mode is copied into its dated folder
-//! too ([`collection_copies`]), with its dated collection and its trophies; this gives a mode
-//! without files a folder of its own. After a copy without error, the oldest dated folders of each mode
-//! are deleted, beyond the number of backups kept of the settings (`kept_copies`). The saves and
-//! the copies are read through the `SaveStore` port, the copies written and deleted through the
-//! `BackupTarget` port, whose adapters live in `d2r-infra`. The API DTOs of the dated backups and
-//! of the restore are in [`restore_dto`].
+//! Copy of the saves, mode by mode: the files of each game mode ([`mode_files`]: its characters,
+//! at the root and in the archive folders, and its shared stashes) are copied into `<folder of
+//! the copies>/YYYYMMDD-<suffix of the mode>` ([`GameMode::backup_suffix`]), at the local date
+//! of the day; a mode without files nor collection to copy gets no folder, and the files of no
+//! supported mode are not copied. Only the new or modified files are copied, and each file is
+//! written whole or not at all (temporary file, then rename). A character has one copy in the
+//! folder of the day of its mode: the newest one of its name in the saves ([`mode_files`]),
+//! whose files left in another folder of that folder by an earlier copy of the day are deleted
+//! once it is copied (`older_copies`). The started collection of each mode is copied into its
+//! dated folder too ([`collection_copies`]), with its dated collection and its trophies, except
+//! an empty collection of a mode without character; this gives a mode without files a folder of
+//! its own. After a copy without error, or whose only failures are saves whose content cannot be
+//! read, the oldest dated folders of each mode are deleted, beyond the number of backups kept of
+//! the settings (`kept_copies`). The saves and the copies are read through the `SaveStore` port,
+//! the copies written and deleted through the `BackupTarget` port, whose adapters live in
+//! `d2r-infra`. The API DTOs of the dated backups and of the restore are in [`restore_dto`].
 
 mod backup_error_reports;
 pub mod backup_history;
@@ -48,7 +49,7 @@ use crate::backup::collection_copies::{
 };
 use crate::backup::git_sync::{GitResult, GitStatus};
 use crate::backup::kept_copies::remove_old_copies;
-use crate::backup::mode_files::files_by_mode;
+use crate::backup::mode_files::{SelectedFiles, files_by_mode};
 use crate::backup::older_copies::remove_older_copies;
 use crate::collection::collection_service::SharedCollections;
 use crate::save_store::{FileMetadata, SaveStore};
@@ -181,7 +182,7 @@ pub struct BackupRun {
     pub trigger: BackupTrigger,
     /// Folder of the saves copied.
     pub source_dir: String,
-    /// Dated folders that received the copy, one per mode that has files
+    /// Dated folders that received the copy, one per mode that has files or a collection copied
     /// (`…/YYYYMMDD-<suffix of the mode>`), in the order of the modes; none when no mode has
     /// any. A run recorded before the copies by mode has a single `targetDir`, read as one
     /// folder.
@@ -290,6 +291,8 @@ impl<T: BackupTarget, G: CommitSaves, C: Clock, S: SettingsStore, D: SaveStore>
         let mut created_folder = false;
         let mut filled = Vec::new();
         let mut written = Vec::new();
+        // whether the copy went to its end, but for saves whose content cannot be read
+        let mut complete = false;
         let failures = if !self.saves.is_directory(&source) {
             vec![text_with(
                 language,
@@ -302,16 +305,21 @@ impl<T: BackupTarget, G: CommitSaves, C: Clock, S: SettingsStore, D: SaveStore>
             // the saves are read under the lock of the writes, released before git, which
             // takes it itself
             let _writes = self.writes.hold();
-            let (modes, failures) = files_by_mode(&self.saves, &source);
-            // the older copies are only looked for when every save was read: an unread one
-            // may be the newest copy of a character
-            let all_read = failures.is_empty();
+            let SelectedFiles {
+                modes,
+                failures,
+                undecoded,
+            } = files_by_mode(&self.saves, &source, language);
+            // the older copies are only looked for when every folder was listed and every save
+            // opened: one that was not may hold the newest copy of any character
+            let all_opened = failures.len() == undecoded.len();
             failures
                 .into_iter()
                 .for_each(|failure| report.add_failed(failure));
             let mut collections_copied = Vec::new();
             let mut dated_copied = Vec::new();
             let mut trophies_copied = Vec::new();
+            let mut left_out = Vec::new();
             for mode in GameMode::ALL {
                 let folder = dated_folder(&day, mode);
                 let target = copies.join(&folder);
@@ -321,13 +329,14 @@ impl<T: BackupTarget, G: CommitSaves, C: Clock, S: SettingsStore, D: SaveStore>
                     let not_copied =
                         self.target
                             .copy_files(&source, &files.files, &target, &mut report);
-                    if all_read {
+                    if all_opened {
                         remove_older_copies(
                             &self.saves,
                             &self.target,
                             &target,
                             &files.characters,
                             &not_copied,
+                            &undecoded,
                         );
                     }
                 }
@@ -335,6 +344,7 @@ impl<T: BackupTarget, G: CommitSaves, C: Clock, S: SettingsStore, D: SaveStore>
                     mode,
                     target: &target,
                     folder: &folder,
+                    has_character: files.is_some_and(|files| !files.characters.is_empty()),
                 };
                 let collection = copy_collection(&self.collections, &self.clock, &to, &mut report);
                 let dated = copy_dated_collections(
@@ -360,6 +370,8 @@ impl<T: BackupTarget, G: CommitSaves, C: Clock, S: SettingsStore, D: SaveStore>
                     created_folder |= !existed;
                     filled.push(target.display().to_string());
                     written.push(folder);
+                } else if [collection, dated.dated].contains(&CollectionCopy::LeftOut) {
+                    left_out.push(mode.to_string());
                 }
             }
             for (what, copied) in [
@@ -375,11 +387,19 @@ impl<T: BackupTarget, G: CommitSaves, C: Clock, S: SettingsStore, D: SaveStore>
                     );
                 }
             }
+            if !left_out.is_empty() {
+                tracing::info!(
+                    "Game modes left out of the backup ({}), without character and with an empty \
+                     collection: {}",
+                    trigger.name(),
+                    left_out.join("; ")
+                );
+            }
+            complete = report.causes_count() == undecoded.len();
             report.causes(language)
         };
         let error = failures.first();
-        // the older backups are only deleted after a copy without error
-        if error.is_none() {
+        if complete {
             remove_old_copies(
                 &self.saves,
                 &self.target,
@@ -504,7 +524,7 @@ fn failure_text(failure: &CopyFailure, language: Language) -> String {
 pub struct CopyFailure {
     /// The file, relative to the folder of the saves.
     pub file: String,
-    /// Reason given by the system.
+    /// Reason given by the system, or why the content of a save cannot be read.
     pub reason: String,
     /// Reason why the temporary file could not be deleted after the failure, none if it was.
     pub temporary_left: Option<String>,
@@ -983,15 +1003,59 @@ mod tests {
     }
 
     #[test]
-    fn nothing_is_removed_when_some_saves_could_not_be_read() {
-        let disk = archived_since_the_last_copy()
-            .with_file("C:\\D2R\\saves\\Locked.d2s", LYDIA)
-            .with_unreadable("C:\\D2R\\saves\\Locked.d2s");
+    fn nothing_is_removed_when_some_saves_could_not_be_opened() {
+        for (disk, failed) in [
+            (with_locked(archived_since_the_last_copy()), 1),
+            (with_locked(with_broken(archived_since_the_last_copy())), 2),
+        ] {
+            let target = FakeBackupTarget::default().with_folder(WARLOCK_DAY);
+            let service = backups(&configured(COPIES, false), &disk, &target, &no_git());
+            let run = service.run(BackupTrigger::Manual).expect("run");
+            assert_eq!((run.copied_files, run.failed_files), (1, failed));
+            assert_eq!(target.deleted(), Vec::<PathBuf>::new());
+        }
+    }
+
+    /// `disk` with one more save, whose file cannot be opened.
+    fn with_locked(disk: FakeDisk) -> FakeDisk {
+        disk.with_file("C:\\D2R\\saves\\Locked.d2s", LYDIA)
+            .with_unreadable("C:\\D2R\\saves\\Locked.d2s")
+    }
+
+    /// `disk` with one more save, whose content cannot be read.
+    fn with_broken(disk: FakeDisk) -> FakeDisk {
+        disk.with_file("C:\\D2R\\saves\\Broken.d2s", "not a save")
+    }
+
+    #[test]
+    fn a_save_whose_content_cannot_be_read_keeps_no_older_copy_of_the_other_characters() {
         let target = FakeBackupTarget::default().with_folder(WARLOCK_DAY);
+        let disk = with_broken(archived_since_the_last_copy());
         let service = backups(&configured(COPIES, false), &disk, &target, &no_git());
         let run = service.run(BackupTrigger::Manual).expect("run");
         assert_eq!((run.copied_files, run.failed_files), (1, 1));
-        assert_eq!(target.deleted(), Vec::<PathBuf>::new());
+        assert_eq!(
+            target.deleted(),
+            [
+                PathBuf::from("C:\\copies\\20261210-ROTW\\Lydia.d2s"),
+                PathBuf::from("C:\\copies\\20261210-ROTW\\lydia.key"),
+            ]
+        );
+    }
+
+    #[test]
+    fn the_copy_of_the_day_of_a_character_whose_save_cannot_be_read_stays_despite_a_homonym() {
+        let disk = archived_since_the_last_copy()
+            .with_file("C:\\D2R\\saves\\LYDIA.d2s", "not a save")
+            .with_file("C:\\D2R\\saves\\Mules\\Ilda.d2s", LYDIA);
+        let target = FakeBackupTarget::default().with_folder(WARLOCK_DAY);
+        let service = backups(&configured(COPIES, false), &disk, &target, &no_git());
+        let run = service.run(BackupTrigger::Manual).expect("run");
+        assert_eq!((run.copied_files, run.failed_files), (2, 1));
+        assert_eq!(
+            target.deleted(),
+            [PathBuf::from("C:\\copies\\20261210-ROTW\\Ilda.d2s")]
+        );
     }
 
     /// [`two_modes`], with the backups of the day and older backups of both modes and without
@@ -1075,16 +1139,58 @@ mod tests {
     }
 
     #[test]
-    fn a_copy_with_an_error_deletes_no_backup() {
-        let disk = with_older_backups()
-            .with_file("C:\\D2R\\saves\\Locked.d2s", LYDIA)
-            .with_unreadable("C:\\D2R\\saves\\Locked.d2s");
+    fn the_older_backups_are_still_deleted_when_only_the_content_of_saves_cannot_be_read() {
         let target = FakeBackupTarget::default();
-        let run = keeping(1, &disk, &target)
+        let run = keeping(1, &with_broken(with_older_backups()), &target)
             .run(BackupTrigger::Manual)
             .expect("run");
-        assert!(run.error.is_some());
-        assert_eq!(target.deleted_folders(), Vec::<PathBuf>::new());
+        assert_eq!(
+            run.failures,
+            ["Broken.d2s: Not a valid .d2s file".to_owned()]
+        );
+        assert_eq!(
+            target.deleted_folders(),
+            [
+                "C:\\copies\\20261209-ROTW",
+                "C:\\copies\\20261208-ROTW",
+                "C:\\copies\\20261209-EXPANSION",
+                "C:\\copies\\20251230",
+            ]
+            .map(PathBuf::from)
+        );
+    }
+
+    #[test]
+    fn a_copy_that_failed_deletes_no_backup_even_with_a_save_whose_content_cannot_be_read() {
+        for aborted in [false, true] {
+            let target = FakeBackupTarget::default().answering(move |target, report| {
+                if aborted {
+                    report.add_aborted("disk full".to_owned());
+                } else {
+                    failing(None)(target, report);
+                }
+            });
+            let run = keeping(1, &with_broken(with_older_backups()), &target)
+                .run(BackupTrigger::Manual)
+                .expect("run");
+            assert!(run.failures.len() > 1);
+            assert_eq!(target.deleted_folders(), Vec::<PathBuf>::new());
+        }
+    }
+
+    #[test]
+    fn a_copy_with_an_error_deletes_no_backup() {
+        for disk in [
+            with_locked(with_older_backups()),
+            with_locked(with_broken(with_older_backups())),
+        ] {
+            let target = FakeBackupTarget::default();
+            let run = keeping(1, &disk, &target)
+                .run(BackupTrigger::Manual)
+                .expect("run");
+            assert!(run.error.is_some());
+            assert_eq!(target.deleted_folders(), Vec::<PathBuf>::new());
+        }
     }
 
     #[test]
@@ -1170,6 +1276,49 @@ mod tests {
                 ..warlock_run(BackupTrigger::Manual)
             }
         );
+    }
+
+    #[test]
+    fn a_save_whose_content_cannot_be_read_is_told_by_the_run_and_the_log_and_not_copied() {
+        let disk = saves()
+            .with_folder("C:\\D2R\\saves\\Mules")
+            .with_file("C:\\D2R\\saves\\Mules\\Broken.d2s", "not a save")
+            .with_file("C:\\D2R\\saves\\Mules\\Broken.key", "key");
+        for (language, cause) in [
+            ("en", "Mules\\Broken.d2s: Not a valid .d2s file"),
+            (
+                "fr",
+                "Mules\\Broken.d2s : Ce n'est pas un fichier .d2s valide",
+            ),
+        ] {
+            let configured = ConfiguredSettings {
+                language: language.to_owned(),
+                ..configured(COPIES, false)
+            };
+            let target = FakeBackupTarget::default();
+            let service = backups(&configured, &disk, &target, &no_git());
+            let (run, logs) = captured(|| service.run(BackupTrigger::Manual));
+            assert_eq!(
+                run,
+                Ok(BackupRun {
+                    created_folder: true,
+                    copied_files: 1,
+                    copied_bytes: 2,
+                    failed_files: 1,
+                    copied_names: Some("Lydia.d2s".to_owned()),
+                    error: Some(cause.to_owned()),
+                    failures: vec![cause.to_owned()],
+                    ..warlock_run(BackupTrigger::Manual)
+                })
+            );
+            assert_eq!(
+                logs,
+                [(
+                    Level::WARN,
+                    format!("Backup of the saves (MANUAL) to {WARLOCK_DAY}: {cause}")
+                )]
+            );
+        }
     }
 
     #[test]
@@ -1757,6 +1906,110 @@ mod tests {
                     .to_owned()
             )
         );
+    }
+
+    /// The copy of the collection of the Expansion, softcore, of the day of [`T0`].
+    const EXPANSION_COPY: &str = "C:\\copies\\20261210-EXPANSION\\collection.json";
+
+    /// The Expansion, softcore.
+    const EXPANSION_SOFTCORE: GameMode = GameMode::new(Expansion, false);
+
+    /// A collection started, with nothing found.
+    fn an_empty_collection() -> Collection {
+        Collection::start(Timestamp::from_millis(1))
+    }
+
+    #[test]
+    fn a_mode_without_character_whose_collection_is_empty_is_left_out_of_the_backup() {
+        let store = FakeCollectionStore::default()
+            .with_collection(WARLOCK, a_collection(1))
+            .with_collection(EXPANSION_SOFTCORE, an_empty_collection())
+            .with_collection(GameMode::new(Expansion, true), an_empty_collection());
+        let service = backups_with(&saves(), &FakeBackupTarget::default(), &store);
+        let (run, logs) = captured(|| service.run(BackupTrigger::Manual));
+        assert_eq!(run.expect("run").target_dirs, [WARLOCK_DAY]);
+        assert_eq!(store.copy_files(), [PathBuf::from(WARLOCK_COPY)]);
+        assert_eq!(
+            logs[1],
+            (
+                Level::INFO,
+                "Game modes left out of the backup (MANUAL), without character and with an \
+                 empty collection: Expansion, softcore; Expansion, hardcore"
+                    .to_owned()
+            )
+        );
+    }
+
+    #[test]
+    fn a_mode_with_a_shared_stash_alone_keeps_its_folder_without_its_empty_collection() {
+        let disk = saves().with_file("C:\\D2R\\saves\\SharedStashSoftCoreV2.d2i", "stash");
+        let store = FakeCollectionStore::default()
+            .with_collection(EXPANSION_SOFTCORE, an_empty_collection());
+        let service = backups_with(&disk, &FakeBackupTarget::default(), &store);
+        let (run, logs) = captured(|| service.run(BackupTrigger::Manual));
+        let run = run.expect("run");
+        assert_eq!(run.target_dirs, [WARLOCK_DAY, EXPANSION_DAY]);
+        assert_eq!(
+            run.copied_names.as_deref(),
+            Some("Lydia.d2s\nSharedStashSoftCoreV2.d2i")
+        );
+        assert_eq!(store.copy_files(), Vec::<PathBuf>::new());
+        // the mode itself is backed up
+        assert_eq!(logs.len(), 1, "{logs:?}");
+    }
+
+    #[test]
+    fn the_empty_collection_of_a_mode_with_an_archived_character_is_copied() {
+        let store = FakeCollectionStore::default()
+            .with_collection(EXPANSION_SOFTCORE, an_empty_collection());
+        let service = backups_with(&two_modes(), &FakeBackupTarget::default(), &store);
+        service.run(BackupTrigger::Manual).expect("run");
+        assert_eq!(store.copy(EXPANSION_COPY), Some(an_empty_collection()));
+    }
+
+    #[test]
+    fn a_mode_without_character_whose_dated_collection_is_empty_is_left_out_of_the_backup() {
+        let dated = FakeDatedCollectionStore::default().with_dated(
+            EXPANSION_SOFTCORE,
+            DatedCollection::start(
+                Timestamp::from_millis(1),
+                StartSnapshot::new([], RuneCounts::default()),
+            ),
+        );
+        let store = FakeCollectionStore::default();
+        let service = BackupService {
+            collections: SharedCollections::new(
+                Arc::new(store.clone()),
+                Arc::new(store.clone()),
+                Arc::new(dated),
+            ),
+            ..backups_with(&saves(), &FakeBackupTarget::default(), &store)
+        };
+        let (run, logs) = captured(|| service.run(BackupTrigger::Daily));
+        assert_eq!(run.expect("run").target_dirs, [WARLOCK_DAY]);
+        assert_eq!(store.copy_files(), Vec::<PathBuf>::new());
+        assert_eq!(
+            logs[0],
+            (
+                Level::INFO,
+                "Game modes left out of the backup (DAILY), without character and with an empty \
+                 collection: Expansion, softcore"
+                    .to_owned()
+            )
+        );
+    }
+
+    #[test]
+    fn an_empty_collection_left_out_keeps_the_copy_of_the_day() {
+        let store = FakeCollectionStore::default()
+            .with_collection(EXPANSION_SOFTCORE, an_empty_collection())
+            .with_copy(EXPANSION_COPY, an_empty_collection());
+        let target = FakeBackupTarget::default().with_folder(EXPANSION_DAY);
+        let service = backups_with(&saves(), &target, &store);
+        let run = service.run(BackupTrigger::Manual).expect("run");
+        assert_eq!(run.target_dirs, [WARLOCK_DAY]);
+        assert_eq!(run.unchanged_files, 0);
+        assert_eq!(store.copy(EXPANSION_COPY), Some(an_empty_collection()));
     }
 
     #[test]

@@ -690,9 +690,49 @@ What a backup copies:
 | the files of a readable character, in the saves folder or in an archive folder | the folder of its mode, at the same place |
 | a shared stash of the saves folder | the folder of its mode |
 | the collection of a mode whose collection is started, taken from the data folder | the folder of its mode, as `collection.json` at its top ([Backups of a collection](#backups-of-a-collection)) |
-| a Classic character, a save that cannot be read, a shared stash of an archive folder, any other file | nowhere |
+| a character save (`.d2s`) that cannot be read, and the files of that character in the same folder | nowhere. The backup ends with an error |
+| a Classic character, a character of an unknown game version, a shared stash of an archive folder, any other file | nowhere. This is not an error |
 
-- Every backup, whatever triggers it, fills the folders of all the modes that have files or a started collection. A mode without any file nor started collection gets no folder.
+**A save that cannot be read.** There are three cases:
+
+- its file cannot be opened;
+- the date of its file cannot be read;
+- its content cannot be read.
+
+In each case:
+
+- The backup ends with an error. The history of the backups names the file and gives the reason. It lists 50 causes at most.
+- The result of the last backup and the log give the first cause only. The log adds the number of the other ones.
+- The other files of the saves are copied. When another folder holds a readable character of the same name, that character is copied into the folder of its own mode, whatever this mode is.
+
+What the backup still removes depends on the case:
+
+| What failed in the backup | [Older copies of the day](#one-copy-of-a-character-per-backup-of-the-day) | [Oldest backups](#backups-kept) |
+|---|---|---|
+| only the content of one or more saves | removed, except those of a character of the same name as such a save | removed |
+| a save that cannot be opened, or whose date cannot be read | none is removed | none is removed |
+| a folder of the saves that cannot be listed | none is removed | none is removed |
+| the copy of a file, a collection included | removed, except those of the character not copied | none is removed |
+| the copy of a mode, stopped before its end: for example, its dated folder cannot be created | removed for the characters copied before the stop, and in the other modes | none is removed |
+| the whole backup: the saves folder is missing, or the backup folder is inside it | none is removed | none is removed |
+
+With several failures, a removal takes place only when each of them allows it.
+
+To know the mode, the backup reads the part of the save before the items. The content cannot be read when this reading fails. Examples:
+
+- the file is damaged or cut before its items;
+- its save format is older than 97;
+- a patch of the game changed what comes before the items, and the application does not know the new format yet.
+
+When only the items cannot be read, the save still gives its mode. The backup copies it like any other save.
+
+Source: a choice of the user. The file of a Classic character, or of a character of an unknown game version, is healthy. The application does not support its mode. The backup leaves it out without an error. This is a choice of the user too.
+
+Other rules:
+
+- An empty collection, dated or not, is not copied when its mode has no character.
+- Every backup, whatever triggers it, fills the folder of each mode that has something to copy: files, a collection, a dated collection or trophies.
+- A mode with nothing to copy gets no folder.
 - A restore only offers the dated folders of the mode shown, and only restores a character of that mode.
 - A dated folder without a mode in its name (`YYYYMMDD`, written before the modes) is neither listed, nor completed, nor renamed. Only the removal of the oldest backups can delete it ([Backups kept](#backups-kept), [`RG-COP-08`](functional-specification.md#rg-cop-08)).
 
@@ -716,7 +756,10 @@ The files of the other characters of that name are not copied. The choice is mad
 | a character archived, given back to the game or moved to another archive folder since the last backup of the day | its older copy leaves the backup of the day |
 | a character that is no longer in the saves of the mode | its copy stays in the backup |
 | the copy of the character failed or was stopped | nothing of it is removed |
-| a save or a folder of the saves could not be read during the backup | nothing is removed in that backup: the save that could not be read may be the most recent one |
+| during the backup, a save could not be opened, or its date could not be read | nothing is removed in that backup: that save may be the most recent one |
+| during the backup, the content of a save could not be read: the characters of that name | their copies stay in every mode, because the mode of that save is unknown: one of them may be the last readable copy of that save |
+| during the backup, the content of a save could not be read: the other characters | their older copies are removed |
+| during the backup, a folder of the saves could not be listed | nothing is removed in that backup: a save of that folder may be the most recent one |
 | a file that cannot be removed | it is logged, the other files are removed and the backup goes on |
 
 - Only the dated folder of the day is cleaned this way. The backups of the other days are only deleted whole, by the removal of the oldest backups ([Backups kept](#backups-kept)).
@@ -725,7 +768,7 @@ The files of the other characters of that name are not copied. The choice is mad
 
 ### Backups kept
 
-After each backup that ends without error, only the most recent dated folders are kept ([`RG-COP-08`](functional-specification.md#rg-cop-08), [`EF-COP-04`](functional-specification.md#ef-cop-04)). The number of backups kept is a setting, 10 by default:
+After each backup that ends without error, only the most recent dated folders are kept ([`RG-COP-08`](functional-specification.md#rg-cop-08), [`EF-COP-04`](functional-specification.md#ef-cop-04)). The rule also applies when the only failures of the backup are saves whose content cannot be read. The number of backups kept is a setting, 10 by default:
 
 | Group | Kept |
 |---|---|
@@ -736,7 +779,8 @@ After each backup that ends without error, only the most recent dated folders ar
 - A setting of 0 keeps every backup.
 - A folder the backup just wrote is never deleted.
 - Only a folder whose name is exactly a valid date, with or without a known mode suffix, is counted and deleted. Any other folder or file of the backup folder is left alone.
-- A backup that ended with an error deletes nothing.
+- A backup with any other failure deletes nothing.
+- A save whose content cannot be read does not protect the older backups. The last readable copy of its character is deleted with its dated folder, like any other.
 - A folder that cannot be deleted is logged. The backup does not fail for it.
 
 ### Deleting a backup
@@ -775,7 +819,7 @@ Where the code is: [Implementation of the business rules](../technical/rules-imp
 ### What is copied
 
 - The backup copies the whole saves folder, archive subfolders included, to `<backup folder>/YYYYMMDD-<mode>`. `YYYYMMDD` is today's local date. There is one folder per game mode ([`EF-COP-01`](functional-specification.md#ef-cop-01), [Backups per mode](#backups-per-mode)).
-- The collection of each mode whose collection is started is copied into the folder of its mode ([Backups of a collection](#backups-of-a-collection), [`EF-COL-10`](functional-specification.md#ef-col-10)).
+- The collection of each mode whose collection is started is copied into the folder of its mode ([Backups of a collection](#backups-of-a-collection), [`EF-COL-10`](functional-specification.md#ef-col-10)). An empty collection is not copied when its mode has no character.
 - A file is copied only if it is missing from the backup, or if its size or its date differs, with a tolerance of one second ([`RG-COP-01`](functional-specification.md#rg-cop-01)).
 - The copy keeps the original date of the file ([`RG-COP-01`](functional-specification.md#rg-cop-01)).
 - A file that has disappeared from the saves stays in the day's backup ([`RG-COP-02`](functional-specification.md#rg-cop-02)). A backup removes only:
@@ -3791,7 +3835,10 @@ flowchart TD
     A[Backup of the saves] --> B{Collection, dated collection<br/>or trophies of the mode}
     B -- not started, or none --> N[Nothing]
     B -- unreadable --> W[Not copied, a warning in the log]
-    B -- started, or some --> C{Backup of the day<br/>holds the same?}
+    B -- some trophies --> C{Backup of the day<br/>holds the same?}
+    B -- a collection or<br/>a dated collection --> E{Empty, and the mode<br/>has no character?}
+    E -- yes --> L[Not copied: a backup<br/>made earlier in the day stays]
+    E -- no --> C
     C -- yes --> U[Left as it is: counted unchanged]
     C -- no --> D[its file written<br/>in the dated folder of the mode]
     D -- written --> K[Counted copied]
@@ -3801,19 +3848,47 @@ flowchart TD
 | Case | What the backup does |
 |---|---|
 | the collection of the mode is not started | nothing, no log |
-| the collection is started | it is written as `collection.json` at the top of the dated folder of the day of its mode |
+| the collection is empty and the mode has no character | it is not copied. A `collection.json` already in the backup of the day stays as it is |
+| the collection is started, and it holds at least one find or the mode has a character | it is written as `collection.json` at the top of the dated folder of the day of its mode |
 | the backup of the day already holds the same collection | it is left as it is |
 | the collection cannot be read | it is not copied. The good collection of the backup of the day stays. The log says so |
-| the mode has no character nor shared stash, but a started collection | its dated folder is created, holding only `collection.json` |
+| the mode has no character nor shared stash, but it has trophies or a collection, dated or not, with at least one find | its dated folder is created. It holds only the files of the collections and of the trophies copied |
+| the mode has a shared stash but no character, and its collection is empty | its dated folder is created with the shared stash. No `collection.json` is written. One already written that day stays as it is |
 
 The backup also copies the dated collection and the trophies of each mode, next to the collection:
 
 | Case | What the backup does |
 |---|---|
-| the mode has a dated collection | it is written as `collection-dated.json`, unless the backup of the day already holds the same one |
-| the mode has trophies | they are written as `collection-trophies.json`, unless the backup of the day already holds the same ones |
+| the dated collection is empty and the mode has no character | it is not copied. A `collection-dated.json` already in the backup of the day stays as it is |
+| the mode has a dated collection, and it holds at least one find or the mode has a character | it is written as `collection-dated.json`, unless the backup of the day already holds the same one |
+| the mode has at least one trophy, with or without a character | the trophies are written as `collection-trophies.json`, unless the backup of the day already holds the same ones |
 | the mode has no dated collection, or no trophy | no such file |
 | the dated collection or the trophies cannot be read | not copied. The file of the backup of the day stays. The log says so once |
+
+What "empty" and "character" mean here:
+
+- A collection, dated or not, is empty when it is started but holds no find. A find whose entry is no longer in the catalogue still counts.
+- A mode has a character when the backup takes at least one, in the saves folder or in an archive folder. The characters of the table below do not count, and their files are not copied.
+- When a mode has only such characters, it is treated as a mode without a character.
+- The shared stash is not a character. It is copied as it is, whatever it holds.
+
+| Character that does not count | What the backup does |
+|---|---|
+| its save cannot be opened, or the date of its save cannot be read | it counts a failure: the backup ends with an error |
+| its save opens, but its content cannot be read | the same |
+| a Classic character | it ignores the character, without an error nor a line in the log |
+| a character of an unknown game version | the same |
+
+When a mode has nothing to copy:
+
+- It gets no dated folder.
+- If an empty collection was left out, the log names the mode. It names it again at each backup.
+- The backup adds nothing to its dated folders already written. It does not delete them for that reason either. They still count among the [backups kept](#backups-kept).
+- The history of that backup does not name a dated folder of the mode, even when one was written earlier in the day.
+
+When a mode has something to copy, it gets its dated folder. A dated folder already written that day is completed as usual. The log does not name the mode as left out.
+
+Other rules:
 
 - The collection copied is the one the application holds: the file of the data folder with what was recorded since.
 - A mode has one backup of its collection per day. It is deleted with its dated folder when the oldest backups are removed ([Backups kept](#backups-kept)).
