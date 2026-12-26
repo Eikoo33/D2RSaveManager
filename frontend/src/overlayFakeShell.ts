@@ -29,8 +29,15 @@ function closeCards(isClosed: (card: Card) => boolean) {
   for (const { itemId } of closed) receiveOrder({ type: 'cardClosed', itemId })
 }
 const isUnpinned = (card: Card) => !card.pinned
+function tellPanel() {
+  receiveOrder({ type: 'panel', open: fakeShell.open })
+}
+function setOpen(open: boolean) {
+  fakeShell.open = open
+  tellPanel()
+}
 function fold() {
-  fakeShell.open = false
+  setOpen(false)
   closeCards(isUnpinned)
 }
 
@@ -45,19 +52,20 @@ function openCard(itemId: string) {
 /** shows a view alone, with what it needs around it: a card stands beside the open panel */
 export function showView(view: OverlayView) {
   fakeShell.stopped = false
-  fakeShell.open = view.name !== 'band'
+  setOpen(view.name !== 'band')
   fakeShell.cards = view.name === 'card' ? [{ itemId: view.itemId, pinned: view.pinned }] : []
   if (fakeShell.open) fakeShell.content = view.name === 'settings' ? 'settings' : 'panel'
 }
 
 /**
- * Does what a message of the page asks, by the rules of the native shell: folded, only `toggle` does something; folding
- * closes the cards not pinned, and the next opening shows the last view again, the search or the settings. `sender` is
+ * Does what a message of the page asks, by the rules of the native shell: folded, only `toggle` does something, and
+ * `askPanel` gets its answer; folding closes the cards not pinned, and the next opening shows the last view again, the search or the settings. `sender` is
  * the item of the card that sends the message: what a card asks for itself does nothing without it.
  */
 export function receiveMessage(message: PageMessage, sender?: string) {
+  if (message.type === 'askPanel') return tellPanel()
   if (!fakeShell.open) {
-    fakeShell.open = message.type === 'toggle'
+    if (message.type === 'toggle') setOpen(true)
     return
   }
   switch (message.type) {

@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { Settings } from './api'
 import { config } from './config'
 import { fakeShell, receiveMessage, showView } from './overlayFakeShell'
+import { panelOpen } from './overlayOrders'
 import { overlaySearch } from './overlaySearch'
 import type { PageMessage } from './overlayShell'
 import { shortcutState } from './overlayShortcut'
@@ -140,6 +141,34 @@ describe('cards of the fake shell', () => {
     openCards('a!', 'b')
     receiveMessage({ type })
     expect(cards()).toEqual(['a!', 'b'])
+  })
+})
+
+describe('state of the panel told by the fake shell', () => {
+  it('follows each opening and each fold', () => {
+    const told = (type: 'toggle' | 'fold') => {
+      receiveMessage({ type })
+      return panelOpen.value
+    }
+    expect([told('toggle'), told('fold'), told('toggle'), told('toggle')]).toEqual([true, false, true, false])
+  })
+
+  it.each([
+    [{ name: 'band' }, false],
+    [{ name: 'settings' }, true],
+  ] as const)('follows the address: %o', (view, open) => {
+    showView(view)
+    expect(panelOpen.value).toBe(open)
+  })
+
+  it.each([
+    ['band', false],
+    ['panel', true],
+  ] as const)('is the answer to askPanel, folded or not: %s', (name, open) => {
+    showView({ name })
+    panelOpen.value = null
+    receiveMessage({ type: 'askPanel' })
+    expect(panelOpen.value).toBe(open)
   })
 })
 

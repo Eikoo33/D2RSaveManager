@@ -1107,8 +1107,8 @@ const messages = {
   'tip.setBonuses': 'Set bonuses',
   'tip.socketedItems': 'Socketed',
   // overlay above the game (overlay.html)
-  'overlay.toggle': 'Open or fold the overlay',
-  'overlay.fold': 'Fold (Esc)',
+  'overlay.open': 'Open the overlay',
+  'overlay.fold': 'Fold the overlay (Esc)',
   'overlay.filter.unique': 'Unique',
   'overlay.filter.set': 'Set',
   'overlay.filter.runeword': 'Runeword',

@@ -1,22 +1,33 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { t } from '../i18n'
+import { panelOpen } from '../overlayOrders'
 import { sendToShell } from '../overlayShell'
 import OverlayTexture from './OverlayTexture.vue'
 
-/** Folded overlay, at the top of the screen: a dot, an arrow and the place of a count, not read yet. */
+/**
+ * Band of the overlay, at the top of the screen, whether the panel is open or not: a dot, an arrow that opens or folds
+ * the panel, and the place of a count, not read yet.
+ */
+const click = computed(() =>
+  // folded until the window says otherwise
+  panelOpen.value
+    ? { label: t('overlay.fold'), arrow: 'M6 15l6-6 6 6' }
+    : { label: t('overlay.open'), arrow: 'M6 9l6 6 6-6' },
+)
 </script>
 
 <template>
   <button
     type="button"
     class="overlay-band"
-    :title="t('overlay.toggle')"
-    :aria-label="t('overlay.toggle')"
+    :title="click.label"
+    :aria-label="click.label"
     @click="sendToShell({ type: 'toggle' })"
   >
     <OverlayTexture tile="metal" />
     <span class="dot" />
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="click.arrow" /></svg>
     <span class="count" aria-hidden="true">–</span>
   </button>
 </template>

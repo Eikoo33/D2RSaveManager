@@ -1,3 +1,4 @@
+import { shallowRef } from 'vue'
 import { overlaySearch } from './overlaySearch'
 import { shortcutState, type ShortcutState } from './overlayShortcut'
 
@@ -7,6 +8,11 @@ export type ShellOrder =
   | ({ type: 'shortcut' } & ShortcutState)
   /** to the panel: a card has closed, or has taken another item. `itemId` is the key of the item that it showed */
   | { type: 'cardClosed'; itemId: string }
+  /** to the band and to the cards: at each opening and at each fold, and in answer to `askPanel` */
+  | { type: 'panel'; open: boolean }
+
+/** whether the panel is open, for the band and the cards; null as long as the window has told nothing */
+export const panelOpen = shallowRef<boolean | null>(null)
 
 /** does what an order asks. One out of the list does nothing: the shell may be newer than the page */
 export function receiveOrder(order: ShellOrder) {
@@ -16,5 +22,8 @@ export function receiveOrder(order: ShellOrder) {
       break
     case 'cardClosed':
       if (overlaySearch.selected === order.itemId) overlaySearch.selected = null
+      break
+    case 'panel':
+      panelOpen.value = order.open
   }
 }

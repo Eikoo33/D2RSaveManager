@@ -79,7 +79,6 @@ usePostedHeight(computed(() => surface.value!.$el as HTMLElement))
   <OverlaySurface ref="surface" kind="panel" :title="t('settings')">
     <template #tools>
       <OverlayButton icon="search" :label="t('items.searchLabel')" @click="sendToShell({ type: 'openSearch' })" />
-      <OverlayButton icon="fold" :label="t('overlay.fold')" @click="sendToShell({ type: 'fold' })" />
     </template>
     <template v-if="shown">
       <div class="setting field opacity">

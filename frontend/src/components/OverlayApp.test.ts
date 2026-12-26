@@ -2,7 +2,9 @@ import { enableAutoUnmount, flushPromises, mount, type VueWrapper } from '@vue/t
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { api, ApiError, type BackupOverview, type BufferedItem, type ItemPage, type Settings, type Status } from '../api'
 import { config } from '../config'
+import type { Lang } from '../i18n'
 import { showView } from '../overlayFakeShell'
+import { panelOpen, type ShellOrder } from '../overlayOrders'
 import { overlaySearch } from '../overlaySearch'
 import { sendToShell } from '../overlayShell'
 import { store } from '../store'
@@ -43,6 +45,12 @@ function nativeShell() {
   return posted
 }
 
+/** the window of the overlay gives an order to its page */
+async function order(o: ShellOrder) {
+  window.overlayShell!.receive(o)
+  await flushPromises()
+}
+
 /** surfaces shown, in the order of the page: the band, then the name of each framed one */
 const surfaces = (w: VueWrapper) =>
   w.findAll('.overlay-band, .overlay-surface').map((s) => (s.classes('overlay-band') ? 'band' : s.attributes('aria-label')))
@@ -69,6 +77,7 @@ afterEach(() => {
   // the panel keeps its last view once folded: back to the search
   showView({ name: 'panel' })
   showView({ name: 'band' })
+  panelOpen.value = null
   document.documentElement.removeAttribute('style')
 })
 
@@ -120,11 +129,9 @@ describe('page of a window of the overlay', () => {
   })
 
   it.each([
-    ['#/band', 'Open or fold the overlay', { type: 'toggle' }],
+    ['#/band', 'Open the overlay', { type: 'toggle' }],
     ['#/panel', 'Settings', { type: 'openSettings' }],
-    ['#/panel', 'Fold (Esc)', { type: 'fold' }],
     ['#/settings', 'Search', { type: 'openSearch' }],
-    ['#/settings', 'Fold (Esc)', { type: 'fold' }],
     ['#/card/a', 'Close', { type: 'closeCard' }],
     ['#/card/a', 'Pin this card', { type: 'pinCard' }],
     ['#/card/a/pinned', 'Unpin this card', { type: 'unpinCard' }],
@@ -132,7 +139,7 @@ describe('page of a window of the overlay', () => {
     const posted = nativeShell()
     const w = await open(hash)
     const before = surfaces(w)
-    // the settings ask for the shortcut when they show
+    // the settings ask for the shortcut when they show, the band and the card whether the panel is open
     posted.length = 0
     await button(w, label).trigger('click')
     expect(posted).toEqual([message])
@@ -140,12 +147,32 @@ describe('page of a window of the overlay', () => {
   })
 
   it.each([
-    ['#/band', 'Open or fold the overlay', 'down', 'M6 9l6 6 6-6'],
-    ['#/panel', 'Fold (Esc)', 'up', 'M6 15l6-6 6 6'],
-    ['#/settings', 'Fold (Esc)', 'up', 'M6 15l6-6 6 6'],
-  ])('at %s, the arrow of the button "%s" points %s', async (hash, label, _, arrow) => {
+    ['#/panel', ['Settings']],
+    ['#/settings', ['Search']],
+  ])('at %s, has no button that folds: the band and Escape do it', async (hash, labels) => {
     nativeShell()
-    expect(button(await open(hash), label).get('path').attributes('d')).toBe(arrow)
+    const w = await open(hash)
+    expect(w.findAll('.overlay-head button').map((b) => b.attributes('aria-label'))).toEqual(labels)
+  })
+
+  it.each([
+    ['#/band', 1],
+    ['#/card/a', 1],
+    ['#/card/a/pinned', 1],
+    ['#/panel', 0],
+    ['#/settings', 0],
+  ])('at %s, asks once whether the panel is open, when it can hear the answer: %i time', async (hash, times) => {
+    const heard: boolean[] = []
+    vi.stubGlobal('ipc', {
+      postMessage: (message: string) => {
+        if (message === '{"type":"askPanel"}') heard.push(window.overlayShell !== undefined)
+      },
+    })
+    await open(hash)
+    await order({ type: 'panel', open: true })
+    location.hash = hash === '#/card/a' ? '#/card/b' : hash
+    await new Promise((resolve) => setTimeout(resolve))
+    expect(heard).toEqual(Array(times).fill(true))
   })
 
   it('asks the window to fold on Escape, and on no other key', async () => {
@@ -186,19 +213,18 @@ describe('page in an ordinary browser', () => {
   it('shows the band alone, whose click opens the panel then folds it', async () => {
     const w = await open()
     expect(surfaces(w)).toEqual(['band'])
-    await button(w, 'Open or fold the overlay').trigger('click')
+    await button(w, 'Open the overlay').trigger('click')
     expect(surfaces(w)).toEqual(['band', 'Search'])
-    await button(w, 'Open or fold the overlay').trigger('click')
+    await button(w, 'Fold the overlay (Esc)').trigger('click')
     expect(surfaces(w)).toEqual(['band'])
   })
 
-  it('folds the panel by its arrow and by Escape', async () => {
+  it('folds the panel by Escape too, which the arrow of the band follows', async () => {
     const w = await open('#/panel')
-    await button(w, 'Fold (Esc)').trigger('click')
-    expect(surfaces(w)).toEqual(['band'])
-    await button(w, 'Open or fold the overlay').trigger('click')
+    expect(w.find('[aria-label="Fold the overlay (Esc)"]').exists()).toBe(true)
     await press('Escape')
     expect(surfaces(w)).toEqual(['band'])
+    expect(w.find('[aria-label="Open the overlay"]').exists()).toBe(true)
   })
 
   it('goes from the search to the settings and back, in the panel', async () => {
@@ -269,7 +295,7 @@ describe('page in an ordinary browser', () => {
     await press('Escape')
     expect(surfaces(w)).toEqual(['band', 'Item card'])
     expect(frozen()).toBe(true)
-    await button(w, 'Open or fold the overlay').trigger('click')
+    await button(w, 'Open the overlay').trigger('click')
     expect(surfaces(w)).toEqual(['band', 'Search', 'Item card'])
     expect(frozen()).toBe(false)
   })
@@ -285,14 +311,36 @@ describe('page in an ordinary browser', () => {
 })
 
 describe('band', () => {
+  const band = (w: VueWrapper) => w.get('.overlay-band')
+  const DOWN = 'M6 9l6 6 6-6'
+  const UP = 'M6 15l6-6 6 6'
+
   it('has a dot, an arrow and the place of a count, which a screen reader leaves out', async () => {
     const w = await open()
-    const band = w.get('.overlay-band')
-    expect(band.find('.dot').exists()).toBe(true)
-    expect(band.find('svg').exists()).toBe(true)
-    expect(band.text()).toBe('–')
-    expect(band.get('.count').attributes('aria-hidden')).toBe('true')
-    expect(band.attributes('title')).toBe('Open or fold the overlay')
+    expect(band(w).find('.dot').exists()).toBe(true)
+    expect(band(w).find('svg').exists()).toBe(true)
+    expect(band(w).text()).toBe('–')
+    expect(band(w).get('.count').attributes('aria-hidden')).toBe('true')
+  })
+
+  it.each([
+    ['en', 'Open the overlay', 'Fold the overlay (Esc)'],
+    ['fr', "Ouvrir l'overlay", "Replier l'overlay (Échap)"],
+  ])('says what its click does, with an arrow that opens down and folds up (%s)', async (language, opens, folds) => {
+    nativeShell()
+    serve({}, 1, { language: language as Lang })
+    const w = await open('#/band')
+    const shown = () => [
+      band(w).attributes('title'),
+      band(w).attributes('aria-label'),
+      band(w).get('path').attributes('d'),
+    ]
+    // before the answer of the window, the panel is folded
+    expect(shown()).toEqual([opens, opens, DOWN])
+    await order({ type: 'panel', open: true })
+    expect(shown()).toEqual([folds, folds, UP])
+    await order({ type: 'panel', open: false })
+    expect(shown()).toEqual([opens, opens, DOWN])
   })
 })
 
@@ -301,7 +349,7 @@ describe('language and opacity', () => {
     vi.mocked(api.status).mockResolvedValue({ language: 'fr' } as Status)
     const w = await open('#/settings')
     expect(surfaces(w)).toEqual(['band', 'Réglages'])
-    expect(w.find('button[aria-label="Replier (Échap)"]').exists()).toBe(true)
+    expect(w.find('button[aria-label="Recherche"]').exists()).toBe(true)
     expect(document.documentElement.lang).toBe('fr')
   })
 

@@ -33,6 +33,8 @@ watch(lang, (l) => (document.documentElement.lang = l), { immediate: true })
 let stopFollowing: () => void
 onMounted(() => {
   stopFollowing = followShell()
+  // the answer is an order, which only arrives from now on. The window of the panel would refuse the question
+  if (['band', 'card'].includes(view.value.name)) sendToShell({ type: 'askPanel' })
   window.addEventListener('hashchange', readAddress)
   window.addEventListener('keydown', foldOnEscape)
 })
