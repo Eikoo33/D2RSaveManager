@@ -3396,13 +3396,26 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   | Setting | Field | Default |
   |---|---|---|
   | "Opacity" / "Opacité" | a slider from 10 to 100 %, in steps of 5, with its value | 50 % |
+  | "Place on the top edge" / "Place sur le bord haut" | a choice: "Left" / "Gauche", "Centre" / "Centre" or "Right" / "Droite" | centre |
+  | "Open and fold" / "Ouvrir et replier" | the keyboard shortcut, captured from the keys pressed | Ctrl + Space |
   | "Start the overlay with the game" / "Lancer l'overlay avec le jeu" | a checkbox | ticked |
 
   - The opacity applies to the background of every surface of the overlay. It also applies to the gold strip under the band and under the head of the panel.
   - The texts, the images and the outlines stay opaque.
-  - Three light gold backgrounds do not follow the opacity: the chosen filter, the chosen row and the row under the pointer.
+  - Four light gold backgrounds do not follow the opacity: the chosen filter, the chosen place, the chosen row and the row under the pointer.
   - The surfaces in view follow the slider while it moves. The opacity is saved when the user releases the slider.
   - The other windows of the overlay take the new opacity a few seconds later.
+  - The place is saved as soon as it is chosen.
+  - To change the shortcut, the user activates its field, then presses the keys. The shortcut is saved at once.
+    - It needs Ctrl or Alt, with Shift or without it. It ends with a letter, a digit, F1 to F12, Space or Tab.
+    - Shift without Ctrl or Alt is refused. The shortcut would take the capital letters from every program.
+    - Alt + Tab and Alt + F4 are refused, because Windows uses them.
+    - After refused keys, a red line under the field says what is expected. Nothing is saved, and the field goes on waiting.
+    - Escape stops the capture without any change. This Escape does not fold the overlay. The capture also stops when the field loses the keyboard.
+    - A button "Back to Ctrl + Space" / "Revenir à Ctrl + Espace" gives the default shortcut back.
+    - When the save of the shortcut fails or is refused, the reason is in red under the field.
+  - The overlay does not use the chosen place and shortcut yet. It stays at the centre, and its shortcut stays Ctrl + Space.
+  - There is no setting for the screen.
   - A click on the checkbox saves it at once.
   - A line under the checkbox says "The application asks the overlay to stop when the game closes, whatever this setting says." / "L'application demande à l'overlay de s'arrêter à la fermeture du jeu, quel que soit ce réglage.". [EF-OVL-05](#ef-ovl-05) gives every stop of the overlay.
   - When a save fails or is refused, the view shows the reason in red. The saved values show again.

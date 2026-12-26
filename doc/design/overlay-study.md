@@ -463,7 +463,7 @@ The first three windows exist. The goals and the alert are to build. Two parts o
 
 | Window | Content | Takes the keyboard | Mouse |
 |---|---|---|---|
-| band | the folded overlay, at the top centre of the main screen. TASK-180 adds the choice of the place and of the screen | never | goes through it |
+| band | the folded overlay, at the top centre of the main screen. TASK-180 adds the choice of the place. It also puts the overlay on the screen of the game window | never | goes through it |
 | button of the band | nothing. The band draws the arrow under it | never | a click opens the panel, or folds it |
 | panel | search, views, settings | when the player opens it | normal |
 | card | the card of an item. One card at a time in the first wave, then one window per card | when the player clicks in it | normal. Once the card is pinned, the mouse goes through it, according to a setting |
@@ -528,7 +528,7 @@ The background of a WebView2 page is opaque or fully transparent, with nothing b
 | choosing a result | the arrows and Enter choose a result, and its card opens | the page of the panel |
 | folding | Escape, the shortcut, the arrow or a [return to the game](#automatic-folding). The card closes too | the panel is hidden. Windows gives the keyboard to another window. In the test, it was the game |
 | pinned card, goals | they stay on the screen, and the mouse goes through them | window that ignores the mouse |
-| shortcut already taken | the log records the refusal. The overlay goes on without its shortcut. Choosing another shortcut comes with TASK-180 | `register` of `global-hotkey` answers the error `AlreadyRegistered` |
+| shortcut already taken | the log records the refusal. The overlay goes on without its shortcut. The settings view saves another shortcut, but the overlay does not read it yet | `register` of `global-hotkey` answers the error `AlreadyRegistered` |
 
 The panel opens on its last view. This view is the search or the settings.
 
@@ -616,7 +616,7 @@ The game writes its saves only from time to time. The overlay shows the last sav
 |---|---|
 | opacity, start with the game | the keys [`overlayOpacity`](../technical/configuration.md#overlayopacity) and [`overlayStartWithGame`](../technical/configuration.md#overlaystartwithgame) of `settings.json` |
 | place, shortcut | the keys [`overlayPlace`](../technical/configuration.md#overlayplace) and [`overlayShortcut`](../technical/configuration.md#overlayshortcut) of `settings.json`. The overlay does not read them yet |
-| screen, pinned cards kept, mouse going through, alert | new keys of `settings.json` |
+| pinned cards kept, mouse going through, alert | new keys of `settings.json` |
 | recent searches | the local storage of the page |
 | goals | one file per game mode in the data folder, like the move buffer |
 | session: runs, state at its start | the memory of the backend. How long it lasts is an [open point](#open-points) |
@@ -628,10 +628,12 @@ The setup does not set the keys of the overlay. Its list `IsSetupKey` therefore 
 
 The player edits these settings in a view of the overlay.
 
+There is no setting for the screen. The overlay goes by itself to the screen of the game window. If it does not find this window, it goes to the main screen. This part is to build (TASK-180).
+
 | Settings | Task |
 |---|---|
 | opacity, start with the game | TASK-179 |
-| place, screen, shortcut | TASK-180 |
+| place, shortcut | TASK-180 |
 
 **The folder of WebView2.** WebView2 keeps a cache and the local storage of the pages in a folder.
 
@@ -921,7 +923,7 @@ The column "Exists" was checked in this repository. A requirement is linked when
 | `search` | the search `/items` ([`EF-RECH-02`](../functional/functional-specification.md#ef-rech-02)), the search in the panel ([`EF-OVL-03`](../functional/functional-specification.md#ef-ovl-03)) | keeping the recent searches |
 | `card` | the search, the item card, the card of the overlay with its copies ([`EF-OVL-04`](../functional/functional-specification.md#ef-ovl-04)). The application also shows the lines that differ between copies | the lines that differ, in the card of the overlay, two chosen values shown for each copy, the card window |
 | `commands` | nothing | the eight commands below |
-| `settings` | the opacity and the start with the game, in the settings view of the overlay ([`EF-OVL-01`](../functional/functional-specification.md#ef-ovl-01)) | the other settings of the mockup |
+| `settings` | the opacity, the place, the shortcut and the start with the game, in the settings view of the overlay ([`EF-OVL-01`](../functional/functional-specification.md#ef-ovl-01)) | the other settings of the mockup |
 
 The front end reads the commands. Each command arrives with the view or the function it needs.
 
@@ -1072,14 +1074,14 @@ flowchart LR
 
 | Part | TASK-179 | TASK-180 |
 |---|---|---|
-| windows | band and panel, at the top centre of the main screen | choice of the place and of the screen |
+| windows | band and panel, at the top centre of the main screen | choice of the place. The overlay follows the screen of the game window |
 | shortcut | Ctrl + Space, fixed | choice of the shortcut |
 | search | quick filters All, Unique, Set, Runeword, Magic and rare, Bases. Choice of a result with the keyboard | recent searches, commands |
 | card | one at a time, with its copies and their owners. It opens and closes | moving, pinning, several cards. Buttons "Put in the buffer" and "Favourite" |
 | freshness | time of the last reading, content read again when it changes | |
 | menu of the icon | start, stop, settings | |
 | start | with the game, according to a setting | |
-| settings view | opacity, start with the game | place, screen, shortcut |
+| settings view | opacity, start with the game | place, shortcut |
 | installation | tried from a local build | the setup installs the overlay, and offers to install WebView2 |
 
 ### Dependencies between the parts
@@ -1115,8 +1117,6 @@ Each point is asked at the start of its wave. The proposal is the starting point
 |---|---|---|
 | log of the overlay in the Log tab of the application | the tab reads the file of the backend only, as built | TASK-179 |
 | number of open cards | 4 at most. The application has its own limit, [`maxFloatingCards`](../technical/configuration.md#maxfloatingcards), 10 by default | TASK-180 |
-| choice of the shortcut | Ctrl + Space stays the default | TASK-180 |
-| choice of the screen | the main screen stays the default | TASK-180 |
 | score of a roll | the plain mean of the variable values, runewords included | TASK-181 |
 | source of the speed breakpoints | the tables known to the players, cited and validated by the user | TASK-184 |
 | detection rule of a run | none before the capture | TASK-178 |
