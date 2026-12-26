@@ -4,6 +4,7 @@ title: 'Character sheet: damage of a character who holds two weapons'
 status: To Do
 assignee: []
 created_date: '2026-12-26T14:20:07Z'
+updated_date: '2026-12-26T20:03:26Z'
 labels:
   - backend
   - frontend
@@ -35,3 +36,14 @@ User's request (2026-12-26, while planning TASK-194). TASK-194 shows the attack 
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-26 | The user's first captures of Picsou show Berserk on the left click (Berserk damage 807-933, Berserk attack rating 6195 / 6195): the user takes a new capture with Attack on the left click; the task starts when it is there | user |
+| 2026-12-26 | Damage of a character with two weapons: shown like the game shows it on that capture (one value per weapon if the game shows two) | user |
+| 2026-12-26 | Attack rating: one per weapon, like the game | user |
+| 2026-12-26 | Reference save: Picsou (backend/testdata/saves, added by TASK-27) holds two weapons | orchestrator |
+<!-- SECTION:NOTES:END -->
