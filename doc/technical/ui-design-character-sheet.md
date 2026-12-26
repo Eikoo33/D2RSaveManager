@@ -1019,7 +1019,7 @@ How the user moves, pins and closes a card is in [ui-design.md, section 10](ui-d
 
 ### Docked card of the Items tab
 
-On the Items tab, the card of the chosen item is docked at the right of the list. It is the shared card of the application (`ItemCardColumn`): a column of three blocks, gap 8, each in its own frame.
+On the Items tab, the card of the chosen item is docked at the right of the list. It is the shared card of the application (`ItemCardColumn`): a column of blocks, gap 8, each in its own frame.
 
 - **Width**: 336 px. It is 306 px when the tab is 1002 px wide or less. The card stays beside the list at every width.
 - **Height**: the one of the tab. The card scrolls on its own.
@@ -1030,7 +1030,8 @@ On the Items tab, the card of the chosen item is docked at the right of the list
 |---|---|---|
 | 1. description | a band with the owner, the place and the size of the item, then the description of the item (`ItemTooltip`) | never |
 | 2. favourite lists *(favourite lists)* | a band with "★ Favourite lists" and the number of lists, then one chip per list that holds the item (`ItemFavouriteLists`). The name in a chip is a link to this list in Transfer › Favourites | no list holds the item, or the sheet is the one of a backup |
-| 3. set, unique or runeword | the pieces of the set of the item (`SetPanel`), or the copies of the unique (`UniquePanel`) or of the runeword on a base of the same family (`RunewordPanel`) | the item is none of these |
+| 3. rolls | the rolls of the item (`RollsPanel`, see [`RollsList`](ui-design.md#rollslist)) | the item has no roll |
+| 4. set, unique or runeword | the pieces of the set of the item (`SetPanel`), or the copies of the unique (`UniquePanel`) or of the runeword on a base of the same family (`RunewordPanel`) | the item is none of these |
 
 The chips of the favourite lists take three lines at most.
 
@@ -1039,7 +1040,7 @@ The chips of the favourite lists take three lines at most.
 - a 1 px `--gold-deep` border, with a 1 px black line around it;
 - a near-black background (`rgba(6, 5, 5, 0.97)`) and a shadow.
 
-**Title band** of the second and third blocks (`.card-band`):
+**Title band** of the blocks under the description (`.card-band`):
 
 - the name on the left, in the display font: 14 px, letter spacing 0.06em, `--gold-pale`, on a dark gradient;
 - the name of a set, of a unique or of a runeword keeps the colour of its quality. A unique and a runeword have their 26 px picture before the name;
