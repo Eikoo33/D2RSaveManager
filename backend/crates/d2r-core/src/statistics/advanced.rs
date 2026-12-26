@@ -5,15 +5,15 @@
 
 use d2r_save::character::Character;
 
-use super::{Detail, Source, closed};
+use super::{Bonuses, Detail, closed};
 use crate::codec_tables::CodecTables;
 use crate::describe::item_describer::ItemDescriber;
 use crate::describe::stat::shown_value;
 use crate::game_mode::GameKind;
 use crate::language::Language;
 use crate::placement::attributes::{
-    DetailedTotals, StatTotals, WeaponSet, character_detailed_totals,
-    mercenary_items_detailed_totals, mercenary_level,
+    StatTotals, WeaponSet, character_detailed_totals, mercenary_items_detailed_totals,
+    mercenary_level,
 };
 
 /// A line of the advanced statistics: the sum of a statistic, never 0.
@@ -46,7 +46,7 @@ pub fn character_advanced_lines(
     language: Language,
 ) -> Vec<AdvancedLine> {
     let detailed = character_detailed_totals(kind, character, weapon_set);
-    advanced_lines(kind, &detailed, language)
+    advanced_lines(kind, &detailed.into(), language)
 }
 
 /// The advanced statistics of the mercenary of `character` with the items it wears, their texts
@@ -58,20 +58,20 @@ pub fn mercenary_advanced_lines(
 ) -> Option<Vec<AdvancedLine>> {
     let mercenary = mercenary_level(kind, character)?;
     let detailed = mercenary_items_detailed_totals(kind, character, mercenary);
-    Some(advanced_lines(kind, &detailed, language))
+    Some(advanced_lines(kind, &detailed.into(), language))
 }
 
-/// The advanced statistics of a wearer whose active items give `detailed`, their texts in
+/// The advanced statistics of a wearer whose sources give `bonuses`, their texts in
 /// `language`.
-fn advanced_lines(
+pub(super) fn advanced_lines(
     kind: GameKind,
-    detailed: &DetailedTotals,
+    bonuses: &Bonuses,
     language: Language,
 ) -> Vec<AdvancedLine> {
     let describer = ItemDescriber::game(kind);
     let mut lines = Vec::new();
     for stat in CodecTables::game(kind).advanced_stats() {
-        for (layer, value) in detailed.total.layers(stat.id) {
+        for (layer, value) in bonuses.total.layers(stat.id) {
             let sign = describer.shown_sign(stat, value);
             let in_text = |value| sign * shown_value(stat.desc_func, value);
             let shown = in_text(value);
@@ -81,15 +81,10 @@ fn advanced_lines(
             let Some(summed) = describer.summed_stat_text(stat.id, layer, value, language) else {
                 continue;
             };
-            let parts = detailed
+            let parts = bonuses
                 .sources
                 .iter()
-                .map(|source| {
-                    (
-                        Source::from(source.source.clone()),
-                        in_text(on_layer(&source.totals, stat.id, layer)),
-                    )
-                })
+                .map(|(source, totals)| (source.clone(), in_text(on_layer(totals, stat.id, layer))))
                 .collect();
             lines.push(AdvancedLine {
                 stat_id: stat.id,

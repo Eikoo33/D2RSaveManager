@@ -7447,6 +7447,208 @@
         "unusableItems": [
           [],
           []
+        ],
+        "withSkills": [
+          {
+            "resistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
+            },
+            "defense": null,
+            "attackRating": {
+              "value": 5446,
+              "sources": [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": 1905
+                },
+                {
+                  "kind": "item",
+                  "name": "Death Turn",
+                  "itemId": "17c661fd",
+                  "pieces": null,
+                  "value": 63
+                },
+                {
+                  "kind": "item",
+                  "name": "Doom Circle",
+                  "itemId": "584dcc74",
+                  "pieces": null,
+                  "value": 54
+                },
+                {
+                  "kind": "item",
+                  "name": "Sharp Grand Charm of the Glacier",
+                  "itemId": "37555085",
+                  "pieces": null,
+                  "value": 57
+                },
+                {
+                  "kind": "item",
+                  "name": "Sharp Grand Charm of Sustenance",
+                  "itemId": "37a6e21c",
+                  "pieces": null,
+                  "value": 76
+                },
+                {
+                  "kind": "item",
+                  "name": "Sharp Grand Charm of Sustenance",
+                  "itemId": "4444f456",
+                  "pieces": null,
+                  "value": 53
+                },
+                {
+                  "kind": "item",
+                  "name": "Sharp Grand Charm of Quality",
+                  "itemId": "a16a4e92",
+                  "pieces": null,
+                  "value": 69
+                },
+                {
+                  "kind": "item",
+                  "name": "Sharp Grand Charm of Greed",
+                  "itemId": "6399746f",
+                  "pieces": null,
+                  "value": 52
+                },
+                {
+                  "kind": "item",
+                  "name": "Sharp Grand Charm of Strength",
+                  "itemId": "475e6f7f",
+                  "pieces": null,
+                  "value": 72
+                },
+                {
+                  "kind": "item",
+                  "name": "Fine Small Charm of Inertia",
+                  "itemId": "addd29bd",
+                  "pieces": null,
+                  "value": 11
+                },
+                {
+                  "kind": "dexterity",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": 245
+                },
+                {
+                  "kind": "skill",
+                  "name": "Penetrate",
+                  "itemId": null,
+                  "pieces": null,
+                  "level": 8,
+                  "value": 2789
+                }
+              ]
+            },
+            "advanced": []
+          },
+          {
+            "resistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
+            },
+            "defense": null,
+            "attackRating": {
+              "value": 5549,
+              "sources": [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": 1905
+                },
+                {
+                  "kind": "item",
+                  "name": "Death Turn",
+                  "itemId": "17c661fd",
+                  "pieces": null,
+                  "value": 63
+                },
+                {
+                  "kind": "item",
+                  "name": "Doom Circle",
+                  "itemId": "584dcc74",
+                  "pieces": null,
+                  "value": 54
+                },
+                {
+                  "kind": "item",
+                  "name": "Sharp Grand Charm of the Glacier",
+                  "itemId": "37555085",
+                  "pieces": null,
+                  "value": 57
+                },
+                {
+                  "kind": "item",
+                  "name": "Sharp Grand Charm of Sustenance",
+                  "itemId": "37a6e21c",
+                  "pieces": null,
+                  "value": 76
+                },
+                {
+                  "kind": "item",
+                  "name": "Sharp Grand Charm of Sustenance",
+                  "itemId": "4444f456",
+                  "pieces": null,
+                  "value": 53
+                },
+                {
+                  "kind": "item",
+                  "name": "Sharp Grand Charm of Quality",
+                  "itemId": "a16a4e92",
+                  "pieces": null,
+                  "value": 69
+                },
+                {
+                  "kind": "item",
+                  "name": "Sharp Grand Charm of Greed",
+                  "itemId": "6399746f",
+                  "pieces": null,
+                  "value": 52
+                },
+                {
+                  "kind": "item",
+                  "name": "Sharp Grand Charm of Strength",
+                  "itemId": "475e6f7f",
+                  "pieces": null,
+                  "value": 72
+                },
+                {
+                  "kind": "item",
+                  "name": "Fine Small Charm of Inertia",
+                  "itemId": "addd29bd",
+                  "pieces": null,
+                  "value": 11
+                },
+                {
+                  "kind": "dexterity",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": 295
+                },
+                {
+                  "kind": "skill",
+                  "name": "Penetrate",
+                  "itemId": null,
+                  "pieces": null,
+                  "level": 8,
+                  "value": 2842
+                }
+              ]
+            },
+            "advanced": []
+          }
         ]
       },
       "mercenaryStats": {

@@ -421,6 +421,7 @@ mod tests {
                 name: None,
                 item_id: None,
                 pieces: None,
+                level: None,
                 value: 16,
             }],
             auras: Vec::new(),

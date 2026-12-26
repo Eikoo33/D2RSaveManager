@@ -7699,6 +7699,1494 @@
           [
             "ca95e508"
           ]
+        ],
+        "withSkills": [
+          {
+            "resistances": {
+              "fire": [
+                {
+                  "value": 85,
+                  "sources": [
+                    {
+                      "kind": "quest",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 10
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Kaléidoscope de Mara",
+                      "itemId": "2c4f6fb9",
+                      "pieces": null,
+                      "value": 21
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Marche infernale",
+                      "itemId": "53dfe6b0",
+                      "pieces": null,
+                      "value": 30
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme mineur rubescent d’avidité",
+                      "itemId": "239bc97a",
+                      "pieces": null,
+                      "value": 11
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Torche des flammes infernales",
+                      "itemId": "75dc016b",
+                      "pieces": null,
+                      "value": 16
+                    },
+                    {
+                      "kind": "skill",
+                      "name": "Résistance naturelle",
+                      "itemId": null,
+                      "pieces": null,
+                      "level": 6,
+                      "value": 44
+                    },
+                    {
+                      "kind": "cap",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": -47
+                    }
+                  ]
+                },
+                {
+                  "value": 85,
+                  "sources": [
+                    {
+                      "kind": "quest",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 20
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Kaléidoscope de Mara",
+                      "itemId": "2c4f6fb9",
+                      "pieces": null,
+                      "value": 21
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Marche infernale",
+                      "itemId": "53dfe6b0",
+                      "pieces": null,
+                      "value": 30
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme mineur rubescent d’avidité",
+                      "itemId": "239bc97a",
+                      "pieces": null,
+                      "value": 11
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Torche des flammes infernales",
+                      "itemId": "75dc016b",
+                      "pieces": null,
+                      "value": 16
+                    },
+                    {
+                      "kind": "skill",
+                      "name": "Résistance naturelle",
+                      "itemId": null,
+                      "pieces": null,
+                      "level": 6,
+                      "value": 44
+                    },
+                    {
+                      "kind": "penalty",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": -40
+                    },
+                    {
+                      "kind": "cap",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": -17
+                    }
+                  ]
+                },
+                {
+                  "value": 52,
+                  "sources": [
+                    {
+                      "kind": "quest",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 30
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Kaléidoscope de Mara",
+                      "itemId": "2c4f6fb9",
+                      "pieces": null,
+                      "value": 21
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Marche infernale",
+                      "itemId": "53dfe6b0",
+                      "pieces": null,
+                      "value": 30
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme mineur rubescent d’avidité",
+                      "itemId": "239bc97a",
+                      "pieces": null,
+                      "value": 11
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Torche des flammes infernales",
+                      "itemId": "75dc016b",
+                      "pieces": null,
+                      "value": 16
+                    },
+                    {
+                      "kind": "skill",
+                      "name": "Résistance naturelle",
+                      "itemId": null,
+                      "pieces": null,
+                      "level": 6,
+                      "value": 44
+                    },
+                    {
+                      "kind": "penalty",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": -100
+                    }
+                  ]
+                }
+              ],
+              "cold": [
+                {
+                  "value": 75,
+                  "sources": [
+                    {
+                      "kind": "quest",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 10
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Kaléidoscope de Mara",
+                      "itemId": "2c4f6fb9",
+                      "pieces": null,
+                      "value": 21
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme mineur saphir du chancre",
+                      "itemId": "58c19771",
+                      "pieces": null,
+                      "value": 11
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme mineur saphir de Foudre",
+                      "itemId": "21e767f6",
+                      "pieces": null,
+                      "value": 10
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Torche des flammes infernales",
+                      "itemId": "75dc016b",
+                      "pieces": null,
+                      "value": 16
+                    },
+                    {
+                      "kind": "skill",
+                      "name": "Résistance naturelle",
+                      "itemId": null,
+                      "pieces": null,
+                      "level": 6,
+                      "value": 44
+                    },
+                    {
+                      "kind": "cap",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": -37
+                    }
+                  ]
+                },
+                {
+                  "value": 75,
+                  "sources": [
+                    {
+                      "kind": "quest",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 20
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Kaléidoscope de Mara",
+                      "itemId": "2c4f6fb9",
+                      "pieces": null,
+                      "value": 21
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme mineur saphir du chancre",
+                      "itemId": "58c19771",
+                      "pieces": null,
+                      "value": 11
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme mineur saphir de Foudre",
+                      "itemId": "21e767f6",
+                      "pieces": null,
+                      "value": 10
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Torche des flammes infernales",
+                      "itemId": "75dc016b",
+                      "pieces": null,
+                      "value": 16
+                    },
+                    {
+                      "kind": "skill",
+                      "name": "Résistance naturelle",
+                      "itemId": null,
+                      "pieces": null,
+                      "level": 6,
+                      "value": 44
+                    },
+                    {
+                      "kind": "penalty",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": -40
+                    },
+                    {
+                      "kind": "cap",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": -7
+                    }
+                  ]
+                },
+                {
+                  "value": 32,
+                  "sources": [
+                    {
+                      "kind": "quest",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 30
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Kaléidoscope de Mara",
+                      "itemId": "2c4f6fb9",
+                      "pieces": null,
+                      "value": 21
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme mineur saphir du chancre",
+                      "itemId": "58c19771",
+                      "pieces": null,
+                      "value": 11
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme mineur saphir de Foudre",
+                      "itemId": "21e767f6",
+                      "pieces": null,
+                      "value": 10
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Torche des flammes infernales",
+                      "itemId": "75dc016b",
+                      "pieces": null,
+                      "value": 16
+                    },
+                    {
+                      "kind": "skill",
+                      "name": "Résistance naturelle",
+                      "itemId": null,
+                      "pieces": null,
+                      "level": 6,
+                      "value": 44
+                    },
+                    {
+                      "kind": "penalty",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": -100
+                    }
+                  ]
+                }
+              ],
+              "lightning": [
+                {
+                  "value": 75,
+                  "sources": [
+                    {
+                      "kind": "quest",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 10
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Kaléidoscope de Mara",
+                      "itemId": "2c4f6fb9",
+                      "pieces": null,
+                      "value": 21
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Torche des flammes infernales",
+                      "itemId": "75dc016b",
+                      "pieces": null,
+                      "value": 16
+                    },
+                    {
+                      "kind": "skill",
+                      "name": "Résistance naturelle",
+                      "itemId": null,
+                      "pieces": null,
+                      "level": 6,
+                      "value": 44
+                    },
+                    {
+                      "kind": "cap",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": -16
+                    }
+                  ]
+                },
+                {
+                  "value": 61,
+                  "sources": [
+                    {
+                      "kind": "quest",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 20
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Kaléidoscope de Mara",
+                      "itemId": "2c4f6fb9",
+                      "pieces": null,
+                      "value": 21
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Torche des flammes infernales",
+                      "itemId": "75dc016b",
+                      "pieces": null,
+                      "value": 16
+                    },
+                    {
+                      "kind": "skill",
+                      "name": "Résistance naturelle",
+                      "itemId": null,
+                      "pieces": null,
+                      "level": 6,
+                      "value": 44
+                    },
+                    {
+                      "kind": "penalty",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": -40
+                    }
+                  ]
+                },
+                {
+                  "value": 11,
+                  "sources": [
+                    {
+                      "kind": "quest",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 30
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Kaléidoscope de Mara",
+                      "itemId": "2c4f6fb9",
+                      "pieces": null,
+                      "value": 21
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Torche des flammes infernales",
+                      "itemId": "75dc016b",
+                      "pieces": null,
+                      "value": 16
+                    },
+                    {
+                      "kind": "skill",
+                      "name": "Résistance naturelle",
+                      "itemId": null,
+                      "pieces": null,
+                      "level": 6,
+                      "value": 44
+                    },
+                    {
+                      "kind": "penalty",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": -100
+                    }
+                  ]
+                }
+              ],
+              "poison": [
+                {
+                  "value": 75,
+                  "sources": [
+                    {
+                      "kind": "quest",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 10
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Kaléidoscope de Mara",
+                      "itemId": "2c4f6fb9",
+                      "pieces": null,
+                      "value": 21
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Torche des flammes infernales",
+                      "itemId": "75dc016b",
+                      "pieces": null,
+                      "value": 16
+                    },
+                    {
+                      "kind": "skill",
+                      "name": "Résistance naturelle",
+                      "itemId": null,
+                      "pieces": null,
+                      "level": 6,
+                      "value": 44
+                    },
+                    {
+                      "kind": "cap",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": -16
+                    }
+                  ]
+                },
+                {
+                  "value": 61,
+                  "sources": [
+                    {
+                      "kind": "quest",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 20
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Kaléidoscope de Mara",
+                      "itemId": "2c4f6fb9",
+                      "pieces": null,
+                      "value": 21
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Torche des flammes infernales",
+                      "itemId": "75dc016b",
+                      "pieces": null,
+                      "value": 16
+                    },
+                    {
+                      "kind": "skill",
+                      "name": "Résistance naturelle",
+                      "itemId": null,
+                      "pieces": null,
+                      "level": 6,
+                      "value": 44
+                    },
+                    {
+                      "kind": "penalty",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": -40
+                    }
+                  ]
+                },
+                {
+                  "value": 11,
+                  "sources": [
+                    {
+                      "kind": "quest",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 30
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Kaléidoscope de Mara",
+                      "itemId": "2c4f6fb9",
+                      "pieces": null,
+                      "value": 21
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Torche des flammes infernales",
+                      "itemId": "75dc016b",
+                      "pieces": null,
+                      "value": 16
+                    },
+                    {
+                      "kind": "skill",
+                      "name": "Résistance naturelle",
+                      "itemId": null,
+                      "pieces": null,
+                      "level": 6,
+                      "value": 44
+                    },
+                    {
+                      "kind": "penalty",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": -100
+                    }
+                  ]
+                }
+              ]
+            },
+            "defense": {
+              "value": 239,
+              "sources": [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": 25
+                },
+                {
+                  "kind": "item",
+                  "name": "Écharpe dorée",
+                  "itemId": "715080d7",
+                  "pieces": null,
+                  "value": 36
+                },
+                {
+                  "kind": "item",
+                  "name": "Marche infernale",
+                  "itemId": "53dfe6b0",
+                  "pieces": null,
+                  "value": 99
+                },
+                {
+                  "kind": "item",
+                  "name": "Gardes des chances",
+                  "itemId": "c2b37ad4",
+                  "pieces": null,
+                  "value": 27
+                },
+                {
+                  "kind": "dexterity",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": 10
+                },
+                {
+                  "kind": "skill",
+                  "name": "Galvanisation",
+                  "itemId": null,
+                  "pieces": null,
+                  "level": 6,
+                  "value": 42
+                }
+              ]
+            },
+            "attackRating": null,
+            "advanced": []
+          },
+          {
+            "resistances": {
+              "fire": [
+                {
+                  "value": 85,
+                  "sources": [
+                    {
+                      "kind": "quest",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 10
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Kaléidoscope de Mara",
+                      "itemId": "2c4f6fb9",
+                      "pieces": null,
+                      "value": 21
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Marche infernale",
+                      "itemId": "53dfe6b0",
+                      "pieces": null,
+                      "value": 30
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Branche de suicide",
+                      "itemId": "cb29c451",
+                      "pieces": null,
+                      "value": 10
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Branche de suicide",
+                      "itemId": "c0099671",
+                      "pieces": null,
+                      "value": 10
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme mineur rubescent d’avidité",
+                      "itemId": "239bc97a",
+                      "pieces": null,
+                      "value": 11
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Torche des flammes infernales",
+                      "itemId": "75dc016b",
+                      "pieces": null,
+                      "value": 16
+                    },
+                    {
+                      "kind": "skill",
+                      "name": "Résistance naturelle",
+                      "itemId": null,
+                      "pieces": null,
+                      "level": 8,
+                      "value": 49
+                    },
+                    {
+                      "kind": "cap",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": -72
+                    }
+                  ]
+                },
+                {
+                  "value": 85,
+                  "sources": [
+                    {
+                      "kind": "quest",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 20
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Kaléidoscope de Mara",
+                      "itemId": "2c4f6fb9",
+                      "pieces": null,
+                      "value": 21
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Marche infernale",
+                      "itemId": "53dfe6b0",
+                      "pieces": null,
+                      "value": 30
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Branche de suicide",
+                      "itemId": "cb29c451",
+                      "pieces": null,
+                      "value": 10
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Branche de suicide",
+                      "itemId": "c0099671",
+                      "pieces": null,
+                      "value": 10
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme mineur rubescent d’avidité",
+                      "itemId": "239bc97a",
+                      "pieces": null,
+                      "value": 11
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Torche des flammes infernales",
+                      "itemId": "75dc016b",
+                      "pieces": null,
+                      "value": 16
+                    },
+                    {
+                      "kind": "skill",
+                      "name": "Résistance naturelle",
+                      "itemId": null,
+                      "pieces": null,
+                      "level": 8,
+                      "value": 49
+                    },
+                    {
+                      "kind": "penalty",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": -40
+                    },
+                    {
+                      "kind": "cap",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": -42
+                    }
+                  ]
+                },
+                {
+                  "value": 77,
+                  "sources": [
+                    {
+                      "kind": "quest",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 30
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Kaléidoscope de Mara",
+                      "itemId": "2c4f6fb9",
+                      "pieces": null,
+                      "value": 21
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Marche infernale",
+                      "itemId": "53dfe6b0",
+                      "pieces": null,
+                      "value": 30
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Branche de suicide",
+                      "itemId": "cb29c451",
+                      "pieces": null,
+                      "value": 10
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Branche de suicide",
+                      "itemId": "c0099671",
+                      "pieces": null,
+                      "value": 10
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme mineur rubescent d’avidité",
+                      "itemId": "239bc97a",
+                      "pieces": null,
+                      "value": 11
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Torche des flammes infernales",
+                      "itemId": "75dc016b",
+                      "pieces": null,
+                      "value": 16
+                    },
+                    {
+                      "kind": "skill",
+                      "name": "Résistance naturelle",
+                      "itemId": null,
+                      "pieces": null,
+                      "level": 8,
+                      "value": 49
+                    },
+                    {
+                      "kind": "penalty",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": -100
+                    }
+                  ]
+                }
+              ],
+              "cold": [
+                {
+                  "value": 75,
+                  "sources": [
+                    {
+                      "kind": "quest",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 10
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Kaléidoscope de Mara",
+                      "itemId": "2c4f6fb9",
+                      "pieces": null,
+                      "value": 21
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Branche de suicide",
+                      "itemId": "cb29c451",
+                      "pieces": null,
+                      "value": 10
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Branche de suicide",
+                      "itemId": "c0099671",
+                      "pieces": null,
+                      "value": 10
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme mineur saphir du chancre",
+                      "itemId": "58c19771",
+                      "pieces": null,
+                      "value": 11
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme mineur saphir de Foudre",
+                      "itemId": "21e767f6",
+                      "pieces": null,
+                      "value": 10
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Torche des flammes infernales",
+                      "itemId": "75dc016b",
+                      "pieces": null,
+                      "value": 16
+                    },
+                    {
+                      "kind": "skill",
+                      "name": "Résistance naturelle",
+                      "itemId": null,
+                      "pieces": null,
+                      "level": 8,
+                      "value": 49
+                    },
+                    {
+                      "kind": "cap",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": -62
+                    }
+                  ]
+                },
+                {
+                  "value": 75,
+                  "sources": [
+                    {
+                      "kind": "quest",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 20
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Kaléidoscope de Mara",
+                      "itemId": "2c4f6fb9",
+                      "pieces": null,
+                      "value": 21
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Branche de suicide",
+                      "itemId": "cb29c451",
+                      "pieces": null,
+                      "value": 10
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Branche de suicide",
+                      "itemId": "c0099671",
+                      "pieces": null,
+                      "value": 10
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme mineur saphir du chancre",
+                      "itemId": "58c19771",
+                      "pieces": null,
+                      "value": 11
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme mineur saphir de Foudre",
+                      "itemId": "21e767f6",
+                      "pieces": null,
+                      "value": 10
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Torche des flammes infernales",
+                      "itemId": "75dc016b",
+                      "pieces": null,
+                      "value": 16
+                    },
+                    {
+                      "kind": "skill",
+                      "name": "Résistance naturelle",
+                      "itemId": null,
+                      "pieces": null,
+                      "level": 8,
+                      "value": 49
+                    },
+                    {
+                      "kind": "penalty",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": -40
+                    },
+                    {
+                      "kind": "cap",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": -32
+                    }
+                  ]
+                },
+                {
+                  "value": 57,
+                  "sources": [
+                    {
+                      "kind": "quest",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 30
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Kaléidoscope de Mara",
+                      "itemId": "2c4f6fb9",
+                      "pieces": null,
+                      "value": 21
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Branche de suicide",
+                      "itemId": "cb29c451",
+                      "pieces": null,
+                      "value": 10
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Branche de suicide",
+                      "itemId": "c0099671",
+                      "pieces": null,
+                      "value": 10
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme mineur saphir du chancre",
+                      "itemId": "58c19771",
+                      "pieces": null,
+                      "value": 11
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme mineur saphir de Foudre",
+                      "itemId": "21e767f6",
+                      "pieces": null,
+                      "value": 10
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Torche des flammes infernales",
+                      "itemId": "75dc016b",
+                      "pieces": null,
+                      "value": 16
+                    },
+                    {
+                      "kind": "skill",
+                      "name": "Résistance naturelle",
+                      "itemId": null,
+                      "pieces": null,
+                      "level": 8,
+                      "value": 49
+                    },
+                    {
+                      "kind": "penalty",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": -100
+                    }
+                  ]
+                }
+              ],
+              "lightning": [
+                {
+                  "value": 75,
+                  "sources": [
+                    {
+                      "kind": "quest",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 10
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Kaléidoscope de Mara",
+                      "itemId": "2c4f6fb9",
+                      "pieces": null,
+                      "value": 21
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Branche de suicide",
+                      "itemId": "cb29c451",
+                      "pieces": null,
+                      "value": 10
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Branche de suicide",
+                      "itemId": "c0099671",
+                      "pieces": null,
+                      "value": 10
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Torche des flammes infernales",
+                      "itemId": "75dc016b",
+                      "pieces": null,
+                      "value": 16
+                    },
+                    {
+                      "kind": "skill",
+                      "name": "Résistance naturelle",
+                      "itemId": null,
+                      "pieces": null,
+                      "level": 8,
+                      "value": 49
+                    },
+                    {
+                      "kind": "cap",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": -41
+                    }
+                  ]
+                },
+                {
+                  "value": 75,
+                  "sources": [
+                    {
+                      "kind": "quest",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 20
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Kaléidoscope de Mara",
+                      "itemId": "2c4f6fb9",
+                      "pieces": null,
+                      "value": 21
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Branche de suicide",
+                      "itemId": "cb29c451",
+                      "pieces": null,
+                      "value": 10
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Branche de suicide",
+                      "itemId": "c0099671",
+                      "pieces": null,
+                      "value": 10
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Torche des flammes infernales",
+                      "itemId": "75dc016b",
+                      "pieces": null,
+                      "value": 16
+                    },
+                    {
+                      "kind": "skill",
+                      "name": "Résistance naturelle",
+                      "itemId": null,
+                      "pieces": null,
+                      "level": 8,
+                      "value": 49
+                    },
+                    {
+                      "kind": "penalty",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": -40
+                    },
+                    {
+                      "kind": "cap",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": -11
+                    }
+                  ]
+                },
+                {
+                  "value": 36,
+                  "sources": [
+                    {
+                      "kind": "quest",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 30
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Kaléidoscope de Mara",
+                      "itemId": "2c4f6fb9",
+                      "pieces": null,
+                      "value": 21
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Branche de suicide",
+                      "itemId": "cb29c451",
+                      "pieces": null,
+                      "value": 10
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Branche de suicide",
+                      "itemId": "c0099671",
+                      "pieces": null,
+                      "value": 10
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Torche des flammes infernales",
+                      "itemId": "75dc016b",
+                      "pieces": null,
+                      "value": 16
+                    },
+                    {
+                      "kind": "skill",
+                      "name": "Résistance naturelle",
+                      "itemId": null,
+                      "pieces": null,
+                      "level": 8,
+                      "value": 49
+                    },
+                    {
+                      "kind": "penalty",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": -100
+                    }
+                  ]
+                }
+              ],
+              "poison": [
+                {
+                  "value": 75,
+                  "sources": [
+                    {
+                      "kind": "quest",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 10
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Kaléidoscope de Mara",
+                      "itemId": "2c4f6fb9",
+                      "pieces": null,
+                      "value": 21
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Branche de suicide",
+                      "itemId": "cb29c451",
+                      "pieces": null,
+                      "value": 10
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Branche de suicide",
+                      "itemId": "c0099671",
+                      "pieces": null,
+                      "value": 10
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Torche des flammes infernales",
+                      "itemId": "75dc016b",
+                      "pieces": null,
+                      "value": 16
+                    },
+                    {
+                      "kind": "skill",
+                      "name": "Résistance naturelle",
+                      "itemId": null,
+                      "pieces": null,
+                      "level": 8,
+                      "value": 49
+                    },
+                    {
+                      "kind": "cap",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": -41
+                    }
+                  ]
+                },
+                {
+                  "value": 75,
+                  "sources": [
+                    {
+                      "kind": "quest",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 20
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Kaléidoscope de Mara",
+                      "itemId": "2c4f6fb9",
+                      "pieces": null,
+                      "value": 21
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Branche de suicide",
+                      "itemId": "cb29c451",
+                      "pieces": null,
+                      "value": 10
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Branche de suicide",
+                      "itemId": "c0099671",
+                      "pieces": null,
+                      "value": 10
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Torche des flammes infernales",
+                      "itemId": "75dc016b",
+                      "pieces": null,
+                      "value": 16
+                    },
+                    {
+                      "kind": "skill",
+                      "name": "Résistance naturelle",
+                      "itemId": null,
+                      "pieces": null,
+                      "level": 8,
+                      "value": 49
+                    },
+                    {
+                      "kind": "penalty",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": -40
+                    },
+                    {
+                      "kind": "cap",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": -11
+                    }
+                  ]
+                },
+                {
+                  "value": 36,
+                  "sources": [
+                    {
+                      "kind": "quest",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 30
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Kaléidoscope de Mara",
+                      "itemId": "2c4f6fb9",
+                      "pieces": null,
+                      "value": 21
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Branche de suicide",
+                      "itemId": "cb29c451",
+                      "pieces": null,
+                      "value": 10
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Branche de suicide",
+                      "itemId": "c0099671",
+                      "pieces": null,
+                      "value": 10
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Torche des flammes infernales",
+                      "itemId": "75dc016b",
+                      "pieces": null,
+                      "value": 16
+                    },
+                    {
+                      "kind": "skill",
+                      "name": "Résistance naturelle",
+                      "itemId": null,
+                      "pieces": null,
+                      "level": 8,
+                      "value": 49
+                    },
+                    {
+                      "kind": "penalty",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": -100
+                    }
+                  ]
+                }
+              ]
+            },
+            "defense": {
+              "value": 250,
+              "sources": [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": 25
+                },
+                {
+                  "kind": "item",
+                  "name": "Écharpe dorée",
+                  "itemId": "715080d7",
+                  "pieces": null,
+                  "value": 36
+                },
+                {
+                  "kind": "item",
+                  "name": "Marche infernale",
+                  "itemId": "53dfe6b0",
+                  "pieces": null,
+                  "value": 99
+                },
+                {
+                  "kind": "item",
+                  "name": "Gardes des chances",
+                  "itemId": "c2b37ad4",
+                  "pieces": null,
+                  "value": 27
+                },
+                {
+                  "kind": "dexterity",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": 10
+                },
+                {
+                  "kind": "skill",
+                  "name": "Galvanisation",
+                  "itemId": null,
+                  "pieces": null,
+                  "level": 8,
+                  "value": 53
+                }
+              ]
+            },
+            "attackRating": null,
+            "advanced": []
+          }
         ]
       },
       "mercenaryStats": {

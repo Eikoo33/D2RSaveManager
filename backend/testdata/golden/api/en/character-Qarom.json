@@ -4688,6 +4688,10 @@
         "unusableItems": [
           [],
           []
+        ],
+        "withSkills": [
+          null,
+          null
         ]
       },
       "mercenaryStats": {

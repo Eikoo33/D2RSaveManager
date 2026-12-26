@@ -2320,7 +2320,7 @@ components:
       description: statistics of a character, without and with its active items (RG-PERS-01)
       type: object
       additionalProperties: false
-      required: [unusedStatPoints, unusedSkillPoints, base, equipped, equippedSources, advanced, defense, attackRating, damage, unusableItems]
+      required: [unusedStatPoints, unusedSkillPoints, base, equipped, equippedSources, advanced, defense, attackRating, damage, unusableItems, withSkills]
       properties:
         unusedStatPoints: { type: integer, format: int32, minimum: 0 }
         unusedSkillPoints: { type: integer, format: int32, minimum: 0 }
@@ -2366,6 +2366,56 @@ components:
           items:
             type: array
             items: { type: string }
+        withSkills:
+          description: 'the values that the passive skills of the character change (RG-PERS-03), one element per weapon set, parallel to equipped (weapon set I, then II); the element is null when the skills change no value, and when the save could not be read'
+          type: array
+          minItems: 2
+          items:
+            oneOf:
+              - $ref: '#/components/schemas/StatsWithSkills'
+              - type: 'null'
+    StatsWithSkills:
+      description: 'the values of a character that its passive skills change, with its items of a weapon set: each one replaces the value with the items on the sheet; a value that no skill changes is null'
+      type: object
+      additionalProperties: false
+      required: [resistances, defense, attackRating, advanced]
+      properties:
+        resistances:
+          description: 'the resistances, capped as in StatValues; null for an element that no skill raises'
+          type: object
+          additionalProperties: false
+          required: [fire, cold, lightning, poison]
+          properties:
+            fire: { $ref: '#/components/schemas/ResistancesWithSkills' }
+            cold: { $ref: '#/components/schemas/ResistancesWithSkills' }
+            lightning: { $ref: '#/components/schemas/ResistancesWithSkills' }
+            poison: { $ref: '#/components/schemas/ResistancesWithSkills' }
+        defense:
+          description: 'the defense; its sources are those of DetailedValue, then one skill line per skill'
+          oneOf:
+            - $ref: '#/components/schemas/ValueWithSkills'
+            - type: 'null'
+        attackRating:
+          description: 'the attack rating; its sources are those of DetailedValue, a skill line per skill between the percent line and the rounding line'
+          oneOf:
+            - $ref: '#/components/schemas/ValueWithSkills'
+            - type: 'null'
+        advanced: { $ref: '#/components/schemas/AdvancedStatLines', description: 'the advanced statistics that the skills change or add, in the order of the Advanced Stats screen of the game; stat and layer give the line of advanced that each one replaces, if any; the lines that no skill changes are not there' }
+    ResistancesWithSkills:
+      description: 'a resistance with the items and the skills, three values: Normal, Nightmare and Hell; null when no skill raises it'
+      oneOf:
+        - type: array
+          minItems: 3
+          items: { $ref: '#/components/schemas/ValueWithSkills' }
+        - type: 'null'
+    ValueWithSkills:
+      description: 'a value with the items and the skills, and its detail'
+      type: object
+      additionalProperties: false
+      required: [value, sources]
+      properties:
+        value: { type: integer, format: int64 }
+        sources: { $ref: '#/components/schemas/SourceLines' }
     MercenaryInfo:
       description: 'the mercenary of a character: name, type (kind, act, difficulty, variant), alive or dead, level and experience (hireling.txt)'
       type: object
@@ -2592,7 +2642,7 @@ components:
       minItems: 3
       items: { $ref: '#/components/schemas/SourceLines' }
     SourceLines:
-      description: 'the parts of a statistic, in order: the base, the scrolls of Anya''s quest (resistances of a character), the active items (worn by slot, then the charms), each followed by its own set bonuses, the whole sets, then percent and rounding, or rounding, penalty and cap for a resistance; a part at 0 is left out'
+      description: 'the parts of a statistic, in order: the base, the scrolls of Anya''s quest (resistances of a character), the active items (worn by slot, then the charms), each followed by its own set bonuses, the whole sets, the passive skills (withSkills only), then percent and rounding, or rounding, penalty and cap for a resistance; a part at 0 is left out'
       type: array
       items: { $ref: '#/components/schemas/SourceLine' }
     SourceLine:
@@ -2602,11 +2652,11 @@ components:
       required: [kind, name, itemId, pieces, value]
       properties:
         kind:
-          description: 'base: the value without the items; quest: the resistance the scrolls of Anya''s quest read give to the character (+10 per scroll read in that difficulty or a previous one); item: an active item (its own stats, its runeword, its socketed items); ownSetBonus: the own set bonuses of an active set item; setBonus: the bonuses of a whole set; percent: the percent bonuses of the maximum life or mana, or of the attack rating; dexterity: what the dexterity of the items adds to a defense or to an attack rating; rounding: the difference the rounding makes; penalty: the penalty of the difficulty of a resistance; cap: the bound of a resistance (its maximum, or -100)'
+          description: 'base: the value without the items; quest: the resistance the scrolls of Anya''s quest read give to the character (+10 per scroll read in that difficulty or a previous one); item: an active item (its own stats, its runeword, its socketed items); ownSetBonus: the own set bonuses of an active set item; setBonus: the bonuses of a whole set; skill: a passive skill of the character (withSkills only); percent: the percent bonuses of the maximum life or mana, or the percent of the items for the attack rating; dexterity: what the dexterity of the items adds to a defense or to an attack rating; rounding: the difference the rounding makes; penalty: the penalty of the difficulty of a resistance; cap: the bound of a resistance (its maximum, or -100)'
           type: string
-          enum: [base, quest, item, ownSetBonus, setBonus, percent, dexterity, rounding, penalty, cap]
+          enum: [base, quest, item, ownSetBonus, setBonus, skill, percent, dexterity, rounding, penalty, cap]
         name:
-          description: 'name of the item (item, ownSetBonus) or of the set (setBonus), in the item language; null otherwise'
+          description: 'name of the item (item, ownSetBonus), of the set (setBonus) or of the skill (skill), in the item language; null otherwise'
           type: [string, 'null']
         itemId:
           description: 'id of the item (item, ownSetBonus), as ItemRecord.id of the items of its wearer; null otherwise'
@@ -2616,6 +2666,7 @@ components:
           type: [integer, 'null']
           format: int32
           minimum: 1
+        level: { type: integer, format: int64, minimum: 1, description: 'skill only: level of the skill with the items; absent for every other kind' }
         value: { type: integer, format: int64, description: 'the part, never 0' }
     SkillTrees:
       description: 'the skills of a character: the three trees of its class, then the skills its items give outside its class'

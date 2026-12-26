@@ -23,7 +23,9 @@ pub mod advanced;
 pub mod attack;
 pub mod damage;
 pub mod defense;
+mod passives;
 pub mod skills;
+pub mod with_skills;
 
 /// A value for each element of the resistances.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -155,6 +157,13 @@ pub enum Source {
         /// Number of its pieces that are active.
         pieces: usize,
     },
+    /// A passive skill of the character ([`with_skills`]).
+    Skill {
+        /// Identifier of the skill (`*Id` of `skills.txt`).
+        skill_id: i32,
+        /// Its level with the items.
+        level: i64,
+    },
     /// The percent bonuses of the maximum life or mana or of the attack rating, or the
     /// enhanced damage of the items other than the weapon.
     Percent,
@@ -170,6 +179,13 @@ pub enum Source {
     Penalty,
     /// The bound of a resistance (its maximum, or −100) or of a maximum resistance (95).
     Cap,
+}
+
+impl Source {
+    /// Whether it is a skill.
+    fn is_skill(&self) -> bool {
+        matches!(self, Source::Skill { .. })
+    }
 }
 
 /// A part of a statistic: what `source` gives to it.
@@ -228,6 +244,39 @@ pub struct Breakdown {
     pub magic_damage_reduced: Detail,
 }
 
+/// The bonuses of a wearer: their total, and what each source gives.
+struct Bonuses {
+    /// The sum of what the sources give.
+    total: StatTotals,
+    /// The sources, in the order of the detail.
+    sources: Vec<(Source, StatTotals)>,
+}
+
+impl From<DetailedTotals> for Bonuses {
+    /// The bonuses of the active items `detailed`.
+    fn from(detailed: DetailedTotals) -> Self {
+        Bonuses {
+            total: detailed.total,
+            sources: detailed
+                .sources
+                .into_iter()
+                .map(|source| (source.source.into(), source.totals))
+                .collect(),
+        }
+    }
+}
+
+impl Bonuses {
+    /// These bonuses, then those of the skills `skills`.
+    fn and_skills(mut self, skills: &[(Source, StatTotals)]) -> Self {
+        for (_, totals) in skills {
+            self.total.add(totals);
+        }
+        self.sources.extend_from_slice(skills);
+        self
+    }
+}
+
 /// The parts of the statistics of `character` with its items, with the weapon set I then
 /// the weapon set II.
 pub fn character_breakdown(kind: GameKind, character: &Character) -> [Breakdown; 2] {
@@ -236,7 +285,7 @@ pub fn character_breakdown(kind: GameKind, character: &Character) -> [Breakdown;
     [WeaponSet::First, WeaponSet::Second].map(|weapon_set| {
         base.breakdown(
             tables,
-            &character_detailed_totals(kind, character, weapon_set),
+            &character_detailed_totals(kind, character, weapon_set).into(),
         )
     })
 }
@@ -246,7 +295,7 @@ pub fn character_breakdown(kind: GameKind, character: &Character) -> [Breakdown;
 pub fn mercenary_breakdown(kind: GameKind, character: &Character) -> Option<Breakdown> {
     let (mercenary, base) = mercenary_base(kind, character)?;
     let detailed = mercenary_items_detailed_totals(kind, character, mercenary);
-    Some(base.breakdown(CodecTables::game(kind), &detailed))
+    Some(base.breakdown(CodecTables::game(kind), &detailed.into()))
 }
 
 impl From<ItemSource> for Source {
@@ -434,16 +483,16 @@ impl Base {
 }
 
 impl Base {
-    /// The parts of the values of the wearer with the bonuses `detailed` of its active items.
-    fn breakdown(&self, tables: &CodecTables, detailed: &DetailedTotals) -> Breakdown {
-        let value = self.with(tables, &detailed.total);
+    /// The parts of the values of the wearer with the bonuses `bonuses` of its sources.
+    fn breakdown(&self, tables: &CodecTables, bonuses: &Bonuses) -> Breakdown {
+        let value = self.with(tables, &bonuses.total);
         let id = |name: &str| tables.stat_id(name).expect("a stat of the game");
         // the base value, then what each source gives by `part`
         let parts = |base: i64, part: &dyn Fn(&StatTotals) -> i64| {
-            let sources = detailed
+            let sources = bonuses
                 .sources
                 .iter()
-                .map(|source| (Source::from(source.source.clone()), part(&source.totals)));
+                .map(|(source, totals)| (source.clone(), part(totals)));
             std::iter::once((Source::Base, base))
                 .chain(sources)
                 .collect::<Vec<_>>()
@@ -467,7 +516,7 @@ impl Base {
             closed(lines, value)
         };
         let rates = self.rates;
-        let total = |name: &str| detailed.total.get(id(name));
+        let total = |name: &str| bonuses.total.get(id(name));
         Breakdown {
             strength: simple(self.strength, "strength", value.strength),
             dexterity: simple(self.dexterity, "dexterity", value.dexterity),

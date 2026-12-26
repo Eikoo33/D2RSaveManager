@@ -5680,6 +5680,162 @@
         "unusableItems": [
           [],
           []
+        ],
+        "withSkills": [
+          {
+            "resistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
+            },
+            "defense": null,
+            "attackRating": null,
+            "advanced": [
+              {
+                "stat": "manarecoverybonus",
+                "layer": 0,
+                "text": "Rend 183% de mana",
+                "value": 183,
+                "numbered": true,
+                "sources": [
+                  {
+                    "kind": "item",
+                    "name": "Guérison de Manald",
+                    "itemId": "0a9e3e1a",
+                    "pieces": null,
+                    "value": 20
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Poings du mage",
+                    "itemId": "e47c1053",
+                    "pieces": null,
+                    "value": 25
+                  },
+                  {
+                    "kind": "skill",
+                    "name": "Chaleur",
+                    "itemId": null,
+                    "pieces": null,
+                    "level": 10,
+                    "value": 138
+                  }
+                ]
+              },
+              {
+                "stat": "passive_fire_mastery",
+                "layer": 0,
+                "text": "+100% aux dégâts de Feu",
+                "value": 100,
+                "numbered": true,
+                "sources": [
+                  {
+                    "kind": "skill",
+                    "name": "Maîtrise du Feu",
+                    "itemId": null,
+                    "pieces": null,
+                    "level": 11,
+                    "value": 100
+                  }
+                ]
+              },
+              {
+                "stat": "passive_ltng_mastery",
+                "layer": 0,
+                "text": "+386% aux dégâts de Foudre",
+                "value": 386,
+                "numbered": true,
+                "sources": [
+                  {
+                    "kind": "skill",
+                    "name": "Maîtrise de la Foudre",
+                    "itemId": null,
+                    "pieces": null,
+                    "level": 29,
+                    "value": 386
+                  }
+                ]
+              },
+              {
+                "stat": "passive_cold_pierce",
+                "layer": 0,
+                "text": "-65% à la résistance au Froid de l’ennemi",
+                "value": -65,
+                "numbered": true,
+                "sources": [
+                  {
+                    "kind": "skill",
+                    "name": "Maîtrise du Froid",
+                    "itemId": null,
+                    "pieces": null,
+                    "level": 10,
+                    "value": -65
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "resistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
+            },
+            "defense": null,
+            "attackRating": null,
+            "advanced": [
+              {
+                "stat": "manarecoverybonus",
+                "layer": 0,
+                "text": "Rend 111% de mana",
+                "value": 111,
+                "numbered": true,
+                "sources": [
+                  {
+                    "kind": "item",
+                    "name": "Guérison de Manald",
+                    "itemId": "0a9e3e1a",
+                    "pieces": null,
+                    "value": 20
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Poings du mage",
+                    "itemId": "e47c1053",
+                    "pieces": null,
+                    "value": 25
+                  },
+                  {
+                    "kind": "skill",
+                    "name": "Chaleur",
+                    "itemId": null,
+                    "pieces": null,
+                    "level": 4,
+                    "value": 66
+                  }
+                ]
+              },
+              {
+                "stat": "passive_ltng_mastery",
+                "layer": 0,
+                "text": "+302% aux dégâts de Foudre",
+                "value": 302,
+                "numbered": true,
+                "sources": [
+                  {
+                    "kind": "skill",
+                    "name": "Maîtrise de la Foudre",
+                    "itemId": null,
+                    "pieces": null,
+                    "level": 22,
+                    "value": 302
+                  }
+                ]
+              }
+            ]
+          }
         ]
       },
       "mercenaryStats": {

@@ -263,6 +263,7 @@ impl SkillNames<'_> {
                     name,
                     item_id,
                     pieces,
+                    level: _,
                 } = self.sources.name(bonus.source.clone());
                 SkillBonus {
                     kind,
@@ -320,6 +321,7 @@ mod tests {
     use super::{
         ItemSkillLine, SkillBonus, SkillBonusKind, SkillCell, SkillNames, SkillTree, SkillTrees,
     };
+    use crate::scan::statistics_dto::tests::NAMES;
     use crate::scan::statistics_dto::{SourceKind, SourceLine, SourceNames};
 
     /// A line of `kind` of `value`, of the item of name and id `item`, if any.
@@ -329,6 +331,7 @@ mod tests {
             name: item.map(|(name, _)| name.to_owned()),
             item_id: item.map(|(_, id)| id.to_owned()),
             pieces: None,
+            level: None,
             value,
         }
     }
@@ -453,6 +456,7 @@ mod tests {
                     item: &item,
                     item_id: &item_id,
                     set: &set,
+                    ..NAMES
                 },
             },
         )
@@ -597,6 +601,7 @@ mod tests {
                 name: Some("set Bul-Kathos' Children".to_owned()),
                 item_id: None,
                 pieces: Some(2),
+                level: None,
                 value: 2,
             })
         );

@@ -353,6 +353,7 @@ mod tests {
     use crate::save_store::{SaveError, SaveStoreError};
     use crate::scan::items_dto::tests::rune;
     use crate::scan::skills_dto::{SkillNames, SkillTrees};
+    use crate::scan::statistics_dto::tests::NAMES;
     use crate::scan::statistics_dto::{CharacterStats, SourceKind, SourceLine, SourceNames};
     use crate::time::timestamp::Timestamp;
 
@@ -459,6 +460,7 @@ mod tests {
                 name: None,
                 item_id: None,
                 pieces: None,
+                level: None,
                 value: 16,
             }],
             auras: vec![MercenaryAura {
@@ -471,6 +473,7 @@ mod tests {
                     name: Some("Pride".to_owned()),
                     item_id: Some("/Valhara#45".to_owned()),
                     pieces: None,
+                    level: None,
                     value: 20,
                 }],
             }],
@@ -511,6 +514,7 @@ mod tests {
                     item_id: &item_id,
                     // an aura has no set source: a function, no closure line left unrun
                     set: &str::to_owned,
+                    ..NAMES
                 },
             },
         )
@@ -530,6 +534,7 @@ mod tests {
                     name: Some("item 3".to_owned()),
                     item_id: Some("#3".to_owned()),
                     pieces: None,
+                    level: None,
                     value: 5,
                 }],
             }

@@ -5680,6 +5680,162 @@
         "unusableItems": [
           [],
           []
+        ],
+        "withSkills": [
+          {
+            "resistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
+            },
+            "defense": null,
+            "attackRating": null,
+            "advanced": [
+              {
+                "stat": "manarecoverybonus",
+                "layer": 0,
+                "text": "Regenerate Mana 183%",
+                "value": 183,
+                "numbered": true,
+                "sources": [
+                  {
+                    "kind": "item",
+                    "name": "Manald Heal",
+                    "itemId": "0a9e3e1a",
+                    "pieces": null,
+                    "value": 20
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Magefist",
+                    "itemId": "e47c1053",
+                    "pieces": null,
+                    "value": 25
+                  },
+                  {
+                    "kind": "skill",
+                    "name": "Warmth",
+                    "itemId": null,
+                    "pieces": null,
+                    "level": 10,
+                    "value": 138
+                  }
+                ]
+              },
+              {
+                "stat": "passive_fire_mastery",
+                "layer": 0,
+                "text": "+100% to Fire Skill Damage",
+                "value": 100,
+                "numbered": true,
+                "sources": [
+                  {
+                    "kind": "skill",
+                    "name": "Fire Mastery",
+                    "itemId": null,
+                    "pieces": null,
+                    "level": 11,
+                    "value": 100
+                  }
+                ]
+              },
+              {
+                "stat": "passive_ltng_mastery",
+                "layer": 0,
+                "text": "+386% to Lightning Skill Damage",
+                "value": 386,
+                "numbered": true,
+                "sources": [
+                  {
+                    "kind": "skill",
+                    "name": "Lightning Mastery",
+                    "itemId": null,
+                    "pieces": null,
+                    "level": 29,
+                    "value": 386
+                  }
+                ]
+              },
+              {
+                "stat": "passive_cold_pierce",
+                "layer": 0,
+                "text": "-65% to Enemy Cold Resistance",
+                "value": -65,
+                "numbered": true,
+                "sources": [
+                  {
+                    "kind": "skill",
+                    "name": "Cold Mastery",
+                    "itemId": null,
+                    "pieces": null,
+                    "level": 10,
+                    "value": -65
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "resistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
+            },
+            "defense": null,
+            "attackRating": null,
+            "advanced": [
+              {
+                "stat": "manarecoverybonus",
+                "layer": 0,
+                "text": "Regenerate Mana 111%",
+                "value": 111,
+                "numbered": true,
+                "sources": [
+                  {
+                    "kind": "item",
+                    "name": "Manald Heal",
+                    "itemId": "0a9e3e1a",
+                    "pieces": null,
+                    "value": 20
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Magefist",
+                    "itemId": "e47c1053",
+                    "pieces": null,
+                    "value": 25
+                  },
+                  {
+                    "kind": "skill",
+                    "name": "Warmth",
+                    "itemId": null,
+                    "pieces": null,
+                    "level": 4,
+                    "value": 66
+                  }
+                ]
+              },
+              {
+                "stat": "passive_ltng_mastery",
+                "layer": 0,
+                "text": "+302% to Lightning Skill Damage",
+                "value": 302,
+                "numbered": true,
+                "sources": [
+                  {
+                    "kind": "skill",
+                    "name": "Lightning Mastery",
+                    "itemId": null,
+                    "pieces": null,
+                    "level": 22,
+                    "value": 302
+                  }
+                ]
+              }
+            ]
+          }
         ]
       },
       "mercenaryStats": {

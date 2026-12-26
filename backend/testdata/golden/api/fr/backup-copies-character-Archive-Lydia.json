@@ -4858,6 +4858,110 @@
             "Archive/Lydia#6405a9a2",
             "Archive/Lydia#1f01c66e"
           ]
+        ],
+        "withSkills": [
+          {
+            "resistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
+            },
+            "defense": null,
+            "attackRating": {
+              "value": 1519,
+              "sources": [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": 585
+                },
+                {
+                  "kind": "item",
+                  "name": "Prise de la Mort",
+                  "itemId": "Archive/Lydia#d4ff5090",
+                  "pieces": null,
+                  "value": 43
+                },
+                {
+                  "kind": "item",
+                  "name": "Corbeau gelé",
+                  "itemId": "Archive/Lydia#3be56f6e",
+                  "pieces": null,
+                  "value": 240
+                },
+                {
+                  "kind": "dexterity",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": 180
+                },
+                {
+                  "kind": "skill",
+                  "name": "Pénétrer",
+                  "itemId": null,
+                  "pieces": null,
+                  "level": 2,
+                  "value": 471
+                }
+              ]
+            },
+            "advanced": []
+          },
+          {
+            "resistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
+            },
+            "defense": null,
+            "attackRating": {
+              "value": 1519,
+              "sources": [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": 585
+                },
+                {
+                  "kind": "item",
+                  "name": "Prise de la Mort",
+                  "itemId": "Archive/Lydia#d4ff5090",
+                  "pieces": null,
+                  "value": 43
+                },
+                {
+                  "kind": "item",
+                  "name": "Corbeau gelé",
+                  "itemId": "Archive/Lydia#3be56f6e",
+                  "pieces": null,
+                  "value": 240
+                },
+                {
+                  "kind": "dexterity",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": 180
+                },
+                {
+                  "kind": "skill",
+                  "name": "Pénétrer",
+                  "itemId": null,
+                  "pieces": null,
+                  "level": 2,
+                  "value": 471
+                }
+              ]
+            },
+            "advanced": []
+          }
         ]
       },
       "mercenaryStats": {

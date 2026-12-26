@@ -211,6 +211,8 @@ fn requests() -> Vec<Request> {
         ),
         get("set-Aldur", "/api/set", &[("key", "Aldur's Watchtower")]),
         get("set-Immortal-King", "/api/set", &[("key", "Immortal King")]),
+        // a set of which no reference save holds a piece
+        get("set-Arctic-Gear", "/api/set", &[("key", "Arctic Gear")]),
         get(
             "runeword-Fortitude-tors",
             "/api/runeword",

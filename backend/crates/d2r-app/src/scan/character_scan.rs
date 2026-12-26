@@ -6,6 +6,7 @@ use std::path::{Path, PathBuf};
 use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::experience::Experience;
 use d2r_core::game_mode::GameKind;
+use d2r_core::language::Language;
 use d2r_core::mercenaries::Mercenaries;
 use d2r_core::placement::attributes::{WeaponSet, character_unusable, mercenary_unusable};
 use d2r_core::placement::limited_charms::inventory_conflicts;
@@ -20,6 +21,7 @@ use d2r_core::statistics::attack::{character_attack_rating, mercenary_attack_rat
 use d2r_core::statistics::damage::{Damage, character_damage, mercenary_damage};
 use d2r_core::statistics::defense::{character_defense, mercenary_defense};
 use d2r_core::statistics::skills::{character_skills, mercenary_item_auras};
+use d2r_core::statistics::with_skills::character_with_skills;
 use d2r_core::statistics::{
     character_breakdown, character_statistics, mercenary_breakdown, mercenary_statistics,
     mercenary_variant_skill_level,
@@ -37,7 +39,7 @@ use crate::scan::saves_dto::{
 use crate::scan::skills_dto::{SkillNames, SkillTrees};
 use crate::scan::statistics_dto::{
     AdvancedStatLine, CharacterStats, DamageLine, DetailedValue, MercenaryStats, SourceNames,
-    StatBreakdown,
+    StatBreakdown, StatsWithSkills,
 };
 use crate::scan::{
     Languages, Owner, ScanView, describer_of, is_hidden, is_ignored, item_hash, occupied_cells,
@@ -196,8 +198,15 @@ fn readable(
             (record, is_ignored(kind, item))
         })
         .unzip();
-    let (stats, mercenary_stats, mercenary) = wearers(kind, character, &items, languages);
-    let skills = skill_trees(kind, character, &items, languages);
+    let describer = ItemDescriber::game(kind);
+    let names = SourceNames {
+        item: &|index| items[index].item.name.clone(),
+        item_id: &|index| items[index].id.clone(),
+        set: &|set_key| describer.set_name(set_key, languages.items),
+        skill: &|id| skill_name(describer, id, languages.items),
+    };
+    let (stats, mercenary_stats, mercenary) = wearers(kind, character, &items, &names, languages);
+    let skills = skill_trees(kind, character, &names, languages);
     // the items of the character are numbered first: their indexes are their numbers
     let inventory_carry_conflicts = inventory_conflicts(kind, character)
         .into_iter()
@@ -282,13 +291,14 @@ fn experience(kind: GameKind, character: &Character) -> Option<CharacterExperien
     })
 }
 
-/// The statistics of `character` and of its mercenary, and its mercenary, their sources named
-/// by `records`, the records of all its items (those of the character, then those of the
-/// mercenary), with the tables of the kind of game `kind`.
+/// The statistics of `character` and of its mercenary, and its mercenary, with the tables of
+/// the kind of game `kind`. `records` are the records of all its items: those of the character,
+/// then those of the mercenary. `character_names` names the sources of the character.
 fn wearers(
     kind: GameKind,
     character: &Character,
     records: &[ItemRecord],
+    character_names: &SourceNames<'_>,
     languages: Languages,
 ) -> (
     CharacterStats,
@@ -296,15 +306,7 @@ fn wearers(
     Option<MercenaryInfo>,
 ) {
     let describer = ItemDescriber::game(kind);
-    let set = |set_key: &str| describer.set_name(set_key, languages.items);
     let character_records = &records[..character.items.len()];
-    let character_item = |index: usize| character_records[index].item.name.clone();
-    let character_item_id = |index: usize| character_records[index].id.clone();
-    let character_names = SourceNames {
-        item: &character_item,
-        item_id: &character_item_id,
-        set: &set,
-    };
     let statistics = character_statistics(kind, character);
     let dexterity = statistics
         .equipped
@@ -316,41 +318,48 @@ fn wearers(
     ]
     .map(|(weapon_set, dexterity)| {
         let defense = character_defense(kind, character, weapon_set, dexterity);
-        DetailedValue::of_defense(defense, &character_names)
+        DetailedValue::of_defense(defense, character_names)
     });
-    let stats = CharacterStats::new(
-        statistics,
-        character_breakdown(kind, character)
-            .map(|breakdown| StatBreakdown::new(breakdown, &character_names)),
-        [WeaponSet::First, WeaponSet::Second].map(|weapon_set| {
-            advanced_stat_lines(
-                character_advanced_lines(kind, character, weapon_set, languages.items),
-                &character_names,
-            )
-        }),
-        defense,
-        [WeaponSet::First, WeaponSet::Second].map(|weapon_set| {
-            let rating = character_attack_rating(kind, character, weapon_set);
-            DetailedValue::of_attack_rating(rating, &character_names)
-        }),
-        [WeaponSet::First, WeaponSet::Second].map(|weapon_set| {
-            character_damage(kind, character, weapon_set)
-                .map(|damages| damage_lines(damages, &character_names))
-        }),
-        [WeaponSet::First, WeaponSet::Second].map(|weapon_set| {
-            ids(
-                character_unusable(kind, character, weapon_set),
-                character_records,
-            )
-        }),
-    );
+    let with_skills = [WeaponSet::First, WeaponSet::Second].map(|weapon_set| {
+        character_with_skills(kind, character, weapon_set, languages.items)
+            .map(|values| StatsWithSkills::new(values, character_names))
+    });
+    let stats = CharacterStats {
+        with_skills,
+        ..CharacterStats::new(
+            statistics,
+            character_breakdown(kind, character)
+                .map(|breakdown| StatBreakdown::new(breakdown, character_names)),
+            [WeaponSet::First, WeaponSet::Second].map(|weapon_set| {
+                advanced_stat_lines(
+                    character_advanced_lines(kind, character, weapon_set, languages.items),
+                    character_names,
+                )
+            }),
+            defense,
+            [WeaponSet::First, WeaponSet::Second].map(|weapon_set| {
+                let rating = character_attack_rating(kind, character, weapon_set);
+                DetailedValue::of_attack_rating(rating, character_names)
+            }),
+            [WeaponSet::First, WeaponSet::Second].map(|weapon_set| {
+                character_damage(kind, character, weapon_set)
+                    .map(|damages| damage_lines(damages, character_names))
+            }),
+            [WeaponSet::First, WeaponSet::Second].map(|weapon_set| {
+                ids(
+                    character_unusable(kind, character, weapon_set),
+                    character_records,
+                )
+            }),
+        )
+    };
     let mercenary_records = &records[character.items.len()..];
     let mercenary_item = |index: usize| mercenary_records[index].item.name.clone();
     let mercenary_item_id = |index: usize| mercenary_records[index].id.clone();
     let mercenary_names = SourceNames {
         item: &mercenary_item,
         item_id: &mercenary_item_id,
-        set: &set,
+        ..*character_names
     };
     let mercenary_stats = mercenary_statistics(kind, character)
         .zip(mercenary_breakdown(kind, character))
@@ -418,18 +427,15 @@ fn damage_lines(damages: Vec<Damage>, names: &SourceNames<'_>) -> Vec<DamageLine
         .collect()
 }
 
-/// The skill trees of `character`, its sources named by `records`, the records of its items
-/// (those of the character first), with the tables of the kind of game `kind`.
+/// The skill trees of `character`, its sources named by `names`, with the tables of the kind of
+/// game `kind`.
 fn skill_trees(
     kind: GameKind,
     character: &Character,
-    records: &[ItemRecord],
+    names: &SourceNames<'_>,
     languages: Languages,
 ) -> SkillTrees {
     let describer = ItemDescriber::game(kind);
-    let item = |index: usize| records[index].item.name.clone();
-    let item_id = |index: usize| records[index].id.clone();
-    let set = |set_key: &str| describer.set_name(set_key, languages.items);
     let levels = [WeaponSet::First, WeaponSet::Second].map(|weapon_set| {
         character_skills(kind, describer.skills_and_classes, character, weapon_set)
     });
@@ -440,13 +446,16 @@ fn skill_trees(
             skills: describer.skills_and_classes,
             strings: describer.strings,
             language: languages.items,
-            sources: &SourceNames {
-                item: &item,
-                item_id: &item_id,
-                set: &set,
-            },
+            sources: names,
         },
     )
+}
+
+/// The name of the skill `id` in `language`, in the tables of `describer`.
+fn skill_name(describer: ItemDescriber<'_>, id: i32, language: Language) -> String {
+    describer
+        .skills_and_classes
+        .skill_name(describer.strings, id, language)
 }
 
 /// Whether `location` is one of the grids of a character: inventory, personal stash, cube.
@@ -730,6 +739,7 @@ mod tests {
             name: Some(name.to_owned()),
             item_id: Some(id_of(&detail, name)),
             pieces: None,
+            level: None,
             value,
         };
         assert_eq!(
@@ -749,6 +759,7 @@ mod tests {
                         name: None,
                         item_id: None,
                         pieces: None,
+                        level: None,
                         value: 20,
                     },
                     item("Harlequin Crest", 2),
@@ -822,6 +833,7 @@ mod tests {
                     name: None,
                     item_id: None,
                     pieces: None,
+                    level: None,
                     value: 16,
                 }],
                 auras: Vec::new(),
@@ -832,6 +844,30 @@ mod tests {
                 next_level_experience: Some(112_632_000),
             })
         );
+    }
+
+    #[test]
+    fn a_passive_skill_changes_the_statistics_and_is_named_in_the_item_language() {
+        let file = "Lydia.d2s";
+        let bytes = include_bytes!("../../../../testdata/saves/Lydia.d2s").to_vec();
+        let store = FakeStore::new(&[], &[""]).with_file(file, Ok(bytes), 1_767_225_600_000);
+        let french_items = scan(&store, file, "", FRENCH_ITEMS).stats.with_skills;
+        // Penetrate at level 2: 45 % of 1048
+        let penetrate = SourceLine {
+            kind: SourceKind::Skill,
+            name: Some("Pénétrer".to_owned()),
+            item_id: None,
+            pieces: None,
+            level: Some(2),
+            value: 471,
+        };
+        for values in french_items {
+            let rating = values.and_then(|values| values.attack_rating);
+            let rating = rating.expect("an attack rating with the skills");
+            assert_eq!(rating.value, 1519);
+            assert_eq!(rating.sources.last(), Some(&penetrate));
+        }
+        assert_eq!(eikar("", FRENCH_ITEMS).stats.with_skills, [None, None]);
     }
 
     /// The line of `detail` of kind `kind`, of the item `name` when it has one, of value `value`.
@@ -846,6 +882,7 @@ mod tests {
             name: name.map(str::to_owned),
             item_id: name.map(|name| id_of(detail, name)),
             pieces: None,
+            level: None,
             value,
         }
     }
@@ -974,6 +1011,7 @@ mod tests {
             name: name.map(str::to_owned),
             item_id: name.map(|name| id_of(&detail, name)),
             pieces: None,
+            level: None,
             value,
         };
         // its type in Hell at level 90 and a quarter of its dexterity, its Andariel's Visage,
@@ -1077,6 +1115,7 @@ mod tests {
                         name: None,
                         item_id: None,
                         pieces: None,
+                        level: None,
                         value: 18,
                     },
                     SourceLine {
@@ -1084,6 +1123,7 @@ mod tests {
                         name: Some("Visage d’Andarielle".to_owned()),
                         item_id: Some(id_of(&detail, "Visage d’Andarielle")),
                         pieces: None,
+                        level: None,
                         value: 2,
                     },
                 ]
@@ -1115,6 +1155,7 @@ mod tests {
                     name: Some("Fierté".to_owned()),
                     item_id: Some(id_of(&detail, "Fierté")),
                     pieces: None,
+                    level: None,
                     value: 20,
                 }],
             }]
@@ -1216,6 +1257,7 @@ mod tests {
             name: name.map(str::to_owned),
             item_id: name.map(|name| id_of(&detail, name)),
             pieces: None,
+            level: None,
             value,
         };
         let [first, second] = &detail.stats.equipped_sources;
@@ -1705,6 +1747,7 @@ mod tests {
                     name: None,
                     item_id: None,
                     pieces: None,
+                    level: None,
                     value: 50,
                 },
                 SourceLine {
@@ -1712,6 +1755,7 @@ mod tests {
                     name: Some("Arsenal d’Isenhart".to_owned()),
                     item_id: None,
                     pieces: Some(2),
+                    level: None,
                     value: 10,
                 },
             ]
@@ -1755,6 +1799,7 @@ mod tests {
                 name: Some("Enfants de Bul-Kathos".to_owned()),
                 item_id: None,
                 pieces: Some(2),
+                level: None,
                 value: 2,
             })
         );
@@ -1789,6 +1834,7 @@ mod tests {
             name: Some(name.to_owned()),
             item_id: Some(id.to_owned()),
             pieces: None,
+            level: None,
             value,
         };
         assert_eq!(
@@ -1841,6 +1887,7 @@ mod tests {
                 name: Some(name.to_owned()),
                 item_id: Some(id.to_owned()),
                 pieces: None,
+                level: None,
                 value,
             })
             .collect()

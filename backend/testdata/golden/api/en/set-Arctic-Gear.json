@@ -1,0 +1,56 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/set",
+    "params": {
+      "key": "Arctic Gear"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "key": "Arctic Gear",
+      "name": "Arctic Gear",
+      "members": [
+        {
+          "id": 54,
+          "name": "Arctic Horn",
+          "baseName": "Short War Bow",
+          "code": "swb",
+          "category": "weap",
+          "categoryLabel": "Weapons",
+          "owners": []
+        },
+        {
+          "id": 55,
+          "name": "Arctic Furs",
+          "baseName": "Quilted Armor",
+          "code": "qui",
+          "category": "tors",
+          "categoryLabel": "Body armor",
+          "owners": []
+        },
+        {
+          "id": 56,
+          "name": "Arctic Binding",
+          "baseName": "Light Belt",
+          "code": "vbl",
+          "category": "belt",
+          "categoryLabel": "Belts",
+          "owners": []
+        },
+        {
+          "id": 57,
+          "name": "Arctic Mitts",
+          "baseName": "Light Gauntlets",
+          "code": "tgl",
+          "category": "glov",
+          "categoryLabel": "Gloves",
+          "owners": []
+        }
+      ]
+    }
+  }
+}

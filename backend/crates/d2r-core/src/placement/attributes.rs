@@ -85,11 +85,29 @@ impl StatTotals {
         self.by_layer(id).collect()
     }
 
+    /// Adds the bonuses `more` to these.
+    pub(crate) fn add(&mut self, more: &StatTotals) {
+        for (&key, value) in &more.0 {
+            *self.0.entry(key).or_default() += value;
+        }
+    }
+
     /// The layers of the stat `id` with their value, in their order.
     fn by_layer(&self, id: i32) -> impl Iterator<Item = (i32, i64)> {
         self.0
             .range((id, i32::MIN)..=(id, i32::MAX))
             .map(|(&(_, layer), &value)| (layer, value))
+    }
+}
+
+impl FromIterator<(i32, i64)> for StatTotals {
+    /// The sums of statistics without layer, given by identifier.
+    fn from_iter<T: IntoIterator<Item = (i32, i64)>>(stats: T) -> Self {
+        let mut totals = StatTotals::default();
+        for (id, value) in stats {
+            *totals.0.entry((id, 0)).or_default() += value;
+        }
+        totals
     }
 }
 
