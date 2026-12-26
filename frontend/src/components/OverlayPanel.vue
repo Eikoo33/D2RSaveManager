@@ -93,12 +93,22 @@ const matches = computed(() => search.catalogue.map((entry) => ({ entry, keys: r
 const merged = computed(
   () => new Map(matches.value.filter(({ keys }) => keys.length === 1).map(({ entry, keys }) => [keys[0], entry])),
 )
-/** lines above the rows, a few: whether the player has what the text names. The panel keeps room for the rows */
+/** lines among the rows, a few: whether the player has what the text names. The panel keeps room for the rows */
 const MAX_ANSWERS = 5
-/** the entries that are not one row: the player has no copy to show, or several rows share them */
-const unmerged = computed(() => matches.value.filter(({ keys }) => keys.length !== 1))
+/** the entries that are not one row, those owned first: the player has no copy to show, or several rows share them */
+const unmerged = computed(() => {
+  const others = matches.value.filter(({ keys }) => keys.length !== 1)
+  return [...others.filter(({ entry }) => entry.copyCount), ...others.filter(({ entry }) => !entry.copyCount)]
+})
 const answers = computed(() => unmerged.value.slice(0, MAX_ANSWERS))
 const moreAnswers = computed(() => unmerged.value.length - answers.value.length)
+/**
+ * What the player owns comes first: the lines without a row, then the rows. The line of an entry with several rows is
+ * just above the first one. The lines without a copy are under the rows.
+ */
+const answersAbove = computed(() => answers.value.filter(({ entry, keys }) => entry.copyCount && !keys.length))
+const totals = computed(() => new Map(answers.value.map(({ entry, keys }) => [keys[0], entry])))
+const answersBelow = computed(() => answers.value.filter(({ entry }) => !entry.copyCount))
 
 /** a line of the list shown: its key, and what it does once chosen. Without `run`, it cannot be chosen */
 interface Line {
@@ -290,28 +300,29 @@ usePostedHeight(computed(() => surface.value!.$el as HTMLElement))
       class="results"
       @mousedown.prevent
     >
-      <ul v-if="answers.length" class="answers" :aria-label="t('overlay.answers')">
-        <OverlayAnswer
-          v-for="{ entry, keys } in answers"
-          :key="entry.key"
-          :entry="entry"
-          :opens="keys.length > 0"
-          @click="keys.length && openCard(keys[0])"
-        />
-        <li v-if="moreAnswers" class="more">{{ tCount('overlay.answers.more', moreAnswers, { n: moreAnswers }) }}</li>
+      <ul v-if="answersAbove.length" class="answers" :aria-label="t('overlay.answers')">
+        <OverlayAnswer v-for="{ entry } in answersAbove" :key="entry.key" :entry="entry" />
       </ul>
       <ul id="overlay-results" ref="list" role="listbox" :aria-label="shown.title">
         <template v-if="mode === 'results'">
-          <OverlayResult
-            v-for="(g, i) in rows"
-            :id="`overlay-line-${i}`"
-            :key="g.key"
-            class="option"
-            :group="g"
-            :entry="merged.get(g.key)"
-            :selected="i === chosenIndex"
-            @click="openCard(g.key)"
-          />
+          <template v-for="(g, i) in rows" :key="g.key">
+            <OverlayAnswer
+              v-if="totals.has(g.key)"
+              class="total"
+              role="presentation"
+              :entry="totals.get(g.key)!"
+              opens
+              @click="openCard(g.key)"
+            />
+            <OverlayResult
+              :id="`overlay-line-${i}`"
+              class="option"
+              :group="g"
+              :entry="merged.get(g.key)"
+              :selected="i === chosenIndex"
+              @click="openCard(g.key)"
+            />
+          </template>
         </template>
         <template v-else-if="mode === 'commands'">
           <li
@@ -342,6 +353,10 @@ usePostedHeight(computed(() => surface.value!.$el as HTMLElement))
             {{ text }}
           </li>
         </template>
+      </ul>
+      <ul v-if="answersBelow.length || moreAnswers" class="answers below" :aria-label="t('overlay.answers')">
+        <OverlayAnswer v-for="{ entry } in answersBelow" :key="entry.key" :entry="entry" />
+        <li v-if="moreAnswers" class="more">{{ tCount('overlay.answers.more', moreAnswers, { n: moreAnswers }) }}</li>
       </ul>
     </div>
     <p v-if="mode === 'recent'" class="hint command-hint">{{ t('overlay.commandHint') }}</p>
@@ -426,10 +441,19 @@ usePostedHeight(computed(() => surface.value!.$el as HTMLElement))
   padding: 0;
   list-style: none;
 }
-/* a gold line, stronger than the one of a row, closes the answers */
+/* a gold line, stronger than the one of a row, parts the answers from the rows */
 .answers {
   border-bottom: 1px solid var(--gold-deep);
   background: var(--overlay-veil);
+}
+/* the line of an entry, over its several rows */
+.total {
+  border-bottom: 1px solid var(--border);
+  background: var(--overlay-veil);
+}
+.below {
+  border-top: 1px solid var(--gold-deep);
+  border-bottom: 0;
 }
 .answers .entry + .entry {
   border-top: 1px solid var(--border);
