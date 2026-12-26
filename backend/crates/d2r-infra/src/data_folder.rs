@@ -126,13 +126,19 @@ impl DataFolder for FsDataFolder {
         for mode in GameMode::ALL {
             candidates.extend(self.favourite_lists(mode)?);
         }
-        candidates.extend([DataFile::ScanHistory, DataFile::BackupHistory]);
-        let overlay_logs =
-            (0..).map_while(|number| self.read(DataFile::OverlayLog(number)).transpose());
+        // the current log is missing for an instant, while the overlay renames it `.1`
+        candidates.extend([
+            DataFile::ScanHistory,
+            DataFile::BackupHistory,
+            DataFile::OverlayLog(0),
+        ]);
+        // from the most recent: a file renamed between two reads is read twice instead of being left out
+        let rolled_logs =
+            (1..).map_while(|number| self.read(DataFile::OverlayLog(number)).transpose());
         candidates
             .into_iter()
             .filter_map(|file| self.read(file).transpose())
-            .chain(overlay_logs)
+            .chain(rolled_logs)
             .collect()
     }
 
@@ -433,6 +439,24 @@ mod tests {
                 entry("logs/d2r-overlay.2.log", "logs/d2r-overlay.2.log"),
             ]
         );
+    }
+
+    /// The overlay renames its full log before it creates the next one.
+    #[test]
+    fn the_older_logs_of_the_overlay_are_exported_while_the_current_one_is_renamed() {
+        let dir = TempDir::new().expect("temporary folder");
+        for path in [
+            "logs/d2r-overlay.1.log",
+            "logs/d2r-overlay.2.log",
+            "logs/d2r-overlay.4.log",
+        ] {
+            write(dir.path(), path, path.as_bytes());
+        }
+        let held: Vec<DataFile> = exported(dir.path())
+            .into_iter()
+            .map(|held| held.file)
+            .collect();
+        assert_eq!(held, [DataFile::OverlayLog(1), DataFile::OverlayLog(2)]);
     }
 
     #[test]
