@@ -58,11 +58,11 @@ The overlay is a set of small windows above the game. The player searches an ite
 
 The backend already looks for the process `D2R.exe` to know whether the game runs. It reads nothing inside that process. The overlay only reads the answer of the backend.
 
-**One question to Windows is accepted.** The question is: which window is in the foreground? That window can be the one of the game. The answer is only compared with the windows of the overlay. Nothing is read of the game, and nothing is kept.
+**One question to Windows is accepted.** The question is "which window is in the foreground?". That window can be the one of the game. Whoever asks only compares the answer with the windows of the overlay. It reads nothing of the game. It keeps nothing.
 
 | Who asks | When | Why |
 |---|---|---|
-| the window library | in its function `set_focus`, which the overlay never calls | to know whether its window is already in front |
+| the window library | in its function `set_focus`. The overlay never calls it | to know whether its window is already in front |
 | the overlay | every 100 ms, only while the panel is open | to [fold the panel](#automatic-folding) when the player goes back to the game |
 
 The data are as old as the last save written by the game. The overlay always shows when the saves were read.
@@ -203,7 +203,7 @@ The existing icon of `d2r-save-manager.exe` is the only one. Its menu has three 
 | open its settings | sends the order `open-settings` to the overlay |
 
 - The application looks for `d2r-overlay.exe` beside its own executable. It looks once, when it starts.
-- Without this program, the menu has no command and no line on the overlay. The application does not follow the game for the overlay. The log says so once, at the start.
+- Without this program, the menu has no command and no line on the overlay. The application does not look at the game to start or stop the overlay. The log says so once, at the start.
 - A program installed later is seen at the next start of the application.
 - A line of the menu says whether the overlay runs.
 - A command without effect in the current state is greyed. "Start the overlay" is greyed while the overlay runs. The other two are greyed while it does not run.
@@ -304,7 +304,7 @@ flowchart TB
 - Only a change of the game counts. An overlay that stops during the game is not started again before the next game.
 - A game that already runs when the application starts counts as a start of the game.
 - An overlay started without the game goes on until a game closes.
-- **With [`d2r.tray`](../technical/configuration.md#notification-area-icon) at `false`**, the application neither starts nor stops the overlay. A test server started this way therefore never opens it above the game of the person who plays. Only this property counts, not the icon shown. When it is `true` and Windows refuses the icon, the overlay still follows the game.
+- **With [`d2r.tray`](../technical/configuration.md#notification-area-icon) at `false`**, the application neither starts nor stops the overlay. A test server started this way therefore never opens it above the game of the person who plays. Only this property counts, not the icon shown. Windows can refuse the icon while the property is `true`. The overlay then still follows the game.
 
 **A stop.** The menu, the end of the game and Quit stop the overlay in the same way:
 
@@ -327,17 +327,17 @@ flowchart TB
     Taken2 -->|"no"| Refused["Log the failure. The overlay goes on"]
 ```
 
-| Point | Overlay started by the application | Overlay started without it |
+| Case | Overlay started by the application | Overlay started without it |
 |---|---|---|
-| it takes no order for 2 s | its process is ended by force | the log says so. The overlay goes on, even after the end of the game |
-| it takes the order but does not end | its process is ended by force, 5 s after its stop was asked | the application does nothing more |
-| a second stop | it sends nothing and gives no more time | it sends the order again |
+| it takes no order for 2 s | the application ends its process by force | the log says so. The overlay goes on, even after the end of the game |
+| it takes the order but does not end | the application ends its process by force, 5 s after the stop was asked | the application does nothing more |
+| a second stop | the application sends nothing and gives no more time | the application sends the order again |
 
-- An overlay that has just been started may not hold its lock yet. It cannot receive an order: its process is ended by force at once.
-- The 5 s start when the stop is asked. The wait for the order counts in them.
-- The application looks every second. The end by force can therefore come 1 s later.
-- **Quit** waits for the end of an overlay started by the application. It waits 5 s at most, then ends the overlay by force. It only waits for the order to be taken when the overlay was started without the application.
-- `--quit` and Ctrl+C do not wait. An overlay frozen at this moment is not ended by force.
+- An overlay that has just been started may not hold its lock yet. It cannot receive an order. The application then ends its process by force at once.
+- The 5 s start when the stop is asked. They include the wait for the order to be taken.
+- The application looks at the overlay every second. The end by force can therefore come 1 s later.
+- **Quit** waits for the end of an overlay started by the application. It waits 5 s at most, then ends the overlay by force. For an overlay started without the application, Quit only waits until the overlay takes the order.
+- `--quit` and Ctrl+C do not wait. They do not end a frozen overlay by force.
 
 **An end that nobody asked for.** The application watches the process that it started. The process may end without an order, without the end of the game and without Quit. The log then gives its exit code.
 
@@ -354,7 +354,7 @@ The log of the overlay often gives the cause. It says nothing of a crash. The ap
 
 **After `--quit` or Ctrl+C.** The application sends no order to the overlay. The overlay sees that the backend no longer answers. It then stops by itself, about 20 s later.
 
-**When the application starts again within a few seconds.** The overlay does not have the time to see that the backend is lost. It goes on. For the new application, it is an overlay started without it: it is never ended by force, and an end that nobody asked for is not logged.
+**When the application starts again within a few seconds.** The overlay does not have the time to see that the backend is lost. It goes on. The new application treats it as an overlay started without the application. It never ends this overlay by force. It does not log an end that nobody asked for.
 
 **When the backend is lost.** The overlay sends a request to the backend again and again. The backend is lost when several requests in a row get no answer.
 
@@ -393,7 +393,7 @@ The log of the overlay often gives the cause. It says nothing of a crash. The ap
 | `#/band` | the band | built, without its data. The count shows "–". The dot has no meaning yet |
 | `#/panel` | the search, in the panel | built |
 | `#/settings` | the settings, in the panel | built |
-| `#/card/<key>` | the card of a row of the search results. The key is the one of this row, encoded | built |
+| `#/card/<key>` | the card of a row of the search results. The address holds the encoded key of the row | built |
 | `#/hud` (proposed name) | the goals | to build |
 
 The page reuses these parts of the front end:
@@ -426,7 +426,7 @@ The fake lets the front end of the overlay be written, tested and captured witho
 | `{"type":"fold"}` | fold the panel | panel, card |
 | `{"type":"openSearch"}` | show the search in the panel | panel |
 | `{"type":"openSettings"}` | show the settings in the panel | panel |
-| `{"type":"openCard","itemId":"<key>"}` | show the card of the row of this key, such as `item:/Eikar#0` or `unique:7` | panel |
+| `{"type":"openCard","itemId":"<key>"}` | show the card of the row that has this key. Two examples of keys: `item:/Eikar#0` and `unique:7` | panel |
 | `{"type":"closeCard"}` | close the card | panel, card |
 | `{"type":"contentHeight","height":<integer>}` | the height of the content of the window | panel, card |
 
@@ -487,7 +487,7 @@ The first three windows exist. The goals and the alert are to build. Two parts o
 - The reason is in `tao` (read in the sources). `tao` shows a new window without activating it. It activates a window that it shows again. A card window shown again would then take the keyboard from the search.
 - The height that a card needs depends on its item. Some cards need more than 728 (see [Height of the cards](#height-of-the-cards)).
 
-**On a small screen.** The sizes of this table are those of the screen in logical pixels. A screen of 1920 × 1080 at a Windows scale of 200 % has 960 × 540.
+**On a small screen.** The sizes of the screen in the table below are in logical pixels. At a Windows scale of 200 %, a screen of 1920 × 1080 has 960 × 540 logical pixels.
 
 | Screen | What `Places` does |
 |---|---|
@@ -576,7 +576,7 @@ sequenceDiagram
 
 ### Automatic folding
 
-The open panel takes the clicks meant for the game under it. The character of the player then does not move. The panel therefore folds by itself when the player goes back to the game, as with Escape. The card closes too.
+The open panel takes the clicks meant for the game under it. The character of the player then does not move. The panel therefore folds by itself when the player goes back to the game. It folds as with Escape. The card closes too.
 
 While the panel is open, the overlay asks Windows every 100 ms which window is in the foreground. It folds the panel when two looks in a row find another application. A click in the game therefore folds the panel after 100 to 200 ms.
 
@@ -586,12 +586,13 @@ While the panel is open, the overlay asks Windows every 100 ms which window is i
 | a window of another application, at one look only | the panel stays open. The loss may last an instant |
 | a window of another application, at two looks in a row | the panel folds |
 | none | this look does not count. Windows gives this answer while the foreground changes |
-| another application since the opening of the panel | the panel stays open: Windows has not given it the foreground yet, or has refused it. The player folds it |
+| always another application since the opening of the panel | the panel stays open. The player folds it |
 
 - Any other application counts, not only the game. Alt + Tab folds the panel too.
-- A new opening starts from nothing. What was seen before does not count. The order "open the settings" of the icon counts as an opening.
-- A folded overlay looks at nothing.
-- The message `Focused` of `tao` cannot serve. `tao` sends `Focused(false)` at the opening of the panel, when its page takes the keyboard (seen with the prototype). It sends nothing when the panel then loses the foreground (read in the sources).
+- The last case has two causes. Windows has not given the foreground to the panel yet, or has refused it.
+- At each opening, the overlay forgets what it saw before. The order "open the settings" of the icon counts as an opening.
+- A folded overlay does not look at the foreground.
+- The overlay cannot use the message `Focused` of `tao` for this. `tao` sends `Focused(false)` at the opening of the panel, when its page takes the keyboard (seen with the prototype). It sends nothing when the panel then loses the foreground (read in the sources).
 
 **Rules for the tests.** A test checks each of these rules:
 
@@ -769,18 +770,19 @@ What these figures say:
 - About two thirds of the memory go to the graphics process.
 - The same page took 277 MB, then 365 MB. One measurement is not enough to give a figure.
 - Transparency adds no visible cost.
-- `--disable-gpu` divides the memory of this page by two or three. In the game, the gain is much smaller (see below). This argument of the browser engine moves the drawing to the processor.
+- `--disable-gpu` divides the memory of this page by two or three. This argument of the browser engine moves the drawing to the processor. In the game, the gain is much smaller (see below).
 - A hidden window gives nothing back by itself.
 - At rest, the application page used 110 ms of processor in 6 s. That is about 2 % of one core.
 
-**Overlay in the game.** The user ran the overlay above the game, with its real pages, in the normal mode then with `--disable-gpu`. One more page was open in the second case.
+**Overlay in the game.** The user ran the overlay above the game, with its real pages. The first case is the normal mode. The second case is the mode with `--disable-gpu`. One more page was open in the second case.
 
 | Case | Private memory | Graphics process | Working set |
 |---|---|---|---|
 | normal mode | 225 MB | 112 MB | 430 MB |
 | with `--disable-gpu` | 196 MB | 15 MB | 561 MB |
 
-- The graphics process nearly disappears, but the pages become heavier. The gain is small.
+- The graphics process nearly disappears.
+- The pages become heavier. The gain is small.
 - The working set grows.
 - The user saw no difference in the transparency nor in the smoothness.
 

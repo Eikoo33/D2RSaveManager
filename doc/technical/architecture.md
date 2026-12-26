@@ -2045,7 +2045,7 @@ Assembly and life cycle.
 | `game_follower` | makes the overlay follow the game (below) |
 | `logging` | the logs: `dispatch`, `masked` (below) |
 | `browser` | opens the interface in the default browser; `InExplorer`, the adapter of `FolderOpener`, creates a folder then opens it with the same program (`explorer.exe`) |
-| `tray` | the menu of the icon. Without the program of the overlay, `TrayTexts::overlay` is `None` and the menu has nothing on the overlay |
+| `tray` | the menu of the icon. When the program of the overlay is not installed, `TrayTexts::overlay` is `None`. The menu then has nothing on the overlay |
 | `tray_loop` | the winit event loop: `TrayLoop`, `ApplicationHandler` run by `run_app` |
 | `notification_area` | the real icon, through tray-icon |
 | `http_client` | a minimal HTTP client, tests only |
@@ -2089,24 +2089,34 @@ Assembly and life cycle.
 
 | Item | What it does |
 |---|---|
-| `OverlayProgram`, `StartedOverlay` | the port to the program: whether it is installed, start it, read how it ended, end it by force |
-| `Time` | the port to the time: `now`, and `pause`, which waits. `MachineTime` is the real one. The tests give a time that passes without waiting |
+| `OverlayProgram`, `StartedOverlay` | the port to the program. It says whether the program is installed. It starts the program, reads how it ended and ends it by force |
+| `Time` | the port to the time. `now` gives the time. `pause` waits. `MachineTime` is the real time. The tests give a time that passes without waiting |
 | `Executable` | the real program. `Executable::beside` gives `d2r-overlay.exe` in the folder of the executable of the application |
 | `OverlayControl::running` | whether the overlay runs: the process it started, or the lock of the overlay |
 | `OverlayControl::start` | starts the program with `--d2r.address`, `--d2r.port` and `--d2r.settings-file`, unless an overlay already runs. The port is the one the server listens on |
 | `OverlayControl::stop` | sends the order `stop`. When an overlay started by the application does not take the order, `stop` ends it by force |
-| `OverlayControl::stop_and_wait` | the stop of Quit. It calls `stop`, then waits for the end of an overlay started by the application. The wait lasts 5 s at most (`LONGEST_END`), whatever still closes. An overlay that still runs 5 s after its stop was asked is ended by force |
+| `OverlayControl::stop_and_wait` | the stop of Quit. It calls `stop`, then waits for the end of an overlay started by the application (limits below) |
 | `OverlayControl::open_settings` | sends the order `open-settings` |
-| `OverlayControl::watch` | looks at the process it started. It logs an end that nobody asked for. It ends by force an overlay that still runs 5 s after its stop was asked |
+| `OverlayControl::watch` | looks at the process it started. It logs an end that nobody asked for. It ends by force an overlay that takes too long to stop (below) |
 | `StartedBy`, `StoppedBy` | who starts or stops the overlay, for the log |
 
-- `serve` of `startup` asks `OverlayProgram::installed` once, when the application starts. Without the program, it creates no `OverlayControl` and no `GameFollower`. It writes one line in the log.
-- `stop` and `open_settings` can wait 2 s. `stop_and_wait` can wait 5 s. `TrayLoop` runs the actions of the menu on a blocking thread, never on its loop.
+- `serve` of `startup` asks `OverlayProgram::installed` once, when the application starts. Without the program, `serve` creates no `OverlayControl` and no `GameFollower`. It writes one line in the log.
+- `stop` and `open_settings` can wait 2 s.
+- After its call to `stop`, `stop_and_wait` waits 5 s at most (`LONGEST_END`). It stops waiting then, even if an overlay still closes.
+- `watch` and `stop_and_wait` end by force an overlay started by the application that still runs 5 s after its stop was asked.
+- `TrayLoop` runs the actions of the menu on a blocking thread, never on its loop.
 - `TrayLoop` calls `running` when the pointer is on the icon. This read is short. It only waits while `start` launches the program. This wait lasts the time Windows takes to create the process.
 - When the overlay started by the application was already asked to stop, `stop` only writes a line in the log. An overlay started without the application receives the order again.
 - An overlay started without the application is never ended by force. `OverlayControl` does not hold its process.
 
-**`game_follower`.** `GameFollower::look` first calls `OverlayControl::watch`. It then compares the state of the game with that of the previous look. `follow` runs `look` every second on a blocking thread. `serve` of `startup` starts this task only when [`d2r.tray`](configuration.md#notification-area-icon) is `true` and the program of the overlay is installed. The task starts even if Windows refuses the icon. The study gives [the rules](../design/overlay-study.md#when-the-overlay-runs).
+**`game_follower`.** `GameFollower::look` first calls `OverlayControl::watch`. It then compares the state of the game with that of the previous look. `follow` runs `look` every second on a blocking thread. The study gives [the rules](../design/overlay-study.md#when-the-overlay-runs).
+
+`serve` of `startup` starts this task only when both conditions hold:
+
+- [`d2r.tray`](configuration.md#notification-area-icon) is `true`;
+- the program of the overlay is installed.
+
+The task starts even if Windows refuses the icon.
 
 ### d2r-overlay modules
 
@@ -2163,14 +2173,17 @@ The logic, without any window:
 - a click on the button of the band;
 - the closing of a window.
 
-Each function of the trait `System` is a single gesture or a single question. The gestures create, show, hide, load, resize and give the keyboard. The questions are the time, the handle of a window and the handle of the window in the foreground.
+Each function of the trait `System` makes a single gesture or asks a single question:
+
+- the gestures: create, show, hide, load, resize, give the keyboard;
+- the questions: the time, the handle of a window, the handle of the window in the foreground.
 
 **Look at the foreground.** `Session::follow` tells the event loop when to wake up.
 
 1. The opening of the panel plans the first look 100 ms later (`LOOK_PAUSE`).
-2. At each look, `Session` asks for the handle of the window in the foreground. It compares it with those of the band, of its button, of the panel and of the card.
-3. It gives `Overlay` the event `Event::Foreground`, with `Overlay`, `Other` or `None`.
-4. It plans the next look, unless the panel is folded. The loop then waits for the next event.
+2. At each look, `Session` asks for the handle of the window in the foreground. It compares this handle with those of the band, of its button, of the panel and of the card.
+3. `Session` gives `Overlay` the event `Event::Foreground`, with `Overlay`, `Other` or `None`.
+4. While the panel is open, `Session` plans the next look. Once the panel is folded, it plans none. The loop then waits for the next event.
 
 `Overlay` decides whether the panel folds. The study gives [the rules](../design/overlay-study.md#automatic-folding).
 
@@ -2196,7 +2209,7 @@ Each function of the trait `System` is a single gesture or a single question. Th
 
 - The request is `GET /api/settings`. This route does not wait for a scan.
 - The first byte of any answer is enough.
-- `PACE` holds two times of 5 s: the pause before each request and the longest wait for an answer. The second one starts once connected. The connection has no longest wait of its own.
+- `PACE` holds two times of 5 s: the pause before each request and the longest wait for an answer. The wait for an answer starts once the connection is made. The connection has no longest wait of its own.
 - `LIMIT` is 3. The overlay stops after this number of failures in a row. An answer sets the count back to zero.
 
 The study gives [the reasons for these values](../design/overlay-study.md#when-the-overlay-runs).
@@ -2238,7 +2251,7 @@ The panel and the card start at their height in `Places`. This height is also th
 |---|---|---|
 | folded | the shortcut or `toggle` | show the panel, on the last view it showed |
 | open | the shortcut, `toggle` or `fold` | close the card if one is shown, then hide the panel |
-| open | another application in the foreground at two looks in a row, after the overlay had it | the same |
+| open | two looks in a row find another application in the foreground, after the overlay had it | close the card if one is shown, then hide the panel |
 | open | `openCard` | show the card, which replaces any card already shown |
 | open | `closeCard` | close the card if one is shown |
 | open | `openSettings`, `openSearch` | load this view in the panel, unless the panel already shows it |
@@ -2246,7 +2259,7 @@ The panel and the card start at their height in `Places`. This height is also th
 | folded or open | "open the settings" from the notification-area icon | load the settings in the panel, unless the panel already shows them, then show the panel |
 | folded or open | "stop" from the icon, or the backend no longer answers | stop |
 
-The looks at the foreground come from `session`.
+The looks at the foreground come from the module `session`.
 
 The orders of the icon come from the module `channel`. The menu of the icon, the end of the game and Quit send them.
 
@@ -2280,7 +2293,7 @@ The search and the settings of the panel send `contentHeight`. The card sends it
 | `contentHeight` when its `height` is missing or `null` | `Field` |
 | an `itemId` outside `openCard`, or a `height` outside `contentHeight` | `Field` |
 
-**Rules on the keyboard.** The tests of `overlay` check these rules over every sequence of four events, the looks at the foreground included.
+**Rules on the keyboard.** The tests of `overlay` check these rules over every sequence of four events. The looks at the foreground are among these events.
 
 - `Command::ShowPanel` is the only command that gives the keyboard to a window. That window is the panel.
 - Only the shortcut, a click on the band and the order "open the settings" of the icon produce this command.
