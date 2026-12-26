@@ -519,6 +519,8 @@ The pure domain.
 | `collection_catalogue` | the catalogue of the collection, one per kind of game: the uniques, set items, runes and runewords there are to find, their keys, the runes of a runeword, and the key of a described item or of an item as a save holds it ([rules-implementation.md](rules-implementation.md#collection)) |
 | `collection_catalogue/kind_only_list` | a list kept by hand of what only exists in one kind of game (`KindOnlyList`), read from `donnees/collection/` and checked against the catalogue of the game tables |
 | `skills_and_classes` | classes and skills: [functions below](#skills_and_classes) |
+| `skill_effects` | what a skill gives to the statistics: its parameters, its passive statistics and those of its aura: [below](#skill_effects-and-skill_formulas) |
+| `skill_formulas` | the evaluation of a formula of `skills.txt` for a level of the skill: [below](#skill_effects-and-skill_formulas) |
 | `language` | the languages of the game texts. `Language::is_singular` tells whether a count takes the singular in a language |
 | `describe/` | description of an item: [submodules below](#describe) |
 | `search` | normalisation, query syntax, matching, the words of the sockets and their searched text (`socket_text`) |
@@ -566,6 +568,21 @@ Embedded tables of `donnees/`:
 | `element_skills_name` | the game's wording of an element skill bonus, without its value |
 | `SkillElement::elemtypes_row` | the row of an element in `elemtypes.txt`, the parameter of `item_elemskill` |
 | `skill_element` | the damage element of a skill, `SkillElement`, from `EType` (the damage element column of `skills.txt`) |
+| `SkillsAndClasses::skill_effects` | what a skill gives to the statistics, `SkillEffects`. None for an unknown skill |
+
+#### skill_effects and skill_formulas
+
+`skill_effects` reads the columns of a skill. `skill_formulas` calculates a formula. The rule is in [business-rules.md](../functional/business-rules.md#formulas-of-a-skill). No statistic uses these modules yet.
+
+| Function or type | Module | What it does |
+|---|---|---|
+| `SkillEffects` | `skill_effects` | the parameters of a skill, its passive statistics with the weapon they ask for, and the statistics of its aura. `SkillsAndClasses::parse` builds it with `SkillEffects::read` |
+| `StatFormula` | `skill_effects` | the name of a statistic and its formula, without the double quotes of the table |
+| `StatFormula::value` | `skill_effects` | the value of the statistic for the parameters and the level of a skill |
+| `FormulaLevel` | `skill_formulas` | the level of a skill: the points invested (`base`) and the level with the items (`with_items`) |
+| `evaluate` | `skill_formulas` | the value of a formula. None when the formula holds something unknown, or when its calculation has no result. It never panics on a formula of the game |
+
+The caller gives `evaluate` the level of the other skills, through a function that takes the name of a skill.
 
 #### describe
 

@@ -64,6 +64,11 @@ The columns of the game tables read for a class:
 | `skills.txt` | `reqlevel` | the required character level |
 | `skills.txt` | `reqskill1`–`3` | the prerequisite skills |
 | `skills.txt` | `EType` | the damage element |
+| `skills.txt` | `Param1`–`20` | the parameters of the skill, used by its formulas |
+| `skills.txt` | `passive`, `passivestate`, `passiveitype`, `passivereqweaponcount` | whether the skill is passive, its state, the type and the number of the weapons it asks for |
+| `skills.txt` | `passivestat1`–`14`, `passivecalc1`–`14` | the passive statistics and their formulas |
+| `skills.txt` | `aura`, `aurastate`, `aurafilter` | whether the skill is an aura, its state, whom it reaches |
+| `skills.txt` | `aurastat1`–`6`, `aurastatcalc1`–`6` | the statistics of the aura and their formulas |
 | `skilldesc.txt` | `SkillPage` | the tree of the skill, 1 to 3 |
 | `skilldesc.txt` | `SkillRow`, `SkillColumn` | its row and column in the tree |
 | `skilldesc.txt` | `str name` | the key of its name |
@@ -100,6 +105,7 @@ The item statistics of a class:
 | Class name | `ui.json` of the strings (`Amazon` … `Warlock`) | `skills_and_classes.rs`, `CLASS_KEYS`, `class_name` |
 | Tree names | `skills.json` of the strings (`SkillCategoryAm1` …) | `skills_and_classes.rs`, `TREE_KEYS`, `tree_name` |
 | Skills: id, class, required level, prerequisites, element | `backend/crates/d2r-core/donnees/excel/reign-of-the-warlock/skills.txt` (`skill`, `*Id`, `charclass`, `skilldesc`, `reqlevel`, `reqskill1`–`3`, `EType`) | `skills_and_classes.rs`, `parse_skills`. A row without `*Id` is left out: the skill is unknown to that set of tables (the Warlock's skills in `donnees/excel/expansion/skills.txt`) |
+| What a skill gives to the statistics | the same `skills.txt` (`Param1`–`20`, `passive…`, `aura…`) | `backend/crates/d2r-core/src/skill_effects.rs`, `SkillEffects::read`. The formulas are calculated by `evaluate` of `skill_formulas.rs` |
 | Place of a skill in its tree, its name key | `donnees/excel/reign-of-the-warlock/skilldesc.txt` (`SkillPage`, `SkillRow`, `SkillColumn`, `str name`) | `parse_skills` → `SkillTreeCell` |
 | Class rates and modifier keys | `donnees/excel/reign-of-the-warlock/charstats.txt` (`StrAllSkills`, `StrSkillTab1`–`3`, `StrClassOnly`, `LifePerVitality`, `StaminaPerVitality`, `ManaPerMagic`, `ToHitFactor`) | `parse_classes` → `ClassDef`. It skips the `Expansion` separator row. `ToHitFactor` goes into `ClassDef.to_hit_factor`, a signed number |
 | Class skill properties of items (`ama` … `war` codes) | `donnees/excel/reign-of-the-warlock/properties.txt` (function 21, `val1` = class id, stat `item_addclassskills`) | `backend/crates/d2r-core/src/properties.rs` |
@@ -146,6 +152,8 @@ What the files of `d2r-core` do:
 | File | What it does |
 |---|---|
 | `src/skills_and_classes.rs` | class codes, class and tree names, skills of each class |
+| `src/skill_effects.rs` | the parameters of a skill, and the statistics it gives with their formulas |
+| `src/skill_formulas.rs` | the value of a formula for a level of the skill |
 | `src/describe/stat.rs` | the text of the item statistics, class modifiers included |
 | `src/placement/equipment.rs` | where an item can be equipped, class restrictions, hand rules, mercenary slots |
 | `src/mercenaries.rs` | the mercenary types and identity |
@@ -320,6 +328,16 @@ A missing string shows as its key. When a key is missing, `StringTable::get` (`s
 
 - `classes_of_the_game` in `skills_and_classes.rs`: extend `(-1..=8)` to the new bound, and assert the `ClassDef` of the new class (its keys and rates);
 - a test of `properties.rs` for the new class property (layer = its id).
+
+**The formulas of the skills.** The tests of `skill_effects.rs` read the new tables. They fail when a skill brings something new:
+
+| Test | When it fails | What to do |
+|---|---|---|
+| `every_numbered_column_of_the_tables_is_read` | the table has more `Param…`, `passivestat…`, `passivecalc…`, `aurastat…` or `aurastatcalc…` columns | raise `PARAM_COUNT`, `PASSIVE_STAT_COUNT` or `AURA_STAT_COUNT` |
+| `every_formula_of_the_passive_skills_and_of_the_auras_is_evaluated_but_these` | a passive skill or an aura of the Paladin has a new formula | calculate its new symbol in `evaluate`, or add the formula to the list of the test. For a new class, raise the range of identifiers it reads (`0..8`). Then set the number of formulas |
+| `the_values_of_skills_of_the_game_at_some_levels` | the parameters of a skill changed | check the new values by hand from the table |
+
+Then update [Formulas of a skill](../functional/business-rules.md#formulas-of-a-skill).
 
 ### 3. Class arrays (`d2r-core/src/skills_and_classes.rs`)
 
@@ -607,6 +625,7 @@ Languages of the names:
 - [ ] Tables replaced and differences reported: `skills.txt`, `skilldesc.txt`, `charstats.txt`, `properties.txt`, `hireling.txt`, codec `itemtypes.txt` / `itemstatcost.txt`, strings `skills.json`, `ui.json`, `item-modifiers.json`, `mercenaries.json`
 - [ ] `CLASS_CODES`, `CLASS_KEYS`, `TREE_KEYS` appended (sizes changed), tree order checked against `StrSkillTab*`
 - [ ] `CLASS_SKILL_COUNT` checked (skills per class)
+- [ ] Formulas of the skills: the tests of `skill_effects.rs` are green, their lists reviewed
 - [ ] `describe/stat.rs` function 13 comment / `expect` reviewed; `describe/stats` golden cases for stats 83 and 188 of the new class
 - [ ] Class-only types, hand rules, rates and skill levels tested for the new class
 - [ ] Mercenary kind, slots and texts if a new mercenary type

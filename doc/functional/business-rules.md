@@ -3405,6 +3405,97 @@ An aura has one line per item, even when another item gives the same aura with a
 
 **Order.** By kind in the order above, then by value from the highest, then by the name of the source, then by the name of the target. Names are in the item language.
 
+### Formulas of a skill
+
+A passive skill or an aura gives statistics to its wearer. `skills.txt` holds the name of each statistic and the formula of its value. No statistic of a wearer uses these formulas yet.
+
+#### Columns of a skill
+
+Source: `skills.txt`. The numbers of the columns are the same in both kinds of game.
+
+| Columns | What they hold |
+|---|---|
+| `Param1` to `Param20` | the parameters of the skill, the numbers that its formulas use. An empty one is 0 |
+| `passive` | 1 for a passive skill |
+| `passivestate` | the state of the wearer while the passive statistics are active. The meaning is deduced from the game, to check |
+| `passiveitype` | the type of the weapon that the passive statistics ask for, a code of `itemtypes.txt`. Empty for any weapon or none. The meaning is deduced from the game, to check |
+| `passivereqweaponcount` | the number of weapons that the passive statistics ask for. Only Levitate, Hex Bane, Hex Siphon and Hex Purge of the Warlock have one: 1. The meaning is deduced from the game, to check |
+| `passivestat1` to `passivestat14` | the names of the passive statistics (`Stat` of `itemstatcost.txt`) |
+| `passivecalc1` to `passivecalc14` | the formula of each passive statistic |
+| `aura` | 1 for an aura. Blade Mastery, Axe Mastery and Mace Mastery of the Barbarian have it too. So do some skills of no class |
+| `aurastate` | the state of those the aura reaches. The meaning is deduced from the game, to check |
+| `aurafilter` | a number whose bits tell whom the aura reaches. The meaning is deduced from the game, to check |
+| `aurastat1` to `aurastat6` | the names of the statistics of the aura |
+| `aurastatcalc1` to `aurastatcalc6` | the formula of each statistic of the aura |
+
+- A formula has the number of its statistic: `passivecalc2` is the formula of `passivestat2`.
+- A formula without a statistic is left out. Example: `aurastatcalc2` of Holy Shield.
+- The table puts some formulas between double quotes. The quotes are not part of the formula. Example: `"-1*min(ln78,50)"` of Levitate.
+- An aura of the Paladin can also have passive statistics. Examples: Blessed Aim, Fanaticism, Resist Fire.
+
+#### Symbols of a formula
+
+A formula is a calculation on whole numbers. The level is the one of the skill whose formula is read.
+
+| Symbol | Value | Source |
+|---|---|---|
+| `+`, `-`, `*`, `/`, parentheses | the four operations. Multiplications and divisions come first, then left to right | the formulas of `skills.txt`; the order is deduced from the game, to check |
+| `/` | the division drops the remainder: 7 / 2 = 3, and −7 / 2 = −3 | deduced from the game, to check |
+| `-` before a value | the opposite of the value. Example: `-dm34` of Holy Freeze | the formulas of `skills.txt` |
+| `min(a,b)`, `max(a,b)` | the lower and the higher of two values | the formulas of `skills.txt` |
+| `par1` to `par9`, `pa10` and above | one parameter, by its number | `skills.txt`, `Param…` |
+| `lvl` | the level of the skill with the items | deduced from the game, to check |
+| `blvl` | the points invested in the skill | deduced from the game, to check |
+| `lnXY` | X + (level − 1) × Y. X and Y are two parameters | deduced from the game, to check. The descriptions of the parameters in `skills.txt` agree: a value at level 1, then a value per level |
+| `dmXY` | X + (Y − X) × P / 100, with P = 110 × level / (level + 6). Each division drops its remainder | deduced from the game, to check. The formula `calc2` of Berserk writes the same percentage and the same divisions in full |
+| `skill('Name'.lvl)`, `skill('Name'.blvl)` | the level of another skill, with the items or as the points invested. The name is the column `skill` | deduced from the game, to check |
+
+The two digits after `ln` or `dm` name two parameters that follow each other:
+
+| Digits | X | Y |
+|---|---|---|
+| `12` | `Param1` | `Param2` |
+| `34` | `Param3` | `Param4` |
+| `56` | `Param5` | `Param6` |
+| `78` | `Param7` | `Param8` |
+| `91` | `Param9` | `Param10` |
+| `21` | `Param11` | `Param12` |
+| `43` | `Param13` | `Param14` |
+
+Source of the last three pairs: the descriptions of the parameters in `skills.txt`. Throwing Mastery uses `dm91`, and its parameters 9 and 10 are the minimum and the maximum of one chance. Summon Goatman uses `ln21`, and its parameters 11 and 12 are an attack speed and its increase per level. Bind Demon uses `ln43`, and its parameters 13 and 14 are a flat damage and its increase per level.
+
+**The percentage of `dmXY`.** P is 15 at level 1, 84 at level 20 and 100 at level 60. It goes on above 100: 103 at level 99. So the value passes Y after level 60. Whether the game stops at Y is to check. The formula of Berserk writes its own stop, with `min`.
+
+#### Examples
+
+| Skill | Formula | Parameters | Level | Value |
+|---|---|---|---|---|
+| Lightning Mastery | `ln12` | 50, 12 | 29 | 50 + 28 × 12 = 386 |
+| Penetrate | `ln12` | 35, 10 | 8 | 35 + 7 × 10 = 105 |
+| Natural Resistance | `dm12` | 0, 80 | 1 | 80 × 15 / 100 = 12 |
+| Natural Resistance | `dm12` | 0, 80 | 20 | 80 × 84 / 100 = 67 |
+| Levitate, requirements of the items | `-1*min(ln78,50)` | 2, 2 | 1 | −2 |
+| Levitate, requirements of the items | `-1*min(ln78,50)` | 2, 2 | 30 | −50, since 2 + 29 × 2 = 60 is over 50 |
+
+These values follow from the table and the symbols. They are to check in the game.
+
+#### Formulas left out
+
+A formula with any other symbol has no value. A formula whose parentheses do not match has none either. The passive skills of the classes have none of these formulas. The auras of the Paladin have ten, the same in both kinds of game:
+
+| Aura | Statistic | Formula |
+|---|---|---|
+| Prayer | `hitpoints` (life) | `edns` |
+| Cleansing, Meditation | `hitpoints` | `skill('Prayer'.edns)` |
+| Holy Fire | `firemindam`, `firemaxdam` (fire damage) | `enms*par5/256`, `exms*par5/256` |
+| Holy Freeze | `coldmindam`, `coldmaxdam` (cold damage) | `enms*par5/256`, `exms*par5/256` |
+| Holy Shock | `lightmaxdam` (maximum lightning damage) | `exms*par5/256` |
+| Thorns | `item_attackertakesdamage` (damage returned) | `edmn` |
+| Fanaticism | `item_tohit_percent` (attack rating) | `toht` |
+
+- `edns`, `edmn`, `enms` and `exms` stand for the elemental damage of the skill. Deduced from the game, to check.
+- `toht` stands for the attack rating of the skill. Deduced from the game, to check.
+
 ## Collection
 
 For each game mode, the collection tracks which items of the game have been found at least once (Backlog task TASK-25). Its catalogue is the list of everything there is to find, taken from the game tables.

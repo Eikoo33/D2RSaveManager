@@ -1229,8 +1229,38 @@ Names of the bits in the code:
 | Item auras | | `CharacterSkills.auras`, `ItemSkillLine.aura` | the auras of the items of the character |
 | Item auras of the mercenary | `d2r-core` | `statistics::skills::mercenary_item_auras` | the auras of the items of the mercenary. Served as `MercenaryInfo.auras` |
 | Skill bonuses of the items | | `CharacterSkills.bonuses`, `SkillTrees.bonuses` | the lines of the summary |
+| Formulas of a skill | `d2r-core` | `skills_and_classes::skill_effects`, `skill_effects::SkillEffects` | the parameters of a skill, its passive statistics and those of its aura ([below](#formulas-of-a-skill)) |
 
 Kinds of the skill bonuses in the API: `allSkills`, `classSkills`, `tree`, `elementSkills`, `skill`, `otherSkill`, `aura`.
+
+### Formulas of a skill
+
+The rule is in [business-rules.md](../functional/business-rules.md#formulas-of-a-skill). The code is in two modules of `d2r-core`. The API serves none of these values.
+
+| Rule | Function or field | What it does |
+|---|---|---|
+| Columns of a skill | `SkillEffects.params` | `Param1` to `Param20` |
+| Columns of a skill | `SkillEffects.passive`, `passive_state`, `passive_item_type`, `passive_weapon_count` | `passive`, `passivestate`, `passiveitype`, `passivereqweaponcount` |
+| Columns of a skill | `SkillEffects.passive_stats` | one `StatFormula` per `passivestat…` that is not empty, with its `passivecalc…` |
+| Columns of a skill | `SkillEffects.aura`, `aura_state`, `aura_filter` | `aura`, `aurastate`, `aurafilter` |
+| Columns of a skill | `SkillEffects.aura_stats` | one `StatFormula` per `aurastat…` that is not empty, with its `aurastatcalc…` |
+| Symbols of a formula | `skill_formulas::evaluate` | reads the formula once, from left to right, and calculates on the way. It uses 64-bit whole numbers |
+| Symbols of a formula | `FormulaLevel` | `with_items` is `lvl`, `base` is `blvl` |
+| Formulas left out | `skill_formulas::evaluate`, `StatFormula::value` | give `None` |
+
+- `evaluate` also gives `None` for a division by zero, a result beyond 64 bits, a parameter the skill does not have, and a skill the caller does not know.
+- `evaluate` calculates at any level. The caller leaves out a skill of level 0.
+- `aura` is also true for three weapon masteries of the Barbarian, and for some skills of no class. A caller that wants the auras of the Paladin also checks `SkillDef.class_id`.
+
+Tests, in the two modules:
+
+| Test | File | What it checks |
+|---|---|---|
+| `every_formula_of_the_passive_skills_and_of_the_auras_is_evaluated_but_these` | `skill_effects.rs` | the exact list of the formulas left out, and the number of the others, in both kinds of game |
+| `every_numbered_column_of_the_tables_is_read` | `skill_effects.rs` | the numbers of the columns `Param…`, `passivestat…`, `passivecalc…`, `aurastat…` and `aurastatcalc…` |
+| `no_formula_of_the_game_stops_the_evaluation` | `skill_effects.rs` | every formula of every `calc` column goes through `evaluate`, at low, high and absurd levels |
+| `the_values_of_skills_of_the_game_at_some_levels` | `skill_effects.rs` | the values of the examples of the rule |
+| `a_pair_of_digits_names_two_parameters_that_follow_each_other` | `skill_formulas.rs` | the seven pairs of digits |
 
 ## Collection
 
