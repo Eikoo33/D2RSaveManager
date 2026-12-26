@@ -1250,7 +1250,7 @@ In the item search:
 
 The other searches find the text anywhere in a word. There, `eil` finds "Œil".
 
-The order of the names does not follow this rule. In a list sorted by name, "Œ" comes after "Z".
+The order of the names does not follow this rule. In the results of the item search sorted by name, "Œ" comes after "Z". In the list of the characters sorted by name, "Œ" is beside "Oe".
 
 ### Sockets in the searched text
 
