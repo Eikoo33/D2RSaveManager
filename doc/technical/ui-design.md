@@ -1203,6 +1203,7 @@ All are files of `frontend/src/components/`.
 | `FreeSpacePanel` | the free-space strip of a character |
 | `CarryConflicts` | the carry-limit warnings of a character |
 | `StatsPanel` | the statistics tables of the Character and Mercenary tabs |
+| `AdvancedStats` | the list of the advanced statistics of the Character and Mercenary tabs |
 | `SourcedValue` | an underlined value that opens its detail by source |
 | `StatSources` | the detail of a value by source (floating or laid in the side window) |
 | `MercenaryCard` | the identity card of the mercenary |

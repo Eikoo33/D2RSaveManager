@@ -529,16 +529,16 @@ The tab holds the legend of the colours, then its blocks. It has no block title:
 | the doll | 272 px (cells of 34 px) |
 | Statistics | 340 px |
 | Resistances | 440 px |
-| Others, titled "Other" in English | 340 px |
+| Advanced statistics | 340 px |
 
 - The gaps are 16 px between two blocks and 12 px between two rows.
 - The width of the tab chooses the rows:
 
   | Width of the tab | Rows |
   |---|---|
-  | 1084 px or more | the doll, Statistics, then Resistances above Others |
-  | from 796 to 1084 px, as in a window of 1440 px | the doll and Statistics, then Resistances and Others |
-  | from 628 to 796 px | the doll and Statistics, then Resistances, then Others |
+  | 1084 px or more | the doll, Statistics, then Resistances above Advanced statistics |
+  | from 796 to 1084 px, as in a window of 1440 px | the doll and Statistics, then Resistances and Advanced statistics |
+  | from 628 to 796 px | the doll and Statistics, then Resistances, then Advanced statistics |
   | under 628 px, as in a window of 1100 px | one block per row |
 
 - When the rows are higher than the window, the whole sheet scrolls. There is never a horizontal scroll.
@@ -555,7 +555,7 @@ The tab holds the legend of the colours, then its blocks. It has no block title:
 *(mercenary information)* The Character tab and the Mercenary tab each hold one wearer block. It is made of the doll and the statistics of their wearer. The Character tab has four blocks, on one to four rows (see "Character tab" above). The Mercenary tab has the identity card, then two rows:
 
 - **First row**: the doll, then the main statistics. They wrap. The doll keeps its ideal width (cells of 34 px). It shrinks down to cells of 18 px before the statistics go under it.
-- **Second row**, 12 px below: Resistances and Others side by side.
+- **Second row**, 12 px below: Resistances and Advanced statistics side by side.
 
 Widths of the statistics columns of the Mercenary tab, with 16 px between columns:
 
@@ -563,7 +563,7 @@ Widths of the statistics columns of the Mercenary tab, with 16 px between column
 |---|---|
 | Statistics | 340 px |
 | Resistances | 440 px |
-| Others | 340 px |
+| Advanced statistics | 340 px |
 
 They are left-aligned and never stretched. A column only shrinks when the tab itself is narrower than it.
 
@@ -571,8 +571,8 @@ They are left-aligned and never stretched. A column only shrinks when the tab it
 
 | Width of the tab | Rows |
 |---|---|
-| 796 px or more | Resistances and Others side by side (440 + 16 + 340) |
-| under 796 px | Others go under Resistances |
+| 796 px or more | Resistances and Advanced statistics side by side (440 + 16 + 340) |
+| under 796 px | Advanced statistics go under Resistances |
 | under 560 px | Statistics go under the doll too (doll of 6 columns, 204 px, + 16 + 340) |
 
 - A mercenary with an item outside its four slots has the full doll of 8 columns (272 px). Its first row then needs 628 px.
@@ -630,15 +630,14 @@ How the largest elemental part is chosen:
 
 ### Statistics
 
-*(character statistics)* `StatsPanel` draws the three statistics tables of a wearer, each in its thin box of the Character or Mercenary tab. In order: main statistics, resistances, then speeds, find and reductions (Others).
+*(character statistics)* The statistics of a wearer are in three thin boxes of the Character or Mercenary tab. In order: main statistics, resistances, advanced statistics. `StatsPanel` draws the tables of the first two. `AdvancedStats` draws the list of the third one.
 
 - 12.5 px, tabular figures, full width of their column.
-- The Others table has no "Base" column, because its base is always 0. It shows only the label and the "With items" value, under its own "With items" header. It shows a faint `—` when every row is 0.
 
-**Main statistics and Others tables:**
+**Main statistics table:**
 
 - labels on the left;
-- "Base" (muted) and "With items" columns, right-aligned. The Others table, of the character and of the mercenary, has "With items" only;
+- "Base" (muted) and "With items" columns, right-aligned;
 - headers 11 px, muted;
 - a fixed layout (each value column 27 % of the width), so that their columns line up;
 - the points still to spend, stat and skill, are written once, in the "With items" column. They are `--gold` and semi-bold above 0.
@@ -651,6 +650,16 @@ How the largest elemental part is chosen:
 - padding 2 px on its labels and cells. The narrowest French table is about 227 px, with `-110 (-100)` on a line;
 - under each label, on its own line, the maximum resistance, faint, 11 px (`max 75%`);
 - the label may wrap, the cells never do. So the table stays readable in a narrow column.
+
+**Advanced statistics list:**
+
+- one line of text per statistic, the text of the game, in one column;
+- 2 px above and below the text, 4 px on its sides;
+- the text in `--text`. It takes no blue: every line comes from the items;
+- the text underlined with muted dots, like any value that has a detail. The whole row opens the detail;
+- a long text wraps. There is never a horizontal scroll;
+- the box has no scroll of its own. It takes the height of its lines, and the whole sheet scrolls;
+- a faint `—` when the items give no line.
 
 **Colours of a value:**
 
@@ -665,7 +674,7 @@ For a resistance, the colour applies to the "with items" value only.
 
 ### Detail of a value
 
-*(character statistics)* `StatSources`. Some "with items" values have a detail by source. Such a value is underlined with muted dots, 3 px under it. It has the `help` cursor and keeps its colour. When it is hovered or focused, the dots turn `--gold`. Its detail is a small floating block right under the value, aligned on its right edge.
+*(character statistics)* `StatSources`. Some "with items" values have a detail by source. Such a value is underlined with muted dots, 3 px under it. It has the `help` cursor and keeps its colour. When it is hovered or focused, the dots turn `--gold`. Its detail is a small floating block right under the value, aligned on its right edge. Under a line of the advanced statistics, it is aligned on the left edge.
 
 **Placement**: absolute in the cell, `z-index: 20`, 2 px below.
 
@@ -688,6 +697,8 @@ For a resistance, the colour applies to the "with items" value only.
 | last row "Total" | semi-bold, under a 1 px `--border` rule |
 
 The same rows have the same colours in the skill compositions and the skills summary.
+
+A text without a number, such as "Monster Fire Immunity is Sundered", has the names of its sources only. Its block has neither value nor "Total" row.
 
 **Behaviour:**
 

@@ -116,7 +116,7 @@ The full, numbered list of requirements is in the [functional specification](fun
   |---|---|
   | **Statistics** | the attributes, life, mana and stamina, in two columns (**Base** and **With items**), and the remaining points |
   | **Resistances** | each resistance for Normal, Nightmare and Hell: its value with the items, then its base in brackets |
-  | **Other** | the speeds, the magic and gold find, and the damage reductions |
+  | **Advanced statistics** | the lines of the Advanced Stats screen of the game: the speeds, the magic and gold find, the damage reductions, the auras and the rest |
 
   - **Items counted:** those of the weapon set displayed, with their set bonuses, runewords and socketed items.
   - **Colours:** blue when the items raise a value, red when they lower it, gold when it is at its maximum.
