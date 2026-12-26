@@ -518,7 +518,6 @@ describe('frame of the windows of the page and of the dialogs', () => {
   it('fills the height of the Favourites sub-tab with three windows, narrower on the sides in a narrow page', () => {
     const view = rule(scoped('FavouritesView'), '.favourites-view')
     expect(view).toContain('height: 100%;')
-    expect(view).toContain('container: favourites-view / inline-size;')
     const layout = rule(scoped('FavouritesView'), '.layout')
     expect(layout).toContain('height: 100%;')
     expect(layout).toContain('grid-template-columns: 272px minmax(0, 1fr) 348px;')
@@ -527,6 +526,15 @@ describe('frame of the windows of the page and of the dialogs', () => {
       /@container favourites-view \(width <= 1300px\) \{\s*\.layout \{[^}]*: 232px minmax\(0, 1fr\) 300px;/,
     )
     expect(scoped('FavouritesView')).not.toContain('overflow')
+  })
+
+  it.each([
+    ['MoveView', 'move-view'],
+    ['FavouritesView', 'favourites-view'],
+  ])('never makes a card of %s higher than the sub-tab, which never scrolls as a whole', (view, name) => {
+    expect(rule(scoped(view), `.${name}`)).toContain(`container: ${name} / size;`)
+    expect(template(view)).toMatch(/class="item-card in-view"/)
+    expect(rule(css, '.card-column.in-view')).toContain('max-height: 100cqh;')
   })
 
   // stretched between two sides, it would cover the whole sub-tab
