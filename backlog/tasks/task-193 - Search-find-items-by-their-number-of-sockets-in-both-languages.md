@@ -4,11 +4,11 @@ title: 'Search: find items by their number of sockets, in both languages'
 status: In Progress
 assignee: []
 created_date: '2026-12-26T12:31:48Z'
-updated_date: '2026-12-26T13:25:17Z'
+updated_date: '2026-12-26T13:26:21Z'
 labels:
   - backend
   - game-data
-milestone: m-13
+milestone: m-12
 dependencies: []
 priority: low
 type: enhancement
@@ -67,4 +67,8 @@ Decisions:
 | 2026-12-26 | A search with a count and the word finds the items with exactly that number of sockets | user |
 | 2026-12-26 | Filled sockets count like empty ones: the total number of sockets | user |
 | 2026-12-26 | The task is developed on the branch `feature/overlay` and ships with the overlay | user |
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-26 | Changed: the task is developed on its own branch `feature/search-sockets`, created from `main`, for release 1.9 (replaces the branch `feature/overlay`) | user |
 <!-- SECTION:NOTES:END -->
