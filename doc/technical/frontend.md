@@ -4566,23 +4566,23 @@ In a window that is really too low, the page still scrolls, without a bar. The l
   - It has no field to create a list. The window of the card never takes the keyboard, so a field would receive no key.
   - It has no link "Manage the lists", because the overlay has no view for them.
 - Without any list, the line `overlay.noFavouriteList` takes the place of the menu. This line does not show when the lists could not be read.
-- The lists are read again when the menu opens. The user may have created one in the application.
+- The buttons read the lists again when the menu opens. The user may have created one in the application.
 - The menu is in the flow of the card, not over it. The window has the height of the card, so it would cut a floating menu. The card grows with the menu, and `contentHeight` follows. Beyond the limit of the window, the page scrolls.
 - The menu closes after each choice and on a click outside the buttons. In a browser, Escape closes it too, without folding the overlay.
-- A new copy described gets new buttons: the menu closes and the refusal leaves.
+- When the copy described changes, the card gets new buttons. The menu closes and the refusal leaves.
 
-**Reading.** The buttons call `followBuffer()` and `followFavourites()`. The buffer and the lists are read when the buttons show, then at each change of `store.revision`. The lists are also read when their menu opens. After a refusal, both are read again, because another window may have changed them.
+**Reading.** The buttons call `followBuffer()` and `followFavourites()`. They read the buffer and the lists when they show, then at each change of `store.revision`. They also read the lists when the menu opens. After a refusal, they read both again, because another window may have changed them.
 
 **Messages.** The page of the overlay shows no toast. The messages are under the buttons:
 
 | Message | Source | When it leaves |
 |---|---|---|
 | a refused action, in `.error-text` | the error of the action | at the next action, or when `store.revision` changes |
-| a failed reading, in `.error-text` | `moveBuffer.loadError`, `favourites.loadError` | when the reading succeeds. It starts again at each new `store.status` |
+| a failed reading, in `.error-text` | `moveBuffer.loadError`, `favourites.loadError` | when the reading succeeds. Until then, each new `store.status` starts the reading again |
 | an item that left the buffer, `buffer.removed` | the notices `removed` of `moveBuffer` | on its ✕ |
 
 - The same text shows once, even when two sources give it.
-- The backend gives a removed item only once, to the first page that reads the buffer. The card shows it for this reason.
+- The backend gives a removed item only once, to the first page that reads the buffer. This page can be the card, so the card shows the message.
 - The card does not show the unverified references. The buffer keeps them, and the application shows them.
 
 **No move.** No source of the page calls a route of the item move. A test of `overlay.test.ts` follows the imports of `overlay.ts` and checks it.

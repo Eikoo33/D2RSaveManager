@@ -654,7 +654,7 @@ A pinned card stays above the game. It must never take the keyboard from the gam
 | `EnableWindow(false)` on the window that holds the page | while the overlay is folded | the page receives neither the mouse nor the keyboard |
 
 - These measures are those of the band (see [The keyboard pitfall](#the-keyboard-pitfall)).
-- A card therefore has no text field. Such a field would receive no key.
+- A card has no text field, because the field would receive no key.
 - While the overlay is folded, a pinned card can therefore not be moved, unpinned nor closed. The player opens the overlay first. The page of the card then works again at once.
 - While the panel is open, a card can still get the foreground. This happens if its page takes it. The overlay then puts the panel in the foreground before it closes this card or hides the panel. Hiding the panel then gives the keyboard back to the game. Without this step, a pinned card would keep the keyboard.
 - When Windows refuses this step, the log records it.
@@ -1199,7 +1199,7 @@ The rules of the backend do not need the window. They can be built before it.
 | Task | Events |
 |---|---|
 | TASK-179 | overlay started, stopped, ended by force or crashed. Program of the overlay not installed. Second start refused. Lock that cannot be taken. Backend that no longer answers. Order of the icon received or refused. Pipe that cannot be created or that stops working. Shortcut refused. WebView2 missing. Settings of the overlay written |
-| TASK-180 | settings of the overlay written. Card closed by the limit. Card that cannot be shown or changed. Keyboard left to a card by Windows. Item put in the buffer from the overlay: nothing to add, the backend already logs each addition (`Item added to the buffer`, category `move`) |
+| TASK-180 | settings of the overlay written. Card closed by the limit. Card that cannot be shown or changed. Keyboard left to a card by Windows. Item put in the buffer from the overlay (nothing to add). The backend already logs each addition (`Item added to the buffer`, category `move`) |
 | TASK-184 | goal created, changed or deleted. Session started. Run proposed, with its reason. Count of runs corrected. Backup asked from the overlay |
 | TASK-185 | alert of a new find shown |
 

@@ -831,12 +831,12 @@ The card has up to four parts, from top to bottom:
    - The ✕ is in the corner.
 2. The description is the one of the item card of the application.
 3. Two text buttons are under the description.
-   - The first one says "Put in the buffer". It turns `--buffer`, text and border, and says "In the buffer" when the item is there.
-   - The second one says "☆ Favourite". It turns gold and its star is filled when the item is in a list.
+   - The first one says "Put in the buffer". When the item is in the buffer, the button says "In the buffer". Its text and its border are then in `--buffer`.
+   - The second one says "☆ Favourite". When the item is in a list, the button turns gold and its star is filled.
    - Together they take the whole width. A longer text gets more of it. A button alone takes the whole width.
-   - The menu of the lists opens under them and pushes the copies down. It has one line per list, and no field. The card has no text field at all.
+   - The menu of the lists opens under the buttons and pushes the copies down. It has one line per list, and no field. The card has no text field at all.
    - Without any list, a centred line takes the place of the menu.
-   - A refusal is a red line under them.
+   - A refusal is a red line under the buttons.
 4. The copies come last. The card shows this part only when the item has at least two copies.
    - Their number is in `--gold`, in the display font.
    - Each copy has two lines, like the head. A hairline separates two copies.

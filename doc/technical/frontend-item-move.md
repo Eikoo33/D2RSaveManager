@@ -993,9 +993,9 @@ A duplicated identifier is shown by `DuplicateMark` (orange ⧉, key `badge.dupl
 | `takeOutOfBuffer` | removes an entry by its reference |
 | `emptyBuffer` | empties the buffer |
 | `closeNotice` | closes a message |
-| `isBufferable(item)` | tells whether the buffer accepts the item: `isPickable`, and not compact |
-| `changeBuffer(item)` | adds the item, or removes it when it is in the buffer. Returns true when it was added. A refusal is thrown, the item named |
-| `toggleBuffer` | `changeBuffer` for a row: the result and the refusal are toasts |
+| `isBufferable(item)` | tells whether the buffer accepts the item. The item must pass `isPickable` and not be compact |
+| `changeBuffer(item)` | adds the item, or removes it when it is in the buffer. It returns true when it added the item. It throws a refusal, and the message names the item |
+| `toggleBuffer` | calls `changeBuffer` for a row. A toast shows an addition or a refusal |
 | `bufferEntryOf` | the buffer entry of an item, if any |
 | `followBuffer` | reads the buffer when a view opens, and counts the open views |
 
@@ -1222,7 +1222,7 @@ For the favourites views and the card of the overlay, each refusal is thrown, an
 
 | Action | What it does |
 |---|---|
-| `changeFavourite(list, record, on)` | the change of `toggleFavourite`, which calls it |
+| `changeFavourite(list, record, on)` | adds the item to the list, or removes it. `toggleFavourite` calls it |
 | `createList`, `renameList`, `deleteList` | change the lists |
 | `addToList(list, itemId)` | adds an item at the end |
 | `putBackInList(list, itemId, position)` | adds an item at an index of the entries, for "Undo" |
