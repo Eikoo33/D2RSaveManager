@@ -17,6 +17,7 @@ use crate::placement::attributes::{
 };
 use crate::skills_and_classes::SkillsAndClasses;
 
+pub mod advanced;
 pub mod damage;
 pub mod defense;
 pub mod skills;
