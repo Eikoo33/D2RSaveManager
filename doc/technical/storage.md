@@ -596,7 +596,7 @@ Deleting a list deletes its file. The items stay in their saves.
 - beyond `d2r.log.max-size-mb` (10 MiB by default), the file becomes `d2r-save-manager.1.log`, and the older ones shift up;
 - `d2r.log.max-files` rolled files are kept (`.1.log` to `.5.log` by default).
 
-The overlay is another process. It writes `logs/d2r-overlay.log` with the same rules, except the level: it always writes from `info`. Each process renames its file when it is full. So two processes never write in the same file.
+The overlay is another process. It writes `logs/d2r-overlay.log` with the same rules, except for the level. It always writes from the level `info`. Each process renames its file when it is full. So two processes never write in the same file.
 
 The application also reads the files of the overlay, without a lock. The overlay can write or rename them during the read.
 
@@ -640,7 +640,7 @@ The data of the data folder can be exported as a zip ([`EF-DON-01`](../functiona
 - Each file is in the zip at its path of the data folder, with its bytes as they are on the disk, and only when it exists.
 - The entries are deflated.
 - The stores write each file to a temporary file, then rename it. So a file read by the export is always whole.
-- The overlay can write its log during the export. The zip then holds the log as it was when it was read.
+- The overlay can write its log during the export. The zip then holds what the log held when the export read it.
 
 **What is left out:**
 
@@ -675,7 +675,7 @@ The zip of an export can be imported into the data folder ([`EF-DON-02`](../func
 
 The inflated size is counted twice. It is first counted from the sizes the entries declare. It is counted again while each entry is read, through a reader bounded by what is left: a declared size may lie or be missing.
 
-The logs of the overlay count in the inflated size, though the import leaves them out. They take 60 MiB at most by default: six files of 10 MiB. A larger [`d2r.log.max-size-mb` or `d2r.log.max-files`](configuration.md#rolling) can take an export over 256 MiB. Its import is then refused.
+The import leaves out the logs of the overlay. Their size still counts in the inflated size. By default, they take 60 MiB at most: six files of 10 MiB. With a larger [`d2r.log.max-size-mb` or `d2r.log.max-files`](configuration.md#rolling), an export can exceed 256 MiB. The import then refuses it.
 
 The parsers check each file as follows:
 
@@ -683,7 +683,7 @@ The parsers check each file as follows:
 - the collections, the dated collections, the trophies, the favourite lists and the histories are read with their `version` 1 and their fields;
 - a newer version is refused.
 
-The logs of the overlay are not read. The import only checks their path.
+No parser reads the logs of the overlay. The import only checks their path.
 
 **What the import writes:**
 

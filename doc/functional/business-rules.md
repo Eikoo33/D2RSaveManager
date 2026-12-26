@@ -1118,17 +1118,18 @@ The import reads a zip made by the export. It runs in two steps:
 |---|---|
 | the size | the zip holds more than 10,000 files, or more than 256 MiB once its files are inflated |
 | the manifest | it is missing, not the first file of the zip, not the manifest of an export, or of another version than 1 |
-| the paths | a file is not one of those an export holds (the settings, a collection, a dated collection, the trophies of a mode, a favourite list, a history, a log of the overlay), or is twice in the zip |
+| the paths | a file is not one of those an export holds, or is twice in the zip |
 | each file, except the logs of the overlay | its reader of the application refuses it: a file that is not valid JSON, a missing field, a newer version of its format |
 
 - The size is checked twice: first what the files declare, then what they really inflate to while they are read. A declared size may lie.
+- The files an export holds are the settings, a collection, a dated collection, the trophies of a mode, a favourite list, a history and a log of the overlay.
 - A folder, an absolute path, `..` or `\` is never one of the files an export holds.
 - A zip refused by these checks writes nothing.
 
 **What the import writes:**
 
 - each file of the zip replaces the file at the same path, as it is in the zip;
-- the logs of the overlay are not written: they are in the zip to be read by a person, and this computer keeps its own;
+- the import does not write the logs of the overlay. They are in the zip for a person to read. This computer keeps its own logs;
 - the files replaced are not copied first;
 - the files of the data folder that the zip does not hold are kept. Only one file can be deleted: the dated collection in progress, when a trophy of the zip already won it (below);
 - the settings of the zip are taken as a whole, with one exception: the folder of the saves configured at the start of the application (command line or environment variable). When there is one, the configured folder stays;

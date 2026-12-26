@@ -1007,7 +1007,7 @@ A top-level module of `d2r-app` is a file or a folder directly under `crates/d2r
 | `CollectionCopyStore` | `collection::copy_store` | the backups of the collections, in the dated folders: the global collection, the dated collection and the trophies of a mode, and `set_aside` (below) | `JsonCollectionStore` |
 | `DataFolder` | `data::data_folder` | the data folder as a whole, for the export and the import of the data (below) | `FsDataFolder` |
 | `LogLevelSwitch` | `settings::log_level` | `set` changes at once the lowest level written to the logs | `LevelSwitch` (in `d2r-server` `logging`) |
-| `LogFiles` | `logs::log_files` | `lines(number)`: the lines of the current log file (0), then of each rolled one; nothing for a file that does not exist. The facade holds two of them: the files of the backend and those of the overlay | `LogFolder` |
+| `LogFiles` | `logs::log_files` | `lines(number)`: the lines of the current log file (0), then of each rolled one; nothing for a file that does not exist. The facade holds two `LogFiles`: one for the backend, one for the overlay | `LogFolder` |
 | `FolderOpener` | `folder_opener` | `open` shows a folder to the user; used for the folder of the logs and for the folders of the backups (`backup::explorer`) | `InExplorer` (in `d2r-server` `browser`) |
 
 **`SaveStore::list_with_kinds`** lists a folder with the kind of each entry (`ListedEntry`, `EntryKind`: file, folder, other), in one call. Every store writes its own `list_with_kinds`.
@@ -1525,7 +1525,7 @@ Types of `data_folder`:
 - `check` reads the whole zip before any write, into a `CheckedImport`:
   1. the manifest first;
   2. each path, through `DataFile::parse`;
-  3. each file, by `DataFolder::check`. An `OverlayLog` is left out before this step: it is neither checked nor written.
+  3. each file, by `DataFolder::check`. `check` leaves out an `OverlayLog` before this step. The import neither checks nor writes it.
 - `inspect` compares it with the data folder (`DataImportInspection`, `data_dto`). For the dated collections, it uses the same modes and the same `decide` as `write`, without a choice. For the trophies of each mode, it gives their number and the number the import adds (`ImportedTrophies`).
 - `write` writes its files in the order of the zip. It counts the finds of each collection before and after.
 - The trophies of a mode are merged, not replaced. `write` first reads the trophies in place. It adds the trophies of the zip whose start date is new (`merged_trophies`). It writes the list through `DataFolder::write_trophies`. Trophies in place that cannot be read stop the import before its first write. `merged_counting` gives the merged list and the number added, for `inspect` and `write` alike. The result gives that number per mode (`TrophiesImported`).
@@ -1922,7 +1922,7 @@ The outbound adapters.
   - Before a restore, it copies the file of a mode as it is to `set-aside/`.
   - Its submodule `dated` serves the port `DatedCollectionStore`: the dated collection and the trophies of each mode. The finds are written as in the file of the global collection. Being a submodule, it logs in the category `collection`.
 - **`FsDataFolder`**, for the export of the data ([storage.md](storage.md#export-of-the-data)):
-  - it reads the files an export holds as they are on the disk: `settings.json`, `collection/<mode>.json`, `collection/<mode>-dated.json`, `collection/<mode>-trophies.json`, the `.json` files of `favourites/<mode>/`, the two histories, then the logs of the overlay up to the first missing number. A missing one is skipped;
+  - it reads the files an export holds as they are on the disk: `settings.json`, `collection/<mode>.json`, `collection/<mode>-dated.json`, `collection/<mode>-trophies.json`, the `.json` files of `favourites/<mode>/`, the two histories, then the logs of the overlay. A missing file is skipped. The logs of the overlay stop at the first missing number;
   - it writes the zip in memory, deflated, its `manifest.json` first.
 - **`FsDataFolder`**, for the import of the data ([storage.md](storage.md#import-of-the-data)):
   - it reads the entries of a zip within `IMPORT_BOUNDS`: 10,000 entries, 256 MiB inflated, each entry through a reader bounded by what is left;

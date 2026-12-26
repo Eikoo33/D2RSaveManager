@@ -589,7 +589,7 @@ The information line logged per restore: `<Name> restored from the backup <day> 
 
 **`DataImport`**:
 
-- `check` reads the manifest, the path and the content of each file of the zip, before any write. It leaves out the logs of the overlay (`DataFile::OverlayLog`), without reading them;
+- `check` reads the manifest, the path and the content of each file of the zip, before any write. It leaves out the logs of the overlay (`DataFile::OverlayLog`). It does not read them;
 - `inspect` compares them with the data folder;
 - `write` writes them in the order of the zip, and counts the finds of each collection before and after.
 
