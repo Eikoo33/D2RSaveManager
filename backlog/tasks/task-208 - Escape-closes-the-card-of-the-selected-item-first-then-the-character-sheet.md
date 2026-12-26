@@ -1,9 +1,10 @@
 ---
 id: TASK-208
 title: Escape closes the card of the selected item first, then the character sheet
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-26T18:52:13Z'
+updated_date: '2026-12-26T19:30:01Z'
 labels:
   - frontend
   - docs
@@ -35,3 +36,17 @@ The user asked on 2026-12-26 for two behaviours of the Escape key. In the Items 
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Decisions of 2026-12-26 (dialog with the user)
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-26 | The rule holds in every sub-tab of a character sheet, floating item cards included | user |
+| 2026-12-26 | One press on Escape closes everything that is open in the sheet: every item card, pinned ones included, and the detail of a value. A second press closes the sheet | user |
+| 2026-12-26 | The sheet of a shared stash and the sheet of a backup follow the same rule | user |
+| 2026-12-26 | Closing the card of an item with Escape also clears its selection | user |
+| 2026-12-26 | Branch feature/escape-closes-card, from main after the merge of TASK-203 | orchestrator |
+<!-- SECTION:NOTES:END -->

@@ -3,9 +3,10 @@ id: TASK-207
 title: >-
   Transfer tab: the item card closes 2 seconds after the item or its card loses
   the focus
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-26T18:49:41Z'
+updated_date: '2026-12-26T19:30:00Z'
 labels:
   - frontend
   - docs
@@ -36,3 +37,18 @@ In the Transfer tab, the card of an item stays open after the user leaves the it
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Decisions of 2026-12-26 (dialog with the user)
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-26 | Losing the focus means: the pointer is neither on the item nor on its card | user |
+| 2026-12-26 | Coming back on the item or on its card within the 2 seconds cancels the closing. The count starts again at the next leave | user |
+| 2026-12-26 | The rule holds for the sub-tabs Move and Favourites and for the buffer | user |
+| 2026-12-26 | A pinned card stays open | user |
+| 2026-12-26 | The item stays selected after its card closes. A click on it opens the card again | user |
+| 2026-12-26 | Branch feature/transfer-card-autoclose, from main after the merge of TASK-203 | orchestrator |
+<!-- SECTION:NOTES:END -->
