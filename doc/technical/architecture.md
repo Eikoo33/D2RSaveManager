@@ -342,7 +342,7 @@ frontend/src/
   floatingCards.ts  useFloatingCards(): the floating cards of a page. It handles the pin, the fold, the limit
                     (setting maxFloatingCards), the front card and the focus. The cross, Escape or a click outside
                     closes a card. The cards stay after a new read. A card that grows goes up. A card follows an item
-                    that its page moves.
+                    that its page moves. On a page that never scrolls as a whole, the card stays in the window.
                     Used by sheetCards.ts, by CollectionWall and by hoverCards.ts
   sheetCards.ts     useSheetCards(): the item cards of a sheet and its chosen item. The tabs of the sheet share them.
                     The cards float over the tabs that draw the items. They are docked on the Items tab.
@@ -2788,7 +2788,7 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Overlay | `OverlayPanel` | the search of the overlay: field, quick filters, lines "do I own it?", rows, recent searches, commands, messages, time of the data |
 | Overlay | `OverlayResult` | row of a result of the overlay |
 | Overlay | `OverlayAnswer` | line "do I own it?" of an entry of the catalogue: the number of its copies, then "already found" or "never found" for the Collection. Nothing about the Collection when the entry has no state |
-| Overlay | `OverlayEntry` | picture, name and base of an entry of the catalogue. OverlayAnswer uses it. OverlayPanel uses it for the dimmed row of an entry never found and without a copy |
+| Overlay | `OverlayEntry` | picture, name and base of an entry of the catalogue, in the line of OverlayAnswer |
 | Overlay | `OverlaySettings` | the settings of the overlay: its opacity, its place, its shortcut, its start with the game |
 | Overlay | `OverlayShortcut` | the shortcut in the settings of the overlay, captured from the keys pressed |
 | Overlay | `OverlayCard` | the card of an item in the overlay: its description (`ItemTooltip`), its buttons, its tabs, then its copies, its rolls or the pieces of its set. `CardTools` draws its pin and its ✕ |

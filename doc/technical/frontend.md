@@ -3203,7 +3203,7 @@ It emits no event.
 
 | Block | Content | Absent when |
 |---|---|---|
-| 1. description (`div.card-block.description`) | a top band (`div.where`), then `ItemTooltip`. The description is never cut and never scrolls, except beside a list (see [Card beside a list](#card-beside-a-list-card-beside)) | never |
+| 1. description (`div.card-block.description`) | a top band (`div.where`), then `ItemTooltip`. The description is never cut and never scrolls, except in two cases: [beside a list](#card-beside-a-list-card-beside) and [in the Transfer tab](#card-kept-inside-its-page-in-view) | never |
 | 2. favourite lists | `ItemFavouriteLists`: the lists that hold the item | `readOnly`, or the item is in no list |
 | 3. tab bar | `CardTabs`, in a `div.card-block.card-tabs` | there are fewer than two tabs |
 | 4. open tab | the panel of the open tab, see [Tabs of the item card](#tabs-of-the-item-card) | there is no tab |
@@ -3339,6 +3339,26 @@ When the blocks are higher than the room, they shrink in this order:
 3. then the whole column scrolls.
 
 The favourite lists keep their height.
+
+#### Card kept inside its page (`.in-view`)
+
+`MoveView` and `FavouritesView` never scroll as a whole. They give the class `in-view` to their floating cards. The rules of this class are in `style.css`.
+
+- The root of each view is a size container (`container-type: size`). The `max-height` of the card is `100cqh`. This is the height of the container without its padding. No script computes it. The zoom of the page does not change it.
+- When the blocks are higher than this height, they shrink in this order. Each block has two lowest heights. The smaller one applies:
+
+  | Order | Block | Lowest height in px | Lowest height in % of the container |
+  |---|---|---|---|
+  | 1 | the rolls | 93 px: the band and one roll | 25 % |
+  | 2 | the description | 160 px | 40 % |
+  | 3 | the favourite lists | 78 px: the band and one line of lists | 20 % |
+
+- The description of a folded card has no lowest height.
+- The three percentages leave room for the gaps. So the card fits in a very low window too.
+- Each block scrolls under its band. The element that scrolls is `.tooltip` in the description, and `ul` in the other blocks.
+- The band of the description (`.where`) stays in view, with the owner, the grip and the buttons.
+- The name of the item is in `ItemTooltip`. So it scrolls with the description.
+- `useHoverCards` keeps the card inside the window, with the option `still` (see [Several floating cards](#several-floating-cards-usefloatingcards)).
 
 ### Rolls of an item (`RollsList`)
 
@@ -3540,6 +3560,7 @@ The cards of each page:
 | `opener` | the element that opens the card of an item, found by its id | the `.tile` whose `data-item-id` is the id (`ItemGrid`, `EquipmentDoll`) | the `button.tile` whose `data-key` is the key of the entry | the element of `openers` whose `data-item-id` is the id |
 | `anchor` | the element beside which the card opens | the `.grid` around the tile. Without a tile, the whole layout. Without a layout, the panel of the tab | the tile | the closest element that matches `anchor`. Without any, `root` |
 | `keep` | the selector of what can be clicked without closing the cards | `.tile, .link, .subtabs` | the found tiles and the names of the last finds | `keep` of the view |
+| `still` | optional: the page never scrolls as a whole. `follow` then keeps the cards in the window | left out | left out | `true` |
 
 The values of `MoveView` and `FavouritesView` are in [Cards of the hovered items](#cards-of-the-hovered-items-usehovercards).
 
@@ -3607,9 +3628,11 @@ While the card is not folded, `bind` gives `folded` as `undefined`. The card of 
 | across | the side of the anchor that has room, as at the opening |
 | down | the card moves as much as its anchor, even out of view. It never passes the top of the page |
 
+On a `still` page, `raisedPlace` then puts the card back in the window.
+
 A card keeps its place in two cases:
 
-- the page does not draw its opener;
+- the page does not draw its opener. On a `still` page, the card goes up all the same when it passes the bottom of the window;
 - the page is out of the document (another tab).
 
 **A card closes:**
@@ -3939,6 +3962,7 @@ Seven of these windows are side windows:
 | `.item-line` | the line under a row of a list of items: 1 px, `--border`. It is on the results and the group banners of the Items tab (`ItemResultRow`, `ItemsView`) and on the rows of a sheet (`SheetItems`). Its rule starts with `#app`: it wins over the transparent border of a row of a sheet |
 | `.help-line` | the help sentence of a tab of the character sheet: 12.5 px, `--muted`, no margin |
 | `.card-beside` | a list with the docked card of an item at its right (see [Card beside a list](#card-beside-a-list-card-beside)) |
+| `.in-view` | a floating card never higher than its page (see [Card kept inside its page](#card-kept-inside-its-page-in-view)) |
 | `.floats` | the look of what floats over the page: an open list, a menu, a floating collection entry, a toast. The blocks of a floating item card (`.card-column.floating > .card-block`) share the same rule. `textures.css` puts the floating item card and the floating collection entry on very dark stone |
 | `.grip` | the top band by which a floating card is moved: the move cursor and a mark of six dots |
 | `.tile-grid` | a grid of item tiles: the buffer, the favourites panel. Its rule for the size of the image also covers the rows of `FavouriteEntries` |
@@ -4631,7 +4655,7 @@ The text of the field decides which list the panel shows. `mode` of `OverlayPane
 | both failed | the message of `api.items` only |
 | only the status gets no answer (`store.offline`) | the text `offline`, above the rows |
 
-The computed `failure` chooses the message, in the order `error`, `catalogueError`, `offline`. The message of a failed request stays until a search succeeds, or until the text becomes blank or a command.
+The computed `failure` chooses the message, in the order `error`, `catalogueError`, `offline`. So the search shows one red message at a time. The lines of the [commands](#commands-of-the-overlay) are apart, in `.report`. They can be red at the same time. The message of a failed request stays until a search succeeds, or until the text becomes blank or a command.
 
 **The keyboard.** The field always keeps the keyboard.
 
@@ -4666,13 +4690,12 @@ flowchart TD
     E --> F
     F --> G["5 lines OverlayAnswer at most, then the number left"]
     F --> H["the results, OverlayResult"]
-    F --> I["a dimmed row OverlayEntry for each entry never found and without a copy"]
 ```
 
 - `CATALOGUE_KINDS` gives the kinds that each quick filter keeps. "Magic and rare" and "Bases" keep none, so the route is not asked.
 - `namesSomething` refuses a text made only of exclusions, so the route is not asked. Such a text names nearly the whole catalogue. A group of alternatives with an exclusion, such as `jah|-zod`, counts as an exclusion too.
 - Both answers show together. So the results do not move under the mouse.
-- When one request fails, the answer of the other one shows. `catalogueError` holds the message of `api.catalogue`. The panel shows one message only. The message of the results comes first.
+- When one request fails, the answer of the other one shows. `catalogueError` holds the message of `api.catalogue`. `failure` keeps one message only. The message of the results comes first.
 
 | Part | What it shows |
 |---|---|
@@ -4689,7 +4712,7 @@ flowchart TD
   | a rune | the row whose item has the code of the entry. A rune has a row like any other item |
 
 - A click on a line opens the card of this row. Without a row, the line has no class `opens` and does nothing.
-- `neverFound` keeps the entries whose `state` is `missing` and whose `copyCount` is 0. Each one has a dimmed row. A rune made in the cube can be `missing` and have copies. It then has no dimmed row. The row is an option with `aria-disabled`. The arrows skip it.
+- An entry without a copy has its line only. The results hold the items of the saves only.
 - The lines are a list of their own, outside the `listbox`. The scroller `.results` holds both lists. It goes back to its top when the text changes.
 
 ### Recent searches of the overlay

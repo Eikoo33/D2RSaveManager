@@ -433,7 +433,7 @@ describe('card of an item, a column of blocks', () => {
     expect(rule('ItemCardColumn', '.where.closable')).toContain('position: relative;')
   })
 
-  it('never cuts nor scrolls the description, unless the column is as high as a list (.card-beside)', () => {
+  it('never cuts nor scrolls the description, unless the page limits its height (.card-beside, .in-view)', () => {
     expect(rule('ItemCardColumn', '.description')).toContain('flex: none;')
     expect(source('ItemCardColumn') + source('ItemTooltip')).not.toContain('overflow')
   })
@@ -504,6 +504,23 @@ describe('card of an item docked beside a list', () => {
   it('leaves the width of the card to the shared rules in the Items tab', () => {
     expect(rule('ItemsView', '.layout')).toContain('grid-template-columns: 264px minmax(0, 1fr);')
     expect(sources.ItemsView).not.toContain('@media')
+  })
+})
+
+describe('floating card kept inside a page that never scrolls as a whole', () => {
+  /** body of a rule of style.css; its selector is at the start of a line */
+  const card = (selector: string) => css.split(`\n.card-column.in-view > ${selector} {`)[1]?.split('}')[0] ?? ''
+
+  it('takes the height of the rolls first, then of the description, then of the favourite lists', () => {
+    expect(card('.card-block')).toMatch(/flex: 0 1000000 auto;\s*min-height: min\(93px, 25cqh\);/)
+    expect(card('.description')).toMatch(/flex-shrink: 1000;\s*min-height: 0;/)
+    expect(card('.description:not(:has(> .folded))')).toContain('min-height: min(160px, 40cqh);')
+    expect(card('.item-favourite-lists')).toMatch(/flex-shrink: 1;\s*min-height: min\(78px, 20cqh\);/)
+  })
+
+  it('scrolls each part under its band, which stays in view with the owner and the buttons', () => {
+    expect(card('.card-block > :is(.tooltip, ul)')).toMatch(/min-height: 0;\s*overflow-y: auto;/)
+    expect(card('.card-block > :is(.where, .card-band)')).toContain('flex: none;')
   })
 })
 

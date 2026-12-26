@@ -1609,6 +1609,26 @@ describe('Transfer tab: several floating cards', () => {
       expect(resize.isObserved(windows)).toBe(false)
     })
 
+    it('keeps the card in the window when the window gets lower', async () => {
+      const w = await page()
+      await hoverTile(w, 'Amulet')
+      expect(places(w)).toEqual([['690px', '600px']])
+      vi.stubGlobal('innerHeight', 800)
+      resize.resized(w.get('.transfer').element)
+      await flushPromises()
+      expect(places(w)).toEqual([['690px', '500px']])
+    })
+
+    it('keeps in the window the card of an item whose stash tab is closed when the window gets lower', async () => {
+      const w = await page()
+      await hoverTile(w, 'Amulet')
+      await panels(w)[1].findAll('[role="tab"]')[2]!.trigger('click')
+      vi.stubGlobal('innerHeight', 800)
+      resize.resized(w.get('.transfer').element)
+      await flushPromises()
+      expect(places(w)).toEqual([['690px', '500px']])
+    })
+
     it('leaves where it is a card moved by the user', async () => {
       const w = await page()
       await hoverTile(w, 'Shako')

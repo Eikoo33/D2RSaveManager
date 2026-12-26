@@ -921,11 +921,10 @@ The interface is a web application, served on the user's machine by the backend,
     |---|---|
     | the sockets give the same property | the total, with the socketed items |
     | a runeword in a superior base | the total, with the bonus of the base |
-    | the life of the runeword Fortitude, which grows with the level | the life at the level of the character |
 
     - No reference save shows a runeword in a superior base. This case is still to check ([Value of the item and line of its card](business-rules.md#value-of-the-item-and-line-of-its-card)).
-    - The roll of Fortitude is in eighths of a point of life per level. Example: at level 90, a roll of 8 in the range 8–12 gives the text "+90 to Life".
 
+  - **Value per level**: some values grow with the level of the character. The roll of such a value does not show. The game keeps this roll in a unit of its own. Only the runeword Fortitude has such a roll, on its life. The description still shows the line of this life. Example: "+90 to Life (Based on Character Level)".
   - **Sockets**: when their number is a roll, they have their own line, "Sockets" / "Châsses".
   - **Cases without a bar**:
 
@@ -935,9 +934,9 @@ The interface is a web application, served on the user's machine by the backend,
     | the item does not have the property | "missing" / "absent" and the range. The text of the property gives its lowest value | "The item does not have this property." / "L’objet n’a pas cette propriété." |
 
   - **Unidentified item**: its rolls show, like its properties.
-  - **Tall card**: a floating card with many rolls can pass the bottom of the window. The card is never cut. The user scrolls to see its end:
-    - on the sheet of a character or of a shared stash, the sheet scrolls;
-    - in the Transfer tab, the whole page scrolls.
+  - **Tall card**: many rolls can make a floating card taller than the window. The user scrolls to see its end:
+    - on the sheet of a character or of a shared stash, the card keeps its height and the sheet scrolls;
+    - in the Transfer tab, the card stays inside the window and scrolls inside itself. The rolls give their height first, then the description, then the favourite lists. The owner, the place, the size and the buttons of the card always stay in view.
   - **Language**: the lines are in the item language. The title and the number of rolls are in the interface language.
   - **Not covered**: there is no score of the item. The rolls of a unique jewel in a socket do not show on the card of its item. A value per character level does not show as a roll. Example: the life of the runeword Fortitude.
 
@@ -1738,7 +1737,7 @@ Moving items between saves, and inside one save.
     1. the two sub-tabs;
     2. a help line: "Drag an item onto a cell or a slot to move it; click an item to pick it for “Move to…”." / "Glissez un objet sur une case ou un emplacement pour le déplacer ; cliquez sur un objet pour le choisir pour « Déplacer vers… ».";
     3. the pick bar ([EF-DEP-02](#ef-dep-02)).
-  - **Windows**: they fill the height of the screen. Each one scrolls its own content. The page only scrolls when an item card passes the bottom of the window ([EF-OBJ-07](#ef-obj-07)).
+  - **Windows**: they fill the height of the screen. Each one scrolls its own content. The sub-tab never scrolls as a whole. A tall item card scrolls inside itself ([EF-OBJ-07](#ef-obj-07)).
 
     | Place | Window |
     |---|---|
@@ -1808,10 +1807,10 @@ Moving items between saves, and inside one save.
     - **Content**: the band, the description, the favourite lists that hold the item, then its rolls ([EF-OBJ-07](#ef-obj-07)). The card shows no copies.
     - **Band**: it gives the owner of the item, its place and its size in the inventory ("Inventory size: 2 × 3 cells" / "Taille dans l'inventaire : 2 × 3 cases"). For an archived owner, it also gives the archive folder. The name of the owner is a link.
     - **Place at the opening**: the card opens beside the grid or the doll of the item. For an item of the buffer or of the Favourites panel, it opens beside its tile.
-    - **Grid that moves**: the grid or the tile moves when the window changes its size, when a message comes above the grids, or when the buffer changes. The card stays beside it. A card moved by the user keeps its place. A scroll does not move the cards.
-    - **Tab of a shared stash**: when the tab of the item closes, its card stays where it is. When the tab opens again, the card is beside its grid.
+    - **Grid that moves**: the grid or the tile moves when the window changes its size, when a message comes above the grids, or when the buffer changes. The card stays beside it, inside the window. A card moved by the user keeps its place. A scroll does not move the cards.
+    - **Tab of a shared stash**: when the tab of the item closes, its card stays where it is. The card goes up only when the window becomes too low for it. When the tab opens again, the card is beside its grid.
     - **Highlight**: the item of one card is marked in gold, wherever the sub-tab draws it. This card is the one focused or opened last.
-    - **Like the cards of a character sheet** ([EF-PERS-12](#ef-pers-12)): the move by the band, the pin, the fold, the limit of the number of cards, ✕, Escape and the click outside work the same way. A card that grows stays inside the window. Each tab counts its own cards.
+    - **Like the cards of a character sheet** ([EF-PERS-12](#ef-pers-12)): the move by the band, the pin, the fold, the limit of the number of cards, ✕, Escape and the click outside work the same way. A card that grows stays inside the window. A tall card scrolls inside itself ([EF-OBJ-07](#ef-obj-07)). Each tab counts its own cards.
 
     What a hover does. The first case that applies wins:
 
@@ -2366,7 +2365,7 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
 
   The last one chosen is remembered. Moving from one to the other keeps the owners chosen in Move and its open cards. The sub-tab bar is at the left of the strip. Both sub-tabs take the full width of the application.
 
-- <a id="ef-fav-02"></a>**EF-FAV-02** The Favourites sub-tab has three windows, side by side. They fill the height of the screen. Each one scrolls its own content. The page only scrolls when an item card passes the bottom of the window ([EF-OBJ-07](#ef-obj-07)).
+- <a id="ef-fav-02"></a>**EF-FAV-02** The Favourites sub-tab has three windows, side by side. They fill the height of the screen. Each one scrolls its own content. The sub-tab never scrolls as a whole. A tall item card scrolls inside itself ([EF-OBJ-07](#ef-obj-07)).
 
   | Place | Window |
   |---|---|
@@ -3622,12 +3621,12 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     | the backend does not answer | "Backend unreachable: is it running?" / "Backend injoignable : est-il démarré ?", in red |
     | the backend refuses the search | its message, in red |
 
-    - A message in red takes the place of the other messages of this table. Only one message in red shows at a time.
+    - A message in red takes the place of the other messages of this table. The search shows only one message in red at a time. The result of a command has its own lines, above this message. A failed command writes its reason in these lines, in red too ([EF-OVL-07](#ef-ovl-07)).
     - The search asks for two things: the items, and the entries of the Collection that the text names ([EF-OVL-08](#ef-ovl-08)). Each one can fail alone:
 
       | What fails | Message in red | What stays under it |
       |---|---|---|
-      | the search of the items | its reason | the lines "Do I own it?" and the dimmed rows. The results leave |
+      | the search of the items | its reason | the lines "Do I own it?". The results leave |
       | the reading of the entries | its reason | the results |
       | both | the reason of the search of the items | nothing |
       | the backend stops answering after a search | "Backend unreachable: is it running?" / "Backend injoignable : est-il démarré ?" | everything, until the next search |
@@ -3795,7 +3794,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 
     The state comes from the global Collection of the game mode. The line gives no state when this Collection is not started or cannot be read.
   - **Number of lines**: 5 at most. When more entries match, a last line says "and 7 more" / "et 7 autres".
-  - **Entry never found, without a copy**: it also has a dimmed row after the results. The row says "Not owned" / "Non possédé". Every such entry has its row, even beyond the 5 lines. The user cannot choose this row. A rune made in the cube can have copies while the Collection never found it. Such a rune has no dimmed row.
+  - **Entry without a copy**: its line is its only answer. The results hold the items of the saves only.
   - **Click on a line**: the card of the item opens, like a click on its result. A runeword made on several kinds of base has several results. The click then opens the first one. A line without a result opens nothing.
   - **Keyboard**: the arrows go through the results only.
   - **Quick filter**: "Unique", "Set" and "Runeword" keep the entries of their kind. "Magic and rare" and "Bases" show no line.

@@ -19,7 +19,6 @@ import { sendToShell } from '../overlayShell'
 import { store } from '../store'
 import OverlayAnswer from './OverlayAnswer.vue'
 import OverlayButton from './OverlayButton.vue'
-import OverlayEntry from './OverlayEntry.vue'
 import OverlayResult from './OverlayResult.vue'
 import OverlaySurface from './OverlaySurface.vue'
 
@@ -88,8 +87,6 @@ const rows = computed(() => search.results?.entries ?? [])
 const MAX_ANSWERS = 5
 const answers = computed(() => search.catalogue.slice(0, MAX_ANSWERS))
 const moreAnswers = computed(() => search.catalogue.length - answers.value.length)
-/** entries that the player never had: the search of items cannot find them, a dimmed row tells it after the results */
-const neverFound = computed(() => search.catalogue.filter((e) => e.state === 'missing' && !e.copyCount))
 /** key of the row of an entry: a runeword has one per family of bases, a rune is an item like any other */
 const rowOf = ({ key, kind, code }: CatalogueMatch) =>
   rows.value.find(
@@ -144,10 +141,7 @@ const shown = computed<{ title: string; lines: Line[]; chosen: string | null | u
     case 'results':
       return {
         title: t('tab.items'),
-        lines: [
-          ...rows.value.map(({ key }) => ({ id: key, run: () => openCard(key) })),
-          ...neverFound.value.map(({ key }) => ({ id: key })),
-        ],
+        lines: rows.value.map(({ key }) => ({ id: key, run: () => openCard(key) })),
         chosen: search.selected,
       }
   }
@@ -314,18 +308,6 @@ usePostedHeight(computed(() => surface.value!.$el as HTMLElement))
             :selected="i === chosenIndex"
             @click="openCard(g.key)"
           />
-          <OverlayEntry
-            v-for="(entry, i) in neverFound"
-            :id="`overlay-line-${rows.length + i}`"
-            :key="entry.key"
-            class="option"
-            role="option"
-            aria-disabled="true"
-            :entry="entry"
-            missing
-          >
-            <span class="none">{{ t('set.none') }}</span>
-          </OverlayEntry>
         </template>
         <template v-else-if="mode === 'commands'">
           <li

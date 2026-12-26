@@ -4,14 +4,14 @@ import { entryTone } from '../collectionWall'
 import CollectionPicture from './CollectionPicture.vue'
 
 /**
- * Row of an entry of the catalogue in the panel of the overlay: its picture (the runes of a runeword), its name and its
- * base. The slot says whether the player has it. With `missing`, dimmed: there is nothing to open.
+ * Entry of the catalogue in a line of the panel of the overlay: its picture (the runes of a runeword), its name and its
+ * base. The slot says whether the player has it.
  */
-defineProps<{ entry: CatalogueMatch; missing?: boolean }>()
+defineProps<{ entry: CatalogueMatch }>()
 </script>
 
 <template>
-  <li class="entry" :class="{ missing }">
+  <li class="entry">
     <CollectionPicture :entry="entry" />
     <span class="cell">
       <span class="item-name line" :class="entryTone(entry.key)">{{ entry.name }}</span>
@@ -48,17 +48,6 @@ defineProps<{ entry: CatalogueMatch; missing?: boolean }>()
 }
 .base {
   font-size: 13px;
-  color: var(--muted);
-}
-/* like a missing entry of the Collection: grey and faded picture, name in the secondary colour */
-.missing {
-  color: var(--muted);
-}
-.missing .pic {
-  filter: grayscale(1);
-  opacity: 0.4;
-}
-.missing .item-name {
   color: var(--muted);
 }
 </style>

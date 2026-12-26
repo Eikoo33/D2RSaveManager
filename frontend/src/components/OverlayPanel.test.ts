@@ -393,45 +393,25 @@ describe('entries of the catalogue above the results', () => {
     expect(w.get('.results').element.scrollTop).toBe(0)
   })
 
-  describe('never found', () => {
-    const dimmed = (w: VueWrapper) => w.findAll('[role="option"].missing')
+  it('leave the results to the items of the saves: an entry never found has its line only', async () => {
+    vi.mocked(api.items).mockResolvedValue(page([CREST]))
+    vi.mocked(api.catalogue).mockResolvedValue([HARLEQUIN, JALAL])
+    const w = await open()
+    await type(w, 'a')
+    expect(answers(w).map((a) => a.get('.item-name').text())).toEqual(['Harlequin Crest', "Jalal's Mane"])
+    expect(rows(w).map((r) => r.get('.item-name').text())).toEqual(['Harlequin Crest'])
+  })
 
-    it('have a dimmed row too, after the results, that nothing chooses', async () => {
-      vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {})
-      const posted = nativeShell()
-      vi.mocked(api.items).mockResolvedValue(page([CREST]))
-      vi.mocked(api.catalogue).mockResolvedValue([
-        HARLEQUIN,
-        JALAL,
-        entry('unique:418', "Gheed's Wager", { state: 'notOwned', copyCount: 0 }),
-        entry('unique:2', 'Unknown', { state: null, copyCount: 0 }),
-        entry('rune:r31', 'Jah Rune', { kind: 'rune', state: 'missing', copyCount: 1 }),
-      ])
-      const w = await open()
-      await type(w, 'a')
-      expect(rows(w).map((r) => r.get('.item-name').text())).toEqual(['Harlequin Crest', "Jalal's Mane"])
-      expect(dimmed(w).map((r) => r.findAll('.base, .none').map((e) => e.text()))).toEqual([
-        ['Totemic Mask', 'Not owned'],
-      ])
-      expect(dimmed(w)[0].attributes('aria-disabled')).toBe('true')
-      await dimmed(w)[0].trigger('click')
-      expect(posted).toEqual([])
-      await press(w, 'ArrowDown')
-      await press(w, 'ArrowDown')
-      expect(chosen(w)).toEqual(['Harlequin Crest'])
-    })
-
-    it('take the place of "No item matches", but not of the message of a mode without a save', async () => {
-      vi.mocked(api.items).mockResolvedValue(page([]))
-      vi.mocked(api.catalogue).mockResolvedValue([JALAL])
-      const w = await open()
-      await type(w, 'jalal')
-      expect(w.find('.empty').exists()).toBe(false)
-      expect(dimmed(w)).toHaveLength(1)
-      store.status = { ...store.status!, gameModes: [] }
-      await flushPromises()
-      expect(w.get('.empty').text()).toBe('No save in Reign of the Warlock, Softcore.')
-    })
+  it('take the place of "No item matches", but not of the message of a mode without a save', async () => {
+    vi.mocked(api.items).mockResolvedValue(page([]))
+    vi.mocked(api.catalogue).mockResolvedValue([JALAL])
+    const w = await open()
+    await type(w, 'jalal')
+    expect(w.find('.empty').exists()).toBe(false)
+    expect(answers(w)).toHaveLength(1)
+    store.status = { ...store.status!, gameModes: [] }
+    await flushPromises()
+    expect(w.get('.empty').text()).toBe('No save in Reign of the Warlock, Softcore.')
   })
 })
 

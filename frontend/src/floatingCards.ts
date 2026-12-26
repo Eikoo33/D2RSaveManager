@@ -47,6 +47,8 @@ export interface CardsPage {
   anchor: (opener: HTMLElement | null | undefined) => Element
   /** selector of what can be clicked outside the cards without closing them: what opens a card, at least */
   keep: string
+  /** the page does not scroll: a card that follows its anchor stays in the window */
+  still?: boolean
 }
 
 /** gap between a card and its anchor, in px */
@@ -146,18 +148,22 @@ export function useFloatingCards<T extends { id: string }>(page: CardsPage) {
 
   /**
    * The page has moved what opens the cards (window resized, rows hidden): each card follows its anchor. It keeps its
-   * height beside it, even out of view, and takes the side that has room. A card that has been moved stays, like the one
-   * whose opener is not drawn. A page out of the document (another tab) has no place to give.
+   * height beside it, even out of view, and takes the side that has room; on a `still` page, it goes up to stay in the
+   * window. A card that has been moved stays, like the one whose opener is not drawn. A page out of the document
+   * (another tab) has no place to give.
    */
   function follow() {
     if (!page.origin().isConnected) return
     for (const [card, el] of drawn) {
+      if (card.offset.value) continue
       const opener = page.opener(card.item.id)
-      if (!opener || card.offset.value) continue
-      const measures = measureFloating(el, page.anchor(opener), page.origin(), page.bar?.())
-      const top = parseFloat(card.place.top) + measures.anchor.top - card.anchorTop
-      card.place = { left: floatingPlace({ ...measures, gap: GAP }).left, top: `${Math.max(0, top)}px` }
-      card.anchorTop = measures.anchor.top
+      if (opener) {
+        const measures = measureFloating(el, page.anchor(opener), page.origin(), page.bar?.())
+        const top = parseFloat(card.place.top) + measures.anchor.top - card.anchorTop
+        card.place = { left: floatingPlace({ ...measures, gap: GAP }).left, top: `${Math.max(0, top)}px` }
+        card.anchorTop = measures.anchor.top
+      }
+      if (page.still) card.place = raisedPlace(card.place, measureFloating(el, el, page.origin(), page.bar?.()))
     }
   }
 

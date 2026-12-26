@@ -941,7 +941,6 @@ The message is centred, and the card shrinks to it. The head then shows the titl
 - When there are more than 5 entries, "and 7 more" / "et 7 autres" ends the list. It is on the right, in `--muted`.
 - The lines have the veil of the fields behind them. A `--gold-deep` line separates them from the results.
 - A line that opens a card has the light gold veil under the pointer. The other lines have the default cursor.
-- An entry never found and without a copy has a row after the results. Its picture is grey and faded, like a missing entry on the collection wall. Its texts are in `--muted`. "Not owned" / "Non possédé" is on the right.
 
 **Recent searches and commands.** Each list has a gold title in the display font (`.section-title`). A small `--muted` line under the recent searches says how to list the commands.
 
@@ -1488,7 +1487,7 @@ The recurring blocks are described in section 7.9.
 The page is a column of the window height: header, banner (when needed), content. Its height is `--screen-height`, the height of the window in the unit of the zoomed page (section 3).
 
 - The content takes the rest of the height (`flex: 1`, `min-height: 0`).
-- Each tab scrolls inside itself. The page only scrolls in the Transfer tab, when a floating card passes the bottom of the window ([`RollsList`](#rollslist)).
+- Each tab scrolls inside itself. The page never scrolls.
 
 #### No content out of reach
 
@@ -2516,7 +2515,7 @@ The pager is one line under the list, below a 1 px `--border` line (gap 14, padd
 
 #### Move sub-tab
 
-The windows fill the height under the strip (`.move-view`). The gap between them is `--window-gap`. The page only scrolls when a floating card passes the bottom of the window ([`RollsList`](#rollslist)).
+The windows fill the height under the strip (`.move-view`). The gap between them is `--window-gap`. The sub-tab never scrolls as a whole. A tall floating card scrolls inside itself ([`ItemCardColumn`](#itemcardcolumn)).
 
 Top → bottom:
 
@@ -2773,7 +2772,7 @@ Hovering a found tile opens the floating card of its first copy. A click does no
 
 #### Favourites sub-tab
 
-*(favourite lists, TASK-26)* Three windows side by side (section 3) fill the height under the strip. The gap between them is `--window-gap`. The content of each window scrolls. The page only scrolls when a floating card passes the bottom of the window ([`RollsList`](#rollslist)).
+*(favourite lists, TASK-26)* Three windows side by side (section 3) fill the height under the strip. The gap between them is `--window-gap`. The content of each window scrolls. The sub-tab never scrolls as a whole. A tall floating card scrolls inside itself ([`ItemCardColumn`](#itemcardcolumn)).
 
 | Window | Width | At 1300 px or less |
 |---|---|---|
@@ -2948,7 +2947,16 @@ The card of an item, wherever the application shows one. It is a column of block
 - A single tab has no bar. Its block then stands alone, at the usual gap under the one before.
 - The content keeps its title band under the tabs. The band gives the name and the count.
 
-The description is never cut and has no scroll bar of its own. The exception is a card beside a list: in the Items tab (section 7.5) and in the Items tab of the character sheet.
+The description is never cut and has no scroll bar of its own, except on two kinds of card:
+
+- a card beside a list, in the Items tab (section 7.5) and in the Items tab of the character sheet;
+- a floating card of the Transfer tab, when it is higher than the sub-tab.
+
+**The tall card of the Transfer tab.** The card stays inside the window. Its blocks shrink. Each one scrolls inside its frame, with the thin gold scroll bar.
+
+- The rolls shrink first, down to their band and one roll. The description shrinks next, then the favourite lists.
+- The bands never scroll. So the owner, the place, the size, the grip and the buttons of the card stay in view.
+- The name of the item scrolls with the description.
 
 **The band of the description** tells where the item is: `--panel` background, a `--border` line under it, 13.5 px, padding 9 × 14 × 8. Its lines:
 
@@ -3046,7 +3054,7 @@ The bars of all the lines end at the same place.
 
 - Neither case is an error. So neither is red.
 - The colour of the bar does not judge the value. There is no score of the item.
-- Many rolls make a floating card taller than the window. The card keeps its height. On the sheet of a character or of a stash, the sheet scrolls. In the Transfer tab, the page scrolls.
+- Many rolls can make a floating card taller than the window. On the sheet of a character or of a stash, the card keeps its height and the sheet scrolls. In the Transfer tab, the card scrolls inside itself ([`ItemCardColumn`](#itemcardcolumn)).
 
 #### `SetPanel` / `UniquePanel` / `RunewordPanel`
 
@@ -3060,7 +3068,7 @@ The tabs "Set" and "Copies" of the card of an item.
 **`SetPanel`** (the members of a set): one block per member, separated by a `--border` line.
 
 - 26 px icon, name (13.5 px, semi-bold, set green), base (12 px, faint);
-- then its owners, or "none" (faint, italic);
+- then its owners, or "Not owned" / "Non possédé" (faint, italic);
 - the member whose card is shown has a 3 px set green mark on its left, and a faint green background.
 
 **`UniquePanel`** shows the copies of a unique. **`RunewordPanel`** shows the copies of a runeword on a base of the same family. Both share one block, `CopiesPanel`: "only copy" when alone (12 px, faint), then the owners. A piece of a set uses this block too when it has two copies or more. Its name is then in the green of the sets. A single copy of a piece has no block.
@@ -3787,7 +3795,8 @@ The floating card of an item can be moved, so that it never hides what the user 
 
 - a click picks the item. So the hover opens the card, not the click;
 - a card opened by a hover takes the focus only when its tile had it;
-- a resize, a message above the grids, another stash tab or a change of the buffer can move the grid or the tile. The card then stays beside it, unless the user has moved the card;
+- a resize, a message above the grids, another stash tab or a change of the buffer can move the grid or the tile. The card then stays beside it and inside the window, unless the user has moved the card;
+- a card is never taller than the sub-tab. A tall card scrolls inside itself (section 7.9);
 - the card of the item hovered may already be open. It then comes to the front, without the focus;
 - for an item of the buffer or of the favourites panel, the card opens beside its tile;
 - the start of a drag closes the card without a pin. It does not come back;

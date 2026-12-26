@@ -863,6 +863,37 @@ input::placeholder {
     width: 306px;
   }
 }
+/* floating card of a page that never scrolls as a whole (the sub-tabs of Transfer, each a container of its size): never
+   higher than the page */
+.card-column.in-view {
+  max-height: 100cqh;
+}
+/* the rolls give their height first, down to their band and one roll; then the description, then the favourite lists.
+   In a page too low for these heights, a part of the page each: the card always fits */
+.card-column.in-view > .card-block {
+  flex: 0 1000000 auto;
+  min-height: min(93px, 25cqh);
+}
+.card-column.in-view > .description {
+  flex-shrink: 1000;
+  min-height: 0;
+}
+/* a folded card has no such height to keep */
+.card-column.in-view > .description:not(:has(> .folded)) {
+  min-height: min(160px, 40cqh);
+}
+.card-column.in-view > .item-favourite-lists {
+  flex-shrink: 1;
+  min-height: min(78px, 20cqh);
+}
+/* each part scrolls under its band: the owner and the buttons of the card stay in view */
+.card-column.in-view > .card-block > :is(.where, .card-band) {
+  flex: none;
+}
+.card-column.in-view > .card-block > :is(.tooltip, ul) {
+  min-height: 0;
+  overflow-y: auto;
+}
 /* floating card being moved (useDraggableCard) */
 .floats.dragging,
 .card-column.dragging > .card-block {

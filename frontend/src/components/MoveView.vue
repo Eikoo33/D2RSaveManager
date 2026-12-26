@@ -402,7 +402,7 @@ async function putDragged() {
       <ItemCardColumn
         v-for="card in cards"
         :key="card.item.key"
-        class="item-card"
+        class="item-card in-view"
         :item="card.item.item"
         :item-id="card.item.id"
         :place="card.item.place"
@@ -415,11 +415,11 @@ async function putDragged() {
 </template>
 
 <style scoped>
-/* the tab fills the height of the window: the content of each window scrolls. A floating card higher than the room left
-   makes the page scroll */
+/* the tab fills the height of the window: the content of each window scrolls. It never scrolls
+   as a whole: a floating card stays inside it (.in-view of style.css) */
 .move-view {
   position: relative;
-  container: move-view / inline-size;
+  container: move-view / size;
   height: 100%;
   display: flex;
   flex-direction: column;
