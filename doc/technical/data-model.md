@@ -1005,7 +1005,7 @@ TrophyEntry        { startedAt, endedAt, found }
 DatedCollectionStarted { startedAt }
 DatedCollectionDeleted { found, setAside }
 CatalogueMatch     { key, kind, name, baseName, code, category, uniqueId, setItemId, runes: string[], state,
-                     copyCount }
+                     copyCount, socketedCount }
 ```
 
 **`CollectionView`**: the collection of the game mode shown, for the Collection tab (Backlog task TASK-25). Rules in [business-rules.md](../functional/business-rules.md#collection). The same view also shows the dated collection of the mode and its trophies. The parameter `which` of `GET /api/collection` chooses which one (see [api.md](api.md#collection)). It is built from:
@@ -1105,22 +1105,33 @@ An entry has no picture variant (`DescribedItem.graphic`). A ring, an amulet, a 
 | `kind` | string | `unique`, `setItem`, `rune` or `runeword` |
 | `baseName` | string or null | the name of the base, in the item language. Null for a runeword |
 | `state` | string or null | the `state` of `CollectionEntry`, in the global collection of the mode shown. Null when this collection is not started or cannot be read |
-| `copyCount` | integer | the number of copies the last scan lists, see below |
+| `copyCount` | integer | the number of copies the last scan holds, those in a socket included, see below |
+| `socketedCount` | integer | how many of these copies are in a socket of another item |
 
 `copyCount` by kind of entry:
 
 | Entry | Counted |
 |---|---|
-| a unique, a set item | the items of its row in the search results (`unique:<id>`, `set:<id>`) |
-| a runeword | the items of all its rows in the search results. It has one row per category of base |
-| a rune | the runes outside a socket. A stack counts its quantity |
+| a unique, a set item | each item |
+| a runeword | each item, whatever its base |
+| a rune | each rune. A stack counts its quantity |
 
-`copyCount` leaves out a copy in a socket, as the search results do. `state` takes this copy into account. So the two fields can differ:
+The search results (`GET /items`) list no item in a socket. For a unique, a set item or a runeword, they hold `copyCount` − `socketedCount` copies. A runeword has one row per category of base there.
 
-| `state` | `copyCount` | When |
-|---|---|---|
-| `owned` | 0 | the only copies are in sockets: a unique jewel, a rune |
-| `missing` | 1 or more | the collection does not count the copy as a find: a rune made in the Horadric Cube |
+Example: two copies, one of them in a socket, give `copyCount` 2 and `socketedCount` 1.
+
+`state` and `copyCount`:
+
+| `state` | `copyCount` |
+|---|---|
+| `owned` | 1 or more. All the copies can be in sockets: a unique jewel, a rune |
+| `notOwned` | 0 |
+| `missing` | 0, or more when the collection did not record the copy |
+
+The collection does not record a rune in two cases:
+
+- the rune was made in the Horadric Cube;
+- the last scan could not read every save. The rune waits for a scan that reads them all.
 
 **`EntryFind`**:
 

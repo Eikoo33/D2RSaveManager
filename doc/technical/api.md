@@ -1519,12 +1519,14 @@ The golden files record 11 exchanges of the dated collections, between `favourit
 
 No golden file holds a trophy. The reference saves cannot complete a dated collection. The tests of the router check a trophy against the contract.
 
-The golden files record 5 exchanges of the global collection, between `collection-dated-delete` and `logs`:
+The golden files record 5 exchanges of the global collection, just after `collection-dated-delete`:
 
 - the collection taken over by the first scan of the reference saves (558 found of 676);
 - its novelties cleared;
 - the list of its backups (`[]`: the backup of the replay holds none);
 - the restores refused for a missing `day` and for a backup without the collection.
+
+The 9 exchanges of the [search of the catalogue](#search-of-the-catalogue) come next (see `backend/testdata/golden/README.md`).
 
 ### Search of the catalogue
 
@@ -1535,7 +1537,7 @@ The golden files record 5 exchanges of the global collection, between `collectio
   {
     "key": "unique:359", "kind": "unique", "name": "Gheed's Fortune", "baseName": "Grand Charm",
     "code": "cm3", "category": "char", "uniqueId": 359, "setItemId": null, "runes": [],
-    "state": "owned", "copyCount": 5
+    "state": "owned", "copyCount": 5, "socketedCount": 0
   }
 ]
 ```
@@ -1553,8 +1555,10 @@ The parameter `q`:
 - The route searches the name of the entry. It does not search the name of its base.
 - The route searches the catalogue of the kind of game shown. It never finds an item outside this catalogue, even when a save holds it.
 - The route searches and gives the name in the item language ([`itemLanguage`](configuration.md#itemlanguage)).
-- The entries named exactly `q` come first. The others follow in the order of the catalogue.
+- The entries whose whole name is `q` come first. Accents and capitals are ignored. The others follow in the order of the catalogue.
 - The answer holds every match, without page nor limit. The whole catalogue holds 676 entries at most.
-- `copyCount` and `state` have two different sources. One does not follow from the other (see [data-model.md](data-model.md#collection)).
+- `copyCount` counts the copies of the last scan. The copies in a socket are included.
+- `socketedCount` tells how many of these copies are in a socket.
+- `state` needs the last scan and the collection. So an entry never found can have copies (see [data-model.md](data-model.md#collection)).
 - The route records nothing. It is served while D2R runs.
 

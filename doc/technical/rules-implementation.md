@@ -1774,15 +1774,15 @@ The tests:
 
 `CollectionService::search_catalogue(&Snapshot, text) -> Vec<CatalogueMatch>` finds the entries of the catalogue by their name. The function behind it is `search_catalogue` of `d2r-app` `collection/catalogue_search.rs`:
 
-1. `copy_counts` counts the copies of each entry in `Snapshot.items`.
+1. `copies` counts the copies of each entry in `Snapshot.items` (`Copies`). `all` is every copy. `socketed` is those in a socket.
 2. `d2r_core::collection_catalogue::search_names` finds the entries, in the kind of game and in the item language of the snapshot.
 3. Each entry becomes a `CatalogueMatch`. `EntryPicture::of` gives the fields that show its picture, as on the wall.
 
-`copy_counts` takes each record and the items socketed in it (`with_socketed`). `Catalogue::key_of(item, languages.items)` gives the key of each one:
+`copies` takes each record and the items socketed in it (`with_socketed`). `Catalogue::key_of(item, languages.items)` gives the key of each one:
 
 - An item of `Snapshot.items` counts `units(record)`: 1, or the quantity of a stack of the materials tab.
-- An item in a socket counts 0. Its key is in the result all the same.
-- `key_of` gives a runeword one key, whatever its base. The key of its row in the results (`group_key`) adds the category of the base. So the count of a runeword is the sum of its rows.
+- An item in a socket counts 1, in `all` and in `socketed`.
+- `key_of` gives a runeword one key, whatever its base. The key of its row in the results (`group_key`) adds the category of the base. So the copies of a runeword are those of all its rows.
 - `Snapshot.items` leaves out the hidden items. No entry of the catalogue is a hidden item.
 
 The state comes from `EntryState::of(found, held)`. The wall uses the same function.
@@ -1793,7 +1793,7 @@ The state comes from `EntryState::of(found, held)`. The wall uses the same funct
 | `NotStarted`, `Unreadable { .. }` | none |
 
 - `found` is true when the collection has a find of the entry.
-- `held` is true when `copy_counts` has the key of the entry.
+- `held` is true when `copies` has the key of the entry. So the saves are gone through once for the counts and the state.
 
 Tests:
 
@@ -1812,6 +1812,12 @@ The cases of `catalogue_tests.rs`:
 - the three states;
 - a collection not started or unreadable;
 - the reference saves, where the counts are those of the groups of `search_items`.
+
+The comparison with `search_items` has three limits:
+
+- `search_items` lists no item in a socket. Apart from the runes, one entry has such a copy: `unique:424` (Protector's Stone).
+- The test leaves out the runes.
+- Two groups have no entry in the catalogue of Reign of the Warlock: `unique:401` and `unique:402`, two sunder charms of the Expansion.
 
 ### Percentages of the collection
 

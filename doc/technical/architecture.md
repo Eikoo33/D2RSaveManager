@@ -1686,8 +1686,8 @@ The collection of the items found, one per game mode (Backlog task TASK-25). It 
 `search_catalogue` builds the `CatalogueMatch`es (`catalogue_dto`) of a typed name:
 
 - `d2r_core::collection_catalogue::search_names` finds the entries.
-- The number of copies comes from the items of the snapshot.
-- The state comes from the global collection of the mode.
+- The copies come from the items of the snapshot, those in a socket included.
+- The state comes from the global collection of the mode and from these copies. The collection tells whether the entry was found. The copies tell `owned` from `notOwned`.
 - `EntryPicture` (`collection_dto`) holds the fields that show the picture of an entry. `CollectionEntry` and `CatalogueMatch` share it.
 
 The rules are in [Search of the catalogue](rules-implementation.md#search-of-the-catalogue).
