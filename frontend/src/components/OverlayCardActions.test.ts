@@ -27,7 +27,7 @@ const crest = (over: Partial<ItemRecord> = {}) =>
     ...over,
   }) as ItemRecord
 
-const buffered = { reference: '/Eikar.d2s|character|10-34|1|aa', itemId: '1a2b3c4d', name: 'Harlequin Crest' } as BufferedItem
+const buffered = { reference: '/Eikar.d2s|character|10-34|1|aa', itemId: '1a2b3c4d' } as BufferedItem
 const bufferOf = (over: Partial<BufferView> = {}): BufferView => ({ entries: [], removed: [], unverified: [], ...over })
 
 /** list that holds the items of these ids */

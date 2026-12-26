@@ -13,8 +13,8 @@ import OverlaySurface from './OverlaySurface.vue'
 
 /**
  * Card of an item, in its own window beside the panel. `itemId` is the key of a result of the search
- * (`ItemGroup.key`). The card describes the first copy of this group, like the row of a group in the Items tab, with its
- * buttons, then lists the copies when there are several. It is read again at each revision.
+ * (`ItemGroup.key`). The card describes the first copy of this group, like the row of a group in the Items tab, with
+ * its buttons, then lists the copies when there are several. It is read again at each revision.
  */
 const props = defineProps<{ itemId: string }>()
 

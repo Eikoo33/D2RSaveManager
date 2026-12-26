@@ -105,7 +105,7 @@ export function bufferEntryOf(itemId: string): BufferedItem | undefined {
   return moveBuffer.entries.find((e) => e.itemId === itemId)
 }
 
-/** the buffer accepts the item: a place that the selection takes, never a compact item, which does not leave its file */
+/** the buffer accepts the item: a place that the selection takes, and never a compact item (it stays in its file) */
 export const isBufferable = (item: ItemRecord) => isPickable(item) && !item.compact
 
 /**
