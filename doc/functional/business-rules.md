@@ -1300,13 +1300,13 @@ The rule holds for these lists:
 | the [skill bonuses](#skill-bonuses-of-the-items) of a character | the sources, then the targets |
 | the list of the characters | the characters |
 
-The German `ß` is not a ligature for this rule. Each side treats it in its own way:
+The German `ß` is not a ligature for this rule. Its reading depends on the place:
 
 | Where | How `ß` is read |
 |---|---|
-| the searches and the filters | it stays as it is. `ss` does not find `ß` |
-| the lists sorted by the server | it stays as it is. It comes after `z` |
-| the list of the characters, sorted by the browser | it is sorted as `ss` |
+| the searches and the filters | as `ß`. `ss` does not find it |
+| the lists sorted by the server | as `ß`, after `z` |
+| the list of the characters, sorted by the browser | as `ss` |
 
 ### Sockets in the searched text
 

@@ -788,13 +788,13 @@ Some lists do not use `sort_text`. They compare the names as they are written, o
 | archive folders where the buffer looks for an item | the name in lower case | `folders` | `item_move/buffer.rs` |
 | folders named when a restore is refused | the name as it is written | `current` | `backup/restore.rs` |
 
-The front end sorts some names itself, with `localeCompare`. The browser then reads `œ` as `oe`, `æ` as `ae` and `ß` as `ss`:
+The front end sorts some names itself, with `localeCompare`, a function of the browser. This function reads `œ` as `oe`, `æ` as `ae` and `ß` as `ss`. This holds in English, French and German. Some languages of a browser sort `æ` or `œ` after `z`, such as Danish, Norwegian and Swedish. The front end sorts these names with it:
 
 | Names | File in `frontend/src/components` | Language of the order |
 |---|---|---|
 | the list of the characters | `CharactersView.vue` | the language of the interface |
 | the folders of a backup, in the "Restore" window | `BackupRestore.vue` | the language of the browser |
-| the stacks of the shared stash with the same place in the order of the game | `StashStacks.vue` | the language of the browser |
+| the stacks of the shared stash, in the order of the game, then by name | `StashStacks.vue` | the language of the browser |
 
 ### Sockets in the searched text
 

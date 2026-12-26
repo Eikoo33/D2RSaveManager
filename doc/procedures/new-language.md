@@ -522,7 +522,7 @@ The rest of the search is the same for every language.
 5. **Documents**, four sections:
    - [Ligatures in the searched text](../functional/business-rules.md#ligatures-in-the-searched-text) of the business rules;
    - [its implementation](../technical/rules-implementation.md#ligatures-in-the-searched-text);
-   - [Ligatures in the sorted names](../functional/business-rules.md#ligatures-in-the-sorted-names) of the business rules, which says what happens to `ß`;
+   - [Ligatures in the sorted names](../functional/business-rules.md#ligatures-in-the-sorted-names) of the business rules. Its last table tells how `ß` is read;
    - [its implementation](../technical/rules-implementation.md#ligatures-in-the-sorted-names).
 
 The search suits the languages written in the Latin alphabet, the only ones the application will offer ([`RG-LANG-02`](../functional/functional-specification.md#rg-lang-02)).
