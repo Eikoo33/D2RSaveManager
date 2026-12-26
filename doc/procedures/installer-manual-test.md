@@ -657,9 +657,15 @@ The cases 7.2 to 7.6 need a Windows without WebView2:
 - The whole computer shares WebView2. Never remove it from the computer of the user.
 - Windows 11 comes with WebView2. A Windows 10 or a Windows Server that was never updated may not have it.
 
-Without a Windows of this kind, delete the value `pv` in the virtual machine, as an administrator. The setup then takes WebView2 for missing.
+Without a Windows of this kind, make the setup take WebView2 for missing, in the virtual machine:
 
-- This checks the box, the refusal and the failed download.
+1. Open the registry editor as an administrator.
+2. Delete the value `pv` in each of the three keys above that holds it. The setup reads all three. One value left is enough for WebView2 to be found.
+3. Run the three commands again. None of them may give a version.
+
+What this way checks:
+
+- It checks the box, the refusal and the failed download.
 - It does not check a real installation of WebView2.
 
 Add `/LOG=<file>` to the command of the setup to keep its log. The log says how the download and the installation of WebView2 ended.
@@ -785,12 +791,13 @@ To start the overlay by hand:
 
 1. Note the date of `d2r-overlay.exe` in the installation folder.
 2. Leave the application running. Without it, the overlay stops by itself after about 20 s. The case then checks nothing.
-3. With the overlay shown, run the setup and install in the same folder.
+3. Open the Details tab of the Task Manager. It lists `d2r-overlay.exe`.
+4. With the overlay shown, run the setup and install in the same folder. Stop on the last page of the setup, before Finish.
 
 **Expected, both runs**
 
 1. The band of the overlay disappears during the installation.
-2. The Task Manager shows no `d2r-overlay.exe` before the end of the setup.
+2. On the last page of the setup, the Task Manager no longer lists `d2r-overlay.exe`.
 3. No message says that a file is in use. The setup asks for no restart of Windows.
 4. `d2r-overlay.exe` is the one of the setup.
 5. The last lines of `logs\d2r-overlay.log` hold `Overlay stopped`. This line shows a clean stop, not an end by force.

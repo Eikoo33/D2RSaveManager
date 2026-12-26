@@ -146,7 +146,7 @@ No licence file ships for the textures of the interface. They are under CC0 1.0,
   - no `--d2r.settings-file`: the application finds its data folder through the user variable `D2R_SETTINGS_FILE` (see [Data folder](#data-folder));
   - no `--open`: it is silent.
 - **Start menu shortcut**: the same command with `--open`. If the application already runs, its interface opens.
-- **"Launch D2R Save Manager now" box** at the end of the installation: the command of the shortcut, plus `--d2r.settings-file` (function `LaunchArgs` of the script). The setup started before it wrote the variable. A process that the setup starts inherits the setup's environment.
+- **"Start D2R Save Manager now" box** at the end of the installation: the command of the shortcut, plus `--d2r.settings-file` (function `LaunchArgs` of the script). The setup started before it wrote the variable. A process that the setup starts inherits the setup's environment.
 - The icons of the shortcut and of the uninstallation are those of the exe. `installer/windows/d2r-save-manager.ico` is only the icon of the setup itself.
 
 ### Update and uninstallation
@@ -192,13 +192,13 @@ flowchart TD
     B -- unticked --> N
     B -- ticked --> D[Next on the ready page:<br/>download]
     D -- "stopped by the user" --> I
-    D -- fails --> E[Message] --> I
+    D -- fails --> E[Message,<br/>none if silent] --> I
     D -- done --> I[Application installed,<br/>settings written]
     N --> I
     I --> R{Downloaded file there?}
     R -- no --> F[End of the setup]
     R -- yes --> X[Run it silently,<br/>then look for WebView2 again]
-    X -- "still missing" --> G[Message] --> F
+    X -- "still missing" --> G[Message,<br/>none if silent] --> F
     X -- found --> F
 ```
 
@@ -208,7 +208,7 @@ flowchart TD
 - Microsoft replaces this file at that address over time. The setup therefore checks no hash. It relies on HTTPS.
 - The setup runs this file with `/silent /install`. The bootstrapper then downloads WebView2 itself. This can take a few minutes. The setup waits for its end.
 - The setup has no administrator rights. The bootstrapper then installs WebView2 for the user only.
-- A silent installation shows no message of failure. The failure is only in its log.
+- A silent installation shows no message of failure. The failure is only in the log of the setup. This log exists only when the setup is run with `/LOG`.
 - No failure stops the setup. The application works without the overlay. Without WebView2, an overlay that starts logs the problem and stops.
 - The uninstaller leaves WebView2 in place. Other programs may use it.
 
@@ -219,9 +219,9 @@ flowchart TD
 | `OfferWebView2` | tells whether the box exists |
 | `DownloadWebView2` | downloads the bootstrapper, on Next of the ready page. The download has its own page, with a Stop button |
 | `InstallWebView2` | runs the downloaded file, once the settings are written |
-| `WebView2FailedBox` | shows the message of a failure |
+| `WebView2FailedBox` | shows the message of a failure, except in a silent installation |
 
-The log of the setup (`/LOG`) says how the download and the bootstrapper ended.
+With `/LOG`, the setup writes a log. This log says how the download and the bootstrapper ended.
 
 ### No embedded git
 
@@ -480,7 +480,7 @@ What is moved ([`RG-INS-02`](../functional/functional-specification.md#rg-ins-02
 | `settings.json`, when the new folder has one too | merged (`MergedSettings`). Every key of the old folder keeps its value. The keys that only the new folder has are added |
 | `settings.json`, otherwise | copied |
 | `d2r-save-manager.lock`, `d2r-overlay.lock` | not copied, deleted with the old folder |
-| `webview2\`, the files of WebView2 | not copied, deleted with the old folder. WebView2 creates them again |
+| `webview2\`, the files of WebView2 | not copied, deleted with the old folder. WebView2 creates them again. What the pages of the overlay kept there is lost: the recent searches |
 | a sub-folder that is, or holds, the new data folder or the installation folder | left where it is, and the old folder with it |
 | every other file, sub-folders included | copied. A file that the new folder already holds follows the answer to the second question |
 

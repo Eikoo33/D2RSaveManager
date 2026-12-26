@@ -80,7 +80,7 @@ Build, run and test.
 
 Windows delivery only.
 
-- [Windows delivery](doc/installation/windows-installer.md): the two executables, launch at logon, single instance and clean stop, notification-area icon, git under the user's account, installer of the Rust binary, published with each release.
+- [Windows delivery](doc/installation/windows-installer.md): the executables of the application, the overlay and WebView2 in the setup, launch at logon, single instance and clean stop, notification-area icon, git under the user's account, installer of the Rust binary, published with each release.
 
 ### Procedures ([doc/procedures/](doc/procedures/))
 
