@@ -2336,6 +2336,7 @@ The panel and the cards start at their height in `Places`. This height is also t
 | open | `grabCard` | put the card above the others |
 | open | `moveCard`, after `grabCard` | move the card, unless it is there already |
 | folded or open | `closeCard` | close the card |
+| open | `closeCards` | close each card that is not pinned, the oldest one first |
 | folded | `unpinCard` | close the card |
 | open | `openSettings`, `openSearch` | load this view in the panel, unless the panel already shows it |
 | folded or open | `contentHeight` | give this height to the window that sent the message. The height of this window in `Places` is the limit. A card that would pass the bottom of the screen first goes up |
@@ -2369,6 +2370,7 @@ When the window of a card cannot be created or cannot load its page, `Shell` clo
 | `fold` | none | panel, card |
 | `openCard` | `itemId`, the key of a row of the search results | panel |
 | `closeCard` | none | card |
+| `closeCards` | none | panel |
 | `pinCard` | none | card |
 | `unpinCard` | none | card |
 | `grabCard` | none | card |

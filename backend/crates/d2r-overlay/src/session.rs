@@ -1427,6 +1427,10 @@ mod tests {
                 &[front, "end of the page of card 0", "end of card 0"][..],
             ),
             (
+                &[Event::Page(Window::Panel, PageMessage::CloseCards)],
+                &[front, "end of the page of card 0", "end of card 0"],
+            ),
+            (
                 &[Event::ShortcutPressed],
                 &[
                     front,

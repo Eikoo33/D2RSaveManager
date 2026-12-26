@@ -460,6 +460,7 @@ The fake lets the front end of the overlay be written, tested and captured witho
 | `{"type":"openSettings"}` | show the settings in the panel | panel |
 | `{"type":"openCard","itemId":"<key>"}` | show the card of the row that has this key. Two examples of keys: `item:/Eikar#0` and `unique:7` | panel |
 | `{"type":"closeCard"}` | close the card that sends it | card |
+| `{"type":"closeCards"}` | close every card that is not pinned | panel |
 | `{"type":"pinCard"}` | pin the card that sends it | card |
 | `{"type":"unpinCard"}` | unpin the card that sends it | card |
 | `{"type":"grabCard"}` | start a move of the card that sends it | card |
@@ -1212,7 +1213,7 @@ The front end reads the commands. Each command works once the view or the functi
 | `/fold` | folds the overlay | nothing: it works |
 | `/scan` | reads the saves again now | nothing: it works |
 | `/settings` | opens the settings of the overlay | nothing: it works |
-| `/close` | closes every card that is not pinned | a message of the shell, which is missing |
+| `/close` | closes every card that is not pinned | the message `closeCards`. The overlay accepts it, but the page does not send it yet |
 | `/quit` | stops the overlay until the next start of the game | the message `quit`. The overlay accepts it, but the page does not send it yet |
 | `/buffer` | lists the items put in the buffer | the view of the buffer. The route `/buffer` exists |
 | `/fav` | opens the favourite lists | the view of the favourite lists |

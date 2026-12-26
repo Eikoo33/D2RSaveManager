@@ -17,6 +17,8 @@ pub enum PageMessage {
     OpenCard(String),
     /// Closes the card that sends it.
     CloseCard,
+    /// Closes every card that is not pinned.
+    CloseCards,
     /// Pins the card that sends it: it stays when the panel folds.
     PinCard,
     /// Unpins the card that sends it.
@@ -60,6 +62,7 @@ impl PageMessage {
                 Kind::Toggle => Ok(PageMessage::Toggle),
                 Kind::Fold => Ok(PageMessage::Fold),
                 Kind::CloseCard => Ok(PageMessage::CloseCard),
+                Kind::CloseCards => Ok(PageMessage::CloseCards),
                 Kind::PinCard => Ok(PageMessage::PinCard),
                 Kind::UnpinCard => Ok(PageMessage::UnpinCard),
                 Kind::GrabCard => Ok(PageMessage::GrabCard),
@@ -109,6 +112,7 @@ enum Kind {
     Fold,
     OpenCard,
     CloseCard,
+    CloseCards,
     PinCard,
     UnpinCard,
     GrabCard,
@@ -141,6 +145,7 @@ mod tests {
                 PageMessage::OpenCard("Archive/Lydia#51".to_owned()),
             ),
             (r#"{"type":"closeCard"}"#, PageMessage::CloseCard),
+            (r#"{"type":"closeCards"}"#, PageMessage::CloseCards),
             (r#"{"type":"pinCard"}"#, PageMessage::PinCard),
             (r#"{"type":"unpinCard"}"#, PageMessage::UnpinCard),
             (r#"{"type":"grabCard"}"#, PageMessage::GrabCard),
@@ -220,6 +225,8 @@ mod tests {
             r#"{"type":"fold","height":300}"#,
             r#"{"type":"openCard","itemId":"/Eikar#0","height":300}"#,
             r#"{"type":"closeCard","height":300}"#,
+            r#"{"type":"closeCards","itemId":"/Eikar#0"}"#,
+            r#"{"type":"closeCards","height":300}"#,
             r#"{"type":"openSettings","height":300}"#,
             r#"{"type":"openSearch","height":300}"#,
             r#"{"type":"askShortcut","itemId":"/Eikar#0"}"#,
