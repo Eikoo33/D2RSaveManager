@@ -127,11 +127,11 @@ french.MovingData=Déplacement des données de l'application…
 french.MoveFailed=Les données de l'application n'ont pas pu être déplacées vers :%n%1%n%nFichier en cause :%n%2%n%nL'ancien dossier est resté tel qu'il était et l'application continue de l'utiliser :%n%3
 french.MoveOldNotDeleted=Les données ont été déplacées, mais l'ancien dossier n'a pas pu être supprimé entièrement :%n%1
 french.OverlayGroup=Overlay au-dessus du jeu :
-french.WebView2Task=Télécharger et installer Microsoft Edge WebView2. L'overlay en a besoin et il manque sur cet ordinateur. Le reste de l'application fonctionne sans lui.
+french.WebView2Task=Télécharger et installer Microsoft Edge WebView2. Il manque sur cet ordinateur. L'overlay en a besoin. Le reste de l'application fonctionne sans lui.
 french.WebView2PageTitle=Téléchargement de WebView2
 french.WebView2PageDesc=L'overlay a besoin de ce composant de Microsoft.
 french.WebView2Installing=Installation de Microsoft Edge WebView2… Cela peut prendre quelques minutes.
-french.WebView2Failed=Microsoft Edge WebView2 n'a pas pu être installé.%n%nD2R Save Manager fonctionne sans lui, mais pas son overlay. Pour réessayer, relancez cette installation ou installez WebView2 depuis :%n%1
+french.WebView2Failed=Microsoft Edge WebView2 n'a pas pu être installé.%n%nD2R Save Manager fonctionne sans lui. L'overlay ne peut pas démarrer. Pour réessayer, relancez cette installation. Vous pouvez aussi installer WebView2 depuis :%n%1
 english.AppPageTitle=Application
 english.AppPageDesc=Game save folder and application port.
 english.SavesDir=Diablo II: Resurrected save folder:
@@ -187,11 +187,11 @@ english.MovingData=Moving the application data…
 english.MoveFailed=The application data could not be moved to:%n%1%n%nFile involved:%n%2%n%nThe old folder was left as it was and the application keeps using it:%n%3
 english.MoveOldNotDeleted=The data were moved, but the old folder could not be deleted entirely:%n%1
 english.OverlayGroup=Overlay above the game:
-english.WebView2Task=Download and install Microsoft Edge WebView2. The overlay needs it and it is missing from this computer. The rest of the application works without it.
+english.WebView2Task=Download and install Microsoft Edge WebView2. It is missing from this computer. The overlay needs it. The rest of the application works without it.
 english.WebView2PageTitle=Downloading WebView2
-english.WebView2PageDesc=The overlay needs this component of Microsoft.
+english.WebView2PageDesc=The overlay needs this Microsoft component.
 english.WebView2Installing=Installing Microsoft Edge WebView2… This can take a few minutes.
-english.WebView2Failed=Microsoft Edge WebView2 could not be installed.%n%nD2R Save Manager works without it, but its overlay does not. To try again, run this setup again or install WebView2 from:%n%1
+english.WebView2Failed=Microsoft Edge WebView2 could not be installed.%n%nD2R Save Manager works without it. The overlay cannot start. To try again, run this setup again. You can also install WebView2 from:%n%1
 
 [Tasks]
 ; offered only when WebView2 is missing: without this entry, the setup shows no page of tasks
@@ -974,7 +974,7 @@ begin
 end;
 
 // what is said when WebView2 could not be installed: never an error of the setup, the application works without it.
-// A silent installation says nothing, its log does.
+// A silent installation shows nothing. The failure is only in the log of the setup, which exists only with /LOG.
 procedure WebView2FailedBox();
 begin
   if not WizardSilent then
