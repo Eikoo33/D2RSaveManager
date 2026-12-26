@@ -5,11 +5,14 @@
 //! a window, and only a gesture of the player produces it: the shortcut, a click on the band
 //! or the order "open the settings" of the notification-area icon. Hiding the panel is what gives
 //! the keyboard back to the game. The panel hides by itself once the player goes back to the game.
+//! A pinned card stays then: it is frozen, so that no click gives it the keyboard.
+
+use std::num::NonZeroUsize;
 
 pub use d2r_server::overlay_link::TrayOrder;
 
 use crate::page_message::PageMessage;
-use crate::placement::Places;
+use crate::placement::{Place, Places};
 use crate::view::View;
 
 /// What happens to the overlay.
@@ -24,6 +27,8 @@ pub enum Event {
     /// Which window Windows puts in the foreground, looked at again and again while the panel is
     /// open.
     Foreground(Foreground),
+    /// The backend says how many cards can be open at once.
+    CardLimit(NonZeroUsize),
     /// The backend no longer answers.
     BackendLost,
 }
@@ -41,6 +46,10 @@ pub enum Foreground {
     None,
 }
 
+/// The number of a card, given at its opening and never given again.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct CardId(pub(crate) u32);
+
 /// A window of the overlay.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Window {
@@ -49,7 +58,7 @@ pub enum Window {
     /// The search or the settings.
     Panel,
     /// The card of an item.
-    Card,
+    Card(CardId),
 }
 
 /// What to do to the windows.
@@ -61,15 +70,32 @@ pub enum Command {
     HidePanel,
     /// Loads this address in the panel, without giving it the keyboard.
     NavigatePanel(String),
-    /// Loads this address in the window of the card and shows it, without giving it the
-    /// keyboard.
-    ShowCard(String),
-    /// Hides the window of the card.
-    CloseCard,
+    /// Creates the window of a card, without giving it the keyboard.
+    ShowCard {
+        /// The number of the card.
+        card: CardId,
+        /// What its page loads.
+        address: String,
+        /// Where it opens, at its largest height.
+        place: Place,
+    },
+    /// Loads this address in a card, without giving it the keyboard.
+    NavigateCard(CardId, String),
+    /// Puts the window of a card above the other ones, without giving it the keyboard.
+    RaiseCard(CardId),
+    /// Moves the window of a card: the distances from the left side and from the top of the
+    /// screen, in logical pixels.
+    MoveCard(CardId, f64, f64),
+    /// Makes the page of a card receive neither the mouse nor the keyboard.
+    FreezeCard(CardId),
+    /// Gives the mouse and the keyboard back to the page of a card.
+    UnfreezeCard(CardId),
+    /// Closes the window of a card.
+    CloseCard(CardId),
     /// Gives the panel this height, in logical pixels. A hidden panel stays hidden.
     ResizePanel(f64),
-    /// Gives the window of the card this height, in logical pixels. A hidden card stays hidden.
-    ResizeCard(f64),
+    /// Gives the window of a card this height, in logical pixels.
+    ResizeCard(CardId, f64),
     /// Closes every window and ends the process.
     Stop,
 }
@@ -77,9 +103,9 @@ pub enum Command {
 /// Where the overlay is.
 #[derive(Clone, Copy, Debug)]
 enum State {
-    /// The band only.
+    /// The band, with the pinned cards.
     Folded,
-    /// The panel is shown, with or without a card.
+    /// The panel is shown, with or without cards.
     Open,
     /// The windows are being closed: no event changes anything any more.
     Stopped,
@@ -96,6 +122,10 @@ enum Held {
     Doubtful,
 }
 
+/// How many cards can be open at once until the backend says it: the default value of the
+/// setting `maxFloatingCards`.
+const CARD_LIMIT: usize = 10;
+
 /// The overlay. It starts folded, its hidden panel on [`View::Search`].
 #[derive(Debug)]
 pub struct Overlay {
@@ -105,14 +135,57 @@ pub struct Overlay {
     panel_view: View,
     /// Whether the open panel holds the foreground.
     foreground: Held,
-    /// Whether a card is shown, always false while the overlay is folded.
-    card_shown: bool,
     /// The height of the content of the panel, in logical pixels, once its page has given it.
     panel_content: Option<f64>,
-    /// The largest height of the panel, in logical pixels.
-    panel_max_height: f64,
-    /// The largest height of the card, in logical pixels.
-    card_max_height: f64,
+    /// The cards shown, the oldest one first.
+    cards: Vec<Card>,
+    /// How many cards can be open at once.
+    card_limit: usize,
+    /// The number of the next card.
+    next_card: u32,
+    places: Places,
+}
+
+/// A card shown.
+#[derive(Debug)]
+struct Card {
+    id: CardId,
+    /// The places on the screen where it opened: it stays there when the overlay goes to
+    /// another one.
+    places: Places,
+    /// The key of the row of the search that it shows.
+    key: String,
+    /// Whether it stays when the panel folds.
+    pinned: bool,
+    place: Place,
+    /// Where it was when the player grabbed it, none out of a move.
+    grabbed: Option<Place>,
+}
+
+impl Card {
+    /// Whether it is on the screen of `places`.
+    fn is_on_screen_of(&self, places: &Places) -> bool {
+        self.places.corner == places.corner
+    }
+
+    /// The address of its page, on the backend whose interface is at `interface_url`.
+    fn address(&self, interface_url: &str) -> String {
+        View::Card {
+            key: self.key.clone(),
+            pinned: self.pinned,
+        }
+        .address(interface_url)
+    }
+
+    /// Takes the place `to`: moves the window unless its corner is there already.
+    fn go_to(&mut self, to: Place) -> Vec<Command> {
+        let from = std::mem::replace(&mut self.place, to);
+        if (from.left, from.top) == (to.left, to.top) {
+            vec![]
+        } else {
+            vec![Command::MoveCard(self.id, to.left, to.top)]
+        }
+    }
 }
 
 impl Overlay {
@@ -124,21 +197,22 @@ impl Overlay {
             state: State::Folded,
             panel_view: View::Search,
             foreground: Held::NotYet,
-            card_shown: false,
             panel_content: None,
-            panel_max_height: places.panel.height,
-            card_max_height: places.card.height,
+            cards: vec![],
+            card_limit: CARD_LIMIT,
+            next_card: 0,
+            places: *places,
         }
     }
 
-    /// The windows go to `places`, on another screen: they never grow higher than there. Gives
+    /// The overlay goes to `places`, on another screen: the panel and the next cards never grow
+    /// higher than there. The cards already open keep their place on their own screen. Gives
     /// the height that the panel takes there, none while its page has not given that of its
     /// content.
     pub(crate) fn fit(&mut self, places: &Places) -> Option<f64> {
-        self.panel_max_height = places.panel.height;
-        self.card_max_height = places.card.height;
+        self.places = *places;
         self.panel_content
-            .map(|height| height.min(self.panel_max_height))
+            .map(|height| height.min(places.panel.height))
     }
 
     /// The commands to apply, in their order, after `event`.
@@ -162,16 +236,10 @@ impl Overlay {
                 State::Open,
                 Event::ShortcutPressed
                 | Event::Page(Window::Band, PageMessage::Toggle)
-                | Event::Page(Window::Panel | Window::Card, PageMessage::Fold),
+                | Event::Page(Window::Panel | Window::Card(_), PageMessage::Fold),
             ) => self.fold(),
-            (State::Open, Event::Page(Window::Panel | Window::Card, PageMessage::CloseCard)) => {
-                self.close_card()
-            }
-            (State::Open, Event::Page(Window::Panel, PageMessage::OpenCard(id))) => {
-                self.card_shown = true;
-                vec![Command::ShowCard(
-                    View::Card(id).address(&self.interface_url),
-                )]
+            (State::Open, Event::Page(Window::Panel, PageMessage::OpenCard(key))) => {
+                self.open_card(key)
             }
             (State::Open, Event::Page(Window::Panel, PageMessage::OpenSettings)) => {
                 self.navigate(View::Settings)
@@ -183,13 +251,14 @@ impl Overlay {
             (_, Event::Page(Window::Panel, PageMessage::ContentHeight(height))) => {
                 let height = f64::from(height.get());
                 self.panel_content = Some(height);
-                vec![Command::ResizePanel(height.min(self.panel_max_height))]
+                vec![Command::ResizePanel(height.min(self.places.panel.height))]
             }
-            (_, Event::Page(Window::Card, PageMessage::ContentHeight(height))) => {
-                let height = f64::from(height.get());
-                vec![Command::ResizeCard(height.min(self.card_max_height))]
-            }
+            (_, Event::Page(Window::Card(id), message)) => self.card_asks(id, message),
             (State::Open, Event::Foreground(foreground)) => self.look_at(foreground),
+            (_, Event::CardLimit(limit)) => {
+                self.card_limit = limit.get();
+                vec![]
+            }
             // looked at before the fold
             (State::Folded, Event::Foreground(_)) => vec![],
             // sent for another window, or sent before the fold and received after it
@@ -199,9 +268,14 @@ impl Overlay {
 
     /// Shows the panel, on a gesture of the player only: it takes the keyboard.
     fn open(&mut self) -> Vec<Command> {
+        let mut commands = vec![];
+        if matches!(self.state, State::Folded) {
+            commands.extend(self.cards.iter().map(|card| Command::UnfreezeCard(card.id)));
+        }
         self.state = State::Open;
         self.foreground = Held::NotYet;
-        vec![Command::ShowPanel]
+        commands.push(Command::ShowPanel);
+        commands
     }
 
     /// Folds the open panel once the game has had the foreground for two looks in a row, after
@@ -219,21 +293,144 @@ impl Overlay {
         vec![]
     }
 
-    /// Closes the card, then hides the panel. The panel keeps its view for the next opening.
+    /// Closes the cards that are not pinned, freezes the others, then hides the panel. The panel
+    /// keeps its view for the next opening.
     fn fold(&mut self) -> Vec<Command> {
         self.state = State::Folded;
-        let mut commands = self.close_card();
+        let mut commands = vec![];
+        self.cards.retain_mut(|card| {
+            card.grabbed = None;
+            commands.push(if card.pinned {
+                // no click may give it the keyboard of the game
+                Command::FreezeCard(card.id)
+            } else {
+                Command::CloseCard(card.id)
+            });
+            card.pinned
+        });
         commands.push(Command::HidePanel);
         commands
     }
 
-    /// Closes the card, if one is shown.
-    fn close_card(&mut self) -> Vec<Command> {
-        if std::mem::take(&mut self.card_shown) {
-            vec![Command::CloseCard]
-        } else {
-            vec![]
+    /// Opens the card of the row `key`, by the rule of the floating cards of the application. A
+    /// card already open goes above the others. A new one takes the window of the card not
+    /// pinned that was opened last, unless that one is on another screen: it closes then, and
+    /// the new card opens where the player looks. Beyond the limit, the oldest cards close,
+    /// even pinned.
+    fn open_card(&mut self, key: String) -> Vec<Command> {
+        if let Some(card) = self.cards.iter().find(|card| card.key == key) {
+            return vec![Command::RaiseCard(card.id)];
         }
+        let not_pinned = self.cards.iter().rposition(|card| !card.pinned);
+        let replaced = not_pinned.map(|index| self.cards.remove(index));
+        let mut commands = vec![];
+        let elsewhere = |card: &Card| !card.is_on_screen_of(&self.places);
+        let replaced = match replaced {
+            Some(card) if elsewhere(&card) => {
+                commands.push(Command::CloseCard(card.id));
+                None
+            }
+            replaced => replaced,
+        };
+        while self.cards.len() >= self.card_limit {
+            tracing::info!(
+                "Oldest card closed: at most {} cards are open",
+                self.card_limit
+            );
+            commands.push(Command::CloseCard(self.cards.remove(0).id));
+        }
+        let card = if let Some(replaced) = replaced {
+            let card = Card {
+                key,
+                grabbed: None,
+                ..replaced
+            };
+            commands.push(Command::RaiseCard(card.id));
+            commands.push(Command::NavigateCard(
+                card.id,
+                card.address(&self.interface_url),
+            ));
+            card
+        } else {
+            let here = |card: &&Card| card.is_on_screen_of(&self.places);
+            let open = self.cards.iter().filter(here).map(|card| card.place);
+            let open: Vec<Place> = open.collect();
+            let card = Card {
+                id: CardId(self.next_card),
+                places: self.places,
+                key,
+                pinned: false,
+                place: self.places.next_card(&open),
+                grabbed: None,
+            };
+            self.next_card += 1;
+            commands.push(Command::ShowCard {
+                card: card.id,
+                address: card.address(&self.interface_url),
+                place: card.place,
+            });
+            card
+        };
+        self.cards.push(card);
+        commands
+    }
+
+    /// What the page of the card `id` asks for itself. A card already closed asks for nothing.
+    fn card_asks(&mut self, id: CardId, message: PageMessage) -> Vec<Command> {
+        let Some(index) = self.cards.iter().position(|card| card.id == id) else {
+            return vec![];
+        };
+        let card = &mut self.cards[index];
+        match (self.state, message) {
+            // sent before the fold and received after it, "unpin" closes the card like the fold
+            (_, PageMessage::CloseCard) | (State::Folded, PageMessage::UnpinCard) => {
+                self.cards.remove(index);
+                vec![Command::CloseCard(id)]
+            }
+            (State::Open, PageMessage::PinCard) => self.pin(index, true),
+            (State::Open, PageMessage::UnpinCard) => self.pin(index, false),
+            (State::Open, PageMessage::GrabCard) => {
+                card.grabbed = Some(card.place);
+                vec![Command::RaiseCard(id)]
+            }
+            (State::Open, PageMessage::MoveCard(x, y)) => {
+                let Some(Place { left, top, .. }) = card.grabbed else {
+                    return vec![];
+                };
+                let from = Place {
+                    left,
+                    top,
+                    ..card.place
+                };
+                let to = card.places.moved(from, x, y);
+                card.go_to(to)
+            }
+            (_, PageMessage::ContentHeight(height)) => {
+                let height = f64::from(height.get());
+                let to = card.places.resized(card.place, height);
+                let mut commands = card.go_to(to);
+                commands.push(Command::ResizeCard(id, to.height));
+                commands
+            }
+            _ => vec![],
+        }
+    }
+
+    /// Pins the card at `index`, or unpins it: its page learns it by its address.
+    fn pin(&mut self, index: usize, pinned: bool) -> Vec<Command> {
+        let card = &mut self.cards[index];
+        if card.pinned == pinned {
+            return vec![];
+        }
+        card.pinned = pinned;
+        let address = card.address(&self.interface_url);
+        vec![Command::NavigateCard(card.id, address)]
+    }
+
+    /// Forgets the card `id`, whose window could not be created or changed: its row can be
+    /// chosen again.
+    pub(crate) fn forget(&mut self, id: CardId) {
+        self.cards.retain(|card| card.id != id);
     }
 
     /// Loads `view` in the panel, unless it is there already.
@@ -249,23 +446,32 @@ impl Overlay {
 
 #[cfg(test)]
 mod tests {
-    use std::num::NonZeroU32;
+    use std::num::{NonZeroU32, NonZeroUsize};
 
-    use super::{Command, Event, Foreground, Overlay, TrayOrder, Window};
+    use d2r_app::testing::log_capture::captured;
+    use tracing::Level;
+
+    use super::{CardId, Command, Event, Foreground, Overlay, TrayOrder, Window};
     use crate::page_message::PageMessage;
-    use crate::placement::{Places, Screen};
+    use crate::placement::{Place, Places, Screen};
 
     const SEARCH: &str = "http://127.0.0.1:8080/overlay.html#/panel";
     const SETTINGS: &str = "http://127.0.0.1:8080/overlay.html#/settings";
     const CARD_1: &str = "http://127.0.0.1:8080/overlay.html#/card/%2FEikar%231";
     const CARD_2: &str = "http://127.0.0.1:8080/overlay.html#/card/%2FEikar%232";
+    const PINNED_1: &str = "http://127.0.0.1:8080/overlay.html#/card/%2FEikar%231/pinned";
+
+    /// The first card opened.
+    const CARD: Window = Window::Card(CardId(0));
 
     const SHORTCUT: Event = Event::ShortcutPressed;
     const TOGGLE: Event = page(Window::Band, PageMessage::Toggle);
     const FOLD: Event = page(Window::Panel, PageMessage::Fold);
-    const FOLD_FROM_CARD: Event = page(Window::Card, PageMessage::Fold);
-    const CLOSE_CARD: Event = page(Window::Card, PageMessage::CloseCard);
-    const CLOSE_CARD_FROM_PANEL: Event = page(Window::Panel, PageMessage::CloseCard);
+    const FOLD_FROM_CARD: Event = page(CARD, PageMessage::Fold);
+    const CLOSE_CARD: Event = page(CARD, PageMessage::CloseCard);
+    const PIN: Event = page(CARD, PageMessage::PinCard);
+    const UNPIN: Event = page(CARD, PageMessage::UnpinCard);
+    const GRAB: Event = page(CARD, PageMessage::GrabCard);
     const OPEN_SETTINGS: Event = page(Window::Panel, PageMessage::OpenSettings);
     const OPEN_SEARCH: Event = page(Window::Panel, PageMessage::OpenSearch);
     const TRAY_SETTINGS: Event = Event::Tray(TrayOrder::OpenSettings);
@@ -287,13 +493,59 @@ mod tests {
         Command::NavigatePanel(address.to_owned())
     }
 
+    /// The message of the card of this rank.
+    const fn from_card(rank: u32, message: PageMessage) -> Event {
+        page(Window::Card(CardId(rank)), message)
+    }
+
+    fn drag(x: i32, y: i32) -> Event {
+        page(CARD, PageMessage::MoveCard(x, y))
+    }
+
+    fn limit(cards: usize) -> Event {
+        Event::CardLimit(NonZeroUsize::new(cards).unwrap())
+    }
+
+    /// The opening of the first card.
     fn show_card(address: &str) -> Command {
-        Command::ShowCard(address.to_owned())
+        show_nth_card(0, address, (1296.0, 60.0))
+    }
+
+    /// The opening of the card of this rank, with its corner.
+    fn show_nth_card(rank: u32, address: &str, (left, top): (f64, f64)) -> Command {
+        Command::ShowCard {
+            card: CardId(rank),
+            address: address.to_owned(),
+            place: Place {
+                left,
+                top,
+                width: 304.0,
+                height: 728.0,
+            },
+        }
+    }
+
+    fn navigate_card(address: &str) -> Command {
+        Command::NavigateCard(CardId(0), address.to_owned())
+    }
+
+    /// What the choice of another row does to the first card.
+    fn replace_card(address: &str) -> [Command; 2] {
+        [Command::RaiseCard(CardId(0)), navigate_card(address)]
+    }
+
+    fn close_card(rank: u32) -> Command {
+        Command::CloseCard(CardId(rank))
     }
 
     fn content_height(from: Window, height: u32) -> Event {
         let height = NonZeroU32::new(height).unwrap();
         page(from, PageMessage::ContentHeight(height))
+    }
+
+    /// The first card pinned, then a second one opened.
+    fn two_cards() -> [Event; 4] {
+        [SHORTCUT, open_card("/Eikar#1"), PIN, open_card("/Eikar#2")]
     }
 
     fn started() -> Overlay {
@@ -338,24 +590,26 @@ mod tests {
     /// settings, with a card.
     #[test]
     fn a_page_only_acts_for_its_own_window() {
-        use Window::{Band, Card, Panel};
-        let fold = [Command::CloseCard, Command::HidePanel];
+        use Window::{Band, Panel};
+        let fold = [close_card(0), Command::HidePanel];
         for (message, senders, commands) in [
             (PageMessage::Toggle, &[Band][..], &fold[..]),
-            (PageMessage::Fold, &[Panel, Card], &fold),
+            (PageMessage::Fold, &[Panel, CARD], &fold),
             (
                 PageMessage::OpenCard("/Eikar#2".to_owned()),
                 &[Panel],
-                &[show_card(CARD_2)],
+                &replace_card(CARD_2),
             ),
+            (PageMessage::CloseCard, &[CARD], &[close_card(0)]),
+            (PageMessage::PinCard, &[CARD], &[navigate_card(PINNED_1)]),
             (
-                PageMessage::CloseCard,
-                &[Panel, Card],
-                &[Command::CloseCard],
+                PageMessage::GrabCard,
+                &[CARD],
+                &[Command::RaiseCard(CardId(0))],
             ),
             (PageMessage::OpenSearch, &[Panel], &[navigate(SEARCH)]),
         ] {
-            for from in [Band, Panel, Card] {
+            for from in [Band, Panel, CARD] {
                 let expected = if senders.contains(&from) {
                     commands
                 } else {
@@ -376,7 +630,7 @@ mod tests {
         for (from, commands) in [
             (Window::Band, &[][..]),
             (Window::Panel, &[navigate(SETTINGS)]),
-            (Window::Card, &[]),
+            (CARD, &[]),
         ] {
             let event = page(from, PageMessage::OpenSettings);
             assert_eq!(
@@ -392,7 +646,7 @@ mod tests {
         for (from, commands) in [
             (Window::Band, &[Command::ShowPanel][..]),
             (Window::Panel, &[]),
-            (Window::Card, &[]),
+            (CARD, &[]),
         ] {
             assert_eq!(
                 last_commands(&[page(from, PageMessage::Toggle)]),
@@ -410,7 +664,328 @@ mod tests {
         );
         assert_eq!(
             last_commands(&[SHORTCUT, open_card("/Eikar#1"), open_card("/Eikar#2")]),
-            [show_card(CARD_2)]
+            replace_card(CARD_2)
+        );
+    }
+
+    #[test]
+    fn a_result_whose_card_is_open_puts_it_above_the_others() {
+        for before in [&[SHORTCUT, open_card("/Eikar#1")][..], &two_cards()] {
+            let events = [before, &[open_card("/Eikar#1")]].concat();
+            assert_eq!(last_commands(&events), [Command::RaiseCard(CardId(0))]);
+        }
+        // closed, it opens again
+        assert_eq!(
+            last_commands(&[
+                SHORTCUT,
+                open_card("/Eikar#1"),
+                CLOSE_CARD,
+                open_card("/Eikar#1")
+            ]),
+            [show_nth_card(1, CARD_1, (1296.0, 60.0))]
+        );
+    }
+
+    #[test]
+    fn a_result_opens_its_card_beside_the_pinned_ones() {
+        assert_eq!(
+            last_commands(&two_cards()),
+            [show_nth_card(1, CARD_2, (1616.0, 60.0))]
+        );
+    }
+
+    /// Two cards can be unpinned at once: the one opened last leaves its window.
+    #[test]
+    fn a_result_replaces_the_card_not_pinned_that_was_opened_last() {
+        let open_3 = open_card("/Eikar#3");
+        let address = "http://127.0.0.1:8080/overlay.html#/card/%2FEikar%233";
+        let events = [&two_cards()[..], &[UNPIN, open_3.clone()]].concat();
+        let second = CardId(1);
+        assert_eq!(
+            last_commands(&events),
+            [
+                Command::RaiseCard(second),
+                Command::NavigateCard(second, address.to_owned()),
+            ]
+        );
+        // the second card pinned in its turn: the first one is replaced, and becomes the last
+        let pin_second = from_card(1, PageMessage::PinCard);
+        let unpin_second = from_card(1, PageMessage::UnpinCard);
+        let events = [&two_cards()[..], &[pin_second, UNPIN, open_3]].concat();
+        assert_eq!(last_commands(&events), replace_card(address));
+        let events = [&events[..], &[unpin_second, open_card("/Eikar#4")]].concat();
+        let address = address.replace("233", "234");
+        assert_eq!(last_commands(&events), replace_card(&address));
+    }
+
+    #[test]
+    fn beyond_the_limit_the_oldest_card_closes_even_pinned() {
+        let mut overlay = started();
+        overlay.handle(SHORTCUT);
+        for rank in 0..10 {
+            let opened = overlay.handle(open_card(&format!("/Eikar#{rank}")));
+            assert_eq!(opened.len(), 1, "{opened:?}");
+            overlay.handle(from_card(rank, PageMessage::PinCard));
+        }
+        // ten cards until the backend says another limit
+        let (opened, logs) = captured(|| overlay.handle(open_card("/Eikar#10")));
+        assert_eq!(opened.len(), 2, "{opened:?}");
+        assert_eq!(opened[0], close_card(0));
+        assert!(matches!(
+            opened[1],
+            Command::ShowCard {
+                card: CardId(10),
+                ..
+            }
+        ));
+        let line = "Oldest card closed: at most 10 cards are open".to_owned();
+        assert_eq!(logs, [(Level::INFO, line)]);
+
+        // a lower limit counts at the next opening. The card not pinned is replaced first
+        assert_eq!(overlay.handle(limit(8)), []);
+        let (opened, logs) = captured(|| overlay.handle(open_card("/Eikar#11")));
+        assert_eq!(opened[..2], [close_card(1), close_card(2)]);
+        assert!(matches!(opened[3], Command::NavigateCard(CardId(10), _)));
+        assert_eq!(opened.len(), 4, "{opened:?}");
+        assert_eq!(logs.len(), 2, "{logs:?}");
+    }
+
+    #[test]
+    fn a_card_is_pinned_then_unpinned_and_its_page_learns_it() {
+        let open = [SHORTCUT, open_card("/Eikar#1")];
+        for (events, command) in [
+            (&[PIN][..], Some(navigate_card(PINNED_1))),
+            (&[PIN, PIN], None),
+            (&[UNPIN], None),
+            (&[PIN, UNPIN], Some(navigate_card(CARD_1))),
+        ] {
+            let events = [&open[..], events].concat();
+            assert_eq!(
+                last_commands(&events),
+                Vec::from_iter(command),
+                "{events:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_pinned_card_stays_frozen_while_the_overlay_is_folded() {
+        for gesture in [SHORTCUT, TOGGLE, FOLD, FOLD_FROM_CARD] {
+            let events = [&two_cards()[..], &[gesture]].concat();
+            assert_eq!(
+                last_commands(&events),
+                [
+                    Command::FreezeCard(CardId(0)),
+                    close_card(1),
+                    Command::HidePanel
+                ]
+            );
+        }
+        for (opening, commands) in [
+            (SHORTCUT, vec![Command::ShowPanel]),
+            (TOGGLE, vec![Command::ShowPanel]),
+            (TRAY_SETTINGS, vec![navigate(SETTINGS), Command::ShowPanel]),
+        ] {
+            let events = [&two_cards()[..], &[FOLD, opening]].concat();
+            let position = commands.len() - 1;
+            let mut expected = commands;
+            expected.insert(position, Command::UnfreezeCard(CardId(0)));
+            assert_eq!(last_commands(&events), expected);
+        }
+        // already open: nothing to give back
+        let events = [&two_cards()[..], &[TRAY_SETTINGS, TRAY_SETTINGS]].concat();
+        assert_eq!(last_commands(&events), [Command::ShowPanel]);
+    }
+
+    /// The page of a card can send a message just before the fold, received after it.
+    #[test]
+    fn a_pinned_card_unpinned_or_closed_too_late_closes_and_does_nothing_else() {
+        let folded = [&two_cards()[..], &[FOLD]].concat();
+        for (message, commands) in [
+            (UNPIN, &[close_card(0)][..]),
+            (CLOSE_CARD, &[close_card(0)]),
+            (PIN, &[]),
+            (GRAB, &[]),
+            (drag(5, 5), &[]),
+            (FOLD_FROM_CARD, &[]),
+        ] {
+            let events = [&folded[..], std::slice::from_ref(&message)].concat();
+            assert_eq!(last_commands(&events), commands, "{message:?}");
+        }
+    }
+
+    #[test]
+    fn a_card_follows_the_mouse_from_where_it_was_grabbed() {
+        let mut overlay = started();
+        for event in [SHORTCUT, open_card("/Eikar#1"), content_height(CARD, 300)] {
+            overlay.handle(event);
+        }
+        let to = |left: f64, top: f64| vec![Command::MoveCard(CardId(0), left, top)];
+        // not grabbed yet
+        assert_eq!(overlay.handle(drag(10, 10)), []);
+        assert_eq!(overlay.handle(GRAB), [Command::RaiseCard(CardId(0))]);
+        assert_eq!(overlay.handle(drag(0, 0)), []);
+        assert_eq!(overlay.handle(drag(-10, 20)), to(1286.0, 80.0));
+        assert_eq!(overlay.handle(drag(-10, 21)), to(1286.0, 81.0));
+        assert_eq!(overlay.handle(drag(-11, 21)), to(1285.0, 81.0));
+        // stopped by the corner of the screen, then back from where the mouse is
+        assert_eq!(overlay.handle(drag(5000, 5000)), to(1616.0, 780.0));
+        assert_eq!(overlay.handle(drag(6000, 6000)), []);
+        assert_eq!(overlay.handle(drag(100, 700)), to(1396.0, 760.0));
+        // the next move starts from the new place
+        overlay.handle(GRAB);
+        assert_eq!(overlay.handle(drag(1, 1)), to(1397.0, 761.0));
+    }
+
+    #[test]
+    fn a_fold_ends_the_move_of_a_pinned_card_which_keeps_its_place() {
+        let events = [&two_cards()[..], &[GRAB, drag(-900, 0), FOLD, SHORTCUT]].concat();
+        let late = [&events[..], &[drag(5, 5)]].concat();
+        assert_eq!(last_commands(&late), []);
+        let again = [&events[..], &[GRAB, drag(1, 0)]].concat();
+        assert_eq!(
+            last_commands(&again),
+            [Command::MoveCard(CardId(0), 397.0, 60.0)]
+        );
+    }
+
+    #[test]
+    fn a_moved_card_that_grows_goes_up_to_stay_inside_the_screen() {
+        let mut overlay = started();
+        for event in [
+            SHORTCUT,
+            open_card("/Eikar#1"),
+            content_height(CARD, 200),
+            GRAB,
+            drag(0, 5000),
+        ] {
+            overlay.handle(event);
+        }
+        assert_eq!(
+            overlay.handle(content_height(CARD, 300)),
+            [
+                Command::MoveCard(CardId(0), 1296.0, 780.0),
+                Command::ResizeCard(CardId(0), 300.0)
+            ]
+        );
+        // it keeps its height while the player goes on with the move
+        assert_eq!(
+            overlay.handle(drag(0, 4000)),
+            [],
+            "the bottom of the screen still"
+        );
+    }
+
+    /// A lower screen at the right of the one of [`started`], where the overlay goes.
+    fn second_screen() -> Places {
+        Places {
+            corner: (1920, 0),
+            ..Places::on(Screen {
+                width: 1920,
+                height: 500,
+                scale_factor: 1.0,
+            })
+        }
+    }
+
+    /// The opening of the card of this rank on [`second_screen`], where no other card is.
+    fn show_on_second(rank: u32, address: &str) -> Command {
+        Command::ShowCard {
+            card: CardId(rank),
+            address: address.to_owned(),
+            place: second_screen().card,
+        }
+    }
+
+    /// An overlay open on [`second_screen`], whose first card was pinned on the first screen.
+    fn moved_with_a_pinned_card() -> Overlay {
+        let mut overlay = started();
+        for event in [SHORTCUT, open_card("/Eikar#1"), PIN, FOLD] {
+            overlay.handle(event);
+        }
+        overlay.fit(&second_screen());
+        assert_eq!(
+            overlay.handle(SHORTCUT),
+            [Command::UnfreezeCard(CardId(0)), Command::ShowPanel]
+        );
+        overlay
+    }
+
+    #[test]
+    fn a_pinned_card_keeps_its_screen_and_the_next_ones_open_on_that_of_the_overlay() {
+        let mut overlay = moved_with_a_pinned_card();
+        // the pinned card is on the other screen: it takes no room on this one
+        assert_eq!(
+            overlay.handle(open_card("/Eikar#2")),
+            [show_on_second(1, CARD_2)]
+        );
+        // it moves and grows within the limits of its own screen
+        overlay.handle(GRAB);
+        assert_eq!(
+            overlay.handle(drag(0, 9999)),
+            [Command::MoveCard(CardId(0), 1296.0, 352.0)]
+        );
+        assert_eq!(
+            overlay.handle(content_height(CARD, 700)),
+            [Command::ResizeCard(CardId(0), 700.0)]
+        );
+        // back on the first screen, it takes its room again
+        overlay.handle(FOLD);
+        overlay.fit(&started().places);
+        overlay.handle(SHORTCUT);
+        assert_eq!(
+            overlay.handle(open_card("/Eikar#2")),
+            [show_nth_card(2, CARD_2, (1616.0, 60.0))]
+        );
+    }
+
+    /// The item just chosen shows where the player looks.
+    #[test]
+    fn a_result_does_not_go_into_the_window_of_a_card_of_another_screen() {
+        let mut overlay = moved_with_a_pinned_card();
+        overlay.handle(UNPIN);
+        assert_eq!(
+            overlay.handle(open_card("/Eikar#2")),
+            [close_card(0), show_on_second(1, CARD_2)]
+        );
+    }
+
+    /// The window of the card is still the one that the player has moved.
+    #[test]
+    fn a_card_that_replaces_another_keeps_its_place() {
+        let mut overlay = started();
+        for event in [
+            SHORTCUT,
+            open_card("/Eikar#1"),
+            GRAB,
+            drag(100, 0),
+            open_card("/Eikar#2"),
+        ] {
+            overlay.handle(event);
+        }
+        // the move ends with the card replaced
+        assert_eq!(overlay.handle(drag(5, 0)), []);
+        overlay.handle(GRAB);
+        assert_eq!(
+            overlay.handle(drag(1, 0)),
+            [Command::MoveCard(CardId(0), 1397.0, 60.0)]
+        );
+    }
+
+    #[test]
+    fn a_card_whose_window_failed_opens_again() {
+        let mut overlay = started();
+        overlay.handle(SHORTCUT);
+        overlay.handle(open_card("/Eikar#1"));
+        overlay.forget(CardId(1));
+        assert_eq!(
+            overlay.handle(open_card("/Eikar#1")),
+            [Command::RaiseCard(CardId(0))]
+        );
+        overlay.forget(CardId(0));
+        assert_eq!(
+            overlay.handle(open_card("/Eikar#1")),
+            [show_nth_card(1, CARD_1, (1296.0, 60.0))]
         );
     }
 
@@ -418,7 +993,7 @@ mod tests {
     fn closing_the_card_leaves_the_panel_open() {
         assert_eq!(
             last_commands(&[SHORTCUT, open_card("/Eikar#1"), CLOSE_CARD]),
-            [Command::CloseCard]
+            [close_card(0)]
         );
         assert_eq!(
             last_commands(&[SHORTCUT, open_card("/Eikar#1"), CLOSE_CARD, FOLD]),
@@ -431,7 +1006,7 @@ mod tests {
         for gesture in [SHORTCUT, TOGGLE, FOLD] {
             assert_eq!(
                 last_commands(&[SHORTCUT, open_card("/Eikar#1"), gesture]),
-                [Command::CloseCard, Command::HidePanel]
+                [close_card(0), Command::HidePanel]
             );
         }
         assert_eq!(
@@ -462,7 +1037,7 @@ mod tests {
     fn the_card_stays_beside_the_settings() {
         assert_eq!(
             last_commands(&[SHORTCUT, open_card("/Eikar#1"), OPEN_SETTINGS, CLOSE_CARD]),
-            [Command::CloseCard]
+            [close_card(0)]
         );
     }
 
@@ -504,7 +1079,7 @@ mod tests {
     fn the_icon_that_opens_the_settings_keeps_the_card() {
         assert_eq!(
             last_commands(&[SHORTCUT, open_card("/Eikar#1"), TRAY_SETTINGS, CLOSE_CARD]),
-            [Command::CloseCard]
+            [close_card(0)]
         );
     }
 
@@ -524,6 +1099,8 @@ mod tests {
     #[test]
     fn the_panel_and_the_card_take_the_height_of_their_content_up_to_their_first_height() {
         let mut overlay = started();
+        overlay.handle(SHORTCUT);
+        overlay.handle(open_card("/Eikar#1"));
         for (content, panel, card) in [
             (1, 1.0, 1.0),
             (543, 543.0, 543.0),
@@ -538,8 +1115,8 @@ mod tests {
                 [Command::ResizePanel(panel)]
             );
             assert_eq!(
-                overlay.handle(content_height(Window::Card, content)),
-                [Command::ResizeCard(card)]
+                overlay.handle(content_height(CARD, content)),
+                [Command::ResizeCard(CardId(0), card)]
             );
         }
     }
@@ -547,13 +1124,15 @@ mod tests {
     #[test]
     fn no_window_grows_higher_than_a_small_screen() {
         let mut overlay = started_on(800, 400);
+        overlay.handle(SHORTCUT);
+        overlay.handle(open_card("/Eikar#1"));
         assert_eq!(
             overlay.handle(content_height(Window::Panel, 500)),
             [Command::ResizePanel(374.0)]
         );
         assert_eq!(
-            overlay.handle(content_height(Window::Card, 500)),
-            [Command::ResizeCard(374.0)]
+            overlay.handle(content_height(CARD, 500)),
+            [Command::ResizeCard(CardId(0), 374.0)]
         );
     }
 
@@ -569,8 +1148,8 @@ mod tests {
         };
         assert_eq!(overlay.fit(&on(800, 400)), None);
         assert_eq!(
-            overlay.handle(content_height(Window::Card, 700)),
-            [Command::ResizeCard(374.0)]
+            overlay.handle(content_height(Window::Panel, 300)),
+            [Command::ResizePanel(300.0)]
         );
         assert_eq!(
             overlay.handle(content_height(Window::Panel, 500)),
@@ -581,20 +1160,27 @@ mod tests {
         assert_eq!(overlay.fit(&on(800, 300)), Some(274.0));
     }
 
-    /// The hidden panel loads its page before its first opening, and a card can be closed before
-    /// its page gives its height: both windows then open at the right size.
+    /// The hidden panel loads its page before its first opening: it then opens at the right size.
     #[test]
-    fn a_hidden_window_takes_the_height_of_its_content_too() {
-        let card_closed = [SHORTCUT, open_card("/Eikar#1"), CLOSE_CARD];
-        let folded = [SHORTCUT, open_card("/Eikar#1"), FOLD];
-        for before in [&[][..], &card_closed, &folded] {
-            for (from, command) in [
-                (Window::Panel, Command::ResizePanel(300.0)),
-                (Window::Card, Command::ResizeCard(300.0)),
-            ] {
-                let mut events = before.to_vec();
-                events.push(content_height(from, 300));
-                assert_eq!(last_commands(&events), [command], "{events:?}");
+    fn a_folded_overlay_takes_the_height_of_its_contents_too() {
+        let folded = [&two_cards()[..], &[FOLD]].concat();
+        for before in [&[][..], &folded] {
+            let events = [before, &[content_height(Window::Panel, 300)]].concat();
+            assert_eq!(last_commands(&events), [Command::ResizePanel(300.0)]);
+        }
+        let events = [&folded[..], &[content_height(CARD, 300)]].concat();
+        assert_eq!(
+            last_commands(&events),
+            [Command::ResizeCard(CardId(0), 300.0)]
+        );
+    }
+
+    #[test]
+    fn a_card_already_closed_asks_for_nothing() {
+        for closed in [CLOSE_CARD, FOLD] {
+            for message in [content_height(CARD, 300), PIN, UNPIN, GRAB, CLOSE_CARD] {
+                let events = [SHORTCUT, open_card("/Eikar#1"), closed.clone(), message];
+                assert_eq!(last_commands(&events), [], "{events:?}");
             }
         }
     }
@@ -623,7 +1209,7 @@ mod tests {
         }
         assert_eq!(
             last_commands(&[TRAY_SETTINGS, OURS, open_card("/Eikar#1"), GAME, GAME]),
-            [Command::CloseCard, Command::HidePanel]
+            [close_card(0), Command::HidePanel]
         );
         // folded for good: the shortcut opens it again
         assert_eq!(
@@ -693,16 +1279,15 @@ mod tests {
             TRAY_STOP,
             Event::BackendLost,
             content_height(Window::Panel, 300),
-            content_height(Window::Card, 300),
+            content_height(CARD, 300),
         ] {
             assert_eq!(last_commands(&[TRAY_STOP, event]), []);
         }
     }
 
-    /// Every event, with two cards. The messages come from each window that may send them, and
-    /// one comes from a window that may not.
-    fn every_event() -> [Event; 20] {
-        [
+    /// Every kind of event, with two rows of the search and the messages of the first card.
+    fn every_event() -> Vec<Event> {
+        vec![
             SHORTCUT,
             TOGGLE,
             page(Window::Panel, PageMessage::Toggle),
@@ -710,12 +1295,16 @@ mod tests {
             FOLD_FROM_CARD,
             open_card("/Eikar#1"),
             open_card("/Eikar#2"),
+            limit(1),
             CLOSE_CARD,
-            CLOSE_CARD_FROM_PANEL,
+            PIN,
+            UNPIN,
+            GRAB,
+            drag(-50, 50),
             OPEN_SETTINGS,
             OPEN_SEARCH,
             content_height(Window::Panel, 300),
-            content_height(Window::Card, 300),
+            content_height(CARD, 300),
             TRAY_SETTINGS,
             TRAY_STOP,
             Event::BackendLost,
@@ -732,7 +1321,7 @@ mod tests {
             shorter
                 .iter()
                 .flat_map(|start| {
-                    every_event().map(|event| {
+                    every_event().into_iter().map(|event| {
                         let mut sequence = start.clone();
                         sequence.push(event);
                         sequence
@@ -749,11 +1338,31 @@ mod tests {
             Command::ShowPanel => Some(Window::Panel),
             Command::HidePanel
             | Command::NavigatePanel(_)
-            | Command::ShowCard(_)
-            | Command::CloseCard
+            | Command::ShowCard { .. }
+            | Command::NavigateCard(..)
+            | Command::RaiseCard(_)
+            | Command::MoveCard(..)
+            | Command::FreezeCard(_)
+            | Command::UnfreezeCard(_)
+            | Command::CloseCard(_)
             | Command::ResizePanel(_)
-            | Command::ResizeCard(_)
+            | Command::ResizeCard(..)
             | Command::Stop => None,
+        }
+    }
+
+    /// A card, as the commands leave it.
+    #[derive(Clone, Debug, PartialEq)]
+    struct ShownCard {
+        id: CardId,
+        address: String,
+        place: Place,
+        frozen: bool,
+    }
+
+    impl ShownCard {
+        fn is_pinned(&self) -> bool {
+            self.address.ends_with("/pinned")
         }
     }
 
@@ -762,9 +1371,9 @@ mod tests {
     struct Windows {
         panel_shown: bool,
         panel_address: String,
-        card: Option<String>,
+        /// The last one is above the others.
+        cards: Vec<ShownCard>,
         panel_height: f64,
-        card_height: f64,
         /// The window that has the keyboard, the game when there is none.
         keyboard: Option<Window>,
         stopped: bool,
@@ -775,12 +1384,16 @@ mod tests {
             Windows {
                 panel_shown: false,
                 panel_address: SEARCH.to_owned(),
-                card: None,
+                cards: vec![],
                 panel_height: 544.0,
-                card_height: 728.0,
                 keyboard: None,
                 stopped: false,
             }
+        }
+
+        /// The card `id`, which a command never names once it is closed.
+        fn card(&mut self, id: CardId) -> &mut ShownCard {
+            self.cards.iter_mut().find(|card| card.id == id).unwrap()
         }
 
         fn apply(&mut self, command: &Command) {
@@ -792,28 +1405,58 @@ mod tests {
                     self.keyboard = None;
                 }
                 Command::NavigatePanel(address) => self.panel_address.clone_from(address),
-                Command::ShowCard(address) => self.card = Some(address.clone()),
-                Command::CloseCard => self.card = None,
+                Command::ShowCard {
+                    card,
+                    address,
+                    place,
+                } => self.cards.push(ShownCard {
+                    id: *card,
+                    address: address.clone(),
+                    place: *place,
+                    frozen: false,
+                }),
+                Command::NavigateCard(id, address) => self.card(*id).address.clone_from(address),
+                Command::RaiseCard(id) => {
+                    let raised = self.card(*id).clone();
+                    self.cards.retain(|card| card.id != *id);
+                    self.cards.push(raised);
+                }
+                Command::MoveCard(id, left, top) => {
+                    let place = &mut self.card(*id).place;
+                    (place.left, place.top) = (*left, *top);
+                }
+                Command::FreezeCard(id) => self.card(*id).frozen = true,
+                Command::UnfreezeCard(id) => self.card(*id).frozen = false,
+                Command::CloseCard(id) => {
+                    self.card(*id);
+                    self.cards.retain(|card| card.id != *id);
+                }
                 Command::ResizePanel(height) => self.panel_height = *height,
-                Command::ResizeCard(height) => self.card_height = *height,
+                Command::ResizeCard(id, height) => self.card(*id).place.height = *height,
                 Command::Stop => self.stopped = true,
             }
         }
     }
 
-    /// Runs every sequence of four events, and gives `check` each event with the windows before
-    /// it, its commands and the windows after it.
+    /// Runs every sequence of three events after several starts, and gives `check` each event
+    /// with the windows before it, its commands and the windows after it.
     fn at_each_event(check: impl Fn(&Event, &Windows, &[Command], &Windows)) {
-        for sequence in sequences(4) {
-            let mut overlay = started();
-            let mut windows = Windows::at_start();
-            for event in sequence {
-                let before = windows.clone();
-                let commands = overlay.handle(event.clone());
-                for command in &commands {
-                    windows.apply(command);
+        let sequences = sequences(3);
+        let one_card = [SHORTCUT, open_card("/Eikar#1")];
+        let folded = [&two_cards()[..], &[FOLD]].concat();
+        let two_unpinned = [&two_cards()[..], &[UNPIN]].concat();
+        for start in [&[][..], &one_card, &two_cards(), &folded, &two_unpinned] {
+            for sequence in &sequences {
+                let mut overlay = started();
+                let mut windows = Windows::at_start();
+                for event in start.iter().chain(sequence) {
+                    let before = windows.clone();
+                    let commands = overlay.handle(event.clone());
+                    for command in &commands {
+                        windows.apply(command);
+                    }
+                    check(event, &before, &commands, &windows);
                 }
-                check(&event, &before, &commands, &windows);
             }
         }
     }
@@ -847,11 +1490,40 @@ mod tests {
     }
 
     #[test]
-    fn the_folded_overlay_shows_no_card() {
+    fn the_folded_overlay_only_shows_pinned_cards_and_all_are_frozen() {
         at_each_event(|event, before, _, after| {
-            if !after.panel_shown {
-                assert_eq!(after.card, None, "{event:?} from {before:?}");
+            for card in &after.cards {
+                let expected = (true, !after.panel_shown);
+                let is = (card.is_pinned() || after.panel_shown, card.frozen);
+                assert_eq!(is, expected, "{event:?} from {before:?}");
             }
+        });
+    }
+
+    #[test]
+    fn a_fold_closes_no_pinned_card() {
+        at_each_event(|event, before, _, after| {
+            if before.panel_shown && !after.panel_shown {
+                let pinned = |windows: &Windows| {
+                    let pinned = windows.cards.iter().filter(|card| card.is_pinned());
+                    pinned.map(|card| card.id).collect::<Vec<_>>()
+                };
+                assert_eq!(pinned(before), pinned(after), "{event:?} from {before:?}");
+            }
+        });
+    }
+
+    #[test]
+    fn two_cards_never_show_the_same_row() {
+        at_each_event(|event, before, _, after| {
+            let mut rows: Vec<&str> = after
+                .cards
+                .iter()
+                .map(|card| card.address.trim_end_matches("/pinned"))
+                .collect();
+            rows.sort_unstable();
+            rows.dedup();
+            assert_eq!(rows.len(), after.cards.len(), "{event:?} from {before:?}");
         });
     }
 
@@ -868,30 +1540,35 @@ mod tests {
 
     #[test]
     fn only_the_height_of_a_content_resizes_a_window() {
-        let heights = [Window::Panel, Window::Card].map(|from| content_height(from, 300));
+        let heights = [Window::Panel, CARD].map(|from| content_height(from, 300));
         at_each_event(|event, before, _, after| {
-            if !heights.contains(event) {
-                let sizes = |windows: &Windows| (windows.panel_height, windows.card_height);
-                assert_eq!(sizes(before), sizes(after), "{event:?} from {before:?}");
+            if heights.contains(event) {
+                return;
+            }
+            assert_eq!(before.panel_height, after.panel_height, "{event:?}");
+            for card in &before.cards {
+                for same in after.cards.iter().filter(|other| other.id == card.id) {
+                    assert_eq!(card.place.height, same.place.height, "{event:?}");
+                }
             }
         });
     }
 
     #[test]
-    fn every_command_but_an_opening_or_a_resize_changes_the_windows() {
+    fn every_command_but_an_opening_a_raise_or_a_resize_changes_the_windows() {
         at_each_event(|event, before, commands, _| {
             let mut windows = before.clone();
             for command in commands {
                 let previous = windows.clone();
                 windows.apply(command);
-                // an opening gives the keyboard again or replaces the card, and a page may
-                // give the same height twice
+                // an opening gives the keyboard again, a card may be above the others already,
+                // and a page may give the same height twice
                 if !matches!(
                     command,
                     Command::ShowPanel
-                        | Command::ShowCard(_)
+                        | Command::RaiseCard(_)
                         | Command::ResizePanel(_)
-                        | Command::ResizeCard(_)
+                        | Command::ResizeCard(..)
                 ) {
                     assert_ne!(windows, previous, "{event:?} from {before:?}");
                 }

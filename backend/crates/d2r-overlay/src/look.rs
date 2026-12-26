@@ -112,7 +112,7 @@ mod tests {
 
     use super::{PageLook, WindowLook};
     use crate::game_window::Monitor;
-    use crate::overlay::{Event, Window};
+    use crate::overlay::{CardId, Event, Window};
     use crate::page_message::PageMessage;
     use crate::placement::{Place, Screen};
 
@@ -209,14 +209,14 @@ mod tests {
     fn a_message_of_the_page_is_sent_with_its_window_and_any_other_text_is_not() {
         let sent = RefCell::new(vec![]);
         let send = |event| sent.borrow_mut().push(event);
-        let gate = page(Window::Card).gate;
+        let gate = page(Window::Card(CardId(7))).gate;
         let ((), logs) = captured(|| {
             gate.received(r#"{"type":"fold"}"#, send);
             gate.received("stop", send);
         });
         assert_eq!(
             *sent.borrow(),
-            [Event::Page(Window::Card, PageMessage::Fold)]
+            [Event::Page(Window::Card(CardId(7)), PageMessage::Fold)]
         );
         assert_eq!(logs.len(), 1, "{logs:?}");
         assert_eq!(logs[0].0, Level::WARN);
@@ -224,7 +224,7 @@ mod tests {
 
     #[test]
     fn a_page_only_loads_the_backend() {
-        let gate = page(Window::Card).gate;
+        let gate = page(Window::Card(CardId(7))).gate;
         assert!(gate.may_load("http://127.0.0.1:8080/overlay.html#/panel"));
         assert!(!gate.may_load("http://127.0.0.1:8081/overlay.html"));
     }

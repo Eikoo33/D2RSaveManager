@@ -350,8 +350,8 @@ An invalid value of another property of the backend also stops the overlay.
 | second start | a second overlay on the same data folder ends at once. The log says so |
 | shortcut | Ctrl + Space. No other program receives it while the overlay runs |
 | need | WebView2. Windows 11 has it |
-| folding | the panel folds by itself when the game takes the foreground. It stays open when another application takes it, a terminal for example (see [Automatic folding](../design/overlay-study.md#automatic-folding)) |
-| screen | the overlay goes to the screen of the game when it starts and when its panel opens. Without the game, it uses the main screen (see [Screen of the overlay](../design/overlay-study.md#screen-of-the-overlay)) |
+| folding | the panel folds by itself when the game takes the foreground. It stays open when another application takes it, a terminal for example (see [Automatic folding](../design/overlay-study.md#automatic-folding)). A pinned card stays on the screen |
+| screen | the overlay goes to the screen of the game when it starts and when its panel opens. Without the game, it uses the main screen. A pinned card stays on its screen (see [Screen of the overlay](../design/overlay-study.md#screen-of-the-overlay)) |
 
 **The test of the real windows** is ignored by default. It creates hidden windows and starts WebView2. It never shows a window. It takes neither the keyboard nor the shortcut. Run it only with the agreement of whoever uses the machine:
 

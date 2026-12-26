@@ -130,7 +130,7 @@ Each key has one anchor in the table below. Every other mention of a key links t
 | **Backups** tab | "Commit message" | <a id="backupgitmessage"></a>`backupGitMessage` | the template of the commit message |
 | **Backups** tab | "SSH key (push)" | <a id="backupgitsshkey"></a>`backupGitSshKey` | the SSH private key for the push, path used as typed; empty = the machine's ssh; no property |
 | **Backups** tab | "Dated backups kept per game mode" | <a id="backupkeptcopies"></a>`backupKeptCopies` | the number of dated backups kept for each game mode ([`EF-COP-04`](../functional/functional-specification.md#ef-cop-04), [`RG-COP-08`](../functional/functional-specification.md#rg-cop-08)); `10` by default, `0` = keep everything; no property |
-| none: in the file only | none | <a id="maxfloatingcards"></a>`maxFloatingCards` | the highest number of floating cards open at the same time, on the sheet of a character ([`EF-PERS-12`](../functional/functional-specification.md#ef-pers-12)), on the collection wall ([`EF-COL-07`](../functional/functional-specification.md#ef-col-07)) and in the Move ([`EF-DEP-04`](../functional/functional-specification.md#ef-dep-04)) and Favourites ([`EF-FAV-02`](../functional/functional-specification.md#ef-fav-02)) sub-tabs of the Transfer tab, each counted apart; `10` by default, at least `1`, no property |
+| none: in the file only | none | <a id="maxfloatingcards"></a>`maxFloatingCards` | the highest number of cards open at the same time, counted apart in [each place](#number-of-floating-cards); `10` by default, at least `1`, no property |
 | settings of the overlay | "Opacity" | <a id="overlayopacity"></a>`overlayOpacity` | the opacity of the surfaces of the overlay, in percent, from `10` to `100`; `50` by default, no property |
 | settings of the overlay | "Start the overlay with the game" | <a id="overlaystartwithgame"></a>`overlayStartWithGame` | whether the overlay starts with the game; `true` by default, no property. At the end of the game, the application asks the overlay to stop, whatever the value |
 | none | none | <a id="overlayplace"></a>`overlayPlace` | where the band and the panel of the overlay sit at the top of the screen: `left`, `centre` (default) or `right`; no property |
@@ -175,6 +175,14 @@ Details of some keys:
 - The application does not check whether another program already uses the shortcut.
 
 ### Number of floating cards
+
+The limit applies to the cards of each of these places. Each place counts its own cards.
+
+- the sheet of a character ([`EF-PERS-12`](../functional/functional-specification.md#ef-pers-12));
+- the collection wall ([`EF-COL-07`](../functional/functional-specification.md#ef-col-07));
+- the Move sub-tab of the Transfer tab ([`EF-DEP-04`](../functional/functional-specification.md#ef-dep-04));
+- the Favourites sub-tab of the Transfer tab ([`EF-FAV-02`](../functional/functional-specification.md#ef-fav-02));
+- the overlay ([`EF-OVL-04`](../functional/functional-specification.md#ef-ovl-04)).
 
 The user changes [`maxFloatingCards`](#maxfloatingcards) by hand in `settings.json`. It is the only key that the API does not change.
 
@@ -346,7 +354,9 @@ The setting [`logLevel`](#loglevel) gives the lowest level written. It is applie
 | A page of the overlay asks for an address other than the backend | `WARN` | `Page refused, not the backend: <scheme and host>` |
 | A page of the overlay asks for a new window | `WARN` | `New window refused: <scheme and host>` |
 | A page of the overlay sends a message outside the list | `WARN` | `Message of the <band, panel or card> page refused: <reason>` |
-| A window of the overlay cannot be changed. The overlay goes on | `ERROR` | `Cannot <show the panel, change the view of the panel or show the card> of the overlay: <error>` |
+| The panel or a card of the overlay cannot be shown or changed. The overlay goes on. A card that fails closes | `ERROR` | `Cannot <show the panel, change the view of the panel, show a card or change a card> of the overlay: <error>` |
+| A new card of the overlay goes beyond the limit ([`maxFloatingCards`](#maxfloatingcards)). The oldest card closes | `INFO` | `Oldest card closed: at most <n> cards are open` |
+| Windows refuses to move the keyboard from a card of the overlay to the panel, when the card closes or the overlay folds | `WARN` | `Windows left the keyboard to a card of the overlay` |
 | The application starts the overlay | `INFO` | `Overlay started from the menu of the notification-area icon` / `Overlay started with the game`. The category is `server`, as for the next lines on the overlay |
 | The application does not start the overlay, because one already runs | `INFO` | `Overlay not started again: it already runs` |
 | The program of the overlay is not beside the executable when the application starts | `INFO` | `The overlay is not installed: the application runs without it`. It is written once per start, and never when [`d2r.tray`](#notification-area-icon) is `false` |

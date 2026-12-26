@@ -12,6 +12,8 @@ const CARD: (f64, f64) = (304.0, 728.0);
 const CARD_GAP: f64 = 16.0;
 /// Distance between the top of the screen and the card.
 const CARD_TOP: f64 = 60.0;
+/// Distance between the corners of two cards that share a column.
+const CASCADE: f64 = 32.0;
 
 /// The screen of the overlay, whose top left corner is the origin of the places.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -37,6 +39,26 @@ pub struct Place {
     pub height: f64,
 }
 
+impl Place {
+    /// Whether the two windows share a part of the screen. Two windows side by side do not.
+    fn overlaps(self, other: Place) -> bool {
+        self.left < other.left + other.width
+            && other.left < self.left + self.width
+            && self.top < other.top + other.height
+            && other.top < self.top + self.height
+    }
+
+    /// Whether this card is so close to `other` that the two cannot be told apart.
+    fn hides_head_of(self, other: Place) -> bool {
+        (self.left - other.left).abs() < CASCADE && (self.top - other.top).abs() < CASCADE
+    }
+}
+
+/// `start`, then one `step` further each time.
+fn steps(start: f64, step: f64) -> impl Iterator<Item = f64> {
+    std::iter::successors(Some(start), move |place| Some(place + step))
+}
+
 /// The place of each window at its start. The panel and the card then take the height of their
 /// content, which never exceeds the one given here.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -48,12 +70,19 @@ pub struct Places {
     pub button: Place,
     /// The panel, right under the band and never over it.
     pub panel: Place,
-    /// The card, at the right of the panel and never over it nor over the band.
+    /// The first card, at the right of the panel and never over it nor over the band.
     pub card: Place,
+    /// Width of the screen.
+    pub screen_width: f64,
+    /// Height of the screen.
+    pub screen_height: f64,
+    /// Where the top left corner of the screen is on the desktop, in physical pixels: it tells a
+    /// screen from the others.
+    pub corner: (i32, i32),
 }
 
 impl Places {
-    /// The places on `screen`.
+    /// The places on `screen`, at the corner of the desktop.
     pub fn on(screen: Screen) -> Places {
         let screen_width = f64::from(screen.width) / screen.scale_factor;
         let screen_height = f64::from(screen.height) / screen.scale_factor;
@@ -87,6 +116,65 @@ impl Places {
                 width: card_width,
                 height: CARD.1.min(screen_height - card_top),
             },
+            screen_width,
+            screen_height,
+            corner: (0, 0),
+        }
+    }
+
+    /// The place of a new card when the cards at `open` are shown: the first free column among
+    /// those at the right of the panel, then those at its left. Without one, the place of the
+    /// first card, or a few steps lower then further left, so that the head of the card below
+    /// stays in view.
+    pub(crate) fn next_card(&self, open: &[Place]) -> Place {
+        let gap = self.card.left - self.panel.left - self.panel.width;
+        let step = self.card.width + gap;
+        let at_right = steps(self.card.left, step)
+            .take_while(|left| left + self.card.width <= self.screen_width);
+        let at_left = steps(self.panel.left, -step).skip(1);
+        let free_column = at_right
+            .chain(at_left.take_while(|left| *left >= 0.0))
+            .map(|left| Place { left, ..self.card })
+            .find(|column| !open.iter().any(|card| card.overlaps(*column)));
+        let lower = |left: f64| {
+            steps(self.card.top, CASCADE)
+                .take_while(|top| top + self.card.height <= self.screen_height)
+                .map(move |top| Place {
+                    left,
+                    top,
+                    ..self.card
+                })
+        };
+        free_column
+            .or_else(|| {
+                steps(self.card.left, -CASCADE)
+                    .take_while(|left| *left >= 0.0)
+                    .flat_map(lower)
+                    .find(|place| !open.iter().any(|card| card.hides_head_of(*place)))
+            })
+            .unwrap_or(self.card)
+    }
+
+    /// The card at `from` moved by `x` to the right and `y` down, kept inside the screen.
+    pub(crate) fn moved(&self, from: Place, x: i32, y: i32) -> Place {
+        let inside = |start: f64, by: i32, size: f64, screen: f64| {
+            (start + f64::from(by)).min(screen - size).max(0.0)
+        };
+        Place {
+            left: inside(from.left, x, from.width, self.screen_width),
+            top: inside(from.top, y, from.height, self.screen_height),
+            ..from
+        }
+    }
+
+    /// The card at `place` with this height, which never exceeds that of the first card. It goes
+    /// up when it would pass the bottom of the screen.
+    pub(crate) fn resized(&self, place: Place, height: f64) -> Place {
+        let height = height.min(self.card.height);
+        Place {
+            top: place.top.min(self.screen_height - height),
+            height,
+            ..place
         }
     }
 }
@@ -121,6 +209,9 @@ mod tests {
                 button: place(940.0, 0.0, 40.0, 26.0),
                 panel: place(640.0, 26.0, 640.0, 544.0),
                 card: place(1296.0, 60.0, 304.0, 728.0),
+                screen_width: 1920.0,
+                screen_height: 1080.0,
+                corner: (0, 0),
             }
         );
     }
@@ -134,6 +225,9 @@ mod tests {
                 button: place(1260.0, 0.0, 40.0, 26.0),
                 panel: place(960.0, 26.0, 640.0, 544.0),
                 card: place(1616.0, 60.0, 304.0, 728.0),
+                screen_width: 2560.0,
+                screen_height: 1440.0,
+                corner: (0, 0),
             }
         );
     }
@@ -208,6 +302,7 @@ mod tests {
                     button,
                     panel,
                     card,
+                    ..
                 } = places;
                 for window in [band, button, panel, card] {
                     assert!(window.left >= -NOTHING, "{window:?}");
@@ -223,6 +318,171 @@ mod tests {
                 assert!(panel.left <= band.left, "{places:?}");
                 assert!(panel.left + panel.width > button.left, "{places:?}");
             }
+        }
+    }
+
+    /// The corners of the first `count` cards opened on `places`, none of them moved.
+    fn opened(places: &Places, count: usize) -> Vec<(f64, f64)> {
+        let mut open = vec![];
+        for _ in 0..count {
+            open.push(places.next_card(&open));
+        }
+        open.iter().map(|card| (card.left, card.top)).collect()
+    }
+
+    #[test]
+    fn the_next_cards_open_at_the_right_then_at_the_left_of_the_panel() {
+        let places = places(1920, 1080, 1.0);
+        assert_eq!(places.next_card(&[]), places.card);
+        assert_eq!(
+            opened(&places, 4),
+            [(1296.0, 60.0), (1616.0, 60.0), (320.0, 60.0), (0.0, 60.0)]
+        );
+    }
+
+    #[test]
+    fn once_there_is_no_free_column_the_cards_open_lower_then_further_left() {
+        // one column: 10 pixels are missing at the left of the panel. And room for two steps down
+        assert_eq!(
+            opened(&places(1270, 852, 1.0), 6),
+            [
+                (966.0, 60.0),
+                (966.0, 92.0),
+                (966.0, 124.0),
+                (934.0, 60.0),
+                (934.0, 92.0),
+                (934.0, 124.0),
+            ]
+        );
+    }
+
+    #[test]
+    fn a_new_card_takes_the_place_left_by_a_closed_or_a_moved_one() {
+        let places = places(1920, 1080, 1.0);
+        let card = |left: f64, top: f64| place(left, top, 304.0, 728.0);
+        let (first, second) = (card(1296.0, 60.0), card(1616.0, 60.0));
+        assert_eq!(places.next_card(&[second]), first);
+        // moved over the second column: the third card goes to the left of the panel
+        let moved = card(1500.0, 300.0);
+        assert_eq!(places.next_card(&[moved]), card(320.0, 60.0));
+        // under the first card once it takes the height of its content
+        let low = place(1296.0, 788.0, 304.0, 100.0);
+        assert_eq!(places.next_card(&[low]), first);
+        assert_eq!(
+            places.next_card(&[Place { top: 787.0, ..low }]),
+            second,
+            "one pixel shared"
+        );
+    }
+
+    #[test]
+    fn a_card_that_only_touches_a_column_leaves_it_free() {
+        let places = places(1920, 1080, 1.0);
+        let first = places.card;
+        for (left, next) in [
+            (992.0, 1296.0),
+            (993.0, 320.0),
+            (1600.0, 1296.0),
+            (1599.0, 320.0),
+        ] {
+            // over the second column too in the last two cases
+            let open = [
+                Place { left, ..first },
+                Place {
+                    left: 1616.0,
+                    ..first
+                },
+            ];
+            assert_eq!(places.next_card(&open).left, next, "{left}");
+        }
+        // moved to the top of the screen, right above the column or over its first pixel
+        for (height, next) in [(60.0, 1296.0), (61.0, 1616.0)] {
+            let open = [Place {
+                top: 0.0,
+                height,
+                ..first
+            }];
+            assert_eq!(places.next_card(&open).left, next, "{height}");
+        }
+    }
+
+    #[test]
+    fn a_card_never_opens_so_close_to_another_that_it_hides_its_head() {
+        let places = places(1270, 852, 1.0);
+        let card = |left: f64, top: f64| place(left, top, 304.0, 728.0);
+        for (open, corner) in [
+            (card(966.0, 91.0), (966.0, 124.0)),
+            (card(966.0, 92.0), (966.0, 60.0)),
+            (card(935.0, 60.0), (966.0, 92.0)),
+            (card(934.0, 60.0), (966.0, 60.0)),
+        ] {
+            let next = places.next_card(&[open]);
+            assert_eq!((next.left, next.top), corner, "{open:?}");
+        }
+    }
+
+    #[test]
+    fn ten_cards_open_inside_any_screen_and_never_one_exactly_over_another() {
+        for (width, height) in [
+            (3840, 2160),
+            (1920, 1080),
+            (1366, 768),
+            (800, 600),
+            (480, 400),
+        ] {
+            let places = places(width, height, 1.0);
+            let mut open: Vec<Place> = vec![];
+            for _ in 0..10 {
+                let next = places.next_card(&open);
+                assert!(next.left >= 0.0, "{next:?}");
+                assert!(next.top >= places.band.height, "{next:?}");
+                assert!(next.left + next.width <= places.screen_width + NOTHING);
+                assert!(next.top + next.height <= places.screen_height);
+                assert!(!open.contains(&next), "{next:?} on {width} x {height}");
+                open.push(next);
+            }
+        }
+    }
+
+    #[test]
+    fn without_any_place_left_a_card_opens_at_the_place_of_the_first_one() {
+        // the first card is at 87.5: two steps to the left, none down
+        let places = places(128, 200, 1.0);
+        let corners = opened(&places, 4);
+        assert!(!corners[1..3].contains(&corners[0]), "{corners:?}");
+        assert_eq!(corners[3], corners[0]);
+    }
+
+    #[test]
+    fn a_moved_card_stays_inside_the_screen() {
+        let places = places(1920, 1080, 1.0);
+        let from = place(1296.0, 60.0, 304.0, 500.0);
+        for (by, corner) in [
+            ((0, 0), (1296.0, 60.0)),
+            ((-100, 40), (1196.0, 100.0)),
+            ((320, 520), (1616.0, 580.0)),
+            ((321, 521), (1616.0, 580.0)),
+            ((-1296, -60), (0.0, 0.0)),
+            ((-1297, -61), (0.0, 0.0)),
+            ((i32::MAX, i32::MIN), (1616.0, 0.0)),
+        ] {
+            let expected = place(corner.0, corner.1, 304.0, 500.0);
+            assert_eq!(places.moved(from, by.0, by.1), expected, "{by:?}");
+        }
+    }
+
+    #[test]
+    fn a_card_takes_the_height_of_its_content_and_goes_up_to_stay_inside_the_screen() {
+        let places = places(1920, 1080, 1.0);
+        for (top, height, expected) in [
+            (60.0, 300.0, (60.0, 300.0)),
+            (60.0, 729.0, (60.0, 728.0)),
+            (780.0, 300.0, (780.0, 300.0)),
+            (781.0, 300.0, (780.0, 300.0)),
+            (900.0, 5000.0, (352.0, 728.0)),
+        ] {
+            let resized = places.resized(place(8.0, top, 304.0, 50.0), height);
+            assert_eq!(resized, place(8.0, expected.0, 304.0, expected.1), "{top}");
         }
     }
 }

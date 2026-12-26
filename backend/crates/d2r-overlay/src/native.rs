@@ -183,8 +183,8 @@ impl<D: Desktop> System for Native<D> {
         Ok(window.set_ignore_cursor_events(true)?)
     }
 
-    fn disable(&self, page: &WebView) {
-        win32::disable(page.hwnd());
+    fn enable(&self, page: &WebView, enabled: bool) {
+        win32::enable(page.hwnd(), enabled);
     }
 
     fn never_activate(&self, window: &Window) -> bool {
@@ -221,6 +221,10 @@ impl<D: Desktop> System for Native<D> {
 
     fn move_to(&self, window: &Window, corner: PhysicalPosition<i32>) {
         window.set_outer_position(corner);
+    }
+
+    fn raise(&self, window: &Window) {
+        win32::raise(handle(window));
     }
 
     fn now(&self) -> Instant {

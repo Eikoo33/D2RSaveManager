@@ -8,7 +8,7 @@ use std::fmt::{self, Display, Formatter};
 
 use d2r_infra::game_probe::ProcessProbe;
 
-use crate::placement::Screen;
+use crate::placement::{Places, Screen};
 use crate::win32;
 
 /// A rectangle of the desktop, in physical pixels. The main screen starts at 0, 0: another one
@@ -49,6 +49,14 @@ impl Monitor {
             left: 0,
             top: 0,
             screen,
+        }
+    }
+
+    /// The places of the windows on this screen.
+    pub(crate) fn places(self) -> Places {
+        Places {
+            corner: (self.left, self.top),
+            ..Places::on(self.screen)
         }
     }
 
