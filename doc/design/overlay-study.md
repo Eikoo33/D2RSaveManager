@@ -300,7 +300,7 @@ The overlay also stops when one of its windows is asked to close (see [developme
 
 ```mermaid
 flowchart TB
-    Look["Every second: look at the overlay, then at the game"] --> Ended{"Has the overlay started by the application ended without being asked?"}
+    Look["Every second: look at the overlay, then at the game"] --> Ended{"Has the overlay started by the application ended without being asked by the application?"}
     Ended -->|"yes"| Panel{"Does its exit code say that the player stopped it from the panel?"}
     Panel -->|"yes"| Told["Log it as information. Do not start it again"]
     Panel -->|"no"| Warn["Log a warning with its exit code. Do not start it again"]
@@ -1196,7 +1196,7 @@ The column "Exists" was checked in this repository. A requirement is linked when
 | `rest` | the time of the last scan, the move buffer (`/buffer`) | the window |
 | `search` | the search `/items` ([`EF-RECH-02`](../functional/functional-specification.md#ef-rech-02)), the search in the panel ([`EF-OVL-03`](../functional/functional-specification.md#ef-ovl-03)), the recent searches ([`EF-OVL-06`](../functional/functional-specification.md#ef-ovl-06)) | the number of items found beside each recent search |
 | `card` | the search, the item card, the card of the overlay with its copies and its two buttons, buffer and favourite ([`EF-OVL-04`](../functional/functional-specification.md#ef-ovl-04)). The application also shows the lines that differ between copies | the lines that differ, in the card of the overlay, two chosen values shown for each copy |
-| `commands` | the list of the 18 commands ([`EF-OVL-07`](../functional/functional-specification.md#ef-ovl-07)). Four work: `/fold`, `/backup`, `/scan` and `/settings` | the 14 other commands. The list shows them greyed, with "soon" |
+| `commands` | the list of the 18 commands ([`EF-OVL-07`](../functional/functional-specification.md#ef-ovl-07)). Six work: `/fold`, `/backup`, `/scan`, `/settings`, `/close` and `/quit` | the 12 other commands. The list shows them greyed, with "soon" |
 | `settings` | the opacity, the place, the shortcut and the start with the game, in the settings view of the overlay ([`EF-OVL-01`](../functional/functional-specification.md#ef-ovl-01)) | the other settings of the mockup |
 
 The front end reads the commands. Each command works once the view or the function it needs exists. Until then, the list shows it greyed. The available commands come first, `/fold` before `/backup`. So "/" then Enter never starts a backup.
@@ -1213,8 +1213,8 @@ The front end reads the commands. Each command works once the view or the functi
 | `/fold` | folds the overlay | nothing: it works |
 | `/scan` | reads the saves again now | nothing: it works |
 | `/settings` | opens the settings of the overlay | nothing: it works |
-| `/close` | closes every card that is not pinned | a message of the shell, which is missing |
-| `/quit` | stops the overlay until the next start of the game | the message `quit`. The overlay accepts it, but the page does not send it yet |
+| `/close` | closes every card that is not pinned | nothing: it works |
+| `/quit` | stops the overlay until the next start of the game | nothing: it works |
 | `/buffer` | lists the items put in the buffer | the view of the buffer. The route `/buffer` exists |
 | `/fav` | opens the favourite lists | the view of the favourite lists |
 | `/rw` | lists the runewords that can be made with the runes in stock | the [runewords that can be made](#runewords-that-can-be-made), a rule to build |

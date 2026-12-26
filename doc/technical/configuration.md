@@ -378,8 +378,8 @@ The setting [`logLevel`](#loglevel) gives the lowest level written. It is applie
 | An overlay started without the application takes no order. It goes on | `WARN` | `Cannot stop the overlay (<reason of the stop>): <error>` |
 | The menu of the icon opens the settings of the overlay | `INFO` | `Settings of the overlay asked`, or `Settings of the overlay not opened: it does not run` |
 | The overlay runs but does not take the order that opens its settings | `WARN` | `Cannot open the settings of the overlay: <error>` |
-| The application started the overlay. The user stops it from its panel. The overlay is not started again before the next start of the game | `INFO` | `Overlay stopped: asked by the user from the panel` |
-| The overlay started by the application ends. Neither the application nor the user in the panel asked for it. The overlay is not started again before the next start of the game | `WARN` | `The overlay stopped without being asked (exit code: <code>)` |
+| The application started the overlay. The user stops it from its panel, or something closes its open panel. The application does not start it again by itself before the next start of the game. The menu of the icon can | `INFO` | `Overlay stopped: asked by the user from the panel` |
+| The overlay started by the application ends. Neither the application nor the user in the panel asked for it. The application does not start it again by itself before the next start of the game. The menu of the icon can | `WARN` | `The overlay stopped without being asked (exit code: <code>)` |
 | A look at the game for the overlay fails. The next ones go on | `WARN` | `Check of the game for the overlay failed: <error>` |
 | The start of the application | `INFO` | `Data folder: <folder of settings.json>` (category `server`), the folder of the settings, the histories, the logs and the lock |
 | The saves folder in use, at the start | `INFO` | `Saves folder: <folder>` (category `settings`). The line ends with ` (given at the start)` when `d2r.saves-dir` or `D2R_SAVES_DIR` gives the folder |

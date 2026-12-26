@@ -2604,7 +2604,7 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | the overlay that the application cannot start | warning |
   | an order that the overlay does not take, without an end by force | warning |
   | an overlay ended by force, with the reason: it takes no order, or it does not end in time | warning |
-  | an overlay started by the application, then stopped by the user from its panel | information |
+  | an overlay started by the application, then stopped by the user from its panel. A close of the open panel by another program counts as such a stop | information |
   | an overlay started by the application that ends without being asked, with its exit code | warning |
   | a check of the game for the overlay that fails | warning |
   | the overlay that stops because the application no longer answers | information |
@@ -3468,6 +3468,17 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     - A button "Back to Ctrl + Space" / "Revenir à Ctrl + Espace" gives the default shortcut back.
     - When the save of the shortcut fails or is refused, the view shows the reason in red under the field.
   - The overlay follows the chosen place and the chosen shortcut within about 5 s, without a restart. [EF-OVL-02](#ef-ovl-02) gives their effect.
+  - A second line under the shortcut shows when the saved shortcut does not open the overlay:
+
+    | Case | Shortcut that still opens the overlay | Line |
+    |---|---|---|
+    | the overlay has not taken the change yet | the former one | "The overlay takes this change within about 5 s. Until then, Ctrl + Space opens it." / "L'overlay prend ce changement en 5 s environ. D'ici là, Ctrl + Espace l'ouvre." |
+    | the overlay has not taken the change yet | none | "The overlay takes this change within about 5 s." / "L'overlay prend ce changement en 5 s environ." |
+    | Windows refused the shortcut | the former one | "Windows refused Ctrl + Shift + D: another program uses it. Ctrl + Space still opens the overlay." / "Windows a refusé Ctrl + Maj + D : un autre programme l'utilise. Ctrl + Espace ouvre toujours l'overlay." |
+    | Windows refused the shortcut | none | "Windows refused Ctrl + Shift + D: another program uses it. The overlay has no shortcut: click its band to open it." / "Windows a refusé Ctrl + Maj + D : un autre programme l'utilise. L'overlay n'a pas de raccourci : cliquez sur son bandeau pour l'ouvrir." |
+
+    - The line of a refusal is red.
+    - The line goes away by itself when the saved shortcut works.
   - There is no setting for the screen.
   - A click on the checkbox saves it at once.
   - A line under the checkbox says "The overlay stops when the game closes." / "L'overlay s'arrête à la fermeture du jeu.". This stop does not depend on the checkbox. [EF-OVL-05](#ef-ovl-05) gives every stop of the overlay.
@@ -3484,7 +3495,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     | the overlay already has a shortcut | the overlay keeps it. It still works |
     | every shortcut was refused since the start of the overlay | the overlay goes on without a shortcut. The user opens it with a click on the band |
 
-    In both cases, the log gives the refusal. The overlay tries again every few seconds. It takes the shortcut once the other program no longer uses it.
+    In both cases, the log gives the refusal. The settings of the overlay say it too ([EF-OVL-01](#ef-ovl-01)). The overlay tries again every few seconds. It takes the shortcut once the other program no longer uses it.
   - The overlay opens on the last view shown. This view is the search or the settings.
   - The first time, the overlay opens on the search.
   - The overlay shows on the screen of the game. It shows on the main screen when the window of the game is minimised or not found. No setting chooses the screen.
@@ -3618,7 +3629,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   - **Change of screen**: the game can go to another screen. The overlay goes there at its next opening ([EF-OVL-02](#ef-ovl-02)).
     - Every open card goes with it. Only pinned cards are still open at that moment.
     - A card keeps the same place on the new screen, even when the user has moved it. If it would leave this screen, it moves just enough to be whole inside.
-    - A card that is too wide for the new screen becomes narrower.
+    - A card takes the width of the cards of the new screen. This width is smaller on a narrow screen.
     - A card that is too high for the new screen becomes shorter. It gets its height back on a higher screen.
   - **Move**: the user drags a card by its head, outside the buttons. The dragged card goes above the others. It stays inside its screen. It can cover the panel, the band and the button of the band. It keeps its place until it closes, even on another screen. The overlay does not remember this place afterwards.
   - **Closing**: the ✕ closes its card. Escape folds the whole overlay. The cards that are not pinned close with it.
@@ -3630,13 +3641,14 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   | the game starts | the overlay starts, if the setting "Start the overlay with the game" asks for it ([EF-OVL-01](#ef-ovl-01)) |
   | the game closes | the application asks the overlay to stop, whatever the setting and however the overlay was started |
   | the user quits the application from its icon | the application asks the overlay to stop, then stops itself |
-  | the user stops the overlay from its panel, or closes the open panel with Alt + F4 | the overlay stops. It starts again with the next start of the game, if the setting asks for it |
+  | the user stops the overlay with the command `/quit` ([EF-OVL-07](#ef-ovl-07)), or closes the open panel with Alt + F4 | the overlay stops. It starts again with the next start of the game, if the setting asks for it |
   | another program or Windows closes a window of the overlay | the overlay stops |
   | the installer updates the application, or the uninstaller removes it | the application stops, then the overlay ([`EF-INS-06`](#ef-ins-06)) |
   | the application stops in another way, for example with Ctrl+C | the overlay stops by itself, about 20 s later |
   | the application is frozen | the overlay stops by itself, about 30 s after the last answer |
 
   - A short silence of the application does not stop the overlay.
+  - Another program can close the open panel. The overlay cannot tell it from Alt + F4. The log then says that the user stopped the overlay.
   - **Overlay that does not stop.** What happens depends on how the overlay was started:
 
     | Case | Started by the application | Started without it |
@@ -3689,14 +3701,14 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   | `/backup` | "Back up the saves now" / "Faire un backup maintenant" | yes |
   | `/scan` | "Read the saves again now" / "Relire les sauvegardes maintenant" | yes |
   | `/settings` | "Open the settings of the overlay" / "Ouvrir les réglages de l'overlay" | yes |
+  | `/close` | "Close the cards that are not pinned" / "Fermer les cartes qui ne sont pas épinglées" | yes |
+  | `/quit` | "Stop the overlay until the next start of the game" / "Arrêter l'overlay jusqu'au prochain lancement du jeu" | yes |
   | `/run` | "Count one more run" / "Compter une partie de plus" | no |
   | `/room` | "Find a mule with room for an item" / "Trouver une mule qui a de la place pour un objet" | no |
   | `/spare` | "List the copies you can part with" / "Lister les exemplaires dont vous pouvez vous séparer" | no |
   | `/cube` | "List the runes you can upgrade" / "Lister les runes à améliorer" | no |
   | `/goals` | "Open your goals" / "Ouvrir vos objectifs" | no |
   | `/char` | "Show the resistances, speeds and quests of a character" / "Voir les résistances, les vitesses et les quêtes d'un personnage" | no |
-  | `/close` | "Close the cards that are not pinned" / "Fermer les cartes qui ne sont pas épinglées" | no |
-  | `/quit` | "Stop the overlay until the next start of the game" / "Arrêter l'overlay jusqu'au prochain lancement du jeu" | no |
   | `/buffer` | "List the items put in the buffer" / "Lister les objets mis dans le tampon" | no |
   | `/fav` | "Open your favourite lists" / "Ouvrir vos listes de favoris" | no |
   | `/rw` | "List the runewords you can make with your runes" / "Lister les mots runiques faisables avec vos runes" | no |
@@ -3705,6 +3717,8 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   | `/last` | "Show the last finds seen by the scans" / "Voir les dernières trouvailles vues par les scans" | no |
 
   - **Order**: the available commands come first, and `/fold` is the first of them. So "/" then Enter only folds the overlay. A backup never starts by accident.
+  - **`/close`**: the panel stays open. The pinned cards stay too.
+  - **`/quit`**: the overlay stops at once, with its pinned cards. [EF-OVL-05](#ef-ovl-05) says when it starts again.
   - **Names listed**: the ones that start with the first word typed. Upper and lower case count as the same.
   - **Long list**: the list scrolls inside the panel. It always starts from its top.
   - **Choice**: the command typed in full is chosen at once, otherwise the first available one. ↑ / ↓ move the choice. Enter or a click runs a command. The field then becomes empty.

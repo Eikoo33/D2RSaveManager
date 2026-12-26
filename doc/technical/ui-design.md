@@ -924,6 +924,12 @@ The head, the filters and the foot never scroll. The whole panel fits in its win
 - The shortcut is a text button. During the capture, it says "Press the keys (Esc cancels)" / "Pressez les touches (Échap annule)".
   - A smaller button beside it gives the default shortcut back.
   - The line under them is in `--muted`. It turns red to say what is expected, or to give a refusal of the backend.
+  - A second line shows only when the saved shortcut does not open the overlay:
+
+    | Case | Colour of the line |
+    |---|---|
+    | the overlay has not taken the change yet | `--muted` |
+    | Windows refused the shortcut | `--error` |
 - The [mockup](../design/overlay-v1-mockup/README.md) also shows three checkboxes for the pinned cards, the mouse and the new finds. They do not exist yet.
 - There is no choice of the screen.
 - There is no "Save" button. A choice is saved as soon as it is made.

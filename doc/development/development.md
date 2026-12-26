@@ -297,7 +297,7 @@ Open it in an ordinary browser:
 | the backend, with `--d2r.web-dir` | `http://127.0.0.1:<port>/overlay.html` |
 | the Vite development server | `http://localhost:5173/overlay.html` |
 
-An ordinary browser does not have the windows of the overlay. The [fake shell](../technical/frontend.md#fake-shell) replaces them. The page always shows the band. The search or the settings open under the band. The cards open beside the search or the settings.
+An ordinary browser does not have the windows of the overlay. The [fake shell](../technical/frontend.md#fake-shell) replaces them. The page shows the band until the command `/quit`. The search or the settings open under the band. The cards open beside the search or the settings.
 
 | Action | What happens |
 |---|---|
@@ -307,6 +307,8 @@ An ordinary browser does not have the windows of the overlay. The [fake shell](.
 | the pin of a card | the card is pinned, or no longer pinned |
 | the ✕ of a card | this card closes |
 | a drag of the head of a card | nothing. Only the real window moves |
+| the command `/close` | the cards that are not pinned close |
+| the command `/quit` | everything disappears, the band included. Reload the page to start again |
 | a second click on the band | the panel folds. The cards that are not pinned close |
 | Escape | the same as a second click on the band |
 
