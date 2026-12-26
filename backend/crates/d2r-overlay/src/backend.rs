@@ -1,5 +1,5 @@
-//! The backend of the overlay, asked again and again whether it still answers: the overlay stops
-//! with it.
+//! The backend of the overlay, asked again and again for the settings: the overlay follows its
+//! shortcut, and stops once the backend no longer answers.
 
 use std::io::{self, Read, Write};
 use std::net::TcpStream;
@@ -7,20 +7,22 @@ use std::thread;
 use std::time::Duration;
 
 use crate::overlay::Event;
+use crate::settings_answer;
 
 /// The requests in a row without an answer after which the backend is lost.
 const LIMIT: u32 = 3;
 
 /// Watches the backend whose interface is at `interface_url` (`http://127.0.0.1:8080/`), on a
-/// thread of its own: once it no longer answers, gives [`Event::BackendLost`] to `send`.
-/// The thread ends with the process.
-pub(crate) fn watch(interface_url: &str, pace: Pace, send: impl FnOnce(Event) + Send + 'static) {
+/// thread of its own: gives [`Event::ShortcutChosen`] to `send` at each answer that holds the
+/// settings, then [`Event::BackendLost`] once it no longer answers. The thread ends with the
+/// process.
+pub(crate) fn watch(interface_url: &str, pace: Pace, send: impl Fn(Event) + Send + 'static) {
     let authority = interface_url
         .trim_start_matches("http://")
         .trim_end_matches('/')
         .to_owned();
     thread::spawn(move || {
-        until_lost(&authority, pace);
+        until_lost(&authority, pace, &send);
         send(Event::BackendLost);
     });
 }
@@ -40,12 +42,22 @@ pub(crate) const PACE: Pace = Pace {
     patience: Duration::from_secs(5),
 };
 
-/// Asks the backend at `authority` at this `pace`, until it no longer answers.
-fn until_lost(authority: &str, pace: Pace) {
+/// Asks the backend at `authority` at this `pace`, until it no longer answers. Each shortcut read
+/// is given to `send`. A first request goes without any pause, so that the overlay has its
+/// shortcut at once: its failure does not count, the backend may not be ready yet.
+fn until_lost(authority: &str, pace: Pace, send: &dyn Fn(Event)) {
+    let ask = || {
+        let answer = answer(authority, pace.patience)?;
+        if let Some(shortcut) = settings_answer::shortcut(&answer) {
+            send(Event::ShortcutChosen(shortcut));
+        }
+        io::Result::Ok(())
+    };
+    let _ = ask();
     let mut failures = 0;
     loop {
         thread::sleep(pace.pause);
-        match answer(authority, pace.patience) {
+        match ask() {
             Ok(()) => failures = 0,
             Err(error) => {
                 failures += 1;
@@ -58,16 +70,19 @@ fn until_lost(authority: &str, pace: Pace) {
     }
 }
 
-/// Waits for the first byte of the answer of the backend at `authority`, whatever it says. The
-/// route never waits for a scan, unlike `/api/status`.
-fn answer(authority: &str, patience: Duration) -> io::Result<()> {
+/// The answer of the backend at `authority`, whatever it says: its first byte is enough, even if
+/// the rest does not come. The route never waits for a scan, unlike `/api/status`.
+fn answer(authority: &str, patience: Duration) -> io::Result<Vec<u8>> {
     // no longest wait here: Windows refuses by itself, in about 2 s, a port nobody listens on
     let mut stream = TcpStream::connect(authority)?;
     stream.set_read_timeout(Some(patience))?;
     let request =
         format!("GET /api/settings HTTP/1.1\r\nHost: {authority}\r\nConnection: close\r\n\r\n");
     stream.write_all(request.as_bytes())?;
-    stream.read_exact(&mut [0])
+    let mut answer = vec![0];
+    stream.read_exact(&mut answer)?;
+    let _ = stream.read_to_end(&mut answer);
+    Ok(answer)
 }
 
 #[cfg(test)]
@@ -78,6 +93,7 @@ mod tests {
     use std::thread;
     use std::time::{Duration, Instant};
 
+    use d2r_app::settings::overlay_shortcut::OverlayShortcut;
     use d2r_app::testing::bounded_wait::received as awaited;
     use d2r_app::testing::log_capture::{Logged, captured};
     use tracing::Level;
@@ -102,6 +118,9 @@ mod tests {
     };
 
     const OK: Reply = Reply::Answer("HTTP/1.1 200 OK\r\n\r\n");
+    const CTRL_SPACE: Reply =
+        Reply::Answer("HTTP/1.1 200 OK\r\n\r\n{\"overlayShortcut\":\"Ctrl+Space\"}");
+    const ALT_F5: Reply = Reply::Answer("HTTP/1.1 200 OK\r\n\r\n{\"overlayShortcut\":\"Alt+F5\"}");
 
     /// A backend on a free port, which gives `replies` in their order, then nothing more to any
     /// request. With its address and the lines of each request received.
@@ -135,7 +154,7 @@ mod tests {
     fn logs_until_lost(address: SocketAddr, pace: Pace) -> Vec<Logged> {
         let (lost, logs) = mpsc::channel();
         thread::spawn(move || {
-            let ((), logs) = captured(|| until_lost(&address.to_string(), pace));
+            let ((), logs) = captured(|| until_lost(&address.to_string(), pace, &|_| {}));
             let _ = lost.send(logs);
         });
         awaited(&logs, "the loss of the backend")
@@ -150,7 +169,8 @@ mod tests {
             format!("Host: {address}"),
             "Connection: close".to_owned(),
         ];
-        assert_eq!(requests.try_iter().collect::<Vec<_>>(), [&request; 3]);
+        // the first one, before any pause, does not count
+        assert_eq!(requests.try_iter().collect::<Vec<_>>(), [&request; 4]);
         assert_eq!(
             logs,
             [(
@@ -165,26 +185,26 @@ mod tests {
     fn an_answer_forgets_the_failures_before_it_even_when_it_is_an_error() {
         const BUSY: Reply = Reply::Answer("HTTP/1.1 503 Service Unavailable\r\n\r\n");
         const NOTHING: Reply = Reply::Nothing;
-        let (address, requests) = fake(&[NOTHING, NOTHING, OK, NOTHING, NOTHING, BUSY]);
+        let (address, requests) = fake(&[OK, NOTHING, NOTHING, OK, NOTHING, NOTHING, BUSY]);
         let logs = logs_until_lost(address, QUICK);
-        assert_eq!(requests.try_iter().count(), 9);
+        assert_eq!(requests.try_iter().count(), 10);
         assert_eq!(logs.len(), 1, "{logs:?}");
     }
 
     #[test]
     fn an_answer_that_comes_after_the_patience_is_a_failure() {
-        let (address, requests) = fake(&[Reply::Late; 3]);
+        let (address, requests) = fake(&[Reply::Late; 4]);
         let pace = Pace {
             patience: Duration::from_millis(100),
             ..QUICK
         };
         let logs = logs_until_lost(address, pace);
-        assert_eq!(requests.try_iter().count(), 3);
+        assert_eq!(requests.try_iter().count(), 4);
         assert_eq!(logs.len(), 1, "{logs:?}");
     }
 
     #[test]
-    fn each_request_waits_for_the_pause() {
+    fn each_request_after_the_first_waits_for_the_pause() {
         let (address, _) = fake(&[]);
         let pace = Pace {
             pause: Duration::from_millis(50),
@@ -193,6 +213,22 @@ mod tests {
         let start = Instant::now();
         logs_until_lost(address, pace);
         assert!(start.elapsed() >= 3 * pace.pause, "{:?}", start.elapsed());
+    }
+
+    /// The overlay needs its shortcut at its start.
+    #[test]
+    fn the_first_request_does_not_wait_for_the_pause() {
+        let (address, _) = fake(&[CTRL_SPACE]);
+        let (sent, events) = mpsc::channel();
+        let pace = Pace {
+            pause: Duration::from_secs(3600),
+            ..QUICK
+        };
+        watch(&format!("http://{address}/"), pace, move |event| {
+            sent.send(event).unwrap();
+        });
+        let chosen = awaited(&events, "the shortcut");
+        assert_eq!(chosen, Event::ShortcutChosen(OverlayShortcut::default()));
     }
 
     #[test]
@@ -206,14 +242,23 @@ mod tests {
     }
 
     #[test]
-    fn the_loss_of_the_backend_of_the_interface_is_said_once_to_the_overlay() {
-        let (address, requests) = fake(&[OK]);
+    fn the_shortcut_of_each_answer_then_the_loss_of_the_backend_are_said_to_the_overlay() {
+        let (address, requests) = fake(&[CTRL_SPACE, OK, ALT_F5, ALT_F5]);
         let (sent, events) = mpsc::channel();
         watch(&format!("http://{address}/"), QUICK, move |event| {
             sent.send(event).unwrap();
         });
-        assert_eq!(awaited(&events, "the loss"), Event::BackendLost);
+        let chosen = |text| Event::ShortcutChosen(OverlayShortcut::parse(text).unwrap());
+        for event in [
+            chosen("Ctrl+Space"),
+            // nothing for the answer without settings
+            chosen("Alt+F5"),
+            chosen("Alt+F5"),
+            Event::BackendLost,
+        ] {
+            assert_eq!(awaited(&events, "an event"), event);
+        }
         assert!(events.recv().is_err());
-        assert_eq!(requests.try_iter().count(), 4);
+        assert_eq!(requests.try_iter().count(), 7);
     }
 }

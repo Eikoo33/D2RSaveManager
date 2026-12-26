@@ -7,6 +7,7 @@
 //! the keyboard back to the game. The panel hides by itself once the player goes back to another
 //! application.
 
+use d2r_app::settings::overlay_shortcut::OverlayShortcut;
 pub use d2r_server::overlay_link::TrayOrder;
 
 use crate::page_message::PageMessage;
@@ -27,6 +28,8 @@ pub enum Event {
     Foreground(Foreground),
     /// The backend no longer answers.
     BackendLost,
+    /// The shortcut of the settings, given again at each reading of the settings.
+    ShortcutChosen(OverlayShortcut),
 }
 
 /// The window in the foreground, as far as the overlay needs to know it.
@@ -69,6 +72,10 @@ pub enum Command {
     ResizePanel(f64),
     /// Gives the window of the card this height, in logical pixels. A hidden card stays hidden.
     ResizeCard(f64),
+    /// Listens to this shortcut in place of the former one, if the system gives it.
+    TakeShortcut(OverlayShortcut),
+    /// Tells the page of the panel which shortcut the overlay listens to.
+    TellShortcut,
     /// Closes every window and ends the process.
     Stop,
 }
@@ -182,6 +189,10 @@ impl Overlay {
             (State::Open, Event::Foreground(foreground)) => self.look_at(foreground),
             // looked at before the fold
             (State::Folded, Event::Foreground(_)) => vec![],
+            (_, Event::ShortcutChosen(shortcut)) => vec![Command::TakeShortcut(shortcut)],
+            (_, Event::Page(Window::Panel, PageMessage::AskShortcut)) => {
+                vec![Command::TellShortcut]
+            }
             // sent for another window, or sent before the fold and received after it
             (_, Event::Page(..)) => vec![],
         }
@@ -238,6 +249,8 @@ impl Overlay {
 mod tests {
     use std::num::NonZeroU32;
 
+    use d2r_app::settings::overlay_shortcut::OverlayShortcut;
+
     use super::{Command, Event, Foreground, Overlay, TrayOrder, Window};
     use crate::page_message::PageMessage;
     use crate::placement::{Places, Screen};
@@ -260,6 +273,12 @@ mod tests {
     const OURS: Event = Event::Foreground(Foreground::Overlay);
     const OTHER: Event = Event::Foreground(Foreground::Other);
     const NOBODY: Event = Event::Foreground(Foreground::None);
+    const ASK_SHORTCUT: Event = page(Window::Panel, PageMessage::AskShortcut);
+    const QUIT: Event = page(Window::Panel, PageMessage::Quit);
+
+    fn shortcut_chosen() -> Event {
+        Event::ShortcutChosen(OverlayShortcut::default())
+    }
 
     const fn page(from: Window, message: PageMessage) -> Event {
         Event::Page(from, message)
@@ -650,8 +669,33 @@ mod tests {
     }
 
     #[test]
+    fn the_shortcut_of_the_settings_is_taken_folded_or_open() {
+        let taken = [Command::TakeShortcut(OverlayShortcut::default())];
+        assert_eq!(last_commands(&[shortcut_chosen()]), taken);
+        assert_eq!(last_commands(&[SHORTCUT, shortcut_chosen()]), taken);
+    }
+
+    #[test]
+    fn the_shortcut_is_told_to_the_page_of_the_panel_that_asks_it() {
+        for (from, commands) in [
+            (Window::Band, &[][..]),
+            (Window::Panel, &[Command::TellShortcut]),
+            (Window::Card, &[]),
+        ] {
+            let ask = page(from, PageMessage::AskShortcut);
+            for before in [&[][..], &[SHORTCUT, open_card("/Eikar#1")]] {
+                let events = [before, std::slice::from_ref(&ask)].concat();
+                assert_eq!(last_commands(&events), commands, "{events:?}");
+            }
+        }
+    }
+
+    #[test]
     fn a_stopped_overlay_does_nothing_more() {
         for event in [
+            shortcut_chosen(),
+            ASK_SHORTCUT,
+            QUIT,
             SHORTCUT,
             TRAY_SETTINGS,
             TRAY_STOP,
@@ -665,7 +709,7 @@ mod tests {
 
     /// Every event, with two cards. The messages come from each window that may send them, and
     /// one comes from a window that may not.
-    fn every_event() -> [Event; 19] {
+    fn every_event() -> [Event; 22] {
         [
             SHORTCUT,
             TOGGLE,
@@ -686,6 +730,9 @@ mod tests {
             OURS,
             OTHER,
             NOBODY,
+            shortcut_chosen(),
+            ASK_SHORTCUT,
+            QUIT,
         ]
     }
 
@@ -716,6 +763,8 @@ mod tests {
             | Command::CloseCard
             | Command::ResizePanel(_)
             | Command::ResizeCard(_)
+            | Command::TakeShortcut(_)
+            | Command::TellShortcut
             | Command::Stop => None,
         }
     }
@@ -759,6 +808,7 @@ mod tests {
                 Command::CloseCard => self.card = None,
                 Command::ResizePanel(height) => self.panel_height = *height,
                 Command::ResizeCard(height) => self.card_height = *height,
+                Command::TakeShortcut(_) | Command::TellShortcut => {}
                 Command::Stop => self.stopped = true,
             }
         }
@@ -841,7 +891,7 @@ mod tests {
     }
 
     #[test]
-    fn every_command_but_an_opening_or_a_resize_changes_the_windows() {
+    fn every_command_but_an_opening_a_resize_or_the_shortcut_changes_the_windows() {
         at_each_event(|event, before, commands, _| {
             let mut windows = before.clone();
             for command in commands {
@@ -855,6 +905,8 @@ mod tests {
                         | Command::ShowCard(_)
                         | Command::ResizePanel(_)
                         | Command::ResizeCard(_)
+                        | Command::TakeShortcut(_)
+                        | Command::TellShortcut
                 ) {
                     assert_ne!(windows, previous, "{event:?} from {before:?}");
                 }

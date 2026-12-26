@@ -4,6 +4,8 @@
 
 use std::ops::ControlFlow;
 
+use d2r_app::settings::overlay_shortcut::OverlayShortcut;
+
 use crate::overlay::{Command, Event, Overlay, Window};
 use crate::page_message::PageMessage;
 use crate::placement::Places;
@@ -35,6 +37,13 @@ pub(crate) trait OverlayWindows {
 
     /// Gives the card, if there is one, this height, in logical pixels.
     fn resize_card(&mut self, height: f64);
+
+    /// Listens to the shortcut `wanted`, or keeps the former one if the system refuses it.
+    /// Whether what [`OverlayWindows::tell_shortcut`] says has changed.
+    fn take_shortcut(&mut self, wanted: OverlayShortcut) -> bool;
+
+    /// Tells the page of the panel the shortcut listened to and the one refused.
+    fn tell_shortcut(&mut self) -> Result<(), Failure>;
 }
 
 /// The overlay, started on its windows.
@@ -78,6 +87,12 @@ impl Shell {
                 Command::CloseCard => windows.close_card(),
                 Command::ResizePanel(height) => windows.resize_panel(height),
                 Command::ResizeCard(height) => windows.resize_card(height),
+                Command::TakeShortcut(wanted) => {
+                    if windows.take_shortcut(wanted) {
+                        tell_shortcut(windows);
+                    }
+                }
+                Command::TellShortcut => tell_shortcut(windows),
                 Command::Stop => {
                     if quit {
                         tracing::info!("Order of the panel page received: quit");
@@ -88,6 +103,11 @@ impl Shell {
         }
         ControlFlow::Continue(())
     }
+}
+
+/// Tells the page of the panel the shortcut of the overlay.
+fn tell_shortcut(windows: &mut impl OverlayWindows) {
+    done("tell the shortcut to the settings", windows.tell_shortcut());
 }
 
 /// What `result` gives; its failure is logged, `action` naming what was asked.
@@ -102,6 +122,7 @@ mod tests {
     use std::num::NonZeroU32;
     use std::ops::ControlFlow;
 
+    use d2r_app::settings::overlay_shortcut::OverlayShortcut;
     use d2r_app::testing::log_capture::{Logged, captured};
     use tracing::Level;
 
@@ -118,6 +139,8 @@ mod tests {
     struct FakeWindows {
         keyboard_refused: bool,
         broken: bool,
+        /// Whether a shortcut taken changes what the page knows.
+        shortcut_changed: bool,
         asked: Vec<String>,
     }
 
@@ -160,6 +183,15 @@ mod tests {
 
         fn resize_card(&mut self, height: f64) {
             self.asked.push(format!("card height: {height}"));
+        }
+
+        fn take_shortcut(&mut self, wanted: OverlayShortcut) -> bool {
+            self.asked.push(format!("take {wanted}"));
+            self.shortcut_changed
+        }
+
+        fn tell_shortcut(&mut self) -> Result<(), Failure> {
+            self.note("tell the shortcut".to_owned(), ())
         }
     }
 
@@ -233,6 +265,25 @@ mod tests {
     }
 
     #[test]
+    fn a_change_of_the_shortcut_is_told_to_the_page_at_once_or_when_it_asks() {
+        let chosen = Event::ShortcutChosen(OverlayShortcut::default());
+        let asked = Event::Page(Window::Panel, PageMessage::AskShortcut);
+        for (shortcut_changed, event, expected) in [
+            (true, &chosen, &["take Ctrl+Space", "tell the shortcut"][..]),
+            (false, &chosen, &["take Ctrl+Space"]),
+            (false, &asked, &["tell the shortcut"]),
+        ] {
+            let windows = FakeWindows {
+                shortcut_changed,
+                ..FakeWindows::default()
+            };
+            let (done, logs) = after(windows, std::slice::from_ref(event));
+            assert_eq!(done, expected);
+            assert_eq!(logs, []);
+        }
+    }
+
+    #[test]
     fn the_keyboard_refused_by_windows_is_logged_once_per_opening() {
         let windows = FakeWindows {
             keyboard_refused: true,
@@ -259,9 +310,10 @@ mod tests {
             Event::ShortcutPressed,
             Event::Page(Window::Panel, PageMessage::OpenSettings),
             Event::Page(Window::Panel, PageMessage::OpenCard("7".to_owned())),
+            Event::Page(Window::Panel, PageMessage::AskShortcut),
         ];
         let (asked, logs) = after(windows, &events);
-        assert_eq!(asked.len(), 3, "{asked:?}");
+        assert_eq!(asked.len(), 4, "{asked:?}");
         let failure = |what: &str| (Level::ERROR, format!("Cannot {what}: broken"));
         assert_eq!(
             logs,
@@ -269,6 +321,7 @@ mod tests {
                 failure("show the panel of the overlay"),
                 failure("change the view of the panel of the overlay"),
                 failure("show the card of the overlay"),
+                failure("tell the shortcut to the settings of the overlay"),
             ]
         );
     }

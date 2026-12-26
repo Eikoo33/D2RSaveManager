@@ -19,6 +19,7 @@ mod page_guard;
 mod page_message;
 mod placement;
 mod session;
+mod settings_answer;
 mod shell;
 mod shortcut;
 pub mod startup;

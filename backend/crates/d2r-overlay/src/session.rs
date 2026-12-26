@@ -4,6 +4,8 @@
 
 use std::time::{Duration, Instant};
 
+use d2r_app::settings::overlay_shortcut::OverlayShortcut;
+use global_hotkey::hotkey::HotKey;
 use tao::dpi::LogicalSize;
 use tao::event::WindowEvent;
 use tao::event_loop::ControlFlow as LoopFlow;
@@ -13,6 +15,7 @@ use crate::look::{PageLook, WindowLook};
 use crate::overlay::{Event, Foreground, Window};
 use crate::placement::{Place, Places, Screen};
 use crate::shell::{Failure, OverlayWindows, Shell};
+use crate::shortcut::Shortcut;
 use crate::startup::Launch;
 use crate::view::View;
 
@@ -49,7 +52,8 @@ pub(crate) trait System {
     /// Makes `window` refuse to be activated by a click. False when Windows refuses the change.
     fn never_activate(&self, window: &Self::Window) -> bool;
 
-    fn take_shortcut(&self) -> Result<Self::Shortcut, global_hotkey::Error>;
+    /// Takes the shortcut `key` from the system.
+    fn take_shortcut(&self, key: HotKey) -> Result<Self::Shortcut, global_hotkey::Error>;
 
     fn show(&self, window: &Self::Window);
 
@@ -62,6 +66,9 @@ pub(crate) trait System {
     fn give_keyboard(&self, page: &Self::Page) -> Result<(), Failure>;
 
     fn load(&self, page: &Self::Page, address: &str) -> Result<(), Failure>;
+
+    /// Runs `script` in `page`.
+    fn run_script(&self, page: &Self::Page, script: &str) -> Result<(), Failure>;
 
     fn resize(&self, window: &Self::Window, size: LogicalSize<f64>);
 
@@ -92,13 +99,12 @@ pub(crate) enum Happened<'a, Id> {
 pub(crate) struct Session<S: System> {
     shell: Shell,
     windows: Windows<S>,
-    _shortcut: Option<S::Shortcut>,
 }
 
 impl<S: System> Session<S> {
-    /// Creates the windows of the overlay `launch`, then takes the shortcut. The band and its
-    /// button are visible at once if `visible`, and so is a card at its opening. Fails without
-    /// a screen, or if a window cannot be created.
+    /// Creates the windows of the overlay `launch`. The band and its button are visible at once
+    /// if `visible`, and so is a card at its opening. The shortcut waits for the settings
+    /// ([`Event::ShortcutChosen`]). Fails without a screen, or if a window cannot be created.
     pub(crate) fn start(
         mut system: S,
         target: &S::Target,
@@ -137,7 +143,6 @@ impl<S: System> Session<S> {
             window: panel,
         };
 
-        let shortcut = event::registered(system.take_shortcut());
         Ok(Session {
             shell: Shell::start(interface_url, &places),
             windows: Windows {
@@ -150,9 +155,9 @@ impl<S: System> Session<S> {
                 scale_factor: screen.scale_factor,
                 visible,
                 next_look: None,
+                shortcut: Shortcut::none(),
                 system,
             },
-            _shortcut: shortcut,
         })
     }
 
@@ -204,6 +209,7 @@ struct Windows<S: System> {
     visible: bool,
     /// When to look at the foreground, only while the panel is shown.
     next_look: Option<Instant>,
+    shortcut: Shortcut<S::Shortcut>,
     system: S,
 }
 
@@ -300,6 +306,28 @@ impl<S: System> OverlayWindows for OnTarget<'_, S> {
         self.windows
             .resize(card.as_ref(), places.card.width, height);
     }
+
+    fn take_shortcut(&mut self, wanted: OverlayShortcut) -> bool {
+        let Windows {
+            shortcut, system, ..
+        } = &mut *self.windows;
+        shortcut.follow(wanted, |key| system.take_shortcut(key))
+    }
+
+    /// The order is lost when the page is not loaded yet: the page asks for it once it is.
+    fn tell_shortcut(&mut self) -> Result<(), Failure> {
+        let Windows {
+            panel,
+            shortcut,
+            system,
+            ..
+        } = &*self.windows;
+        let order = shortcut.order();
+        system.run_script(
+            &panel.page,
+            &format!("window.overlayShell?.receive({order})"),
+        )
+    }
 }
 
 #[cfg(test)]
@@ -311,7 +339,9 @@ mod tests {
     use std::sync::LazyLock;
     use std::time::{Duration, Instant};
 
+    use d2r_app::settings::overlay_shortcut::OverlayShortcut;
     use d2r_app::testing::log_capture::{Logged, captured};
+    use global_hotkey::hotkey::HotKey;
     use tao::dpi::{LogicalSize, PhysicalPosition};
     use tao::event::{ElementState, MouseButton, WindowEvent};
     use tao::event_loop::ControlFlow;
@@ -452,9 +482,9 @@ mod tests {
             self.done(&format!("never activate {}", window.name))
         }
 
-        fn take_shortcut(&self) -> Result<Part, global_hotkey::Error> {
-            self.done("take the shortcut")
-                .then(|| self.part("the shortcut".to_owned()))
+        fn take_shortcut(&self, key: HotKey) -> Result<Part, global_hotkey::Error> {
+            self.done(&format!("take the shortcut {key}"))
+                .then(|| self.part(format!("the shortcut {key}")))
                 .ok_or(global_hotkey::Error::FailedToRegister("no".to_owned()))
         }
 
@@ -476,6 +506,10 @@ mod tests {
 
         fn load(&self, page: &Part, address: &str) -> Result<(), Failure> {
             self.tried(&format!("load in {}: {address}", page.name))
+        }
+
+        fn run_script(&self, page: &Part, script: &str) -> Result<(), Failure> {
+            self.tried(&format!("run in {}: {script}", page.name))
         }
 
         fn resize(&self, window: &Part, size: LogicalSize<f64>) {
@@ -566,13 +600,26 @@ mod tests {
         Event::Page(Window::Panel, PageMessage::OpenCard(id.to_owned()))
     }
 
+    fn shortcut_chosen(text: &str) -> Event {
+        Event::ShortcutChosen(OverlayShortcut::parse(text).unwrap())
+    }
+
+    /// The gesture that tells the page of the panel the shortcut `listened` to and the one
+    /// `refused`, in JSON.
+    fn told(listened: &str, refused: &str) -> String {
+        format!(
+            "run in the page of the panel: window.overlayShell?.receive(\
+             {{\"listened\":{listened},\"refused\":{refused},\"type\":\"shortcut\"}})"
+        )
+    }
+
     fn height(window: Window, height: u32) -> Event {
         let height = NonZeroU32::new(height).unwrap();
         Event::Page(window, PageMessage::ContentHeight(height))
     }
 
     #[test]
-    fn the_windows_are_created_in_order_then_the_shortcut_is_taken() {
+    fn the_windows_are_created_in_order_and_the_shortcut_waits_for_the_settings() {
         let ((session, gestures), logs) = captured(|| started_on(Some(SCREEN), true, ""));
         assert!(session.is_ok());
         assert_eq!(
@@ -587,7 +634,6 @@ mod tests {
                 "never activate the button",
                 CREATE_PANEL,
                 CREATE_PANEL_PAGE,
-                "take the shortcut",
             ]
         );
         let started = "Overlay started on http://127.0.0.1:8080/";
@@ -662,12 +708,43 @@ mod tests {
     }
 
     #[test]
-    fn a_shortcut_refused_does_not_stop_the_start() {
-        let ((session, _), logs) = captured(|| started_on(Some(SCREEN), true, "take the shortcut"));
-        assert!(session.is_ok());
+    fn the_shortcut_of_the_settings_is_taken_then_told_to_the_page_of_the_panel() {
+        let ask = Event::Page(Window::Panel, PageMessage::AskShortcut);
+        let events = [
+            shortcut_chosen("Ctrl+Space"),
+            // the next reading of the settings
+            shortcut_chosen("Ctrl+Space"),
+            ask,
+            shortcut_chosen("Alt+F5"),
+        ];
+        let (gestures, logs) = after("", &events);
+        assert_eq!(
+            gestures,
+            [
+                "take the shortcut control+Space",
+                &told(r#""Ctrl+Space""#, "null"),
+                &told(r#""Ctrl+Space""#, "null"),
+                "take the shortcut alt+F5",
+                "end of the shortcut control+Space",
+                &told(r#""Alt+F5""#, "null"),
+            ]
+        );
         assert_eq!(logs.len(), 2, "{logs:?}");
-        assert_eq!(logs[0].0, Level::WARN);
-        assert!(logs[0].1.starts_with("Shortcut Ctrl + Space refused: "));
+    }
+
+    #[test]
+    fn a_shortcut_refused_leaves_the_former_one_and_the_page_knows_both() {
+        let events = [shortcut_chosen("Ctrl+Space"), shortcut_chosen("Alt+F5")];
+        let (gestures, logs) = after("take the shortcut alt+F5", &events);
+        assert_eq!(
+            gestures[2..],
+            [
+                "take the shortcut alt+F5",
+                &told(r#""Ctrl+Space""#, r#""Alt+F5""#),
+            ]
+        );
+        assert_eq!(logs.len(), 2, "{logs:?}");
+        assert_eq!(logs[1].0, Level::WARN);
     }
 
     #[test]
@@ -905,7 +982,11 @@ mod tests {
     #[test]
     fn the_end_closes_each_page_before_its_window_then_gives_the_shortcut_back() {
         let (mut session, gestures) = started("");
-        follow(&mut session, &[Event::ShortcutPressed, open_card("7")]);
+        let shortcut = shortcut_chosen("Ctrl+Space");
+        follow(
+            &mut session,
+            &[shortcut, Event::ShortcutPressed, open_card("7")],
+        );
         gestures.taken();
         drop(session);
         assert_eq!(
@@ -918,7 +999,7 @@ mod tests {
                 "end of the page of the band",
                 "end of the band",
                 "end of the button",
-                "end of the shortcut",
+                "end of the shortcut control+Space",
             ]
         );
     }

@@ -12,6 +12,7 @@ use d2r_app::testing::log_capture::captured;
 use d2r_overlay::native::{Desktop, run};
 use d2r_overlay::startup::Launch;
 use d2r_overlay::{Event, Failure, PageMessage, TrayOrder, Window as PageOf};
+use global_hotkey::hotkey::HotKey;
 use tao::event_loop::EventLoopProxy;
 use tao::window::Window;
 use tempfile::TempDir;
@@ -41,7 +42,11 @@ impl Desktop for Hidden {
 
     type Shortcut = ();
 
-    fn take_shortcut(&self, events: EventLoopProxy<Event>) -> Result<(), global_hotkey::Error> {
+    fn take_shortcut(
+        &self,
+        _: HotKey,
+        events: EventLoopProxy<Event>,
+    ) -> Result<(), global_hotkey::Error> {
         self.events.send(events).expect("test waiting");
         Ok(())
     }
@@ -78,7 +83,10 @@ const PAGE: &str = "<script>
     setTimeout(() => fetch('/loaded/' + view), 500)
 </script>";
 
-/// Serves [`PAGE`]; the views loaded are sent to `loaded`.
+/// The settings of the backend: the overlay takes its shortcut once it has read them.
+const SETTINGS: &str = r#"{"overlayShortcut":"Ctrl+Space"}"#;
+
+/// Serves [`SETTINGS`], and [`PAGE`] at any other address; the views loaded are sent to `loaded`.
 fn serve(loaded: Sender<String>) -> SocketAddr {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let address = listener.local_addr().unwrap();
@@ -88,13 +96,18 @@ fn serve(loaded: Sender<String>) -> SocketAddr {
             let mut request = [0; 4096];
             let read = stream.read(&mut request).unwrap_or(0);
             let request = String::from_utf8_lossy(&request[..read]).into_owned();
+            let path = request.split(' ').nth(1).unwrap_or_default();
+            let (kind, body) = if path == "/api/settings" {
+                ("application/json", SETTINGS)
+            } else {
+                ("text/html", PAGE)
+            };
             let _ = write!(
                 stream,
-                "HTTP/1.1 200 OK\r\nContent-Type: text/html\r\nContent-Length: {}\r\n\
-                 Connection: close\r\n\r\n{PAGE}",
-                PAGE.len()
+                "HTTP/1.1 200 OK\r\nContent-Type: {kind}\r\nContent-Length: {}\r\n\
+                 Connection: close\r\n\r\n{body}",
+                body.len()
             );
-            let path = request.split(' ').nth(1).unwrap_or_default();
             if let Some(view) = path.strip_prefix("/loaded/") {
                 let _ = loaded.send(view.to_owned());
             }
