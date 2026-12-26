@@ -1306,18 +1306,23 @@ The same computation gives the required strength and the required dexterity.
 | 4 | at least 0 | |
 | 5 | the highest with the requirements of its socketed items, by the same rule | no socketable item of the game has one |
 
-The percent of step 2 is the "Requirements ±x%" that the card of the item shows. It is the sum of the statistic 91 from these sources. The sum is made before the truncation.
+The card of the item shows the percent of step 2 as "Requirements ±x%". This percent is the sum of the statistic 91 of every source below. The truncation comes after the sum.
 
 | Where the percent comes from | Source |
 |---|---|
 | the item itself (a unique item, for example) | the statistics saved with the item |
-| its runeword | the statistics of the runeword saved with the item. No runeword of `runes.txt` has such a property of its own |
-| the jewels in its sockets | the statistics saved with each jewel. They join those of its holder (D2R behaviour) |
-| the runes and gems in its sockets, in a runeword or not | `gems.txt`, property `ease`, which `properties.txt` links to the statistic 91. The columns depend on the kind of the holder (see [Runes and gems in sockets](#runes-and-gems-in-sockets)) |
+| its runeword | the statistics of the runeword saved with the item |
+| the jewels in its sockets | the statistics saved with each jewel |
+| the runes and gems in its sockets, in a runeword or not | `gems.txt`, property `ease` |
 
-Only the rune Hel (base code `r15`) has the property `ease` in `gems.txt`. It gives −20 % in a weapon, and −15 % in a helm, a body armour or a shield. The runewords made with a Hel rune, such as Breath of the Dying, get their percent from it.
+- The statistics of a jewel join those of its holder (D2R behaviour).
+- `properties.txt` links the property `ease` to the statistic 91.
+- The columns of `gems.txt` depend on the kind of the holder (see [Runes and gems in sockets](#runes-and-gems-in-sockets)).
+- No runeword of `runes.txt` has the property `ease` of its own.
 
-No rune nor gem changes the required level through a statistic: `gems.txt` has no property `levelreq`.
+Only the rune Hel (base code `r15`) has the property `ease` in `gems.txt`. It gives −20 % in a weapon. It gives −15 % in a helm, a body armour or a shield. A runeword made with a Hel rune gets its percent from that rune. Breath of the Dying is an example.
+
+`gems.txt` has no property `levelreq`. So no rune nor gem changes the required level through a statistic.
 
 Examples checked against the game:
 
