@@ -8,7 +8,7 @@ The JSON DTOs returned by the API.
 - **Field order.** Fields come in the order shown. Two exceptions keep the field order of earlier versions. Both are histories, written by `d2r-http` `views/history.rs`:
   - `ScanRun`: from `startedAt` to `errorCount`, then the other fields in alphabetical order;
   - `BackupRun`: all its fields in alphabetical order.
-- **TypeScript.** The matching types are in `frontend/src/api.ts`.
+- **TypeScript.** The matching types are in `frontend/src/api.ts`. The type of [RolledValue](#rolledvalue) is added with the front.
 - **Contract.** The contract of each schema is [openapi.yaml](openapi.yaml).
 
 ## Where they live in the Rust code
@@ -16,6 +16,8 @@ The JSON DTOs returned by the API.
 | File | DTOs |
 |---|---|
 | `backend/crates/d2r-core/src/describe/described_item.rs` | `DescribedItem` |
+| `backend/crates/d2r-core/src/describe/badges.rs` | `Badge` |
+| `backend/crates/d2r-core/src/describe/rolls.rs` | `RolledValue` |
 | `backend/crates/d2r-app/src/scan/saves_dto.rs` | `CharacterInfo`, `StashInfo`, `CharacterDetail`, `StashDetail`, `CharacterExperience`, `MercenaryInfo`, `MercenaryAura`, `CarryConflict`, `OccupiedCells`, `FolderInfo` |
 | `backend/crates/d2r-app/src/scan/quests_dto.rs` | `QuestAct`, `QuestLine`, `WaypointLine`. `QuestStatus` is `d2r_core::quest_status::QuestStatus` |
 | `backend/crates/d2r-app/src/scan/skills_dto.rs` | `SkillTrees`, `SkillTree`, `SkillCell`, `SkillBonus`, `ItemSkillLine`. Made from the skill levels of `d2r_core::statistics::skills` for both weapon sets, with their sources as `SourceLine`s |
@@ -168,13 +170,15 @@ Examples:
 { "place": "properties", "line": 7, "value": 34, "min": 30, "max": 50, "inRange": true }
 { "place": "properties", "line": 1, "value": 207, "min": 250, "max": 300, "inRange": false }
 { "place": "properties", "value": null, "min": 2, "max": 5, "inRange": false, "text": "+2 to Zeal (Paladin Only)" }
-{ "place": "sockets", "value": 2, "min": 1, "max": 2, "inRange": true }
+{ "place": "sockets", "value": 1, "min": 1, "max": 2, "inRange": true }
 ```
 
 - The order is that of the properties in the row of the game table. The bonuses of the set come last.
-- The two ends of a damage are two rolls that can have the same `line`.
+- A minimum damage and a maximum damage are two rolls that can have the same `line`.
 - The text of the line can show a higher number than `value`. The line adds the socketed items.
-- `value`, `min` and `max` are the numbers of the save. Some texts write a minus themselves. The roll shown as "-5% to Enemy Fire Resistance" has the `value` 5.
+- `value` is the number of the save. `min` and `max` are the numbers of the game table, in the same unit.
+- Some texts write a minus themselves. The roll shown as "-5% to Enemy Magic Resistance" has the `value` 5.
+- A roll of a statistic without text in the game is not served: `maxdurability`, `item_extrablood`, `coldlength`.
 - A socketed unique jewel has its own `rolls`, in `socketed`.
 - Rules: [Ranges of the variable values of an item](../functional/business-rules.md#ranges-of-the-variable-values-of-an-item).
 

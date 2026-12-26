@@ -294,7 +294,7 @@ mod tests {
 
     #[test]
     fn a_value_outside_its_range_is_served_and_marked() {
-        // The Atlantian of a reference save, made with older tables: 207 % of damage, where the
+        // The Atlantean of a reference save, made with older tables: 207 % of damage, where the
         // table now gives 250 to 300
         let [low, best, high] = [207, 300, 301].map(|value| {
             let damage = [
@@ -554,12 +554,13 @@ mod tests {
     #[test]
     fn the_rolls_of_the_game_are_read_as_the_item_saves_them() {
         for (kind, expected) in [(GameKind::Expansion, 690), (GameKind::Warlock, 810)] {
+            let describer = ItemDescriber::game(kind);
             let ItemDescriber {
                 codec,
                 properties,
                 uniques_and_sets,
                 ..
-            } = ItemDescriber::game(kind);
+            } = describer;
             let bonus = |(_, bonus): &(u8, Property)| bonus.clone();
             // the lists saved together: the properties of each row, its own set bonuses
             let mut lists: Vec<Vec<Property>> = Vec::new();
@@ -574,6 +575,7 @@ mod tests {
                 lists.push(row.own_bonuses.iter().map(bonus).collect());
             }
             let mut rolls = 0;
+            let mut without_text = 0;
             for list in &lists {
                 for (rank, property) in list.iter().enumerate() {
                     let roll = properties.roll(codec, property);
@@ -595,6 +597,16 @@ mod tests {
                             "{property:?}"
                         );
                     }
+                    // the number of the text is the value saved, apart from the sign: a text
+                    // such as "-5% to Enemy Fire Resistance" writes a minus itself
+                    let text = describer.roll_text(property, property.max, *layer, En);
+                    without_text += usize::from(text.is_none());
+                    let number = property.max.unsigned_abs().to_string();
+                    let shown = |text: String| {
+                        text.split(|c: char| !c.is_ascii_digit())
+                            .any(|word| word == number)
+                    };
+                    assert!(text.is_none_or(shown), "{property:?}");
                     // no other property of the list adds to the value saved
                     let twins = list.iter().filter(|other| {
                         (&other.code, other.param) == (&property.code, property.param)
@@ -608,6 +620,7 @@ mod tests {
                 }
             }
             assert_eq!(rolls, expected, "{kind:?}");
+            assert_eq!(without_text, 9, "{kind:?}");
         }
     }
 

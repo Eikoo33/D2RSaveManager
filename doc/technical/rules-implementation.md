@@ -995,7 +995,7 @@ The name asked is in the item language, as `DescribedItem.name` is. The same run
 
 | Function or type | What it does |
 |---|---|
-| `Properties::roll(tables, property)` | the `Roll` of a `Property`, or `None` when it is not one. The statistics are found by `CodecTables::stat_id` |
+| `properties::Properties::roll(tables, property)` | the `Roll` of a `Property`, or `None` when it is not one. The statistics are found by `CodecTables::stat_id` |
 | `Roll` | `carrier` says where the value is saved. `min` and `max` are its range |
 | `Carrier::Stats` | the value is on a statistic. `ids` lists the statistics that can hold it. `layer` is their parameter, as the save holds it |
 | `Carrier::Sockets` | the value is `Item.total_sockets` |
@@ -1027,10 +1027,16 @@ The tests `every_unique_item_is_classified` and `every_set_item_is_classified` g
 
 - The text of a roll is served only when no line of the card shows the roll. A roll without text is left out.
 - The save holds only the lists of set bonuses whose bit is set in `Item.set_bonus_mask`. So the rank of a list in `Item.set_bonus_stats` is not its number.
-- The line is an index, like the one of a badge. `describe_properties` (`describe/stats.rs`) keeps the statistics each line describes, in `Properties.stats`. The index is the one of the line that describes the statistic read.
+- The line is an index, like the one of a badge. `describe_properties` (`describe/stats.rs`) keeps the statistics each line describes, in `stats` of `describe::stats::Properties`. This type holds the lines of a card. It is not `properties::Properties`, the table `properties.txt`. The index is the one of the line that describes the statistic read.
 - The text of a line cannot pair a roll with its line. The line adds the sockets. It also merges several statistics.
-- The value needs no conversion. The text of some statistics shows another number than the value saved. No roll of the two tables is on such a statistic.
-- The test `the_rolls_of_the_game_are_read_as_the_item_saves_them` checks this on every row, in both kinds of game. It also checks that no range holds 0, and that no other property of a row adds to the value of a roll.
+- The value needs no conversion. The text of a roll shows the number saved, apart from the sign. Some texts write a minus themselves, such as "-5% to Enemy Magic Resistance" for the value 5.
+
+The test `the_rolls_of_the_game_are_read_as_the_item_saves_them` checks every row of the two tables, in both kinds of game:
+
+- the text of each roll shows the number saved, apart from the sign;
+- nine rolls have no text;
+- no range holds 0;
+- no other property of the same list adds to the value of a roll. The properties of a row are one list, its own set bonuses are another one. An item saves these two lists apart.
 
 ## Active items
 

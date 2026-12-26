@@ -520,7 +520,7 @@ What the readers do:
 | `affixes.rs` | names and required levels of the magic, rare, low-quality and automagic affixes |
 | `gems.rs` | properties a rune or gem gives in a weapon, a helm or body armour, a shield |
 | `properties.rs` | the stats each property code gives |
-| `properties/ranges.rs` | which properties of a unique or set item have a range of values, and the stat that holds the value |
+| `properties/ranges.rs` | which properties of a unique or set item have a range of values, and where the item saves the value: a stat, or its number of sockets |
 | `describe/rolls.rs` | for a described item, the value and the range of each of these properties |
 | `experience.rs` | the experience that reaches each level |
 | `mercenaries.rs` | the mercenaries |
@@ -544,8 +544,8 @@ What the columns are:
 | `prop1` … `prop12` | `uniqueitems.txt` | codes of the properties of a unique. An empty column is skipped. A code that `properties.txt` does not have is kept as written |
 | `prop1` … `prop9` | `setitems.txt` | codes of the properties of a set item, read in the same way |
 | `aprop1a` … `aprop5b` | `setitems.txt` | codes of the item's own set bonuses: five lists of two properties. The figure is the number of the list |
-| `par`, `apar` | `uniqueitems.txt`, `setitems.txt` | parameter of each property: a number, or the name of a skill (`skill` of `skills.txt`, whatever the case). Another text gives 0 |
-| `min`, `max`, `amin`, `amax` | `uniqueitems.txt`, `setitems.txt` | minimum and maximum of each property |
+| `par` (both tables), `apar` (`setitems.txt` only) | `uniqueitems.txt`, `setitems.txt` | parameter of each property: a number, or the name of a skill (`skill` of `skills.txt`, whatever the case). Another text gives 0 |
+| `min`, `max` (both tables), `amin`, `amax` (`setitems.txt` only) | `uniqueitems.txt`, `setitems.txt` | minimum and maximum of each property |
 | `name` | `sets.txt` | key of the name of the set |
 | `PCode2a` … `PCode5b` | `sets.txt` | partial bonuses, from 2 to 5 items worn |
 | `FCode1` … `FCode8` | `sets.txt` | full set bonuses, when every item of the set is worn |
@@ -1089,15 +1089,17 @@ A new unique, set item, set, runeword, magic or rare affix, or changed values or
    | a gem or rune bonus | the tests of `gems.rs` | `gems.rs` | |
    | a property code | the tests of `properties.rs` | `properties.rs` | |
    | a unique or a set item, a changed range of one | `every_unique_item_is_classified`, `every_set_item_is_classified` | `properties/ranges.rs` | the number of items, of values with a range and of unknown property codes, in each kind of game |
-   | a unique or a set item, a changed range of one | `the_rolls_of_the_game_are_read_as_the_item_saves_them` | `describe/rolls.rs` | the number of values with a range, in each kind of game, and the three rules under this table |
+   | a unique or a set item, a changed range of one | `the_rolls_of_the_game_are_read_as_the_item_saves_them` | `describe/rolls.rs` | the number of values with a range saved on a stat, in each kind of game, the sockets left out. It also checks the rules under this table |
    | a string | the tests of `string_table.rs` | `string_table.rs` | `StringTable::game().get("<Key>", Language::Fr)` |
    | a name as the describer gives it, when the new row makes a better example | `a_unique_is_named_by_its_row`, `a_set_item_is_named_by_its_row` | `describe/name.rs` | |
 
-   The test `the_rolls_of_the_game_are_read_as_the_item_saves_them` checks three rules on each value with a range:
+   The test `the_rolls_of_the_game_are_read_as_the_item_saves_them` checks three rules on each value with a range saved on a stat:
 
    - its range does not hold 0;
-   - its text does not show it in another unit;
-   - no other property of the row adds to it.
+   - its text shows the number saved, apart from the sign;
+   - no other property of the same list adds to it. The properties of the row are one list, the own set bonuses of the item are another one.
+
+   It also counts the values without text. There are nine in each kind of game.
 
    When one of these rules fails, `describe/rolls.rs` must handle the new case.
 

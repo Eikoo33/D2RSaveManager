@@ -601,8 +601,8 @@ How `search_names` searches the catalogue by name:
 - It takes a kind of game, a typed text and a language.
 - It follows the rule of the item search (`search`), on the names only.
 - It finds an entry whether the saves hold it or not.
-- A result is a `NameMatch`: the entry of the catalogue, its name and the name of its base.
-- The entries with exactly the typed name come first. The others follow in the order of the catalogue.
+- A result is a `NameMatch`: the entry of the catalogue, its name and the name of its base. A runeword has no name of a base.
+- The entries whose name has exactly the typed words come first. Accents and case do not count. The others follow in the order of the catalogue.
 
 Embedded tables of `donnees/`:
 

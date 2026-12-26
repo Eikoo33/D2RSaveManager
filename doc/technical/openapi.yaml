@@ -2915,7 +2915,7 @@ components:
         rolls:
           type: array
           items: { $ref: '#/components/schemas/RolledValue' }
-          description: "values the game picked in a range when it made the item, in the order of its row of uniqueitems.txt or setitems.txt, the bonuses of the set last; unique and set items only; absent when empty"
+          description: "values the game picked in a range when it made the item, in the order of its row of uniqueitems.txt or setitems.txt, the bonuses of the set last; unique and set items only; a value whose statistic has no text in the game (maxdurability, item_extrablood, coldlength) is left out; absent when empty"
         setBonuses: { type: array, items: { type: string } }
         socketed:
           type: array
