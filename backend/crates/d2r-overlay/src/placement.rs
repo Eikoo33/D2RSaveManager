@@ -4,8 +4,9 @@ use d2r_app::settings::overlay_place::OverlayPlace;
 
 /// Width and height of the band.
 const BAND: (f64, f64) = (148.0, 26.0);
-/// Width and height of the button of the band, around the arrow drawn in its middle.
-const BUTTON: (f64, f64) = (40.0, 26.0);
+/// Width of the button of the band, around the arrow drawn in its middle. It is as high as the
+/// band.
+const BUTTON_WIDTH: f64 = 40.0;
 /// Width and largest height of the panel.
 const PANEL: (f64, f64) = (640.0, 544.0);
 /// Width and largest height of the card.
@@ -105,7 +106,7 @@ impl Places {
             width: band_width,
             height: BAND.1.min(screen_height),
         };
-        let button_width = BUTTON.0.min(band.width);
+        let button_width = BUTTON_WIDTH.min(band.width);
         // on a screen too narrow for the panel and the card, both and their gap shrink alike
         let narrowing = (screen_width / (PANEL.0 + CARD_GAP + CARD.0)).min(1.0);
         let [panel_width, gap, card_width] =
@@ -127,7 +128,6 @@ impl Places {
             button: Place {
                 left: band.left + (band.width - button_width) / 2.0,
                 width: button_width,
-                height: BUTTON.1.min(screen_height),
                 ..band
             },
             panel: Place {
