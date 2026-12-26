@@ -156,7 +156,11 @@ impl Overlay {
             (State::Open, Event::Page(Window::Panel, PageMessage::OpenCard(id))) => {
                 self.card_shown = true;
                 vec![Command::ShowCard(
-                    View::Card(id).address(&self.interface_url),
+                    View::Card {
+                        key: id,
+                        pinned: false,
+                    }
+                    .address(&self.interface_url),
                 )]
             }
             (State::Open, Event::Page(Window::Panel, PageMessage::OpenSettings)) => {
