@@ -2385,7 +2385,7 @@ components:
                 items: { $ref: '#/components/schemas/WeaponStats' }
               - type: 'null'
     WeaponStats:
-      description: 'the values of a character with one of the two weapons it holds, as the Character screen of the game shows them; the statistics of the other weapon that act on its hits (damagerelated of itemstatcost.txt) do not count'
+      description: 'the values of a wearer (character or mercenary) with one of the two weapons it holds; for a character, as the Character screen of the game shows them; the statistics of the other weapon that act on its hits (damagerelated of itemstatcost.txt) do not count'
       type: object
       additionalProperties: false
       required: [name, itemId, attackRating, damage, withSkills]
@@ -2398,7 +2398,7 @@ components:
           type: array
           items: { $ref: '#/components/schemas/DamageLine' }
         withSkills:
-          description: 'the values that the passive skills change, the mastery of the weapon among them; null when they change none'
+          description: 'the values that the passive skills change, the mastery of the weapon among them; null when they change none, and always null for a mercenary, whose skills are not counted'
           oneOf:
             - $ref: '#/components/schemas/WeaponStatsWithSkills'
             - type: 'null'
@@ -2525,15 +2525,22 @@ components:
         equippedSources: { $ref: '#/components/schemas/StatBreakdown', description: 'detail by source of the values with the items it wears' }
         advanced: { $ref: '#/components/schemas/AdvancedStatLines', description: 'its advanced statistics with the items it wears; empty when they give none' }
         defense: { $ref: '#/components/schemas/DetailedValue', description: 'its defense, as the mercenary panel of the game shows it: its type at its level (hireling.txt Defense, Def/Lvl), then each armour with its own enhanced defense, the defense and defense per level of every item, set bonus included, and a quarter of its dexterity, rounded down; neither the auras nor the skills; base is the defense of its type at its level and floor(dexterity without the items / 4)' }
-        attackRating: { $ref: '#/components/schemas/DetailedValue', description: 'its attack rating, without the auras nor the skills, nor the bonuses against demons or undead; base is the attack rating of its type at its level (hireling.txt AR, AR/Lvl) and 5 x (dexterity without the items - 7); with two weapons, that of the weapon of the right hand' }
+        attackRating: { $ref: '#/components/schemas/DetailedValue', description: 'its attack rating, without the auras nor the skills, nor the bonuses against demons or undead; base is the attack rating of its type at its level (hireling.txt AR, AR/Lvl) and 5 x (dexterity without the items - 7); with a weapon in each hand, the bonuses of both weapons are in it, and twoWeapons gives the attack rating of each one' }
         damage:
-          description: 'its damages with the items it wears, one line per kind that is not 0, in the order physical, fire, cold, lightning, poison, magic (auras and skills not counted); with two weapons, those of the weapon of the right hand, without the statistics of the other weapon that act on its hits; empty without any damage'
-          type: array
-          items: { $ref: '#/components/schemas/DamageLine' }
+          description: 'its damages with the items it wears, one line per kind that is not 0, in the order physical, fire, cold, lightning, poison, magic (auras and skills not counted); empty without any damage; null when the mercenary can use the weapon of each of its two hands, whose damages are in twoWeapons'
+          oneOf:
+            - type: array
+              items: { $ref: '#/components/schemas/DamageLine' }
+            - type: 'null'
         unusableItems:
           description: 'ids (ItemRecord.id) of the items it wears that do not count, the mercenary not meeting their requirements (RG-PERS-01); empty when everything counts; an item the scan ignores (RG-OBJ-07) is never there'
           type: array
           items: { type: string }
+        twoWeapons:
+          description: 'the attack ratings and the damages of a mercenary that can use the weapon of each of its two hands: the weapon of the right hand, then the one of the left hand; the mercenary has one weapon set, so there is no list of sets; absent without two such weapons'
+          type: array
+          minItems: 2
+          items: { $ref: '#/components/schemas/WeaponStats' }
     AdvancedStatLines:
       type: array
       items: { $ref: '#/components/schemas/AdvancedStatLine' }

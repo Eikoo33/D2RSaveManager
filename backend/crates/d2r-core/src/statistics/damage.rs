@@ -13,7 +13,7 @@ use crate::game_mode::GameKind;
 use crate::mercenaries::Mercenaries;
 use crate::placement::attributes::{
     DetailedTotals, ItemSource, WeaponSet, character_counted_items, character_detailed_totals,
-    mercenary_counted, mercenary_hit_totals, mercenary_items_detailed_totals, mercenary_level,
+    mercenary_counted, mercenary_items_detailed_totals, mercenary_level,
 };
 
 /// The kind of a damage.
@@ -59,26 +59,47 @@ pub struct Damage {
     pub detail: Vec<DamagePart>,
 }
 
-/// The damages of the mercenary of `character`, with the weapon of its right hand when it holds
-/// two; `None` without a mercenary, or when its type or its experience is unknown.
+/// The damages of the mercenary of `character`; `None` with a weapon it can use in each hand,
+/// which has the damages of each weapon ([`two_weapons`](super::two_weapons)), without a
+/// mercenary, or when its type or its experience is unknown.
 pub fn mercenary_damage(kind: GameKind, character: &Character) -> Option<Vec<Damage>> {
-    let tables = CodecTables::game(kind);
-    let (mercenary_type, level) = mercenary_level(kind, character)?;
+    let mercenary = mercenary_level(kind, character)?;
+    let weapon = match mercenary_held_weapons(kind, character, mercenary) {
+        [Some(_), Some(_)] => return None,
+        [right, left] => right.or(left),
+    };
+    let detailed = mercenary_items_detailed_totals(kind, character, mercenary);
+    Some(mercenary_weapon_damage(
+        kind,
+        mercenary,
+        weapon.as_ref(),
+        &detailed,
+    ))
+}
+
+/// The damages of a mercenary of type and level `mercenary` with `weapon`, its only weapon or
+/// one of the two it holds, `None` for bare hands, the bonuses that count for its hits being
+/// `detailed`.
+pub(super) fn mercenary_weapon_damage(
+    kind: GameKind,
+    (mercenary_type, level): (u16, u8),
+    weapon: Option<&Weapon>,
+    detailed: &DetailedTotals,
+) -> Vec<Damage> {
     let attributes = Mercenaries::game(kind)
         .attributes(mercenary_type, level)
         .expect("a type with a level has attributes");
-    let (weapon, detailed) = mercenary_weapon(kind, character, (mercenary_type, level));
     let wearer = Wearer {
         level,
         strength: attributes.strength,
         dexterity: attributes.dexterity,
         damage: attributes.damage,
-        attribute_bonuses: weapon.as_ref().map_or((0, 0), Weapon::attribute_bonuses),
+        attribute_bonuses: weapon.map_or((0, 0), Weapon::attribute_bonuses),
         // the barbarian is the only mercenary that can hold a sword of both hands
         weapon: weapon.map(|weapon| (weapon.index, weapon.damage(true))),
         skills: Vec::new(),
     };
-    Some(damages(tables, &wearer, &detailed))
+    damages(CodecTables::game(kind), &wearer, detailed)
 }
 
 /// The damages of `character` with the weapon set `weapon_set`, without its skills; `None`
@@ -259,25 +280,26 @@ fn held_weapons(
     in_hands(CodecTables::game(kind), &counted, hands(weapon_set))
 }
 
-/// The weapon that the mercenary of `character`, of type and level `mercenary`, hits with, and
-/// the bonuses of its items that count for its hits. Of two weapons, it is the one of the right
-/// hand: a choice of the application, which gives a mercenary one damage.
-pub(super) fn mercenary_weapon(
+/// The weapons that the mercenary of `character`, of type and level `mercenary`, can use in its
+/// right hand then in its left hand; `None` without one in each.
+pub(super) fn mercenary_weapons(
     kind: GameKind,
     character: &Character,
     mercenary: (u16, u8),
-) -> (Option<Weapon>, DetailedTotals) {
+) -> Option<[Weapon; 2]> {
+    let [right, left] = mercenary_held_weapons(kind, character, mercenary);
+    right.zip(left).map(|(right, left)| [right, left])
+}
+
+/// The weapon that the mercenary of `character`, of type and level `mercenary`, can use in its
+/// right hand and the one in its left hand.
+fn mercenary_held_weapons(
+    kind: GameKind,
+    character: &Character,
+    mercenary: (u16, u8),
+) -> [Option<Weapon>; 2] {
     let counted = mercenary_counted(kind, character, mercenary);
-    match in_hands(CodecTables::game(kind), &counted, hands(WeaponSet::First)) {
-        [Some(right), Some(left)] => {
-            let totals = mercenary_hit_totals(kind, character, mercenary, left.index);
-            (Some(right), totals)
-        }
-        [right, left] => (
-            right.or(left),
-            mercenary_items_detailed_totals(kind, character, mercenary),
-        ),
-    }
+    in_hands(CodecTables::game(kind), &counted, hands(WeaponSet::First))
 }
 
 /// A weapon in a hand of a wearer: its index in the items of the wearer and its base.
@@ -808,20 +830,19 @@ mod tests {
         }
     }
 
-    /// Deduced from the rule of the two weapons of a character.
+    /// The damages of each sword are in `two_weapons`.
     #[test]
-    fn a_mercenary_with_two_weapons_has_the_damages_of_the_one_of_its_right_hand() {
-        let right = || worn("ssd", 4, &[(MAX_DAMAGE, 5)]);
-        // the left hand comes first in the save: its strength counts, not its damages
-        let left = worn(
-            "hax",
-            5,
-            &[(STRENGTH, 10), (MAX_DAMAGE, 100), (FIRE_MAX, 9)],
-        );
-        let ring = worn("rin", 6, &[(STRENGTH, 10)]);
+    fn a_mercenary_with_two_weapons_has_no_single_damage() {
+        let swords = |left| hiring_a_barbarian(vec![left, worn("ssd", 4, &[])]);
         assert_eq!(
-            damages(&hiring_a_barbarian(vec![left, right()])),
-            damages(&hiring_a_barbarian(vec![ring, right()]))
+            mercenary_damage(GameKind::Warlock, &swords(worn("ssd", 5, &[]))),
+            None
+        );
+        // a sword that requires the level 95, beyond the mercenary of level 92, is not held
+        let beyond = worn("ssd", 5, &[(LEVEL_REQUIREMENT, 95)]);
+        assert_eq!(
+            damages(&swords(beyond)),
+            damages(&swords(worn("rin", 6, &[])))
         );
     }
 

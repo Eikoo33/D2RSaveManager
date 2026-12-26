@@ -357,8 +357,9 @@ mod tests {
                 advanced: Vec::new(),
                 defense: DetailedValue::default(),
                 attack_rating: DetailedValue::default(),
-                damage: Vec::new(),
+                damage: Some(Vec::new()),
                 unusable_items: Vec::new(),
+                two_weapons: None,
             }),
             mercenary: Some(MercenaryInfo {
                 name: "Alhizeer".to_owned(),

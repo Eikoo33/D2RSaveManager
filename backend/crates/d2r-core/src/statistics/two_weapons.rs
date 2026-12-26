@@ -1,37 +1,45 @@
-//! Attack rating and damages of a character that holds a weapon in each hand, one of each per
-//! weapon, as the Character screen of the game shows them.
+//! Attack rating and damages of a wearer that holds a weapon in each hand, one of each per
+//! weapon: those of a character, as the Character screen of the game shows them, and those of
+//! its mercenary.
 //!
 //! What the active items give counts for both weapons, but the stats of a weapon that act on
 //! the hits (`damagerelated` of `itemstatcost.txt`): they count for this weapon alone. The
 //! mastery of a weapon counts for the weapons of its type.
 //!
 //! Verified in the game: Picsou and his two swords. The capture shows the rule of the stats of
-//! a weapon for the fire damage and for the normal damage; the others are to check.
+//! a weapon for the fire damage and for the normal damage; the others are to check. The
+//! rule of a character is applied to a mercenary, without any skill: every value of a mercenary
+//! is to check.
 
 use d2r_save::character::Character;
 
-use super::attack::{AttackRating, character_rating};
-use super::damage::{Damage, Weapon, character_weapons, weapon_damage};
+use super::attack::{AttackRating, character_rating, mercenary_rating};
+use super::damage::{
+    Damage, Weapon, character_weapons, mercenary_weapon_damage, mercenary_weapons, weapon_damage,
+};
 use super::passives::{WeaponMastery, passive_bonuses, weapon_mastery};
 use super::skills::character_skills;
 use super::with_skills::ValueWithSkills;
 use super::{Bonuses, Source};
 use crate::codec_tables::CodecTables;
 use crate::game_mode::GameKind;
-use crate::placement::attributes::{DetailedTotals, StatTotals, WeaponSet, character_hit_totals};
+use crate::placement::attributes::{
+    DetailedTotals, StatTotals, WeaponSet, character_hit_totals, mercenary_hit_totals,
+    mercenary_level,
+};
 use crate::skills_and_classes::SkillsAndClasses;
 
-/// The values of a character with one of the two weapons it holds.
+/// The values of a wearer with one of the two weapons it holds.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct HeldWeapon {
-    /// Index of the weapon in the items of the character.
+    /// Index of the weapon in the items of the wearer.
     pub index: usize,
     /// The attack rating with this weapon, without the skills.
     pub attack_rating: AttackRating,
     /// The damages with this weapon, without the skills: those that are not 0, in the order of
     /// the game.
     pub damage: Vec<Damage>,
-    /// The values that the skills change, `None` when they change none.
+    /// The values that the skills change, `None` when they change none and for a mercenary.
     pub with_skills: Option<HeldWeaponWithSkills>,
 }
 
@@ -58,13 +66,36 @@ pub fn character_two_weapons(
     let skills = SkillsAndClasses::game(kind);
     let levels = character_skills(kind, skills, character, weapon_set);
     let passives = passive_bonuses(tables, skills, &levels);
-    let [right, left] = weapons.each_ref().map(|weapon| weapon.index);
-    Some(weapons.map(|weapon| {
-        let other = if weapon.index == right { left } else { right };
+    Some(with_each(&weapons, |weapon, other| {
         let totals = character_hit_totals(kind, character, weapon_set, other);
         let mastery = weapon_mastery(tables, skills, &levels, &weapon.base.type_code);
-        held_weapon(kind, character, &weapon, &totals, &passives, mastery)
+        held_weapon(kind, character, weapon, &totals, &passives, mastery)
     }))
+}
+
+/// The values of the mercenary of `character` with each of the two weapons it holds: the one of
+/// the right hand, then the one of the left hand. They never count skills. `None` unless it
+/// holds a weapon it can use in each hand.
+pub fn mercenary_two_weapons(kind: GameKind, character: &Character) -> Option<[HeldWeapon; 2]> {
+    let mercenary = mercenary_level(kind, character)?;
+    let weapons = mercenary_weapons(kind, character, mercenary)?;
+    Some(with_each(&weapons, |weapon, other| {
+        let totals = mercenary_hit_totals(kind, character, mercenary, other);
+        HeldWeapon {
+            index: weapon.index,
+            damage: mercenary_weapon_damage(kind, mercenary, Some(weapon), &totals),
+            attack_rating: mercenary_rating(kind, mercenary, totals),
+            with_skills: None,
+        }
+    }))
+}
+
+/// The `values` with each of the two weapons `weapons`, given with the index of the other one.
+fn with_each(
+    [right, left]: &[Weapon; 2],
+    values: impl Fn(&Weapon, usize) -> HeldWeapon,
+) -> [HeldWeapon; 2] {
+    [values(right, left.index), values(left, right.index)]
 }
 
 /// The values of `character` with `weapon`, one of the two it holds: `totals` are the bonuses
@@ -101,7 +132,7 @@ mod tests {
     use d2r_save::character::Character;
     use d2r_save::item::{Item, ItemStat, Mode, QualityData};
 
-    use super::{HeldWeapon, HeldWeaponWithSkills, character_two_weapons};
+    use super::{HeldWeapon, HeldWeaponWithSkills, character_two_weapons, mercenary_two_weapons};
     use crate::codec_tables::CodecTables;
     use crate::game_mode::GameKind;
     use crate::placement::attributes::WeaponSet;
@@ -196,6 +227,24 @@ mod tests {
             items,
             ..Character::default()
         }
+    }
+
+    /// The barbarian of act 5 in Hell that holds two swords (type 38, `1hs-Hell` of
+    /// `hireling.txt`), of level 92, wearing `merc_items`. Without them: strength 222, dexterity
+    /// 144, damage 73–77 and attack rating 2060 + 5 × (144 − 7) = 2745.
+    fn hiring_a_barbarian(merc_items: Vec<Item>) -> Character {
+        Character {
+            has_mercenary: true,
+            mercenary_type: Some(38),
+            mercenary_experience: Some(110_609_912),
+            merc_items,
+            ..Character::default()
+        }
+    }
+
+    /// The two weapons of the mercenary of `character`.
+    fn held_by_the_mercenary(character: &Character) -> Option<[HeldWeapon; 2]> {
+        mercenary_two_weapons(GameKind::Warlock, character)
     }
 
     /// The sum of `damages`, as the Character screen of the game shows it on one line. The
@@ -370,6 +419,24 @@ mod tests {
         }
     }
 
+    #[test]
+    fn a_mercenary_without_a_weapon_it_can_use_in_each_hand_has_no_value_per_weapon() {
+        assert_eq!(held_by_the_mercenary(&Character::default()), None);
+        let sword = |slot| worn("ssd", slot, &[]);
+        // beyond its level 92
+        let beyond = |slot| worn("ssd", slot, &[(LEVEL_REQUIREMENT, 95)]);
+        for items in [
+            vec![],
+            vec![sword(4)],
+            vec![sword(5)],
+            vec![sword(4), worn("buc", 5, &[])],
+            vec![sword(4), beyond(5)],
+        ] {
+            let hiring = hiring_a_barbarian(items.clone());
+            assert_eq!(held_by_the_mercenary(&hiring), None, "{items:?}");
+        }
+    }
+
     /// The attack rating and the damages of each weapon of `character`, without its skills.
     fn without_skills(character: &Character) -> [(i64, (i64, i64)); 2] {
         held(character).map(|weapon| (weapon.attack_rating.with_items, total(&weapon.damage)))
@@ -510,8 +577,13 @@ mod tests {
             poison("rin", 6, (100, 200, 50)),
             poison("rin", 7, (100, 200, 101)),
         ];
-        let [right, left] = held(&character(BARBARIAN, &[], items));
+        let of_the_mercenary = held_by_the_mercenary(&hiring_a_barbarian(items.clone()));
+        let of_the_character = held(&character(BARBARIAN, &[], items));
+        let [right, left] = of_the_character;
         assert_eq!(right.damage[1..], left.damage[1..]);
+        for weapon in of_the_mercenary.expect("two weapons") {
+            assert_eq!(weapon.damage[1..], right.damage[1..]);
+        }
         // the average is 75.5, 75 in whole frames: 200 and 400 × 75 / 256 = 58.6 and 117.2;
         // the parts are 29.3 and 58.6
         assert_eq!(
@@ -528,6 +600,27 @@ mod tests {
                     ]
                 )
             }]
+        );
+    }
+
+    /// Deduced from the rule of the two weapons of a character, to check in the game.
+    #[test]
+    fn each_sword_of_a_mercenary_has_its_own_attack_rating_and_damage_without_the_skills() {
+        // the left hand comes first in the save: a Colossus Blade held in one hand, 25–65
+        let left = worn("7gd", 5, &[(ATTACK_RATING, 50), (STRENGTH, 8)]);
+        // Cryptic Sword: 5–77
+        let right = worn("7ls", 4, &[(ATTACK_RATING, 7), (NORMAL_DAMAGE, 400)]);
+        let cap = worn("cap", 1, &[(ATTACK_RATING, 1000)]);
+        let swords = held_by_the_mercenary(&hiring_a_barbarian(vec![left, right, cap]));
+        let shown = swords.expect("two swords").map(|weapon| {
+            assert_eq!(weapon.with_skills, None);
+            let rating = (weapon.attack_rating.base, weapon.attack_rating.with_items);
+            (weapon.index, rating, total(&weapon.damage))
+        });
+        // strength 230: (73 + 5) and (77 + 77) × 330 %, then 400; (73 + 25) and (77 + 65) × 330 %
+        assert_eq!(
+            shown,
+            [(1, (2745, 3752), (657, 908)), (0, (2745, 3795), (323, 468))]
         );
     }
 }

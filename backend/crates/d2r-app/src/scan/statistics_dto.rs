@@ -535,7 +535,7 @@ impl StatsWithSkills {
     }
 }
 
-/// The values of a character with one of the two weapons it holds.
+/// The values of a wearer, a character or its mercenary, with one of the two weapons it holds.
 #[derive(Clone, Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct WeaponStats {
@@ -548,7 +548,8 @@ pub struct WeaponStats {
     /// The damages with this weapon, without the skills: the kinds that are not 0, in the
     /// order of [`CharacterStats::damage`].
     pub damage: Vec<DamageLine>,
-    /// The values that the passive skills change: null when they change none.
+    /// The values that the passive skills change: null when they change none, and always null for
+    /// a mercenary, whose skills are not counted.
     pub with_skills: Option<WeaponStatsWithSkills>,
 }
 
@@ -666,28 +667,34 @@ pub struct MercenaryStats {
     pub advanced: Vec<AdvancedStatLine>,
     /// Its defense.
     pub defense: DetailedValue,
-    /// Its attack rating without the skills.
+    /// Its attack rating without the skills, with all the items it wears: both weapons when it
+    /// holds two.
     pub attack_rating: DetailedValue,
     /// Its damages with the items it wears, the kinds that are not 0: physical, fire, cold,
-    /// lightning, poison and magic, in this order.
-    pub damage: Vec<DamageLine>,
+    /// lightning, poison and magic, in this order. None with a weapon it can use in each hand,
+    /// whose damages are in `two_weapons`.
+    pub damage: Option<Vec<DamageLine>>,
     /// Ids (`ItemRecord.id`) of the items it wears that do not count, their requirements not
     /// met.
     pub unusable_items: Vec<String>,
+    /// The attack rating and the damages of the weapon of its right hand, then of its left hand.
+    /// Absent without a weapon it can use in each hand.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub two_weapons: Option<[WeaponStats; 2]>,
 }
 
 impl MercenaryStats {
     /// The statistics of the API, `equipped_sources` being the parts of the values with the
     /// items, `advanced` its advanced statistics, `defense` its defense, `attack_rating` its attack
     /// rating, `damage` its damages and `unusable_items` the ids of the items it wears that do
-    /// not count.
+    /// not count. It does not hold two weapons.
     pub fn new(
         statistics: MercenaryStatistics,
         equipped_sources: StatBreakdown,
         advanced: Vec<AdvancedStatLine>,
         defense: DetailedValue,
         attack_rating: DetailedValue,
-        damage: Vec<DamageLine>,
+        damage: Option<Vec<DamageLine>>,
         unusable_items: Vec<String>,
     ) -> Self {
         MercenaryStats {
@@ -700,6 +707,7 @@ impl MercenaryStats {
             attack_rating,
             damage,
             unusable_items,
+            two_weapons: None,
         }
     }
 }
@@ -1238,17 +1246,17 @@ pub(crate) mod tests {
                 },
             ],
         };
+        let stats = MercenaryStats::new(
+            statistics,
+            sources(3),
+            vec![advanced(4)],
+            DetailedValue::of_defense(defense, &NAMES),
+            detailed(2986),
+            Some(vec![physical(67, 74)]),
+            vec!["/Azula#40".to_owned()],
+        );
         assert_eq!(
-            serde_json::to_string(&MercenaryStats::new(
-                statistics,
-                sources(3),
-                vec![advanced(4)],
-                DetailedValue::of_defense(defense, &NAMES),
-                detailed(2986),
-                vec![physical(67, 74)],
-                vec!["/Azula#40".to_owned()]
-            ))
-            .expect("serializable"),
+            serde_json::to_string(&stats).expect("serializable"),
             format!(
                 r#"{{"level":94,"base":{},"equipped":{},"equippedSources":{},"advanced":[{}],"defense":{{"base":1559,"withItems":1659,"sources":[{{"kind":"base","name":null,"itemId":null,"pieces":null,"value":1559}},{{"kind":"item","name":"Item 2","itemId":"/Owner#2","pieces":null,"value":100}}]}},"attackRating":{},"damage":[{{"kind":"physical","min":67,"max":74,"seconds":null,"sources":[]}}],"unusableItems":["/Azula#40"]}}"#,
                 json(206),
@@ -1258,6 +1266,37 @@ pub(crate) mod tests {
                 detailed_json(2986)
             )
         );
+        let sword = |index| {
+            let weapon = HeldWeapon {
+                index,
+                attack_rating: AttackRating {
+                    base: 5,
+                    with_items: 11,
+                    detail: Vec::new(),
+                },
+                damage: Vec::new(),
+                with_skills: None,
+            };
+            WeaponStats::new(weapon, &NAMES)
+        };
+        let with_two_swords = MercenaryStats {
+            damage: None,
+            two_weapons: Some([sword(2), sword(1)]),
+            ..stats
+        };
+        let json = serde_json::to_string(&with_two_swords).expect("serializable");
+        let sword_json = |index| {
+            format!(
+                r#"{{"name":"Item {index}","itemId":"/Owner#{index}","attackRating":{},"damage":[],"withSkills":null}}"#,
+                detailed_json(11)
+            )
+        };
+        let end = format!(
+            r#""damage":null,"unusableItems":["/Azula#40"],"twoWeapons":[{},{}]}}"#,
+            sword_json(2),
+            sword_json(1)
+        );
+        assert!(json.ends_with(&end), "{json}");
     }
 
     #[test]

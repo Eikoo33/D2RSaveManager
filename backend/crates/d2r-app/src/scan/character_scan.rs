@@ -21,7 +21,7 @@ use d2r_core::statistics::attack::{character_attack_rating, mercenary_attack_rat
 use d2r_core::statistics::damage::{character_damage, mercenary_damage};
 use d2r_core::statistics::defense::{character_defense, mercenary_defense};
 use d2r_core::statistics::skills::{character_skills, mercenary_item_auras};
-use d2r_core::statistics::two_weapons::character_two_weapons;
+use d2r_core::statistics::two_weapons::{character_two_weapons, mercenary_two_weapons};
 use d2r_core::statistics::with_skills::character_with_skills;
 use d2r_core::statistics::{
     character_breakdown, character_statistics, mercenary_breakdown, mercenary_statistics,
@@ -369,29 +369,32 @@ fn wearers(
     };
     let mercenary_stats = mercenary_statistics(kind, character)
         .zip(mercenary_breakdown(kind, character))
-        .zip(mercenary_damage(kind, character))
         .zip(mercenary_advanced_lines(kind, character, languages.items))
         .zip(mercenary_attack_rating(kind, character))
-        .map(
-            |((((statistics, breakdown), damage), advanced), attack_rating)| {
-                let defense = mercenary_defense(
-                    kind,
-                    character,
-                    statistics.base.dexterity,
-                    statistics.equipped.dexterity,
-                )
-                .expect("a mercenary with statistics has a defense");
-                MercenaryStats::new(
+        .map(|(((statistics, breakdown), advanced), attack_rating)| {
+            let defense = mercenary_defense(
+                kind,
+                character,
+                statistics.base.dexterity,
+                statistics.equipped.dexterity,
+            )
+            .expect("a mercenary with statistics has a defense");
+            let two_weapons = mercenary_two_weapons(kind, character)
+                .map(|weapons| weapons.map(|weapon| WeaponStats::new(weapon, &mercenary_names)));
+            MercenaryStats {
+                two_weapons,
+                ..MercenaryStats::new(
                     statistics,
                     StatBreakdown::new(breakdown, &mercenary_names),
                     advanced_stat_lines(advanced, &mercenary_names),
                     DetailedValue::of_defense(defense, &mercenary_names),
                     DetailedValue::of_attack_rating(attack_rating, &mercenary_names),
-                    mercenary_names.damages(damage),
+                    mercenary_damage(kind, character)
+                        .map(|damages| mercenary_names.damages(damages)),
                     ids(mercenary_unusable(kind, character), mercenary_records),
                 )
-            },
-        );
+            }
+        });
     let mercenary = Mercenaries::game(kind)
         .identity(
             character,
@@ -896,6 +899,44 @@ mod tests {
         assert_eq!(eikar("", FRENCH_ITEMS).stats.two_weapons, None);
     }
 
+    /// No reference mercenary holds two swords: this one is a barbarian of act 5 in Hell (type 38,
+    /// `1hs-Hell` of `hireling.txt`) of level 92, with the two swords of Picsou, of 31–35 damage
+    /// each. To check in the game.
+    #[test]
+    fn each_of_the_two_swords_of_a_mercenary_has_its_own_values_and_no_single_damage() {
+        let bytes = include_bytes!("../../../../testdata/saves/Picsou.d2s");
+        let mut character = read_d2s(bytes).expect("reference save");
+        let swords = character.items.drain(69..=70).collect();
+        let character = Character {
+            mercenary_type: Some(38),
+            mercenary_experience: Some(110_609_912),
+            merc_items: swords,
+            ..character
+        };
+        let detail = azula_of(character, bytes, FRENCH_ITEMS, MiscItems::Hidden);
+        let mercenary = detail.mercenary_stats.as_ref().expect("a known mercenary");
+        assert_eq!(mercenary.unusable_items, [""; 0]);
+        assert_eq!(mercenary.damage, None);
+        let shown = mercenary.two_weapons.as_ref().expect("two swords");
+        let shown = shown.each_ref().map(|weapon| {
+            assert_eq!(weapon.with_skills, None);
+            assert_eq!(weapon.item_id, id_of(&detail, &weapon.name));
+            let damage = weapon.damage.iter().map(|line| (line.min, line.max));
+            let rating = weapon.attack_rating.with_items;
+            (weapon.name.as_str(), rating, damage.collect::<Vec<_>>())
+        });
+        // 1520 + 45 × 12 and 5 × (144 − 7); (73 + 31) and (77 + 35) × 322 % for the strength of
+        // 222; the 400 damage and the fire damage of Grief count for it alone
+        assert_eq!(
+            shown,
+            [
+                ("Grand chagrin", 2745, vec![(734, 760), (5, 30)]),
+                ("Épée de phase", 2745, vec![(334, 360)])
+            ]
+        );
+        assert_eq!(mercenary.attack_rating.with_items, 2745);
+    }
+
     /// The line of `detail` of kind `kind`, of the item `name` when it has one, of value `value`.
     fn source_line(
         detail: &CharacterDetail,
@@ -1087,8 +1128,8 @@ mod tests {
         let damage = &detail
             .mercenary_stats
             .as_ref()
-            .expect("a known mercenary")
-            .damage;
+            .and_then(|mercenary| mercenary.damage.as_ref())
+            .expect("a known mercenary with one weapon");
         // the physical, fire and poison damages of its Insight voulge
         assert_eq!(
             damage
@@ -1662,6 +1703,16 @@ mod tests {
         languages: Languages,
         misc_items: MiscItems,
     ) -> CharacterDetail {
+        azula_of(character, &ITEM_BYTES, languages, misc_items)
+    }
+
+    /// The same as [`azula_with`], the items lying in the bytes `bytes`.
+    fn azula_of(
+        character: Character,
+        bytes: &[u8],
+        languages: Languages,
+        misc_items: MiscItems,
+    ) -> CharacterDetail {
         let source = Source {
             id: "/Azula".to_owned(),
             name: "Azula".to_owned(),
@@ -1672,7 +1723,7 @@ mod tests {
         readable(
             source,
             &character,
-            &ITEM_BYTES,
+            bytes,
             ScanView {
                 languages,
                 misc_items,
