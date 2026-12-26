@@ -4,7 +4,7 @@ title: 'Character sheet: damage of a character who holds two weapons'
 status: To Do
 assignee: []
 created_date: '2026-12-26T14:20:07Z'
-updated_date: '2026-12-26T20:03:26Z'
+updated_date: '2026-12-26T20:03:57Z'
 labels:
   - backend
   - frontend
@@ -46,4 +46,6 @@ User's request (2026-12-26, while planning TASK-194). TASK-194 shows the attack 
 | 2026-12-26 | Damage of a character with two weapons: shown like the game shows it on that capture (one value per weapon if the game shows two) | user |
 | 2026-12-26 | Attack rating: one per weapon, like the game | user |
 | 2026-12-26 | Reference save: Picsou (backend/testdata/saves, added by TASK-27) holds two weapons | orchestrator |
+
+| 2026-12-26 | Capture received (Picsou, level 75 Barbarian, weapon set I, Attack on the left click, Battle Command on the right): ATTACK Damage 541-632 and 136-202 (two lines, one per weapon), ATTACK Rating 1742 and 1742, Defense 354 | user |
 <!-- SECTION:NOTES:END -->
