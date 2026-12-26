@@ -1,12 +1,14 @@
 ---
 id: TASK-193
 title: 'Search: find items by their number of sockets, in both languages'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-26T12:31:48Z'
+updated_date: '2026-12-26T13:25:17Z'
 labels:
   - backend
   - game-data
+milestone: m-13
 dependencies: []
 priority: low
 type: enhancement
@@ -44,3 +46,25 @@ Found during TASK-180 (search index of d2r-app, indexed text of the sockets).
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+| Wave | # | Agent | Content | Waits for | Commits work / merge | Runner result | State |
+|---|---|---|---|---|---|---|---|
+| A | 1 | rust-developer | Indexed text of the sockets: the words of both languages, singular and plural, and the count; `business-rules.md`, `rules-implementation.md`, golden files if an output changes | | | | in progress |
+| A | 2 | orchestrator | rust-test-runner, doc-reviewer, merge into `feature/overlay` | 1 | | | to do |
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Decisions:
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-26 | Words that find the items with sockets. English: socket, sockets, socketed. French: serti, châsse, châsses, emplacement, emplacements. Singular and plural find every item with sockets, whatever their number | user |
+| 2026-12-26 | A search with a count and the word finds the items with exactly that number of sockets | user |
+| 2026-12-26 | Filled sockets count like empty ones: the total number of sockets | user |
+| 2026-12-26 | The task is developed on the branch `feature/overlay` and ships with the overlay | user |
+<!-- SECTION:NOTES:END -->
