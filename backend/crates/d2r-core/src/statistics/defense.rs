@@ -21,6 +21,7 @@
 use std::collections::HashMap;
 
 use d2r_save::character::Character;
+use d2r_save::item::{Item, ItemStat};
 
 use super::{Detail, Source, detail};
 use crate::codec_tables::CodecTables;
@@ -28,21 +29,23 @@ use crate::game_mode::GameKind;
 use crate::mercenaries::Mercenaries;
 use crate::placement::attributes::{ItemSource, mercenary_level, mercenary_source_stats};
 
-/// The defense of a mercenary: its base defense and its defense with the items it wears, and
-/// the parts of the latter.
+/// The defense of a wearer: its base defense and its defense with its items, and the parts of
+/// the latter.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct MercenaryDefense {
-    /// The defense of its type at its level (`hireling.txt`) and a quarter of its dexterity
-    /// without the items, rounded down.
+pub struct Defense {
+    /// The defense without the items: that of the type of a mercenary at its level
+    /// (`hireling.txt`) and a quarter of the dexterity without the items, rounded down.
     pub base: i64,
-    /// The defense with the items it wears and a quarter of its dexterity with them, rounded
-    /// down.
+    /// The defense with the items and a quarter of the dexterity with them, rounded down.
     pub with_items: i64,
     /// The parts of the defense with the items: the base defense, then each source that
     /// adds defense, then the dexterity (what the dexterity of the items adds to the quarter
     /// of the base, left out when nothing), adding up to it.
     pub detail: Detail,
 }
+
+/// The defense of a mercenary.
+pub type MercenaryDefense = Defense;
 
 /// The defense of the mercenary of `character`, of dexterity `base_dexterity` without its
 /// items and `dexterity` with them; `None` without a mercenary, or when its type or its
@@ -53,55 +56,96 @@ pub fn mercenary_defense(
     base_dexterity: i64,
     dexterity: i64,
 ) -> Option<MercenaryDefense> {
-    let tables = CodecTables::game(kind);
     let (mercenary_type, level) = mercenary_level(kind, character)?;
-    let quarter = |dexterity: i64| dexterity.div_euclid(4);
     let base = i64::from(
         Mercenaries::game(kind)
             .attributes(mercenary_type, level)
             .expect("a type with a level has attributes")
             .defense,
-    ) + quarter(base_dexterity);
-    let id = |name: &str| tables.stat_id(name).expect("a stat of the game");
-    let (flat, percent) = (id("armorclass"), id("item_armor_percent"));
-    let per_level = id("item_armor_perlevel");
-    let shift = tables.stat(per_level).expect("a stat of the game").op_param;
-    let mut lines = vec![(Source::Base, base)];
-    // the enhanced defense of each armour so far, by its index
-    let mut percents: HashMap<usize, i64> = HashMap::new();
-    for (source, stats) in mercenary_source_stats(kind, character, (mercenary_type, level)) {
-        let sum = |id: i32| -> i64 {
-            stats
-                .iter()
-                .filter(|stat| stat.id == id)
-                .map(|stat| i64::from(stat.value))
-                .sum()
-        };
-        // what the enhanced defense of the source adds to the defense of its armour
-        let enhanced = match source {
-            ItemSource::Item { index } | ItemSource::OwnSetBonus { index } => {
-                let defense = i64::from(character.merc_items[index].defense.unwrap_or(0));
-                let enhance = |percent: i64| (defense * (100 + percent)).div_euclid(100);
-                // the item comes before its own set bonuses
-                let before = percents.get(&index).copied();
-                let after = before.unwrap_or(0) + sum(percent);
-                percents.insert(index, after);
-                enhance(after) - before.map_or(0, enhance)
-            }
-            ItemSource::SetBonus { .. } => 0,
-        };
-        let leveled = (sum(per_level) * i64::from(level)).div_euclid(1 << shift);
-        lines.push((Source::from(source), sum(flat) + leveled + enhanced));
-    }
-    let items_dexterity = quarter(dexterity) - quarter(base_dexterity);
-    if items_dexterity != 0 {
-        lines.push((Source::Dexterity, items_dexterity));
-    }
-    Some(MercenaryDefense {
+    );
+    let wearer = Wearer {
         base,
-        with_items: lines.iter().map(|(_, value)| value).sum(),
-        detail: detail(lines),
-    })
+        level,
+        base_dexterity,
+        dexterity,
+        items: &character.merc_items,
+    };
+    let sources = mercenary_source_stats(kind, character, (mercenary_type, level));
+    Some(wearer.defense(CodecTables::game(kind), sources))
+}
+
+/// What the defense of a wearer needs to know of it, besides the stats of its items.
+struct Wearer<'a> {
+    /// Its defense without its dexterity nor its items.
+    base: i64,
+    /// Its level.
+    level: u8,
+    /// Its dexterity without its items.
+    base_dexterity: i64,
+    /// Its dexterity with its items.
+    dexterity: i64,
+    /// All its items, which the sources of its bonuses name by their index.
+    items: &'a [Item],
+}
+
+impl Wearer<'_> {
+    /// The defense of the wearer with the stats `sources` of its items that count, their
+    /// identifiers read in `tables`.
+    fn defense(&self, tables: &CodecTables, sources: Vec<(ItemSource, Vec<ItemStat>)>) -> Defense {
+        let quarter = |dexterity: i64| dexterity.div_euclid(4);
+        let base = self.base + quarter(self.base_dexterity);
+        let mut lines = vec![(Source::Base, base)];
+        lines.extend(self.item_lines(tables, sources));
+        lines.push((
+            Source::Dexterity,
+            quarter(self.dexterity) - quarter(self.base_dexterity),
+        ));
+        Defense {
+            base,
+            with_items: lines.iter().map(|(_, value)| value).sum(),
+            detail: detail(lines),
+        }
+    }
+
+    /// What each of the `sources` adds to the defense of the wearer.
+    fn item_lines(
+        &self,
+        tables: &CodecTables,
+        sources: Vec<(ItemSource, Vec<ItemStat>)>,
+    ) -> Vec<(Source, i64)> {
+        let id = |name: &str| tables.stat_id(name).expect("a stat of the game");
+        let (flat, percent) = (id("armorclass"), id("item_armor_percent"));
+        let per_level = id("item_armor_perlevel");
+        let shift = tables.stat(per_level).expect("a stat of the game").op_param;
+        // the enhanced defense of each armour so far, by its index
+        let mut percents: HashMap<usize, i64> = HashMap::new();
+        let mut lines = Vec::new();
+        for (source, stats) in sources {
+            let sum = |id: i32| -> i64 {
+                stats
+                    .iter()
+                    .filter(|stat| stat.id == id)
+                    .map(|stat| i64::from(stat.value))
+                    .sum()
+            };
+            // what the enhanced defense of the source adds to the defense of its armour
+            let enhanced = match source {
+                ItemSource::Item { index } | ItemSource::OwnSetBonus { index } => {
+                    let defense = i64::from(self.items[index].defense.unwrap_or(0));
+                    let enhance = |percent: i64| (defense * (100 + percent)).div_euclid(100);
+                    // the item comes before its own set bonuses
+                    let before = percents.get(&index).copied();
+                    let after = before.unwrap_or(0) + sum(percent);
+                    percents.insert(index, after);
+                    enhance(after) - before.map_or(0, enhance)
+                }
+                ItemSource::SetBonus { .. } => 0,
+            };
+            let leveled = (sum(per_level) * i64::from(self.level)).div_euclid(1 << shift);
+            lines.push((Source::from(source), sum(flat) + leveled + enhanced));
+        }
+        lines
+    }
 }
 
 #[cfg(test)]
