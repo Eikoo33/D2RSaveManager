@@ -383,6 +383,20 @@ describe('cards of the entries, over the wall', () => {
     expect(keys(w)).toEqual([])
   })
 
+  it('empties the search that holds a text with Escape, then closes the card', async () => {
+    const w = mountWall()
+    await openCard(w, 'unique:2')
+    const field = w.get<HTMLInputElement>('input[type="search"]')
+    await field.setValue('zzz')
+    expect(w.findAll('.tile')).toHaveLength(0)
+    field.element.focus()
+    await escape()
+    expect([field.element.value, ...keys(w)]).toEqual(['', 'unique:2'])
+    expect(w.findAll('.tile').length).toBeGreaterThan(0)
+    await escape()
+    expect(keys(w)).toEqual([])
+  })
+
   it('shows the entry of the view read again, and closes the card of an entry no longer found', async () => {
     const w = mountWall()
     await openCard(w, 'unique:2')

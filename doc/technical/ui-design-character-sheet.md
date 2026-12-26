@@ -711,7 +711,7 @@ Some texts of the advanced statistics have no number, such as "Monster Fire Immu
 |---|---|
 | puts the mouse on the value | shows, and leaves with the mouse |
 | clicks the value, or reaches it with the keyboard | stays open until the focus leaves it |
-| presses Escape, with the focus in the cell of the value | closes. The card or the window behind stays open |
+| presses Escape, with the focus in the cell of the value | closes, with every item card of the sheet. The sheet stays open |
 
 - A block shown by the mouse lets the mouse through. So it never hides the neighbouring values.
 - In a block that stays open, the names of the items become links, gold and underlined.

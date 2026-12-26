@@ -282,8 +282,12 @@ frontend/src/
                     revision, late answer dropped, failure shown as an error toast; shared by UniquePanel and RunewordPanel
   dropdown.ts       home-made drop-down (useDropdown): open state, closed by a click outside its root element or by Escape. It leaves Escape alone when a window above the list is open, or when the focus is in the list itself or in another floating element. A toast does not count. The component of the list closes the list that has the focus. Shared by SizeSelect, ExportMenu, FavouriteButtons, MoveSelectionBar and CollectionProgressChart
   escape.ts         what Escape may have to close first: openWindows() (the open windows, with or without the focus) and
-                    floatingAround() (the window or the floating element around the target, a toast excepted). Shared
-                    by dropdown.ts, floatingCards.ts and CharactersView
+                    floatingAround() (the window or the floating element around the target, a toast excepted).
+                    inFilledSearch(): true when the target is a search field that holds a text. This field goes first.
+                    emptiesSearch(): empties this field on Escape, whatever the browser does with the key.
+                    useTabEscape(): Escape on a tab when nothing else uses the key (CharactersView, ItemsView).
+                    provideSheetParts() and useSheetPart(): the parts of a sheet that Escape closes with its cards
+                    (SheetItems, SourcedValue). Also used by dropdown.ts, floatingCards.ts and sheetCards.ts
   dialogs.ts        dialog state read by DialogHost (confirmDialog, alertDialog, promptDialog), folderLabel(), and the
                     character moves and folder creation that go through these dialogs (moveCharacters, createFolderInteractive)
   focusTrap.ts      trapFocus(): keeps the keyboard focus in the window on top. Tab and Shift+Tab stay inside.
@@ -304,6 +308,7 @@ frontend/src/
                     Used by sheetCards.ts, by CollectionWall and by hoverCards.ts
   sheetCards.ts     useSheetCards(): the item cards of a sheet and its chosen item. The tabs of the sheet share them.
                     The cards float over the tabs that draw the items. They are docked on the Items tab.
+                    Escape closes at once all that is open in the sheet.
                     Built on useFloatingCards(). Shared by CharacterDetail and StashDetail
   hoverCards.ts     useHoverCards(): the floating cards of the hovered items, built on useFloatingCards().
                     hover() alone decides whether a card opens. After a new read, refresh() shows

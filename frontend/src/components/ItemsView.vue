@@ -3,6 +3,7 @@ import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { api, type ItemGroup, type ItemPage, type ItemRecord } from '../api'
 import { qualityClass, store, toastError } from '../store'
 import { t, tCount } from '../i18n'
+import { useTabEscape } from '../escape'
 import { type ItemFilterValues, NO_FILTER } from '../itemFilters'
 import ItemCardColumn from './ItemCardColumn.vue'
 import OwnerLink from './OwnerLink.vue'
@@ -266,6 +267,9 @@ function closeCard() {
   selected.value = null
   toggled = null
 }
+useTabEscape(() => {
+  if (selected.value) closeCard()
+})
 
 /** new results removed the row that had the focus: the list takes it */
 function keepFocus() {

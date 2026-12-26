@@ -50,13 +50,17 @@ The application opens in your browser, at http://127.0.0.1:8080/.
 - **Scans tab:** the state of the scans and their history on the left, their settings on the right.
 - **Size:** the windows fill the height of the browser window. Each list scrolls inside its own window. On a large window, the whole interface is enlarged.
 - **Messages:** a short message at the bottom right tells the result of an action. It leaves by itself after a few seconds. A few messages stay until you close them with ✕.
-- **Escape key:** it closes one thing at a time, in this order:
+- **Escape key:** each press closes the next thing, in this order:
   1. the window open over the page, or an open menu;
-  2. the detail of a value that you opened with a click;
-  3. the floating card of an item, the one you used last first;
-  4. the sheet of the character. The cards come back.
+  2. the text of the search field you are in. The field empties. Nothing closes;
+  3. in a sheet, all the item cards at once, even pinned, with the detail of a value that you opened with a click;
+  4. the sheet of the character. The cards of the characters come back.
 
-  The sheet does not close while you are in a search field that holds a text. Escape never closes the sheet of a shared stash.
+  The sheet of a backup is itself a window. Its filter, its item cards and the detail of a value go before this window.
+
+  In the **Items** tab, Escape closes the card of the selected item. In the **Transfer** and **Collection** tabs, it closes one card at a time. The card you used last closes first.
+
+  Escape never closes the sheet of a shared stash.
 
 ### New version
 
@@ -107,8 +111,8 @@ The full, numbered list of requirements is in the [functional specification](fun
   - Drag the card by its top band to move it.
   - The buttons of the band fold it, pin it or close it. A folded card only keeps the picture, the name and the type of the item.
   - The next item you click replaces the card, unless it is pinned. So several cards can stay open, 10 at most. When an eleventh card opens, the oldest one closes, even pinned.
-  - A click outside the cards closes those that are not pinned. Escape closes the card you used last, even pinned.
-- **Items tab of the sheet:** the list, with a line between the rows. Each row gives the place of the item, its status icons, the buffer button and the star of the favourite lists. A click on a row shows the card of the item in a column at the right of the list. This card cannot be moved. The arrows ↑ and ↓ go from row to row. The filter keeps only the items that match.
+  - A click outside the cards closes those that are not pinned. Escape closes them all, even pinned.
+- **Items tab of the sheet:** the list, with a line between the rows. Each row gives the place of the item, its status icons, the buffer button and the star of the favourite lists. A click on a row shows the card of the item in a column at the right of the list. This card cannot be moved. ✕ or Escape closes it. The arrows ↑ and ↓ go from row to row. The filter keeps only the items that match.
 - **Side window:** the Mercenary, Skills and Quests and Waypoints tabs show a summary or a detail in a window at the right of the tab. When the sheet is narrow, this window goes under the tab. Scroll down the sheet to see it. The Skills tab needs the most width, so its window is the first to go under.
 - **Statistics of the character**, in three blocks:
 
@@ -471,7 +475,7 @@ The search field is at the top of the **Search** window. Under it, the buttons o
 - The line above the rows gives the number of items and of rows, and the sorting: name, quality, owner or required level. A name that starts with "Œ" is among the names in "O".
 - The line under the rows gives the number of rows shown. **Show more** adds the next ones.
 - **Copies:** a click on a group of copies opens it, a second click closes it. Each copy then shows the lines of its description that differ from the other copies.
-- **Card:** a click on a row shows the card of the item, in a column at the right of the rows. ✕ closes it. In a narrow window, an open card takes the place of the status icons of the rows.
+- **Card:** a click on a row shows the card of the item, in a column at the right of the rows. ✕ or Escape closes it. In a narrow window, an open card takes the place of the status icons of the rows.
 - **Keyboard:** ↑ and ↓ go from row to row. When they reach a group of copies, the group opens and they go through its copies. It closes when they leave it. A group that you opened with a click stays open.
 
 ![A search](images/user-guide/item-search.png)
@@ -955,7 +959,7 @@ Three buttons act on the folders of the backups:
 
 *The characters of a backup, in the Restore window.*
 
-Click a character to open its sheet as it was in that backup. The sheet opens in a window over the tab, marked **Read only**. You can look at every tab and every item, but you cannot move anything. ✕, Escape or a click outside closes it.
+Click a character to open its sheet as it was in that backup. The sheet opens in a window over the tab, marked **Read only**. You can look at every tab and every item, but you cannot move anything. ✕ or a click outside closes it. Escape first closes the item cards and the detail of a value open in the sheet. The next Escape closes the window.
 
 **Restore**, at the top of the sheet, asks for a confirmation. It then puts the character back:
 

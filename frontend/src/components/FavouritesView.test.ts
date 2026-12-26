@@ -577,6 +577,21 @@ describe('FavouritesView, floating cards', () => {
     expect(names(w)).toEqual([])
   })
 
+  it('stays when Escape empties the search that holds a text, then closes', async () => {
+    const w = await opened()
+    await hover(w, '.entry', 0)
+    const field = w.get<HTMLInputElement>('.add-items input[type=search]')
+    await field.setValue('x')
+    const press = async () => {
+      field.element.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
+      await flushPromises()
+    }
+    await press()
+    expect([field.element.value, ...names(w)]).toEqual(['', 'Venom Grip'])
+    await press()
+    expect(names(w)).toEqual([])
+  })
+
   it('follows its row when the windows change their size, and when a refusal pushes the rows down', async () => {
     const w = await opened()
     await hover(w, '.entry', 0)

@@ -101,46 +101,99 @@ The text stays while the lists are read again. In an archive folder, without a f
 
 ([`EF-PERS-05`](../functional/functional-specification.md#ef-pers-05))
 
-Escape sets `opened` to null, like the event `close` of the sheet. `onEscape` of `CharactersView` listens to `keydown` on `window`. The other listeners are on an element of the page or on `document`. So `onEscape` hears the key last, whatever the order in which the components are mounted.
+A first Escape closes everything open in the sheet. The next one closes the sheet. Before both, Escape empties a search field that has the focus and holds a text.
 
-`onEscape` leaves the sheet open in these cases:
+```mermaid
+flowchart TD
+  key["Escape"] --> above{"another window, a menu or a list open?"}
+  above -- yes --> other["it uses the key, or nothing closes under it"]
+  above -- no --> field{"focus in a search field that holds a text?"}
+  field -- yes --> empties["emptiesSearch empties the field, nothing closes"]
+  field -- no --> opened{"a card or a pinned detail shown in the sheet?"}
+  opened -- yes --> all["closeOpened: all of them close, no item is selected"]
+  opened -- no --> which{"which sheet?"}
+  which -- character --> sheet["CharactersView: opened = null"]
+  which -- "shared stash" --> stays["the sheet stays"]
+  which -- backup --> window["PopWindow emits close: BackupSheet closes"]
+```
 
-| Case | How `onEscape` knows it |
+**The search field first.** `inFilledSearch(target)` of `escape.ts` tells whether the target of the key is an `input type="search"` that holds a text. When it is one, `emptiesSearch(event)` of `escape.ts` does this:
+
+1. It empties the field.
+2. It sends an `input` event from the field, so `v-model` follows.
+3. It prevents the default action of the key.
+
+Some browsers empty the field themselves. Others do not. With these steps, the result is the same in all of them.
+
+Two functions call `emptiesSearch`. When it empties the field, they close nothing:
+
+- `useFloatingCards` also stops the event. So the window of a backup and the sheet stay open.
+- `useTabEscape` does not call `close`.
+
+When the field is empty, Escape closes the cards at once.
+
+**What is open in the sheet.** One listener of [`useFloatingCards`](#several-floating-cards-usefloatingcards) hears the key for the sheet. It calls `closeOpened` of `useSheetCards`, for `CharacterDetail` and for `StashDetail`. `closeOpened` works in this order:
+
+1. It reads the parts of the sheet that are open.
+2. It closes the front card with `closeFront`, when the tab draws floating cards. The tile of its item takes the focus.
+3. It closes the parts read in step 1.
+4. It empties `cards`, pinned cards included. So `selected` reads `null`.
+5. It gives the focus to the window that holds the sheet, when the focus has left this window. Without this step, the window would not hear the next key.
+
+When the tab shows nothing to close, `closeOpened` returns false. The event then goes on.
+
+A part is a component of the sheet that can be open beside the floating cards. Two functions of `escape.ts` link it to the sheet:
+
+| Function | Called by | What it does |
+|---|---|---|
+| `provideSheetParts()` | `useSheetCards` | returns a function that lists the open parts of the sheet |
+| `useSheetPart({ isOpen, close })` | `SheetItems` (docked card), `SourcedValue` (pinned detail) | gives a part to the sheet, until the component leaves the page |
+
+**The sheet itself.** `CharactersView` calls `useTabEscape` of `escape.ts`. It passes a function that sets `opened` to null, like the event `close` of the sheet. `useTabEscape(close)` listens to `keydown` on `window`. The other listeners are on an element of the page or on `document`. So `useTabEscape` hears the key last, whatever the order in which the components are mounted. `ItemsView` uses it too, for its [docked card](#keyboard).
+
+`useTabEscape` does not call `close` in these cases:
+
+| Case | How `useTabEscape` knows it |
 |---|---|
 | the key has just closed something else | the code that used the key marks the event (next table) |
+| a menu has the focus | `floatingAround(target)` of `escape.ts` finds it |
 | a window is open, but the focus is out of it | `openWindows()` of `escape.ts` finds an element `[aria-modal]` in the page |
-| the focus is in a search field that holds a text | the target is an `input type="search"` with a value |
+| the focus is in a search field that holds a text | `inFilledSearch(target)` of `escape.ts` finds it |
 
 The code that uses the key can mark the event in two ways:
 
-- it stops the event, so `onEscape` does not hear the key;
-- it prevents the default action, so `onEscape` reads `defaultPrevented` as true.
+- it stops the event, so `useTabEscape` does not hear the key;
+- it prevents the default action, so `useTabEscape` reads `defaultPrevented` as true.
 
 | What has just closed | Code that used the key | Mark |
 |---|---|---|
-| a floating card | `useFloatingCards` | stops the event |
+| everything open in a sheet | `useFloatingCards`, with `closeOpened` | stops the event |
+| a floating card of another page | `useFloatingCards` | stops the event |
+| nothing: the key empties a search field, on a page with floating cards | `useFloatingCards`, with `emptiesSearch` | prevents the default action and stops the event |
 | a menu of the favourite lists that has the focus | `FavouriteListMenu` | stops the event |
-| a menu of the favourite lists that does not have the focus | `useDropdown` | stops the event |
-| the detail of a value | `SourcedValue` | stops the event |
+| a menu that does not have the focus | `useDropdown` | prevents the default action and stops the event |
+| the menu of the export that has the focus | `ExportMenu` | none: `floatingAround` finds the menu |
 | a window | `PopWindow` | prevents the default action |
 | a window inside another window (`nested`) | `PopWindow` | prevents the default action and stops the event |
 | the list of the item sizes that has the focus | `SizeSelect` | prevents the default action |
-| the list of the item sizes that does not have the focus | `useDropdown` | stops the event |
+| the list of the item sizes that does not have the focus | `useDropdown` | prevents the default action and stops the event |
 
-`escape.ts` holds two functions about Escape. Several parts of the code share them:
+Three functions of `escape.ts` tell what goes first:
 
 | Function | What it gives | Used by |
 |---|---|---|
-| `openWindows()` | the windows open in the page (`[aria-modal]`), with or without the focus | `CharactersView`, `useDropdown`, `useFloatingCards` |
-| `floatingAround(target)` | the window or the floating element (`.floats`) that holds the target of the key | `useDropdown`, `useFloatingCards` |
+| `openWindows()` | the windows open in the page (`[aria-modal]`), with or without the focus | `useTabEscape`, `useDropdown`, `useFloatingCards` |
+| `floatingAround(target)` | the window or the floating element (`.floats`) that holds the target of the key | `useTabEscape`, `useDropdown`, `useFloatingCards` |
+| `inFilledSearch(target)` | true when the target is a search field that holds a text | `emptiesSearch`, which `useTabEscape` and `useFloatingCards` call |
 
 Nothing under an open window closes. `floatingAround` ignores a toast. A toast has the class `.floats` too, but it has no use for Escape.
 
-- `onEscape` does nothing on the sheet of the shared stash. `StashDetail` depends on `folder`, not on `opened`. On this sheet too, Escape closes a card, a menu or a window.
+- **Sheet of a backup.** `PopWindow` holds this sheet and closes on Escape. So `useFloatingCards` listens on the dialog of this window, not on `document`. It hears the key before `PopWindow`. It stops the event when it closes something. It also stops the event when it empties a search field. In both cases, the window stays open.
+- **Sheet of the shared stash.** `StashDetail` depends on `folder`, not on `opened`. So `useTabEscape` changes nothing there. `closeOpened` closes the cards, as on the other sheets.
 - A new component that closes something with Escape in this tab must stop the event or prevent its default action.
-- `useFloatingCards` stops the event and does not prevent its default action. So the browser can still empty a search field.
+- A component inside a sheet can also have something to close, like the pinned detail of a value. It calls `useSheetPart` and does not listen to the key. The sheet then closes it with the item cards.
 - The tab is kept alive behind the others (`KeepAlive`). It listens to the key only while it is shown.
-- The focus does not move, as with ✕. The cards and the rows of the characters cannot take the focus.
+- When the sheet closes, the focus does not move, as with ✕. The cards and the rows of the characters cannot take the focus.
 
 ### Toolbar of the list
 
@@ -284,7 +337,7 @@ The "Free space" list (`SizeSelect`, value `spaceSize`) keeps only the mules tha
 - Its first value is `chars.spaceAny` ("any" / « toutes »): no search.
 - Its props `id` and `labelId` tie it to the label that its parent writes above it. `id` is the id of its button. The `for` of the label uses it. `labelId` is the id of the label. The name of the button is the label, then the value chosen (`aria-labelledby`).
 - `useDropdown(root)` of `dropdown.ts` opens the list and closes it. A click elsewhere closes it too. `ExportMenu`, `FavouriteButtons`, `MoveSelectionBar` and `CollectionProgressChart` also use `useDropdown`. `useDropdown` listens to the `mousedown` and the `keydown` of the page only while the list is open.
-- Escape closes the list even when the list does not have the focus. `useDropdown` listens to the key on `document`, in the capture phase. So it hears the key before everything else. It then stops the event. It leaves the key alone in these cases:
+- Escape closes the list even when the list does not have the focus. `useDropdown` listens to the key on `document`, in the capture phase. So it hears the key before everything else. It then stops the event. It also prevents the default action. So a search field that has the focus keeps its text. It leaves the key alone in these cases:
 
   | Case | What closes |
   |---|---|
@@ -743,6 +796,8 @@ The ✕ of the card clears the selection, so the card and its ✕ leave the page
 | another copy of such a group | the list |
 
 While this row or this banner keeps the focus, the arrows go on from it.
+
+Escape runs `closeCard` too, while an item is chosen. `useTabEscape` of `escape.ts` calls it, wherever the focus is. A window, a menu or a search field that holds a text keeps the key ([Escape and the character sheet](#escape-and-the-character-sheet)).
 
 A click on a banner can leave no item chosen. The arrows then go on from the group of this banner. `toggled` keeps the key of the group whose banner was clicked last. `startOf(step)` gives the position in `navigable` that the arrow goes on from:
 
@@ -1682,7 +1737,7 @@ flowchart LR
   A[Dated backups] -- click on a dated backup --> B[Characters of a backup]
   B -- "← All backups" --> A
   B -- click on a row --> C["Sheet, in a window over the tab (BackupSheet)"]
-  C -- "✕, Escape or a press on the veil" --> B
+  C -- "✕, a press on the veil, or Escape when nothing is open in the sheet" --> B
 ```
 
 At both levels, the content `.page.window-body` starts with the game mode shown (`p.mode-line`), from `store.status.gameMode`. The line gives the game (`gameMode.kind.*`, "Reign of the Warlock"), then "Softcore" or "Hardcore" (`gameMode.hardcore.*`). It is absent while the status is not read.
@@ -2955,7 +3010,7 @@ Several screens draw the same elements. Each of these elements exists once, as o
 |---|---|
 | `PopWindow.vue` | the window that opens over the page |
 | `focusTrap.ts` | the keyboard focus kept in the window on top |
-| `escape.ts` | what Escape may have to close first: an open window, a floating element that has the focus |
+| `escape.ts` | what Escape may have to close first: an open window, a floating element that has the focus. The search field that Escape empties. Escape on a tab. The parts of a sheet that Escape closes together |
 | `DialogHost.vue` | the window of a question: confirmation, warning, question with a field |
 | `ViewSelector.vue` | the choice among a few views, with their counts |
 | `LegendRow.vue` | a row of samples that starts with the word "Legend" |
@@ -3028,6 +3083,7 @@ It renders, from the outside in:
 |---|---|
 | `close` | Escape, a press on the veil, or a click on the ✕. A press inside the window does not close it |
 
+- The sheet of a backup can keep Escape for itself, when something is open in it. It also keeps the key when its filter has the focus and holds a text. `PopWindow` then does not hear the key.
 - `PopWindow` prevents the default action of Escape. So the character sheet under the window stays open ([Escape and the character sheet](#escape-and-the-character-sheet)).
 - The attributes and the other listeners that the caller gives go to the window, not to the veil. This is how `DialogHost` gives its `aria-label` and its `@submit`.
 - The layer of the veil is `z-index: 90`, and 100 with `above`.
@@ -3131,7 +3187,7 @@ Seven components open a `PopWindow`. A guard test of `style.test.ts` holds this 
 
 - Every window is a dialog named by its title, by its question, or by its `aria-label`.
 - `SettingsDialog`, `ItemMoveDialog` and `BackupSheet` mark no element `autofocus`. The window itself takes the focus, so Escape works at once.
-- Escape closes `ItemMoveDialog` and `BackupSheet`. `SettingsDialog` first asks a question when it holds changes not saved.
+- Escape closes `ItemMoveDialog`. It closes `BackupSheet` when nothing is open in its sheet. `SettingsDialog` first asks a question when it holds changes not saved.
 - `DataImportDialog` opens inside `SettingsDialog`. When it closes, the focus returns into the Settings window.
 
 ### View selector (`ViewSelector`)
@@ -3481,6 +3537,7 @@ The cards of each page:
 | `opener` | the element that opens the card of an item, found by its id | the `.tile` whose `data-item-id` is the id (`ItemGrid`, `EquipmentDoll`) | the `button.tile` whose `data-key` is the key of the entry | the element of `openers` whose `data-item-id` is the id |
 | `anchor` | the element beside which the card opens | the `.grid` around the tile. Without a tile, the whole layout. Without a layout, the panel of the tab | the tile | the closest element that matches `anchor`. Without any, `root` |
 | `keep` | the selector of what can be clicked without closing the cards | `.tile, .link, .subtabs` | the found tiles and the names of the last finds | `keep` of the view |
+| `onEscape` | optional: what Escape closes instead of the front card. It returns true when it has closed something | `closeOpened` | none | none |
 
 The values of `MoveView` and `FavouritesView` are in [Cards of the hovered items](#cards-of-the-hovered-items-usehovercards).
 
@@ -3493,6 +3550,7 @@ The values of `MoveView` and `FavouritesView` are in [Cards of the hovered items
 | `open(item)` | opens the card of an item (diagram below) |
 | `closeUnpinned()` | closes the cards without a pin |
 | `close(card)` | closes this card, pinned or not. `useSheetCards` calls it for the ✕ of the docked card of the Items tab |
+| `closeFront()` | closes the front card. It returns false when the page draws no card |
 | `hold()` | to call before a read that takes the cards away |
 | `refresh(find)` | to call after a new read of the items |
 | `follow()` | to call when the page has moved what opens the cards. `CollectionWall`, `MoveView` and `FavouritesView` call it, see below |
@@ -3558,7 +3616,7 @@ A card keeps its place in two cases:
 | Cause | Cards closed | Focus |
 |---|---|---|
 | ✕ (`close`) | this card | back to the tile of its item |
-| Escape, listened to on the document, while no window is open | `front` | back to the tile of its item |
+| Escape, while no window is open over the page | `front`. In a sheet, all of them (`onEscape`) | back to the tile of the item of `front` |
 | click outside the cards and outside `keep` | those without a pin | stays on the control clicked. When nothing took it, back to the tile |
 
 - A card is known by its drawn element, whatever its component.
@@ -3570,15 +3628,17 @@ A card keeps its place in two cases:
   | `FavouritesView` | when a window scrolls |
   | `useHoverCards` | at the hover of a source without an item: an entry not found of `FavouritesView` |
 
-- Escape closes no card while the page has a window (`[aria-modal]`), wherever the focus is. So Escape closes the window that holds the sheet of a backup, not a card. When this window has lost the focus, nothing closes.
-- Escape closes no card either when its target is in a window or in a menu (`floatingAround` of `escape.ts`). These close first.
+- `useFloatingCards` listens to Escape on the document. When a window holds the page, it listens on this window instead. This is the case of the sheet of a backup.
+- Escape closes no card while another window (`[aria-modal]`) is open, wherever the focus is.
+- Escape closes no card either when its target is in another window or in a menu (`floatingAround` of `escape.ts`). These close first. The window that holds the page does not count.
+- Escape closes no card when its target is a search field that holds a text (`inFilledSearch` of `escape.ts`). The application empties the field first.
 - The key may have just closed a window. This window is then gone from the page, but it is still a parent of the target. So the code looks for a window among the parents of the target too.
 - A toast has the class `.floats` too, but it is not a menu. So Escape pressed in a toast closes the front card.
 - A card of the wall has the look `.floats` too, but it does not count as a menu. So Escape pressed in a card of the wall closes the front card.
 - A press can start inside a card and end outside. It is not a click outside, so the user can select the text of a card.
-- When Escape closes a card, the event stops at the document. So the character sheet stays open ([Escape and the character sheet](#escape-and-the-character-sheet)).
+- When Escape closes something, the listener stops the event. It also stops the event when it empties a search field. Nothing closes then. In both cases, the character sheet stays open ([Escape and the character sheet](#escape-and-the-character-sheet)).
 - Escape does nothing while the page is out of the document, behind another tab of the application.
-- While the page draws no card, Escape and the clicks close none. This is the case on the Skills, Quests and Waypoints, and Items tabs of the sheet.
+- While the page draws no card, a click closes none. Escape closes none either, with one exception. On the Items tab of a sheet, it closes the docked card and every other card.
 
 **After a new read of the collection**, `CollectionWall` calls `refresh` alone: its cards stay drawn.
 
