@@ -3534,7 +3534,8 @@ The floating card of an item can be moved, so that it never hides what the user 
 - a click picks the item. So the hover opens the card, not the click;
 - a card opened by a hover takes the focus only when its tile had it;
 - the card closes by itself once the pointer has been off the item and off the card for 2 seconds;
-- a pinned card stays. A card also stays while its item or its content has the keyboard focus;
+- Escape closes one card at a time, the one focused last. Its item loses the gold mark;
+- a pinned card stays when the 2 seconds are over. A card also stays while its item or its content has the keyboard focus;
 - when the card closed in this way was in front, its item keeps the gold mark, until another card opens or comes to the front. A card that closes behind another one leaves no mark;
 - a resize, a message above the grids, another stash tab or a change of the buffer can move the grid or the tile. The card then stays beside it, unless the user has moved the card;
 - the card of the item hovered may already be open. It then comes to the front, without the focus;
@@ -3556,6 +3557,7 @@ The floating card of an item can be moved, so that it never hides what the user 
 - it scrolls with its tile;
 - a resize, a fold, the filter or the search can move the tiles. The card then stays beside its tile, unless the user has moved the card;
 - a click on a last find opens a card too;
+- Escape closes one card at a time, the one focused last;
 - the cards of the wall and those of the character sheet are counted apart.
 
 ### Favourite lists

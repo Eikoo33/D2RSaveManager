@@ -3560,7 +3560,8 @@ flowchart TD
 
 - When another tab takes the page away, the timers stop (`onDeactivated`). The page also forgets where the pointer was.
 - When the page is unmounted, the timers stop.
-- The timer of a card closed in another way stops too.
+- The timer of a card closed in another way, by Escape for example, stops too. So it never closes the next card.
+- Escape can [empty a search field](#escape-and-the-character-sheet) instead. No timer starts nor stops then.
 
 **Mark of the item.** `shownId` is the id of the item of the front card. When this card closes by itself, `shownId` stays on its item. `useHoverCards` keeps this item in `left`. A card that closes behind the front card does not change `left`. So its item gets no mark. `shownId` leaves the item in `left` in three cases:
 

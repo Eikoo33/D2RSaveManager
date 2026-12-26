@@ -782,7 +782,9 @@ Each card is an `ItemCardColumn` with `floating` and without its third block (`c
 `useHoverCards` of `hoverCards.ts` holds the cards. This section gives what `MoveView` adds. Two sections of `frontend.md` describe the rest:
 
 - [Cards of the hovered items](frontend.md#cards-of-the-hovered-items-usehovercards): the hover;
-- [Several floating cards](frontend.md#several-floating-cards-usefloatingcards): the pin, the fold, the limit, the closing and the front card. They work as on the character sheet.
+- [Several floating cards](frontend.md#several-floating-cards-usefloatingcards): the pin, the fold, the limit, the closing and the front card. They work as on the character sheet, with two differences:
+  - Escape closes the front card only, not every card;
+  - a card also [closes by itself](frontend.md#card-that-closes-by-itself-usecardautoclose) once it is left.
 
 #### Hover of an item
 

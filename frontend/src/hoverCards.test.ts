@@ -476,6 +476,24 @@ describe('cards of the hovered items: card that closes by itself', () => {
     expect(vi.getTimerCount()).toBe(0)
   })
 
+  it('counts no longer for a card closed by Escape: the next card is not closed in its place', async () => {
+    const w = page({ 'left-1': RING, 'left-2': HELM })
+    await goOn(w, 'left-1')
+    await leave(w)
+    await wait(1500)
+    // like a tile of the buffer: it cannot take the focus that Escape gives back
+    vi.spyOn(w.get<HTMLElement>('[data-row="left-1"]').element, 'focus').mockImplementation(() => {})
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    await flushPromises()
+    expect(names(w)).toEqual([])
+    expect(w.vm.shownId).toBeUndefined()
+    expect(vi.getTimerCount()).toBe(0)
+    await goOn(w, 'left-2')
+    await leave(w)
+    await wait(1999)
+    expect(names(w)).toEqual(['Helm'])
+  })
+
   describe('page taken away by another tab', () => {
     /** the page in a `KeepAlive` like the one of the application; `visible` false: another tab is shown */
     const Tabs = defineComponent({

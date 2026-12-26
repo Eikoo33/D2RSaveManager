@@ -654,6 +654,30 @@ describe('FavouritesView, floating cards', () => {
       expect(names(w)).toEqual([name])
     })
 
+    it('neither starts nor stops the count when Escape empties the search', async () => {
+      const w = await opened()
+      vi.useFakeTimers()
+      const field = w.get<HTMLInputElement>('.add-items input[type=search]')
+      const emptyIt = async () => {
+        await field.setValue('x')
+        field.element.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
+        await flushPromises()
+        expect(field.element.value).toBe('')
+      }
+      field.element.focus()
+      await pointAt(w, '.entry')
+      await emptyIt()
+      await wait(5000)
+      expect(names(w)).toEqual(['Venom Grip'])
+      await pointAt(w, '.lists-column')
+      await wait(1500)
+      await emptyIt()
+      await wait(499)
+      expect(names(w)).toEqual(['Venom Grip'])
+      await wait(1)
+      expect(names(w)).toEqual([])
+    })
+
     it('keeps the card of a result while the keyboard focus is on its row', async () => {
       const w = await opened()
       await search(w)
