@@ -5018,7 +5018,7 @@
               "stat": "passive_fire_pierce",
               "layer": 0,
               "text": "-15% à la résistance au Feu de l’ennemi",
-              "value": 15,
+              "value": -15,
               "numbered": true,
               "sources": [
                 {
@@ -5026,7 +5026,7 @@
                   "name": "Œil sans paupière de Tal Rasha",
                   "itemId": "de4abc9e",
                   "pieces": null,
-                  "value": 15
+                  "value": -15
                 }
               ]
             },
@@ -5034,7 +5034,7 @@
               "stat": "passive_ltng_pierce",
               "layer": 0,
               "text": "-15% à la résistance à la Foudre de l’ennemi",
-              "value": 15,
+              "value": -15,
               "numbered": true,
               "sources": [
                 {
@@ -5042,7 +5042,7 @@
                   "name": "Œil sans paupière de Tal Rasha",
                   "itemId": "de4abc9e",
                   "pieces": null,
-                  "value": 15
+                  "value": -15
                 }
               ]
             }

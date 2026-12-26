@@ -26,6 +26,20 @@ pub(crate) const fn shown_value(func: i32, value: i64) -> i64 {
 }
 
 impl ItemDescriber<'_> {
+    /// The factor, 1 or -1, that gives the sign the text of the sum `sum` of `def` shows to
+    /// `shown_value` of that sum and of its parts: -1 when the string of the game writes the
+    /// minus itself ("-%d%% to Enemy Fire Resistance"), or when function 29 drops the minus of
+    /// a negative sum ("Physical Damage Received Increased by 10%").
+    pub(crate) fn shown_sign(&self, def: &StatDef, sum: i64) -> i64 {
+        // the strings of every language agree on the sign
+        let text = self.text(text_key(def, sum), Language::En);
+        if text.contains("-%d") || (def.desc_func == 29 && sum < 0) {
+            -1
+        } else {
+            1
+        }
+    }
+
     /// Text of the sum `value` of stat `id` over several items, with its parameter `layer`. The
     /// sum of a stat "per level" is already resolved: it is shown as it is. `None` if the stat is
     /// unknown, has no description or varies with the time of the game.
@@ -77,12 +91,7 @@ impl ItemDescriber<'_> {
         value: i64,
         language: Language,
     ) -> Option<String> {
-        // every described stat has a negative text
-        let key = if value < 0 {
-            &def.desc_str_neg
-        } else {
-            &def.desc_str_pos
-        };
+        let key = text_key(def, value);
         self.describe(def.desc_func, key, &def.desc_str2, layer, value, language)
     }
 
@@ -250,6 +259,15 @@ impl ItemDescriber<'_> {
         } else {
             format!("{text} {}", plain(self.text(str2, language)))
         }
+    }
+}
+
+/// Key of the text of `def` for the value `value`; every described stat has a negative text.
+fn text_key(def: &StatDef, value: i64) -> &str {
+    if value < 0 {
+        &def.desc_str_neg
+    } else {
+        &def.desc_str_pos
     }
 }
 

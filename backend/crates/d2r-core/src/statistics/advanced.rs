@@ -26,7 +26,8 @@ pub struct AdvancedLine {
     /// The parameter of the statistic: the skill of an aura, the skill × 64 + the level of a
     /// chance to cast, the monster of a reanimation; 0 for a statistic without parameter.
     pub layer: i32,
-    /// The sum over the active items, in the unit of the text (see `shown_value`).
+    /// The sum over the active items, in the unit of the text (see `shown_value`) and with the
+    /// sign it shows (see `ItemDescriber::shown_sign`).
     pub value: i64,
     /// The text of the game for that sum, in the language of the items.
     pub text: String,
@@ -71,7 +72,9 @@ fn advanced_lines(
     let mut lines = Vec::new();
     for stat in CodecTables::game(kind).advanced_stats() {
         for (layer, value) in detailed.total.layers(stat.id) {
-            let shown = shown_value(stat.desc_func, value);
+            let sign = describer.shown_sign(stat, value);
+            let in_text = |value| sign * shown_value(stat.desc_func, value);
+            let shown = in_text(value);
             if shown == 0 {
                 continue;
             }
@@ -84,7 +87,7 @@ fn advanced_lines(
                 .map(|source| {
                     (
                         Source::from(source.source.clone()),
-                        shown_value(stat.desc_func, on_layer(&source.totals, stat.id, layer)),
+                        in_text(on_layer(&source.totals, stat.id, layer)),
                     )
                 })
                 .collect();
@@ -126,6 +129,7 @@ mod tests {
 
     const STRENGTH: i32 = 0;
     const DAMAGE_REDUCED: i32 = 34;
+    const PHYSICAL_RESIST: i32 = 36;
     const MAGIC_FIND: i32 = 80;
     const RUN_WALK: i32 = 96;
     const AURA: i32 = 151;
@@ -135,6 +139,7 @@ mod tests {
     const CAST_WHEN_STRUCK: i32 = 201;
     const MAGIC_FIND_PER_LEVEL: i32 = 240;
     const ABSORB_COLD_BY_TIME: i32 = 288;
+    const PHYSICAL_PIERCE: i32 = 366;
     /// Identifiers of auras (`skills.txt`).
     const MIGHT: i32 = 98;
     const HOLY_FREEZE: i32 = 114;
@@ -148,6 +153,7 @@ mod tests {
         for (id, name) in [
             (STRENGTH, "strength"),
             (DAMAGE_REDUCED, "normal_damage_reduction"),
+            (PHYSICAL_RESIST, "damageresist"),
             (MAGIC_FIND, "item_magicbonus"),
             (RUN_WALK, "item_fastermovevelocity"),
             (AURA, "item_aura"),
@@ -157,6 +163,7 @@ mod tests {
             (CAST_WHEN_STRUCK, "item_skillongethit"),
             (MAGIC_FIND_PER_LEVEL, "item_find_magic_perlevel"),
             (ABSORB_COLD_BY_TIME, "item_absorb_cold_bytime"),
+            (PHYSICAL_PIERCE, "passive_dmg_pierce"),
         ] {
             assert_eq!(tables.stat_id(name), Some(id), "{name}");
         }
@@ -358,6 +365,99 @@ mod tests {
                 detail(&[(Source::Item { index: 0 }, 50)])
             )]
         );
+    }
+
+    #[test]
+    fn a_statistic_shown_with_a_minus_is_negative_like_its_text_with_its_sources() {
+        let pierce = [(PHYSICAL_PIERCE, 0, 9)];
+        let lines = lines(&amazon(vec![ring(6, &pierce), ring(7, &pierce)]));
+        assert_eq!(
+            summary(&lines),
+            [(
+                PHYSICAL_PIERCE,
+                0,
+                -18,
+                "-18% to Enemy Physical Damage Resistance"
+            )]
+        );
+        assert_eq!(
+            lines[0].detail,
+            detail(&[
+                (Source::Item { index: 0 }, -9),
+                (Source::Item { index: 1 }, -9),
+            ])
+        );
+    }
+
+    #[test]
+    fn a_physical_damage_increased_is_positive_like_its_text_and_an_opposite_source_negative() {
+        let character = amazon(vec![
+            ring(6, &[(PHYSICAL_RESIST, 0, 5)]),
+            ring(7, &[(PHYSICAL_RESIST, 0, -15)]),
+        ]);
+        let lines = lines(&character);
+        assert_eq!(
+            summary(&lines),
+            [(
+                PHYSICAL_RESIST,
+                0,
+                10,
+                "Physical Damage Received Increased by 10%"
+            )]
+        );
+        assert_eq!(
+            lines[0].detail,
+            detail(&[
+                (Source::Item { index: 0 }, -5),
+                (Source::Item { index: 1 }, 15),
+            ])
+        );
+    }
+
+    /// The first number of `text`, with its sign. The value of a line comes first in every text,
+    /// before the level or the identifier of a skill. The minus of the string and the one of a
+    /// negative value cancel out: "--37%" is 37.
+    fn shown_number(text: &str) -> i64 {
+        let digit = |c: char| c.is_ascii_digit();
+        let (before, number) = text.split_at(text.find(digit).expect("a number"));
+        let number = number.split(|c| !digit(c)).next().expect("a first part");
+        let minuses = before.len() - before.trim_end_matches('-').len();
+        let sign = if minuses % 2 == 0 { 1 } else { -1 };
+        sign * number.parse::<i64>().expect("digits")
+    }
+
+    #[test]
+    fn the_value_and_the_sources_of_every_line_have_the_sign_and_the_number_of_its_text() {
+        // the parameter names a skill and its level for the chances to cast; the other texts
+        // ignore it, or name a skill or a monster after the value
+        let nova = 48 * 64 + 7;
+        let mut checked = Vec::new();
+        for kind in [GameKind::Expansion, GameKind::Warlock] {
+            let tables = CodecTables::game(kind);
+            // the blinded and the frozen targets only show a value over 1
+            for (first, second, numbered) in [(30, 7, 69), (-30, -7, 67), (-37, 7, 67)] {
+                let worn = |slot, value| {
+                    let stats = tables.advanced_stats().into_iter();
+                    ring(
+                        slot,
+                        &stats.map(|s| (s.id, nova, value)).collect::<Vec<_>>(),
+                    )
+                };
+                let character = amazon(vec![worn(6, first), worn(7, second)]);
+                for language in [Language::En, Language::Fr] {
+                    let mut lines =
+                        character_advanced_lines(kind, &character, WeaponSet::First, language);
+                    lines.retain(|line| line.numbered);
+                    assert_eq!(lines.len(), numbered, "{first} and {second}");
+                    checked.extend(lines);
+                }
+            }
+        }
+        checked.retain(|line| {
+            let parts: i64 = line.detail.iter().map(|part| part.value).sum();
+            [line.value, parts] != [shown_number(&line.text); 2]
+        });
+        assert_eq!(summary(&checked), []);
     }
 
     #[test]
