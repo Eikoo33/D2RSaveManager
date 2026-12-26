@@ -995,7 +995,7 @@ The interface is a web application, served on the user's machine by the backend,
     - the properties and set bonuses;
     - for an ethereal item, the words "ethereal" and "éthéré", whatever the item language;
     - for an item with sockets, the words "socketed" and "serti", whatever the item language;
-    - for an item with sockets, the number of sockets;
+    - for an item with sockets, their number followed by the word "socket" or "sockets", whatever the item language: "1 socket", "4 sockets";
     - the socketed items;
     - the owner, its location, its class and its archive folder.
   - **Matching**: accents and capitals are ignored, and a word finds the words that start with it.
