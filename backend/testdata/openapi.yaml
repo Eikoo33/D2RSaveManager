@@ -2320,7 +2320,7 @@ components:
       description: statistics of a character, without and with its active items (RG-PERS-01)
       type: object
       additionalProperties: false
-      required: [unusedStatPoints, unusedSkillPoints, base, equipped, equippedSources, unusableItems]
+      required: [unusedStatPoints, unusedSkillPoints, base, equipped, equippedSources, advanced, defense, attackRating, damage, unusableItems]
       properties:
         unusedStatPoints: { type: integer, format: int32, minimum: 0 }
         unusedSkillPoints: { type: integer, format: int32, minimum: 0 }
@@ -2335,6 +2335,30 @@ components:
           type: array
           minItems: 2
           items: { $ref: '#/components/schemas/StatBreakdown' }
+        advanced:
+          description: 'the advanced statistics with the active items, one list of lines per weapon set, parallel to equipped (weapon set I, then II), in the order of the Advanced Stats screen of the game; every list empty when no item gives any or when the save could not be read'
+          type: array
+          minItems: 2
+          items: { $ref: '#/components/schemas/AdvancedStatLines' }
+        defense:
+          description: 'defense, one per weapon set, parallel to equipped (weapon set I, then II), as the Character screen of the game shows it; without the auras nor the skills; base is floor(dexterity without the items / 4); 0 without sources when the save could not be read'
+          type: array
+          minItems: 2
+          items: { $ref: '#/components/schemas/DetailedValue' }
+        attackRating:
+          description: 'attack rating, one per weapon set, parallel to equipped (weapon set I, then II); without the auras nor the skills, nor the bonuses against demons or undead; base is 5 x (dexterity without the items - 7) + ToHitFactor of the class (charstats.txt); 0 without sources when the save could not be read'
+          type: array
+          minItems: 2
+          items: { $ref: '#/components/schemas/DetailedValue' }
+        damage:
+          description: 'damages, one element per weapon set, parallel to equipped (weapon set I, then II): one line per kind that is not 0, in the order physical, fire, cold, lightning, poison, magic, without the auras nor the skills; the element is null when the character can use the weapon of each of its two hands, whose damages are not computed, and when the save could not be read'
+          type: array
+          minItems: 2
+          items:
+            oneOf:
+              - type: array
+                items: { $ref: '#/components/schemas/DamageLine' }
+              - type: 'null'
         unusableItems:
           description: 'ids (ItemRecord.id) of the active items that do not count, the character not meeting their requirements (RG-PERS-01): the worn items and the charms of the inventory, one list per weapon set, parallel to equipped (weapon set I, then II); every list empty when everything counts or when the save could not be read; an item the scan ignores (RG-OBJ-07) is never there'
           type: array
@@ -2387,13 +2411,15 @@ components:
       description: statistics of the mercenary of a character, without and with the items it wears
       type: object
       additionalProperties: false
-      required: [level, base, equipped, equippedSources, defense, damage, unusableItems]
+      required: [level, base, equipped, equippedSources, advanced, defense, attackRating, damage, unusableItems]
       properties:
         level: { type: integer, format: int32, minimum: 1, description: 'its level, from its experience (hireling.txt)' }
         base: { $ref: '#/components/schemas/StatValues', description: 'values of its type at its level, without the items' }
         equipped: { $ref: '#/components/schemas/StatValues', description: 'values with the items it wears' }
         equippedSources: { $ref: '#/components/schemas/StatBreakdown', description: 'detail by source of the values with the items it wears' }
-        defense: { $ref: '#/components/schemas/MercenaryDefense' }
+        advanced: { $ref: '#/components/schemas/AdvancedStatLines', description: 'its advanced statistics with the items it wears; empty when they give none' }
+        defense: { $ref: '#/components/schemas/DetailedValue', description: 'its defense, as the mercenary panel of the game shows it: its type at its level (hireling.txt Defense, Def/Lvl), then each armour with its own enhanced defense, the defense and defense per level of every item, set bonus included, and a quarter of its dexterity, rounded down; neither the auras nor the skills; base is the defense of its type at its level and floor(dexterity without the items / 4)' }
+        attackRating: { $ref: '#/components/schemas/DetailedValue', description: 'its attack rating, without the auras nor the skills, nor the bonuses against demons or undead; base is the attack rating of its type at its level (hireling.txt AR, AR/Lvl) and 5 x (dexterity without the items - 7)' }
         damage:
           description: 'its damages with the items it wears, one line per kind that is not 0, in the order physical, fire, cold, lightning, poison, magic (auras and skills not counted); empty without any damage'
           type: array
@@ -2402,20 +2428,38 @@ components:
           description: 'ids (ItemRecord.id) of the items it wears that do not count, the mercenary not meeting their requirements (RG-PERS-01); empty when everything counts; an item the scan ignores (RG-OBJ-07) is never there'
           type: array
           items: { type: string }
-    MercenaryDefense:
-      description: 'defense of the mercenary, as the mercenary panel of the game shows it: its type at its level (hireling.txt Defense, Def/Lvl), then each armour with its own enhanced defense, the defense and defense per level of every item, set bonus included, and a quarter of its dexterity, rounded down; neither the auras nor the skills'
+    AdvancedStatLines:
+      type: array
+      items: { $ref: '#/components/schemas/AdvancedStatLine' }
+    AdvancedStatLine:
+      description: 'a line of the Advanced Stats screen of the game: the sum of a statistic over the active items of the wearer, never 0; stat and layer together identify the line in its list'
+      type: object
+      additionalProperties: false
+      required: [stat, layer, text, value, numbered, sources]
+      properties:
+        stat: { type: string, description: 'name of the statistic (Stat of itemstatcost.txt: item_magicbonus, item_aura...), the same in every language' }
+        layer: { type: integer, format: int32, description: 'parameter of the statistic: the skill of an aura, the skill x 64 + the level of a chance to cast, the monster of a reanimation; 0 without parameter' }
+        text: { type: string, description: 'text of the game for that sum, in the item language' }
+        value: { type: integer, format: int64, description: 'the sum, in the unit of the text and with the sign it shows (-18 for -18% to Enemy Physical Damage Resistance): for the monsters that flee (item_howl), the percentage shown, not the 128ths of the save' }
+        numbered: { type: boolean, description: 'whether the text shows a number; false for a text such as Monster Fire Immunity is Sundered (value 300): neither value nor the values of the sources are to be shown' }
+        sources:
+          description: 'parts of value, adding up to it: the active items (by slot), each followed by its own set bonuses, then the whole sets, then the rounding; no base line, a part at 0 left out'
+          type: array
+          items: { $ref: '#/components/schemas/SourceLine' }
+    DetailedValue:
+      description: 'a value of a wearer (character or mercenary) without and with its items, and the detail of the latter: a defense or an attack rating'
       type: object
       additionalProperties: false
       required: [base, withItems, sources]
       properties:
-        base: { type: integer, format: int64, description: 'defense of its type at its level and floor(dexterity without the items / 4), without the items' }
-        withItems: { type: integer, format: int64, description: 'defense with the items it wears and floor(dexterity with the items / 4)' }
+        base: { type: integer, format: int64, description: 'the value without the items' }
+        withItems: { type: integer, format: int64, description: 'the value with the active items' }
         sources:
-          description: 'parts of withItems: a base line first (equal to base), then each item (item), own set bonuses (ownSetBonus) or whole set (setBonus) that adds defense, then a dexterity line, floor(dexterity with the items / 4) - floor(dexterity without the items / 4), left out when 0, adding up to withItems'
+          description: 'parts of withItems, adding up to it: a base line first (equal to base), then each item (item), own set bonuses (ownSetBonus) or whole set (setBonus) that adds to it, then a dexterity line (what the dexterity of the items adds), then for an attack rating a percent line (the percent of the items) and a rounding line; a part at 0 is left out'
           type: array
           items: { $ref: '#/components/schemas/SourceLine' }
     DamageLine:
-      description: a damage of the mercenary, of a kind, and its detail by source
+      description: a damage of a wearer (character or mercenary), of a kind, and its detail by source
       type: object
       additionalProperties: false
       required: [kind, min, max, seconds, sources]
@@ -2441,7 +2485,7 @@ components:
       required: [kind, name, itemId, pieces, min, max]
       properties:
         kind:
-          description: 'base: the damage of the mercenary without items (hireling.txt Dmg-Min, Dmg-Max, Dmg/Lvl); item: an active item (its own stats, its runeword, its socketed items; the weapon with its base damage raised by its own enhanced damage); ownSetBonus: the own set bonuses of an active set item; setBonus: the bonuses of a whole set; strength / dexterity: the damage the attribute gives with the weapon (StrBonus / DexBonus of weapons.txt); percent: the damage the enhanced damage of the items other than the weapon gives; rounding: the difference the rounding makes'
+          description: 'base: the damage of the mercenary without items (hireling.txt Dmg-Min, Dmg-Max, Dmg/Lvl), or that of the bare hands of a character without a weapon it can use; item: an active item (its own stats, its runeword, its socketed items; the weapon with its base damage raised by its own enhanced damage); ownSetBonus: the own set bonuses of an active set item; setBonus: the bonuses of a whole set; strength: the damage the strength gives with the weapon (StrBonus of weapons.txt) or with the bare hands of a character; dexterity: the damage the dexterity gives with the weapon (DexBonus of weapons.txt); percent: the damage the enhanced damage of the items other than the weapon gives; rounding: the difference the rounding makes'
           type: string
           enum: [base, item, ownSetBonus, setBonus, percent, strength, dexterity, rounding]
         name:
@@ -2558,7 +2602,7 @@ components:
       required: [kind, name, itemId, pieces, value]
       properties:
         kind:
-          description: 'base: the value without the items; quest: the resistance the scrolls of Anya''s quest read give to the character (+10 per scroll read in that difficulty or a previous one); item: an active item (its own stats, its runeword, its socketed items); ownSetBonus: the own set bonuses of an active set item; setBonus: the bonuses of a whole set; percent: the percent bonuses of the maximum life or mana; dexterity: what the dexterity of the items adds to the defense of a mercenary; rounding: the difference the rounding makes; penalty: the penalty of the difficulty of a resistance; cap: the bound of a resistance (its maximum, or -100)'
+          description: 'base: the value without the items; quest: the resistance the scrolls of Anya''s quest read give to the character (+10 per scroll read in that difficulty or a previous one); item: an active item (its own stats, its runeword, its socketed items); ownSetBonus: the own set bonuses of an active set item; setBonus: the bonuses of a whole set; percent: the percent bonuses of the maximum life or mana, or of the attack rating; dexterity: what the dexterity of the items adds to a defense or to an attack rating; rounding: the difference the rounding makes; penalty: the penalty of the difficulty of a resistance; cap: the bound of a resistance (its maximum, or -100)'
           type: string
           enum: [base, quest, item, ownSetBonus, setBonus, percent, dexterity, rounding, penalty, cap]
         name:

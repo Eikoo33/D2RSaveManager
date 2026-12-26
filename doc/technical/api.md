@@ -479,12 +479,27 @@ It is null when its save could not be read.
 
 #### `mercenaryStats`
 
-The statistics of its mercenary and its level. It is `null` without a mercenary of known type and experience ([`EF-PERS-09`](../functional/functional-specification.md#ef-pers-09)). It also holds:
+The statistics of its mercenary and its level. It is `null` without a mercenary of known type and experience ([`EF-PERS-09`](../functional/functional-specification.md#ef-pers-09)). It also holds the three fields below. The auras and the skills do not count in them.
 
-- **`defense`**: `MercenaryDefense { base, withItems, sources }`, as the mercenary panel of the game shows it. `sources` are the `SourceLine`s adding up to `withItems`: base, then items and set bonuses.
+- **`defense`**: a `DetailedValue { base, withItems, sources }`. `withItems` is the defense that the mercenary panel of the game shows. The `SourceLine`s of `sources` add up to it. They come in this order: base, items and set bonuses, then the dexterity of the items.
+- **`attackRating`**: a `DetailedValue` too. Its `sources` can end with a percent line and a rounding line. The bonuses against demons and undead do not count.
 - **`damage`**: one `DamageLine { kind, min, max, seconds, sources }` per kind that is not 0, in the order physical, fire, cold, lightning, poison, magic.
-  - `seconds` is the length of the poison.
+  - `seconds` is the length of the poison, in seconds. It is the average of the lengths of the sources that have one. It is null for the other kinds.
   - `sources` are the `DamageSourceLine { kind, name, itemId, pieces, min, max }` adding up to `min` and `max`: base, items and set bonuses, then strength, dexterity, percent and rounding for the physical damage. See [data-model.md](data-model.md).
+
+#### `defense`, `attackRating` and `damage` of `stats`
+
+Each field is an array of two elements, one per weapon set, parallel to `equipped`. The auras and the skills do not count.
+
+- **`defense`** and **`attackRating`**: each element is a `DetailedValue`, as for the mercenary. The bonuses against demons and undead do not count in `attackRating`.
+- **`damage`**: each element is a list of `DamageLine`, as for the mercenary. It can also be null.
+
+| Case | `damage` | `defense` and `attackRating` |
+|---|---|---|
+| the character has a weapon in each hand and can use both | null for this weapon set | the usual values |
+| the save could not be read | null for both weapon sets | 0, without sources |
+
+The application does not compute the damages of two weapons (Backlog task TASK-196). The interface shows a dash instead.
 
 #### `unusableItems` and `equippedSources`
 
@@ -504,6 +519,27 @@ Both are in `stats` (one per weapon set) and in `mercenaryStats` (one).
 - The items and sets are named in the item language.
 
 See [data-model.md](data-model.md).
+
+#### `advanced`
+
+The advanced statistics are the lines of the Advanced Stats screen of the game ([Advanced statistics](../functional/business-rules.md#advanced-statistics)). `advanced` is in `stats` and in `mercenaryStats`:
+
+- In `stats`, there is one list of lines per weapon set, parallel to `equipped`.
+- In `mercenaryStats`, there is one list.
+- A list is empty when the active items give no advanced statistic. Both lists of `stats` are also empty when the save could not be read.
+
+A line is an `AdvancedStatLine { stat, layer, text, value, numbered, sources }`:
+
+| Field | What it gives |
+|---|---|
+| `stat` | the name of the statistic in `itemstatcost.txt`, the same in every language |
+| `layer` | the parameter of the statistic, such as the skill of an aura. 0 without one |
+| `text` | the text of the game with the sum, in the item language |
+| `value` | the sum, in the unit of the text and with the sign it shows: -18 for "-18% to Enemy Physical Damage Resistance" |
+| `numbered` | false when the text shows no number, such as "Cannot Be Frozen". Do not show the values of such a line |
+| `sources` | the `SourceLine`s adding up to `value`: items and set bonuses, then rounding |
+
+`stat` and `layer` together identify a line in its list. See [data-model.md](data-model.md).
 
 #### `quests`
 

@@ -64,11 +64,12 @@ The character sheet of the web application: its components, their props and even
   - [Statistics](#statistics)
     - [Columns](#columns)
     - [`StatsPanel`](#statspanel)
+    - [`AdvancedStats`](#advancedstats)
     - [Formats and labels](#formats-and-labels)
     - [Detail by source](#detail-by-source)
     - [`SourcedValue`](#sourcedvalue)
     - [Charm sources](#charm-sources)
-  - [Defense and damage of the mercenary](#defense-and-damage-of-the-mercenary)
+  - [Defense, attack rating and damage](#defense-attack-rating-and-damage)
     - [Lines of `StatSources`](#lines-of-statsources)
   - [Floating cards of the sheet](#floating-cards-of-the-sheet)
   - [Docked card of the Items tab](#docked-card-of-the-items-tab)
@@ -124,24 +125,22 @@ flowchart TD
   left --> pickbar["MoveSelectionBar"]
   left --> panel["the tab shown, role tabpanel"]
   panel --> overview["SheetOverview: FreeSpacePanel of a mule, LayoutLegend, CharacterLayout"]
-  panel --> character["SheetCharacter: LegendRow, CharacterLayout part equipment, three StatsPanel"]
-  panel --> mercenary["SheetMercenary: MercenaryCard, CharacterLayout part mercenary, three StatsPanel"]
+  panel --> character["SheetCharacter: LegendRow, CharacterLayout part equipment, StatsPanel main with the combat table, StatsPanel resistances, AdvancedStats"]
+  panel --> mercenary["SheetMercenary: MercenaryCard, CharacterLayout part mercenary, StatsPanel main with the combat table, StatsPanel resistances, AdvancedStats"]
   panel --> skills["SkillTreesPanel: one SkillArrows per tree, one SkillLevel per level"]
   panel --> quests["QuestsPanel: ViewSelector, one block per act"]
   panel --> items["SheetItems: filter, list, docked ItemCardColumn"]
   character --> values["StatsPanel: each value in a SourcedValue"]
   mercenary --> values
+  character --> advanced["AdvancedStats: each line in a SourcedValue"]
+  mercenary --> advanced
+  mercenary --> skilllevel["MercenaryCard: the level of the skill in a SourcedValue"]
   right --> rquests["Quests tab: QuestDetails"]
   right --> rskills["Skills tab: SkillDetails or SkillsSummary"]
   right --> raura["Mercenary tab: MercenaryAuras, then SkillDetails of the chosen aura"]
 ```
 
-`SheetMercenary` also uses two files of its own:
-
-| File | What it gives |
-|---|---|
-| `components/wearer.css` | the scoped style of the doll and of the statistics columns |
-| `statRow.ts` | `STAT_ROW`, the parts of the second row of statistics: `resistances`, `others` |
+`SheetMercenary` also uses a file of its own, `components/wearer.css`. It is the scoped style of the doll and of the statistics columns.
 
 The sheet stands in a window of its page. The parent gives the frame, with the global class `window` of `style.css`:
 
@@ -1129,8 +1128,8 @@ Each wearer has its own tab (character sheet in tabs).
 | Block | Content | `flex` |
 |---|---|---|
 | `.wearer-doll` | the doll of the character | `0 1 272px` |
-| `.stats-main` | the main statistics | `0 1 340px` |
-| `.stats-side` | a wrapping flex too: `.stats-resistances` (`0 1 440px`) and `.stats-others` (`0 1 340px`) | `1 1 440px` |
+| `.stats-main` | the main statistics, then the [combat table](#defense-attack-rating-and-damage) | `0 1 340px` |
+| `.stats-side` | a wrapping flex too: `.stats-resistances` (`0 1 440px`) and `.stats-advanced` (`0 1 340px`) | `1 1 440px` |
 
 - Beside the two others, `.stats-side` has no room for its two parts on one line. The two parts then stack. Below the two others, they stand side by side. The rows by width are in [ui-design-character-sheet.md, Character tab](ui-design-character-sheet.md#character-tab).
 - A mule has no doll.
@@ -1143,8 +1142,8 @@ The tab is shown when the character has a mercenary (`mercenary`, `mercenaryStat
 1. `MercenaryCard`, when `mercenary` is not null;
 2. the [help sentence](#help-sentences), when the statistics are known;
 3. `div.merc-body`, with two rows:
-   - `.wearer-body`: the doll, then the main statistics (`.stats-column.panel.stats-main`). Only this `StatsPanel` receives `defense` and `damage`, for the combat table;
-   - `div.stats-columns.stats-row`: the resistances and the others side by side (`STAT_ROW` of `statRow.ts`).
+   - `.wearer-body`: the doll, then the main statistics (`.stats-column.panel.stats-main`). Only this `StatsPanel` receives `defense`, `attackRating` and `damage`, for the combat table;
+   - `div.stats-columns.stats-row`: the resistances (`.stats-resistances`) and the advanced statistics (`.stats-advanced`) side by side.
 
 The mercenary of a mule has no doll.
 
@@ -1152,7 +1151,7 @@ The widths come from `components/wearer.css`:
 
 | Block | Width |
 |---|---|
-| the main statistics, the others | 340 px |
+| the main statistics, the advanced statistics | 340 px |
 | the resistances | 440 px |
 
 A column shrinks only when the tab itself is narrower. The columns wrap when the tab is narrower than the row.
@@ -1162,7 +1161,7 @@ The width of the tab decides the shape:
 | Width of the tab | Shape |
 |---|---|
 | 796 px or more | both rows whole |
-| from 560 to 796 px | the others go under the resistances |
+| from 560 to 796 px | the advanced statistics go under the resistances |
 | under 560 px | the statistics go under the doll too |
 
 The auras are in the side window ([`MercenaryAuras`](#mercenaryauras)).
@@ -1268,15 +1267,16 @@ The look is in [ui-design-character-sheet.md, Auras of the mercenary](ui-design-
 The statistics are rendered once the sheet is read.
 
 - Each block is a framed `.stats-column.panel` with an `h4.panel-title`. See [Character tab](#character-tab) and [Mercenary tab](#mercenary-tab) for their places and widths.
-- Each holds a `StatsPanel` with `only` set to its part.
+- The Statistics and Resistances blocks each hold a `StatsPanel`, with `only` set to their part.
+- The Advanced statistics block holds an [`AdvancedStats`](#advancedstats).
 
 | Column | Key | Data |
 |---|---|---|
-| Statistics | `stats.main` | `CharacterDetail.stats`: `base`, `equipped[weaponSet]`, unused stat and skill points |
-| Resistances | `stats.resistances` | the same, without the points |
-| Others | `stats.others` | the same, without the points |
+| Statistics | `stats.main` | `CharacterDetail.stats`: `base`, `equipped[weaponSet]`, `equippedSources[weaponSet]`, `defense[weaponSet]`, `attackRating[weaponSet]`, `damage[weaponSet]`, unused stat and skill points |
+| Resistances | `stats.resistances` | `CharacterDetail.stats`: `base`, `equipped[weaponSet]`, `equippedSources[weaponSet]` |
+| Advanced statistics | `stats.advanced` | `CharacterDetail.stats`: `advanced[weaponSet]` |
 
-The Mercenary tab has the same three columns, under the same keys, when `mercenaryStats` is not null. Their data are the `base` and `equipped` of `mercenaryStats`, without points (see [Wearer blocks](#wearer-blocks)).
+The Mercenary tab has the same three columns, under the same keys, when `mercenaryStats` is not null. Their data are these fields of `mercenaryStats`: `base`, `equipped`, `equippedSources`, `defense`, `attackRating`, `damage` and `advanced`. They hold no points (see [Wearer blocks](#wearer-blocks)).
 
 The weapon set of the character is the `weaponSet` of the sheet, chosen in the [bar under the tabs](#bar-under-the-tabs). The mercenary has a single one.
 
@@ -1287,13 +1287,13 @@ The weapon set of the character is the `weaponSet` of the sheet, chosen in the [
 | `base` | the values without items |
 | `equipped` | the values with items |
 | `points` (optional) | the unused stat and skill points |
-| `only: 'main' \| 'resistances' \| 'others'` (required) | renders that part alone |
+| `only: 'main' \| 'resistances'` (required) | renders that part alone |
 | `sources: StatBreakdown` (optional) | the detail by source, see below |
-| `defense`, `damage` (optional) | the mercenary's combat table, see [Defense and damage of the mercenary](#defense-and-damage-of-the-mercenary) |
+| `defense`, `attackRating`, `damage` (optional) | the combat table, see [Defense, attack rating and damage](#defense-attack-rating-and-damage) |
 
 Its event `pick: [itemId]` tells that an item was clicked in the detail of a value.
 
-Main table: "Base" / "With items" (`stats.base`, `stats.equipped`). Each of these two columns takes 27% of the table. The value column of the Others table has the same width. The rows of the main table are in the order of the game's character screen:
+Main table: "Base" / "With items" (`stats.base`, `stats.equipped`). Each of these two columns takes 27% of the table. The rows of the main table are in the order of the game's character screen:
 
 1. Strength, Dexterity, Vitality, Energy. A row whose value is null is hidden: vitality, energy, mana and stamina of a mercenary;
 2. Stat points remaining, Skill points remaining (only with `points`). The items do not change them, so the number is written once, in the last column. The label takes the two first columns (`colspan`). Above 0, the number has the class `remaining`: gold and semi-bold;
@@ -1306,33 +1306,34 @@ Resistances: the four resistances in their own table (`table.resistances`).
 - Each cell is "with items (base)", e.g. `52 (0)`, `12 (-40)`, `-48 (-100)`, numbers through `formatNumber`, without the percent sign.
 - Each label has its maximum under it, faint (`stats.max`, "max 75%").
 
-Others: a last table, aligned on the first, with these rows:
+#### `AdvancedStats`
 
-- increased attack speed;
-- faster cast rate;
-- faster hit recovery;
-- faster run/walk;
-- faster block rate;
-- magic find;
-- gold find;
-- damage reduced;
-- damage reduced (%);
-- magic damage reduced.
+`AdvancedStats` draws the [advanced statistics](../functional/business-rules.md#advanced-statistics) of a wearer. `SheetCharacter` and `SheetMercenary` use it.
 
-| Case | Display |
+| Prop or event | What it is |
 |---|---|
-| a row of this group is 0 both in base and with items | **the row is hidden** |
-| every row is hidden | the table is replaced by a faint dash `—` (`p.none`) |
+| prop `lines: AdvancedStatLine[]` | the lines, in the order of the API |
+| event `pick: [itemId]` | an item was clicked in the detail of a line |
 
-With `only: 'others'` (the "Others" panel of the Character and Mercenary tabs):
+- The lines are a list (`ul`), one `li` per line. The key of a line is its `stat` and its `layer`, because two auras have the same `stat`.
+- The component shows the `text` of a line as received. It is a complete text of the game, in the item language. No i18n key names a statistic.
+- Each line is a [`SourcedValue`](#sourcedvalue) with `tag="span"`. Its `lines` are the `sources` of the line. The whole row opens the detail.
+- The detail opens on the left, under the start of the text: `li :deep(.sources) { right: auto; left: 0 }`.
+- Without any line, a faint dash `—` replaces the list (`p.none`).
 
-- the table has no "Base" column, since its base is always 0;
-- its own header has only "With items" (`stats.equipped`) over the values;
-- the values are still coloured `raised` / `lowered` against the base, and detailed by source.
+The field `numbered` tells whether the text of the line shows a number. It decides what the detail shows:
+
+| `numbered` | `total` given to `SourcedValue` | Detail |
+|---|---|---|
+| true | `value` | each source with its share, then the total |
+| false, for example "Monster Fire Immunity is Sundered" | null | the names of the sources only |
+
+The shares and the total have no percent sign. The API does not give the unit of a line.
 
 #### Formats and labels
 
-- Percentages go through `stats.percent` (`{n}%`, `{n} %` in French), numbers through `formatNumber`.
+- The maximum of a resistance goes through `stats.percent` (`{n}%`, `{n} %` in French).
+- Numbers go through `formatNumber`.
 - Labels are interface texts (`t()`, keys `stats.*`), French as in the French game: Force, Dextérité, Vitalité, Énergie, Points de stat. restants, Endurance, Vie, Mana, Résistance au feu / au froid / à la foudre / au poison, Cauchemar, Enfer.
 
 The "With items" value (the cell, or the value before the parentheses of a resistance) gets a class (colours in `ui-design.md`):
@@ -1349,8 +1350,8 @@ The base in parentheses keeps the class `base` only.
 
 `StatsPanel` takes an optional `sources: StatBreakdown`. The types `SourceKind`, `SourceLine` and `StatBreakdown` are in `api.ts`.
 
-- `SheetCharacter` passes `stats.equippedSources[weaponSet]` to its three panels.
-- `SheetMercenary` passes `mercenaryStats.equippedSources` to its three panels.
+- `SheetCharacter` passes `stats.equippedSources[weaponSet]` to its two panels.
+- `SheetMercenary` passes `mercenaryStats.equippedSources` to its two panels.
 
 A [`SourcedValue`](#sourcedvalue) draws each "With items" value. It opens the detail `StatSources` (`div.sources`, `role="tooltip"`, under the value). The detail holds:
 
@@ -1380,8 +1381,9 @@ Values:
 
 - through `formatNumber`, with `+` before a positive part;
 - the base and the total unsigned;
-- for a percent statistic (speeds, find, damage reduced %), each value through `stats.percent`;
-- resistances without the sign, as in their table.
+- resistances without the percent sign, as in their table.
+
+When `total` is null, the detail shows no value and no total row. It only names the sources. [`AdvancedStats`](#advancedstats) uses this for its lines without a number.
 
 Colours of the rows:
 
@@ -1395,22 +1397,25 @@ With the prop `pickable`, the label of a line with an `itemId` is a `button.link
 | bubble of a level (`SkillLevel`) | never | none: the name is text |
 | side window of the Skills tab | always | opens the Items tab on this item (`showItem`) |
 | detail of the chosen aura | always | opens the card of the item over the tab (`selectItem`) |
-| detail of a value (`SourcedValue`) | when the detail is pinned | opens the card of the item over the tab (`selectItem`) |
+| detail of a value (`SourcedValue`) | when the detail is pinned, never for the damage | opens the card of the item over the tab (`selectItem`) |
 
 `selectItem` also finds the hidden items, for example a quiver.
 
 #### `SourcedValue`
 
-A value and its detail by source. `StatsPanel` uses it for its values, `MercenaryCard` for the level of the skill.
+A value and its detail by source. Three components use it:
+
+- `StatsPanel`, for its values;
+- [`AdvancedStats`](#advancedstats), for its lines;
+- `MercenaryCard`, for the level of the skill.
 
 | Prop, slot or event | What it is |
 |---|---|
 | `tag` | the element of the cell: `td` (default) or `span` |
 | `lines` | the sources. Without any line, the value is plain text |
-| `damage` | the damage of the mercenary, by type. It replaces `lines` |
-| `total` | the value, or `{ min, max }` for damage |
-| `percent` | the shares are percentages |
-| `enhanced` | names the line of the enhanced defense or damage |
+| `damage` | the damage of the wearer, character or mercenary, by type. It replaces `lines` |
+| `total` | the value, or `{ min, max }` for damage. Null for a text without a number |
+| `enhanced: 'defense' \| 'attackRating' \| 'damage'` | chooses the label of the `percent` line, see [Lines of `StatSources`](#lines-of-statsources) |
 | default slot | the value |
 | slot `after` | what follows the value in the cell: the base of a resistance |
 | event `pick: [itemId]` | an item was clicked in the detail |
@@ -1447,28 +1452,40 @@ How the tone reaches the compositions:
 3. so every composition under the sheet (statistics, mercenary, skill detail, skills summary) gets it without a prop through its parents;
 4. the row (`tr`) of the line gets the global class `tone-charm` / `tone-torch` / `tone-annihilus` (`style.css`: `--charm`, `--q-crafted`, `--q-rare`), colouring its label and its value.
 
-- A damage part (`DamageSourceLine`, no `itemId`), the base and a whole-set bonus get no tone.
+- A damage part (`DamageSourceLine`) gets the tone of its charm too. The base and a whole-set bonus get no tone.
 - In `SkillsSummary`, the muted source cell takes the colour of the row, as for a set bonus.
 
-### Defense and damage of the mercenary
+### Defense, attack rating and damage
 
-(mercenary information)
+(mercenary information, statistics of the character)
 
-`StatsPanel` takes two optional props, passed by `SheetMercenary` only:
+`StatsPanel` takes three optional props. `SheetCharacter` and `SheetMercenary` pass them to their main statistics only.
 
-- `defense` (`MercenaryStats.defense`);
-- `damage` (`MercenaryStats.damage`).
+| Prop | Type | Character | Mercenary |
+|---|---|---|---|
+| `defense` | `DetailedValue` | `stats.defense[weaponSet]` | `mercenaryStats.defense` |
+| `attackRating` | `DetailedValue` | `stats.attackRating[weaponSet]` | `mercenaryStats.attackRating` |
+| `damage` | `DamageLine[]` or null | `stats.damage[weaponSet]` | `mercenaryStats.damage`, never null |
 
-They draw `table.stats.combat`, between the main table and the resistances:
+A `DetailedValue` (`api.ts`) holds three fields:
+
+- `base`, the value without items;
+- `withItems`, the value with items;
+- `sources`, the detail by source of `withItems`.
+
+The three props draw `table.stats.combat`, under the main table:
 
 | Row | Content |
 |---|---|
 | "Defense" (`stats.defense`) | base and with items, `raised` / `lowered` |
+| "Attack rating" (`stats.attackRating`) | base and with items, `raised` / `lowered` |
 | "Damage" (`stats.damage.total` "Damage" / "Dégâts") | the sum of the minimums and maximums of every `DamageLine`, poison with its total |
 
-- The `SourcedValue` of the Defense row has `enhanced="defense"`.
+- The `SourcedValue` of the Defense row has `enhanced="defense"`. The one of the Attack rating row has `enhanced="attackRating"`.
 - The cell of the Damage row is a `SourcedValue` with `colspan="2"`, `damage` and `enhanced="damage"`. Its detail names no item as a link.
 - The Damage row is not drawn when `damage` is empty.
+- When `damage` is null, the row shows a faint dash `—`. Its `title` is the text `stats.damage.twoWeapons`: "The damage with two weapons is not computed yet."
+- The API also gives a null damage for a save that could not be read. Such a character has no class (`classId` -1). `SheetCharacter` then passes an empty `damage`, so the row is not drawn.
 - The damage range goes through `formatRange` (`i18n.ts`): `stats.damage.range` "{min}–{max}", or a single number when the minimum equals the maximum.
 - The Damage row has the classes `damage <kind>` of its largest elemental part:
   - the elements are fire, cold, lightning or poison, compared by `(min + max)`;
@@ -1482,12 +1499,14 @@ They draw `table.stats.combat`, between the main table and the resistances:
 
 - `SourceLine` or `DamageSourceLine` lines;
 - or `damage: DamageLine[]`, one section per type;
-- and a `total` that is a number or `{ min, max }`. A `{ min, max }` total switches it to two value columns ("Min" / "Max" headers, `stats.source.min` / `max`).
+- and a `total`: a number, `{ min, max }` or null.
+  - A `{ min, max }` total switches it to two value columns ("Min" / "Max" headers, `stats.source.min` / `max`).
+  - A null total shows no value and no total row.
 
 Each damage section:
 
 1. `tr.section`, titled `stats.damage.<kind>` (`physical`: "Physical damage" / "Dégâts physiques"), or for poison `stats.damage.poisonLength` "Poison damage ({seconds} s)";
-2. its minimum and its maximum, in the Min and Max columns, through `formatNumber`. Each is in its own `td.damage.<kind>`, coloured by `--dmg-*`. Both are shown even when equal;
+2. its minimum and its maximum, in the Min and Max columns, through `formatNumber`. Each is in its own `td.damage.<kind>`, coloured by `--dmg-*`. The physical kind has no such colour and keeps the one of the text. Both are shown even when equal;
 3. its sources, for the physical section only. The elemental and magic sections show their title alone.
 
 Style of the sections:
@@ -1497,10 +1516,15 @@ Style of the sections:
 - values are in the text colour;
 - a tooltip without `damage` has neither.
 
-`enhanced` labels:
+The prop `enhanced` chooses the label of a `percent` line, among the keys `stats.source.enhanced.*`:
 
-- a `percent` line "Enhanced defense" / "Enhanced damage" (`stats.source.enhanced.*`);
-- `strength` / `dexterity` lines `stats.source.strength` / `dexterity`.
+| `enhanced` | Label |
+|---|---|
+| `defense` | "Enhanced defense" |
+| `attackRating` | "Attack rating bonus" |
+| `damage` | "Enhanced damage" |
+
+The labels of the `strength` and `dexterity` lines are `stats.source.strength` / `dexterity`.
 
 ### Floating cards of the sheet
 

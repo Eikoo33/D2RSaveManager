@@ -4076,6 +4076,782 @@
             ]
           }
         ],
+        "advanced": [
+          [
+            {
+              "stat": "manarecoverybonus",
+              "layer": 0,
+              "text": "Rend 25% de mana",
+              "value": 25,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Poings du mage",
+                  "itemId": "117b8379",
+                  "pieces": null,
+                  "value": 25
+                }
+              ]
+            },
+            {
+              "stat": "magic_damage_reduction",
+              "layer": 0,
+              "text": "Dégâts magiques réduits de 2",
+              "value": 2,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Tour inéluctable",
+                  "itemId": "32013c61",
+                  "pieces": null,
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "stat": "damageresist",
+              "layer": 0,
+              "text": "Dégâts physiques subis réduits de 10 %",
+              "value": 10,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Cimier arlequin",
+                  "itemId": "2f252ade",
+                  "pieces": null,
+                  "value": 10
+                }
+              ]
+            },
+            {
+              "stat": "lifedrainmindam",
+              "layer": 0,
+              "text": "7% de vie volée à chaque coup",
+              "value": 7,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Poigne de pierre",
+                  "itemId": "75cc2269",
+                  "pieces": null,
+                  "value": 7
+                }
+              ]
+            },
+            {
+              "stat": "item_goldbonus",
+              "layer": 0,
+              "text": "156% d’or suppl. sur les monstres",
+              "value": 156,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Fortune de Gheed",
+                  "itemId": "b855555e",
+                  "pieces": null,
+                  "value": 156
+                }
+              ]
+            },
+            {
+              "stat": "item_magicbonus",
+              "layer": 0,
+              "text": "111% de chances suppl. d’obtenir des objets magiques",
+              "value": 111,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Cimier arlequin",
+                  "itemId": "2f252ade",
+                  "pieces": null,
+                  "value": 74
+                },
+                {
+                  "kind": "item",
+                  "name": "Charme mineur de baraka",
+                  "itemId": "57c0238b",
+                  "pieces": null,
+                  "value": 6
+                },
+                {
+                  "kind": "item",
+                  "name": "Fortune de Gheed",
+                  "itemId": "b855555e",
+                  "pieces": null,
+                  "value": 26
+                },
+                {
+                  "kind": "item",
+                  "name": "Charme mineur rubescent de réussite",
+                  "itemId": "1d4ed247",
+                  "pieces": null,
+                  "value": 5
+                }
+              ]
+            },
+            {
+              "stat": "item_healafterkill",
+              "layer": 0,
+              "text": "+3 pts de vie après chaque victime",
+              "value": 3,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Colère mesurée",
+                  "itemId": "54dbb14d",
+                  "pieces": null,
+                  "value": 3
+                }
+              ]
+            },
+            {
+              "stat": "item_reducedprices",
+              "layer": 0,
+              "text": "Réduit les prix des marchands de 11%",
+              "value": 11,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Fortune de Gheed",
+                  "itemId": "b855555e",
+                  "pieces": null,
+                  "value": 11
+                }
+              ]
+            },
+            {
+              "stat": "item_fastercastrate",
+              "layer": 0,
+              "text": "Vitesse de sort très rapide : +85%",
+              "value": 85,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Colère mesurée",
+                  "itemId": "54dbb14d",
+                  "pieces": null,
+                  "value": 25
+                },
+                {
+                  "kind": "item",
+                  "name": "Poigne de pierre",
+                  "itemId": "75cc2269",
+                  "pieces": null,
+                  "value": 10
+                },
+                {
+                  "kind": "item",
+                  "name": "Tour inéluctable",
+                  "itemId": "32013c61",
+                  "pieces": null,
+                  "value": 10
+                },
+                {
+                  "kind": "item",
+                  "name": "Maillon de l’araignée",
+                  "itemId": "2d51edbf",
+                  "pieces": null,
+                  "value": 20
+                },
+                {
+                  "kind": "item",
+                  "name": "Poings du mage",
+                  "itemId": "117b8379",
+                  "pieces": null,
+                  "value": 20
+                }
+              ]
+            },
+            {
+              "stat": "item_poisonlengthresist",
+              "layer": 0,
+              "text": "Effet du poison réduit de 25%",
+              "value": 25,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Poigne de pierre",
+                  "itemId": "75cc2269",
+                  "pieces": null,
+                  "value": 25
+                }
+              ]
+            },
+            {
+              "stat": "item_manaafterkill",
+              "layer": 0,
+              "text": "+1 de mana après chaque victime",
+              "value": 1,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Poigne de pierre",
+                  "itemId": "75cc2269",
+                  "pieces": null,
+                  "value": 1
+                }
+              ]
+            },
+            {
+              "stat": "item_slow",
+              "layer": 0,
+              "text": "Ralentit l’adversaire de 10%",
+              "value": 10,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Maillon de l’araignée",
+                  "itemId": "2d51edbf",
+                  "pieces": null,
+                  "value": 10
+                }
+              ]
+            },
+            {
+              "stat": "item_pierce_fire_immunity",
+              "layer": 0,
+              "text": "L’immunité au feu des monstres est brisée.",
+              "value": 300,
+              "numbered": false,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "La Faille ardente",
+                  "itemId": "f976938d",
+                  "pieces": null,
+                  "value": 300
+                }
+              ]
+            },
+            {
+              "stat": "item_skillongethit",
+              "layer": 25241,
+              "text": "5% de chances de lancer Cercle de feu - niv. 25 quand touché",
+              "value": 5,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Colère mesurée",
+                  "itemId": "54dbb14d",
+                  "pieces": null,
+                  "value": 5
+                }
+              ]
+            }
+          ],
+          [
+            {
+              "stat": "manarecoverybonus",
+              "layer": 0,
+              "text": "Rend 25% de mana",
+              "value": 25,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Poings du mage",
+                  "itemId": "117b8379",
+                  "pieces": null,
+                  "value": 25
+                }
+              ]
+            },
+            {
+              "stat": "magic_damage_reduction",
+              "layer": 0,
+              "text": "Dégâts magiques réduits de 2",
+              "value": 2,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Tour inéluctable",
+                  "itemId": "32013c61",
+                  "pieces": null,
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "stat": "damageresist",
+              "layer": 0,
+              "text": "Dégâts physiques subis réduits de 10 %",
+              "value": 10,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Cimier arlequin",
+                  "itemId": "2f252ade",
+                  "pieces": null,
+                  "value": 10
+                }
+              ]
+            },
+            {
+              "stat": "lifedrainmindam",
+              "layer": 0,
+              "text": "7% de vie volée à chaque coup",
+              "value": 7,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Poigne de pierre",
+                  "itemId": "75cc2269",
+                  "pieces": null,
+                  "value": 7
+                }
+              ]
+            },
+            {
+              "stat": "item_goldbonus",
+              "layer": 0,
+              "text": "156% d’or suppl. sur les monstres",
+              "value": 156,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Fortune de Gheed",
+                  "itemId": "b855555e",
+                  "pieces": null,
+                  "value": 156
+                }
+              ]
+            },
+            {
+              "stat": "item_magicbonus",
+              "layer": 0,
+              "text": "111% de chances suppl. d’obtenir des objets magiques",
+              "value": 111,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Cimier arlequin",
+                  "itemId": "2f252ade",
+                  "pieces": null,
+                  "value": 74
+                },
+                {
+                  "kind": "item",
+                  "name": "Charme mineur de baraka",
+                  "itemId": "57c0238b",
+                  "pieces": null,
+                  "value": 6
+                },
+                {
+                  "kind": "item",
+                  "name": "Fortune de Gheed",
+                  "itemId": "b855555e",
+                  "pieces": null,
+                  "value": 26
+                },
+                {
+                  "kind": "item",
+                  "name": "Charme mineur rubescent de réussite",
+                  "itemId": "1d4ed247",
+                  "pieces": null,
+                  "value": 5
+                }
+              ]
+            },
+            {
+              "stat": "item_reducedprices",
+              "layer": 0,
+              "text": "Réduit les prix des marchands de 11%",
+              "value": 11,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Fortune de Gheed",
+                  "itemId": "b855555e",
+                  "pieces": null,
+                  "value": 11
+                }
+              ]
+            },
+            {
+              "stat": "item_fastercastrate",
+              "layer": 0,
+              "text": "Vitesse de sort très rapide : +60%",
+              "value": 60,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Poigne de pierre",
+                  "itemId": "75cc2269",
+                  "pieces": null,
+                  "value": 10
+                },
+                {
+                  "kind": "item",
+                  "name": "Tour inéluctable",
+                  "itemId": "32013c61",
+                  "pieces": null,
+                  "value": 10
+                },
+                {
+                  "kind": "item",
+                  "name": "Maillon de l’araignée",
+                  "itemId": "2d51edbf",
+                  "pieces": null,
+                  "value": 20
+                },
+                {
+                  "kind": "item",
+                  "name": "Poings du mage",
+                  "itemId": "117b8379",
+                  "pieces": null,
+                  "value": 20
+                }
+              ]
+            },
+            {
+              "stat": "item_poisonlengthresist",
+              "layer": 0,
+              "text": "Effet du poison réduit de 25%",
+              "value": 25,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Poigne de pierre",
+                  "itemId": "75cc2269",
+                  "pieces": null,
+                  "value": 25
+                }
+              ]
+            },
+            {
+              "stat": "item_manaafterkill",
+              "layer": 0,
+              "text": "+1 de mana après chaque victime",
+              "value": 1,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Poigne de pierre",
+                  "itemId": "75cc2269",
+                  "pieces": null,
+                  "value": 1
+                }
+              ]
+            },
+            {
+              "stat": "item_slow",
+              "layer": 0,
+              "text": "Ralentit l’adversaire de 10%",
+              "value": 10,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Maillon de l’araignée",
+                  "itemId": "2d51edbf",
+                  "pieces": null,
+                  "value": 10
+                }
+              ]
+            },
+            {
+              "stat": "item_pierce_fire_immunity",
+              "layer": 0,
+              "text": "L’immunité au feu des monstres est brisée.",
+              "value": 300,
+              "numbered": false,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "La Faille ardente",
+                  "itemId": "f976938d",
+                  "pieces": null,
+                  "value": 300
+                }
+              ]
+            }
+          ]
+        ],
+        "defense": [
+          {
+            "base": 5,
+            "withItems": 383,
+            "sources": [
+              {
+                "kind": "base",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 5
+              },
+              {
+                "kind": "item",
+                "name": "Cimier arlequin",
+                "itemId": "2f252ade",
+                "pieces": null,
+                "value": 102
+              },
+              {
+                "kind": "item",
+                "name": "Colère mesurée",
+                "itemId": "54dbb14d",
+                "pieces": null,
+                "value": 124
+              },
+              {
+                "kind": "item",
+                "name": "Maillon de l’araignée",
+                "itemId": "2d51edbf",
+                "pieces": null,
+                "value": 126
+              },
+              {
+                "kind": "item",
+                "name": "Poings du mage",
+                "itemId": "117b8379",
+                "pieces": null,
+                "value": 25
+              },
+              {
+                "kind": "dexterity",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 1
+              }
+            ]
+          },
+          {
+            "base": 5,
+            "withItems": 259,
+            "sources": [
+              {
+                "kind": "base",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 5
+              },
+              {
+                "kind": "item",
+                "name": "Cimier arlequin",
+                "itemId": "2f252ade",
+                "pieces": null,
+                "value": 102
+              },
+              {
+                "kind": "item",
+                "name": "Maillon de l’araignée",
+                "itemId": "2d51edbf",
+                "pieces": null,
+                "value": 126
+              },
+              {
+                "kind": "item",
+                "name": "Poings du mage",
+                "itemId": "117b8379",
+                "pieces": null,
+                "value": 25
+              },
+              {
+                "kind": "dexterity",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 1
+              }
+            ]
+          }
+        ],
+        "attackRating": [
+          {
+            "base": 70,
+            "withItems": 209,
+            "sources": [
+              {
+                "kind": "base",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 70
+              },
+              {
+                "kind": "item",
+                "name": "Poigne de pierre",
+                "itemId": "75cc2269",
+                "pieces": null,
+                "value": 28
+              },
+              {
+                "kind": "item",
+                "name": "Tour inéluctable",
+                "itemId": "32013c61",
+                "pieces": null,
+                "value": 76
+              },
+              {
+                "kind": "dexterity",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 35
+              }
+            ]
+          },
+          {
+            "base": 70,
+            "withItems": 209,
+            "sources": [
+              {
+                "kind": "base",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 70
+              },
+              {
+                "kind": "item",
+                "name": "Poigne de pierre",
+                "itemId": "75cc2269",
+                "pieces": null,
+                "value": 28
+              },
+              {
+                "kind": "item",
+                "name": "Tour inéluctable",
+                "itemId": "32013c61",
+                "pieces": null,
+                "value": 76
+              },
+              {
+                "kind": "dexterity",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 35
+              }
+            ]
+          }
+        ],
+        "damage": [
+          [
+            {
+              "kind": "physical",
+              "min": 1,
+              "max": 4,
+              "seconds": null,
+              "sources": [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "min": 1,
+                  "max": 2
+                },
+                {
+                  "kind": "item",
+                  "name": "Tour inéluctable",
+                  "itemId": "32013c61",
+                  "pieces": null,
+                  "min": 0,
+                  "max": 1
+                },
+                {
+                  "kind": "strength",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "min": 0,
+                  "max": 1
+                }
+              ]
+            },
+            {
+              "kind": "fire",
+              "min": 1,
+              "max": 6,
+              "seconds": null,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Poings du mage",
+                  "itemId": "117b8379",
+                  "pieces": null,
+                  "min": 1,
+                  "max": 6
+                }
+              ]
+            }
+          ],
+          [
+            {
+              "kind": "physical",
+              "min": 1,
+              "max": 4,
+              "seconds": null,
+              "sources": [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "min": 1,
+                  "max": 2
+                },
+                {
+                  "kind": "item",
+                  "name": "Tour inéluctable",
+                  "itemId": "32013c61",
+                  "pieces": null,
+                  "min": 0,
+                  "max": 1
+                },
+                {
+                  "kind": "strength",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "min": 0,
+                  "max": 1
+                }
+              ]
+            },
+            {
+              "kind": "fire",
+              "min": 1,
+              "max": 6,
+              "seconds": null,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Poings du mage",
+                  "itemId": "117b8379",
+                  "pieces": null,
+                  "min": 1,
+                  "max": 6
+                }
+              ]
+            }
+          ]
+        ],
         "unusableItems": [
           [
             "817adb91",
@@ -4455,6 +5231,7 @@
           "damageReducedPercent": [],
           "magicDamageReduced": []
         },
+        "advanced": [],
         "defense": {
           "base": 1600,
           "withItems": 1600,
@@ -4465,6 +5242,19 @@
               "itemId": null,
               "pieces": null,
               "value": 1600
+            }
+          ]
+        },
+        "attackRating": {
+          "base": 2680,
+          "withItems": 2680,
+          "sources": [
+            {
+              "kind": "base",
+              "name": null,
+              "itemId": null,
+              "pieces": null,
+              "value": 2680
             }
           ]
         },

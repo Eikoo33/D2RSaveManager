@@ -4648,6 +4648,1035 @@
             ]
           }
         ],
+        "advanced": [
+          [
+            {
+              "stat": "manarecoverybonus",
+              "layer": 0,
+              "text": "Regenerate Mana 45%",
+              "value": 45,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Manald Heal",
+                  "itemId": "0a9e3e1a",
+                  "pieces": null,
+                  "value": 20
+                },
+                {
+                  "kind": "item",
+                  "name": "Magefist",
+                  "itemId": "e47c1053",
+                  "pieces": null,
+                  "value": 25
+                }
+              ]
+            },
+            {
+              "stat": "magic_damage_reduction",
+              "layer": 0,
+              "text": "Magic Damage Reduced by 15",
+              "value": 15,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Tal Rasha's Guardianship",
+                  "itemId": "365e88c3",
+                  "pieces": null,
+                  "value": 15
+                }
+              ]
+            },
+            {
+              "stat": "lifedrainmindam",
+              "layer": 0,
+              "text": "10% Life stolen per hit",
+              "value": 10,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Tal Rasha's Horadric Crest",
+                  "itemId": "0e2b6438",
+                  "pieces": null,
+                  "value": 10
+                }
+              ]
+            },
+            {
+              "stat": "manadrainmindam",
+              "layer": 0,
+              "text": "16% Mana stolen per hit",
+              "value": 16,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Tal Rasha's Horadric Crest",
+                  "itemId": "0e2b6438",
+                  "pieces": null,
+                  "value": 10
+                },
+                {
+                  "kind": "item",
+                  "name": "Manald Heal",
+                  "itemId": "0a9e3e1a",
+                  "pieces": null,
+                  "value": 6
+                }
+              ]
+            },
+            {
+              "stat": "hpregen",
+              "layer": 0,
+              "text": "Replenish Life +19",
+              "value": 19,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Stone Circle",
+                  "itemId": "f35a3773",
+                  "pieces": null,
+                  "value": 3
+                },
+                {
+                  "kind": "item",
+                  "name": "Manald Heal",
+                  "itemId": "0a9e3e1a",
+                  "pieces": null,
+                  "value": 6
+                },
+                {
+                  "kind": "setBonus",
+                  "name": "Tal Rasha's Wrappings",
+                  "itemId": null,
+                  "pieces": 5,
+                  "value": 10
+                }
+              ]
+            },
+            {
+              "stat": "item_attackertakesdamage",
+              "layer": 0,
+              "text": "Attacker Takes Damage of 14",
+              "value": 14,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Spirit",
+                  "itemId": "d25b1e2a",
+                  "pieces": null,
+                  "value": 14
+                }
+              ]
+            },
+            {
+              "stat": "item_magicbonus",
+              "layer": 0,
+              "text": "220% Better Chance of Getting Magic Items",
+              "value": 220,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Tal Rasha's Guardianship",
+                  "itemId": "365e88c3",
+                  "pieces": null,
+                  "value": 112
+                },
+                {
+                  "kind": "item",
+                  "name": "Stone Circle",
+                  "itemId": "f35a3773",
+                  "pieces": null,
+                  "value": 8
+                },
+                {
+                  "kind": "item",
+                  "name": "Tal Rasha's Fine-Spun Cloth",
+                  "itemId": "ae02267a",
+                  "pieces": null,
+                  "value": 15
+                },
+                {
+                  "kind": "item",
+                  "name": "Small Charm of Good Luck",
+                  "itemId": "8f1c08c7",
+                  "pieces": null,
+                  "value": 6
+                },
+                {
+                  "kind": "item",
+                  "name": "Coral Small Charm of Fortune",
+                  "itemId": "27d47224",
+                  "pieces": null,
+                  "value": 4
+                },
+                {
+                  "kind": "item",
+                  "name": "Static Small Charm of Good Luck",
+                  "itemId": "9eee47c1",
+                  "pieces": null,
+                  "value": 6
+                },
+                {
+                  "kind": "item",
+                  "name": "Tangerine Small Charm of Fortune",
+                  "itemId": "41a4b6fc",
+                  "pieces": null,
+                  "value": 4
+                },
+                {
+                  "kind": "setBonus",
+                  "name": "Tal Rasha's Wrappings",
+                  "itemId": null,
+                  "pieces": 5,
+                  "value": 65
+                }
+              ]
+            },
+            {
+              "stat": "item_fastermovevelocity",
+              "layer": 0,
+              "text": "+20% Faster Run/Walk",
+              "value": 20,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Sandstorm Trek",
+                  "itemId": "46140901",
+                  "pieces": null,
+                  "value": 20
+                }
+              ]
+            },
+            {
+              "stat": "item_fastergethitrate",
+              "layer": 0,
+              "text": "+105% Faster Hit Recovery",
+              "value": 105,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Spirit",
+                  "itemId": "d25b1e2a",
+                  "pieces": null,
+                  "value": 55
+                },
+                {
+                  "kind": "item",
+                  "name": "Sandstorm Trek",
+                  "itemId": "46140901",
+                  "pieces": null,
+                  "value": 20
+                },
+                {
+                  "kind": "item",
+                  "name": "Small Charm of Balance",
+                  "itemId": "6d1d70a1",
+                  "pieces": null,
+                  "value": 5
+                },
+                {
+                  "kind": "setBonus",
+                  "name": "Tal Rasha's Wrappings",
+                  "itemId": null,
+                  "pieces": 5,
+                  "value": 25
+                }
+              ]
+            },
+            {
+              "stat": "item_fastercastrate",
+              "layer": 0,
+              "text": "+106% Faster Cast Rate",
+              "value": 106,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "ownSetBonus",
+                  "name": "Tal Rasha's Adjudication",
+                  "itemId": "0beedcc5",
+                  "pieces": null,
+                  "value": 10
+                },
+                {
+                  "kind": "ownSetBonus",
+                  "name": "Tal Rasha's Guardianship",
+                  "itemId": "365e88c3",
+                  "pieces": null,
+                  "value": 10
+                },
+                {
+                  "kind": "item",
+                  "name": "Tal Rasha's Lidless Eye",
+                  "itemId": "de4abc9e",
+                  "pieces": null,
+                  "value": 20
+                },
+                {
+                  "kind": "item",
+                  "name": "Spirit",
+                  "itemId": "d25b1e2a",
+                  "pieces": null,
+                  "value": 26
+                },
+                {
+                  "kind": "item",
+                  "name": "Stone Circle",
+                  "itemId": "f35a3773",
+                  "pieces": null,
+                  "value": 10
+                },
+                {
+                  "kind": "ownSetBonus",
+                  "name": "Tal Rasha's Fine-Spun Cloth",
+                  "itemId": "ae02267a",
+                  "pieces": null,
+                  "value": 10
+                },
+                {
+                  "kind": "item",
+                  "name": "Magefist",
+                  "itemId": "e47c1053",
+                  "pieces": null,
+                  "value": 20
+                }
+              ]
+            },
+            {
+              "stat": "item_damagetomana",
+              "layer": 0,
+              "text": "+37% Damage Taken Goes To Mana",
+              "value": 37,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Tal Rasha's Fine-Spun Cloth",
+                  "itemId": "ae02267a",
+                  "pieces": null,
+                  "value": 37
+                }
+              ]
+            },
+            {
+              "stat": "item_absorbmagic",
+              "layer": 0,
+              "text": "+6 Magic Absorb",
+              "value": 6,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Spirit",
+                  "itemId": "d25b1e2a",
+                  "pieces": null,
+                  "value": 6
+                }
+              ]
+            },
+            {
+              "stat": "item_staminadrainpct",
+              "layer": 0,
+              "text": "50% Slower Stamina Drain",
+              "value": 50,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Sandstorm Trek",
+                  "itemId": "46140901",
+                  "pieces": null,
+                  "value": 50
+                }
+              ]
+            },
+            {
+              "stat": "passive_cold_mastery",
+              "layer": 0,
+              "text": "+15% to Cold Skill Damage",
+              "value": 15,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "ownSetBonus",
+                  "name": "Tal Rasha's Lidless Eye",
+                  "itemId": "de4abc9e",
+                  "pieces": null,
+                  "value": 15
+                }
+              ]
+            },
+            {
+              "stat": "passive_fire_pierce",
+              "layer": 0,
+              "text": "-15% to Enemy Fire Resistance",
+              "value": -15,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "ownSetBonus",
+                  "name": "Tal Rasha's Lidless Eye",
+                  "itemId": "de4abc9e",
+                  "pieces": null,
+                  "value": -15
+                }
+              ]
+            },
+            {
+              "stat": "passive_ltng_pierce",
+              "layer": 0,
+              "text": "-15% to Enemy Lightning Resistance",
+              "value": -15,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "ownSetBonus",
+                  "name": "Tal Rasha's Lidless Eye",
+                  "itemId": "de4abc9e",
+                  "pieces": null,
+                  "value": -15
+                }
+              ]
+            }
+          ],
+          [
+            {
+              "stat": "manarecoverybonus",
+              "layer": 0,
+              "text": "Regenerate Mana 45%",
+              "value": 45,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Manald Heal",
+                  "itemId": "0a9e3e1a",
+                  "pieces": null,
+                  "value": 20
+                },
+                {
+                  "kind": "item",
+                  "name": "Magefist",
+                  "itemId": "e47c1053",
+                  "pieces": null,
+                  "value": 25
+                }
+              ]
+            },
+            {
+              "stat": "magic_damage_reduction",
+              "layer": 0,
+              "text": "Magic Damage Reduced by 15",
+              "value": 15,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Tal Rasha's Guardianship",
+                  "itemId": "365e88c3",
+                  "pieces": null,
+                  "value": 15
+                }
+              ]
+            },
+            {
+              "stat": "lifedrainmindam",
+              "layer": 0,
+              "text": "10% Life stolen per hit",
+              "value": 10,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Tal Rasha's Horadric Crest",
+                  "itemId": "0e2b6438",
+                  "pieces": null,
+                  "value": 10
+                }
+              ]
+            },
+            {
+              "stat": "manadrainmindam",
+              "layer": 0,
+              "text": "16% Mana stolen per hit",
+              "value": 16,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Tal Rasha's Horadric Crest",
+                  "itemId": "0e2b6438",
+                  "pieces": null,
+                  "value": 10
+                },
+                {
+                  "kind": "item",
+                  "name": "Manald Heal",
+                  "itemId": "0a9e3e1a",
+                  "pieces": null,
+                  "value": 6
+                }
+              ]
+            },
+            {
+              "stat": "hpregen",
+              "layer": 0,
+              "text": "Replenish Life +19",
+              "value": 19,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Stone Circle",
+                  "itemId": "f35a3773",
+                  "pieces": null,
+                  "value": 3
+                },
+                {
+                  "kind": "item",
+                  "name": "Manald Heal",
+                  "itemId": "0a9e3e1a",
+                  "pieces": null,
+                  "value": 6
+                },
+                {
+                  "kind": "setBonus",
+                  "name": "Tal Rasha's Wrappings",
+                  "itemId": null,
+                  "pieces": 4,
+                  "value": 10
+                }
+              ]
+            },
+            {
+              "stat": "item_magicbonus",
+              "layer": 0,
+              "text": "220% Better Chance of Getting Magic Items",
+              "value": 220,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Tal Rasha's Guardianship",
+                  "itemId": "365e88c3",
+                  "pieces": null,
+                  "value": 112
+                },
+                {
+                  "kind": "item",
+                  "name": "Stone Circle",
+                  "itemId": "f35a3773",
+                  "pieces": null,
+                  "value": 8
+                },
+                {
+                  "kind": "item",
+                  "name": "Tal Rasha's Fine-Spun Cloth",
+                  "itemId": "ae02267a",
+                  "pieces": null,
+                  "value": 15
+                },
+                {
+                  "kind": "item",
+                  "name": "Small Charm of Good Luck",
+                  "itemId": "8f1c08c7",
+                  "pieces": null,
+                  "value": 6
+                },
+                {
+                  "kind": "item",
+                  "name": "Coral Small Charm of Fortune",
+                  "itemId": "27d47224",
+                  "pieces": null,
+                  "value": 4
+                },
+                {
+                  "kind": "item",
+                  "name": "Static Small Charm of Good Luck",
+                  "itemId": "9eee47c1",
+                  "pieces": null,
+                  "value": 6
+                },
+                {
+                  "kind": "item",
+                  "name": "Tangerine Small Charm of Fortune",
+                  "itemId": "41a4b6fc",
+                  "pieces": null,
+                  "value": 4
+                },
+                {
+                  "kind": "setBonus",
+                  "name": "Tal Rasha's Wrappings",
+                  "itemId": null,
+                  "pieces": 4,
+                  "value": 65
+                }
+              ]
+            },
+            {
+              "stat": "item_fastermovevelocity",
+              "layer": 0,
+              "text": "+20% Faster Run/Walk",
+              "value": 20,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Sandstorm Trek",
+                  "itemId": "46140901",
+                  "pieces": null,
+                  "value": 20
+                }
+              ]
+            },
+            {
+              "stat": "item_fastergethitrate",
+              "layer": 0,
+              "text": "+50% Faster Hit Recovery",
+              "value": 50,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Sandstorm Trek",
+                  "itemId": "46140901",
+                  "pieces": null,
+                  "value": 20
+                },
+                {
+                  "kind": "item",
+                  "name": "Small Charm of Balance",
+                  "itemId": "6d1d70a1",
+                  "pieces": null,
+                  "value": 5
+                },
+                {
+                  "kind": "setBonus",
+                  "name": "Tal Rasha's Wrappings",
+                  "itemId": null,
+                  "pieces": 4,
+                  "value": 25
+                }
+              ]
+            },
+            {
+              "stat": "item_fastercastrate",
+              "layer": 0,
+              "text": "+60% Faster Cast Rate",
+              "value": 60,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "ownSetBonus",
+                  "name": "Tal Rasha's Adjudication",
+                  "itemId": "0beedcc5",
+                  "pieces": null,
+                  "value": 10
+                },
+                {
+                  "kind": "ownSetBonus",
+                  "name": "Tal Rasha's Guardianship",
+                  "itemId": "365e88c3",
+                  "pieces": null,
+                  "value": 10
+                },
+                {
+                  "kind": "item",
+                  "name": "Stone Circle",
+                  "itemId": "f35a3773",
+                  "pieces": null,
+                  "value": 10
+                },
+                {
+                  "kind": "ownSetBonus",
+                  "name": "Tal Rasha's Fine-Spun Cloth",
+                  "itemId": "ae02267a",
+                  "pieces": null,
+                  "value": 10
+                },
+                {
+                  "kind": "item",
+                  "name": "Magefist",
+                  "itemId": "e47c1053",
+                  "pieces": null,
+                  "value": 20
+                }
+              ]
+            },
+            {
+              "stat": "item_damagetomana",
+              "layer": 0,
+              "text": "+37% Damage Taken Goes To Mana",
+              "value": 37,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Tal Rasha's Fine-Spun Cloth",
+                  "itemId": "ae02267a",
+                  "pieces": null,
+                  "value": 37
+                }
+              ]
+            },
+            {
+              "stat": "item_staminadrainpct",
+              "layer": 0,
+              "text": "50% Slower Stamina Drain",
+              "value": 50,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Sandstorm Trek",
+                  "itemId": "46140901",
+                  "pieces": null,
+                  "value": 50
+                }
+              ]
+            }
+          ]
+        ],
+        "defense": [
+          {
+            "base": 6,
+            "withItems": 1647,
+            "sources": [
+              {
+                "kind": "base",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 6
+              },
+              {
+                "kind": "item",
+                "name": "Tal Rasha's Horadric Crest",
+                "itemId": "0e2b6438",
+                "pieces": null,
+                "value": 129
+              },
+              {
+                "kind": "item",
+                "name": "Tal Rasha's Guardianship",
+                "itemId": "365e88c3",
+                "pieces": null,
+                "value": 927
+              },
+              {
+                "kind": "item",
+                "name": "Spirit",
+                "itemId": "d25b1e2a",
+                "pieces": null,
+                "value": 140
+              },
+              {
+                "kind": "item",
+                "name": "Tal Rasha's Fine-Spun Cloth",
+                "itemId": "ae02267a",
+                "pieces": null,
+                "value": 38
+              },
+              {
+                "kind": "ownSetBonus",
+                "name": "Tal Rasha's Fine-Spun Cloth",
+                "itemId": "ae02267a",
+                "pieces": null,
+                "value": 60
+              },
+              {
+                "kind": "item",
+                "name": "Sandstorm Trek",
+                "itemId": "46140901",
+                "pieces": null,
+                "value": 167
+              },
+              {
+                "kind": "item",
+                "name": "Magefist",
+                "itemId": "e47c1053",
+                "pieces": null,
+                "value": 25
+              },
+              {
+                "kind": "setBonus",
+                "name": "Tal Rasha's Wrappings",
+                "itemId": null,
+                "pieces": 5,
+                "value": 150
+              },
+              {
+                "kind": "dexterity",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 5
+              }
+            ]
+          },
+          {
+            "base": 6,
+            "withItems": 1357,
+            "sources": [
+              {
+                "kind": "base",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 6
+              },
+              {
+                "kind": "item",
+                "name": "Tal Rasha's Horadric Crest",
+                "itemId": "0e2b6438",
+                "pieces": null,
+                "value": 129
+              },
+              {
+                "kind": "item",
+                "name": "Tal Rasha's Guardianship",
+                "itemId": "365e88c3",
+                "pieces": null,
+                "value": 927
+              },
+              {
+                "kind": "item",
+                "name": "Tal Rasha's Fine-Spun Cloth",
+                "itemId": "ae02267a",
+                "pieces": null,
+                "value": 38
+              },
+              {
+                "kind": "ownSetBonus",
+                "name": "Tal Rasha's Fine-Spun Cloth",
+                "itemId": "ae02267a",
+                "pieces": null,
+                "value": 60
+              },
+              {
+                "kind": "item",
+                "name": "Sandstorm Trek",
+                "itemId": "46140901",
+                "pieces": null,
+                "value": 167
+              },
+              {
+                "kind": "item",
+                "name": "Magefist",
+                "itemId": "e47c1053",
+                "pieces": null,
+                "value": 25
+              },
+              {
+                "kind": "dexterity",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 5
+              }
+            ]
+          }
+        ],
+        "attackRating": [
+          {
+            "base": 75,
+            "withItems": 175,
+            "sources": [
+              {
+                "kind": "base",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 75
+              },
+              {
+                "kind": "dexterity",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 100
+              }
+            ]
+          },
+          {
+            "base": 75,
+            "withItems": 175,
+            "sources": [
+              {
+                "kind": "base",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 75
+              },
+              {
+                "kind": "dexterity",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 100
+              }
+            ]
+          }
+        ],
+        "damage": [
+          [
+            {
+              "kind": "physical",
+              "min": 48,
+              "max": 112,
+              "seconds": null,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Tal Rasha's Lidless Eye",
+                  "itemId": "de4abc9e",
+                  "pieces": null,
+                  "min": 18,
+                  "max": 42
+                },
+                {
+                  "kind": "strength",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "min": 30,
+                  "max": 70
+                }
+              ]
+            },
+            {
+              "kind": "fire",
+              "min": 1,
+              "max": 6,
+              "seconds": null,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Magefist",
+                  "itemId": "e47c1053",
+                  "pieces": null,
+                  "min": 1,
+                  "max": 6
+                }
+              ]
+            },
+            {
+              "kind": "lightning",
+              "min": 5,
+              "max": 67,
+              "seconds": null,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Tal Rasha's Adjudication",
+                  "itemId": "0beedcc5",
+                  "pieces": null,
+                  "min": 3,
+                  "max": 32
+                },
+                {
+                  "kind": "item",
+                  "name": "Shimmering Grand Charm of Storms",
+                  "itemId": "5cee298d",
+                  "pieces": null,
+                  "min": 1,
+                  "max": 27
+                },
+                {
+                  "kind": "item",
+                  "name": "Static Small Charm of Good Luck",
+                  "itemId": "9eee47c1",
+                  "pieces": null,
+                  "min": 1,
+                  "max": 8
+                }
+              ]
+            }
+          ],
+          [
+            {
+              "kind": "physical",
+              "min": 2,
+              "max": 5,
+              "seconds": null,
+              "sources": [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "min": 1,
+                  "max": 2
+                },
+                {
+                  "kind": "strength",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "min": 1,
+                  "max": 3
+                }
+              ]
+            },
+            {
+              "kind": "fire",
+              "min": 1,
+              "max": 6,
+              "seconds": null,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Magefist",
+                  "itemId": "e47c1053",
+                  "pieces": null,
+                  "min": 1,
+                  "max": 6
+                }
+              ]
+            },
+            {
+              "kind": "lightning",
+              "min": 5,
+              "max": 67,
+              "seconds": null,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Tal Rasha's Adjudication",
+                  "itemId": "0beedcc5",
+                  "pieces": null,
+                  "min": 3,
+                  "max": 32
+                },
+                {
+                  "kind": "item",
+                  "name": "Shimmering Grand Charm of Storms",
+                  "itemId": "5cee298d",
+                  "pieces": null,
+                  "min": 1,
+                  "max": 27
+                },
+                {
+                  "kind": "item",
+                  "name": "Static Small Charm of Good Luck",
+                  "itemId": "9eee47c1",
+                  "pieces": null,
+                  "min": 1,
+                  "max": 8
+                }
+              ]
+            }
+          ]
+        ],
         "unusableItems": [
           [],
           []
@@ -5167,6 +6196,191 @@
           "damageReducedPercent": [],
           "magicDamageReduced": []
         },
+        "advanced": [
+          {
+            "stat": "lifedrainmindam",
+            "layer": 0,
+            "text": "9% Life stolen per hit",
+            "value": 9,
+            "numbered": true,
+            "sources": [
+              {
+                "kind": "item",
+                "name": "Andariel's Visage",
+                "itemId": "66bc4e0f",
+                "pieces": null,
+                "value": 9
+              }
+            ]
+          },
+          {
+            "stat": "item_goldbonus",
+            "layer": 0,
+            "text": "50% Extra Gold from Monsters",
+            "value": 50,
+            "numbered": true,
+            "sources": [
+              {
+                "kind": "item",
+                "name": "Treachery",
+                "itemId": "a099ca19",
+                "pieces": null,
+                "value": 50
+              }
+            ]
+          },
+          {
+            "stat": "item_magicbonus",
+            "layer": 0,
+            "text": "23% Better Chance of Getting Magic Items",
+            "value": 23,
+            "numbered": true,
+            "sources": [
+              {
+                "kind": "item",
+                "name": "Insight",
+                "itemId": "1742323f",
+                "pieces": null,
+                "value": 23
+              }
+            ]
+          },
+          {
+            "stat": "item_fasterattackrate",
+            "layer": 0,
+            "text": "+65% Increased Attack Speed",
+            "value": 65,
+            "numbered": true,
+            "sources": [
+              {
+                "kind": "item",
+                "name": "Andariel's Visage",
+                "itemId": "66bc4e0f",
+                "pieces": null,
+                "value": 20
+              },
+              {
+                "kind": "item",
+                "name": "Treachery",
+                "itemId": "a099ca19",
+                "pieces": null,
+                "value": 45
+              }
+            ]
+          },
+          {
+            "stat": "item_fastergethitrate",
+            "layer": 0,
+            "text": "+20% Faster Hit Recovery",
+            "value": 20,
+            "numbered": true,
+            "sources": [
+              {
+                "kind": "item",
+                "name": "Treachery",
+                "itemId": "a099ca19",
+                "pieces": null,
+                "value": 20
+              }
+            ]
+          },
+          {
+            "stat": "item_fastercastrate",
+            "layer": 0,
+            "text": "+35% Faster Cast Rate",
+            "value": 35,
+            "numbered": true,
+            "sources": [
+              {
+                "kind": "item",
+                "name": "Insight",
+                "itemId": "1742323f",
+                "pieces": null,
+                "value": 35
+              }
+            ]
+          },
+          {
+            "stat": "item_manaafterkill",
+            "layer": 0,
+            "text": "+2 to Mana after each Kill",
+            "value": 2,
+            "numbered": true,
+            "sources": [
+              {
+                "kind": "item",
+                "name": "Insight",
+                "itemId": "1742323f",
+                "pieces": null,
+                "value": 2
+              }
+            ]
+          },
+          {
+            "stat": "item_aura",
+            "layer": 120,
+            "text": "Level 12 Meditation Aura When Equipped",
+            "value": 12,
+            "numbered": true,
+            "sources": [
+              {
+                "kind": "item",
+                "name": "Insight",
+                "itemId": "1742323f",
+                "pieces": null,
+                "value": 12
+              }
+            ]
+          },
+          {
+            "stat": "item_skillonhit",
+            "layer": 17807,
+            "text": "25% Chance to cast level 15 Venom on striking",
+            "value": 25,
+            "numbered": true,
+            "sources": [
+              {
+                "kind": "item",
+                "name": "Treachery",
+                "itemId": "a099ca19",
+                "pieces": null,
+                "value": 25
+              }
+            ]
+          },
+          {
+            "stat": "item_skillongethit",
+            "layer": 5903,
+            "text": "15% Chance to cast level 15 Poison Nova when struck",
+            "value": 15,
+            "numbered": true,
+            "sources": [
+              {
+                "kind": "item",
+                "name": "Andariel's Visage",
+                "itemId": "66bc4e0f",
+                "pieces": null,
+                "value": 15
+              }
+            ]
+          },
+          {
+            "stat": "item_skillongethit",
+            "layer": 17103,
+            "text": "5% Chance to cast level 15 Fade when struck",
+            "value": 5,
+            "numbered": true,
+            "sources": [
+              {
+                "kind": "item",
+                "name": "Treachery",
+                "itemId": "a099ca19",
+                "pieces": null,
+                "value": 5
+              }
+            ]
+          }
+        ],
         "defense": {
           "base": 1487,
           "withItems": 2568,
@@ -5198,6 +6412,33 @@
               "itemId": null,
               "pieces": null,
               "value": 1
+            }
+          ]
+        },
+        "attackRating": {
+          "base": 2506,
+          "withItems": 7137,
+          "sources": [
+            {
+              "kind": "base",
+              "name": null,
+              "itemId": null,
+              "pieces": null,
+              "value": 2506
+            },
+            {
+              "kind": "dexterity",
+              "name": null,
+              "itemId": null,
+              "pieces": null,
+              "value": 25
+            },
+            {
+              "kind": "percent",
+              "name": null,
+              "itemId": null,
+              "pieces": null,
+              "value": 4606
             }
           ]
         },

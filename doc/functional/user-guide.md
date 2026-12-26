@@ -114,9 +114,9 @@ The full, numbered list of requirements is in the [functional specification](fun
 
   | Block | What it shows |
   |---|---|
-  | **Statistics** | the attributes, life, mana and stamina, in two columns (**Base** and **With items**), and the remaining points |
+  | **Statistics** | the attributes, life, mana and stamina, in two columns (**Base** and **With items**), the remaining points, then the defense, the attack rating and the damage |
   | **Resistances** | each resistance for Normal, Nightmare and Hell: its value with the items, then its base in brackets |
-  | **Other** | the speeds, the magic and gold find, and the damage reductions |
+  | **Advanced statistics** | the lines of the Advanced Stats screen of the game: the speeds, the magic and gold find, the damage reductions, the auras and the rest. The lines that change with the time of day in the game are left out |
 
   - **Items counted:** those of the weapon set displayed, with their set bonuses, runewords and socketed items.
   - **Colours:** blue when the items raise a value, red when they lower it, gold when it is at its maximum.
@@ -131,8 +131,10 @@ The full, numbered list of requirements is in the [functional specification](fun
     | orange | the Hellfire Torch |
     | yellow | Annihilus |
 
-- **Statistics of the mercenary:** the same, without vitality, energy, mana, stamina nor points. Its **Defense** and its **Damage** are added.
-  - **Damage:** the total of every type. As in the game, it has the colour of its largest elemental part.
+- **Defense, attack rating and damage:** these lines are at the end of the **Statistics** block. They follow the weapon set displayed. The skills are not counted, nor are the passive skills and the auras. The game shows two lines of attack rating and two of damage. The application shows one of each.
+- **Advanced statistics:** each line is written as in the game. It gives the total of the items counted (see **Items counted** above). Hover a line to see which items give it. Some lines have no number, such as "Monster Fire Immunity is Sundered". Their detail only names the items. A statistic whose total is 0 has no line. The auras given by the items are listed, but their effect is not counted.
+- **Statistics of the mercenary:** the same, without vitality, energy, mana, stamina nor points.
+- **Damage:** the total of every type, for the character and for the mercenary. As in the game, it has the colour of its largest elemental part. A character that holds a weapon in each hand, and can use both, has a dash instead. Its damage is not computed yet.
   - **Detail of the damage:** the minimum and the maximum of each type, and where the physical damage comes from. Each type has its colour in the game: fire red, cold blue, lightning yellow, poison green, magic orange. The poison also gives its duration. The item names of this detail are not links.
 - **Mercenary card:** its name, its kind, its act and the difficulty it was hired in (Desert Mercenary · Act 2 · Hell). Under them come the icon and the name of its variant (Holy Freeze, Prayer…), with the level of that skill. This level is blue when its items raise it. Hover it to see the calculation. The card also gives the level of the mercenary, with an experience bar towards the next one. A **Dead** badge shows when the mercenary must be resurrected.
 - **Auras of the mercenary:** the side window lists the auras its items give (Infinity's Conviction, Insight's Meditation…), each with its level and the items that give it. The levels of a same aura from several items add up. A click on an item name shows its card. A click on the icon of an aura shows its detail under the list: type, level and composition. **Close** closes the detail.
@@ -169,7 +171,7 @@ The full, numbered list of requirements is in the [functional specification](fun
 
 ![The sheet of a character](images/user-guide/character-sheet.png)
 
-*The **Character** tab of a sheet: under the header (class, level, gold) and the tabs, the level and experience of the character. Then come the legend of the colours, its equipment, and its statistics, base and with its items, with the resistances for the three difficulties. The card of the clicked amulet floats over the sheet.*
+*The **Character** tab of a sheet: under the header (class, level, gold) and the tabs, the level and experience of the character. Then come the legend of the colours, its equipment, and its statistics, base and with its items. The statistics end with the defense, the attack rating and the damage. The resistances for the three difficulties and the advanced statistics are below. The card of the clicked amulet floats over the sheet.*
 
 ![The detail of a statistic](images/user-guide/stat-sources.png)
 

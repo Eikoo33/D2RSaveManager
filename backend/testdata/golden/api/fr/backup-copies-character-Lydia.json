@@ -4071,6 +4071,782 @@
             "magicDamageReduced": []
           }
         ],
+        "advanced": [
+          [
+            {
+              "stat": "manadrainmindam",
+              "layer": 0,
+              "text": "6% de mana volé à chaque coup",
+              "value": 6,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Prise de la Mort",
+                  "itemId": "/Lydia#d4ff5090",
+                  "pieces": null,
+                  "value": 6
+                }
+              ]
+            },
+            {
+              "stat": "item_attackertakesdamage",
+              "layer": 0,
+              "text": "L’adversaire subit des dégâts de 94",
+              "value": 94,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Tranchant du rasoir",
+                  "itemId": "/Lydia#7bc0ee5e",
+                  "pieces": null,
+                  "value": 94
+                }
+              ]
+            },
+            {
+              "stat": "item_goldbonus",
+              "layer": 0,
+              "text": "92% d’or suppl. sur les monstres",
+              "value": 92,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Fortune de Gheed",
+                  "itemId": "/Lydia#418b1273",
+                  "pieces": null,
+                  "value": 92
+                }
+              ]
+            },
+            {
+              "stat": "item_magicbonus",
+              "layer": 0,
+              "text": "36% de chances suppl. d’obtenir des objets magiques",
+              "value": 36,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Fortune de Gheed",
+                  "itemId": "/Lydia#418b1273",
+                  "pieces": null,
+                  "value": 36
+                }
+              ]
+            },
+            {
+              "stat": "item_reducedprices",
+              "layer": 0,
+              "text": "Réduit les prix des marchands de 11%",
+              "value": 11,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Fortune de Gheed",
+                  "itemId": "/Lydia#418b1273",
+                  "pieces": null,
+                  "value": 11
+                }
+              ]
+            },
+            {
+              "stat": "item_fasterattackrate",
+              "layer": 0,
+              "text": "+20% à la vitesse d’attaque",
+              "value": 20,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Courroux du Seigneur",
+                  "itemId": "/Lydia#5004bf43",
+                  "pieces": null,
+                  "value": 20
+                }
+              ]
+            },
+            {
+              "stat": "item_fastermovevelocity",
+              "layer": 0,
+              "text": "+20% à la Marche/Course",
+              "value": 20,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Rôdeur du Corbeau",
+                  "itemId": "/Lydia#853458b4",
+                  "pieces": null,
+                  "value": 20
+                }
+              ]
+            },
+            {
+              "stat": "item_attackertakeslightdamage",
+              "layer": 0,
+              "text": "L’adversaire subit des dégâts de Foudre de 15",
+              "value": 15,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Courroux du Seigneur",
+                  "itemId": "/Lydia#5004bf43",
+                  "pieces": null,
+                  "value": 15
+                }
+              ]
+            },
+            {
+              "stat": "item_deadlystrike",
+              "layer": 0,
+              "text": "+35% de chances de coup mortel",
+              "value": 35,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Courroux du Seigneur",
+                  "itemId": "/Lydia#5004bf43",
+                  "pieces": null,
+                  "value": 35
+                }
+              ]
+            },
+            {
+              "stat": "item_absorbcold_percent",
+              "layer": 0,
+              "text": "Absorption du Froid : +20%",
+              "value": 20,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Corbeau gelé",
+                  "itemId": "/Lydia#3be56f6e",
+                  "pieces": null,
+                  "value": 20
+                }
+              ]
+            },
+            {
+              "stat": "item_cannotbefrozen",
+              "layer": 0,
+              "text": "Ne peut pas être gelé",
+              "value": 1,
+              "numbered": false,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Corbeau gelé",
+                  "itemId": "/Lydia#3be56f6e",
+                  "pieces": null,
+                  "value": 1
+                }
+              ]
+            },
+            {
+              "stat": "item_pierce",
+              "layer": 0,
+              "text": "+33% de chances d’attaque perforante",
+              "value": 33,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Tranchant du rasoir",
+                  "itemId": "/Lydia#7bc0ee5e",
+                  "pieces": null,
+                  "value": 33
+                }
+              ]
+            },
+            {
+              "stat": "item_pierce_cold_immunity",
+              "layer": 0,
+              "text": "L’immunité au froid des monstres est brisée.",
+              "value": 300,
+              "numbered": false,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "La Rupture glaciale",
+                  "itemId": "/Lydia#caf0e5f6",
+                  "pieces": null,
+                  "value": 300
+                }
+              ]
+            },
+            {
+              "stat": "item_skillongethit",
+              "layer": 3075,
+              "text": "10% de chances de lancer Nova - niv. 3 quand touché",
+              "value": 10,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Rôdeur du Corbeau",
+                  "itemId": "/Lydia#853458b4",
+                  "pieces": null,
+                  "value": 10
+                }
+              ]
+            }
+          ],
+          [
+            {
+              "stat": "manadrainmindam",
+              "layer": 0,
+              "text": "6% de mana volé à chaque coup",
+              "value": 6,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Prise de la Mort",
+                  "itemId": "/Lydia#d4ff5090",
+                  "pieces": null,
+                  "value": 6
+                }
+              ]
+            },
+            {
+              "stat": "item_attackertakesdamage",
+              "layer": 0,
+              "text": "L’adversaire subit des dégâts de 94",
+              "value": 94,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Tranchant du rasoir",
+                  "itemId": "/Lydia#7bc0ee5e",
+                  "pieces": null,
+                  "value": 94
+                }
+              ]
+            },
+            {
+              "stat": "item_goldbonus",
+              "layer": 0,
+              "text": "92% d’or suppl. sur les monstres",
+              "value": 92,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Fortune de Gheed",
+                  "itemId": "/Lydia#418b1273",
+                  "pieces": null,
+                  "value": 92
+                }
+              ]
+            },
+            {
+              "stat": "item_magicbonus",
+              "layer": 0,
+              "text": "36% de chances suppl. d’obtenir des objets magiques",
+              "value": 36,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Fortune de Gheed",
+                  "itemId": "/Lydia#418b1273",
+                  "pieces": null,
+                  "value": 36
+                }
+              ]
+            },
+            {
+              "stat": "item_reducedprices",
+              "layer": 0,
+              "text": "Réduit les prix des marchands de 11%",
+              "value": 11,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Fortune de Gheed",
+                  "itemId": "/Lydia#418b1273",
+                  "pieces": null,
+                  "value": 11
+                }
+              ]
+            },
+            {
+              "stat": "item_fasterattackrate",
+              "layer": 0,
+              "text": "+20% à la vitesse d’attaque",
+              "value": 20,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Courroux du Seigneur",
+                  "itemId": "/Lydia#5004bf43",
+                  "pieces": null,
+                  "value": 20
+                }
+              ]
+            },
+            {
+              "stat": "item_fastermovevelocity",
+              "layer": 0,
+              "text": "+20% à la Marche/Course",
+              "value": 20,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Rôdeur du Corbeau",
+                  "itemId": "/Lydia#853458b4",
+                  "pieces": null,
+                  "value": 20
+                }
+              ]
+            },
+            {
+              "stat": "item_attackertakeslightdamage",
+              "layer": 0,
+              "text": "L’adversaire subit des dégâts de Foudre de 15",
+              "value": 15,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Courroux du Seigneur",
+                  "itemId": "/Lydia#5004bf43",
+                  "pieces": null,
+                  "value": 15
+                }
+              ]
+            },
+            {
+              "stat": "item_deadlystrike",
+              "layer": 0,
+              "text": "+35% de chances de coup mortel",
+              "value": 35,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Courroux du Seigneur",
+                  "itemId": "/Lydia#5004bf43",
+                  "pieces": null,
+                  "value": 35
+                }
+              ]
+            },
+            {
+              "stat": "item_absorbcold_percent",
+              "layer": 0,
+              "text": "Absorption du Froid : +20%",
+              "value": 20,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Corbeau gelé",
+                  "itemId": "/Lydia#3be56f6e",
+                  "pieces": null,
+                  "value": 20
+                }
+              ]
+            },
+            {
+              "stat": "item_cannotbefrozen",
+              "layer": 0,
+              "text": "Ne peut pas être gelé",
+              "value": 1,
+              "numbered": false,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Corbeau gelé",
+                  "itemId": "/Lydia#3be56f6e",
+                  "pieces": null,
+                  "value": 1
+                }
+              ]
+            },
+            {
+              "stat": "item_pierce",
+              "layer": 0,
+              "text": "+33% de chances d’attaque perforante",
+              "value": 33,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Tranchant du rasoir",
+                  "itemId": "/Lydia#7bc0ee5e",
+                  "pieces": null,
+                  "value": 33
+                }
+              ]
+            },
+            {
+              "stat": "item_pierce_cold_immunity",
+              "layer": 0,
+              "text": "L’immunité au froid des monstres est brisée.",
+              "value": 300,
+              "numbered": false,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "La Rupture glaciale",
+                  "itemId": "/Lydia#caf0e5f6",
+                  "pieces": null,
+                  "value": 300
+                }
+              ]
+            },
+            {
+              "stat": "item_skillongethit",
+              "layer": 3075,
+              "text": "10% de chances de lancer Nova - niv. 3 quand touché",
+              "value": 10,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Rôdeur du Corbeau",
+                  "itemId": "/Lydia#853458b4",
+                  "pieces": null,
+                  "value": 10
+                }
+              ]
+            }
+          ]
+        ],
+        "defense": [
+          {
+            "base": 30,
+            "withItems": 159,
+            "sources": [
+              {
+                "kind": "base",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 30
+              },
+              {
+                "kind": "item",
+                "name": "Tranchant du rasoir",
+                "itemId": "/Lydia#7bc0ee5e",
+                "pieces": null,
+                "value": 103
+              },
+              {
+                "kind": "item",
+                "name": "Rôdeur du Corbeau",
+                "itemId": "/Lydia#853458b4",
+                "pieces": null,
+                "value": 17
+              },
+              {
+                "kind": "dexterity",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 9
+              }
+            ]
+          },
+          {
+            "base": 30,
+            "withItems": 159,
+            "sources": [
+              {
+                "kind": "base",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 30
+              },
+              {
+                "kind": "item",
+                "name": "Tranchant du rasoir",
+                "itemId": "/Lydia#7bc0ee5e",
+                "pieces": null,
+                "value": 103
+              },
+              {
+                "kind": "item",
+                "name": "Rôdeur du Corbeau",
+                "itemId": "/Lydia#853458b4",
+                "pieces": null,
+                "value": 17
+              },
+              {
+                "kind": "dexterity",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 9
+              }
+            ]
+          }
+        ],
+        "attackRating": [
+          {
+            "base": 585,
+            "withItems": 1048,
+            "sources": [
+              {
+                "kind": "base",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 585
+              },
+              {
+                "kind": "item",
+                "name": "Prise de la Mort",
+                "itemId": "/Lydia#d4ff5090",
+                "pieces": null,
+                "value": 43
+              },
+              {
+                "kind": "item",
+                "name": "Corbeau gelé",
+                "itemId": "/Lydia#3be56f6e",
+                "pieces": null,
+                "value": 240
+              },
+              {
+                "kind": "dexterity",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 180
+              }
+            ]
+          },
+          {
+            "base": 585,
+            "withItems": 1048,
+            "sources": [
+              {
+                "kind": "base",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 585
+              },
+              {
+                "kind": "item",
+                "name": "Prise de la Mort",
+                "itemId": "/Lydia#d4ff5090",
+                "pieces": null,
+                "value": 43
+              },
+              {
+                "kind": "item",
+                "name": "Corbeau gelé",
+                "itemId": "/Lydia#3be56f6e",
+                "pieces": null,
+                "value": 240
+              },
+              {
+                "kind": "dexterity",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 180
+              }
+            ]
+          }
+        ],
+        "damage": [
+          [
+            {
+              "kind": "physical",
+              "min": 1,
+              "max": 25,
+              "seconds": null,
+              "sources": [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "min": 1,
+                  "max": 2
+                },
+                {
+                  "kind": "item",
+                  "name": "Prise de la Mort",
+                  "itemId": "/Lydia#d4ff5090",
+                  "pieces": null,
+                  "min": 0,
+                  "max": 4
+                },
+                {
+                  "kind": "item",
+                  "name": "Tranchant du rasoir",
+                  "itemId": "/Lydia#7bc0ee5e",
+                  "pieces": null,
+                  "min": 0,
+                  "max": 10
+                },
+                {
+                  "kind": "item",
+                  "name": "Charme majeur de Fletcher d’amputation",
+                  "itemId": "/Lydia#a84e3407",
+                  "pieces": null,
+                  "min": 0,
+                  "max": 3
+                },
+                {
+                  "kind": "strength",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "min": 0,
+                  "max": 6
+                }
+              ]
+            },
+            {
+              "kind": "cold",
+              "min": 15,
+              "max": 45,
+              "seconds": null,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Corbeau gelé",
+                  "itemId": "/Lydia#3be56f6e",
+                  "pieces": null,
+                  "min": 15,
+                  "max": 45
+                }
+              ]
+            },
+            {
+              "kind": "lightning",
+              "min": 2,
+              "max": 51,
+              "seconds": null,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Courroux du Seigneur",
+                  "itemId": "/Lydia#5004bf43",
+                  "pieces": null,
+                  "min": 1,
+                  "max": 30
+                },
+                {
+                  "kind": "item",
+                  "name": "Charme mineur smaragdin des tempêtes",
+                  "itemId": "/Lydia#173a5bd2",
+                  "pieces": null,
+                  "min": 1,
+                  "max": 21
+                }
+              ]
+            }
+          ],
+          [
+            {
+              "kind": "physical",
+              "min": 1,
+              "max": 25,
+              "seconds": null,
+              "sources": [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "min": 1,
+                  "max": 2
+                },
+                {
+                  "kind": "item",
+                  "name": "Prise de la Mort",
+                  "itemId": "/Lydia#d4ff5090",
+                  "pieces": null,
+                  "min": 0,
+                  "max": 4
+                },
+                {
+                  "kind": "item",
+                  "name": "Tranchant du rasoir",
+                  "itemId": "/Lydia#7bc0ee5e",
+                  "pieces": null,
+                  "min": 0,
+                  "max": 10
+                },
+                {
+                  "kind": "item",
+                  "name": "Charme majeur de Fletcher d’amputation",
+                  "itemId": "/Lydia#a84e3407",
+                  "pieces": null,
+                  "min": 0,
+                  "max": 3
+                },
+                {
+                  "kind": "strength",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "min": 0,
+                  "max": 6
+                }
+              ]
+            },
+            {
+              "kind": "cold",
+              "min": 15,
+              "max": 45,
+              "seconds": null,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Corbeau gelé",
+                  "itemId": "/Lydia#3be56f6e",
+                  "pieces": null,
+                  "min": 15,
+                  "max": 45
+                }
+              ]
+            },
+            {
+              "kind": "lightning",
+              "min": 2,
+              "max": 51,
+              "seconds": null,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Courroux du Seigneur",
+                  "itemId": "/Lydia#5004bf43",
+                  "pieces": null,
+                  "min": 1,
+                  "max": 30
+                },
+                {
+                  "kind": "item",
+                  "name": "Charme mineur smaragdin des tempêtes",
+                  "itemId": "/Lydia#173a5bd2",
+                  "pieces": null,
+                  "min": 1,
+                  "max": 21
+                }
+              ]
+            }
+          ]
+        ],
         "unusableItems": [
           [
             "/Lydia#69edc693",
@@ -4452,6 +5228,7 @@
           "damageReducedPercent": [],
           "magicDamageReduced": []
         },
+        "advanced": [],
         "defense": {
           "base": 1600,
           "withItems": 1600,
@@ -4462,6 +5239,19 @@
               "itemId": null,
               "pieces": null,
               "value": 1600
+            }
+          ]
+        },
+        "attackRating": {
+          "base": 2680,
+          "withItems": 2680,
+          "sources": [
+            {
+              "kind": "base",
+              "name": null,
+              "itemId": null,
+              "pieces": null,
+              "value": 2680
             }
           ]
         },

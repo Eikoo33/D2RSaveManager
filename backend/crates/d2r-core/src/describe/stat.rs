@@ -3,10 +3,65 @@
 use super::badges::{Badge, BadgeStat};
 use super::item_describer::ItemDescriber;
 use super::text_format::{Arg, format, plain};
+use crate::codec_tables::StatDef;
 use crate::language::Language;
 use crate::translations;
 
+/// Text of a statistic summed over several items.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SummedStatText {
+    /// The text of the game, with the sum when the text has a place for it.
+    pub text: String,
+    /// Whether the text shows a number: false for "Knockback" or "Cannot Be Frozen".
+    pub numbered: bool,
+}
+
+/// The number the text of description function `func` shows for the value `value` of the save:
+/// a percentage for the functions 5 and 10, whose value is in 128ths, rounded toward 0.
+pub(crate) const fn shown_value(func: i32, value: i64) -> i64 {
+    match func {
+        5 | 10 => value * 100 / 128,
+        _ => value,
+    }
+}
+
 impl ItemDescriber<'_> {
+    /// The factor, 1 or -1, that gives the sign the text of the sum `sum` of `def` shows to
+    /// `shown_value` of that sum and of its parts: -1 when the string of the game writes the
+    /// minus itself ("-%d%% to Enemy Fire Resistance"), or when function 29 drops the minus of
+    /// a negative sum ("Physical Damage Received Increased by 10%").
+    pub(crate) fn shown_sign(&self, def: &StatDef, sum: i64) -> i64 {
+        // the strings of every language agree on the sign
+        let text = self.text(text_key(def, sum), Language::En);
+        if text.contains("-%d") || (def.desc_func == 29 && sum < 0) {
+            -1
+        } else {
+            1
+        }
+    }
+
+    /// Text of the sum `value` of stat `id` over several items, with its parameter `layer`. The
+    /// sum of a stat "per level" is already resolved: it is shown as it is. `None` if the stat is
+    /// unknown, has no description or varies with the time of the game.
+    pub fn summed_stat_text(
+        &self,
+        id: i32,
+        layer: i32,
+        value: i64,
+        language: Language,
+    ) -> Option<SummedStatText> {
+        // a value by time packs several numbers: its sum has no meaning
+        let def = self
+            .codec
+            .stat(id)
+            .filter(|def| !matches!(def.desc_func, 0 | 17 | 18))?;
+        let text = self.resolved_stat_text(def, layer, value, language)?;
+        // only the texts of function 11 hold a digit of their own, "Repairs 1 durability": they
+        // count as numbered, even "per second", which does not show the value
+        let numbered = text.contains(|c: char| c.is_ascii_digit());
+        Some(SummedStatText { text, numbered })
+    }
+
     /// Text of stat `id` described alone, with its parameter `layer` and its `value`, for a
     /// character of `character_level`; `None` if the stat is unknown or has no description.
     pub(super) fn stat_text(
@@ -22,14 +77,21 @@ impl ItemDescriber<'_> {
         let value = if def.name.contains("perlevel") {
             per_level(value, character_level, def.op_param)
         } else {
-            value
+            i64::from(value)
         };
-        // every described stat has a negative text
-        let key = if value < 0 {
-            &def.desc_str_neg
-        } else {
-            &def.desc_str_pos
-        };
+        self.resolved_stat_text(def, layer, value, language)
+    }
+
+    /// Text of the stat `def`, which has a description function, with its parameter `layer` and
+    /// its `value`, any level of the character already applied.
+    fn resolved_stat_text(
+        &self,
+        def: &StatDef,
+        layer: i32,
+        value: i64,
+        language: Language,
+    ) -> Option<String> {
+        let key = text_key(def, value);
         self.describe(def.desc_func, key, &def.desc_str2, layer, value, language)
     }
 
@@ -41,13 +103,12 @@ impl ItemDescriber<'_> {
         key: &str,
         str2: &str,
         layer: i32,
-        value: i32,
+        value: i64,
         language: Language,
     ) -> Option<String> {
         let text = self.text(key, language);
-        let number = |value: i32| Arg::Int(i64::from(value));
         let text = match func {
-            5 | 10 => format(text, &[number(value * 100 / 128)]),
+            5 | 10 => format(text, &[Arg::Int(shown_value(func, value))]),
             11 => self.repair_text(value, language),
             // texts without value to insert ("Freezes target"): the value follows over 1
             12 => {
@@ -66,35 +127,39 @@ impl ItemDescriber<'_> {
                     .skills_and_classes
                     .class_def(layer)
                     .expect("class of the parameter");
-                format(self.text(&class.all_skills, language), &[number(value)])
+                format(self.text(&class.all_skills, language), &[Arg::Int(value)])
             }
             14 => return self.skill_tab_text(layer, value, language),
             15 => {
                 let skill = self.skill_name(layer >> 6, language);
                 format(
                     text,
-                    &[number(value), number(layer & 63), Arg::Text(&skill)],
+                    &[
+                        Arg::Int(value),
+                        Arg::Int(i64::from(layer & 63)),
+                        Arg::Text(&skill),
+                    ],
                 )
             }
             16 | 28 => {
                 let skill = self.skill_name(layer, language);
-                format(text, &[number(value), Arg::Text(&skill)])
+                format(text, &[Arg::Int(value), Arg::Text(&skill)])
             }
-            17 | 18 => format(text, &[number(((value >> 12) & 0x3FF) - 256)]),
+            17 | 18 => format(text, &[Arg::Int(((value >> 12) & 0x3FF) - 256)]),
             22 | 23 => {
                 let monster = monster_name(layer, language);
-                format(text, &[number(value), Arg::Text(&monster)])
+                format(text, &[Arg::Int(value), Arg::Text(&monster)])
             }
             24 => {
                 let skill = self.skill_name(layer >> 6, language);
-                let charges = [number(value & 0xFF), number(value >> 8)];
-                let level = number(layer & 63);
+                let charges = [Arg::Int(value & 0xFF), Arg::Int(value >> 8)];
+                let level = Arg::Int(i64::from(layer & 63));
                 format(text, &[level, Arg::Text(&skill), charges[0], charges[1]])
             }
             27 => self.class_skill_text(text, layer, value, language),
-            29 => self.with_str2(&format(text, &[number(value.abs())]), str2, language),
+            29 => self.with_str2(&format(text, &[Arg::Int(value.abs())]), str2, language),
             // function 19, the only other one of the tables: a text without % stays as is
-            _ => self.with_str2(&format(text, &[number(value)]), str2, language),
+            _ => self.with_str2(&format(text, &[Arg::Int(value)]), str2, language),
         };
         Some(text)
     }
@@ -110,7 +175,7 @@ impl ItemDescriber<'_> {
     ) -> Option<Badge> {
         let def = self.codec.stat(id).expect("described stat");
         if def.desc_func == 14 {
-            self.skill_tab_badge(layer, value, language)
+            self.skill_tab_badge(layer, i64::from(value), language)
         } else {
             BadgeStat::of_stat(id).map(|stat| Badge::new(stat, i64::from(value)))
         }
@@ -118,20 +183,20 @@ impl ItemDescriber<'_> {
 
     /// Text of function 14: skill levels of a tab (`layer & 7`) of a class (`layer >> 3`),
     /// followed by the class; `None` if the class or the tab is unknown.
-    fn skill_tab_text(&self, layer: i32, value: i32, language: Language) -> Option<String> {
+    fn skill_tab_text(&self, layer: i32, value: i64, language: Language) -> Option<String> {
         let (only, levels) = self.skill_tab_levels(layer, value, language)?;
         Some(format!("{levels} {}", plain(self.text(only, language))))
     }
 
     /// Badge of function 14: the class (`layer >> 3`) and the skill levels of its tab, without
     /// the class; `None` if the class or the tab is unknown.
-    fn skill_tab_badge(&self, layer: i32, value: i32, language: Language) -> Option<Badge> {
+    fn skill_tab_badge(&self, layer: i32, value: i64, language: Language) -> Option<Badge> {
         let (_, levels) = self.skill_tab_levels(layer, value, language)?;
         let class_id = u8::try_from(layer >> 3).expect("identifier of a known class");
         Some(Badge {
             class_id: Some(class_id),
             text: Some(levels),
-            ..Badge::new(BadgeStat::SkillTab, i64::from(value))
+            ..Badge::new(BadgeStat::SkillTab, value)
         })
     }
 
@@ -140,17 +205,17 @@ impl ItemDescriber<'_> {
     fn skill_tab_levels(
         &self,
         layer: i32,
-        value: i32,
+        value: i64,
         language: Language,
     ) -> Option<(&str, String)> {
         let class = self.skills_and_classes.class_def(layer >> 3)?;
         let tab = class.skill_tabs.get((layer & 7) as usize)?;
-        let levels = format(self.text(tab, language), &[Arg::Int(i64::from(value))]);
+        let levels = format(self.text(tab, language), &[Arg::Int(value)]);
         Some((&class.class_only, levels))
     }
 
     /// Text of function 27: a skill followed by its class, if known.
-    fn class_skill_text(&self, text: &str, skill: i32, value: i32, language: Language) -> String {
+    fn class_skill_text(&self, text: &str, skill: i32, value: i64, language: Language) -> String {
         let only = self
             .skills_and_classes
             .skill(skill)
@@ -159,11 +224,7 @@ impl ItemDescriber<'_> {
                 plain(self.text(&class.class_only, language))
             });
         let name = self.skill_name(skill, language);
-        let args = [
-            Arg::Int(i64::from(value)),
-            Arg::Text(&name),
-            Arg::Text(&only),
-        ];
+        let args = [Arg::Int(value), Arg::Text(&name), Arg::Text(&only)];
         format(text, &args)
     }
 
@@ -181,10 +242,10 @@ impl ItemDescriber<'_> {
 
     /// Text of function 11: one durability point repaired per second, or in some seconds over
     /// 30 seconds.
-    fn repair_text(&self, value: i32, language: Language) -> String {
+    fn repair_text(&self, value: i64, language: Language) -> String {
         let seconds = if value > 0 { 2500 / value } else { 0 };
         if seconds > 30 {
-            let args = [Arg::Int(1), Arg::Int(i64::from((seconds + 12) / 25))];
+            let args = [Arg::Int(1), Arg::Int((seconds + 12) / 25)];
             format(self.text("ModStre9u", language), &args)
         } else {
             format(self.text("ModStre9t", language), &[Arg::Int(1)])
@@ -201,6 +262,15 @@ impl ItemDescriber<'_> {
     }
 }
 
+/// Key of the text of `def` for the value `value`; every described stat has a negative text.
+fn text_key(def: &StatDef, value: i64) -> &str {
+    if value < 0 {
+        &def.desc_str_neg
+    } else {
+        &def.desc_str_pos
+    }
+}
+
 /// Name of monster `index` of `monstats.txt` (table not embedded), limited to those carried by
 /// the items of the game: the parameter of stat 155 `item_reanimate` (Tomb Reaver, Faith);
 /// stats 179 and 180 (against a monster type) are carried by no item. `#index` otherwise.
@@ -213,16 +283,16 @@ fn monster_name(index: i32, language: Language) -> String {
 
 /// Value of a stat "per level": `value * character_level / 2^op_param`, rounded down (toward
 /// negative infinity).
-fn per_level(value: i32, character_level: i32, op_param: i32) -> i32 {
-    let scaled = (i64::from(value) * i64::from(character_level)).div_euclid(1 << op_param);
-    i32::try_from(scaled).expect("value per level within int")
+fn per_level(value: i32, character_level: i32, op_param: i32) -> i64 {
+    (i64::from(value) * i64::from(character_level)).div_euclid(1 << op_param)
 }
 
 #[cfg(test)]
 mod tests {
+    use super::SummedStatText;
     use crate::describe::item_describer::ItemDescriber;
     use crate::game_mode::GameKind;
-    use crate::language::Language::{En, Fr};
+    use crate::language::Language::{self, En, Fr};
 
     /// Texts of stat `id` alone, without parameter, in English and in French, for a character
     /// of level 50.
@@ -396,6 +466,14 @@ mod tests {
                 "Dégâts physiques subis augmentés de 10\u{a0}%"
             )
         );
+    }
+
+    #[test]
+    fn the_shown_sign_of_function_29_is_opposite_under_0_only() {
+        let describer = ItemDescriber::game(GameKind::Warlock);
+        let def = describer.codec.stat(DAMAGERESIST).expect("a stat");
+        let signs = [-1, 0, 1].map(|sum| describer.shown_sign(def, sum));
+        assert_eq!(signs, [-1, 1, 1]);
     }
 
     #[test]
@@ -632,5 +710,250 @@ mod tests {
                 "10% ranimé(s) sous forme de\u{a0}: #5"
             )
         );
+    }
+
+    // itemstatcost.txt, stats summed over the items of a wearer
+    const MANARECOVERYBONUS: i32 = 27;
+    const MAGIC_DAMAGE_REDUCTION: i32 = 35;
+    const LIFEDRAINMINDAM: i32 = 60;
+    const ITEM_GOLDBONUS: i32 = 79;
+    const ITEM_MAGICBONUS: i32 = 80;
+    const ITEM_KNOCKBACK: i32 = 81;
+    const ITEM_REDUCEDPRICES: i32 = 87;
+    const ITEM_FASTERCASTRATE: i32 = 105;
+    const ITEM_POISONLENGTHRESIST: i32 = 110;
+    const ITEM_PREVENTHEAL: i32 = 117;
+    const ITEM_MANAAFTERKILL: i32 = 138;
+    const ITEM_SLOW: i32 = 150;
+    const ITEM_CANNOTBEFROZEN: i32 = 153;
+    const ITEM_PIERCE_FIRE_IMMUNITY: i32 = 189;
+
+    /// The summed text of stat `id`, the same in both kinds of game.
+    fn summed(id: i32, layer: i32, value: i64, language: Language) -> Option<SummedStatText> {
+        let [expansion, warlock] = [GameKind::Expansion, GameKind::Warlock]
+            .map(|kind| ItemDescriber::game(kind).summed_stat_text(id, layer, value, language));
+        assert_eq!(expansion, warlock);
+        warlock
+    }
+
+    /// Checks the summed text of stat `id` in English and in French, and whether it shows a
+    /// number.
+    #[track_caller]
+    fn assert_summed(id: i32, layer: i32, value: i64, numbered: bool, en: &str, fr: &str) {
+        for (language, text) in [(En, en), (Fr, fr)] {
+            let expected = SummedStatText {
+                text: text.to_owned(),
+                numbered,
+            };
+            assert_eq!(summed(id, layer, value, language), Some(expected));
+        }
+    }
+
+    #[test]
+    fn a_summed_stat_takes_the_text_of_the_game_with_its_number() {
+        for (id, value, en, fr) in [
+            (
+                MANARECOVERYBONUS,
+                25,
+                "Regenerate Mana 25%",
+                "Rend 25% de mana",
+            ),
+            (
+                MAGIC_DAMAGE_REDUCTION,
+                2,
+                "Magic Damage Reduced by 2",
+                "Dégâts magiques réduits de 2",
+            ),
+            (
+                DAMAGERESIST,
+                10,
+                "Physical Damage Received Reduced by 10%",
+                "Dégâts physiques subis réduits de 10\u{a0}%",
+            ),
+            (
+                LIFEDRAINMINDAM,
+                7,
+                "7% Life stolen per hit",
+                "7% de vie volée à chaque coup",
+            ),
+            (
+                ITEM_GOLDBONUS,
+                156,
+                "156% Extra Gold from Monsters",
+                "156% d’or suppl. sur les monstres",
+            ),
+            (
+                ITEM_MAGICBONUS,
+                111,
+                "111% Better Chance of Getting Magic Items",
+                "111% de chances suppl. d’obtenir des objets magiques",
+            ),
+            (
+                ITEM_REDUCEDPRICES,
+                11,
+                "Reduces all Vendor Prices 11%",
+                "Réduit les prix des marchands de 11%",
+            ),
+            (
+                ITEM_FASTERCASTRATE,
+                60,
+                "+60% Faster Cast Rate",
+                "Vitesse de sort très rapide\u{a0}: +60%",
+            ),
+            (
+                ITEM_POISONLENGTHRESIST,
+                25,
+                "Poison Length Reduced by 25%",
+                "Effet du poison réduit de 25%",
+            ),
+            (
+                ITEM_MANAAFTERKILL,
+                1,
+                "+1 to Mana after each Kill",
+                "+1 de mana après chaque victime",
+            ),
+            (
+                ITEM_SLOW,
+                10,
+                "Slows Target by 10%",
+                "Ralentit l’adversaire de 10%",
+            ),
+        ] {
+            assert_summed(id, 0, value, true, en, fr);
+        }
+    }
+
+    #[test]
+    fn a_summed_stat_whose_text_has_no_place_for_the_number_is_not_numbered() {
+        for (id, value, en, fr) in [
+            (
+                ITEM_PIERCE_FIRE_IMMUNITY,
+                300,
+                "Monster Fire Immunity is Sundered",
+                "L’immunité au feu des monstres est brisée.",
+            ),
+            (ITEM_KNOCKBACK, 2, "Knockback", "Renversement"),
+            (
+                ITEM_CANNOTBEFROZEN,
+                1,
+                "Cannot Be Frozen",
+                "Ne peut pas être gelé",
+            ),
+            (
+                ITEM_PREVENTHEAL,
+                1,
+                "Prevent Monster Heal",
+                "Empêche les monstres de guérir",
+            ),
+        ] {
+            assert_summed(id, 0, value, false, en, fr);
+        }
+    }
+
+    #[test]
+    fn a_summed_stat_with_a_parameter_names_its_skill() {
+        assert_summed(
+            ITEM_AURA,
+            MEDITATION,
+            13,
+            true,
+            "Level 13 Meditation Aura When Equipped",
+            "Aura de niveau 13 pour Méditation quand équipé",
+        );
+        assert_summed(
+            ITEM_SKILLONHIT,
+            ICE_BLAST << 6 | 10,
+            15,
+            true,
+            "15% Chance to cast level 10 Ice Blast on striking",
+            "15% de chances de lancer Décharge de glace - niv.\u{a0}10 en touchant",
+        );
+    }
+
+    #[test]
+    fn a_summed_stat_per_level_is_not_resolved_again() {
+        assert_summed(
+            ITEM_ARMOR_PERLEVEL,
+            0,
+            12,
+            true,
+            "+12 Defense (Based on Character Level)",
+            "+12 à la défense (Selon niv. du perso.)",
+        );
+    }
+
+    #[test]
+    fn a_summed_stat_by_time_unknown_or_without_function_has_no_text() {
+        for id in [ITEM_ARMOR_BYTIME, ITEM_ARMORPERCENT_BYTIME, HITPOINTS, 9999] {
+            assert_eq!(summed(id, 0, 300 << 12, En), None, "stat {id}");
+        }
+    }
+
+    #[test]
+    fn a_negative_sum_takes_the_negative_text() {
+        assert_summed(HPREGEN, 0, -3, true, "Drain Life -3", "Drain de vie -3");
+    }
+
+    #[test]
+    fn a_sum_in_128ths_is_a_percentage() {
+        assert_summed(
+            ITEM_HOWL,
+            0,
+            64,
+            true,
+            "Hit Causes Monster to Flee +50%",
+            "Le monstre touché s’enfuit à +50%",
+        );
+    }
+
+    #[test]
+    fn a_sum_of_function_12_shows_its_number_over_1() {
+        assert_summed(
+            ITEM_FREEZE,
+            0,
+            1,
+            false,
+            "Freezes target",
+            "Immobilise l’adversaire",
+        );
+        assert_summed(
+            ITEM_FREEZE,
+            0,
+            2,
+            true,
+            "Freezes target +2",
+            "Immobilise l’adversaire +2",
+        );
+    }
+
+    #[test]
+    fn a_sum_may_exceed_the_value_of_one_item() {
+        // 128 * 2^31 128ths: over i32, even before the percentage is taken
+        assert_summed(
+            ITEM_HOWL,
+            0,
+            1 << 38,
+            true,
+            "Hit Causes Monster to Flee +214748364800%",
+            "Le monstre touché s’enfuit à +214748364800%",
+        );
+    }
+
+    #[test]
+    fn every_summed_text_is_numbered_when_its_number_changes_it() {
+        for kind in [GameKind::Expansion, GameKind::Warlock] {
+            let describer = ItemDescriber::game(kind);
+            for (id, language) in (0..368).flat_map(|id| [(id, En), (id, Fr)]) {
+                // far enough apart for the 128ths; the first one is low enough for function 11 to show
+                // a duration, "per second" being the same text for every high value
+                let [some, more] =
+                    [10, 1000].map(|value| describer.summed_stat_text(id, 0, value, language));
+                assert_eq!(
+                    some.as_ref().is_some_and(|text| text.numbered),
+                    some != more,
+                    "stat {id}: {some:?}"
+                );
+            }
+        }
     }
 }

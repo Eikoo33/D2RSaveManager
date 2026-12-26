@@ -973,7 +973,8 @@ The test `no_part_of_the_detail_cites_an_item_that_holds_an_ignored_item_in_a_so
 | Level of the variant skill | `d2r-core` | `placement::attributes::mercenary_skill_bonuses` | the skill bonuses of the items of the mercenary |
 | Defense of the mercenary | `d2r-core` | `statistics::defense::mercenary_defense` | the defense, base and with items, with its detail. Served as `MercenaryStats.defense` |
 | Defense of the mercenary | `d2r-core` | `placement::attributes::mercenary_source_stats` | the statistics of each source of the items of the mercenary |
-| Detail of a level or of the defense | `d2r-core` | `SourceLine` | one line of a detail, the same type as for the statistics |
+| Detail of a level or of the defense | `d2r-core` | `statistics::Contribution` | one part of a detail, the same type as for the statistics |
+| Detail of a level or of the defense | `d2r-app` | `scan/statistics_dto.rs` `SourceLine` | the line of the API made from this part |
 | Horadric Cube | | `hasCube` | the field that says a character has a cube grid |
 | Horadric Cube | | [`NO_CUBE`](api.md#no-cube) | the API code of a move to a cube that is not there |
 | One unique per inventory | `d2r-core` | `placement::limited_charms` | the groups of `carry1` and the check of an inventory |
@@ -1072,7 +1073,9 @@ Names in the code and the API:
 |---|---|
 | the statistics of an item, of its runeword | `stats`, `runeword_stats` of the item |
 | the own set bonuses saved with a set item | `Item.set_bonus_mask` (the 5-bit mask), `Item.set_bonus_stats` (one list per bit) |
-| the totals of every statistic | `StatTotals`: statistic identifier → sum of the active items |
+| the totals of every statistic | `StatTotals`: statistic identifier and layer → sum of the active items |
+| the total of a statistic | `StatTotals::get`: the sum of its layers |
+| the total of an aura or of a chance to cast, skill by skill | `StatTotals::layers`: one value per layer. For an aura (`item_aura`), the layer is the skill. For a chance to cast, it is the skill and its level |
 | the per level statistics | `itemstatcost.txt` `op` 2, read in the codec tables |
 | the base life, mana and stamina of a character | `max_life`, `max_mana`, `max_stamina` of the save |
 | a part of a detail | `Contribution { source, value }` |
@@ -1088,9 +1091,94 @@ The sources of a part:
 - `SetBonus`, with its key in `sets.txt` and its number of active pieces;
 - `Quest`: Anya's scrolls;
 - `Percent`;
+- `Strength`: what the strength gives to the physical damage;
+- `Dexterity`, one of two parts:
+  - what the dexterity gives to the physical damage;
+  - what the dexterity of the items adds to the defense or to the attack rating;
 - `Penalty`;
 - `Cap`;
 - `Rounding`.
+
+### Damage of the character
+
+Rules: [Damage of the character](../functional/business-rules.md#damage-of-the-character). All these functions are in `d2r-core`, `statistics::damage`, unless a module is named.
+
+| Function or type | What it does |
+|---|---|
+| `character_damage(kind, character, weapon_set)` | the damages of the character with a `WeaponSet`. It returns `None` with a usable weapon in each hand. Served as `CharacterStats.damage` |
+| `placement::attributes::character_counted_items` | the active items the character can use |
+| `placement::attributes::character_detailed_totals` | the statistics of these items, by source |
+| `hands` | the two hand slots of a weapon set |
+| `weapons` | the weapons on these slots, among the items that count |
+| `Weapon::damage` | the base damage of a weapon: the columns of one or of two hands, then the ethereal bonus |
+| `Weapon::attribute_bonuses` | `StrBonus` and `DexBonus` of a weapon |
+| `BARE_HANDS_DAMAGE`, `BARE_HANDS_BONUSES` | the damage and the attribute bonuses without a weapon. No table of the game gives them |
+| `Wearer` | what the computation needs besides the items: level, attributes, own damage, attribute bonuses, weapon |
+| `damages` | the damages of a `Wearer`. `mercenary_damage` calls it too |
+
+`Damage.detail` holds the parts of a damage. It is a list of `DamagePart { source, min, max }`. `source` is the source of the part. `min` and `max` are what this source gives to the minimum and to the maximum.
+
+### Defense of the character
+
+Rules: [Defense of the character](../functional/business-rules.md#defense-of-the-character). These functions are in `d2r-core`, `statistics::defense`, unless a module is named.
+
+| Function or type | What it does |
+|---|---|
+| `character_defense(kind, character, weapon_set, dexterity)` | the defense of the character with a `WeaponSet`. `dexterity` is its dexterity with the items of this set. Served as `CharacterStats.defense` |
+| `Defense` | the result: `base`, `with_items` and `detail`, the lines by source |
+| `placement::attributes::character_source_stats` | the statistics of each source of the items that count for the character with this weapon set. The values per level are not resolved |
+| `Wearer` | what the computation needs besides the statistics: its own defense (0 for a character), its level, its dexterity without and with the items, its items |
+| `Wearer::defense` | the computation shared with the mercenary. It lists the lines, then adds them up. A new source of defense is one more line of this list |
+| `Wearer::item_lines` | what each source gives: the own defense of an armour raised by its enhanced defense, its flat defense and its defense per level |
+
+### Attack rating of the character
+
+Rules: [Attack rating of the character](../functional/business-rules.md#attack-rating-of-the-character). These functions are in `d2r-core`, `statistics::attack`, unless a module is named.
+
+| Function or type | What it does |
+|---|---|
+| `character_attack_rating(kind, character, weapon_set)` | the attack rating of the character with a `WeaponSet`. Served as `CharacterStats.attackRating` |
+| `AttackRating` | the result: `base`, `with_items` and `detail`, the lines by source |
+| `ClassDef.to_hit_factor` of `skills_and_classes` | the bonus of the class. An unknown class has none |
+| `placement::attributes::character_detailed_totals` | the statistics of the items that count, in total and by source. The values per level are already in their statistic |
+| `base_attack_rating` | the base: the own points of the wearer and its dexterity without items |
+| `PER_DEXTERITY`, `DEXTERITY_WITHOUT_RATING` | the 5 and the 7 of the formula. No table of the game gives them |
+| `attack_rating` | the total and the lines. The mercenary shares it. A new source of attack rating is one more line of its list |
+
+### Attack rating of the mercenary
+
+Rules: [Attack rating of the mercenary](../functional/business-rules.md#attack-rating-of-the-mercenary). These functions are in `d2r-core`, `statistics::attack`, unless a module is named.
+
+| Function or type | What it does |
+|---|---|
+| `mercenary_attack_rating(kind, character)` | the attack rating of the mercenary. `None` without a mercenary of known type and experience. Served as `MercenaryStats.attackRating` |
+| `MercenaryAttributes.attack_rating` of `mercenaries` | the attack rating of its type at its level. `Mercenaries::attributes` gives it |
+| `placement::attributes::mercenary_items_detailed_totals` | the statistics of the items of the mercenary, in total and by source |
+
+### Advanced statistics
+
+`d2r-core` `statistics/advanced.rs` gives the lines of [Advanced statistics](../functional/business-rules.md#advanced-statistics).
+
+| Function or type | What it does |
+|---|---|
+| `statistics::advanced::character_advanced_lines` | the lines of a character, for a weapon set and a language |
+| `statistics::advanced::mercenary_advanced_lines` | the lines of its mercenary. None without a mercenary of known type and experience |
+| `AdvancedLine` | a line: `stat_id`, `stat` (the name in `itemstatcost.txt`), `layer` (the parameter), `value`, `text`, `numbered`, `detail` |
+| `CodecTables::advanced_stats` | the statistics with an `advdisplay`, in the order of the rows |
+| `StatTotals::layers` | the sums of a statistic, one per parameter |
+| `ItemDescriber::shown_sign` | the factor, 1 or -1, that gives a value the sign of its text. The total chooses the factor. The line and all its parts share it |
+| `ItemDescriber::summed_stat_text` | the text of a sum. None for a statistic by time or without text. Such a statistic gives no line |
+| `d2r-app` `AdvancedStatLine::new` | a line of the API, its sources named. Served as `CharacterStats.advanced` (one list per weapon set) and `MercenaryStats.advanced` |
+| `statistics::closed` | adds the rounding part (`Source::Rounding`) and leaves out the parts at 0 |
+
+- The texts are in the language of the items. `character_scan` of `d2r-app` passes `Languages.items` to `character_advanced_lines` and to `mercenary_advanced_lines`.
+- The lines are built from the sources of `DetailedTotals`. `detailed_totals` of `placement::attributes` computes the total from the list of these sources. One more source is one more entry of that list.
+- `value` and the parts are in the unit of the text. For `item_howl` (monsters that flee), the save counts in 128ths and the text shows a percentage.
+- `shown_value` of `describe/stat.rs` converts such a value. It does so when the `descfunc` of the statistic is 5 or 10. This column of `itemstatcost.txt` chooses the form of the text. The text and the lines both use it.
+- `shown_sign` of `describe/stat.rs` gives the sign of the lines. The text already has its sign, so it does not use this function. The factor is -1 in two cases:
+  - the string of the game contains `-%d`. The minus is written before the number. This is the case of `item_fractionaltargetac` (defense of the target), `passive_fire_pierce`, `passive_ltng_pierce`, `passive_cold_pierce`, `passive_pois_pierce`, `passive_mag_pierce` and `passive_dmg_pierce` (resistances of the enemy);
+  - the `descfunc` is 29 and the sum is negative. The text then drops the minus. This is the case of `damageresist`. A sum of -10 gives "Physical Damage Received Increased by 10%" and the value 10.
+- The test `the_value_and_the_sources_of_every_line_have_the_sign_and_the_number_of_its_text` compares each line that shows a number with its text. It covers the advanced statistics whose text shows a number, both kinds of game and both languages.
 
 ### Resistances
 

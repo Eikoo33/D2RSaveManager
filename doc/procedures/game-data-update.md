@@ -86,6 +86,8 @@ What it is:
 - **Backend internal**:
   - the codec tables `backend/crates/d2r-save/donnees/codec/105/` (data);
   - for a new `descfunc`: an arm in `d2r-core` `describe/stat.rs` (the text of one stat);
+  - for a `descfunc` whose text does not show the saved number: `shown_value` of `describe/stat.rs`, which the advanced statistics use too. Today it converts the functions 5 and 10, percentages saved in 128ths;
+  - for a `descfunc` whose text shows the opposite sign of the saved number: `shown_sign` of `describe/stat.rs`, for the advanced statistics. A string that writes the minus itself (`-%d`) needs nothing;
   - for a stat saved with followers: `d2r-save` `item.rs` `paired_stats` (the stats saved right after another one, without identifier), and `d2r-core` `describe/stats.rs` to pair them on one line;
   - a new real quest item: in `REAL_QUEST_ITEMS` (the quest items hidden like misc items).
 - **Front / back interface**: no DTO change.
@@ -436,7 +438,7 @@ The codec tables tell the reader how many bits each field of an item takes.
 | File | Read by | Columns read | Key |
 |---|---|---|---|
 | `itemstatcost.txt` | `d2r-save` `parse_stats` (reading) | `*ID` (else `ID`, else the row number: `stat_id`), `Save Bits`, `Save Add`, `Save Param Bits`, `CSvBits` | stat identifier (9 bits in the save, 0 to 511; 511 ends a list) |
-| `itemstatcost.txt` | `d2r-core` `parse_stats` (description) | `Stat`, `descpriority`, `descfunc`, `descstrpos`, `descstrneg`, `descstr2`, `dgrp`, `dgrpfunc`, `dgrpstrpos`, `dgrpstr2`, `op`, `op param`, `op stat1` | same identifier; the last row of an identifier wins |
+| `itemstatcost.txt` | `d2r-core` `parse_stats` (description) | `Stat`, `descpriority`, `descfunc`, `descstrpos`, `descstrneg`, `descstr2`, `dgrp`, `dgrpfunc`, `dgrpstrpos`, `dgrpstr2`, `op`, `op param`, `op stat1`, `advdisplay` | same identifier; the last row of an identifier wins |
 | `itemtypes.txt` | `ItemTypes::parse` (both crates) | `Code`, `Equiv1`, `Equiv2`; `d2r-core` `placement/equipment.rs` also reads `BodyLoc1`, `BodyLoc2`, `Class` | type code |
 | `weapons.txt`, `armor.txt`, `misc.txt` | `d2r-save` `parse_items` | `code`, `type`, `stackable`, `quest`, `questdiffcheck` | base code; read in the order weapons, armour, misc; the first row of a code wins |
 | same | `d2r-core` `parse_items` | `code`, `namestr`, `type`, `normcode`, `ubercode`, `ultracode`, `levelreq`, `reqstr`, `reqdex`, `2handed`, `1or2handed`, `mindam`, `maxdam`, `2handmindam`, `2handmaxdam`, `StrBonus`, `DexBonus`, `invwidth`, `invheight` | same |
@@ -471,6 +473,7 @@ What the columns are:
 | `descstr2` | `itemstatcost.txt` | second string key, added after the value by some functions |
 | `dgrp`, `dgrpfunc`, `dgrpstrpos`, `dgrpstr2` | `itemstatcost.txt` | description group (several stats shown on one line, such as "all resistances"), its function and its strings |
 | `op`, `op param`, `op stat1` | `itemstatcost.txt` | the operation that makes this stat change another one (2: a value per character level), its parameter, the first stat it changes |
+| `advdisplay` | `itemstatcost.txt` | whether the stat is on the Advanced Stats screen of the game. Empty or `0`: it is not. The screen follows the order of the rows |
 | `Code` | `itemtypes.txt` | type code |
 | `Equiv1`, `Equiv2` | `itemtypes.txt` | parent types (the type tree) |
 | `BodyLoc1`, `BodyLoc2` | `itemtypes.txt` | body slots the type can be worn on |
@@ -1202,7 +1205,8 @@ How a property line is built (`backend/crates/d2r-core/src/describe/`):
 flowchart LR
   A[describe_stats] -->|special lines first| L[lines]
   A -->|every other stat| B[stat_text]
-  B --> C[describe]
+  B --> D[resolved_stat_text]
+  D --> C[describe]
   C --> L
   L -->|sorted by decreasing descpriority| R[card]
 ```
@@ -1220,11 +1224,21 @@ flowchart LR
 2. `stat_text` (`stat.rs`):
    1. drops a stat without row or with `descfunc` 0;
    2. applies the per-level value;
-   3. chooses `descstrneg` for a negative value and `descstrpos` otherwise;
-   4. calls `describe(func, key, str2, layer, value, language)`.
-3. `describe`:
+   3. calls `resolved_stat_text`.
+3. `resolved_stat_text` (`stat.rs`):
+   1. chooses `descstrneg` for a negative value and `descstrpos` otherwise;
+   2. calls `describe(func, key, str2, layer, value, language)`.
+4. `describe`:
    1. looks up the text of the key in the item language (`self.text`);
    2. formats it with `text_format::format`, which handles the game's printf-like formats (`%d`, `%+d`, `%0`, `%1`, `%%`) and the French gender variants.
+
+`summed_stat_text` (`stat.rs`) gives the text of a stat summed over several items. It also calls `resolved_stat_text`, with these differences:
+
+- It does not apply the per-level value: the sum is already resolved.
+- It gives nothing for the values by time (functions 17 and 18).
+- It tells whether the text shows a number (`SummedStatText.numbered`). It looks for a digit in the text:
+  - The texts of function 11 hold a fixed `1` ("Repairs 1 durability per second"). So they always count as numbered.
+  - A new text with a digit but no value would be wrongly marked. The test `every_summed_text_is_numbered_when_its_number_changes_it` then fails.
 
 **`descval` is not read**. In D2R, the strings themselves carry the place of the value (`%+d to Strength`). Function 12 is the only one that appends the value itself.
 

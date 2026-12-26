@@ -45,6 +45,10 @@ const LAYER_FROM_PARAM: [i32; 2] = [10, 22];
 /// `item_addclassskills` (`sor`, `war`…), the element of `item_elemskill` (`fireskill`).
 const LAYER_FROM_VAL: i32 = 21;
 
+/// Function of a property whose stat is a chance to cast a skill (`gethit-skill`): the skill is
+/// the parameter of the property, the chance its value and the level of the skill its maximum.
+const CHANCE_TO_CAST: i32 = 11;
+
 /// A property of a row of a table: its code, its parameter and its value.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Property {
@@ -57,7 +61,7 @@ pub struct Property {
     /// maximum alike, but for a range of damage).
     pub value: i32,
     /// The maximum of the row, the value of a maximum damage (function 16: the fire damage of
-    /// the Ral rune, 5 to 30).
+    /// the Ral rune, 5 to 30), the level of the skill of a chance to cast (function 11).
     pub max: i32,
 }
 
@@ -106,8 +110,9 @@ impl Properties {
     /// the stats its functions imply (see [`implied_stats`]), valued `param` by the function 17
     /// (a value per character level), `max` by the function 16 (a maximum damage) and `value`
     /// otherwise, on the layer `val` of its row by the function 21 (a class, an element),
-    /// `param` by the functions 10 and 22 (a skill tab, a skill) and 0 otherwise; none for an
-    /// unknown code, a stat without name or unknown.
+    /// `param` by the functions 10 and 22 (a skill tab, a skill), the skill `param` × 64 + its
+    /// level `max` by the function 11 (a chance to cast, as an item saves it) and 0 otherwise;
+    /// none for an unknown code, a stat without name or unknown.
     pub fn stats(&self, tables: &CodecTables, property: &Property) -> Vec<ItemStat> {
         self.by_code
             .get(&property.code)
@@ -129,6 +134,7 @@ impl Properties {
                 };
                 let layer = match definition.function {
                     LAYER_FROM_VAL => definition.val,
+                    CHANCE_TO_CAST => (property.param << 6) + property.max,
                     function if LAYER_FROM_PARAM.contains(&function) => property.param,
                     _ => 0,
                 };
@@ -144,7 +150,9 @@ mod tests {
 
     use super::{Properties, Property};
     use crate::codec_tables::CodecTables;
+    use crate::describe::item_describer::ItemDescriber;
     use crate::game_mode::GameKind;
+    use crate::language::Language;
 
     /// The stats of the property `code` of parameter `param` and of value `value`, by
     /// `properties`.
@@ -262,6 +270,35 @@ mod tests {
         assert_eq!(stats("skilltab", 10, 1), [(188, 10, 1)]);
         // the other functions: no layer
         assert_eq!(stats("str", 7, 10), [(0, 0, 10)]);
+    }
+
+    #[test]
+    fn a_chance_to_cast_gives_its_stat_with_the_skill_and_its_level() {
+        // Cow King's Leathers complete: 25 % chance to cast level 5 of the skill 42 when struck,
+        // the skill in the parameter, the chance in the minimum and the level in the maximum
+        let property = Property {
+            code: "gethit-skill".to_owned(),
+            param: 42,
+            value: 25,
+            max: 5,
+        };
+        let layer = 42 * 64 + 5;
+        assert_eq!(
+            Properties::game(GameKind::Warlock)
+                .stats(CodecTables::game(GameKind::Warlock), &property),
+            [ItemStat {
+                id: 201,
+                layer,
+                value: 25
+            }]
+        );
+        let text = ItemDescriber::game(GameKind::Warlock)
+            .summed_stat_text(201, layer, 25, Language::En)
+            .map(|summed| summed.text);
+        assert_eq!(
+            text.as_deref(),
+            Some("25% Chance to cast level 5 Static Field when struck")
+        );
     }
 
     #[test]
