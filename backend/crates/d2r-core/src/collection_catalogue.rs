@@ -22,8 +22,10 @@ use crate::string_table::StringTable;
 use crate::uniques_and_sets::UniquesAndSets;
 
 mod kind_only_list;
+mod search;
 
 pub use kind_only_list::{KindOnlyList, ListError};
+pub use search::{NameMatch, search_names};
 
 /// The list, kept by hand, of what only exists in the Expansion.
 const EXPANSION_ONLY_LIST: &str = include_str!("../donnees/collection/expansion-only.txt");
