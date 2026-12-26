@@ -4,7 +4,7 @@ title: Skills and auras in the character statistics
 status: To Do
 assignee: []
 created_date: '2026-12-16T19:01:45Z'
-updated_date: '2026-12-26T00:04:52Z'
+updated_date: '2026-12-26T14:06:48Z'
 labels:
   - backend
   - game-data
@@ -19,3 +19,9 @@ ordinal: 27000
 <!-- SECTION:DESCRIPTION:BEGIN -->
 User's request (2026-12-12): count the passive skills (Barbarian's Natural Resistance, masteries…) and the auras (Paladin, act 2 mercenary) in the statistics "with items" of the sheet; left out of the first version (RG-PERS-03, TASK-4). Needs the skills section of the .d2s and skills.txt.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| 2026-12-26 | Levitate of the Warlock lowers the requirements of the weapons for him (2 % per level, at most 50 %; seen in the game by TASK-30: Dreadfang 104 / 55 on a Warlock, 108 / 57 for the item alone). The card of an item keeps its own requirements. This task counts Levitate to know whether a Warlock can wear a weapon. | user |
+<!-- SECTION:NOTES:END -->

@@ -4,7 +4,7 @@ title: 'Character sheet: the secondary statistics of the game''s Advanced Stats 
 status: In Progress
 assignee: []
 created_date: '2026-12-26T13:43:13Z'
-updated_date: '2026-12-26T13:46:15Z'
+updated_date: '2026-12-26T14:06:48Z'
 labels:
   - backend
   - frontend
@@ -60,4 +60,8 @@ Decisions:
 | 2026-12-26 | A new group "Advanced statistics" under the present statistics of the Character tab, with the detail of the sources on a click; the same group in the Mercenary tab | user |
 | 2026-12-26 | This task is done before TASK-27 | user |
 | 2026-12-26 | Branch `feature/advanced-stats`, created from `main` | orchestrator |
+
+| 2026-12-26 | The group 'Advanced statistics' replaces the panel 'Other': its 10 lines are all in the list of the game. | user |
+| 2026-12-26 | Defense, attack rating and damage are delivered with each rule that no capture confirms marked 'deduced from the game, to check' in the documents, and a game-check task lists them. | user |
+| 2026-12-26 | The lines follow the row order of itemstatcost.txt: it gives the 12 lines seen in the game, descpriority does not. | orchestrator |
 <!-- SECTION:NOTES:END -->
