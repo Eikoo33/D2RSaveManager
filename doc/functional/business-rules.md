@@ -1792,6 +1792,8 @@ flowchart TD
 
 A character has two weapon sets, I and II. Its active items are worked out once for each set. For each set, only the two hands of that set count.
 
+The save keeps the weapons in hand in slots 4 and 5. When the player changes the weapon set in the game, the game swaps the items: those in hand go to slots 11 and 12, and the others come to slots 4 and 5. So set I of the application is always the set in hand at the last save. It is not always the tab I of the game. Source: deduced from the game, checked on a character saved on its tab II (Backlog task TASK-29).
+
 | Wearer | Active | Not active |
 | --- | --- | --- |
 | Character, weapon set I | the items worn on slots 1 to 3 and 6 to 10, the two hands of set I (slots 4 and 5), and the charms (category `char`) stored in its inventory (page 0) | the hands of set II (slots 11 and 12), the charms of its personal stash or its cube, the items of its mercenary |
