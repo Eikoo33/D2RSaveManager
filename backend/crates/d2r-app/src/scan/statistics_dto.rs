@@ -463,6 +463,8 @@ impl AdvancedStatLine {
 #[derive(Clone, Debug, Default, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct StatsWithSkills {
+    /// The maximum stamina.
+    pub stamina: Option<ValueWithSkills>,
     /// Resistances in Normal, Nightmare and Hell, capped; null for an element that no skill
     /// raises.
     pub resistances: Elements<Option<[ValueWithSkills; 3]>>,
@@ -492,6 +494,7 @@ impl StatsWithSkills {
             sources: names.lines(value.detail),
         };
         StatsWithSkills {
+            stamina: values.stamina.map(named),
             resistances: values
                 .resistances
                 .map(|difficulties| difficulties.map(|values| values.map(named)))
@@ -1147,11 +1150,12 @@ pub(crate) mod tests {
             detail: Vec::new(),
         };
         let values = WithSkills {
+            stamina: Some(value(1059)),
             resistances: Elements {
                 fire: Some([value(85), value(84), value(52)]),
                 ..Elements::default()
             },
-            defense: Some(value(239)),
+            defense: Some(value(354)),
             attack_rating: None,
             advanced: vec![line.clone()],
         };
@@ -1159,11 +1163,12 @@ pub(crate) mod tests {
         assert_eq!(
             serde_json::to_string(&StatsWithSkills::new(values, &NAMES)).expect("serializable"),
             format!(
-                r#"{{"resistances":{{"fire":[{},{},{}],"cold":null,"lightning":null,"poison":null}},"defense":{},"attackRating":null,"advanced":[{}]}}"#,
+                r#"{{"stamina":{},"resistances":{{"fire":[{},{},{}],"cold":null,"lightning":null,"poison":null}},"defense":{},"attackRating":null,"advanced":[{}]}}"#,
+                json(1059),
                 json(85),
                 json(84),
                 json(52),
-                json(239),
+                json(354),
                 serde_json::to_string(&AdvancedStatLine::new(line, &NAMES)).expect("serializable"),
             )
         );

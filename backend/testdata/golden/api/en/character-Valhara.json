@@ -7450,6 +7450,7 @@
         ],
         "withSkills": [
           {
+            "stamina": null,
             "resistances": {
               "fire": null,
               "cold": null,
@@ -7550,6 +7551,7 @@
             "advanced": []
           },
           {
+            "stamina": null,
             "resistances": {
               "fire": null,
               "cold": null,

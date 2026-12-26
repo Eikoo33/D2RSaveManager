@@ -2378,8 +2378,13 @@ components:
       description: 'the values of a character that its passive skills change, with its items of a weapon set: each one replaces the value with the items on the sheet; a value that no skill changes is null'
       type: object
       additionalProperties: false
-      required: [resistances, defense, attackRating, advanced]
+      required: [stamina, resistances, defense, attackRating, advanced]
       properties:
+        stamina:
+          description: 'the maximum stamina; its sources are those of StatBreakdown, then one skill line per skill, before the rounding line'
+          oneOf:
+            - $ref: '#/components/schemas/ValueWithSkills'
+            - type: 'null'
         resistances:
           description: 'the resistances, capped as in StatValues; null for an element that no skill raises'
           type: object
@@ -2391,7 +2396,7 @@ components:
             lightning: { $ref: '#/components/schemas/ResistancesWithSkills' }
             poison: { $ref: '#/components/schemas/ResistancesWithSkills' }
         defense:
-          description: 'the defense; its sources are those of DetailedValue, then one skill line per skill'
+          description: 'the defense; its sources are those of DetailedValue, then one skill line per skill (its percent of the whole defense)'
           oneOf:
             - $ref: '#/components/schemas/ValueWithSkills'
             - type: 'null'

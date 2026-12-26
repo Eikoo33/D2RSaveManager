@@ -7702,6 +7702,47 @@
         ],
         "withSkills": [
           {
+            "stamina": {
+              "value": 1059,
+              "sources": [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": 468
+                },
+                {
+                  "kind": "item",
+                  "name": "Mara's Kaleidoscope",
+                  "itemId": "2c4f6fb9",
+                  "pieces": null,
+                  "value": 5
+                },
+                {
+                  "kind": "item",
+                  "name": "Dwarf Star",
+                  "itemId": "48adf15a",
+                  "pieces": null,
+                  "value": 40
+                },
+                {
+                  "kind": "item",
+                  "name": "Hellfire Torch",
+                  "itemId": "75dc016b",
+                  "pieces": null,
+                  "value": 13
+                },
+                {
+                  "kind": "skill",
+                  "name": "Increased Stamina",
+                  "itemId": null,
+                  "pieces": null,
+                  "level": 6,
+                  "value": 533
+                }
+              ]
+            },
             "resistances": {
               "fire": [
                 {
@@ -8303,7 +8344,7 @@
               ]
             },
             "defense": {
-              "value": 239,
+              "value": 354,
               "sources": [
                 {
                   "kind": "base",
@@ -8346,7 +8387,7 @@
                   "itemId": null,
                   "pieces": null,
                   "level": 6,
-                  "value": 42
+                  "value": 157
                 }
               ]
             },
@@ -8354,6 +8395,47 @@
             "advanced": []
           },
           {
+            "stamina": {
+              "value": 1211,
+              "sources": [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": 468
+                },
+                {
+                  "kind": "item",
+                  "name": "Mara's Kaleidoscope",
+                  "itemId": "2c4f6fb9",
+                  "pieces": null,
+                  "value": 5
+                },
+                {
+                  "kind": "item",
+                  "name": "Dwarf Star",
+                  "itemId": "48adf15a",
+                  "pieces": null,
+                  "value": 40
+                },
+                {
+                  "kind": "item",
+                  "name": "Hellfire Torch",
+                  "itemId": "75dc016b",
+                  "pieces": null,
+                  "value": 13
+                },
+                {
+                  "kind": "skill",
+                  "name": "Increased Stamina",
+                  "itemId": null,
+                  "pieces": null,
+                  "level": 8,
+                  "value": 685
+                }
+              ]
+            },
             "resistances": {
               "fire": [
                 {
@@ -9137,7 +9219,7 @@
               ]
             },
             "defense": {
-              "value": 250,
+              "value": 394,
               "sources": [
                 {
                   "kind": "base",
@@ -9180,7 +9262,7 @@
                   "itemId": null,
                   "pieces": null,
                   "level": 8,
-                  "value": 53
+                  "value": 197
                 }
               ]
             },

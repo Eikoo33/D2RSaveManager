@@ -6,14 +6,14 @@ use d2r_save::character::Character;
 
 use super::advanced::{AdvancedLine, advanced_lines};
 use super::attack::character_rating;
-use super::defense::defense_with_skills;
+use super::defense::character_defense;
 use super::passives::passive_bonuses;
 use super::skills::character_skills;
-use super::{Bonuses, Detail, Elements, character_base};
+use super::{Bonuses, Contribution, Detail, Elements, Source, character_base};
 use crate::codec_tables::CodecTables;
 use crate::game_mode::GameKind;
 use crate::language::Language;
-use crate::placement::attributes::{WeaponSet, character_detailed_totals};
+use crate::placement::attributes::{StatTotals, WeaponSet, character_detailed_totals};
 use crate::skills_and_classes::SkillsAndClasses;
 
 /// The values of a character that its skills change, with its items of a weapon set. A value
@@ -23,6 +23,8 @@ pub struct WithSkills {
     /// The resistances in Normal, Nightmare and Hell, `None` for an element that no skill
     /// raises.
     pub resistances: Elements<Option<[ValueWithSkills; 3]>>,
+    /// The maximum stamina.
+    pub stamina: Option<ValueWithSkills>,
     /// The defense.
     pub defense: Option<ValueWithSkills>,
     /// The attack rating.
@@ -58,10 +60,10 @@ pub fn character_with_skills(
     let base = character_base(kind, character);
     let dexterity = base.with(tables, &bonuses.total).dexterity;
     let breakdown = base.breakdown(tables, &bonuses);
+    let defense = character_defense(kind, character, weapon_set, dexterity);
     let values = WithSkills {
-        defense: ValueWithSkills::changed(
-            defense_with_skills(kind, character, weapon_set, dexterity, &passives).detail,
-        ),
+        stamina: breakdown.stamina.and_then(ValueWithSkills::changed),
+        defense: ValueWithSkills::changed(raised_defense(tables, defense.detail, &passives)),
         resistances: breakdown.resistances.map(|[normal, nightmare, hell]| {
             Some([
                 ValueWithSkills::changed(normal)?,
@@ -76,6 +78,29 @@ pub fn character_with_skills(
             .collect(),
     };
     (values != WithSkills::default()).then_some(values)
+}
+
+/// The parts `detail` of a defense, then what each of the `skills` adds to it: its percent
+/// (`skill_armor_percent`, read in `tables`) of the whole defense, the dexterity and the flat
+/// defense of the items included, rounded down.
+///
+/// Verified in the game: Picsou, of defense 197 with his items, has 354 with Iron Skin at
+/// 80 %.
+fn raised_defense(
+    tables: &CodecTables,
+    mut detail: Detail,
+    skills: &[(Source, StatTotals)],
+) -> Detail {
+    let id = tables
+        .stat_id("skill_armor_percent")
+        .expect("a stat of the game");
+    let whole: i64 = detail.iter().map(|part| part.value).sum();
+    let lines = skills.iter().map(|(source, totals)| Contribution {
+        source: source.clone(),
+        value: (whole * totals.get(id)).div_euclid(100),
+    });
+    detail.extend(lines.filter(|line| line.value != 0));
+    detail
 }
 
 impl ValueWithSkills {
@@ -109,6 +134,7 @@ mod tests {
     const PENETRATE: i32 = 23;
     const CRITICAL_STRIKE: i32 = 9;
 
+    const INCREASED_STAMINA: i32 = 141;
     const IRON_SKIN: i32 = 145;
     const NATURAL_RESISTANCE: i32 = 153;
 
@@ -117,8 +143,10 @@ mod tests {
     const LIGHTNING_MASTERY: i32 = 63;
     const COLD_MASTERY: i32 = 65;
 
-    /// Identifiers of statistics (`itemstatcost.txt`): `item_armor_percent`, `armorclass`,
-    /// `fireresist` and `item_tohit_percent`.
+    /// Identifiers of statistics (`itemstatcost.txt`): `vitality`, `maxstamina`,
+    /// `item_armor_percent`, `armorclass`, `fireresist` and `item_tohit_percent`.
+    const VITALITY: i32 = 3;
+    const STAMINA: i32 = 11;
     const ENHANCED_DEFENSE: i32 = 16;
     const DEFENSE: i32 = 31;
     const FIRE_RESISTANCE: i32 = 39;
@@ -349,7 +377,7 @@ mod tests {
     }
 
     #[test]
-    fn the_percent_of_iron_skin_is_added_to_the_enhanced_defense_of_each_armour() {
+    fn the_percent_of_iron_skin_raises_the_whole_defense_with_the_items() {
         let items = vec![
             armour("cap", 1, 101, &[(ENHANCED_DEFENSE, 50), (DEFENSE, 20)]),
             armour("lbt", 9, 33, &[]),
@@ -357,25 +385,24 @@ mod tests {
         ];
         let barbarian = character(4, IRON_SKIN, 1, items);
         let defense = with_skills(&barbarian, WeaponSet::First).and_then(|values| values.defense);
-        // the cap: 101 + 50 % = 151.5, 101 + 80 % = 181.8, 30 more; the boots: 33 + 30 % =
-        // 42.9, 9 more; neither the flat defense nor the quarter of the dexterity is raised
+        // the cap: 101 + 50 % = 151.5, and 20; the boots 33; the ring 10; the quarter of the
+        // dexterity 10. 30 % of the whole is 67.2
         assert_eq!(
             defense.as_ref().map(shown),
             Some(named(
-                263,
+                291,
                 &[
                     ("items", 171 + 33 + 10),
                     ("Base", 10),
-                    (&skill(IRON_SKIN, 1), 39),
+                    (&skill(IRON_SKIN, 1), 67),
                 ]
             ))
         );
     }
 
     /// Picsou, a Barbarian: Iron Skin at level 6 gives 30 + 5 × 10 = 80 % with the weapon set
-    /// I, and 100 % at level 8 with the set II. His armours have a defense of 7 (+ 60 %), 36
-    /// (+ 135 %) and 10 (+ 28 %): 11, 84 and 12 with their own percent, 16, 113 and 20 with
-    /// 80 % more, 18, 120 and 22 with 100 % more. Not checked in the game.
+    /// I, and 100 % at level 8 with the set II, of his whole defense of 197. The game shows
+    /// 354 with the set I (capture of the user).
     #[test]
     fn iron_skin_raises_the_defense_of_the_reference_barbarian() {
         let picsou = reference(include_bytes!("../../../../testdata/saves/Picsou.d2s"));
@@ -394,8 +421,8 @@ mod tests {
                 ],
             ))
         };
-        assert_eq!(defense(WeaponSet::First), expected(239, 6, 42));
-        assert_eq!(defense(WeaponSet::Second), expected(250, 8, 53));
+        assert_eq!(defense(WeaponSet::First), expected(354, 6, 157));
+        assert_eq!(defense(WeaponSet::Second), expected(394, 8, 197));
     }
 
     /// The advanced lines of `character` that its skills change with `weapon_set`: the text and
@@ -456,5 +483,49 @@ mod tests {
                 ),
             ]
         );
+    }
+
+    #[test]
+    fn increased_stamina_raises_the_stamina_of_the_save_and_of_the_items_but_not_the_vitality() {
+        let ring = ring(&[(STAMINA, 10), (VITALITY, 3)]);
+        let barbarian = Character {
+            max_stamina: 101,
+            ..character(4, INCREASED_STAMINA, 1, vec![ring])
+        };
+        let stamina = with_skills(&barbarian, WeaponSet::First).and_then(|values| values.stamina);
+        // 30 % of 101 + 10 is 33.3; a Barbarian has 1 stamina per point of vitality
+        assert_eq!(
+            stamina.as_ref().map(shown),
+            Some(named(
+                147,
+                &[
+                    ("items", 13),
+                    ("Base", 101),
+                    (&skill(INCREASED_STAMINA, 1), 33),
+                ]
+            ))
+        );
+    }
+
+    /// Picsou, a Barbarian of stamina 468 in his save, whose items give 40 points and 18 of
+    /// vitality: Increased Stamina at level 6 gives 30 + 5 × 15 = 105 % of 508 with the weapon
+    /// set I, and 135 % at level 8 with the set II. The game shows 1059 with the set I
+    /// (capture of the user).
+    #[test]
+    fn increased_stamina_raises_the_stamina_of_the_reference_barbarian() {
+        let picsou = reference(include_bytes!("../../../../testdata/saves/Picsou.d2s"));
+        let stamina = |weapon_set| {
+            let stamina = with_skills(&picsou, weapon_set).and_then(|values| values.stamina);
+            stamina.as_ref().map(shown)
+        };
+        let expected = |value, level, part| {
+            let skill = skill(INCREASED_STAMINA, level);
+            Some(named(
+                value,
+                &[("items", 58), ("Base", 468), (&skill, part)],
+            ))
+        };
+        assert_eq!(stamina(WeaponSet::First), expected(1059, 6, 533));
+        assert_eq!(stamina(WeaponSet::Second), expected(1211, 8, 685));
     }
 }

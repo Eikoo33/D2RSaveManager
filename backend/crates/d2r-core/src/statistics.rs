@@ -419,41 +419,51 @@ struct Rates {
 }
 
 impl Base {
+    /// How the maximum life is computed.
+    fn maximum_life(&self) -> Maximum {
+        Maximum {
+            flat: "maxhp",
+            attribute: "vitality",
+            rate: self.rates.life_per_vitality,
+            percent: MaximumPercent::OfTheBase("item_maxhp_percent"),
+        }
+    }
+
+    /// How the maximum mana is computed.
+    fn maximum_mana(&self) -> Maximum {
+        Maximum {
+            flat: "maxmana",
+            attribute: "energy",
+            rate: self.rates.mana_per_energy,
+            percent: MaximumPercent::OfTheBase("item_maxmana_percent"),
+        }
+    }
+
+    /// How the maximum stamina is computed.
+    fn maximum_stamina(&self) -> Maximum {
+        Maximum {
+            flat: "maxstamina",
+            attribute: "vitality",
+            rate: self.rates.stamina_per_vitality,
+            percent: MaximumPercent::OfTheWhole("skill_passive_staminapercent"),
+        }
+    }
+
     /// The values of the wearer with the bonuses `totals` of its active items.
     fn with(&self, tables: &CodecTables, totals: &StatTotals) -> StatValues {
         let stat = |name: &str| totals.get(tables.stat_id(name).expect("a stat of the game"));
-        let item_energy = stat("energy");
-        let item_vitality = stat("vitality");
-        let rates = self.rates;
         let max_resistances =
             MAX_RESISTANCES.map(|name| (BASE_MAX_RESISTANCE + stat(name)).min(HIGHEST_RESISTANCE));
         StatValues {
             strength: self.strength + stat("strength"),
             dexterity: self.dexterity + stat("dexterity"),
-            vitality: self.vitality.map(|vitality| vitality + item_vitality),
-            energy: self.energy.map(|energy| energy + item_energy),
-            life: maximum(
-                self.life,
-                stat("maxhp"),
-                item_vitality * rates.life_per_vitality,
-                stat("item_maxhp_percent"),
-            ),
-            mana: self.mana.map(|mana| {
-                maximum(
-                    mana,
-                    stat("maxmana"),
-                    item_energy * rates.mana_per_energy,
-                    stat("item_maxmana_percent"),
-                )
-            }),
-            stamina: self.stamina.map(|stamina| {
-                maximum(
-                    stamina,
-                    stat("maxstamina"),
-                    item_vitality * rates.stamina_per_vitality,
-                    0,
-                )
-            }),
+            vitality: self.vitality.map(|vitality| vitality + stat("vitality")),
+            energy: self.energy.map(|energy| energy + stat("energy")),
+            life: self.maximum_life().value(self.life, &stat),
+            mana: self.mana.map(|mana| self.maximum_mana().value(mana, &stat)),
+            stamina: self
+                .stamina
+                .map(|stamina| self.maximum_stamina().value(stamina, &stat)),
             resistances: self
                 .resistances
                 .zip(RESISTANCES)
@@ -503,20 +513,17 @@ impl Base {
             closed(parts(base, &|totals| totals.get(id)), value)
         };
         let bonus = |name: &str, value: i64| simple(0, name, value);
-        // a maximum: the base value, then for each source its flat bonus `flat` and its
-        // `attribute` turned by `rate` quarters, then the percent `percent` of the base value
-        // (rounded down on their own), then the rounding
-        let maximum = |base: i64, flat: &str, attribute: &str, rate: i64, percent: i64, value| {
-            let (flat, attribute) = (id(flat), id(attribute));
-            let part = |totals: &StatTotals| {
-                totals.get(flat) + (totals.get(attribute) * rate).div_euclid(4)
-            };
+        let total = |name: &str| bonuses.total.get(id(name));
+        // a maximum: the base value, then for each source its flat bonus, its attribute turned
+        // into points and its percent of the whole, then the percent of the base value (each
+        // rounded down on its own), then the rounding
+        let maximum = |maximum: Maximum, base: i64, value| {
+            let part =
+                |totals: &StatTotals| maximum.part(base, &total, &|name| totals.get(id(name)));
             let mut lines = parts(base, &part);
-            lines.push((Source::Percent, (base * percent).div_euclid(100)));
+            lines.push((Source::Percent, maximum.percent_of_the_base(base, &total)));
             closed(lines, value)
         };
-        let rates = self.rates;
-        let total = |name: &str| bonuses.total.get(id(name));
         Breakdown {
             strength: simple(self.strength, "strength", value.strength),
             dexterity: simple(self.dexterity, "dexterity", value.dexterity),
@@ -528,34 +535,15 @@ impl Base {
                 .energy
                 .zip(value.energy)
                 .map(|(base, value)| simple(base, "energy", value)),
-            life: maximum(
-                self.life,
-                "maxhp",
-                "vitality",
-                rates.life_per_vitality,
-                total("item_maxhp_percent"),
-                value.life,
-            ),
-            mana: self.mana.zip(value.mana).map(|(base, value)| {
-                maximum(
-                    base,
-                    "maxmana",
-                    "energy",
-                    rates.mana_per_energy,
-                    total("item_maxmana_percent"),
-                    value,
-                )
-            }),
-            stamina: self.stamina.zip(value.stamina).map(|(base, value)| {
-                maximum(
-                    base,
-                    "maxstamina",
-                    "vitality",
-                    rates.stamina_per_vitality,
-                    0,
-                    value,
-                )
-            }),
+            life: maximum(self.maximum_life(), self.life, value.life),
+            mana: self
+                .mana
+                .zip(value.mana)
+                .map(|(base, value)| maximum(self.maximum_mana(), base, value)),
+            stamina: self
+                .stamina
+                .zip(value.stamina)
+                .map(|(base, value)| maximum(self.maximum_stamina(), base, value)),
             resistances: self
                 .resistances
                 .zip(RESISTANCES)
@@ -622,12 +610,61 @@ fn detail(lines: Vec<(Source, i64)>) -> Detail {
         .collect()
 }
 
-/// A maximum life, mana or stamina: the base value `base` raised by the points `flat`, the
-/// quarters `quarters` (of the vitality or the energy of the items) and `percent` % of the
-/// base value alone (`itemstatcost.txt` `op` 11: a percentage of the base stat of the
-/// wearer), rounded down once, as the game keeps the fractions until it shows the value.
-fn maximum(base: i64, flat: i64, quarters: i64, percent: i64) -> i64 {
-    (400 * (base + flat) + 100 * quarters + 4 * base * percent).div_euclid(400)
+/// How a maximum life, mana or stamina is computed: the stats that give it, by their name in
+/// `itemstatcost.txt`.
+struct Maximum {
+    /// The stat that gives points.
+    flat: &'static str,
+    /// The attribute that gives points: the vitality or the energy.
+    attribute: &'static str,
+    /// The points a point of the attribute gives, in quarters.
+    rate: i64,
+    /// The percent.
+    percent: MaximumPercent,
+}
+
+/// The stat of the percent of a maximum, and what it is a percent of: its `op`.
+enum MaximumPercent {
+    /// `op` 11: a percent of the base value of the wearer alone.
+    OfTheBase(&'static str),
+    /// `op` 1: a percent of the base value and of the points of the sources, not of what the
+    /// attribute gives. Verified in the game: Picsou, of stamina 468 in his save, with 40
+    /// points and 18 of vitality from his items, has 1059 with Increased Stamina at 105 %.
+    OfTheWhole(&'static str),
+}
+
+impl Maximum {
+    /// The maximum of base value `base`, with the totals `total` of the stats: its parts are
+    /// summed, then rounded down once, as the game keeps the fractions until it shows the
+    /// value.
+    fn value(&self, base: i64, total: &dyn Fn(&str) -> i64) -> i64 {
+        let flat = base + total(self.flat);
+        let percent = match self.percent {
+            MaximumPercent::OfTheBase(name) => base * total(name),
+            MaximumPercent::OfTheWhole(name) => flat * total(name),
+        };
+        (400 * flat + 100 * total(self.attribute) * self.rate + 4 * percent).div_euclid(400)
+    }
+
+    /// What a source of stats `given` adds to the maximum of base value `base`, with the
+    /// totals `total` of all the sources.
+    fn part(&self, base: i64, total: &dyn Fn(&str) -> i64, given: &dyn Fn(&str) -> i64) -> i64 {
+        let percent = match self.percent {
+            MaximumPercent::OfTheBase(_) => 0,
+            MaximumPercent::OfTheWhole(name) => (base + total(self.flat)) * given(name),
+        };
+        given(self.flat)
+            + (given(self.attribute) * self.rate).div_euclid(4)
+            + percent.div_euclid(100)
+    }
+
+    /// What the percent of the base value `base` gives, with the totals `total` of the stats.
+    fn percent_of_the_base(&self, base: i64, total: &dyn Fn(&str) -> i64) -> i64 {
+        match self.percent {
+            MaximumPercent::OfTheBase(name) => (base * total(name)).div_euclid(100),
+            MaximumPercent::OfTheWhole(_) => 0,
+        }
+    }
 }
 
 /// Stats of the resistances (`itemstatcost.txt`).
