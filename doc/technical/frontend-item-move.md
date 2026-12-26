@@ -366,7 +366,7 @@ The tab is `TransferView` (TASK-26), with two sub-tabs ([`EF-FAV-01`](../functio
 
 #### Windows of the sub-tab
 
-`MoveView` fills the height left under the strip. Each window scrolls its own content. The cards are placed over the windows, outside them. So the page scrolls when a card passes the bottom of the window ([`EF-OBJ-07`](../functional/functional-specification.md#ef-obj-07)).
+`MoveView` fills the height left under the strip. Each window scrolls its own content. The cards lie over the windows, not inside them. So the page scrolls when a card passes the bottom of the window ([`EF-OBJ-07`](../functional/functional-specification.md#ef-obj-07)).
 
 From top to bottom, `MoveView` holds:
 

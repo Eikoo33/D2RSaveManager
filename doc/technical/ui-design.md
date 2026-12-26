@@ -2943,7 +2943,7 @@ The card of an item, wherever the application shows one. It is a column of block
 
 - The bar is a [sub-tab bar](#tabs-and-sub-tabs), with its gold strip and its gem.
 - Its tabs are 36 px high. They share the width of the card.
-- The bar has the frame and the background of a block. It touches the content of the open tab, without a gap. A 1 px black line separates them. The frame has no gold line there: the black edge of the content covers the one of the bar.
+- The bar has the frame and the background of a block. It touches the content of the open tab, without a gap. A 1 px black line separates them. This line is the black edge of the content. It covers the gold line of the bar, so no gold line shows there.
 - On a floating card, the bar and the content have round corners on the outside only.
 - A single tab has no bar. Its block then stands alone, at the usual gap under the one before.
 - The content keeps its title band under the tabs. The band gives the name and the count.
@@ -3063,7 +3063,7 @@ The tabs "Set" and "Copies" of the card of an item.
 - then its owners, or "none" (faint, italic);
 - the member whose card is shown has a 3 px set green mark on its left, and a faint green background.
 
-**`UniquePanel`** shows the copies of a unique. **`RunewordPanel`** shows the copies of a runeword on a base of the same family. Both share one block, `CopiesPanel`: "only copy" when alone (12 px, faint), then the owners. A piece of a set uses this block too when it has two copies or more, with the name in the green of the sets. A single copy of a piece has no block.
+**`UniquePanel`** shows the copies of a unique. **`RunewordPanel`** shows the copies of a runeword on a base of the same family. Both share one block, `CopiesPanel`: "only copy" when alone (12 px, faint), then the owners. A piece of a set uses this block too when it has two copies or more. Its name is then in the green of the sets. A single copy of a piece has no block.
 
 **The owners** are a `CopyList`: one line per copy, 13 px, behind a 2 px `--gold-deep` rule on the left.
 

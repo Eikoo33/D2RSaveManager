@@ -920,8 +920,11 @@ The interface is a web application, served on the user's machine by the backend,
     | Case | What the text gives |
     |---|---|
     | the sockets give the same property | the total, with the socketed items |
-    | a runeword in a superior base | the total, with the bonus of the base. No reference save shows this case. It is still to check ([Value of the item and line of its card](business-rules.md#value-of-the-item-and-line-of-its-card)) |
-    | the life of the runeword Fortitude, which grows with the level | the life at the level of the character. The roll is in eighths of a point of life per level. Example: "+90 to Life" at level 90, for a roll of 8 in the range 8–12 |
+    | a runeword in a superior base | the total, with the bonus of the base |
+    | the life of the runeword Fortitude, which grows with the level | the life at the level of the character |
+
+    - No reference save shows a runeword in a superior base. This case is still to check ([Value of the item and line of its card](business-rules.md#value-of-the-item-and-line-of-its-card)).
+    - The roll of Fortitude is in eighths of a point of life per level. Example: at level 90, a roll of 8 in the range 8–12 gives the text "+90 to Life".
 
   - **Sockets**: when their number is a roll, they have their own line, "Sockets" / "Châsses".
   - **Cases without a bar**:
@@ -3792,19 +3795,19 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 
     The state comes from the global Collection of the game mode. The line gives no state when this Collection is not started or cannot be read.
   - **Number of lines**: 5 at most. When more entries match, a last line says "and 7 more" / "et 7 autres".
-  - **Entry never found, without a copy**: it also has a dimmed row after the results. The row says "Not owned" / "Non possédé". Every such entry has its row, even beyond the 5 lines. The user cannot choose this row. A rune made in the cube can have copies while the Collection never found it. It then has no dimmed row.
+  - **Entry never found, without a copy**: it also has a dimmed row after the results. The row says "Not owned" / "Non possédé". Every such entry has its row, even beyond the 5 lines. The user cannot choose this row. A rune made in the cube can have copies while the Collection never found it. Such a rune has no dimmed row.
   - **Click on a line**: the card of the item opens, like a click on its result. A runeword made on several kinds of base has several results. The click then opens the first one. A line without a result opens nothing.
   - **Keyboard**: the arrows go through the results only.
   - **Quick filter**: "Unique", "Set" and "Runeword" keep the entries of their kind. "Magic and rare" and "Bases" show no line.
   - **Exclusion**: a text that only excludes words shows no line. Such a text would match nearly every entry.
 
-    | Text | Lines |
-    |---|---|
-    | `-magic` | none |
-    | `jah\|-zod`, alternatives of which one is an exclusion | none |
-    | `ring -magic`, a word beside the exclusion | the entries that match |
+    | Text | What it holds | Lines |
+    |---|---|---|
+    | `-magic` | an exclusion alone | none |
+    | `jah\|-zod` | alternatives, one of them an exclusion | none |
+    | `ring -magic` | a word beside the exclusion | the entries that match |
 
-  - **Failure**: when these entries cannot be read, the reason shows in red. The results stay. When the search of the items fails too, only its own reason shows. The search starts again by itself, like a failed search ([EF-OVL-03](#ef-ovl-03)).
+  - **Failure**: when these entries cannot be read, the reason shows in red. The results stay. When the search of the items fails too, only the reason of the search of the items shows. The search starts again by itself, like a failed search ([EF-OVL-03](#ef-ovl-03)).
 
 - <a id="ef-ovl-06"></a>**EF-OVL-06** Recent searches of the overlay. While the field is blank, the search shows the last searches under the title "Recent searches" / "Recherches récentes".
   - **What enters the list**: a search joins the list when the user opens the card of a result or presses Enter in the field. Typing alone keeps nothing.

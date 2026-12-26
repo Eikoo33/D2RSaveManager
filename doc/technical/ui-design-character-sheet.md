@@ -1047,7 +1047,7 @@ The chips of the favourite lists take three lines at most.
 - the count on the right, in the body font: 12 px, muted. For a set, "n of total owned". For the copies of a unique, of a runeword or of a piece of a set, the number of copies;
 - a 1 px `--gold-deep` line under the band.
 
-**Copies** (`CopyList`). Under the band of a unique, of a runeword, or of a piece of a set that has two copies or more. Also under each piece in the tab "Set":
+**Copies** (`CopyList`). The list is under the band of a unique, of a runeword, or of a piece of a set that has two copies or more. It is also under each piece in the tab "Set". Its look:
 
 - one line per copy, 13 px, on the right of a 2 px `--gold-deep` rule;
 - the owner, then the place of the item (muted). The owner is a link to its sheet;

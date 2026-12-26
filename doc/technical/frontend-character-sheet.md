@@ -1567,7 +1567,7 @@ The ✕ closes the card:
 
 Without a chosen item there is no card. The list takes the whole width.
 
-The card is made of these components. The parts have the numbers of the [blocks of the item card](frontend.md#item-card-itemcardcolumn). Part 4 shows one [tab](frontend.md#tabs-of-the-item-card) at a time:
+The card is made of these components. The parts are numbered like the [blocks of the item card](frontend.md#item-card-itemcardcolumn). Part 4 shows one [tab](frontend.md#tabs-of-the-item-card) at a time:
 
 | Part | Component | What it shows |
 |---|---|---|
@@ -1577,7 +1577,7 @@ The card is made of these components. The parts have the numbers of the [blocks 
 | 3 | `CardTabs` | the tab bar: "Copies", "Rolls" and "Set". No bar for a single tab |
 | 4, tab "Copies" | `UniquePanel` | every copy of the unique item, and where they are (characters and stashes, active and archived) |
 | 4, tab "Copies" | `RunewordPanel` | every copy of the runeword whose base is of the same family (weapon, body armour, helm, shield), and where they are |
-| 4, tab "Copies" | `CopiesPanel` | every copy of the piece of a set, when it has two or more, and where they are |
+| 4, tab "Copies" | `CopiesPanel` | every copy of the piece of a set, and where they are. Shown for two copies or more |
 | 4, tab "Rolls" | `RollsPanel` | the rolls of a unique, a set item or a runeword, see [Rolls of an item](frontend.md#rolls-of-an-item-rollslist) |
 | 4, tab "Set" | `SetPanel` | the items of the set of the item, and who owns them (characters and stashes, active and archived) |
 

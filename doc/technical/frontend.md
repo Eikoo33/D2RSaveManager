@@ -667,7 +667,7 @@ The floating cards of the Transfer tab do not show them.
 | `RunewordPanel` | an item with a runeword (`runeword` true) | `api.runeword(name, category)` (`GET /api/runeword`): the copies of the runeword whose base is of the same family | `runeword.copies` ("Family · N copies"), `runeword.copiesOne` ("Family · 1 copy"). The family is `categoryLabel` of the answer | `runeword.only` |
 | `CopiesPanel`, with the `tone` `set` | a piece of a set (`setItemId`) that has two copies or more | none of its own: its copies are the owners of the piece in the answer of `SetPanel` | `unique.copies` | no block: the band of the card tells where the single copy is |
 
-An item is never two of these. So at most one of the three blocks shows. `tCount` chooses the text of the count by the number of copies. `UniquePanel` and `RunewordPanel` load their copies through `useCopiesLoading(key, fetch)` of `copiesLoading.ts`, each giving only its request key and its API call:
+An item matches one row of this table at most. So at most one of the three blocks shows. `tCount` chooses the text of the count by the number of copies. `UniquePanel` and `RunewordPanel` load their copies through `useCopiesLoading(key, fetch)` of `copiesLoading.ts`. Each one gives only its request key and its API call:
 
 | Panel | Request key (`key`) | API call (`fetch`) |
 |---|---|---|
@@ -4689,7 +4689,7 @@ flowchart TD
   | a rune | the row whose item has the code of the entry. A rune has a row like any other item |
 
 - A click on a line opens the card of this row. Without a row, the line has no class `opens` and does nothing.
-- `neverFound` keeps the entries whose `state` is `missing` and whose `copyCount` is 0. Each one has a dimmed row. A rune made in the cube is `missing` but has copies, so it has none. The row is an option with `aria-disabled`. The arrows skip it.
+- `neverFound` keeps the entries whose `state` is `missing` and whose `copyCount` is 0. Each one has a dimmed row. A rune made in the cube can be `missing` and have copies. It then has no dimmed row. The row is an option with `aria-disabled`. The arrows skip it.
 - The lines are a list of their own, outside the `listbox`. The scroller `.results` holds both lists. It goes back to its top when the text changes.
 
 ### Recent searches of the overlay
