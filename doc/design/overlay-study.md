@@ -288,7 +288,7 @@ The backend already knows whether the game runs. The field `gameRunning` of `GET
 | the game closes | the application asks the overlay to stop, even when the player started it from the menu or without the application |
 | the player starts the overlay from the menu of the icon | the overlay starts, unless one already runs |
 | the player stops the overlay from the menu of the icon | the application asks the overlay to stop |
-| the page of the panel asks the overlay to stop (message `quit`) | the overlay stops by itself. The application is not told |
+| the player stops the overlay from its panel (message `quit`), or closes the open panel with Alt + F4 | the overlay stops by itself. Its exit code tells the application that the player asked for it |
 | the backend no longer answers | the overlay stops by itself |
 | the player quits the application from its icon | the application stops the overlay, then quits |
 
@@ -301,11 +301,14 @@ The overlay also stops when one of its windows is asked to close (see [developme
 ```mermaid
 flowchart TB
     Look["Every second: look at the overlay, then at the game"] --> Ended{"Has the overlay started by the application ended without being asked?"}
-    Ended -->|"yes"| Warn["Log its exit code. Do not start it again"]
+    Ended -->|"yes"| Panel{"Does its exit code say that the player stopped it from the panel?"}
+    Panel -->|"yes"| Told["Log it as information. Do not start it again"]
+    Panel -->|"no"| Warn["Log a warning with its exit code. Do not start it again"]
     Ended -->|"no"| Late{"Does it still run 5 s after its stop was asked?"}
     Late -->|"yes"| ForceLate["End its process by force"]
     Late -->|"no"| Change
-    Warn --> Change{"What changed for the game?"}
+    Told --> Change{"What changed for the game?"}
+    Warn --> Change
     ForceLate --> Change
     Change -->|"nothing"| Wait["Wait 1 s"]
     Change -->|"it started"| Setting{"overlayStartWithGame?"}
@@ -359,13 +362,19 @@ flowchart TB
 - **Quit** waits for the end of an overlay started by the application. If the overlay still runs 5 s after its stop was asked, Quit ends it by force. For an overlay started without the application, Quit only waits until the overlay takes the order. It waits 2 s at most.
 - `--quit` and Ctrl+C do not wait. They do not end a frozen overlay by force.
 
-**An end that nobody asked for.** The application watches the process that it started. The process may end without an order, without the end of the game and without Quit. The log then gives its exit code.
+**An end that nobody asked for.** The application watches the process that it started. The process may end without an order, without the end of the game and without Quit. The log then gives a warning with its exit code.
 
-Such an end has one of these causes:
+A stop asked in the panel is not such an end. The overlay then ends with the exit code 10. The log gives a line of information. Two gestures count as a stop asked in the panel:
+
+- the message `quit` of its page;
+- a request to close the open panel. Alt + F4 sends this request. Another program can send it too. The overlay cannot tell the difference.
+
+A hidden panel receives no key. A request to close it comes from another program. The end then counts as one that nobody asked for.
+
+An end that nobody asked for has one of these causes:
 
 - a crash;
-- a stop asked in the panel (message `quit`);
-- a window closed from outside;
+- a window closed from outside, except the open panel;
 - a process ended from outside, for example by the Task Manager;
 - a start that fails: WebView2 is missing, the lock cannot be taken or the windows cannot be created;
 - another overlay that took the lock first;
@@ -536,12 +545,13 @@ The first four windows exist. The goals and the alert are to build. One part of 
 - An open card can take a new item. It then keeps its window.
 - The height that a card needs depends on its item. Some cards need more than 728 (see [Height of the cards](#height-of-the-cards)).
 
-**On a small screen.** The sizes of the screen in the table below are in logical pixels. At a Windows scale of 200 %, a screen of 1920 × 1080 has 960 × 540 logical pixels.
+<a id="on-a-small-screen"></a>**On a small screen.** The sizes of the screen in the table below are in logical pixels. At a Windows scale of 200 %, a screen of 1920 × 1080 has 960 × 540 logical pixels.
 
 | Screen | What `Places` does |
 |---|---|
 | at least 1280 wide | nothing: the card fits beside the panel |
 | 960 to 1280 wide, overlay at the centre | it moves the panel to the left, just enough for the card. The panel stays under the band |
+| 976 to 1280 wide, overlay at the left or at the right | nothing: the card fits beside the panel |
 | 960 to 976 wide, overlay at the left or at the right | it reduces the margin of the panel, just enough for the card |
 | less than 960 wide | it narrows the panel, the gap and the card in the same proportion. The panel has no margin left |
 | less than 788 high | it moves the card up, no higher than the bottom of the band |
@@ -606,12 +616,13 @@ The setting [`overlayPlace`](../technical/configuration.md#overlayplace) puts th
 | Place | Band | Panel | First card |
 |---|---|---|---|
 | `left` | 16 from the left side of the screen | 16 from the left side | 16 to the right of the panel |
-| `centre` | in the middle | in the middle | 16 to the right of the panel |
+| `centre` | in the middle | in the middle, on a screen at least 1280 wide | 16 to the right of the panel |
 | `right` | 16 from the right side of the screen | 16 from the right side | 16 to the left of the panel |
 
 - The button is always in the middle of the band. The panel is always right under the band.
 - The margin at the side of the screen is 16, like the gap between the panel and the card.
 - The place does not change the size of the windows.
+- On a narrower screen, the panel can move to leave room for the card. The table [On a small screen](#on-a-small-screen) gives each case.
 
 **The overlay follows the setting.** It reads the place in the answers that also give the [shortcut](#keyboard-and-mouse). A change therefore takes effect within about 5 s, without a restart.
 
@@ -832,7 +843,9 @@ flowchart TB
 
 - Only the game folds the panel. Alt + Tab to the game folds it too.
 - The player can go to a browser, then to the game. The panel folds once the game is in front.
-- The overlay looks for the process of a window once. This takes about 10 ms. The overlay keeps the answer until it asks about another window. It keeps the answer even when one of its own windows comes to the front. It forgets the answer at the next opening of the panel.
+- The overlay looks for the process of a window. The process tells whether the window is one of the game. This takes about 10 ms.
+- The overlay keeps the answer for one window only, the last one that it asked about. A question about another window replaces this answer. For the first window, the overlay must then look for the process again.
+- The overlay keeps the answer even when one of its own windows comes to the front. It forgets the answer at the next opening of the panel.
 - The last case of the table has two causes. Windows has not given the foreground to the panel yet, or has refused it.
 - At each opening, the overlay forgets what it saw before. The order "open the settings" of the icon counts as an opening.
 - A folded overlay does not look at the foreground.
@@ -920,7 +933,7 @@ The rule of 100 % holds for everything that decides. Only the direct calls to th
 | properties of each window and of its page (`look.rs`) | the tests compare them before any window is created |
 | creation of the windows, their order, opening, card, end (`session.rs`) | behind the trait `System`, with a fake written by hand |
 | calls to `tao`, `wry`, `global-hotkey` and Win32 (`native.rs`, `desktop.rs`, `main.rs` and `take_foreground` of `win32.rs`) | no automatic test covers them. This code decides nothing |
-| shortcut of the settings (`shortcut.rs`, `settings_answer.rs`) | every key and every set of modifiers. A fake system gives or refuses the shortcuts. No test takes a real one |
+| shortcut of the settings (`shortcut.rs`, `settings_answer.rs`) | every key and every set of modifiers that the setting accepts. A fake system gives or refuses the shortcuts. No test takes a real one |
 | loss of the backend, reading of the settings, limit of the cards (`backend.rs`) | a fake backend on a free port, which answers, answers too late or closes the connection |
 | orders of the icon (`channel.rs`, and `overlay_link.rs` of `d2r-server`) | real named pipes, named after a temporary folder |
 | start, stop and end of the overlay (`overlay_control.rs` and `game_follower.rs` of `d2r-server`) | the program is behind the trait `OverlayProgram`, with a fake written by hand. The real start is tried with programs of Windows. No test starts `d2r-overlay.exe` |

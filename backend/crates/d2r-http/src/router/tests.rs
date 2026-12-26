@@ -299,7 +299,7 @@ async fn the_settings_are_served_as_they_are() {
     app.settings.overlay_opacity = 80;
     app.settings.overlay_start_with_game = false;
     app.settings.overlay_place = OverlayPlace::Left;
-    app.settings.overlay_shortcut = OverlayShortcut::parse("Shift+Tab").unwrap();
+    app.settings.overlay_shortcut = OverlayShortcut::parse("Ctrl+Tab").unwrap();
     app.settings_version = 3;
     app.saves_dir_imposed = true;
     let answer = get(&Arc::new(app), "/api/settings").await;
@@ -307,7 +307,7 @@ async fn the_settings_are_served_as_they_are() {
     assert_eq!(answer.content_type.as_deref(), Some("application/json"));
     assert_eq!(
         answer.text(),
-        r#"{"savesDir":"C:/saves","savesDirImposed":true,"language":"en","itemLanguage":"fr","scanIntervalMinutes":5,"muleRegex":"^(Mule|Toto)","liveScanSeconds":2,"showMiscItems":true,"datedCollections":false,"logLevel":"info","gameKind":"rotw","hardcore":false,"gameModeLocked":true,"maxFloatingCards":6,"overlayOpacity":80,"overlayStartWithGame":false,"overlayPlace":"left","overlayShortcut":"Shift+Tab","settingsVersion":3}"#
+        r#"{"savesDir":"C:/saves","savesDirImposed":true,"language":"en","itemLanguage":"fr","scanIntervalMinutes":5,"muleRegex":"^(Mule|Toto)","liveScanSeconds":2,"showMiscItems":true,"datedCollections":false,"logLevel":"info","gameKind":"rotw","hardcore":false,"gameModeLocked":true,"maxFloatingCards":6,"overlayOpacity":80,"overlayStartWithGame":false,"overlayPlace":"left","overlayShortcut":"Ctrl+Tab","settingsVersion":3}"#
     );
 }
 

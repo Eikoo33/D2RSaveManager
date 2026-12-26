@@ -3,6 +3,7 @@
 //! real windows implement in [`crate::native`].
 
 use std::cell::Cell;
+use std::ops::ControlFlow;
 use std::time::{Duration, Instant};
 
 use d2r_app::settings::overlay_place::OverlayPlace;
@@ -12,7 +13,7 @@ use tao::dpi::{LogicalSize, PhysicalPosition};
 use tao::event::WindowEvent;
 use tao::event_loop::ControlFlow as LoopFlow;
 
-use crate::event;
+use crate::event::{self, About};
 use crate::game_window::{self, Area, Chosen, Monitor};
 use crate::look::{self, PageLook, WindowLook};
 use crate::overlay::{CardId, Event, Foreground, Window};
@@ -191,8 +192,15 @@ impl<S: System> Session<S> {
         let event = match happened {
             Happened::Event(event) => Some(event),
             Happened::OfWindow(id, event) => {
-                let on_button = id == self.windows.system.id(&self.windows.button);
-                event::of_window(on_button, &event)
+                let id_of = |window| self.windows.system.id(window);
+                let about = if id == id_of(&self.windows.button) {
+                    About::Button
+                } else if id == id_of(&self.windows.panel.window) {
+                    About::Panel
+                } else {
+                    About::Other
+                };
+                event::of_window(about, &event)
             }
             Happened::Other => None,
         };
@@ -202,8 +210,8 @@ impl<S: System> Session<S> {
             target,
         };
         for event in event.into_iter().chain(seen) {
-            if self.shell.handle(event, &mut windows).is_break() {
-                return LoopFlow::Exit;
+            if let ControlFlow::Break(cause) = self.shell.handle(event, &mut windows) {
+                return LoopFlow::ExitWithCode(cause.exit_code().into());
             }
         }
         self.windows
@@ -1682,11 +1690,30 @@ mod tests {
     fn the_loop_ends_when_the_overlay_stops_or_when_a_window_is_closed() {
         for happened in [
             Happened::Event(Event::Tray(TrayOrder::Stop)),
-            Happened::OfWindow("the panel".to_owned(), WindowEvent::CloseRequested),
+            Happened::OfWindow("the button".to_owned(), WindowEvent::CloseRequested),
         ] {
             let (mut session, gestures) = started("");
             assert_eq!(session.follow(happened, &Some(SCREEN)), ControlFlow::Exit);
             assert_eq!(gestures.taken(), Vec::<String>::new());
+        }
+    }
+
+    #[test]
+    fn the_loop_ends_with_a_code_of_its_own_when_the_player_stops_the_overlay_in_the_panel() {
+        let quit = || Happened::Event(Event::Page(Window::Panel, PageMessage::Quit));
+        let close =
+            |window: &str| Happened::OfWindow(window.to_owned(), WindowEvent::CloseRequested);
+        for (happened, code) in [
+            (quit(), 10),
+            (close("the panel"), 10),
+            (close("the band"), 0),
+            (close("card 0"), 0),
+            (Happened::Event(Event::BackendLost), 0),
+        ] {
+            let (mut session, _) = started("");
+            follow(&mut session, &[Event::ShortcutPressed, open_card("7")]);
+            let flow = session.follow(happened, &Some(SCREEN));
+            assert_eq!(flow, ControlFlow::ExitWithCode(code));
         }
     }
 

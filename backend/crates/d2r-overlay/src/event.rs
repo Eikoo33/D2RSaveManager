@@ -32,15 +32,27 @@ pub(crate) fn of_page(window: Window, message: &str) -> Option<Event> {
         .map(|message| Event::Page(window, message))
 }
 
-/// The event of what `event` says of a window: the left click on the button of the band, or the
-/// request to close a window, which stops the overlay.
-pub(crate) fn of_window(on_button: bool, event: &WindowEvent<'_>) -> Option<Event> {
+/// The window that an event of the system is about.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum About {
+    /// The button of the band.
+    Button,
+    /// The panel.
+    Panel,
+    /// The band or a card.
+    Other,
+}
+
+/// The event of what `event` says of the window `about`: the left click on the button of the
+/// band, or the request to close a window, which stops the overlay.
+pub(crate) fn of_window(about: About, event: &WindowEvent<'_>) -> Option<Event> {
     match event {
         WindowEvent::MouseInput {
             state: ElementState::Pressed,
             button: MouseButton::Left,
             ..
-        } if on_button => Some(Event::Page(Window::Band, PageMessage::Toggle)),
+        } if about == About::Button => Some(Event::Page(Window::Band, PageMessage::Toggle)),
+        WindowEvent::CloseRequested if about == About::Panel => Some(Event::PanelClosed),
         WindowEvent::CloseRequested => Some(Event::Tray(TrayOrder::Stop)),
         _ => None,
     }
@@ -55,7 +67,7 @@ mod tests {
     use tao::event::{ElementState, MouseButton, WindowEvent};
     use tracing::Level;
 
-    use super::{of_page, of_window, on_shortcut};
+    use super::{About, of_page, of_window, on_shortcut};
     use crate::overlay::{CardId, Event, TrayOrder, Window};
     use crate::page_message::PageMessage;
     use crate::win32::samples::mouse;
@@ -106,27 +118,30 @@ mod tests {
     fn a_left_click_on_the_button_is_a_click_on_the_band() {
         let press = mouse(ElementState::Pressed, MouseButton::Left);
         assert_eq!(
-            of_window(true, &press),
+            of_window(About::Button, &press),
             Some(Event::Page(Window::Band, PageMessage::Toggle))
         );
         // the click on another window is for its page
-        assert_eq!(of_window(false, &press), None);
+        for about in [About::Panel, About::Other] {
+            assert_eq!(of_window(about, &press), None);
+        }
         for ignored in [
             mouse(ElementState::Released, MouseButton::Left),
             mouse(ElementState::Pressed, MouseButton::Right),
             WindowEvent::Focused(false),
         ] {
-            assert_eq!(of_window(true, &ignored), None);
+            assert_eq!(of_window(About::Button, &ignored), None);
         }
     }
 
     #[test]
-    fn closing_any_window_stops_the_overlay() {
-        for on_button in [false, true] {
-            assert_eq!(
-                of_window(on_button, &WindowEvent::CloseRequested),
-                Some(Event::Tray(TrayOrder::Stop))
-            );
+    fn closing_any_window_stops_the_overlay_and_that_of_the_panel_is_told_apart() {
+        for (about, event) in [
+            (About::Button, Event::Tray(TrayOrder::Stop)),
+            (About::Panel, Event::PanelClosed),
+            (About::Other, Event::Tray(TrayOrder::Stop)),
+        ] {
+            assert_eq!(of_window(about, &WindowEvent::CloseRequested), Some(event));
         }
     }
 }

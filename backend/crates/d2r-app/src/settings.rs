@@ -2064,7 +2064,7 @@ mod tests {
             overlay_opacity: Some(80),
             overlay_start_with_game: Some(false),
             overlay_place: Some(OverlayPlace::Left),
-            overlay_shortcut: Some(shortcut("Alt+Shift+Tab")),
+            overlay_shortcut: Some(shortcut("Ctrl+Shift+Tab")),
             // the current version: accepted
             settings_version: Some(1),
         };
@@ -2085,7 +2085,7 @@ mod tests {
             overlay_opacity: 80,
             overlay_start_with_game: false,
             overlay_place: OverlayPlace::Left,
-            overlay_shortcut: shortcut("Alt+Shift+Tab"),
+            overlay_shortcut: shortcut("Ctrl+Shift+Tab"),
             // the default message follows the language
             backup: Backup {
                 git_message: ENGLISH_MESSAGE.to_owned(),
@@ -2145,23 +2145,25 @@ mod tests {
 
     #[test]
     fn an_unknown_place_or_shortcut_of_the_overlay_of_the_file_is_ignored_with_a_warning() {
-        let store = FakeSettingsStore::holding(StoredSettings {
-            overlay_place: Some("top".to_owned()),
-            overlay_shortcut: Some("ctrl+space".to_owned()),
-            ..StoredSettings::default()
-        });
-        let (settings, logged) = captured(|| settings(&configured(""), &store));
-        assert_eq!(settings.overlay_place, OverlayPlace::Centre);
-        assert_eq!(settings.overlay_shortcut, shortcut("Ctrl+Space"));
-        let warning = |text: &str| (Level::WARN, text.to_owned());
-        assert_eq!(
-            logged,
-            [
-                warning("Unknown overlay place ignored: top"),
-                warning("Unknown overlay shortcut ignored: ctrl+space"),
-                (Level::INFO, "Saves folder: detected".to_owned())
-            ]
-        );
+        for unknown in ["ctrl+space", "Shift+A", "Alt+Tab"] {
+            let store = FakeSettingsStore::holding(StoredSettings {
+                overlay_place: Some("top".to_owned()),
+                overlay_shortcut: Some(unknown.to_owned()),
+                ..StoredSettings::default()
+            });
+            let (settings, logged) = captured(|| settings(&configured(""), &store));
+            assert_eq!(settings.overlay_place, OverlayPlace::Centre);
+            assert_eq!(settings.overlay_shortcut, shortcut("Ctrl+Space"));
+            let warning = |text: &str| (Level::WARN, text.to_owned());
+            assert_eq!(
+                logged,
+                [
+                    warning("Unknown overlay place ignored: top"),
+                    warning(&format!("Unknown overlay shortcut ignored: {unknown}")),
+                    (Level::INFO, "Saves folder: detected".to_owned())
+                ]
+            );
+        }
     }
 
     #[test]
@@ -2211,7 +2213,14 @@ mod tests {
         }
         assert_eq!(overlay_shortcut_update(""), Ok(None));
         assert_eq!(overlay_shortcut_update(" \t"), Ok(None));
-        for value in ["ctrl+space", "Shift+Ctrl+A", "Space", "Ctrl+Esc"] {
+        for value in [
+            "ctrl+space",
+            "Shift+Ctrl+A",
+            "Space",
+            "Ctrl+Esc",
+            "Shift+A",
+            "Alt+F4",
+        ] {
             assert_eq!(
                 overlay_shortcut_update(value),
                 Err(SettingsError::InvalidOverlayShortcut {

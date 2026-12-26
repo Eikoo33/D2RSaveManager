@@ -263,7 +263,7 @@ Rules of `PUT /settings`:
 - [`overlayShortcut`](configuration.md#overlayshortcut):
   - it accepts only a text in the [fixed form](configuration.md#shortcut-of-the-overlay);
   - a blank value is unchanged;
-  - any other text is refused before any change: 400 [`BAD_REQUEST`](#bad-request), `Invalid overlay shortcut: Space. Write one or more of Ctrl, Alt and Shift, in this order, then one key: a letter, a digit, F1 to F12, Space or Tab. Examples: Ctrl+Space, Ctrl+Alt+F5`;
+  - any other text is refused before any change: 400 [`BAD_REQUEST`](#bad-request), `Invalid overlay shortcut: Space. Write Ctrl, Alt or both, then Shift if needed, in this order, then one key: a letter, a digit, F1 to F12, Space or Tab. Windows keeps Alt+Tab and Alt+F4. Examples: Ctrl+Space, Ctrl+Alt+F5`;
   - a shortcut that another program already uses is accepted. The overlay then keeps [its former shortcut](configuration.md#shortcut-of-the-overlay), if it has one;
   - the check is `d2r-app` `settings::overlay_shortcut_update`;
 - a change of [`overlayOpacity`](configuration.md#overlayopacity), [`overlayStartWithGame`](configuration.md#overlaystartwithgame), [`overlayPlace`](configuration.md#overlayplace) or [`overlayShortcut`](configuration.md#overlayshortcut) does not scan the saves;
@@ -313,11 +313,11 @@ The code: `d2r-app` `settings::check_version`, which compares the number sent wi
   | `overlay` | `d2r-overlay.log`, then its rolled files |
 
   The other parameters apply to both sources in the same way.
-- **Files read.** The current file first, then the rolled ones from the newest while events are missing. The reading stops at the first file that does not exist. A file that cannot be read gives no line.
+- **Files read.** The API reads the current file first. While events are missing, it reads the rolled files, from the newest. The current file can be missing. The rolled files start at `.1.log`. The reading stops at the first missing number. A file that cannot be read gives no line.
 - **Line out of format.** A line that is neither dated nor indented (a file of an earlier version, a cut line) is kept whole as a continuation line of the event before it. Before the first event of a file, it is ignored.
 - **Categories.** `categories` is the sorted list of every category of the logs, `app` included. It is the same whatever the source and the events answered. An unknown `category` answers no event.
 - **No log file.** The answer has no event. It is not an error. The source `overlay` has no log file when the overlay never ran.
-- **File in use.** The overlay may write or rename its file during the read. The read takes no lock. So the overlay never waits.
+- **File in use.** The application or the overlay may write or rename its files during the read. The read takes no lock. So neither of them waits. While the current file is renamed, the answer holds the events of the rolled files.
 - **Refusals**, 400 [`BAD_REQUEST`](#bad-request). The parameters are checked in this order: `lines`, `level`, `source`.
 
   | Request | Message (en) |
@@ -671,7 +671,7 @@ The search looks into these texts:
 | the item | the name, the base, the code of the base, the category, the quality |
 | its lines | the properties, the set bonuses |
 | an ethereal item | the words "ethereal" and "éthéré", whatever the item language |
-| an item with sockets | the words "socketed" and "serti" and the number of sockets, whatever the item language. The word "sockets" always follows the number ("4 sockets", "1 sockets") |
+| an item with sockets | the words "socketed" and "serti" and the number of sockets, whatever the item language. The English word follows the number ("1 socket", "4 sockets") |
 | each socketed item | the same texts as in the rows above |
 | the owner | its name, the location of the item, the class of the character |
 | an archived owner | its archive folder |

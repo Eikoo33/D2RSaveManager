@@ -3,6 +3,7 @@
 use std::collections::BTreeSet;
 
 use d2r_core::describe::described_item::DescribedItem;
+use d2r_core::language::Language;
 use d2r_core::search::{matches, parse_query, words};
 
 use crate::page_size::PageSize;
@@ -167,7 +168,13 @@ fn append_item(text: &mut String, item: &DescribedItem) {
         text.push_str("ethere ethereal\n");
     }
     if item.sockets > 0 {
-        text.push_str(&format!("serti socketed {} sockets\n", item.sockets));
+        // English words, whatever the language of the items
+        let sockets = if Language::En.is_singular(item.sockets as usize) {
+            "socket"
+        } else {
+            "sockets"
+        };
+        text.push_str(&format!("serti socketed {} {sockets}\n", item.sockets));
     }
     for line in item.properties.iter().chain(&item.set_bonuses) {
         text.push_str(line);
@@ -420,6 +427,31 @@ mod tests {
                 vec!["Mules/Lydia#0", "/Eikar#0"]
             ]
         );
+    }
+
+    #[test]
+    fn the_number_of_sockets_is_searched_in_the_singular_for_one() {
+        let items = [
+            held_item("Azula", "", false, 0),
+            held_item("Lydia", "", false, 1),
+            held_item("Eikar", "", false, 2),
+        ];
+        for (q, found) in [
+            ("socket", &["/Lydia#0", "/Eikar#0"][..]),
+            ("socketed", &["/Lydia#0", "/Eikar#0"]),
+            ("serti", &["/Lydia#0", "/Eikar#0"]),
+            ("1 socket", &["/Lydia#0"]),
+            ("\"1 socket\"", &["/Lydia#0"]),
+            ("2 sockets", &["/Eikar#0"]),
+            ("\"2 sockets\"", &["/Eikar#0"]),
+            ("\"1 sockets\"", &[]),
+        ] {
+            let query = ItemQuery {
+                q: Some(q.to_owned()),
+                ..ItemQuery::default()
+            };
+            assert_eq!(kept(&items, &query), found, "{q}");
+        }
     }
 
     #[test]

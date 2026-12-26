@@ -987,15 +987,17 @@ mod tests {
             FakeDataFolder::default().checking(b"log", Err("not read by the import".to_owned()));
         let collections = FakeCollectionStore::default();
         let import = importer(&folder, &collections);
-        let checked = import
-            .check(&zip(&[
-                ("settings.json", "s"),
-                ("logs/d2r-overlay.log", "log"),
-                ("logs/d2r-overlay.1.log", "log"),
-            ]))
-            .expect("an export");
-        let files: Vec<DataFile> = checked.files.into_iter().map(|held| held.file).collect();
-        assert_eq!(files, [DataFile::Settings]);
+        let (current, rolled) = (
+            ("logs/d2r-overlay.log", "log"),
+            ("logs/d2r-overlay.1.log", "log"),
+        );
+        // the export can have missed the current log, while the overlay renamed it
+        for logs in [&[current, rolled][..], &[rolled]] {
+            let entries = [&[("settings.json", "s")], logs].concat();
+            let checked = import.check(&zip(&entries)).expect("an export");
+            let files: Vec<DataFile> = checked.files.into_iter().map(|held| held.file).collect();
+            assert_eq!(files, [DataFile::Settings]);
+        }
     }
 
     #[test]

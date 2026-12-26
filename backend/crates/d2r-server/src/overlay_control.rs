@@ -273,7 +273,7 @@ impl OverlayControl {
         }
     }
 
-    /// Looks at the process started by the application: an end that nobody asked is logged, once.
+    /// Looks at the process started by the application: an end that it did not ask is logged, once.
     /// An overlay that takes too long to end once asked to stop is ended by force.
     pub fn watch(&self) {
         self.closing_at(self.time.now());
@@ -308,13 +308,17 @@ impl OverlayControl {
 }
 
 /// The overlay started by the application, if it still runs. Its end is seen here, and logged when
-/// nobody asked for it.
+/// the application did not ask for it.
 fn alive(launched: &mut Option<Launched>) -> Option<&mut Launched> {
     if let Some(overlay) = launched
         && let Some(status) = overlay.process.ended()
     {
         if overlay.stop_asked.is_none() {
-            tracing::warn!("The overlay stopped without being asked ({status})");
+            if status.code() == Some(overlay_link::STOPPED_FROM_PANEL.into()) {
+                tracing::info!("Overlay stopped: asked by the user from the panel");
+            } else {
+                tracing::warn!("The overlay stopped without being asked ({status})");
+            }
         }
         *launched = None;
     }
@@ -553,6 +557,28 @@ mod tests {
         let ((), logs) = captured(|| overlay.stop(StoppedBy::GameClosed));
         let text = "The overlay stopped without being asked (exit code: 3)";
         assert_eq!(logs, [logged(Level::WARN, text)]);
+    }
+
+    #[test]
+    fn an_end_asked_by_the_user_from_the_panel_is_logged_once_without_a_warning() {
+        let dir = TempDir::new().expect("temporary folder");
+        let program = Arc::new(FakeProgram::default());
+        let overlay = control(&program, "127.0.0.1:18191", dir.path());
+        overlay.start(StartedBy::Game);
+        program.end(overlay_link::STOPPED_FROM_PANEL.into());
+        let ((), logs) = captured(|| {
+            overlay.watch();
+            overlay.watch();
+        });
+        let text = "Overlay stopped: asked by the user from the panel";
+        assert_eq!(logs, [logged(Level::INFO, text)]);
+        assert_eq!(program.started(), 1);
+
+        // the application had asked for the stop: it has already said why
+        overlay.start(StartedBy::Game);
+        order_sent_by(dir.path(), || overlay.stop(StoppedBy::GameClosed));
+        program.end(overlay_link::STOPPED_FROM_PANEL.into());
+        assert_eq!(captured(|| overlay.watch()).1, []);
     }
 
     #[test]

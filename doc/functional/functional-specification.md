@@ -995,7 +995,7 @@ The interface is a web application, served on the user's machine by the backend,
     - the properties and set bonuses;
     - for an ethereal item, the words "ethereal" and "éthéré", whatever the item language;
     - for an item with sockets, the words "socketed" and "serti", whatever the item language;
-    - for an item with sockets, the number of sockets;
+    - for an item with sockets, the number of sockets, then the word "socket" or "sockets", whatever the item language: "1 socket", "4 sockets";
     - the socketed items;
     - the owner, its location, its class and its archive folder.
   - **Matching**: accents and capitals are ignored, and a word finds the words that start with it.
@@ -2604,6 +2604,7 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | the overlay that the application cannot start | warning |
   | an order that the overlay does not take, without an end by force | warning |
   | an overlay ended by force, with the reason: it takes no order, or it does not end in time | warning |
+  | an overlay started by the application, then stopped by the user from its panel | information |
   | an overlay started by the application that ends without being asked, with its exit code | warning |
   | a check of the game for the overlay that fails | warning |
   | the overlay that stops because the application no longer answers | information |
@@ -3438,7 +3439,8 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   - To change the shortcut, the user activates its field, then presses the keys. The shortcut is saved at once.
     - A shortcut needs Ctrl or Alt. Shift can be added. The last key is a letter, a digit, F1 to F12, Space or Tab.
     - Shift without Ctrl or Alt is refused. Such a shortcut would take the capital letters from every program.
-    - Alt + Tab and Alt + F4 are refused, because Windows uses them.
+    - Alt + Tab and Alt + F4 are refused, because Windows uses them. They are also refused with Ctrl or Shift added.
+    - The settings file follows the same rule. The application ignores a refused shortcut in the file. It then uses the default one.
     - When the keys are refused, a red line under the field says what is expected. Nothing is saved. The field still waits for the keys.
     - Escape stops the capture without any change. This Escape does not fold the overlay.
     - The capture also stops when the field loses the keyboard.
@@ -3535,7 +3537,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     - When the backend refuses the search, a new search starts every few seconds.
     - When the backend does not answer, a new search starts once it answers again.
 
-- <a id="ef-ovl-04"></a>**EF-OVL-04** Card of an item in the overlay. The first card opens beside the panel. Several cards can be open at once.
+- <a id="ef-ovl-04"></a>**EF-OVL-04** Card of an item in the overlay. The first card opens beside the search or the settings. Several cards can be open at once.
   - **Head**: the owner and the place of the copy described. A mule has its badge. An archived character shows the name of its folder.
   - **Description**: the item as in the game, in the item language ([EF-OBJ-01](#ef-obj-01)). When an item has several copies, the card describes the first one. The copies of active owners come first.
   - **Copies**: the number of copies, then the list of the copies with their owner and their place. The list marks the copy described. A single copy has no list. A click on a copy does nothing.
@@ -3567,8 +3569,8 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   - **Number of cards**: the limit is that of the floating cards of the application ([EF-PERS-12](#ef-pers-12)). It is 10 by default. Beyond it, the oldest card closes, even pinned. The overlay counts its own cards only.
   - **Place of the next cards**: a card takes the first free place, in this order:
 
-    1. at the right of the panel;
-    2. at the left of the panel. The first card opens there when the overlay is at the right of the screen;
+    1. at the right of the search or the settings;
+    2. at the left of the search or the settings. The first card opens there when the overlay is at the right of the screen;
     3. a little lower than the first card. The head of the card below stays in view.
 
   - **Pin**: a pinned card stays on the screen when the overlay folds. While the overlay is folded:
@@ -3578,7 +3580,8 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   - **Change of screen**: the game can go to another screen. The overlay goes there at its next opening ([EF-OVL-02](#ef-ovl-02)).
     - Every open card goes with it. Only pinned cards are still open at that moment.
     - A card keeps the same place on the new screen, even when the user has moved it. If it would leave this screen, it moves just enough to be whole inside.
-    - A card that is too high or too wide for the new screen becomes smaller.
+    - A card that is too wide for the new screen becomes narrower.
+    - A card that is too high for the new screen becomes shorter. It gets its height back on a higher screen.
   - **Move**: the user drags a card by its head. The card stays inside its screen. It keeps its place until it closes, even on another screen. The overlay does not remember this place afterwards.
   - **Closing**: the ✕ closes its card. Escape folds the whole overlay. The cards that are not pinned close with it.
 
@@ -3589,8 +3592,8 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   | the game starts | the overlay starts, if the setting "Start the overlay with the game" asks for it ([EF-OVL-01](#ef-ovl-01)) |
   | the game closes | the application asks the overlay to stop, whatever the setting and however the overlay was started |
   | the user quits the application from its icon | the application asks the overlay to stop, then stops itself |
-  | a window of the overlay is closed from outside, by Alt + F4 or by Windows | the overlay stops |
-  | the panel of the overlay asks for the stop | the overlay stops, as with the menu of the icon |
+  | the user stops the overlay from its panel, or closes the open panel with Alt + F4 | the overlay stops. It starts again with the next start of the game, if the setting asks for it |
+  | another program or Windows closes a window of the overlay | the overlay stops |
   | the installer updates the application, or the uninstaller removes it | the application stops, then the overlay ([`EF-INS-06`](#ef-ins-06)) |
   | the application stops in another way, for example with Ctrl+C | the overlay stops by itself, about 20 s later |
   | the application is frozen | the overlay stops by itself, about 30 s after the last answer |

@@ -167,12 +167,14 @@ Details of some keys:
 
 | Part | Values |
 |---|---|
-| modifiers, at least one | `Ctrl`, `Alt`, `Shift`, always in this order |
+| modifiers, at least `Ctrl` or `Alt` | `Ctrl`, `Alt`, `Shift`, always in this order |
 | key, exactly one | `Space`, `Tab`, `A` to `Z`, `0` to `9`, `F1` to `F12` |
 
 - Only this exact form is accepted. `ctrl+space` and `Shift+Ctrl+A` are refused. They are not corrected.
 - `Esc` is refused, because this key folds the panel. `Enter` is refused, because this key opens a result of the search.
-- The [settings view of the overlay](frontend.md#capture-of-the-shortcut) accepts fewer shortcuts than this form. It refuses `Shift` without `Ctrl` or `Alt`. It also refuses `Alt` with `Tab` or `F4`. The API and the file accept these shortcuts.
+- `Shift` without `Ctrl` or `Alt` is refused. Such a shortcut would take the capital letters from every program.
+- `Alt` with `Tab` or `F4` is refused, even with `Ctrl` or `Shift`. Windows uses these keys to change or close a window.
+- The [settings view of the overlay](frontend.md#capture-of-the-shortcut), the API and the file follow the same rule.
 - The application does not check whether another program already uses the shortcut. The overlay finds out when it tries to take the shortcut.
 - The overlay reads the setting at its start, then every 5 s. A change needs no restart.
 - When Windows refuses the new shortcut, the overlay keeps the former one. If Windows has granted it no shortcut since its start, the overlay goes on without one. In both cases, it tries again at each reading.
@@ -353,7 +355,7 @@ The setting [`logLevel`](#loglevel) gives the lowest level written. It is applie
 | The pipe of the overlay cannot be opened or stops working. The overlay goes on without the orders of the icon | `WARN` | `Cannot listen to the notification-area icon: <error>` |
 | The page of the panel stops the overlay | `INFO` | `Order of the panel page received: quit` |
 | The overlay takes the shortcut of the settings, at its start or after a change | `INFO` | `The overlay listens to the shortcut <shortcut>` |
-| The overlay goes to another place of the top edge ([`overlayPlace`](#overlayplace)), after a change or at its start | `INFO` | `Overlay place: <left, centre or right>`, in the log of the overlay. The overlay starts at the centre. Nothing is logged when the overlay is already at the place of the settings. The application writes the same text in its own log when the setting changes (below) |
+| The overlay goes to another place of the top edge ([`overlayPlace`](#overlayplace)), after a change or at its start | `INFO` | `Overlay place: <left, centre or right>`, in the log of the overlay (detail under the table) |
 | Windows refuses the shortcut to the overlay. The overlay keeps the former one | `WARN` | `Shortcut <shortcut> refused, the overlay keeps <former shortcut>: <reason>`. The reason is `another program uses it already` or the error of Windows. The overlay remembers only the last refusal. It does not write the line again while the same shortcut stays refused. It writes the line again if the setting held another shortcut in between |
 | Windows refuses the shortcut to the overlay. Windows has granted it none since its start. The overlay goes on without any | `WARN` | `Shortcut <shortcut> refused, the overlay has none: <reason>` |
 | WebView2 is not found at the start of the overlay. The overlay stops | `ERROR` | `WebView2 is missing, the overlay cannot start: <error>` |
@@ -376,7 +378,8 @@ The setting [`logLevel`](#loglevel) gives the lowest level written. It is applie
 | An overlay started without the application takes no order. It goes on | `WARN` | `Cannot stop the overlay (<reason of the stop>): <error>` |
 | The menu of the icon opens the settings of the overlay | `INFO` | `Settings of the overlay asked`, or `Settings of the overlay not opened: it does not run` |
 | The overlay runs but does not take the order that opens its settings | `WARN` | `Cannot open the settings of the overlay: <error>` |
-| The overlay started by the application ends without being asked by the application. A stop asked in the panel counts too, with the code 0. The overlay is not started again | `WARN` | `The overlay stopped without being asked (exit code: <code>)` |
+| The application started the overlay. The user stops it from its panel. The overlay is not started again before the next start of the game | `INFO` | `Overlay stopped: asked by the user from the panel` |
+| The overlay started by the application ends. Neither the application nor the user in the panel asked for it. The overlay is not started again before the next start of the game | `WARN` | `The overlay stopped without being asked (exit code: <code>)` |
 | A look at the game for the overlay fails. The next ones go on | `WARN` | `Check of the game for the overlay failed: <error>` |
 | The start of the application | `INFO` | `Data folder: <folder of settings.json>` (category `server`), the folder of the settings, the histories, the logs and the lock |
 | The saves folder in use, at the start | `INFO` | `Saves folder: <folder>` (category `settings`). The line ends with ` (given at the start)` when `d2r.saves-dir` or `D2R_SAVES_DIR` gives the folder |
@@ -480,6 +483,9 @@ The setting [`logLevel`](#loglevel) gives the lowest level written. It is applie
 | A dated collection in progress ended by a restore ([`EF-COL-11`](../functional/functional-specification.md#ef-col-11)) or an import ([`EF-DON-02`](../functional/functional-specification.md#ef-don-02)). The restore or the import brings a trophy with its start date, so the dated collection in progress was already won | `INFO` | `Dated collection of <mode> in progress ended: a trophy of <from> has its start date; the one in progress set aside in <file>` (or `; nothing set aside`), `<from>` as in the sentence after this table (category `collection`). Logged before the line of the dated collection brought, if any |
 | A request received by the API | `DEBUG` | `<method> <path and query> <status> <duration> ms` |
 
+- The line `Overlay place` exists in two logs:
+  - The overlay writes it when the overlay goes to another place. The overlay starts at the centre. So it writes nothing at its start when the setting is the centre.
+  - The application writes it when the setting changes.
 - A mode is written `<Expansion or Reign of the Warlock>, <softcore or hardcore>`.
 - An owner is the name of a character or of a shared stash, preceded by its archive folder (`Archive/Lydia`).
 - A place is `inventory`, `stash`, `cube`, `tab <n>` of a shared stash, `equipped (<slot>)` or `mercenary (<slot>)`.

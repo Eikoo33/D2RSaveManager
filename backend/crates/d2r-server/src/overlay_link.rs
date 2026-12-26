@@ -20,6 +20,10 @@ const LOCK_FILE: &str = "d2r-overlay.lock";
 /// Start of the names of the pipes of the overlays.
 const PIPE_PREFIX: &str = r"\\.\pipe\d2r-overlay-";
 
+/// The exit code of an overlay that the player stops from its panel. Neither 0 (any other stop
+/// without a failure), nor 1 (a failure, or a process ended by force), nor 101 (a panic).
+pub const STOPPED_FROM_PANEL: u8 = 10;
+
 /// An order of the menu of the notification-area icon to the overlay. The list is closed: the
 /// overlay refuses anything else.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

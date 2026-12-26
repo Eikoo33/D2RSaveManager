@@ -598,7 +598,7 @@ Deleting a list deletes its file. The items stay in their saves.
 
 The overlay is another process. It writes `logs/d2r-overlay.log` with the same rules, except for the level. It always writes from the level `info`. Each process renames its file when it is full. So two processes never write in the same file.
 
-The application also reads the files of the overlay, without a lock. The overlay can write or rename them during the read.
+The application also reads the files of the overlay, without a lock. The overlay can write or rename them during the read. The current file is missing for an instant while its process renames it. The read then goes on with the rolled files, from `.1.log` up to the first missing number. The same rule applies to the files of the application.
 
 | Crate | Module | What it does |
 |---|---|---|
@@ -641,13 +641,14 @@ The data of the data folder can be exported as a zip ([`EF-DON-01`](../functiona
 | `favourites/<mode>/<list name>.json` | each favourite list of each game mode: the `.json` files of the folder of the mode, extension regardless of case |
 | `history/scans.json` | the history of the scans |
 | `history/backups.json` | the history of the backups |
-| `logs/d2r-overlay.log` | the log of the overlay |
+| `logs/d2r-overlay.log` | the current log of the overlay |
 | `logs/d2r-overlay.<number>.log` | each rolled file of that log, from `.1.log` up to the first missing number |
 
 - Each file is in the zip at its path of the data folder, with its bytes as they are on the disk, and only when it exists.
 - The entries are deflated.
 - The stores write each file to a temporary file, then rename it. So a file read by the export is always whole.
 - The overlay can write its log during the export. The zip then holds what the log held when the export read it.
+- The overlay can also rename its logs during the export. The section [Export while the overlay renames its logs](#export-while-the-overlay-renames-its-logs) gives the effect on the zip.
 
 **What is left out:**
 
@@ -668,6 +669,20 @@ The data of the data folder can be exported as a zip ([`EF-DON-01`](../functiona
 Example: `{"format":"d2r-save-manager-data","version":1,"applicationVersion":"1.7.0","exportedAt":1797757507000}`.
 
 **A file that cannot be read** fails the whole export. Nothing is sent. The log gives the path and the reason.
+
+### Export while the overlay renames its logs
+
+When its log is full, the overlay renames its files one after the other. It starts with the oldest one. The full log becomes `.1.log`. The overlay then creates a new log. The export takes no lock, so it can read the files in the middle of these steps.
+
+| What the export finds | What the zip holds |
+|---|---|
+| the current log is missing, because the overlay has just renamed it | the rolled files, from `.1.log` |
+| a rolled file is missing, because the overlay has just renamed it | the current log and the files before the missing number. The older files are not in this zip |
+| the overlay renames its files between two reads | the same events twice. The export reads a file, then reads it again under its next number |
+
+- The export reads the files from the most recent to the oldest. So a file renamed between two reads is read twice. It is not left out.
+- These cases are rare and last an instant. A new export holds every file.
+- The import accepts such a zip. It leaves out the logs of the overlay.
 
 ## Import of the data
 

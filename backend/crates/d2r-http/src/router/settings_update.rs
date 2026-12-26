@@ -284,9 +284,9 @@ mod tests {
             (
                 "overlayShortcut",
                 "ctrl+space",
-                "Invalid overlay shortcut: ctrl+space. Write one or more of Ctrl, Alt and Shift, \
-                 in this order, then one key: a letter, a digit, F1 to F12, Space or Tab. \
-                 Examples: Ctrl+Space, Ctrl+Alt+F5",
+                "Invalid overlay shortcut: ctrl+space. Write Ctrl, Alt or both, then Shift \
+                 if needed, in this order, then one key: a letter, a digit, F1 to F12, Space or \
+                 Tab. Windows keeps Alt+Tab and Alt+F4. Examples: Ctrl+Space, Ctrl+Alt+F5",
             ),
         ] {
             let app = Arc::new(FakeApp::new());
