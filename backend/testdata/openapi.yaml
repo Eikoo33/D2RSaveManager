@@ -1436,7 +1436,7 @@ paths:
       description: |
         Built from the catalogue of the kind of game of the mode shown, the items of the last scan and the global
         collection of the mode. The name is read in the language of the items. Every match is given, without a page: the
-        entries named exactly `q` first, then the order of the catalogue. Records nothing; served while the game runs.
+        entries whose whole name is `q` first (accents and capitals ignored), then the order of the catalogue. Records nothing; served while the game runs.
       parameters:
         - name: q
           in: query
@@ -3686,7 +3686,7 @@ components:
       description: an entry of the catalogue whose name matches a search, owned or not
       type: object
       additionalProperties: false
-      required: [key, kind, name, baseName, code, category, uniqueId, setItemId, runes, state, copyCount]
+      required: [key, kind, name, baseName, code, category, uniqueId, setItemId, runes, state, copyCount, socketedCount]
       properties:
         key: { type: string, pattern: '^(unique|set|rune|runeword):.+$' }
         kind: { type: string, enum: [unique, setItem, rune, runeword] }
@@ -3705,7 +3705,8 @@ components:
           description: 'state in the global collection of the game mode shown, as `state` of `CollectionEntry`; null when that collection is not started or unreadable'
           type: [string, 'null']
           enum: [missing, owned, notOwned, null]
-        copyCount: { type: integer, format: int32, minimum: 0, description: 'copies the last scan lists, those in a socket left out; a stack of runes counts its quantity' }
+        copyCount: { type: integer, format: int64, minimum: 0, description: 'copies the last scan holds, those in a socket included; a stack of runes counts its quantity' }
+        socketedCount: { type: integer, format: int64, minimum: 0, description: 'number of these copies in a socket of another item, part of copyCount' }
     EntryFind:
       type: object
       additionalProperties: false

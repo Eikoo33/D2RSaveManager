@@ -22,7 +22,8 @@
         "setItemId": null,
         "runes": [],
         "state": "owned",
-        "copyCount": 5
+        "copyCount": 5,
+        "socketedCount": 0
       },
       {
         "key": "unique:418",
@@ -35,7 +36,8 @@
         "setItemId": null,
         "runes": [],
         "state": "notOwned",
-        "copyCount": 0
+        "copyCount": 0,
+        "socketedCount": 0
       }
     ]
   }
