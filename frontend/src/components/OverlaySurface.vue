@@ -56,6 +56,22 @@ const emit = defineEmits<{ press: [e: PointerEvent] }>()
 .overlay-head.grip {
   padding-left: 20px;
 }
+/* the game shows through this head: light dots with a dark rim, bigger than on the cards of the application */
+.overlay-head.grip::before {
+  left: 4px;
+  width: 12px;
+  height: 18px;
+  background: radial-gradient(circle, var(--gold-pale) 1.2px, var(--black) 1.7px 2.3px, transparent 2.8px) 0 0 /
+    6px 6px;
+}
+/* the pin and the ✕, for the same reason; a pinned pin and a button under the pointer keep their own colour */
+.overlay-head.grip :deep(.tools button) {
+  filter: drop-shadow(1px 0 0 var(--black)) drop-shadow(-1px 0 0 var(--black)) drop-shadow(0 1px 0 var(--black))
+    drop-shadow(0 -1px 0 var(--black));
+}
+.overlay-head.grip :deep(.tools button:not(:hover, [aria-pressed='true'])) {
+  color: var(--gold-pale);
+}
 /* no plate on hover: it would be an opaque surface over the game */
 .overlay-head :deep(button.ghost:hover:not(:disabled)) {
   border-color: transparent;

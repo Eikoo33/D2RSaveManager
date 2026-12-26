@@ -1,6 +1,5 @@
 import { receiveMessage } from './overlayFakeShell'
 import { shortcutState, type ShortcutState } from './overlayShortcut'
-import type { OverlayView } from './overlayViews'
 
 /**
  * Bridge between a page of the overlay and its window (the native shell, `d2r-overlay.exe`). It is the only module that
@@ -33,19 +32,14 @@ export type PageMessage =
   /** height of the surface shown, in logical pixels: the window takes it (overlayHeight.ts) */
   | { type: 'contentHeight'; height: number }
 
-/** what the window asks its page */
-export type ShellOrder =
-  | { type: 'showSearch' }
-  | { type: 'showSettings' }
-  | { type: 'showCard'; itemId: string }
-  /** the shortcut that works: sent at each change, and in answer to `askShortcut` */
-  | ({ type: 'shortcut' } & ShortcutState)
+/** what the window tells its page: the shortcut that works, at each change and in answer to `askShortcut` */
+export type ShellOrder = { type: 'shortcut' } & ShortcutState
 
 declare global {
   interface Window {
     /** given by `wry` to the pages of its windows, missing in an ordinary browser */
     ipc?: { postMessage(message: string): void }
-    /** entry point of the shell, which runs `window.overlayShell.receive({ "type": "showSettings" })` in the page */
+    /** entry point of the shell, which runs `window.overlayShell.receive({ "type": "shortcut", … })` in the page */
     overlayShell?: { receive(order: ShellOrder): void }
   }
 }
@@ -59,28 +53,11 @@ export function sendToShell(message: PageMessage, sender?: string) {
   else receiveMessage(message, sender)
 }
 
-/** view that an order asks for, undefined when the order is not in the list */
-function orderedView(order: ShellOrder): OverlayView | undefined {
-  switch (order.type) {
-    case 'showSearch':
-      return { name: 'panel' }
-    case 'showSettings':
-      return { name: 'settings' }
-    case 'showCard':
-      return { name: 'card', itemId: order.itemId, pinned: false }
-  }
-}
-
-/**
- * opens the entry point of the shell: an order gives `show` its view, or tells the shortcut that works. Returns the
- * function that closes it
- */
-export function followShell(show: (view: OverlayView) => void): () => void {
+/** opens the entry point of the shell, which tells the shortcut that works. Returns the function that closes it */
+export function followShell(): () => void {
   window.overlayShell = {
     receive(order) {
       if (order.type === 'shortcut') shortcutState.value = order
-      const view = orderedView(order)
-      if (view) show(view)
     },
   }
   return () => delete window.overlayShell

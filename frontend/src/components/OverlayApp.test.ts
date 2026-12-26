@@ -4,7 +4,7 @@ import { api, ApiError, type BackupOverview, type BufferedItem, type ItemPage, t
 import { config } from '../config'
 import { showView } from '../overlayFakeShell'
 import { overlaySearch } from '../overlaySearch'
-import { sendToShell, type ShellOrder } from '../overlayShell'
+import { sendToShell } from '../overlayShell'
 import { store } from '../store'
 import OverlayApp from './OverlayApp.vue'
 
@@ -52,10 +52,6 @@ const press = async (key: string) => {
   window.dispatchEvent(new KeyboardEvent('keydown', { key }))
   await flushPromises()
 }
-const order = async (o: ShellOrder) => {
-  window.overlayShell!.receive(o)
-  await flushPromises()
-}
 
 beforeEach(() => {
   store.status = null
@@ -87,12 +83,10 @@ describe('page of a window of the overlay', () => {
     expect(surfaces(await open(hash))).toEqual(shown)
   })
 
-  it('shows the item of its address, then the one that the window orders', async () => {
+  it('shows the item of its address', async () => {
     nativeShell()
     const w = await open('#/card/char%3AEikar')
     expect(w.get('.overlay-surface').attributes('data-item')).toBe('char:Eikar')
-    await order({ type: 'showCard', itemId: 'stash:1' })
-    expect(w.get('.overlay-surface').attributes('data-item')).toBe('stash:1')
   })
 
   it('follows the pin of its address without reading the item again', async () => {
@@ -117,16 +111,12 @@ describe('page of a window of the overlay', () => {
     expect(vi.mocked(api.items).mock.calls).toEqual([[{ key: 'unique:248' }], [{ key: 'unique:7' }]])
   })
 
-  it('follows its address and the orders of the window', async () => {
+  it('follows its address', async () => {
     nativeShell()
     const w = await open('#/panel')
     location.hash = '#/settings'
     // the browser tells the change of the address later
     await vi.waitFor(() => expect(surfaces(w)).toEqual(['Settings']))
-    await order({ type: 'showSearch' })
-    expect(surfaces(w)).toEqual(['Search'])
-    await order({ type: 'showSettings' })
-    expect(surfaces(w)).toEqual(['Settings'])
   })
 
   it.each([
@@ -150,9 +140,9 @@ describe('page of a window of the overlay', () => {
   })
 
   it.each([
-    ['#/band', 'Open or fold the overlay', 'up', 'M6 15l6-6 6 6'],
-    ['#/panel', 'Fold (Esc)', 'down', 'M6 9l6 6 6-6'],
-    ['#/settings', 'Fold (Esc)', 'down', 'M6 9l6 6 6-6'],
+    ['#/band', 'Open or fold the overlay', 'down', 'M6 9l6 6 6-6'],
+    ['#/panel', 'Fold (Esc)', 'up', 'M6 15l6-6 6 6'],
+    ['#/settings', 'Fold (Esc)', 'up', 'M6 15l6-6 6 6'],
   ])('at %s, the arrow of the button "%s" points %s', async (hash, label, _, arrow) => {
     nativeShell()
     expect(button(await open(hash), label).get('path').attributes('d')).toBe(arrow)
@@ -225,7 +215,8 @@ describe('page in an ordinary browser', () => {
     expect(w.get('.card .overlay-surface').attributes('data-item')).toBe('a')
     await button(w, 'Close').trigger('click')
     expect(surfaces(w)).toEqual(['band', 'Search'])
-    await order({ type: 'showCard', itemId: 'b' })
+    sendToShell({ type: 'openCard', itemId: 'b' })
+    await flushPromises()
     expect(surfaces(w)).toEqual(['band', 'Search', 'Item card'])
     await press('Escape')
     expect(surfaces(w)).toEqual(['band'])
@@ -290,13 +281,6 @@ describe('page in an ordinary browser', () => {
     expect(surfaces(w)).toEqual([])
     location.hash = '#/panel'
     await vi.waitFor(() => expect(surfaces(w)).toEqual(['band', 'Search']))
-  })
-
-  it('obeys the same orders as in a window, even one that repeats its address', async () => {
-    const w = await open('#/settings')
-    await button(w, 'Search').trigger('click')
-    await order({ type: 'showSettings' })
-    expect(surfaces(w)).toEqual(['band', 'Settings'])
   })
 })
 

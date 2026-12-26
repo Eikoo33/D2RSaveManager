@@ -283,8 +283,11 @@ describe('place of the overlay', () => {
 
 describe('shortcut of the overlay', () => {
   const HINT = 'Ctrl or Alt, then a key.'
-  const EXPECTED =
-    'Press Ctrl or Alt with a letter, a digit, F1 to F12, Space or Tab. Windows keeps Alt + Tab and Alt + F4.'
+  /** a text whose names of shortcuts are never cut by a line break: their spaces are no-break spaces */
+  const unbroken = (text: string) => text.replaceAll(' + ', '\u00a0+\u00a0')
+  const EXPECTED = unbroken(
+    'Press Ctrl or Alt with a letter, a digit, F1 to F12, Space or Tab. Windows keeps Alt + Tab and Alt + F4.',
+  )
   const ctrl = { ctrlKey: true }
   const field = (w: VueWrapper) => w.get<HTMLButtonElement>('.shortcut button')
   const reset = (w: VueWrapper) => w.get<HTMLButtonElement>('.shortcut button + button')
@@ -315,9 +318,9 @@ describe('shortcut of the overlay', () => {
   ] as const)('is shown with the keys it needs (%s)', async (language, title, text, hint, back) => {
     const w = await open({ language, overlayShortcut: 'Ctrl+Shift+Space' })
     const names = field(w).attributes('aria-labelledby')!.split(' ')
-    expect(names.map((id) => w.get(`#${id}`).text())).toEqual([title, text])
+    expect(names.map((id) => w.get(`#${id}`).text())).toEqual([title, unbroken(text)])
     expect(under(w).text()).toBe(hint)
-    expect(reset(w).text()).toBe(back)
+    expect(reset(w).text()).toBe(unbroken(back))
   })
 
   it('is captured from the keys pressed, the modifier first, then saved', async () => {
@@ -329,7 +332,7 @@ describe('shortcut of the overlay', () => {
     expect(await press(w, 'KeyD', ctrl)).toBe(true)
     await release(w, 'ControlLeft')
     expect(vi.mocked(api.saveSettings).mock.calls).toEqual([[{ overlayShortcut: 'Ctrl+D', settingsVersion: 1 }]])
-    expect(field(w).text()).toBe('Ctrl + D')
+    expect(field(w).text()).toBe(unbroken('Ctrl + D'))
     expect(under(w).text()).toBe(HINT)
   })
 
@@ -368,7 +371,7 @@ describe('shortcut of the overlay', () => {
   it('stays as it is after Escape, which folds the overlay only once the capture is over', async () => {
     const w = await startCapture()
     await press(w, 'Escape')
-    expect(field(w).text()).toBe('Ctrl + Space')
+    expect(field(w).text()).toBe(unbroken('Ctrl + Space'))
     expect(savedShortcuts()).toEqual([])
     await press(w, 'Escape')
     expect(w.find('.shortcut').exists()).toBe(false)
@@ -379,7 +382,7 @@ describe('shortcut of the overlay', () => {
     await press(w, 'KeyA')
     field(w).element.blur()
     await flushPromises()
-    expect(field(w).text()).toBe('Ctrl + Space')
+    expect(field(w).text()).toBe(unbroken('Ctrl + Space'))
     expect(under(w).text()).toBe(HINT)
   })
 
@@ -398,7 +401,18 @@ describe('shortcut of the overlay', () => {
     await reset(w).trigger('click')
     await flushPromises()
     expect(savedShortcuts()).toEqual(['Ctrl+Space'])
-    expect(field(w).text()).toBe('Ctrl + Space')
+    expect(field(w).text()).toBe(unbroken('Ctrl + Space'))
+  })
+
+  it('has the button of the default one only while another one is saved', async () => {
+    const w = await open()
+    expect(w.findAll('.shortcut button')).toHaveLength(1)
+    await field(w).trigger('click')
+    await press(w, 'KeyD', ctrl)
+    expect(reset(w).text()).toBe(unbroken('Back to Ctrl + Space'))
+    await reset(w).trigger('click')
+    await flushPromises()
+    expect(w.findAll('.shortcut button')).toHaveLength(1)
   })
 
   it('shows under the field the message of the backend that refuses it, until the next capture', async () => {
@@ -408,7 +422,7 @@ describe('shortcut of the overlay', () => {
     expect(under(w).text()).toBe('Refused by the backend')
     expect(under(w).classes()).toContain('error-text')
     expect(w.findAll('.error-text')).toHaveLength(1)
-    expect(field(w).text()).toBe('Ctrl + Space')
+    expect(field(w).text()).toBe(unbroken('Ctrl + Space'))
     await field(w).trigger('click')
     expect(under(w).text()).toBe(HINT)
     await press(w, 'Escape')
@@ -462,30 +476,28 @@ describe('shortcut of the overlay', () => {
       [
         'en',
         'Ctrl+Space',
-        'Windows refused Ctrl + Shift + D: another program uses it. Ctrl + Space still opens the overlay.',
+        'Windows refused Ctrl + Shift + D. Ctrl + Space still opens the overlay.',
       ],
       [
         'en',
         null,
-        'Windows refused Ctrl + Shift + D: another program uses it. ' +
-          'The overlay has no shortcut: click its band to open it.',
+        'Windows refused Ctrl + Shift + D. The overlay has no shortcut: click its band to open it.',
       ],
       [
         'fr',
         'Ctrl+Space',
-        "Windows a refusé Ctrl + Maj + D : un autre programme l'utilise. Ctrl + Espace ouvre toujours l'overlay.",
+        "Windows a refusé Ctrl + Maj + D. Ctrl + Espace ouvre toujours l'overlay.",
       ],
       [
         'fr',
         null,
-        "Windows a refusé Ctrl + Maj + D : un autre programme l'utilise. " +
-          "L'overlay n'a pas de raccourci : cliquez sur son bandeau pour l'ouvrir.",
+        "Windows a refusé Ctrl + Maj + D. L'overlay n'a pas de raccourci : cliquez sur son bandeau pour l'ouvrir.",
       ],
     ] as const)('is told when Windows refused the saved one: %s, %s', async (language, listened, text) => {
       nativeShell()
       const w = await open({ language, overlayShortcut: 'Ctrl+Shift+D' })
       await tell(listened, 'Ctrl+Shift+D')
-      expect(told(w)).toEqual([text, true])
+      expect(told(w)).toEqual([unbroken(text), true])
       expect(w.get('.works').attributes('role')).toBe('alert')
     })
 
@@ -496,7 +508,7 @@ describe('shortcut of the overlay', () => {
       await field(w).trigger('click')
       await press(w, 'KeyD', ctrl)
       expect(told(w)).toEqual([
-        'The overlay takes this change within about 5 s. Until then, Ctrl + Space opens it.',
+        unbroken('The overlay takes this change within about 5 s. Until then, Ctrl + Space opens it.'),
         false,
       ])
       expect(w.get('.works').attributes('role')).toBe('status')
@@ -517,7 +529,7 @@ describe('shortcut of the overlay', () => {
       const w = await startCapture()
       expect(shortcutState.value).toEqual({ listened: 'Ctrl+Space', refused: null })
       await press(w, 'KeyD', ctrl)
-      expect(field(w).text()).toBe('Ctrl + D')
+      expect(field(w).text()).toBe(unbroken('Ctrl + D'))
       expect(told(w)).toBeUndefined()
     })
   })

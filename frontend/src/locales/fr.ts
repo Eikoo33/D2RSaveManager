@@ -1139,12 +1139,12 @@ const messages: Record<Key, string> = {
   'overlay.command.scan': 'Relire les sauvegardes maintenant',
   'overlay.command.settings': "Ouvrir les réglages de l'overlay",
   'overlay.command.close': 'Fermer les cartes qui ne sont pas épinglées',
-  'overlay.command.quit': "Arrêter l'overlay jusqu'au prochain lancement du jeu",
+  'overlay.command.quit': "Arrêter l'overlay",
   'overlay.command.buffer': 'Lister les objets mis dans le tampon',
   'overlay.command.fav': 'Ouvrir vos listes de favoris',
   'overlay.command.rw': 'Lister les mots runiques faisables avec vos runes',
   'overlay.command.grail': 'Voir ce qui manque encore à la Collection',
-  'overlay.command.set': "Voir les pièces possédées et manquantes d'un ensemble",
+  'overlay.command.sets': "Voir les pièces possédées et manquantes d'un ensemble",
   'overlay.command.last': 'Voir les dernières trouvailles vues par les scans',
   'overlay.scanning': 'Scan en cours…',
   'overlay.scanned': 'Scan terminé à {time}.',
@@ -1161,13 +1161,11 @@ const messages: Record<Key, string> = {
   'overlay.shortcutCapture': 'Pressez les touches (Échap annule)',
   'overlay.shortcutExpected':
     'Appuyez sur Ctrl ou Alt avec une lettre, un chiffre, F1 à F12, Espace ou Tab. ' +
-    'Windows garde Alt + Tab et Alt + F4.',
+    'Windows garde Alt\u00a0+\u00a0Tab et Alt\u00a0+\u00a0F4.',
   'overlay.shortcutDefault': 'Revenir à {shortcut}',
-  'overlay.shortcutRefused':
-    "Windows a refusé {shortcut} : un autre programme l'utilise. {listened} ouvre toujours l'overlay.",
+  'overlay.shortcutRefused': "Windows a refusé {shortcut}. {listened} ouvre toujours l'overlay.",
   'overlay.shortcutRefusedNone':
-    "Windows a refusé {shortcut} : un autre programme l'utilise. " +
-    "L'overlay n'a pas de raccourci : cliquez sur son bandeau pour l'ouvrir.",
+    "Windows a refusé {shortcut}. L'overlay n'a pas de raccourci : cliquez sur son bandeau pour l'ouvrir.",
   'overlay.shortcutWaiting': "L'overlay prend ce changement en 5 s environ. D'ici là, {listened} l'ouvre.",
   'overlay.shortcutWaitingNone': "L'overlay prend ce changement en 5 s environ.",
   'overlay.key.shift': 'Maj',
