@@ -1119,6 +1119,7 @@ Rules: [Attack rating of the mercenary](../functional/business-rules.md#attack-r
 | `AdvancedLine` | a line: `stat_id`, `stat` (the name in `itemstatcost.txt`), `layer` (the parameter), `value`, `text`, `numbered`, `detail` |
 | `CodecTables::advanced_stats` | the statistics with an `advdisplay`, in the order of the rows |
 | `StatTotals::layers` | the sums of a statistic, one per parameter |
+| `ItemDescriber::shown_sign` | the factor 1 or -1 that gives a value the sign shown by the text. The total chooses it, for the line and for all its parts |
 | `ItemDescriber::summed_stat_text` | the text of a sum. None for a statistic by time or without text. Such a statistic gives no line |
 | `d2r-app` `AdvancedStatLine::new` | a line of the API, its sources named. Served as `CharacterStats.advanced` (one list per weapon set) and `MercenaryStats.advanced` |
 | `statistics::closed` | adds the rounding part (`Source::Rounding`) and leaves out the parts at 0 |
@@ -1127,6 +1128,10 @@ Rules: [Attack rating of the mercenary](../functional/business-rules.md#attack-r
 - The lines are built from the sources of `DetailedTotals`. `detailed_totals` of `placement::attributes` computes the total from the list of these sources. One more source is one more entry of that list.
 - `value` and the parts are in the unit of the text. For `item_howl` (monsters that flee), the save counts in 128ths and the text shows a percentage.
 - `shown_value` of `describe/stat.rs` converts such a value, by the `descfunc` of the statistic (5 and 10). The text and the lines both use it.
+- `shown_sign` of `describe/stat.rs` gives the sign of the lines. The text does not use it: it already has its sign. It is -1 in two cases:
+  - the string of the game contains `-%d`, a minus written before the number. These are the statistics `item_fractionaltargetac` (defense of the target), `passive_fire_pierce`, `passive_ltng_pierce`, `passive_cold_pierce`, `passive_pois_pierce`, `passive_mag_pierce` and `passive_dmg_pierce` (resistances of the enemy);
+  - the `descfunc` is 29 and the sum is negative. The text then drops the minus. This is `damageresist`: a sum of -10 gives "Physical Damage Received Increased by 10%" and the value 10.
+- The test `the_value_and_the_sources_of_every_line_have_the_sign_and_the_number_of_its_text` compares each line that shows a number with its text. It covers every advanced statistic, both kinds of game and both languages.
 
 ### Resistances
 

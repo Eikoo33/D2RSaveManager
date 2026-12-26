@@ -127,7 +127,7 @@ pub enum SourceKind {
     /// The damage the strength gives with the weapon.
     Strength,
     /// The damage the dexterity gives with the weapon, or what the dexterity of the items
-    /// adds to the defense of a mercenary.
+    /// adds to the defense or to the attack rating of the character or of its mercenary.
     Dexterity,
     /// The difference the rounding makes.
     Rounding,

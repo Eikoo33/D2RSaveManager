@@ -6234,7 +6234,7 @@
               "stat": "passive_dmg_pierce",
               "layer": 0,
               "text": "-18% to Enemy Physical Damage Resistance",
-              "value": 18,
+              "value": -18,
               "numbered": true,
               "sources": [
                 {
@@ -6242,14 +6242,14 @@
                   "name": "Harlequin Crest",
                   "itemId": "8ad894b5",
                   "pieces": null,
-                  "value": 9
+                  "value": -9
                 },
                 {
                   "kind": "item",
                   "name": "Renewed Bone Break",
                   "itemId": "1a402153",
                   "pieces": null,
-                  "value": 9
+                  "value": -9
                 }
               ]
             }
@@ -6785,7 +6785,7 @@
               "stat": "passive_dmg_pierce",
               "layer": 0,
               "text": "-18% to Enemy Physical Damage Resistance",
-              "value": 18,
+              "value": -18,
               "numbered": true,
               "sources": [
                 {
@@ -6793,14 +6793,14 @@
                   "name": "Harlequin Crest",
                   "itemId": "8ad894b5",
                   "pieces": null,
-                  "value": 9
+                  "value": -9
                 },
                 {
                   "kind": "item",
                   "name": "Renewed Bone Break",
                   "itemId": "1a402153",
                   "pieces": null,
-                  "value": 9
+                  "value": -9
                 }
               ]
             }

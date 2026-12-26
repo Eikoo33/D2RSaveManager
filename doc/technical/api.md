@@ -530,7 +530,7 @@ A line is an `AdvancedStatLine { stat, layer, text, value, numbered, sources }`:
 | `stat` | the name of the statistic in `itemstatcost.txt`, the same in every language |
 | `layer` | the parameter of the statistic, such as the skill of an aura. 0 without one |
 | `text` | the text of the game with the sum, in the item language |
-| `value` | the sum, in the unit of the text |
+| `value` | the sum, in the unit of the text and with the sign it shows: -18 for "-18% to Enemy Physical Damage Resistance" |
 | `numbered` | false when the text shows no number, such as "Cannot Be Frozen". The values of the line are then not to be shown |
 | `sources` | the `SourceLine`s adding up to `value`: items and set bonuses, then rounding |
 

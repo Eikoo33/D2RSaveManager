@@ -87,6 +87,7 @@ What it is:
   - the codec tables `backend/crates/d2r-save/donnees/codec/105/` (data);
   - for a new `descfunc`: an arm in `d2r-core` `describe/stat.rs` (the text of one stat);
   - for a `descfunc` whose text does not show the saved number: `shown_value` of `describe/stat.rs`, which the advanced statistics use too. Today it converts the functions 5 and 10, percentages saved in 128ths;
+  - for a `descfunc` whose text shows the opposite sign of the saved number: `shown_sign` of `describe/stat.rs`, for the advanced statistics. A string that writes the minus itself (`-%d`) needs nothing;
   - for a stat saved with followers: `d2r-save` `item.rs` `paired_stats` (the stats saved right after another one, without identifier), and `d2r-core` `describe/stats.rs` to pair them on one line;
   - a new real quest item: in `REAL_QUEST_ITEMS` (the quest items hidden like misc items).
 - **Front / back interface**: no DTO change.
