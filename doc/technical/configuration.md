@@ -330,6 +330,8 @@ The setting [`logLevel`](#loglevel) gives the lowest level written. It is applie
 | Event | Level | Line |
 |---|---|---|
 | The start of the overlay, once its windows are created | `INFO` | `Overlay started on <address of the backend>` (category `overlay`, like every line of the overlay) |
+| The screen of the overlay at its start | `INFO` | `Overlay on the screen of the game: <width> x <height> at <left>, <top>`. Without a window of the game: `Overlay on the main screen, no window of the game found: <width> x <height> at 0, 0`. The figures are in physical pixels, from the corner of the main screen |
+| The overlay goes to another screen when its panel opens | `INFO` | `Overlay moved to the screen of the game: …` or `Overlay moved to the main screen, no window of the game found: …`, with the same figures. Nothing is logged when the screen does not change |
 | The stop of the overlay | `INFO` | `Overlay stopped` |
 | The backend no longer answers. The overlay stops | `INFO` | `The backend no longer answers, the overlay stops: <error of the last request>` |
 | A second overlay starts on the same data folder. It ends without any window | `INFO` | `The overlay already runs on this data folder` |

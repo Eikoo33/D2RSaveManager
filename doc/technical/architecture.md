@@ -1899,7 +1899,7 @@ The outbound adapters.
 | `json_file` | — | the read and the write of a JSON file of the data folder, whatever its format (below) |
 | `versioned_json` | — | the files that start with `"version": 1` (below) |
 | `git_process` | `ProcessGit` | the git processes, each git in a Windows Job Object of its own (crate `process-wrap`), stopped with every process it started |
-| `game_probe` | `ProcessProbe` | the game process, through `sysinfo` |
+| `game_probe` | `ProcessProbe` | the game process, through `sysinfo`. `among` says which of the processes given are the game, for the overlay |
 | `system_clock` | `SystemClock` | the clock; the time zone through jiff |
 | `rolling_file` | — | the log file, rolled by size; `numbered` names the current file and the rolled ones |
 | `log_folder` | `LogFolder` | the adapter of `LogFiles`: reads the lines of a log file of the folder `logs` |
@@ -2124,7 +2124,7 @@ The task starts even if Windows refuses the icon.
 
 ### d2r-overlay modules
 
-This crate builds `d2r-overlay.exe`, the overlay above the game. It reads nothing from the game. The [study of the overlay](../design/overlay-study.md) gives the reasons for its choices.
+This crate builds `d2r-overlay.exe`, the overlay above the game. It reads nothing inside the game. It only asks Windows which window is the one of the game, and where it is. The [study of the overlay](../design/overlay-study.md) gives the reasons for its choices.
 
 ```mermaid
 flowchart LR
@@ -2137,6 +2137,10 @@ flowchart LR
   backend -->|"loss of the backend"| native
   session -->|"click, closing"| event
   win32 -->|"window in the foreground"| native
+  win32 -->|"windows of every program"| gamewindow["game_window"]
+  probe["ProcessProbe of d2r-infra"] -->|"process of the game"| gamewindow
+  gamewindow -->|"window of the game"| native
+  gamewindow -->|"screen of the game"| session
   session -->|"Event"| shell
   shell --> overlay
   overlay -->|"Command"| shell
@@ -2159,7 +2163,8 @@ The logic, without any window:
 |---|---|---|
 | `overlay` | `Overlay`, `Event`, `Window`, `Foreground`, `TrayOrder`, `Command` | the state of the overlay: folded, open or stopped. `Overlay::handle` receives an event and returns the ordered commands to apply to the windows |
 | `page_message` | `PageMessage`, `RefusedMessage` | the messages of the page. `PageMessage::parse` reads their JSON text and refuses any message outside the closed list |
-| `placement` | `Screen`, `Place`, `Places` | the place of the windows. `Places::on` computes it from the size and the scale factor of the main screen, in logical pixels. The button is over the band. Otherwise, no window covers another one |
+| `placement` | `Screen`, `Place`, `Places` | the place of the windows. `Places::on` computes it from the size and the scale factor of the screen of the overlay, in logical pixels. The button is over the band. Otherwise, no window covers another one |
+| `game_window` | `Monitor`, `Chosen`, `Area`, trait `AllWindows`, `UserWindows`, functions `chosen`, `is_of_game`, `area_of_game` | recognises the window of the game and chooses the screen of the overlay (below) |
 | `view` | `View` | the views of the page. `View::address` gives the address of a view. In the address of a card, it encodes the key of the row of the search results |
 | `event` | functions `shortcut`, `on_shortcut`, `of_page`, `of_window`, `registered` | names the shortcut, Ctrl + Space. It turns what happens into an `Event` (list below). It logs a refused message and a refused shortcut |
 | `channel` | `Channel`, function `listen` | listens on the pipe of the overlay. It turns each order of the icon into an `Event`. It logs the orders received, the refusals and a pipe that cannot be created or that stops working |
@@ -2179,19 +2184,36 @@ The logic, without any window:
 
 Each function of the trait `System` makes a single gesture or asks a single question:
 
-- the gestures on a window: create it, show it, hide it, resize it, put it in the foreground, let the mouse go through it, make it refuse the activation by a click;
+- the gestures on a window: create it, show it, hide it, resize it, move it, put it in the foreground, let the mouse go through it, make it refuse the activation by a click;
 - the gestures on a page: create it, load an address, give it the keyboard, disable it;
 - the gesture on the keyboard: take the shortcut;
-- the questions: the main screen, the time, the identifier of a window, its handle, the handle of the window in the foreground.
+- the questions: the main screen, every screen, the place of the window of the game, the time, the identifier of a window, its handle, the handle of the window in the foreground, whether a window is one of the game.
 
 **Look at the foreground.** `Session::follow` tells the event loop when to wake up.
 
 1. The opening of the panel plans the first look 100 ms later (`LOOK_PAUSE`).
 2. At each look, `Session` asks for the handle of the window in the foreground. It compares this handle with those of the band, of its button, of the panel and of the card.
-3. `Session` gives `Overlay` the event `Event::Foreground`, with `Overlay`, `Other` or `None`.
-4. While the panel is open, `Session` plans the next look. Once the panel is folded, it plans none. The loop then waits for the next event.
+3. If the window is not one of these, `Session` asks whether it is one of the game. It keeps the answer while this window stays in the foreground. The next opening forgets it.
+4. `Session` gives `Overlay` the event `Event::Foreground`, with `Overlay`, `Game`, `Other` or `None`.
+5. While the panel is open, `Session` plans the next look. Once the panel is folded, it plans none. The loop then waits for the next event.
 
 `Overlay` decides whether the panel folds. The study gives [the rules](../design/overlay-study.md#automatic-folding).
+
+**Window and screen of the game.** `game_window` asks its questions through the trait `AllWindows`. `UserWindows` implements it with `win32` and with `ProcessProbe` of `d2r-infra`. `ProcessProbe` holds the only definition of the name of the game, `D2R.exe`.
+
+1. `area_of_game` lists the windows of every program. It keeps those that are visible and not minimised.
+2. It asks which of their processes are the game, in one question (`ProcessProbe::among`).
+3. It gives the place of the first window of these processes. The list goes from the front to the back.
+4. `chosen` compares this place with the screens. It gives the screen that holds the largest part of the window. Without such a screen, it gives the main one.
+
+`Session` chooses the screen before it creates the windows. It chooses it again at each opening of a folded panel:
+
+1. `Shell` receives the command `ShowPanel`. It first calls `follow_game` of `OverlayWindows`.
+2. When the screen changed, `follow_game` moves the band, its button and the panel. It gives their new places.
+3. `Overlay::fit` takes the largest heights of the new screen. It gives the height of the panel there.
+4. `Shell` resizes the panel, then shows it.
+
+`Monitor` holds the place of a screen on the desktop. `look::corner` adds this place to the one of a window. The study gives [the rules](../design/overlay-study.md#screen-of-the-overlay).
 
 `startup` starts the overlay in this order:
 
@@ -2226,7 +2248,7 @@ The windows:
 |---|---|---|
 | `native` | `run`, trait `Desktop` | runs the event loop of `tao` and gives its events to `Session`. It implements `System`, with `tao` for the windows and `wry` for their pages. It decides nothing |
 | `desktop` | `UserDesktop`, `launch` | implements `Desktop` on the Windows session of the user. It shows the panel, gives it the keyboard and takes the shortcut with `global-hotkey` |
-| `win32` | functions `take_foreground`, `foreground`, `disable`, `never_activate` | the Win32 calls that `tao` and `wry` do not offer. It is the only module with `unsafe` code |
+| `win32` | functions `take_foreground`, `foreground`, `top_level_windows`, `owner`, `is_shown`, `area`, `disable`, `never_activate` | the Win32 calls that `tao` and `wry` do not offer. It is the only module with `unsafe` code |
 | `src/main.rs` | | `d2r-overlay.exe`, no console |
 | `build.rs` + `resources.rc` | | the icon embedded in `d2r-overlay.exe`, through the crate `embed-resource`. It is the file `icons/d2r-save-manager.ico` of `d2r-server`, not a copy |
 
@@ -2235,7 +2257,7 @@ The windows:
 | Code | Tests |
 |---|---|
 | every module of the first table | tests without any window. Those of `shell` and `session` use fakes written by hand. Those of `channel` use real named pipes, named after a temporary folder. Those of `backend` use a fake backend on a free port |
-| `win32`, except `take_foreground` | tests on message-only windows. Windows never shows these windows. The test of `foreground` only reads the handle of the window in the foreground |
+| `win32`, except `take_foreground` | tests on message-only windows. Windows never shows these windows. The tests of `foreground`, `top_level_windows`, `is_shown` and `area` only read the windows of the desktop |
 | `native` | one test, ignored by default. It keeps its windows hidden |
 | `desktop`, `take_foreground`, `main` | no automatic test. Running this code would take the keyboard of the user |
 
@@ -2258,7 +2280,7 @@ The panel and the card start at their height in `Places`. This height is also th
 |---|---|---|
 | folded | the shortcut or `toggle` | show the panel, on the last view it showed |
 | open | the shortcut, `toggle` or `fold` | close the card if one is shown, then hide the panel |
-| open | two looks in a row find another application in the foreground, after the overlay had it | close the card if one is shown, then hide the panel |
+| open | two looks in a row find the game in the foreground, after the overlay had it | close the card if one is shown, then hide the panel |
 | open | `openCard` | show the card, which replaces any card already shown |
 | open | `closeCard` | close the card if one is shown |
 | open | `openSettings`, `openSearch` | load this view in the panel, unless the panel already shows it |

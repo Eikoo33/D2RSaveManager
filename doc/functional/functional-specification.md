@@ -3433,11 +3433,13 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 
   - The overlay opens on the last view shown. This view is the search or the settings.
   - The first time, the overlay opens on the search.
+  - The overlay shows on the screen of the game. If the window of the game is not found or is minimised, it shows on the main screen. No setting chooses the screen.
+  - The overlay looks for the screen of the game when it starts and each time it opens. If the game changed screen, the band goes there at the next opening.
   - The search and the settings open right under the band. The card opens beside them. None of these windows covers another one.
   - On a narrow screen, the search and the settings move to the left to leave room for the card. If the room is still too small, the search, the settings and the card become narrower.
   - On a low screen, the card moves up. It never goes higher than the bottom of the band. If the room is still too small, the card becomes shorter. On an even lower screen, the search and the settings become shorter too.
   - Folding the overlay closes the card of an item.
-  - The overlay folds by itself when the user goes back to the game, for example with a click in the game. It also folds when the user goes to any other application.
+  - The overlay folds by itself when the user goes back to the game, for example with a click in the game. It stays open when the user goes to another application, such as a browser.
   - A click in a window of the overlay does not fold it, with two exceptions:
     - the arrow of the band;
     - the button "Fold (Esc)" / "Replier (Échap)" of the search and of the settings.
