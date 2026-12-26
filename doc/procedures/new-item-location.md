@@ -198,7 +198,7 @@ The body location codes come from the columns `BodyLoc1` and `BodyLoc2` of `item
 | `dollSlots.ts` | `SLOTS` | the character doll: 8 × 7 cells, slot numbers per weapon set |
 | `dollSlots.ts` | `MERC_SLOTS` | the mercenary doll: 6 × 5 |
 | `components/CharacterLayout.vue` | `grid(...)` calls | the character layout: equipment doll, mercenary doll, grids `inventory` 10 × 4, `cube` 3 × 4, `stash` 10 × 10 |
-| `weaponSets.ts` | `hasSecondWeaponSet(items)` | whether slots 11 / 12 hold an item: the choice of the weapon set is then shown. Used by `CharacterLayout.vue` (`hasSwap`) and `CharacterDetail.vue` (`hasWeaponSets`) |
+| `weaponSets.ts` | `hasSecondWeaponSet(items)` | whether slots 11 / 12 hold an item: the Transfer tab then shows the choice of the weapon set. Used by `CharacterLayout.vue` only (`hasSwap`). The sheet of a character does not use it |
 | `ownerLabel.ts` | `slotName(slot)` | the name of an equipment slot, from `SLOTS` |
 | `itemPlace.ts` | `itemPlace(record)`, `GRID` | the place written on a row of the Items tab of a sheet: the slot of a worn item, the column and the row of an item in a grid, nothing elsewhere. `GRID` lists the locations that are grids |
 | `components/SheetItems.vue` | `ORDER` | the groups of the item list of a character: `equipped`, `mercenary`, `inventory`, `belt`, `cube`, `stash`, `corpse`, `golem`, `cursor`, `other` |
@@ -616,7 +616,7 @@ First ask the user:
    | `dollSlots.ts` | an entry in `SLOTS`: `key`, `locations: [13]`, `x`, `y`, `w`, `h` on the 8 × 7 doll. Enlarge `DOLL_COLS` / `DOLL_ROWS` if there is no room. An entry in `MERC_SLOTS` too, if the mercenary uses it |
    | `locales/en.ts` / `fr.ts` | `layout.slot.<key>` |
    | `ownerLabel.ts` | nothing: it finds the name through `SLOTS` |
-   | `weaponSets.ts` `hasSecondWeaponSet` | its code tests slots 11 and 12 to show the weapon-set buttons I / II. A new slot of weapon set II: add its number there. Any other slot: nothing |
+   | `weaponSets.ts` `hasSecondWeaponSet` | its code tests slots 11 and 12 to show the weapon-set buttons I / II in the Transfer tab. The sheet of a character shows them without this test. A new slot of weapon set II: add its number there. Any other slot: nothing |
    | `itemPlace.ts` (the place on a row of the Items tab of the sheet) | nothing: it finds the name with `slotName` |
 
    Tests first:

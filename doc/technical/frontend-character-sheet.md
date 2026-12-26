@@ -938,7 +938,7 @@ The layouts are drawn by `CharacterLayout`, in the Overview, Character and Merce
 - Panels have 18 to 34 px per cell on the sheet, 24 to 34 px in the Transfer tab. They wrap if the column is narrow.
 - The I / II toggle is a [`ViewSelector`](#viewselector-and-weaponsetsts) with the prop `compact`, in the `.swap` of the equipment title. It is rendered when both hold:
   - slot 11 or 12 of the doll holds an item, hidden items included (`hasSwap`, from `hasSecondWeaponSet` of `weaponSets.ts`);
-  - the parent does not pass `hideWeaponSets`. The sheet passes it, since its [bar under the tabs](#bar-under-the-tabs) always offers the choice.
+  - the parent does not pass `hideWeaponSets`. The sheet passes it, since the choice is in its [bar under the tabs](#bar-under-the-tabs). The bar offers it even when set II is empty, but never for a mule nor for a save that could not be read.
 - The prop `filter` dims the items that do not match the text. `CharacterLayout` gives their ids to `ItemGrid` and `EquipmentDoll` (prop `dimmed`). The tile gets the class `dimmed`, with an opacity of 0.22. It can still be clicked. The hidden items are filtered too.
 - In `EquipmentDoll`, each item keeps its inventory size `invWidth × invHeight`, capped to that of the slot and centred (`tileSize`).
 - `CharacterLayout` takes the required `name` of the character.
