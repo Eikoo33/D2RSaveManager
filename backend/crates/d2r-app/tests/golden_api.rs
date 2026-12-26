@@ -231,7 +231,7 @@ fn requests() -> Vec<Request> {
         get(
             "items-page-beyond",
             items,
-            &[("page", "50"), ("size", "10")],
+            &[("page", "1000"), ("size", "10")],
         ),
         get("items-q-shako", items, &[("q", "shako")]),
         get("items-q-fire-resist", items, &[("q", "fire resist")]),
