@@ -700,7 +700,7 @@ Two values decide which own set bonus lists the active pieces unlock:
 | `mercenary_source_stats(kind, character, mercenary)` | crate-internal | those raw stats of each source of the mercenary. Read by `mercenary_skill_bonuses` and `statistics::defense` |
 | `character_source_stats(kind, character, WeaponSet)` | crate-internal | the same for the character with a weapon set. Read by `statistics::skills` and `statistics::defense` |
 | `character_attributes`, `mercenary_attributes` (set I) | public | the base and effective strength and dexterity of a wearer (`Attributes`): its base values raised by the stats of the active items it can use (`counted`). Read by `check_equip` |
-| `character_hit_totals(kind, character, WeaponSet, other)` | crate-internal | the same as `character_detailed_totals` for the hits of one of two weapons. `other` is the index of the other weapon. Its statistics that act on the hits (`StatDef.damage_related`) are left out. Read by `statistics::two_weapons` |
+| `character_hit_totals(kind, character, WeaponSet, other)` | crate-internal | the same as `character_detailed_totals`, for the hits of one of two weapons. `other` is the index of the other weapon. The function leaves out the statistics of this other weapon that act on the hits (`StatDef.damage_related`). Read by `statistics::two_weapons` |
 | `counted` | private | the single place that decides which active items a wearer can use (below) |
 | `character_counted_items(kind, character, WeaponSet)` | crate-internal | the active items of the character that `counted` keeps. Read by the totals, by the raw stats of the sources and by `statistics::damage` for its weapons |
 | `mercenary_counted` | crate-internal | `counted` for the mercenary; also read by `statistics::damage` for its weapon |
@@ -958,7 +958,7 @@ An `AdvancedLine` holds the statistic, its layer, its value, its text in the lan
 
 `Bonuses` of `statistics` holds the bonuses of a wearer by `Source`. It comes from the `DetailedTotals` of the items. `Bonuses::and_skills` adds the skills to it, as sources of kind `Source::Skill`. The code computes the breakdown, the attack rating and the advanced lines from a `Bonuses`, with or without the skills. The details are in [Passive skills in the statistics](rules-implementation.md#passive-skills-in-the-statistics).
 
-**Submodule `statistics/two_weapons.rs`.** `two_weapons::character_two_weapons(kind, character, WeaponSet)` gives a `HeldWeapon` for each of the two weapons of a character: its attack rating and its damages, with the items then with the skills. It gives none without a usable weapon in each hand. It reads:
+**Submodule `statistics/two_weapons.rs`.** `two_weapons::character_two_weapons(kind, character, WeaponSet)` gives a `HeldWeapon` for each of the two weapons of a character. A `HeldWeapon` holds the attack rating and the damages with this weapon, with the items then with the skills. The function returns `None` without a usable weapon in each hand. It reads:
 
 - `attributes::character_hit_totals` for the statistics that count for the hits of a weapon;
 - `passives::weapon_bonuses` for the masteries of the weapon;

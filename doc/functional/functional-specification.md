@@ -593,7 +593,8 @@ The interface is a web application, served on the user's machine by the backend,
   - **Two values**: the values "with its items" never count the skills. The passive skills of the character give a second value, "with the skills".
   - **Weapon set**: each weapon set has its own value with the skills. The level of a skill is the one that the Skills tab shows with this set.
   - **When it exists**: a statistic has a value with the skills only when a skill changes it.
-  - **Which skills**: a passive skill counts when it asks for no weapon and its level with the items is 1 or more. A skill without a point invested counts too when the items raise it. The mastery of a weapon asks for a type of weapon. It only counts for a character who holds two weapons ([`RG-PERS-07`](#rg-pers-07)).
+  - **Which skills**: a passive skill counts when it asks for no weapon and its level with the items is 1 or more. A skill without a point invested counts too when the items raise it.
+  - **Masteries of a weapon**: the mastery of a weapon asks for a type of weapon. It only counts for a character who holds two weapons ([`RG-PERS-07`](#rg-pers-07)).
   - **What they change**:
 
     | Statistic | Passive skill |
@@ -601,7 +602,7 @@ The interface is a web application, served on the user's machine by the backend,
     | maximum stamina | Increased Stamina |
     | the four resistances | Natural Resistance |
     | defense | Iron Skin |
-    | attack rating | Penetrate. With two weapons, the mastery of each weapon too |
+    | attack rating | Penetrate. With two weapons only, the mastery of each weapon too |
     | damage | with two weapons only: the mastery of each weapon |
     | advanced statistics | Warmth, Fire Mastery, Lightning Mastery, Cold Mastery |
 
@@ -681,7 +682,7 @@ The interface is a web application, served on the user's machine by the backend,
   - **Rules**: [Advanced statistics](business-rules.md#advanced-statistics).
 
 - <a id="rg-pers-07"></a>**RG-PERS-07** Defense, attack rating and damage of the character. They are under its main statistics, one line each. They follow the weapon set displayed.
-  - **Skills**: the values with its items count no skill, no mastery and no aura. The defense and the attack rating have a second value when a passive skill changes them ([`RG-PERS-03`](#rg-pers-03)). The damage has one with two weapons only.
+  - **Skills**: the values with its items count no skill, no mastery and no aura. The defense and the attack rating have a second value when a passive skill changes them ([`RG-PERS-03`](#rg-pers-03)). The damage has a second value with two weapons only.
   - **Defense and attack rating**: base and with its items. Their detail gives, in this order:
     1. the base;
     2. each item, followed by its own set bonuses;
@@ -693,10 +694,10 @@ The interface is a web application, served on the user's machine by the backend,
   - **Damage**: the total of every type, on one line. It has the same look and the same detail as the damage of the mercenary ([`EF-PERS-09`](#ef-pers-09)).
   - **Difference with the game**: the game shows two lines of attack rating and two lines of damage. With one weapon or bare hands, the application shows one of each.
   - **Bare hands**: a character without a weapon has the damage of its bare hands.
-  - **Two weapons**: the character holds a weapon in each hand and can use both. Each weapon then has its own attack rating and its own damage, as in the game. The weapon of the right hand comes first.
+  - **Two weapons**: this case applies when the character holds a weapon in each hand and can use both. Each weapon then has its own attack rating and its own damage, as in the game. The weapon of the right hand comes first.
     - What a weapon adds to the hits counts for this weapon alone.
     - The mastery of a weapon counts for the weapons of its type. It gives a second value to the attack rating and to the damage of the weapon, "with the skills". This is the value that the game shows.
-    - The detail of these values has the same lines as with one weapon, with a line for the mastery and its level.
+    - The detail of these values has the same lines as with one weapon. It also has a line for the mastery, with its level.
     - **Interface**: the tab does not show these values yet (Backlog task TASK-196). The line of the damage shows a dash. The tip of the dash says "The damage with two weapons is not computed yet." / « Les dégâts avec deux armes ne sont pas encore calculés. »
   - **Save that cannot be read**: the sheet has no damage line. The values of the character are not known.
   - **To check in the game**:
@@ -711,7 +712,7 @@ The interface is a web application, served on the user's machine by the backend,
     | damage with one weapon | the weapons other than a bow |
     | damage with one weapon | the masteries and the bonus "+400 Damage" of Grief. The application does not count them. The game counts them with two weapons |
     | damage of every kind | the limits of the exception for an item that gives enhanced damage and adds damage |
-    | poison damage | with one weapon: how the poison of several items adds up. The rule confirmed with two weapons is another one |
+    | poison damage | with one weapon: how the poison of several items adds up. The game confirms another rule with two weapons |
     | magic damage | its place in the line of the damage |
     | damage with two weapons | the masteries other than Blade Mastery |
     | damage and attack rating with two weapons | what a weapon adds to its own hits, other than the fire damage and the bonus "+400 Damage" |

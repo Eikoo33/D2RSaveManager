@@ -2417,7 +2417,7 @@ To check in the game.
 The damages of the character with its active items, for each [weapon set](#weapon-sets).
 
 - They have the same kinds, the same order and the same parts as the [damage of the mercenary](#damage-of-the-mercenary).
-- The skills, the masteries and the auras are not counted ([`RG-PERS-03`](functional-specification.md#rg-pers-03)). [Two weapons](#two-weapons-in-hand) are the exception: their values with the skills count the masteries.
+- The skills, the masteries and the auras are not counted ([`RG-PERS-03`](functional-specification.md#rg-pers-03)). [Two weapons](#two-weapons-in-hand) are the exception. Their values with the skills count the masteries.
 - The throwing damage (`minmisdam` and `maxmisdam` of `weapons.txt`) is not counted.
 
 ##### Weapon in hand
@@ -2472,7 +2472,7 @@ What supports the rules of this computation:
 | the rounding comes once, after the three percents | deduced from the game, to check |
 | the bonus of the strength, on bare hands | deduced from the game, to check. The damage of Eikar only confirms it [together with other rules](#what-the-game-confirms-for-the-bare-hands) |
 | the bonus of a weapon by the dexterity | confirmed by a capture of the game on Valhara, with a bow |
-| the bonus of a weapon by the strength | confirmed by the capture of Picsou, with [two weapons](#two-weapons-in-hand) and together with his mastery |
+| the bonus of a weapon by the strength | confirmed by the capture of Picsou, with [two weapons](#two-weapons-in-hand). The capture confirms it together with his mastery |
 | the flat damage of the items is in the sum, so the attribute bonuses raise it too | confirmed by the capture of Valhara |
 | the enhanced damage of the weapon raises its base damage alone. The enhanced damage of the other items raises the whole sum, except that of an item that [adds damage](#physical-damage) | confirmed by a capture of the game on Valhara, together with the bonus of the dexterity and the flat damage of the items. The exact limits of the exception are to check |
 | the maximum damage per level counts as flat damage | confirmed by the capture of Valhara. Her bow has 270 at level 90 |
@@ -2491,7 +2491,7 @@ A damage line of the game includes the elemental damages:
 
 ##### Two weapons in hand
 
-A character holds two weapons when it can use the weapon of each hand. The game lets a Barbarian hold two weapons, and an Assassin two claws ([Hands](#hands)). The game then shows one damage and one attack rating per weapon. In the capture below, the first line is the one of the right hand. No other capture confirms this order, so it is to check.
+A character holds two weapons when it can use the weapon of each hand. The game lets a Barbarian hold two weapons, and an Assassin two claws ([Hands](#hands)). The game then shows one damage and one attack rating per weapon. In the capture below, the first line is for the right hand. No other capture confirms this order. It is to check.
 
 The rules come from a capture of the Character screen. It shows Picsou with weapon set I and the plain Attack. He holds the runeword Grief in the right hand. He holds a Phase Blade with six Lem runes in the left hand.
 
@@ -2499,9 +2499,11 @@ The rules come from a capture of the Character screen. It shows Picsou with weap
 
 | Bonus | Counts for | Source |
 |---|---|---|
-| the statistics of a weapon that act on the hits, its runeword, sockets and own set bonuses included | this weapon alone | `itemstatcost.txt`, column `damagerelated` = 1. The capture confirms it for the fire damage and for the normal damage. The others are to check. Examples: attack rating, enhanced damage, maximum damage |
+| the statistics of a weapon that act on the hits, such as the attack rating, the enhanced damage or the maximum damage | this weapon alone | `itemstatcost.txt`, column `damagerelated` = 1. The capture confirms it for the fire damage and for the normal damage. The others are to check |
 | the other statistics of a weapon, such as the strength | both weapons | deduced from the same column, to check |
 | the other items, the charms and the bonuses of a whole set | both weapons | confirmed by the capture for the attack rating and for the fire, cold, lightning and poison damages. The bonuses of a whole set are to check |
+
+The statistics that act on the hits include those of the runeword of the weapon, of its sockets and of its own set bonuses.
 
 **Physical damage.** The three steps of the [physical damage](#physical-damage) apply to each weapon, with two more rules:
 
@@ -2514,9 +2516,9 @@ The value with the items alone leaves the mastery out. The value with the skills
 
 ###### Poison damage with two weapons
 
-1. The damages per frame of the sources are added.
-2. The lengths of the sources that have one are averaged, in whole frames, rounded down.
-3. The damage is `sum × average length / 256`, rounded down.
+1. Add the damages per frame of the sources.
+2. Take the average length of the sources that have one. It is in whole frames, rounded down.
+3. Compute the damage: `sum × average length / 256`, rounded down.
 
 Example: Picsou has two poison charms. One gives 21 over 75 frames. The other gives 86 over 150 frames. The average length is 112 frames. The damage is 107 × 112 / 256 = 46.
 
@@ -2531,7 +2533,7 @@ A mastery is a passive skill that asks for a type of weapon.
 | Rule | Source |
 |---|---|
 | the mastery counts when the type of the weapon is its `passiveitype`, or descends from it | `skills.txt`, `itemtypes.txt`. Confirmed by the capture for Blade Mastery and two swords |
-| its level is the one with the items of the weapon set. It counts from level 1 | the [level of the skill](#level-of-a-skill-of-the-class). Confirmed by the capture: Blade Mastery counts at level 6, with 1 point invested |
+| its level includes the items of the weapon set. The mastery counts from level 1 | the [level of the skill](#level-of-a-skill-of-the-class). Confirmed by the capture: Blade Mastery counts at level 6, with 1 point invested |
 | it adds `passive_mastery_melee_th` to the percent of the attack rating | `skills.txt`. Confirmed by the capture |
 | it adds `passive_mastery_melee_dmg` to the percents of the damage | `skills.txt`. Confirmed by the capture |
 
@@ -2541,8 +2543,8 @@ A mastery is a passive skill that asks for a type of weapon.
 | Pole Arm Mastery, Spear Mastery | Barbarian | `pole`, `spea` | `ln12`: 44, 8 | `ln34`: 28, 5 |
 | Claw Mastery | Assassin | `h2h` | `ln12`: 30, 10 | `ln34`: 35, 4 |
 
-- Only the capture of Blade Mastery exists. The others have the same columns. They are to check.
-- Levitate of the Warlock has the same two statistics. It is not in the table: it asks for one weapon, and a Warlock cannot hold two.
+- The capture shows Blade Mastery only. The other masteries have the same columns. They are to check.
+- Levitate of the Warlock has the same two statistics. It asks for one weapon. A Warlock cannot hold two. So it is not in the table.
 - Throwing Mastery only gives statistics for the thrown weapons. It does not count here.
 - With one weapon, the application counts no mastery. This is a limit of the application.
 
@@ -2900,7 +2902,7 @@ Example: the reference character Eikar, a level 95 warlock. Its dexterity is 20 
 
 (Backlog task TASK-194)
 
-The attack rating decides the chance to hit of an attack. This rule gives the attack rating of a character with one weapon set, without its skills. A character with a weapon in each hand has one attack rating per weapon: see [Two weapons in hand](#two-weapons-in-hand). The game shows it on its Character screen. What its passive skills add is in [Passive skills in the statistics](#passive-skills-in-the-statistics).
+The attack rating decides the chance to hit of an attack. This rule gives the attack rating of a character with one weapon set, without its skills. The game shows it on its Character screen. A character with a weapon in each hand has one attack rating per weapon. See [Two weapons in hand](#two-weapons-in-hand). What its passive skills add is in [Passive skills in the statistics](#passive-skills-in-the-statistics).
 
 The same items count as for the statistics of the character ([Active items](#active-items)). An item whose requirements are not met gives nothing.
 
@@ -2941,7 +2943,7 @@ Other rules:
 |---|---|
 | the bonuses against demons or undead: `item_demon_tohit`, `item_undead_tohit` and their values per level | they only count against these monsters. The line of the game leaves them out. This is deduced from the game, to check |
 | the auras and the skills that are cast | [`RG-PERS-03`](functional-specification.md#rg-pers-03) |
-| the masteries of a weapon | they count in the value with the skills only, and with two weapons only. See [Mastery of a weapon](#mastery-of-a-weapon) |
+| the masteries of a weapon | they only count with two weapons, in the value with the skills. See [Mastery of a weapon](#mastery-of-a-weapon) |
 | the passive skill Penetrate | it counts in the value with the skills only. See [Passive skills in the statistics](#passive-skills-in-the-statistics) |
 
 #### Lines of the attack rating
@@ -3518,7 +3520,7 @@ A passive skill or an aura gives statistics to its wearer. `skills.txt` holds th
 
 #### Columns of a skill
 
-Source: `skills.txt`. Each kind of game has its own table: the Expansion and Reign of the Warlock. The two tables have the same columns. A numbered column goes from the same first number to the same last number in both. Example: `Param1` to `Param20`.
+Source: `skills.txt`. Each kind of game has its own table. The kinds are the Expansion and Reign of the Warlock. The two tables have the same columns. The numbered columns have the same first and last numbers in both. Example: `Param1` to `Param20`.
 
 | Columns | What they hold |
 |---|---|
@@ -3711,7 +3713,7 @@ A value that no skill changes has no value with the skills. A resistance that is
 
 | Left out | Why |
 |---|---|
-| Critical Strike, Dodge, Avoid, Evade, Pierce (Amazon) | the table gives them a statistic, a chance. No value of the sheet shows this chance |
+| Critical Strike, Dodge, Avoid, Evade, Pierce (Amazon) | the table gives them a statistic. It is a chance. No value of the sheet shows this chance |
 | Summon Resist (Necromancer), Blood Oath (Warlock) | they give a resistance to the summoned monsters, not to the character |
 | Skeleton Mastery, Golem Mastery (Necromancer), Lycanthropy (Druid, `Shape Shifting` in `skills.txt`), Demonic Mastery, Enhanced Entropy (Warlock) | the table gives no passive statistic for them |
 | Increased Speed (Barbarian) | it gives `velocitypercent` (speed of movement). This is not the statistic `item_fastermovevelocity` (faster run/walk of the items) |

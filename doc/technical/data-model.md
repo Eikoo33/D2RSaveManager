@@ -442,7 +442,7 @@ WeaponStatsWithSkills { attackRating: ValueWithSkills | null, damage: DamageLine
 | an element of `twoWeapons` | the weapon of the right hand, then the one of the left hand. Null for a weapon set without two usable weapons |
 | `name`, `itemId` | the name of the weapon in the item language and its `ItemRecord.id` |
 | `attackRating`, `damage` | the values with this weapon, without the skills |
-| `withSkills` | the values that the passive skills change, the mastery of the weapon included. Null when they change none |
+| `withSkills` | the values that the passive skills change. The mastery of the weapon counts. Null when they change none |
 
 ```ts
 MercenaryStats  { level, base: StatValues, equipped: StatValues, equippedSources: StatBreakdown,
@@ -606,12 +606,13 @@ The lines of a `DamageLine` add up to its `min` and to its `max`. A line at 0 on
 | `strength` | physical only: the damage the strength gives, with the weapon or with the bare hands of a character |
 | `dexterity` | physical only: the damage the dexterity gives with the weapon |
 | `percent` | physical only: the damage the enhanced damage of the other items gives |
-| `skill` | physical only, in `withSkills` of `WeaponStats` only: the damage a mastery gives. `level` is the level of the skill. The other lines have no `level` |
-| `rounding` | the rounding: for the physical damage, and for the poison damage of `WeaponStats` |
+| `skill` | physical only, and only in `withSkills` of `WeaponStats`: the damage a mastery gives |
+| `rounding` | the rounding of the physical damage, and of the poison damage of `WeaponStats` |
 
 - `name`: the item or set name in the item language. Null otherwise.
 - `itemId`: as in `SourceLine`.
 - `pieces`: `setBonus` only.
+- `level`: `skill` only. It is the level of the skill. The other lines have no `level`.
 
 ### Mercenary
 

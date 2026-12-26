@@ -499,7 +499,7 @@ Each field is an array of two elements, one per weapon set, parallel to `equippe
 | the character has a weapon in each hand and can use both | null for this weapon set | the usual values |
 | the save could not be read | null for both weapon sets | 0, without sources |
 
-With a weapon in each hand, `attackRating` holds the sum of the items, both weapons included. The attack rating and the damages of each weapon are in [`twoWeapons`](#twoweapons-of-stats). The interface does not read `twoWeapons` yet. It shows a dash instead of the damage.
+With a weapon in each hand, `attackRating` counts the items, both weapons included. The attack rating and the damages of each weapon are in [`twoWeapons`](#twoweapons-of-stats). The interface does not read `twoWeapons` yet. It shows a dash instead of the damage.
 
 #### `twoWeapons` of `stats`
 
@@ -509,19 +509,19 @@ This field gives the attack rating and the damages of each weapon of a character
 |---|---|
 | neither weapon set has a usable weapon in each hand | the field is absent |
 | the save could not be read | the field is absent |
-| one of the two weapon sets has them, the other has not | null for the other one |
+| only one weapon set has them | null for the other weapon set |
 | the weapon set has them | two `WeaponStats { name, itemId, attackRating, damage, withSkills }`: the weapon of the right hand, then the one of the left hand |
 
 - `name` is the name of the weapon in the item language. `itemId` is its `ItemRecord.id`.
 - `attackRating` is a `DetailedValue`. `damage` is a list of `DamageLine`. Neither counts the skills.
 - `withSkills` is `WeaponStatsWithSkills { attackRating, damage }`, or null when no skill changes a value.
   - `attackRating` is a `ValueWithSkills`, or null.
-  - `damage` is the full list of the `DamageLine`s, or null. A mastery only changes the physical one.
+  - `damage` is the full list of the `DamageLine`s, or null. A mastery only changes the physical damage.
 - The line of a mastery has the kind `skill`, its `name` and its `level`. The other lines of a damage have no `level`.
-- The game shows the values with the skills. Without `withSkills`, it shows those with the items.
-- The attack rating of `withSkills` of the weapon counts every passive skill, Penetrate included. It replaces the attack rating of `withSkills` of `stats`.
+- The game shows the values with the skills. When `withSkills` is null, it shows the values with the items.
+- The `attackRating` of this `withSkills` counts every passive skill, Penetrate included. For this weapon, it replaces the `attackRating` of the [`withSkills` of `stats`](#withskills-of-stats).
 
-Example: the reference character Picsou, with weapon set I. The example shows the weapon of the left hand. It leaves out the elemental damages. In the two `attackRating`, it only keeps the line of the skill.
+Example: the reference character Picsou, with weapon set I. The example shows the weapon of the left hand. It leaves out the elemental damages. In both `attackRating` fields, it only keeps the line of the skill.
 
 ```json
 {
