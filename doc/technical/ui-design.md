@@ -845,7 +845,7 @@ The panel shows the search or the settings.
 The card has up to five parts, from top to bottom:
 
 1. The head tells where the copy described is.
-   - The owner is in bold. The badges of a mule and of an archive folder are beside it.
+   - The owner is semi-bold. The badges of a mule and of an archive folder are beside it.
    - The place is under the owner, in `--muted`.
    - The ✕ is in the corner. The pin is at its left. These are the buttons of the floating cards of the application.
    - The pin and the ✕ are `--gold-pale`, with a `--black` outline of 1 px. So they show on a light place and on a dark one. A pinned pin is filled and `--gold`, even under the pointer. The ✕ and a pin that is not pinned are `--text` under the pointer.
@@ -873,7 +873,7 @@ The card has up to five parts, from top to bottom:
    - **Set**: this tab exists only for an item of a set.
      - When the pieces cannot be read again, the reason is a red line above the pieces already there.
      - The name of the set is in the green of the sets, in the display font. The number of pieces owned follows it, in `--muted`.
-     - The name of a piece is in bold. A hairline separates two pieces.
+     - The name of a piece is semi-bold. A hairline separates two pieces.
      - The name of a piece owned is in the green of the sets. Its owners are under it, one line per copy, behind a `--gold-deep` vertical line. The owners have no underline, because a click on them does nothing. A mule has the badge "Mule".
      - The name of a piece not owned is in `--muted`, like a missing entry on the collection wall. "Not owned" / "Non possédé" is under it, in `--muted` too.
      - The mockup shows a piece not owned in red. The application keeps this red for the errors.
@@ -935,13 +935,13 @@ The message is centred, and the card shrinks to it. The head then shows the titl
 
 **"Do I own it?"** The entries of the Collection that the text names are above the results, one line each. They scroll with the results.
 
-- A line is 41 px high, a little less than a result. The picture comes first. It is 26 px high and has no frame. The name follows, in the colour of its quality. The base is in `--muted`.
+- A line is 41 px high, a little less than a result. The picture comes first. It has no frame. An image is 26 px high at most. A pictogram, for an entry without an image, is 28 px high. The name follows, in the colour of its quality. The base is in `--muted`.
 - A runeword shows its runes, 24 px each, in place of a picture. It has no base.
-- The answer is on the right, on two lines of 13 px. The first line gives the number of copies, bold and `--gold-pale`. Zero copies are in `--muted`. The second line gives the state of the Collection, in `--muted`.
+- The answer is on the right, in 13 px. The first line gives the number of copies, semi-bold and `--gold-pale`. Zero copies are in `--muted`. The second line gives the state of the Collection, in `--muted`. An entry without a state has no second line.
 - When there are more than 5 entries, "and 7 more" / "et 7 autres" ends the list. It is on the right, in `--muted`.
 - The lines have the veil of the fields behind them. A `--gold-deep` line separates them from the results.
 - A line that opens a card has the light gold veil under the pointer. The other lines have the default cursor.
-- An entry never found has a row after the results. Its picture is grey and faded, like a missing entry on the collection wall. Its texts are in `--muted`. "Not owned" / "Non possédé" is on the right.
+- An entry never found and without a copy has a row after the results. Its picture is grey and faded, like a missing entry on the collection wall. Its texts are in `--muted`. "Not owned" / "Non possédé" is on the right.
 
 **Recent searches and commands.** Each list has a gold title in the display font (`.section-title`). A small `--muted` line under the recent searches says how to list the commands.
 
@@ -949,7 +949,7 @@ The row of a command has three parts:
 
 | Part | Look |
 |---|---|
-| its name | bold, in `--gold-pale` |
+| its name | semi-bold, in `--gold-pale` |
 | what it does | the colour of the text |
 | a mention on the right | small, in `--muted`: "Enter" / "Entrée" on the chosen row, "soon" / "bientôt" on a command that is not available |
 
@@ -1473,7 +1473,7 @@ All are files of `frontend/src/components/`.
 | `ItemCardColumn` | the card of an item: a column of blocks |
 | `CardTools` | the fold button, the pin and the ✕ in the corner of a card |
 | `ItemTooltip` | the description of an item, the first block of its card |
-| `CopiesPanel`, `CopyList` | the block of the copies of a unique or of a runeword; the list of the copies, one line each |
+| `CopiesPanel`, `CopyList` | the block of the copies of a unique, of a runeword or of a piece of a set; the list of the copies, one line each |
 | `ViewSelector` | the choice among a few views |
 | `GoldLine` | the gold of a character or of a shared stash, on one line |
 | `LegendRow` | a row of samples that starts with the word "Legend" |
@@ -1488,7 +1488,7 @@ The recurring blocks are described in section 7.9.
 The page is a column of the window height: header, banner (when needed), content. Its height is `--screen-height`, the height of the window in the unit of the zoomed page (section 3).
 
 - The content takes the rest of the height (`flex: 1`, `min-height: 0`).
-- Each tab scrolls inside itself. The page never scrolls.
+- Each tab scrolls inside itself. The page only scrolls in the Transfer tab, when a floating card passes the bottom of the window ([`RollsList`](#rollslist)).
 
 #### No content out of reach
 
@@ -2516,7 +2516,7 @@ The pager is one line under the list, below a 1 px `--border` line (gap 14, padd
 
 #### Move sub-tab
 
-The windows fill the height under the strip (`.move-view`). The gap between them is `--window-gap`. The sub-tab never scrolls as a whole.
+The windows fill the height under the strip (`.move-view`). The gap between them is `--window-gap`. The page only scrolls when a floating card passes the bottom of the window ([`RollsList`](#rollslist)).
 
 Top → bottom:
 
@@ -2773,7 +2773,7 @@ Hovering a found tile opens the floating card of its first copy. A click does no
 
 #### Favourites sub-tab
 
-*(favourite lists, TASK-26)* Three windows side by side (section 3) fill the height under the strip. The gap between them is `--window-gap`. The sub-tab never scrolls as a whole. The content of each window scrolls.
+*(favourite lists, TASK-26)* Three windows side by side (section 3) fill the height under the strip. The gap between them is `--window-gap`. The content of each window scrolls. The page only scrolls when a floating card passes the bottom of the window ([`RollsList`](#rollslist)).
 
 | Window | Width | At 1300 px or less |
 |---|---|---|
@@ -2930,7 +2930,7 @@ Without a list, the field is disabled: 45 % opacity.
 
 #### `ItemCardColumn`
 
-The card of an item, wherever the application shows one. It is a column of blocks, 8 px apart, each in its own frame (`.card-block` of `style.css`).
+The card of an item, wherever the application shows one. It is a column of blocks, each in its own frame (`.card-block` of `style.css`). The gap between two blocks is 8 px on a docked card and 6 px on a floating card (`--card-gap`).
 
 | Block | Content | Shown |
 |---|---|---|
@@ -2943,9 +2943,9 @@ The card of an item, wherever the application shows one. It is a column of block
 
 - The bar is a [sub-tab bar](#tabs-and-sub-tabs), with its gold strip and its gem.
 - Its tabs are 36 px high. They share the width of the card.
-- The bar has the frame and the background of a block. It touches the content of the open tab. There is no gap and no line between them.
+- The bar has the frame and the background of a block. It touches the content of the open tab, without a gap. A 1 px black line separates them. The frame has no gold line there: the black edge of the content covers the one of the bar.
 - On a floating card, the bar and the content have round corners on the outside only.
-- A single tab has no bar. Its block then stands alone, 8 px under the one before.
+- A single tab has no bar. Its block then stands alone, at the usual gap under the one before.
 - The content keeps its title band under the tabs. The band gives the name and the count.
 
 The description is never cut and has no scroll bar of its own. The exception is a card beside a list: in the Items tab (section 7.5) and in the Items tab of the character sheet.
@@ -3046,7 +3046,7 @@ The bars of all the lines end at the same place.
 
 - Neither case is an error. So neither is red.
 - The colour of the bar does not judge the value. There is no score of the item.
-- Many rolls make a floating card taller than the window. The card keeps its height, and the page scrolls.
+- Many rolls make a floating card taller than the window. The card keeps its height. On the sheet of a character or of a stash, the sheet scrolls. In the Transfer tab, the page scrolls.
 
 #### `SetPanel` / `UniquePanel` / `RunewordPanel`
 
@@ -3063,7 +3063,7 @@ The tabs "Set" and "Copies" of the card of an item.
 - then its owners, or "none" (faint, italic);
 - the member whose card is shown has a 3 px set green mark on its left, and a faint green background.
 
-**`UniquePanel`** shows the copies of a unique. **`RunewordPanel`** shows the copies of a runeword on a base of the same family. Both share one block, `CopiesPanel`: "only copy" when alone (12 px, faint), then the owners. The copies of a piece of a set use this block too, with the name in the green of the sets.
+**`UniquePanel`** shows the copies of a unique. **`RunewordPanel`** shows the copies of a runeword on a base of the same family. Both share one block, `CopiesPanel`: "only copy" when alone (12 px, faint), then the owners. A piece of a set uses this block too when it has two copies or more, with the name in the green of the sets. A single copy of a piece has no block.
 
 **The owners** are a `CopyList`: one line per copy, 13 px, behind a 2 px `--gold-deep` rule on the left.
 

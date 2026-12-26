@@ -1567,17 +1567,19 @@ The ✕ closes the card:
 
 Without a chosen item there is no card. The list takes the whole width.
 
-The card is made of these components. The [tabs of the item card](frontend.md#tabs-of-the-item-card) show one of the parts 3 to 5 at a time:
+The card is made of these components. The parts have the numbers of the [blocks of the item card](frontend.md#item-card-itemcardcolumn). Part 4 shows one [tab](frontend.md#tabs-of-the-item-card) at a time:
 
 | Part | Component | What it shows |
 |---|---|---|
 | 1 | `ItemSize` | the size of the item in the inventory, in the band at the top of the block |
 | 1 | `ItemTooltip` | the description of the item |
 | 2 | `ItemFavouriteLists` | the favourite lists that hold the item, each one a link to the Favourites sub-tab |
-| 3, tab "Copies" | `UniquePanel` | every copy of the unique item, and where they are (characters and stashes, active and archived) |
-| 3, tab "Copies" | `RunewordPanel` | every copy of the runeword whose base is of the same family (weapon, body armour, helm, shield), and where they are |
+| 3 | `CardTabs` | the tab bar: "Copies", "Rolls" and "Set". No bar for a single tab |
+| 4, tab "Copies" | `UniquePanel` | every copy of the unique item, and where they are (characters and stashes, active and archived) |
+| 4, tab "Copies" | `RunewordPanel` | every copy of the runeword whose base is of the same family (weapon, body armour, helm, shield), and where they are |
+| 4, tab "Copies" | `CopiesPanel` | every copy of the piece of a set, when it has two or more, and where they are |
 | 4, tab "Rolls" | `RollsPanel` | the rolls of a unique, a set item or a runeword, see [Rolls of an item](frontend.md#rolls-of-an-item-rollslist) |
-| 5, tab "Set" | `SetPanel` | the items of the set of the item, and who owns them (characters and stashes, active and archived) |
+| 4, tab "Set" | `SetPanel` | the items of the set of the item, and who owns them (characters and stashes, active and archived) |
 
 #### `ItemTooltip`
 
@@ -1625,7 +1627,7 @@ The card of an item. See [frontend.md, Item card](frontend.md#item-card-itemcard
 
 #### `CopyList` and `CopiesPanel`
 
-`CopyList` lists the copies of an item. `CopiesPanel` is the block of the copies of a unique or of a runeword. See [frontend.md, List of copies](frontend.md#list-of-copies-copylist) and [frontend.md, Copies of a unique or a runeword](frontend.md#copies-of-a-unique-or-a-runeword).
+`CopyList` lists the copies of an item. `CopiesPanel` is the block of the copies of a unique, of a runeword, or of a piece of a set with two copies or more. See [frontend.md, List of copies](frontend.md#list-of-copies-copylist) and [frontend.md, Copies of a unique or a runeword](frontend.md#copies-of-a-unique-or-a-runeword).
 
 - They show in the tab "Copies" of the card of the selected item.
 - On the sheet of a backup, `readOnly` reaches `CopyList`. The owners are then plain text (see [Layouts and panels](#layouts-and-panels)).

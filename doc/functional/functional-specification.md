@@ -897,7 +897,7 @@ The interface is a web application, served on the user's machine by the backend,
   | "Rolls" / "Tirages" | the item has at least one roll | the box of the rolls ([EF-OBJ-07](#ef-obj-07)) |
   | "Set" / "Ensemble" | the item belongs to a set | the box of the set |
 
-  - The first tab of the item is open. The user can choose another one. The chosen tab stays open for the next item, when this item has it too.
+  - The first tab of the item is open. The user can choose another one. The chosen tab stays open for the next item, when this item has it too. It also stays for the next card that opens. The other cards already open keep their own tab.
   - With a single tab, there is no tab bar. Its box shows at once.
   - In the Transfer tab of the application, the card only shows the rolls.
   - A mule has the badge "Mule" after its name, in the copies and in the set.
@@ -915,7 +915,14 @@ The interface is a web application, served on the user's machine by the backend,
     - the text of the property, as in the description;
     - a bar that places the value between the lowest one and the best one;
     - the value, then the range.
-  - **Value**: it is the one of the item alone. The text can give a higher number, because it adds the socketed items.
+  - **Value**: it is the one of the roll alone. The text of the property can give another number:
+
+    | Case | What the text gives |
+    |---|---|
+    | the sockets give the same property | the total, with the socketed items |
+    | a runeword in a superior base | the total, with the bonus of the base. No reference save shows this case. It is still to check ([Value of the item and line of its card](business-rules.md#value-of-the-item-and-line-of-its-card)) |
+    | the life of the runeword Fortitude, which grows with the level | the life at the level of the character. The roll is in eighths of a point of life per level. Example: "+90 to Life" at level 90, for a roll of 8 in the range 8–12 |
+
   - **Sockets**: when their number is a roll, they have their own line, "Sockets" / "Châsses".
   - **Cases without a bar**:
 
@@ -925,7 +932,9 @@ The interface is a web application, served on the user's machine by the backend,
     | the item does not have the property | "missing" / "absent" and the range. The text of the property gives its lowest value | "The item does not have this property." / "L’objet n’a pas cette propriété." |
 
   - **Unidentified item**: its rolls show, like its properties.
-  - **Tall card**: a floating card with many rolls can pass the bottom of the window. The page then scrolls.
+  - **Tall card**: a floating card with many rolls can pass the bottom of the window. The card is never cut. The user scrolls to see its end:
+    - on the sheet of a character or of a shared stash, the sheet scrolls;
+    - in the Transfer tab, the whole page scrolls.
   - **Language**: the lines are in the item language. The title and the number of rolls are in the interface language.
   - **Not covered**: there is no score of the item. The rolls of a unique jewel in a socket do not show on the card of its item.
 
@@ -1726,7 +1735,7 @@ Moving items between saves, and inside one save.
     1. the two sub-tabs;
     2. a help line: "Drag an item onto a cell or a slot to move it; click an item to pick it for “Move to…”." / "Glissez un objet sur une case ou un emplacement pour le déplacer ; cliquez sur un objet pour le choisir pour « Déplacer vers… ».";
     3. the pick bar ([EF-DEP-02](#ef-dep-02)).
-  - **Windows**: they fill the height of the screen. Each one scrolls its own content. The sub-tab never scrolls as a whole.
+  - **Windows**: they fill the height of the screen. Each one scrolls its own content. The page only scrolls when an item card passes the bottom of the window ([EF-OBJ-07](#ef-obj-07)).
 
     | Place | Window |
     |---|---|
@@ -2354,7 +2363,7 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
 
   The last one chosen is remembered. Moving from one to the other keeps the owners chosen in Move and its open cards. The sub-tab bar is at the left of the strip. Both sub-tabs take the full width of the application.
 
-- <a id="ef-fav-02"></a>**EF-FAV-02** The Favourites sub-tab has three windows, side by side. They fill the height of the screen. Each one scrolls its own content. The sub-tab never scrolls as a whole.
+- <a id="ef-fav-02"></a>**EF-FAV-02** The Favourites sub-tab has three windows, side by side. They fill the height of the screen. Each one scrolls its own content. The page only scrolls when an item card passes the bottom of the window ([EF-OBJ-07](#ef-obj-07)).
 
   | Place | Window |
   |---|---|
@@ -3610,8 +3619,16 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     | the backend does not answer | "Backend unreachable: is it running?" / "Backend injoignable : est-il démarré ?", in red |
     | the backend refuses the search | its message, in red |
 
-    - A message takes the place of the rows. There is one exception: the backend stops answering while rows are shown. The rows then stay until the next search. The message is above them.
-    - A message in red takes the place of the other messages.
+    - A message in red takes the place of the other messages of this table. Only one message in red shows at a time.
+    - The search asks for two things: the items, and the entries of the Collection that the text names ([EF-OVL-08](#ef-ovl-08)). Each one can fail alone:
+
+      | What fails | Message in red | What stays under it |
+      |---|---|---|
+      | the search of the items | its reason | the lines "Do I own it?" and the dimmed rows. The results leave |
+      | the reading of the entries | its reason | the results |
+      | both | the reason of the search of the items | nothing |
+      | the backend stops answering after a search | "Backend unreachable: is it running?" / "Backend injoignable : est-il démarré ?" | everything, until the next search |
+
     - When the field becomes blank, the rows and the reason of a failed search leave at once. While the backend does not answer, the message "Backend unreachable: is it running?" / "Backend injoignable : est-il démarré ?" stays.
   - **Failed search**: it starts again by itself.
     - When the backend refuses the search, a new search starts every few seconds.
@@ -3648,7 +3665,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     - The card can take another item. The chosen tab stays open when the new item has it too.
   - **Copies**: the number of copies, then the list of the copies with their owner and their place. The list marks the copy described. A single copy has no list. A click on a copy does nothing.
   - **Set**: the name of the set and the number of pieces owned, then every piece of the set. The names of the set and of its pieces are in the item language.
-    - Each piece shows one line per copy: its owner, then its place. An owner of two copies has two lines. The active owners come first. The archived ones follow, with the name of their folder.
+    - Each piece shows one line per copy: its owner, then its place. A mule has the badge "Mule" after its name. An owner of two copies has two lines. The active owners come first. The archived ones follow, with the name of their folder.
     - A piece that nobody has shows "Not owned" / "Non possédé".
     - The list marks the piece and the copy described.
     - The user cannot open an owner from the card. A click on a piece or on an owner does nothing.
@@ -3775,12 +3792,19 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 
     The state comes from the global Collection of the game mode. The line gives no state when this Collection is not started or cannot be read.
   - **Number of lines**: 5 at most. When more entries match, a last line says "and 7 more" / "et 7 autres".
-  - **Entry never found**: it also has a dimmed row after the results. The row says "Not owned" / "Non possédé". Every such entry has its row, even beyond the 5 lines. The user cannot choose this row.
+  - **Entry never found, without a copy**: it also has a dimmed row after the results. The row says "Not owned" / "Non possédé". Every such entry has its row, even beyond the 5 lines. The user cannot choose this row. A rune made in the cube can have copies while the Collection never found it. It then has no dimmed row.
   - **Click on a line**: the card of the item opens, like a click on its result. A runeword made on several kinds of base has several results. The click then opens the first one. A line without a result opens nothing.
   - **Keyboard**: the arrows go through the results only.
   - **Quick filter**: "Unique", "Set" and "Runeword" keep the entries of their kind. "Magic and rare" and "Bases" show no line.
-  - **Exclusion**: a text that only excludes words (`-magic`) shows no line. Such a text would match nearly every entry.
-  - **Failure**: when these entries cannot be read, the reason shows in red. The results stay. The search starts again by itself, like a failed search ([EF-OVL-03](#ef-ovl-03)).
+  - **Exclusion**: a text that only excludes words shows no line. Such a text would match nearly every entry.
+
+    | Text | Lines |
+    |---|---|
+    | `-magic` | none |
+    | `jah\|-zod`, alternatives of which one is an exclusion | none |
+    | `ring -magic`, a word beside the exclusion | the entries that match |
+
+  - **Failure**: when these entries cannot be read, the reason shows in red. The results stay. When the search of the items fails too, only its own reason shows. The search starts again by itself, like a failed search ([EF-OVL-03](#ef-ovl-03)).
 
 - <a id="ef-ovl-06"></a>**EF-OVL-06** Recent searches of the overlay. While the field is blank, the search shows the last searches under the title "Recent searches" / "Recherches récentes".
   - **What enters the list**: a search joins the list when the user opens the card of a result or presses Enter in the field. Typing alone keeps nothing.

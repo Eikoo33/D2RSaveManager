@@ -653,7 +653,7 @@ Two lists declare this container:
 
 ### Copies of a unique or a runeword
 
-Two blocks list every copy of the same item and where it is. They show in the tab "Copies" of the item card. `ItemCardColumn` leaves them out when its prop `copies` is false (see [Item card](#item-card-itemcardcolumn)). So they show in the card of:
+Three blocks list every copy of the same item and where it is. They show in the tab "Copies" of the item card. `ItemCardColumn` leaves them out when its prop `copies` is false (see [Item card](#item-card-itemcardcolumn)). So they show in the card of:
 
 - the Items tab (`ItemsView`);
 - the character sheet (`CharacterDetail`, with `readOnly` on a dated backup);
@@ -665,8 +665,9 @@ The floating cards of the Transfer tab do not show them.
 |---|---|---|---|---|
 | `UniquePanel` | a unique (`uniqueId` not null) | `api.unique(uniqueId)` (`GET /api/unique`) | `unique.copies` ("N copies"), `unique.copiesOne` ("1 copy") | `unique.only` |
 | `RunewordPanel` | an item with a runeword (`runeword` true) | `api.runeword(name, category)` (`GET /api/runeword`): the copies of the runeword whose base is of the same family | `runeword.copies` ("Family · N copies"), `runeword.copiesOne` ("Family · 1 copy"). The family is `categoryLabel` of the answer | `runeword.only` |
+| `CopiesPanel`, with the `tone` `set` | a piece of a set (`setItemId`) that has two copies or more | none of its own: its copies are the owners of the piece in the answer of `SetPanel` | `unique.copies` | no block: the band of the card tells where the single copy is |
 
-An item is never both, so at most one of the two shows. `tCount` chooses the text of the count by the number of copies. Both load their copies through `useCopiesLoading(key, fetch)` of `copiesLoading.ts`, each giving only its request key and its API call:
+An item is never two of these. So at most one of the three blocks shows. `tCount` chooses the text of the count by the number of copies. `UniquePanel` and `RunewordPanel` load their copies through `useCopiesLoading(key, fetch)` of `copiesLoading.ts`, each giving only its request key and its API call:
 
 | Panel | Request key (`key`) | API call (`fetch`) |
 |---|---|---|
@@ -1289,7 +1290,7 @@ In the `started` state, `CollectionView` shows `CollectionWall` in the window of
 | `CollectionWall` | `view: CollectionView` | none. It exposes `showEntry(key)` and `showCategory(key)`, see [Ways to the wall](#ways-to-the-wall) | the bar, the legend, the tree of `view.categories`, and the cards of the found entries opened |
 | `CollectionTile` | `entry: CollectionEntry`, `shown?: boolean` (its card had the focus last) | `open`: a found entry was clicked | one entry: its picture and its name |
 | `CollectionEntryDetail` | see [Detail of a found entry](#detail-of-a-found-entry) | `close`, `pin` | the find of the entry and where its copies are |
-| `CollectionPicture` | `entry: CollectionEntry` | none | the picture of an entry, on its tile and in its card |
+| `CollectionPicture` | `entry: CollectionEntry \| CatalogueMatch` | none | the picture of an entry, on its tile, in its card and in the panel of the overlay |
 | `NotOwnedMark` | none | none | the crossed circle of an entry no longer owned, on its tile and in the legend |
 
 From top to bottom:
@@ -3281,7 +3282,7 @@ The page places the column and gives its width. A moved card keeps its place whe
 - A closed panel stays in the page with the attribute `hidden`. So it does not read its data again when the user comes back to its tab.
 - The [card of the overlay](#tabs-of-the-card) uses `CardTabs` and `useCardTabs` too.
 
-`useCardTabs(tabs)` of `cardTabs.ts` holds the open tab:
+`useCardTabs(tabs, last)` of `cardTabs.ts` holds the open tab. It returns:
 
 | Field | Content |
 |---|---|
@@ -3289,6 +3290,11 @@ The page places the column and gives its width. A moved card keeps its place whe
 | `role` | the role of the content of the tab: `tabpanel` when there is a bar, undefined otherwise |
 
 - The choice stays when the card takes another item. It also stays while the chosen tab is gone.
+- A floating card holds a single item. Another item has another card, a new instance of the component. So the choice also goes into `lastCardTab`, a `ref` of the module:
+  - `ItemCardColumn` gives `lastCardTab` as `last`. A new card starts with this tab;
+  - a click on a tab writes it in the card and in `lastCardTab`. The cards already open keep their own tab;
+  - `lastCardTab` lasts as long as the page. After a reload, a card starts with its first tab.
+- `OverlayCard` gives no `last`. A new card of the overlay starts with its first tab.
 - The labels are `itemCard.tab.copies`, `itemCard.tab.rolls` and `itemCard.tab.set`, in the interface language.
 - A tab is a button. The Tab key reaches it and the Enter key opens it.
 - `CardTabs` draws nothing for a single tab.
@@ -4588,7 +4594,7 @@ The text of the field decides which list the panel shows. `mode` of `OverlayPane
 
 `overlaySearch` holds the text, the filter, the chosen row, the results, the entries of the catalogue and the reasons of the failures. This state is in a module, not in the component. So it is still there when the panel closes, then opens again.
 
-**The requests.** `searchOverlay()` sends a request with `api.items`, like the Items tab. It asks for the first page of 100 rows. It also sends one with `api.catalogue`, for the [entries of the catalogue](#entries-of-the-catalogue-in-the-search).
+**The requests.** `searchOverlay()` sends a request with `api.items`, like the Items tab. It asks for the first page of 100 rows. It also sends one with `api.catalogue`, for the [entries of the catalogue](#entries-of-the-catalogue-in-the-search). It sends this second one only when the filter keeps a kind of entry and the text names something. So "Magic and rare", "Bases" and a text made only of exclusions send one request.
 
 - A blank text and a command send no request.
 - `QUICK_FILTERS` gives the parameters that each filter adds:
@@ -4620,8 +4626,12 @@ The text of the field decides which list the panel shows. `mode` of `OverlayPane
 | Case | What the panel shows |
 |---|---|
 | the answer has not come yet | the rows already on screen |
-| the search failed | its message, in place of the rows. It stays until a search succeeds, or until the text becomes blank or a command |
+| `api.items` failed (`error`) | its message, in place of the results. The [entries of the catalogue](#entries-of-the-catalogue-in-the-search) stay under it |
+| `api.catalogue` failed (`catalogueError`) | its message, above the results |
+| both failed | the message of `api.items` only |
 | only the status gets no answer (`store.offline`) | the text `offline`, above the rows |
+
+The computed `failure` chooses the message, in the order `error`, `catalogueError`, `offline`. The message of a failed request stays until a search succeeds, or until the text becomes blank or a command.
 
 **The keyboard.** The field always keeps the keyboard.
 
@@ -4656,11 +4666,11 @@ flowchart TD
     E --> F
     F --> G["5 lines OverlayAnswer at most, then the number left"]
     F --> H["the results, OverlayResult"]
-    F --> I["a dimmed row OverlayEntry for each entry never found"]
+    F --> I["a dimmed row OverlayEntry for each entry never found and without a copy"]
 ```
 
 - `CATALOGUE_KINDS` gives the kinds that each quick filter keeps. "Magic and rare" and "Bases" keep none, so the route is not asked.
-- `namesSomething` refuses a text made only of exclusions. Such a text names nearly the whole catalogue. A group of alternatives with an exclusion, such as `jah|-zod`, counts as an exclusion too.
+- `namesSomething` refuses a text made only of exclusions, so the route is not asked. Such a text names nearly the whole catalogue. A group of alternatives with an exclusion, such as `jah|-zod`, counts as an exclusion too.
 - Both answers show together. So the results do not move under the mouse.
 - When one request fails, the answer of the other one shows. `catalogueError` holds the message of `api.catalogue`. The panel shows one message only. The message of the results comes first.
 
@@ -4679,7 +4689,7 @@ flowchart TD
   | a rune | the row whose item has the code of the entry. A rune has a row like any other item |
 
 - A click on a line opens the card of this row. Without a row, the line has no class `opens` and does nothing.
-- An entry never found has the `state` `missing` and no copy. Its row is an option with `aria-disabled`. The arrows skip it.
+- `neverFound` keeps the entries whose `state` is `missing` and whose `copyCount` is 0. Each one has a dimmed row. A rune made in the cube is `missing` but has copies, so it has none. The row is an option with `aria-disabled`. The arrows skip it.
 - The lines are a list of their own, outside the `listbox`. The scroller `.results` holds both lists. It goes back to its top when the text changes.
 
 ### Recent searches of the overlay

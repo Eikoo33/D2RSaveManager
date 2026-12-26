@@ -366,7 +366,7 @@ The tab is `TransferView` (TASK-26), with two sub-tabs ([`EF-FAV-01`](../functio
 
 #### Windows of the sub-tab
 
-`MoveView` fills the height left under the strip. The sub-tab never scrolls as a whole. Each window scrolls its own content.
+`MoveView` fills the height left under the strip. Each window scrolls its own content. The cards are placed over the windows, outside them. So the page scrolls when a card passes the bottom of the window ([`EF-OBJ-07`](../functional/functional-specification.md#ef-obj-07)).
 
 From top to bottom, `MoveView` holds:
 
@@ -1412,7 +1412,7 @@ The button "Show every list" is in `.item-filter`, in the strip of `TransferView
 
 (`FavouritesView`, [`EF-FAV-02`](../functional/functional-specification.md#ef-fav-02), [`EF-FAV-07`](../functional/functional-specification.md#ef-fav-07), [`EF-FAV-08`](../functional/functional-specification.md#ef-fav-08))
 
-The sub-tab is a CSS grid of three windows (`.layout`). It fills the height left under the strip. It never scrolls as a whole: each window scrolls its own content. Its sizes are in [ui-design.md, Favourites sub-tab](ui-design.md#favourites-sub-tab).
+The sub-tab is a CSS grid of three windows (`.layout`). It fills the height left under the strip. Each window scrolls its own content. The page scrolls only when a card passes the bottom of the window, as in Move. Its sizes are in [ui-design.md, Favourites sub-tab](ui-design.md#favourites-sub-tab).
 
 `FavouritesView` keeps what the windows share:
 

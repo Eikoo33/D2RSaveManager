@@ -1044,13 +1044,14 @@ The chips of the favourite lists take three lines at most.
 
 - the name on the left, in the display font: 14 px, letter spacing 0.06em, `--gold-pale`, on a dark gradient;
 - the name of a set, of a unique or of a runeword keeps the colour of its quality. A unique and a runeword have their 26 px picture before the name;
-- the count on the right, in the body font: 12 px, muted. For a set, "n of total owned". For a unique or a runeword, the number of copies;
+- the count on the right, in the body font: 12 px, muted. For a set, "n of total owned". For the copies of a unique, of a runeword or of a piece of a set, the number of copies;
 - a 1 px `--gold-deep` line under the band.
 
-**Copies** (`CopyList`). Under the band of a unique or of a runeword, and under each piece of a set:
+**Copies** (`CopyList`). Under the band of a unique, of a runeword, or of a piece of a set that has two copies or more. Also under each piece in the tab "Set":
 
 - one line per copy, 13 px, on the right of a 2 px `--gold-deep` rule;
 - the owner, then the place of the item (muted). The owner is a link to its sheet;
+- the badge "Mule" of a mule;
 - the folder badge of an archived owner;
 - a line never wraps: a long place is cut with an ellipsis;
 - the copy whose card is shown is bold, in `--gold-pale`.
