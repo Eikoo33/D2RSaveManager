@@ -74,7 +74,7 @@ The data are as old as the last save written by the game. The overlay always sho
 | Question | About which windows | When | Why |
 |---|---|---|---|
 | which process owns the window? What is the name of this process? | the window in the foreground, when it is not one of the overlay | while the panel is open, unless the overlay [still has the answer](#automatic-folding) | to fold the panel only towards the game |
-| which windows exist? Is each one visible? Is it minimised? | the windows of every program | at the start of the overlay and at each opening of the folded panel | to find the window of the game |
+| which windows exist? Is each one visible? Is it minimised? | the windows of every program | at the start of the overlay, when the band shows for the first time and at each opening of the folded panel | to find the window of the game |
 | which process owns the window? What is the name of this process? | the visible windows that are not minimised | at the same moments | the same |
 | where is the window? | the window of the game | at the same moments | to go [to its screen](#screen-of-the-overlay) |
 
@@ -83,7 +83,7 @@ The data are as old as the last save written by the game. The overlay always sho
 - It never changes the window of the game.
 - The crate `sysinfo` gives the names of the processes, as in the backend. To do so, this crate opens the process of each window looked at. It reads the start time of the process. The rights it asks for would also allow reading the memory. The crate reads no memory with the options used here (read in the sources).
 
-**The overlay also asks for the list of the screens.** It asks for the place, the size and the scale of each screen. It also asks which screen is the main one. It asks at its start and at each opening of the folded panel. The answers give [the screen of the overlay](#screen-of-the-overlay).
+**The overlay also asks for the list of the screens.** It asks for the place, the size and the scale of each screen. It also asks which screen is the main one. It asks at its start, when the band shows for the first time and at each opening of the folded panel. The answers give [the screen of the overlay](#screen-of-the-overlay).
 
 ## Technology
 
@@ -376,9 +376,12 @@ An end that nobody asked for has one of these causes:
 - a crash;
 - a window closed from outside, except the open panel;
 - a process ended from outside, for example by the Task Manager;
-- a start that fails: WebView2 is missing, the lock cannot be taken or the windows cannot be created;
+- a start that fails: WebView2 is missing, the lock cannot be taken or the panel cannot be created;
+- a band that cannot be created, after the start. The overlay ends with the exit code 1;
 - another overlay that took the lock first;
 - the backend that no longer answered for a while.
+
+The table [Exit code of a stop](../technical/architecture.md#exit-code-of-a-stop) gives the codes of the stops that the overlay decides itself. A start that fails also gives the code 1.
 
 The log of the overlay often gives the cause. It says nothing of a crash. The application does not see the exit code of an overlay started without it.
 
@@ -401,7 +404,7 @@ The log of the overlay often gives the cause. It says nothing of a crash. The ap
 - `GET /api/status` does not suit, because it can wait for a scan.
 - The overlay stops about 20 s after the end of the backend. Windows takes about 2 s to refuse each request.
 - It stops about 30 s after the last answer of a frozen backend.
-- The overlay sends a first request as soon as its windows are created. It needs its [shortcut](#keyboard-and-mouse) at once. A failure of this request does not count.
+- The overlay sends a first request as soon as its hidden panel is created. The answer gives its [place](#place-on-the-top-edge) and its [shortcut](#keyboard-and-mouse). The overlay needs its place to show. A failure of this request does not count.
 - The next requests follow the rule of the table. A backend that is not ready yet has at least 15 s to answer.
 - A thread of its own sends the requests. The windows never wait for it.
 
@@ -628,11 +631,15 @@ The setting [`overlayPlace`](../technical/configuration.md#overlayplace) puts th
 
 **The overlay follows the setting.** It reads the place in the answers that also give the [shortcut](#keyboard-and-mouse). A change therefore takes effect within about 5 s, without a restart.
 
+**Nothing shows before the first place.** The overlay would otherwise show at the centre, then jump to its place. The rule is the same for the three places.
+
 ```mermaid
 flowchart TB
     Read["The settings are read"] --> Valid{"Do they hold a valid place?"}
-    Valid -->|"no"| Stay["Nothing moves"]
-    Valid -->|"yes"| Same{"Is the overlay already at this place?"}
+    Valid -->|"no"| Stay["Nothing changes"]
+    Valid -->|"yes"| Shown{"Does the band show already?"}
+    Shown -->|"no"| First["The band and its button show for the first time, at this place on the screen of the game"]
+    Shown -->|"yes"| Same{"Is the overlay already at this place?"}
     Same -->|"yes"| Stay
     Same -->|"no"| Move["Log the place. The band, its button and the panel go there. The open cards stay where they are"]
 ```
@@ -641,7 +648,17 @@ flowchart TB
 - A change of the setting does not move the open cards. The panel can therefore overlap an open card. The player can move this card.
 - The cards opened afterwards follow the rule of a new card (see [One small window per surface](#one-small-window-per-surface)). They take the places around the panel at its new place.
 - A card that is not pinned can take a new item. It then keeps its own place.
-- The overlay starts at the centre. It goes to the chosen place at the first answer of the backend.
+- The overlay asks for the settings as soon as it starts. If the backend does not answer, the overlay asks again about every 5 s. Nothing shows in the meantime.
+- An answer without a valid place shows nothing either. The overlay waits for the next one. The application always gives a valid place with its settings.
+- Without any answer, the overlay stops by the [rule of the lost backend](#when-the-overlay-runs). It has then shown nothing.
+- Before the first answer, the overlay has taken no shortcut from Windows. A press of the keys does not reach it. The log says nothing of it.
+- One answer gives the shortcut, then the place. The overlay takes them in this order. A press can therefore reach the overlay before the band shows. The overlay ignores this press, and its log says so. There are two cases:
+  - the press comes between the shortcut and the place. This lasts an instant;
+  - the answer holds a valid shortcut without a valid place.
+- The order "open the settings" of the icon can come at any time before the band shows. The overlay ignores it, and its log says so.
+- The overlay does not keep these requests for later: its panel would take the keyboard from the game.
+- The overlay creates the band visible, at its place. It never hides the band to show it again later: `tao` would activate its window.
+- If the band cannot be created, the overlay stops with the [exit code 1](../technical/architecture.md#exit-code-of-a-stop). Its log gives the reason. If the application started the overlay, the log of the application holds a warning too (see [When the overlay runs](#when-the-overlay-runs)).
 - The overlay keeps its place when it goes to another screen. The open cards follow it there (see [Screen of the overlay](#screen-of-the-overlay)).
 
 ### Screen of the overlay
@@ -650,7 +667,7 @@ The overlay goes by itself to the screen of the game. No setting chooses the scr
 
 ```mermaid
 flowchart TB
-    When["Start of the overlay, or opening of the folded panel"] --> Found{"Does the game have a visible window that is not minimised?"}
+    When["Start of the overlay, first show of the band, or opening of the folded panel"] --> Found{"Does the game have a visible window that is not minimised?"}
     Found -->|"no"| Main["Main screen"]
     Found -->|"yes"| On{"Is a part of this window on a screen?"}
     On -->|"no"| Main
@@ -663,10 +680,10 @@ flowchart TB
 
 **When the overlay moves.**
 
-- The overlay moves before the panel shows.
+- The overlay moves before the band shows for the first time, and before the panel shows.
 - An open panel stays on its screen. The order "open the settings" does not move it either.
 - A folded overlay does not follow the game. The band goes to the new screen of the game at the next opening.
-- The overlay can start before the window of the game exists. It then starts on the main screen. It goes to the game at the first opening.
+- The overlay can start before the window of the game exists. It looks for this window again just before the band shows. If there is still none, the band shows on the main screen. The overlay then goes to the game at the first opening.
 - The log gives the screen at the start, then at each change.
 
 **Which window of the game counts.**
@@ -719,6 +736,7 @@ The background of a WebView2 page is opaque or fully transparent, with nothing b
 
 | Situation | Behaviour | Means |
 |---|---|---|
+| before the overlay has read its place | nothing shows. The overlay has no shortcut yet | see [Place on the top edge](#place-on-the-top-edge) |
 | band folded | visible, never takes the keyboard. A click on its button opens the panel | three measures: see [The keyboard pitfall](#the-keyboard-pitfall) |
 | opening | the shortcut, or a click on the button of the band. The search field receives the keys | the panel is shown, then it takes the keyboard without any simulated key |
 | opening refused by Windows | the panel is shown without the keyboard | the log records the refusal. The overlay simulates no key |
@@ -1387,7 +1405,7 @@ The rules of the backend do not need the window. They can be built before it.
 | Task | Events |
 |---|---|
 | TASK-179 | overlay started, stopped, ended by force or crashed. Program of the overlay not installed. Second start refused. Lock that cannot be taken. Backend that no longer answers. Order of the icon received or refused. Pipe that cannot be created or that stops working. Shortcut refused. WebView2 missing. Settings of the overlay written |
-| TASK-180 | shortcut taken or refused. Place taken. Stop asked in the panel. Settings of the overlay written. Card closed by the limit. Card that cannot be shown or changed. Keyboard left to a card by Windows. Item put in the buffer from the overlay (nothing to add). The backend already logs each addition (`Item added to the buffer`, category `move`) |
+| TASK-180 | shortcut taken or refused. Place taken. Band shown for the first time. Band that cannot be shown. Opening ignored before the band shows. Stop asked in the panel. Settings of the overlay written. Card closed by the limit. Card that cannot be shown or changed. Keyboard left to a card by Windows. Item put in the buffer from the overlay (nothing to add). The backend already logs each addition (`Item added to the buffer`, category `move`) |
 | TASK-184 | goal created, changed or deleted. Session started. Run proposed, with its reason. Count of runs corrected. Backup asked from the overlay |
 | TASK-185 | alert of a new find shown |
 

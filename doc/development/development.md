@@ -247,9 +247,13 @@ What they do, in order:
 | `D2R_PORT` | the port, 8080 by default |
 | `D2R_SAVES_DIR` | the saves folder |
 | extra arguments | passed to the server |
+| `D2R_OVERLAY=1` | `start.sh` only: it also builds `d2r-overlay.exe` and copies it into `.run/` |
 
 - To run it on a copy: `./start.sh --d2r.settings-file='C:\tmp\settings.json' --d2r.tray=false`, with `D2R_PORT` and `D2R_SAVES_DIR`.
 - Ctrl+C stops it.
+- `start-overlay.sh` (from WSL) runs `start.sh` with `D2R_OVERLAY=1`. The server then finds the overlay beside it and starts it with the game. It takes the same variables and arguments.
+- `start.sh` alone removes the `d2r-overlay.exe` left in `.run/`. The server then runs without the overlay.
+- With `--d2r.tray=false`, the server never starts the overlay, even with `start-overlay.sh`.
 - If the application already runs on the same data folder, its interface opens instead.
 - `start.sh` finds Node.js in `~/.local/opt/node-v*` and `cargo.exe` in the Windows profile.
 - `node_modules` is platform-specific: Linux from WSL, Windows from `start.cmd`.
@@ -339,7 +343,7 @@ A backend started with `--d2r.tray=false` never starts the overlay. Without this
 - [`overlayStartWithGame`](../technical/configuration.md#overlaystartwithgame) is `true`, its default value;
 - `d2r-overlay.exe` is beside the executable of the server.
 
-The overlay also stops by itself about 20 s after the end of the backend. Without any backend, it stops about 20 s after its start.
+The overlay also stops by itself about 20 s after the end of the backend. Without any backend, it stops about 20 s after its start. It shows nothing in that case, because its band waits for the settings.
 
 The overlay reads these properties, or their variables, as the backend does:
 
@@ -358,8 +362,8 @@ An invalid value of another property of the backend also stops the overlay.
 | shortcut | the one of the settings, Ctrl + Space by default. No other program receives it while the overlay runs. Without a backend, the overlay has no shortcut |
 | need | WebView2. Windows 11 has it |
 | folding | the panel folds by itself when the game takes the foreground. It stays open when another application takes it, a terminal for example (see [Automatic folding](../design/overlay-study.md#automatic-folding)). A pinned card stays on the screen |
-| place | the one of the settings, the centre of the top edge by default (see [Place on the top edge](../design/overlay-study.md#place-on-the-top-edge)) |
-| screen | the overlay goes to the screen of the game when it starts and when its panel opens. Without the game, it uses the main screen. A pinned card goes with it, at the same place (see [Screen of the overlay](../design/overlay-study.md#screen-of-the-overlay)) |
+| place | the one of the settings, the centre of the top edge by default. The band shows only once the overlay has read it (see [Place on the top edge](../design/overlay-study.md#place-on-the-top-edge)) |
+| screen | the overlay goes to the screen of the game when it starts, just before its band shows for the first time and when its panel opens. Without the game, it uses the main screen. A pinned card goes with it, at the same place (see [Screen of the overlay](../design/overlay-study.md#screen-of-the-overlay)) |
 
 **The test of the real windows** is ignored by default. It creates hidden windows and starts WebView2. It never shows a window. It takes neither the keyboard nor a shortcut. Run it only with the agreement of whoever uses the machine:
 

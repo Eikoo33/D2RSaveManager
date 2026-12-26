@@ -2612,6 +2612,8 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | an order of the notification-area icon received by the overlay | information |
   | a stop of the overlay asked in its panel | information |
   | the shortcut that the overlay listens to, at its start and after a change | information |
+  | the band of the overlay shown for the first time | information |
+  | an opening of the overlay asked before its band shows, and ignored | information |
   | the place that the overlay takes on the top edge of the screen, at its start or after a change. Nothing is recorded at the start when this place is the centre | information |
   | an order of the notification-area icon refused by the overlay | warning |
   | the overlay that cannot receive the orders of the notification-area icon | warning |
@@ -2619,11 +2621,13 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | the shortcut or the keyboard that Windows refuses to the overlay | warning |
   | the keyboard that Windows leaves to a card of the overlay | warning |
   | an address or a message of the page of the overlay, refused | warning |
-  | the overlay that cannot start: WebView2 is missing, its data folder cannot be locked or its windows cannot be created | error |
+  | the overlay that cannot start: WebView2 is missing, its data folder cannot be locked or its first window cannot be created | error |
+  | the overlay that stops just after its start, because its band cannot be created | error |
   | a dated collection paused, then resumed with the number of items added to its start ([EF-COL-16](#ef-col-16)) | information |
   | a resume of a dated collection that waits for a save that cannot be read, the first time; then while it still waits ([EF-COL-16](#ef-col-16)) | information; debug |
   | an export of the data, with its number of files and its size ([EF-DON-01](#ef-don-01)) | information |
-  | an export of the data that fails on a file that cannot be read | error |
+  | a log of the overlay left out of an export of the data, because it cannot be read ([EF-DON-01](#ef-don-01)) | warning |
+  | an export of the data that fails, because another file cannot be read | error |
   | an import of the data inspected, with its number of files and the version that exported it ([EF-DON-02](#ef-don-02)) | information |
   | an import of the data done, with the number of files of each kind, and the finds of each collection before and after | information |
   | an import of the data refused: not an export, a file that cannot be read, a backup, a deletion of a backup, another import or a restore of the collection running | information |
@@ -3365,7 +3369,8 @@ The data of the application live in its data folder ([storage.md](../technical/s
   - The Data tab lists what the export holds and what it does not hold. The log of the overlay is in the first list. The log of the application and the saves are in the second list. The technical files of the data folder are in neither list.
   - The Data tab also says where the files are. Its button "Open the logs folder" opens the logs folder ([EF-JRN-04](#ef-jrn-04)).
   - Each file is exported as it is, only when it exists. The export changes nothing.
-  - When a file cannot be read, nothing is exported, and the error names the file.
+  - The export leaves out a log of the overlay that cannot be read. The rest is exported. The window does not say that a log is left out. The log of the application records it as a warning.
+  - When any other file cannot be read, nothing is exported. The error names the file.
   - Each export, done or failed, is written to the log ([EF-JRN-01](#ef-jrn-01)).
 
 - <a id="ef-don-02"></a>**EF-DON-02** Import of the data, from the Settings. The user chooses the zip of an export. The Data tab already says the rule before that choice. The files listed replace those of the application, without a copy. The log of the overlay is the exception. The import never writes it. The window does not list it. What the zip does not hold is kept.
@@ -3500,7 +3505,11 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   - The overlay opens on the last view shown. This view is the search or the settings.
   - The first time, the overlay opens on the search.
   - The overlay shows on the screen of the game. It shows on the main screen when the window of the game is minimised or not found. No setting chooses the screen.
-  - The overlay looks for the screen of the game when it starts and each time it opens. If the game changed screen, the band goes there at the next opening.
+  - When the overlay starts, nothing shows until it knows its place. The band then shows at once at this place. It never jumps from one place to another at the start.
+    - This wait is short when the application answers. If the application does not answer, nothing shows. The overlay then stops by itself ([EF-OVL-05](#ef-ovl-05)).
+    - During this wait, the overlay has no shortcut yet. The keys go to the game as usual.
+    - The user can ask for the settings of the overlay from the menu of the icon during this wait. Nothing opens. The request is lost: the settings do not open later by themselves. The user asks again once the band shows.
+  - The overlay looks for the screen of the game when it starts, just before the band shows for the first time and each time it opens. If the game changed screen, the band goes there at the next opening.
   - The open cards go to the new screen with the overlay ([EF-OVL-04](#ef-ovl-04)).
   - **Place on the top edge**: the band stands at the left, at the centre or at the right of the top edge of the screen. The place is a setting ([EF-OVL-01](#ef-ovl-01)).
     - At the left and at the right, the band keeps a small margin from the side of the screen. So do the search and the settings.
@@ -3647,7 +3656,11 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   | the installer updates the application, or the uninstaller removes it | the application stops, then the overlay ([`EF-INS-06`](#ef-ins-06)) |
   | the application stops in another way, for example with Ctrl+C | the overlay stops by itself, about 20 s later |
   | the application is frozen | the overlay stops by itself, about 30 s after the last answer |
+  | the application has never answered the overlay | the overlay stops by itself, about 20 s after its start. It has shown nothing ([EF-OVL-02](#ef-ovl-02)) |
+  | the band cannot be created | the overlay stops at once. The log gives the reason |
 
+  - If the application is frozen and has never answered, the overlay stops about 35 s after its start.
+  - After a stop because of the band, the overlay starts again with the next start of the game, if the setting asks for it. The user can also start it from the menu of the icon.
   - A short silence of the application does not stop the overlay.
   - Another program can close the open panel. The overlay takes this for Alt + F4. The log then says that the user stopped the overlay.
   - **Overlay that does not stop.** What happens depends on how the overlay was started:

@@ -133,7 +133,7 @@ Each key has one anchor in the table below. Every other mention of a key links t
 | none: in the file only | none | <a id="maxfloatingcards"></a>`maxFloatingCards` | the highest number of cards open at the same time, counted apart in [each place](#number-of-floating-cards); `10` by default, at least `1`, no property |
 | settings of the overlay | "Opacity" | <a id="overlayopacity"></a>`overlayOpacity` | the opacity of the surfaces of the overlay, in percent, from `10` to `100`; `50` by default, no property |
 | settings of the overlay | "Start the overlay with the game" | <a id="overlaystartwithgame"></a>`overlayStartWithGame` | whether the overlay starts with the game; `true` by default, no property. At the end of the game, the application asks the overlay to stop, whatever the value |
-| settings of the overlay | "Place on the top edge" | <a id="overlayplace"></a>`overlayPlace` | where the band and the panel of the overlay sit at the top of the screen: `left`, `centre` (default) or `right`; no property. The overlay follows a change within about 5 s, without a restart. See [Place on the top edge](../design/overlay-study.md#place-on-the-top-edge) |
+| settings of the overlay | "Place on the top edge" | <a id="overlayplace"></a>`overlayPlace` | where the band and the panel of the overlay sit at the top of the screen: `left`, `centre` (default) or `right`; no property. The overlay shows only once it has read this place. It follows a change within about 5 s, without a restart. See [Place on the top edge](../design/overlay-study.md#place-on-the-top-edge) |
 | settings of the overlay | "Open and fold" | <a id="overlayshortcut"></a>`overlayShortcut` | the keyboard shortcut that opens and folds the overlay; `Ctrl+Space` by default, no property. See [Shortcut of the overlay](#shortcut-of-the-overlay) |
 
 Details of some keys:
@@ -343,9 +343,11 @@ The setting [`logLevel`](#loglevel) gives the lowest level written. It is applie
 
 | Event | Level | Line |
 |---|---|---|
-| The start of the overlay, once its windows are created | `INFO` | `Overlay started on <address of the backend>` (category `overlay`, like every line of the overlay) |
+| The start of the overlay, once its hidden panel is created | `INFO` | `Overlay started on <address of the backend>` (category `overlay`, like every line of the overlay) |
 | The screen of the overlay at its start | `INFO` | `Overlay on the screen of the game: <width> x <height> at <left>, <top>`. When no window of the game is found, the line is `Overlay on the main screen, no window of the game found: <width> x <height> at 0, 0`. The figures are in physical pixels, from the corner of the main screen |
-| The overlay goes to another screen when its panel opens | `INFO` | `Overlay moved to the screen of the game: …` or `Overlay moved to the main screen, no window of the game found: …`, with the same figures. Nothing is logged when the screen does not change |
+| The overlay goes to another screen when its panel opens, or just before its band shows for the first time | `INFO` | `Overlay moved to the screen of the game: …` or `Overlay moved to the main screen, no window of the game found: …`, with the same figures. Nothing is logged when the screen does not change |
+| The band shows for the first time. The overlay has just read its place in the settings | `INFO` | `Overlay shown` (detail under the table) |
+| The icon or the shortcut asks to open the overlay before the band shows. Nothing opens | `INFO` | `Opening of the overlay ignored: its place is not known yet` (detail under the table) |
 | The stop of the overlay | `INFO` | `Overlay stopped` |
 | The backend no longer answers. The overlay stops | `INFO` | `The backend no longer answers, the overlay stops: <error of the last request>` |
 | A second overlay starts on the same data folder. It ends without any window | `INFO` | `The overlay already runs on this data folder` |
@@ -359,7 +361,8 @@ The setting [`logLevel`](#loglevel) gives the lowest level written. It is applie
 | Windows refuses the shortcut to the overlay. The overlay keeps the former one | `WARN` | `Shortcut <shortcut> refused, the overlay keeps <former shortcut>: <reason>`. The reason is `another program uses it already` or the error of Windows. The overlay remembers only the last refusal. It does not write the line again while the same shortcut stays refused. It writes the line again if the setting held another shortcut in between |
 | Windows refuses the shortcut to the overlay. Windows has granted it none since its start. The overlay goes on without any | `WARN` | `Shortcut <shortcut> refused, the overlay has none: <reason>` |
 | WebView2 is not found at the start of the overlay. The overlay stops | `ERROR` | `WebView2 is missing, the overlay cannot start: <error>` |
-| The windows of the overlay cannot be created. The overlay stops | `ERROR` | `Cannot create the windows of the overlay: <error>` |
+| The panel of the overlay cannot be created. The overlay stops | `ERROR` | `Cannot create the windows of the overlay: <error>` |
+| The band of the overlay or its button cannot be created. The overlay stops with the [exit code 1](architecture.md#exit-code-of-a-stop) | `ERROR` | `Cannot show the band of the overlay: <error>` |
 | Windows refuses the foreground to the panel. The panel is shown without the keyboard | `WARN` | `Windows refused the keyboard to the panel of the overlay` |
 | A page of the overlay asks for an address other than the backend | `WARN` | `Page refused, not the backend: <scheme and host>` |
 | A page of the overlay asks for a new window | `WARN` | `New window refused: <scheme and host>` |
@@ -376,10 +379,10 @@ The setting [`logLevel`](#loglevel) gives the lowest level written. It is applie
 | The overlay started by the application takes no order. The application ends its process | `WARN` | `Overlay ended by force, it took no order: <reason of the stop>` |
 | The overlay started by the application still runs 5 s after its stop was asked. The application ends its process | `WARN` | `Overlay ended by force, it still ran 5s after its stop was asked` |
 | An overlay started without the application takes no order. It goes on | `WARN` | `Cannot stop the overlay (<reason of the stop>): <error>` |
-| The menu of the icon opens the settings of the overlay | `INFO` | `Settings of the overlay asked`, or `Settings of the overlay not opened: it does not run` |
+| The menu of the icon opens the settings of the overlay | `INFO` | `Settings of the overlay asked`, or `Settings of the overlay not opened: it does not run`. The first line only says that the overlay took the order (detail under the table) |
 | The overlay runs but does not take the order that opens its settings | `WARN` | `Cannot open the settings of the overlay: <error>` |
 | The application started the overlay. The user stops it from its panel, or something closes its open panel. The application does not start it again by itself before the next start of the game. The user can start it again from the menu of the icon | `INFO` | `Overlay stopped: asked by the user from the panel` |
-| The overlay started by the application ends. Neither the application nor the user in the panel asked for it. The application does not start it again by itself before the next start of the game. The user can start it again from the menu of the icon | `WARN` | `The overlay stopped without being asked (exit code: <code>)` |
+| The overlay started by the application ends. Neither the application nor the user in the panel asked for it. The application does not start it again by itself before the next start of the game. The user can start it again from the menu of the icon | `WARN` | `The overlay stopped without being asked (exit code: <code>)`. The table [Exit code of a stop](architecture.md#exit-code-of-a-stop) gives the codes |
 | A look at the game for the overlay fails. The next ones go on | `WARN` | `Check of the game for the overlay failed: <error>` |
 | The start of the application | `INFO` | `Data folder: <folder of settings.json>` (category `server`), the folder of the settings, the histories, the logs and the lock |
 | The saves folder in use, at the start | `INFO` | `Saves folder: <folder>` (category `settings`). The line ends with ` (given at the start)` when `d2r.saves-dir` or `D2R_SAVES_DIR` gives the folder |
@@ -466,7 +469,8 @@ The setting [`logLevel`](#loglevel) gives the lowest level written. It is applie
 | An export of the data ([`EF-DON-01`](../functional/functional-specification.md#ef-don-01)) | `INFO` | `Data exported: <n> files, <n> bytes` (category `data`). The first number counts the files of the data folder in the zip, the logs of the overlay included. It does not count the manifest. The second number is the size of the zip |
 | A history of the scans or of the backups that cannot be read, at start-up or after an import of the data: it starts empty | `WARN` | `The history of the <scans or backups> cannot be read, it starts empty: <reason>` (category `history`) |
 | A history of the scans or of the backups that cannot be written: the record stays in memory | `WARN` | `Cannot write the history of the <scans or backups>: <reason>` (category `history`) |
-| An export of the data that fails on a file or a folder of the data folder that cannot be read | `ERROR` | `The data cannot be exported: <path>: <reason>` (category `data`), `<path>` in the data folder (`history/scans.json`); the route that answers the refusal (500 [`DATA_EXPORT_FAILED`](api.md#data-export-failed)) logs nothing more |
+| A log of the overlay that cannot be read during an export of the data. The export succeeds without this file | `WARN` | `Log of the overlay left out of the data export: <path>: <reason>` (category `data`), `<path>` in the data folder (`logs/d2r-overlay.log`). One line per file left out |
+| An export of the data that fails: another file, or a folder, of the data folder cannot be read | `ERROR` | `The data cannot be exported: <path>: <reason>` (category `data`), `<path>` in the data folder (`history/scans.json`); the route that answers the refusal (500 [`DATA_EXPORT_FAILED`](api.md#data-export-failed)) logs nothing more |
 | An import of the data inspected ([`EF-DON-02`](../functional/functional-specification.md#ef-don-02)) | `INFO` | `Data import inspected: <n> files, exported by version <version>` (category `data`). The number does not count the manifest nor the logs of the overlay |
 | An import of the data refused by a rule | `INFO` | `The data import is refused: <reason>` (category `data`): `not an export of the data: <reason>`, `the file <path> cannot be read: <reason>`, `another import of the data is running`, `a backup is running`, `a backup deletion is running`, `a restore of the collection is running` or `the zip holds another dated collection than the one in progress for <modes, separated by semicolons>: a choice is required` |
 | A collection replaced by an import | `INFO` | `Collection of <mode> replaced by the import: <before> before, <n> finds after` (category `data`), `<before>` being `<n> finds`, `not started` or `unreadable` |
@@ -484,8 +488,13 @@ The setting [`logLevel`](#loglevel) gives the lowest level written. It is applie
 | A request received by the API | `DEBUG` | `<method> <path and query> <status> <duration> ms` |
 
 - The line `Overlay place` exists in two logs:
-  - The overlay writes it when the overlay goes to another place. The overlay starts at the centre. So it writes nothing at its start when the setting is the centre.
+  - The overlay writes it when the overlay goes to another place. Before it shows, its place is the centre. So it writes nothing at its start when the setting is the centre.
   - The application writes it when the setting changes.
+- The user can ask for the settings of the overlay before the band shows. Two logs then speak of this request:
+  - The log of the application holds `Settings of the overlay asked`. The application does not know that nothing opened.
+  - The log of the overlay holds `Opening of the overlay ignored: its place is not known yet`. Only this log says that the request is lost.
+- The line `Opening of the overlay ignored` nearly always comes from the menu of the icon. The overlay takes its shortcut from the first answer of the backend, just before its place.
+- Between the lines `Overlay started on` and `Overlay shown`, the overlay mostly waits for the settings. A long time between them means that the backend was late to answer.
 - A mode is written `<Expansion or Reign of the Warlock>, <softcore or hardcore>`.
 - An owner is the name of a character or of a shared stash, preceded by its archive folder (`Archive/Lydia`).
 - A place is `inventory`, `stash`, `cube`, `tab <n>` of a shared stash, `equipped (<slot>)` or `mercenary (<slot>)`.

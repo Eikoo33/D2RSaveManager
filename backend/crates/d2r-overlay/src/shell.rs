@@ -1,6 +1,6 @@
 //! The overlay on its windows: each event goes to the logic ([`Overlay`]), then the commands it
 //! gives are applied to the windows ([`OverlayWindows`]). What Windows refuses is logged and the
-//! overlay goes on.
+//! overlay goes on, except without its band.
 
 use std::ops::ControlFlow;
 
@@ -14,13 +14,18 @@ use crate::placement::{Place, Places};
 /// Why a window could not be created or changed (English text for the logs).
 pub type Failure = Box<dyn std::error::Error>;
 
-/// The windows of the overlay. The band is always shown; the panel starts hidden, on the
-/// search; there is no card at first.
+/// The windows of the overlay. The panel starts hidden, on the search; there is neither a band nor
+/// a card at first.
 pub(crate) trait OverlayWindows {
-    /// Moves the band, its button and the panel to the screen of the game before the panel opens.
+    /// Moves the band, its button and the panel to the screen of the game before the band or the
+    /// panel is shown.
     /// Gives their new places, none when they stay where they are. From then on, the cards are
     /// moved and resized on this screen.
     fn follow_game(&mut self) -> Option<Places>;
+
+    /// Creates the band and its button, which are shown from then on, without giving them the
+    /// keyboard.
+    fn show_band(&mut self) -> Result<(), Failure>;
 
     /// Shows the panel and gives it the keyboard. False when Windows refuses the keyboard: the
     /// panel is shown all the same.
@@ -76,8 +81,8 @@ pub(crate) struct Shell {
 }
 
 impl Shell {
-    /// The overlay of the backend whose interface is at `interface_url`, its windows just
-    /// created at `places`.
+    /// The overlay of the backend whose interface is at `interface_url`, its panel just created
+    /// at `places`.
     pub(crate) fn start(interface_url: &str, places: &Places) -> Shell {
         tracing::info!("Overlay started on {interface_url}");
         Shell {
@@ -96,9 +101,7 @@ impl Shell {
         for command in self.overlay.handle(event) {
             match command {
                 Command::ShowPanel => {
-                    if let Some(places) = windows.follow_game() {
-                        self.go_to_screen(&places, windows);
-                    }
+                    self.follow_game(windows);
                     let shown = windows.show_panel();
                     if done("show the panel", shown) == Some(false) {
                         tracing::warn!("Windows refused the keyboard to the panel of the overlay");
@@ -138,6 +141,13 @@ impl Shell {
                         self.overlay.fit(&places);
                     }
                 }
+                Command::ShowBand => {
+                    self.follow_game(windows);
+                    if done("show the band", windows.show_band()).is_none() {
+                        return ControlFlow::Break(self.overlay.band_failed());
+                    }
+                    tracing::info!("Overlay shown");
+                }
                 Command::TellShortcut => tell_shortcut(windows),
                 Command::Stop(cause) => {
                     if quit {
@@ -150,10 +160,13 @@ impl Shell {
         ControlFlow::Continue(())
     }
 
-    /// Gives the panel and the open cards their size on another screen, where they are at
-    /// `places`, and brings the cards there.
-    fn go_to_screen(&mut self, places: &Places, windows: &mut impl OverlayWindows) {
-        if let Some(height) = self.overlay.fit(places) {
+    /// Brings the windows to the screen of the game: gives the panel and the open cards their size
+    /// there, and moves the cards.
+    fn follow_game(&mut self, windows: &mut impl OverlayWindows) {
+        let Some(places) = windows.follow_game() else {
+            return;
+        };
+        if let Some(height) = self.overlay.fit(&places) {
             windows.resize_panel(height);
         }
         for (card, place) in self.overlay.bring_cards() {
@@ -238,6 +251,10 @@ mod tests {
             self.moved
         }
 
+        fn show_band(&mut self) -> Result<(), Failure> {
+            self.note("show the band".to_owned(), ())
+        }
+
         fn show_panel(&mut self) -> Result<bool, Failure> {
             let given = !self.keyboard_refused;
             self.note("show the panel".to_owned(), given)
@@ -309,15 +326,35 @@ mod tests {
         Places::on(screen, place)
     }
 
-    fn started() -> Shell {
+    /// A shell that does not know its place yet.
+    fn unplaced() -> Shell {
         let places = places(1080, OverlayPlace::Centre);
         Shell::start(INTERFACE, &places)
     }
 
-    /// What `events` ask to `windows`, and what is logged once the overlay is started; no
-    /// event stops it.
-    fn after(mut windows: FakeWindows, events: &[Event]) -> (Vec<String>, Vec<Logged>) {
-        let mut shell = started();
+    /// A shell whose band is shown, at the centre.
+    fn started() -> Shell {
+        let mut shell = unplaced();
+        let placed = shell.handle(
+            Event::PlaceChosen(OverlayPlace::Centre),
+            &mut FakeWindows::default(),
+        );
+        assert!(placed.is_continue());
+        shell
+    }
+
+    /// What `events` ask to `windows`, and what is logged once the band is shown; no event stops
+    /// the overlay.
+    fn after(windows: FakeWindows, events: &[Event]) -> (Vec<String>, Vec<Logged>) {
+        followed(started(), windows, events)
+    }
+
+    /// What `events` ask to `windows` through `shell`, and what is logged; none stops the overlay.
+    fn followed(
+        mut shell: Shell,
+        mut windows: FakeWindows,
+        events: &[Event],
+    ) -> (Vec<String>, Vec<Logged>) {
         let ((), logs) = captured(|| {
             for event in events {
                 assert_eq!(
@@ -348,7 +385,7 @@ mod tests {
 
     #[test]
     fn the_start_is_logged() {
-        let (_, logs) = captured(started);
+        let (_, logs) = captured(unplaced);
         assert_eq!(
             logs,
             [(
@@ -356,6 +393,45 @@ mod tests {
                 "Overlay started on http://127.0.0.1:8080/".to_owned()
             )]
         );
+    }
+
+    /// The game may have come, or changed screen, since the start.
+    #[test]
+    fn the_band_is_shown_at_the_first_place_on_the_screen_of_the_game() {
+        let left = OverlayPlace::Left;
+        let events = [height(Window::Panel, 500), Event::PlaceChosen(left)];
+        for (moved, resized) in [
+            (None, &[][..]),
+            (Some(places(400, left)), &["panel height: 374"]),
+        ] {
+            let windows = FakeWindows {
+                moved,
+                ..FakeWindows::default()
+            };
+            let (asked, logs) = followed(unplaced(), windows, &events);
+            let first = ["panel height: 500", "take the place left"];
+            assert_eq!(asked, [&first, resized, &["show the band"]].concat());
+            assert_eq!(logs, [(Level::INFO, "Overlay shown".to_owned())]);
+        }
+    }
+
+    #[test]
+    fn a_band_that_cannot_be_shown_is_logged_and_stops_the_overlay() {
+        let mut windows = FakeWindows {
+            broken: true,
+            ..FakeWindows::default()
+        };
+        let mut shell = unplaced();
+        let chosen = Event::PlaceChosen(OverlayPlace::Centre);
+        let (flow, logs) = captured(|| shell.handle(chosen, &mut windows));
+        assert_eq!(flow, ControlFlow::Break(StopCause::BandFailed));
+        let failure = "Cannot show the band of the overlay: broken";
+        assert_eq!(logs, [(Level::ERROR, failure.to_owned())]);
+        // an event already on its way opens nothing
+        windows.asked.clear();
+        let flow = shell.handle(Event::ShortcutPressed, &mut windows);
+        assert!(flow.is_continue());
+        assert_eq!(windows.asked, Vec::<String>::new());
     }
 
     #[test]
