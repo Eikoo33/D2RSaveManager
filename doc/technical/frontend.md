@@ -4706,20 +4706,22 @@ flowchart TD
 | `OverlayAnswer` | an `OverlayEntry`, then `OverlayCopies` |
 | `OverlayResult`, with its property `entry` | the row of the result. `OverlayCopies` takes the place of its number of copies. The quantity after the name is absent |
 
-- `rowsOf` finds the rows of an entry in the results. It uses the `key` of the entry and the `key` of each row (`ItemGroup`), or the `code` of a rune. It never compares the names shown:
+- `rowsOf` finds the rows of an entry in the results. It compares the `key` of the entry with the `key` of each row (`ItemGroup`). For a rune, it compares the `code`. It never compares the names shown.
 
   | Entry | Its `key` | Rows that `rowsOf` finds |
   |---|---|---|
   | a unique | `unique:<id>` | the row with the same key |
   | a set item | `set:<id>` | the row with the same key |
-  | a runeword | `runeword:<English name>` | the rows whose key is this one, then ":" and the family of the base. A runeword has one row per family |
-  | a rune | `rune:<code>` | the rows whose item has the `code` of the entry. The key of such a row is the one of the item, `item:<id>` |
+  | a runeword | `runeword:<English name>` | the rows whose key is this one, then ":" and the family of the base |
+  | a rune | `rune:<code>` | the rows whose item has the `code` of the entry |
 
-- The key of a runeword row holds the name in the item language. The key of the entry holds the English name. So `rowsOf` finds no row for a runeword whose name differs in the two languages. No field of the API links the two.
-- `merged` gives the entry of each row that is the only one of its entry. The panel gives this entry to `OverlayResult`.
-- `unmerged` holds the other entries, with no row or with several. They keep a line `OverlayAnswer`.
-- `MAX_ANSWERS` is the largest number of these lines: 5. The merged entries do not count.
-- A click on a merged row and Enter open the card of the row, like on any result.
+  A runeword has one row per family of bases. The row of a rune has the key of its item, `item:<id>`.
+
+- The key of a runeword row holds the name in the item language. The key of the entry holds the English name. When the two names differ, `rowsOf` finds no row for the runeword. No field of the API links the two keys.
+- `merged` holds the entries that have exactly one row. The key of the row gives its entry. The panel gives this entry to the `OverlayResult` of the row.
+- `unmerged` holds the other entries. They have no row, or several rows. Each one keeps a line `OverlayAnswer`.
+- `MAX_ANSWERS` is the largest number of these lines: 5. The entries of `merged` do not count.
+- A merged row opens its card on a click or on Enter, like any result.
 - A click on a line opens the card of the first row of the entry. Without a row, the line has no class `opens` and does nothing.
 - An entry without a copy has its line only. The results hold the items of the saves only.
 - The lines are a list of their own, outside the `listbox`. The scroller `.results` holds both lists. It goes back to its top when the text changes.

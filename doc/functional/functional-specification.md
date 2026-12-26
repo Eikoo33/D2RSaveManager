@@ -3785,14 +3785,16 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 
     | Results that show the entry | Example | Place of the answer |
     |---|---|---|
-    | one | a unique, with all its copies | on this result. The entry has no other line |
+    | one | a unique, with all its copies | on this result |
     | none | an item that the user does not have, or has only in a socket | on a line above the results |
-    | several | a runeword made on two kinds of base, a rune kept in two places | on a line above the results. The results stay as they are |
+    | several | a runeword made on two kinds of base, or a rune kept in two places | on a line above the results |
 
-  - **Answer on a result**: the result keeps its name, its base, its quality and its owners. The answer is at its end. It takes the place of the number of copies, so this number shows only once. The quantity after the name of a rune is absent for the same reason.
-    - The number counts every copy in the saves. The owners are those of the copies that the search finds. An exclusion in the text can leave some out.
+    An entry with its answer on a result has no line above the results. When an entry has several results, these results stay as they are.
+
+  - **Answer on a result**: the result keeps its name, its base, its quality and its owners. The answer is at its end, in place of the number of copies. So this number shows only once. For the same reason, a rune has no quantity after its name.
+    - The answer counts every copy in the saves. The result names only the owners of the copies that the search finds. An exclusion in the text can leave out some copies.
   - **Line above the results**: it shows the picture of the entry, its name, its base, then the answer. A runeword shows its runes.
-  - **Runeword in another language**: a runeword can have another name in the item language than in English. It then keeps its line above the results, even with one result. A click on this line opens nothing.
+  - **Runeword in another language**: the name of a runeword in the item language can differ from its English name. Such a runeword keeps its line above the results, even when it has one result. A click on this line opens nothing.
   - **The answer** gives two facts: the copies in the saves, then the state of the entry in the Collection.
 
     | Case | Text |

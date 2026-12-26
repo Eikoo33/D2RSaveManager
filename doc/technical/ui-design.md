@@ -933,12 +933,12 @@ The message is centred, and the card shrinks to it. The head then shows the titl
    - A text that is too long ends with "…".
 4. The foot says when the saves were read. When the search finds more rows than the list shows, the number of rows shown is on its right.
 
-**"Do I own it?"** An entry of the Collection that has one result shows its answer on this result. The other entries that the text names have one line each, above the results. These lines scroll with the results.
+**"Do I own it?"** When an entry of the Collection has one result, this result shows its answer. Each other entry that the text names has one line above the results. These lines scroll with the results.
 
 **The answer on a result.** The row keeps its height and its look.
 
-- The answer takes the right of the row, in the look of the answer of a line.
-- The column of the owners is narrower. The owners of several copies go on under their first line. They take two lines at most.
+- The answer is on the right of the row. It looks like the answer of a line above the results.
+- The column of the owners is narrower. The owners of several copies can continue on a second line. They take two lines at most.
 
 **The lines above the results.**
 
