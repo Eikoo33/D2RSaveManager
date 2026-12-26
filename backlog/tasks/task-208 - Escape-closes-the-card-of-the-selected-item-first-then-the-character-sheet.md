@@ -1,10 +1,10 @@
 ---
 id: TASK-208
 title: Escape closes the card of the selected item first, then the character sheet
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-26T18:52:13Z'
-updated_date: '2026-12-26T20:49:31Z'
+updated_date: '2026-12-26T22:10:36Z'
 labels:
   - frontend
   - docs
@@ -22,19 +22,19 @@ The user asked on 2026-12-26 for two behaviours of the Escape key. In the Items 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 In the Items tab, Escape closes the card of the selected item
-- [ ] #2 In the sub-tab Items of a character sheet, Escape closes the card of the selected item and leaves the sheet open
-- [ ] #3 In a character sheet, Escape closes the sheet only when no item card is open
-- [ ] #4 The behaviour is written in functional-specification.md and in the front-end documents
+- [x] #1 In the Items tab, Escape closes the card of the selected item
+- [x] #2 In the sub-tab Items of a character sheet, Escape closes the card of the selected item and leaves the sheet open
+- [x] #3 In a character sheet, Escape closes the sheet only when no item card is open
+- [x] #4 The behaviour is written in functional-specification.md and in the front-end documents
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
-- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
-- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [x] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [x] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [x] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
 - [ ] #4 groma scan and groma lint run after the merge and reported
-- [ ] #5 Final Summary with the merge commit and the release it ships in
+- [x] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -55,3 +55,9 @@ Decisions of 2026-12-26 (dialog with the user)
 | 2026-12-26 | Search field holding a text: the field takes Escape first everywhere, the next Escape closes the cards | user |
 | 2026-12-26 | Merge into main approved after these are applied and the runners are green | user |
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Merged into main by f58ed717, ships in release 1.9. Escape closes the item cards first, then what is open in a sheet, then the sheet, in every tab. A search field that holds a text and has the focus is emptied first, by the application itself (emptiesSearch of escape.ts), also in the Collection and Transfer tabs. A menu closed by Escape leaves the text of the field. Checks: front end 4174 tests in 164 files at 100 % lines and branches, gate 193 files without gap, build ok; no backend change since the green of main (GATES OK, 3508 tests); doc_links 0 problem, openapi files identical. Documents: functional-specification.md, user-guide.md and its PDF, frontend.md, ui-design.md, architecture.md, testing.md. Not checked in a real browser. Not done: groma scan and lint (DoD 4), run on the user's request.
+<!-- SECTION:FINAL_SUMMARY:END -->
