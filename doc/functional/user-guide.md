@@ -131,6 +131,8 @@ The full, numbered list of requirements is in the [functional specification](fun
     | orange | the Hellfire Torch |
     | yellow | Annihilus |
 
+- **Defense, attack rating and damage:** they are at the end of the **Statistics** block, for the weapon set displayed. The bonuses of the skills are not counted.
+- **Advanced statistics:** each line is a text of the game, with the total of all the items. Hover a line to see which items give it. A statistic that no item gives has no line.
 - **Statistics of the mercenary:** the same, without vitality, energy, mana, stamina nor points.
 - **Damage:** the total of every type, for the character and for the mercenary. As in the game, it has the colour of its largest elemental part. A dash replaces it for a character that holds two weapons: this damage is not computed yet.
   - **Detail of the damage:** the minimum and the maximum of each type, and where the physical damage comes from. Each type has its colour in the game: fire red, cold blue, lightning yellow, poison green, magic orange. The poison also gives its duration. The item names of this detail are not links.
@@ -169,7 +171,7 @@ The full, numbered list of requirements is in the [functional specification](fun
 
 ![The sheet of a character](images/user-guide/character-sheet.png)
 
-*The **Character** tab of a sheet: under the header (class, level, gold) and the tabs, the level and experience of the character. Then come the legend of the colours, its equipment, and its statistics, base and with its items, with the resistances for the three difficulties. The card of the clicked amulet floats over the sheet.*
+*The **Character** tab of a sheet: under the header (class, level, gold) and the tabs, the level and experience of the character. Then come the legend of the colours, its equipment, and its statistics, base and with its items, down to the defense, the attack rating and the damage. The resistances for the three difficulties and the advanced statistics are below. The card of the clicked amulet floats over the sheet.*
 
 ![The detail of a statistic](images/user-guide/stat-sources.png)
 
