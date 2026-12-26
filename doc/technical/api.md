@@ -486,7 +486,7 @@ The statistics of its mercenary and its level. It is `null` without a mercenary 
 - **`damage`**: one `DamageLine { kind, min, max, seconds, sources }` per kind that is not 0, in the order physical, fire, cold, lightning, poison, magic.
   - `seconds` is the length of the poison, in seconds. It is the average of the lengths of the sources that have one. It is null for the other kinds.
   - `sources` are the `DamageSourceLine { kind, name, itemId, pieces, min, max }` adding up to `min` and `max`: base, items and set bonuses, then strength, dexterity, percent and rounding for the physical damage. The poison damage can end with a rounding line too. See [data-model.md](data-model.md).
-  - With two weapons, `attackRating` and `damage` are those of the weapon of the right hand.
+- **Two weapons**: `attackRating` and `damage` are those of the weapon of the right hand.
 
 #### `defense`, `attackRating` and `damage` of `stats`
 
@@ -500,11 +500,11 @@ Each field is an array of two elements, one per weapon set, parallel to `equippe
 | the character has a weapon in each hand and can use both | null for this weapon set | the usual values |
 | the save could not be read | null for both weapon sets | 0, without sources |
 
-With a weapon in each hand, `attackRating` counts the items, both weapons included. The attack rating and the damages of each weapon are in [`twoWeapons`](#twoweapons-of-stats). The interface does not read `twoWeapons` yet. It shows a dash instead of the damage.
+With a usable weapon in each hand, `attackRating` counts the items, both weapons included. The attack rating and the damages of each weapon are in [`twoWeapons`](#twoweapons-of-stats). The interface then shows the values of `twoWeapons` instead of `attackRating` and `damage`.
 
 #### `twoWeapons` of `stats`
 
-This field gives the attack rating and the damages of each weapon of a character who holds two ([`RG-PERS-07`](../functional/functional-specification.md#rg-pers-07)). It is an array of two elements, one per weapon set, parallel to `equipped`.
+This field gives the attack rating and the damages of each weapon of a character who holds two usable weapons ([`RG-PERS-07`](../functional/functional-specification.md#rg-pers-07)). It is an array of two elements, one per weapon set, parallel to `equipped`.
 
 | Case | What the field holds |
 |---|---|
@@ -574,7 +574,7 @@ This field gives the values that the passive skills of the character change ([`R
 - `attackRating` counts the mastery of the weapon when the character can use one weapon only.
 - `damage` is the full list of the `DamageLine`s when the mastery of this weapon changes them. Otherwise it is null.
 - The mastery only changes the physical damage. Its line has the kind `skill`.
-- With a weapon in each hand, this field counts no mastery. `damage` is null. The masteries are in [`twoWeapons`](#twoweapons-of-stats).
+- With a usable weapon in each hand, this field counts no mastery. `damage` is null. The masteries are in [`twoWeapons`](#twoweapons-of-stats).
 - `resistances` has four elements: `fire`, `cold`, `lightning` and `poison`. Each one is an array of three `ValueWithSkills` (Normal, Nightmare, Hell), or null.
 - `advanced` holds only the lines that a skill changes or adds.
 - The part of a skill is a `SourceLine` of kind `skill`. Its `name` is the name of the skill in the item language. Its `level` is the level of the skill with the items. The other kinds of line have no `level`.

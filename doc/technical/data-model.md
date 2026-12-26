@@ -420,7 +420,7 @@ ValueWithSkills { value, sources: SourceLine[] }
 | an element of `withSkills` | null when the skills change no value with this weapon set. Both elements are null when the save could not be read |
 | `resistances` | the resistances with the skills, capped. Null for an element that no skill raises |
 | `stamina`, `defense`, `attackRating` | the value with the skills. Null when no skill changes it. `stamina` is the maximum stamina. `attackRating` counts the mastery of the only weapon that the character can use |
-| `damage` | every damage that is not 0, with the mastery of the only weapon that the character can use. Null when no mastery changes them. Null with a weapon in each hand. The masteries are then in `twoWeapons` |
+| `damage` | every damage that is not 0, with the mastery of the only weapon that the character can use. Null when no mastery changes them. Null with a usable weapon in each hand. The masteries are then in `twoWeapons` |
 | `advanced` | only the lines that the skills change or add. Each one replaces the line of `CharacterStats.advanced` with the same `stat` and `layer`. When `CharacterStats.advanced` has no such line, the line comes from the skills alone |
 | `value`, `sources` | the value and its detail. The lines of the detail add up to the value. Each skill has its own `skill` line |
 

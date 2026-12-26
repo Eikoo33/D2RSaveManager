@@ -114,12 +114,13 @@ The full, numbered list of requirements is in the [functional specification](fun
 
   | Block | What it shows |
   |---|---|
-  | **Statistics** | the attributes, life, mana and stamina, in two columns (**Base** and **With items**), the remaining points, then the defense, the attack rating and the damage |
-  | **Resistances** | each resistance for Normal, Nightmare and Hell: its value with the items, then its base in brackets |
-  | **Advanced statistics** | the lines of the Advanced Stats screen of the game: the speeds, the magic and gold find, the damage reductions, the auras and the rest. The lines that change with the time of day in the game are left out |
+  | **Statistics** | the attributes, life, mana and stamina, in two columns (**Base** and **With items**), the remaining points, then the defense, the attack rating and the damage. A third column, **With skills**, shows when a passive skill changes one of these values |
+  | **Resistances** | each resistance for Normal, Nightmare and Hell: its value with the items, then its base in brackets. A row **With skills** follows a resistance that a passive skill raises |
+  | **Advanced statistics** | the lines of the Advanced Stats screen of the game: the speeds, the magic and gold find, the damage reductions, the auras and the rest. The lines that change with the time of day in the game are left out. The lines that a passive skill changes or adds come last, under **With skills** |
 
   - **Items counted:** those of the weapon set displayed, with their set bonuses, runewords and socketed items.
-  - **Colours:** blue when the items raise a value, red when they lower it, gold when it is at its maximum.
+  - **Values with the skills:** they count the items and the passive skills of the character, such as Natural Resistance, Iron Skin or the mastery of the weapon. The auras and the skills you cast are not counted. The detail of the value names each skill that counts, with its level, for example "Levitation Mastery (level 5)".
+  - **Colours:** blue when the items or the skills raise a value, red when the items lower it, gold when it is at its maximum.
   - **Detail of a value:** an underlined value has a detail. Hover it to see where it comes from, item by item. Click it to keep the detail open. A click on an item name in it then opens the card of the item.
   - **Colours of the detail**, the same in the Skills tab:
 
@@ -131,10 +132,11 @@ The full, numbered list of requirements is in the [functional specification](fun
     | orange | the Hellfire Torch |
     | yellow | Annihilus |
 
-- **Defense, attack rating and damage:** these lines are at the end of the **Statistics** block. They follow the weapon set displayed. The skills are not counted, nor are the passive skills and the auras. The game shows two lines of attack rating and two of damage. The application shows one of each.
+- **Defense, attack rating and damage:** these lines are at the end of the **Statistics** block. They follow the weapon set displayed. The game shows two lines of attack rating and two of damage. The application shows one of each with one weapon or bare hands.
+  - **Two weapons:** a character can hold a weapon in each hand and use both. Each weapon then has its own attack rating and its own damage, under its name. The right hand comes first. A click on the name opens the card of the weapon.
 - **Advanced statistics:** each line is written as in the game. It gives the total of the items counted (see **Items counted** above). Hover a line to see which items give it. Some lines have no number, such as "Monster Fire Immunity is Sundered". Their detail only names the items. A statistic whose total is 0 has no line. The auras given by the items are listed, but their effect is not counted.
-- **Statistics of the mercenary:** the same, without vitality, energy, mana, stamina nor points.
-- **Damage:** the total of every type, for the character and for the mercenary. As in the game, it has the colour of its largest elemental part. A character that holds a weapon in each hand, and can use both, has a dash instead. Its damage is not computed yet.
+- **Statistics of the mercenary:** the same, without vitality, energy, mana, stamina, points nor values with the skills.
+- **Damage:** the total of every type, for the character and for the mercenary. As in the game, it has the colour of its largest elemental part.
   - **Detail of the damage:** the minimum and the maximum of each type, and where the physical damage comes from. Each type has its colour in the game: fire red, cold blue, lightning yellow, poison green, magic orange. The poison also gives its duration. The item names of this detail are not links.
 - **Mercenary card:** its name, its kind, its act and the difficulty it was hired in (Desert Mercenary · Act 2 · Hell). Under them come the icon and the name of its variant (Holy Freeze, Prayer…), with the level of that skill. This level is blue when its items raise it. Hover it to see the calculation. The card also gives the level of the mercenary, with an experience bar towards the next one. A **Dead** badge shows when the mercenary must be resurrected.
 - **Auras of the mercenary:** the side window lists the auras its items give (Infinity's Conviction, Insight's Meditation…), each with its level and the items that give it. The levels of a same aura from several items add up. A click on an item name shows its card. A click on the icon of an aura shows its detail under the list: type, level and composition. **Close** closes the detail.
@@ -1153,7 +1155,8 @@ The application writes what it does to a log file: the scans, the backups, each 
 - A save that cannot be read is not backed up either. The backup ends with an error.
 - A shared stash file lying in an archive folder is not backed up, without a message.
 - Backups made before the game modes (folders `YYYYMMDD` without a mode in their name) are not offered for a restore. Only the most recent ones are kept, like the other backups (see [How many backups are kept](#how-many-backups-are-kept)).
-- The statistics of a character and of its mercenary leave out passive skills and auras.
+- The statistics of a character leave out the auras and the skills you cast. Those of its mercenary leave out every skill and every aura.
+- A Warlock with the skill Levitation Mastery may be able to use a weapon in the game that the application shows as unusable.
 - A rune made in the Horadric Cube is told from a rune picked up by comparing two scans: in case of doubt, a rune is found late rather than wrongly.
 - A dated collection knows an item by its game identifier. So a runeword made in a base you held at its start does not count, unless the Chronicle dates its first find after the start.
 - A trophy cannot be deleted.

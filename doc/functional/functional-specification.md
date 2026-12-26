@@ -371,12 +371,13 @@ The interface is a web application, served on the user's machine by the backend,
   - **Not on a row**: Hardcore, Ladder, *Reign of the Warlock*, Mule, the number of items and the date. The cards show them.
   - **Open character**: its row has a gold line on its left.
 
-- <a id="ef-pers-08"></a>**EF-PERS-08** Statistics of the character, in two columns:
+- <a id="ef-pers-08"></a>**EF-PERS-08** Statistics of the character, in two or three columns:
 
   | Column | Values |
   |---|---|
   | **Base** | the values of the save, without items |
   | **With its items** | with the items counted by [`RG-PERS-01`](#rg-pers-01) |
+  | **With the skills** ("With skills" / « Avec compétences ») | with its items and its passive skills ([`RG-PERS-03`](#rg-pers-03)). The column shows only when a skill changes one of the values of the table |
 
   - **Statistics shown**:
 
@@ -388,18 +389,21 @@ The interface is a web application, served on the user's machine by the backend,
     | Resistances | fire, cold, lightning and poison, for the three difficulties side by side ([`RG-PERS-02`](#rg-pers-02)) |
     | Advanced statistics ("Advanced statistics" / « Statistiques avancées ») | the lines of the Advanced Stats screen of the game: speeds, magic and gold find, reductions, auras, chances to cast… ([`RG-PERS-06`](#rg-pers-06)) |
 
-  - **Resistances**: one column each for Normal, Nightmare and Hell. Each cell gives the value with its items, then the base in parentheses. The header of the table says it: "with items (base)" / « avec objets (base) ». The maximum resistance is shown by each label.
-  - **Advanced statistics**: one line of text per statistic. They have no base column. Every line comes from the items. A click on a line opens its detail by source.
-  - **Weapon set**: the "with its items" column, the damage and the advanced statistics follow the weapon set chosen in the bar under the tabs ([`EF-PERS-05`](#ef-pers-05)). Switching the set switches the values.
+  - **Resistances**: one column each for Normal, Nightmare and Hell. Each cell gives the value with its items, then the base in parentheses. The header of the table says it: "with items (base)" / « avec objets (base) ». The maximum resistance is shown by each label. A row "With skills" / « Avec compétences » follows each resistance that a skill raises. Without such a skill, there is no such row.
+  - **Advanced statistics**: one line of text per statistic. They have no base column. The first lines come from the items. The lines that a skill changes or adds follow, under the title "With skills" / « Avec compétences ». Without such a line, there is no title. A click on a line opens its detail by source.
+  - **Two weapons**: each weapon has its own attack rating and its own damage, under its name. A click on the name opens the card of the weapon ([`RG-PERS-07`](#rg-pers-07)).
+  - **Weapon set**: the values "with its items", the values "with the skills", the damage and the advanced statistics follow the weapon set chosen in the bar under the tabs ([`EF-PERS-05`](#ef-pers-05)). Switching the set switches the values.
   - **Unused points**: the items do not change them. Their number is written once, in gold above 0.
-  - **Detail**: a value of the "with its items" column gives its detail by source ([`RG-PERS-05`](#rg-pers-05)).
+  - **Detail**: a value with its items or with the skills gives its detail by source ([`RG-PERS-05`](#rg-pers-05)).
   - **Colours**: a legend at the top of the tab explains them.
 
     | Colour | Meaning (en / fr) |
     |---|---|
-    | blue | "Raised by items" / « Augmenté par les objets » |
+    | blue | "Raised by items or skills" / « Augmenté par les objets ou les compétences » |
     | red | "Lowered by items" / « Diminué par les objets » |
     | gold | "At its maximum" / « À son maximum » |
+
+    A value with its items is compared with the base. A value with the skills is compared with the value with its items.
 
   - **Level and experience**: the bar under the tabs shows the level, an experience bar and the percent reached towards the next level.
   - **Placement**: in the **Character** tab of the sheet ([`EF-PERS-05`](#ef-pers-05)), in this order:
@@ -471,7 +475,7 @@ The interface is a web application, served on the user's machine by the backend,
   - **Forgotten**: the choice is forgotten when leaving the tab or changing character. Choosing an item keeps it.
   - **Rules**: [business-rules.md](business-rules.md) ("Item auras of the mercenary").
 
-- <a id="ef-pers-12"></a>**EF-PERS-12** Floating item cards of the Overview, Character and Mercenary tabs. A click on an item opens its card over the sheet, beside the grid or the doll of the item. A click on the name of an item opens its card too, in two places: the detail of a value ([`RG-PERS-05`](#rg-pers-05)) and the auras of the mercenary ([`EF-PERS-11`](#ef-pers-11)).
+- <a id="ef-pers-12"></a>**EF-PERS-12** Floating item cards of the Overview, Character and Mercenary tabs. A click on an item opens its card over the sheet, beside the grid or the doll of the item. A click on the name of an item opens its card too, in three places: the detail of a value ([`RG-PERS-05`](#rg-pers-05)), the values of two weapons in hand ([`RG-PERS-07`](#rg-pers-07)) and the auras of the mercenary ([`EF-PERS-11`](#ef-pers-11)).
   - **Content**: the card is a column of rounded blocks. Its top band gives the owner, the place and the size of the item. Under the band come:
     1. the description, never cut;
     2. the favourite lists that hold the item ([EF-FAV-03](#ef-fav-03)). An item in no list has no such block;
@@ -611,15 +615,16 @@ The interface is a web application, served on the user's machine by the backend,
   - **Left out** (limits of the application, see § 7):
     - Throwing Mastery: the sheet does not give the values of a thrown weapon;
     - Weapon Block: the sheet does not show the chance to block of a weapon;
+    - the lower requirements that Levitation Mastery gives a Warlock. The application may say that he cannot use a weapon that the game lets him use;
     - the auras: those of the character, of its items and of its mercenary;
     - the skills that are cast, such as Battle Orders (Backlog task TASK-205);
     - the chances that the sheet does not show, such as Critical Strike or Dodge (Backlog task TASK-206);
     - Increased Speed: the sheet has no value that it changes;
     - the skills that give a statistic to the summoned creatures, such as Summon Resist;
     - the skills without a passive statistic in the game data, such as Skeleton Mastery or Lycanthropy.
-  - **Known difference**: the items of a character can raise its skill Warmth. The application then gives a higher mana regeneration than the game. A character with Warmth that no item raises was not checked. The rule of the game is not known ([details](business-rules.md#warmth-does-not-agree-with-the-game)).
+  - **Known difference**: the mana regeneration with the skill Warmth. The application gives a higher value than the game for the reference character Ilda. Her items raise her Warmth. No other character was checked. The rule of the game is not known ([details](business-rules.md#warmth-does-not-agree-with-the-game)).
   - **Mercenary**: its statistics count no skill.
-  - **Interface**: the tabs of the sheet do not show the values with the skills yet (Backlog task TASK-27).
+  - **Interface**: the Character tab shows the values with the skills beside or under the values with the items ([`EF-PERS-08`](#ef-pers-08)). The detail of each one names the skill and its level.
   - **Rules**: [Passive skills in the statistics](business-rules.md#passive-skills-in-the-statistics).
 
 - <a id="rg-pers-04"></a>**RG-PERS-04** Life, mana and stamina.
@@ -632,7 +637,7 @@ The interface is a web application, served on the user's machine by the backend,
   - **For the mercenary**: the base life is that of its type and level ([Mercenaries](business-rules.md#mercenaries)).
   - **Exact formula**: [business-rules.md](business-rules.md) ("Statistics of a wearer").
 
-- <a id="rg-pers-05"></a>**RG-PERS-05** Detail by source: a value "with its items" gives its detail. The detail has one line per source. The lines add up to the value. Only a value that has a detail is underlined.
+- <a id="rg-pers-05"></a>**RG-PERS-05** Detail by source: a value "with its items" or "with the skills" gives its detail. The detail has one line per source. The lines add up to the value. Only a value that has a detail is underlined.
   - **Opening**:
 
     | Action | Detail |
@@ -654,7 +659,7 @@ The interface is a web application, served on the user's machine by the backend,
     5. then each whole set: "<set> (N pieces)", in the game's gold, the colour the game gives to the bonuses of a whole set (colour code `ÿc4` in the game texts);
     6. for the defense and the attack rating, what the dexterity of the items adds;
     7. for life and mana, the percent of the maximum. For the attack rating, the percent bonus of the items;
-    8. in a value with the skills ([`RG-PERS-03`](#rg-pers-03)), each passive skill, by its name in the item language, with its level. For the defense, it comes after the dexterity;
+    8. in a value with the skills ([`RG-PERS-03`](#rg-pers-03)), each passive skill, by its name in the item language, with its level: "Levitation Mastery (level 5)" / « Maîtrise de la lévitation (niveau 5) ». For the defense, it comes after the dexterity;
     9. a rounding line, when the lines rounded down on their own do not add up to the value;
     10. for a resistance, the penalty of the difficulty and the cap;
     11. a "Total" line closes the detail.
@@ -683,7 +688,7 @@ The interface is a web application, served on the user's machine by the backend,
   - **Weapon set**: the lines of the character follow the weapon set displayed. The mercenary has a single set.
   - **Rules**: [Advanced statistics](business-rules.md#advanced-statistics).
 
-- <a id="rg-pers-07"></a>**RG-PERS-07** Defense, attack rating and damage of the character. They are under its main statistics, one line each. They follow the weapon set displayed.
+- <a id="rg-pers-07"></a>**RG-PERS-07** Defense, attack rating and damage of the character. They are under its main statistics. Each one has one line. With two weapons, each weapon has its own lines of attack rating and of damage. They follow the weapon set displayed.
   - **Skills**: the values with its items count no skill, no mastery and no aura. The defense, the attack rating and the damage have a second value when a passive skill or a mastery changes them ([`RG-PERS-03`](#rg-pers-03)).
   - **Defense and attack rating**: base and with its items. Their detail gives, in this order:
     1. the base;
@@ -693,15 +698,15 @@ The interface is a web application, served on the user's machine by the backend,
     5. for the attack rating only, the percent bonus of the items ("Attack rating bonus" / « Bonus au taux d'attaque »);
     6. in a value with the skills, each passive skill, with its level;
     7. for the attack rating only, the rounding.
-  - **Damage**: the total of every type, on one line. It has the same look and the same detail as the damage of the mercenary ([`EF-PERS-09`](#ef-pers-09)).
-  - **Difference with the game**: the game shows two lines of attack rating and two lines of damage. With one weapon or bare hands, the application shows one of each.
+  - **Damage**: the total of every type, on one line. It has the same look and the same detail as the damage of the mercenary ([`EF-PERS-09`](#ef-pers-09)). In a value with the skills, the detail also has a line for the mastery of the weapon.
+  - **Difference with the game**: the game shows two lines of attack rating and two lines of damage. With one weapon or bare hands, the application shows one of each. With two weapons, it shows two of each.
   - **Bare hands**: a character has the damage of its bare hands when it holds no weapon that it can use. No mastery raises it.
-  - **Mastery of the weapon**: it counts for the weapons of its type. It gives the attack rating and the damage a second value, "with the skills". This is the value that the game shows. Its detail has a line for the mastery, with its level.
+  - **Mastery of the weapon**: it counts for the weapons of its type. It gives the attack rating and the damage a second value, "with the skills". The game shows this value with two weapons. With one weapon, this is to check. Its detail names the mastery, with its level.
   - **Two weapons**: this case applies when the character holds a weapon in each hand and can use both. Each weapon then has its own attack rating and its own damage, as in the game. The weapon of the right hand comes first. This order is to check in the game.
     - What a weapon adds to the hits counts for this weapon alone.
     - The mastery of each weapon counts for this weapon alone.
     - The detail of these values has the same lines as with one weapon.
-    - **Interface**: the tab does not show these values yet (Backlog task TASK-196). The line of the attack rating shows one value. It counts the items, both weapons included. It counts no skill. The line of the damage shows a dash. The tip of the dash says "The damage with two weapons is not computed yet." / « Les dégâts avec deux armes ne sont pas encore calculés. »
+    - **Interface**: the name of each weapon is above its attack rating and its damage. A click on the name opens the card of the weapon ([`EF-PERS-12`](#ef-pers-12)). The values with the skills are beside those with the items.
   - **Save that cannot be read**: the sheet has no damage line. The values of the character are not known.
   - **To check in the game**:
 
@@ -3552,7 +3557,8 @@ API errors are rendered in the interface language.
 
 - The statistics of a character leave out some skills and every aura. The list is in [`RG-PERS-03`](#rg-pers-03).
 - The statistics of a mercenary leave out every skill and every aura ([`RG-PERS-03`](#rg-pers-03)).
-- When the items of a character raise its skill Warmth, its mana regeneration is higher than in the game ([`RG-PERS-03`](#rg-pers-03)).
+- The mana regeneration of a character with the skill Warmth can be higher than in the game. This was seen on one character ([`RG-PERS-03`](#rg-pers-03)).
+- The application may say that a Warlock cannot use a weapon that the game lets him use. It does not count the lower requirements that Levitation Mastery gives ([`RG-PERS-03`](#rg-pers-03)).
 - The monster names of properties ("Reanimate as: …") are only known for the monsters carried by game items. Another one would display as `#<index>`.
 - The backend runs while the user's session is open. When the session closes, Windows stops it without notice: a backup in progress may stay partial (each file stays whole).
 

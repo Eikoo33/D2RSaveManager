@@ -2510,14 +2510,14 @@ The capture of Picsou shows that the percent of the mastery is added. He has 48 
 
 The elemental damages follow the rules of the mercenary. See [Fire, cold, lightning and magic damage](#fire-cold-lightning-and-magic-damage) and [Poison damage](#poison-damage). Two captures of the game confirm the sum of the fire, cold and lightning damages for a character. The table below names them. The magic damage is to check. The poison damage of a character with one weapon or bare hands is to check too.
 
-The Character screen of the game shows two damage lines. With one weapon or bare hands, the application shows one line, without the skills. This is a choice of the application ([`RG-PERS-07`](functional-specification.md#rg-pers-07)). The line is the total of every kind. Its detail gives each kind.
+The Character screen of the game shows two damage lines. With one weapon or bare hands, the application shows one line. With two weapons, it shows one line per weapon. This is a choice of the application ([`RG-PERS-07`](functional-specification.md#rg-pers-07)). The line gives the damage with the items. It also gives the damage with the skills when a mastery changes it. Each value is the total of every kind. Its detail gives each kind.
 
 A damage line of the game includes the elemental damages:
 
 | Kind | Source |
 |---|---|
 | fire, cold, lightning | confirmed by two captures of the game: the damage of Valhara and the damages of Picsou. The two damages of Picsou differ by the fire damage and by the +400 damage of Grief, one of his weapons |
-| poison | confirmed by the capture of Picsou, with [two weapons](#two-weapons-in-hand). To check with one weapon |
+| poison | confirmed by the capture of Picsou, with [two weapons](#two-weapons-in-hand). To check with one weapon and with bare hands |
 | magic | deduced from the game, to check |
 
 ##### Two weapons in hand
@@ -2564,7 +2564,14 @@ Suicide Branch is a wand. The mastery of the wands is Mace Mastery. Picsou has n
 
 ##### Mastery of a weapon
 
-A mastery is a passive skill that asks for a type of weapon. It counts in the values with the skills only. It counts the same way with one weapon and with [two weapons](#two-weapons-in-hand).
+A mastery is a passive skill (`passive` = 1 in `skills.txt`) that meets two conditions:
+
+- it asks for a type of weapon (`passiveitype`);
+- it gives an attack rating (`passive_mastery_melee_th`) or a damage (`passive_mastery_melee_dmg`) to the hits of this weapon.
+
+Weapon Block and Throwing Mastery ask for a type of weapon too. They give neither of these two statistics, so they are not masteries here.
+
+A mastery counts in the values with the skills only. It counts the same way with one weapon and with [two weapons](#two-weapons-in-hand).
 
 | Rule | Source |
 |---|---|
@@ -2584,7 +2591,9 @@ The capture shows a character with two weapons. With one weapon, the four rules 
 
 The capture shows Blade Mastery only. The other masteries have the same two statistics. They are to check.
 
-**Levitate** asks for one weapon. Its column `passivereqweaponcount` is 1. A Warlock cannot hold two weapons. A bow or a crossbow is a weapon too. So Levitate counts for it. This is to check.
+**Levitate** is the name of `skills.txt`. The game and the sheet name this skill "Levitation Mastery".
+
+It asks for one weapon. Its column `passivereqweaponcount` is 1. A Warlock cannot hold two weapons. A bow or a crossbow is a weapon too. So Levitate counts for it. This is to check.
 
 **Example to check.** With weapon set I and Grief as his only weapon, Picsou would have an attack rating of 1742 and a damage of 541–632. Grief has the same values when he holds his two weapons. A shield can add its own bonuses.
 
@@ -3686,7 +3695,7 @@ A skill counts when all these conditions are met:
 | Condition | Source |
 |---|---|
 | it is a passive skill | `skills.txt`, column `passive` = 1 |
-| it asks for no type of weapon. A skill that asks for one is a [mastery of a weapon](#mastery-of-a-weapon) | `skills.txt`, column `passiveitype` empty |
+| it asks for no type of weapon. A skill that asks for one only counts as a [mastery of a weapon](#mastery-of-a-weapon) | `skills.txt`, column `passiveitype` empty |
 | its level is 1 or more, with the items of the weapon set | the [level of the skill](#level-of-a-skill-of-the-class). Confirmed by a capture of the game (below) |
 | the character has it from its class, or from an item | [skills from items outside the class](#skills-from-items-outside-the-class). Deduced from the game, to check |
 
