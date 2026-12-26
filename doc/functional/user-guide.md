@@ -437,7 +437,11 @@ Search covers:
 - socketed items;
 - the owner, its location, its class and its archive folder.
 
-The words of the sockets are `socket`, `sockets` and `socketed` in English, `serti`, `châsse`, `châsses`, `emplacement` and `emplacements` in French. Type the number of sockets before the word. For two numbers, write the word after each one and put quotes around the whole.
+The words of the sockets are:
+- in English: `socket`, `sockets` and `socketed`;
+- in French: `serti`, `châsse`, `châsses`, `emplacement` and `emplacements`.
+
+Type the number of sockets before the word. For two numbers, write the word after each one. Then put quotes around the whole.
 
 The search field is at the top of the **Search** window. Under it, the buttons of examples replace the text of the field.
 
