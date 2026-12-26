@@ -806,7 +806,7 @@ Edge drew one card for each of 232 rows of search results. It ran without a wind
 | cards higher than 728 | 5 of 232 |
 | highest card | 929, the runeword Ice with two copies |
 
-The heights are in logical pixels.
+The heights are in logical pixels. They were measured before the card had its two buttons. The buttons add 46 to each card.
 
 ### Ways to lower the memory
 

@@ -371,8 +371,8 @@ frontend/src/
                     buffer view (routes of the buffer, or a favourite list put in the buffer)
   favourites.ts     favourite lists shared by every view that shows them (TASK-26): followFavourites() (read when
                     the first view mounts, then once per store.revision while one is open), listNames()/listsOf(),
-                    actions of the rows and of the pick bar (error toasts) and of the favourites views and the card of the overlay (refusals
-                    thrown), favouritesToBuffer() (puts the found items of a list in the buffer, shows the new buffer, and
+                    actions of the rows and of the pick bar (error toasts), of the favourites views and
+                    of the card of the overlay (refusals thrown), favouritesToBuffer() (puts the found items of a list in the buffer, shows the new buffer, and
                     gives what became of each item), outcomeParts() (the outcomes to write)
   refusal.ts        keepRefusal(): runs an action and keeps the message of its refusal, which its window shows.
                     Shared by FavouriteLists and FavouriteEntries

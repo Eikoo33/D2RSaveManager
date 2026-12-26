@@ -160,6 +160,11 @@ function create(name: string) {
   color: var(--warn);
   text-align: left;
 }
+/* no plate on hover: it would be an opaque surface over the game */
+.notice button:hover:not(:disabled) {
+  border-color: transparent;
+  background: none;
+}
 /* the menu is in the card, not over it: the window has the height of the card and would cut it. Its backgrounds let the
    game show through, like the ones of the overlay */
 .card-actions .lists-menu {
