@@ -718,6 +718,7 @@ The lines logged, category `data`:
 | Status icons | `d2r-core` | `describe::badges` | chooses the icons; served in the field `DescribedItem.badges`, in the order of the enumeration `BadgeStat` |
 | Required level | `d2r-core` | `describe::required_level` | computes the required level |
 | Required strength and dexterity | `d2r-core` | `describe::required_attributes` | computes both; served as `DescribedItem.strengthReq` / `dexterityReq` |
+| Required strength and dexterity | `d2r-core` | `placement::attributes::given_stats` | lists the statistics an item gives: its own, those of its runeword, of its jewels, then of its runes and gems (`gems.txt`). `required_attributes` reads the percent there. The description and the statistics of a wearer read the same list |
 | Required class | `d2r-core` | `placement::equipment::required_class_id` | reads the class of the type through the list `CLASS_CODES`; served as `DescribedItem.requiredClass`, the same identifier as `CharacterInfo.classId` |
 | Required class | `d2r-core` | `skills_and_classes::class_name` | gives the name of a class from the strings of `ui.json` |
 

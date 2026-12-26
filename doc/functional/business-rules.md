@@ -1302,11 +1302,22 @@ The same computation gives the required strength and the required dexterity.
 |---|---|---|
 | 1 | the requirement of the base | `weapons.txt` / `armor.txt` / `misc.txt`, columns `reqstr`, `reqdex` |
 | 2 | plus `requirement × percent / 100`, truncated toward 0 (the C integer division of the game) | `itemstatcost.txt`, statistic 91 `item_req_percent` |
-| 3 | 10 less for an ethereal item, **after** the percent | deduced from the game; not checked in D2MOO |
+| 3 | 10 less for an ethereal item, **after** the percent | deduced from the game, on the ethereal items below |
 | 4 | at least 0 | |
 | 5 | the highest with the requirements of its socketed items, by the same rule | no socketable item of the game has one |
 
-The percent of step 2 is the sum of the statistic 91 of the item, of its runeword and of the items in its sockets. A socketed jewel "Requirements -15%" lowers the requirements of its holder, because its statistics join those of its holder (D2R behaviour).
+The percent of step 2 is the "Requirements ±x%" that the card of the item shows. It is the sum of the statistic 91 from these sources. The sum is made before the truncation.
+
+| Where the percent comes from | Source |
+|---|---|
+| the item itself (a unique item, for example) | the statistics saved with the item |
+| its runeword | the statistics of the runeword saved with the item. No runeword of `runes.txt` has such a property of its own |
+| the jewels in its sockets | the statistics saved with each jewel. They join those of its holder (D2R behaviour) |
+| the runes and gems in its sockets, in a runeword or not | `gems.txt`, property `ease`, which `properties.txt` links to the statistic 91. The columns depend on the kind of the holder (see [Runes and gems in sockets](#runes-and-gems-in-sockets)) |
+
+Only the rune Hel (base code `r15`) has the property `ease` in `gems.txt`. It gives −20 % in a weapon, and −15 % in a helm, a body armour or a shield. The runewords made with a Hel rune, such as Breath of the Dying, get their percent from it.
+
+No rune nor gem changes the required level through a statistic: `gems.txt` has no property `levelreq`.
 
 Examples checked against the game:
 
@@ -1314,6 +1325,14 @@ Examples checked against the game:
 |---|---|---|---|---|
 | The Reaper's Toll (a Thresher) | 152 strength, 118 dexterity | −25 % | no | 114 strength, 89 dexterity, as the game shows |
 | The Reaper's Toll (a Thresher) | 152 strength, 118 dexterity | −25 % | yes | 104 / 79, not 107 / 81 |
+| The Redeemer (a Mighty Scepter) | 125 strength, 65 dexterity | −60 % | yes | 40 / 16 |
+| Breath of the Dying on a War Pike | 165 strength, 106 dexterity | −20 %, from its Hel rune | yes | 122 / 75 |
+
+The War Pike shows each step for the dexterity:
+
+1. The reduction is 106 × 20 / 100 = 21.2, truncated to 21.
+2. The requirement becomes 106 − 21 = 85.
+3. The ethereal item requires 10 less: 75.
 
 - 0 is shown as no requirement.
 - The strength and dexterity warnings of the move use the same values ([`RG-DEP-08`](functional-specification.md#rg-dep-08), see [Requirements](#requirements)).
