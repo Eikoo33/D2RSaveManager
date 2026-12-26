@@ -1246,7 +1246,7 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 | `saves_dto` | the API DTOs of the characters, the shared stashes and the folders: `CharacterInfo`, `StashInfo`, `CharacterDetail`, `StashDetail`, `CharacterExperience`, `MercenaryInfo`, `MercenaryAura`, `CarryConflict`, `OccupiedCells`, `FolderInfo` |
 | `items_dto` | the API DTOs of the items found by the search: `ItemRecord` with its `OwnerKind` and its `ContentHash`, `ItemPage`, `ItemGroup`, `Facet` |
 | `sets_and_uniques_dto` | the API DTOs of the sets, the unique items and the runewords, with the copies owned of each one: `SetInfo`, `SetMember`, `UniqueInfo`, `RunewordInfo`, `SetOwner` |
-| `statistics_dto` | the API DTOs of the statistics: `CharacterStats`, `MercenaryStats`, `MercenaryDefense`, `StatValues`, `Elements`, `StatBreakdown`, `SourceLine`, `SourceKind`, `DamageLine`, `DamageKind`, `DamageSourceLine` (below) |
+| `statistics_dto` | the API DTOs of the statistics: `CharacterStats`, `MercenaryStats`, `MercenaryDefense`, `StatValues`, `Elements`, `StatBreakdown`, `SourceLine`, `SourceKind`, `AdvancedStatLine`, `DamageLine`, `DamageKind`, `DamageSourceLine` (below) |
 | `quests_dto` | the API DTOs of the quests and waypoints: `QuestAct`, `QuestLine`, `WaypointLine` (below) |
 | `skills_dto` | the API DTOs of the skill trees: `SkillTrees`, `SkillTree`, `SkillCell`, `ItemSkillLine`, `SkillBonus`, `SkillBonusKind` (below) |
 
@@ -1275,6 +1275,7 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 | Type | What it is |
 |---|---|
 | `CharacterStats`, `MercenaryStats`, `StatValues` | the statistics of `CharacterDetail`, made from those of `d2r_core::statistics` |
+| `AdvancedStatLine` | a line of the advanced statistics (`CharacterStats.advanced`, `MercenaryStats.advanced`), made from an `AdvancedLine` of `d2r_core::statistics::advanced` by `AdvancedStatLine::new`, its sources named like the detail |
 | `MercenaryDefense` | the defense of the mercenary, its sources named like the detail |
 | `DamageLine`, `DamageKind`, `DamageSourceLine` | the damages of the mercenary (`MercenaryStats.damage`), made from those of `d2r_core::statistics::damage` by `DamageLine::new`, their sources named like the detail |
 | `StatBreakdown`, `SourceLine`, `SourceKind` | their detail by source, made from a `Breakdown` by `StatBreakdown::new` with `SourceNames` |

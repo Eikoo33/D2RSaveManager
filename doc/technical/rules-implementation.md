@@ -1084,11 +1084,13 @@ The parts of a damage are a list of sources.
 | `CodecTables::advanced_stats` | the statistics with an `advdisplay`, in the order of the rows |
 | `StatTotals::layers` | the sums of a statistic, one per parameter |
 | `ItemDescriber::summed_stat_text` | the text of a sum. None for a statistic by time or without text: it then gives no line |
+| `d2r-app` `AdvancedStatLine::new` | a line of the API, its sources named. Served as `CharacterStats.advanced` (one list per weapon set) and `MercenaryStats.advanced` |
 | `statistics::closed` | adds the rounding part (`Source::Rounding`) and leaves out the parts at 0 |
 
 - The language is the one of the items (`Languages.items`).
 - The lines are built from the sources of `DetailedTotals`. `detailed_totals` of `placement::attributes` computes the total from the list of these sources. One more source is one more entry of that list.
-- `value` is in the unit of the save. For `item_howl` (monsters that flee), the text shows `value` × 100 / 128.
+- `value` of `AdvancedLine` is in the unit of the save. For `item_howl` (monsters that flee), the text shows `value` × 100 / 128.
+- `AdvancedStatLine::new` converts this value and its parts to the percentage of the text. It recognises the statistic by its `descfunc`, 5. `in_percent` rounds each number toward 0 and adds the rounding part.
 
 ### Resistances
 

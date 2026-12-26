@@ -505,6 +505,27 @@ Both are in `stats` (one per weapon set) and in `mercenaryStats` (one).
 
 See [data-model.md](data-model.md).
 
+#### `advanced`
+
+The advanced statistics are the lines of the Advanced Stats screen of the game ([Advanced statistics](../functional/business-rules.md#advanced-statistics)). `advanced` is in `stats` and in `mercenaryStats`:
+
+- In `stats`, there is one list of lines per weapon set, parallel to `equipped`.
+- In `mercenaryStats`, there is one list.
+- A list is empty when the active items give no advanced statistic. The two lists of `stats` are empty too when the save could not be read.
+
+A line is an `AdvancedStatLine { stat, layer, text, value, numbered, sources }`:
+
+| Field | What it gives |
+|---|---|
+| `stat` | the name of the statistic in `itemstatcost.txt`, the same in every language |
+| `layer` | the parameter of the statistic, such as the skill of an aura. 0 without one |
+| `text` | the text of the game with the sum, in the item language |
+| `value` | the sum, in the unit of the text |
+| `numbered` | false when the text shows no number, such as "Cannot Be Frozen". The values of the line are then not to be shown |
+| `sources` | the `SourceLine`s adding up to `value`: items and set bonuses, then rounding |
+
+`stat` and `layer` together identify a line in its list. See [data-model.md](data-model.md).
+
 #### `quests`
 
 Its quests and waypoints by act: `QuestAct { act, quests: QuestLine[], waypoints: WaypointLine[] }`, the five acts in order ([`RG-QUE-01`](../functional/functional-specification.md#rg-que-01)). Names are in the interface language. It is `[]` when its save could not be read.
