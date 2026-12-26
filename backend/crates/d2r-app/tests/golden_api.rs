@@ -162,6 +162,8 @@ fn requests() -> Vec<Request> {
         ),
     ];
     for name in [
+        "Baltazar",
+        "Clood",
         "Eikar",
         "Ilda",
         "Lydia",
@@ -169,6 +171,8 @@ fn requests() -> Vec<Request> {
         "MuleItemIII",
         "MuleItemV",
         "MuleItemVI",
+        "Picsou",
+        "Qarom",
         "TotoI",
         "Valhara",
     ] {

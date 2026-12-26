@@ -1,0 +1,5772 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/character",
+    "params": {
+      "name": "Clood"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "character": {
+        "id": "/Clood",
+        "name": "Clood",
+        "folder": "",
+        "archived": false,
+        "classId": 3,
+        "className": "Paladin",
+        "level": 91,
+        "hardcore": false,
+        "dead": true,
+        "ladder": false,
+        "gameVersion": 3,
+        "gameVersionLabel": "Reign of the Warlock",
+        "gameKind": "rotw",
+        "saveVersion": 105,
+        "lastModified": 1767225600000,
+        "gold": 0,
+        "stashGold": 0,
+        "itemCount": 21,
+        "files": [
+          "Clood.d2s"
+        ],
+        "error": null,
+        "hasCube": true,
+        "hasMercenary": true,
+        "homonymFolders": []
+      },
+      "items": [
+        {
+          "id": "fc6aea9a",
+          "item": {
+            "name": "Maître des ténèbres",
+            "baseName": "Anneau",
+            "code": "rin",
+            "category": "ring",
+            "categoryLabel": "Anneaux",
+            "quality": "rare",
+            "qualityLabel": "Rare",
+            "tier": null,
+            "runeword": false,
+            "ethereal": false,
+            "identified": true,
+            "itemLevel": 45,
+            "levelReq": 13,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
+            "defense": null,
+            "durability": null,
+            "maxDurability": null,
+            "quantity": null,
+            "sockets": 0,
+            "properties": [
+              "5% de bonus au score d’attaque",
+              "+33 au score d’attaque",
+              "3% de vie volée à chaque coup",
+              "Rend +4 PV",
+              "Résistance au Feu : +24%",
+              "+5 à la portée lumineuse"
+            ],
+            "badges": [
+              {
+                "stat": "lifeLeech",
+                "property": 2,
+                "value": 3
+              },
+              {
+                "stat": "fireResist",
+                "property": 4,
+                "value": 24
+              }
+            ],
+            "setBonuses": [],
+            "socketed": [],
+            "setKey": null,
+            "setItemId": null,
+            "uniqueId": null,
+            "invWidth": 1,
+            "invHeight": 1,
+            "equipSlots": [
+              6,
+              7
+            ],
+            "graphic": 3
+          },
+          "ownerType": "character",
+          "ownerId": "/Clood",
+          "ownerName": "Clood",
+          "ownerClass": "Paladin",
+          "folder": "",
+          "archived": false,
+          "location": "stash",
+          "locationLabel": "Coffre personnel",
+          "x": 0,
+          "y": 8,
+          "contentHash": "412ed0cec2d17c25",
+          "compact": false,
+          "duplicateId": false
+        },
+        {
+          "id": "1f760b4f",
+          "item": {
+            "name": "Vigueur d’Aldur",
+            "baseName": "Bottes de bataille",
+            "code": "xtb",
+            "category": "boot",
+            "categoryLabel": "Bottes",
+            "quality": "set",
+            "qualityLabel": "Ensemble",
+            "tier": "exceptional",
+            "runeword": false,
+            "ethereal": false,
+            "identified": true,
+            "itemLevel": 87,
+            "levelReq": 45,
+            "strengthReq": 95,
+            "dexterityReq": null,
+            "requiredClass": null,
+            "defense": 47,
+            "durability": 17,
+            "maxDurability": 18,
+            "quantity": null,
+            "sockets": 0,
+            "properties": [
+              "Indestructible",
+              "+40% à la Marche/Course",
+              "+50 aux points de vie",
+              "+180 d’Endurance maximale",
+              "Regain d’endurance augmenté de 32%",
+              "Résistance au Feu : +47%",
+              "+10% des dégâts subis sont soustraits au mana"
+            ],
+            "setBonuses": [
+              "+15 à la Dextérité",
+              "+15 à la Dextérité",
+              "+15 à la Dextérité"
+            ],
+            "socketed": [],
+            "setKey": "Aldur's Watchtower",
+            "setItemId": 69,
+            "uniqueId": null,
+            "invWidth": 2,
+            "invHeight": 2,
+            "equipSlots": [
+              9
+            ],
+            "graphic": null
+          },
+          "ownerType": "character",
+          "ownerId": "/Clood",
+          "ownerName": "Clood",
+          "ownerClass": "Paladin",
+          "folder": "",
+          "archived": false,
+          "location": "stash",
+          "locationLabel": "Coffre personnel",
+          "x": 0,
+          "y": 0,
+          "contentHash": "8da3cb741f747d0c",
+          "compact": false,
+          "duplicateId": false
+        },
+        {
+          "id": "02dc0f10",
+          "item": {
+            "name": "Gardes des chances",
+            "baseName": "Gants en anneaux",
+            "code": "mgl",
+            "category": "glov",
+            "categoryLabel": "Gants",
+            "quality": "unique",
+            "qualityLabel": "Unique",
+            "tier": "normal",
+            "runeword": false,
+            "ethereal": false,
+            "identified": true,
+            "itemLevel": 87,
+            "levelReq": 15,
+            "strengthReq": 25,
+            "dexterityReq": null,
+            "requiredClass": null,
+            "defense": 10,
+            "durability": 12,
+            "maxDurability": 16,
+            "quantity": null,
+            "sockets": 0,
+            "properties": [
+              "+25 au score d’attaque",
+              "Défense augmentée de +24%",
+              "+15 à la défense",
+              "200% d’or suppl. sur les monstres",
+              "30% de chances suppl. d’obtenir des objets magiques",
+              "+2 à la portée lumineuse"
+            ],
+            "setBonuses": [],
+            "socketed": [],
+            "setKey": null,
+            "setItemId": null,
+            "uniqueId": 104,
+            "invWidth": 2,
+            "invHeight": 2,
+            "equipSlots": [
+              10
+            ],
+            "graphic": null
+          },
+          "ownerType": "character",
+          "ownerId": "/Clood",
+          "ownerName": "Clood",
+          "ownerClass": "Paladin",
+          "folder": "",
+          "archived": false,
+          "location": "stash",
+          "locationLabel": "Coffre personnel",
+          "x": 8,
+          "y": 4,
+          "contentHash": "ef32af127db87d05",
+          "compact": false,
+          "duplicateId": false
+        },
+        {
+          "id": "74334662",
+          "item": {
+            "name": "Charme mineur du Serpent de Vie",
+            "baseName": "Charme mineur",
+            "code": "cm1",
+            "category": "char",
+            "categoryLabel": "Charmes",
+            "quality": "magic",
+            "qualityLabel": "Magique",
+            "tier": null,
+            "runeword": false,
+            "ethereal": false,
+            "identified": true,
+            "itemLevel": 80,
+            "levelReq": 40,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
+            "defense": null,
+            "durability": null,
+            "maxDurability": null,
+            "quantity": null,
+            "sockets": 0,
+            "properties": [
+              "+9 aux points de vie",
+              "+17 au Mana"
+            ],
+            "badges": [
+              {
+                "stat": "life",
+                "property": 0,
+                "value": 9
+              },
+              {
+                "stat": "mana",
+                "property": 1,
+                "value": 17
+              }
+            ],
+            "setBonuses": [],
+            "socketed": [],
+            "setKey": null,
+            "setItemId": null,
+            "uniqueId": null,
+            "invWidth": 1,
+            "invHeight": 1,
+            "equipSlots": [],
+            "graphic": 0
+          },
+          "ownerType": "character",
+          "ownerId": "/Clood",
+          "ownerName": "Clood",
+          "ownerClass": "Paladin",
+          "folder": "",
+          "archived": false,
+          "location": "inventory",
+          "locationLabel": "Inventaire",
+          "x": 3,
+          "y": 0,
+          "contentHash": "3a8e48a7f13fd42b",
+          "compact": false,
+          "duplicateId": false
+        },
+        {
+          "id": "5aea1ac3",
+          "item": {
+            "name": "Charme mineur du Reptile de vita",
+            "baseName": "Charme mineur",
+            "code": "cm1",
+            "category": "char",
+            "categoryLabel": "Charmes",
+            "quality": "magic",
+            "qualityLabel": "Magique",
+            "tier": null,
+            "runeword": false,
+            "ethereal": false,
+            "identified": true,
+            "itemLevel": 85,
+            "levelReq": 39,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
+            "defense": null,
+            "durability": null,
+            "maxDurability": null,
+            "quantity": null,
+            "sockets": 0,
+            "properties": [
+              "+20 aux points de vie",
+              "+8 au Mana"
+            ],
+            "badges": [
+              {
+                "stat": "life",
+                "property": 0,
+                "value": 20
+              },
+              {
+                "stat": "mana",
+                "property": 1,
+                "value": 8
+              }
+            ],
+            "setBonuses": [],
+            "socketed": [],
+            "setKey": null,
+            "setItemId": null,
+            "uniqueId": null,
+            "invWidth": 1,
+            "invHeight": 1,
+            "equipSlots": [],
+            "graphic": 1
+          },
+          "ownerType": "character",
+          "ownerId": "/Clood",
+          "ownerName": "Clood",
+          "ownerClass": "Paladin",
+          "folder": "",
+          "archived": false,
+          "location": "inventory",
+          "locationLabel": "Inventaire",
+          "x": 4,
+          "y": 0,
+          "contentHash": "8df59544a1a3a029",
+          "compact": false,
+          "duplicateId": false
+        },
+        {
+          "id": "4d337c81",
+          "item": {
+            "name": "Charme mineur du Serpent",
+            "baseName": "Charme mineur",
+            "code": "cm1",
+            "category": "char",
+            "categoryLabel": "Charmes",
+            "quality": "magic",
+            "qualityLabel": "Magique",
+            "tier": null,
+            "runeword": false,
+            "ethereal": false,
+            "identified": true,
+            "itemLevel": 85,
+            "levelReq": 40,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
+            "defense": null,
+            "durability": null,
+            "maxDurability": null,
+            "quantity": null,
+            "sockets": 0,
+            "properties": [
+              "+17 au Mana"
+            ],
+            "badges": [
+              {
+                "stat": "mana",
+                "property": 0,
+                "value": 17
+              }
+            ],
+            "setBonuses": [],
+            "socketed": [],
+            "setKey": null,
+            "setItemId": null,
+            "uniqueId": null,
+            "invWidth": 1,
+            "invHeight": 1,
+            "equipSlots": [],
+            "graphic": 2
+          },
+          "ownerType": "character",
+          "ownerId": "/Clood",
+          "ownerName": "Clood",
+          "ownerClass": "Paladin",
+          "folder": "",
+          "archived": false,
+          "location": "inventory",
+          "locationLabel": "Inventaire",
+          "x": 5,
+          "y": 0,
+          "contentHash": "c9a2d47b560a1c97",
+          "compact": false,
+          "duplicateId": false
+        },
+        {
+          "id": "619c8a32",
+          "item": {
+            "name": "Torque pestiféré",
+            "baseName": "Amulette",
+            "code": "amu",
+            "category": "amul",
+            "categoryLabel": "Amulettes",
+            "quality": "rare",
+            "qualityLabel": "Rare",
+            "tier": null,
+            "runeword": false,
+            "ethereal": false,
+            "identified": true,
+            "itemLevel": 80,
+            "levelReq": 66,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
+            "defense": null,
+            "durability": null,
+            "maxDurability": null,
+            "quantity": null,
+            "sockets": 0,
+            "properties": [
+              "+1 aux niv. de compétence du Paladin",
+              "8% de mana volé à chaque coup",
+              "2% de vie volée à chaque coup",
+              "Résistance au Froid : +20%",
+              "Résistance à la Foudre : +20%",
+              "Résistance au Feu : +26%",
+              "Résistance au Poison : +20%",
+              "60% d’or suppl. sur les monstres"
+            ],
+            "badges": [
+              {
+                "stat": "lifeLeech",
+                "property": 2,
+                "value": 2
+              },
+              {
+                "stat": "manaLeech",
+                "property": 1,
+                "value": 8
+              },
+              {
+                "stat": "goldFind",
+                "property": 7,
+                "value": 60
+              },
+              {
+                "stat": "coldResist",
+                "property": 3,
+                "value": 20
+              },
+              {
+                "stat": "lightningResist",
+                "property": 4,
+                "value": 20
+              },
+              {
+                "stat": "fireResist",
+                "property": 5,
+                "value": 26
+              },
+              {
+                "stat": "poisonResist",
+                "property": 6,
+                "value": 20
+              }
+            ],
+            "setBonuses": [],
+            "socketed": [],
+            "setKey": null,
+            "setItemId": null,
+            "uniqueId": null,
+            "invWidth": 1,
+            "invHeight": 1,
+            "equipSlots": [
+              2
+            ],
+            "graphic": 0
+          },
+          "ownerType": "character",
+          "ownerId": "/Clood",
+          "ownerName": "Clood",
+          "ownerClass": "Paladin",
+          "folder": "",
+          "archived": false,
+          "location": "stash",
+          "locationLabel": "Coffre personnel",
+          "x": 1,
+          "y": 8,
+          "contentHash": "e5a10176f9cae6ca",
+          "compact": false,
+          "duplicateId": false
+        },
+        {
+          "id": "999b901f",
+          "item": {
+            "name": "scarab d’entropie",
+            "baseName": "Amulette",
+            "code": "amu",
+            "category": "amul",
+            "categoryLabel": "Amulettes",
+            "quality": "crafted",
+            "qualityLabel": "Artisanal",
+            "tier": null,
+            "runeword": false,
+            "ethereal": false,
+            "identified": true,
+            "itemLevel": 92,
+            "levelReq": 49,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
+            "defense": null,
+            "durability": null,
+            "maxDurability": null,
+            "quantity": null,
+            "sockets": 0,
+            "properties": [
+              "+1 aux niv. de compétence du Paladin",
+              "Vitesse de sort très rapide : +19%",
+              "+31 aux points de vie",
+              "+19 au Mana",
+              "Rend 10% de mana",
+              "Dégâts réduits de 1"
+            ],
+            "badges": [
+              {
+                "stat": "castRate",
+                "property": 1,
+                "value": 19
+              },
+              {
+                "stat": "life",
+                "property": 2,
+                "value": 31
+              },
+              {
+                "stat": "mana",
+                "property": 3,
+                "value": 19
+              }
+            ],
+            "setBonuses": [],
+            "socketed": [],
+            "setKey": null,
+            "setItemId": null,
+            "uniqueId": null,
+            "invWidth": 1,
+            "invHeight": 1,
+            "equipSlots": [
+              2
+            ],
+            "graphic": 1
+          },
+          "ownerType": "character",
+          "ownerId": "/Clood",
+          "ownerName": "Clood",
+          "ownerClass": "Paladin",
+          "folder": "",
+          "archived": false,
+          "location": "stash",
+          "locationLabel": "Coffre personnel",
+          "x": 2,
+          "y": 8,
+          "contentHash": "339d0f5788a52bc2",
+          "compact": false,
+          "duplicateId": false
+        },
+        {
+          "id": "4a376c44",
+          "item": {
+            "name": "Œil de pierre",
+            "baseName": "Amulette",
+            "code": "amu",
+            "category": "amul",
+            "categoryLabel": "Amulettes",
+            "quality": "crafted",
+            "qualityLabel": "Artisanal",
+            "tier": null,
+            "runeword": false,
+            "ethereal": false,
+            "identified": true,
+            "itemLevel": 92,
+            "levelReq": 52,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
+            "defense": null,
+            "durability": null,
+            "maxDurability": null,
+            "quantity": null,
+            "sockets": 0,
+            "properties": [
+              "+2 aux auras offensives (Paladin uniquement)",
+              "Vitesse de sort très rapide : +7%",
+              "+15 au score d’attaque",
+              "+12 à l’Énergie",
+              "+15 au Mana",
+              "Rend 10% de mana",
+              "+7% des dégâts subis sont soustraits au mana"
+            ],
+            "badges": [
+              {
+                "stat": "castRate",
+                "property": 1,
+                "value": 7
+              },
+              {
+                "stat": "mana",
+                "property": 4,
+                "value": 15
+              }
+            ],
+            "setBonuses": [],
+            "socketed": [],
+            "setKey": null,
+            "setItemId": null,
+            "uniqueId": null,
+            "invWidth": 1,
+            "invHeight": 1,
+            "equipSlots": [
+              2
+            ],
+            "graphic": 1
+          },
+          "ownerType": "character",
+          "ownerId": "/Clood",
+          "ownerName": "Clood",
+          "ownerClass": "Paladin",
+          "folder": "",
+          "archived": false,
+          "location": "stash",
+          "locationLabel": "Coffre personnel",
+          "x": 2,
+          "y": 9,
+          "contentHash": "51c64949f0c63017",
+          "compact": false,
+          "duplicateId": false
+        },
+        {
+          "id": "da22f788",
+          "item": {
+            "name": "Carapace de Duriel",
+            "baseName": "Cuirasse",
+            "code": "xrs",
+            "category": "tors",
+            "categoryLabel": "Armures de corps",
+            "quality": "unique",
+            "qualityLabel": "Unique",
+            "tier": "exceptional",
+            "runeword": false,
+            "ethereal": false,
+            "identified": true,
+            "itemLevel": 81,
+            "levelReq": 41,
+            "strengthReq": 65,
+            "dexterityReq": null,
+            "requiredClass": null,
+            "defense": 203,
+            "durability": 39,
+            "maxDurability": 50,
+            "quantity": null,
+            "sockets": 0,
+            "properties": [
+              "Défense augmentée de +164%",
+              "+113 à la défense (Selon niv. du perso.)",
+              "+15 à la Force",
+              "+91 aux points de vie (Selon niv. du perso.)",
+              "Résistance au Froid : +50%",
+              "Résistance à la Foudre : +20%",
+              "Résistance au Feu : +20%",
+              "Résistance au Poison : +20%",
+              "Ne peut pas être gelé"
+            ],
+            "setBonuses": [],
+            "socketed": [],
+            "setKey": null,
+            "setItemId": null,
+            "uniqueId": 216,
+            "invWidth": 2,
+            "invHeight": 3,
+            "equipSlots": [
+              3
+            ],
+            "graphic": null
+          },
+          "ownerType": "character",
+          "ownerId": "/Clood",
+          "ownerName": "Clood",
+          "ownerClass": "Paladin",
+          "folder": "",
+          "archived": false,
+          "location": "stash",
+          "locationLabel": "Coffre personnel",
+          "x": 1,
+          "y": 2,
+          "contentHash": "d6a8545431baf2c1",
+          "compact": false,
+          "duplicateId": false
+        },
+        {
+          "id": "5ade3386",
+          "item": {
+            "name": "Œil GhoulRI",
+            "baseName": "Amulette",
+            "code": "amu",
+            "category": "amul",
+            "categoryLabel": "Amulettes",
+            "quality": "crafted",
+            "qualityLabel": "Artisanal",
+            "tier": null,
+            "runeword": false,
+            "ethereal": false,
+            "identified": true,
+            "itemLevel": 92,
+            "levelReq": 89,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
+            "defense": null,
+            "durability": null,
+            "maxDurability": null,
+            "quantity": null,
+            "sockets": 0,
+            "properties": [
+              "+2 aux niv. de compétence du Paladin",
+              "Vitesse de sort très rapide : +10%",
+              "+21 aux points de vie",
+              "+18 au Mana",
+              "Rend 10% de mana",
+              "+20 d’Endurance maximale",
+              "Résistance à la Foudre : +11%"
+            ],
+            "badges": [
+              {
+                "stat": "castRate",
+                "property": 1,
+                "value": 10
+              },
+              {
+                "stat": "life",
+                "property": 2,
+                "value": 21
+              },
+              {
+                "stat": "mana",
+                "property": 3,
+                "value": 18
+              },
+              {
+                "stat": "lightningResist",
+                "property": 6,
+                "value": 11
+              }
+            ],
+            "setBonuses": [],
+            "socketed": [],
+            "setKey": null,
+            "setItemId": null,
+            "uniqueId": null,
+            "invWidth": 1,
+            "invHeight": 1,
+            "equipSlots": [
+              2
+            ],
+            "graphic": 1
+          },
+          "ownerType": "character",
+          "ownerId": "/Clood",
+          "ownerName": "Clood",
+          "ownerClass": "Paladin",
+          "folder": "",
+          "archived": false,
+          "location": "equipped",
+          "locationLabel": "Équipé — Cou",
+          "x": 2,
+          "y": 0,
+          "contentHash": "f8b9abbcf07c5545",
+          "compact": false,
+          "duplicateId": false
+        },
+        {
+          "id": "d62338c9",
+          "item": {
+            "name": "Spirale de la Désolation",
+            "baseName": "Anneau",
+            "code": "rin",
+            "category": "ring",
+            "categoryLabel": "Anneaux",
+            "quality": "rare",
+            "qualityLabel": "Rare",
+            "tier": null,
+            "runeword": false,
+            "ethereal": false,
+            "identified": true,
+            "itemLevel": 94,
+            "levelReq": 18,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
+            "defense": null,
+            "durability": null,
+            "maxDurability": null,
+            "quantity": null,
+            "sockets": 0,
+            "properties": [
+              "Vitesse de sort très rapide : +10%",
+              "+33 au score d’attaque",
+              "+1 à la Dextérité",
+              "+31 au Mana",
+              "Résistance au Feu : +9%"
+            ],
+            "badges": [
+              {
+                "stat": "castRate",
+                "property": 0,
+                "value": 10
+              },
+              {
+                "stat": "mana",
+                "property": 3,
+                "value": 31
+              },
+              {
+                "stat": "fireResist",
+                "property": 4,
+                "value": 9
+              }
+            ],
+            "setBonuses": [],
+            "socketed": [],
+            "setKey": null,
+            "setItemId": null,
+            "uniqueId": null,
+            "invWidth": 1,
+            "invHeight": 1,
+            "equipSlots": [
+              6,
+              7
+            ],
+            "graphic": 2
+          },
+          "ownerType": "character",
+          "ownerId": "/Clood",
+          "ownerName": "Clood",
+          "ownerClass": "Paladin",
+          "folder": "",
+          "archived": false,
+          "location": "equipped",
+          "locationLabel": "Équipé — Anneau droit",
+          "x": 6,
+          "y": 0,
+          "contentHash": "209dd30ad03f80bd",
+          "compact": false,
+          "duplicateId": false
+        },
+        {
+          "id": "7de421f2",
+          "item": {
+            "name": "Spire redoutable",
+            "baseName": "Anneau",
+            "code": "rin",
+            "category": "ring",
+            "categoryLabel": "Anneaux",
+            "quality": "rare",
+            "qualityLabel": "Rare",
+            "tier": null,
+            "runeword": false,
+            "ethereal": false,
+            "identified": true,
+            "itemLevel": 86,
+            "levelReq": 26,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
+            "defense": null,
+            "durability": null,
+            "maxDurability": null,
+            "quantity": null,
+            "sockets": 0,
+            "properties": [
+              "Vitesse de sort très rapide : +10%",
+              "+82 au score d’attaque",
+              "+13 aux points de vie",
+              "+10 au Mana",
+              "Résistance au Feu : +5%"
+            ],
+            "badges": [
+              {
+                "stat": "castRate",
+                "property": 0,
+                "value": 10
+              },
+              {
+                "stat": "life",
+                "property": 2,
+                "value": 13
+              },
+              {
+                "stat": "mana",
+                "property": 3,
+                "value": 10
+              },
+              {
+                "stat": "fireResist",
+                "property": 4,
+                "value": 5
+              }
+            ],
+            "setBonuses": [],
+            "socketed": [],
+            "setKey": null,
+            "setItemId": null,
+            "uniqueId": null,
+            "invWidth": 1,
+            "invHeight": 1,
+            "equipSlots": [
+              6,
+              7
+            ],
+            "graphic": 0
+          },
+          "ownerType": "character",
+          "ownerId": "/Clood",
+          "ownerName": "Clood",
+          "ownerClass": "Paladin",
+          "folder": "",
+          "archived": false,
+          "location": "equipped",
+          "locationLabel": "Équipé — Anneau gauche",
+          "x": 7,
+          "y": 0,
+          "contentHash": "fed577416c0fc2ff",
+          "compact": false,
+          "duplicateId": false
+        },
+        {
+          "id": "933506c8",
+          "item": {
+            "name": "Charme mineur du Serpent de choc",
+            "baseName": "Charme mineur",
+            "code": "cm1",
+            "category": "char",
+            "categoryLabel": "Charmes",
+            "quality": "magic",
+            "qualityLabel": "Magique",
+            "tier": null,
+            "runeword": false,
+            "ethereal": false,
+            "identified": true,
+            "itemLevel": 85,
+            "levelReq": 40,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
+            "defense": null,
+            "durability": null,
+            "maxDurability": null,
+            "quantity": null,
+            "sockets": 0,
+            "properties": [
+              "Ajoute 1 à 6 pts de dégâts de Foudre",
+              "+16 au Mana"
+            ],
+            "badges": [
+              {
+                "stat": "mana",
+                "property": 1,
+                "value": 16
+              }
+            ],
+            "setBonuses": [],
+            "socketed": [],
+            "setKey": null,
+            "setItemId": null,
+            "uniqueId": null,
+            "invWidth": 1,
+            "invHeight": 1,
+            "equipSlots": [],
+            "graphic": 1
+          },
+          "ownerType": "character",
+          "ownerId": "/Clood",
+          "ownerName": "Clood",
+          "ownerClass": "Paladin",
+          "folder": "",
+          "archived": false,
+          "location": "inventory",
+          "locationLabel": "Inventaire",
+          "x": 9,
+          "y": 3,
+          "contentHash": "5c02b2c42ee38e1b",
+          "compact": false,
+          "duplicateId": false
+        },
+        {
+          "id": "097a357f",
+          "item": {
+            "name": "La Fente noire",
+            "baseName": "Charme majeur",
+            "code": "cm3",
+            "category": "char",
+            "categoryLabel": "Charmes",
+            "quality": "unique",
+            "qualityLabel": "Unique",
+            "tier": null,
+            "runeword": false,
+            "ethereal": false,
+            "identified": true,
+            "itemLevel": 95,
+            "levelReq": 75,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
+            "defense": null,
+            "durability": null,
+            "maxDurability": null,
+            "quantity": null,
+            "sockets": 0,
+            "properties": [
+              "L’immunité magique des monstres est brisée.",
+              "Résistance à la Magie : -60%"
+            ],
+            "setBonuses": [],
+            "socketed": [],
+            "setKey": null,
+            "setItemId": null,
+            "uniqueId": 406,
+            "invWidth": 1,
+            "invHeight": 3,
+            "equipSlots": [],
+            "graphic": 1
+          },
+          "ownerType": "character",
+          "ownerId": "/Clood",
+          "ownerName": "Clood",
+          "ownerClass": "Paladin",
+          "folder": "",
+          "archived": false,
+          "location": "inventory",
+          "locationLabel": "Inventaire",
+          "x": 8,
+          "y": 1,
+          "contentHash": "d9a4873a89bc0f3d",
+          "compact": false,
+          "duplicateId": false
+        },
+        {
+          "id": "2af042df",
+          "item": {
+            "name": "Éclat spectral",
+            "baseName": "Lame",
+            "code": "bld",
+            "category": "weap",
+            "categoryLabel": "Armes",
+            "quality": "unique",
+            "qualityLabel": "Unique",
+            "tier": "normal",
+            "runeword": false,
+            "ethereal": false,
+            "identified": true,
+            "itemLevel": 86,
+            "levelReq": 25,
+            "strengthReq": 35,
+            "dexterityReq": 51,
+            "requiredClass": null,
+            "defense": null,
+            "durability": 21,
+            "maxDurability": 24,
+            "quantity": null,
+            "sockets": 0,
+            "properties": [
+              "Vitesse de sort très rapide : +50%",
+              "+55 au score d’attaque",
+              "+50 au Mana",
+              "+10 à toutes les résistances"
+            ],
+            "setBonuses": [],
+            "socketed": [],
+            "setKey": null,
+            "setItemId": null,
+            "uniqueId": 42,
+            "invWidth": 1,
+            "invHeight": 3,
+            "equipSlots": [
+              4,
+              5,
+              11,
+              12
+            ],
+            "graphic": null
+          },
+          "ownerType": "character",
+          "ownerId": "/Clood",
+          "ownerName": "Clood",
+          "ownerClass": "Paladin",
+          "folder": "",
+          "archived": false,
+          "location": "stash",
+          "locationLabel": "Coffre personnel",
+          "x": 0,
+          "y": 2,
+          "contentHash": "47e510cd3f4f6436",
+          "compact": false,
+          "duplicateId": false
+        },
+        {
+          "id": "235c8944",
+          "item": {
+            "name": "Étoile naine",
+            "baseName": "Anneau",
+            "code": "rin",
+            "category": "ring",
+            "categoryLabel": "Anneaux",
+            "quality": "unique",
+            "qualityLabel": "Unique",
+            "tier": null,
+            "runeword": false,
+            "ethereal": false,
+            "identified": true,
+            "itemLevel": 87,
+            "levelReq": 45,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
+            "defense": null,
+            "durability": null,
+            "maxDurability": null,
+            "quantity": null,
+            "sockets": 0,
+            "properties": [
+              "+40 aux points de vie",
+              "+40 d’Endurance maximale",
+              "Regain d’endurance augmenté de 15%",
+              "Absorption du Feu : +15%",
+              "Dégâts magiques réduits de 13",
+              "100% d’or suppl. sur les monstres"
+            ],
+            "badges": [
+              {
+                "stat": "life",
+                "property": 0,
+                "value": 40
+              },
+              {
+                "stat": "goldFind",
+                "property": 5,
+                "value": 100
+              }
+            ],
+            "setBonuses": [],
+            "socketed": [],
+            "setKey": null,
+            "setItemId": null,
+            "uniqueId": 274,
+            "invWidth": 1,
+            "invHeight": 1,
+            "equipSlots": [
+              6,
+              7
+            ],
+            "graphic": 3
+          },
+          "ownerType": "character",
+          "ownerId": "/Clood",
+          "ownerName": "Clood",
+          "ownerClass": "Paladin",
+          "folder": "",
+          "archived": false,
+          "location": "stash",
+          "locationLabel": "Coffre personnel",
+          "x": 0,
+          "y": 9,
+          "contentHash": "56b3588ab2419855",
+          "compact": false,
+          "duplicateId": false
+        },
+        {
+          "id": "a717f8de",
+          "item": {
+            "name": "Cube horadrique",
+            "baseName": "Cube horadrique",
+            "code": "box",
+            "category": "misc",
+            "categoryLabel": "Divers",
+            "quality": "normal",
+            "qualityLabel": "Normal",
+            "tier": null,
+            "runeword": false,
+            "ethereal": false,
+            "identified": true,
+            "itemLevel": 13,
+            "levelReq": null,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
+            "defense": null,
+            "durability": null,
+            "maxDurability": null,
+            "quantity": null,
+            "sockets": 0,
+            "properties": [],
+            "setBonuses": [],
+            "socketed": [],
+            "setKey": null,
+            "setItemId": null,
+            "uniqueId": null,
+            "invWidth": 2,
+            "invHeight": 2,
+            "equipSlots": [],
+            "graphic": null
+          },
+          "ownerType": "character",
+          "ownerId": "/Clood",
+          "ownerName": "Clood",
+          "ownerClass": "Paladin",
+          "folder": "",
+          "archived": false,
+          "location": "inventory",
+          "locationLabel": "Inventaire",
+          "x": 0,
+          "y": 0,
+          "contentHash": "be78d87470e69b58",
+          "compact": false,
+          "duplicateId": false
+        },
+        {
+          "id": "15ca94ae",
+          "item": {
+            "name": "Fortune de Gheed",
+            "baseName": "Charme majeur",
+            "code": "cm3",
+            "category": "char",
+            "categoryLabel": "Charmes",
+            "quality": "unique",
+            "qualityLabel": "Unique",
+            "tier": null,
+            "runeword": false,
+            "ethereal": false,
+            "identified": true,
+            "itemLevel": 81,
+            "levelReq": 62,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
+            "defense": null,
+            "durability": null,
+            "maxDurability": null,
+            "quantity": null,
+            "sockets": 0,
+            "properties": [
+              "85% d’or suppl. sur les monstres",
+              "32% de chances suppl. d’obtenir des objets magiques",
+              "Réduit les prix des marchands de 14%"
+            ],
+            "badges": [
+              {
+                "stat": "goldFind",
+                "property": 0,
+                "value": 85
+              },
+              {
+                "stat": "magicFind",
+                "property": 1,
+                "value": 32
+              }
+            ],
+            "setBonuses": [],
+            "socketed": [],
+            "setKey": null,
+            "setItemId": null,
+            "uniqueId": 359,
+            "invWidth": 1,
+            "invHeight": 3,
+            "equipSlots": [],
+            "graphic": 2
+          },
+          "ownerType": "character",
+          "ownerId": "/Clood",
+          "ownerName": "Clood",
+          "ownerClass": "Paladin",
+          "folder": "",
+          "archived": false,
+          "location": "inventory",
+          "locationLabel": "Inventaire",
+          "x": 3,
+          "y": 1,
+          "contentHash": "0911ccc5360082cd",
+          "compact": false,
+          "duplicateId": false
+        },
+        {
+          "id": "d8a65f2f",
+          "item": {
+            "name": "Visage de Guillaume",
+            "baseName": "Heaume ailé",
+            "code": "xhm",
+            "category": "helm",
+            "categoryLabel": "Casques",
+            "quality": "set",
+            "qualityLabel": "Ensemble",
+            "tier": "exceptional",
+            "runeword": false,
+            "ethereal": false,
+            "identified": true,
+            "itemLevel": 87,
+            "levelReq": 34,
+            "strengthReq": 115,
+            "dexterityReq": null,
+            "requiredClass": null,
+            "defense": 99,
+            "durability": 16,
+            "maxDurability": 40,
+            "quantity": null,
+            "sockets": 0,
+            "properties": [
+              "Récupération très rapide après un coup : +30%",
+              "+35% de chances de coup écrasant",
+              "+15% de chances de coup mortel",
+              "Défense augmentée de +120%",
+              "+15 à la Force"
+            ],
+            "setBonuses": [],
+            "socketed": [],
+            "setKey": "Orphan's Call",
+            "setItemId": 104,
+            "uniqueId": null,
+            "invWidth": 2,
+            "invHeight": 2,
+            "equipSlots": [
+              1
+            ],
+            "graphic": null
+          },
+          "ownerType": "character",
+          "ownerId": "/Clood",
+          "ownerName": "Clood",
+          "ownerClass": "Paladin",
+          "folder": "",
+          "archived": false,
+          "location": "stash",
+          "locationLabel": "Coffre personnel",
+          "x": 8,
+          "y": 6,
+          "contentHash": "bf3e8747cf02fabd",
+          "compact": false,
+          "duplicateId": false
+        },
+        {
+          "id": "d1221645",
+          "item": {
+            "name": "Héraut de Zakarum",
+            "baseName": "Bouclier doré",
+            "code": "pa9",
+            "category": "shld",
+            "categoryLabel": "Boucliers",
+            "quality": "unique",
+            "qualityLabel": "Unique",
+            "tier": "exceptional",
+            "runeword": false,
+            "ethereal": false,
+            "identified": true,
+            "itemLevel": 87,
+            "levelReq": 47,
+            "strengthReq": 89,
+            "dexterityReq": null,
+            "requiredClass": {
+              "id": 3,
+              "name": "Paladin"
+            },
+            "defense": 169,
+            "durability": 42,
+            "maxDurability": 50,
+            "quantity": null,
+            "sockets": 1,
+            "properties": [
+              "+2 aux compétences de combat (Paladin uniquement)",
+              "+2 aux niv. de compétence du Paladin",
+              "Vitesse de blocage très rapide : +30%",
+              "30% de chances suppl. de bloquer",
+              "20% de bonus au score d’attaque",
+              "Défense augmentée de +165%",
+              "+20 à la Force",
+              "+20 à la Vitalité",
+              "+72 à toutes les résistances"
+            ],
+            "setBonuses": [],
+            "socketed": [
+              {
+                "name": "Rune Um",
+                "baseName": "Rune Um",
+                "code": "r22",
+                "category": "rune",
+                "categoryLabel": "Runes",
+                "quality": "normal",
+                "qualityLabel": "Normal",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 1,
+                "levelReq": 47,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [],
+                "graphic": null
+              }
+            ],
+            "setKey": null,
+            "setItemId": null,
+            "uniqueId": 285,
+            "invWidth": 2,
+            "invHeight": 4,
+            "equipSlots": [
+              4,
+              5,
+              11,
+              12
+            ],
+            "graphic": null
+          },
+          "ownerType": "character",
+          "ownerId": "/Clood",
+          "ownerName": "Clood",
+          "ownerClass": "Paladin",
+          "folder": "",
+          "archived": false,
+          "location": "equipped",
+          "locationLabel": "Équipé — Main gauche (arme secondaire)",
+          "x": 12,
+          "y": 0,
+          "contentHash": "f86deee6c10b463f",
+          "compact": false,
+          "duplicateId": false
+        }
+      ],
+      "hiddenCells": [
+        {
+          "code": "key",
+          "location": "inventory",
+          "x": 2,
+          "y": 0,
+          "width": 1,
+          "height": 1
+        },
+        {
+          "code": "tbk",
+          "location": "inventory",
+          "x": 0,
+          "y": 2,
+          "width": 1,
+          "height": 2
+        },
+        {
+          "code": "ibk",
+          "location": "inventory",
+          "x": 1,
+          "y": 2,
+          "width": 1,
+          "height": 2
+        }
+      ],
+      "hiddenItems": [
+        {
+          "id": "86f92766",
+          "item": {
+            "name": "Clé",
+            "baseName": "Clé",
+            "code": "key",
+            "category": "misc",
+            "categoryLabel": "Divers",
+            "quality": "normal",
+            "qualityLabel": "Normal",
+            "tier": null,
+            "runeword": false,
+            "ethereal": false,
+            "identified": true,
+            "itemLevel": 89,
+            "levelReq": null,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
+            "defense": null,
+            "durability": null,
+            "maxDurability": null,
+            "quantity": 12,
+            "sockets": 0,
+            "properties": [],
+            "setBonuses": [],
+            "socketed": [],
+            "setKey": null,
+            "setItemId": null,
+            "uniqueId": null,
+            "invWidth": 1,
+            "invHeight": 1,
+            "equipSlots": [],
+            "graphic": null
+          },
+          "ownerType": "character",
+          "ownerId": "/Clood",
+          "ownerName": "Clood",
+          "ownerClass": "Paladin",
+          "folder": "",
+          "archived": false,
+          "location": "inventory",
+          "locationLabel": "Inventaire",
+          "x": 2,
+          "y": 0,
+          "contentHash": "17e87f3445ffa228",
+          "compact": false,
+          "duplicateId": false
+        },
+        {
+          "id": "e8a6fe1b",
+          "item": {
+            "name": "Tome de portail de retour en ville",
+            "baseName": "Tome de portail de retour en ville",
+            "code": "tbk",
+            "category": "misc",
+            "categoryLabel": "Divers",
+            "quality": "normal",
+            "qualityLabel": "Normal",
+            "tier": null,
+            "runeword": false,
+            "ethereal": false,
+            "identified": true,
+            "itemLevel": 10,
+            "levelReq": null,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
+            "defense": null,
+            "durability": null,
+            "maxDurability": null,
+            "quantity": 18,
+            "sockets": 0,
+            "properties": [],
+            "setBonuses": [],
+            "socketed": [],
+            "setKey": null,
+            "setItemId": null,
+            "uniqueId": null,
+            "invWidth": 1,
+            "invHeight": 2,
+            "equipSlots": [],
+            "graphic": null
+          },
+          "ownerType": "character",
+          "ownerId": "/Clood",
+          "ownerName": "Clood",
+          "ownerClass": "Paladin",
+          "folder": "",
+          "archived": false,
+          "location": "inventory",
+          "locationLabel": "Inventaire",
+          "x": 0,
+          "y": 2,
+          "contentHash": "8f080d05a23bed36",
+          "compact": false,
+          "duplicateId": false
+        },
+        {
+          "id": "3af952f7",
+          "item": {
+            "name": "Tome d’identification",
+            "baseName": "Tome d’identification",
+            "code": "ibk",
+            "category": "misc",
+            "categoryLabel": "Divers",
+            "quality": "normal",
+            "qualityLabel": "Normal",
+            "tier": null,
+            "runeword": false,
+            "ethereal": false,
+            "identified": true,
+            "itemLevel": 89,
+            "levelReq": null,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
+            "defense": null,
+            "durability": null,
+            "maxDurability": null,
+            "quantity": 16,
+            "sockets": 0,
+            "properties": [],
+            "setBonuses": [],
+            "socketed": [],
+            "setKey": null,
+            "setItemId": null,
+            "uniqueId": null,
+            "invWidth": 1,
+            "invHeight": 2,
+            "equipSlots": [],
+            "graphic": null
+          },
+          "ownerType": "character",
+          "ownerId": "/Clood",
+          "ownerName": "Clood",
+          "ownerClass": "Paladin",
+          "folder": "",
+          "archived": false,
+          "location": "inventory",
+          "locationLabel": "Inventaire",
+          "x": 1,
+          "y": 2,
+          "contentHash": "b49fc8b2c4eb52ed",
+          "compact": false,
+          "duplicateId": false
+        }
+      ],
+      "inventoryCarryConflicts": [],
+      "experience": {
+        "experience": 1811369075,
+        "levelExperience": 1764543065,
+        "nextLevelExperience": 1923762030
+      },
+      "stats": {
+        "unusedStatPoints": 10,
+        "unusedSkillPoints": 9,
+        "base": {
+          "strength": 34,
+          "dexterity": 93,
+          "vitality": 398,
+          "energy": 15,
+          "life": 1414,
+          "mana": 150,
+          "stamina": 552,
+          "resistances": {
+            "fire": [
+              10,
+              -20,
+              -70
+            ],
+            "cold": [
+              10,
+              -20,
+              -70
+            ],
+            "lightning": [
+              10,
+              -20,
+              -70
+            ],
+            "poison": [
+              10,
+              -20,
+              -70
+            ]
+          },
+          "maxResistances": {
+            "fire": 75,
+            "cold": 75,
+            "lightning": 75,
+            "poison": 75
+          },
+          "attackSpeed": 0,
+          "castRate": 0,
+          "hitRecovery": 0,
+          "runWalk": 0,
+          "blockRate": 0,
+          "magicFind": 0,
+          "goldFind": 0,
+          "damageReduced": 0,
+          "damageReducedPercent": 0,
+          "magicDamageReduced": 0
+        },
+        "equipped": [
+          {
+            "strength": 34,
+            "dexterity": 94,
+            "vitality": 398,
+            "energy": 15,
+            "life": 1477,
+            "mana": 267,
+            "stamina": 572,
+            "resistances": {
+              "fire": [
+                24,
+                -6,
+                -56
+              ],
+              "cold": [
+                10,
+                -20,
+                -70
+              ],
+              "lightning": [
+                21,
+                -9,
+                -59
+              ],
+              "poison": [
+                10,
+                -20,
+                -70
+              ]
+            },
+            "maxResistances": {
+              "fire": 75,
+              "cold": 75,
+              "lightning": 75,
+              "poison": 75
+            },
+            "attackSpeed": 0,
+            "castRate": 30,
+            "hitRecovery": 0,
+            "runWalk": 0,
+            "blockRate": 0,
+            "magicFind": 32,
+            "goldFind": 85,
+            "damageReduced": 0,
+            "damageReducedPercent": 0,
+            "magicDamageReduced": 0
+          },
+          {
+            "strength": 34,
+            "dexterity": 94,
+            "vitality": 398,
+            "energy": 15,
+            "life": 1477,
+            "mana": 267,
+            "stamina": 572,
+            "resistances": {
+              "fire": [
+                24,
+                -6,
+                -56
+              ],
+              "cold": [
+                10,
+                -20,
+                -70
+              ],
+              "lightning": [
+                21,
+                -9,
+                -59
+              ],
+              "poison": [
+                10,
+                -20,
+                -70
+              ]
+            },
+            "maxResistances": {
+              "fire": 75,
+              "cold": 75,
+              "lightning": 75,
+              "poison": 75
+            },
+            "attackSpeed": 0,
+            "castRate": 30,
+            "hitRecovery": 0,
+            "runWalk": 0,
+            "blockRate": 0,
+            "magicFind": 32,
+            "goldFind": 85,
+            "damageReduced": 0,
+            "damageReducedPercent": 0,
+            "magicDamageReduced": 0
+          }
+        ],
+        "equippedSources": [
+          {
+            "strength": [
+              {
+                "kind": "base",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 34
+              }
+            ],
+            "dexterity": [
+              {
+                "kind": "base",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 93
+              },
+              {
+                "kind": "item",
+                "name": "Spirale de la Désolation",
+                "itemId": "d62338c9",
+                "pieces": null,
+                "value": 1
+              }
+            ],
+            "vitality": [
+              {
+                "kind": "base",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 398
+              }
+            ],
+            "energy": [
+              {
+                "kind": "base",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 15
+              }
+            ],
+            "life": [
+              {
+                "kind": "base",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 1414
+              },
+              {
+                "kind": "item",
+                "name": "Œil GhoulRI",
+                "itemId": "5ade3386",
+                "pieces": null,
+                "value": 21
+              },
+              {
+                "kind": "item",
+                "name": "Spire redoutable",
+                "itemId": "7de421f2",
+                "pieces": null,
+                "value": 13
+              },
+              {
+                "kind": "item",
+                "name": "Charme mineur du Serpent de Vie",
+                "itemId": "74334662",
+                "pieces": null,
+                "value": 9
+              },
+              {
+                "kind": "item",
+                "name": "Charme mineur du Reptile de vita",
+                "itemId": "5aea1ac3",
+                "pieces": null,
+                "value": 20
+              }
+            ],
+            "mana": [
+              {
+                "kind": "base",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 150
+              },
+              {
+                "kind": "item",
+                "name": "Œil GhoulRI",
+                "itemId": "5ade3386",
+                "pieces": null,
+                "value": 18
+              },
+              {
+                "kind": "item",
+                "name": "Spirale de la Désolation",
+                "itemId": "d62338c9",
+                "pieces": null,
+                "value": 31
+              },
+              {
+                "kind": "item",
+                "name": "Spire redoutable",
+                "itemId": "7de421f2",
+                "pieces": null,
+                "value": 10
+              },
+              {
+                "kind": "item",
+                "name": "Charme mineur du Serpent de Vie",
+                "itemId": "74334662",
+                "pieces": null,
+                "value": 17
+              },
+              {
+                "kind": "item",
+                "name": "Charme mineur du Reptile de vita",
+                "itemId": "5aea1ac3",
+                "pieces": null,
+                "value": 8
+              },
+              {
+                "kind": "item",
+                "name": "Charme mineur du Serpent",
+                "itemId": "4d337c81",
+                "pieces": null,
+                "value": 17
+              },
+              {
+                "kind": "item",
+                "name": "Charme mineur du Serpent de choc",
+                "itemId": "933506c8",
+                "pieces": null,
+                "value": 16
+              }
+            ],
+            "stamina": [
+              {
+                "kind": "base",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 552
+              },
+              {
+                "kind": "item",
+                "name": "Œil GhoulRI",
+                "itemId": "5ade3386",
+                "pieces": null,
+                "value": 20
+              }
+            ],
+            "resistances": {
+              "fire": [
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Spirale de la Désolation",
+                    "itemId": "d62338c9",
+                    "pieces": null,
+                    "value": 9
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Spire redoutable",
+                    "itemId": "7de421f2",
+                    "pieces": null,
+                    "value": 5
+                  }
+                ],
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": 20
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Spirale de la Désolation",
+                    "itemId": "d62338c9",
+                    "pieces": null,
+                    "value": 9
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Spire redoutable",
+                    "itemId": "7de421f2",
+                    "pieces": null,
+                    "value": 5
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": 30
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Spirale de la Désolation",
+                    "itemId": "d62338c9",
+                    "pieces": null,
+                    "value": 9
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Spire redoutable",
+                    "itemId": "7de421f2",
+                    "pieces": null,
+                    "value": 5
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ],
+              "cold": [
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": 10
+                  }
+                ],
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": 20
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": 30
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ],
+              "lightning": [
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Œil GhoulRI",
+                    "itemId": "5ade3386",
+                    "pieces": null,
+                    "value": 11
+                  }
+                ],
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": 20
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Œil GhoulRI",
+                    "itemId": "5ade3386",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": 30
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Œil GhoulRI",
+                    "itemId": "5ade3386",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ],
+              "poison": [
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": 10
+                  }
+                ],
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": 20
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": 30
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ]
+            },
+            "attackSpeed": [],
+            "castRate": [
+              {
+                "kind": "item",
+                "name": "Œil GhoulRI",
+                "itemId": "5ade3386",
+                "pieces": null,
+                "value": 10
+              },
+              {
+                "kind": "item",
+                "name": "Spirale de la Désolation",
+                "itemId": "d62338c9",
+                "pieces": null,
+                "value": 10
+              },
+              {
+                "kind": "item",
+                "name": "Spire redoutable",
+                "itemId": "7de421f2",
+                "pieces": null,
+                "value": 10
+              }
+            ],
+            "hitRecovery": [],
+            "runWalk": [],
+            "blockRate": [],
+            "magicFind": [
+              {
+                "kind": "item",
+                "name": "Fortune de Gheed",
+                "itemId": "15ca94ae",
+                "pieces": null,
+                "value": 32
+              }
+            ],
+            "goldFind": [
+              {
+                "kind": "item",
+                "name": "Fortune de Gheed",
+                "itemId": "15ca94ae",
+                "pieces": null,
+                "value": 85
+              }
+            ],
+            "damageReduced": [],
+            "damageReducedPercent": [],
+            "magicDamageReduced": []
+          },
+          {
+            "strength": [
+              {
+                "kind": "base",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 34
+              }
+            ],
+            "dexterity": [
+              {
+                "kind": "base",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 93
+              },
+              {
+                "kind": "item",
+                "name": "Spirale de la Désolation",
+                "itemId": "d62338c9",
+                "pieces": null,
+                "value": 1
+              }
+            ],
+            "vitality": [
+              {
+                "kind": "base",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 398
+              }
+            ],
+            "energy": [
+              {
+                "kind": "base",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 15
+              }
+            ],
+            "life": [
+              {
+                "kind": "base",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 1414
+              },
+              {
+                "kind": "item",
+                "name": "Œil GhoulRI",
+                "itemId": "5ade3386",
+                "pieces": null,
+                "value": 21
+              },
+              {
+                "kind": "item",
+                "name": "Spire redoutable",
+                "itemId": "7de421f2",
+                "pieces": null,
+                "value": 13
+              },
+              {
+                "kind": "item",
+                "name": "Charme mineur du Serpent de Vie",
+                "itemId": "74334662",
+                "pieces": null,
+                "value": 9
+              },
+              {
+                "kind": "item",
+                "name": "Charme mineur du Reptile de vita",
+                "itemId": "5aea1ac3",
+                "pieces": null,
+                "value": 20
+              }
+            ],
+            "mana": [
+              {
+                "kind": "base",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 150
+              },
+              {
+                "kind": "item",
+                "name": "Œil GhoulRI",
+                "itemId": "5ade3386",
+                "pieces": null,
+                "value": 18
+              },
+              {
+                "kind": "item",
+                "name": "Spirale de la Désolation",
+                "itemId": "d62338c9",
+                "pieces": null,
+                "value": 31
+              },
+              {
+                "kind": "item",
+                "name": "Spire redoutable",
+                "itemId": "7de421f2",
+                "pieces": null,
+                "value": 10
+              },
+              {
+                "kind": "item",
+                "name": "Charme mineur du Serpent de Vie",
+                "itemId": "74334662",
+                "pieces": null,
+                "value": 17
+              },
+              {
+                "kind": "item",
+                "name": "Charme mineur du Reptile de vita",
+                "itemId": "5aea1ac3",
+                "pieces": null,
+                "value": 8
+              },
+              {
+                "kind": "item",
+                "name": "Charme mineur du Serpent",
+                "itemId": "4d337c81",
+                "pieces": null,
+                "value": 17
+              },
+              {
+                "kind": "item",
+                "name": "Charme mineur du Serpent de choc",
+                "itemId": "933506c8",
+                "pieces": null,
+                "value": 16
+              }
+            ],
+            "stamina": [
+              {
+                "kind": "base",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 552
+              },
+              {
+                "kind": "item",
+                "name": "Œil GhoulRI",
+                "itemId": "5ade3386",
+                "pieces": null,
+                "value": 20
+              }
+            ],
+            "resistances": {
+              "fire": [
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Spirale de la Désolation",
+                    "itemId": "d62338c9",
+                    "pieces": null,
+                    "value": 9
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Spire redoutable",
+                    "itemId": "7de421f2",
+                    "pieces": null,
+                    "value": 5
+                  }
+                ],
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": 20
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Spirale de la Désolation",
+                    "itemId": "d62338c9",
+                    "pieces": null,
+                    "value": 9
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Spire redoutable",
+                    "itemId": "7de421f2",
+                    "pieces": null,
+                    "value": 5
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": 30
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Spirale de la Désolation",
+                    "itemId": "d62338c9",
+                    "pieces": null,
+                    "value": 9
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Spire redoutable",
+                    "itemId": "7de421f2",
+                    "pieces": null,
+                    "value": 5
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ],
+              "cold": [
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": 10
+                  }
+                ],
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": 20
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": 30
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ],
+              "lightning": [
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": 10
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Œil GhoulRI",
+                    "itemId": "5ade3386",
+                    "pieces": null,
+                    "value": 11
+                  }
+                ],
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": 20
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Œil GhoulRI",
+                    "itemId": "5ade3386",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": 30
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Œil GhoulRI",
+                    "itemId": "5ade3386",
+                    "pieces": null,
+                    "value": 11
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ],
+              "poison": [
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": 10
+                  }
+                ],
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": 20
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": 30
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ]
+            },
+            "attackSpeed": [],
+            "castRate": [
+              {
+                "kind": "item",
+                "name": "Œil GhoulRI",
+                "itemId": "5ade3386",
+                "pieces": null,
+                "value": 10
+              },
+              {
+                "kind": "item",
+                "name": "Spirale de la Désolation",
+                "itemId": "d62338c9",
+                "pieces": null,
+                "value": 10
+              },
+              {
+                "kind": "item",
+                "name": "Spire redoutable",
+                "itemId": "7de421f2",
+                "pieces": null,
+                "value": 10
+              }
+            ],
+            "hitRecovery": [],
+            "runWalk": [],
+            "blockRate": [],
+            "magicFind": [
+              {
+                "kind": "item",
+                "name": "Fortune de Gheed",
+                "itemId": "15ca94ae",
+                "pieces": null,
+                "value": 32
+              }
+            ],
+            "goldFind": [
+              {
+                "kind": "item",
+                "name": "Fortune de Gheed",
+                "itemId": "15ca94ae",
+                "pieces": null,
+                "value": 85
+              }
+            ],
+            "damageReduced": [],
+            "damageReducedPercent": [],
+            "magicDamageReduced": []
+          }
+        ],
+        "advanced": [
+          [
+            {
+              "stat": "manarecoverybonus",
+              "layer": 0,
+              "text": "Rend 10% de mana",
+              "value": 10,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Œil GhoulRI",
+                  "itemId": "5ade3386",
+                  "pieces": null,
+                  "value": 10
+                }
+              ]
+            },
+            {
+              "stat": "magicresist",
+              "layer": 0,
+              "text": "Résistance à la Magie : -60%",
+              "value": -60,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "La Fente noire",
+                  "itemId": "097a357f",
+                  "pieces": null,
+                  "value": -60
+                }
+              ]
+            },
+            {
+              "stat": "item_goldbonus",
+              "layer": 0,
+              "text": "85% d’or suppl. sur les monstres",
+              "value": 85,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Fortune de Gheed",
+                  "itemId": "15ca94ae",
+                  "pieces": null,
+                  "value": 85
+                }
+              ]
+            },
+            {
+              "stat": "item_magicbonus",
+              "layer": 0,
+              "text": "32% de chances suppl. d’obtenir des objets magiques",
+              "value": 32,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Fortune de Gheed",
+                  "itemId": "15ca94ae",
+                  "pieces": null,
+                  "value": 32
+                }
+              ]
+            },
+            {
+              "stat": "item_reducedprices",
+              "layer": 0,
+              "text": "Réduit les prix des marchands de 14%",
+              "value": 14,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Fortune de Gheed",
+                  "itemId": "15ca94ae",
+                  "pieces": null,
+                  "value": 14
+                }
+              ]
+            },
+            {
+              "stat": "item_fastercastrate",
+              "layer": 0,
+              "text": "Vitesse de sort très rapide : +30%",
+              "value": 30,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Œil GhoulRI",
+                  "itemId": "5ade3386",
+                  "pieces": null,
+                  "value": 10
+                },
+                {
+                  "kind": "item",
+                  "name": "Spirale de la Désolation",
+                  "itemId": "d62338c9",
+                  "pieces": null,
+                  "value": 10
+                },
+                {
+                  "kind": "item",
+                  "name": "Spire redoutable",
+                  "itemId": "7de421f2",
+                  "pieces": null,
+                  "value": 10
+                }
+              ]
+            },
+            {
+              "stat": "item_pierce_magic_immunity",
+              "layer": 0,
+              "text": "L’immunité magique des monstres est brisée.",
+              "value": 300,
+              "numbered": false,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "La Fente noire",
+                  "itemId": "097a357f",
+                  "pieces": null,
+                  "value": 300
+                }
+              ]
+            }
+          ],
+          [
+            {
+              "stat": "manarecoverybonus",
+              "layer": 0,
+              "text": "Rend 10% de mana",
+              "value": 10,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Œil GhoulRI",
+                  "itemId": "5ade3386",
+                  "pieces": null,
+                  "value": 10
+                }
+              ]
+            },
+            {
+              "stat": "magicresist",
+              "layer": 0,
+              "text": "Résistance à la Magie : -60%",
+              "value": -60,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "La Fente noire",
+                  "itemId": "097a357f",
+                  "pieces": null,
+                  "value": -60
+                }
+              ]
+            },
+            {
+              "stat": "item_goldbonus",
+              "layer": 0,
+              "text": "85% d’or suppl. sur les monstres",
+              "value": 85,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Fortune de Gheed",
+                  "itemId": "15ca94ae",
+                  "pieces": null,
+                  "value": 85
+                }
+              ]
+            },
+            {
+              "stat": "item_magicbonus",
+              "layer": 0,
+              "text": "32% de chances suppl. d’obtenir des objets magiques",
+              "value": 32,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Fortune de Gheed",
+                  "itemId": "15ca94ae",
+                  "pieces": null,
+                  "value": 32
+                }
+              ]
+            },
+            {
+              "stat": "item_reducedprices",
+              "layer": 0,
+              "text": "Réduit les prix des marchands de 14%",
+              "value": 14,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Fortune de Gheed",
+                  "itemId": "15ca94ae",
+                  "pieces": null,
+                  "value": 14
+                }
+              ]
+            },
+            {
+              "stat": "item_fastercastrate",
+              "layer": 0,
+              "text": "Vitesse de sort très rapide : +30%",
+              "value": 30,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Œil GhoulRI",
+                  "itemId": "5ade3386",
+                  "pieces": null,
+                  "value": 10
+                },
+                {
+                  "kind": "item",
+                  "name": "Spirale de la Désolation",
+                  "itemId": "d62338c9",
+                  "pieces": null,
+                  "value": 10
+                },
+                {
+                  "kind": "item",
+                  "name": "Spire redoutable",
+                  "itemId": "7de421f2",
+                  "pieces": null,
+                  "value": 10
+                }
+              ]
+            },
+            {
+              "stat": "item_pierce_magic_immunity",
+              "layer": 0,
+              "text": "L’immunité magique des monstres est brisée.",
+              "value": 300,
+              "numbered": false,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "La Fente noire",
+                  "itemId": "097a357f",
+                  "pieces": null,
+                  "value": 300
+                }
+              ]
+            }
+          ]
+        ],
+        "defense": [
+          {
+            "base": 23,
+            "withItems": 23,
+            "sources": [
+              {
+                "kind": "base",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 23
+              }
+            ]
+          },
+          {
+            "base": 23,
+            "withItems": 23,
+            "sources": [
+              {
+                "kind": "base",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 23
+              }
+            ]
+          }
+        ],
+        "attackRating": [
+          {
+            "base": 450,
+            "withItems": 570,
+            "sources": [
+              {
+                "kind": "base",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 450
+              },
+              {
+                "kind": "item",
+                "name": "Spirale de la Désolation",
+                "itemId": "d62338c9",
+                "pieces": null,
+                "value": 33
+              },
+              {
+                "kind": "item",
+                "name": "Spire redoutable",
+                "itemId": "7de421f2",
+                "pieces": null,
+                "value": 82
+              },
+              {
+                "kind": "dexterity",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 5
+              }
+            ]
+          },
+          {
+            "base": 450,
+            "withItems": 570,
+            "sources": [
+              {
+                "kind": "base",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 450
+              },
+              {
+                "kind": "item",
+                "name": "Spirale de la Désolation",
+                "itemId": "d62338c9",
+                "pieces": null,
+                "value": 33
+              },
+              {
+                "kind": "item",
+                "name": "Spire redoutable",
+                "itemId": "7de421f2",
+                "pieces": null,
+                "value": 82
+              },
+              {
+                "kind": "dexterity",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 5
+              }
+            ]
+          }
+        ],
+        "damage": [
+          [
+            {
+              "kind": "physical",
+              "min": 1,
+              "max": 2,
+              "seconds": null,
+              "sources": [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "min": 1,
+                  "max": 2
+                }
+              ]
+            },
+            {
+              "kind": "lightning",
+              "min": 1,
+              "max": 6,
+              "seconds": null,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Charme mineur du Serpent de choc",
+                  "itemId": "933506c8",
+                  "pieces": null,
+                  "min": 1,
+                  "max": 6
+                }
+              ]
+            }
+          ],
+          [
+            {
+              "kind": "physical",
+              "min": 1,
+              "max": 2,
+              "seconds": null,
+              "sources": [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "min": 1,
+                  "max": 2
+                }
+              ]
+            },
+            {
+              "kind": "lightning",
+              "min": 1,
+              "max": 6,
+              "seconds": null,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Charme mineur du Serpent de choc",
+                  "itemId": "933506c8",
+                  "pieces": null,
+                  "min": 1,
+                  "max": 6
+                }
+              ]
+            }
+          ]
+        ],
+        "unusableItems": [
+          [],
+          [
+            "d1221645"
+          ]
+        ]
+      },
+      "mercenaryStats": {
+        "level": 91,
+        "base": {
+          "strength": 201,
+          "dexterity": 163,
+          "vitality": null,
+          "energy": null,
+          "life": 2070,
+          "mana": null,
+          "stamina": null,
+          "resistances": {
+            "fire": [
+              75,
+              75,
+              58
+            ],
+            "cold": [
+              75,
+              75,
+              58
+            ],
+            "lightning": [
+              75,
+              75,
+              58
+            ],
+            "poison": [
+              75,
+              75,
+              58
+            ]
+          },
+          "maxResistances": {
+            "fire": 75,
+            "cold": 75,
+            "lightning": 75,
+            "poison": 75
+          },
+          "attackSpeed": 0,
+          "castRate": 0,
+          "hitRecovery": 0,
+          "runWalk": 0,
+          "blockRate": 0,
+          "magicFind": 0,
+          "goldFind": 0,
+          "damageReduced": 0,
+          "damageReducedPercent": 0,
+          "magicDamageReduced": 0
+        },
+        "equipped": {
+          "strength": 201,
+          "dexterity": 163,
+          "vitality": null,
+          "energy": null,
+          "life": 2070,
+          "mana": null,
+          "stamina": null,
+          "resistances": {
+            "fire": [
+              75,
+              75,
+              58
+            ],
+            "cold": [
+              75,
+              75,
+              58
+            ],
+            "lightning": [
+              75,
+              75,
+              58
+            ],
+            "poison": [
+              75,
+              75,
+              58
+            ]
+          },
+          "maxResistances": {
+            "fire": 75,
+            "cold": 75,
+            "lightning": 75,
+            "poison": 75
+          },
+          "attackSpeed": 0,
+          "castRate": 0,
+          "hitRecovery": 0,
+          "runWalk": 0,
+          "blockRate": 0,
+          "magicFind": 0,
+          "goldFind": 0,
+          "damageReduced": 0,
+          "damageReducedPercent": 0,
+          "magicDamageReduced": 0
+        },
+        "equippedSources": {
+          "strength": [
+            {
+              "kind": "base",
+              "name": null,
+              "itemId": null,
+              "pieces": null,
+              "value": 201
+            }
+          ],
+          "dexterity": [
+            {
+              "kind": "base",
+              "name": null,
+              "itemId": null,
+              "pieces": null,
+              "value": 163
+            }
+          ],
+          "vitality": [],
+          "energy": [],
+          "life": [
+            {
+              "kind": "base",
+              "name": null,
+              "itemId": null,
+              "pieces": null,
+              "value": 2070
+            }
+          ],
+          "mana": [],
+          "stamina": [],
+          "resistances": {
+            "fire": [
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": 158
+                },
+                {
+                  "kind": "cap",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": -83
+                }
+              ],
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": 158
+                },
+                {
+                  "kind": "penalty",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": -40
+                },
+                {
+                  "kind": "cap",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": -43
+                }
+              ],
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": 158
+                },
+                {
+                  "kind": "penalty",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": -100
+                }
+              ]
+            ],
+            "cold": [
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": 158
+                },
+                {
+                  "kind": "cap",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": -83
+                }
+              ],
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": 158
+                },
+                {
+                  "kind": "penalty",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": -40
+                },
+                {
+                  "kind": "cap",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": -43
+                }
+              ],
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": 158
+                },
+                {
+                  "kind": "penalty",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": -100
+                }
+              ]
+            ],
+            "lightning": [
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": 158
+                },
+                {
+                  "kind": "cap",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": -83
+                }
+              ],
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": 158
+                },
+                {
+                  "kind": "penalty",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": -40
+                },
+                {
+                  "kind": "cap",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": -43
+                }
+              ],
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": 158
+                },
+                {
+                  "kind": "penalty",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": -100
+                }
+              ]
+            ],
+            "poison": [
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": 158
+                },
+                {
+                  "kind": "cap",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": -83
+                }
+              ],
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": 158
+                },
+                {
+                  "kind": "penalty",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": -40
+                },
+                {
+                  "kind": "cap",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": -43
+                }
+              ],
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": 158
+                },
+                {
+                  "kind": "penalty",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": -100
+                }
+              ]
+            ]
+          },
+          "attackSpeed": [],
+          "castRate": [],
+          "hitRecovery": [],
+          "runWalk": [],
+          "blockRate": [],
+          "magicFind": [],
+          "goldFind": [],
+          "damageReduced": [],
+          "damageReducedPercent": [],
+          "magicDamageReduced": []
+        },
+        "advanced": [],
+        "defense": {
+          "base": 1515,
+          "withItems": 1515,
+          "sources": [
+            {
+              "kind": "base",
+              "name": null,
+              "itemId": null,
+              "pieces": null,
+              "value": 1515
+            }
+          ]
+        },
+        "attackRating": {
+          "base": 2552,
+          "withItems": 2552,
+          "sources": [
+            {
+              "kind": "base",
+              "name": null,
+              "itemId": null,
+              "pieces": null,
+              "value": 2552
+            }
+          ]
+        },
+        "damage": [
+          {
+            "kind": "physical",
+            "min": 64,
+            "max": 71,
+            "seconds": null,
+            "sources": [
+              {
+                "kind": "base",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "min": 64,
+                "max": 71
+              }
+            ]
+          }
+        ],
+        "unusableItems": []
+      },
+      "mercenary": {
+        "name": "Leharas",
+        "kind": "Mercenaire du désert",
+        "act": 2,
+        "difficulty": 2,
+        "variant": "Immobilisation sacrée",
+        "variantSkill": "Holy Freeze",
+        "variantSkillLevel": 16,
+        "variantSkillLevelWithItems": 16,
+        "variantSkillLevelSources": [
+          {
+            "kind": "base",
+            "name": null,
+            "itemId": null,
+            "pieces": null,
+            "value": 16
+          }
+        ],
+        "auras": [],
+        "dead": false,
+        "level": 91,
+        "experience": 91452864,
+        "levelExperience": 91422240,
+        "nextLevelExperience": 94458240
+      },
+      "quests": [
+        {
+          "act": 1,
+          "quests": [
+            {
+              "id": "a1q1",
+              "name": "Le repaire du Mal",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a1q2",
+              "name": "Le cimetière des Sœurs",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a1q3",
+              "name": "Outils du métier",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": "imbue"
+                },
+                {
+                  "state": "done",
+                  "reward": "imbue"
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a1q4",
+              "name": "À la recherche de Cain",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a1q5",
+              "name": "La Tour oubliée",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a1q6",
+              "name": "Le carnage des Sœurs",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            }
+          ],
+          "waypoints": [
+            {
+              "name": "Le Camp des Rogues",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Les Plaines gelées",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Le Champ de pierres",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Le Bois obscur",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Le Marais sombre",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Le Cloître extérieur",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "La Prison niv. 1",
+              "active": [
+                false,
+                false,
+                false
+              ]
+            },
+            {
+              "name": "Le Cloître intérieur",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Les Catacombes niv. 2",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            }
+          ]
+        },
+        {
+          "act": 2,
+          "quests": [
+            {
+              "id": "a2q1",
+              "name": "Le Repaire de Radament",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a2q2",
+              "name": "Le Bâton horadrique",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a2q3",
+              "name": "Soleil maudit",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a2q4",
+              "name": "Le Sanctuaire des Arcanes",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a2q5",
+              "name": "L’Invocateur",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a2q6",
+              "name": "Les Sept Tombeaux",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            }
+          ],
+          "waypoints": [
+            {
+              "name": "Lut Gholein",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Les Égouts niv. 2",
+              "active": [
+                true,
+                true,
+                false
+              ]
+            },
+            {
+              "name": "Les Collines arides",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Les Couloirs des morts niv. 2",
+              "active": [
+                false,
+                false,
+                false
+              ]
+            },
+            {
+              "name": "L’Oasis lointaine",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "La Ville oubliée",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Les Caves du Palais niv. 1",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Le Sanctuaire des Arcanes",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Le Canyon des Mages",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            }
+          ]
+        },
+        {
+          "act": 3,
+          "quests": [
+            {
+              "id": "a3q1",
+              "name": "Livre de Lam Esen",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a3q2",
+              "name": "La Volonté de Khalim",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a3q3",
+              "name": "Anciennes croyances",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a3q4",
+              "name": "L’Oiseau de Feu",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a3q5",
+              "name": "Le Temple noirci",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a3q6",
+              "name": "Le Gardien",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            }
+          ],
+          "waypoints": [
+            {
+              "name": "Les Quais de Kurast",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "La Forêt de l’Araignée",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Le Grand marais",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "La Jungle de l’Écorcheur",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Kurast - La ville basse",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Le Bazar de Kurast",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Kurast - La ville haute",
+              "active": [
+                false,
+                false,
+                true
+              ]
+            },
+            {
+              "name": "Travincal",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "La Prison de la Haine niv. 2",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            }
+          ]
+        },
+        {
+          "act": 4,
+          "quests": [
+            {
+              "id": "a4q1",
+              "name": "L’ange déchu",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a4q2",
+              "name": "Fin de la terreur",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a4q3",
+              "name": "La forge des Enfers",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            }
+          ],
+          "waypoints": [
+            {
+              "name": "La forteresse de Pandémonium",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "La Ville des damnés",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "La Rivière de feu",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            }
+          ]
+        },
+        {
+          "act": 5,
+          "quests": [
+            {
+              "id": "a5q1",
+              "name": "Le siège d’Harrogath",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a5q2",
+              "name": "Sauvetage au mont Arreat",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a5q3",
+              "name": "Prison de glace",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a5q4",
+              "name": "Le traître d’Harrogath",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": "personalize"
+                },
+                {
+                  "state": "done",
+                  "reward": "personalize"
+                },
+                {
+                  "state": "done",
+                  "reward": "personalize"
+                }
+              ]
+            },
+            {
+              "id": "a5q5",
+              "name": "Rite de passage",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a5q6",
+              "name": "Crépuscule de la Destruction",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            }
+          ],
+          "waypoints": [
+            {
+              "name": "Harrogath",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Les Hautes-Glaces",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Le Mont Arreat",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Le Passage Cristallin",
+              "active": [
+                true,
+                false,
+                true
+              ]
+            },
+            {
+              "name": "Les Corridors de la Souffrance",
+              "active": [
+                false,
+                false,
+                true
+              ]
+            },
+            {
+              "name": "La Piste des Glaces",
+              "active": [
+                false,
+                false,
+                true
+              ]
+            },
+            {
+              "name": "La Toundra Glacée",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Le Chemin des Anciens",
+              "active": [
+                false,
+                false,
+                false
+              ]
+            },
+            {
+              "name": "Donjon de la Pierre-Monde niv. 2",
+              "active": [
+                true,
+                false,
+                true
+              ]
+            }
+          ]
+        }
+      ],
+      "skills": {
+        "trees": [
+          {
+            "name": "Compétences de combat",
+            "skills": [
+              {
+                "id": 96,
+                "name": "Sacrifice",
+                "icon": "sacrifice",
+                "row": 1,
+                "column": 1,
+                "requiredLevel": 1,
+                "requires": [],
+                "element": null,
+                "base": 1,
+                "levels": [
+                  3,
+                  3
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Œil GhoulRI",
+                      "itemId": "5ade3386",
+                      "pieces": null,
+                      "value": 2
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Œil GhoulRI",
+                      "itemId": "5ade3386",
+                      "pieces": null,
+                      "value": 2
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 97,
+                "name": "Expiation",
+                "icon": "smite",
+                "row": 1,
+                "column": 3,
+                "requiredLevel": 1,
+                "requires": [],
+                "element": null,
+                "base": 1,
+                "levels": [
+                  3,
+                  3
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Œil GhoulRI",
+                      "itemId": "5ade3386",
+                      "pieces": null,
+                      "value": 2
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Œil GhoulRI",
+                      "itemId": "5ade3386",
+                      "pieces": null,
+                      "value": 2
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 101,
+                "name": "Trait sacré",
+                "icon": "holybolt",
+                "row": 2,
+                "column": 2,
+                "requiredLevel": 6,
+                "requires": [],
+                "element": "magic",
+                "base": 20,
+                "levels": [
+                  22,
+                  22
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 20
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Œil GhoulRI",
+                      "itemId": "5ade3386",
+                      "pieces": null,
+                      "value": 2
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 20
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Œil GhoulRI",
+                      "itemId": "5ade3386",
+                      "pieces": null,
+                      "value": 2
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 106,
+                "name": "Zèle",
+                "icon": "zeal",
+                "row": 3,
+                "column": 1,
+                "requiredLevel": 12,
+                "requires": [
+                  96
+                ],
+                "element": null,
+                "base": 1,
+                "levels": [
+                  3,
+                  3
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Œil GhoulRI",
+                      "itemId": "5ade3386",
+                      "pieces": null,
+                      "value": 2
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Œil GhoulRI",
+                      "itemId": "5ade3386",
+                      "pieces": null,
+                      "value": 2
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 107,
+                "name": "Charge",
+                "icon": "charge",
+                "row": 3,
+                "column": 3,
+                "requiredLevel": 12,
+                "requires": [
+                  97
+                ],
+                "element": null,
+                "base": 1,
+                "levels": [
+                  3,
+                  3
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Œil GhoulRI",
+                      "itemId": "5ade3386",
+                      "pieces": null,
+                      "value": 2
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Œil GhoulRI",
+                      "itemId": "5ade3386",
+                      "pieces": null,
+                      "value": 2
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 111,
+                "name": "Vengeance",
+                "icon": "vengeance",
+                "row": 4,
+                "column": 1,
+                "requiredLevel": 18,
+                "requires": [
+                  106
+                ],
+                "element": "cold",
+                "base": 1,
+                "levels": [
+                  3,
+                  3
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Œil GhoulRI",
+                      "itemId": "5ade3386",
+                      "pieces": null,
+                      "value": 2
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Œil GhoulRI",
+                      "itemId": "5ade3386",
+                      "pieces": null,
+                      "value": 2
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 112,
+                "name": "Marteau béni",
+                "icon": "blessedhammer",
+                "row": 4,
+                "column": 2,
+                "requiredLevel": 18,
+                "requires": [
+                  101
+                ],
+                "element": "magic",
+                "base": 1,
+                "levels": [
+                  3,
+                  3
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Œil GhoulRI",
+                      "itemId": "5ade3386",
+                      "pieces": null,
+                      "value": 2
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Œil GhoulRI",
+                      "itemId": "5ade3386",
+                      "pieces": null,
+                      "value": 2
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 116,
+                "name": "Conversion",
+                "icon": "conversion",
+                "row": 5,
+                "column": 1,
+                "requiredLevel": 24,
+                "requires": [
+                  111
+                ],
+                "element": null,
+                "base": 1,
+                "levels": [
+                  3,
+                  3
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Œil GhoulRI",
+                      "itemId": "5ade3386",
+                      "pieces": null,
+                      "value": 2
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Œil GhoulRI",
+                      "itemId": "5ade3386",
+                      "pieces": null,
+                      "value": 2
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 117,
+                "name": "Bouclier sacré",
+                "icon": "holyshield",
+                "row": 5,
+                "column": 3,
+                "requiredLevel": 24,
+                "requires": [
+                  107,
+                  112
+                ],
+                "element": null,
+                "base": 1,
+                "levels": [
+                  3,
+                  3
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Œil GhoulRI",
+                      "itemId": "5ade3386",
+                      "pieces": null,
+                      "value": 2
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Œil GhoulRI",
+                      "itemId": "5ade3386",
+                      "pieces": null,
+                      "value": 2
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 121,
+                "name": "Poing des Cieux",
+                "icon": "fistoftheheavens",
+                "row": 6,
+                "column": 2,
+                "requiredLevel": 30,
+                "requires": [
+                  112,
+                  116
+                ],
+                "element": "lightning",
+                "base": 20,
+                "levels": [
+                  22,
+                  22
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 20
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Œil GhoulRI",
+                      "itemId": "5ade3386",
+                      "pieces": null,
+                      "value": 2
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 20
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Œil GhoulRI",
+                      "itemId": "5ade3386",
+                      "pieces": null,
+                      "value": 2
+                    }
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Auras offensives",
+            "skills": [
+              {
+                "id": 98,
+                "name": "Puissance",
+                "icon": "might",
+                "row": 1,
+                "column": 1,
+                "requiredLevel": 1,
+                "requires": [],
+                "element": null,
+                "base": 1,
+                "levels": [
+                  3,
+                  3
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Œil GhoulRI",
+                      "itemId": "5ade3386",
+                      "pieces": null,
+                      "value": 2
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Œil GhoulRI",
+                      "itemId": "5ade3386",
+                      "pieces": null,
+                      "value": 2
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 102,
+                "name": "Feu sacré",
+                "icon": "holyfire",
+                "row": 2,
+                "column": 2,
+                "requiredLevel": 6,
+                "requires": [
+                  98
+                ],
+                "element": "fire",
+                "base": 1,
+                "levels": [
+                  3,
+                  3
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Œil GhoulRI",
+                      "itemId": "5ade3386",
+                      "pieces": null,
+                      "value": 2
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Œil GhoulRI",
+                      "itemId": "5ade3386",
+                      "pieces": null,
+                      "value": 2
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 103,
+                "name": "Épines",
+                "icon": "thorns",
+                "row": 2,
+                "column": 3,
+                "requiredLevel": 6,
+                "requires": [],
+                "element": null,
+                "base": 1,
+                "levels": [
+                  3,
+                  3
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Œil GhoulRI",
+                      "itemId": "5ade3386",
+                      "pieces": null,
+                      "value": 2
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Œil GhoulRI",
+                      "itemId": "5ade3386",
+                      "pieces": null,
+                      "value": 2
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 108,
+                "name": "Tir béni",
+                "icon": "blessedaim",
+                "row": 3,
+                "column": 1,
+                "requiredLevel": 12,
+                "requires": [
+                  98
+                ],
+                "element": null,
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 113,
+                "name": "Concentration",
+                "icon": "concentration",
+                "row": 4,
+                "column": 1,
+                "requiredLevel": 18,
+                "requires": [
+                  108
+                ],
+                "element": null,
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 114,
+                "name": "Immobilisation sacrée",
+                "icon": "holyfreeze",
+                "row": 4,
+                "column": 2,
+                "requiredLevel": 18,
+                "requires": [
+                  102
+                ],
+                "element": "cold",
+                "base": 1,
+                "levels": [
+                  3,
+                  3
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Œil GhoulRI",
+                      "itemId": "5ade3386",
+                      "pieces": null,
+                      "value": 2
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Œil GhoulRI",
+                      "itemId": "5ade3386",
+                      "pieces": null,
+                      "value": 2
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 118,
+                "name": "Choc sacré",
+                "icon": "holyshock",
+                "row": 5,
+                "column": 2,
+                "requiredLevel": 24,
+                "requires": [
+                  114
+                ],
+                "element": "lightning",
+                "base": 20,
+                "levels": [
+                  22,
+                  22
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 20
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Œil GhoulRI",
+                      "itemId": "5ade3386",
+                      "pieces": null,
+                      "value": 2
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 20
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Œil GhoulRI",
+                      "itemId": "5ade3386",
+                      "pieces": null,
+                      "value": 2
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 119,
+                "name": "Sanctuaire",
+                "icon": "sanctuary",
+                "row": 5,
+                "column": 3,
+                "requiredLevel": 24,
+                "requires": [
+                  103,
+                  114
+                ],
+                "element": "magic",
+                "base": 1,
+                "levels": [
+                  3,
+                  3
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Œil GhoulRI",
+                      "itemId": "5ade3386",
+                      "pieces": null,
+                      "value": 2
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Œil GhoulRI",
+                      "itemId": "5ade3386",
+                      "pieces": null,
+                      "value": 2
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 122,
+                "name": "Fanatisme",
+                "icon": "fanaticism",
+                "row": 6,
+                "column": 1,
+                "requiredLevel": 30,
+                "requires": [
+                  113
+                ],
+                "element": null,
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 123,
+                "name": "Conviction",
+                "icon": "conviction",
+                "row": 6,
+                "column": 3,
+                "requiredLevel": 30,
+                "requires": [
+                  119
+                ],
+                "element": null,
+                "base": 1,
+                "levels": [
+                  3,
+                  3
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Œil GhoulRI",
+                      "itemId": "5ade3386",
+                      "pieces": null,
+                      "value": 2
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Œil GhoulRI",
+                      "itemId": "5ade3386",
+                      "pieces": null,
+                      "value": 2
+                    }
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Auras défensives",
+            "skills": [
+              {
+                "id": 99,
+                "name": "Prière",
+                "icon": "prayer",
+                "row": 1,
+                "column": 1,
+                "requiredLevel": 1,
+                "requires": [],
+                "element": null,
+                "base": 1,
+                "levels": [
+                  3,
+                  3
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Œil GhoulRI",
+                      "itemId": "5ade3386",
+                      "pieces": null,
+                      "value": 2
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Œil GhoulRI",
+                      "itemId": "5ade3386",
+                      "pieces": null,
+                      "value": 2
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 100,
+                "name": "Résistance au Feu",
+                "icon": "resistfire",
+                "row": 1,
+                "column": 3,
+                "requiredLevel": 1,
+                "requires": [],
+                "element": null,
+                "base": 6,
+                "levels": [
+                  8,
+                  8
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 6
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Œil GhoulRI",
+                      "itemId": "5ade3386",
+                      "pieces": null,
+                      "value": 2
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 6
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Œil GhoulRI",
+                      "itemId": "5ade3386",
+                      "pieces": null,
+                      "value": 2
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 104,
+                "name": "Défiance",
+                "icon": "defiance",
+                "row": 2,
+                "column": 2,
+                "requiredLevel": 6,
+                "requires": [],
+                "element": null,
+                "base": 1,
+                "levels": [
+                  3,
+                  3
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Œil GhoulRI",
+                      "itemId": "5ade3386",
+                      "pieces": null,
+                      "value": 2
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Œil GhoulRI",
+                      "itemId": "5ade3386",
+                      "pieces": null,
+                      "value": 2
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 105,
+                "name": "Résistance au Froid",
+                "icon": "resistcold",
+                "row": 2,
+                "column": 3,
+                "requiredLevel": 6,
+                "requires": [],
+                "element": null,
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 109,
+                "name": "Purification",
+                "icon": "cleansing",
+                "row": 3,
+                "column": 1,
+                "requiredLevel": 12,
+                "requires": [
+                  99
+                ],
+                "element": null,
+                "base": 1,
+                "levels": [
+                  3,
+                  3
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Œil GhoulRI",
+                      "itemId": "5ade3386",
+                      "pieces": null,
+                      "value": 2
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Œil GhoulRI",
+                      "itemId": "5ade3386",
+                      "pieces": null,
+                      "value": 2
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 110,
+                "name": "Résistance à la Foudre",
+                "icon": "resistlightning",
+                "row": 3,
+                "column": 3,
+                "requiredLevel": 12,
+                "requires": [],
+                "element": null,
+                "base": 6,
+                "levels": [
+                  8,
+                  8
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 6
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Œil GhoulRI",
+                      "itemId": "5ade3386",
+                      "pieces": null,
+                      "value": 2
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 6
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Œil GhoulRI",
+                      "itemId": "5ade3386",
+                      "pieces": null,
+                      "value": 2
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 115,
+                "name": "Vigueur",
+                "icon": "vigor",
+                "row": 4,
+                "column": 2,
+                "requiredLevel": 18,
+                "requires": [
+                  109,
+                  104
+                ],
+                "element": null,
+                "base": 2,
+                "levels": [
+                  4,
+                  4
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Œil GhoulRI",
+                      "itemId": "5ade3386",
+                      "pieces": null,
+                      "value": 2
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Œil GhoulRI",
+                      "itemId": "5ade3386",
+                      "pieces": null,
+                      "value": 2
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 120,
+                "name": "Méditation",
+                "icon": "meditation",
+                "row": 5,
+                "column": 1,
+                "requiredLevel": 24,
+                "requires": [
+                  109
+                ],
+                "element": null,
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 124,
+                "name": "Rédemption",
+                "icon": "redemption",
+                "row": 6,
+                "column": 2,
+                "requiredLevel": 30,
+                "requires": [
+                  115
+                ],
+                "element": null,
+                "base": 2,
+                "levels": [
+                  4,
+                  4
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Œil GhoulRI",
+                      "itemId": "5ade3386",
+                      "pieces": null,
+                      "value": 2
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Œil GhoulRI",
+                      "itemId": "5ade3386",
+                      "pieces": null,
+                      "value": 2
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 125,
+                "name": "Salut",
+                "icon": "salvation",
+                "row": 6,
+                "column": 3,
+                "requiredLevel": 30,
+                "requires": [],
+                "element": null,
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              }
+            ]
+          }
+        ],
+        "itemSkills": [],
+        "bonuses": [
+          [
+            {
+              "kind": "classSkills",
+              "value": 2,
+              "target": null,
+              "source": "item",
+              "name": "Œil GhoulRI",
+              "itemId": "5ade3386",
+              "pieces": null
+            }
+          ],
+          [
+            {
+              "kind": "classSkills",
+              "value": 2,
+              "target": null,
+              "source": "item",
+              "name": "Œil GhoulRI",
+              "itemId": "5ade3386",
+              "pieces": null
+            }
+          ]
+        ]
+      }
+    }
+  }
+}

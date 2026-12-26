@@ -11,8 +11,8 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 25,
-      "entryTotal": 14,
+      "total": 33,
+      "entryTotal": 20,
       "page": 0,
       "size": 100,
       "entries": [
@@ -73,6 +73,102 @@
               "x": 2,
               "y": 3,
               "contentHash": "25e408da34477373",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:5de87669",
+          "items": [
+            {
+              "id": "5de87669",
+              "item": {
+                "name": "Bitter Grip",
+                "baseName": "Ring",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Rings",
+                "quality": "rare",
+                "qualityLabel": "Rare",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 13,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+10% Faster Cast Rate",
+                  "4% Life stolen per hit",
+                  "+10 to Life",
+                  "Lightning Resist +15%",
+                  "Fire Resist +15%",
+                  "+1 to Mana after each Kill"
+                ],
+                "badges": [
+                  {
+                    "stat": "castRate",
+                    "property": 0,
+                    "value": 10
+                  },
+                  {
+                    "stat": "life",
+                    "property": 2,
+                    "value": 10
+                  },
+                  {
+                    "stat": "manaPerKill",
+                    "property": 5,
+                    "value": 1
+                  },
+                  {
+                    "stat": "lifeLeech",
+                    "property": 1,
+                    "value": 4
+                  },
+                  {
+                    "stat": "lightningResist",
+                    "property": 3,
+                    "value": 15
+                  },
+                  {
+                    "stat": "fireResist",
+                    "property": 4,
+                    "value": 15
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
+                "graphic": 3
+              },
+              "ownerType": "character",
+              "ownerId": "/Baltazar",
+              "ownerName": "Baltazar",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Equipped — Right ring",
+              "x": 6,
+              "y": 0,
+              "contentHash": "eadc0d9c67eab9ec",
               "compact": false,
               "duplicateId": false
             }
@@ -150,6 +246,86 @@
               "x": 4,
               "y": 9,
               "contentHash": "3782abca151fef93",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:b08bb3a6",
+          "items": [
+            {
+              "id": "b08bb3a6",
+              "item": {
+                "name": "Chaos Band",
+                "baseName": "Ring",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Rings",
+                "quality": "rare",
+                "qualityLabel": "Rare",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 48,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+93 to Attack Rating",
+                  "5% Mana stolen per hit",
+                  "+21 to Mana",
+                  "All Resistances +11",
+                  "Damage Reduced by 1"
+                ],
+                "badges": [
+                  {
+                    "stat": "mana",
+                    "property": 2,
+                    "value": 21
+                  },
+                  {
+                    "stat": "manaLeech",
+                    "property": 1,
+                    "value": 5
+                  },
+                  {
+                    "stat": "allResist",
+                    "property": 3,
+                    "value": 11
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
+                "graphic": 1
+              },
+              "ownerType": "character",
+              "ownerId": "/Qarom",
+              "ownerName": "Qarom",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Equipped — Right ring",
+              "x": 6,
+              "y": 0,
+              "contentHash": "f4bef7031245bb05",
               "compact": false,
               "duplicateId": false
             }
@@ -463,6 +639,91 @@
           ]
         },
         {
+          "key": "item:7de421f2",
+          "items": [
+            {
+              "id": "7de421f2",
+              "item": {
+                "name": "Dread Whorl",
+                "baseName": "Ring",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Rings",
+                "quality": "rare",
+                "qualityLabel": "Rare",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 86,
+                "levelReq": 26,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+10% Faster Cast Rate",
+                  "+82 to Attack Rating",
+                  "+13 to Life",
+                  "+10 to Mana",
+                  "Fire Resist +5%"
+                ],
+                "badges": [
+                  {
+                    "stat": "castRate",
+                    "property": 0,
+                    "value": 10
+                  },
+                  {
+                    "stat": "life",
+                    "property": 2,
+                    "value": 13
+                  },
+                  {
+                    "stat": "mana",
+                    "property": 3,
+                    "value": 10
+                  },
+                  {
+                    "stat": "fireResist",
+                    "property": 4,
+                    "value": 5
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "/Clood",
+              "ownerName": "Clood",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Equipped — Left ring",
+              "x": 7,
+              "y": 0,
+              "contentHash": "fed577416c0fc2ff",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
           "key": "item:5367deef",
           "items": [
             {
@@ -538,6 +799,162 @@
               "x": 4,
               "y": 5,
               "contentHash": "831c538cf41e7971",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:fc6aea9a",
+          "items": [
+            {
+              "id": "fc6aea9a",
+              "item": {
+                "name": "Grim Master",
+                "baseName": "Ring",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Rings",
+                "quality": "rare",
+                "qualityLabel": "Rare",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 45,
+                "levelReq": 13,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "5% Bonus to Attack Rating",
+                  "+33 to Attack Rating",
+                  "3% Life stolen per hit",
+                  "Replenish Life +4",
+                  "Fire Resist +24%",
+                  "+5 to Light Radius"
+                ],
+                "badges": [
+                  {
+                    "stat": "lifeLeech",
+                    "property": 2,
+                    "value": 3
+                  },
+                  {
+                    "stat": "fireResist",
+                    "property": 4,
+                    "value": 24
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
+                "graphic": 3
+              },
+              "ownerType": "character",
+              "ownerId": "/Clood",
+              "ownerName": "Clood",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Personal stash",
+              "x": 0,
+              "y": 8,
+              "contentHash": "412ed0cec2d17c25",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:d62338c9",
+          "items": [
+            {
+              "id": "d62338c9",
+              "item": {
+                "name": "Havoc Spiral",
+                "baseName": "Ring",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Rings",
+                "quality": "rare",
+                "qualityLabel": "Rare",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 94,
+                "levelReq": 18,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+10% Faster Cast Rate",
+                  "+33 to Attack Rating",
+                  "+1 to Dexterity",
+                  "+31 to Mana",
+                  "Fire Resist +9%"
+                ],
+                "badges": [
+                  {
+                    "stat": "castRate",
+                    "property": 0,
+                    "value": 10
+                  },
+                  {
+                    "stat": "mana",
+                    "property": 3,
+                    "value": 31
+                  },
+                  {
+                    "stat": "fireResist",
+                    "property": 4,
+                    "value": 9
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
+                "graphic": 2
+              },
+              "ownerType": "character",
+              "ownerId": "/Clood",
+              "ownerName": "Clood",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Equipped — Right ring",
+              "x": 6,
+              "y": 0,
+              "contentHash": "209dd30ad03f80bd",
               "compact": false,
               "duplicateId": false
             }
@@ -1211,6 +1628,138 @@
               "duplicateId": true
             },
             {
+              "id": "5667752c",
+              "item": {
+                "name": "Raven Frost",
+                "baseName": "Ring",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Rings",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 93,
+                "levelReq": 45,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+243 to Attack Rating",
+                  "Adds 15-45 cold damage",
+                  "+19 to Dexterity",
+                  "+40 to Mana",
+                  "Cold Absorb +20%",
+                  "Cannot Be Frozen"
+                ],
+                "badges": [
+                  {
+                    "stat": "mana",
+                    "property": 3,
+                    "value": 40
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 275,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
+                "graphic": 1
+              },
+              "ownerType": "character",
+              "ownerId": "/Picsou",
+              "ownerName": "Picsou",
+              "ownerClass": "Barbarian",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Equipped — Left ring",
+              "x": 7,
+              "y": 0,
+              "contentHash": "3f4eeb62f7a96b9d",
+              "compact": false,
+              "duplicateId": false
+            },
+            {
+              "id": "1897bff8",
+              "item": {
+                "name": "Raven Frost",
+                "baseName": "Ring",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Rings",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 87,
+                "levelReq": 45,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+237 to Attack Rating",
+                  "Adds 15-45 cold damage",
+                  "+15 to Dexterity",
+                  "+40 to Mana",
+                  "Cold Absorb +20%",
+                  "Cannot Be Frozen"
+                ],
+                "badges": [
+                  {
+                    "stat": "mana",
+                    "property": 3,
+                    "value": 40
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 275,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
+                "graphic": 4
+              },
+              "ownerType": "character",
+              "ownerId": "/Qarom",
+              "ownerName": "Qarom",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Equipped — Left ring",
+              "x": 7,
+              "y": 0,
+              "contentHash": "b95ac428ec42befb",
+              "compact": false,
+              "duplicateId": false
+            },
+            {
               "id": "3cb77848",
               "item": {
                 "name": "Raven Frost",
@@ -1841,13 +2390,99 @@
               "duplicateId": false
             }
           ]
+        },
+        {
+          "key": "item:39414e16",
+          "items": [
+            {
+              "id": "39414e16",
+              "item": {
+                "name": "Stone Hold",
+                "baseName": "Ring",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Rings",
+                "quality": "rare",
+                "qualityLabel": "Rare",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 30,
+                "levelReq": 9,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+10% Faster Cast Rate",
+                  "+66 to Attack Rating",
+                  "+5 to Mana",
+                  "Poison Resist +5%",
+                  "Half Freeze Duration",
+                  "31% Extra Gold from Monsters"
+                ],
+                "badges": [
+                  {
+                    "stat": "castRate",
+                    "property": 0,
+                    "value": 10
+                  },
+                  {
+                    "stat": "mana",
+                    "property": 2,
+                    "value": 5
+                  },
+                  {
+                    "stat": "goldFind",
+                    "property": 5,
+                    "value": 31
+                  },
+                  {
+                    "stat": "poisonResist",
+                    "property": 3,
+                    "value": 5
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
+                "graphic": 2
+              },
+              "ownerType": "character",
+              "ownerId": "/Picsou",
+              "ownerName": "Picsou",
+              "ownerClass": "Barbarian",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Personal stash",
+              "x": 7,
+              "y": 2,
+              "contentHash": "7a92bcf72a714dee",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
         }
       ],
       "categories": [
         {
           "key": "ring",
           "label": "Rings",
-          "count": 22
+          "count": 30
         },
         {
           "key": "tors",
@@ -1864,7 +2499,7 @@
         {
           "key": "unique",
           "label": "Unique",
-          "count": 17
+          "count": 19
         },
         {
           "key": "set",
@@ -1874,7 +2509,7 @@
         {
           "key": "rare",
           "label": "Rare",
-          "count": 7
+          "count": 13
         }
       ],
       "owners": [
@@ -1882,6 +2517,11 @@
           "key": "/ModernSharedStashSoftCoreV2.d2i",
           "label": "Shared stash SC",
           "count": 10
+        },
+        {
+          "key": "/Clood",
+          "label": "Clood",
+          "count": 3
         },
         {
           "key": "/Lydia",
@@ -1912,6 +2552,21 @@
           "key": "/MuleItemV",
           "label": "MuleItemV",
           "count": 2
+        },
+        {
+          "key": "/Picsou",
+          "label": "Picsou",
+          "count": 2
+        },
+        {
+          "key": "/Qarom",
+          "label": "Qarom",
+          "count": 2
+        },
+        {
+          "key": "/Baltazar",
+          "label": "Baltazar",
+          "count": 1
         },
         {
           "key": "/Valhara",

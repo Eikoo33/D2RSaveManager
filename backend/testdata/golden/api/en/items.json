@@ -9,14 +9,77 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 495,
-      "entryTotal": 420,
+      "total": 619,
+      "entryTotal": 514,
       "page": 0,
       "size": 100,
       "entries": [
         {
           "key": "set:69",
           "items": [
+            {
+              "id": "1f760b4f",
+              "item": {
+                "name": "Aldur's Advance",
+                "baseName": "Battle Boots",
+                "code": "xtb",
+                "category": "boot",
+                "categoryLabel": "Boots",
+                "quality": "set",
+                "qualityLabel": "Set",
+                "tier": "exceptional",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 87,
+                "levelReq": 45,
+                "strengthReq": 95,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 47,
+                "durability": 17,
+                "maxDurability": 18,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "Indestructible",
+                  "+40% Faster Run/Walk",
+                  "+50 to Life",
+                  "+180 Maximum Stamina",
+                  "Heal Stamina Plus 32%",
+                  "Fire Resist +47%",
+                  "+10% Damage Taken Goes To Mana"
+                ],
+                "setBonuses": [
+                  "+15 to Dexterity",
+                  "+15 to Dexterity",
+                  "+15 to Dexterity"
+                ],
+                "socketed": [],
+                "setKey": "Aldur's Watchtower",
+                "setItemId": 69,
+                "uniqueId": null,
+                "invWidth": 2,
+                "invHeight": 2,
+                "equipSlots": [
+                  9
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Clood",
+              "ownerName": "Clood",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Personal stash",
+              "x": 0,
+              "y": 0,
+              "contentHash": "8da3cb741f747d0c",
+              "compact": false,
+              "duplicateId": false
+            },
             {
               "id": "5a5bfa04",
               "item": {
@@ -969,6 +1032,64 @@
           "key": "unique:373",
           "items": [
             {
+              "id": "2410c6f1",
+              "item": {
+                "name": "Arachnid Mesh",
+                "baseName": "Spiderweb Sash",
+                "code": "ulc",
+                "category": "belt",
+                "categoryLabel": "Belts",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "elite",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 99,
+                "levelReq": 80,
+                "strengthReq": 50,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 63,
+                "durability": 9,
+                "maxDurability": 12,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 to All Skills",
+                  "+20% Faster Cast Rate",
+                  "Slows Target by 10%",
+                  "+101% Enhanced Defense",
+                  "Increase Maximum Mana 5%",
+                  "Level 3 Venom (11/11 Charges)"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 373,
+                "invWidth": 2,
+                "invHeight": 1,
+                "equipSlots": [
+                  8
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Baltazar",
+              "ownerName": "Baltazar",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 2,
+              "y": 1,
+              "contentHash": "9f37405f74f559da",
+              "compact": false,
+              "duplicateId": false
+            },
+            {
               "id": "2d51edbf",
               "item": {
                 "name": "Arachnid Mesh",
@@ -1678,6 +1799,92 @@
           ]
         },
         {
+          "key": "item:1b33ea90",
+          "items": [
+            {
+              "id": "1b33ea90",
+              "item": {
+                "name": "Beast Clasp",
+                "baseName": "Amulet",
+                "code": "amu",
+                "category": "amul",
+                "categoryLabel": "Amulets",
+                "quality": "crafted",
+                "qualityLabel": "Crafted",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 93,
+                "levelReq": 49,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 to Barbarian Skill Levels",
+                  "+7% Faster Cast Rate",
+                  "+19 to Mana",
+                  "Regenerate Mana 6%",
+                  "All Resistances +14",
+                  "9% Better Chance of Getting Magic Items",
+                  "Level 4 Frost Nova (8/30 Charges)"
+                ],
+                "badges": [
+                  {
+                    "stat": "castRate",
+                    "property": 1,
+                    "value": 7
+                  },
+                  {
+                    "stat": "mana",
+                    "property": 2,
+                    "value": 19
+                  },
+                  {
+                    "stat": "magicFind",
+                    "property": 5,
+                    "value": 9
+                  },
+                  {
+                    "stat": "allResist",
+                    "property": 4,
+                    "value": 14
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  2
+                ],
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "/Picsou",
+              "ownerName": "Picsou",
+              "ownerClass": "Barbarian",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Personal stash",
+              "x": 4,
+              "y": 2,
+              "contentHash": "274a7a665e2aba49",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
           "key": "item:/Lydia#2f020e91",
           "items": [
             {
@@ -2112,6 +2319,240 @@
           ]
         },
         {
+          "key": "item:5de87669",
+          "items": [
+            {
+              "id": "5de87669",
+              "item": {
+                "name": "Bitter Grip",
+                "baseName": "Ring",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Rings",
+                "quality": "rare",
+                "qualityLabel": "Rare",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 13,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+10% Faster Cast Rate",
+                  "4% Life stolen per hit",
+                  "+10 to Life",
+                  "Lightning Resist +15%",
+                  "Fire Resist +15%",
+                  "+1 to Mana after each Kill"
+                ],
+                "badges": [
+                  {
+                    "stat": "castRate",
+                    "property": 0,
+                    "value": 10
+                  },
+                  {
+                    "stat": "life",
+                    "property": 2,
+                    "value": 10
+                  },
+                  {
+                    "stat": "manaPerKill",
+                    "property": 5,
+                    "value": 1
+                  },
+                  {
+                    "stat": "lifeLeech",
+                    "property": 1,
+                    "value": 4
+                  },
+                  {
+                    "stat": "lightningResist",
+                    "property": 3,
+                    "value": 15
+                  },
+                  {
+                    "stat": "fireResist",
+                    "property": 4,
+                    "value": 15
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
+                "graphic": 3
+              },
+              "ownerType": "character",
+              "ownerId": "/Baltazar",
+              "ownerName": "Baltazar",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Equipped — Right ring",
+              "x": 6,
+              "y": 0,
+              "contentHash": "eadc0d9c67eab9ec",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:d7be3459",
+          "items": [
+            {
+              "id": "d7be3459",
+              "item": {
+                "name": "Bitter Torc",
+                "baseName": "Amulet",
+                "code": "amu",
+                "category": "amul",
+                "categoryLabel": "Amulets",
+                "quality": "crafted",
+                "qualityLabel": "Crafted",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 96,
+                "levelReq": 89,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+2 to Barbarian Skill Levels",
+                  "+8% Faster Cast Rate",
+                  "Replenish Life +5",
+                  "+18 to Mana",
+                  "Regenerate Mana 5%",
+                  "All Resistances +16",
+                  "Damage Reduced by 2"
+                ],
+                "badges": [
+                  {
+                    "stat": "castRate",
+                    "property": 1,
+                    "value": 8
+                  },
+                  {
+                    "stat": "mana",
+                    "property": 3,
+                    "value": 18
+                  },
+                  {
+                    "stat": "allResist",
+                    "property": 5,
+                    "value": 16
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  2
+                ],
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "/Picsou",
+              "ownerName": "Picsou",
+              "ownerClass": "Barbarian",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Personal stash",
+              "x": 5,
+              "y": 2,
+              "contentHash": "7eb2134e47af72ef",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "unique:406",
+          "items": [
+            {
+              "id": "097a357f",
+              "item": {
+                "name": "Black Cleft",
+                "baseName": "Grand Charm",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 95,
+                "levelReq": 75,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "Monster Magic Immunity is Sundered",
+                  "Magic Resist -60%"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 406,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 1
+              },
+              "ownerType": "character",
+              "ownerId": "/Clood",
+              "ownerName": "Clood",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 8,
+              "y": 1,
+              "contentHash": "d9a4873a89bc0f3d",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
           "key": "unique:142",
           "items": [
             {
@@ -2237,6 +2678,131 @@
               "x": 0,
               "y": 8,
               "contentHash": "e7fc92939663814f",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "unique:157",
+          "items": [
+            {
+              "id": "81795075",
+              "item": {
+                "name": "Blade of Ali Baba",
+                "baseName": "Tulwar",
+                "code": "9fc",
+                "category": "weap",
+                "categoryLabel": "Weapons",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "exceptional",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 85,
+                "levelReq": 35,
+                "strengthReq": 70,
+                "dexterityReq": 42,
+                "requiredClass": null,
+                "defense": null,
+                "durability": 32,
+                "maxDurability": 32,
+                "quantity": null,
+                "sockets": 2,
+                "properties": [
+                  "+112% Enhanced Damage",
+                  "+11 to Dexterity",
+                  "+15 to Mana",
+                  "187% Extra Gold from Monsters (Based on Character Level)",
+                  "75% Better Chance of Getting Magic Items (Based on Character Level)"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 157,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [
+                  4,
+                  5,
+                  11,
+                  12
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Picsou",
+              "ownerName": "Picsou",
+              "ownerClass": "Barbarian",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Personal stash",
+              "x": 1,
+              "y": 5,
+              "contentHash": "a5b1b705ccc981ac",
+              "compact": false,
+              "duplicateId": false
+            },
+            {
+              "id": "1b2438f3",
+              "item": {
+                "name": "Blade of Ali Baba",
+                "baseName": "Tulwar",
+                "code": "9fc",
+                "category": "weap",
+                "categoryLabel": "Weapons",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "exceptional",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 49,
+                "levelReq": 35,
+                "strengthReq": 70,
+                "dexterityReq": 42,
+                "requiredClass": null,
+                "defense": null,
+                "durability": 32,
+                "maxDurability": 32,
+                "quantity": null,
+                "sockets": 2,
+                "properties": [
+                  "+73% Enhanced Damage",
+                  "+11 to Dexterity",
+                  "+15 to Mana",
+                  "187% Extra Gold from Monsters (Based on Character Level)",
+                  "75% Better Chance of Getting Magic Items (Based on Character Level)"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 157,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [
+                  4,
+                  5,
+                  11,
+                  12
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Picsou",
+              "ownerName": "Picsou",
+              "ownerClass": "Barbarian",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Personal stash",
+              "x": 2,
+              "y": 5,
+              "contentHash": "e1418b6cd9bc5a3d",
               "compact": false,
               "duplicateId": false
             }
@@ -3072,6 +3638,278 @@
           ]
         },
         {
+          "key": "runeword:breath of the dying:weap",
+          "items": [
+            {
+              "id": "ec5aaaae",
+              "item": {
+                "name": "Breath of the Dying",
+                "baseName": "War Pike",
+                "code": "7p7",
+                "category": "weap",
+                "categoryLabel": "Weapons",
+                "quality": "normal",
+                "qualityLabel": "Runeword",
+                "tier": "elite",
+                "runeword": true,
+                "ethereal": true,
+                "identified": true,
+                "itemLevel": 41,
+                "levelReq": 69,
+                "strengthReq": 122,
+                "dexterityReq": 75,
+                "requiredClass": null,
+                "defense": null,
+                "durability": 13,
+                "maxDurability": 13,
+                "quantity": null,
+                "sockets": 6,
+                "properties": [
+                  "50% Chance to cast level 20 Poison Nova when you Kill an Enemy",
+                  "+60% Increased Attack Speed",
+                  "+382% Enhanced Damage",
+                  "-25% Target Defense",
+                  "+50 to Attack Rating",
+                  "+200% Damage to Undead",
+                  "+50 to Attack Rating against Undead",
+                  "7% Mana stolen per hit",
+                  "14% Life stolen per hit",
+                  "Prevent Monster Heal",
+                  "+30 to all Attributes",
+                  "+1 to Light Radius",
+                  "Requirements -20%"
+                ],
+                "setBonuses": [],
+                "socketed": [
+                  {
+                    "name": "Vex Rune",
+                    "baseName": "Vex Rune",
+                    "code": "r26",
+                    "category": "rune",
+                    "categoryLabel": "Runes",
+                    "quality": "normal",
+                    "qualityLabel": "Normal",
+                    "tier": null,
+                    "runeword": false,
+                    "ethereal": false,
+                    "identified": true,
+                    "itemLevel": 1,
+                    "levelReq": 55,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
+                    "defense": null,
+                    "durability": null,
+                    "maxDurability": null,
+                    "quantity": null,
+                    "sockets": 0,
+                    "properties": [],
+                    "setBonuses": [],
+                    "socketed": [],
+                    "setKey": null,
+                    "setItemId": null,
+                    "uniqueId": null,
+                    "invWidth": 1,
+                    "invHeight": 1,
+                    "equipSlots": [],
+                    "graphic": null
+                  },
+                  {
+                    "name": "Hel Rune",
+                    "baseName": "Hel Rune",
+                    "code": "r15",
+                    "category": "rune",
+                    "categoryLabel": "Runes",
+                    "quality": "normal",
+                    "qualityLabel": "Normal",
+                    "tier": null,
+                    "runeword": false,
+                    "ethereal": false,
+                    "identified": true,
+                    "itemLevel": 1,
+                    "levelReq": null,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
+                    "defense": null,
+                    "durability": null,
+                    "maxDurability": null,
+                    "quantity": null,
+                    "sockets": 0,
+                    "properties": [],
+                    "setBonuses": [],
+                    "socketed": [],
+                    "setKey": null,
+                    "setItemId": null,
+                    "uniqueId": null,
+                    "invWidth": 1,
+                    "invHeight": 1,
+                    "equipSlots": [],
+                    "graphic": null
+                  },
+                  {
+                    "name": "El Rune",
+                    "baseName": "El Rune",
+                    "code": "r01",
+                    "category": "rune",
+                    "categoryLabel": "Runes",
+                    "quality": "normal",
+                    "qualityLabel": "Normal",
+                    "tier": null,
+                    "runeword": false,
+                    "ethereal": false,
+                    "identified": true,
+                    "itemLevel": 1,
+                    "levelReq": 11,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
+                    "defense": null,
+                    "durability": null,
+                    "maxDurability": null,
+                    "quantity": null,
+                    "sockets": 0,
+                    "properties": [],
+                    "setBonuses": [],
+                    "socketed": [],
+                    "setKey": null,
+                    "setItemId": null,
+                    "uniqueId": null,
+                    "invWidth": 1,
+                    "invHeight": 1,
+                    "equipSlots": [],
+                    "graphic": null
+                  },
+                  {
+                    "name": "Eld Rune",
+                    "baseName": "Eld Rune",
+                    "code": "r02",
+                    "category": "rune",
+                    "categoryLabel": "Runes",
+                    "quality": "normal",
+                    "qualityLabel": "Normal",
+                    "tier": null,
+                    "runeword": false,
+                    "ethereal": false,
+                    "identified": true,
+                    "itemLevel": 1,
+                    "levelReq": 11,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
+                    "defense": null,
+                    "durability": null,
+                    "maxDurability": null,
+                    "quantity": null,
+                    "sockets": 0,
+                    "properties": [],
+                    "setBonuses": [],
+                    "socketed": [],
+                    "setKey": null,
+                    "setItemId": null,
+                    "uniqueId": null,
+                    "invWidth": 1,
+                    "invHeight": 1,
+                    "equipSlots": [],
+                    "graphic": null
+                  },
+                  {
+                    "name": "Zod Rune",
+                    "baseName": "Zod Rune",
+                    "code": "r33",
+                    "category": "rune",
+                    "categoryLabel": "Runes",
+                    "quality": "normal",
+                    "qualityLabel": "Normal",
+                    "tier": null,
+                    "runeword": false,
+                    "ethereal": false,
+                    "identified": true,
+                    "itemLevel": 1,
+                    "levelReq": 69,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
+                    "defense": null,
+                    "durability": null,
+                    "maxDurability": null,
+                    "quantity": null,
+                    "sockets": 0,
+                    "properties": [],
+                    "setBonuses": [],
+                    "socketed": [],
+                    "setKey": null,
+                    "setItemId": null,
+                    "uniqueId": null,
+                    "invWidth": 1,
+                    "invHeight": 1,
+                    "equipSlots": [],
+                    "graphic": null
+                  },
+                  {
+                    "name": "Eth Rune",
+                    "baseName": "Eth Rune",
+                    "code": "r05",
+                    "category": "rune",
+                    "categoryLabel": "Runes",
+                    "quality": "normal",
+                    "qualityLabel": "Normal",
+                    "tier": null,
+                    "runeword": false,
+                    "ethereal": false,
+                    "identified": true,
+                    "itemLevel": 1,
+                    "levelReq": 15,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
+                    "defense": null,
+                    "durability": null,
+                    "maxDurability": null,
+                    "quantity": null,
+                    "sockets": 0,
+                    "properties": [],
+                    "setBonuses": [],
+                    "socketed": [],
+                    "setKey": null,
+                    "setItemId": null,
+                    "uniqueId": null,
+                    "invWidth": 1,
+                    "invHeight": 1,
+                    "equipSlots": [],
+                    "graphic": null
+                  }
+                ],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 2,
+                "invHeight": 4,
+                "equipSlots": [
+                  4,
+                  5,
+                  11,
+                  12
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Picsou",
+              "ownerName": "Picsou",
+              "ownerClass": "Barbarian",
+              "folder": "",
+              "archived": false,
+              "location": "mercenary",
+              "locationLabel": "Mercenary",
+              "x": 4,
+              "y": 0,
+              "contentHash": "826b5f103324ade6",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
           "key": "item:9f71de5f",
           "items": [
             {
@@ -3786,6 +4624,409 @@
           ]
         },
         {
+          "key": "item:73acc8b5",
+          "items": [
+            {
+              "id": "73acc8b5",
+              "item": {
+                "name": "Captain's Grand Charm",
+                "baseName": "Grand Charm",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "magic",
+                "qualityLabel": "Magic",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 42,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 to Offensive Auras (Paladin Only)"
+                ],
+                "badges": [
+                  {
+                    "stat": "skillTab",
+                    "property": 0,
+                    "value": 1,
+                    "classId": 3,
+                    "text": "+1 to Offensive Auras"
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "/Qarom",
+              "ownerName": "Qarom",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 4,
+              "y": 1,
+              "contentHash": "d19f3f40104dee5b",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:2861e61d",
+          "items": [
+            {
+              "id": "2861e61d",
+              "item": {
+                "name": "Captain's Grand Charm",
+                "baseName": "Grand Charm",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "magic",
+                "qualityLabel": "Magic",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 42,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 to Offensive Auras (Paladin Only)"
+                ],
+                "badges": [
+                  {
+                    "stat": "skillTab",
+                    "property": 0,
+                    "value": 1,
+                    "classId": 3,
+                    "text": "+1 to Offensive Auras"
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 2
+              },
+              "ownerType": "character",
+              "ownerId": "/Qarom",
+              "ownerName": "Qarom",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 5,
+              "y": 1,
+              "contentHash": "197acee88efedbf2",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:bc051227",
+          "items": [
+            {
+              "id": "bc051227",
+              "item": {
+                "name": "Captain's Grand Charm",
+                "baseName": "Grand Charm",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "magic",
+                "qualityLabel": "Magic",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 42,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 to Offensive Auras (Paladin Only)"
+                ],
+                "badges": [
+                  {
+                    "stat": "skillTab",
+                    "property": 0,
+                    "value": 1,
+                    "classId": 3,
+                    "text": "+1 to Offensive Auras"
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 2
+              },
+              "ownerType": "character",
+              "ownerId": "/Qarom",
+              "ownerName": "Qarom",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 6,
+              "y": 1,
+              "contentHash": "fe40a7433f54ebd9",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:f91d9d79",
+          "items": [
+            {
+              "id": "f91d9d79",
+              "item": {
+                "name": "Captain's Grand Charm of Inertia",
+                "baseName": "Grand Charm",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "magic",
+                "qualityLabel": "Magic",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 99,
+                "levelReq": 42,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 to Offensive Auras (Paladin Only)",
+                  "+7% Faster Run/Walk"
+                ],
+                "badges": [
+                  {
+                    "stat": "skillTab",
+                    "property": 0,
+                    "value": 1,
+                    "classId": 3,
+                    "text": "+1 to Offensive Auras"
+                  },
+                  {
+                    "stat": "runSpeed",
+                    "property": 1,
+                    "value": 7
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 1
+              },
+              "ownerType": "character",
+              "ownerId": "/Qarom",
+              "ownerName": "Qarom",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 7,
+              "y": 1,
+              "contentHash": "47d83cde990bf1ee",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:e578ae1a",
+          "items": [
+            {
+              "id": "e578ae1a",
+              "item": {
+                "name": "Captain's Grand Charm of Quality",
+                "baseName": "Grand Charm",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "magic",
+                "qualityLabel": "Magic",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 99,
+                "levelReq": 42,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 to Offensive Auras (Paladin Only)",
+                  "+2 to Maximum Damage"
+                ],
+                "badges": [
+                  {
+                    "stat": "skillTab",
+                    "property": 0,
+                    "value": 1,
+                    "classId": 3,
+                    "text": "+1 to Offensive Auras"
+                  },
+                  {
+                    "stat": "maxDamage",
+                    "property": 1,
+                    "value": 2
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "/Qarom",
+              "ownerName": "Qarom",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 8,
+              "y": 1,
+              "contentHash": "c052efe262c8c24c",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:3a7ef23e",
+          "items": [
+            {
+              "id": "3a7ef23e",
+              "item": {
+                "name": "Captain's Grand Charm of Strength",
+                "baseName": "Grand Charm",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "magic",
+                "qualityLabel": "Magic",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 93,
+                "levelReq": 42,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 to Offensive Auras (Paladin Only)",
+                  "+5 to Strength"
+                ],
+                "badges": [
+                  {
+                    "stat": "skillTab",
+                    "property": 0,
+                    "value": 1,
+                    "classId": 3,
+                    "text": "+1 to Offensive Auras"
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 1
+              },
+              "ownerType": "character",
+              "ownerId": "/Qarom",
+              "ownerName": "Qarom",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 9,
+              "y": 1,
+              "contentHash": "861b7520c655f346",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
           "key": "unique:378",
           "items": [
             {
@@ -3993,6 +5234,64 @@
           "key": "unique:104",
           "items": [
             {
+              "id": "02dc0f10",
+              "item": {
+                "name": "Chance Guards",
+                "baseName": "Chain Gloves",
+                "code": "mgl",
+                "category": "glov",
+                "categoryLabel": "Gloves",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "normal",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 87,
+                "levelReq": 15,
+                "strengthReq": 25,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 10,
+                "durability": 12,
+                "maxDurability": 16,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+25 to Attack Rating",
+                  "+24% Enhanced Defense",
+                  "+15 Defense",
+                  "200% Extra Gold from Monsters",
+                  "30% Better Chance of Getting Magic Items",
+                  "+2 to Light Radius"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 104,
+                "invWidth": 2,
+                "invHeight": 2,
+                "equipSlots": [
+                  10
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Clood",
+              "ownerName": "Clood",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Personal stash",
+              "x": 8,
+              "y": 4,
+              "contentHash": "ef32af127db87d05",
+              "compact": false,
+              "duplicateId": false
+            },
+            {
               "id": "099b263f",
               "item": {
                 "name": "Chance Guards",
@@ -4047,6 +5346,144 @@
               "x": 8,
               "y": 0,
               "contentHash": "2541e5ffcc147918",
+              "compact": false,
+              "duplicateId": false
+            },
+            {
+              "id": "c2b37ad4",
+              "item": {
+                "name": "Chance Guards",
+                "baseName": "Chain Gloves",
+                "code": "mgl",
+                "category": "glov",
+                "categoryLabel": "Gloves",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "normal",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 96,
+                "levelReq": 15,
+                "strengthReq": 25,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 10,
+                "durability": 13,
+                "maxDurability": 16,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+25 to Attack Rating",
+                  "+28% Enhanced Defense",
+                  "+15 Defense",
+                  "200% Extra Gold from Monsters",
+                  "39% Better Chance of Getting Magic Items",
+                  "+2 to Light Radius"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 104,
+                "invWidth": 2,
+                "invHeight": 2,
+                "equipSlots": [
+                  10
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Picsou",
+              "ownerName": "Picsou",
+              "ownerClass": "Barbarian",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Equipped — Gloves",
+              "x": 10,
+              "y": 0,
+              "contentHash": "366d40224670ad05",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:b08bb3a6",
+          "items": [
+            {
+              "id": "b08bb3a6",
+              "item": {
+                "name": "Chaos Band",
+                "baseName": "Ring",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Rings",
+                "quality": "rare",
+                "qualityLabel": "Rare",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 48,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+93 to Attack Rating",
+                  "5% Mana stolen per hit",
+                  "+21 to Mana",
+                  "All Resistances +11",
+                  "Damage Reduced by 1"
+                ],
+                "badges": [
+                  {
+                    "stat": "mana",
+                    "property": 2,
+                    "value": 21
+                  },
+                  {
+                    "stat": "manaLeech",
+                    "property": 1,
+                    "value": 5
+                  },
+                  {
+                    "stat": "allResist",
+                    "property": 3,
+                    "value": 11
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
+                "graphic": 1
+              },
+              "ownerType": "character",
+              "ownerId": "/Qarom",
+              "ownerName": "Qarom",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Equipped — Right ring",
+              "x": 6,
+              "y": 0,
+              "contentHash": "f4bef7031245bb05",
               "compact": false,
               "duplicateId": false
             }
@@ -4667,6 +6104,69 @@
               "x": 8,
               "y": 0,
               "contentHash": "226fae4fb069da9e",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:e4e8638a",
+          "items": [
+            {
+              "id": "e4e8638a",
+              "item": {
+                "name": "Cobalt Small Charm",
+                "baseName": "Small Charm",
+                "code": "cm1",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "magic",
+                "qualityLabel": "Magic",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 46,
+                "levelReq": 20,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "Cold Resist +8%"
+                ],
+                "badges": [
+                  {
+                    "stat": "coldResist",
+                    "property": 0,
+                    "value": 8
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [],
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "/Qarom",
+              "ownerName": "Qarom",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 5,
+              "y": 0,
+              "contentHash": "6708ef4182883e74",
               "compact": false,
               "duplicateId": false
             }
@@ -5708,6 +7208,70 @@
           ]
         },
         {
+          "key": "item:043070d2",
+          "items": [
+            {
+              "id": "043070d2",
+              "item": {
+                "name": "Crimson Small Charm of Shock",
+                "baseName": "Small Charm",
+                "code": "cm1",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "magic",
+                "qualityLabel": "Magic",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 6,
+                "levelReq": 9,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "Adds 1-6 lightning damage",
+                  "Fire Resist +5%"
+                ],
+                "badges": [
+                  {
+                    "stat": "fireResist",
+                    "property": 1,
+                    "value": 5
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [],
+                "graphic": 1
+              },
+              "ownerType": "character",
+              "ownerId": "/Qarom",
+              "ownerName": "Qarom",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 3,
+              "y": 0,
+              "contentHash": "a52bda7cf52838b5",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
           "key": "unique:214",
           "items": [
             {
@@ -5764,6 +7328,104 @@
               "x": 2,
               "y": 0,
               "contentHash": "a5b870a4458dc34d",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "unique:206",
+          "items": [
+            {
+              "id": "4d1f66d4",
+              "item": {
+                "name": "Crown of Thieves",
+                "baseName": "Grand Crown",
+                "code": "xrn",
+                "category": "helm",
+                "categoryLabel": "Helms",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "exceptional",
+                "runeword": false,
+                "ethereal": true,
+                "identified": true,
+                "itemLevel": 87,
+                "levelReq": 49,
+                "strengthReq": 93,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 171,
+                "durability": 26,
+                "maxDurability": 26,
+                "quantity": null,
+                "sockets": 1,
+                "properties": [
+                  "11% Life stolen per hit",
+                  "+161% Enhanced Defense",
+                  "+25 to Dexterity",
+                  "+50 to Life",
+                  "+35 to Mana",
+                  "Fire Resist +33%",
+                  "134% Extra Gold from Monsters"
+                ],
+                "setBonuses": [],
+                "socketed": [
+                  {
+                    "name": "Lem Rune",
+                    "baseName": "Lem Rune",
+                    "code": "r20",
+                    "category": "rune",
+                    "categoryLabel": "Runes",
+                    "quality": "normal",
+                    "qualityLabel": "Normal",
+                    "tier": null,
+                    "runeword": false,
+                    "ethereal": false,
+                    "identified": true,
+                    "itemLevel": 1,
+                    "levelReq": 43,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
+                    "defense": null,
+                    "durability": null,
+                    "maxDurability": null,
+                    "quantity": null,
+                    "sockets": 0,
+                    "properties": [],
+                    "setBonuses": [],
+                    "socketed": [],
+                    "setKey": null,
+                    "setItemId": null,
+                    "uniqueId": null,
+                    "invWidth": 1,
+                    "invHeight": 1,
+                    "equipSlots": [],
+                    "graphic": null
+                  }
+                ],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 206,
+                "invWidth": 2,
+                "invHeight": 2,
+                "equipSlots": [
+                  1
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Picsou",
+              "ownerName": "Picsou",
+              "ownerClass": "Barbarian",
+              "folder": "",
+              "archived": false,
+              "location": "mercenary",
+              "locationLabel": "Mercenary",
+              "x": 1,
+              "y": 0,
+              "contentHash": "39974fcd328a4863",
               "compact": false,
               "duplicateId": false
             }
@@ -5900,1210 +7562,6 @@
               "duplicateId": false
             }
           ]
-        },
-        {
-          "key": "item:/Lydia#d4ff5090",
-          "items": [
-            {
-              "id": "/Lydia#d4ff5090",
-              "item": {
-                "name": "Death Hold",
-                "baseName": "Ring",
-                "code": "rin",
-                "category": "ring",
-                "categoryLabel": "Rings",
-                "quality": "rare",
-                "qualityLabel": "Rare",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 98,
-                "levelReq": 74,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+4 to Maximum Damage",
-                  "+43 to Attack Rating",
-                  "6% Mana stolen per hit",
-                  "+5 Maximum Stamina",
-                  "Lightning Resist +27%"
-                ],
-                "badges": [
-                  {
-                    "stat": "maxDamage",
-                    "property": 0,
-                    "value": 4
-                  },
-                  {
-                    "stat": "manaLeech",
-                    "property": 2,
-                    "value": 6
-                  },
-                  {
-                    "stat": "lightningResist",
-                    "property": 4,
-                    "value": 27
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [
-                  6,
-                  7
-                ],
-                "graphic": 1
-              },
-              "ownerType": "character",
-              "ownerId": "/Lydia",
-              "ownerName": "Lydia",
-              "ownerClass": "Amazon",
-              "folder": "",
-              "archived": false,
-              "location": "equipped",
-              "locationLabel": "Equipped — Right ring",
-              "x": 6,
-              "y": 0,
-              "contentHash": "ce3af267b0271734",
-              "compact": false,
-              "duplicateId": true
-            }
-          ]
-        },
-        {
-          "key": "item:Archive/Lydia#d4ff5090",
-          "items": [
-            {
-              "id": "Archive/Lydia#d4ff5090",
-              "item": {
-                "name": "Death Hold",
-                "baseName": "Ring",
-                "code": "rin",
-                "category": "ring",
-                "categoryLabel": "Rings",
-                "quality": "rare",
-                "qualityLabel": "Rare",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 98,
-                "levelReq": 74,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+4 to Maximum Damage",
-                  "+43 to Attack Rating",
-                  "6% Mana stolen per hit",
-                  "+5 Maximum Stamina",
-                  "Lightning Resist +27%"
-                ],
-                "badges": [
-                  {
-                    "stat": "maxDamage",
-                    "property": 0,
-                    "value": 4
-                  },
-                  {
-                    "stat": "manaLeech",
-                    "property": 2,
-                    "value": 6
-                  },
-                  {
-                    "stat": "lightningResist",
-                    "property": 4,
-                    "value": 27
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [
-                  6,
-                  7
-                ],
-                "graphic": 1
-              },
-              "ownerType": "character",
-              "ownerId": "Archive/Lydia",
-              "ownerName": "Lydia",
-              "ownerClass": "Amazon",
-              "folder": "Archive",
-              "archived": true,
-              "location": "equipped",
-              "locationLabel": "Equipped — Right ring",
-              "x": 6,
-              "y": 0,
-              "contentHash": "ce3af267b0271734",
-              "compact": false,
-              "duplicateId": true
-            }
-          ]
-        },
-        {
-          "key": "item:17c661fd",
-          "items": [
-            {
-              "id": "17c661fd",
-              "item": {
-                "name": "Death Turn",
-                "baseName": "Ring",
-                "code": "rin",
-                "category": "ring",
-                "categoryLabel": "Rings",
-                "quality": "rare",
-                "qualityLabel": "Rare",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 94,
-                "levelReq": 74,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+6 to Minimum Damage",
-                  "+63 to Attack Rating",
-                  "6% Mana stolen per hit",
-                  "+34 to Mana",
-                  "Lightning Resist +10%",
-                  "6% Better Chance of Getting Magic Items"
-                ],
-                "badges": [
-                  {
-                    "stat": "minDamage",
-                    "property": 0,
-                    "value": 6
-                  },
-                  {
-                    "stat": "mana",
-                    "property": 3,
-                    "value": 34
-                  },
-                  {
-                    "stat": "manaLeech",
-                    "property": 2,
-                    "value": 6
-                  },
-                  {
-                    "stat": "magicFind",
-                    "property": 5,
-                    "value": 6
-                  },
-                  {
-                    "stat": "lightningResist",
-                    "property": 4,
-                    "value": 10
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [
-                  6,
-                  7
-                ],
-                "graphic": 3
-              },
-              "ownerType": "character",
-              "ownerId": "/Valhara",
-              "ownerName": "Valhara",
-              "ownerClass": "Amazon",
-              "folder": "",
-              "archived": false,
-              "location": "equipped",
-              "locationLabel": "Equipped — Right ring",
-              "x": 6,
-              "y": 0,
-              "contentHash": "b71d142f5d408304",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "set:48",
-          "items": [
-            {
-              "id": "01b4ad81",
-              "item": {
-                "name": "Death's Guard",
-                "baseName": "Sash",
-                "code": "lbl",
-                "category": "belt",
-                "categoryLabel": "Belts",
-                "quality": "set",
-                "qualityLabel": "Set",
-                "tier": "normal",
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 94,
-                "levelReq": 6,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": 2,
-                "durability": 9,
-                "maxDurability": 12,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+20 Defense",
-                  "Cannot Be Frozen"
-                ],
-                "setBonuses": [
-                  "All Resistances +15"
-                ],
-                "socketed": [],
-                "setKey": "Death's Disguise",
-                "setItemId": 48,
-                "uniqueId": null,
-                "invWidth": 2,
-                "invHeight": 1,
-                "equipSlots": [
-                  8
-                ],
-                "graphic": null
-              },
-              "ownerType": "character",
-              "ownerId": "/MuleItemVI",
-              "ownerName": "MuleItemVI",
-              "ownerClass": "Barbarian",
-              "folder": "",
-              "archived": false,
-              "location": "stash",
-              "locationLabel": "Personal stash",
-              "x": 4,
-              "y": 9,
-              "contentHash": "ac9d1b38eefef49c",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "set:47",
-          "items": [
-            {
-              "id": "672d727b",
-              "item": {
-                "name": "Death's Hand",
-                "baseName": "Leather Gloves",
-                "code": "lgl",
-                "category": "glov",
-                "categoryLabel": "Gloves",
-                "quality": "set",
-                "qualityLabel": "Set",
-                "tier": "normal",
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 87,
-                "levelReq": 6,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": 3,
-                "durability": 7,
-                "maxDurability": 12,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "Poison Resist +50%",
-                  "Poison Length Reduced by 75%"
-                ],
-                "setBonuses": [
-                  "+30% Increased Attack Speed"
-                ],
-                "socketed": [],
-                "setKey": "Death's Disguise",
-                "setItemId": 47,
-                "uniqueId": null,
-                "invWidth": 2,
-                "invHeight": 2,
-                "equipSlots": [
-                  10
-                ],
-                "graphic": null
-              },
-              "ownerType": "character",
-              "ownerId": "/MuleItemIII",
-              "ownerName": "MuleItemIII",
-              "ownerClass": "Barbarian",
-              "folder": "",
-              "archived": false,
-              "location": "stash",
-              "locationLabel": "Personal stash",
-              "x": 4,
-              "y": 8,
-              "contentHash": "7d9dcb9f7627d222",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "item:3f75753a",
-          "items": [
-            {
-              "id": "3f75753a",
-              "item": {
-                "name": "Deep Worldstone Shard",
-                "baseName": "Deep Worldstone Shard",
-                "code": "xa4",
-                "category": "misc",
-                "categoryLabel": "Misc",
-                "quality": "normal",
-                "qualityLabel": "Normal",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 93,
-                "levelReq": null,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": 56,
-                "sockets": 0,
-                "properties": [],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": null
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Shared stash SC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-materials",
-              "locationLabel": "Materials",
-              "x": 0,
-              "y": 0,
-              "contentHash": "480e29ebc67c5119",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "unique:296",
-          "items": [
-            {
-              "id": "ef68fd12",
-              "item": {
-                "name": "Demon Limb",
-                "baseName": "Tyrant Club",
-                "code": "7sp",
-                "category": "weap",
-                "categoryLabel": "Weapons",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": "elite",
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 97,
-                "levelReq": 63,
-                "strengthReq": 133,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": 65,
-                "maxDurability": 65,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+201% Enhanced Damage",
-                  "+123% Damage to Demons",
-                  "Adds 222-333 fire damage",
-                  "11% Life stolen per hit",
-                  "Fire Resist +17%",
-                  "Level 23 Enchant (5/20 Charges)",
-                  "Repairs 1 durability in 20 seconds"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 296,
-                "invWidth": 1,
-                "invHeight": 3,
-                "equipSlots": [
-                  4,
-                  5,
-                  11,
-                  12
-                ],
-                "graphic": null
-              },
-              "ownerType": "character",
-              "ownerId": "/Mule-OneHand",
-              "ownerName": "Mule-OneHand",
-              "ownerClass": "Sorceress",
-              "folder": "",
-              "archived": false,
-              "location": "inventory",
-              "locationLabel": "Inventory",
-              "x": 0,
-              "y": 0,
-              "contentHash": "eb786cda85225eef",
-              "compact": false,
-              "duplicateId": false
-            },
-            {
-              "id": "e7dabdba",
-              "item": {
-                "name": "Demon Limb",
-                "baseName": "Tyrant Club",
-                "code": "7sp",
-                "category": "weap",
-                "categoryLabel": "Weapons",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": "elite",
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 87,
-                "levelReq": 63,
-                "strengthReq": 133,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": 65,
-                "maxDurability": 65,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+181% Enhanced Damage",
-                  "+123% Damage to Demons",
-                  "Adds 222-333 fire damage",
-                  "11% Life stolen per hit",
-                  "Fire Resist +17%",
-                  "Level 23 Enchant (20/20 Charges)",
-                  "Repairs 1 durability in 20 seconds"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 296,
-                "invWidth": 1,
-                "invHeight": 3,
-                "equipSlots": [
-                  4,
-                  5,
-                  11,
-                  12
-                ],
-                "graphic": null
-              },
-              "ownerType": "character",
-              "ownerId": "/Mule-OneHand",
-              "ownerName": "Mule-OneHand",
-              "ownerClass": "Sorceress",
-              "folder": "",
-              "archived": false,
-              "location": "inventory",
-              "locationLabel": "Inventory",
-              "x": 1,
-              "y": 0,
-              "contentHash": "520deafc54c534e1",
-              "compact": false,
-              "duplicateId": false
-            },
-            {
-              "id": "0cab89c9",
-              "item": {
-                "name": "Demon Limb",
-                "baseName": "Tyrant Club",
-                "code": "7sp",
-                "category": "weap",
-                "categoryLabel": "Weapons",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": "elite",
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 86,
-                "levelReq": 63,
-                "strengthReq": 133,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": 65,
-                "maxDurability": 65,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+216% Enhanced Damage",
-                  "+123% Damage to Demons",
-                  "Adds 222-333 fire damage",
-                  "12% Life stolen per hit",
-                  "Fire Resist +19%",
-                  "Level 23 Enchant (14/20 Charges)",
-                  "Repairs 1 durability in 20 seconds"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 296,
-                "invWidth": 1,
-                "invHeight": 3,
-                "equipSlots": [
-                  4,
-                  5,
-                  11,
-                  12
-                ],
-                "graphic": null
-              },
-              "ownerType": "character",
-              "ownerId": "/Valhara",
-              "ownerName": "Valhara",
-              "ownerClass": "Amazon",
-              "folder": "",
-              "archived": false,
-              "location": "stash",
-              "locationLabel": "Personal stash",
-              "x": 6,
-              "y": 3,
-              "contentHash": "71ea0903a8486ccb",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "item:51594105",
-          "items": [
-            {
-              "id": "51594105",
-              "item": {
-                "name": "Demon Thirst",
-                "baseName": "Tabar",
-                "code": "9bt",
-                "category": "weap",
-                "categoryLabel": "Weapons",
-                "quality": "rare",
-                "qualityLabel": "Rare",
-                "tier": "exceptional",
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 88,
-                "levelReq": 38,
-                "strengthReq": 101,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": 27,
-                "maxDurability": 40,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "10% Chance to cast level 3 Nova on striking",
-                  "+40% Increased Attack Speed",
-                  "+104% Enhanced Damage",
-                  "+88 to Attack Rating",
-                  "+21 poison damage over 4 seconds"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 2,
-                "invHeight": 3,
-                "equipSlots": [
-                  4,
-                  5,
-                  11,
-                  12
-                ],
-                "graphic": null
-              },
-              "ownerType": "character",
-              "ownerId": "/TotoI",
-              "ownerName": "TotoI",
-              "ownerClass": "Necromancer",
-              "folder": "",
-              "archived": false,
-              "location": "stash",
-              "locationLabel": "Personal stash",
-              "x": 8,
-              "y": 4,
-              "contentHash": "9d56b2e3b03a196d",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "item:/ModernSharedStashSoftCoreV2.d2i#164",
-          "items": [
-            {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#164",
-              "item": {
-                "name": "Diamond",
-                "baseName": "Diamond",
-                "code": "gsw",
-                "category": "gem",
-                "categoryLabel": "Gems",
-                "quality": "normal",
-                "qualityLabel": "Normal",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 1,
-                "levelReq": 12,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": 99,
-                "sockets": 0,
-                "properties": [],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": null
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Shared stash SC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-gems",
-              "locationLabel": "Gems",
-              "x": 0,
-              "y": 0,
-              "contentHash": "d60f2d49c72a0860",
-              "compact": true,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "unique:48",
-          "items": [
-            {
-              "id": "691820fe",
-              "item": {
-                "name": "Dimoak's Hew",
-                "baseName": "Bardiche",
-                "code": "bar",
-                "category": "weap",
-                "categoryLabel": "Weapons",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": "normal",
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 98,
-                "levelReq": 8,
-                "strengthReq": 40,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": 33,
-                "maxDurability": 50,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+20% Increased Attack Speed",
-                  "+100% Enhanced Damage",
-                  "-8 Defense",
-                  "+15 to Dexterity"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 48,
-                "invWidth": 2,
-                "invHeight": 4,
-                "equipSlots": [
-                  4,
-                  5,
-                  11,
-                  12
-                ],
-                "graphic": null
-              },
-              "ownerType": "character",
-              "ownerId": "/TotoI",
-              "ownerName": "TotoI",
-              "ownerClass": "Necromancer",
-              "folder": "",
-              "archived": false,
-              "location": "inventory",
-              "locationLabel": "Inventory",
-              "x": 0,
-              "y": 0,
-              "contentHash": "701797e716d27629",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "unique:290",
-          "items": [
-            {
-              "id": "f2e7e4d1",
-              "item": {
-                "name": "Djinn Slayer",
-                "baseName": "Ataghan",
-                "code": "7sm",
-                "category": "weap",
-                "categoryLabel": "Weapons",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": "elite",
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 87,
-                "levelReq": 65,
-                "strengthReq": 138,
-                "dexterityReq": 95,
-                "requiredClass": null,
-                "defense": null,
-                "durability": 11,
-                "maxDurability": 22,
-                "quantity": null,
-                "sockets": 1,
-                "properties": [
-                  "+214% Enhanced Damage",
-                  "+119% Damage to Demons",
-                  "+269 to Attack Rating against Demons",
-                  "Adds 250-500 fire damage",
-                  "4% Mana stolen per hit",
-                  "+7 Lightning Absorb"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 290,
-                "invWidth": 1,
-                "invHeight": 3,
-                "equipSlots": [
-                  4,
-                  5,
-                  11,
-                  12
-                ],
-                "graphic": null
-              },
-              "ownerType": "character",
-              "ownerId": "/MuleItemVI",
-              "ownerName": "MuleItemVI",
-              "ownerClass": "Barbarian",
-              "folder": "",
-              "archived": false,
-              "location": "stash",
-              "locationLabel": "Personal stash",
-              "x": 0,
-              "y": 0,
-              "contentHash": "6cb8cbe81a01c04a",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "item:/ModernSharedStashSoftCoreV2.d2i#148",
-          "items": [
-            {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#148",
-              "item": {
-                "name": "Dol Rune",
-                "baseName": "Dol Rune",
-                "code": "r14",
-                "category": "rune",
-                "categoryLabel": "Runes",
-                "quality": "normal",
-                "qualityLabel": "Normal",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 1,
-                "levelReq": 31,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": 76,
-                "sockets": 0,
-                "properties": [],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": null
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Shared stash SC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-runes",
-              "locationLabel": "Runes",
-              "x": 0,
-              "y": 0,
-              "contentHash": "3f0c6e1d4a583117",
-              "compact": true,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "item:584dcc74",
-          "items": [
-            {
-              "id": "584dcc74",
-              "item": {
-                "name": "Doom Circle",
-                "baseName": "Ring",
-                "code": "rin",
-                "category": "ring",
-                "categoryLabel": "Rings",
-                "quality": "rare",
-                "qualityLabel": "Rare",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 80,
-                "levelReq": 48,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+54 to Attack Rating",
-                  "4% Mana stolen per hit",
-                  "+12 to Dexterity",
-                  "+3 to Energy",
-                  "Lightning Resist +24%",
-                  "Poison Resist +8%"
-                ],
-                "badges": [
-                  {
-                    "stat": "manaLeech",
-                    "property": 1,
-                    "value": 4
-                  },
-                  {
-                    "stat": "lightningResist",
-                    "property": 4,
-                    "value": 24
-                  },
-                  {
-                    "stat": "poisonResist",
-                    "property": 5,
-                    "value": 8
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [
-                  6,
-                  7
-                ],
-                "graphic": 3
-              },
-              "ownerType": "character",
-              "ownerId": "/Valhara",
-              "ownerName": "Valhara",
-              "ownerClass": "Amazon",
-              "folder": "",
-              "archived": false,
-              "location": "equipped",
-              "locationLabel": "Equipped — Left ring",
-              "x": 7,
-              "y": 0,
-              "contentHash": "45fad8f096619874",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "item:32013c61",
-          "items": [
-            {
-              "id": "32013c61",
-              "item": {
-                "name": "Doom Turn",
-                "baseName": "Ring",
-                "code": "rin",
-                "category": "ring",
-                "categoryLabel": "Rings",
-                "quality": "rare",
-                "qualityLabel": "Rare",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 21,
-                "levelReq": 13,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+10% Faster Cast Rate",
-                  "+1 to Maximum Damage",
-                  "+76 to Attack Rating",
-                  "Cold Resist +25%",
-                  "Magic Damage Reduced by 2"
-                ],
-                "badges": [
-                  {
-                    "stat": "maxDamage",
-                    "property": 1,
-                    "value": 1
-                  },
-                  {
-                    "stat": "castRate",
-                    "property": 0,
-                    "value": 10
-                  },
-                  {
-                    "stat": "coldResist",
-                    "property": 3,
-                    "value": 25
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [
-                  6,
-                  7
-                ],
-                "graphic": 1
-              },
-              "ownerType": "character",
-              "ownerId": "/Eikar",
-              "ownerName": "Eikar",
-              "ownerClass": "Warlock",
-              "folder": "",
-              "archived": false,
-              "location": "equipped",
-              "locationLabel": "Equipped — Left ring",
-              "x": 7,
-              "y": 0,
-              "contentHash": "7bd593c89040b7d3",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "unique:70",
-          "items": [
-            {
-              "id": "5e30ca21",
-              "item": {
-                "name": "Doomslinger",
-                "baseName": "Repeating Crossbow",
-                "code": "rxb",
-                "category": "weap",
-                "categoryLabel": "Weapons",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": "normal",
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 87,
-                "levelReq": 28,
-                "strengthReq": 40,
-                "dexterityReq": 50,
-                "requiredClass": null,
-                "defense": null,
-                "durability": 31,
-                "maxDurability": 40,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+1 to Amazon Skill Levels",
-                  "+30% Increased Attack Speed",
-                  "+35% Piercing Attack",
-                  "+87% Enhanced Damage",
-                  "+15 to Life"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 70,
-                "invWidth": 2,
-                "invHeight": 3,
-                "equipSlots": [
-                  4,
-                  5,
-                  11,
-                  12
-                ],
-                "graphic": null
-              },
-              "ownerType": "character",
-              "ownerId": "/MuleItemIII",
-              "ownerName": "MuleItemIII",
-              "ownerClass": "Barbarian",
-              "folder": "",
-              "archived": false,
-              "location": "stash",
-              "locationLabel": "Personal stash",
-              "x": 6,
-              "y": 0,
-              "contentHash": "55fc88d8c30d2b5d",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "item:73992a14",
-          "items": [
-            {
-              "id": "73992a14",
-              "item": {
-                "name": "Dread Heart",
-                "baseName": "Jewel",
-                "code": "jew",
-                "category": "jewl",
-                "categoryLabel": "Jewels",
-                "quality": "rare",
-                "qualityLabel": "Rare",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 70,
-                "levelReq": 37,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+6 damage",
-                  "Adds 2-6 cold damage"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": 0
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Shared stash SC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-tab-1",
-              "locationLabel": "Tab 1",
-              "x": 8,
-              "y": 6,
-              "contentHash": "cabf2aecc0551e21",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
         }
       ],
       "categories": [
@@ -7115,7 +7573,7 @@
         {
           "key": "gem",
           "label": "Gems",
-          "count": 35
+          "count": 36
         },
         {
           "key": "jewl",
@@ -7125,89 +7583,89 @@
         {
           "key": "char",
           "label": "Charms",
-          "count": 83
+          "count": 142
         },
         {
           "key": "ring",
           "label": "Rings",
-          "count": 36
+          "count": 47
         },
         {
           "key": "amul",
           "label": "Amulets",
-          "count": 25
+          "count": 34
         },
         {
           "key": "helm",
           "label": "Helms",
-          "count": 24
+          "count": 31
         },
         {
           "key": "tors",
           "label": "Body armor",
-          "count": 25
+          "count": 28
         },
         {
           "key": "shld",
           "label": "Shields",
-          "count": 17
+          "count": 20
         },
         {
           "key": "glov",
           "label": "Gloves",
-          "count": 23
+          "count": 29
         },
         {
           "key": "boot",
           "label": "Boots",
-          "count": 18
+          "count": 22
         },
         {
           "key": "belt",
           "label": "Belts",
-          "count": 16
+          "count": 20
         },
         {
           "key": "weap",
           "label": "Weapons",
-          "count": 107
+          "count": 120
         },
         {
           "key": "misc",
           "label": "Misc",
-          "count": 22
+          "count": 26
         }
       ],
       "qualities": [
         {
           "key": "unique",
           "label": "Unique",
-          "count": 182
+          "count": 221
         },
         {
           "key": "set",
           "label": "Set",
-          "count": 61
+          "count": 66
         },
         {
           "key": "runeword",
           "label": "Runeword",
-          "count": 19
+          "count": 24
         },
         {
           "key": "rare",
           "label": "Rare",
-          "count": 29
+          "count": 39
         },
         {
           "key": "crafted",
           "label": "Crafted",
-          "count": 6
+          "count": 12
         },
         {
           "key": "magic",
           "label": "Magic",
-          "count": 102
+          "count": 155
         },
         {
           "key": "superior",
@@ -7217,7 +7675,7 @@
         {
           "key": "normal",
           "label": "Normal",
-          "count": 95
+          "count": 101
         }
       ],
       "owners": [
@@ -7225,6 +7683,11 @@
           "key": "/ModernSharedStashSoftCoreV2.d2i",
           "label": "Shared stash SC",
           "count": 187
+        },
+        {
+          "key": "/Picsou",
+          "label": "Picsou",
+          "count": 61
         },
         {
           "key": "/Valhara",
@@ -7272,9 +7735,24 @@
           "count": 27
         },
         {
+          "key": "/Qarom",
+          "label": "Qarom",
+          "count": 25
+        },
+        {
           "key": "/Mule-OneHand",
           "label": "Mule-OneHand",
           "count": 22
+        },
+        {
+          "key": "/Clood",
+          "label": "Clood",
+          "count": 21
+        },
+        {
+          "key": "/Baltazar",
+          "label": "Baltazar",
+          "count": 17
         }
       ],
       "codes": []

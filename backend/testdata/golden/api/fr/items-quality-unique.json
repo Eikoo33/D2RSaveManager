@@ -12,11 +12,77 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 182,
-      "entryTotal": 124,
+      "total": 221,
+      "entryTotal": 138,
       "page": 0,
       "size": 20,
       "entries": [
+        {
+          "key": "unique:291",
+          "items": [
+            {
+              "id": "42237906",
+              "item": {
+                "name": "Ankou",
+                "baseName": "Fléchette de bataille",
+                "code": "9tk",
+                "category": "weap",
+                "categoryLabel": "Armes",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "exceptional",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 88,
+                "levelReq": 44,
+                "strengthReq": 25,
+                "dexterityReq": 52,
+                "requiredClass": null,
+                "defense": null,
+                "durability": 4,
+                "maxDurability": 6,
+                "quantity": 240,
+                "sockets": 0,
+                "properties": [
+                  "+150% de dégâts supplémentaires",
+                  "+312 au score d’attaque",
+                  "4% de mana volé à chaque coup",
+                  "8% de vie volée à chaque coup",
+                  "+40% de chances de coup mortel",
+                  "Auto-approvisionnement"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 291,
+                "invWidth": 1,
+                "invHeight": 2,
+                "equipSlots": [
+                  4,
+                  5,
+                  11,
+                  12
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Picsou",
+              "ownerName": "Picsou",
+              "ownerClass": "Barbare",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 2,
+              "y": 3,
+              "contentHash": "3f2464519685d2c8",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
         {
           "key": "unique:120",
           "items": [
@@ -662,6 +728,128 @@
               "contentHash": "262a9ff4db06ff29",
               "compact": false,
               "duplicateId": false
+            },
+            {
+              "id": "cb29c451",
+              "item": {
+                "name": "Branche de suicide",
+                "baseName": "Baguette brûlée",
+                "code": "9wn",
+                "category": "weap",
+                "categoryLabel": "Armes",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "exceptional",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 88,
+                "levelReq": 33,
+                "strengthReq": 25,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": 15,
+                "maxDurability": 15,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 à toutes les compétences",
+                  "Vitesse de sort très rapide : +50%",
+                  "+40 aux points de vie",
+                  "Augmente les points de mana max. de 10%",
+                  "+10 à toutes les résistances",
+                  "L’adversaire subit des dégâts de 25"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 139,
+                "invWidth": 1,
+                "invHeight": 2,
+                "equipSlots": [
+                  4,
+                  5,
+                  11,
+                  12
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Picsou",
+              "ownerName": "Picsou",
+              "ownerClass": "Barbare",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Équipé — Main droite (arme secondaire)",
+              "x": 11,
+              "y": 0,
+              "contentHash": "81c4250b116e3d05",
+              "compact": false,
+              "duplicateId": false
+            },
+            {
+              "id": "c0099671",
+              "item": {
+                "name": "Branche de suicide",
+                "baseName": "Baguette brûlée",
+                "code": "9wn",
+                "category": "weap",
+                "categoryLabel": "Armes",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "exceptional",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 96,
+                "levelReq": 33,
+                "strengthReq": 25,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": 15,
+                "maxDurability": 15,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 à toutes les compétences",
+                  "Vitesse de sort très rapide : +50%",
+                  "+40 aux points de vie",
+                  "Augmente les points de mana max. de 10%",
+                  "+10 à toutes les résistances",
+                  "L’adversaire subit des dégâts de 25"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 139,
+                "invWidth": 1,
+                "invHeight": 2,
+                "equipSlots": [
+                  4,
+                  5,
+                  11,
+                  12
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Picsou",
+              "ownerName": "Picsou",
+              "ownerClass": "Barbare",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Équipé — Main gauche (arme secondaire)",
+              "x": 12,
+              "y": 0,
+              "contentHash": "c6e9909f9cc58fc0",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -985,6 +1173,195 @@
           ]
         },
         {
+          "key": "unique:216",
+          "items": [
+            {
+              "id": "40d4f68d",
+              "item": {
+                "name": "Carapace de Duriel",
+                "baseName": "Cuirasse",
+                "code": "xrs",
+                "category": "tors",
+                "categoryLabel": "Armures de corps",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "exceptional",
+                "runeword": false,
+                "ethereal": true,
+                "identified": true,
+                "itemLevel": 88,
+                "levelReq": 41,
+                "strengthReq": 55,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 304,
+                "durability": 126,
+                "maxDurability": 26,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "Défense augmentée de +171%",
+                  "+107 à la défense (Selon niv. du perso.)",
+                  "+15 à la Force",
+                  "+86 aux points de vie (Selon niv. du perso.)",
+                  "Résistance au Froid : +50%",
+                  "Résistance à la Foudre : +20%",
+                  "Résistance au Feu : +20%",
+                  "Résistance au Poison : +20%",
+                  "Ne peut pas être gelé"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 216,
+                "invWidth": 2,
+                "invHeight": 3,
+                "equipSlots": [
+                  3
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Baltazar",
+              "ownerName": "Baltazar",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "mercenary",
+              "locationLabel": "Mercenaire",
+              "x": 3,
+              "y": 0,
+              "contentHash": "f9b92c16105c4e2f",
+              "compact": false,
+              "duplicateId": false
+            },
+            {
+              "id": "da22f788",
+              "item": {
+                "name": "Carapace de Duriel",
+                "baseName": "Cuirasse",
+                "code": "xrs",
+                "category": "tors",
+                "categoryLabel": "Armures de corps",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "exceptional",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 81,
+                "levelReq": 41,
+                "strengthReq": 65,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 203,
+                "durability": 39,
+                "maxDurability": 50,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "Défense augmentée de +164%",
+                  "+113 à la défense (Selon niv. du perso.)",
+                  "+15 à la Force",
+                  "+91 aux points de vie (Selon niv. du perso.)",
+                  "Résistance au Froid : +50%",
+                  "Résistance à la Foudre : +20%",
+                  "Résistance au Feu : +20%",
+                  "Résistance au Poison : +20%",
+                  "Ne peut pas être gelé"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 216,
+                "invWidth": 2,
+                "invHeight": 3,
+                "equipSlots": [
+                  3
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Clood",
+              "ownerName": "Clood",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 1,
+              "y": 2,
+              "contentHash": "d6a8545431baf2c1",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "unique:242",
+          "items": [
+            {
+              "id": "2fc120a3",
+              "item": {
+                "name": "Chaîne d’oreilles",
+                "baseName": "Écharpe en cuir de démon",
+                "code": "zlb",
+                "category": "belt",
+                "categoryLabel": "Ceintures",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "exceptional",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 84,
+                "levelReq": 29,
+                "strengthReq": 20,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 35,
+                "durability": 16,
+                "maxDurability": 12,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "8% de vie volée à chaque coup",
+                  "Défense augmentée de +171%",
+                  "+15 à la défense",
+                  "Dégâts physiques subis réduits de 13 %",
+                  "Dégâts magiques réduits de 11"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 242,
+                "invWidth": 2,
+                "invHeight": 1,
+                "equipSlots": [
+                  8
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Qarom",
+              "ownerName": "Qarom",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Équipé — Ceinture",
+              "x": 8,
+              "y": 0,
+              "contentHash": "8736f1bf8d940df5",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
           "key": "unique:369",
           "items": [
             {
@@ -1179,6 +1556,98 @@
         {
           "key": "unique:248",
           "items": [
+            {
+              "id": "a157f237",
+              "item": {
+                "name": "Cimier arlequin",
+                "baseName": "Shako",
+                "code": "uap",
+                "category": "helm",
+                "categoryLabel": "Casques",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "elite",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 88,
+                "levelReq": 62,
+                "strengthReq": 50,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 140,
+                "durability": 5,
+                "maxDurability": 12,
+                "quantity": null,
+                "sockets": 1,
+                "properties": [
+                  "+2 à toutes les compétences",
+                  "+2 à toutes les caractéristiques",
+                  "+129 aux points de vie (Selon niv. du perso.)",
+                  "+129 au Mana (Selon niv. du perso.)",
+                  "Dégâts physiques subis réduits de 10 %",
+                  "74% de chances suppl. d’obtenir des objets magiques"
+                ],
+                "setBonuses": [],
+                "socketed": [
+                  {
+                    "name": "Topaze parfaite",
+                    "baseName": "Topaze parfaite",
+                    "code": "gpy",
+                    "category": "gem",
+                    "categoryLabel": "Gemmes",
+                    "quality": "normal",
+                    "qualityLabel": "Normal",
+                    "tier": null,
+                    "runeword": false,
+                    "ethereal": false,
+                    "identified": true,
+                    "itemLevel": 1,
+                    "levelReq": 18,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
+                    "defense": null,
+                    "durability": null,
+                    "maxDurability": null,
+                    "quantity": null,
+                    "sockets": 0,
+                    "properties": [],
+                    "setBonuses": [],
+                    "socketed": [],
+                    "setKey": null,
+                    "setItemId": null,
+                    "uniqueId": null,
+                    "invWidth": 1,
+                    "invHeight": 1,
+                    "equipSlots": [],
+                    "graphic": null
+                  }
+                ],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 248,
+                "invWidth": 2,
+                "invHeight": 2,
+                "equipSlots": [
+                  1
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Baltazar",
+              "ownerName": "Baltazar",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Équipé — Tête",
+              "x": 1,
+              "y": 0,
+              "contentHash": "1e01c8de2dc30749",
+              "compact": false,
+              "duplicateId": false
+            },
             {
               "id": "8fb545ff",
               "item": {
@@ -2122,6 +2591,138 @@
               "duplicateId": true
             },
             {
+              "id": "5667752c",
+              "item": {
+                "name": "Corbeau gelé",
+                "baseName": "Anneau",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Anneaux",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 93,
+                "levelReq": 45,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+243 au score d’attaque",
+                  "Ajoute 15 à 45 pts de dégâts de Froid",
+                  "+19 à la Dextérité",
+                  "+40 au Mana",
+                  "Absorption du Froid : +20%",
+                  "Ne peut pas être gelé"
+                ],
+                "badges": [
+                  {
+                    "stat": "mana",
+                    "property": 3,
+                    "value": 40
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 275,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
+                "graphic": 1
+              },
+              "ownerType": "character",
+              "ownerId": "/Picsou",
+              "ownerName": "Picsou",
+              "ownerClass": "Barbare",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Équipé — Anneau gauche",
+              "x": 7,
+              "y": 0,
+              "contentHash": "3f4eeb62f7a96b9d",
+              "compact": false,
+              "duplicateId": false
+            },
+            {
+              "id": "1897bff8",
+              "item": {
+                "name": "Corbeau gelé",
+                "baseName": "Anneau",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Anneaux",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 87,
+                "levelReq": 45,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+237 au score d’attaque",
+                  "Ajoute 15 à 45 pts de dégâts de Froid",
+                  "+15 à la Dextérité",
+                  "+40 au Mana",
+                  "Absorption du Froid : +20%",
+                  "Ne peut pas être gelé"
+                ],
+                "badges": [
+                  {
+                    "stat": "mana",
+                    "property": 3,
+                    "value": 40
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 275,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
+                "graphic": 4
+              },
+              "ownerType": "character",
+              "ownerId": "/Qarom",
+              "ownerName": "Qarom",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Équipé — Anneau gauche",
+              "x": 7,
+              "y": 0,
+              "contentHash": "b95ac428ec42befb",
+              "compact": false,
+              "duplicateId": false
+            },
+            {
               "id": "Archive/Lydia#3be56f6e",
               "item": {
                 "name": "Corbeau gelé",
@@ -2307,430 +2908,90 @@
               "duplicateId": false
             }
           ]
-        },
-        {
-          "key": "unique:235",
-          "items": [
-            {
-              "id": "eec19569",
-              "item": {
-                "name": "Coulée de lave",
-                "baseName": "Gantelets de bataille",
-                "code": "xtg",
-                "category": "glov",
-                "categoryLabel": "Gants",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": "exceptional",
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 87,
-                "levelReq": 42,
-                "strengthReq": 88,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": 48,
-                "durability": 35,
-                "maxDurability": 18,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "2% de chances de lancer Enchanter - niv. 10 en touchant",
-                  "+20% à la vitesse d’attaque",
-                  "Ajoute 13 à 46 pts de dégâts de Feu",
-                  "Défense augmentée de +181%",
-                  "Résistance au Feu : +24%",
-                  "Diminue de moitié la durée d’Immobilisation"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 235,
-                "invWidth": 2,
-                "invHeight": 2,
-                "equipSlots": [
-                  10
-                ],
-                "graphic": null
-              },
-              "ownerType": "character",
-              "ownerId": "/Valhara",
-              "ownerName": "Valhara",
-              "ownerClass": "Amazone",
-              "folder": "",
-              "archived": false,
-              "location": "equipped",
-              "locationLabel": "Équipé — Mains",
-              "x": 10,
-              "y": 0,
-              "contentHash": "e89f4f595ade8c22",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "unique:276",
-          "items": [
-            {
-              "id": "/Lydia#5004bf43",
-              "item": {
-                "name": "Courroux du Seigneur",
-                "baseName": "Amulette",
-                "code": "amu",
-                "category": "amul",
-                "categoryLabel": "Amulettes",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 87,
-                "levelReq": 65,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+1 à toutes les compétences",
-                  "+20% à la vitesse d’attaque",
-                  "Ajoute 1 à 30 pts de dégâts de Foudre",
-                  "+35% de chances de coup mortel (Selon niv. du perso.)",
-                  "Résistance à la Foudre : +35%",
-                  "L’adversaire subit des dégâts de Foudre de 15"
-                ],
-                "badges": [
-                  {
-                    "stat": "attackSpeed",
-                    "property": 1,
-                    "value": 20
-                  },
-                  {
-                    "stat": "lightningResist",
-                    "property": 4,
-                    "value": 35
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 276,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [
-                  2
-                ],
-                "graphic": 2
-              },
-              "ownerType": "character",
-              "ownerId": "/Lydia",
-              "ownerName": "Lydia",
-              "ownerClass": "Amazone",
-              "folder": "",
-              "archived": false,
-              "location": "equipped",
-              "locationLabel": "Équipé — Cou",
-              "x": 2,
-              "y": 0,
-              "contentHash": "56dc715e246e4fea",
-              "compact": false,
-              "duplicateId": true
-            },
-            {
-              "id": "019aaf81",
-              "item": {
-                "name": "Courroux du Seigneur",
-                "baseName": "Amulette",
-                "code": "amu",
-                "category": "amul",
-                "categoryLabel": "Amulettes",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 99,
-                "levelReq": 65,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+1 à toutes les compétences",
-                  "+20% à la vitesse d’attaque",
-                  "Ajoute 1 à 30 pts de dégâts de Foudre",
-                  "+33% de chances de coup mortel (Selon niv. du perso.)",
-                  "Résistance à la Foudre : +35%",
-                  "L’adversaire subit des dégâts de Foudre de 15"
-                ],
-                "badges": [
-                  {
-                    "stat": "attackSpeed",
-                    "property": 1,
-                    "value": 20
-                  },
-                  {
-                    "stat": "lightningResist",
-                    "property": 4,
-                    "value": 35
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 276,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [
-                  2
-                ],
-                "graphic": 2
-              },
-              "ownerType": "character",
-              "ownerId": "/Valhara",
-              "ownerName": "Valhara",
-              "ownerClass": "Amazone",
-              "folder": "",
-              "archived": false,
-              "location": "equipped",
-              "locationLabel": "Équipé — Cou",
-              "x": 2,
-              "y": 0,
-              "contentHash": "71fad6f3cc3e2c64",
-              "compact": false,
-              "duplicateId": false
-            },
-            {
-              "id": "Archive/Lydia#5004bf43",
-              "item": {
-                "name": "Courroux du Seigneur",
-                "baseName": "Amulette",
-                "code": "amu",
-                "category": "amul",
-                "categoryLabel": "Amulettes",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 87,
-                "levelReq": 65,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+1 à toutes les compétences",
-                  "+20% à la vitesse d’attaque",
-                  "Ajoute 1 à 30 pts de dégâts de Foudre",
-                  "+35% de chances de coup mortel (Selon niv. du perso.)",
-                  "Résistance à la Foudre : +35%",
-                  "L’adversaire subit des dégâts de Foudre de 15"
-                ],
-                "badges": [
-                  {
-                    "stat": "attackSpeed",
-                    "property": 1,
-                    "value": 20
-                  },
-                  {
-                    "stat": "lightningResist",
-                    "property": 4,
-                    "value": 35
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 276,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [
-                  2
-                ],
-                "graphic": 2
-              },
-              "ownerType": "character",
-              "ownerId": "Archive/Lydia",
-              "ownerName": "Lydia",
-              "ownerClass": "Amazone",
-              "folder": "Archive",
-              "archived": true,
-              "location": "equipped",
-              "locationLabel": "Équipé — Cou",
-              "x": 2,
-              "y": 0,
-              "contentHash": "56dc715e246e4fea",
-              "compact": false,
-              "duplicateId": true
-            }
-          ]
-        },
-        {
-          "key": "unique:75",
-          "items": [
-            {
-              "id": "73fff6f0",
-              "item": {
-                "name": "Crâne de ver",
-                "baseName": "Heaume en os",
-                "code": "bhm",
-                "category": "helm",
-                "categoryLabel": "Casques",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": "normal",
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 87,
-                "levelReq": 21,
-                "strengthReq": 25,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": 36,
-                "durability": 22,
-                "maxDurability": 40,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+1 aux niv. de compétence du Nécromancien",
-                  "+80 pts de dégâts de Poison en 8 s",
-                  "5% de vie volée à chaque coup",
-                  "+10 au Mana",
-                  "Résistance au Poison : +25%"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 75,
-                "invWidth": 2,
-                "invHeight": 2,
-                "equipSlots": [
-                  1
-                ],
-                "graphic": null
-              },
-              "ownerType": "character",
-              "ownerId": "/MuleItemVI",
-              "ownerName": "MuleItemVI",
-              "ownerClass": "Barbare",
-              "folder": "",
-              "archived": false,
-              "location": "stash",
-              "locationLabel": "Coffre personnel",
-              "x": 5,
-              "y": 5,
-              "contentHash": "e7deb0d854763c28",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
         }
       ],
       "categories": [
         {
           "key": "char",
           "label": "Charmes",
-          "count": 15
+          "count": 21
         },
         {
           "key": "ring",
           "label": "Anneaux",
-          "count": 23
+          "count": 28
         },
         {
           "key": "amul",
           "label": "Amulettes",
-          "count": 12
+          "count": 13
         },
         {
           "key": "helm",
           "label": "Casques",
-          "count": 12
+          "count": 15
         },
         {
           "key": "tors",
           "label": "Armures de corps",
-          "count": 10
+          "count": 12
         },
         {
           "key": "shld",
           "label": "Boucliers",
-          "count": 10
+          "count": 11
         },
         {
           "key": "glov",
           "label": "Gants",
-          "count": 8
+          "count": 13
         },
         {
           "key": "boot",
           "label": "Bottes",
-          "count": 10
+          "count": 12
         },
         {
           "key": "belt",
           "label": "Ceintures",
-          "count": 7
+          "count": 11
         },
         {
           "key": "weap",
           "label": "Armes",
-          "count": 75
+          "count": 85
         }
       ],
       "qualities": [
         {
           "key": "unique",
           "label": "Unique",
-          "count": 182
+          "count": 221
         },
         {
           "key": "set",
           "label": "Ensemble",
-          "count": 61
+          "count": 66
         },
         {
           "key": "runeword",
           "label": "Mot runique",
-          "count": 19
+          "count": 24
         },
         {
           "key": "rare",
           "label": "Rare",
-          "count": 29
+          "count": 39
         },
         {
           "key": "crafted",
           "label": "Artisanal",
-          "count": 6
+          "count": 12
         },
         {
           "key": "magic",
           "label": "Magique",
-          "count": 102
+          "count": 155
         },
         {
           "key": "superior",
@@ -2740,7 +3001,7 @@
         {
           "key": "normal",
           "label": "Normal",
-          "count": 95
+          "count": 101
         }
       ],
       "owners": [
@@ -2757,6 +3018,11 @@
         {
           "key": "/MuleItemVI",
           "label": "MuleItemVI",
+          "count": 21
+        },
+        {
+          "key": "/Picsou",
+          "label": "Picsou",
           "count": 21
         },
         {
@@ -2795,9 +3061,24 @@
           "count": 10
         },
         {
+          "key": "/Clood",
+          "label": "Clood",
+          "count": 7
+        },
+        {
+          "key": "/Qarom",
+          "label": "Qarom",
+          "count": 7
+        },
+        {
           "key": "/Ilda",
           "label": "Ilda",
           "count": 6
+        },
+        {
+          "key": "/Baltazar",
+          "label": "Baltazar",
+          "count": 4
         }
       ],
       "codes": []

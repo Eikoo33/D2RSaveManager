@@ -12,203 +12,72 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 495,
-      "entryTotal": 420,
+      "total": 619,
+      "entryTotal": 514,
       "page": 0,
       "size": 10,
       "entries": [
         {
-          "key": "item:9f2e5d7f",
-          "items": [
-            {
-              "id": "9f2e5d7f",
-              "item": {
-                "name": "Amber Small Charm",
-                "baseName": "Small Charm",
-                "code": "cm1",
-                "category": "char",
-                "categoryLabel": "Charms",
-                "quality": "magic",
-                "qualityLabel": "Magic",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 80,
-                "levelReq": 32,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "Lightning Resist +11%"
-                ],
-                "badges": [
-                  {
-                    "stat": "lightningResist",
-                    "property": 0,
-                    "value": 11
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": 2
-              },
-              "ownerType": "character",
-              "ownerId": "/Eikar",
-              "ownerName": "Eikar",
-              "ownerClass": "Warlock",
-              "folder": "",
-              "archived": false,
-              "location": "inventory",
-              "locationLabel": "Inventory",
-              "x": 3,
-              "y": 0,
-              "contentHash": "a8564732a75fa1c9",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "item:16799bd4",
-          "items": [
-            {
-              "id": "16799bd4",
-              "item": {
-                "name": "Amber Small Charm",
-                "baseName": "Small Charm",
-                "code": "cm1",
-                "category": "char",
-                "categoryLabel": "Charms",
-                "quality": "magic",
-                "qualityLabel": "Magic",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 80,
-                "levelReq": 32,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "Lightning Resist +11%"
-                ],
-                "badges": [
-                  {
-                    "stat": "lightningResist",
-                    "property": 0,
-                    "value": 11
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": 2
-              },
-              "ownerType": "character",
-              "ownerId": "/Eikar",
-              "ownerName": "Eikar",
-              "ownerClass": "Warlock",
-              "folder": "",
-              "archived": false,
-              "location": "inventory",
-              "locationLabel": "Inventory",
-              "x": 6,
-              "y": 1,
-              "contentHash": "cf1b9c0452bea020",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "item:7a55cc6b",
-          "items": [
-            {
-              "id": "7a55cc6b",
-              "item": {
-                "name": "Amber Small Charm",
-                "baseName": "Small Charm",
-                "code": "cm1",
-                "category": "char",
-                "categoryLabel": "Charms",
-                "quality": "magic",
-                "qualityLabel": "Magic",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 80,
-                "levelReq": 32,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "Lightning Resist +10%"
-                ],
-                "badges": [
-                  {
-                    "stat": "lightningResist",
-                    "property": 0,
-                    "value": 10
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": 1
-              },
-              "ownerType": "character",
-              "ownerId": "/Eikar",
-              "ownerName": "Eikar",
-              "ownerClass": "Warlock",
-              "folder": "",
-              "archived": false,
-              "location": "stash",
-              "locationLabel": "Personal stash",
-              "x": 7,
-              "y": 5,
-              "contentHash": "a473d55b20be5258",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
           "key": "unique:373",
           "items": [
+            {
+              "id": "2410c6f1",
+              "item": {
+                "name": "Arachnid Mesh",
+                "baseName": "Spiderweb Sash",
+                "code": "ulc",
+                "category": "belt",
+                "categoryLabel": "Belts",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "elite",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 99,
+                "levelReq": 80,
+                "strengthReq": 50,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 63,
+                "durability": 9,
+                "maxDurability": 12,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 to All Skills",
+                  "+20% Faster Cast Rate",
+                  "Slows Target by 10%",
+                  "+101% Enhanced Defense",
+                  "Increase Maximum Mana 5%",
+                  "Level 3 Venom (11/11 Charges)"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 373,
+                "invWidth": 2,
+                "invHeight": 1,
+                "equipSlots": [
+                  8
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Baltazar",
+              "ownerName": "Baltazar",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 2,
+              "y": 1,
+              "contentHash": "9f37405f74f559da",
+              "compact": false,
+              "duplicateId": false
+            },
             {
               "id": "2d51edbf",
               "item": {
@@ -270,12 +139,12 @@
           ]
         },
         {
-          "key": "item:32013c61",
+          "key": "item:5de87669",
           "items": [
             {
-              "id": "32013c61",
+              "id": "5de87669",
               "item": {
-                "name": "Doom Turn",
+                "name": "Bitter Grip",
                 "baseName": "Ring",
                 "code": "rin",
                 "category": "ring",
@@ -286,7 +155,7 @@
                 "runeword": false,
                 "ethereal": false,
                 "identified": true,
-                "itemLevel": 21,
+                "itemLevel": 80,
                 "levelReq": 13,
                 "strengthReq": null,
                 "dexterityReq": null,
@@ -298,26 +167,42 @@
                 "sockets": 0,
                 "properties": [
                   "+10% Faster Cast Rate",
-                  "+1 to Maximum Damage",
-                  "+76 to Attack Rating",
-                  "Cold Resist +25%",
-                  "Magic Damage Reduced by 2"
+                  "4% Life stolen per hit",
+                  "+10 to Life",
+                  "Lightning Resist +15%",
+                  "Fire Resist +15%",
+                  "+1 to Mana after each Kill"
                 ],
                 "badges": [
-                  {
-                    "stat": "maxDamage",
-                    "property": 1,
-                    "value": 1
-                  },
                   {
                     "stat": "castRate",
                     "property": 0,
                     "value": 10
                   },
                   {
-                    "stat": "coldResist",
+                    "stat": "life",
+                    "property": 2,
+                    "value": 10
+                  },
+                  {
+                    "stat": "manaPerKill",
+                    "property": 5,
+                    "value": 1
+                  },
+                  {
+                    "stat": "lifeLeech",
+                    "property": 1,
+                    "value": 4
+                  },
+                  {
+                    "stat": "lightningResist",
                     "property": 3,
-                    "value": 25
+                    "value": 15
+                  },
+                  {
+                    "stat": "fireResist",
+                    "property": 4,
+                    "value": 15
                   }
                 ],
                 "setBonuses": [],
@@ -331,414 +216,246 @@
                   6,
                   7
                 ],
-                "graphic": 1
+                "graphic": 3
               },
               "ownerType": "character",
-              "ownerId": "/Eikar",
-              "ownerName": "Eikar",
-              "ownerClass": "Warlock",
+              "ownerId": "/Baltazar",
+              "ownerName": "Baltazar",
+              "ownerClass": "Paladin",
               "folder": "",
               "archived": false,
               "location": "equipped",
-              "locationLabel": "Equipped — Left ring",
-              "x": 7,
+              "locationLabel": "Equipped — Right ring",
+              "x": 6,
               "y": 0,
-              "contentHash": "7bd593c89040b7d3",
+              "contentHash": "eadc0d9c67eab9ec",
               "compact": false,
               "duplicateId": false
             }
           ]
         },
         {
-          "key": "unique:402",
+          "key": "unique:216",
           "items": [
             {
-              "id": "f976938d",
+              "id": "40d4f68d",
               "item": {
-                "name": "Flame Rift",
-                "baseName": "Grand Charm",
-                "code": "cm3",
-                "category": "char",
-                "categoryLabel": "Charms",
+                "name": "Duriel's Shell",
+                "baseName": "Cuirass",
+                "code": "xrs",
+                "category": "tors",
+                "categoryLabel": "Body armor",
                 "quality": "unique",
                 "qualityLabel": "Unique",
-                "tier": null,
+                "tier": "exceptional",
                 "runeword": false,
-                "ethereal": false,
+                "ethereal": true,
                 "identified": true,
-                "itemLevel": 99,
-                "levelReq": 75,
-                "strengthReq": null,
+                "itemLevel": 88,
+                "levelReq": 41,
+                "strengthReq": 55,
                 "dexterityReq": null,
                 "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
+                "defense": 304,
+                "durability": 126,
+                "maxDurability": 26,
                 "quantity": null,
                 "sockets": 0,
                 "properties": [
-                  "Monster Fire Immunity is Sundered",
-                  "Fire Resist -70%"
+                  "+171% Enhanced Defense",
+                  "+107 Defense (Based on Character Level)",
+                  "+15 to Strength",
+                  "+86 to Life (Based on Character Level)",
+                  "Cold Resist +50%",
+                  "Lightning Resist +20%",
+                  "Fire Resist +20%",
+                  "Poison Resist +20%",
+                  "Cannot Be Frozen"
                 ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
                 "setItemId": null,
-                "uniqueId": 402,
-                "invWidth": 1,
+                "uniqueId": 216,
+                "invWidth": 2,
                 "invHeight": 3,
-                "equipSlots": [],
-                "graphic": 0
+                "equipSlots": [
+                  3
+                ],
+                "graphic": null
               },
               "ownerType": "character",
-              "ownerId": "/Eikar",
-              "ownerName": "Eikar",
-              "ownerClass": "Warlock",
+              "ownerId": "/Baltazar",
+              "ownerName": "Baltazar",
+              "ownerClass": "Paladin",
               "folder": "",
               "archived": false,
-              "location": "inventory",
-              "locationLabel": "Inventory",
+              "location": "mercenary",
+              "locationLabel": "Mercenary",
               "x": 3,
-              "y": 1,
-              "contentHash": "c4ba2642a64b0708",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "unique:359",
-          "items": [
-            {
-              "id": "b855555e",
-              "item": {
-                "name": "Gheed's Fortune",
-                "baseName": "Grand Charm",
-                "code": "cm3",
-                "category": "char",
-                "categoryLabel": "Charms",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 98,
-                "levelReq": 62,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "156% Extra Gold from Monsters",
-                  "26% Better Chance of Getting Magic Items",
-                  "Reduces all Vendor Prices 11%"
-                ],
-                "badges": [
-                  {
-                    "stat": "goldFind",
-                    "property": 0,
-                    "value": 156
-                  },
-                  {
-                    "stat": "magicFind",
-                    "property": 1,
-                    "value": 26
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 359,
-                "invWidth": 1,
-                "invHeight": 3,
-                "equipSlots": [],
-                "graphic": 0
-              },
-              "ownerType": "character",
-              "ownerId": "/Eikar",
-              "ownerName": "Eikar",
-              "ownerClass": "Warlock",
-              "folder": "",
-              "archived": false,
-              "location": "inventory",
-              "locationLabel": "Inventory",
-              "x": 4,
-              "y": 1,
-              "contentHash": "53d03a739d86e3cc",
-              "compact": false,
-              "duplicateId": false
-            },
-            {
-              "id": "/Lydia#418b1273",
-              "item": {
-                "name": "Gheed's Fortune",
-                "baseName": "Grand Charm",
-                "code": "cm3",
-                "category": "char",
-                "categoryLabel": "Charms",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 99,
-                "levelReq": 62,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "92% Extra Gold from Monsters",
-                  "36% Better Chance of Getting Magic Items",
-                  "Reduces all Vendor Prices 11%"
-                ],
-                "badges": [
-                  {
-                    "stat": "goldFind",
-                    "property": 0,
-                    "value": 92
-                  },
-                  {
-                    "stat": "magicFind",
-                    "property": 1,
-                    "value": 36
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 359,
-                "invWidth": 1,
-                "invHeight": 3,
-                "equipSlots": [],
-                "graphic": 2
-              },
-              "ownerType": "character",
-              "ownerId": "/Lydia",
-              "ownerName": "Lydia",
-              "ownerClass": "Amazon",
-              "folder": "",
-              "archived": false,
-              "location": "inventory",
-              "locationLabel": "Inventory",
-              "x": 4,
               "y": 0,
-              "contentHash": "b323bdb15eacb81d",
-              "compact": false,
-              "duplicateId": true
-            },
-            {
-              "id": "82df6f66",
-              "item": {
-                "name": "Gheed's Fortune",
-                "baseName": "Grand Charm",
-                "code": "cm3",
-                "category": "char",
-                "categoryLabel": "Charms",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 87,
-                "levelReq": 62,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "144% Extra Gold from Monsters",
-                  "24% Better Chance of Getting Magic Items",
-                  "Reduces all Vendor Prices 11%"
-                ],
-                "badges": [
-                  {
-                    "stat": "goldFind",
-                    "property": 0,
-                    "value": 144
-                  },
-                  {
-                    "stat": "magicFind",
-                    "property": 1,
-                    "value": 24
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 359,
-                "invWidth": 1,
-                "invHeight": 3,
-                "equipSlots": [],
-                "graphic": 1
-              },
-              "ownerType": "character",
-              "ownerId": "/MuleItemV",
-              "ownerName": "MuleItemV",
-              "ownerClass": "Barbarian",
-              "folder": "",
-              "archived": false,
-              "location": "inventory",
-              "locationLabel": "Inventory",
-              "x": 9,
-              "y": 0,
-              "contentHash": "371ef9dbe29c539d",
+              "contentHash": "f9b92c16105c4e2f",
               "compact": false,
               "duplicateId": false
             },
             {
-              "id": "ffa7e397",
+              "id": "da22f788",
               "item": {
-                "name": "Gheed's Fortune",
-                "baseName": "Grand Charm",
-                "code": "cm3",
-                "category": "char",
-                "categoryLabel": "Charms",
+                "name": "Duriel's Shell",
+                "baseName": "Cuirass",
+                "code": "xrs",
+                "category": "tors",
+                "categoryLabel": "Body armor",
                 "quality": "unique",
                 "qualityLabel": "Unique",
-                "tier": null,
+                "tier": "exceptional",
                 "runeword": false,
                 "ethereal": false,
                 "identified": true,
-                "itemLevel": 93,
-                "levelReq": 62,
-                "strengthReq": null,
+                "itemLevel": 81,
+                "levelReq": 41,
+                "strengthReq": 65,
                 "dexterityReq": null,
                 "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
+                "defense": 203,
+                "durability": 39,
+                "maxDurability": 50,
                 "quantity": null,
                 "sockets": 0,
                 "properties": [
-                  "104% Extra Gold from Monsters",
-                  "33% Better Chance of Getting Magic Items",
-                  "Reduces all Vendor Prices 10%"
-                ],
-                "badges": [
-                  {
-                    "stat": "goldFind",
-                    "property": 0,
-                    "value": 104
-                  },
-                  {
-                    "stat": "magicFind",
-                    "property": 1,
-                    "value": 33
-                  }
+                  "+164% Enhanced Defense",
+                  "+113 Defense (Based on Character Level)",
+                  "+15 to Strength",
+                  "+91 to Life (Based on Character Level)",
+                  "Cold Resist +50%",
+                  "Lightning Resist +20%",
+                  "Fire Resist +20%",
+                  "Poison Resist +20%",
+                  "Cannot Be Frozen"
                 ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
                 "setItemId": null,
-                "uniqueId": 359,
-                "invWidth": 1,
+                "uniqueId": 216,
+                "invWidth": 2,
                 "invHeight": 3,
-                "equipSlots": [],
-                "graphic": 1
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Shared stash SC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-tab-5",
-              "locationLabel": "Tab 5",
-              "x": 4,
-              "y": 7,
-              "contentHash": "262aa48e2970ed9f",
-              "compact": false,
-              "duplicateId": false
-            },
-            {
-              "id": "Archive/Lydia#418b1273",
-              "item": {
-                "name": "Gheed's Fortune",
-                "baseName": "Grand Charm",
-                "code": "cm3",
-                "category": "char",
-                "categoryLabel": "Charms",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 99,
-                "levelReq": 62,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "92% Extra Gold from Monsters",
-                  "36% Better Chance of Getting Magic Items",
-                  "Reduces all Vendor Prices 11%"
+                "equipSlots": [
+                  3
                 ],
-                "badges": [
-                  {
-                    "stat": "goldFind",
-                    "property": 0,
-                    "value": 92
-                  },
-                  {
-                    "stat": "magicFind",
-                    "property": 1,
-                    "value": 36
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 359,
-                "invWidth": 1,
-                "invHeight": 3,
-                "equipSlots": [],
-                "graphic": 2
+                "graphic": null
               },
               "ownerType": "character",
-              "ownerId": "Archive/Lydia",
-              "ownerName": "Lydia",
-              "ownerClass": "Amazon",
-              "folder": "Archive",
-              "archived": true,
-              "location": "inventory",
-              "locationLabel": "Inventory",
-              "x": 4,
-              "y": 0,
-              "contentHash": "b323bdb15eacb81d",
+              "ownerId": "/Clood",
+              "ownerName": "Clood",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Personal stash",
+              "x": 1,
+              "y": 2,
+              "contentHash": "d6a8545431baf2c1",
               "compact": false,
-              "duplicateId": true
+              "duplicateId": false
             }
           ]
         },
         {
           "key": "unique:248",
           "items": [
+            {
+              "id": "a157f237",
+              "item": {
+                "name": "Harlequin Crest",
+                "baseName": "Shako",
+                "code": "uap",
+                "category": "helm",
+                "categoryLabel": "Helms",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "elite",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 88,
+                "levelReq": 62,
+                "strengthReq": 50,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 140,
+                "durability": 5,
+                "maxDurability": 12,
+                "quantity": null,
+                "sockets": 1,
+                "properties": [
+                  "+2 to All Skills",
+                  "+2 to all Attributes",
+                  "+129 to Life (Based on Character Level)",
+                  "+129 to Mana (Based on Character Level)",
+                  "Physical Damage Received Reduced by 10%",
+                  "74% Better Chance of Getting Magic Items"
+                ],
+                "setBonuses": [],
+                "socketed": [
+                  {
+                    "name": "Perfect Topaz",
+                    "baseName": "Perfect Topaz",
+                    "code": "gpy",
+                    "category": "gem",
+                    "categoryLabel": "Gems",
+                    "quality": "normal",
+                    "qualityLabel": "Normal",
+                    "tier": null,
+                    "runeword": false,
+                    "ethereal": false,
+                    "identified": true,
+                    "itemLevel": 1,
+                    "levelReq": 18,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
+                    "defense": null,
+                    "durability": null,
+                    "maxDurability": null,
+                    "quantity": null,
+                    "sockets": 0,
+                    "properties": [],
+                    "setBonuses": [],
+                    "socketed": [],
+                    "setKey": null,
+                    "setItemId": null,
+                    "uniqueId": null,
+                    "invWidth": 1,
+                    "invHeight": 1,
+                    "equipSlots": [],
+                    "graphic": null
+                  }
+                ],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 248,
+                "invWidth": 2,
+                "invHeight": 2,
+                "equipSlots": [
+                  1
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Baltazar",
+              "ownerName": "Baltazar",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Equipped — Head",
+              "x": 1,
+              "y": 0,
+              "contentHash": "1e01c8de2dc30749",
+              "compact": false,
+              "duplicateId": false
+            },
             {
               "id": "2f252ade",
               "item": {
@@ -1108,10 +825,10 @@
           ]
         },
         {
-          "key": "item:8ea2703c",
+          "key": "item:f95c513f",
           "items": [
             {
-              "id": "8ea2703c",
+              "id": "f95c513f",
               "item": {
                 "name": "Horadric Cube",
                 "baseName": "Horadric Cube",
@@ -1146,30 +863,30 @@
                 "graphic": null
               },
               "ownerType": "character",
-              "ownerId": "/Eikar",
-              "ownerName": "Eikar",
-              "ownerClass": "Warlock",
+              "ownerId": "/Baltazar",
+              "ownerName": "Baltazar",
+              "ownerClass": "Paladin",
               "folder": "",
               "archived": false,
               "location": "inventory",
               "locationLabel": "Inventory",
               "x": 0,
-              "y": 2,
-              "contentHash": "96924f01d7811e91",
+              "y": 0,
+              "contentHash": "4b4c329fb4634e15",
               "compact": false,
               "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:2630df81",
+          "key": "item:86c8a40b",
           "items": [
             {
-              "id": "2630df81",
+              "id": "86c8a40b",
               "item": {
-                "name": "Jade Small Charm",
-                "baseName": "Small Charm",
-                "code": "cm1",
+                "name": "Lion Branded Grand Charm",
+                "baseName": "Grand Charm",
+                "code": "cm3",
                 "category": "char",
                 "categoryLabel": "Charms",
                 "quality": "magic",
@@ -1178,8 +895,8 @@
                 "runeword": false,
                 "ethereal": false,
                 "identified": true,
-                "itemLevel": 92,
-                "levelReq": 20,
+                "itemLevel": 80,
+                "levelReq": 42,
                 "strengthReq": null,
                 "dexterityReq": null,
                 "requiredClass": null,
@@ -1189,13 +906,15 @@
                 "quantity": null,
                 "sockets": 0,
                 "properties": [
-                  "Poison Resist +8%"
+                  "+1 to Combat Skills (Paladin Only)"
                 ],
                 "badges": [
                   {
-                    "stat": "poisonResist",
+                    "stat": "skillTab",
                     "property": 0,
-                    "value": 8
+                    "value": 1,
+                    "classId": 3,
+                    "text": "+1 to Combat Skills"
                   }
                 ],
                 "setBonuses": [],
@@ -1204,21 +923,287 @@
                 "setItemId": null,
                 "uniqueId": null,
                 "invWidth": 1,
-                "invHeight": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "/Baltazar",
+              "ownerName": "Baltazar",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 6,
+              "y": 1,
+              "contentHash": "eda9c63c1d6e0c31",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:66eac6b1",
+          "items": [
+            {
+              "id": "66eac6b1",
+              "item": {
+                "name": "Lion Branded Grand Charm",
+                "baseName": "Grand Charm",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "magic",
+                "qualityLabel": "Magic",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 42,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 to Combat Skills (Paladin Only)"
+                ],
+                "badges": [
+                  {
+                    "stat": "skillTab",
+                    "property": 0,
+                    "value": 1,
+                    "classId": 3,
+                    "text": "+1 to Combat Skills"
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "/Baltazar",
+              "ownerName": "Baltazar",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 8,
+              "y": 1,
+              "contentHash": "95ed5f1799a23011",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:25812e5a",
+          "items": [
+            {
+              "id": "25812e5a",
+              "item": {
+                "name": "Lion Branded Grand Charm",
+                "baseName": "Grand Charm",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "magic",
+                "qualityLabel": "Magic",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 42,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 to Combat Skills (Paladin Only)"
+                ],
+                "badges": [
+                  {
+                    "stat": "skillTab",
+                    "property": 0,
+                    "value": 1,
+                    "classId": 3,
+                    "text": "+1 to Combat Skills"
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 1
+              },
+              "ownerType": "character",
+              "ownerId": "/Baltazar",
+              "ownerName": "Baltazar",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 7,
+              "y": 1,
+              "contentHash": "6d601e8ef3f30d9e",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:b06022c5",
+          "items": [
+            {
+              "id": "b06022c5",
+              "item": {
+                "name": "Lion Branded Grand Charm",
+                "baseName": "Grand Charm",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "magic",
+                "qualityLabel": "Magic",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 85,
+                "levelReq": 42,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 to Combat Skills (Paladin Only)"
+                ],
+                "badges": [
+                  {
+                    "stat": "skillTab",
+                    "property": 0,
+                    "value": 1,
+                    "classId": 3,
+                    "text": "+1 to Combat Skills"
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
                 "equipSlots": [],
                 "graphic": 2
               },
               "ownerType": "character",
-              "ownerId": "/Eikar",
-              "ownerName": "Eikar",
-              "ownerClass": "Warlock",
+              "ownerId": "/Baltazar",
+              "ownerName": "Baltazar",
+              "ownerClass": "Paladin",
               "folder": "",
               "archived": false,
-              "location": "stash",
-              "locationLabel": "Personal stash",
-              "x": 7,
-              "y": 6,
-              "contentHash": "346522c7e2b57d89",
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 5,
+              "y": 1,
+              "contentHash": "a669487bd9d9122e",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:3fd8cbb7",
+          "items": [
+            {
+              "id": "3fd8cbb7",
+              "item": {
+                "name": "Lion Branded Grand Charm of Greed",
+                "baseName": "Grand Charm",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "magic",
+                "qualityLabel": "Magic",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 42,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 to Combat Skills (Paladin Only)",
+                  "16% Extra Gold from Monsters"
+                ],
+                "badges": [
+                  {
+                    "stat": "skillTab",
+                    "property": 0,
+                    "value": 1,
+                    "classId": 3,
+                    "text": "+1 to Combat Skills"
+                  },
+                  {
+                    "stat": "goldFind",
+                    "property": 1,
+                    "value": 16
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 2
+              },
+              "ownerType": "character",
+              "ownerId": "/Baltazar",
+              "ownerName": "Baltazar",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 4,
+              "y": 1,
+              "contentHash": "2be39ce2c82ca2ca",
               "compact": false,
               "duplicateId": false
             }
@@ -1234,7 +1219,7 @@
         {
           "key": "gem",
           "label": "Gems",
-          "count": 35
+          "count": 36
         },
         {
           "key": "jewl",
@@ -1244,89 +1229,89 @@
         {
           "key": "char",
           "label": "Charms",
-          "count": 83
+          "count": 142
         },
         {
           "key": "ring",
           "label": "Rings",
-          "count": 36
+          "count": 47
         },
         {
           "key": "amul",
           "label": "Amulets",
-          "count": 25
+          "count": 34
         },
         {
           "key": "helm",
           "label": "Helms",
-          "count": 24
+          "count": 31
         },
         {
           "key": "tors",
           "label": "Body armor",
-          "count": 25
+          "count": 28
         },
         {
           "key": "shld",
           "label": "Shields",
-          "count": 17
+          "count": 20
         },
         {
           "key": "glov",
           "label": "Gloves",
-          "count": 23
+          "count": 29
         },
         {
           "key": "boot",
           "label": "Boots",
-          "count": 18
+          "count": 22
         },
         {
           "key": "belt",
           "label": "Belts",
-          "count": 16
+          "count": 20
         },
         {
           "key": "weap",
           "label": "Weapons",
-          "count": 107
+          "count": 120
         },
         {
           "key": "misc",
           "label": "Misc",
-          "count": 22
+          "count": 26
         }
       ],
       "qualities": [
         {
           "key": "unique",
           "label": "Unique",
-          "count": 182
+          "count": 221
         },
         {
           "key": "set",
           "label": "Set",
-          "count": 61
+          "count": 66
         },
         {
           "key": "runeword",
           "label": "Runeword",
-          "count": 19
+          "count": 24
         },
         {
           "key": "rare",
           "label": "Rare",
-          "count": 29
+          "count": 39
         },
         {
           "key": "crafted",
           "label": "Crafted",
-          "count": 6
+          "count": 12
         },
         {
           "key": "magic",
           "label": "Magic",
-          "count": 102
+          "count": 155
         },
         {
           "key": "superior",
@@ -1336,7 +1321,7 @@
         {
           "key": "normal",
           "label": "Normal",
-          "count": 95
+          "count": 101
         }
       ],
       "owners": [
@@ -1344,6 +1329,11 @@
           "key": "/ModernSharedStashSoftCoreV2.d2i",
           "label": "Shared stash SC",
           "count": 187
+        },
+        {
+          "key": "/Picsou",
+          "label": "Picsou",
+          "count": 61
         },
         {
           "key": "/Valhara",
@@ -1391,9 +1381,24 @@
           "count": 27
         },
         {
+          "key": "/Qarom",
+          "label": "Qarom",
+          "count": 25
+        },
+        {
           "key": "/Mule-OneHand",
           "label": "Mule-OneHand",
           "count": 22
+        },
+        {
+          "key": "/Clood",
+          "label": "Clood",
+          "count": 21
+        },
+        {
+          "key": "/Baltazar",
+          "label": "Baltazar",
+          "count": 17
         }
       ],
       "codes": []

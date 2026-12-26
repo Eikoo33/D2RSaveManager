@@ -12,8 +12,8 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 182,
-      "entryTotal": 124,
+      "total": 221,
+      "entryTotal": 138,
       "page": 0,
       "size": 20,
       "entries": [
@@ -149,6 +149,64 @@
         {
           "key": "unique:373",
           "items": [
+            {
+              "id": "2410c6f1",
+              "item": {
+                "name": "Arachnid Mesh",
+                "baseName": "Spiderweb Sash",
+                "code": "ulc",
+                "category": "belt",
+                "categoryLabel": "Belts",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "elite",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 99,
+                "levelReq": 80,
+                "strengthReq": 50,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 63,
+                "durability": 9,
+                "maxDurability": 12,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 to All Skills",
+                  "+20% Faster Cast Rate",
+                  "Slows Target by 10%",
+                  "+101% Enhanced Defense",
+                  "Increase Maximum Mana 5%",
+                  "Level 3 Venom (11/11 Charges)"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 373,
+                "invWidth": 2,
+                "invHeight": 1,
+                "equipSlots": [
+                  8
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Baltazar",
+              "ownerName": "Baltazar",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 2,
+              "y": 1,
+              "contentHash": "9f37405f74f559da",
+              "compact": false,
+              "duplicateId": false
+            },
             {
               "id": "2d51edbf",
               "item": {
@@ -621,6 +679,63 @@
           ]
         },
         {
+          "key": "unique:406",
+          "items": [
+            {
+              "id": "097a357f",
+              "item": {
+                "name": "Black Cleft",
+                "baseName": "Grand Charm",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 95,
+                "levelReq": 75,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "Monster Magic Immunity is Sundered",
+                  "Magic Resist -60%"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 406,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 1
+              },
+              "ownerType": "character",
+              "ownerId": "/Clood",
+              "ownerName": "Clood",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 8,
+              "y": 1,
+              "contentHash": "d9a4873a89bc0f3d",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
           "key": "unique:142",
           "items": [
             {
@@ -746,6 +861,131 @@
               "x": 0,
               "y": 8,
               "contentHash": "e7fc92939663814f",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "unique:157",
+          "items": [
+            {
+              "id": "81795075",
+              "item": {
+                "name": "Blade of Ali Baba",
+                "baseName": "Tulwar",
+                "code": "9fc",
+                "category": "weap",
+                "categoryLabel": "Weapons",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "exceptional",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 85,
+                "levelReq": 35,
+                "strengthReq": 70,
+                "dexterityReq": 42,
+                "requiredClass": null,
+                "defense": null,
+                "durability": 32,
+                "maxDurability": 32,
+                "quantity": null,
+                "sockets": 2,
+                "properties": [
+                  "+112% Enhanced Damage",
+                  "+11 to Dexterity",
+                  "+15 to Mana",
+                  "187% Extra Gold from Monsters (Based on Character Level)",
+                  "75% Better Chance of Getting Magic Items (Based on Character Level)"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 157,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [
+                  4,
+                  5,
+                  11,
+                  12
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Picsou",
+              "ownerName": "Picsou",
+              "ownerClass": "Barbarian",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Personal stash",
+              "x": 1,
+              "y": 5,
+              "contentHash": "a5b1b705ccc981ac",
+              "compact": false,
+              "duplicateId": false
+            },
+            {
+              "id": "1b2438f3",
+              "item": {
+                "name": "Blade of Ali Baba",
+                "baseName": "Tulwar",
+                "code": "9fc",
+                "category": "weap",
+                "categoryLabel": "Weapons",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "exceptional",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 49,
+                "levelReq": 35,
+                "strengthReq": 70,
+                "dexterityReq": 42,
+                "requiredClass": null,
+                "defense": null,
+                "durability": 32,
+                "maxDurability": 32,
+                "quantity": null,
+                "sockets": 2,
+                "properties": [
+                  "+73% Enhanced Damage",
+                  "+11 to Dexterity",
+                  "+15 to Mana",
+                  "187% Extra Gold from Monsters (Based on Character Level)",
+                  "75% Better Chance of Getting Magic Items (Based on Character Level)"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 157,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [
+                  4,
+                  5,
+                  11,
+                  12
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Picsou",
+              "ownerName": "Picsou",
+              "ownerClass": "Barbarian",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Personal stash",
+              "x": 2,
+              "y": 5,
+              "contentHash": "e1418b6cd9bc5a3d",
               "compact": false,
               "duplicateId": false
             }
@@ -1336,224 +1576,90 @@
               "duplicateId": false
             }
           ]
-        },
-        {
-          "key": "unique:198",
-          "items": [
-            {
-              "id": "0c65f4ff",
-              "item": {
-                "name": "Buriza-Do Kyanon",
-                "baseName": "Ballista",
-                "code": "8hx",
-                "category": "weap",
-                "categoryLabel": "Weapons",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": "exceptional",
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 99,
-                "levelReq": 41,
-                "strengthReq": 110,
-                "dexterityReq": 80,
-                "requiredClass": null,
-                "defense": null,
-                "durability": 26,
-                "maxDurability": 50,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+80% Increased Attack Speed",
-                  "+100% Piercing Attack",
-                  "+173% Enhanced Damage",
-                  "+225 to Maximum Damage (Based on Character Level)",
-                  "Adds 32-196 cold damage",
-                  "Freezes target +3",
-                  "+110 Defense",
-                  "+35 to Dexterity"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 198,
-                "invWidth": 2,
-                "invHeight": 4,
-                "equipSlots": [
-                  4,
-                  5,
-                  11,
-                  12
-                ],
-                "graphic": null
-              },
-              "ownerType": "character",
-              "ownerId": "/Valhara",
-              "ownerName": "Valhara",
-              "ownerClass": "Amazon",
-              "folder": "",
-              "archived": false,
-              "location": "stash",
-              "locationLabel": "Personal stash",
-              "x": 0,
-              "y": 6,
-              "contentHash": "7f4609605eacdc71",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "unique:130",
-          "items": [
-            {
-              "id": "e4e73500",
-              "item": {
-                "name": "Butcher's Pupil",
-                "baseName": "Cleaver",
-                "code": "9ax",
-                "category": "weap",
-                "categoryLabel": "Weapons",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": "exceptional",
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 87,
-                "levelReq": 39,
-                "strengthReq": 68,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": 14,
-                "maxDurability": 24,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "Indestructible",
-                  "+30% Increased Attack Speed",
-                  "+170% Enhanced Damage",
-                  "Adds 30-50 damage",
-                  "+35% Deadly Strike",
-                  "+25% Chance of Open Wounds"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 130,
-                "invWidth": 2,
-                "invHeight": 3,
-                "equipSlots": [
-                  4,
-                  5,
-                  11,
-                  12
-                ],
-                "graphic": null
-              },
-              "ownerType": "character",
-              "ownerId": "/MuleItemV",
-              "ownerName": "MuleItemV",
-              "ownerClass": "Barbarian",
-              "folder": "",
-              "archived": false,
-              "location": "inventory",
-              "locationLabel": "Inventory",
-              "x": 4,
-              "y": 0,
-              "contentHash": "4df4836f60f70e8d",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
         }
       ],
       "categories": [
         {
           "key": "char",
           "label": "Charms",
-          "count": 15
+          "count": 21
         },
         {
           "key": "ring",
           "label": "Rings",
-          "count": 23
+          "count": 28
         },
         {
           "key": "amul",
           "label": "Amulets",
-          "count": 12
+          "count": 13
         },
         {
           "key": "helm",
           "label": "Helms",
-          "count": 12
+          "count": 15
         },
         {
           "key": "tors",
           "label": "Body armor",
-          "count": 10
+          "count": 12
         },
         {
           "key": "shld",
           "label": "Shields",
-          "count": 10
+          "count": 11
         },
         {
           "key": "glov",
           "label": "Gloves",
-          "count": 8
+          "count": 13
         },
         {
           "key": "boot",
           "label": "Boots",
-          "count": 10
+          "count": 12
         },
         {
           "key": "belt",
           "label": "Belts",
-          "count": 7
+          "count": 11
         },
         {
           "key": "weap",
           "label": "Weapons",
-          "count": 75
+          "count": 85
         }
       ],
       "qualities": [
         {
           "key": "unique",
           "label": "Unique",
-          "count": 182
+          "count": 221
         },
         {
           "key": "set",
           "label": "Set",
-          "count": 61
+          "count": 66
         },
         {
           "key": "runeword",
           "label": "Runeword",
-          "count": 19
+          "count": 24
         },
         {
           "key": "rare",
           "label": "Rare",
-          "count": 29
+          "count": 39
         },
         {
           "key": "crafted",
           "label": "Crafted",
-          "count": 6
+          "count": 12
         },
         {
           "key": "magic",
           "label": "Magic",
-          "count": 102
+          "count": 155
         },
         {
           "key": "superior",
@@ -1563,7 +1669,7 @@
         {
           "key": "normal",
           "label": "Normal",
-          "count": 95
+          "count": 101
         }
       ],
       "owners": [
@@ -1580,6 +1686,11 @@
         {
           "key": "/MuleItemVI",
           "label": "MuleItemVI",
+          "count": 21
+        },
+        {
+          "key": "/Picsou",
+          "label": "Picsou",
           "count": 21
         },
         {
@@ -1618,9 +1729,24 @@
           "count": 10
         },
         {
+          "key": "/Clood",
+          "label": "Clood",
+          "count": 7
+        },
+        {
+          "key": "/Qarom",
+          "label": "Qarom",
+          "count": 7
+        },
+        {
           "key": "/Ilda",
           "label": "Ilda",
           "count": 6
+        },
+        {
+          "key": "/Baltazar",
+          "label": "Baltazar",
+          "count": 4
         }
       ],
       "codes": []

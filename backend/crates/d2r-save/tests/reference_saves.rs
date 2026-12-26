@@ -66,6 +66,8 @@ fn reads_a_mule_without_mercenary() {
 #[test]
 fn keeps_the_type_of_the_mercenary_of_the_reference_characters() {
     for (file, mercenary_type) in [
+        ("Baltazar.d2s", Some(34)),
+        ("Clood.d2s", Some(10)),
         ("Eikar.d2s", Some(34)),
         ("Ilda.d2s", Some(12)),
         ("Lydia.d2s", Some(11)),
@@ -73,6 +75,8 @@ fn keeps_the_type_of_the_mercenary_of_the_reference_characters() {
         ("MuleItemIII.d2s", None),
         ("MuleItemV.d2s", None),
         ("MuleItemVI.d2s", None),
+        ("Picsou.d2s", Some(10)),
+        ("Qarom.d2s", Some(11)),
         ("TotoI.d2s", None),
     ] {
         assert_eq!(read(file).mercenary_type, mercenary_type, "{file}");
@@ -82,6 +86,8 @@ fn keeps_the_type_of_the_mercenary_of_the_reference_characters() {
 #[test]
 fn keeps_the_experience_of_the_mercenary_of_the_reference_characters() {
     for (file, mercenary_experience) in [
+        ("Baltazar.d2s", Some(83_669_480)),
+        ("Clood.d2s", Some(91_452_864)),
         ("Eikar.d2s", Some(110_609_912)),
         ("Ilda.d2s", Some(96_746_406)),
         ("Lydia.d2s", Some(100_734_770)),
@@ -89,6 +95,8 @@ fn keeps_the_experience_of_the_mercenary_of_the_reference_characters() {
         ("MuleItemIII.d2s", None),
         ("MuleItemV.d2s", None),
         ("MuleItemVI.d2s", None),
+        ("Picsou.d2s", Some(51_303_788)),
+        ("Qarom.d2s", Some(66_990_534)),
         ("TotoI.d2s", None),
     ] {
         assert_eq!(
@@ -103,13 +111,17 @@ fn keeps_the_experience_of_the_mercenary_of_the_reference_characters() {
 fn reads_anya_s_scrolls_of_the_reference_characters() {
     // Ilda: the game shows her resistances with the three scrolls read
     for (file, anya_scrolls) in [
-        ("Ilda.d2s", [true; 3]),
+        ("Baltazar.d2s", [true; 3]),
+        ("Clood.d2s", [true; 3]),
         ("Eikar.d2s", [true; 3]),
+        ("Ilda.d2s", [true; 3]),
         ("Lydia.d2s", [true; 3]),
         ("Mule-OneHand.d2s", [false; 3]),
         ("MuleItemIII.d2s", [false; 3]),
         ("MuleItemV.d2s", [false; 3]),
         ("MuleItemVI.d2s", [false; 3]),
+        ("Picsou.d2s", [true; 3]),
+        ("Qarom.d2s", [true; 3]),
         ("TotoI.d2s", [false; 3]),
     ] {
         assert_eq!(read(file).anya_scrolls, anya_scrolls, "{file}");
@@ -377,13 +389,17 @@ fn check_byte_ranges(file: &str, bytes: &[u8], version: u32, items: &[Item]) {
 }
 
 /// The reference characters.
-const CHARACTERS: [&str; 7] = [
+const CHARACTERS: [&str; 11] = [
+    "Baltazar.d2s",
+    "Clood.d2s",
     "Eikar.d2s",
     "Lydia.d2s",
     "Mule-OneHand.d2s",
     "MuleItemIII.d2s",
     "MuleItemV.d2s",
     "MuleItemVI.d2s",
+    "Picsou.d2s",
+    "Qarom.d2s",
     "TotoI.d2s",
 ];
 
@@ -585,6 +601,8 @@ fn every_reference_item_moves_by_its_position_bits_alone() {
 #[test]
 fn keeps_the_name_number_and_the_state_of_the_mercenary_of_the_reference_characters() {
     for (file, name, dead) in [
+        ("Baltazar.d2s", Some(17), Some(false)),
+        ("Clood.d2s", Some(14), Some(false)),
         ("Eikar.d2s", Some(1), Some(false)),
         ("Ilda.d2s", Some(18), Some(false)),
         ("Lydia.d2s", Some(9), Some(false)),
@@ -592,6 +610,8 @@ fn keeps_the_name_number_and_the_state_of_the_mercenary_of_the_reference_charact
         ("MuleItemIII.d2s", None, None),
         ("MuleItemV.d2s", None, None),
         ("MuleItemVI.d2s", None, None),
+        ("Picsou.d2s", Some(16), Some(false)),
+        ("Qarom.d2s", Some(1), Some(false)),
         ("TotoI.d2s", None, None),
     ] {
         let character = read(file);
@@ -608,14 +628,19 @@ fn reads_the_points_invested_in_the_skills_of_the_class() {
     // in the order of the class skills of `skills.txt`: for Eikar (Warlock, 373 to 402),
     // 20 in Ring of Fire, Flame Wave and Apocalypse; for Lydia (Amazon, 6 to 35), 20 in Fire,
     // Cold, Exploding and Freezing Arrow; for Ilda (Sorceress, 36 to 65), 20 in Charged
-    // Bolt, Lightning, Chain Lightning and Lightning Mastery
-    let cases: [(&str, [u8; 30]); 3] = [
+    // Bolt, Lightning, Chain Lightning and Lightning Mastery; for Picsou (Barbarian, 126 to
+    // 155), 20 in Find Potion, Battle Orders and Berserk; for the Paladins (96 to 125), 20 in
+    // Zeal, Resist Fire, Holy Fire and Salvation for Qarom, in Blessed Aim, Concentration,
+    // Blessed Hammer and Vigor for Baltazar, in Holy Bolt, Holy Shock and Fist of the Heavens
+    // for Clood, who keeps 9 points to spend
+    let cases: [(&str, [u8; 30], u32); 7] = [
         (
             "Eikar.d2s",
             [
                 1, 10, 0, 1, 16, 11, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0, 1, 0, 0, 0, 1, 20, 0, 1, 0, 20,
                 0, 1, 20, 0,
             ],
+            0,
         ),
         (
             "Lydia.d2s",
@@ -623,6 +648,7 @@ fn reads_the_points_invested_in_the_skills_of_the_class() {
                 1, 20, 1, 1, 0, 20, 1, 1, 0, 0, 20, 1, 1, 0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 1, 0, 20,
                 12, 2, 0, 0,
             ],
+            0,
         ),
         (
             "Ilda.d2s",
@@ -630,16 +656,53 @@ fn reads_the_points_invested_in_the_skills_of_the_class() {
                 0, 1, 20, 0, 1, 0, 1, 1, 0, 0, 0, 0, 16, 20, 0, 0, 0, 20, 1, 0, 0, 1, 0, 0, 0, 0,
                 0, 20, 0, 0,
             ],
+            0,
+        ),
+        (
+            "Picsou.d2s",
+            [
+                1, 1, 0, 0, 15, 20, 0, 0, 0, 0, 0, 0, 1, 1, 0, 1, 1, 0, 1, 1, 0, 0, 1, 20, 0, 0,
+                20, 1, 0, 1,
+            ],
+            0,
+        ),
+        (
+            "Qarom.d2s",
+            [
+                3, 1, 1, 0, 20, 1, 20, 0, 0, 0, 20, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 6, 0, 0, 0, 0, 0,
+                0, 0, 20,
+            ],
+            0,
+        ),
+        (
+            "Baltazar.d2s",
+            [
+                0, 1, 1, 1, 0, 1, 0, 0, 1, 0, 0, 1, 20, 1, 0, 0, 20, 20, 0, 20, 0, 10, 0, 0, 0, 0,
+                0, 0, 0, 0,
+            ],
+            0,
+        ),
+        (
+            "Clood.d2s",
+            [
+                1, 1, 1, 1, 6, 20, 1, 1, 1, 0, 1, 1, 0, 1, 6, 1, 1, 0, 1, 2, 1, 1, 20, 1, 0, 20, 0,
+                1, 2, 0,
+            ],
+            9,
         ),
     ];
-    for (name, skills) in cases {
+    for (name, skills, unused) in cases {
         let character = read(name);
         assert_eq!(character.skills, skills, "{name}");
-        // every point spent: one per level after the first, and the 12 of the quests
+        // every point, spent or not: one per level after the first, and the 12 of the quests
         // (Den of Evil, Radament's Lair, Izual, in the three difficulties)
         let invested: u32 = skills.iter().map(|&points| u32::from(points)).sum();
-        assert_eq!(character.unused_skill_points, 0, "{name}");
-        assert_eq!(invested, u32::from(character.level) - 1 + 12, "{name}");
+        assert_eq!(character.unused_skill_points, unused, "{name}");
+        assert_eq!(
+            invested + unused,
+            u32::from(character.level) - 1 + 12,
+            "{name}"
+        );
     }
 }
 

@@ -1897,7 +1897,9 @@ mod tests {
 
     #[test]
     fn the_parts_add_up_to_every_statistic_of_the_reference_saves() {
-        let saves: [&[u8]; 8] = [
+        let saves: [&[u8]; 12] = [
+            include_bytes!("../../../testdata/saves/Baltazar.d2s"),
+            include_bytes!("../../../testdata/saves/Clood.d2s"),
             include_bytes!("../../../testdata/saves/Eikar.d2s"),
             include_bytes!("../../../testdata/saves/Ilda.d2s"),
             include_bytes!("../../../testdata/saves/Lydia.d2s"),
@@ -1905,6 +1907,8 @@ mod tests {
             include_bytes!("../../../testdata/saves/MuleItemIII.d2s"),
             include_bytes!("../../../testdata/saves/MuleItemV.d2s"),
             include_bytes!("../../../testdata/saves/MuleItemVI.d2s"),
+            include_bytes!("../../../testdata/saves/Picsou.d2s"),
+            include_bytes!("../../../testdata/saves/Qarom.d2s"),
             include_bytes!("../../../testdata/saves/TotoI.d2s"),
         ];
         let kind = GameKind::Warlock;
