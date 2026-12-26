@@ -2317,7 +2317,7 @@ A weapon is an item of category `weap` on a hand of the weapon set. A shield, a 
 
 | Case | Base damage | Attribute bonus | Source |
 |---|---|---|---|
-| bare hands: no weapon | 1–2 | strength: 100 | deduced from the game. No table gives these values. The damage of Eikar confirms them ([Reference values](#reference-values-of-the-character)) |
+| bare hands: no weapon | 1–2 | strength: 100 | the two values are deduced from the game, to check. No table gives them. See [below](#what-the-game-confirms-for-the-bare-hands) |
 | a weapon the character cannot use (see [Active items](#active-items)) | as bare hands | as bare hands | deduced from the game, to check |
 | a one-handed weapon, with or without a shield | `mindam` / `maxdam` | `StrBonus` and `DexBonus` | `weapons.txt`. The choice of the columns is deduced from the game, to check |
 | a two-handed weapon (`2handed`) | `2handmindam` / `2handmaxdam` | `StrBonus` and `DexBonus` | `weapons.txt`. The choice of the columns is deduced from the game, to check |
@@ -2329,6 +2329,10 @@ A weapon is an item of category `weap` on a hand of the weapon set. A shield, a 
 
 - With one usable weapon and one unusable weapon, only the usable one counts. This is deduced from the game, to check.
 - An ethereal weapon has half more base damage, rounded down, as for the mercenary. This is deduced from the game, to check. No table gives this bonus.
+
+##### What the game confirms for the bare hands
+
+The game confirms the result of the two values for one character, Eikar ([Reference values](#reference-values-of-the-character)). It shows 2–10 for him, as the computation does. It does not confirm each value alone. Other pairs of a base and a strength bonus give the same total.
 
 ##### Computation
 
@@ -2345,7 +2349,7 @@ What supports the rules of this computation:
 |---|---|
 | the damage is rounded down | the damage of Eikar confirms it: 1.54 gives 1 |
 | the rounding comes once, after the three percents | deduced from the game, to check |
-| the bonus of the strength, on bare hands | the damage of Eikar confirms it |
+| the bonus of the strength, on bare hands | deduced from the game, to check. The damage of Eikar only confirms it together with the base 1–2 |
 | the bonuses of a weapon, by the strength and by the dexterity | deduced from the game, to check |
 | the flat damage of the items is in the sum, so the attribute bonuses raise it too | deduced from the game, to check |
 | the enhanced damage of the weapon raises its base damage alone. The one of the other items raises the whole sum | deduced from the game, to check |
