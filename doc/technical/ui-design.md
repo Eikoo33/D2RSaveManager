@@ -823,14 +823,21 @@ The panel shows the search or the settings.
 
 **Card of an item.** The card is 304 px wide.
 
-The card has up to three parts, from top to bottom:
+The card has up to four parts, from top to bottom:
 
 1. The head tells where the copy described is.
    - The owner is in bold. The badges of a mule and of an archive folder are beside it.
    - The place is under the owner, in `--muted`.
    - The ✕ is in the corner.
 2. The description is the one of the item card of the application.
-3. The copies come last. The card shows this part only when the item has at least two copies.
+3. Two text buttons are under the description.
+   - The first one says "Put in the buffer". When the item is in the buffer, the button says "In the buffer". Its text and its border are then in `--buffer`.
+   - The second one says "☆ Favourite". When the item is in a list, the button turns gold and its star is filled. The button is also gold while its menu is open.
+   - Together they take the whole width. A longer text gets more of it. A button alone takes the whole width.
+   - The menu of the lists opens under the buttons and pushes the copies down. It has one line per list, and no field. The card has no text field at all.
+   - Without any list, a click on the second button shows a centred line in place of the menu.
+   - A refusal is a red line under the buttons.
+4. The copies come last. The card shows this part only when the item has at least two copies.
    - Their number is in `--gold`, in the display font.
    - Each copy has two lines, like the head. A hairline separates two copies.
 
@@ -855,7 +862,7 @@ The message is centred, and the card shrinks to it. The head then shows the titl
 - The opacity applies to the texture of a surface, with its gold strip.
 - It also applies to the stone plate of a text button.
 - It also applies to the dark background of the search field and of the quick filters that are not chosen.
-- It does not apply to the gold veils: the chosen quick filter, the chosen row and the row under the pointer.
+- It does not apply to the gold veils: the chosen quick filter, the chosen place, the chosen row, the ticked list of a card and the row under the pointer.
 - The texts, the icons and the outlines stay opaque.
 - The page around the surfaces has no background.
 
@@ -902,7 +909,7 @@ The row of a command has three parts:
 
 The head, the filters and the foot never scroll. The whole panel fits in its window of 640 × 544 px.
 
-**Scroll bars.** No surface of the overlay has a scroll bar around it. Three parts scroll with a bar: the list of the panel, a long result of a command and the copies of a card. A card higher than its window scrolls with the wheel, without a bar.
+**Scroll bars.** No surface of the overlay has a scroll bar around it. Four parts scroll with a bar: the list of the panel, a long result of a command, the copies of a card and its menu of the favourite lists. A card higher than its window scrolls with the wheel, without a bar.
 
 **Readable texts.** A dark shadow surrounds the texts. They stay readable above a bright scene of the game.
 

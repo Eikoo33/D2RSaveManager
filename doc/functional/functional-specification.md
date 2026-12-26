@@ -3432,7 +3432,12 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 
   - The opacity applies to the background of every surface of the overlay. It also applies to the gold strip under the band and under the head of the panel.
   - The texts, the images and the outlines stay opaque.
-  - Four light gold backgrounds do not follow the opacity: the chosen filter, the chosen place, the chosen row and the row under the pointer.
+  - Five light gold backgrounds do not follow the opacity:
+    - the chosen filter;
+    - the chosen place;
+    - the chosen row;
+    - the ticked list of a card;
+    - the row under the pointer.
   - The surfaces in view follow the slider while it moves. The opacity is saved when the user releases the slider.
   - The other windows of the overlay take the new opacity a few seconds later.
   - The place is saved as soon as it is chosen.
@@ -3540,6 +3545,21 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 - <a id="ef-ovl-04"></a>**EF-OVL-04** Card of an item in the overlay. The first card opens beside the search or the settings. Several cards can be open at once.
   - **Head**: the owner and the place of the copy described. A mule has its badge. An archived character shows the name of its folder.
   - **Description**: the item as in the game, in the item language ([EF-OBJ-01](#ef-obj-01)). When an item has several copies, the card describes the first one. The copies of active owners come first.
+  - **Buttons**: they are under the description. They act on the copy described.
+
+    | Button | What it does |
+    |---|---|
+    | "Put in the buffer" / "Mettre dans le tampon" | puts the copy in the move buffer. The button then says "In the buffer" / "Dans le tampon". A new click removes the copy |
+    | "☆ Favourite" / "☆ Favori" | opens the favourite lists in the card. The user ticks a list or unticks it ([EF-FAV-03](#ef-fav-03)). The star is filled when the copy is in a list |
+
+    - The overlay never moves an item. The buffer only marks it for a later move, in the application. Both buttons work while the game runs ([RG-DEP-10](#rg-dep-10)).
+    - Some items can never go in the buffer ([RG-DEP-15](#rg-dep-15)). They have no buffer button, like in the lists of the application.
+    - Some items cannot be favourites ([RG-FAV-02](#rg-fav-02)). The second button is then disabled. Its tooltip says why.
+    - The user creates a list in the application, not from the card. The card has no text field, because it never takes the keyboard from the game.
+    - Without any list, a click on "☆ Favourite" shows a line under the buttons: "No favourite list yet. Create one in the application." / "Aucune liste de favoris. Créez-en une dans l'application.".
+    - The card has no link to manage the lists. The application does it.
+    - A refusal shows in red under the buttons. It leaves at the next action, or when the saves change.
+    - An item gone from the saves leaves the buffer ([RG-DEP-15](#rg-dep-15)). The card can be the first to learn it. The message then shows under its buttons until the user closes it. The application does not show it again.
   - **Copies**: the number of copies, then the list of the copies with their owner and their place. The list marks the copy described. A single copy has no list. A click on a copy does nothing.
   - **Changes**: the card follows the saves. With several copies, the first copy can change after a save. The card then describes the new first copy.
   - **Item gone**: the card says "This item is no longer in the saves." / "Cet objet n'est plus dans les sauvegardes." when no copy is left.

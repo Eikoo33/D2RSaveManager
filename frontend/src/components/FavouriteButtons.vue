@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import type { FavouriteList } from '../api'
 import { useDropdown } from '../dropdown'
-import { t } from '../i18n'
+import { favouriteHint } from '../favourites'
 import FavouriteListMenu from './FavouriteListMenu.vue'
 
 /**
@@ -17,10 +17,7 @@ import FavouriteListMenu from './FavouriteListMenu.vue'
 const props = defineProps<{ inLists: string[]; lists: FavouriteList[]; disabled?: boolean }>()
 const emit = defineEmits<{ open: []; toggle: [list: string, on: boolean]; create: [name: string]; manage: [] }>()
 
-const label = computed(() => {
-  if (props.disabled) return t('favourite.cannot')
-  return props.inLists.length ? t('favourite.in', { lists: props.inLists.join(', ') }) : t('favourite.add')
-})
+const label = computed(() => favouriteHint(props.inLists, props.disabled))
 
 const root = ref<HTMLElement | null>(null)
 const { open, show, close } = useDropdown(root)

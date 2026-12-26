@@ -1158,6 +1158,8 @@ const messages = {
   'overlay.startWithGame': 'Start the overlay with the game',
   'overlay.stopsWithGame': 'The overlay stops when the game closes.',
   'overlay.itemGone': 'This item is no longer in the saves.',
+  'overlay.cardFavourite': 'Favourite',
+  'overlay.noFavouriteList': 'No favourite list yet. Create one in the application.',
 }
 
 export type Key = keyof typeof messages

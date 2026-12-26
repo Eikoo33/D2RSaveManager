@@ -13,19 +13,25 @@ import { store, toast, toastError } from './store'
  *   item, the lists that hold it;
  * - `toggleFavourite(list, item, ticked)`, `createFavouriteList(name, item?)`: what the rows change; each failure is an
  *   error toast that gives the message of the backend;
+ * - `changeFavourite`: the change of `toggleFavourite`, for the card of the overlay; each refusal is thrown;
  * - `createList`, `renameList`, `deleteList`, `addToList`, `putBackInList`, `removeFromList`, `favouritesToBuffer`:
  *   what the views of the favourites change; each refusal is thrown, for the view to show it in its place;
  *   `favouritesToBuffer` gives what became of the items, for the view to write it (`outcomeParts`);
  * - `addToFavouriteList(list, items, create?)`: what the selection bar changes; each refusal is an error toast.
  * Each route of the favourites returns the whole view: it replaces the lists.
  */
-export const favourites = reactive({ lists: [] as FavouriteList[] })
+export const favourites = reactive({ lists: [] as FavouriteList[], loadError: null as string | null })
 
-/** reads the lists; a failure is an error toast (the only report), the lists then stay as they are */
-async function readFavourites(): Promise<void> {
+/**
+ * reads the lists; a failure is an error toast, and is kept until the next successful reading for a page without toasts
+ * (the overlay). The lists then stay as they are
+ */
+export async function readFavourites(): Promise<void> {
   try {
     favourites.lists = (await api.favourites()).lists
+    favourites.loadError = null
   } catch (e) {
+    favourites.loadError = (e as Error).message
     toastError(e)
   }
 }
@@ -85,22 +91,26 @@ export function listsOf(itemId: string): string[] {
     .map((l) => l.name)
 }
 
-/**
- * Line of a list in the menu of the star of a row: adds the item to the list by its id, or removes it by the game
- * identifier of the item of the list that has this copy (the line is ticked only if there is one). A refusal is an
- * error toast, the message of the backend; the lists then stay as they are.
- */
-export async function toggleFavourite(list: string, record: ItemRecord, on: boolean): Promise<void> {
-  try {
-    if (on) await addToList(list, record.id)
-    else {
-      const entries = favourites.lists.find((l) => l.name === list)!.entries
-      await removeFromList(list, entries.find((e) => e.copies.some((c) => c.id === record.id))!.id)
-    }
-  } catch (e) {
-    toastError(e)
-  }
+/** what the star of an item says: the lists that hold it, or what a click does, or why it is disabled */
+export function favouriteHint(inLists: string[], disabled: boolean): string {
+  if (disabled) return t('favourite.cannot')
+  return inLists.length ? t('favourite.in', { lists: inLists.join(', ') }) : t('favourite.add')
 }
+
+/**
+ * Line of a list in the menu of the star: adds the item to the list by its id, or removes it by the game identifier of
+ * the item of the list that has this copy (the line is ticked only if there is one). A refusal is thrown; the lists
+ * then stay as they are.
+ */
+export async function changeFavourite(list: string, record: ItemRecord, on: boolean): Promise<void> {
+  if (on) return addToList(list, record.id)
+  const entries = favourites.lists.find((l) => l.name === list)!.entries
+  await removeFromList(list, entries.find((e) => e.copies.some((c) => c.id === record.id))!.id)
+}
+
+/** `changeFavourite` for the star of a row: a refusal is an error toast, the message of the backend */
+export const toggleFavourite = (list: string, record: ItemRecord, on: boolean): Promise<void> =>
+  changeFavourite(list, record, on).catch(toastError)
 
 /**
  * Creates the list, then adds the item to it if there is one (field of a new list in the menu of the star of a row). A
