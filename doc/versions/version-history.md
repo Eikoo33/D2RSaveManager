@@ -4,6 +4,17 @@
 
 All versions of D2R Save Manager, from the most recent to the oldest. Each entry summarises the commits since the previous tag. Versions are tagged `0.1`, `0.2`… then `1.0`, and pushing a tag publishes the GitHub release (see [development.md](../development/development.md#ci-and-release-github-actions)). The [README](../../README.md) keeps only the last three.
 
+## 1.8.1
+
+A patch release of 1.8: bug fixes only.
+
+- **Views read again in place** (EF-SCAN-07): at each new revision, the results of the Items tab, the sheet of a character, the copies of an item and the mules with room stay on screen until the new data arrive; the scroll position, the open groups, the chosen item and its card are kept; a card closes when its item is gone.
+- **Crossed and failed readings** (EF-SCAN-07, EF-RECH-03, EF-RECH-04, EF-MULE-04): a late answer never replaces a newer one for the list of characters, the sheet of a character, the free spots of the mules, the results of the Items tab and the pieces of a set; nothing of the former character or set stays while another one is read; the tabs of a sheet are empty when another character cannot be read, and no side window is drawn beside them; "Show more" just after a keystroke searches the new text; after a search that failed, the Items tab empties its rows and its counts and shows the error with a button "Retry"; the chosen owner stays in the list of the owners; "Loading…" shows again when the lists of the Characters tab are read after a failure; "No character matches." replaces "No mule has room…" when the filter by name hides the mules with room.
+- **Backup of an empty game mode** (EF-COP-01, RG-COP-07): a backup writes no dated folder for a game mode without character and with an empty collection, and does not copy the empty collection of such a mode; a shared stash file alone keeps its folder; the log names the modes left out at `INFO`.
+- **Backup of a save that cannot be read** (EF-COP-01, RG-COP-07, RG-COP-08): a character save whose content cannot be read, damaged or of an unknown format, is a failure of the backup instead of being skipped in silence; the result, the history and the log name the file and the reason, in the interface language; its files are not copied; when this is the only kind of failure, the older copies of the day of the other characters and the oldest backups are still removed; a Classic character and a character of an unknown game version are still left out without an error.
+- **Tooling and documentation**: patch releases `X.Y.Z` on a branch `X.Y.x` created from the tag `X.Y` (`release.sh branch`, versions `X.Y.Z` in `prepare`, `publish` and `beta`; `release.yml` checks that the tagged commit is on the branch of the release); documents of the views read again, of the backups and of the save format procedure completed.
+- **Tests**: backend 3,403 Rust tests, front end 4,103 tests; 226 golden requests per language.
+
 ## 1.8
 
 - **Graphic base** (EF-ETAT-05, EF-ETAT-06, ui-design.md): the whole interface redrawn in the spirit of D2R. Palette, fonts Cinzel and Source Sans 3, gold frames of the windows of a page, buttons, sub-tabs and messages; page zoom by window size, 1.45 at most; seven CC0 texture tiles, applied by a separate style layer, `frontend/src/textures.css`, over `style.css`; one vertical gold bar of 2 px for every selection (`--selection-bar`); shared components `PopWindow`, `ViewSelector`, `GoldLine`, `PickMark`, `ItemCardColumn`, `CopyList`, `focusTrap`, `draggableCard`. Every tab is made of windows that fill the height and scroll alone.

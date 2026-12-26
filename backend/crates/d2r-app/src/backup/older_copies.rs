@@ -17,7 +17,9 @@ use crate::save_store::{EntryKind, ListedEntry, SaveStore};
 /// Deletes, through `target`, from the dated folder `day` (read through `store`), the files of
 /// each of `characters` found in a folder of `day` other than its own: the top of `day` and its
 /// archive folders, the folders compared regardless of case. A character one of whose files is
-/// in `not_copied` (its copy is not up to date) keeps its older copies. A folder that cannot be
+/// in `not_copied` (its copy is not up to date) keeps its older copies, and so does one with the
+/// name of one of `undecoded`, the characters whose save cannot be read: the older copy may be
+/// theirs. A folder that cannot be
 /// listed is left as it is; a file that cannot be deleted is logged and the others are still
 /// deleted.
 pub(crate) fn remove_older_copies(
@@ -26,6 +28,7 @@ pub(crate) fn remove_older_copies(
     day: &Path,
     characters: &[KeptCharacter],
     not_copied: &[PathBuf],
+    undecoded: &[String],
 ) {
     let Ok(top) = store.list_with_kinds(day) else {
         return;
@@ -40,10 +43,12 @@ pub(crate) fn remove_older_copies(
             folders.push((name, listed));
         }
     }
-    for character in characters
-        .iter()
-        .filter(|character| !character.files.iter().any(|file| not_copied.contains(file)))
-    {
+    for character in characters.iter().filter(|character| {
+        !character.files.iter().any(|file| not_copied.contains(file))
+            && !undecoded
+                .iter()
+                .any(|name| eq_ignore_case(name, &character.name))
+    }) {
         let kept_in = character.folder.to_string_lossy();
         for (folder, entries) in &folders {
             if !eq_ignore_case(folder, &kept_in) {
@@ -154,7 +159,7 @@ mod tests {
     ) -> Vec<(Level, String)> {
         let not_copied: Vec<PathBuf> = not_copied.iter().map(PathBuf::from).collect();
         let ((), logs) = captured(|| {
-            remove_older_copies(disk, target, Path::new(DAY), characters, &not_copied);
+            remove_older_copies(disk, target, Path::new(DAY), characters, &not_copied, &[]);
         });
         logs
     }

@@ -182,7 +182,7 @@ In the side window, a long name of a source goes on two lines.
 1. the `MoveSelectionBar` (the bar of the picked items), whatever the tab;
 2. the panel of the tab shown.
 
-While the sheet is read, every tab but Items shows "Loading…".
+While the sheet of another character is read, every tab shows "Loading…". The Items tab shows it in its list, under the filter. When the same character is read again, the tab stays shown until the new data arrives, then changes in place.
 
 **The side window:**
 

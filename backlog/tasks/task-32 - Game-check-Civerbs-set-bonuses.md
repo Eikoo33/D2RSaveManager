@@ -4,9 +4,10 @@ title: 'Game check: Civerb''s set bonuses'
 status: To Do
 assignee: []
 created_date: '2026-12-16T19:01:57Z'
-updated_date: '2026-12-16T19:50:53Z'
+updated_date: '2026-12-26T00:04:54Z'
 labels:
   - game-data
+milestone: m-12
 dependencies: []
 type: game-check
 ordinal: 32000

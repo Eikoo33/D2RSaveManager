@@ -3,6 +3,7 @@ import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import {
   api,
   type CarryConflict,
+  type CharacterDetail as CharacterSheet,
   type CharacterExperience,
   type CharacterInfo,
   type CharacterStats,
@@ -96,7 +97,10 @@ const experience = ref<CharacterExperience | null>(null)
 const quests = ref<QuestAct[]>([])
 /** skill trees and skills of the items: the Skills tab */
 const skills = ref<SkillTrees>({ trees: [], itemSkills: [], bonuses: [[], []] })
+/** a character is read for the first time: a new read of the one shown keeps the sheet drawn until its answer */
 const loading = ref(false)
+/** id of the character that the sheet holds, '' when it holds none */
+let shownId = ''
 /** character whose name matches the mule pattern */
 const mule = computed(() => isMule(props.character.name))
 /** there is a weapon set to choose: the second one holds an item, quiver included; a mule shows no equipment */
@@ -118,6 +122,8 @@ const body = ref<HTMLElement | null>(null)
  * the chosen item, shared by every tab
  */
 const { cards, selected, closeDocked, tabChanged, hold: holdCards, reread, bind: bindCard } = useSheetCards(body, bar)
+/** chosen item of the Items tab: none while another character is read, the cards being then those of the former one */
+const docked = computed(() => (loading.value ? null : selected.value))
 /** free spots hovered in the free space strip, shown in green in the layout of the Overview */
 const highlight = ref<Spot[]>([])
 /** text of the filter, shared by the Overview, which dims its tiles, and by the Items tab */
@@ -133,28 +139,64 @@ if (!readOnly) {
 const read = (folder: string, name: string) =>
   readOnly ? api.backupCharacter(props.backupDay!, folder, name) : api.character(folder, name)
 
+/** what the tabs show of a character; no statistics as long as it has not been read */
+type SheetContent = Omit<CharacterSheet, 'character' | 'stats'> & { stats: CharacterStats | null }
+/** what the sheet shows when its character has not been read */
+const NOTHING_READ: SheetContent = {
+  items: [],
+  hiddenCells: [],
+  hiddenItems: [],
+  inventoryCarryConflicts: [],
+  stats: null,
+  mercenaryStats: null,
+  mercenary: null,
+  experience: null,
+  quests: [],
+  skills: { trees: [], itemSkills: [], bonuses: [[], []] },
+}
+
+function fill(sheet: SheetContent) {
+  items.value = sheet.items
+  hiddenCells.value = sheet.hiddenCells
+  hiddenItems.value = sheet.hiddenItems
+  carryConflicts.value = sheet.inventoryCarryConflicts
+  stats.value = sheet.stats
+  mercenaryStats.value = sheet.mercenaryStats
+  mercenary.value = sheet.mercenary
+  experience.value = sheet.experience
+  quests.value = sheet.quests
+  skills.value = sheet.skills
+}
+
+/** number of the last reading: the answer and the failure of an older one do not change the sheet */
+let lastReading = 0
+
 async function load() {
-  holdCards()
-  loading.value = true
+  const reading = ++lastReading
+  const { id, folder, name } = props.character
+  if (id !== shownId) {
+    // nothing of the former character stays under the name of this one
+    holdCards()
+    shownId = ''
+    fill(NOTHING_READ)
+    loading.value = true
+  }
   try {
-    const res = await read(props.character.folder, props.character.name)
-    items.value = res.items
-    hiddenCells.value = res.hiddenCells
-    hiddenItems.value = res.hiddenItems
-    carryConflicts.value = res.inventoryCarryConflicts
-    stats.value = res.stats
-    mercenaryStats.value = res.mercenaryStats
-    mercenary.value = res.mercenary
-    experience.value = res.experience
-    quests.value = res.quests
-    skills.value = res.skills
+    const res = await read(folder, name)
     const all = [...res.items, ...res.hiddenItems]
+    // even a late answer tells that a picked item has disappeared
+    if (!readOnly) prunePicks(id, all)
+    if (reading !== lastReading) return
+    shownId = id
+    fill(res)
     reread(all)
-    if (!readOnly) prunePicks(props.character.id, all)
   } catch (e) {
+    if (reading !== lastReading) return
     toastError(e)
+    // the cards held are those of the former character
+    if (!shownId) reread([])
   } finally {
-    loading.value = false
+    if (reading === lastReading) loading.value = false
   }
 }
 
@@ -251,12 +293,13 @@ const chosenAura = computed(() => mercenary.value?.auras.find((a) => a.skill ===
 /** tabs that draw the items: their cards float */
 const FLOATING_TABS: Tab[] = ['overview', 'character', 'mercenary']
 const floats = computed(() => FLOATING_TABS.includes(shownTab.value))
-/** side window: skills, quests, auras if the mercenary has some */
+/** side window: skills, quests, auras if the mercenary has some; none as long as no character is read */
 const hasSide = computed(
   () =>
-    shownTab.value === 'skills' ||
-    shownTab.value === 'quests' ||
-    (shownTab.value === 'mercenary' && !!mercenary.value?.auras.length),
+    !!stats.value &&
+    (shownTab.value === 'skills' ||
+      shownTab.value === 'quests' ||
+      (shownTab.value === 'mercenary' && !!mercenary.value?.auras.length)),
 )
 
 // folded groups, choice remembered separately for the mules: by default the belt, and also the equipment for a mule
@@ -456,8 +499,8 @@ async function restore() {
           :items="items"
           :loading="loading"
           :is-collapsed="isCollapsed"
-          :selected="selected"
-          :wearer="selected ? wearerOf(selected) : undefined"
+          :selected="docked"
+          :wearer="docked ? wearerOf(docked) : undefined"
           :read-only="readOnly"
           @select="selected = $event"
           @close="closeDocked"
@@ -526,8 +569,8 @@ async function restore() {
           @pick="selectItem"
         />
       </div>
-      <!-- not while the sheet is read: the layout beside which they float is not there. Another tab draws them again:
-           each one finds its place beside the layout of that tab -->
+      <!-- not while another character is read: the layout beside which they float is not there. Another tab draws them
+           again: each one finds its place beside the layout of that tab -->
       <div v-if="floats && !loading" :key="shownTab" class="item-cards">
         <ItemCardColumn
           v-for="card in cards"
