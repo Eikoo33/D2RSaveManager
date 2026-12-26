@@ -142,10 +142,11 @@ const messages = {
   'data.holds.collections': 'the collections, with the dated collections and the trophies',
   'data.holds.favourites': 'the favourite lists',
   'data.holds.histories': 'the histories of the scans and backups',
+  'data.holds.overlayLog': 'the log of the overlay',
   'data.leavesOut': 'The export does not hold',
   'data.leavesOut.buffer': 'the move buffer',
   'data.leavesOut.setAside': 'the versions set aside',
-  'data.leavesOut.logs': 'the logs',
+  'data.leavesOut.applicationLog': 'the log of the application',
   'data.leavesOut.saves': 'the saves',
   'data.exportHint': 'One zip file, downloaded by the browser.',
   'data.importText':
@@ -217,6 +218,8 @@ const messages = {
   'settings.logLevelHint':
     'Events at this level and more serious ones are written (Error > Warning > Information > Debug); ' +
     'applied without a restart.',
+  'log.source.application': 'Application',
+  'log.source.overlay': 'Overlay',
   'log.level.error': 'Error',
   'log.level.warn': 'Warning',
   'log.level.info': 'Information',
@@ -244,6 +247,7 @@ const messages = {
   'log.message': 'Message',
   'log.details': 'Details ({n})',
   'log.empty': 'No lines',
+  'log.overlayEmpty': 'The overlay has not written any event yet.',
   'log.loadError': 'Could not read the log: {error}',
 
   // Backups and Scans tabs
