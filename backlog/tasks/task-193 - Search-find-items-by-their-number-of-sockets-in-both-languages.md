@@ -4,7 +4,7 @@ title: 'Search: find items by their number of sockets, in both languages'
 status: In Progress
 assignee: []
 created_date: '2026-12-26T12:31:48Z'
-updated_date: '2026-12-26T13:57:43Z'
+updated_date: '2026-12-26T15:19:38Z'
 labels:
   - backend
   - game-data
@@ -74,4 +74,6 @@ Decisions:
 | 2026-12-26 | Changed: the task is developed on its own branch `feature/search-sockets`, created from `main`, for release 1.9 (replaces the branch `feature/overlay`) | user |
 
 | 2026-12-26 | Increment 1 merged into feature/search-sockets (merge 5d1c66e9; work 83833c5e, documents 2caf937b, wording 5e867ed6 and 1d5e8bef). Rust runner: GATES OK, 3409 passed, 2 ignored. Front runner: 4103 tests, 162 files, 100 % lines and branches, gate without gap, build green (run at 83833c5e; only documents changed after). Left before the merge into main: PDF of the user guide, the user's word that the feature is finished. | orchestrator |
+
+| 2026-12-26 | PDF of the user guide regenerated on feature/search-sockets (6959fe07; 64 pages; title page 1.9.0-beta from package.json). No screenshot to retake. Left: the user's word to merge into main. | orchestrator |
 <!-- SECTION:NOTES:END -->
