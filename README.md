@@ -1,4 +1,4 @@
-# D2R Save Manager — v1.8
+# D2R Save Manager — v1.8.1
 
 Local save manager for **Diablo II: Resurrected**, on Windows.
 
@@ -134,6 +134,25 @@ Never run the development application on your real saves: use a copy of them.
 
 The last three versions. The full history is in [version-history.md](doc/versions/version-history.md).
 
+### 1.8.1
+
+**Bug fixes**
+
+- **The tabs no longer blink while you play.** At each scan, what a tab shows stays on screen until the new data arrive.
+  - This holds for the results of the Items tab, the sheet of a character, the copies of an item and the mules with room.
+  - The scroll position, the open groups and the chosen item stay. The card of an item stays as long as the item is still shown.
+- **A slow or failed reading no longer shows wrong data.**
+  - The pieces of a set no longer stay under an item of another set.
+  - The sheet of a character no longer shows the data of the character opened before it.
+  - A search for room no longer says that no mule has room while it is still reading.
+  - **Show more**, clicked just after you type, searches the new text.
+- **Items tab: a new search that fails says so.** The former results disappear. An error message shows, with a **Retry** button. The owner you chose stays in its list.
+- **Backups: no folder for an empty game mode.** A game mode with nothing to back up no longer gets a dated folder, even when it has an empty collection.
+- **Backups: a damaged save is reported.** Before, the backup skipped in silence a character save it could not read. Now it ends with an error.
+  - The history of the backups names each file and gives the reason. The result of the backup shows the first one.
+  - The other characters are still copied.
+  - A save in a format unknown to the application also gives this error. This can happen after a patch of the game. In that case, update the application.
+
 ### 1.8
 
 **New features**
@@ -236,32 +255,6 @@ The last three versions. The full history is in [version-history.md](doc/version
 - On the wall of the collection, a name wider than its tile is written smaller and stays inside the tile.
 - The dotted outline of the free spots of a mule is thicker and easier to see.
 - When git stops answering during a backup, it is stopped with every program it started, one whose parent already ended included.
-
-### 1.6
-
-**New features**
-
-- **Game modes.** The application now shows one game mode at a time: Reign of the Warlock or Expansion, softcore or hardcore. Choose it in the header.
-  - Characters, shared stashes, searches, the move buffer and the favourite lists are those of the mode shown.
-  - An item cannot go from one mode to another, nor to or from a dead hardcore character: the application refuses it, as the game does.
-  - Each backup goes to one folder per game mode, and the Restore sub-tab lists the backups of the mode shown.
-  - Classic characters are not supported: they are ignored.
-- **Backups kept.** A new setting of the Backups tab gives the number of dated backups kept per game mode, 10 by default. After each backup, the older ones are deleted; 0 keeps them all.
-- **Delete a backup.** Each backup of the Restore sub-tab has a 🗑 button: after a confirmation, the backup goes to the Windows Recycle Bin.
-- **Open the backup folders.** The Restore sub-tab opens Windows Explorer in the backup folder, and in the folder of each backup (📂).
-- **Logs.** The Settings window has a new **Log** tab with the last lines of the log, filtered by level and by category, and a button that opens the logs folder (also in the menu of the notification-area icon).
-  - A new setting chooses the level written, applied at once.
-  - The log now records the item moves, the backups, the git commands and the refusals, in shorter lines; the folder of your Windows account is written `%USERPROFILE%`.
-- **Data folder chosen at the installation.** The installer has a new page for the data folder (settings, histories, logs, favourite lists). When you choose another folder during an update, it offers to move your data there. The uninstaller keeps your data unless you ask to delete them.
-- **Sheets.** The item list of a sheet always keeps a readable height, and the card column is narrower when a shared stash sheet is open.
-
-**Bug fixes**
-
-- A character moved from one folder to another no longer stays twice in the backup of the day.
-- The list of the backups of the Restore sub-tab opens much faster.
-- In the item list of a shared stash sheet, the up and down arrows move the selection again.
-- Settings saved from two windows no longer overwrite each other: the second window is told that the settings changed and shows the new ones.
-- A page size kept by the browser that the interface no longer offers is ignored instead of emptying a history.
 
 ## Sources and licences
 

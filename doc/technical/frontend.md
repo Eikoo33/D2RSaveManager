@@ -70,6 +70,32 @@ Behaviour of the web application (`frontend/src/`): its components, its global s
 - One `<component :is>` draws the card or the row. Both get the same `character` and `selected`, the same events and the same default slot. Only the row gets `open`.
 - `.layout` has the height of the tab. Each window scrolls inside its frame.
 
+### Reading of the lists
+
+`load` of `CharactersView` reads the folders, the characters and the shared stashes together. It runs when the tab opens for the first time, then at each change of `store.revision`. The tab is in the `KeepAlive`, so opening it again reads nothing. The readings are numbered, because two of them can cross:
+
+| Case | What happens |
+|---|---|
+| a reading succeeds | its lists show, unless a later reading has already given its own (`shownReading`) |
+| a reading fails after a later one has succeeded | nothing |
+| a reading fails, and no later one has succeeded | an error toast. The lists shown stay |
+
+`loading` is true while a reading runs and no list has been read yet. "Loading…" then shows. If every reading has failed, "Loading…" shows again at the next one.
+
+With a room search, "Loading…" also shows while the first counts are read (`spaceLoading`).
+
+In the other cases, an empty list shows one of these texts:
+
+| View | Text |
+|---|---|
+| the Shared stash location | `noSaveInMode`, or `stash.none` |
+| the list of characters, with a room search, when no mule has room | `chars.spaceNone` |
+| the list of characters, with a room search, when the filter by name hides the mules that have room | `chars.noMatch` |
+| the list of characters, filtered by name or by class, or limited to the played characters or to the mules | `chars.noMatch` |
+| the list of characters, without any of these | `noSaveInMode`, or `chars.empty` |
+
+The text stays while the lists are read again. In an archive folder, without a filter by name or by class, `chars.dropHint` follows the text.
+
 ### Escape and the character sheet
 
 ([`EF-PERS-05`](../functional/functional-specification.md#ef-pers-05))
@@ -270,7 +296,14 @@ The "Free space" list (`SizeSelect`, value `spaceSize`) keeps only the mules tha
 - A toast does not listen to Escape. With the focus in a toast, Escape closes the list.
 - When the list has the focus, `SizeSelect` closes it on Escape and prevents the default action of the key. The character sheet stays open, whether `SizeSelect` or `useDropdown` closes the list ([Escape and the character sheet](#escape-and-the-character-sheet)).
 - For each mule of the current folder, `CharactersView` reads its sheet (`api.character`) and computes `freeSpace()` (`freeSpace.ts`: the free spots of the grids, for the sizes of `ITEM_SIZES`).
-- The counts are kept per character until `store.revision` changes.
+- The counts are kept per character (`spaceCounts`). When `store.revision` changes, the sheets are read again. The former counts stay shown until the answer.
+- "Loading…" shows while the first counts of the mules shown are read (`spaceLoading`). It stops as soon as the list has a mule to show. The filter by name can hide a mule with room. "Loading…" then stays until the end of the reading, because this reading can still give another mule. A mule that a scan has just found leaves the list as it is. Once counted, the mule joins the list if it has room for the chosen size.
+- Two readings can cross. This happens when the folder, the class filter or the size changes, or after a scan.
+- The readings are numbered. `countedBy` keeps the number of the reading that gave the count of each mule. An older reading never replaces this count.
+- When an older reading gives a mule with room, this mule shows at once, without "Loading…".
+- `firstReadings` holds readings that still run. Each one started when none of its mules had a count. "Loading…" lasts while one of them reads a mule shown.
+- A reading that succeeds removes itself and the older ones from `firstReadings`. A reading that fails only removes itself. So "No mule has room…" does not show while an older reading can still give the first counts.
+- A reading that fails shows an error toast. The former counts stay. If there is no count and no other reading runs, "No mule has room…" shows.
 - The list keeps only the mules where the size fits, sorted by decreasing number of spots. The chosen sort is disabled.
 - Each mule kept gets a `.badge.space` badge, in the default slot of its card or of its row. The badge starts with the shape of the size. The i18n keys are `chars.space*`:
 
@@ -465,10 +498,11 @@ In `main.results`, the list and the card of the chosen item stand side by side i
 | Prop or event | Type | What it is |
 |---|---|---|
 | `filters` | `ItemFilterValues` | the values of the filters |
-| `facets` | the `qualities`, `categories`, `codes` and `owners` of the last results, or null | the values found, null before the first results |
+| `facets` | the `qualities`, `categories`, `codes` and `owners` of the last results, or null | the values found, null before the first results and after a new search that failed |
+| `ownerName` | `string`, optional | the name of the chosen owner, which `ItemsView` keeps in `labels` |
 | event `change` | `Partial<ItemFilterValues>` | the filter that changes, alone, with its new value |
 
-Before the first results, the blocks Quality and Type are absent.
+While `facets` is null, the blocks Quality and Type are absent. The list of the owners only offers "All" and the chosen owner. The numbers of the other values would be those of another search. The active filters stay above the results, each with its ✕.
 
 ### Search and filters
 
@@ -494,13 +528,13 @@ Before the first results, the blocks Quality and Type are absent.
 | at 0 | `zero` | no (`disabled`) |
 | chosen | `on` | yes, even at 0, so that a click removes it |
 
-The list of the owners only offers the owners of the results.
+The list of the owners offers the owners of the results. The chosen owner stays in the list even when the results do not hold it (`missingOwner`). It then has no number.
 
 **"In the buffer only"** / « Dans le tampon uniquement » (`items.bufferedOnly`), under "Ethereal only":
 
 - it is sent as `buffered=true`, only when checked, like `ethereal`;
 - the server keeps only the items of the move buffer. The text and the other filters, the sort, the paging and the counts apply as usual;
-- while it is checked, a change of the buffer runs the search again. A change is an item put in or taken out (the `itemId`s of `moveBuffer.entries`);
+- while it is checked, a change of the buffer reads the results again, in place ([Results read again](#results-read-again)). A change is an item put in or taken out (the `itemId`s of `moveBuffer.entries`);
 - when it is not checked, a change of the buffer does nothing more.
 
 ### Results bar and foot
@@ -509,10 +543,10 @@ Above the list:
 
 | Element | Content |
 |---|---|
-| `.toolbar` | the count, "searching…" while a search runs, the sort |
+| `.toolbar` | the count, "searching…" while a new search or "Show more" waits for its answer, the sort |
 | `.filter-strip` | the active filters, then the help line `items.listHelp` |
 
-- The count joins two texts. `items.count` gives the items, the `total` of the answer. `items.rows` gives the rows, its `entryTotal`. A group is one row, open or not. Before the first answer, it shows "…".
+- The count joins two texts. `items.count` gives the items, the `total` of the answer. `items.rows` gives the rows, its `entryTotal`. A group is one row, open or not. Before the first answer, and after a new search that failed, it shows "… items".
 - `activeFilters` lists the filters that have a value, in the order of the search window. Each one is a `li` of a `.chip-list`. It holds the name of the filter when its value needs it, then the value, then a ✕ (`button.ghost.remove`, `items.removeFilter`).
 - The label of a chosen value comes from the results already read (`labels`). The last results may stop offering this value.
 - "Reset filters" (`items.reset`) follows them. Without any filter, `items.noFilter` stands there.
@@ -520,8 +554,32 @@ Above the list:
 
 Under the list, `.results-foot` stays visible:
 
-- `items.rowsShown` with the rows shown and `entryTotal`, once the first answer is there;
+- `items.rowsShown` with the rows shown and `entryTotal`, once the first answer is there. After a new search that failed, the foot is empty;
 - "Show more" (`items.more`) while rows remain. It loads the next page of 150 rows and adds it to the list.
+
+### Results read again
+
+`readFrom(first)` of `ItemsView` reads the pages from `first` to the last one asked for (`askedPage`). It calls `api.items` once per page. Three functions call `readFrom`:
+
+| Function | When | Pages read | "searching…" | Open groups |
+|---|---|---|---|---|
+| `search` | the user changes the text, a filter or the sort, or clicks "Retry" | the first one | shown | closed |
+| `showMore` | "Show more" | the next one, added to the list | shown | kept |
+| `showMore`, rows `outdated` | "Show more", when `readAgain` has not succeeded yet | every page shown and the next one, in place of the list | shown | kept |
+| `showMore`, text just typed | "Show more", during the 220 ms after a keystroke (`timer`) | the first one, through `search`, which cancels the wait | shown | closed |
+| `readAgain` | `store.revision` changes, or the buffer changes under "In the buffer only" | every page shown | not shown | kept |
+| `readAgain`, last search failed | the same, after a new search that failed | the first one | not shown | closed |
+
+- With `readAgain`, the rows stay until the answer. Vue then updates them in place, by their keys. So the list keeps its scroll position.
+- `readAgain` can start before the answer of a search or of "Show more". It then replaces that read, and reads the pages asked for. "searching…" stays until the answer of `readAgain`. If the replaced read was a new search (`newSearch`), the groups still close.
+- The user can click "Show more" before the answer of `readAgain`. The rows shown are then `outdated`. So `showMore` reads every page again, with the next one.
+- After a failure, the page asked for is forgotten. `askedPage` goes back to the last page shown, or to the first page when a new search failed. So the next `readAgain` adds no page.
+- After a new search that failed, `dropResults` empties the results, the rows and the chosen item. It keeps the message in `failure`. The list then shows this message in `.error-text`, with `role="alert"`, and the button "Retry" (`items.retry`). No toast shows.
+- "Retry" gives the focus to the list and calls `search`. The message is hidden while `search` waits for its answer. The message and "Retry" stay while `readAgain` waits for its answer. The next read that succeeds removes them.
+- `readAgain` can fail after a new search that failed. `dropResults` then shows the new message, without a toast.
+- `readAgain` and "Show more" can also fail while the rows of the search are shown. `toastError` then shows the error, and the rows stay.
+- Only the answer of the last read started counts (`requestId`).
+- `foundAgain` looks for the chosen item in the new results. It first uses [`rereadItem`](#item-found-again-after-a-read-rereaditemts). It then looks for the item's own identifier at another owner. The card shows the item as it is now. The card closes when the item is not found.
 
 ### Results
 
@@ -616,10 +674,12 @@ An item is never both, so at most one of the two shows. `tCount` chooses the tex
 
 The composable returns the answer (`info`) and the loading flag (`loading`), given to `CopiesPanel`. It:
 
-1. empties the answer, then asks nothing while the key is null;
-2. loads again when the key changes and at each `store.revision` (a scan or a write);
-3. shows the loading text until the answer, then drops an answer that arrives after the key changed;
-4. reports a failure with `toastError` (an error toast) and stays empty.
+1. empties the answer when the key changes. It asks nothing while the key is null;
+2. loads again when the key changes and at each `store.revision` (a scan or a write). At a new revision, the former answer stays shown until the new one;
+3. shows the loading text while there is no answer yet;
+4. reports a failure with `toastError` (an error toast). The former answer of the same key stays shown. Without a former answer, the block is empty.
+
+Only the last request started counts. The composable drops the answer or the failure of an older one, even when both have the same key.
 
 The block itself is `CopiesPanel`, a presentational component. It is a `section.copies-panel.card-block`. It shows, in this order:
 
@@ -640,7 +700,15 @@ The block itself is `CopiesPanel`, a presentational component. It is a `section.
 - The global class `card-band` of `style.css` gives the band the display font.
 - `UniquePanel` and `RunewordPanel` use `CopiesPanel`.
 
-`SetPanel` is built the same way: a `section.card-block`, a title band, then one `CopyList` per piece of the set that has an owner.
+`SetPanel` is built the same way: a `section.card-block`, a title band, then one `CopyList` per piece of the set that has an owner. It loads its set itself (`api.set(setKey)`) and does not use `useCopiesLoading`:
+
+- It keeps one answer per set (`cache`). A scan empties this cache. A set already read is not asked again before the next scan.
+- Only the last request of each set since the last scan counts (`requests`). The panel drops the answer and the failure of an older request. It neither shows nor keeps this answer.
+- An answer can come once another set is shown. If it answers the last request of its set, the panel keeps it for later.
+- When the item changes to another set, the panel forgets the pieces of the former one at once (`lastKey`).
+- "Loading…" shows while the panel has nothing to show and waits for the set of the item. The answer for another set does not end it.
+- At a new revision, the pieces shown stay until the new answer.
+- A failure shows an error toast. If the panel already shows the pieces of this set, they stay. Otherwise, the panel is empty.
 
 ### Keyboard
 
@@ -661,6 +729,7 @@ The block itself is `CopiesPanel`, a presentational component. It is a `section.
 | a click on a banner (`toggleGroup`) | the key goes in or out | the key goes out |
 | a click on a row | no change | no change |
 | a new search | emptied | emptied |
+| the results read again after a scan, or after a change of the buffer under "In the buffer only" | no change | no change |
 
 A group that closes can take away the row that had the focus. The arrows would then no longer reach `.layout`. So `keepArrows` runs after each arrow. It gives the focus to the list when nothing has it any more.
 
@@ -2051,8 +2120,9 @@ A scan is a `li.history-row`. It holds a `details`. The `summary.row` of this `d
 `useCopiesLoading` is used by `UniquePanel` and `RunewordPanel` ([Copies of a unique or a runeword](#copies-of-a-unique-or-a-runeword)). It:
 
 - calls `fetch(key())` when the key is not null, again on a new key and at each `store.revision`;
-- drops a late answer;
-- sends a failure to `toastError`.
+- empties the answer on a new key only;
+- drops the answer and the failure of an older request;
+- sends the failure of the last request to `toastError`.
 
 `useListKeys` is used by `SheetItems` and `ItemsView`. Its handler:
 
@@ -3358,7 +3428,8 @@ The values of `MoveView` and `FavouritesView` are in [Cards of the hovered items
 | `open(item)` | opens the card of an item (diagram below) |
 | `closeUnpinned()` | closes the cards without a pin |
 | `close(card)` | closes this card, pinned or not. `useSheetCards` calls it for the ✕ of the docked card of the Items tab |
-| `hold()`, `refresh(find)` | to call before and after a new read of the items |
+| `hold()` | to call before a read that takes the cards away |
+| `refresh(find)` | to call after a new read of the items |
 | `follow()` | to call when the page has moved what opens the cards. `CollectionWall`, `MoveView` and `FavouritesView` call it, see below |
 | `bind(card)` | the props, the style and the listeners of the component that draws a card |
 
@@ -3371,7 +3442,7 @@ The values of `MoveView` and `FavouritesView` are in [Cards of the hovered items
 | `place` | the place of the card, as its style |
 | `offset` | its move by its band |
 | `height` | the height for which its place was chosen |
-| `held` | the card was drawn when its page was read again |
+| `held` | the card was drawn when a read took it away |
 | `anchorTop` | the top of its anchor for the place chosen |
 
 **A card opens:**
@@ -3455,11 +3526,20 @@ A card keeps its place in two cases:
 
 **After a new read of the owner**, in `CharacterDetail` (a scan, for example):
 
-1. `load` of `CharacterDetail` calls `hold()`. The cards leave the page while the sheet is read.
-2. After the read, it calls `reread(all)` of `useSheetCards`, with the items and the hidden items of the sheet. `reread` calls `refresh((r) => rereadItem(r, all))`.
+1. The sheet and its cards stay drawn while the same character is read again.
+2. After the read, `load` calls `reread(all)` of `useSheetCards`, with the items and the hidden items of the sheet. `reread` calls `refresh((r) => rereadItem(r, all))`.
 3. A card whose item is found shows the item as it is now. Its place, its move, its pin, its fold and its rank stay.
-4. A card whose item is not found closes. All the cards close when another character is read.
-5. The card that had the focus gets it back, unless another element took it meanwhile.
+4. A card whose item is not found closes.
+
+**When another character is read**, `load` first calls `hold()`. The cards leave the page while its sheet is read:
+
+| What happens next | The cards |
+|---|---|
+| the reading succeeds | they all close |
+| the reading fails | they all close, since the sheet no longer shows their character |
+| the user chooses the former character again before the answer | they come back at their places after the new read of this character |
+
+When the cards come back, the card that had the focus gets it back, unless another element took it meanwhile.
 
 `StashDetail` calls `reread`, without `hold`. Its grids and its cards stay drawn during the read.
 

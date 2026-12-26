@@ -16,6 +16,7 @@ import FavouriteMark from './FavouriteMark.vue'
 import { copyDifferences } from '../copyDifferences'
 import { followBuffer, moveBuffer } from '../moveBuffer'
 import { useListKeys } from '../listKeys'
+import { rereadItem } from '../rereadItem'
 import { noSaveInMode } from '../gameMode'
 
 const PAGE_SIZE = 150
@@ -28,8 +29,17 @@ const entries = ref<ItemGroup[]>([])
 const expanded = ref(new Set<string>())
 /** open groups that an arrow opened (group key): an arrow that leaves one closes it; a click opens for good */
 const openedByArrow = new Set<string>()
-const page = ref(0)
+/** last page shown, and last one asked for: ahead of it while “Show more” waits for its answer */
+let lastPage = 0
+let askedPage = 0
+/** the results awaited are those of another search than the one shown */
+let newSearch = true
+/** the saves or the buffer have changed since the rows shown were read */
+let outdated = false
+/** a search or a page asked by the user is awaited; a new read after a scan does not tell it */
 const loading = ref(false)
+/** why the last new search failed: shown in place of the results, with a button that searches again */
+const failure = ref('')
 const selected = ref<ItemRecord | null>(null)
 const listEl = ref<HTMLElement | null>(null)
 /** label of each filter value met in the results (`quality:unique`): the results may stop offering a chosen one */
@@ -37,33 +47,97 @@ const labels = reactive(new Map<string, string>())
 /** group whose banner was clicked last (group key): without a chosen item, the arrows go on from it */
 let toggled: string | null = null
 let requestId = 0
+/** the text typed waits to be searched: the rows shown are those of the former text */
 let timer: number | undefined
 
-async function search(reset = true) {
-  const id = ++requestId
+/** the first page of a new search, with the text typed so far */
+function search() {
+  clearTimeout(timer)
+  timer = undefined
+  askedPage = 0
+  newSearch = true
   loading.value = true
+  return readFrom(0)
+}
+
+/**
+ * the page after the last one shown, added to the list; the pages shown are read again with it if they are outdated.
+ * While the text typed waits to be searched, the rows shown are those of the former one: it searches instead
+ */
+function showMore() {
+  if (timer) return search()
+  askedPage = lastPage + 1
+  loading.value = true
+  return readFrom(outdated ? 0 : askedPage)
+}
+
+/** the same search, after a change of the saves or of the buffer: the results shown stay until the answer */
+function readAgain() {
+  outdated = true
+  return readFrom(0)
+}
+
+/** reads the pages from `first` to the last one asked for: from the first one, they replace the list */
+async function readFrom(first: number) {
+  const id = ++requestId
   try {
-    const p = reset ? 0 : page.value + 1
-    const res = await api.items({ ...query, page: p, size: PAGE_SIZE })
+    const pages = Array.from({ length: askedPage - first + 1 }, (_, i) => first + i)
+    const read = await Promise.all(pages.map((page) => api.items({ ...query, page, size: PAGE_SIZE })))
     if (id !== requestId) return
-    result.value = res
-    rememberLabels(res)
-    page.value = p
-    entries.value = reset ? res.entries : [...entries.value, ...res.entries]
-    if (reset) {
-      if (resumeFrom()) void nextTick(keepFocus)
-      expanded.value = new Set()
-      openedByArrow.clear()
-      if (selected.value && !res.entries.some((g) => g.items.some((r) => r.id === selected.value!.id))) {
-        selected.value = null
-        toggled = null
-      }
-    }
+    result.value = read[0]
+    rememberLabels(read[0])
+    lastPage = askedPage
+    const groups = read.flatMap((res) => res.entries)
+    if (first) entries.value = [...entries.value, ...groups]
+    else replaceEntries(groups)
   } catch (e) {
-    if (id === requestId) toastError(e)
+    if (id !== requestId) return
+    // the page asked for is not shown: the next new read leaves it out
+    askedPage = newSearch ? 0 : lastPage
+    if (newSearch) dropResults((e as Error).message)
+    else toastError(e)
   } finally {
     if (id === requestId) loading.value = false
   }
+}
+
+/** a new search has failed: nothing of the former one stays under its filters */
+function dropResults(message: string) {
+  // the row that has the focus leaves with the others
+  if (listEl.value!.contains(document.activeElement)) listEl.value!.focus()
+  failure.value = message
+  result.value = null
+  entries.value = []
+  selected.value = null
+  toggled = null
+}
+
+/** the button leaves with the message, so the list takes the focus for the arrows */
+function retry() {
+  listEl.value!.focus()
+  void search()
+}
+
+/** replaces the rows: a new search closes the groups; the chosen item stays when it is still found */
+function replaceEntries(groups: ItemGroup[]) {
+  entries.value = groups
+  failure.value = ''
+  outdated = false
+  if (resumeFrom()) void nextTick(keepFocus)
+  if (newSearch) {
+    newSearch = false
+    expanded.value = new Set()
+    openedByArrow.clear()
+  }
+  if (!selected.value) return
+  selected.value = foundAgain(selected.value)
+  if (!selected.value) toggled = null
+}
+
+/** the item in the new results, null when they do not hold it; its own identifier follows it to another owner */
+function foundAgain(item: ItemRecord): ItemRecord | null {
+  const found = rereadItem(item, navigable.value)
+  return found ?? navigable.value.find((r) => r.id === item.id && !r.id.includes('#')) ?? null
 }
 
 function rememberLabels({ qualities, categories, codes = [], owners }: ItemPage) {
@@ -86,12 +160,12 @@ watch(
   },
   () => search(),
 )
-watch(() => store.revision, () => search())
+watch(() => store.revision, readAgain)
 // "In the buffer only": an item that enters or leaves the buffer changes the results
 watch(
   () => moveBuffer.entries.map((e) => e.itemId).join('|'),
   () => {
-    if (query.buffered) search()
+    if (query.buffered) void readAgain()
   },
 )
 
@@ -255,7 +329,7 @@ followFavourites()
 
 <template>
   <div class="layout" @keydown="onKey">
-    <ItemFilters :filters="query" :facets="result" @change="change" />
+    <ItemFilters :filters="query" :facets="result" :owner-name="labels.get(`owner:${query.owner}`)" @change="change" />
 
     <main class="results window">
       <h2 class="window-title">{{ t('tab.items') }}</h2>
@@ -302,7 +376,11 @@ followFavourites()
       </div>
       <div class="card-beside">
         <div ref="listEl" class="list scroll" tabindex="-1">
-          <div v-if="!loading && entries.length === 0" class="empty">{{ noSaveInMode ?? t('items.none') }}</div>
+          <div v-if="!loading && failure" class="empty">
+            <p class="error-text" role="alert">{{ failure }}</p>
+            <button class="small" @click="retry">{{ t('items.retry') }}</button>
+          </div>
+          <div v-else-if="!loading && entries.length === 0" class="empty">{{ noSaveInMode ?? t('items.none') }}</div>
           <template v-for="g in entries" :key="g.key">
             <!-- the whole line opens the group, its empty column of buttons included; the button serves the keyboard -->
             <div v-if="isGroup(g)" class="result item-line" @click="toggleGroup(g)">
@@ -363,7 +441,7 @@ followFavourites()
             {{ tCount('items.rowsShown', result.entryTotal, { shown: entries.length, total: result.entryTotal }) }}
           </span>
           {{ ' ' }}
-          <button v-if="entries.length < result.entryTotal" class="small" :disabled="loading" @click="search(false)">
+          <button v-if="entries.length < result.entryTotal" class="small" :disabled="loading" @click="showMore">
             {{ tCount('items.more', result.entryTotal - entries.length, { n: result.entryTotal - entries.length }) }}
           </button>
         </template>
@@ -416,6 +494,10 @@ followFavourites()
 .filter-strip .help {
   margin-left: auto;
   font-size: 12.5px;
+}
+/* the message of a search that failed, above its button */
+.empty .error-text {
+  margin: 0 0 12px;
 }
 /* the focus given to the list only serves the arrows: the selected row is the mark */
 .list:focus {

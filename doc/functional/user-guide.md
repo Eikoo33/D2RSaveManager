@@ -304,7 +304,7 @@ The full, numbered list of requirements is in the [functional specification](fun
 - **Restore from a backup:** browse a dated backup, open the sheet of one of its characters, read-only, and restore it. The current character of that name is not deleted but set aside in the data folder of the application.
 - **Backup folders at hand:** open the backup folder, or the folder of one dated backup, in the Windows Explorer; delete a dated backup you no longer need, which goes to the Windows Recycle Bin.
 - **History:** backups and scans each have their own history, viewable in the interface.
-- **Collections kept with the backups:** each backup also copies the collection of each game mode, its dated collection and its trophies. The backup of a collection can be put back from the Collection tab.
+- **Collections kept with the backups:** each backup also copies the collection, the dated collection and the trophies of a game mode, when there is something to keep. The backup of a collection can be put back from the Collection tab.
 - **Export and import of the data:** the settings, the collections, the dated collections, the trophies, the favourite lists and the histories go into one zip file, from ⚙ Settings. The file can be imported on this computer or on another one.
 
 **Languages**
@@ -409,7 +409,7 @@ Classic, the game without its expansions, is not supported: the application exis
 | moving items | never between two modes: such a move is refused, and the reason names both modes |
 | dead hardcore character | no item leaves it nor enters it |
 | buffer and favourite lists | each mode has its own; switching loses nothing |
-| backups | each mode has its own dated folder, `YYYYMMDD-ROTW`, `YYYYMMDD-ROTW-HC`, `YYYYMMDD-EXPANSION` or `YYYYMMDD-EXPANSION-HC`; every backup fills them all |
+| backups | each mode has its own dated folder, `YYYYMMDD-ROTW`, `YYYYMMDD-ROTW-HC`, `YYYYMMDD-EXPANSION` or `YYYYMMDD-EXPANSION-HC`; every backup fills the folder of each mode that has something to back up |
 | restores | only the backups of the mode shown are offered |
 | archiving | it covers every mode |
 | archive folder | its count is that of the mode shown; a folder that only holds saves of other modes cannot be deleted |
@@ -776,7 +776,7 @@ What you find during the pause never counts in the dated collection, even after 
 
 #### Restoring a backup of the collection
 
-Each [backup of the saves](#backing-up-the-saves-with-git) also keeps the collection of each game mode, its dated collection and its trophies. If a collection is lost or damaged, you can restore it from a backup.
+Each [backup of the saves](#backing-up-the-saves-with-git) also keeps the collection, the dated collection and the trophies of each game mode. An empty collection is not kept when its mode has no character. If a collection is lost or damaged, you can restore it from a backup.
 
 1. Open the **Collection** tab of the game mode.
 2. In the list **Collection shown**, choose **Global collection**. The button of the next step is disabled while another collection is shown.
@@ -813,7 +813,7 @@ It stays on screen until you close it with ✕.
 
 - **Nothing is lost:** the collection replaced is set aside in the `set-aside` folder of the data folder. So is a dated collection in progress that the restore replaces or ends. The message gives their paths.
 - **An unreadable backup of the collection** is listed as such and cannot be chosen.
-- **No backup listed:** no backup has been made since the collection was started, or no backup folder is set. Run a backup first.
+- **No backup listed:** no backup has been made since the collection was started, or no backup folder is set. Run a backup first. The collection may also be empty, in a game mode without a character. It is backed up once you find something or the mode has a character.
 - **Refused while a backup, a deletion of a backup, an import of the data or another restore is running:** wait for its end, then restore again.
 - **The setting Dated collections off:** the window and the message say nothing of the dated collections. The restore still brings them back. It still asks which one you keep when needed.
 - **After the restore:** the next scan adds what your saves hold and the backup did not have. A dated collection put back can be chosen in the list at once.
@@ -854,8 +854,13 @@ Each backup also copies the collections of each game mode into the dated folder 
 | `collection-trophies.json` | the trophies, when the mode has at least one |
 
 - **One backup of the collections per day:** when a collection has changed, a later backup of the same day replaces its file.
-- **A mode without a character:** when a mode has a collection but no save, its dated folder is still created. It then holds only the collection files, and the **Restore** window lists it with no character.
-- **An unreadable file is not copied:** the last readable copy of that day is kept, and the log says so.
+- **An empty collection** is a collection, dated or not, in which nothing has been found yet. It is not copied when its mode has no character.
+- **An unreadable collection file is not copied:** its last readable copy of that day is kept, and the log says so.
+- **A mode without a character:** its trophies are still copied, and so is a collection that is not empty. The **Restore** window then lists its backup with no character.
+- **A mode with nothing to back up** gets no dated folder. The log says so when the reason is an empty collection.
+- **A character that cannot be read** is not copied, and does not count as a character of the mode. This happens, for example, when another program locks its file, when the start of the file is damaged, or when the application does not know its save format. The backup then ends with an error (see [Troubleshooting](#troubleshooting)).
+- **A Classic character, or a character of an unknown version of the game,** is not copied either, and does not count. The backup skips it without a message.
+- **A backup of the collections made earlier in the day** stays, even when the collection is no longer copied.
 - **To restore a backup of the collection:** see [Restoring a backup of the collection](#restoring-a-backup-of-the-collection).
 
 ![The Backups tab](images/user-guide/backups.png)
@@ -880,7 +885,7 @@ The Backups tab shows four windows on one screen:
 The setting **Dated backups kept per game mode** of the **Settings** window limits the number of dated backups (10 by default). Click **Save** after changing it. The application asks for a confirmation when fewer backups will be kept.
 
 - **Counted per game mode:** each game mode keeps its own most recent dated backups, up to this number. With 10, you can have 10 backups of Reign of the Warlock, 10 of Reign of the Warlock hardcore, 10 of Expansion and 10 of Expansion hardcore.
-- **When:** after each backup that ends without error, automatic or started with **Back up now**, the older dated backups of each game mode are deleted.
+- **When:** after each backup, automatic or started with **Back up now**, the older dated backups of each game mode are deleted. A backup that ends with an error deletes nothing. There is one exception: when its only errors are character files that are damaged or in an unknown save format, the older backups are still deleted.
 - **Deleted for good:** these older backups do not go to the Windows Recycle Bin. Before lowering the number, copy elsewhere the backups you want to keep.
 - **0 keeps everything:** with 0, or the field left empty, no backup is ever deleted this way.
 - **Never the backup just made:** the backup that was just written is always kept.
@@ -1120,13 +1125,21 @@ The application writes what it does to a log file: the scans, the backups, each 
 - **"The trophies cannot be read."** The file `collection/<mode>-trophies.json` of the data folder is damaged. No trophy is added to it. A dated collection complete meanwhile stays as it is. Nothing is lost: it becomes a trophy at the first scan after the file can be read again.
 - **A dated collection cannot start.** The tab gives the reason. The most common ones: a save of the mode cannot be read (the message names it), no save of the mode is found, or a dated collection is already in progress. The table of [Dated collections](#dated-collections) lists every case.
 - **The dated collections have disappeared from the Collection tab.** The setting **Dated collections** is off in ⚙ Settings. Your dated collection and your trophies are kept. Tick the setting again to see them.
+- **A backup ends with an error that names a character file.** The backup could not read this file. For example, another program locks it, the start of the file is damaged, or the application does not know its save format. The error gives the file and the reason, for example "Lydia.d2s: Not a valid .d2s file". The **History** window of the Backups tab lists the errors, up to 50. The line under **Back up now** and the log give only the first one.
+  - The files of this character are not copied. The other characters are copied.
+  - The error comes back at each backup while the file cannot be read.
+  - The save format is unknown when the save is too old (before version 97), or when a patch of the game changed the format. A patch can affect all your characters at once. Update the application.
+  - When the only errors are damaged files or unknown formats, the older backups are still deleted, beyond the number kept. The last good copy of a character can then be deleted too. Copy it elsewhere before that.
+  - With any other error, for example a locked file, no older backup is deleted.
+  - Close the program that locks the file. If the file is damaged, restore the character from an earlier backup, or move the file out of the saves folder.
 - **Another problem, or a question.** ⓘ **About** in the header, then **Report a problem or ask a question**: it opens the issues of the GitHub repository, where you can describe it.
 
 ## Known limitations
 
 - `.d2s` saves of versions 97 to 105 (from D2R 1.0 to Reign of the Warlock) and `.d2i` shared stashes.
 - Classic characters (the game without its expansions) are not supported, by choice: the game gives them no shared stash, so no way to pass items between characters, which is what the application is for. Their saves are ignored: never listed, never backed up by the application.
-- A save that cannot be read and a shared stash file lying in an archive folder are not backed up either.
+- A save that cannot be read is not backed up either. The backup ends with an error.
+- A shared stash file lying in an archive folder is not backed up, without a message.
 - Backups made before the game modes (folders `YYYYMMDD` without a mode in their name) are not offered for a restore. Only the most recent ones are kept, like the other backups (see [How many backups are kept](#how-many-backups-are-kept)).
 - The statistics of a character and of its mercenary leave out passive skills and auras.
 - A rune made in the Horadric Cube is told from a rune picked up by comparing two scans: in case of doubt, a rune is found late rather than wrongly.

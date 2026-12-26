@@ -57,6 +57,21 @@ describe('copies of a unique', () => {
     expect(unique).not.toHaveBeenCalled()
   })
 
+  it('keeps the copies shown while the saves that changed are read again, then shows the new ones', async () => {
+    const reread = deferred<UniqueInfo>()
+    vi.spyOn(api, 'unique').mockResolvedValueOnce(TWO).mockReturnValueOnce(reread.promise)
+    const w = mount(UniquePanel, { props: { item: item(122), itemId: 'i2' } })
+    await flushPromises()
+    const row = w.get('.owners li').element
+    store.revision++
+    await flushPromises()
+    expect(w.findAll('.owners li').map((r) => r.text())).toEqual(['Azula · Inventory', 'MuleRing · StashMules'])
+    reread.resolve(info([owner('i1', 'Azula', { locationLabel: 'Cube' })]))
+    await flushPromises()
+    expect(w.findAll('.owners li').map((r) => r.text())).toEqual(['Azula · Cube'])
+    expect(w.get('.owners li').element).toBe(row)
+  })
+
   it('tells the loading, then lists the copies and their owners, the item shown marked', async () => {
     const pending = deferred<UniqueInfo>()
     const unique = vi.spyOn(api, 'unique').mockReturnValue(pending.promise)

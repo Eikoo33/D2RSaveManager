@@ -746,7 +746,7 @@ BackupRun       { id, startedAt, durationMs, triggerType, sourceDir, targetDirs,
 |---|---|
 | `startedAt` | same format as `ScanRun.startedAt` |
 | `triggerType` | `STARTUP`, `GAME_START`, `GAME`, `GAME_STOP`, `DAILY` or `MANUAL` |
-| `targetDirs` | the dated folders the backup filled, `<dir>/YYYYMMDD-<mode>`: one per game mode that had files. Empty when no mode had any |
+| `targetDirs` | the dated folders the backup filled, `<dir>/YYYYMMDD-<mode>`. There is one per game mode that had something to copy, in the order of the modes. See below |
 | `createdFolder` | this backup created at least one of these folders |
 | `copiedNames` | null if no file was copied. Otherwise the paths of the copied files, relative to the saves folder, one per line. Each path is added whole. Once the text reaches 3,900 UTF-16 units (the length JavaScript counts), a last line "…" is added, and the paths after it are dropped. The path that reaches the limit is kept, so the text can pass 3,900 units |
 | `error` | the blocking error, or the first failure on a file. It is the first item of `failures` |
@@ -755,16 +755,35 @@ BackupRun       { id, startedAt, durationMs, triggerType, sourceDir, targetDirs,
 | `gitCommit` | the short hash of the commit this backup created, or null |
 | `gitMessage` | the git error (output of the command), or "no remote branch" |
 
+The list `targetDirs` holds the dated folder of a mode in these cases:
+
+| The mode has | Its folder is in `targetDirs` |
+|---|---|
+| a character the backup can read, or a shared stash | yes, even when the copy of its files failed |
+| a collection, a dated collection or trophies to copy | yes, even when the file was already up to date or its copy failed |
+| nothing: no such character, no shared stash, no collection, no dated collection, no trophy | no |
+| no such character nor shared stash, and only an empty collection, dated or not | no |
+| no such character nor shared stash, and only collection files that cannot be read | no |
+| no such character nor shared stash, and only a mix of the two: an empty collection and collection files that cannot be read | no |
+
+- In a "no" case, the folder is not in the list even when it was written earlier in the day.
+- The list is empty when no mode is in a "yes" case.
+- It is also empty when the backup could not start its copy: the saves folder is missing, or the backup folder is inside it.
+- [Backups of a collection](../functional/business-rules.md#backups-of-a-collection) tells when a collection is copied.
+
 The list `failures`:
 
 | Case | Content |
 |---|---|
 | the saves folder is missing, or the backup folder is inside it | that one reason |
-| the backup ran | the reasons that stopped the backup into a dated folder, each one once. They are not counted in `failedFiles`. Then the failure of each file, in the order of the backup |
+| the backup ran | first the reasons that stopped the backup into a dated folder, each one once. Then the failure of each file, in the order of the backup |
 | more than 50 causes | the first 50, then a last item "…". `failedFiles` still counts every file |
 | a backup recorded before this list existed | its `error` alone, even when several files failed |
 
-Each cause is 1,000 characters at most.
+- `failedFiles` does not count the reasons that stopped the backup into a dated folder.
+- The failure of a file is written `<file>: <reason>` in English, `<file> : <reason>` in French. When its temporary file could not be deleted, the text also says so, with the reason.
+- A character save that cannot be read is the failure of a file. Its file does not open, its date cannot be read, or its content cannot be read.
+- Each cause is 1,000 characters at most.
 
 ```ts
 BackupCopy      { day: "20261216-ROTW", date: "2026-12-16", characterCount }

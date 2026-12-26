@@ -1298,8 +1298,8 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 | `recorded_backups` | `RecordedBackups`: the use case "back up, then record the history", under its own `recording` lock (below) |
 | `backup_history` | the history of the backups |
 | `mode_files` | `files_by_mode`: the files a backup copies, per game mode, listed through the `SaveStore` port; one character per name and per mode, the most recent (`KeptCharacter`) |
-| `older_copies` | `remove_older_copies`: removes from the dated folder of the day the files of a character copied that lie in another of its folders |
-| `kept_copies` | `remove_old_copies`: after a backup without error, deletes for good the dated folders of each group (game mode, or no mode) beyond the number of backups kept |
+| `older_copies` | `remove_older_copies`: removes from the dated folder of the day the files of a character copied that lie in another of its folders, except for the names of the saves whose content cannot be read |
+| `kept_copies` | `remove_old_copies`: deletes for good the dated folders of each group (game mode, or no mode) beyond the number of backups kept. It runs after a backup without error, or when the only failures are saves whose content cannot be read |
 | `trash` | the port `Trash` |
 | `copies` | the dated backups (below) |
 | `explorer` | `open_in_explorer`: opens a folder of the backups found, through the `FolderOpener` port, and logs it (`INFO`). A refused folder is logged (`INFO`) and not opened |
@@ -1315,6 +1315,7 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 
 - `copy_collection` copies the collection of a game mode, as the application holds it, into `collection.json` of its dated folder. It goes through the port `CollectionCopyStore`.
 - `copy_dated_collections` copies the dated collection and the trophies of the mode, read through the port `DatedCollectionStore`, into `collection-dated.json` and `collection-trophies.json`. A mode without a dated collection, or without a trophy, gets no such file.
+- An empty collection, dated or not, is left out when the mode has no character (`CopyTarget::leaves_out`). The trophies are never left out.
 - Each file is skipped when the backup of the day already holds it up to date.
 - What cannot be read is not copied. It is logged as a `WARN`, like a write that fails. The dated collection and the trophies are logged once, by the store that reads them (`Kept.unreadable_logged`).
 - `CollectionCopy` tells what was done with one file. `COPY_FILE`, `DATED_COPY_FILE` and `TROPHIES_COPY_FILE` of `collection::copy_store` name the files.
@@ -2315,12 +2316,19 @@ flowchart LR
       - the files of each readable character. `d2r_save::read_d2s_without_items` reads its mode and stops before the items;
       - the shared stashes of the root. Their mode comes from their name.
 
-      Hidden folders, Classic characters, saves that cannot be read and every other file are left out.
+      It leaves out:
+      - hidden folders;
+      - Classic characters;
+      - characters of an unknown game version;
+      - saves that cannot be read: the file does not open, its date cannot be read, or its content cannot be read;
+      - every other file.
+
+      A save that cannot be read is a failure of the backup. A folder that cannot be listed is one too.
    2. For each mode that has files, `BackupTarget::copy_files` (`FsBackupTarget`) compares the size and date of each file with its copy in `<backupDir>/YYYYMMDD-<suffix>` (one-second tolerance).
    3. It copies what is missing or has changed: `.d2rtmp` then rename, date kept. The temporary file is deleted after a failure.
-   4. `backup::older_copies::remove_older_copies` removes from the dated folder of the day the older copy of each character copied, when the saves were all read (see [business-rules.md](../functional/business-rules.md#one-copy-of-a-character-per-backup-of-the-day)).
-   5. For each game mode, `backup::collection_copies::copy_collection` writes its started collection, as the application holds it, into `collection.json` of the dated folder of the mode through the port `CollectionCopyStore` (`JsonCollectionStore`), unless that backup already holds the collection. `copy_dated_collections` then writes its dated collection and its trophies, when there are some, into `collection-dated.json` and `collection-trophies.json`. A mode without files gets its dated folder this way (see [business-rules.md](../functional/business-rules.md#backups-of-a-collection)).
-   6. When the backup ended without error, `backup::kept_copies::remove_old_copies` deletes the dated folders beyond the number of backups kept in each group. It goes through `BackupTarget::delete_folder`, and never deletes a folder just written (see [business-rules.md](../functional/business-rules.md#backups-kept)).
+   4. `backup::older_copies::remove_older_copies` removes from the dated folder of the day the older copy of each character copied. It is not called when a save could not be opened, when the date of a save could not be read, or when a folder could not be listed. It skips the names of `SelectedFiles.undecoded`, the characters whose content cannot be read (see [business-rules.md](../functional/business-rules.md#one-copy-of-a-character-per-backup-of-the-day)).
+   5. For each game mode, `backup::collection_copies::copy_collection` writes its started collection, as the application holds it, into `collection.json` of the dated folder of the mode through the port `CollectionCopyStore` (`JsonCollectionStore`), unless that backup already holds the collection. `copy_dated_collections` then writes its dated collection and its trophies, when there are some, into `collection-dated.json` and `collection-trophies.json`. An empty collection, dated or not, is left out when the mode has no character. The `BackupRun` always holds the dated folder of a mode with files. It holds the dated folder of a mode without files when `CollectionCopy::fills_folder` is true for one of these three files. That is the case of a file copied, already up to date, or whose copy failed (see [business-rules.md](../functional/business-rules.md#backups-of-a-collection)).
+   6. When the backup ended without error, or when its only failures are saves whose content cannot be read, `backup::kept_copies::remove_old_copies` deletes the dated folders beyond the number of backups kept in each group. It goes through `BackupTarget::delete_folder`, and never deletes a folder just written (see [business-rules.md](../functional/business-rules.md#backups-kept)).
    7. It returns a `BackupRun`.
 
    **Recording.** The use case `RecordedBackups` (`backup/recorded_backups.rs`) wraps a `Backups`.
