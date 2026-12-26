@@ -2379,7 +2379,7 @@ What supports the rules of this computation:
 
 The elemental damages follow the rules of the mercenary. See [Fire, cold, lightning and magic damage](#fire-cold-lightning-and-magic-damage) and [Poison damage](#poison-damage). As for the mercenary, these rules are deduced from the game, to check.
 
-The Character screen of the game shows two damage lines, one per skill button. The application shows one line, without the skills. This is a choice of the application ([`RG-PERS-07`](functional-specification.md#rg-pers-07)). The line is the total of every kind. Its detail gives each kind.
+The Character screen of the game shows two damage lines. The application shows one line, without the skills. This is a choice of the application ([`RG-PERS-07`](functional-specification.md#rg-pers-07)). The line is the total of every kind. Its detail gives each kind.
 
 A damage line of the game includes the elemental damages:
 
