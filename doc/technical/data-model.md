@@ -172,10 +172,7 @@ Examples:
 { "place": "properties", "line": 1, "value": 207, "min": 250, "max": 300, "inRange": false }
 { "place": "properties", "value": null, "min": 2, "max": 5, "inRange": false, "text": "+2 to Zeal (Paladin Only)" }
 { "place": "sockets", "value": 1, "min": 1, "max": 2, "inRange": true }
-{ "place": "properties", "line": 5, "value": 8, "min": 8, "max": 12, "inRange": true }
 ```
-
-The last example is the life per level of Fortitude.
 
 - The order is that of the properties in the row of the game table. The bonuses of the set come last.
 - An item that is not identified has its rolls too, like its `properties`.
@@ -183,7 +180,7 @@ The last example is the life per level of Fortitude.
 - A minimum damage and a maximum damage are two rolls that can have the same `line`.
 - The text of the line can show a higher number than `value`. The line also counts the socketed items. For a runeword, it also counts what a superior base adds. This last point is deduced from the save format, to check: no reference save holds a runeword in a superior base.
 - `value` is the number of the save. `min` and `max` are the numbers of the game table, in the same unit.
-- The life per level of the runeword Fortitude is in eighths of a point per level. Its line has another unit. Example: `value` is 8, for 8 eighths of a point per level. At level 90, the line shows "+90 to Life (Based on Character Level)".
+- A value per character level is not served, such as the life per level of the runeword Fortitude. The save does not hold it in the unit of its line.
 - Some texts write a minus themselves. The roll shown as "-5% to Enemy Magic Resistance" has the `value` 5.
 - A roll of a statistic without text in the game is not served: `maxdurability`, `item_extrablood`, `coldlength`.
 - A socketed unique jewel has its own `rolls`, in `socketed`.

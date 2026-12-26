@@ -1894,7 +1894,7 @@ The uniques, the sets, the runes and the gems name properties, not statistics. A
 | Function | Parameter | Example |
 | --- | --- | --- |
 | 21 | the `val1` to `val7` of the row | the properties `ama`, `sor` … `war` (+N to the skills of a class) give the statistic `item_addclassskills` with the class as parameter: 0 for `ama`, 1 for `sor` … 7 for `war`. The property `fireskill` gives `item_elemskill` with the parameter 1 (fire) |
-| 10 | the parameter of the property | the property `skilltab` (+N to a skill tree) gives `item_addskill_tab` |
+| 10 | the class × 8 + the tree. The parameter of the property is the class × 3 + the tree | the property `skilltab` (+N to a skill tree) with the parameter 10 gives `item_addskill_tab` with the parameter 25: the tree 1 of the Paladin (class 3) |
 | 22 | the parameter of the property | the property `oskill` (+N to a skill, for any class) gives `item_nonclassskill`; the property `aura` gives `item_aura` |
 | otherwise | 0 | |
 
@@ -2656,8 +2656,9 @@ flowchart TD
     B -- no --> C{Code in properties.txt?}
     C -- no --> N
     C -- yes --> D{Function func1}
-    D -- "1, 2, 5, 6, 7, 8, 10, 17, 21, 22" --> S[Roll, saved on a statistic]
+    D -- "1, 2, 5, 6, 7, 8, 10, 21, 22" --> S[Roll, saved on a statistic]
     D -- 14 --> K[Roll, the number of sockets]
+    D -- 17 --> L[Value per level, left out]
     D -- another one --> N
 ```
 
@@ -2668,7 +2669,7 @@ Some functions do not have a range on every kind of item:
 | 5, 10, 21 | yes | no | no |
 | 6, 14 | yes | yes | no |
 | 8 | in Reign of the Warlock only, such as Gheed's Wager | no | four runewords, in both kinds of game: Dream, Grief, Spirit and Unbending Will |
-| 17 | no | no | one runeword, see "Value per level" below |
+| 17 | no | no | one runeword. The application leaves this range out, see [Values per level](#values-per-level) |
 
 #### Properties that are rolls
 
@@ -2685,7 +2686,6 @@ The parameter of a statistic says what the statistic applies to: a skill, a clas
 | 8 | `cast1`, `move1`, `balance1` (speeds) | `stat1` of the row | |
 | 10 | `skilltab` (a skill tree) | `item_addskill_tab` | the class and the tree, see below |
 | 14 | `sock` (sockets) | none: the value is the number of sockets of the item | |
-| 17, on a runeword only | `hp/lvl` (life per level) | `stat1` of the row | |
 | 21 | `sor`, `pal` (skills of a class) | `item_addclassskills` | `val1` of the row: the class |
 | 22 | `skill`, `oskill`, `aura` | `item_singleskill`, `item_nonclassskill`, `item_aura` | the parameter of the property: the skill |
 
@@ -2739,15 +2739,19 @@ A base takes a limited number of sockets. The column `gemsockets` of `weapons.tx
 - The minimum of the table is always below this limit. So the minimum never changes.
 - The type of the base also has a limit (`MaxSockets1` to `MaxSockets3` of `itemtypes.txt`). This second limit depends on the level of the item. `MaxSocketsLevelThreshold1` and `MaxSocketsLevelThreshold2` are the levels where it changes. This reading of the columns is deduced from the game, to check. At the level of each row (`lvl`), the second limit is never lower than the maximum shown. So the application does not read this second limit.
 
-**Value per level.** The function 17 normally takes its value from the parameter. Its minimum and maximum are then empty, so it is not a roll. No unique nor set item has a range on this function.
+#### Values per level
 
-Only one row of the game has such a range: the runeword Fortitude (`runes.txt`).
+The function 17 normally takes its value from the parameter. Its minimum and maximum are then empty. So the property has no range.
 
-- Its property `hp/lvl` goes from 8 to 12, without parameter.
-- A reference save holds a Fortitude with the value 8 on `item_hp_perlevel`.
+Only one row of the game gives a range to this function: the runeword Fortitude (`runes.txt`). No unique nor set item has one.
+
+- Its property `hp/lvl` (life per level) goes from 8 to 12, without parameter.
+- A reference save holds a Fortitude with the value 8 on the statistic `item_hp_perlevel`.
 - The game picks the value in this range. This is deduced from the game, to check.
 - The value is in eighths of a point of life per level. The value 8 gives 1 point per level. The value 12 gives 1.5 points.
 - The card shows the life for the level of the character. Example: at level 90, the value 8 shows "+90 to Life (Based on Character Level)".
+
+The number saved and the number of the card do not have the same unit. So the application leaves out every range of the function 17. The other rolls of Fortitude stay, such as its resistances.
 
 #### Properties that are never rolls
 
