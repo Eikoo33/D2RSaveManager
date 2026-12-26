@@ -1222,7 +1222,7 @@ For the favourites views and the card of the overlay, each refusal is thrown, an
 
 | Action | What it does |
 |---|---|
-| `changeFavourite(list, record, on)`, `createListWith(name, record)` | the changes of `toggleFavourite` and `createFavouriteList`, which call them |
+| `changeFavourite(list, record, on)` | the change of `toggleFavourite`, which calls it |
 | `createList`, `renameList`, `deleteList` | change the lists |
 | `addToList(list, itemId)` | adds an item at the end |
 | `putBackInList(list, itemId, position)` | adds an item at an index of the entries, for "Undo" |
@@ -1364,7 +1364,7 @@ It is a `div.menu.floats` (`role="menu"`). `favourite.listsTitle` is its `aria-l
 
 1. a title band (`.card-band`): a gold ★, then `favourite.listsTitle`;
 2. one line per list (`.lines`): the name of the list and its number of items (`count.items`). The lines scroll when there are many;
-3. the form `.create-form`, always visible:
+3. without `unmanaged`, the form `.create-form`, which never scrolls away:
    - a field (`favourites.newPlaceholder`);
    - a `small` button "Create" (`favourite.create`), disabled while the field is blank. It emits `create` with the trimmed name;
 4. with `checked` and without `unmanaged`, `.foot`, with `button.link.manage` "Manage the lists" (`favourite.manage`). It emits `manage`.

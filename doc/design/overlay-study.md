@@ -456,17 +456,16 @@ Windows lets the mouse go through a whole window, or not at all. `tao` sets it w
 
 The small windows are therefore the only choice with this technology.
 
-The first three windows exist. The goals and the alert are to build. Two parts of the table are proposals, which nobody has decided:
+The first three windows exist. The goals and the alert are to build. One part of the table is a proposal, which nobody has decided: the alert never takes the keyboard.
 
-- a card takes the keyboard when the player clicks in it;
-- the alert never takes the keyboard.
+A card never takes the keyboard from the game, even when the player clicks in it. So a card has no text field.
 
 | Window | Content | Takes the keyboard | Mouse |
 |---|---|---|---|
 | band | the folded overlay, at the top centre of the main screen. TASK-180 adds the choice of the place and of the screen | never | goes through it |
 | button of the band | nothing. The band draws the arrow under it | never | a click opens the panel, or folds it |
 | panel | search, views, settings | when the player opens it | normal |
-| card | the card of an item. One card at a time in the first wave, then one window per card | when the player clicks in it | normal. Once the card is pinned, the mouse goes through it, according to a setting |
+| card | the card of an item. One card at a time in the first wave, then one window per card | never | normal. Once the card is pinned, the mouse goes through it, according to a setting |
 | goals | the goals shown while playing | never | the mouse goes through it, according to a setting |
 | alert | a new find | never | undecided. The mockup has a close button on the alert. This button needs a window that receives the mouse |
 
@@ -908,7 +907,6 @@ A test checks that no source of the overlay calls `set_focus` or a function that
 | the keyboard lost by the open panel | what causes it? | TASK-177 |
 | the rest of the band in game | does the cursor of the game stay over it? | no task yet |
 | opening of a card in game | does the search keep the keyboard, and how long does the card take to show? | no task yet |
-| field "Name of the new list" of the card | does it receive the keys? `d2r-overlay` creates the window of the card with `with_focusable(false)` | TASK-180 |
 | bright scene, life bar of an enemy | do the texts read well, and does the band cover the bar? | no task yet |
 | start-up with the real pages, and memory over a long game | the real cost | TASK-186 |
 | frame rate with a counter | the real cost for the game | TASK-186 |

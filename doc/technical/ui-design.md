@@ -834,7 +834,8 @@ The card has up to four parts, from top to bottom:
    - The first one says "Put in the buffer". It turns `--buffer`, text and border, and says "In the buffer" when the item is there.
    - The second one says "☆ Favourite". It turns gold and its star is filled when the item is in a list.
    - Together they take the whole width. A longer text gets more of it. A button alone takes the whole width.
-   - The menu of the lists opens under them and pushes the copies down.
+   - The menu of the lists opens under them and pushes the copies down. It has one line per list, and no field. The card has no text field at all.
+   - Without any list, a centred line takes the place of the menu.
    - A refusal is a red line under them.
 4. The copies come last. The card shows this part only when the item has at least two copies.
    - Their number is in `--gold`, in the display font.
@@ -860,7 +861,7 @@ The message is centred, and the card shrinks to it. The head then shows the titl
 
 - The opacity applies to the texture of a surface, with its gold strip.
 - It also applies to the stone plate of a text button.
-- It also applies to the dark background of the search field, of the field of a new list and of the quick filters that are not chosen.
+- It also applies to the dark background of the search field and of the quick filters that are not chosen.
 - It does not apply to the gold veils: the chosen quick filter, the chosen row, the ticked list of a card and the row under the pointer.
 - The texts, the icons and the outlines stay opaque.
 - The page around the surfaces has no background.

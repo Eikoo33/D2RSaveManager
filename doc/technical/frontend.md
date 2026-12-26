@@ -4562,12 +4562,16 @@ In a window that is really too low, the page still scrolls, without a bar. The l
 | `.buffer` | `buffer.put`, or `buffer.in` when the item is in the buffer | when `isBufferable` accepts the item | puts the item in the buffer or removes it (`changeBuffer`) |
 | `.favourite` | ☆ or ★, then `overlay.cardFavourite` | always. It is disabled on a compact item | opens or closes the menu of the lists |
 
-- The menu is `FavouriteListMenu`, with `unmanaged`. It has no link "Manage the lists", because the overlay has no view for them.
+- The menu is `FavouriteListMenu`, with `unmanaged`. It only ticks and unticks lists.
+  - It has no field to create a list. The window of the card never takes the keyboard, so a field would receive no key.
+  - It has no link "Manage the lists", because the overlay has no view for them.
+- Without any list, the line `overlay.noFavouriteList` takes the place of the menu. This line does not show when the lists could not be read.
+- The lists are read again when the menu opens. The user may have created one in the application.
 - The menu is in the flow of the card, not over it. The window has the height of the card, so it would cut a floating menu. The card grows with the menu, and `contentHeight` follows. Beyond the limit of the window, the page scrolls.
-- The menu closes after each choice, on Escape, and on a click outside the buttons. This Escape does not fold the overlay.
+- The menu closes after each choice and on a click outside the buttons. In a browser, Escape closes it too, without folding the overlay.
 - A new copy described gets new buttons: the menu closes and the refusal leaves.
 
-**Reading.** The buttons call `followBuffer()` and `followFavourites()`. The buffer and the lists are read when the buttons show, then at each change of `store.revision`. After a refusal, both are read again, because another window may have changed them.
+**Reading.** The buttons call `followBuffer()` and `followFavourites()`. The buffer and the lists are read when the buttons show, then at each change of `store.revision`. The lists are also read when their menu opens. After a refusal, both are read again, because another window may have changed them.
 
 **Messages.** The page of the overlay shows no toast. The messages are under the buttons:
 

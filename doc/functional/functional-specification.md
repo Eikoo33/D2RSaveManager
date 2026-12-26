@@ -3504,10 +3504,12 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     | Button | What it does |
     |---|---|
     | "Put in the buffer" / "Mettre dans le tampon" | puts the copy in the move buffer. It then says "In the buffer" / "Dans le tampon", and a click removes the copy |
-    | "☆ Favourite" / "☆ Favori" | opens the favourite lists in the card. The user ticks a list, unticks it, or creates one ([EF-FAV-03](#ef-fav-03)). The star is filled when the copy is in a list |
+    | "☆ Favourite" / "☆ Favori" | opens the favourite lists in the card. The user ticks a list or unticks it ([EF-FAV-03](#ef-fav-03)). The star is filled when the copy is in a list |
 
     - The overlay never moves an item. The buffer only marks it for a later move, in the application. Both buttons work while the game runs ([RG-DEP-10](#rg-dep-10)).
     - An item that the buffer never takes has no buffer button, like in the lists of the application ([RG-DEP-15](#rg-dep-15)). On an item that cannot be a favourite, the second button is disabled and its tooltip says why ([RG-FAV-02](#rg-fav-02)).
+    - A list is created in the application, not from the card. The card has no text field, because it never takes the keyboard from the game.
+    - Without any list, a line under the buttons says "No favourite list yet. Create one in the application." / "Aucune liste de favoris. Créez-en une dans l'application.".
     - The card has no link to manage the lists. The application does it.
     - A refusal shows in red under the buttons. It leaves at the next action, or when the saves change.
     - An item gone from the saves leaves the buffer ([RG-DEP-15](#rg-dep-15)). When the card is the first to learn it, the message shows under its buttons until the user closes it. The application then does not show it again.
