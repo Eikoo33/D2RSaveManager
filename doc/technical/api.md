@@ -225,7 +225,9 @@ Each function of the interface goes through these routes (types: [data-model.md]
 | [`gameModeLocked`](configuration.md#gamemodelocked) | boolean, `false` by default | whether the game mode is locked ([`EF-MOD-03`](../functional/functional-specification.md#ef-mod-03)) |
 | [`maxFloatingCards`](configuration.md#maxfloatingcards) | integer from 1, `10` by default | the highest number of floating cards open at the same time on one screen ([`EF-PERS-12`](../functional/functional-specification.md#ef-pers-12)). Served only: a change request ignores it |
 | [`overlayOpacity`](configuration.md#overlayopacity) | 10–100, `50` by default | the opacity of the surfaces of the overlay, in percent |
-| [`overlayStartWithGame`](configuration.md#overlaystartwithgame) | boolean, `true` by default | whether the overlay starts with the game. The overlay stops when the game closes, whatever the value |
+| [`overlayStartWithGame`](configuration.md#overlaystartwithgame) | boolean, `true` by default | whether the overlay starts with the game. At the end of the game, the application asks the overlay to stop, whatever the value |
+| [`overlayPlace`](configuration.md#overlayplace) | `left` / `centre` / `right`, `centre` by default | where the overlay sits at the top of the screen |
+| [`overlayShortcut`](configuration.md#overlayshortcut) | a shortcut, `Ctrl+Space` by default | the shortcut that opens and folds the overlay. Its text follows a [fixed form](configuration.md#shortcut-of-the-overlay) |
 | `settingsVersion` | integer from 1 | the version number of the settings answered, see [Version of the settings](#version-of-the-settings) |
 
 The setting [`datedCollections`](configuration.md#datedcollections):
@@ -253,7 +255,18 @@ Rules of `PUT /settings`:
   - locking and changing it in one request is refused;
   - sending the values already set is accepted;
 - an [`overlayOpacity`](configuration.md#overlayopacity) outside its range is refused before any change: 400 [`BAD_REQUEST`](#bad-request), `Overlay opacity must be between 10 and 100%`;
-- a change of [`overlayOpacity`](configuration.md#overlayopacity) or [`overlayStartWithGame`](configuration.md#overlaystartwithgame) does not scan the saves;
+- [`overlayPlace`](configuration.md#overlayplace):
+  - it accepts exactly one of its three values;
+  - a blank value is unchanged;
+  - any other value is refused before any change: 400 [`BAD_REQUEST`](#bad-request), `Unknown overlay place: top (accepted values: left, centre, right)`;
+  - the check is `d2r-app` `settings::overlay_place_update`;
+- [`overlayShortcut`](configuration.md#overlayshortcut):
+  - it accepts only a text in the [fixed form](configuration.md#shortcut-of-the-overlay);
+  - a blank value is unchanged;
+  - any other text is refused before any change: 400 [`BAD_REQUEST`](#bad-request), `Invalid overlay shortcut: Space (expected: Ctrl, Alt or Shift, then a letter, a digit, F1 to F12, Space or Tab, such as Ctrl+Space)`;
+  - a shortcut that another program already uses is accepted;
+  - the check is `d2r-app` `settings::overlay_shortcut_update`;
+- a change of [`overlayOpacity`](configuration.md#overlayopacity), [`overlayStartWithGame`](configuration.md#overlaystartwithgame), [`overlayPlace`](configuration.md#overlayplace) or [`overlayShortcut`](configuration.md#overlayshortcut) does not scan the saves;
 - a change of [`gameKind`](configuration.md#gamekind) or [`hardcore`](configuration.md#hardcore) scans the saves again before the answer;
 - [`logLevel`](configuration.md#loglevel) accepts exactly one of its four values, in lower case, and a blank value is unchanged. Any other value is refused before any change: 400 [`BAD_REQUEST`](#bad-request), `Unknown log level: verbose (accepted values: error, warn, info, debug)`. The check is `d2r-app` `settings::log_level_update`.
 
@@ -638,7 +651,19 @@ Refusals:
 
 In the example of `category`, `helm` stands for the helms and `tors` for the body armours. In the example of `code`, `cm3` is the Grand Charm and `cs2` the Crafted Sunder Charm (column `code` of `misc.txt`).
 
-**Syntax of `q`.** It is normalised without accents or capitals. It searches the name, the base, the properties, the socketed items and the owner. Terms are separated by any Unicode whitespace, no-break spaces included, and trimmed of it.
+**Syntax of `q`.** The text is normalised without accents or capitals. Any Unicode whitespace separates the terms, no-break spaces included. The terms are trimmed of it.
+
+The search looks into these texts:
+
+| Part | Texts searched |
+|---|---|
+| the item | the name, the base, the code of the base, the category, the quality |
+| its lines | the properties, the set bonuses |
+| an ethereal item | the words "ethereal" and "éthéré", whatever the item language |
+| an item with sockets | the words "socketed" and "serti" and the number of sockets, whatever the item language. The word "sockets" always follows the number ("4 sockets", "1 sockets") |
+| each socketed item | the same texts as in the rows above |
+| the owner | its name, the location of the item, the class of the character |
+| an archived owner | its archive folder |
 
 | Example | Meaning |
 |---|---|

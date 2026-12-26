@@ -16,7 +16,7 @@ import OverlayTexture from './OverlayTexture.vue'
   >
     <OverlayTexture tile="metal" />
     <span class="dot" />
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6" /></svg>
     <span class="count" aria-hidden="true">–</span>
   </button>
 </template>

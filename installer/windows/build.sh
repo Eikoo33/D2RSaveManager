@@ -2,15 +2,15 @@
 # Builds the Windows setup of the Rust backend: installer/dist/D2RSaveManager-setup-<version>.exe
 #
 # Run under WSL (cargo.exe through interoperability), or under Git Bash on Windows:
-#   1. builds the backend (backend/target/release/d2r-save-manager.exe, without a console), the front end
-#      (frontend/dist) and the licence notice of the embedded crates (backend/THIRD-PARTY-LICENSES.html, cargo about,
+#   1. builds the backend (backend/target/release/d2r-save-manager.exe, without a console), the overlay
+#      (backend/target/release/d2r-overlay.exe), the front end (frontend/dist) and the licence notice of the embedded crates (backend/THIRD-PARTY-LICENSES.html, cargo about,
 #      not versioned);
-#   2. prepares installer/build/stage: d2r-save-manager.exe, web/ and the licences (LICENSE of the project,
-#      LICENSE-*.txt of the game data and of the fonts, THIRD-PARTY-LICENSES.html), then checks it;
+#   2. prepares installer/build/stage: d2r-save-manager.exe, d2r-overlay.exe, web/ and the licences (LICENSE of the
+#      project, LICENSE-*.txt of the game data, of the fonts and of the loader of WebView2, THIRD-PARTY-LICENSES.html), then checks it;
 #   3. compiles installer/windows/D2RSaveManager.iss with ISCC.exe (Inno Setup 6).
 # The setup version is the one of the Rust workspace (backend/Cargo.toml, [workspace.package]).
 # Variables: ISCC (path of ISCC.exe, else looked for in the Windows profiles), SKIP_BUILD=1 (keeps the
-# executable, the front end and the notice already built).
+# executables, the front end and the notice already built).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 INST="$ROOT/installer"
@@ -26,6 +26,9 @@ EXE_ICON="$BACKEND/crates/d2r-server/icons/d2r-save-manager.ico"
 GAME_LICENSES="$BACKEND/crates/d2r-core/donnees"
 # licences of the two fonts shipped with the front end (SIL Open Font License 1.1), kept next to the font files
 FONTS="$ROOT/frontend/src/assets/fonts"
+# licence of the loader of WebView2 (BSD 3-Clause, Microsoft): the crate webview2-com-sys links it into the overlay,
+# but does not carry its text, so cargo about cannot find it
+WEBVIEW2_LICENSE="$INST/windows/LICENSE-WebView2Loader.txt"
 
 # Windows paths: wslpath under WSL, cygpath under Git Bash
 if command -v wslpath >/dev/null; then
@@ -60,9 +63,10 @@ cmp -s "$ICON" "$EXE_ICON" || { echo "The two copies of d2r-save-manager.ico dif
 # ---------------------------------------------------------------- 1. backend, front end, notice
 if [ "${SKIP_BUILD:-0}" != 1 ]; then
   echo "▸ Building the backend…"
-  (cd "$BACKEND" && "$CARGO" build --release --locked -p d2r-server)
+  (cd "$BACKEND" && "$CARGO" build --release --locked -p d2r-server -p d2r-overlay)
   echo "▸ Building the licence notice…"
-  (cd "$BACKEND" && "$CARGO" about generate --manifest-path crates/d2r-server/Cargo.toml --locked --fail \
+  # from the overlay: it depends on d2r-server, so its crates include those of both executables
+  (cd "$BACKEND" && "$CARGO" about generate --manifest-path crates/d2r-overlay/Cargo.toml --locked --fail \
     about.hbs -o THIRD-PARTY-LICENSES.html)
   echo "▸ Building the front end…"
   [ -d "$ROOT/frontend/node_modules" ] || (cd "$ROOT/frontend" && npm ci --no-audit --no-fund)
@@ -73,17 +77,17 @@ fi
 echo "▸ Preparing the files…"
 rm -rf "$STAGE"
 mkdir -p "$STAGE" "$DIST"
-cp "$BACKEND/target/release/d2r-save-manager.exe" "$STAGE/"
+cp "$BACKEND/target/release/d2r-save-manager.exe" "$BACKEND/target/release/d2r-overlay.exe" "$STAGE/"
 cp -r "$ROOT/frontend/dist" "$STAGE/web"
 cp "$ROOT/LICENSE" "$BACKEND/THIRD-PARTY-LICENSES.html" \
-  "$GAME_LICENSES"/LICENSE-*.txt "$STAGE/"
+  "$GAME_LICENSES"/LICENSE-*.txt "$WEBVIEW2_LICENSE" "$STAGE/"
 # the installed name says what the text is: LICENSE-<font>.txt, taken by the LICENSE-*.txt line of the .iss
 cp "$FONTS/cinzel-OFL.txt" "$STAGE/LICENSE-Cinzel.txt"
 cp "$FONTS/sourcesans3-OFL.txt" "$STAGE/LICENSE-SourceSans3.txt"
-# what the setup installs and the backend needs: a missing file stops the build here
-for f in d2r-save-manager.exe web/index.html LICENSE THIRD-PARTY-LICENSES.html \
+# what the setup installs and the application needs: a missing file stops the build here
+for f in d2r-save-manager.exe d2r-overlay.exe web/index.html web/overlay.html LICENSE THIRD-PARTY-LICENSES.html \
   LICENSE-d2s-rs.txt LICENSE-D2ItemToolkit.txt LICENSE-d2data.txt \
-  LICENSE-Cinzel.txt LICENSE-SourceSans3.txt; do
+  LICENSE-Cinzel.txt LICENSE-SourceSans3.txt LICENSE-WebView2Loader.txt; do
   [ -s "$STAGE/$f" ] || { echo "Missing from the stage: $f" >&2; exit 1; }
 done
 

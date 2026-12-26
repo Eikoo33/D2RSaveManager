@@ -3,8 +3,8 @@
 
 use d2r_app::scan::library::ScanSettings;
 use d2r_app::settings::{
-    SettingsUpdate, VersionedSettings, check_version, game_kind_update, language_update,
-    log_level_update,
+    Settings, SettingsError, SettingsUpdate, VersionedSettings, check_version, game_kind_update,
+    language_update, log_level_update, overlay_place_update, overlay_shortcut_update,
 };
 use serde::Deserialize;
 
@@ -33,6 +33,8 @@ struct SettingsBody {
     game_mode_locked: Option<bool>,
     overlay_opacity: Option<i32>,
     overlay_start_with_game: Option<bool>,
+    overlay_place: Option<String>,
+    overlay_shortcut: Option<String>,
     settings_version: Option<u64>,
 }
 
@@ -50,41 +52,31 @@ pub(super) fn update_settings(
         settings, version, ..
     } = state.app.versioned_settings();
     check_version(body.settings_version, version).map_err(|error| app_error(&error, &settings))?;
-    // a refused language changes nothing
-    let language = |value: Option<&str>| {
-        value
-            .map(language_update)
-            .transpose()
-            .map(Option::flatten)
-            .map_err(|error| app_error(&error, &settings))
-    };
     let update = SettingsUpdate {
         saves_dir: body.saves_dir,
-        language: language(body.language.as_deref())?,
-        item_language: language(body.item_language.as_deref())?,
+        language: typed(body.language.as_deref(), language_update, &settings)?,
+        item_language: typed(body.item_language.as_deref(), language_update, &settings)?,
         scan_interval_minutes: body.scan_interval_minutes,
         mule_regex: body.mule_regex,
         live_scan_seconds: body.live_scan_seconds,
         show_misc_items: body.show_misc_items,
         dated_collections: body.dated_collections,
-        log_level: body
-            .log_level
-            .as_deref()
-            .map(log_level_update)
-            .transpose()
-            .map(Option::flatten)
-            .map_err(|error| app_error(&error, &settings))?,
-        game_kind: body
-            .game_kind
-            .as_deref()
-            .map(game_kind_update)
-            .transpose()
-            .map(Option::flatten)
-            .map_err(|error| app_error(&error, &settings))?,
+        log_level: typed(body.log_level.as_deref(), log_level_update, &settings)?,
+        game_kind: typed(body.game_kind.as_deref(), game_kind_update, &settings)?,
         hardcore: body.hardcore,
         game_mode_locked: body.game_mode_locked,
         overlay_opacity: body.overlay_opacity,
         overlay_start_with_game: body.overlay_start_with_game,
+        overlay_place: typed(
+            body.overlay_place.as_deref(),
+            overlay_place_update,
+            &settings,
+        )?,
+        overlay_shortcut: typed(
+            body.overlay_shortcut.as_deref(),
+            overlay_shortcut_update,
+            &settings,
+        )?,
         settings_version: body.settings_version,
     };
     let settings = state
@@ -92,6 +84,20 @@ pub(super) fn update_settings(
         .update_settings(&update)
         .map_err(|error| app_error(&error, &settings))?;
     Ok(settings_view(settings))
+}
+
+/// The value of a text field of the body, read by `read`: none (unchanged) if absent or blank; a
+/// refused one, which changes nothing, answered in the interface language of `settings`.
+fn typed<T>(
+    value: Option<&str>,
+    read: fn(&str) -> Result<Option<T>, SettingsError>,
+    settings: &Settings,
+) -> Result<Option<T>, Failure> {
+    value
+        .map(read)
+        .transpose()
+        .map(Option::flatten)
+        .map_err(|error| app_error(&error, settings))
 }
 
 /// `POST /api/rescan`: a manual scan, then the status.
@@ -111,6 +117,8 @@ mod tests {
     use d2r_app::scan::library::{ScanSettings, ScanTrigger};
     use d2r_app::scan::{Languages, MiscItems};
     use d2r_app::settings::log_level::LogLevel;
+    use d2r_app::settings::overlay_place::OverlayPlace;
+    use d2r_app::settings::overlay_shortcut::OverlayShortcut;
     use d2r_app::settings::{SettingsError, SettingsUpdate};
     use d2r_core::game_mode::{GameKind, GameMode};
     use d2r_core::language::Language;
@@ -184,18 +192,20 @@ mod tests {
         app.settings.game_mode_locked = true;
         app.settings.overlay_opacity = 80;
         app.settings.overlay_start_with_game = false;
+        app.settings.overlay_place = OverlayPlace::Right;
+        app.settings.overlay_shortcut = OverlayShortcut::parse("Ctrl+Alt+F5").unwrap();
         app.settings_version = 8;
         let app = Arc::new(app);
         let answer = put_settings(
             &app,
-            r#"{"savesDir":"D:/saves","language":"fr","scanIntervalMinutes":15,"muleRegex":"12","liveScanSeconds":null,"showMiscItems":true,"datedCollections":false,"logLevel":"debug","gameKind":"expansion","hardcore":true,"gameModeLocked":true,"overlayOpacity":80,"overlayStartWithGame":false,"settingsVersion":8,"unknown":1}"#,
+            r#"{"savesDir":"D:/saves","language":"fr","scanIntervalMinutes":15,"muleRegex":"12","liveScanSeconds":null,"showMiscItems":true,"datedCollections":false,"logLevel":"debug","gameKind":"expansion","hardcore":true,"gameModeLocked":true,"overlayOpacity":80,"overlayStartWithGame":false,"overlayPlace":"right","overlayShortcut":"Ctrl+Alt+F5","settingsVersion":8,"unknown":1}"#,
         )
         .await;
         assert_eq!(answer.status, 200);
         assert_eq!(answer.content_type.as_deref(), Some("application/json"));
         assert_eq!(
             answer.body,
-            r#"{"savesDir":"C:/saves","savesDirImposed":false,"language":"fr","itemLanguage":"en","scanIntervalMinutes":15,"muleRegex":"12","liveScanSeconds":0,"showMiscItems":true,"datedCollections":false,"logLevel":"debug","gameKind":"expansion","hardcore":true,"gameModeLocked":true,"maxFloatingCards":10,"overlayOpacity":80,"overlayStartWithGame":false,"settingsVersion":8}"#
+            r#"{"savesDir":"C:/saves","savesDirImposed":false,"language":"fr","itemLanguage":"en","scanIntervalMinutes":15,"muleRegex":"12","liveScanSeconds":0,"showMiscItems":true,"datedCollections":false,"logLevel":"debug","gameKind":"expansion","hardcore":true,"gameModeLocked":true,"maxFloatingCards":10,"overlayOpacity":80,"overlayStartWithGame":false,"overlayPlace":"right","overlayShortcut":"Ctrl+Alt+F5","settingsVersion":8}"#
         );
         assert_eq!(
             *app.settings_commands.received.lock().unwrap(),
@@ -214,6 +224,8 @@ mod tests {
                 game_mode_locked: Some(true),
                 overlay_opacity: Some(80),
                 overlay_start_with_game: Some(false),
+                overlay_place: Some(OverlayPlace::Right),
+                overlay_shortcut: OverlayShortcut::parse("Ctrl+Alt+F5"),
                 settings_version: Some(8),
             })]
         );
@@ -245,6 +257,39 @@ mod tests {
         ] {
             let app = Arc::new(app);
             let body = format!(r#"{{"logLevel":"{value}","scanIntervalMinutes":5}}"#);
+            let answer = put_settings(&app, &body).await;
+            assert_eq!(answer.status, 400, "{body}");
+            let expected = error_now("BAD_REQUEST", message).to_string();
+            assert_eq!(answer.body, expected);
+            assert!(app.settings_commands.received.lock().unwrap().is_empty());
+        }
+    }
+
+    #[tokio::test]
+    async fn a_blank_place_or_shortcut_of_the_overlay_is_unchanged_and_a_wrong_one_refused_without_any_change()
+     {
+        let app = Arc::new(FakeApp::new());
+        let body = r#"{"overlayPlace":" ","overlayShortcut":""}"#;
+        assert_eq!(put_settings(&app, body).await.status, 200);
+        assert_eq!(
+            *app.settings_commands.received.lock().unwrap(),
+            [SettingsCommand::Update(SettingsUpdate::default())]
+        );
+        for (field, value, message) in [
+            (
+                "overlayPlace",
+                "center",
+                "Unknown overlay place: center (accepted values: left, centre, right)",
+            ),
+            (
+                "overlayShortcut",
+                "ctrl+space",
+                "Invalid overlay shortcut: ctrl+space (expected: Ctrl, Alt or Shift, then a \
+                 letter, a digit, F1 to F12, Space or Tab, such as Ctrl+Space)",
+            ),
+        ] {
+            let app = Arc::new(FakeApp::new());
+            let body = format!(r#"{{"{field}":"{value}","scanIntervalMinutes":5}}"#);
             let answer = put_settings(&app, &body).await;
             assert_eq!(answer.status, 400, "{body}");
             let expected = error_now("BAD_REQUEST", message).to_string();
@@ -471,6 +516,8 @@ mod tests {
             r#"{"settingsVersion":3,"language":"de"}"#,
             r#"{"settingsVersion":3,"logLevel":"trace"}"#,
             r#"{"settingsVersion":3,"gameKind":"lod"}"#,
+            r#"{"settingsVersion":3,"overlayPlace":"top"}"#,
+            r#"{"settingsVersion":3,"overlayShortcut":"Space"}"#,
             r#"{"settingsVersion":3,"scanIntervalMinutes":5}"#,
         ] {
             let (answer, logged) =
@@ -680,6 +727,24 @@ mod tests {
                     "/api/settings",
                     json,
                     Some(r#"{"overlayOpacity":80,"overlayStartWithGame":false}"#),
+                ),
+                (
+                    "PUT",
+                    "/api/settings",
+                    json,
+                    Some(r#"{"overlayPlace":"left","overlayShortcut":"Alt+F5"}"#),
+                ),
+                (
+                    "PUT",
+                    "/api/settings",
+                    json,
+                    Some(r#"{"overlayPlace":"top"}"#),
+                ),
+                (
+                    "PUT",
+                    "/api/settings",
+                    json,
+                    Some(r#"{"overlayShortcut":"Space"}"#),
                 ),
                 (
                     "PUT",

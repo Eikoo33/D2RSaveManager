@@ -427,7 +427,7 @@ frontend/public/favicon.svg      the detailed drawing of the application icon (s
 frontend/public/favicon-16.svg, favicon-24.svg, favicon-32.svg  the simplified drawing, one tracing per size
 frontend/public/favicon-16.png, favicon-32.png  the icons of the browser tab, written by installer/windows/make_icon.py
 
-installer/windows/  Windows installer of the Rust binary (Inno Setup, build.sh, make_icon.py; see windows-installer.md)
+installer/windows/  Windows installer of the Rust binary (Inno Setup, build.sh, make_icon.py, LICENSE-WebView2Loader.txt; see windows-installer.md)
 tools/              groma_lint.py: groma lint without the accepted findings (groma-accepted.txt), and its tests (see development.md)
                     doc_links.py: links from the identifiers of the documentation (requirements, API error codes, keys of settings.json) to their definitions, and its tests (see development.md)
 ```
@@ -1857,6 +1857,8 @@ A test of `d2r-server` `logging` reads back with `read_line` a line written by t
 |---|---|
 | `settings` | `AppSettings`, `detect_saves_dir`, the typed updates and `applying_log_level` (below) |
 | `settings::log_level` | `LogLevel` (`Error`, `Warn`, `Info` by default, `Debug`, ordered from the most to the least serious): its key in the settings (`key`, `from_key`: `info`) and its label in a log line (`label`, `from_label`: `INFO`); the port `LogLevelSwitch` |
+| `settings::overlay_place` | `OverlayPlace` (`Left`, `Centre` by default, `Right`): the place of the overlay. `key` gives its key in the settings. `from_key` finds the place of a key |
+| `settings::overlay_shortcut` | `OverlayShortcut`: the shortcut of the overlay. `parse` reads its text and accepts only the exact form. `Display` writes this text |
 | `settings_store` | the port `SettingsStore` |
 | `settings::settings_error_reports` | the code and the en / fr text of each `SettingsError` |
 | `time::clock` | the port `Clock`: `now`, `utc_offset_seconds`, `local_date_time` |
@@ -1871,8 +1873,10 @@ The typed updates of `settings`:
 | `language_update` | a typed language. A blank one changes nothing |
 | `game_kind_update` | the same for the kind of game of the mode chosen |
 | `log_level_update` | the same for a log level |
+| `overlay_place_update` | the same for the place of the overlay |
+| `overlay_shortcut_update` | the same for the shortcut of the overlay |
 
-- All three go through the private `keyed_update`. It finds a typed value by its key, and builds the refusal of an unknown one.
+- They all go through the private `keyed_update`. It finds a typed value by its key or its text. It builds the refusal of an unknown value.
 - `applying_log_level` gives the level to a `LogLevelSwitch` when the settings are read, then after each change of the settings.
 
 Instants and durations are `Timestamp` / `Duration` inside. They are milliseconds only at the edges: `d2r-http` `json_time` and views, the history files, `d2r-infra` `system_clock` `timestamp_of`.
@@ -2036,7 +2040,7 @@ Assembly and life cycle.
 | `services` | `ServerPorts<C>`, `services`, `services_at`: the construction of the application facade, no logic (below) |
 | `timer` | tokio tasks that run the `Job`s of a `Jobs` |
 | `server` | axum + front-end files |
-| `startup` | launch, `--open`. `Session` groups what the backend opens in the session of the user: the browser, the icon, the program of the overlay. `serve` leaves the overlay out when its program is not installed |
+| `startup` | launch, `--open`. `Session` groups what the backend opens in the session of the user: the browser, the icon, the program of the overlay. `serve` leaves the overlay out when its program is not installed, or when `d2r.tray` is `false` |
 | `single_instance` | a single backend per data folder |
 | `stop_signal` | the console events that stop the backend cleanly |
 | `quit` | `--quit` through a named pipe of the data folder |
@@ -2045,14 +2049,14 @@ Assembly and life cycle.
 | `game_follower` | makes the overlay follow the game (below) |
 | `logging` | the logs: `dispatch`, `masked` (below) |
 | `browser` | opens the interface in the default browser; `InExplorer`, the adapter of `FolderOpener`, creates a folder then opens it with the same program (`explorer.exe`) |
-| `tray` | the menu of the icon. Without the program of the overlay, `TrayTexts::overlay` is `None` and the menu has nothing on the overlay |
+| `tray` | the menu of the icon. When the program of the overlay is not installed, `TrayTexts::overlay` is `None`. The menu then has nothing on the overlay |
 | `tray_loop` | the winit event loop: `TrayLoop`, `ApplicationHandler` run by `run_app` |
 | `notification_area` | the real icon, through tray-icon |
 | `http_client` | a minimal HTTP client, tests only |
 | `src/main.rs` | `d2r-server.exe` |
 | `src/bin/d2r-save-manager.rs` | `d2r-save-manager.exe`, no console |
-| `build.rs` + `resources.rc` | the icon embedded in both executables, through embed-resource |
-| `icons/d2r-save-manager.ico` | the icon of both executables, at 16, 24, 32, 48, 64 and 256 px. `installer/windows/make_icon.py` writes it |
+| `build.rs` + `resources.rc` | the icon embedded in both executables, through the crate `embed-resource` |
+| `icons/d2r-save-manager.ico` | the icon of both executables and of `d2r-overlay.exe`, at 16, 24, 32, 48, 64 and 256 px. `installer/windows/make_icon.py` writes it |
 | `icons/tray-32.rgba` | the icon of the notification area: the simplified drawing at 32 × 32, raw RGBA, rows top to bottom. `make_icon.py` writes it |
 
 **`services`.**
@@ -2089,24 +2093,34 @@ Assembly and life cycle.
 
 | Item | What it does |
 |---|---|
-| `OverlayProgram`, `StartedOverlay` | the port to the program: whether it is installed, start it, read how it ended, end it by force |
-| `Time` | the port to the time: `now`, and `pause`, which waits. `MachineTime` is the real one. The tests give a time that passes without waiting |
+| `OverlayProgram`, `StartedOverlay` | the port to the program. It says whether the program is installed. It starts the program, reads how it ended and ends it by force |
+| `Time` | the port to the time. `now` gives the time. `pause` waits. `MachineTime` is the real time. The tests give a time that passes without waiting |
 | `Executable` | the real program. `Executable::beside` gives `d2r-overlay.exe` in the folder of the executable of the application |
 | `OverlayControl::running` | whether the overlay runs: the process it started, or the lock of the overlay |
 | `OverlayControl::start` | starts the program with `--d2r.address`, `--d2r.port` and `--d2r.settings-file`, unless an overlay already runs. The port is the one the server listens on |
 | `OverlayControl::stop` | sends the order `stop`. When an overlay started by the application does not take the order, `stop` ends it by force |
-| `OverlayControl::stop_and_wait` | the stop of Quit. It calls `stop`, then waits for the end of an overlay started by the application. The wait lasts 5 s at most (`LONGEST_END`), whatever still closes. An overlay that still runs 5 s after its stop was asked is ended by force |
+| `OverlayControl::stop_and_wait` | the stop of Quit. It calls `stop`, then waits for the end of an overlay started by the application (limits below) |
 | `OverlayControl::open_settings` | sends the order `open-settings` |
-| `OverlayControl::watch` | looks at the process it started. It logs an end that nobody asked for. It ends by force an overlay that still runs 5 s after its stop was asked |
+| `OverlayControl::watch` | looks at the process it started. It logs an end that nobody asked for. It ends by force an overlay that takes too long to stop (below) |
 | `StartedBy`, `StoppedBy` | who starts or stops the overlay, for the log |
 
-- `serve` of `startup` asks `OverlayProgram::installed` once, when the application starts. Without the program, it creates no `OverlayControl` and no `GameFollower`. It writes one line in the log.
-- `stop` and `open_settings` can wait 2 s. `stop_and_wait` can wait 5 s. `TrayLoop` runs the actions of the menu on a blocking thread, never on its loop.
+- `serve` of `startup` asks `OverlayProgram::installed` once, at the start of the application. It only asks when [`d2r.tray`](configuration.md#notification-area-icon) is `true`. Without the program, `serve` creates no `OverlayControl` and no `GameFollower`. It writes one line in the log.
+- `stop` and `open_settings` can wait 2 s.
+- After its call to `stop`, `stop_and_wait` waits 5 s at most (`LONGEST_END`). It stops waiting then, even if an overlay still closes.
+- `watch` and `stop_and_wait` end by force an overlay started by the application that still runs 5 s after its stop was asked.
+- `TrayLoop` runs the actions of the menu on a blocking thread, never on its loop.
 - `TrayLoop` calls `running` when the pointer is on the icon. This read is short. It only waits while `start` launches the program. This wait lasts the time Windows takes to create the process.
-- When the overlay started by the application was already asked to stop, `stop` only writes a line in the log. An overlay started without the application receives the order again.
+- When the overlay started by the application was already asked to stop, `stop` only writes a line in the log. For an overlay started without the application, `stop` sends the order again.
 - An overlay started without the application is never ended by force. `OverlayControl` does not hold its process.
 
-**`game_follower`.** `GameFollower::look` first calls `OverlayControl::watch`. It then compares the state of the game with that of the previous look. `follow` runs `look` every second on a blocking thread. `serve` of `startup` starts this task only when [`d2r.tray`](configuration.md#notification-area-icon) is `true` and the program of the overlay is installed. The task starts even if Windows refuses the icon. The study gives [the rules](../design/overlay-study.md#when-the-overlay-runs).
+**`game_follower`.** `GameFollower::look` first calls `OverlayControl::watch`. It then compares the state of the game with that of the previous look. `follow` runs `look` every second on a blocking thread. The study gives [the rules](../design/overlay-study.md#when-the-overlay-runs).
+
+`serve` of `startup` starts this task only when both conditions hold:
+
+- [`d2r.tray`](configuration.md#notification-area-icon) is `true`;
+- the program of the overlay is installed.
+
+The task starts even if Windows refuses the icon.
 
 ### d2r-overlay modules
 
@@ -2145,7 +2159,7 @@ The logic, without any window:
 |---|---|---|
 | `overlay` | `Overlay`, `Event`, `Window`, `CardId`, `Foreground`, `TrayOrder`, `Command` | the state of the overlay: folded, open or stopped, and its cards. `CardId` is the number of a card. No number serves twice. `Overlay::handle` receives an event and returns the ordered commands to apply to the windows |
 | `page_message` | `PageMessage`, `RefusedMessage` | the messages of the page. `PageMessage::parse` reads their JSON text and refuses any message outside the closed list |
-| `placement` | `Screen`, `Place`, `Places` | the place of the windows. `Places::on` computes it from the size and the scale factor of the main screen, in logical pixels. `Places::next_card` chooses the place of a new card, `moved` that of a card moved by the player, `resized` that of a card whose height changes |
+| `placement` | `Screen`, `Place`, `Places` | the place of the windows. `Places::on` computes it from the size and the scale factor of the main screen, in logical pixels. The button is over the band. Otherwise, the band, the panel and the first card do not cover one another at their opening. `Places::next_card` chooses the place of a new card, `moved` that of a card moved by the player, `resized` that of a card whose height changes |
 | `view` | `View` | the views of the page. `View::address` gives the address of a view. In the address of a card, it encodes the key of the row of the search results, then adds `/pinned` for a pinned card |
 | `event` | functions `shortcut`, `on_shortcut`, `of_page`, `of_window`, `registered` | names the shortcut, Ctrl + Space. It turns what happens into an `Event` (list below). It logs a refused message and a refused shortcut |
 | `channel` | `Channel`, function `listen` | listens on the pipe of the overlay. It turns each order of the icon into an `Event`. It logs the orders received, the refusals and a pipe that cannot be created or that stops working |
@@ -2161,16 +2175,21 @@ The logic, without any window:
 - a press of the shortcut;
 - a message of a page;
 - a click on the button of the band;
-- the closing of a window.
+- a request to close a window.
 
-Each function of the trait `System` is a single gesture or a single question. The gestures create, show, hide, load, resize, move, raise, enable a page and give the keyboard. The questions are the time, the handle of a window and the handle of the window in the foreground.
+Each function of the trait `System` makes a single gesture or asks a single question:
+
+- the gestures on a window: create it, show it, hide it, resize it, move it, put it above the other ones, put it in the foreground, let the mouse go through it, make it refuse the activation by a click;
+- the gestures on a page: create it, load an address, give it the keyboard, disable it, enable it again;
+- the gesture on the keyboard: take the shortcut;
+- the questions: the main screen, the time, the identifier of a window, its handle, the handle of the window in the foreground.
 
 **Look at the foreground.** `Session::follow` tells the event loop when to wake up.
 
 1. The opening of the panel plans the first look 100 ms later (`LOOK_PAUSE`).
-2. At each look, `Session` asks for the handle of the window in the foreground. It compares it with those of the band, of its button, of the panel and of the cards.
-3. It gives `Overlay` the event `Event::Foreground`, with `Overlay`, `Other` or `None`.
-4. It plans the next look, unless the panel is folded. The loop then waits for the next event.
+2. At each look, `Session` asks for the handle of the window in the foreground. It compares this handle with those of the band, of its button, of the panel and of the cards.
+3. `Session` gives `Overlay` the event `Event::Foreground`, with `Overlay`, `Other` or `None`.
+4. While the panel is open, `Session` plans the next look. Once the panel is folded, it plans none. The loop then waits for the next event.
 
 `Overlay` decides whether the panel folds. The study gives [the rules](../design/overlay-study.md#automatic-folding).
 
@@ -2197,7 +2216,7 @@ Each function of the trait `System` is a single gesture or a single question. Th
 - The request is `GET /api/settings`. This route does not wait for a scan.
 - The first byte of any answer is enough to know that the backend runs.
 - `card_limit` then reads [`maxFloatingCards`](configuration.md#maxfloatingcards) in the answer. `until_lost` gives `Event::CardLimit` for the first value and for each new one. An answer without a readable value changes nothing. `Overlay` uses 10 (`CARD_LIMIT`) before the first value.
-- `PACE` holds two times of 5 s: the pause before each request and the longest wait for an answer. The second one starts once connected. The connection has no longest wait of its own.
+- `PACE` holds two times of 5 s: the pause before each request and the longest wait for an answer. The wait for an answer starts once the connection is made. The connection has no longest wait of its own.
 - `LIMIT` is 3. The overlay stops after this number of failures in a row. An answer sets the count back to zero.
 
 The study gives [the reasons for these values](../design/overlay-study.md#when-the-overlay-runs).
@@ -2210,6 +2229,7 @@ The windows:
 | `desktop` | `UserDesktop`, `launch` | implements `Desktop` on the Windows session of the user. It shows the panel, gives it the keyboard and takes the shortcut with `global-hotkey` |
 | `win32` | functions `take_foreground`, `foreground`, `enable`, `raise`, `never_activate` | the Win32 calls that `tao` and `wry` do not offer. It is the only module with `unsafe` code |
 | `src/main.rs` | | `d2r-overlay.exe`, no console |
+| `build.rs` + `resources.rc` | | the icon embedded in `d2r-overlay.exe`, through the crate `embed-resource`. It is the file `icons/d2r-save-manager.ico` of `d2r-server`, not a copy |
 
 **What the tests run.**
 
@@ -2231,7 +2251,7 @@ The mutations leave out `native`, `desktop`, `main` and `take_foreground`. The [
 
 While the panel is shown, `session` looks at the foreground before it closes a card or hides the panel. When a card has it, `session` first puts the panel in the foreground. The study gives [the reason](../design/overlay-study.md#the-keyboard-and-the-cards).
 
-Closing any window stops the overlay, like the order "stop".
+A request to close any window stops the overlay, like the order "stop". This request comes from Alt + F4 or from Windows.
 
 The panel and the cards start at their height in `Places`. This height is also their largest height.
 
@@ -2241,7 +2261,7 @@ The panel and the cards start at their height in `Places`. This height is also t
 |---|---|---|
 | folded | the shortcut or `toggle` | unfreeze the pinned cards, then show the panel, on the last view it showed |
 | open | the shortcut, `toggle` or `fold` | close each card that is not pinned and freeze each pinned one, then hide the panel |
-| open | another application in the foreground at two looks in a row, after the overlay had it | the same |
+| open | two looks in a row find another application in the foreground, after the overlay had it | close each card that is not pinned and freeze each pinned one, then hide the panel |
 | open | `openCard`, when the card of this key is open | put this card above the others |
 | open | `openCard`, when a card is not pinned | close the oldest cards beyond the limit. Put the last card that is not pinned above the others, then load the new address in it |
 | open | `openCard`, in the other cases | close the oldest cards beyond the limit, then show a new card |
@@ -2256,7 +2276,7 @@ The panel and the cards start at their height in `Places`. This height is also t
 | folded or open | "open the settings" from the notification-area icon | load the settings in the panel, unless the panel already shows them, then show the panel. When the overlay was folded, unfreeze the pinned cards before the panel shows |
 | folded or open | "stop" from the icon, or the backend no longer answers | stop |
 
-The looks at the foreground come from `session`.
+The looks at the foreground come from the module `session`.
 
 The orders of the icon come from the module `channel`. The menu of the icon, the end of the game and Quit send them.
 
@@ -2300,7 +2320,7 @@ The search and the settings of the panel send `contentHeight`. The card sends it
 | `moveCard` when its `x` or its `y` is missing or `null` | `Field` |
 | an `itemId` outside `openCard`, a `height` outside `contentHeight`, or an `x` or a `y` outside `moveCard` | `Field` |
 
-**Rules on the keyboard.** The tests of `overlay` check these rules over every sequence of three events, the looks at the foreground included. The sequences start from five states: the start, one card, two cards with one pinned, the same folded, and two cards without any pin.
+**Rules on the keyboard.** The tests of `overlay` check these rules over every sequence of three events. The looks at the foreground are among these events. The sequences start from five states: the start, one card, two cards with one pinned, the same folded, and two cards without any pin.
 
 - `Command::ShowPanel` is the only command that gives the keyboard to a window. That window is the panel.
 - Only the shortcut, a click on the band and the order "open the settings" of the icon produce this command.

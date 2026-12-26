@@ -993,6 +993,9 @@ The interface is a web application, served on the user's machine by the backend,
   - **Searched**:
     - the name, the base, the code, the category and the quality;
     - the properties and set bonuses;
+    - for an ethereal item, the words "ethereal" and "éthéré", whatever the item language;
+    - for an item with sockets, the words "socketed" and "serti", whatever the item language;
+    - for an item with sockets, the number of sockets;
     - the socketed items;
     - the owner, its location, its class and its archive folder.
   - **Matching**: accents and capitals are ignored, and a word finds the words that start with it.
@@ -2590,13 +2593,16 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | the dated collections turned off or on ([EF-COL-16](#ef-col-16)) | information |
   | the opacity of the overlay changed | information |
   | the start of the overlay with the game, turned off or on | information |
+  | the place or the shortcut of the overlay changed | information |
+  | an unknown place or shortcut of the overlay in the settings file | warning |
   | the start and the stop of the overlay, in a file of its own | information |
   | the overlay started or stopped by the application, with the reason: the menu of the icon, the game or Quit ([EF-OVL-05](#ef-ovl-05)) | information |
-  | the application that starts without the program of the overlay | information |
+  | a start of the application without the program of the overlay | information |
   | a start of the overlay asked while one already runs | information |
   | a stop asked a second time, for an overlay started by the application | information |
   | the settings of the overlay opened from the menu of the icon, or not opened because the overlay does not run | information |
-  | the overlay that the application cannot start or stop, or that takes no order | warning |
+  | the overlay that the application cannot start | warning |
+  | an order that the overlay does not take, without an end by force | warning |
   | an overlay ended by force, with the reason: it takes no order, or it does not end in time | warning |
   | an overlay started by the application that ends without being asked, with its exit code | warning |
   | a check of the game for the overlay that fails | warning |
@@ -2787,6 +2793,8 @@ The data folder is the folder where the application keeps its settings, its hist
   |---|---|
   | the settings, when the new folder has settings too | merged: each setting of the old folder keeps its value, and the settings only the new folder has are kept |
   | the settings, otherwise | copied |
+  | the locks of the application and of the overlay | not copied. Each program creates its own again |
+  | the files of WebView2 | not copied. The overlay creates them again. Its recent searches are lost |
   | any other file, sub-folders included, that the new folder does not hold | copied |
   | any other file that the new folder already holds | replaced or kept, by the answer to the question below |
   | a sub-folder that is, or holds, the new data folder or the installation folder | left where it is, and the old folder with it |
@@ -2844,6 +2852,22 @@ The data folder is the folder where the application keeps its settings, its hist
 
   - The lock of the game mode ([`EF-MOD-03`](#ef-mod-03)) is never changed by the installer.
   - A silent installation shows no page ([`EF-INS-03`](#ef-ins-03)). It writes a game mode only when the settings hold none. It writes the mode given as parameters, or Reign of the Warlock softcore without them.
+
+- <a id="ef-ins-06"></a>**EF-INS-06** Overlay and WebView2. The installer installs the overlay above the game with the application. The overlay needs WebView2, a component of Microsoft. Windows 11 already has it. When WebView2 is missing, the installer offers to install it with a box. The box is ticked. Its text is: "Download and install Microsoft Edge WebView2. It is missing from this computer. The overlay needs it. The rest of the application works without it." / "Télécharger et installer Microsoft Edge WebView2. Il manque sur cet ordinateur. L'overlay en a besoin. Le reste de l'application fonctionne sans lui."
+
+  | Case | What happens |
+  |---|---|
+  | WebView2 is there | no box. The installer downloads nothing |
+  | box ticked | the installer downloads WebView2 from Microsoft, then installs it for the user |
+  | box unticked, or download stopped by the user | WebView2 is not installed. The installation goes on |
+  | the download or the installation of WebView2 fails | a message says so and gives the address of WebView2. A silent installation shows no message. The installation goes on |
+  | silent installation | WebView2 is not installed, unless a parameter asks for it |
+
+  - Without WebView2, the application works and the overlay does not start.
+  - The box is offered at each installation while WebView2 is missing.
+  - An update or an uninstallation stops the overlay of the installation folder before it touches its files. It stops it even when the user started it by hand.
+  - An overlay started from another folder goes on.
+  - The uninstaller leaves WebView2 on the computer.
 
 ### 4.20 Collection
 
@@ -3389,7 +3413,7 @@ The data of the application live in its data folder ([storage.md](../technical/s
 
 ### 4.22 Overlay above the game
 
-The overlay is a small window above Diablo II: Resurrected. The application starts it with the game, or from the menu of its notification-area icon. The setup does not install it yet. Its program comes from a local build. Its page also runs in a browser.
+The overlay is a small window above Diablo II: Resurrected. The application starts it with the game, or from the menu of its notification-area icon. The installer installs it with the application ([`EF-INS-06`](#ef-ins-06)). Its page also runs in a browser.
 
 - <a id="ef-ovl-01"></a>**EF-OVL-01** Settings of the overlay. They are in the overlay itself. The ⚙ Settings of the application do not show them.
 
@@ -3400,11 +3424,11 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 
   - The opacity applies to the background of every surface of the overlay. It also applies to the gold strip under the band and under the head of the panel.
   - The texts, the images and the outlines stay opaque.
-  - The light gold background of the chosen filter and of the chosen row does not follow the opacity.
+  - Three light gold backgrounds do not follow the opacity: the chosen filter, the chosen row and the row under the pointer.
   - The surfaces in view follow the slider while it moves. The opacity is saved when the user releases the slider.
   - The other windows of the overlay take the new opacity a few seconds later.
   - A click on the checkbox saves it at once.
-  - A line under the checkbox says "The overlay always stops when the game closes." / "L'overlay s'arrête toujours à la fermeture du jeu.".
+  - A line under the checkbox says "The application asks the overlay to stop when the game closes, whatever this setting says." / "L'application demande à l'overlay de s'arrêter à la fermeture du jeu, quel que soit ce réglage.". [EF-OVL-05](#ef-ovl-05) gives every stop of the overlay.
   - When a save fails or is refused, the view shows the reason in red. The saved values show again.
 
 - <a id="ef-ovl-02"></a>**EF-OVL-02** Opening of the overlay.
@@ -3412,11 +3436,14 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   - The overlay opens on the last view shown. This view is the search or the settings.
   - The first time, the overlay opens on the search.
   - The search and the settings open right under the band. The first card opens beside them. None of these windows covers another one at its opening. The next cards have [their own places](#ef-ovl-04).
-  - On a narrow screen, the search and the settings move to the left to leave room for the card. If the room is still too small, they and the card become narrower.
+  - On a narrow screen, the search and the settings move to the left to leave room for the card. If the room is still too small, the search, the settings and the card become narrower.
+  - On a low screen, the first card opens higher. It never goes higher than the bottom of the band. If the room is still too small, the card becomes shorter. On an even lower screen, the search and the settings become shorter too.
   - Folding the overlay closes the cards that are not pinned. A pinned card stays on the screen.
-  - The overlay folds by itself when the user goes back to the game, for example with a click in it. The same happens with any other application.
-  - A click in a window of the overlay does not fold it.
-  - If Windows leaves the keyboard to the game when the overlay opens, the overlay does not fold by itself. The user folds it.
+  - The overlay folds by itself when the user goes back to the game, for example with a click in the game. It also folds when the user goes to any other application.
+  - A click in a window of the overlay does not fold it, with two exceptions:
+    - the arrow of the band;
+    - the button "Fold (Esc)" / "Replier (Échap)" of the search and of the settings.
+  - Windows can leave the keyboard to the game when the overlay opens. The overlay then does not fold by itself. The user folds it. A click in the search or in the settings gives the keyboard to the overlay. From then on, the overlay folds by itself again.
   - Only one overlay runs per data folder. A second one opens no window and ends at once.
 
 - <a id="ef-ovl-03"></a>**EF-OVL-03** Search of an item in the overlay.
@@ -3441,6 +3468,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     - Several copies ([EF-RECH-05](#ef-rech-05)): the number of copies, the first three owners, then the number of the other owners. Example: "Eikar, Ilda, Lydia +2".
   - **Order of the rows**: by name. "Magic and rare" and "Bases" sort by quality first, in the order of the table above.
   - **Number of rows**: the first 100 rows are shown. When the search finds more, the foot says "100 of 247 rows shown" / "100 lignes affichées sur 247".
+  - **Scrolling**: only the list of the rows scrolls. The panel has no scroll bar around it.
   - **Choice**:
 
     | Action | What happens |
@@ -3451,6 +3479,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 
   - **Time of the data**, at the foot: "Saves read at 09:14 PM" / "Sauvegardes lues à 21:14". When it was another day: "Saves read on 12/23/2026, 09:14 PM" / "Sauvegardes lues le 23/12/2026 21:14".
   - **New data**: when the saves change, the results are read again. The text and the filter stay. The chosen row stays chosen when the new results still hold it.
+  - **Choice lost**: a row that leaves the results is no longer chosen. When it comes back later, it is not chosen again. An emptied field loses the choice too. A failed search keeps it.
   - **Reopening**: the text and the filter are still there.
   - **Messages**:
 
@@ -3462,8 +3491,9 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     | the backend does not answer | "Backend unreachable: is it running?" / "Backend injoignable : est-il démarré ?", in red |
     | the backend refuses the search | its message, in red |
 
-    - A message takes the place of the rows. There is one exception: the backend stops answering while rows are shown. The rows then stay, and the message is above them.
+    - A message takes the place of the rows. There is one exception: the backend stops answering while rows are shown. The rows then stay until the next search. The message is above them.
     - A message in red takes the place of the other messages.
+    - When the field becomes blank, the rows and the reason of a failed search leave at once. While the backend does not answer, the message "Backend unreachable: is it running?" / "Backend injoignable : est-il démarré ?" stays.
   - **Failed search**: it starts again by itself.
     - When the backend refuses the search, a new search starts every few seconds.
     - When the backend does not answer, a new search starts once it answers again.
@@ -3478,13 +3508,16 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 
     | Item of the card | The card loses it when |
     |---|---|
-    | an item without an identifier in the game, like a rune or a gem | its number in its save no longer names it, its content changes, or its character changes folder |
-    | a duplicate, with another one in the same save | the same cases as in the row above |
+    | an item without an identifier in the game, like a rune or a gem | its number in its save no longer names it, or its character changes folder |
+    | a duplicate, with another one in the same save | the same cases as in the row above, or its content changes |
     | a duplicate, with the other ones in other saves | it changes owner, or its character changes folder |
-    | an item that has an identifier in the game | it becomes a duplicate, or is no longer a duplicate |
+    | an item that has an identifier in the game | it becomes a duplicate |
+    | a duplicate | it is no longer a duplicate |
     | a runeword | the item language changes, and the runeword has another name in the new language |
 
-    The first four rows do not apply to the uniques, the set pieces and the runewords. The card knows them as a group of copies.
+    The first five rows do not apply to the uniques, the set pieces and the runewords. The card knows them as a group of copies.
+
+    The card keeps a stack of runes, of gems or of materials when only its quantity changes.
   - **Failed reading**: the application does not answer, or refuses. The card gives the reason in red. It tries again every few seconds while the application runs.
   - **Another item**: it takes the place of the last card that is not pinned. The pinned cards stay. When every card is pinned, a new card opens. An item whose card is already open brings this card above the others.
   - **Number of cards**: the limit is the one of the floating cards of the application ([EF-PERS-12](#ef-pers-12)), 10 by default. Beyond it, the oldest card closes, even pinned. The overlay counts its own cards only.
@@ -3502,23 +3535,31 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   |---|---|
   | the game starts | the overlay starts, if the setting "Start the overlay with the game" asks for it ([EF-OVL-01](#ef-ovl-01)) |
   | the game closes | the application asks the overlay to stop, whatever the setting and however the overlay was started |
-  | the user quits the application from its icon | the overlay stops, then the application |
-  | a window of the overlay is closed | the overlay stops |
+  | the user quits the application from its icon | the application asks the overlay to stop, then stops itself |
+  | a window of the overlay is closed from outside, by Alt + F4 or by Windows | the overlay stops |
+  | the installer updates the application, or the uninstaller removes it | the application stops, then the overlay ([`EF-INS-06`](#ef-ins-06)) |
   | the application stops in another way, for example with Ctrl+C | the overlay stops by itself, about 20 s later |
   | the application is frozen | the overlay stops by itself, about 30 s after the last answer |
 
   - A short silence of the application does not stop the overlay.
-  - **Overlay that does not stop.** It depends on how the overlay was started:
+  - **Overlay that does not stop.** What happens depends on how the overlay was started:
 
     | Case | Started by the application | Started without it |
     |---|---|---|
     | it does not take the order to stop within 2 s | the application ends it by force | it goes on |
     | it still runs 5 s after its stop was asked | the application ends it by force | it goes on |
 
-    An overlay that has just started is ended by force at once if it cannot take an order yet.
-  - When the user quits from the icon, the application waits for the end of the overlay it started, 5 s at most.
-  - When the application starts again within a few seconds, the overlay goes on. It then counts as started without the application.
-  - **Program of the overlay that is missing.** The application looks for it when it starts. Without it, the menu shows nothing on the overlay, and nothing starts with the game.
+    An overlay that the application has just started may not be able to take an order yet. The application then ends it by force at once.
+  - When the user quits from the icon, the application waits for the overlay before it stops:
+
+    | Overlay | The application waits until | At most |
+    |---|---|---|
+    | started by the application | the overlay ends | 5 s |
+    | started without it | the overlay takes the order | 2 s |
+
+    An overlay started without the application may not take the order in time. The application stops all the same. The overlay then stops by itself, about 20 s later.
+  - The application can stop in another way than from its icon, then start again within about 15 s. The overlay then goes on. It counts as started without the application. This does not happen with the installer. The installer stops the overlay itself ([`EF-INS-06`](#ef-ins-06)).
+  - **Program of the overlay that is missing.** The application looks for this program at its own start. Without this program, the menu shows nothing about the overlay. The overlay does not start with the game. An overlay started without the application does not stop with the game either.
   - **Program that cannot start.** The application goes on without the overlay. The log gives the reason. The user can try again from the menu.
   - The menu of the notification-area icon has three commands for the overlay:
 
@@ -3576,6 +3617,7 @@ API errors are rendered in the interface language.
   - **Reinstallation**: it keeps the settings made in the interface.
   - **Data folder**: the installer lets the user choose it, updates included, and offers to move the data when it changes ([`EF-INS-01`](#ef-ins-01), [`EF-INS-02`](#ef-ins-02)).
   - **Game mode**: the installer asks the mode shown at the first start, and never changes a mode the settings already hold ([`EF-INS-05`](#ef-ins-05)).
+  - **Overlay**: the installer installs it, and offers to install WebView2 when it is missing ([`EF-INS-06`](#ef-ins-06)).
   - **Uninstaller**: it asks whether to delete the data, and keeps them by default ([`EF-INS-04`](#ef-ins-04)).
   - **Installation folder**: the installer lets the user choose it, updates included.
   - **A version already installed**, in that folder or another one:
@@ -3613,7 +3655,10 @@ API errors are rendered in the interface language.
 
 - <a id="enf-07"></a>**ENF-07 Quality** (see [testing.md](../development/testing.md)):
   - 100% line and branch coverage. The only exception is the code of the overlay that acts on the desktop of the user.
-  - Mutation tests on every crate of the backend. They have the same exception.
+  - Mutation tests on every crate of the backend. They leave out three things:
+    - that same code of the overlay;
+    - the fakes that replace the outside world in the tests;
+    - the entry point of the development tool.
 
 - <a id="enf-08"></a>**ENF-08 Reference volume**: validated on 89 characters and 3,412 items, with no read error.
 

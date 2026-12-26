@@ -1114,7 +1114,7 @@ const messages = {
   'overlay.readOn': 'Saves read on {date}',
   'overlay.opacity': 'Opacity',
   'overlay.startWithGame': 'Start the overlay with the game',
-  'overlay.stopsWithGame': 'The overlay always stops when the game closes.',
+  'overlay.stopsWithGame': 'The application asks the overlay to stop when the game closes, whatever this setting says.',
   'overlay.itemGone': 'This item is no longer in the saves.',
 }
 

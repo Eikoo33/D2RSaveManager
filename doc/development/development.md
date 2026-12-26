@@ -35,9 +35,10 @@ Each new feature is developed on its own branch `feature/<short-name>`, created 
 The licence notice is generated from `backend/`:
 
 ```bash
-cargo.exe about generate --manifest-path crates/d2r-server/Cargo.toml --locked --fail about.hbs -o THIRD-PARTY-LICENSES.html
+cargo.exe about generate --manifest-path crates/d2r-overlay/Cargo.toml --locked --fail about.hbs -o THIRD-PARTY-LICENSES.html
 ```
 
+- The command starts from the crate `d2r-overlay`. This crate depends on `d2r-server`. The notice therefore covers both delivered executables.
 - `THIRD-PARTY-LICENSES.html` is a generated file, not versioned.
 - The accepted licences of `backend/about.toml` are exactly the `allow` list of `backend/deny.toml`.
 
@@ -301,8 +302,10 @@ An ordinary browser does not have the windows of the overlay. The [fake shell](.
 | Action | What happens |
 |---|---|
 | a click on the band | the panel opens on its last view: the search or the settings |
-| a second click on the band | the panel folds |
-| Escape | the panel folds |
+| a click on a result, or Enter on the chosen result | its card opens beside the panel |
+| the ✕ of the card | the card closes |
+| a second click on the band | the panel folds, and the card closes |
+| Escape | the panel folds, and the card closes |
 
 The addresses `overlay.html#/panel`, `#/settings` and `#/card/<key>` open the page on a view. They are useful to take a screenshot.
 
@@ -322,7 +325,7 @@ The page has no background of its own. The browser shows its default colour behi
 
 4. Stop it: `taskkill.exe /IM d2r-overlay.exe`. This asks its windows to close, and the overlay then stops.
 
-The application can also start and stop it, with the game or from the menu of its icon (see [When the overlay runs](../design/overlay-study.md#when-the-overlay-runs)). The application takes the `d2r-overlay.exe` of its own folder. For a local build, this folder is `target/release/`. It looks for this program once, when it starts: build the overlay before you start the application.
+The application can also start and stop it, with the game or from the menu of its icon (see [When the overlay runs](../design/overlay-study.md#when-the-overlay-runs)). The application takes the `d2r-overlay.exe` of its own folder. For a local build, this folder is `target/release/`. The application looks for this program once, when it starts. Build the overlay before you start the application.
 
 A backend started with `--d2r.tray=false` never starts the overlay. Without this property, a test server opens it with the game when both conditions are met:
 
@@ -591,7 +594,7 @@ To run one share locally: `cargo.exe xtask mutants --shard 0/40`, then `cargo.ex
    - A tag `X.Y.Z` must be on the patch branch `X.Y.x`.
 3. The `version` job refuses a tag without the release note `doc/versions/release-notes/<tag>.md` (new features and bug fixes), unless the release already exists.
 4. It reruns the full CI: `ci.yml` called as `workflow_call`, with `mutations: false`. No full mutation run until further notice.
-5. It builds the setup of the Rust binary on `windows-latest` with `installer/windows/build.sh`: Rust toolchain, `cargo-about` 0.9.3 through `taiki-e/install-action`, Node 22, Inno Setup.
+5. It builds the setup of the application and of its overlay on `windows-latest` with `installer/windows/build.sh`: Rust toolchain, `cargo-about` 0.9.3 through `taiki-e/install-action`, Node 22, Inno Setup.
 6. It publishes the GitHub release, whose note is the file `doc/versions/release-notes/<tag>.md`.
 
 The installer it builds: [windows-installer.md](../installation/windows-installer.md). How to test it by hand: [installer-manual-test.md](../procedures/installer-manual-test.md). The full procedure is in [release.md](release.md). `release.sh` runs its mechanical steps.

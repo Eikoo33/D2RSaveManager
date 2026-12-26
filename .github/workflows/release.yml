@@ -151,7 +151,7 @@ jobs:
           done
           choco install innosetup --no-progress -y
           echo "ISCC=/c/Program Files (x86)/Inno Setup 6/ISCC.exe" >> "$GITHUB_ENV"
-      # builds d2r-save-manager.exe, the notice and the front end, checks the stage, then compiles the setup
+      # builds d2r-save-manager.exe, d2r-overlay.exe, the notice and the front end, checks the stage, then compiles the setup
       - name: installer/windows/build.sh
         run: installer/windows/build.sh
       - uses: actions/upload-artifact@v7

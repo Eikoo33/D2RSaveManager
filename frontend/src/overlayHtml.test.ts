@@ -31,4 +31,9 @@ describe('page of the overlay', () => {
     expect(page.documentElement.className).toBe('overlay')
     expect(css).toMatch(/\n:root\.overlay,\n\.overlay > body \{\s*background: transparent;\s*\}/)
   })
+
+  // a bar takes some of the window, which has the exact size of its surface: the other bar then shows too, and both stay
+  it('has no scroll bar around its surface', () => {
+    expect(css).toMatch(/\n:root\.overlay \{\s*scrollbar-width: none;\s*\}/)
+  })
 })

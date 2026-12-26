@@ -35,6 +35,20 @@ skip = [
     # overlay). Remove when global-hotkey moves to a newer windows-sys (cargo deny then reports
     # this entry as unused).
     { crate = "windows-sys@0.59", reason = "global-hotkey 0.11, latest release" },
+    # The windows family 0.101 is the one of process-wrap 11.1 (latest release, the Job Object of
+    # git); sysinfo, trash, tao and wry use windows 0.62 and its family. Remove when they all use
+    # the same windows release (cargo deny then reports these entries as unused).
+    { crate = "windows@0.101", reason = "process-wrap 11.1, latest release" },
+    { crate = "windows-collections@0.101", reason = "process-wrap 11.1, latest release" },
+    { crate = "windows-core@0.101", reason = "process-wrap 11.1, latest release" },
+    { crate = "windows-future@0.101", reason = "process-wrap 11.1, latest release" },
+    { crate = "windows-implement@0.101", reason = "process-wrap 11.1, latest release" },
+    { crate = "windows-interface@0.101", reason = "process-wrap 11.1, latest release" },
+    { crate = "windows-link@0.101", reason = "process-wrap 11.1, latest release" },
+    { crate = "windows-numerics@0.101", reason = "process-wrap 11.1, latest release" },
+    { crate = "windows-result@0.101", reason = "process-wrap 11.1, latest release" },
+    { crate = "windows-strings@0.101", reason = "process-wrap 11.1, latest release" },
+    { crate = "windows-threading@0.101", reason = "process-wrap 11.1, latest release" },
 ]
 
 [sources]
