@@ -341,7 +341,7 @@ The setting [`logLevel`](#loglevel) gives the lowest level written. It is applie
 | Event | Level | Line |
 |---|---|---|
 | The start of the overlay, once its windows are created | `INFO` | `Overlay started on <address of the backend>` (category `overlay`, like every line of the overlay) |
-| The screen of the overlay at its start | `INFO` | `Overlay on the screen of the game: <width> x <height> at <left>, <top>`. Without a window of the game: `Overlay on the main screen, no window of the game found: <width> x <height> at 0, 0`. The figures are in physical pixels, from the corner of the main screen |
+| The screen of the overlay at its start | `INFO` | `Overlay on the screen of the game: <width> x <height> at <left>, <top>`. When no window of the game is found, the line is `Overlay on the main screen, no window of the game found: <width> x <height> at 0, 0`. The figures are in physical pixels, from the corner of the main screen |
 | The overlay goes to another screen when its panel opens | `INFO` | `Overlay moved to the screen of the game: …` or `Overlay moved to the main screen, no window of the game found: …`, with the same figures. Nothing is logged when the screen does not change |
 | The stop of the overlay | `INFO` | `Overlay stopped` |
 | The backend no longer answers. The overlay stops | `INFO` | `The backend no longer answers, the overlay stops: <error of the last request>` |
@@ -352,8 +352,8 @@ The setting [`logLevel`](#loglevel) gives the lowest level written. It is applie
 | The pipe of the overlay cannot be opened or stops working. The overlay goes on without the orders of the icon | `WARN` | `Cannot listen to the notification-area icon: <error>` |
 | The page of the panel stops the overlay | `INFO` | `Order of the panel page received: quit` |
 | The overlay takes the shortcut of the settings, at its start or after a change | `INFO` | `The overlay listens to the shortcut <shortcut>` |
-| Windows refuses the shortcut to the overlay. The overlay keeps the former one | `WARN` | `Shortcut <shortcut> refused, the overlay keeps <former shortcut>: <reason>`. The reason is `another program uses it already` or the error of Windows. The overlay remembers only the last refusal. The line is not written again while the same shortcut stays refused. It is written again if the setting held another shortcut in between |
-| Windows refuses the shortcut to the overlay, and has granted it none since its start. The overlay goes on without any | `WARN` | `Shortcut <shortcut> refused, the overlay has none: <reason>` |
+| Windows refuses the shortcut to the overlay. The overlay keeps the former one | `WARN` | `Shortcut <shortcut> refused, the overlay keeps <former shortcut>: <reason>`. The reason is `another program uses it already` or the error of Windows. The overlay remembers only the last refusal. It does not write the line again while the same shortcut stays refused. It writes the line again if the setting held another shortcut in between |
+| Windows refuses the shortcut to the overlay. Windows has granted it none since its start. The overlay goes on without any | `WARN` | `Shortcut <shortcut> refused, the overlay has none: <reason>` |
 | WebView2 is not found at the start of the overlay. The overlay stops | `ERROR` | `WebView2 is missing, the overlay cannot start: <error>` |
 | The windows of the overlay cannot be created. The overlay stops | `ERROR` | `Cannot create the windows of the overlay: <error>` |
 | Windows refuses the foreground to the panel. The panel is shown without the keyboard | `WARN` | `Windows refused the keyboard to the panel of the overlay` |

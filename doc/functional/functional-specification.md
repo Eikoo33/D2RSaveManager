@@ -3445,12 +3445,12 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     | Case | What happens |
     |---|---|
     | the overlay already has a shortcut | the overlay keeps it. It still works |
-    | the overlay has no shortcut: every one was refused since its start | the overlay goes on without a shortcut. The user opens it with a click on the band |
+    | every shortcut was refused since the start of the overlay | the overlay goes on without a shortcut. The user opens it with a click on the band |
 
     In both cases, the log gives the refusal. The overlay tries again every few seconds. It takes the shortcut once the other program no longer uses it.
   - The overlay opens on the last view shown. This view is the search or the settings.
   - The first time, the overlay opens on the search.
-  - The overlay shows on the screen of the game. If the window of the game is not found or is minimised, it shows on the main screen. No setting chooses the screen.
+  - The overlay shows on the screen of the game. It shows on the main screen when the window of the game is minimised or not found. No setting chooses the screen.
   - The overlay looks for the screen of the game when it starts and each time it opens. If the game changed screen, the band goes there at the next opening.
   - A card already open keeps its place and its screen. Only the cards opened afterwards go to the new screen.
   - The search and the settings open right under the band. The first card opens beside them. These windows do not cover one another when they open. The next cards have [their own places](#ef-ovl-04).
@@ -3556,10 +3556,10 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     - the card never takes the keyboard from the game;
     - a click on the card does nothing. It does not reach the game;
     - the user cannot move, unpin nor close the card. The user opens the overlay first.
-  - **Change of screen**: the game can go to another screen, and the overlay follows it ([EF-OVL-02](#ef-ovl-02)).
+  - **Change of screen**: the game can go to another screen. The overlay goes there at its next opening ([EF-OVL-02](#ef-ovl-02)).
     - A pinned card keeps its place and its screen.
     - The cards opened afterwards go to the new screen.
-    - A card of the old screen that is no longer pinned closes when the user chooses another item. The item opens on the new screen.
+    - The user can unpin a card of the old screen. This card closes when the user chooses another item. The item opens on the new screen.
   - **Move**: the user drags a card by its head. The card stays inside its screen. It keeps its place until it closes. The overlay does not remember this place afterwards.
   - **Closing**: the ✕ closes its card. Escape folds the whole overlay. The cards that are not pinned close with it.
 

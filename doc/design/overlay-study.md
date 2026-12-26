@@ -60,7 +60,7 @@ The backend looks for the process `D2R.exe` to know whether the game runs. The o
 
 ### Questions to Windows
 
-**The window in the foreground.** The question is "which window is in the foreground?". That window can be the one of the game. Whoever asks first compares the answer with the windows of the overlay.
+**The window in the foreground.** The question is "which window is in the foreground?". That window can be the one of the game. The window library and the overlay both ask it. Each one first compares the answer with the windows of the overlay.
 
 | Who asks | When | Why |
 |---|---|---|
@@ -71,15 +71,15 @@ The backend looks for the process `D2R.exe` to know whether the game runs. The o
 
 | Question | About which windows | When | Why |
 |---|---|---|---|
-| which process owns the window, and what is the name of this process? | the window in the foreground, when it is not one of the overlay | while the panel is open, each time this window changes | to fold the panel only towards the game |
+| which process owns the window? What is the name of this process? | the window in the foreground, when it is not one of the overlay | while the panel is open, each time this window changes | to fold the panel only towards the game |
 | which windows exist? Is each one visible? Is it minimised? | the windows of every program | at the start of the overlay and at each opening of the panel | to find the window of the game |
-| which process owns the window, and what is the name of this process? | the visible windows that are not minimised | at the same moments | the same |
+| which process owns the window? What is the name of this process? | the visible windows that are not minimised | at the same moments | the same |
 | where is the window? | the window of the game | at the same moments | to go [to its screen](#screen-of-the-overlay) |
 
 - The overlay asks neither the title nor the content of a window.
 - It reads nothing in the memory of the game.
 - It never changes the window of the game.
-- The crate `sysinfo` gives the names of the processes, as in the backend. To do so, this crate opens the process of each window looked at. It reads the time when the process started. The rights it asks for would also allow reading the memory. The crate reads no memory with the options used here (read in the sources).
+- The crate `sysinfo` gives the names of the processes, as in the backend. To do so, this crate opens the process of each window looked at. It reads the start time of the process. The rights it asks for would also allow reading the memory. The crate reads no memory with the options used here (read in the sources).
 
 The data are as old as the last save written by the game. The overlay always shows when the saves were read.
 
@@ -610,23 +610,23 @@ flowchart TB
 ```
 
 - The rules of the places are the same on every screen. They use the size and the scale of the screen of the overlay.
-- A card already open keeps its place and its screen. Only a pinned card can be in this case, because the other ones close when the panel folds.
+- A card already open keeps its place and its screen. Only a pinned card can be in this case. The other cards close when the panel folds.
 - A card opened afterwards goes to the new screen. The pinned cards of another screen take no room there.
 - A card of another screen moves and grows inside its own screen. It does not come to the new one.
 - The player can unpin such a card, then choose another item. This card then closes. The new item opens on the screen of the overlay.
 - The player can choose the item of a card already open on another screen. This card goes above the others there. It does not change screen.
-- The panel keeps the height of its content. A lower screen limits this height.
+- The panel keeps the height of its content. If the screen is not high enough, the panel is shorter.
 - The overlay moves before the panel shows.
 - An open panel stays where it is. The order "open the settings" does not move it either.
 - A folded overlay does not follow the game. The band goes to the new screen of the game at the next opening.
 - The overlay can start before the window of the game exists. It then starts on the main screen. It goes to the game at the first opening.
 - A screen whose size or scale changed counts as another screen. The band, its button and the panel then take their new places. The open cards do not.
 - A pinned card on such a screen keeps the limits of the old size until it closes. It still takes room for the new cards.
-- The overlay does not handle a screen unplugged while a card is pinned on it. This is an [open point](#open-points).
+- The player can unplug a screen that holds a pinned card. The overlay does not handle this case. This is an [open point](#open-points).
 - If the game has several windows, the front one counts.
 - The log gives the screen at the start, then at each change.
 
-The overlay looks at all the windows, not only at the one in the foreground. The player can open the panel from a browser, or from the menu of the icon. The game is then not in the foreground, but its screen is still found.
+The overlay looks at all the windows, not only at the one in the foreground. The player can open the panel from a browser, or from the menu of the icon. The game is then not in the foreground. The overlay still finds its screen.
 
 ### Window properties
 
@@ -659,7 +659,7 @@ The background of a WebView2 page is opaque or fully transparent, with nothing b
 | folding | Escape, the shortcut, the arrow or a [return to the game](#automatic-folding). The cards that are not pinned close too | the panel is hidden. Windows gives the keyboard to another window. In the test, it was the game |
 | pinned card | it stays on the screen. While the overlay is folded, it receives neither the mouse nor the keyboard. The clicks on it do not reach the game | see [The keyboard and the cards](#the-keyboard-and-the-cards) |
 | goals, and later the pinned card | they stay on the screen, and the mouse goes through them | window that ignores the mouse |
-| shortcut already taken by another program | the log records the refusal. The overlay keeps its former shortcut. If Windows has granted it none since its start, it goes on without one. The page can show the refusal | `register` of `global-hotkey` answers the error `AlreadyRegistered` |
+| shortcut already taken by another program | the log records the refusal. The overlay keeps its former shortcut. If Windows has granted none since the start of the overlay, it goes on without a shortcut. The page can show the refusal | `register` of `global-hotkey` answers the error `AlreadyRegistered` |
 
 The panel opens on its last view. This view is the search or the settings.
 
@@ -772,14 +772,14 @@ flowchart TB
 | the panel, a card, the band or the button of the band | the panel stays open |
 | the game, at one look only | the panel stays open. The loss may last an instant |
 | the game, at two looks in a row | the panel folds |
-| another application, such as a browser | the panel stays open. The two looks at the game have to start again |
+| another application, such as a browser | the panel stays open. The count of the looks at the game goes back to zero |
 | none | this look does not count. Windows gives this answer while the foreground changes |
 | never the overlay since the opening of the panel | the panel stays open. The player folds it |
 
 - Only the game folds the panel. Alt + Tab to the game folds it too.
 - The player can go to a browser, then to the game. The panel folds once the game is in front.
-- The overlay looks for the process of a window once. It keeps the answer while this window stays in front, until the next opening at most. The search takes about 10 ms.
-- The last case has two causes. Windows has not given the foreground to the panel yet, or has refused it.
+- The overlay looks for the process of a window once. This takes about 10 ms. The overlay keeps the answer while this window stays in front. It forgets the answer at the next opening of the panel.
+- The last case of the table has two causes. Windows has not given the foreground to the panel yet, or has refused it.
 - At each opening, the overlay forgets what it saw before. The order "open the settings" of the icon counts as an opening.
 - A folded overlay does not look at the foreground.
 - The overlay cannot use the message `Focused` of `tao` for this. `tao` sends `Focused(false)` at the opening of the panel, when its page takes the keyboard (seen with the prototype). It sends nothing when the panel then loses the foreground (read in the sources).
@@ -1278,7 +1278,7 @@ flowchart LR
 | Part | TASK-179 | TASK-180 |
 |---|---|---|
 | windows | band and panel, at the top centre of the main screen | choice of the place. The overlay goes to the screen of the game by itself |
-| folding | by Escape, the shortcut or the arrow, and by itself towards any other application | by itself towards the game only |
+| folding | by Escape, the shortcut or the arrow. Also by itself, towards any other application | by itself towards the game only |
 | shortcut | Ctrl + Space, fixed | choice of the shortcut |
 | search | quick filters All, Unique, Set, Runeword, Magic and rare, Bases. Choice of a result with the keyboard | recent searches, commands |
 | card | one at a time, with its copies and their owners. It opens and closes | moving, pinning, several cards. Buttons "Put in the buffer" and "Favourite" |

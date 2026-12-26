@@ -1900,7 +1900,7 @@ The outbound adapters.
 | `json_file` | — | the read and the write of a JSON file of the data folder, whatever its format (below) |
 | `versioned_json` | — | the files that start with `"version": 1` (below) |
 | `git_process` | `ProcessGit` | the git processes, each git in a Windows Job Object of its own (crate `process-wrap`), stopped with every process it started |
-| `game_probe` | `ProcessProbe` | the game process, through `sysinfo`. `among` says which of the processes given are the game, for the overlay |
+| `game_probe` | `ProcessProbe` | the game process, through `sysinfo`. The overlay gives some processes to `among`. It answers with those that are the game |
 | `system_clock` | `SystemClock` | the clock; the time zone through jiff |
 | `rolling_file` | — | the log file, rolled by size; `numbered` names the current file and the rolled ones |
 | `log_folder` | `LogFolder` | the adapter of `LogFiles`: reads the lines of a log file of the folder `logs` |
@@ -2125,7 +2125,7 @@ The task starts even if Windows refuses the icon.
 
 ### d2r-overlay modules
 
-This crate builds `d2r-overlay.exe`, the overlay above the game. It reads nothing inside the game. It only asks Windows which window is the one of the game, and where it is. The [study of the overlay](../design/overlay-study.md) gives the reasons for its choices.
+This crate builds `d2r-overlay.exe`, the overlay above the game. It reads nothing inside the game. It only asks Windows which window is the one of the game and where this window is. The [study of the overlay](../design/overlay-study.md) gives the reasons for its choices.
 
 ```mermaid
 flowchart LR
@@ -2230,7 +2230,7 @@ A card already open keeps its screen:
 - `Session` keeps with each card its `Monitor` and its width.
 - The field `corner` of `Places` tells a screen from the others. `Places::next_card` only receives the cards of the screen of the overlay.
 
-`Monitor` holds the place of a screen on the desktop. `Monitor::places` gives the places of the windows on this screen. `look::corner` adds this place to the one of a window. The study gives [the rules](../design/overlay-study.md#screen-of-the-overlay).
+`Monitor` holds the place of a screen on the desktop. `Monitor::places` gives the places of the windows on this screen. `look::corner` adds this place to the place of a window. The study gives [the rules](../design/overlay-study.md#screen-of-the-overlay).
 
 `startup` starts the overlay in this order:
 
@@ -2311,8 +2311,8 @@ The panel and the cards start at their height in `Places`. This height is also t
 | open | the shortcut, `toggle` or `fold` | close each card that is not pinned and freeze each pinned one, then hide the panel |
 | open | two looks in a row find the game in the foreground, after the overlay had it | close each card that is not pinned and freeze each pinned one, then hide the panel |
 | open | `openCard`, when the card of this key is open | put this card above the others |
-| open | `openCard`, when the card not pinned opened last is on the screen of the overlay | close the oldest cards beyond the limit. Take this card. Put it above the others, then load the new address in it |
-| open | `openCard`, when the card not pinned opened last is on another screen | close this card, close the oldest cards beyond the limit, then show a new card |
+| open | `openCard`, when a card is not pinned. The one opened last is on the screen of the overlay | close the oldest cards beyond the limit. Take this card. Put it above the others, then load the new address in it |
+| open | `openCard`, when a card is not pinned. The one opened last is on another screen | close this card, close the oldest cards beyond the limit, then show a new card |
 | open | `openCard`, when every card is pinned or no card is open | close the oldest cards beyond the limit, then show a new card |
 | open | `pinCard`, `unpinCard` | load the new address of the card, unless nothing changes |
 | open | `grabCard` | put the card above the others |
@@ -2394,7 +2394,7 @@ window.overlayShell?.receive({"listened":"Ctrl+Space","refused":"Ctrl+Alt+F5","t
 | `null` | `null` | the overlay has not read its settings yet |
 | X | `null` | the overlay listens to X |
 | Y | X | X was refused. The overlay still listens to Y |
-| `null` | X | X was refused. The overlay has no shortcut: Windows has granted it none since its start |
+| `null` | X | X was refused. The overlay has no shortcut. Windows has granted it none since its start |
 
 The order goes to the page of the panel only. It goes in two cases:
 
