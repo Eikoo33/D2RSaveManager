@@ -4,7 +4,7 @@ title: 'Character sheet: damage of a character who holds two weapons'
 status: To Do
 assignee: []
 created_date: '2026-12-26T14:20:07Z'
-updated_date: '2026-12-26T21:06:37Z'
+updated_date: '2026-12-26T21:43:25Z'
 labels:
   - backend
   - frontend
@@ -51,4 +51,8 @@ User's request (2026-12-26, while planning TASK-194). TASK-194 shows the attack 
 
 | 2026-12-26 | The normal damage of Grief added after the percents and the poison of two charms floored (46): rules from the capture alone, accepted, marked to check | user |
 | 2026-12-26 | The same rules (weapon mastery, normal damage, poison) extend to a character with one weapon and to the mercenary; the user gives a capture to confirm (for example Picsou with Grief and a shield) | user |
+
+| 2026-12-26 | Levitate counts as a mastery of a weapon, for every weapon, bows included; it stays to check in the game | user |
+| 2026-12-26 | A mercenary who holds two swords gets one line per sword, like the character (replaces the right-hand sword chosen by the developer); increment to do after the front increment | user |
+| 2026-12-26 | A throwing weapon held in the hand gets the mastery of its type (Blade, Axe, Spear); Throwing Mastery does not count | user (choice of the developer accepted) |
 <!-- SECTION:NOTES:END -->
