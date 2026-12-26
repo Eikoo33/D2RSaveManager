@@ -268,10 +268,9 @@ mod tests {
                 let shown = windows.iter().filter(|window| is_shown(**window));
                 shown.copied().collect()
             };
-            windows.len() > 1
-                && windows.len() == in_order.len()
-                && shown(&windows) == shown(&in_order)
+            (windows.len(), shown(&windows)) == (in_order.len(), shown(&in_order))
         };
+        assert!(top_level_windows().len() > 1);
         // read again when the windows change meanwhile
         assert!((0..100).any(|_| listed()));
     }
@@ -296,8 +295,8 @@ mod tests {
     #[test]
     fn the_place_of_a_window_is_in_pixels_of_the_desktop() {
         let place = area(desktop()).expect("the place of the desktop");
-        assert!(place.left <= 0 && place.top <= 0, "{place:?}");
-        assert!(place.right > 1 && place.bottom > 1, "{place:?}");
+        assert!(place.left.max(place.top) <= 0, "{place:?}");
+        assert!(place.right.min(place.bottom) > 1, "{place:?}");
         assert_eq!(area(0), None);
     }
 

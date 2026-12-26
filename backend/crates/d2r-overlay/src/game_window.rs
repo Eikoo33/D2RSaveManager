@@ -192,21 +192,33 @@ mod tests {
         }
     }
 
-    const fn monitor(left: i32, top: i32, width: u32, height: u32) -> Monitor {
-        Monitor {
-            left,
-            top,
-            screen: Screen {
-                width,
-                height,
-                scale_factor: 1.0,
-            },
-        }
-    }
-
-    const MAIN: Monitor = monitor(0, 0, 1920, 1080);
-    const RIGHT: Monitor = monitor(1920, -200, 2560, 1440);
-    const LEFT: Monitor = monitor(-1280, 0, 1280, 1024);
+    const MAIN: Monitor = Monitor {
+        left: 0,
+        top: 0,
+        screen: Screen {
+            width: 1920,
+            height: 1080,
+            scale_factor: 1.0,
+        },
+    };
+    const RIGHT: Monitor = Monitor {
+        left: 1920,
+        top: -200,
+        screen: Screen {
+            width: 2560,
+            height: 1440,
+            scale_factor: 1.0,
+        },
+    };
+    const LEFT: Monitor = Monitor {
+        left: -1280,
+        top: 0,
+        screen: Screen {
+            width: 1280,
+            height: 1024,
+            scale_factor: 1.0,
+        },
+    };
     const ALL: [Monitor; 3] = [LEFT, MAIN, RIGHT];
 
     fn chosen_for(game: Option<Area>) -> Chosen {
@@ -369,7 +381,8 @@ mod tests {
         assert!(windows.is_shown(desktop));
         assert!(!windows.is_shown(0));
         let place = windows.area(desktop).expect("the place of the desktop");
-        assert!(place.right > place.left && place.bottom > place.top);
+        assert!(place.right > place.left);
+        assert!(place.bottom > place.top);
         assert_eq!(windows.area(0), None);
     }
 }
