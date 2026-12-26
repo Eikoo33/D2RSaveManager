@@ -2185,6 +2185,7 @@ The game has a screen named "Advanced Stats". It lists the statistics that the a
 **What gives no line.**
 
 - A sum of 0 gives no line. This is deduced from the game, to check.
+- A sum that the text would show as 0 gives no line either, such as 1/128 of `item_howl` (monsters that flee).
 - A statistic without text gives no line. Its column `descfunc` is empty.
 
 **Text.** The text of a line is the text of the game for the statistic, with the sum. The columns `descfunc`, `descstrpos` and `descstrneg` of `itemstatcost.txt` give it.

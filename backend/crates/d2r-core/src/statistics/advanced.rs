@@ -16,7 +16,7 @@ use crate::placement::attributes::{
     mercenary_items_detailed_totals, mercenary_level,
 };
 
-/// A line of the advanced statistics: the sum of a statistic, never 0 in the unit of the items.
+/// A line of the advanced statistics: the sum of a statistic, never 0.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct AdvancedLine {
     /// Identifier of the statistic (`*ID` of `itemstatcost.txt`).
@@ -71,7 +71,8 @@ fn advanced_lines(
     let mut lines = Vec::new();
     for stat in CodecTables::game(kind).advanced_stats() {
         for (layer, value) in detailed.total.layers(stat.id) {
-            if value == 0 {
+            let shown = shown_value(stat.desc_func, value);
+            if shown == 0 {
                 continue;
             }
             let Some(summed) = describer.summed_stat_text(stat.id, layer, value, language) else {
@@ -87,15 +88,14 @@ fn advanced_lines(
                     )
                 })
                 .collect();
-            let value = shown_value(stat.desc_func, value);
             lines.push(AdvancedLine {
                 stat_id: stat.id,
                 stat: &stat.name,
                 layer,
-                value,
+                value: shown,
                 text: summed.text,
                 numbered: summed.numbered,
-                detail: closed(parts, value),
+                detail: closed(parts, shown),
             });
         }
     }
@@ -331,16 +331,15 @@ mod tests {
     fn a_statistic_in_128ths_is_in_percent_like_its_text_with_a_part_for_the_rounding() {
         let flee = |parts: [i32; 2]| {
             let [first, second] = parts.map(|value| [(FLEE, 0, value)]);
-            let lines = lines(&amazon(vec![ring(6, &first), ring(7, &second)]));
-            let [line] = &lines[..] else {
-                panic!("one line: {lines:?}")
-            };
-            (line.value, line.text.clone(), line.detail.clone())
+            lines(&amazon(vec![ring(6, &first), ring(7, &second)]))
+                .into_iter()
+                .map(|line| (line.value, line.text, line.detail))
+                .collect::<Vec<_>>()
         };
         // 20 / 128 is 15 %, 10 / 128 is 7 %
         assert_eq!(
             flee([10, 10]),
-            (
+            [(
                 15,
                 "Hit Causes Monster to Flee +15%".to_owned(),
                 detail(&[
@@ -348,17 +347,24 @@ mod tests {
                     (Source::Item { index: 1 }, 7),
                     (Source::Rounding, 1),
                 ])
-            )
+            )]
         );
         // 1 / 128 is 0 %: neither its part nor a rounding at 0
         assert_eq!(
             flee([64, 1]),
-            (
+            [(
                 50,
                 "Hit Causes Monster to Flee +50%".to_owned(),
                 detail(&[(Source::Item { index: 0 }, 50)])
-            )
+            )]
         );
+    }
+
+    #[test]
+    fn a_statistic_shown_as_zero_gives_no_line() {
+        // 1 / 128 is 0 %
+        let character = amazon(vec![ring(6, &[(FLEE, 0, 1)])]);
+        assert_eq!(lines(&character), []);
     }
 
     #[test]
