@@ -185,6 +185,8 @@ The backend cases come first, by topic, then the front end.
 | Tree names | `skills_and_classes.rs` `tree_name` → `"?"` | the trees are titled "?" |
 | Skills of the class | `class_skill_ids` (`skills_and_classes.rs`) filters `skills.txt` on `charclass`. A code missing from `CLASS_CODES` gives the skill class `-1` (`parse_skills`) | an empty list (see below) |
 | Vitality / energy rates | `statistics.rs`, `class.map_or(Rates::default(), …)` | life, mana and stamina with items get nothing from the vitality and energy of the items (test `a_class_unknown_to_the_game_gets_nothing_from_vitality_and_energy`) |
+| Attack rating | `statistics/attack.rs` `character_attack_rating`: `class_def(..)` → `None` | the attack rating has no bonus of the class (test `a_character_of_an_unknown_class_has_the_attack_rating_of_its_dexterity`) |
+| Damage of a `1or2handed` sword | `statistics/damage.rs` `character_damage` compares the class with the constant `BARBARIAN` | the sword gives its two-handed damage |
 | Hands rules | `equipment.rs` `class_code` → `None` | two weapons are refused (`TwoWeaponsNotAllowed`). A `1or2handed` sword takes both hands. A two-handed weapon is refused next to a grimoire |
 
 `1or2handed` is a column of `weapons.txt`. It marks a two-handed sword that a barbarian holds in one hand.
@@ -442,6 +444,11 @@ Try the new class in the game. If it has such a rule, add:
 - a case in `check_hands`, with its test;
 - a line in `business-rules.md`.
 
+If the new class holds a `1or2handed` sword in one hand, the damage must follow too. `character_damage` (`statistics/damage.rs`) gives the one-handed damage of such a sword to one class. The constant `BARBARIAN` of `statistics/damage.rs` names this class. It is not the constant of `equipment.rs`: it holds the class identifier, not the class code.
+
+1. Add the new class to the test `a_two_handed_sword_has_its_damage_in_one_hand_for_a_barbarian_only` (`statistics/damage.rs`).
+2. Add a constant next to `BARBARIAN`, and compare the class with both in `character_damage`.
+
 If the refusal needs its own text, also add:
 
 - a variant of `EquipRefusal`;
@@ -458,6 +465,7 @@ Nothing to code: `character_base` reads `LifePerVitality`, `StaminaPerVitality`,
 **Test first**, in `statistics.rs` `tests`: a character of the new class with vitality and energy from an item gets the rates of its `charstats.txt` row.
 
 - Model: the assassin test near `a_class_unknown_to_the_game_gets_nothing_from_vitality_and_energy`.
+- The attack rating needs no code either: `ToHitFactor` of the class comes from `charstats.txt`. The test `the_to_hit_factor_of_each_class_of_the_game` (`skills_and_classes.rs`) lists the value of each class, in the order of the identifiers. Add the value of the new class, and raise the range of identifiers it reads (`0..8`).
 - The "unknown" id of that test must move past the new class. It uses `class_id: 9`, still unknown with nine classes. `class_id: 8` would not be.
 
 ### 8. A fourth tree, or a bigger grid (only if the game does it)

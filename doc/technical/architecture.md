@@ -678,17 +678,19 @@ Two values decide which own set bonus lists the active pieces unlock:
 
 | Function | Visibility | What it does |
 |---|---|---|
-| `character_totals(tables, character, WeaponSet)`, `mercenary_totals` | public | the totals of every stat of the active items (`StatTotals`), weapon set I or II. The totals are kept by stat and by layer. Per level stats resolved by `op` 2 of `itemstatcost.txt` (`StatDef.op` / `op_stat1`) |
+| `character_totals(kind, character, WeaponSet)`, `mercenary_totals` | public | the totals of every stat of the active items (`StatTotals`), weapon set I or II. The totals are kept by stat and by layer. Per level stats resolved by `op` 2 of `itemstatcost.txt` (`StatDef.op` / `op_stat1`) |
 | `character_detailed_totals`, `mercenary_items_detailed_totals` | crate-internal | the same total and the totals of each source (`DetailedTotals`). The two functions above are taken from them. Read by `statistics` for the detail by source |
-| `mercenary_skill_bonuses(tables, character, skill_id)` | crate-internal | the levels each source of the mercenary adds to a skill (`item_allskills` and `item_nonclassskill` of that skill), from the raw stats of the sources (`source_stats`, shared with the totals). Read by `statistics::mercenary_variant_skill_level` |
-| `mercenary_source_stats(tables, character)` | crate-internal | those raw stats of each source of the mercenary. Read by `mercenary_skill_bonuses` and `statistics::defense` |
-| `character_source_stats(tables, character, WeaponSet)` | crate-internal | the same for the character with a weapon set. Read by `statistics::skills` and `statistics::defense` |
+| `mercenary_skill_bonuses(kind, character, mercenary, skill_id)` | crate-internal | the levels each source of the mercenary adds to a skill (`item_allskills` and `item_nonclassskill` of that skill), from the raw stats of the sources (`source_stats`, shared with the totals). Read by `statistics::mercenary_variant_skill_level` |
+| `mercenary_source_stats(kind, character, mercenary)` | crate-internal | those raw stats of each source of the mercenary. Read by `mercenary_skill_bonuses` and `statistics::defense` |
+| `character_source_stats(kind, character, WeaponSet)` | crate-internal | the same for the character with a weapon set. Read by `statistics::skills` and `statistics::defense` |
 | `character_attributes`, `mercenary_attributes` (set I) | public | the base and effective strength and dexterity of a wearer (`Attributes`): its base values raised by the stats of the active items it can use (`counted`). Read by `check_equip` |
 | `counted` | private | the single place that decides which active items a wearer can use (below) |
 | `character_counted_items(kind, character, WeaponSet)` | crate-internal | the active items of the character that `counted` keeps. Read by the totals, by the raw stats of the sources and by `statistics::damage` for its weapons |
 | `mercenary_counted` | crate-internal | `counted` for the mercenary; also read by `statistics::damage` for its weapon |
-| `character_unusable(tables, character, WeaponSet)`, `mercenary_unusable(tables, character)` | public | the indexes of the active items that `counted` drops. Read by `d2r-app` `character_scan` into the ids of `CharacterStats.unusable_items` / `MercenaryStats.unusable_items` |
+| `character_unusable(kind, character, WeaponSet)`, `mercenary_unusable(kind, character)` | public | the indexes of the active items that `counted` drops. Read by `d2r-app` `character_scan` into the ids of `CharacterStats.unusable_items` / `MercenaryStats.unusable_items` |
 | `known` | private | the items that the tables of the kind know (`CodecTables::knows`). The tables must know the base of the item and the bases of its socketed items. Only these items can be active. So an item the scan ignores never counts and is never unusable |
+
+`kind` is the `GameKind`, the kind of game. The function reads the game tables of this kind. `mercenary` is a pair `(u16, u8)`: the type and the level of the mercenary, as `mercenary_level` gives them.
 
 `op` is the column of `itemstatcost.txt` giving the operation by which a stat changes another one: 2 is a value per character level. `op_stat1` (`op stat1`) is the first stat it changes.
 
@@ -832,14 +834,14 @@ Values of a wearer:
 - `Breakdown` is parallel to `StatValues`: a `Detail` per statistic, `None` where the value is `None`, three per resistance.
 - A `Detail` is a list of `Contribution { source, value }`. The parts add up to the value.
 - It is built from `attributes::character_detailed_totals`.
-- `Source`: `Base`, `Quest`, `Item`, `OwnSetBonus`, `SetBonus`, `Percent`, `Rounding`, `Penalty`, `Cap`.
+- `Source`: `Base`, `Quest`, `Item`, `OwnSetBonus`, `SetBonus`, `Percent`, `Strength`, `Dexterity`, `Rounding`, `Penalty`, `Cap`. A `Breakdown` has no `Strength` nor `Dexterity` part. These two are in the details of the submodules below.
 - `Quest` is the +10 per Anya's scroll read (`Character.anya_scrolls`). It counts in the base resistances of the character, in the difficulty where the scroll was read and in the next ones. In their detail, it comes right after `Base`.
 
 **Variant skill of the mercenary.** `mercenary_variant_skill_level` gives `SkillLevel`: `base`, `with_items`, and `detail` (a `Base` line, then the item and set bonus lines). It gives none without a mercenary of known type and experience, or without a variant skill known to `skills`.
 
 **Submodule `statistics/skills.rs`.** It reads `attributes::character_source_stats` and the trees of `SkillsAndClasses::class_skill_tree`.
 
-`skills::character_skills(tables, skills, character, WeaponSet)` gives `CharacterSkills`:
+`skills::character_skills(kind, skills, character, WeaponSet)` gives `CharacterSkills`:
 
 | Field | What it holds |
 |---|---|
@@ -871,7 +873,7 @@ A skill of `class`:
 - the levels of a same aura are added up;
 - one detail line per source.
 
-`skills::mercenary_item_auras(tables, character)` gives the same auras for the mercenary. It reads the items the mercenary wears that count for its statistics (`attributes::mercenary_source_stats`, source indexes in `Character.merc_items`). It is empty without a mercenary of known type and experience. The detail by source is built as for the variant skill.
+`skills::mercenary_item_auras(kind, character)` gives the same auras for the mercenary. It reads the items the mercenary wears that count for its statistics (`attributes::mercenary_source_stats`, source indexes in `Character.merc_items`). It is empty without a mercenary of known type and experience. The detail by source is built as for the variant skill.
 
 **Submodule `statistics/defense.rs`.** It gives the defense of a wearer:
 
@@ -910,11 +912,12 @@ Both give a list of `Damage`:
 
 - `Damage { kind, min, max, seconds, detail }`.
 - `DamageKind`: physical, fire, cold, lightning, poison, magic. The kinds at 0 are left out.
-- `DamagePart { source, min, max }`. `Source::Strength` / `Dexterity` are the attribute bonuses of the weapon.
+- `DamagePart { source, min, max }`. `Source::Strength` is what the strength gives, with the weapon or with bare hands. `Source::Dexterity` is what the dexterity gives with the weapon. Bare hands have no dexterity bonus.
 
 It is computed from:
 
 - the damage of the wearer without a weapon: `Mercenaries::attributes` for a mercenary, `BARE_HANDS_DAMAGE` for a character without a usable weapon;
+- the attribute bonuses of a character without a usable weapon: `BARE_HANDS_BONUSES`. A mercenary without a weapon has none;
 - the sources of `attributes::character_detailed_totals` or `attributes::mercenary_items_detailed_totals`. Their per level stats are resolved, because the elemental maximums per level need it;
 - the weapon in its hands: `ItemBase` `one_hand_damage`, `two_hand_damage`, `strength_bonus`, `dexterity_bonus` of codec_tables, from `weapons.txt`;
 - the poison rule of the describer (`describe::stats::poison`).
@@ -1310,7 +1313,7 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 | `DamageLine`, `DamageKind`, `DamageSourceLine` | the damages of a wearer (`CharacterStats.damage`, `MercenaryStats.damage`), made from those of `d2r_core::statistics::damage` by `DamageLine::new`, their sources named like the detail |
 | `StatBreakdown`, `SourceLine`, `SourceKind` | their detail by source, made from a `Breakdown` by `StatBreakdown::new` with `SourceNames` |
 
-- `SourceKind`: `quest` for `Source::Quest`, without name nor pieces. `strength` / `dexterity` are used by the damage only.
+- `SourceKind`: `quest` for `Source::Quest`, without name nor pieces. `strength` is in the physical damage only. `dexterity` is in the physical damage, the defense and the attack rating.
 - `SourceNames` holds the names and ids (`ItemRecord.id`, `itemId`) of the items and the names of the sets. `SourceNames::name` gives a `NamedSource`.
 - `character_scan` takes these names from the records it described (those of the mercenary after those of the character) and from `ItemDescriber::set_name`, in the item language.
 
