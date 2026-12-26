@@ -555,10 +555,10 @@ The pure domain.
 | `string_table` | en / fr strings of the game, indexed by key and by numeric identifier (`entry_by_id`) |
 | `affixes` | the affixes of the items; reads the `levelreq` (required level column) of the magic affixes and of `automagic.txt` |
 | `runewords` | the runewords of the game (`runes.txt`), in the order of the table, with whether the game makes them (`complete`) and their runes in order (`Rune1` to `Rune6`) |
-| `uniques_and_sets` | unique items, set items and set names (`uniqueitems.txt`, `setitems.txt`, `sets.txt`), with whether the game's Chronicle leaves a row out (`disableChronicle`). A unique and a set item also hold their properties, each with its minimum and its maximum (`UniqueDef.properties`, `SetItemDef.properties`). A set item holds its own set bonuses too, each with the number of its list, from 1 to 5 (`SetItemDef.own_bonuses`) |
+| `uniques_and_sets` | unique items, set items and set names (`uniqueitems.txt`, `setitems.txt`, `sets.txt`), with whether the game's Chronicle leaves a row out (`disableChronicle`). Their properties are described under the table |
 | `collection_catalogue` | the catalogue of the collection, one per kind of game: the uniques, set items, runes and runewords there are to find, their keys, the runes of a runeword, and the key of a described item or of an item as a save holds it ([rules-implementation.md](rules-implementation.md#collection)) |
 | `collection_catalogue/kind_only_list` | a list kept by hand of what only exists in one kind of game (`KindOnlyList`), read from `donnees/collection/` and checked against the catalogue of the game tables |
-| `collection_catalogue/search` | the search of the catalogue by name. `search_names` finds an entry whether the saves hold it or not. It takes a kind of game, a typed text and a language. It follows the rule of the item search (`search`), on the names only. A result is a `NameMatch`: the entry of the catalogue, its name and the name of its base. The entries with exactly the typed name come first, then the others in the order of the catalogue |
+| `collection_catalogue/search` | the search of the catalogue by name, `search_names`. Its rules are under the table |
 | `skills_and_classes` | classes and skills: [functions below](#skills_and_classes) |
 | `language` | the languages of the game texts. `Language::is_singular` tells whether a count takes the singular in a language |
 | `describe/` | description of an item: [submodules below](#describe) |
@@ -584,6 +584,21 @@ The pure domain.
 | `donnees/collection/reign-of-the-warlock-only.txt` | embedded list, kept by hand, of what only exists in Reign of the Warlock: [rules-implementation.md](rules-implementation.md#one-catalogue-per-kind-of-game) |
 | `donnees/collection/expansion-only.txt` | embedded list, kept by hand, of what only exists in the Expansion: [rules-implementation.md](rules-implementation.md#one-catalogue-per-kind-of-game) |
 | `translations/en.json`, `fr.json` | one embedded file per language, see [Texts of the backend](#texts-of-the-backend) |
+
+The properties that `uniques_and_sets` reads:
+
+| Field | What it holds |
+|---|---|
+| `UniqueDef.properties`, `SetItemDef.properties` | the properties of a unique and of a set item, each with its minimum and its maximum |
+| `SetItemDef.own_bonuses` | the own set bonuses of a set item, each with the number of its list, from 1 to 5 |
+
+How `search_names` searches the catalogue by name:
+
+- It takes a kind of game, a typed text and a language.
+- It follows the rule of the item search (`search`), on the names only.
+- It finds an entry whether the saves hold it or not.
+- A result is a `NameMatch`: the entry of the catalogue, its name and the name of its base.
+- The entries with exactly the typed name come first. The others follow in the order of the catalogue.
 
 Embedded tables of `donnees/`:
 
@@ -782,7 +797,7 @@ The function of the property row decides the value and the layer of the stat (`I
 | other | the layer is 0 |
 | 5, 6, 7 | they name no stat: they give the damage stats the game saves for them (`implied_stats`) |
 
-The module `properties::ranges` adds `Properties::roll(tables, property)`. It gives the range of a value picked when the game makes the item (`Roll`), and where the item saves it (`Carrier`). See [Ranges of the variable values of an item](rules-implementation.md#ranges-of-the-variable-values-of-an-item).
+The module `properties::ranges` adds `Properties::roll(tables, property)`. It gives a `Roll`: the range of a value that the game picks when it makes the item. The `Carrier` of the roll says where the item saves this value. See [Ranges of the variable values of an item](rules-implementation.md#ranges-of-the-variable-values-of-an-item).
 
 #### mercenaries
 

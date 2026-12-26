@@ -996,8 +996,8 @@ The name asked is in the item language, as `DescribedItem.name` is. The same run
 | Function or type | What it does |
 |---|---|
 | `Properties::roll(tables, property)` | the `Roll` of a `Property`, or `None` when it is not one. The statistics are found by `CodecTables::stat_id` |
-| `Roll` | `carrier`, where the value is saved, then `min` and `max`, its range |
-| `Carrier::Stats` | the value is on a statistic: `ids`, the statistics that can hold it, and `layer`, their parameter as the save holds it |
+| `Roll` | `carrier` says where the value is saved. `min` and `max` are its range |
+| `Carrier::Stats` | the value is on a statistic. `ids` lists the statistics that can hold it. `layer` is their parameter, as the save holds it |
 | `Carrier::Sockets` | the value is `Item.total_sockets` |
 
 `Properties::roll` reads the first function of the property only (`func1`).
@@ -1015,8 +1015,8 @@ The tests `every_unique_item_is_classified` and `every_set_item_is_classified` g
 |---|---|
 | `ItemDescriber::rolls` | the rolls of a unique or set item, in the order of its row. The own set bonuses come last. The list is empty for another quality and for an unknown row |
 | `ItemDescriber::rolled_value` | the `RolledValue` of one property. It reads the value in `Item.stats` or in the list of the set bonus, never in the merged statistics of the card |
-| `ItemDescriber::roll_text` | the text of a roll alone, with its value, or with its lowest value when it is missing. It is served only when no line of the card shows the roll. A roll without text is left out |
-| `set_bonus_list` | the statistics and the lines of a list of own set bonuses. Only the lists whose bit is set in `Item.set_bonus_mask` are saved. So the rank of a list in `Item.set_bonus_stats` is not its number |
+| `ItemDescriber::roll_text` | the text of a roll alone, with its value. When the value is missing, the text shows the lowest value |
+| `set_bonus_list` | the statistics and the lines of a list of own set bonuses |
 | `RolledValue` | the value, its range and its line: [data-model.md](data-model.md#rolledvalue) |
 | `RollPlace` | the list that holds the line: `Properties`, `SetBonuses`, or `Sockets` for the number of sockets |
 
@@ -1025,9 +1025,11 @@ The tests `every_unique_item_is_classified` and `every_set_item_is_classified` g
 | out of range | `in_range` false, `value` present |
 | missing | `value` `None`, `in_range` false, `text` present |
 
-- The line is an index, like the one of a badge. `describe_properties` (`describe/stats.rs`) keeps the statistics each line describes, in `Properties.stats`. The index is that of the line holding the statistic read.
-- The text of a line cannot pair a roll with its line. The line adds the sockets, and it merges several statistics.
-- The value needs no conversion. No roll of the two tables is on a statistic whose text shows another number than the value saved.
+- The text of a roll is served only when no line of the card shows the roll. A roll without text is left out.
+- The save holds only the lists of set bonuses whose bit is set in `Item.set_bonus_mask`. So the rank of a list in `Item.set_bonus_stats` is not its number.
+- The line is an index, like the one of a badge. `describe_properties` (`describe/stats.rs`) keeps the statistics each line describes, in `Properties.stats`. The index is the one of the line that describes the statistic read.
+- The text of a line cannot pair a roll with its line. The line adds the sockets. It also merges several statistics.
+- The value needs no conversion. The text of some statistics shows another number than the value saved. No roll of the two tables is on such a statistic.
 - The test `the_rolls_of_the_game_are_read_as_the_item_saves_them` checks this on every row, in both kinds of game. It also checks that no range holds 0, and that no other property of a row adds to the value of a roll.
 
 ## Active items

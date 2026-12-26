@@ -2629,7 +2629,7 @@ Exile allows the item type `pala` (paladin items). This type descends from no ca
 
 Sources: `uniqueitems.txt`, `setitems.txt`, `properties.txt`; reference saves.
 
-Two copies of the same unique can have different values. The game picks some values when it makes the item. Such a value is called a **roll**. The two values it lies between are its **range**.
+Two copies of the same unique can have different values. The game picks some values when it makes the item. Such a value is called a **roll**. It lies between a minimum and a maximum. These two values are its **range**.
 
 A row of `uniqueitems.txt` or `setitems.txt` names properties. A property is a code of `properties.txt`, such as `str` (strength). Each property has four columns:
 
@@ -2661,7 +2661,7 @@ flowchart TD
 
 #### Properties that are rolls
 
-The parameter of a statistic says what it applies to: a skill, a class, a skill tree. It is 0 when the table below gives none.
+The parameter of a statistic says what the statistic applies to: a skill, a class or a skill tree. The parameter is 0 when the table below gives none.
 
 | `func1` | Codes (examples) | Statistic that holds the value | Parameter of the statistic |
 |---|---|---|---|
@@ -2687,28 +2687,36 @@ The saved value has the same unit as the minimum and the maximum of the table.
 | a weapon held in one hand | `mindamage` | `maxdamage` |
 | a weapon held in both hands | `secondary_mindamage` | `secondary_maxdamage` |
 | a sword held in one or both hands | not seen in a save | `maxdamage` and `secondary_maxdamage` |
-| any other item | the two above and `item_throw_mindamage` | the two above and `item_throw_maxdamage` |
+| any other item | `mindamage`, `secondary_mindamage` and `item_throw_mindamage` | `maxdamage`, `secondary_maxdamage` and `item_throw_maxdamage` |
 
 - The reference saves show this table on fixed values.
-- They hold no throwing weapon with such a property. Its statistics are not known.
-- No reference save holds a rolled one. The rule is deduced from the game, to check.
+- They hold no throwing weapon with such a property. The statistics of a throwing weapon are not known.
+- They hold no item whose minimum or maximum damage is a roll. For a roll, this table is deduced from the game, to check.
 - Example: the bow Cliffkiller rolls `dmg-min` from 5 to 10. Its value should be on `secondary_mindamage`.
 
-**Skill tree.** The table and the save number the skill trees in two ways:
+**Skill tree.** The tables and the save do not number the skill trees in the same way:
 
 | Where | Number of the tree |
 |---|---|
 | parameter of `skilltab` in the tables | class × 3 + tree |
 | parameter of `item_addskill_tab` in the save | class × 8 + tree |
 
-- The class is its identifier: 0 for the Amazon, 3 for the Paladin.
+- The class is a number, its identifier. Examples: 0 for the Amazon, 3 for the Paladin.
 - The tree goes from 0 to 2.
-- Example: Seraph's Hymn has the parameter 11. It is the tree 2 of the Paladin. The save holds 26.
-- The reference saves confirm it on eleven uniques and set items, of six classes.
+- Example: Seraph's Hymn has the parameter 11 (3 × 3 + 2). It is the tree 2 of the Paladin. The save holds 26 (3 × 8 + 2).
+- The reference saves confirm these numbers on eleven uniques and set items, of six classes.
 
-**Sockets.** The row of `sock` names the statistic `item_numsockets`. The save keeps the number of sockets apart from the statistics of the item. The range of the table can go above what the base takes. Aldur's Gauntlet rolls 2 to 5 sockets. Its base `9mt` takes 3 at most (`gemsockets` of `weapons.txt`). The highest number the game gives is deduced from the game, to check.
+**Sockets.** The row of `sock` names the statistic `item_numsockets`. The save keeps the number of sockets apart from the statistics of the item.
 
-**Value per level.** The function 17 normally takes its value from the parameter. Its minimum and maximum are then empty, so it is no roll. No unique nor set item has a range on it. One row of the game has one: the runeword Fortitude (`runes.txt`), `hp/lvl` from 8 to 12, without parameter. A reference save holds a Fortitude with the value 8 on `item_hp_perlevel`. That the game picks the value in this range is deduced from the game, to check.
+The range of the table can go above what the base takes. Example: Aldur's Gauntlet rolls 2 to 5 sockets. Its base, the Jagged Star (`9mt`), takes 3 at most (`gemsockets` of `weapons.txt`). The highest number the game gives is deduced from the game, to check.
+
+**Value per level.** The function 17 normally takes its value from the parameter. Its minimum and maximum are then empty, so it is not a roll. No unique nor set item has a range on this function.
+
+Only one row of the game has such a range: the runeword Fortitude (`runes.txt`).
+
+- Its property `hp/lvl` goes from 8 to 12, without parameter.
+- A reference save holds a Fortitude with the value 8 on `item_hp_perlevel`.
+- The game picks the value in this range. This is deduced from the game, to check.
 
 #### Properties that are never rolls
 
@@ -2719,8 +2727,11 @@ Their minimum and maximum can differ, but they mean something else.
 | 15, with 16 for the next statistic | `dmg-fire`, `dmg-norm`, `dmg-cold` | the two ends of a damage, both fixed |
 | 11 | `hit-skill`, `gethit-skill` | the chance to cast a skill and its level |
 | 19 | `charged` | the charges of a skill and its level |
-| 12 | `skill-rand` (Ormus' Robes) | the first and the last skill among which the game picks one. Its level is the parameter |
-| 36 | `randclassskill` (Hellfire Torch) | the first and the last class among which the game picks one: 0 to 6 in the Expansion, 0 to 7 in Reign of the Warlock |
+| 12 | `skill-rand` (Ormus' Robes) | the first and the last skill the game can pick |
+| 36 | `randclassskill` (Hellfire Torch) | the first and the last class the game can pick |
+
+- The game picks one skill for `skill-rand`. The level of this skill is the parameter.
+- The game picks one class for `randclassskill`. The classes go from 0 to 6 in the Expansion, and from 0 to 7 in Reign of the Warlock.
 
 Two other cases are never rolls:
 
@@ -2747,7 +2758,7 @@ Example: the unique The Atlantian in a reference save of Reign of the Warlock.
 | range in Reign of the Warlock | 250% to 300% |
 | range in the Expansion | 200% to 250% |
 
-The save is of version 99, older than the current one (105). That the item was made with the older range is deduced from the game, to check.
+The save has the version 99. The current version is 105. The item was made with the older range. This is deduced from the game, to check.
 
 The value of an item falls in one of three cases:
 
@@ -2755,11 +2766,11 @@ The value of an item falls in one of three cases:
 |---|---|
 | the item holds the value, from the minimum to the maximum | the value is in range |
 | the item holds the value, below the minimum or above the maximum | the value is **out of range** |
-| the item does not hold the statistic | the value is **missing**. It is not 0 |
+| the item does not hold the statistic | the value is **missing**, not 0 |
 
 ```mermaid
 flowchart TD
-    A[Roll of the row] --> K{Number of sockets?}
+    A[Roll of the row] --> K{Is it the number of sockets?}
     K -- yes --> R{Value inside the range?}
     K -- no --> T{Does the game have a text for it?}
     T -- no --> L[Left out]
@@ -2783,11 +2794,11 @@ A missing value cannot be a value of 0. No range of a unique or set item holds 0
 
 #### Value of the item and line of its card
 
-- The value compared to the range is the one the item itself saves. What its sockets add does not count.
-- A line of the card can show more. It adds the runes, gems and jewels of the sockets. Example: the unique Measured Wrath of a reference save shows "All Resistances +41" with its sockets, and its own value is 22.
-- One line can hold two rolls. Example: "Adds 7-22 damage" shows a minimum damage and a maximum damage, each with its range.
+- The range applies to the value that the item itself saves. What its sockets add does not count.
+- A line of the card can show another value. It adds the runes, gems and jewels of the sockets. Example: the unique Measured Wrath of a reference save shows "All Resistances +41" with its sockets. Its own value is 22.
+- One line can hold two rolls. Example: "Adds 7-22 damage" shows a minimum damage and a maximum damage. Each one has its range.
 - One roll can give several statistics the same value, such as the four resistances. The card then shows one line. A socketed item can split it into one line per statistic. The range then goes with the first statistic, the fire resistance or the strength.
-- A roll of a set bonus is read in the bonus itself. Only Civerb's Ward has some. No reference save holds this item. Its reading is deduced from the game, to check.
+- A roll of a set bonus is read in the bonus itself. Only Civerb's Ward has some. No reference save holds this item. How the save holds these rolls is deduced from the game, to check.
 
 #### Rolls without a line on the card
 
@@ -2805,7 +2816,7 @@ The game has no text for three statistics. Their rolls are left out:
 
 #### Items without a range here
 
-These ranges are those of the unique and set items. A magic, rare or crafted item takes its values from its affixes. Its ranges are not covered.
+This section covers the unique and set items only. A magic, rare or crafted item takes its values from its affixes. Its ranges are not covered.
 
 ### Identifier and ethereal
 
