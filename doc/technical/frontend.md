@@ -4516,7 +4516,7 @@ The text of the field decides what the panel shows. `mode` of `OverlayPanel` giv
 
 (`overlayCommands.ts`, [`EF-OVL-07`](../functional/functional-specification.md#ef-ovl-07))
 
-`COMMANDS` holds the 18 commands. The available ones come first. A command has three fields:
+`COMMANDS` holds the 18 commands. The available ones come first. `/fold` leads them, because Enter runs the first available command. A command has three fields:
 
 | Field | Role |
 |---|---|
@@ -4533,8 +4533,8 @@ The text of the field decides what the panel shows. `mode` of `OverlayPanel` giv
 
 | Command | What its `run` does |
 |---|---|
-| `/backup` | calls `api.runBackup()`, the route of the Backups tab. The backend logs the backup as a manual one |
 | `/fold` | sends the message `fold` |
+| `/backup` | calls `api.runBackup()`, the route of the Backups tab. The backend logs the backup as a manual one |
 | `/scan` | calls `api.rescan()`, the route of "Scan now", then `changed()` of `store.ts`: the panel searches again and reads the status |
 | `/settings` | sends the message `openSettings` |
 

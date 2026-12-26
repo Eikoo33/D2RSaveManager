@@ -54,6 +54,8 @@ async function rescan() {
 
 /** every command. A `run` makes a command available */
 const COMMANDS: OverlayCommand[] = [
+  // the first one is what "/" then Enter runs: it changes nothing
+  { name: '/fold', label: 'overlay.command.fold', run: () => sendToShell({ type: 'fold' }) },
   { name: '/run', label: 'overlay.command.run' },
   { name: '/backup', label: 'overlay.command.backup', run: () => void ask(overlayBackup, api.runBackup) },
   { name: '/room', label: 'overlay.command.room' },
@@ -61,7 +63,6 @@ const COMMANDS: OverlayCommand[] = [
   { name: '/cube', label: 'overlay.command.cube' },
   { name: '/goals', label: 'overlay.command.goals' },
   { name: '/char', label: 'overlay.command.char' },
-  { name: '/fold', label: 'overlay.command.fold', run: () => sendToShell({ type: 'fold' }) },
   { name: '/scan', label: 'overlay.command.scan', run: () => void ask(overlayScan, rescan) },
   { name: '/settings', label: 'overlay.command.settings', run: () => sendToShell({ type: 'openSettings' }) },
   { name: '/close', label: 'overlay.command.close' },

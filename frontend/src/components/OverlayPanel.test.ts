@@ -568,8 +568,8 @@ describe('commands', () => {
     const w = await open()
     await type(w, '/')
     expect(rows(w).map((r) => r.findAll('span').map((s) => s.text()))).toEqual([
-      ['/backup', 'Back up the saves now', 'Enter'],
-      ['/fold', 'Fold the overlay', ''],
+      ['/fold', 'Fold the overlay', 'Enter'],
+      ['/backup', 'Back up the saves now', ''],
       ['/scan', 'Read the saves again now', ''],
       ['/settings', 'Open the settings of the overlay', ''],
       ['/run', 'Count one more run', 'soon'],
@@ -631,23 +631,34 @@ describe('commands', () => {
     expect(posted).toEqual([])
   })
 
-  it('folds the overlay with /fold, chosen with the arrows, which skip the greyed ones', async () => {
+  // a backup can push to git: it never starts without its name or the arrows
+  it('only folds the overlay on "/" then Enter', async () => {
+    vi.spyOn(api, 'runBackup')
+    const posted = nativeShell()
+    const w = await open()
+    await type(w, '/')
+    expect(selected(w)).toEqual(['/fold'])
+    await press(w, 'Enter')
+    expect(posted).toEqual([{ type: 'fold' }])
+    expect(api.runBackup).not.toHaveBeenCalled()
+    expect(field(w).element.value).toBe('')
+    expect(recentSearches.value).toEqual([])
+  })
+
+  it('are chosen with the arrows, which skip the greyed ones', async () => {
     vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {})
     const posted = nativeShell()
     const w = await open()
     await type(w, '/')
-    expect(selected(w)).toEqual(['/backup'])
     for (let n = 0; n < 5; n++) await press(w, 'ArrowDown')
     expect(selected(w)).toEqual(['/settings'])
+    expect(field(w).attributes('aria-activedescendant')).toBe(rows(w)[3].attributes('id'))
+    expect(rows(w)[3].text()).toContain('Enter')
     await press(w, 'ArrowUp')
-    await press(w, 'ArrowUp')
-    expect(selected(w)).toEqual(['/fold'])
-    expect(field(w).attributes('aria-activedescendant')).toBe(rows(w)[1].attributes('id'))
-    expect(rows(w)[1].text()).toContain('Enter')
+    expect(selected(w)).toEqual(['/scan'])
+    await press(w, 'ArrowDown')
     await press(w, 'Enter')
-    expect(posted).toEqual([{ type: 'fold' }])
-    expect(field(w).element.value).toBe('')
-    expect(recentSearches.value).toEqual([])
+    expect(posted).toEqual([{ type: 'openSettings' }])
   })
 
   it('opens the settings with /settings', async () => {
@@ -684,7 +695,7 @@ describe('commands', () => {
     await type(w, '/')
     await press(w, 'ArrowDown')
     await type(w, '/ ')
-    expect(selected(w)).toEqual(['/backup'])
+    expect(selected(w)).toEqual(['/fold'])
   })
 
   it('does nothing at a click on a greyed one', async () => {
@@ -693,7 +704,7 @@ describe('commands', () => {
     await type(w, '/')
     await rows(w)[4].trigger('click')
     expect(field(w).element.value).toBe('/')
-    expect(selected(w)).toEqual(['/backup'])
+    expect(selected(w)).toEqual(['/fold'])
     expect(posted).toEqual([])
   })
 
@@ -720,7 +731,7 @@ describe('commands', () => {
     await type(w, '/')
     expect(w.find('.command-hint').exists()).toBe(false)
     expect(rows(w)[4].text()).toContain('bientôt')
-    expect(rows(w)[0].text()).toContain('Faire un backup maintenant')
+    expect(rows(w)[1].text()).toContain('Faire un backup maintenant')
     expect(w.get('.section-title').text()).toBe('Commandes')
   })
 })

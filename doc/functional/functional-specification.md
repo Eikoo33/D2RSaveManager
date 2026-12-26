@@ -3567,8 +3567,8 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 
   | Command | Text | Available |
   |---|---|---|
-  | `/backup` | "Back up the saves now" / "Faire un backup maintenant" | yes |
   | `/fold` | "Fold the overlay" / "Replier l'overlay" | yes |
+  | `/backup` | "Back up the saves now" / "Faire un backup maintenant" | yes |
   | `/scan` | "Read the saves again now" / "Relire les sauvegardes maintenant" | yes |
   | `/settings` | "Open the settings of the overlay" / "Ouvrir les réglages de l'overlay" | yes |
   | `/run` | "Count one more run" / "Compter une partie de plus" | no |
@@ -3586,7 +3586,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   | `/set` | "Show the owned and missing pieces of a set" / "Voir les pièces possédées et manquantes d'un ensemble" | no |
   | `/last` | "Show the last finds seen by the scans" / "Voir les dernières trouvailles vues par les scans" | no |
 
-  - **Order**: the available commands come first.
+  - **Order**: the available commands come first, and `/fold` is the first of them. So "/" then Enter only folds the overlay. A backup never starts by accident.
   - **Names listed**: the ones that start with the first word typed. Upper and lower case are the same.
   - **Long list**: the list scrolls inside the panel. It always starts from its top.
   - **Choice**: the command typed in full is chosen at once, otherwise the first available one. ↑ / ↓ move the choice. Enter or a click runs a command, and the field becomes empty.
