@@ -3428,17 +3428,18 @@ A toast is the message of the last action.
 - In the menu of the favourite lists, the arrows do nothing, and the list behind does not move.
 - **Escape closes what is on top first.** Each press does one step:
   1. the window that has the focus, or the open menu or list, with or without the focus;
-  2. on the sheet of a character, of the shared stash or of a backup, everything open in the sheet at once;
-  3. the sheet of a character, like its ✕ ([`EF-PERS-05`](../functional/functional-specification.md#ef-pers-05)).
-- Step 2 closes every item card, floating or docked, even pinned. It also closes the pinned detail of a value. The item is no longer selected.
-- The sheet of a backup character is in a window. Step 2 comes before the closing of this window.
-- In the Items tab of the application, Escape closes the docked card, like its ✕. The row of the item takes the focus.
+  2. the text of the search field that has the focus. The field empties, and nothing closes;
+  3. on the sheet of a character, of the shared stash or of a backup, everything open in the sheet at once;
+  4. the sheet of a character, like its ✕ ([`EF-PERS-05`](../functional/functional-specification.md#ef-pers-05)).
+- Step 3 closes every item card, floating or docked, even pinned. It also closes the pinned detail of a value. The item is no longer selected.
+- The sheet of a backup character is in a window. Steps 2 and 3 come before the closing of this window.
+- In the Items tab of the application, Escape closes the docked card, like its ✕. The row of the item takes the focus. When the item has no row, the list takes it.
 - In the Transfer and Collection tabs, Escape closes one floating card at a time, the one focused last.
 - A window that has lost the focus does not close with Escape. While it is open, all that is under it stays open too: menus, lists, floating cards and the sheet.
 - A toast does not listen to Escape. With the focus on a button of a toast, the order stays the same.
 - The mouse alone can open the detail of a value. Escape does not count this detail as open. The key goes to the next thing to close.
 - Escape never closes the sheet of the shared stash. This sheet has no ✕. The user leaves it by another location of the left column.
-- Escape pressed in a search field that holds a text leaves the sheet open. It also leaves the card of the Items tab of the application open.
+- Step 2 is the same on every tab: Characters, Items, Collection, Transfer and Backups.
 
 ### Multiple selection of characters
 
@@ -3513,7 +3514,7 @@ The floating card of an item can be moved, so that it never hides what the user 
 | click on an item whose card is open | the card comes to the front, where it is |
 | click, or keyboard focus, in a card | the card comes to the front |
 | ✕ of the band | closes the card, even pinned |
-| Escape | closes every card, even pinned. It closes no card while another window is open |
+| Escape | closes every card, even pinned. It closes no card while another window is open. A search field that has the focus and holds a text empties first |
 | click outside the cards | closes the cards without a pin. A click on a tab of the sheet closes none |
 
 - The move of a replaced card is forgotten.

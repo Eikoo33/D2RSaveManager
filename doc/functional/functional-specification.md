@@ -214,8 +214,8 @@ The interface is a web application, served on the user's machine by the backend,
     | a window is open and has the focus | the window closes. The sheet stays |
     | a window is open and has lost the focus | nothing closes, neither the window nor what is under it |
     | a menu or the list of the item sizes is open, with or without the focus | it closes. The sheet stays |
+    | the focus is in a search field that holds a text, in the sheet or in the list | the field empties. Nothing closes |
     | the tab shows an item card, floating or docked, or the pinned detail of a value | everything open in the sheet closes at once. The sheet stays |
-    | the focus is in a search field that holds a text, in the sheet or in the list | the sheet stays |
     | any other case | the sheet closes |
 
     - When several cases apply, the first one of the table counts.
@@ -223,9 +223,9 @@ The interface is a web application, served on the user's machine by the backend,
       - every item card, even pinned ([`EF-PERS-12`](#ef-pers-12));
       - the pinned detail of a value ([`RG-PERS-05`](#rg-pers-05)).
     - A detail that only the mouse shows does not count as open.
-    - After this first Escape, the item of the card is no longer selected.
+    - After this Escape, the item of the card is no longer selected.
     - The next Escape closes the sheet.
-    - The Skills tab and the Quests and Waypoints tab show no item card. There, the first Escape closes the sheet, even when cards are open on another tab.
+    - The Skills tab and the Quests and Waypoints tab show no item card. There, Escape closes the sheet at once, even when cards are open on another tab.
     - A message of the last action does not change this order, even when one of its buttons has the focus.
     - The sheet of a shared stash follows the same rule. But Escape never closes this sheet ([`EF-COF-01`](#ef-cof-01)).
     - The sheet of a backup follows the same rule. The next Escape closes its window ([EF-RST-02](#ef-rst-02)).
@@ -542,7 +542,7 @@ The interface is a web application, served on the user's machine by the backend,
     | click outside the cards | the cards without a pin |
     | another character opened | all |
 
-    Escape closes the pinned detail of a value too. The next Escape closes the sheet ([`EF-PERS-05`](#ef-pers-05)). A menu open above the sheet closes first. While a window is open, Escape closes no card, even when the window has lost the focus.
+    Escape closes the pinned detail of a value too. The next Escape closes the sheet ([`EF-PERS-05`](#ef-pers-05)). A menu open above the sheet closes first. A search field that has the focus and holds a text empties first. While a window is open, Escape closes no card, even when the window has lost the focus.
 
     A click on the bar of the tabs closes no card.
   - **Highlight**: the layout highlights the item of the card focused last. The other tabs show this item as the selected one.
@@ -1179,8 +1179,10 @@ The interface is a web application, served on the user's machine by the backend,
 
     | Case when the user presses Escape | Result |
     |---|---|
-    | a window or a menu is open | the card stays. The window or the menu closes as usual |
-    | the focus is in the search field, and this field holds a text | the card stays |
+    | a window is open and has the focus | the window closes. The card stays |
+    | a window is open and has lost the focus | nothing closes |
+    | a menu is open, with or without the focus | the menu closes. The card stays |
+    | the focus is in the search field, and this field holds a text | the field empties. The card stays |
     | an item is selected | the card closes. The item is no longer selected |
     | no item is selected | nothing |
 
@@ -1828,7 +1830,7 @@ Moving items between saves, and inside one save.
     - **Grid that moves**: the grid or the tile moves when the window changes its size, when a message comes above the grids, or when the buffer changes. The card stays beside it. A card moved by the user keeps its place. A scroll does not move the cards.
     - **Tab of a shared stash**: when the tab of the item closes, its card stays where it is. When the tab opens again, the card is beside its grid.
     - **Highlight**: the item of one card is marked in gold, wherever the sub-tab draws it. This card is the one focused or opened last.
-    - **Like the cards of a character sheet** ([EF-PERS-12](#ef-pers-12)): the move by the band, the pin, the fold, the limit of the number of cards, ✕ and the click outside work the same way. Escape closes one card at a time: the one focused last, even pinned. A card that grows stays inside the window. Each tab counts its own cards.
+    - **Like the cards of a character sheet** ([EF-PERS-12](#ef-pers-12)): the move by the band, the pin, the fold, the limit of the number of cards, ✕ and the click outside work the same way. Escape closes one card at a time: the one focused last, even pinned. A search field that has the focus and holds a text empties first. A card that grows stays inside the window. Each tab counts its own cards.
 
     What a hover does. The first case that applies wins:
 
@@ -2268,7 +2270,7 @@ Moving items between saves, and inside one save.
     - Its rows and tiles have no buffer mark and no favourite mark.
     - The card of an item has no box of the favourite lists under it.
     - Its owners have no links.
-    - The cross of the sheet or a click outside the window closes it. Escape first closes what is open in the sheet: the item cards and the detail of a value ([EF-PERS-05](#ef-pers-05)). When nothing is open there, Escape closes the window. The characters of the backup are still listed.
+    - The cross of the sheet or a click outside the window closes it. Escape first empties the filter of the sheet, when the focus is there and it holds a text. It then closes what is open in the sheet: the item cards and the detail of a value ([EF-PERS-05](#ef-pers-05)). When nothing is open there, Escape closes the window. The characters of the backup are still listed.
   - **Restore.** The button asks for a confirmation. The current character is set aside, not deleted. The result is then written in the sheet, under its header:
     - after a restore: where the character was restored, and the full path of the folder where the current one was set aside;
     - on a refusal: the reason.
@@ -3048,7 +3050,7 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
     | Action | Cards closed |
     |---|---|
     | ✕ of the band | this card, even pinned |
-    | Escape | the card focused last, even pinned |
+    | Escape | the card focused last, even pinned. With the focus in a search field that holds a text, the field empties first and no card closes |
     | click outside the cards | the cards without a pin |
 
     The focus after the closing:
