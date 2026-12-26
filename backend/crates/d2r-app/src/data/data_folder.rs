@@ -14,6 +14,7 @@ use crate::collection::dated_collection::DatedCollection;
 use crate::collection::dated_store::LoadedDatedCollection;
 use crate::collection::mode_collection::Collection;
 use crate::collection::trophy::Trophy;
+use crate::logs::{OVERLAY_LOG, log_file_name};
 use crate::time::timestamp::Timestamp;
 
 /// A file of the data folder that an export of the data holds, named by its kind.
@@ -38,6 +39,9 @@ pub enum DataFile {
     ScanHistory,
     /// `history/backups.json`.
     BackupHistory,
+    /// `logs/d2r-overlay.log` (0), or a rolled one, `logs/d2r-overlay.<number>.log`: the log of
+    /// the overlay. An export holds it, an import never writes it.
+    OverlayLog(usize),
 }
 
 impl DataFile {
@@ -53,6 +57,9 @@ impl DataFile {
             }
             DataFile::ScanHistory => "history/scans.json".to_owned(),
             DataFile::BackupHistory => "history/backups.json".to_owned(),
+            DataFile::OverlayLog(number) => {
+                format!("logs/{}", log_file_name(OVERLAY_LOG, *number))
+            }
         }
     }
 
@@ -79,6 +86,7 @@ impl DataFile {
             },
             ["history", "scans.json"] => DataFile::ScanHistory,
             ["history", "backups.json"] => DataFile::BackupHistory,
+            ["logs", name] => overlay_log(name)?,
             _ => return None,
         };
         Some(file)
@@ -112,6 +120,16 @@ fn collection_file(name: &str) -> Option<DataFile> {
         return mode_of(mode).map(DataFile::DatedCollection);
     }
     mode_of(name.strip_suffix(TROPHIES_SUFFIX)?).map(DataFile::Trophies)
+}
+
+/// The log of the overlay whose file is exactly `name` in the folder `logs`.
+fn overlay_log(name: &str) -> Option<DataFile> {
+    let number = match name.strip_prefix(OVERLAY_LOG)?.strip_suffix(".log")? {
+        "" => 0,
+        rolled => rolled.strip_prefix('.')?.parse().ok()?,
+    };
+    // `.0.log`, `.01.log` and `.+1.log` are not names of a rolled file
+    (log_file_name(OVERLAY_LOG, number) == name).then_some(DataFile::OverlayLog(number))
 }
 
 /// The name of `mode` in the paths of the data folder: the key of its kind of game, followed
@@ -217,8 +235,9 @@ impl CheckedContent {
 pub trait DataFolder {
     /// Every file of the data folder that an export holds, with its bytes as they are on the
     /// disk: `settings.json`, the collection, the dated collection and the trophies of each
-    /// game mode, the favourite lists of each game mode and the two histories, each only when it exists; the first one that cannot
-    /// be read otherwise.
+    /// game mode, the favourite lists of each game mode, the two histories and the logs of the
+    /// overlay (the current one, then the rolled ones up to the first missing number), each only
+    /// when it exists; the first one that cannot be read otherwise.
     fn exported_files(&self) -> Result<Vec<DataFileBytes>, UnreadableDataFile>;
 
     /// The bytes of the zip holding the manifest `manifest` and `files`, each at its path.
@@ -291,6 +310,8 @@ mod tests {
             },
             DataFile::ScanHistory,
             DataFile::BackupHistory,
+            DataFile::OverlayLog(0),
+            DataFile::OverlayLog(2),
         ]
         .map(|file| file.path());
         assert_eq!(
@@ -305,6 +326,8 @@ mod tests {
                 "favourites/expansion/Gloves.JSON",
                 "history/scans.json",
                 "history/backups.json",
+                "logs/d2r-overlay.log",
+                "logs/d2r-overlay.2.log",
             ]
         );
     }
@@ -329,6 +352,9 @@ mod tests {
             },
             DataFile::ScanHistory,
             DataFile::BackupHistory,
+            DataFile::OverlayLog(0),
+            DataFile::OverlayLog(1),
+            DataFile::OverlayLog(12),
         ] {
             assert_eq!(DataFile::parse(&file.path()), Some(file));
         }
@@ -374,7 +400,18 @@ mod tests {
             "history/",
             "history/other.json",
             "history/scans.json/x",
+            "logs/",
             "logs/d2r-save-manager.log",
+            "logs/d2r-overlay",
+            "logs/d2r-overlay.lock",
+            "logs/d2r-overlay.0.log",
+            "logs/d2r-overlay.01.log",
+            "logs/d2r-overlay.+1.log",
+            "logs/d2r-overlay.x.log",
+            "logs/d2r-overlay1.log",
+            "logs/D2R-overlay.log",
+            "logs/old/d2r-overlay.log",
+            "d2r-overlay.log",
             "set-aside/20261220/Eikar-101500/Eikar.d2s",
         ] {
             assert_eq!(DataFile::parse(path), None, "{path}");

@@ -107,6 +107,19 @@ fn copy_backups(dir: &Path) {
     }
 }
 
+/// The log files of an overlay that ran before the replay, in `logs`, the only ones there: the
+/// application of the replay writes none.
+fn write_overlay_log(logs: &Path) {
+    fs::create_dir_all(logs).unwrap();
+    fs::write(
+        logs.join("d2r-overlay.log"),
+        "2026-11-30 20:15:42.118 INFO  [overlay]    Overlay started\n\
+         2026-11-30 20:15:42.431 WARN  [overlay]    Shortcut refused: taken\n    \
+         by another program\n",
+    )
+    .unwrap();
+}
+
 /// The files of `folder` dated [`SAVED_AT_MILLIS`].
 fn date_files(folder: &Path) {
     let saved_at = SystemTime::UNIX_EPOCH + Duration::from_millis(SAVED_AT_MILLIS);
@@ -160,6 +173,7 @@ async fn replay_language(language: &str) {
     copy_saves(&saves);
     let copies = dir.path().join("copies");
     copy_backups(&copies);
+    write_overlay_log(&dir.path().join("data").join("logs"));
     // no window opened by the replay
     let folders = Arc::new(FakeFolderOpener::default());
     let services = Arc::new(services_at(

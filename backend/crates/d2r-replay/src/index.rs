@@ -2,7 +2,7 @@
 
 /// Names of the golden exchanges of `backend/testdata/golden/api/<language>/`, in the order
 /// they are sent (the order they were recorded in).
-pub const API_REQUESTS: [&str; 228] = [
+pub const API_REQUESTS: [&str; 230] = [
     "status",
     "settings",
     "backup",
@@ -209,10 +209,12 @@ pub const API_REQUESTS: [&str; 228] = [
     "error-data-import-missing-zip",
     "logs",
     "logs-level-category",
+    "logs-overlay",
     "error-logs-lines-zero",
     "error-logs-lines-over-maximum",
     "error-logs-lines-not-integer",
     "error-logs-level-unknown",
+    "error-logs-source-unknown",
     "logs-open-folder",
     "item-move",
     "backup-dir-cleared",

@@ -24,6 +24,8 @@ const SETTINGS: Settings = {
   gameModeLocked: false,
   overlayOpacity: 50,
   overlayStartWithGame: true,
+  overlayPlace: 'centre',
+  overlayShortcut: 'Ctrl+Space',
   settingsVersion: 6,
 }
 

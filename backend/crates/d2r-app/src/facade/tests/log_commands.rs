@@ -3,7 +3,8 @@
 use std::path::PathBuf;
 
 use crate::inbound::{LogCommands, TrayFacade};
-use crate::logs::recent_logs::LogQuery;
+use crate::logs::recent_logs::{LogQuery, LogSource};
+use crate::settings::log_level::LogLevel;
 use crate::testing::log_files::FakeLogFiles;
 
 use super::Fixture;
@@ -23,6 +24,41 @@ fn the_last_entries_of_the_logs_are_read_from_the_log_files() {
         .collect();
     assert_eq!(messages, ["Rolled", "Current"]);
     assert!(logs.categories.contains(&"scan"), "{:?}", logs.categories);
+}
+
+#[test]
+fn the_last_entries_of_the_overlay_are_read_from_its_own_log_files_with_the_same_filters() {
+    let mut fixture = Fixture::new();
+    fixture.log_files =
+        FakeLogFiles::of(&[&["2026-12-18 13:20:56.508 WARN  [scan]       Backend"]]);
+    fixture.overlay_log_files = FakeLogFiles::of(&[
+        &["2026-12-18 13:20:57.000 INFO  [overlay]    Overlay stopped"],
+        &["2026-12-18 13:20:55.000 WARN  [overlay]    Shortcut refused"],
+    ]);
+    let facade = fixture.facade();
+    let messages = |level| -> Vec<String> {
+        let query = LogQuery {
+            level,
+            source: LogSource::Overlay,
+            ..LogQuery::default()
+        };
+        let entries = facade.recent_logs(&query).entries;
+        entries.into_iter().map(|entry| entry.message).collect()
+    };
+    assert_eq!(messages(None), ["Shortcut refused", "Overlay stopped"]);
+    assert_eq!(messages(Some(LogLevel::Warn)), ["Shortcut refused"]);
+}
+
+#[test]
+fn an_overlay_that_never_ran_has_no_entry() {
+    let mut fixture = Fixture::new();
+    fixture.log_files =
+        FakeLogFiles::of(&[&["2026-12-18 13:20:56.508 INFO  [scan]       Backend"]]);
+    let query = LogQuery {
+        source: LogSource::Overlay,
+        ..LogQuery::default()
+    };
+    assert_eq!(fixture.facade().recent_logs(&query).entries, []);
 }
 
 #[test]

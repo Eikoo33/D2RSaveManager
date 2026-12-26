@@ -2543,7 +2543,7 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
 
 ### 4.17 Logs
 
-The application keeps a log of what it does, to understand a problem afterwards (Backlog task TASK-39). Format of a line, categories and files: [configuration.md](../technical/configuration.md#logs).
+The application keeps a log of what it does, to understand a problem afterwards (Backlog task TASK-39). The overlay writes a log of its own, in the same format. The application can read that log too. The filter by level and the number of events are the same. When the overlay never ran, its log has no event. Format of a line, categories and files: [configuration.md](../technical/configuration.md#logs).
 
 - <a id="ef-jrn-01"></a>**EF-JRN-01** What the log records, in English, each line with its date, its level and its category:
 
@@ -2609,6 +2609,8 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | the overlay that stops because the application no longer answers | information |
   | a second overlay that ends at once, because one already runs on the same data folder | information |
   | an order of the notification-area icon received by the overlay | information |
+  | a stop of the overlay asked in its panel | information |
+  | the shortcut that the overlay listens to, at its start and after a change | information |
   | an order of the notification-area icon refused by the overlay | warning |
   | the overlay that cannot receive the orders of the notification-area icon | warning |
   | a card of the overlay closed because too many cards are open | information |
@@ -2665,7 +2667,7 @@ The application keeps a log of what it does, to understand a problem afterwards 
 
 - <a id="ef-jrn-04"></a>**EF-JRN-04** "Open the logs folder" / "Ouvrir le dossier des journaux" opens the folder of the log files in the Explorer of Windows. It is a button of the Log tab, a button of the Data tab and an entry of the menu of the notification-area icon.
 
-- <a id="rg-jrn-01"></a>**RG-JRN-01** Personal data. The log stays on the machine. The folder of the Windows user is never written: it is replaced by `%USERPROFILE%`. A user name, a password or a token of the address of the git repository is never written. The names of the characters are written.
+- <a id="rg-jrn-01"></a>**RG-JRN-01** Personal data. The application never sends the log anywhere. The zip of an export holds the log of the overlay ([EF-DON-01](#ef-don-01)). That log leaves the machine only with that zip. The folder of the Windows user is never written: it is replaced by `%USERPROFILE%`. A user name, a password or a token of the address of the git repository is never written. The names of the characters are written.
 
 - <a id="rg-jrn-02"></a>**RG-JRN-02** Size. The log is a single file, cut when it reaches its size limit. A limited number of older files is kept, and the oldest is deleted. The size and the number are start-up properties ([configuration.md](../technical/configuration.md#rolling)).
 
@@ -3336,10 +3338,11 @@ The data of the application live in its data folder ([storage.md](../technical/s
   |---|---|
   | the settings | the buffers of the items to move |
   | the collection of each game mode | the versions set aside: characters, collections and dated collections |
-  | the dated collection of each game mode | the logs |
+  | the dated collection of each game mode | the log of the application |
   | the trophies of each game mode | the technical files of the data folder |
-  | the favourite lists of each game mode | |
+  | the favourite lists of each game mode | the files of the browser engine of the overlay |
   | the history of the scans and the history of the backups | the saves of the game |
+  | the log of the overlay, with its older files | |
 
   - The Data tab lists what the export holds and what it does not hold. The saves are in the second list. The technical files of the data folder are in neither list.
   - The Data tab also says where the files are. Its button "Open the logs folder" opens the logs folder ([EF-JRN-04](#ef-jrn-04)).
@@ -3383,6 +3386,7 @@ The data of the application live in its data folder ([storage.md](../technical/s
 
      "Import" stays disabled until an answer is picked. The bottom of the window says why: "Choose which dated collections you keep." / "Choisissez les collections datées à garder.". This choice is asked whatever the setting. When the application still asks for the choice at the import, the same question comes, and "Import" waits for an answer.
   3. **Import**: each file of the zip replaces the one on this machine, without a copy. The files the zip does not hold are kept.
+     - The log of the overlay is not imported. This machine keeps its own.
      - The trophies of the zip are added to those of the mode.
      - Each dated collection of the zip follows the rules of a restore ([EF-COL-11](#ef-col-11)). One choice of the user covers the whole zip.
      - A trophy of the zip can have the start date of the dated collection in progress. It then ends that dated collection, as at a restore, even when the zip holds no dated collection of that mode. That dated collection is the only file an import can delete.
@@ -3420,26 +3424,54 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   | Setting | Field | Default |
   |---|---|---|
   | "Opacity" / "Opacité" | a slider from 10 to 100 %, in steps of 5, with its value | 50 % |
+  | "Place on the top edge" / "Place sur le bord haut" | a choice: "Left" / "Gauche", "Centre" / "Centre" or "Right" / "Droite" | centre |
+  | "Open and fold" / "Ouvrir et replier" | the keyboard shortcut, captured from the keys pressed | Ctrl + Space |
   | "Start the overlay with the game" / "Lancer l'overlay avec le jeu" | a checkbox | ticked |
 
+  - The shortcut that opens the overlay is a setting too. It has no field yet. Its default is Ctrl + Space. [EF-OVL-02](#ef-ovl-02) says how the overlay follows it.
   - The opacity applies to the background of every surface of the overlay. It also applies to the gold strip under the band and under the head of the panel.
   - The texts, the images and the outlines stay opaque.
-  - Three light gold backgrounds do not follow the opacity: the chosen filter, the chosen row and the row under the pointer.
+  - Four light gold backgrounds do not follow the opacity: the chosen filter, the chosen place, the chosen row and the row under the pointer.
   - The surfaces in view follow the slider while it moves. The opacity is saved when the user releases the slider.
   - The other windows of the overlay take the new opacity a few seconds later.
+  - The place is saved as soon as it is chosen.
+  - To change the shortcut, the user activates its field, then presses the keys. The shortcut is saved at once.
+    - A shortcut needs Ctrl or Alt. Shift can be added. The last key is a letter, a digit, F1 to F12, Space or Tab.
+    - Shift without Ctrl or Alt is refused. Such a shortcut would take the capital letters from every program.
+    - Alt + Tab and Alt + F4 are refused, because Windows uses them.
+    - When the keys are refused, a red line under the field says what is expected. Nothing is saved. The field still waits for the keys.
+    - Escape stops the capture without any change. This Escape does not fold the overlay.
+    - The capture also stops when the field loses the keyboard.
+    - A button "Back to Ctrl + Space" / "Revenir à Ctrl + Espace" gives the default shortcut back.
+    - When the save of the shortcut fails or is refused, the view shows the reason in red under the field.
+  - The overlay does not use the chosen place nor the chosen shortcut yet. It stays at the centre. Its shortcut stays Ctrl + Space.
+  - There is no setting for the screen.
   - A click on the checkbox saves it at once.
   - A line under the checkbox says "The application asks the overlay to stop when the game closes, whatever this setting says." / "L'application demande à l'overlay de s'arrêter à la fermeture du jeu, quel que soit ce réglage.". [EF-OVL-05](#ef-ovl-05) gives every stop of the overlay.
   - When a save fails or is refused, the view shows the reason in red. The saved values show again.
 
 - <a id="ef-ovl-02"></a>**EF-OVL-02** Opening of the overlay.
 
+  - A keyboard shortcut opens the overlay above the game. The same shortcut folds it. It is Ctrl + Space by default.
+  - The shortcut is a setting of the overlay ([EF-OVL-01](#ef-ovl-01)). The overlay follows a change within about 5 s, without a restart.
+  - Another program may already use the shortcut:
+
+    | Case | What happens |
+    |---|---|
+    | the overlay already has a shortcut | the overlay keeps it. It still works |
+    | every shortcut was refused since the start of the overlay | the overlay goes on without a shortcut. The user opens it with a click on the band |
+
+    In both cases, the log gives the refusal. The overlay tries again every few seconds. It takes the shortcut once the other program no longer uses it.
   - The overlay opens on the last view shown. This view is the search or the settings.
   - The first time, the overlay opens on the search.
+  - The overlay shows on the screen of the game. It shows on the main screen when the window of the game is minimised or not found. No setting chooses the screen.
+  - The overlay looks for the screen of the game when it starts and each time it opens. If the game changed screen, the band goes there at the next opening.
+  - A card already open keeps its place and its screen. Only the cards opened afterwards go to the new screen.
   - The search and the settings open right under the band. The first card opens beside them. These windows do not cover one another when they open. The next cards have [their own places](#ef-ovl-04).
   - On a narrow screen, the search and the settings move to the left to leave room for the card. If the room is still too small, the search, the settings and the card become narrower.
   - On a low screen, the first card opens higher. It never goes higher than the bottom of the band. If the room is still too small, the card becomes shorter. On an even lower screen, the search and the settings become shorter too.
   - Folding the overlay closes the cards that are not pinned. A pinned card stays on the screen.
-  - The overlay folds by itself when the user goes back to the game, for example with a click in the game. It also folds when the user goes to any other application.
+  - The overlay folds by itself when the user goes back to the game, for example with a click in the game. It stays open when the user goes to another application, such as a browser.
   - A click in a window of the overlay does not fold it, with two exceptions:
     - the arrow of the band;
     - the button "Fold (Esc)" / "Replier (Échap)" of the search and of the settings.
@@ -3540,7 +3572,11 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     - the card never takes the keyboard from the game;
     - a click on the card does nothing. It does not reach the game;
     - the user cannot move, unpin nor close the card. The user opens the overlay first.
-  - **Move**: the user drags a card by its head, outside the buttons. The dragged card goes above the others. It stays inside the screen. It can cover the panel, the band and the button of the band. It keeps its place until it closes. The overlay does not remember this place afterwards.
+  - **Change of screen**: the game can go to another screen. The overlay goes there at its next opening ([EF-OVL-02](#ef-ovl-02)).
+    - A pinned card keeps its place and its screen.
+    - The cards opened afterwards go to the new screen.
+    - The user can unpin a card of the old screen. This card closes when the user chooses another item. The item opens on the new screen.
+  - **Move**: the user drags a card by its head, outside the buttons. The dragged card goes above the others. It stays inside its screen. It can cover the panel, the band and the button of the band. It keeps its place until it closes. The overlay does not remember this place afterwards.
   - **Closing**: the ✕ closes its card. Escape folds the whole overlay. The cards that are not pinned close with it.
 
 - <a id="ef-ovl-05"></a>**EF-OVL-05** Start and stop of the overlay.
@@ -3551,6 +3587,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   | the game closes | the application asks the overlay to stop, whatever the setting and however the overlay was started |
   | the user quits the application from its icon | the application asks the overlay to stop, then stops itself |
   | a window of the overlay is closed from outside, by Alt + F4 or by Windows | the overlay stops |
+  | the panel of the overlay asks for the stop | the overlay stops, as with the menu of the icon |
   | the installer updates the application, or the uninstaller removes it | the application stops, then the overlay ([`EF-INS-06`](#ef-ins-06)) |
   | the application stops in another way, for example with Ctrl+C | the overlay stops by itself, about 20 s later |
   | the application is frozen | the overlay stops by itself, about 30 s after the last answer |
