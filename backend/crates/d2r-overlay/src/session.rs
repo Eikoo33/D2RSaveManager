@@ -229,10 +229,6 @@ struct Surface<S: System> {
 struct Card<S: System> {
     id: CardId,
     surface: Surface<S>,
-    /// The screen where it opened: it stays there when the overlay goes to another one.
-    monitor: Monitor,
-    /// Its width, in logical pixels.
-    width: f64,
 }
 
 /// The windows, then the system that they come from, closed after them.
@@ -247,7 +243,7 @@ struct Windows<S: System> {
     places: Places,
     /// Where the band and the panel stand on the top edge of their screen.
     place: OverlayPlace,
-    /// The screen of the band and of the panel, where the next card opens.
+    /// The screen of every window.
     monitor: Monitor,
     /// Whether a card is visible at its opening.
     visible: bool,
@@ -283,7 +279,7 @@ impl<S: System> Windows<S> {
     }
 
     /// Puts the band, its button and the panel at `place` of the top edge of `monitor`, and gives
-    /// the new places of the windows. The open cards stay where they are.
+    /// the new places of the windows. The open cards are not moved here.
     fn go_to(&mut self, monitor: Monitor, place: OverlayPlace) -> Places {
         let places = monitor.places(place);
         // on the same screen, they have their size already
@@ -401,8 +397,6 @@ impl<S: System> OverlayWindows for OnTarget<'_, S> {
         cards.push(Card {
             id: card,
             surface: Surface { page, window },
-            monitor: *monitor,
-            width: place.width,
         });
         Ok(())
     }
@@ -423,7 +417,7 @@ impl<S: System> OverlayWindows for OnTarget<'_, S> {
 
     fn move_card(&mut self, card: CardId, left: f64, top: f64) {
         self.windows.on_card(card, |windows, card| {
-            let corner = look::corner(left, top, &card.monitor);
+            let corner = look::corner(left, top, &windows.monitor);
             windows.system.move_to(&card.surface.window, corner);
         });
     }
@@ -452,7 +446,7 @@ impl<S: System> OverlayWindows for OnTarget<'_, S> {
 
     fn resize_card(&mut self, card: CardId, height: f64) {
         self.windows.on_card(card, |windows, card| {
-            let size = LogicalSize::new(card.width, height);
+            let size = LogicalSize::new(windows.places.card.width, height);
             windows.system.resize(&card.surface.window, size);
         });
     }
@@ -1100,7 +1094,7 @@ mod tests {
 
     /// The main screen is narrow: its cards are too.
     #[test]
-    fn a_pinned_card_stays_on_its_screen_when_the_overlay_goes_to_another() {
+    fn a_pinned_card_goes_with_the_overlay_to_another_screen_and_back() {
         let narrow = Some(Screen {
             width: 480,
             height: 800,
@@ -1120,30 +1114,33 @@ mod tests {
         done(from_card(PageMessage::PinCard), None);
         done(Event::ShortcutPressed, None);
 
-        let opened = done(Event::ShortcutPressed, GAME_ON_SECOND);
-        let of_card = |gesture: &&String| gesture.contains("card 0");
-        let of_card: Vec<_> = opened.iter().filter(of_card).collect();
-        assert_eq!(of_card, ["enable the page of card 0"]);
-        let created = done(open_card("8"), GAME_ON_SECOND);
-        assert_eq!(created[0], "create card 1 at 3872, 152, 304 x 474, visible");
-
-        done(from_card(PageMessage::GrabCard), GAME_ON_SECOND);
-        let moved = done(from_card(PageMessage::MoveCard(-20, 10)), GAME_ON_SECOND);
-        assert_eq!(moved, ["move card 0 to 308, 70"]);
-        let resized = done(height(CARD, 200), GAME_ON_SECOND);
-        assert_eq!(resized, ["resize card 0 to 152 x 200"]);
-
-        // no longer pinned, it closes for the next item, which opens where the overlay is
-        let close = Event::Page(Window::Card(CardId(1)), PageMessage::CloseCard);
-        done(close, GAME_ON_SECOND);
-        done(from_card(PageMessage::UnpinCard), GAME_ON_SECOND);
-        let replaced = done(open_card("9"), GAME_ON_SECOND);
+        let of_card = |gestures: Vec<String>| {
+            let mut gestures = gestures;
+            gestures.retain(|gesture| gesture.contains("card 0"));
+            gestures
+        };
         assert_eq!(
-            replaced[..3],
+            of_card(done(Event::ShortcutPressed, GAME_ON_SECOND)),
             [
-                "end of the page of card 0",
-                "end of card 0",
-                "create card 2 at 3872, 152, 304 x 474, visible",
+                "enable the page of card 0",
+                "move card 0 to 2576, 152",
+                "resize card 0 to 304 x 474",
+            ]
+        );
+        // it then moves and grows on this screen
+        done(from_card(PageMessage::GrabCard), GAME_ON_SECOND);
+        let moved = done(from_card(PageMessage::MoveCard(-20, 0)), GAME_ON_SECOND);
+        assert_eq!(moved, ["move card 0 to 2536, 152"]);
+        let resized = done(height(CARD, 200), GAME_ON_SECOND);
+        assert_eq!(resized, ["resize card 0 to 304 x 200"]);
+
+        done(Event::ShortcutPressed, None);
+        assert_eq!(
+            of_card(done(Event::ShortcutPressed, None)),
+            [
+                "enable the page of card 0",
+                "move card 0 to 308, 26",
+                "resize card 0 to 152 x 200",
             ]
         );
     }

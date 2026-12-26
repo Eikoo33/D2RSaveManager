@@ -558,10 +558,7 @@ flowchart TB
     Asked["A row of the search is chosen"] --> Same{"Is its card already open?"}
     Same -->|"yes"| Raise["Put this card above the others"]
     Same -->|"no"| Unpinned{"Is there a card that is not pinned?"}
-    Unpinned -->|"yes"| Where{"Is the one opened last on the screen of the overlay?"}
-    Where -->|"yes"| Take["This card will show the new item"]
-    Where -->|"no"| Leave["Close this card"]
-    Leave --> New
+    Unpinned -->|"yes"| Take["The one opened last will show the new item"]
     Unpinned -->|"no"| New["The new item will have its own window"]
     Take --> Limit
     New --> Limit{"Would there be more cards than maxFloatingCards?"}
@@ -595,7 +592,7 @@ flowchart TB
 **A moved card.**
 
 - The whole card stays inside its screen.
-- It keeps its place until it closes. The overlay does not remember this place afterwards.
+- It keeps its place until it closes. If the overlay goes to another screen, the card keeps [the same place there](#screen-of-the-overlay). The overlay does not remember this place afterwards.
 - When a growing card would pass the bottom of the screen, it goes up.
 - The card can take the item of another row. It then stays where the player has put it.
 - When the player grabs a card, it goes above the others.
@@ -628,11 +625,11 @@ flowchart TB
 ```
 
 - An open panel moves too. The player then sees the effect of the setting at once. The panel does not take the keyboard again.
-- An open card keeps its place. The panel can therefore overlap this card. The player can move the card.
+- A change of the setting does not move the open cards. The panel can therefore overlap this card. The player can move the card.
 - The cards opened afterwards follow the rule of a new card (see [One small window per surface](#one-small-window-per-surface)). They take the places around the panel at its new place.
 - A card that is not pinned can take a new item. It then keeps its own place.
 - The overlay starts at the centre. It goes to the chosen place at the first answer of the backend.
-- The overlay keeps its place when it goes to another screen.
+- The overlay keeps its place when it goes to another screen. The open cards follow it there (see [Screen of the overlay](#screen-of-the-overlay)).
 
 ### Screen of the overlay
 
@@ -648,7 +645,7 @@ flowchart TB
     Main --> Same{"Is the overlay already there?"}
     Largest --> Same
     Same -->|"yes"| Stay["Nothing moves"]
-    Same -->|"no"| Move["The band, its button and the panel go there. The open cards stay where they are"]
+    Same -->|"no"| Move["The band, its button, the panel and the open cards go there"]
 ```
 
 **When the overlay moves.**
@@ -672,17 +669,18 @@ flowchart TB
 
 **The cards.**
 
-- A card already open keeps its place and its screen. Only a pinned card can be in this case. The other cards close when the panel folds.
-- A card opened afterwards goes to the new screen. The pinned cards of another screen take no room there.
-- A card of another screen moves and grows inside its own screen. It does not come to the new one.
-- The player can unpin such a card, then choose another item. This card closes if it is the one opened last among the cards that are not pinned. The new item then opens on the screen of the overlay. The older cards that are not pinned stay.
-- The player can choose the item of a card already open on another screen. This card goes above the others there. It does not change screen.
+- Every open card goes to the new screen with the overlay. Only pinned cards can be in this case. The other cards close when the panel folds.
+- A card keeps the same distances from the left side and from the top of the screen, in logical pixels. It does not matter whether the player has moved it.
+- A card that would leave the new screen moves just enough to be whole inside it. Two cards can then overlap.
+- A card takes the width of the cards of the new screen. It keeps the height of its content. If the screen is not high enough, the card is shorter.
+- From then on, the card follows the limits of the new screen when it moves and grows.
+- A card moved to stay inside a small screen does not go back to its former place on the next screen.
+- The distances start from the corner of the whole screen, like every place of the overlay. The taskbar does not count.
 
 **A screen that changes.**
 
-- A screen whose size or scale changed counts as another screen. The band, its button and the panel then take their new places. The open cards do not.
-- A pinned card on such a screen keeps the limits of the old size until it closes. It still takes room for the new cards.
-- The player can unplug a screen that holds a pinned card. The overlay does not handle this case. This is an [open point](#open-points).
+- A screen whose size or scale changed counts as another screen. At the next opening, the band, its button, the panel and the open cards follow the rules above.
+- The player can unplug the screen of the overlay while a card is pinned. At the next opening, the overlay goes to a screen that exists, and the card goes with it. Nobody has tried it. What Windows does with the windows before this opening is an [open point](#open-points).
 
 ### Window properties
 
@@ -1381,7 +1379,7 @@ Each point is asked at the start of its wave. The proposal is the starting point
 | detection rule of a run | none before the capture | TASK-178 |
 | how long a session lasts | it is lost when the application stops | TASK-184 |
 | mouse on the alert | none yet | TASK-185 |
-| a screen unplugged while a card is pinned on it | the overlay does not handle this case. Nobody has tried it | TASK-180 |
+| a screen unplugged while the overlay is on it | nothing until the next opening. The overlay and its cards then go to another screen. If the screen is plugged in again before this opening, the overlay moves nothing, even if Windows has moved its windows. Nobody has tried these cases | TASK-180 |
 
 ## Risks
 

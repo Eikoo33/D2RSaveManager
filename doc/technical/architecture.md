@@ -2222,13 +2222,11 @@ Each function of the trait `System` makes a single gesture or asks a single ques
 1. `Shell` receives the command `ShowPanel`. It first calls `follow_game` of `OverlayWindows`.
 2. When the screen changed, `follow_game` moves the band, its button and the panel. It also gives them their size on the new screen. It returns their new places.
 3. `Overlay::fit` takes the places of the new screen. It gives the height of the panel there.
-4. `Shell` resizes the panel, then shows it.
+4. `Shell` resizes the panel.
+5. `Overlay::bring_cards` gives the place of each open card on the new screen. It keeps the distances from the left side and from the top. It limits them with `Places::moved`, like a move of the player.
+6. `Shell` moves each card, then resizes it. It then shows the panel.
 
-A card already open keeps its screen:
-
-- `Overlay` keeps with each card the `Places` of its screen. They limit the moves and the height of this card.
-- `Session` keeps with each card its `Monitor` and its width.
-- The field `corner` of `Places` tells a screen from the others. `Places::next_card` only receives the cards of the screen of the overlay.
+All the windows are on one screen. `Session` keeps one `Monitor` for all of them, and `Overlay` keeps one `Places`. `Overlay` also keeps the height of the content of each card. A card shortened on a low screen therefore takes its full height again on a higher one.
 
 `Monitor` holds the place of a screen on the desktop. `Monitor::places` gives the places of the windows on this screen, for one `OverlayPlace`. `look::corner` adds this place to the place of a window. The study gives [the rules](../design/overlay-study.md#screen-of-the-overlay).
 
@@ -2322,8 +2320,7 @@ The panel and the cards start at their height in `Places`. This height is also t
 | open | the shortcut, `toggle` or `fold` | close each card that is not pinned and freeze each pinned one, then hide the panel |
 | open | two looks in a row find the game in the foreground, after the overlay had it | close each card that is not pinned and freeze each pinned one, then hide the panel |
 | open | `openCard`, when the card of this key is open | put this card above the others |
-| open | `openCard`, when a card is not pinned. The one opened last is on the screen of the overlay | close the oldest cards beyond the limit. Take this card. Put it above the others, then load the new address in it |
-| open | `openCard`, when a card is not pinned. The one opened last is on another screen | close this card, close the oldest cards beyond the limit, then show a new card |
+| open | `openCard`, when a card is not pinned | close the oldest cards beyond the limit. Take the card not pinned that was opened last. Put it above the others, then load the new address in it |
 | open | `openCard`, when every card is pinned or no card is open | close the oldest cards beyond the limit, then show a new card |
 | open | `pinCard`, `unpinCard` | load the new address of the card, unless nothing changes |
 | open | `grabCard` | put the card above the others |

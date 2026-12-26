@@ -17,8 +17,9 @@ pub type Failure = Box<dyn std::error::Error>;
 /// The windows of the overlay. The band is always shown; the panel starts hidden, on the
 /// search; there is no card at first.
 pub(crate) trait OverlayWindows {
-    /// Moves the windows to the screen of the game before the panel opens. Gives their new
-    /// places, none when they stay where they are.
+    /// Moves the band, its button and the panel to the screen of the game before the panel opens.
+    /// Gives their new places, none when they stay where they are. From then on, the cards are
+    /// moved and resized on this screen.
     fn follow_game(&mut self) -> Option<Places>;
 
     /// Shows the panel and gives it the keyboard. False when Windows refuses the keyboard: the
@@ -94,9 +95,8 @@ impl Shell {
         for command in self.overlay.handle(event) {
             match command {
                 Command::ShowPanel => {
-                    let places = windows.follow_game();
-                    if let Some(height) = places.and_then(|places| self.overlay.fit(&places)) {
-                        windows.resize_panel(height);
+                    if let Some(places) = windows.follow_game() {
+                        self.go_to_screen(&places, windows);
                     }
                     let shown = windows.show_panel();
                     if done("show the panel", shown) == Some(false) {
@@ -147,6 +147,19 @@ impl Shell {
             }
         }
         ControlFlow::Continue(())
+    }
+
+    /// Gives the panel and the open cards their size on another screen, where they are at
+    /// `places`, and brings the cards there.
+    fn go_to_screen(&mut self, places: &Places, windows: &mut impl OverlayWindows) {
+        if let Some(height) = self.overlay.fit(places) {
+            windows.resize_panel(height);
+        }
+        for (card, place) in self.overlay.bring_cards() {
+            windows.move_card(card, place.left, place.top);
+            // after the move: a logical size follows the scale of the screen of its window
+            windows.resize_card(card, place.height);
+        }
     }
 
     /// Closes and forgets `card` when `result` is a failure, so that its row can be chosen again.
@@ -426,6 +439,38 @@ mod tests {
                 ]
             );
         }
+    }
+
+    #[test]
+    fn the_pinned_cards_come_to_the_new_screen_before_the_panel_is_shown() {
+        let mut windows = FakeWindows {
+            moved: Some(places(400, OverlayPlace::Centre)),
+            ..FakeWindows::default()
+        };
+        let mut shell = started();
+        for event in [
+            Event::ShortcutPressed,
+            open_card("7"),
+            from_card(PageMessage::PinCard),
+            Event::ShortcutPressed,
+        ] {
+            assert!(shell.handle(event, &mut windows).is_continue());
+        }
+        windows.asked.clear();
+        assert!(
+            shell
+                .handle(Event::ShortcutPressed, &mut windows)
+                .is_continue()
+        );
+        assert_eq!(
+            windows.asked,
+            [
+                "CardId(0) frozen: false",
+                "move CardId(0) to 1296, 26",
+                "CardId(0) height: 374",
+                "show the panel",
+            ]
+        );
     }
 
     #[test]
