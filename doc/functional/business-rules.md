@@ -2580,13 +2580,18 @@ The capture shows Blade Mastery only. The other masteries have the same two stat
 
 **Example to check.** Picsou with weapon set I and Grief as his only weapon: attack rating 1742 and damage 541–632, as with his two weapons. A shield can add its own bonuses.
 
+**What a mastery gives and the application does not count:**
+
+- the critical chance (`passive_mastery_melee_crit`), for every mastery of the table. No value of the sheet shows it;
+- the lower requirements of the items (`passive_mastery_item_req_percent`), for Levitate. So the application can say that a Warlock cannot use a weapon that he can use in the game. This is to check.
+
 **What has no mastery:**
 
 | Case | Mastery | Source |
 |---|---|---|
 | bare hands | none | no mastery of `skills.txt` is for the bare hands |
 | a weapon the character cannot use | none: the character has the values of its bare hands | deduced from the game, to check |
-| a thrown weapon | none: the sheet does not give the throwing damage | see below |
+| a weapon at the moment it is thrown | none: the sheet does not give the throwing damage | a limit of the application. See Throwing Mastery below |
 
 **Weapons that can be thrown.** The sheet gives their values in the hand. Their types descend from those of the other weapons (`itemtypes.txt`). So Blade Mastery counts for a throwing knife, Axe Mastery for a throwing axe and Spear Mastery for a javelin. This is to check.
 
