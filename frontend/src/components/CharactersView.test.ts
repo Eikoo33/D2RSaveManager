@@ -536,6 +536,17 @@ describe('Characters tab', () => {
       expect(empty(w)).toBe('No character matches.')
     })
 
+    it('filters by name, a ligature being the same as its two letters', async () => {
+      vi.mocked(api.characters).mockResolvedValue([character('Œillade'), character('Boeuf'), character('Zed')])
+      const w = await page()
+      const found: Record<string, string[]> = {}
+      for (const text of ['oeil', 'œil', 'OEIL', 'bœuf', 'zed']) {
+        await w.get('input[type="search"]').setValue(text)
+        found[text] = names(w)
+      }
+      expect(found).toEqual({ oeil: ['Œillade'], œil: ['Œillade'], OEIL: ['Œillade'], bœuf: ['Boeuf'], zed: ['Zed'] })
+    })
+
     it('filters by class: every class of the saves, counted in the folder shown', async () => {
       const w = await page()
       const options = classSelect(w).findAll('option')

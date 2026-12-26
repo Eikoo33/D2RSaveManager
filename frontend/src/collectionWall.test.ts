@@ -107,6 +107,23 @@ describe('search of a name on the collection wall', () => {
     expect(keys(filterByName(named, '  ecorCHEUR de '))).toEqual(['uniques', 'weapons', 'normal', 'unique:2'])
   })
 
+  it('finds a ligature by its two letters, and the two letters by the ligature', () => {
+    const eyes = [
+      group('sets', [
+        { ...entry('set:1', 'missing'), name: 'Œil sans paupière de Tal Rasha' },
+        { ...entry('set:2', 'missing'), name: 'Naegelring' },
+      ]),
+    ]
+    const found = (text: string) => keys(filterByName(eyes, text))
+    expect(['oeil', 'œil', 'OEIL', 'nægel', 'sans'].map(found)).toEqual([
+      ['sets', 'set:1'],
+      ['sets', 'set:1'],
+      ['sets', 'set:1'],
+      ['sets', 'set:2'],
+      ['sets', 'set:1'],
+    ])
+  })
+
   it('searches the names of the entries, not the headings', () => {
     expect(filterByName(named, 'weapons')).toEqual([])
   })

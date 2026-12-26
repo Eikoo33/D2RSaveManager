@@ -3,8 +3,8 @@ import { normalizeSearchText } from './searchText'
 
 /**
  * Filter of the items of a sheet (character or shared stash): tells whether an item matches the text typed. Every word
- * of the text must be in its name, its base or its properties, without regard to the case nor the accents. An empty
- * text keeps every item.
+ * of the text must be in its name, its base or its properties, without regard to the case nor the accents, a ligature
+ * being the same as its two letters. An empty text keeps every item.
  */
 export function itemFilter(text: string): (r: ItemRecord) => boolean {
   const words = normalizeSearchText(text).split(/\s+/)

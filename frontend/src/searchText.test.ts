@@ -10,6 +10,10 @@ describe('normalised search text', () => {
     expect(normalizeSearchText('Épée de Maître, Ça où ñ')).toBe('epee de maitre, ca ou n')
   })
 
+  it('writes a ligature as its two letters, whatever its case', () => {
+    expect(normalizeSearchText('Œil, cœur, Ægis, nævus')).toBe('oeil, coeur, aegis, naevus')
+  })
+
   it('keeps the spaces, the digits and the punctuation', () => {
     expect(normalizeSearchText('  +2 à  Sorcière ')).toBe('  +2 a  sorciere ')
   })

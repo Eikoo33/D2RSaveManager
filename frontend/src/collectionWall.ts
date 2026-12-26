@@ -23,7 +23,10 @@ const keepEntries = (groups: CollectionGroup[], keep: (e: CollectionEntry) => bo
 export const filterGroups = (groups: CollectionGroup[], filter: WallFilter): CollectionGroup[] =>
   filter === 'all' ? groups : keepEntries(groups, KEEPS[filter])
 
-/** the entries of the wall whose name holds `text` (case, accents and outer spaces ignored), under their headings */
+/**
+ * The entries of the wall whose name holds `text`, under their headings. The case, the accents and the outer spaces are
+ * ignored; a ligature is the same as its two letters.
+ */
 export function filterByName(groups: CollectionGroup[], text: string): CollectionGroup[] {
   const wanted = normalizeSearchText(text.trim())
   return wanted ? keepEntries(groups, (e) => normalizeSearchText(e.name).includes(wanted)) : groups
