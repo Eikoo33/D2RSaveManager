@@ -397,7 +397,7 @@ The log of the overlay often gives the cause. It says nothing of a crash. The ap
 The application starts the overlay in a job. A job is a group of processes that Windows handles together. The application holds the only handle of this job. When the application ends, Windows closes the handle and ends every process of the job. This does not need any code of the application to run.
 
 - The overlay ended this way does not close its windows itself. Its log says nothing of this end.
-- Quit is not concerned. The overlay has already ended when the application ends.
+- After Quit, the overlay has already ended by itself when the application ends. Windows then ends only its WebView2 processes that still close.
 - An overlay that stops while the application runs is not concerned either. Its WebView2 processes close by themselves.
 - Windows can refuse the job. The overlay then starts without it, and the log gives a warning. This overlay stops by itself, like an overlay started without the application.
 
