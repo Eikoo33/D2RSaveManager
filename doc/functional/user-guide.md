@@ -427,7 +427,7 @@ Classic, the game without its expansions, is not supported: the application exis
 
 | Example | Meaning |
 |---|---|
-| `harlequin` | items with a word starting with "harlequin" (accents and case ignored) |
+| `harlequin` | items with a word starting with "harlequin" |
 | `fire resist` | both terms (AND) |
 | `ber\|jah` | either one (OR), without spaces around `\|` |
 | `ring -magic` | excludes "magic" |
@@ -435,6 +435,17 @@ Classic, the game without its expansions, is not supported: the application exis
 | `sockets` | items with sockets, whatever their number |
 | `2 sockets` | items with exactly 2 sockets, filled or empty |
 | `"2 sockets\|3 sockets"` | items with exactly 2 or exactly 3 sockets |
+
+Every search ignores the accents and the capitals:
+- this search, in the Items tab;
+- **Add items**, in the favourite lists of the Transfer tab;
+- the filter of the characters;
+- the filter of the sheet of a character or of the shared stash;
+- **Find by name** in the Collection tab.
+
+In all of them, you can type `oeil` or `œil`. Both find "Œil". It is the same for `ae` and `æ`.
+
+In the French names of the game, the apostrophe is nearly always curly, as in "L’Œil d’Etlich". You can type the straight one of your keyboard: `l'oeil` finds this name. You can also type a space in its place: `l oeil` finds it too.
 
 Search covers:
 - the name, base type and quality;
@@ -461,7 +472,7 @@ The search field is at the top of the **Search** window. Under it, the buttons o
 
 **Results.**
 
-- The line above the rows gives the number of items and of rows, and the sorting: name, quality, owner or required level.
+- The line above the rows gives the number of items and of rows, and the sorting: name, quality, owner or required level. A name that starts with "Œ" is among the names in "O".
 - The line under the rows gives the number of rows shown. **Show more** adds the next ones.
 - **Copies:** a click on a group of copies opens it, a second click closes it. Each copy then shows the lines of its description that differ from the other copies.
 - **Card:** a click on a row shows the card of the item, in a column at the right of the rows. ✕ or Escape closes it. In a narrow window, an open card takes the place of the status icons of the rows.

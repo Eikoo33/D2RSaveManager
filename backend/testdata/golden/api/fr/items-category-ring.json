@@ -1719,6 +1719,87 @@
           ]
         },
         {
+          "key": "item:5367deef",
+          "items": [
+            {
+              "id": "5367deef",
+              "item": {
+                "name": "Œil de l’aigle",
+                "baseName": "Anneau",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Anneaux",
+                "quality": "rare",
+                "qualityLabel": "Rare",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 46,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 aux dégâts max.",
+                  "5% de bonus au score d’attaque",
+                  "+106 au score d’attaque",
+                  "5% de mana volé à chaque coup",
+                  "Résistance au Poison : +11%",
+                  "+5 à la portée lumineuse"
+                ],
+                "badges": [
+                  {
+                    "stat": "maxDamage",
+                    "property": 0,
+                    "value": 1
+                  },
+                  {
+                    "stat": "manaLeech",
+                    "property": 3,
+                    "value": 5
+                  },
+                  {
+                    "stat": "poisonResist",
+                    "property": 4,
+                    "value": 11
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
+                "graphic": 0
+              },
+              "ownerType": "stash",
+              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
+              "ownerName": "Coffre partagé SC",
+              "ownerClass": null,
+              "folder": "",
+              "archived": false,
+              "location": "stash-tab-1",
+              "locationLabel": "Onglet 1",
+              "x": 4,
+              "y": 5,
+              "contentHash": "831c538cf41e7971",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
           "key": "unique:300",
           "items": [
             {
@@ -2565,87 +2646,6 @@
               "x": 7,
               "y": 0,
               "contentHash": "7bd593c89040b7d3",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "item:5367deef",
-          "items": [
-            {
-              "id": "5367deef",
-              "item": {
-                "name": "Œil de l’aigle",
-                "baseName": "Anneau",
-                "code": "rin",
-                "category": "ring",
-                "categoryLabel": "Anneaux",
-                "quality": "rare",
-                "qualityLabel": "Rare",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 80,
-                "levelReq": 46,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+1 aux dégâts max.",
-                  "5% de bonus au score d’attaque",
-                  "+106 au score d’attaque",
-                  "5% de mana volé à chaque coup",
-                  "Résistance au Poison : +11%",
-                  "+5 à la portée lumineuse"
-                ],
-                "badges": [
-                  {
-                    "stat": "maxDamage",
-                    "property": 0,
-                    "value": 1
-                  },
-                  {
-                    "stat": "manaLeech",
-                    "property": 3,
-                    "value": 5
-                  },
-                  {
-                    "stat": "poisonResist",
-                    "property": 4,
-                    "value": 11
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [
-                  6,
-                  7
-                ],
-                "graphic": 0
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Coffre partagé SC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-tab-1",
-              "locationLabel": "Onglet 1",
-              "x": 4,
-              "y": 5,
-              "contentHash": "831c538cf41e7971",
               "compact": false,
               "duplicateId": false
             }

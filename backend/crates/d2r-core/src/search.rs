@@ -47,6 +47,21 @@ pub fn normalize(s: &str) -> String {
         .replace('\u{A0}', " ")
 }
 
+/// `s` with each ligature written as its two letters, the rest unchanged: a capital one gives a
+/// capital then a small letter.
+pub fn spell_ligatures(s: &str) -> String {
+    s.replace('Œ', "Oe")
+        .replace('œ', "oe")
+        .replace('Æ', "Ae")
+        .replace('æ', "ae")
+}
+
+/// Text that gives the place of `name` in a list sorted by name: normalized, its ligatures as two
+/// letters.
+pub fn sort_text(name: &str) -> String {
+    spell_ligatures(&normalize(name))
+}
+
 /// Letter or number of the normalized text (categories `L` and `N`). `is_alphanumeric` is
 /// `Alphabetic` or `N`; besides the marks, which [`normalize`] has removed, `Alphabetic` only adds
 /// to `L` the circled and squared Latin letters, of category `So` (checked on the whole of
@@ -62,9 +77,11 @@ fn is_word_char(c: char) -> bool {
         )
 }
 
-/// Words of the normalized `s`, separated by one space, without surrounding spaces.
+/// Words of the normalized `s`, separated by one space, without surrounding spaces. The ligatures
+/// become their two letters. [`normalize`] keeps them, because it also gives the keys of the
+/// runewords.
 fn word_list(s: &str) -> String {
-    normalize(s)
+    spell_ligatures(&normalize(s))
         .split(|c| !is_word_char(c))
         .filter(|word| !word.is_empty())
         .collect::<Vec<_>>()
@@ -167,7 +184,9 @@ pub fn matches(text: &str, query: &[Vec<Term>]) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::{Term, matches, normalize, parse_query, socket_text, words};
+    use super::{
+        Term, matches, normalize, parse_query, socket_text, sort_text, spell_ligatures, words,
+    };
 
     fn include(word: &str) -> Term {
         Term::Include(String::from(word))
@@ -225,6 +244,30 @@ mod tests {
         assert_eq!(normalize("L’arc\u{A0}X"), "l'arc x");
     }
 
+    // --- ligatures ---
+
+    #[test]
+    fn a_ligature_is_spelled_as_its_two_letters_the_rest_unchanged() {
+        assert_eq!(
+            spell_ligatures("Œil, cœur, Æther, præfix, L’Été ß"),
+            "Oeil, coeur, Aether, praefix, L’Été ß"
+        );
+    }
+
+    #[test]
+    fn a_name_is_sorted_normalized_its_ligatures_as_two_letters() {
+        let mut names = [
+            "Zod", "Ofir", "Œil", "Odin", "œdème", "Afro", "Æther", "Adria", "Éclat",
+        ];
+        names.sort_by_key(|name| sort_text(name));
+        assert_eq!(
+            names,
+            [
+                "Adria", "Æther", "Afro", "Éclat", "Odin", "œdème", "Œil", "Ofir", "Zod"
+            ]
+        );
+    }
+
     // --- words ---
 
     #[test]
@@ -235,6 +278,16 @@ mod tests {
         );
         assert_eq!(words("l’arc"), " l arc ");
         assert_eq!(words("  -Ber-  "), " ber ");
+    }
+
+    #[test]
+    fn words_writes_the_ligature_of_oe_as_two_letters() {
+        assert_eq!(words("L’Œil, cœur"), " l oeil coeur ");
+    }
+
+    #[test]
+    fn words_writes_the_ligature_of_ae_as_two_letters() {
+        assert_eq!(words("Æther, præfix"), " aether praefix ");
     }
 
     #[test]
@@ -424,6 +477,27 @@ mod tests {
         assert!(!matches_query(&text, "rune -charme"));
         assert!(matches_query(&text, "\"charme mineur\""));
         assert!(matches_query(&text, "VITESSE 20%"));
+    }
+
+    #[test]
+    fn a_ligature_and_its_two_letters_find_each_other() {
+        for text in ["Œil d’Æther", "Oeil d’Aether"].map(words) {
+            for query in [
+                "oeil",
+                "œil",
+                "OEIL",
+                "ŒIL",
+                "oe",
+                "aether",
+                "ÆTHER",
+                "\"œil d\"",
+            ] {
+                assert!(matches_query(&text, query), "{query} in {text}");
+            }
+            for query in ["eil", "ether", "-œil", "-oeil"] {
+                assert!(!matches_query(&text, query), "{query} in {text}");
+            }
+        }
     }
 
     #[test]

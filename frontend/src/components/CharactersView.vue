@@ -4,7 +4,7 @@ import { api, type CharacterInfo, type CharacterRef, type FolderInfo, type Stash
 import { isMule, muleRegex, store, toastError } from '../store'
 import { formatNumber, locale, t, tCount } from '../i18n'
 import { useTabEscape } from '../escape'
-import { normalizeSearchText } from '../searchText'
+import { nameFilter } from '../searchText'
 import { onDemand } from '../onDemand'
 import { views } from '../views'
 import FolderSidebar, { MULES_VIEW, PLAYED_VIEW, STASH_VIEW } from './FolderSidebar.vue'
@@ -189,12 +189,12 @@ const classes = computed(() => {
 })
 
 const visible = computed(() => {
-  const f = normalizeSearchText(filter.value.trim())
+  const matchesName = nameFilter(filter.value)
   const list = characters.value.filter(
     (c) =>
       c.folder === folder.value &&
       (classFilter.value < 0 || c.classId === classFilter.value) &&
-      (!f || normalizeSearchText(c.name).includes(f)) &&
+      matchesName(c.name) &&
       // search for room: only the mules where the chosen size still fits
       (!spaceSize.value || (isMule(c.name) && (spaceFor(c) ?? 0) > 0)),
   )

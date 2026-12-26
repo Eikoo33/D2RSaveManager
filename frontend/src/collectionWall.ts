@@ -1,5 +1,5 @@
 import type { CollectionCopy, CollectionEntry, CollectionGroup } from './api'
-import { normalizeSearchText } from './searchText'
+import { nameFilter } from './searchText'
 
 /** filter of the collection wall: all, missing, found (owned or not), no longer owned */
 export type WallFilter = 'all' | 'missing' | 'found' | 'notOwned'
@@ -23,10 +23,13 @@ const keepEntries = (groups: CollectionGroup[], keep: (e: CollectionEntry) => bo
 export const filterGroups = (groups: CollectionGroup[], filter: WallFilter): CollectionGroup[] =>
   filter === 'all' ? groups : keepEntries(groups, KEEPS[filter])
 
-/** the entries of the wall whose name holds `text` (case, accents and outer spaces ignored), under their headings */
+/**
+ * The entries of the wall whose name holds `text` (`nameFilter`), under their headings. A blank text returns the tree
+ * itself.
+ */
 export function filterByName(groups: CollectionGroup[], text: string): CollectionGroup[] {
-  const wanted = normalizeSearchText(text.trim())
-  return wanted ? keepEntries(groups, (e) => normalizeSearchText(e.name).includes(wanted)) : groups
+  const matches = nameFilter(text)
+  return text.trim() ? keepEntries(groups, (e) => matches(e.name)) : groups
 }
 
 /** colour of the name of an entry, from its nature (prefix of its grouping key: `unique:`, `set:`…) */

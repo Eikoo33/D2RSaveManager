@@ -4,6 +4,7 @@ use std::path::{Path, PathBuf};
 
 use d2r_core::game_mode::GameMode;
 use d2r_core::save_files::extension;
+use d2r_core::search::spell_ligatures;
 
 use crate::backup::copies::day_dir;
 use crate::backup::mode_files::character_mode;
@@ -214,7 +215,7 @@ impl<S: SaveWriter + SaveRewriter, G: GameProbe, C: Clock, L: Invalidate>
             .into_iter()
             .filter(|entry| is_archive_folder(&self.store, entry))
             .collect();
-        archive_folders.sort();
+        archive_folders.sort_by_cached_key(|dir| spell_ligatures(&file_name(dir)));
         let mut found = Vec::new();
         for folder in std::iter::once(saves_dir.to_path_buf()).chain(archive_folders) {
             let files = character_files(&self.store, &folder, name)?;
@@ -912,6 +913,24 @@ mod tests {
             RestoreError::SeveralCharacters {
                 name: "Lydia".to_owned(),
                 folders: strings(&["", "Mules", "Old"]),
+            },
+        );
+    }
+
+    #[test]
+    fn the_folders_of_a_character_in_several_ones_are_named_a_ligature_as_its_two_letters() {
+        let disk = ["saves/Zed", "saves/Ofir", "saves/Œuf", "saves/Odin"]
+            .into_iter()
+            .fold(disk(), |disk, folder| {
+                character(disk, folder, "Lydia", EIKAR, "mule")
+            });
+        let fixture = Fixture::new(disk);
+        assert_refused(
+            &fixture,
+            |f| f.restore(None, "Lydia"),
+            RestoreError::SeveralCharacters {
+                name: "Lydia".to_owned(),
+                folders: strings(&["Odin", "Œuf", "Ofir", "Zed"]),
             },
         );
     }
