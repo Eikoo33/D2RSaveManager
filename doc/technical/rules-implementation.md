@@ -716,6 +716,7 @@ The lines logged, category `data`:
 |---|---|---|---|
 | Monster names | `d2r-core` | `describe::stat` | describes a statistic. It knows the monster names |
 | Properties with the socketed items | `d2r-core` | `describe::described_item` | builds the description of an item, its merged properties included |
+| Ranges of the variable values | `d2r-core` | `describe::rolls` | gives the value and the range of each roll. Served in the field `DescribedItem.rolls`. See [Ranges of the variable values of an item](#ranges-of-the-variable-values-of-an-item) |
 | Status icons | `d2r-core` | `describe::badges` | chooses the icons; served in the field `DescribedItem.badges`, in the order of the enumeration `BadgeStat` |
 | Required level | `d2r-core` | `describe::required_level` | computes the required level |
 | Required strength and dexterity | `d2r-core` | `describe::required_attributes` | computes both; served as `DescribedItem.strengthReq` / `dexterityReq` |
@@ -1007,6 +1008,27 @@ The name asked is in the item language, as `DescribedItem.name` is. The same run
 - `Property.param` must already be a number. The columns `par1` … of `uniqueitems.txt` and `setitems.txt` sometimes hold the name of a skill.
 
 The tests `every_unique_item_is_classified` and `every_set_item_is_classified` go through every row of the two tables, in both kinds of game. They check the number of items and of rolls.
+
+`d2r-core` `describe/rolls.rs` gives the rolls of a described item. They are served in the field `DescribedItem.rolls`.
+
+| Function or type | What it does |
+|---|---|
+| `ItemDescriber::rolls` | the rolls of a unique or set item, in the order of its row. The own set bonuses come last. The list is empty for another quality and for an unknown row |
+| `ItemDescriber::rolled_value` | the `RolledValue` of one property. It reads the value in `Item.stats` or in the list of the set bonus, never in the merged statistics of the card |
+| `ItemDescriber::roll_text` | the text of a roll alone, with its value, or with its lowest value when it is missing. It is served only when no line of the card shows the roll. A roll without text is left out |
+| `set_bonus_list` | the statistics and the lines of a list of own set bonuses. Only the lists whose bit is set in `Item.set_bonus_mask` are saved. So the rank of a list in `Item.set_bonus_stats` is not its number |
+| `RolledValue` | the value, its range and its line: [data-model.md](data-model.md#rolledvalue) |
+| `RollPlace` | the list that holds the line: `Properties`, `SetBonuses`, or `Sockets` for the number of sockets |
+
+| In the rules | In the code |
+|---|---|
+| out of range | `in_range` false, `value` present |
+| missing | `value` `None`, `in_range` false, `text` present |
+
+- The line is an index, like the one of a badge. `describe_properties` (`describe/stats.rs`) keeps the statistics each line describes, in `Properties.stats`. The index is that of the line holding the statistic read.
+- The text of a line cannot pair a roll with its line. The line adds the sockets, and it merges several statistics.
+- The value needs no conversion. No roll of the two tables is on a statistic whose text shows another number than the value saved.
+- The test `the_rolls_of_the_game_are_read_as_the_item_saves_them` checks this on every row, in both kinds of game. It also checks that no range holds 0, and that no other property of a row adds to the value of a roll.
 
 ## Active items
 

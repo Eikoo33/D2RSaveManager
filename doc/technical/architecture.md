@@ -615,7 +615,8 @@ Embedded tables of `donnees/`:
 | `text_format` | formatting of the game texts (printf formats, positional arguments, French agreement rules) |
 | `name` | the name of an item: base, magic, rare, set, unique, runeword and ear names |
 | `stat` | the text of a stat |
-| `stats` | the properties of an item: each stat described, the stats of a group paired into one line |
+| `stats` | the properties of an item: each stat described, the stats of a group paired into one line. Each line keeps the stats it describes |
+| `rolls` | `RolledValue`, `RollPlace`: the values of a unique or set item that the game picked in a range, each with its range and its line. Reads `properties::ranges` |
 | `described_item` | `DescribedItem` (with `RequiredClass`) |
 | `item_describer` | the describer of the items: `ItemDescriber::game(kind)` gathers the tables of a kind of game |
 | `badges` | `Badge`, `BadgeStat`: the statistics shown as icons in the item lists, chosen by stat identifier while the property lines are written |

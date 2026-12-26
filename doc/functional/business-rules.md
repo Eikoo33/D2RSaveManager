@@ -2749,6 +2749,60 @@ Example: the unique The Atlantian in a reference save of Reign of the Warlock.
 
 The save is of version 99, older than the current one (105). That the item was made with the older range is deduced from the game, to check.
 
+The value of an item falls in one of three cases:
+
+| Case | What it means |
+|---|---|
+| the item holds the value, from the minimum to the maximum | the value is in range |
+| the item holds the value, below the minimum or above the maximum | the value is **out of range** |
+| the item does not hold the statistic | the value is **missing**. It is not 0 |
+
+```mermaid
+flowchart TD
+    A[Roll of the row] --> K{Number of sockets?}
+    K -- yes --> R{Value inside the range?}
+    K -- no --> T{Does the game have a text for it?}
+    T -- no --> L[Left out]
+    T -- yes --> S{Does the item hold the statistic?}
+    S -- no --> M[Missing]
+    S -- yes --> R
+    R -- yes --> I[In range]
+    R -- no --> O[Out of range]
+```
+
+The reference saves hold two such items. Every other value of their unique and set items is inside its range.
+
+| Item | Property | Value | Range |
+|---|---|---|---|
+| The Atlantian | enhanced damage | 207% | 250% to 300% |
+| The Atlantian | levels of Zeal | missing | 2 to 5 |
+| The Atlantian | attack rating | missing | 100 to 125 |
+| Ethereal Edge | enhanced damage | 158% | 220% to 260% |
+
+A missing value cannot be a value of 0. No range of a unique or set item holds 0.
+
+#### Value of the item and line of its card
+
+- The value compared to the range is the one the item itself saves. What its sockets add does not count.
+- A line of the card can show more. It adds the runes, gems and jewels of the sockets. Example: the unique Measured Wrath of a reference save shows "All Resistances +41" with its sockets, and its own value is 22.
+- One line can hold two rolls. Example: "Adds 7-22 damage" shows a minimum damage and a maximum damage, each with its range.
+- One roll can give several statistics the same value, such as the four resistances. The card then shows one line. A socketed item can split it into one line per statistic. The range then goes with the first statistic, the fire resistance or the strength.
+- A roll of a set bonus is read in the bonus itself. Only Civerb's Ward has some. No reference save holds this item. Its reading is deduced from the game, to check.
+
+#### Rolls without a line on the card
+
+- The card shows the number of sockets apart from the properties.
+- A missing value has no line.
+- A jewel with a minimum or maximum damage hides the damages of a weapon held in both hands. The card then shows the damages of one hand only.
+
+The game has no text for three statistics. Their rolls are left out:
+
+| Statistic | Code | Items |
+|---|---|---|
+| maximum durability (`maxdurability`) | `dur` | six uniques, such as Umbral Disk |
+| extra blood (`item_extrablood`) | `bloody` | two uniques, such as Swordback Hold |
+| length of the cold damage (`coldlength`) | `cold-len` | one unique, The Eye of Etlich |
+
 #### Items without a range here
 
 These ranges are those of the unique and set items. A magic, rare or crafted item takes its values from its affixes. Its ranges are not covered.
