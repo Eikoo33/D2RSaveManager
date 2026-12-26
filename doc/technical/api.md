@@ -646,12 +646,11 @@ It searches these texts:
 |---|---|
 | the item | the name, the base, the code of the base, the category, the quality |
 | its lines | the properties, the set bonuses |
-| an ethereal item | the word "ethereal" |
-| an item with sockets | the word "socketed", and the number of sockets ("4 sockets") |
+| an ethereal item | the words "ethereal" and "ethere", in every language |
+| an item with sockets | the words "socketed" and "serti", in every language, and the number of sockets ("4 sockets") |
 | each socketed item | the same texts as the item |
 | the owner | its name, the location of the item, the class of the character |
 | an archived owner | its archive folder |
-
 
 | Example | Meaning |
 |---|---|
