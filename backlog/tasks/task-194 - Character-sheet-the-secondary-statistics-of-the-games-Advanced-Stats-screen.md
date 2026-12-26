@@ -1,10 +1,10 @@
 ---
 id: TASK-194
 title: 'Character sheet: the secondary statistics of the game''s Advanced Stats screen'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-26T13:43:13Z'
-updated_date: '2026-12-26T16:35:39Z'
+updated_date: '2026-12-26T17:12:54Z'
 labels:
   - backend
   - frontend
@@ -33,19 +33,19 @@ Open points, to ask the user when the task starts:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The sheet shows each secondary statistic of the list decided at the start, with the detail of its sources, for each weapon set
-- [ ] #2 Each value agrees with the Advanced Stats screen of the game on the characters checked, or the difference is reported
-- [ ] #3 A statistic at zero is not shown, as in the game
-- [ ] #4 business-rules.md gives the rule of each new line with its source (table and column, or deduced from the game), and the user guide shows the new lines
+- [x] #1 The sheet shows each secondary statistic of the list decided at the start, with the detail of its sources, for each weapon set
+- [x] #2 Each value agrees with the Advanced Stats screen of the game on the characters checked, or the difference is reported
+- [x] #3 A statistic at zero is not shown, as in the game
+- [x] #4 business-rules.md gives the rule of each new line with its source (table and column, or deduced from the game), and the user guide shows the new lines
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
-- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
-- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [x] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [x] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [x] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
 - [ ] #4 groma scan and groma lint run after the merge and reported
-- [ ] #5 Final Summary with the merge commit and the release it ships in
+- [x] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -108,3 +108,9 @@ Decisions:
 
 Kept for the user: dead-code candidates (alias MercenaryDefense of d2r-core, i18n key stats.title), the removals made with the panel Other, the I / II choice when weapon set II is empty, zeros shown for a save that cannot be read, quality of the screenshots of the guide, defense of Eikar confirmed by a total only.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Advanced statistics, defense, attack rating and damage on the character sheet, attack rating of the mercenary. Merge commit into main: b0b50c95. The group Advanced statistics replaces the panel Other and follows the Advanced Stats screen of the game (12 lines of Eikar with weapon set II identical to the game). Rules confirmed only by a total of the game are marked to check; their check in the game is TASK-197; the damage with two weapons is TASK-196. Runners on main at b0b50c95: Rust GATES OK (3490 tests, 2 ignored), front 4115 tests in 163 files, 100 % lines and branches, gate no gap, build green. User guide PDF regenerated on main (de05c6c5). Ships in release 1.9. Groma scan and lint are deferred to the end of the overlay feature (user decision of 2026-12-26), so that DoD item stays open.
+<!-- SECTION:FINAL_SUMMARY:END -->

@@ -1,0 +1,36 @@
+---
+id: TASK-201
+title: 'Overlay: side window for a chosen copy of an item'
+status: To Do
+assignee: []
+created_date: '2026-12-26T17:13:54Z'
+labels:
+  - frontend
+  - backend
+milestone: m-13
+dependencies: []
+type: feature
+ordinal: 209000
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+User's request (2026-12-26, first asked during wave 2 of the overlay, confirmed in the questions of TASK-181): from the list of the copies of the overlay card, the user chooses a copy, and a second small window beside the card shows it, to compare the two. Open points, to ask when the task is launched: what the side window shows (the full description or only the differences), how it closes, where it goes when the card is at the edge of the screen, whether it can be pinned.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 A click on a copy of the card opens a second window beside the card with that copy
+- [ ] #2 The side window never takes the keyboard from the game
+- [ ] #3 frontend.md, ui-design.md and functional-specification.md describe the side window
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [ ] #4 groma scan and groma lint run after the merge and reported
+- [ ] #5 Final Summary with the merge commit and the release it ships in
+<!-- DOD:END -->
