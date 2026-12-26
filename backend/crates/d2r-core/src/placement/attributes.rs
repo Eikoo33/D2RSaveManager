@@ -22,7 +22,7 @@
 //! dropped item gives nothing: neither its stats nor its sockets, and it is not a worn piece
 //! of its set.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, HashSet};
 
 use d2r_save::character::Character;
 use d2r_save::item::{Item, ItemStat, Mode, QualityData};
@@ -66,16 +66,30 @@ pub enum WeaponSet {
 }
 
 /// The bonuses of the active items of a wearer, summed by stat identifier
-/// (`itemstatcost.txt`), the "per character level" stats already resolved into the stat
+/// (`itemstatcost.txt`) and by layer (the parameter of the stat: the skill of an aura, the
+/// skill and the level of a chance to cast; 0 for a stat without layer), the "per character level" stats already resolved into the stat
 /// they change (`item_stamina_perlevel` excepted: the game does not add it to the maximum
 /// stamina).
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct StatTotals(HashMap<i32, i64>);
+pub struct StatTotals(BTreeMap<(i32, i32), i64>);
 
 impl StatTotals {
-    /// Summed value of the stat `id`, 0 when no active item gives it.
+    /// Summed value of the stat `id`, all its layers together, 0 when no active item gives it.
     pub fn get(&self, id: i32) -> i64 {
-        self.0.get(&id).copied().unwrap_or(0)
+        self.by_layer(id).map(|(_, value)| value).sum()
+    }
+
+    /// The layers of the stat `id` that the active items give, each with its summed value,
+    /// sorted by layer; the layer 0 alone for a stat without layer.
+    pub fn layers(&self, id: i32) -> Vec<(i32, i64)> {
+        self.by_layer(id).collect()
+    }
+
+    /// The layers of the stat `id` with their value, in their order.
+    fn by_layer(&self, id: i32) -> impl Iterator<Item = (i32, i64)> {
+        self.0
+            .range((id, i32::MIN)..=(id, i32::MAX))
+            .map(|(&(_, layer), &value)| (layer, value))
     }
 }
 
@@ -118,7 +132,7 @@ pub(crate) fn character_detailed_totals(
     character: &Character,
     weapon_set: WeaponSet,
 ) -> DetailedTotals {
-    let (_, counted) = character_counted(kind, character, weapon_set);
+    let counted = character_counted_items(kind, character, weapon_set);
     detailed_totals(kind, counted, character.level)
 }
 
@@ -141,6 +155,16 @@ fn character_counted(
     };
     let indexes = active.iter().map(|&(index, _)| index).collect();
     (indexes, counted(kind, wearer, active.into_iter()))
+}
+
+/// The items active on `character` with the weapon set `weapon_set` that count for it, with
+/// their index in `Character.items` (for its mercenary: [`mercenary_counted`]).
+pub(crate) fn character_counted_items(
+    kind: GameKind,
+    character: &Character,
+    weapon_set: WeaponSet,
+) -> Vec<(usize, &Item)> {
+    character_counted(kind, character, weapon_set).1
 }
 
 /// The indexes of `active` that are not among the items of `counted`.
@@ -455,7 +479,7 @@ pub(crate) fn character_source_stats(
     character: &Character,
     weapon_set: WeaponSet,
 ) -> Vec<(ItemSource, Vec<ItemStat>)> {
-    let (_, counted) = character_counted(kind, character, weapon_set);
+    let counted = character_counted_items(kind, character, weapon_set);
     source_stats(kind, counted.into_iter())
 }
 
@@ -509,17 +533,17 @@ pub(crate) fn property_stats<'a>(
         .flat_map(move |property| describer.properties.stats(describer.codec, property))
 }
 
-/// The sum of `stats` by stat for a wearer of `level`, their stats read in the tables of `kind`. A stat
-/// per character level (`op` 2) is summed over the stats, then resolved into its stat,
-/// rounded down, except `item_stamina_perlevel`, kept as it is.
+/// The sum of `stats` by stat and by layer for a wearer of `level`, their stats read in the
+/// tables of `kind`. A stat per character level (`op` 2) is summed over the stats, then
+/// resolved into its stat, rounded down, except `item_stamina_perlevel`, kept as it is.
 fn resolve<'a>(kind: GameKind, stats: impl Iterator<Item = &'a ItemStat>, level: u8) -> StatTotals {
     let tables = CodecTables::game(kind);
-    let mut sums: HashMap<i32, i64> = HashMap::new();
+    let mut sums: BTreeMap<(i32, i32), i64> = BTreeMap::new();
     for stat in stats {
-        *sums.entry(stat.id).or_default() += i64::from(stat.value);
+        *sums.entry((stat.id, stat.layer)).or_default() += i64::from(stat.value);
     }
-    let mut totals: HashMap<i32, i64> = HashMap::new();
-    for (id, value) in sums {
+    let mut totals: BTreeMap<(i32, i32), i64> = BTreeMap::new();
+    for ((id, layer), value) in sums {
         let (id, value) = match tables.stat(id) {
             Some(definition) if definition.op == PER_LEVEL_OP && id != STAMINA_PER_LEVEL => (
                 tables
@@ -529,7 +553,7 @@ fn resolve<'a>(kind: GameKind, stats: impl Iterator<Item = &'a ItemStat>, level:
             ),
             _ => (id, value),
         };
-        *totals.entry(id).or_default() += value;
+        *totals.entry((id, layer)).or_default() += value;
     }
     StatTotals(totals)
 }
@@ -685,8 +709,8 @@ mod tests {
 
     use super::{
         Attribute, Attributes, ItemSource, WeaponSet, character_attributes,
-        character_detailed_totals, character_totals, character_unusable, mercenary_attributes,
-        mercenary_totals, mercenary_unusable, socketed_properties,
+        character_counted_items, character_detailed_totals, character_totals, character_unusable,
+        mercenary_attributes, mercenary_totals, mercenary_unusable, socketed_properties,
     };
     use crate::describe::item_describer::ItemDescriber;
     use crate::game_mode::GameKind;
@@ -707,6 +731,13 @@ mod tests {
     const ATTACK_RATING_PER_LEVEL: i32 = 224;
     const FIRE_RESISTANCE_PER_LEVEL: i32 = 231;
     const MAGIC_FIND_PER_LEVEL: i32 = 240;
+    const GOLD_FIND: i32 = 79;
+    /// `item_aura`: the skill of the aura in the layer, its level in the value.
+    const AURA: i32 = 151;
+    /// `item_reanimate`: the monster in the layer.
+    const REANIMATE: i32 = 155;
+    /// `item_skillonhit`: `skill << 6 | level` in the layer, the chance in the value.
+    const CAST_ON_HIT: i32 = 198;
 
     /// Stat `id` of `value`.
     fn stat(id: i32, value: i32) -> ItemStat {
@@ -1538,5 +1569,116 @@ mod tests {
                 ),
             ]
         );
+    }
+
+    /// Item of base `code` worn on the slot `slot`, with stats given by identifier, layer and
+    /// value.
+    fn worn_with_layers(code: &str, slot: u8, stats: &[(i32, i32, i32)]) -> Item {
+        Item {
+            stats: stats
+                .iter()
+                .map(|&(id, layer, value)| ItemStat { id, layer, value })
+                .collect(),
+            ..worn(code, slot, &[])
+        }
+    }
+
+    #[test]
+    fn the_totals_keep_one_value_by_layer_of_a_layered_stat() {
+        // two auras of the skill 113, one of the skill 98, a monster to reanimate
+        let items = vec![
+            worn_with_layers("cap", 1, &[(AURA, 113, 5), (REANIMATE, 1, 10)]),
+            worn_with_layers("amu", 2, &[(AURA, 98, 3)]),
+            worn_with_layers("tbl", 3, &[(AURA, 113, 2)]),
+        ];
+        let totals = totals(&character(items), WeaponSet::First);
+        assert_eq!(totals.layers(AURA), [(98, 3), (113, 7)]);
+        assert_eq!(totals.layers(REANIMATE), [(1, 10)]);
+        // the value of the stat is the sum of its layers
+        assert_eq!(totals.get(AURA), 10);
+    }
+
+    #[test]
+    fn the_chances_to_cast_add_up_for_the_same_skill_and_level_only() {
+        let layer = |skill: i32, level: i32| (skill << 6) | level;
+        let items = vec![
+            worn_with_layers("cap", 1, &[(CAST_ON_HIT, layer(48, 5), 10)]),
+            worn_with_layers("amu", 2, &[(CAST_ON_HIT, layer(48, 5), 15)]),
+            worn_with_layers("tbl", 3, &[(CAST_ON_HIT, layer(48, 4), 20)]),
+        ];
+        assert_eq!(
+            totals(&character(items), WeaponSet::First).layers(CAST_ON_HIT),
+            [(layer(48, 4), 20), (layer(48, 5), 25)]
+        );
+    }
+
+    #[test]
+    fn a_stat_without_layer_has_its_value_on_the_layer_0() {
+        // at level 50: 20 + 3/8 per level (18.75)
+        let items = vec![
+            worn("cap", 1, &[(LIFE, 20)]),
+            worn("amu", 2, &[(LIFE_PER_LEVEL, 3)]),
+        ];
+        let totals = totals(&character(items), WeaponSet::First);
+        assert_eq!(totals.layers(LIFE), [(0, 38)]);
+        assert_eq!(totals.get(LIFE), 38);
+        assert!(totals.layers(LIFE_PER_LEVEL).is_empty());
+        assert!(totals.layers(MAGIC_FIND).is_empty());
+    }
+
+    #[test]
+    fn each_source_keeps_its_own_layers() {
+        let items = vec![
+            worn_with_layers("cap", 1, &[(AURA, 113, 5), (AURA, 98, 1)]),
+            worn_with_layers("amu", 2, &[(AURA, 113, 2)]),
+        ];
+        let sources: Vec<_> =
+            character_detailed_totals(GameKind::Warlock, &character(items), WeaponSet::First)
+                .sources
+                .into_iter()
+                .map(|source| (source.source, source.totals.layers(AURA)))
+                .collect();
+        assert_eq!(
+            sources,
+            [
+                (ItemSource::Item { index: 0 }, vec![(98, 1), (113, 5)]),
+                (ItemSource::Item { index: 1 }, vec![(113, 2)]),
+            ]
+        );
+    }
+
+    #[test]
+    fn the_counted_items_are_the_active_items_whose_requirements_are_met() {
+        let items = vec![
+            worn("cap", 1, &[]),
+            worn("amu", 2, &[(LEVEL_REQUIREMENT, 51)]),
+            worn("hax", 4, &[]),
+            worn("buc", 12, &[]),
+            stored("cm1", 0, &[]),
+            stored("cm1", 4, &[]),
+        ];
+        let character = character(items);
+        let counted = |weapon_set| -> Vec<(usize, &str)> {
+            character_counted_items(GameKind::Warlock, &character, weapon_set)
+                .into_iter()
+                .map(|(index, item)| (index, item.code.as_str()))
+                .collect()
+        };
+        assert_eq!(
+            counted(WeaponSet::First),
+            [(0, "cap"), (2, "hax"), (4, "cm1")]
+        );
+        assert_eq!(
+            counted(WeaponSet::Second),
+            [(0, "cap"), (3, "buc"), (4, "cm1")]
+        );
+    }
+
+    #[test]
+    fn the_totals_of_the_reference_warlock_with_the_second_weapon_set() {
+        let eikar = reference(include_bytes!("../../../../testdata/saves/Eikar.d2s"));
+        let totals = totals(&eikar, WeaponSet::Second);
+        assert_eq!(totals.get(MAGIC_FIND), 111);
+        assert_eq!(totals.get(GOLD_FIND), 156);
     }
 }
