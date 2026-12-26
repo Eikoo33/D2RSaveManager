@@ -290,7 +290,7 @@ The backend already knows whether the game runs. The field `gameRunning` of `GET
 | the player starts the overlay from the menu of the icon | the overlay starts, unless one already runs |
 | the player stops the overlay from the menu of the icon | the application asks the overlay to stop |
 | the player stops the overlay from its panel (message `quit`), or closes the open panel with Alt + F4 | the overlay stops by itself. Its exit code tells the application that the player asked for it |
-| the application ends in another way: it is killed, it crashes, or it gets `--quit` or Ctrl+C | Windows ends at once the overlay that the application started. An overlay started without the application stops by itself, about 20 s later |
+| the application ends without Quit: a kill, a crash, `--quit` or Ctrl+C | Windows ends at once the overlay that the application started. An overlay started without the application stops by itself, about 20 s later |
 | the backend no longer answers | the overlay stops by itself |
 | the player quits the application from its icon | the application stops the overlay, then quits |
 
@@ -362,7 +362,7 @@ flowchart TB
 - The 5 s start when the stop is asked. They include the wait for the order to be taken.
 - The application looks at the overlay every second. The end by force can therefore come 1 s later.
 - **Quit** waits for the end of an overlay started by the application. If the overlay still runs 5 s after its stop was asked, Quit ends it by force. For an overlay started without the application, Quit only waits until the overlay takes the order. It waits 2 s at most.
-- `--quit` and Ctrl+C send no order and do not wait. The next section says what becomes of the overlay.
+- `--quit` and Ctrl+C send no order and do not wait. The paragraph "When the application ends without Quit" below says what becomes of the overlay.
 
 **An end that nobody asked for.** The application watches the process that it started. The process may end without an order, without the end of the game and without Quit. The log then gives a warning with its exit code.
 
@@ -387,18 +387,24 @@ The table [Exit code of a stop](../technical/architecture.md#exit-code-of-a-stop
 
 The log of the overlay often gives the cause. It says nothing of a crash. The application does not see the exit code of an overlay started without it.
 
-**When the application ends without Quit.** The application can be killed, for example by the Task Manager. It can crash. `--quit` or Ctrl+C can stop it. It then sends no order to the overlay.
+**When the application ends without Quit.** The application then sends no order to the overlay. There are three cases:
+
+- the application is killed, for example by the Task Manager;
+- it crashes;
+- `--quit` or Ctrl+C stops it.
+
+What becomes of the overlay depends on how it was started:
 
 | Overlay | What becomes of it |
 |---|---|
 | started by the application | Windows ends it at once, with its WebView2 processes |
 | started without the application | it sees that the backend no longer answers. It stops by itself, about 20 s later |
 
-The application starts the overlay in a job. A job is a group of processes that Windows handles together. The application holds the only handle of this job. When the application ends, Windows closes the handle and ends every process of the job. This does not need any code of the application to run.
+The application starts the overlay in a job. A job is a group of processes that Windows handles together. The application holds the only handle of this job. When the application ends, Windows closes the handle and ends every process of the job. The application runs no code for this.
 
-- The overlay ended this way does not close its windows itself. Its log says nothing of this end.
-- After Quit, the overlay has already ended by itself when the application ends. Windows then ends only its WebView2 processes that still close.
-- An overlay that stops while the application runs is not concerned either. Its WebView2 processes close by themselves.
+- An overlay ended this way does not close its windows itself. Its log says nothing of this end.
+- After Quit, the overlay has already ended by itself when the application ends. Windows then ends only its WebView2 processes that are still closing.
+- When an overlay stops while the application runs, Windows ends nothing. The WebView2 processes of the overlay close by themselves.
 - Windows can refuse the job. The overlay then starts without it, and the log gives a warning. This overlay stops by itself, like an overlay started without the application.
 
 **When the application starts again within about 15 s.** This case only concerns an overlay outside a job. It was started without the application, or Windows refused its job. The case does not come after Quit, the setup or the uninstaller, because they stop the overlay. The overlay does not have the time to see that the backend is lost. It goes on. The new application treats it as an overlay started without the application. It never ends this overlay by force. It does not log an end that nobody asked for.
@@ -554,7 +560,7 @@ The first four windows exist. The goals and the alert are to build. One part of 
 | band | the folded overlay, on the top edge of the [screen of the game](#screen-of-the-overlay), at the [chosen place](#place-on-the-top-edge) | never | goes through it |
 | button of the band | nothing. The band draws the arrow under it | never | a click opens the panel, or folds it |
 | panel | search, views, settings | when the player opens it | normal |
-| card | the card of an item. Each card has its window | never by itself. See [The keyboard and the cards](#the-keyboard-and-the-cards) | normal while the panel is open. It goes through a pinned card while the overlay is folded |
+| card | the card of an item. Each card has its window | never by itself. See [The keyboard and the cards](#the-keyboard-and-the-cards) | normal while the panel is open. The mouse goes through a pinned card while the overlay is folded |
 | goals | the goals shown while playing | never | the mouse goes through it, according to a setting |
 | alert | a new find | never | undecided. The mockup has a close button on the alert. This button needs a window that receives the mouse |
 
@@ -655,7 +661,7 @@ The setting [`overlayPlace`](../technical/configuration.md#overlayplace) puts th
 - The place does not change the size of the windows.
 - On a narrower screen, the panel can move to leave room for the card. The table [On a small screen](#on-a-small-screen) gives each case.
 
-**The overlay follows the setting.** It reads the place in the answers that also give the [shortcut](#keyboard-and-mouse). A change made in the settings view takes effect at once, without a restart. A change of the file by another way takes effect within about 5 s.
+**The overlay follows the setting.** It reads the place in the answers that also give the [shortcut](#keyboard-and-mouse). A change made in the settings view takes effect at once, without a restart. Any other change of the file takes effect within about 5 s.
 
 **Nothing shows before the first place.** The overlay would otherwise show at the centre, then jump to its place. The rule is the same for the three places.
 
@@ -747,7 +753,7 @@ flowchart TB
 | not in the taskbar | `with_skip_taskbar(true)` | the taskbar does not list the window |
 | never the keyboard | `with_focusable(false)` | style `WS_EX_NOACTIVATE`. It is not enough: see [The keyboard pitfall](#the-keyboard-pitfall) |
 | mouse going through the band | `set_ignore_cursor_events(true)` | styles `WS_EX_TRANSPARENT` and `WS_EX_LAYERED` |
-| mouse going through a pinned card, while the overlay is folded | none. `SetWindowLongPtrW` of Win32, in `win32` | the same two styles. The function of `tao` would then show the window again, in a way that activates it (read in its sources) |
+| mouse going through a pinned card, while the overlay is folded | none. `SetWindowLongPtrW` of Win32, in `win32` | the same two styles. The function of `tao` sets them too, but then shows the window again. This activates the window (read in its sources) |
 | place on the screen of the game | `with_position`, then `set_outer_position`, in physical pixels of the desktop | the window opens on this screen, then moves without being activated |
 | transparent window and page | `with_transparent(true)` on both | the background of the page is fully transparent |
 | moved by the player | `set_outer_position`, at each message `moveCard` | the window moves without being activated |
@@ -755,11 +761,12 @@ flowchart TB
 
 **The band can go under the game.** The style `WS_EX_TOPMOST` is not enough to keep a window above the game.
 
-- This was seen in the game, by reading the order of the windows. The band and its button still had the style. They were under the window of the game, which does not have it. The panel was above the game.
-- What puts the band there is not known.
-- The overlay therefore puts the band, then its button, above the other windows at each opening and at each fold. They are not activated. This was measured on windows never shown: `SetWindowPos` with `HWND_TOP` brings such a window back above the game.
+- This was seen in the game, by reading the order of the windows. The band and its button still had the style. The window of the game does not have it. The band and its button were under this window. The panel was above it.
+- The cause is not known.
+- The overlay therefore puts the band, then its button, above the other windows at each opening and at each fold. This does not activate them.
+- This was measured on windows never shown: `SetWindowPos` with `HWND_TOP` brings such a window back above the game.
 - While the overlay is folded, nothing brings the band back before the next opening.
-- A pinned card moved over the band is under it after the next opening or fold.
+- The player can move a pinned card over the band. After the next opening or fold, the card is under the band.
 
 `with_position` receives physical pixels. A place in logical pixels can belong to two screens of different scales. `tao` could then choose the wrong one.
 
@@ -861,9 +868,9 @@ A pinned card stays above the game. It must never take the keyboard from the gam
 | `EnableWindow(false)` on the window that holds the page | while the overlay is folded | the page receives neither the mouse nor the keyboard |
 | the styles `WS_EX_TRANSPARENT` and `WS_EX_LAYERED` on the window | while the overlay is folded | the mouse goes through the card, to the game |
 
-- The band has the same measures, but its measures for the mouse never stop (see [The keyboard pitfall](#the-keyboard-pitfall)).
+- The band has the same measures. Its measures for the mouse never stop (see [The keyboard pitfall](#the-keyboard-pitfall)).
 - A card has no text field, because the field would receive no key.
-- Only pinned cards stay while the overlay is folded, and all of them let the mouse go through. A card cannot be pinned while the overlay is folded.
+- Only pinned cards stay while the overlay is folded. The mouse goes through all of them. A card cannot be pinned while the overlay is folded.
 - While the overlay is folded, a pinned card can therefore not be moved, unpinned nor closed. The player opens the overlay first. The page of the card then works again at once.
 - While the panel is open, a card can still get the foreground. This happens if its page takes it. The overlay then puts the panel in the foreground before it closes this card or hides the panel. Hiding the panel then gives the keyboard back to the game. Without this step, a pinned card would keep the keyboard.
 - When Windows refuses this step, the log records it.
@@ -1469,7 +1476,7 @@ Each point is asked at the start of its wave. The proposal is the starting point
 | Risk | Level | Answer |
 |---|---|---|
 | the keyboard does not go back to the game | low when the panel has it: it goes back in the test. The band no longer takes it in the test | to try again in game with the real windows |
-| a window of the overlay takes the keyboard without being asked | low for the band: its cause is known and corrected. Medium for the cards, above all the pinned ones. A card opens in the game, but nobody looked at the keyboard | a card is not focusable and refuses the activation by a click. A pinned card is frozen while the overlay is folded, and the mouse goes through it. Tests check these measures. The keyboard is still to check in game |
+| a window of the overlay takes the keyboard without being asked | low for the band: its cause is known and corrected. Medium for the cards, above all the pinned ones. A card opens in the game, but nobody looked at the keyboard | a card is not focusable and refuses the activation by a click. A pinned card is frozen while the overlay is folded. The mouse then goes through it. Tests check these measures. The keyboard is still to check in game |
 | the game receives an Alt key when the panel opens | none: the overlay does not call the function of `tao` that sends it | a test reads the sources of the overlay |
 | Windows refuses the foreground to the panel, and the keys stay in the game | low: never observed after a gesture of the player | the panel is shown without the keyboard, and the log records the refusal |
 | the full-screen mode of the game hides the overlay | low: the three display modes work on one machine | try again after an update of the game or of WebView2 |

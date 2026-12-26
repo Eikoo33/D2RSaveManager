@@ -17,7 +17,7 @@ The Rust backend (`backend/`, Cargo workspace) separates four zones. Dependencie
 
 The adapters are assembled in `d2r-server` by constructor injection.
 
-The crate `d2r-overlay` is outside these zones. It is another process, the overlay above the game. Its pages talk to the backend over HTTP. The overlay itself asks the backend for the settings. The answer holds its shortcut. It also shows that the backend still answers. `d2r-server` starts the overlay, which ends with it. It also sends it orders, through the pipe of the overlay. The crate reuses the configuration, the logs and the module `overlay_link` of `d2r-server`. No crate depends on it.
+The crate `d2r-overlay` is outside these zones. It is another process, the overlay above the game. Its pages talk to the backend over HTTP. The overlay itself asks the backend for the settings. The answer holds its shortcut. It also shows that the backend still answers. `d2r-server` starts the overlay. This overlay ends with `d2r-server`. `d2r-server` also sends orders to the overlay, through the pipe of the overlay. The crate reuses the configuration, the logs and the module `overlay_link` of `d2r-server`. No crate depends on it.
 
 **Inbound ports.** There is one trait per inbound adapter:
 
@@ -2131,10 +2131,10 @@ A Windows Job Object ends the overlay with the application, even when the applic
 
 1. `spawn_in_job` creates the overlay suspended, puts it in a new job, then resumes it. The processes that it starts belong to the job too.
 2. `KillOnDrop` gives the job the limit `JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`. Windows ends the processes of the job when its last handle closes.
-3. The application holds the only handle, until its own end. The overlay does not inherit it.
+3. The application holds the only handle. It keeps it until its own end. The overlay does not inherit this handle.
 4. When the application ends, Windows closes the handle. The overlay and its WebView2 processes end at once.
 
-- Each start of the overlay has its own job. The handles of the former jobs stay open until the end of the application. A handle closed sooner would end WebView2 processes that still close.
+- Each start of the overlay has its own job. The handles of the former jobs stay open until the end of the application. A handle closed sooner would end WebView2 processes that are still closing.
 - `StartedOverlay` only looks at the process of the overlay, not at its whole job. It also ends only this process by force.
 - The application can itself be in a job, for example the one of `cargo`. Windows then nests the two jobs.
 - When the job fails, `process-wrap` ends the suspended process before it runs. `Executable` then starts the program again without a job and logs a warning.
@@ -2207,7 +2207,7 @@ The logic, without any window:
 | `shortcut` | `Shortcut`, function `hot_key` | holds the shortcut that the overlay listens to and the one refused. `hot_key` turns an `OverlayShortcut` of `d2r-app` into a `HotKey` of `global-hotkey`. `Shortcut::follow` takes the shortcut of the settings and logs the result. `Shortcut::order` writes the [order of the shortcut](#order-of-the-shortcut) |
 | `settings_answer` | `Settings`, function `read` | reads the shortcut, the place and the limit of the cards in the answer of the backend. One reading gives the three. A setting that is missing or invalid gives no value. An error, or an answer that is not whole, gives no value either |
 | `channel` | `Channel`, function `listen` | listens on the pipe of the overlay. It turns each order of the icon into an `Event`. It logs the orders received, the refusals and a pipe that cannot be created or that stops working |
-| `backend` | `Pace`, `ReadNow`, functions `watch`, `until_lost`, `answer` | watches the backend on a thread of its own. `ReadNow::ask` asks this thread to read the settings at once. It gives `Event::ShortcutChosen` at each answer that holds a valid shortcut. It gives `Event::PlaceChosen` at each answer that holds a valid place. It gives `Event::CardLimit` when the limit of the cards changes. When the backend no longer answers, it logs the loss and gives `Event::BackendLost` (rule below) |
+| `backend` | `Pace`, `ReadNow`, functions `watch`, `until_lost`, `answer` | watches the backend on a thread of its own. `ReadNow::ask` asks this thread to read the settings at once. The thread gives `Event::ShortcutChosen` at each answer that holds a valid shortcut. It gives `Event::PlaceChosen` at each answer that holds a valid place. It gives `Event::CardLimit` when the limit of the cards changes. When the backend no longer answers, it logs the loss and gives `Event::BackendLost` (rule below) |
 | `page_guard` | functions `may_load`, `refuse_new_window` | lets a window load only the addresses of the backend. It logs each refusal, without the path nor the query of the address |
 | `shell` | `Shell`, trait `OverlayWindows` | gives each event to `Overlay`, then applies its commands to the windows through the trait. It logs a failure and goes on. Only a band that cannot be created stops the overlay |
 | `look` | `WindowLook`, `PageLook`, `Gate` | describes each window and its page before their creation: place in physical pixels, size, properties, address. `Gate` says which messages a page may send and which addresses it may load |
@@ -2349,7 +2349,7 @@ sequenceDiagram
 ```
 
 - `ReadNow` and `until_lost` share a channel that holds one request at most. Several saves before the next reading give one reading.
-- The thread is the same. Two readings never run together.
+- The same thread makes every reading. Two readings therefore never run together.
 - This reading does not move the next periodic one.
 - Its failure does not count. The overlay therefore never stops sooner because of the saves.
 - Its answer sets the count back to zero, like any answer.
@@ -2447,7 +2447,7 @@ The shortcut and the place of the settings, the limit of the cards and the loss 
 
 A stopped overlay gives no more commands. A message of a card already closed gives none either.
 
-A frozen card receives neither the mouse nor the keyboard. The clicks on it reach the window under it, the game. `freeze_card` of `OverlayWindows` makes two gestures:
+A frozen card receives neither the mouse nor the keyboard. The clicks on it go to the window under it. This window is the game. `freeze_card` of `OverlayWindows` makes two gestures:
 
 | Gesture | On | To freeze | To unfreeze |
 |---|---|---|---|
@@ -2551,7 +2551,7 @@ window.overlayShell?.receive({"itemId":"item:/Eikar#0","type":"cardClosed"})
 
 - The order goes to the page of the panel only.
 - It goes for every reason: the ✕, `closeCards`, a fold, the limit of the cards, a card that cannot be shown.
-- It also goes when another item takes the place of the one of a card.
+- It also goes when an open card takes another item.
 - It goes to the hidden panel too, after a fold.
 - It does not go when the overlay stops.
 

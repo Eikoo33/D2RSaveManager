@@ -103,7 +103,7 @@ These settings are stored in `settings.json` of the data folder. The labels are 
 
 [`overlayOpacity`](#overlayopacity) and [`overlayStartWithGame`](#overlaystartwithgame) are the settings of the overlay above the game. Their fields are in the [settings view of the overlay](frontend.md#settings-view-of-the-overlay), not in the Settings window of the application.
 
-[`overlayPlace`](#overlayplace) and [`overlayShortcut`](#overlayshortcut) also belong to the overlay. Their fields are in the same view. The overlay follows a change of either one at once when it is made in this view. It follows any other change of the file within about 5 s. No restart is needed.
+[`overlayPlace`](#overlayplace) and [`overlayShortcut`](#overlayshortcut) also belong to the overlay. Their fields are in the same view. A change of either one made in this view takes effect at once. Any other change of either one in the file takes effect within about 5 s. The overlay needs no restart.
 
 Each key has one anchor in the table below. Every other mention of a key links to it, here and in the other documents (see [documentation.md](../development/documentation.md#a-new-setting-key)).
 
@@ -133,7 +133,7 @@ Each key has one anchor in the table below. Every other mention of a key links t
 | none: in the file only | none | <a id="maxfloatingcards"></a>`maxFloatingCards` | the highest number of cards open at the same time, counted apart in [each place](#number-of-floating-cards); `10` by default, at least `1`, no property |
 | settings of the overlay | "Opacity" | <a id="overlayopacity"></a>`overlayOpacity` | the opacity of the surfaces of the overlay, in percent, from `10` to `100`; `50` by default, no property |
 | settings of the overlay | "Start the overlay with the game" | <a id="overlaystartwithgame"></a>`overlayStartWithGame` | whether the overlay starts with the game; `true` by default, no property. At the end of the game, the application asks the overlay to stop, whatever the value |
-| settings of the overlay | "Place on the top edge" | <a id="overlayplace"></a>`overlayPlace` | where the band and the panel of the overlay sit at the top of the screen: `left`, `centre` (default) or `right`; no property. The overlay shows only once it has read this place. It follows a change made in its settings at once, without a restart. See [Place on the top edge](../design/overlay-study.md#place-on-the-top-edge) |
+| settings of the overlay | "Place on the top edge" | <a id="overlayplace"></a>`overlayPlace` | where the band and the panel of the overlay sit at the top of the screen: `left`, `centre` (default) or `right`; no property. The overlay shows only once it has read this place. A change made in its settings view takes effect at once, without a restart. See [Place on the top edge](../design/overlay-study.md#place-on-the-top-edge) |
 | settings of the overlay | "Open and fold" | <a id="overlayshortcut"></a>`overlayShortcut` | the keyboard shortcut that opens and folds the overlay; `Ctrl+Space` by default, no property. See [Shortcut of the overlay](#shortcut-of-the-overlay) |
 
 Details of some keys:
@@ -176,7 +176,7 @@ Details of some keys:
 - `Alt` with `Tab` or `F4` is refused, even with `Ctrl` or `Shift`. Windows uses these keys to change or close a window.
 - The [settings view of the overlay](frontend.md#capture-of-the-shortcut), the API and the file follow the same rule.
 - The application does not check whether another program already uses the shortcut. The overlay finds out when it tries to take the shortcut.
-- The overlay reads the setting at its start, then every 5 s. It also reads it as soon as its settings view has saved a change. A change needs no restart.
+- The overlay reads the setting at its start, then every 5 s. It also reads the setting as soon as its settings view has saved a change. A change needs no restart.
 - When Windows refuses the new shortcut, the overlay keeps the former one. If Windows has granted it no shortcut since its start, the overlay goes on without one. In both cases, it tries again at each reading.
 - The log of the overlay says which shortcut works and which one is refused (see [What the logs record](#what-the-logs-record)).
 
@@ -374,7 +374,7 @@ The setting [`logLevel`](#loglevel) gives the lowest level written. It is applie
 | The application does not start the overlay, because one already runs | `INFO` | `Overlay not started again: it already runs` |
 | The program of the overlay is not beside the executable when the application starts | `INFO` | `The overlay is not installed: the application runs without it`. It is written once per start, and never when [`d2r.tray`](#notification-area-icon) is `false` |
 | The program of the overlay cannot be started, or has gone since the start of the application | `WARN` | `Cannot start the overlay: <path of the program>: <error>` |
-| The overlay starts, but Windows refuses the job that ends it with the application ([When the overlay runs](../design/overlay-study.md#when-the-overlay-runs)) | `WARN` | `The overlay will not end at once if the application is killed: <error>`. The line of the start follows |
+| Windows refuses the job that would end the overlay with the application ([When the overlay runs](../design/overlay-study.md#when-the-overlay-runs)). The overlay starts all the same | `WARN` | `The overlay will not end at once if the application is killed: <error>`. The line of the start follows |
 | The application sends the order `stop`, and the overlay receives it | `INFO` | `Stop of the overlay asked: <menu of the notification-area icon, the application quits or the game closed>`. Nothing is logged when no overlay runs |
 | A stop is asked again while the overlay started by the application still closes | `INFO` | `Stop of the overlay already asked: <reason of the stop>` |
 | The overlay started by the application takes no order. The application ends its process | `WARN` | `Overlay ended by force, it took no order: <reason of the stop>` |
@@ -556,6 +556,6 @@ Only one overlay runs per data folder too. It holds a lock of its own, on `d2r-o
 - Quit stops the overlay, then the application. Its wait depends on who started the overlay:
   - If the application started the overlay, Quit waits for its end. If the overlay still runs 5 s after its stop was asked, Quit ends it by force.
   - For an overlay started without the application, Quit only waits until the overlay takes the order. It waits 2 s at most.
-- If the application ends without Quit, Windows ends at once the overlay that it started (see [When the overlay runs](../design/overlay-study.md#when-the-overlay-runs)).
+- If the application ends without Quit, Windows ends at once the overlay that the application started (see [When the overlay runs](../design/overlay-study.md#when-the-overlay-runs)).
 - A failure to show the icon is logged and the server goes on without it. The overlay still follows the game. Only the value of `d2r.tray` counts.
 - With `false`, the application neither starts nor stops the overlay, not even with the game. Give `false` to every test server. Otherwise the overlay would open above the game of the person who plays.
