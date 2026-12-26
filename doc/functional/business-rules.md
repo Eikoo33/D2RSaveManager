@@ -2627,7 +2627,7 @@ Exile allows the item type `pala` (paladin items). This type descends from no ca
 
 ### Ranges of the variable values of an item
 
-Sources: `uniqueitems.txt`, `setitems.txt`, `properties.txt`, `runes.txt` (Fortitude), `weapons.txt` (`gemsockets`); reference saves.
+Sources: `uniqueitems.txt`, `setitems.txt`, `properties.txt`, `runes.txt` (Fortitude), `weapons.txt` and `armor.txt` (`gemsockets`), `itemtypes.txt` (`MaxSockets1` to `MaxSockets3`); reference saves.
 
 Two copies of the same unique can have different values. The game picks some values when it makes the item. Such a value is called a **roll**. It lies between a minimum and a maximum. These two values are its **range**.
 
@@ -2722,11 +2722,16 @@ The reference saves hold these properties with fixed values. They show which sta
 
 **Sockets.** The row of `sock` names the statistic `item_numsockets`. The save keeps the number of sockets apart from the statistics of the item.
 
-The range of the table can go above what the base takes. Example: Aldur's Rhythm rolls 2 to 5 sockets. Its base, the Jagged Star (`9mt`), takes 3 at most (`gemsockets` of `weapons.txt`).
+A base takes a limited number of sockets. The column `gemsockets` of `weapons.txt` and `armor.txt` gives it. The range of the table can go above it. The range shown then stops at what the base takes:
 
-- The range shown is the one of the table, 2 to 5. The application does not lower its maximum to the one of the base.
-- The two copies of the reference saves have 3 and 2 sockets.
-- The game never gives more sockets than the base takes. The best copy of Aldur's Rhythm then has 3. This is deduced from the game, to check.
+| Item | Base | Range of the table | The base takes | Range shown |
+|---|---|---|---|---|
+| Aldur's Rhythm | Jagged Star | 2 to 5 | 3 | 2 to 3 |
+| Heaven's Light | Mighty Scepter | 1 to 3 | 2 | 1 to 2 |
+
+- The game never gives more sockets than the base takes. This is deduced from the game, to check. The two copies of Aldur's Rhythm in the reference saves have 3 and 2 sockets.
+- The minimum of the table is always below what the base takes. So it never changes.
+- The type of the base also has a limit (`MaxSockets1` to `MaxSockets3` of `itemtypes.txt`). It depends on the level of the item. It is never lower than the range shown, at the level of each row (`lvl`). So the application does not read it.
 
 **Value per level.** The function 17 normally takes its value from the parameter. Its minimum and maximum are then empty, so it is not a roll. No unique nor set item has a range on this function.
 
@@ -2793,7 +2798,8 @@ A roll has one of four outcomes:
 ```mermaid
 flowchart TD
     A[Roll of the row] --> K{Is it the number of sockets?}
-    K -- yes --> R{Value inside the range?}
+    K -- yes --> B[The maximum stops at what the base takes]
+    B --> R{Value inside the range?}
     K -- no --> T{Does the game have a text for it?}
     T -- no --> L[Left out]
     T -- yes --> S{Does the item hold the statistic?}
@@ -2819,8 +2825,12 @@ A missing value cannot be a value of 0. No range of a unique or set item holds 0
 - The range applies to the value that the item itself saves. What its sockets add does not count.
 - A line of the card can show another value. It adds the runes, gems and jewels of the sockets. Example: the unique Measured Wrath of a reference save shows "All Resistances +41" with its sockets. Its own value is 22.
 - One line can hold two rolls. Example: "Adds 7-22 damage" shows a minimum damage and a maximum damage. Each one has its range.
-- One roll can give several statistics the same value, such as the four resistances. The card then shows one line. A socketed item can split it into one line per statistic. The range then goes with the first statistic, the fire resistance or the strength.
+- One roll can give several statistics the same value, such as the four resistances. The card then shows one line. A socketed item can split it into one line per statistic. Example: a jewel of fire resistance changes the fire resistance alone. The card then shows four lines. The range goes with one line only, the one of the first statistic: the fire resistance or the strength.
 - A roll of a set bonus is read in the bonus itself. Only Civerb's Ward has some. No reference save holds this item. How the save holds these rolls is deduced from the game, to check.
+
+#### Item not identified
+
+An item that is not identified shows its rolls with their range. The application already shows its properties.
 
 #### Rolls without a line on the card
 

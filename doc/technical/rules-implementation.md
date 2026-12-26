@@ -1025,11 +1025,15 @@ The tests `every_unique_item_is_classified` and `every_set_item_is_classified` g
 | out of range | `in_range` false, `value` present |
 | missing | `value` `None`, `in_range` false, `text` present |
 
+- The maximum of a number of sockets stops at `ItemBase.max_sockets` (`gemsockets`). `Properties::roll` gives the range of the table. `rolled_value` lowers it, because it knows the base of the item.
+- An item that is not identified gets its rolls too. Nothing reads `ItemFlags::is_identified`.
 - The text of a roll is served only when no line of the card shows the roll. A roll without text is left out.
 - The save holds only the lists of set bonuses whose bit is set in `Item.set_bonus_mask`. So the rank of a list in `Item.set_bonus_stats` is not its number.
 - The line is an index, like the one of a badge. `describe_properties` (`describe/stats.rs`) keeps the statistics each line describes, in `stats` of `describe::stats::Properties`. This type holds the lines of a card. It is not `properties::Properties`, the table `properties.txt`. The index is the one of the line that describes the statistic read.
 - The text of a line cannot pair a roll with its line. The line adds the sockets. It also merges several statistics.
 - The value needs no conversion. The text of a roll shows the number saved, apart from the sign. Some texts write a minus themselves, such as "-5% to Enemy Magic Resistance" for the value 5.
+
+The test `every_base_of_the_game_takes_more_than_the_lowest_number_of_sockets` checks each roll of sockets against its base. It names the two items whose maximum is lowered.
 
 The test `the_rolls_of_the_game_are_read_as_the_item_saves_them` checks every row of the two tables, in both kinds of game:
 

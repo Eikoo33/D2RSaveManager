@@ -153,7 +153,7 @@ A value the game picked in a range when it made a unique or set item.
 | `place` | the list of the item that holds the line of the value: `properties` or `setBonuses`. `sockets` stands for the number of sockets, the field `sockets` of the item |
 | `line` | the index of the line in that list. Absent when the card has no line for the value |
 | `value` | the value of the item, without what its sockets add. Null when the item does not hold the property |
-| `min`, `max` | the range of the game tables. `max` is the best value, also in a negative range (-90 to -70) |
+| `min`, `max` | the range of the game tables. `max` is the best value, also in a negative range (-90 to -70). For `sockets`, `max` is never above what the base takes |
 | `inRange` | true when `value` is between `min` and `max`, both included. False when `value` is null |
 | `text` | the text of the roll alone, in the item language. Present only without `line`, and never for `sockets` |
 
@@ -175,6 +175,8 @@ Examples:
 ```
 
 - The order is that of the properties in the row of the game table. The bonuses of the set come last.
+- An item that is not identified has its rolls too, like its `properties`.
+- A socketed item can split "All Resistances" into four lines. `line` is then the line of the fire resistance.
 - A minimum damage and a maximum damage are two rolls that can have the same `line`.
 - The text of the line can show a higher number than `value`. The line adds the socketed items.
 - `value` is the number of the save. `min` and `max` are the numbers of the game table, in the same unit.
