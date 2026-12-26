@@ -2319,7 +2319,7 @@ components:
       description: statistics of a character, without and with its active items (RG-PERS-01)
       type: object
       additionalProperties: false
-      required: [unusedStatPoints, unusedSkillPoints, base, equipped, equippedSources, unusableItems]
+      required: [unusedStatPoints, unusedSkillPoints, base, equipped, equippedSources, advanced, unusableItems]
       properties:
         unusedStatPoints: { type: integer, format: int32, minimum: 0 }
         unusedSkillPoints: { type: integer, format: int32, minimum: 0 }
@@ -2334,6 +2334,11 @@ components:
           type: array
           minItems: 2
           items: { $ref: '#/components/schemas/StatBreakdown' }
+        advanced:
+          description: 'the advanced statistics with the active items, one list of lines per weapon set, parallel to equipped (weapon set I, then II), in the order of the Advanced Stats screen of the game; every list empty when no item gives any or when the save could not be read'
+          type: array
+          minItems: 2
+          items: { $ref: '#/components/schemas/AdvancedStatLines' }
         unusableItems:
           description: 'ids (ItemRecord.id) of the active items that do not count, the character not meeting their requirements (RG-PERS-01): the worn items and the charms of the inventory, one list per weapon set, parallel to equipped (weapon set I, then II); every list empty when everything counts or when the save could not be read; an item the scan ignores (RG-OBJ-07) is never there'
           type: array
@@ -2386,12 +2391,13 @@ components:
       description: statistics of the mercenary of a character, without and with the items it wears
       type: object
       additionalProperties: false
-      required: [level, base, equipped, equippedSources, defense, damage, unusableItems]
+      required: [level, base, equipped, equippedSources, advanced, defense, damage, unusableItems]
       properties:
         level: { type: integer, format: int32, minimum: 1, description: 'its level, from its experience (hireling.txt)' }
         base: { $ref: '#/components/schemas/StatValues', description: 'values of its type at its level, without the items' }
         equipped: { $ref: '#/components/schemas/StatValues', description: 'values with the items it wears' }
         equippedSources: { $ref: '#/components/schemas/StatBreakdown', description: 'detail by source of the values with the items it wears' }
+        advanced: { $ref: '#/components/schemas/AdvancedStatLines', description: 'its advanced statistics with the items it wears; empty when they give none' }
         defense: { $ref: '#/components/schemas/MercenaryDefense' }
         damage:
           description: 'its damages with the items it wears, one line per kind that is not 0, in the order physical, fire, cold, lightning, poison, magic (auras and skills not counted); empty without any damage'
@@ -2401,6 +2407,24 @@ components:
           description: 'ids (ItemRecord.id) of the items it wears that do not count, the mercenary not meeting their requirements (RG-PERS-01); empty when everything counts; an item the scan ignores (RG-OBJ-07) is never there'
           type: array
           items: { type: string }
+    AdvancedStatLines:
+      type: array
+      items: { $ref: '#/components/schemas/AdvancedStatLine' }
+    AdvancedStatLine:
+      description: 'a line of the Advanced Stats screen of the game: the sum of a statistic over the active items of the wearer, never 0 in the unit of the save; stat and layer together identify the line in its list'
+      type: object
+      additionalProperties: false
+      required: [stat, layer, text, value, numbered, sources]
+      properties:
+        stat: { type: string, description: 'name of the statistic (Stat of itemstatcost.txt: item_magicbonus, item_aura...), the same in every language' }
+        layer: { type: integer, format: int32, description: 'parameter of the statistic: the skill of an aura, the skill x 64 + the level of a chance to cast, the monster of a reanimation; 0 without parameter' }
+        text: { type: string, description: 'text of the game for that sum, in the item language' }
+        value: { type: integer, format: int64, description: 'the sum, in the unit of the text: for the monsters that flee (item_howl), the percentage shown, not the 128ths of the save' }
+        numbered: { type: boolean, description: 'whether the text shows a number; false for a text such as Monster Fire Immunity is Sundered (value 300): neither value nor the values of the sources are to be shown' }
+        sources:
+          description: 'parts of value, adding up to it: the active items (by slot), each followed by its own set bonuses, then the whole sets, then the rounding; no base line, a part at 0 left out'
+          type: array
+          items: { $ref: '#/components/schemas/SourceLine' }
     MercenaryDefense:
       description: 'defense of the mercenary, as the mercenary panel of the game shows it: its type at its level (hireling.txt Defense, Def/Lvl), then each armour with its own enhanced defense, the defense and defense per level of every item, set bonus included, and a quarter of its dexterity, rounded down; neither the auras nor the skills'
       type: object

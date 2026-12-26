@@ -4648,6 +4648,703 @@
             ]
           }
         ],
+        "advanced": [
+          [
+            {
+              "stat": "manarecoverybonus",
+              "layer": 0,
+              "text": "Rend 45% de mana",
+              "value": 45,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Guérison de Manald",
+                  "itemId": "0a9e3e1a",
+                  "pieces": null,
+                  "value": 20
+                },
+                {
+                  "kind": "item",
+                  "name": "Poings du mage",
+                  "itemId": "e47c1053",
+                  "pieces": null,
+                  "value": 25
+                }
+              ]
+            },
+            {
+              "stat": "magic_damage_reduction",
+              "layer": 0,
+              "text": "Dégâts magiques réduits de 15",
+              "value": 15,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Gardienne de Tal Rasha",
+                  "itemId": "365e88c3",
+                  "pieces": null,
+                  "value": 15
+                }
+              ]
+            },
+            {
+              "stat": "lifedrainmindam",
+              "layer": 0,
+              "text": "10% de vie volée à chaque coup",
+              "value": 10,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Cimier horadrique de Tal Rasha",
+                  "itemId": "0e2b6438",
+                  "pieces": null,
+                  "value": 10
+                }
+              ]
+            },
+            {
+              "stat": "manadrainmindam",
+              "layer": 0,
+              "text": "16% de mana volé à chaque coup",
+              "value": 16,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Cimier horadrique de Tal Rasha",
+                  "itemId": "0e2b6438",
+                  "pieces": null,
+                  "value": 10
+                },
+                {
+                  "kind": "item",
+                  "name": "Guérison de Manald",
+                  "itemId": "0a9e3e1a",
+                  "pieces": null,
+                  "value": 6
+                }
+              ]
+            },
+            {
+              "stat": "hpregen",
+              "layer": 0,
+              "text": "Rend +19 PV",
+              "value": 19,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Cercle de pierre",
+                  "itemId": "f35a3773",
+                  "pieces": null,
+                  "value": 3
+                },
+                {
+                  "kind": "item",
+                  "name": "Guérison de Manald",
+                  "itemId": "0a9e3e1a",
+                  "pieces": null,
+                  "value": 6
+                },
+                {
+                  "kind": "setBonus",
+                  "name": "Le Linceul de Tal Rasha",
+                  "itemId": null,
+                  "pieces": 5,
+                  "value": 10
+                }
+              ]
+            },
+            {
+              "stat": "item_attackertakesdamage",
+              "layer": 0,
+              "text": "L’adversaire subit des dégâts de 14",
+              "value": 14,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Esprit",
+                  "itemId": "d25b1e2a",
+                  "pieces": null,
+                  "value": 14
+                }
+              ]
+            },
+            {
+              "stat": "item_magicbonus",
+              "layer": 0,
+              "text": "220% de chances suppl. d’obtenir des objets magiques",
+              "value": 220,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Gardienne de Tal Rasha",
+                  "itemId": "365e88c3",
+                  "pieces": null,
+                  "value": 112
+                },
+                {
+                  "kind": "item",
+                  "name": "Cercle de pierre",
+                  "itemId": "f35a3773",
+                  "pieces": null,
+                  "value": 8
+                },
+                {
+                  "kind": "item",
+                  "name": "Toile fine de Tal Rasha",
+                  "itemId": "ae02267a",
+                  "pieces": null,
+                  "value": 15
+                },
+                {
+                  "kind": "item",
+                  "name": "Charme mineur de baraka",
+                  "itemId": "8f1c08c7",
+                  "pieces": null,
+                  "value": 6
+                },
+                {
+                  "kind": "item",
+                  "name": "Charme mineur corail de réussite",
+                  "itemId": "27d47224",
+                  "pieces": null,
+                  "value": 4
+                },
+                {
+                  "kind": "item",
+                  "name": "Charme mineur statique de baraka",
+                  "itemId": "9eee47c1",
+                  "pieces": null,
+                  "value": 6
+                },
+                {
+                  "kind": "item",
+                  "name": "Charme mineur safran de réussite",
+                  "itemId": "41a4b6fc",
+                  "pieces": null,
+                  "value": 4
+                },
+                {
+                  "kind": "setBonus",
+                  "name": "Le Linceul de Tal Rasha",
+                  "itemId": null,
+                  "pieces": 5,
+                  "value": 65
+                }
+              ]
+            },
+            {
+              "stat": "item_fastermovevelocity",
+              "layer": 0,
+              "text": "+20% à la Marche/Course",
+              "value": 20,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Chemin des sables",
+                  "itemId": "46140901",
+                  "pieces": null,
+                  "value": 20
+                }
+              ]
+            },
+            {
+              "stat": "item_fastergethitrate",
+              "layer": 0,
+              "text": "Récupération très rapide après un coup : +105%",
+              "value": 105,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Esprit",
+                  "itemId": "d25b1e2a",
+                  "pieces": null,
+                  "value": 55
+                },
+                {
+                  "kind": "item",
+                  "name": "Chemin des sables",
+                  "itemId": "46140901",
+                  "pieces": null,
+                  "value": 20
+                },
+                {
+                  "kind": "item",
+                  "name": "Charme mineur d’équilibre",
+                  "itemId": "6d1d70a1",
+                  "pieces": null,
+                  "value": 5
+                },
+                {
+                  "kind": "setBonus",
+                  "name": "Le Linceul de Tal Rasha",
+                  "itemId": null,
+                  "pieces": 5,
+                  "value": 25
+                }
+              ]
+            },
+            {
+              "stat": "item_fastercastrate",
+              "layer": 0,
+              "text": "Vitesse de sort très rapide : +106%",
+              "value": 106,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "ownSetBonus",
+                  "name": "Jugement de Tal Rasha",
+                  "itemId": "0beedcc5",
+                  "pieces": null,
+                  "value": 10
+                },
+                {
+                  "kind": "ownSetBonus",
+                  "name": "Gardienne de Tal Rasha",
+                  "itemId": "365e88c3",
+                  "pieces": null,
+                  "value": 10
+                },
+                {
+                  "kind": "item",
+                  "name": "Œil sans paupière de Tal Rasha",
+                  "itemId": "de4abc9e",
+                  "pieces": null,
+                  "value": 20
+                },
+                {
+                  "kind": "item",
+                  "name": "Esprit",
+                  "itemId": "d25b1e2a",
+                  "pieces": null,
+                  "value": 26
+                },
+                {
+                  "kind": "item",
+                  "name": "Cercle de pierre",
+                  "itemId": "f35a3773",
+                  "pieces": null,
+                  "value": 10
+                },
+                {
+                  "kind": "ownSetBonus",
+                  "name": "Toile fine de Tal Rasha",
+                  "itemId": "ae02267a",
+                  "pieces": null,
+                  "value": 10
+                },
+                {
+                  "kind": "item",
+                  "name": "Poings du mage",
+                  "itemId": "e47c1053",
+                  "pieces": null,
+                  "value": 20
+                }
+              ]
+            },
+            {
+              "stat": "item_damagetomana",
+              "layer": 0,
+              "text": "+37% des dégâts subis sont soustraits au mana",
+              "value": 37,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Toile fine de Tal Rasha",
+                  "itemId": "ae02267a",
+                  "pieces": null,
+                  "value": 37
+                }
+              ]
+            },
+            {
+              "stat": "item_absorbmagic",
+              "layer": 0,
+              "text": "+6 à l’absorption de la Magie",
+              "value": 6,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Esprit",
+                  "itemId": "d25b1e2a",
+                  "pieces": null,
+                  "value": 6
+                }
+              ]
+            },
+            {
+              "stat": "item_staminadrainpct",
+              "layer": 0,
+              "text": "Drain d’Endurance ralenti de 50%",
+              "value": 50,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Chemin des sables",
+                  "itemId": "46140901",
+                  "pieces": null,
+                  "value": 50
+                }
+              ]
+            },
+            {
+              "stat": "passive_cold_mastery",
+              "layer": 0,
+              "text": "+15% aux dégâts de Froid",
+              "value": 15,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "ownSetBonus",
+                  "name": "Œil sans paupière de Tal Rasha",
+                  "itemId": "de4abc9e",
+                  "pieces": null,
+                  "value": 15
+                }
+              ]
+            },
+            {
+              "stat": "passive_fire_pierce",
+              "layer": 0,
+              "text": "-15% à la résistance au Feu de l’ennemi",
+              "value": 15,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "ownSetBonus",
+                  "name": "Œil sans paupière de Tal Rasha",
+                  "itemId": "de4abc9e",
+                  "pieces": null,
+                  "value": 15
+                }
+              ]
+            },
+            {
+              "stat": "passive_ltng_pierce",
+              "layer": 0,
+              "text": "-15% à la résistance à la Foudre de l’ennemi",
+              "value": 15,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "ownSetBonus",
+                  "name": "Œil sans paupière de Tal Rasha",
+                  "itemId": "de4abc9e",
+                  "pieces": null,
+                  "value": 15
+                }
+              ]
+            }
+          ],
+          [
+            {
+              "stat": "manarecoverybonus",
+              "layer": 0,
+              "text": "Rend 45% de mana",
+              "value": 45,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Guérison de Manald",
+                  "itemId": "0a9e3e1a",
+                  "pieces": null,
+                  "value": 20
+                },
+                {
+                  "kind": "item",
+                  "name": "Poings du mage",
+                  "itemId": "e47c1053",
+                  "pieces": null,
+                  "value": 25
+                }
+              ]
+            },
+            {
+              "stat": "magic_damage_reduction",
+              "layer": 0,
+              "text": "Dégâts magiques réduits de 15",
+              "value": 15,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Gardienne de Tal Rasha",
+                  "itemId": "365e88c3",
+                  "pieces": null,
+                  "value": 15
+                }
+              ]
+            },
+            {
+              "stat": "lifedrainmindam",
+              "layer": 0,
+              "text": "10% de vie volée à chaque coup",
+              "value": 10,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Cimier horadrique de Tal Rasha",
+                  "itemId": "0e2b6438",
+                  "pieces": null,
+                  "value": 10
+                }
+              ]
+            },
+            {
+              "stat": "manadrainmindam",
+              "layer": 0,
+              "text": "16% de mana volé à chaque coup",
+              "value": 16,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Cimier horadrique de Tal Rasha",
+                  "itemId": "0e2b6438",
+                  "pieces": null,
+                  "value": 10
+                },
+                {
+                  "kind": "item",
+                  "name": "Guérison de Manald",
+                  "itemId": "0a9e3e1a",
+                  "pieces": null,
+                  "value": 6
+                }
+              ]
+            },
+            {
+              "stat": "hpregen",
+              "layer": 0,
+              "text": "Rend +19 PV",
+              "value": 19,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Cercle de pierre",
+                  "itemId": "f35a3773",
+                  "pieces": null,
+                  "value": 3
+                },
+                {
+                  "kind": "item",
+                  "name": "Guérison de Manald",
+                  "itemId": "0a9e3e1a",
+                  "pieces": null,
+                  "value": 6
+                },
+                {
+                  "kind": "setBonus",
+                  "name": "Le Linceul de Tal Rasha",
+                  "itemId": null,
+                  "pieces": 4,
+                  "value": 10
+                }
+              ]
+            },
+            {
+              "stat": "item_magicbonus",
+              "layer": 0,
+              "text": "220% de chances suppl. d’obtenir des objets magiques",
+              "value": 220,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Gardienne de Tal Rasha",
+                  "itemId": "365e88c3",
+                  "pieces": null,
+                  "value": 112
+                },
+                {
+                  "kind": "item",
+                  "name": "Cercle de pierre",
+                  "itemId": "f35a3773",
+                  "pieces": null,
+                  "value": 8
+                },
+                {
+                  "kind": "item",
+                  "name": "Toile fine de Tal Rasha",
+                  "itemId": "ae02267a",
+                  "pieces": null,
+                  "value": 15
+                },
+                {
+                  "kind": "item",
+                  "name": "Charme mineur de baraka",
+                  "itemId": "8f1c08c7",
+                  "pieces": null,
+                  "value": 6
+                },
+                {
+                  "kind": "item",
+                  "name": "Charme mineur corail de réussite",
+                  "itemId": "27d47224",
+                  "pieces": null,
+                  "value": 4
+                },
+                {
+                  "kind": "item",
+                  "name": "Charme mineur statique de baraka",
+                  "itemId": "9eee47c1",
+                  "pieces": null,
+                  "value": 6
+                },
+                {
+                  "kind": "item",
+                  "name": "Charme mineur safran de réussite",
+                  "itemId": "41a4b6fc",
+                  "pieces": null,
+                  "value": 4
+                },
+                {
+                  "kind": "setBonus",
+                  "name": "Le Linceul de Tal Rasha",
+                  "itemId": null,
+                  "pieces": 4,
+                  "value": 65
+                }
+              ]
+            },
+            {
+              "stat": "item_fastermovevelocity",
+              "layer": 0,
+              "text": "+20% à la Marche/Course",
+              "value": 20,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Chemin des sables",
+                  "itemId": "46140901",
+                  "pieces": null,
+                  "value": 20
+                }
+              ]
+            },
+            {
+              "stat": "item_fastergethitrate",
+              "layer": 0,
+              "text": "Récupération très rapide après un coup : +50%",
+              "value": 50,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Chemin des sables",
+                  "itemId": "46140901",
+                  "pieces": null,
+                  "value": 20
+                },
+                {
+                  "kind": "item",
+                  "name": "Charme mineur d’équilibre",
+                  "itemId": "6d1d70a1",
+                  "pieces": null,
+                  "value": 5
+                },
+                {
+                  "kind": "setBonus",
+                  "name": "Le Linceul de Tal Rasha",
+                  "itemId": null,
+                  "pieces": 4,
+                  "value": 25
+                }
+              ]
+            },
+            {
+              "stat": "item_fastercastrate",
+              "layer": 0,
+              "text": "Vitesse de sort très rapide : +60%",
+              "value": 60,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "ownSetBonus",
+                  "name": "Jugement de Tal Rasha",
+                  "itemId": "0beedcc5",
+                  "pieces": null,
+                  "value": 10
+                },
+                {
+                  "kind": "ownSetBonus",
+                  "name": "Gardienne de Tal Rasha",
+                  "itemId": "365e88c3",
+                  "pieces": null,
+                  "value": 10
+                },
+                {
+                  "kind": "item",
+                  "name": "Cercle de pierre",
+                  "itemId": "f35a3773",
+                  "pieces": null,
+                  "value": 10
+                },
+                {
+                  "kind": "ownSetBonus",
+                  "name": "Toile fine de Tal Rasha",
+                  "itemId": "ae02267a",
+                  "pieces": null,
+                  "value": 10
+                },
+                {
+                  "kind": "item",
+                  "name": "Poings du mage",
+                  "itemId": "e47c1053",
+                  "pieces": null,
+                  "value": 20
+                }
+              ]
+            },
+            {
+              "stat": "item_damagetomana",
+              "layer": 0,
+              "text": "+37% des dégâts subis sont soustraits au mana",
+              "value": 37,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Toile fine de Tal Rasha",
+                  "itemId": "ae02267a",
+                  "pieces": null,
+                  "value": 37
+                }
+              ]
+            },
+            {
+              "stat": "item_staminadrainpct",
+              "layer": 0,
+              "text": "Drain d’Endurance ralenti de 50%",
+              "value": 50,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Chemin des sables",
+                  "itemId": "46140901",
+                  "pieces": null,
+                  "value": 50
+                }
+              ]
+            }
+          ]
+        ],
         "unusableItems": [
           [],
           []
@@ -5167,6 +5864,191 @@
           "damageReducedPercent": [],
           "magicDamageReduced": []
         },
+        "advanced": [
+          {
+            "stat": "lifedrainmindam",
+            "layer": 0,
+            "text": "9% de vie volée à chaque coup",
+            "value": 9,
+            "numbered": true,
+            "sources": [
+              {
+                "kind": "item",
+                "name": "Visage d’Andarielle",
+                "itemId": "66bc4e0f",
+                "pieces": null,
+                "value": 9
+              }
+            ]
+          },
+          {
+            "stat": "item_goldbonus",
+            "layer": 0,
+            "text": "50% d’or suppl. sur les monstres",
+            "value": 50,
+            "numbered": true,
+            "sources": [
+              {
+                "kind": "item",
+                "name": "Traîtrise",
+                "itemId": "a099ca19",
+                "pieces": null,
+                "value": 50
+              }
+            ]
+          },
+          {
+            "stat": "item_magicbonus",
+            "layer": 0,
+            "text": "23% de chances suppl. d’obtenir des objets magiques",
+            "value": 23,
+            "numbered": true,
+            "sources": [
+              {
+                "kind": "item",
+                "name": "Spiritualité",
+                "itemId": "1742323f",
+                "pieces": null,
+                "value": 23
+              }
+            ]
+          },
+          {
+            "stat": "item_fasterattackrate",
+            "layer": 0,
+            "text": "+65% à la vitesse d’attaque",
+            "value": 65,
+            "numbered": true,
+            "sources": [
+              {
+                "kind": "item",
+                "name": "Visage d’Andarielle",
+                "itemId": "66bc4e0f",
+                "pieces": null,
+                "value": 20
+              },
+              {
+                "kind": "item",
+                "name": "Traîtrise",
+                "itemId": "a099ca19",
+                "pieces": null,
+                "value": 45
+              }
+            ]
+          },
+          {
+            "stat": "item_fastergethitrate",
+            "layer": 0,
+            "text": "Récupération très rapide après un coup : +20%",
+            "value": 20,
+            "numbered": true,
+            "sources": [
+              {
+                "kind": "item",
+                "name": "Traîtrise",
+                "itemId": "a099ca19",
+                "pieces": null,
+                "value": 20
+              }
+            ]
+          },
+          {
+            "stat": "item_fastercastrate",
+            "layer": 0,
+            "text": "Vitesse de sort très rapide : +35%",
+            "value": 35,
+            "numbered": true,
+            "sources": [
+              {
+                "kind": "item",
+                "name": "Spiritualité",
+                "itemId": "1742323f",
+                "pieces": null,
+                "value": 35
+              }
+            ]
+          },
+          {
+            "stat": "item_manaafterkill",
+            "layer": 0,
+            "text": "+2 de mana après chaque victime",
+            "value": 2,
+            "numbered": true,
+            "sources": [
+              {
+                "kind": "item",
+                "name": "Spiritualité",
+                "itemId": "1742323f",
+                "pieces": null,
+                "value": 2
+              }
+            ]
+          },
+          {
+            "stat": "item_aura",
+            "layer": 120,
+            "text": "Aura de niveau 12 pour Méditation quand équipé",
+            "value": 12,
+            "numbered": true,
+            "sources": [
+              {
+                "kind": "item",
+                "name": "Spiritualité",
+                "itemId": "1742323f",
+                "pieces": null,
+                "value": 12
+              }
+            ]
+          },
+          {
+            "stat": "item_skillonhit",
+            "layer": 17807,
+            "text": "25% de chances de lancer Venin - niv. 15 en touchant",
+            "value": 25,
+            "numbered": true,
+            "sources": [
+              {
+                "kind": "item",
+                "name": "Traîtrise",
+                "itemId": "a099ca19",
+                "pieces": null,
+                "value": 25
+              }
+            ]
+          },
+          {
+            "stat": "item_skillongethit",
+            "layer": 5903,
+            "text": "15% de chances de lancer Nova empoisonnée - niv. 15 quand touché",
+            "value": 15,
+            "numbered": true,
+            "sources": [
+              {
+                "kind": "item",
+                "name": "Visage d’Andarielle",
+                "itemId": "66bc4e0f",
+                "pieces": null,
+                "value": 15
+              }
+            ]
+          },
+          {
+            "stat": "item_skillongethit",
+            "layer": 17103,
+            "text": "5% de chances de lancer Transparence - niv. 15 quand touché",
+            "value": 5,
+            "numbered": true,
+            "sources": [
+              {
+                "kind": "item",
+                "name": "Traîtrise",
+                "itemId": "a099ca19",
+                "pieces": null,
+                "value": 5
+              }
+            ]
+          }
+        ],
         "defense": {
           "base": 1487,
           "withItems": 2568,

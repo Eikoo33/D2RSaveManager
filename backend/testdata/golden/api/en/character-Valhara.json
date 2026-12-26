@@ -5640,6 +5640,1172 @@
             "magicDamageReduced": []
           }
         ],
+        "advanced": [
+          [
+            {
+              "stat": "manarecoverybonus",
+              "layer": 0,
+              "text": "Regenerate Mana 16%",
+              "value": 16,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Eternity",
+                  "itemId": "00000000",
+                  "pieces": null,
+                  "value": 16
+                }
+              ]
+            },
+            {
+              "stat": "normal_damage_reduction",
+              "layer": 0,
+              "text": "Damage Reduced by 13",
+              "value": 13,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Fortitude",
+                  "itemId": "201c1f90",
+                  "pieces": null,
+                  "value": 7
+                },
+                {
+                  "kind": "item",
+                  "name": "Renewed Bone Break",
+                  "itemId": "1a402153",
+                  "pieces": null,
+                  "value": 6
+                }
+              ]
+            },
+            {
+              "stat": "lifedrainmindam",
+              "layer": 0,
+              "text": "7% Life stolen per hit",
+              "value": 7,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Eternity",
+                  "itemId": "00000000",
+                  "pieces": null,
+                  "value": 7
+                }
+              ]
+            },
+            {
+              "stat": "manadrainmindam",
+              "layer": 0,
+              "text": "10% Mana stolen per hit",
+              "value": 10,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Death Turn",
+                  "itemId": "17c661fd",
+                  "pieces": null,
+                  "value": 6
+                },
+                {
+                  "kind": "item",
+                  "name": "Doom Circle",
+                  "itemId": "584dcc74",
+                  "pieces": null,
+                  "value": 4
+                }
+              ]
+            },
+            {
+              "stat": "hpregen",
+              "layer": 0,
+              "text": "Replenish Life +23",
+              "value": 23,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Fortitude",
+                  "itemId": "201c1f90",
+                  "pieces": null,
+                  "value": 7
+                },
+                {
+                  "kind": "item",
+                  "name": "Eternity",
+                  "itemId": "00000000",
+                  "pieces": null,
+                  "value": 16
+                }
+              ]
+            },
+            {
+              "stat": "item_attackertakesdamage",
+              "layer": 0,
+              "text": "Attacker Takes Damage of 95",
+              "value": 95,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Razortail",
+                  "itemId": "ae071192",
+                  "pieces": null,
+                  "value": 90
+                },
+                {
+                  "kind": "item",
+                  "name": "War Traveler",
+                  "itemId": "934f13ad",
+                  "pieces": null,
+                  "value": 5
+                }
+              ]
+            },
+            {
+              "stat": "item_goldbonus",
+              "layer": 0,
+              "text": "48% Extra Gold from Monsters",
+              "value": 48,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Harlequin Crest",
+                  "itemId": "8ad894b5",
+                  "pieces": null,
+                  "value": 25
+                },
+                {
+                  "kind": "item",
+                  "name": "Sharp Grand Charm of Greed",
+                  "itemId": "6399746f",
+                  "pieces": null,
+                  "value": 23
+                }
+              ]
+            },
+            {
+              "stat": "item_magicbonus",
+              "layer": 0,
+              "text": "194% Better Chance of Getting Magic Items",
+              "value": 194,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Harlequin Crest",
+                  "itemId": "8ad894b5",
+                  "pieces": null,
+                  "value": 85
+                },
+                {
+                  "kind": "item",
+                  "name": "Eternity",
+                  "itemId": "00000000",
+                  "pieces": null,
+                  "value": 30
+                },
+                {
+                  "kind": "item",
+                  "name": "Death Turn",
+                  "itemId": "17c661fd",
+                  "pieces": null,
+                  "value": 6
+                },
+                {
+                  "kind": "item",
+                  "name": "War Traveler",
+                  "itemId": "934f13ad",
+                  "pieces": null,
+                  "value": 48
+                },
+                {
+                  "kind": "item",
+                  "name": "Renewed Bone Break",
+                  "itemId": "1a402153",
+                  "pieces": null,
+                  "value": 25
+                }
+              ]
+            },
+            {
+              "stat": "item_addexperience",
+              "layer": 0,
+              "text": "+3% to Experience Gained",
+              "value": 3,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Harlequin Crest",
+                  "itemId": "8ad894b5",
+                  "pieces": null,
+                  "value": 3
+                }
+              ]
+            },
+            {
+              "stat": "item_lightradius",
+              "layer": 0,
+              "text": "+9 to Light Radius",
+              "value": 9,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Fortitude",
+                  "itemId": "201c1f90",
+                  "pieces": null,
+                  "value": 1
+                },
+                {
+                  "kind": "item",
+                  "name": "Hellfire Torch",
+                  "itemId": "d72fe22d",
+                  "pieces": null,
+                  "value": 8
+                }
+              ]
+            },
+            {
+              "stat": "item_fasterattackrate",
+              "layer": 0,
+              "text": "+70% Increased Attack Speed",
+              "value": 70,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Highlord's Wrath",
+                  "itemId": "019aaf81",
+                  "pieces": null,
+                  "value": 20
+                },
+                {
+                  "kind": "item",
+                  "name": "Eternity",
+                  "itemId": "00000000",
+                  "pieces": null,
+                  "value": 30
+                },
+                {
+                  "kind": "item",
+                  "name": "Lava Gout",
+                  "itemId": "eec19569",
+                  "pieces": null,
+                  "value": 20
+                }
+              ]
+            },
+            {
+              "stat": "item_fastermovevelocity",
+              "layer": 0,
+              "text": "+51% Faster Run/Walk",
+              "value": 51,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "War Traveler",
+                  "itemId": "934f13ad",
+                  "pieces": null,
+                  "value": 25
+                },
+                {
+                  "kind": "item",
+                  "name": "Garnet Small Charm of Inertia",
+                  "itemId": "00497cf6",
+                  "pieces": null,
+                  "value": 3
+                },
+                {
+                  "kind": "item",
+                  "name": "Jade Small Charm of Inertia",
+                  "itemId": "a3ce44c9",
+                  "pieces": null,
+                  "value": 3
+                },
+                {
+                  "kind": "item",
+                  "name": "Emerald Small Charm of Inertia",
+                  "itemId": "d5f0216d",
+                  "pieces": null,
+                  "value": 3
+                },
+                {
+                  "kind": "item",
+                  "name": "Amber Small Charm of Inertia",
+                  "itemId": "d327bad9",
+                  "pieces": null,
+                  "value": 3
+                },
+                {
+                  "kind": "item",
+                  "name": "Lapis Small Charm of Inertia",
+                  "itemId": "286ef482",
+                  "pieces": null,
+                  "value": 3
+                },
+                {
+                  "kind": "item",
+                  "name": "Fine Small Charm of Inertia",
+                  "itemId": "addd29bd",
+                  "pieces": null,
+                  "value": 3
+                },
+                {
+                  "kind": "item",
+                  "name": "Lapis Small Charm of Inertia",
+                  "itemId": "fcd756ea",
+                  "pieces": null,
+                  "value": 3
+                },
+                {
+                  "kind": "item",
+                  "name": "Renewed Bone Break",
+                  "itemId": "1a402153",
+                  "pieces": null,
+                  "value": 5
+                }
+              ]
+            },
+            {
+              "stat": "item_fastercastrate",
+              "layer": 0,
+              "text": "+25% Faster Cast Rate",
+              "value": 25,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Fortitude",
+                  "itemId": "201c1f90",
+                  "pieces": null,
+                  "value": 25
+                }
+              ]
+            },
+            {
+              "stat": "item_stupidity",
+              "layer": 0,
+              "text": "Hit Blinds Target",
+              "value": 1,
+              "numbered": false,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Eternity",
+                  "itemId": "00000000",
+                  "pieces": null,
+                  "value": 1
+                }
+              ]
+            },
+            {
+              "stat": "item_damagetomana",
+              "layer": 0,
+              "text": "+12% Damage Taken Goes To Mana",
+              "value": 12,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Fortitude",
+                  "itemId": "201c1f90",
+                  "pieces": null,
+                  "value": 12
+                }
+              ]
+            },
+            {
+              "stat": "item_halffreezeduration",
+              "layer": 0,
+              "text": "Half Freeze Duration",
+              "value": 1,
+              "numbered": false,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Lava Gout",
+                  "itemId": "eec19569",
+                  "pieces": null,
+                  "value": 1
+                }
+              ]
+            },
+            {
+              "stat": "item_attackertakeslightdamage",
+              "layer": 0,
+              "text": "Attacker Takes Lightning Damage of 15",
+              "value": 15,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Highlord's Wrath",
+                  "itemId": "019aaf81",
+                  "pieces": null,
+                  "value": 15
+                }
+              ]
+            },
+            {
+              "stat": "item_crushingblow",
+              "layer": 0,
+              "text": "+20% Chance of Crushing Blow",
+              "value": 20,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Eternity",
+                  "itemId": "00000000",
+                  "pieces": null,
+                  "value": 20
+                }
+              ]
+            },
+            {
+              "stat": "item_deadlystrike",
+              "layer": 0,
+              "text": "+33% Deadly Strike",
+              "value": 33,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Highlord's Wrath",
+                  "itemId": "019aaf81",
+                  "pieces": null,
+                  "value": 33
+                }
+              ]
+            },
+            {
+              "stat": "item_slow",
+              "layer": 0,
+              "text": "Slows Target by 33%",
+              "value": 33,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Eternity",
+                  "itemId": "00000000",
+                  "pieces": null,
+                  "value": 33
+                }
+              ]
+            },
+            {
+              "stat": "item_cannotbefrozen",
+              "layer": 0,
+              "text": "Cannot Be Frozen",
+              "value": 1,
+              "numbered": false,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Eternity",
+                  "itemId": "00000000",
+                  "pieces": null,
+                  "value": 1
+                }
+              ]
+            },
+            {
+              "stat": "item_staminadrainpct",
+              "layer": 0,
+              "text": "40% Slower Stamina Drain",
+              "value": 40,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "War Traveler",
+                  "itemId": "934f13ad",
+                  "pieces": null,
+                  "value": 40
+                }
+              ]
+            },
+            {
+              "stat": "item_pierce",
+              "layer": 0,
+              "text": "+33% Piercing Attack",
+              "value": 33,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Razortail",
+                  "itemId": "ae071192",
+                  "pieces": null,
+                  "value": 33
+                }
+              ]
+            },
+            {
+              "stat": "item_pierce_damage_immunity",
+              "layer": 0,
+              "text": "Monster Physical Immunity is Sundered",
+              "value": 300,
+              "numbered": false,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Renewed Bone Break",
+                  "itemId": "1a402153",
+                  "pieces": null,
+                  "value": 300
+                }
+              ]
+            },
+            {
+              "stat": "item_skillonhit",
+              "layer": 3338,
+              "text": "2% Chance to cast level 10 Enchant on striking",
+              "value": 2,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Lava Gout",
+                  "itemId": "eec19569",
+                  "pieces": null,
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "stat": "item_skillonhit",
+              "layer": 12618,
+              "text": "5% Chance to cast level 10 Firestorm on striking",
+              "value": 5,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Hellfire Torch",
+                  "itemId": "d72fe22d",
+                  "pieces": null,
+                  "value": 5
+                }
+              ]
+            },
+            {
+              "stat": "item_skillongethit",
+              "layer": 3855,
+              "text": "20% Chance to cast level 15 Chilling Armor when struck",
+              "value": 20,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Fortitude",
+                  "itemId": "201c1f90",
+                  "pieces": null,
+                  "value": 20
+                }
+              ]
+            },
+            {
+              "stat": "item_skillongethit",
+              "layer": 17103,
+              "text": "1% Chance to cast level 15 Fade when struck",
+              "value": 1,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Harlequin Crest",
+                  "itemId": "8ad894b5",
+                  "pieces": null,
+                  "value": 1
+                }
+              ]
+            },
+            {
+              "stat": "passive_dmg_pierce",
+              "layer": 0,
+              "text": "-18% to Enemy Physical Damage Resistance",
+              "value": 18,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Harlequin Crest",
+                  "itemId": "8ad894b5",
+                  "pieces": null,
+                  "value": 9
+                },
+                {
+                  "kind": "item",
+                  "name": "Renewed Bone Break",
+                  "itemId": "1a402153",
+                  "pieces": null,
+                  "value": 9
+                }
+              ]
+            }
+          ],
+          [
+            {
+              "stat": "normal_damage_reduction",
+              "layer": 0,
+              "text": "Damage Reduced by 13",
+              "value": 13,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Fortitude",
+                  "itemId": "201c1f90",
+                  "pieces": null,
+                  "value": 7
+                },
+                {
+                  "kind": "item",
+                  "name": "Renewed Bone Break",
+                  "itemId": "1a402153",
+                  "pieces": null,
+                  "value": 6
+                }
+              ]
+            },
+            {
+              "stat": "manadrainmindam",
+              "layer": 0,
+              "text": "10% Mana stolen per hit",
+              "value": 10,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Death Turn",
+                  "itemId": "17c661fd",
+                  "pieces": null,
+                  "value": 6
+                },
+                {
+                  "kind": "item",
+                  "name": "Doom Circle",
+                  "itemId": "584dcc74",
+                  "pieces": null,
+                  "value": 4
+                }
+              ]
+            },
+            {
+              "stat": "hpregen",
+              "layer": 0,
+              "text": "Replenish Life +7",
+              "value": 7,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Fortitude",
+                  "itemId": "201c1f90",
+                  "pieces": null,
+                  "value": 7
+                }
+              ]
+            },
+            {
+              "stat": "item_attackertakesdamage",
+              "layer": 0,
+              "text": "Attacker Takes Damage of 95",
+              "value": 95,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Razortail",
+                  "itemId": "ae071192",
+                  "pieces": null,
+                  "value": 90
+                },
+                {
+                  "kind": "item",
+                  "name": "War Traveler",
+                  "itemId": "934f13ad",
+                  "pieces": null,
+                  "value": 5
+                }
+              ]
+            },
+            {
+              "stat": "item_goldbonus",
+              "layer": 0,
+              "text": "48% Extra Gold from Monsters",
+              "value": 48,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Harlequin Crest",
+                  "itemId": "8ad894b5",
+                  "pieces": null,
+                  "value": 25
+                },
+                {
+                  "kind": "item",
+                  "name": "Sharp Grand Charm of Greed",
+                  "itemId": "6399746f",
+                  "pieces": null,
+                  "value": 23
+                }
+              ]
+            },
+            {
+              "stat": "item_magicbonus",
+              "layer": 0,
+              "text": "164% Better Chance of Getting Magic Items",
+              "value": 164,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Harlequin Crest",
+                  "itemId": "8ad894b5",
+                  "pieces": null,
+                  "value": 85
+                },
+                {
+                  "kind": "item",
+                  "name": "Death Turn",
+                  "itemId": "17c661fd",
+                  "pieces": null,
+                  "value": 6
+                },
+                {
+                  "kind": "item",
+                  "name": "War Traveler",
+                  "itemId": "934f13ad",
+                  "pieces": null,
+                  "value": 48
+                },
+                {
+                  "kind": "item",
+                  "name": "Renewed Bone Break",
+                  "itemId": "1a402153",
+                  "pieces": null,
+                  "value": 25
+                }
+              ]
+            },
+            {
+              "stat": "item_addexperience",
+              "layer": 0,
+              "text": "+3% to Experience Gained",
+              "value": 3,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Harlequin Crest",
+                  "itemId": "8ad894b5",
+                  "pieces": null,
+                  "value": 3
+                }
+              ]
+            },
+            {
+              "stat": "item_lightradius",
+              "layer": 0,
+              "text": "+9 to Light Radius",
+              "value": 9,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Fortitude",
+                  "itemId": "201c1f90",
+                  "pieces": null,
+                  "value": 1
+                },
+                {
+                  "kind": "item",
+                  "name": "Hellfire Torch",
+                  "itemId": "d72fe22d",
+                  "pieces": null,
+                  "value": 8
+                }
+              ]
+            },
+            {
+              "stat": "item_fasterattackrate",
+              "layer": 0,
+              "text": "+70% Increased Attack Speed",
+              "value": 70,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Highlord's Wrath",
+                  "itemId": "019aaf81",
+                  "pieces": null,
+                  "value": 20
+                },
+                {
+                  "kind": "item",
+                  "name": "Lava Gout",
+                  "itemId": "eec19569",
+                  "pieces": null,
+                  "value": 20
+                },
+                {
+                  "kind": "item",
+                  "name": "Mania",
+                  "itemId": "6926f596",
+                  "pieces": null,
+                  "value": 30
+                }
+              ]
+            },
+            {
+              "stat": "item_fastermovevelocity",
+              "layer": 0,
+              "text": "+51% Faster Run/Walk",
+              "value": 51,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "War Traveler",
+                  "itemId": "934f13ad",
+                  "pieces": null,
+                  "value": 25
+                },
+                {
+                  "kind": "item",
+                  "name": "Garnet Small Charm of Inertia",
+                  "itemId": "00497cf6",
+                  "pieces": null,
+                  "value": 3
+                },
+                {
+                  "kind": "item",
+                  "name": "Jade Small Charm of Inertia",
+                  "itemId": "a3ce44c9",
+                  "pieces": null,
+                  "value": 3
+                },
+                {
+                  "kind": "item",
+                  "name": "Emerald Small Charm of Inertia",
+                  "itemId": "d5f0216d",
+                  "pieces": null,
+                  "value": 3
+                },
+                {
+                  "kind": "item",
+                  "name": "Amber Small Charm of Inertia",
+                  "itemId": "d327bad9",
+                  "pieces": null,
+                  "value": 3
+                },
+                {
+                  "kind": "item",
+                  "name": "Lapis Small Charm of Inertia",
+                  "itemId": "286ef482",
+                  "pieces": null,
+                  "value": 3
+                },
+                {
+                  "kind": "item",
+                  "name": "Fine Small Charm of Inertia",
+                  "itemId": "addd29bd",
+                  "pieces": null,
+                  "value": 3
+                },
+                {
+                  "kind": "item",
+                  "name": "Lapis Small Charm of Inertia",
+                  "itemId": "fcd756ea",
+                  "pieces": null,
+                  "value": 3
+                },
+                {
+                  "kind": "item",
+                  "name": "Renewed Bone Break",
+                  "itemId": "1a402153",
+                  "pieces": null,
+                  "value": 5
+                }
+              ]
+            },
+            {
+              "stat": "item_fastercastrate",
+              "layer": 0,
+              "text": "+25% Faster Cast Rate",
+              "value": 25,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Fortitude",
+                  "itemId": "201c1f90",
+                  "pieces": null,
+                  "value": 25
+                }
+              ]
+            },
+            {
+              "stat": "item_damagetomana",
+              "layer": 0,
+              "text": "+12% Damage Taken Goes To Mana",
+              "value": 12,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Fortitude",
+                  "itemId": "201c1f90",
+                  "pieces": null,
+                  "value": 12
+                }
+              ]
+            },
+            {
+              "stat": "item_halffreezeduration",
+              "layer": 0,
+              "text": "Half Freeze Duration",
+              "value": 1,
+              "numbered": false,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Lava Gout",
+                  "itemId": "eec19569",
+                  "pieces": null,
+                  "value": 1
+                }
+              ]
+            },
+            {
+              "stat": "item_undeaddamage_percent",
+              "layer": 0,
+              "text": "+75% Damage to Undead",
+              "value": 75,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Mania",
+                  "itemId": "6926f596",
+                  "pieces": null,
+                  "value": 75
+                }
+              ]
+            },
+            {
+              "stat": "item_attackertakeslightdamage",
+              "layer": 0,
+              "text": "Attacker Takes Lightning Damage of 15",
+              "value": 15,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Highlord's Wrath",
+                  "itemId": "019aaf81",
+                  "pieces": null,
+                  "value": 15
+                }
+              ]
+            },
+            {
+              "stat": "item_deadlystrike",
+              "layer": 0,
+              "text": "+33% Deadly Strike",
+              "value": 33,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Highlord's Wrath",
+                  "itemId": "019aaf81",
+                  "pieces": null,
+                  "value": 33
+                }
+              ]
+            },
+            {
+              "stat": "item_aura",
+              "layer": 122,
+              "text": "Level 1 Fanaticism Aura When Equipped",
+              "value": 1,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Mania",
+                  "itemId": "6926f596",
+                  "pieces": null,
+                  "value": 1
+                }
+              ]
+            },
+            {
+              "stat": "item_staminadrainpct",
+              "layer": 0,
+              "text": "40% Slower Stamina Drain",
+              "value": 40,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "War Traveler",
+                  "itemId": "934f13ad",
+                  "pieces": null,
+                  "value": 40
+                }
+              ]
+            },
+            {
+              "stat": "item_pierce",
+              "layer": 0,
+              "text": "+33% Piercing Attack",
+              "value": 33,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Razortail",
+                  "itemId": "ae071192",
+                  "pieces": null,
+                  "value": 33
+                }
+              ]
+            },
+            {
+              "stat": "item_pierce_damage_immunity",
+              "layer": 0,
+              "text": "Monster Physical Immunity is Sundered",
+              "value": 300,
+              "numbered": false,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Renewed Bone Break",
+                  "itemId": "1a402153",
+                  "pieces": null,
+                  "value": 300
+                }
+              ]
+            },
+            {
+              "stat": "item_skillonhit",
+              "layer": 3338,
+              "text": "2% Chance to cast level 10 Enchant on striking",
+              "value": 2,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Lava Gout",
+                  "itemId": "eec19569",
+                  "pieces": null,
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "stat": "item_skillonhit",
+              "layer": 12618,
+              "text": "5% Chance to cast level 10 Firestorm on striking",
+              "value": 5,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Hellfire Torch",
+                  "itemId": "d72fe22d",
+                  "pieces": null,
+                  "value": 5
+                }
+              ]
+            },
+            {
+              "stat": "item_skillonhit",
+              "layer": 16513,
+              "text": "5% Chance to cast level 1 Burst of Speed on striking",
+              "value": 5,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Mania",
+                  "itemId": "6926f596",
+                  "pieces": null,
+                  "value": 5
+                }
+              ]
+            },
+            {
+              "stat": "item_skillongethit",
+              "layer": 3855,
+              "text": "20% Chance to cast level 15 Chilling Armor when struck",
+              "value": 20,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Fortitude",
+                  "itemId": "201c1f90",
+                  "pieces": null,
+                  "value": 20
+                }
+              ]
+            },
+            {
+              "stat": "item_skillongethit",
+              "layer": 17103,
+              "text": "1% Chance to cast level 15 Fade when struck",
+              "value": 1,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Harlequin Crest",
+                  "itemId": "8ad894b5",
+                  "pieces": null,
+                  "value": 1
+                }
+              ]
+            },
+            {
+              "stat": "passive_dmg_pierce",
+              "layer": 0,
+              "text": "-18% to Enemy Physical Damage Resistance",
+              "value": 18,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Harlequin Crest",
+                  "itemId": "8ad894b5",
+                  "pieces": null,
+                  "value": 9
+                },
+                {
+                  "kind": "item",
+                  "name": "Renewed Bone Break",
+                  "itemId": "1a402153",
+                  "pieces": null,
+                  "value": 9
+                }
+              ]
+            }
+          ]
+        ],
         "unusableItems": [
           [],
           []
@@ -6053,6 +7219,207 @@
           ],
           "magicDamageReduced": []
         },
+        "advanced": [
+          {
+            "stat": "normal_damage_reduction",
+            "layer": 0,
+            "text": "Damage Reduced by 7",
+            "value": 7,
+            "numbered": true,
+            "sources": [
+              {
+                "kind": "item",
+                "name": "Bulwark",
+                "itemId": "96dc7a83",
+                "pieces": null,
+                "value": 7
+              }
+            ]
+          },
+          {
+            "stat": "damageresist",
+            "layer": 0,
+            "text": "Physical Damage Received Reduced by 13%",
+            "value": 13,
+            "numbered": true,
+            "sources": [
+              {
+                "kind": "item",
+                "name": "Bulwark",
+                "itemId": "96dc7a83",
+                "pieces": null,
+                "value": 13
+              }
+            ]
+          },
+          {
+            "stat": "lifedrainmindam",
+            "layer": 0,
+            "text": "6% Life stolen per hit",
+            "value": 6,
+            "numbered": true,
+            "sources": [
+              {
+                "kind": "item",
+                "name": "Bulwark",
+                "itemId": "96dc7a83",
+                "pieces": null,
+                "value": 6
+              }
+            ]
+          },
+          {
+            "stat": "hpregen",
+            "layer": 0,
+            "text": "Replenish Life +38",
+            "value": 38,
+            "numbered": true,
+            "sources": [
+              {
+                "kind": "item",
+                "name": "Bulwark",
+                "itemId": "96dc7a83",
+                "pieces": null,
+                "value": 30
+              },
+              {
+                "kind": "item",
+                "name": "Pride",
+                "itemId": "2a69cdb4",
+                "pieces": null,
+                "value": 8
+              }
+            ]
+          },
+          {
+            "stat": "item_goldbonus",
+            "layer": 0,
+            "text": "168% Extra Gold from Monsters",
+            "value": 168,
+            "numbered": true,
+            "sources": [
+              {
+                "kind": "item",
+                "name": "Pride",
+                "itemId": "2a69cdb4",
+                "pieces": null,
+                "value": 168
+              }
+            ]
+          },
+          {
+            "stat": "item_fastergethitrate",
+            "layer": 0,
+            "text": "+20% Faster Hit Recovery",
+            "value": 20,
+            "numbered": true,
+            "sources": [
+              {
+                "kind": "item",
+                "name": "Bulwark",
+                "itemId": "96dc7a83",
+                "pieces": null,
+                "value": 20
+              }
+            ]
+          },
+          {
+            "stat": "item_stupidity",
+            "layer": 0,
+            "text": "Hit Blinds Target",
+            "value": 1,
+            "numbered": false,
+            "sources": [
+              {
+                "kind": "item",
+                "name": "Pride",
+                "itemId": "2a69cdb4",
+                "pieces": null,
+                "value": 1
+              }
+            ]
+          },
+          {
+            "stat": "item_demondamage_percent",
+            "layer": 0,
+            "text": "+90% Damage to Demons",
+            "value": 90,
+            "numbered": true,
+            "sources": [
+              {
+                "kind": "item",
+                "name": "Pride",
+                "itemId": "2a69cdb4",
+                "pieces": null,
+                "value": 90
+              }
+            ]
+          },
+          {
+            "stat": "item_freeze",
+            "layer": 0,
+            "text": "Freezes target +3",
+            "value": 3,
+            "numbered": true,
+            "sources": [
+              {
+                "kind": "item",
+                "name": "Pride",
+                "itemId": "2a69cdb4",
+                "pieces": null,
+                "value": 3
+              }
+            ]
+          },
+          {
+            "stat": "item_deadlystrike",
+            "layer": 0,
+            "text": "+20% Deadly Strike",
+            "value": 20,
+            "numbered": true,
+            "sources": [
+              {
+                "kind": "item",
+                "name": "Pride",
+                "itemId": "2a69cdb4",
+                "pieces": null,
+                "value": 20
+              }
+            ]
+          },
+          {
+            "stat": "item_aura",
+            "layer": 113,
+            "text": "Level 20 Concentration Aura When Equipped",
+            "value": 20,
+            "numbered": true,
+            "sources": [
+              {
+                "kind": "item",
+                "name": "Pride",
+                "itemId": "2a69cdb4",
+                "pieces": null,
+                "value": 20
+              }
+            ]
+          },
+          {
+            "stat": "item_skillongethit",
+            "layer": 3281,
+            "text": "25% Chance to cast level 17 Fire Wall when struck",
+            "value": 25,
+            "numbered": true,
+            "sources": [
+              {
+                "kind": "item",
+                "name": "Pride",
+                "itemId": "2a69cdb4",
+                "pieces": null,
+                "value": 25
+              }
+            ]
+          }
+        ],
         "defense": {
           "base": 1487,
           "withItems": 1779,

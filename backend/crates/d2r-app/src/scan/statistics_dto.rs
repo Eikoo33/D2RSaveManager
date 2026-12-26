@@ -2,6 +2,9 @@
 //! and the values with the active items (`d2r_core::statistics`), and the detail of these
 //! values by source.
 
+use d2r_core::codec_tables::CodecTables;
+use d2r_core::game_mode::GameKind;
+use d2r_core::statistics::advanced::AdvancedLine;
 use d2r_core::statistics::damage::{Damage, DamageKind as CoreDamageKind, DamagePart};
 use d2r_core::statistics::defense::MercenaryDefense as CoreDefense;
 use d2r_core::statistics::{
@@ -400,6 +403,75 @@ impl DamageLine {
     }
 }
 
+/// A line of the advanced statistics of a wearer, as the Advanced Stats screen of the game
+/// shows it.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AdvancedStatLine {
+    /// The name of the statistic (`Stat` of `itemstatcost.txt`).
+    pub stat: &'static str,
+    /// The parameter of the statistic (the skill of an aura...), 0 without one: `stat` and
+    /// `layer` identify the line.
+    pub layer: i32,
+    /// The text of the game, in the item language.
+    pub text: String,
+    /// The value of the line, in the unit of its text.
+    pub value: i64,
+    /// Whether the text shows a number; when false, `value` is not shown.
+    pub numbered: bool,
+    /// The parts of the value, adding up to it.
+    pub sources: Vec<SourceLine>,
+}
+
+/// The description function (`descfunc` of `itemstatcost.txt`) that shows a value in 128ths as a
+/// percentage, that of the monsters that flee (`item_howl`).
+const PERCENT_OF_128THS: i32 = 5;
+
+impl AdvancedStatLine {
+    /// The line of the API, its sources named by `names`, with the tables of the kind of game
+    /// `kind`.
+    pub fn new(kind: GameKind, line: AdvancedLine, names: &SourceNames<'_>) -> Self {
+        let in_128ths = CodecTables::game(kind)
+            .stat(line.stat_id)
+            .is_some_and(|stat| stat.desc_func == PERCENT_OF_128THS);
+        let (value, detail) = if in_128ths {
+            in_percent(line.value, line.detail)
+        } else {
+            (line.value, line.detail)
+        };
+        AdvancedStatLine {
+            stat: line.stat,
+            layer: line.layer,
+            text: line.text,
+            value,
+            numbered: line.numbered,
+            sources: names.lines(detail),
+        }
+    }
+}
+
+/// The value and the parts of a line in 128ths, `value` and `detail`, in percent as the text of
+/// the game shows it: each number rounded toward 0, then the difference as a rounding part, the
+/// parts at 0 left out.
+fn in_percent(value: i64, detail: Detail) -> (i64, Detail) {
+    let percent = |value: i64| value * 100 / 128;
+    let value = percent(value);
+    let mut parts: Detail = detail
+        .into_iter()
+        .map(|part| Contribution {
+            value: percent(part.value),
+            ..part
+        })
+        .collect();
+    let sum: i64 = parts.iter().map(|part| part.value).sum();
+    parts.push(Contribution {
+        source: Source::Rounding,
+        value: value - sum,
+    });
+    parts.retain(|part| part.value != 0);
+    (value, parts)
+}
+
 /// The statistics of a character.
 #[derive(Clone, Debug, Default, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -414,6 +486,8 @@ pub struct CharacterStats {
     pub equipped: [StatValues; 2],
     /// Parts of the values with the active items, parallel to `equipped`.
     pub equipped_sources: [StatBreakdown; 2],
+    /// Advanced statistics with the active items, parallel to `equipped`.
+    pub advanced: [Vec<AdvancedStatLine>; 2],
     /// Ids (`ItemRecord.id`) of the active items that do not count, their requirements not
     /// met, parallel to `equipped`.
     pub unusable_items: [Vec<String>; 2],
@@ -421,11 +495,12 @@ pub struct CharacterStats {
 
 impl CharacterStats {
     /// The statistics of the API, `equipped_sources` being the parts of the values with the
-    /// items of each weapon set and `unusable_items` the ids of the active items that do not
-    /// count with each weapon set.
+    /// items of each weapon set, `advanced` the advanced statistics with each weapon set and
+    /// `unusable_items` the ids of the active items that do not count with each weapon set.
     pub fn new(
         statistics: CharacterStatistics,
         equipped_sources: [StatBreakdown; 2],
+        advanced: [Vec<AdvancedStatLine>; 2],
         unusable_items: [Vec<String>; 2],
     ) -> Self {
         CharacterStats {
@@ -434,6 +509,7 @@ impl CharacterStats {
             base: statistics.base.into(),
             equipped: statistics.equipped.map(StatValues::from),
             equipped_sources,
+            advanced,
             unusable_items,
         }
     }
@@ -451,6 +527,8 @@ pub struct MercenaryStats {
     pub equipped: StatValues,
     /// Parts of the values with the items it wears.
     pub equipped_sources: StatBreakdown,
+    /// Advanced statistics with the items it wears.
+    pub advanced: Vec<AdvancedStatLine>,
     /// Its defense.
     pub defense: MercenaryDefense,
     /// Its damages with the items it wears, the kinds that are not 0: physical, fire, cold,
@@ -463,11 +541,12 @@ pub struct MercenaryStats {
 
 impl MercenaryStats {
     /// The statistics of the API, `equipped_sources` being the parts of the values with the
-    /// items, `defense` its defense, `damage` its damages and `unusable_items` the ids of the
-    /// items it wears that do not count.
+    /// items, `advanced` its advanced statistics, `defense` its defense, `damage` its damages
+    /// and `unusable_items` the ids of the items it wears that do not count.
     pub fn new(
         statistics: MercenaryStatistics,
         equipped_sources: StatBreakdown,
+        advanced: Vec<AdvancedStatLine>,
         defense: MercenaryDefense,
         damage: Vec<DamageLine>,
         unusable_items: Vec<String>,
@@ -477,6 +556,7 @@ impl MercenaryStats {
             base: statistics.base.into(),
             equipped: statistics.equipped.into(),
             equipped_sources,
+            advanced,
             defense,
             damage,
             unusable_items,
@@ -512,6 +592,8 @@ impl MercenaryDefense {
 
 #[cfg(test)]
 mod tests {
+    use d2r_core::game_mode::GameKind;
+    use d2r_core::statistics::advanced::AdvancedLine;
     use d2r_core::statistics::damage::{Damage, DamageKind, DamagePart};
     use d2r_core::statistics::{
         Breakdown, CharacterStatistics, Contribution, Detail, Elements, MercenaryStatistics,
@@ -521,8 +603,8 @@ mod tests {
     use d2r_core::statistics::defense::MercenaryDefense as CoreDefense;
 
     use super::{
-        CharacterStats, DamageKind as LineKind, DamageLine, MercenaryDefense, MercenaryStats,
-        SourceKind, SourceLine, SourceNames, StatBreakdown,
+        AdvancedStatLine, CharacterStats, DamageKind as LineKind, DamageLine, MercenaryDefense,
+        MercenaryStats, SourceKind, SourceLine, SourceNames, StatBreakdown,
     };
 
     /// A single part of `value`, from the base.
@@ -716,6 +798,23 @@ mod tests {
         serde_json::to_string(&sources(strength)).expect("serializable")
     }
 
+    /// An advanced line of `value`.
+    fn advanced(value: i64) -> AdvancedStatLine {
+        AdvancedStatLine {
+            stat: "item_slow",
+            layer: 0,
+            text: format!("Slows Target by {value}%"),
+            value,
+            numbered: true,
+            sources: Vec::new(),
+        }
+    }
+
+    /// [`advanced`] in JSON.
+    fn advanced_json(value: i64) -> String {
+        serde_json::to_string(&advanced(value)).expect("serializable")
+    }
+
     #[test]
     fn character_statistics_are_written_with_the_names_of_the_api() {
         let statistics = CharacterStatistics {
@@ -728,16 +827,20 @@ mod tests {
             serde_json::to_string(&CharacterStats::new(
                 statistics,
                 [sources(1), sources(2)],
+                [vec![advanced(1)], vec![advanced(2), advanced(3)]],
                 [vec!["/Azula#3".to_owned()], Vec::new()]
             ))
             .expect("serializable"),
             format!(
-                r#"{{"unusedStatPoints":5,"unusedSkillPoints":2,"base":{},"equipped":[{},{}],"equippedSources":[{},{}],"unusableItems":[["/Azula#3"],[]]}}"#,
+                r#"{{"unusedStatPoints":5,"unusedSkillPoints":2,"base":{},"equipped":[{},{}],"equippedSources":[{},{}],"advanced":[[{}],[{},{}]],"unusableItems":[["/Azula#3"],[]]}}"#,
                 character_json(1),
                 character_json(101),
                 character_json(201),
                 sources_json(1),
-                sources_json(2)
+                sources_json(2),
+                advanced_json(1),
+                advanced_json(2),
+                advanced_json(3)
             )
         );
     }
@@ -822,6 +925,77 @@ mod tests {
     }
 
     #[test]
+    fn an_advanced_line_is_written_with_the_names_of_the_api_and_its_sources_named() {
+        let part = |source, value| Contribution { source, value };
+        let line = AdvancedLine {
+            stat_id: 80,
+            stat: "item_magicbonus",
+            layer: 0,
+            value: 25,
+            text: "25% Better Chance of Getting Magic Items".to_owned(),
+            numbered: true,
+            detail: vec![
+                part(Source::Item { index: 3 }, 12),
+                part(Source::OwnSetBonus { index: 3 }, 12),
+                part(Source::Rounding, 1),
+            ],
+        };
+        assert_eq!(
+            serde_json::to_string(&AdvancedStatLine::new(GameKind::Warlock, line, &NAMES))
+                .expect("serializable"),
+            concat!(
+                r#"{"stat":"item_magicbonus","layer":0,"#,
+                r#""text":"25% Better Chance of Getting Magic Items","value":25,"numbered":true,"#,
+                r#""sources":[{"kind":"item","name":"Item 3","itemId":"/Owner#3","pieces":null,"value":12},"#,
+                r#"{"kind":"ownSetBonus","name":"Item 3","itemId":"/Owner#3","pieces":null,"value":12},"#,
+                r#"{"kind":"rounding","name":null,"itemId":null,"pieces":null,"value":1}]}"#
+            )
+        );
+    }
+
+    /// The line of the monsters that flee (`item_howl`, in 128ths), its items giving `parts`:
+    /// its value, then the kind and the value of its sources.
+    fn howl(parts: &[i64]) -> (i64, Vec<(SourceKind, i64)>) {
+        let line = AdvancedLine {
+            stat_id: 112,
+            stat: "item_howl",
+            layer: 0,
+            value: parts.iter().sum(),
+            text: String::new(),
+            numbered: true,
+            detail: parts
+                .iter()
+                .enumerate()
+                .map(|(index, &value)| Contribution {
+                    source: Source::Item { index },
+                    value,
+                })
+                .collect(),
+        };
+        let line = AdvancedStatLine::new(GameKind::Warlock, line, &NAMES);
+        let sources = line.sources.iter().map(|part| (part.kind, part.value));
+        (line.value, sources.collect())
+    }
+
+    #[test]
+    fn a_line_in_128ths_is_in_percent_like_its_text_with_a_part_for_the_rounding() {
+        // 20 / 128 is 15 %, 10 / 128 is 7 %
+        assert_eq!(
+            howl(&[10, 10]),
+            (
+                15,
+                vec![
+                    (SourceKind::Item, 7),
+                    (SourceKind::Item, 7),
+                    (SourceKind::Rounding, 1)
+                ]
+            )
+        );
+        // 1 / 128 is 0 %: neither its part nor a rounding at 0
+        assert_eq!(howl(&[64, 1]), (50, vec![(SourceKind::Item, 50)]));
+    }
+
+    #[test]
     fn mercenary_statistics_are_written_with_their_level_and_null_attributes() {
         let values = |strength| CoreValues {
             vitality: None,
@@ -861,6 +1035,7 @@ mod tests {
             serde_json::to_string(&MercenaryStats::new(
                 statistics,
                 sources(3),
+                vec![advanced(4)],
                 MercenaryDefense::new(defense, &NAMES),
                 vec![DamageLine {
                     kind: LineKind::Physical,
@@ -873,10 +1048,11 @@ mod tests {
             ))
             .expect("serializable"),
             format!(
-                r#"{{"level":94,"base":{},"equipped":{},"equippedSources":{},"defense":{{"base":1559,"withItems":1659,"sources":[{{"kind":"base","name":null,"itemId":null,"pieces":null,"value":1559}},{{"kind":"item","name":"Item 2","itemId":"/Owner#2","pieces":null,"value":100}}]}},"damage":[{{"kind":"physical","min":67,"max":74,"seconds":null,"sources":[]}}],"unusableItems":["/Azula#40"]}}"#,
+                r#"{{"level":94,"base":{},"equipped":{},"equippedSources":{},"advanced":[{}],"defense":{{"base":1559,"withItems":1659,"sources":[{{"kind":"base","name":null,"itemId":null,"pieces":null,"value":1559}},{{"kind":"item","name":"Item 2","itemId":"/Owner#2","pieces":null,"value":100}}]}},"damage":[{{"kind":"physical","min":67,"max":74,"seconds":null,"sources":[]}}],"unusableItems":["/Azula#40"]}}"#,
                 json(206),
                 json(211),
-                sources_json(3)
+                sources_json(3),
+                advanced_json(4)
             )
         );
     }

@@ -13,6 +13,9 @@ use d2r_core::placement::occupancy::has_cube;
 use d2r_core::save_files::base_name;
 use d2r_core::scan_labels::{Location, character_location, game_version_label};
 use d2r_core::skills_and_classes::class_name;
+use d2r_core::statistics::advanced::{
+    AdvancedLine, character_advanced_lines, mercenary_advanced_lines,
+};
 use d2r_core::statistics::damage::mercenary_damage;
 use d2r_core::statistics::defense::mercenary_defense;
 use d2r_core::statistics::skills::{character_skills, mercenary_item_auras};
@@ -32,7 +35,8 @@ use crate::scan::saves_dto::{
 };
 use crate::scan::skills_dto::{SkillNames, SkillTrees};
 use crate::scan::statistics_dto::{
-    CharacterStats, DamageLine, MercenaryDefense, MercenaryStats, SourceNames, StatBreakdown,
+    AdvancedStatLine, CharacterStats, DamageLine, MercenaryDefense, MercenaryStats, SourceNames,
+    StatBreakdown,
 };
 use crate::scan::{
     Languages, Owner, ScanView, describer_of, is_hidden, is_ignored, item_hash, occupied_cells,
@@ -305,6 +309,13 @@ fn wearers(
         character_breakdown(kind, character)
             .map(|breakdown| StatBreakdown::new(breakdown, &character_names)),
         [WeaponSet::First, WeaponSet::Second].map(|weapon_set| {
+            advanced_stat_lines(
+                kind,
+                character_advanced_lines(kind, character, weapon_set, languages.items),
+                &character_names,
+            )
+        }),
+        [WeaponSet::First, WeaponSet::Second].map(|weapon_set| {
             ids(
                 character_unusable(kind, character, weapon_set),
                 character_records,
@@ -322,7 +333,8 @@ fn wearers(
     let mercenary_stats = mercenary_statistics(kind, character)
         .zip(mercenary_breakdown(kind, character))
         .zip(mercenary_damage(kind, character))
-        .map(|((statistics, breakdown), damage)| {
+        .zip(mercenary_advanced_lines(kind, character, languages.items))
+        .map(|(((statistics, breakdown), damage), advanced)| {
             let defense = mercenary_defense(
                 kind,
                 character,
@@ -333,6 +345,7 @@ fn wearers(
             MercenaryStats::new(
                 statistics,
                 StatBreakdown::new(breakdown, &mercenary_names),
+                advanced_stat_lines(kind, advanced, &mercenary_names),
                 MercenaryDefense::new(defense, &mercenary_names),
                 damage
                     .into_iter()
@@ -364,6 +377,19 @@ fn wearers(
             )
         });
     (stats, mercenary_stats, mercenary)
+}
+
+/// The advanced statistics `lines` of a wearer, their sources named by `names`, with the tables
+/// of the kind of game `kind`.
+fn advanced_stat_lines(
+    kind: GameKind,
+    lines: Vec<AdvancedLine>,
+    names: &SourceNames<'_>,
+) -> Vec<AdvancedStatLine> {
+    lines
+        .into_iter()
+        .map(|line| AdvancedStatLine::new(kind, line, names))
+        .collect()
 }
 
 /// The skill trees of `character`, its sources named by `records`, the records of its items
@@ -446,8 +472,8 @@ mod tests {
     };
     use crate::scan::skills_dto::{SkillBonus, SkillBonusKind, SkillTrees};
     use crate::scan::statistics_dto::{
-        CharacterStats, DamageKind, DamageSourceLine, MercenaryDefense, MercenaryStats, SourceKind,
-        SourceLine,
+        AdvancedStatLine, CharacterStats, DamageKind, DamageSourceLine, MercenaryDefense,
+        MercenaryStats, SourceKind, SourceLine,
     };
     use crate::scan::{Languages, MiscItems, ScanView};
     use crate::testing::save_store::{FakeStore, saves};
@@ -970,6 +996,7 @@ mod tests {
             CharacterStats::new(
                 character_statistics(GameKind::Warlock, &character),
                 detail.stats.equipped_sources.clone(),
+                detail.stats.advanced.clone(),
                 detail.stats.unusable_items.clone()
             )
         );
@@ -981,6 +1008,7 @@ mod tests {
                 .map(|statistics| MercenaryStats::new(
                     statistics,
                     mercenary.equipped_sources.clone(),
+                    mercenary.advanced.clone(),
                     mercenary.defense.clone(),
                     mercenary.damage.clone(),
                     mercenary.unusable_items.clone()
@@ -1600,6 +1628,126 @@ mod tests {
                 item("Breast Plate", "/Azula#2", 7)
             ]
         );
+    }
+
+    /// `*ID` of the magic find and of the knockback in `itemstatcost.txt`.
+    const MAGIC_FIND: i32 = 80;
+    const KNOCKBACK: i32 = 81;
+
+    /// The worn item `code` in the slot `body_location`, giving `stats` (identifier, value).
+    fn giving(code: &str, body_location: u8, stats: &[(i32, i32)]) -> Item {
+        Item {
+            stats: stats
+                .iter()
+                .map(|&(id, value)| ItemStat {
+                    id,
+                    layer: 0,
+                    value,
+                })
+                .collect(),
+            ..item(code, Mode::Equipped, body_location, 0, 0, None)
+        }
+    }
+
+    /// The line of the magic find, its text `text` and its items `sources`: their name, their
+    /// identifier and their part.
+    fn magic_find(text: &str, sources: &[(&str, &str, i64)]) -> AdvancedStatLine {
+        AdvancedStatLine {
+            stat: "item_magicbonus",
+            layer: 0,
+            text: text.to_owned(),
+            value: sources.iter().map(|&(_, _, value)| value).sum(),
+            numbered: true,
+            sources: item_lines(sources),
+        }
+    }
+
+    /// The lines of the items `sources`: their name, their identifier and their part.
+    fn item_lines(sources: &[(&str, &str, i64)]) -> Vec<SourceLine> {
+        sources
+            .iter()
+            .map(|&(name, id, value)| SourceLine {
+                kind: SourceKind::Item,
+                name: Some(name.to_owned()),
+                item_id: Some(id.to_owned()),
+                pieces: None,
+                value,
+            })
+            .collect()
+    }
+
+    /// The interface in English, the items in French.
+    const FRENCH_ITEMS: Languages = Languages {
+        ui: Language::En,
+        items: Language::Fr,
+    };
+
+    #[test]
+    fn the_advanced_statistics_of_each_weapon_set_are_in_the_item_language() {
+        // the parts go by slot: a ring, a dagger in the weapon set I, a club in the weapon set II
+        let character = Character {
+            level: 50,
+            strength: 100,
+            dexterity: 100,
+            items: vec![
+                giving("rin", 6, &[(MAGIC_FIND, 10)]),
+                giving("dgr", 4, &[(MAGIC_FIND, 5)]),
+                giving("clb", 11, &[(KNOCKBACK, 1)]),
+            ],
+            ..Character::default()
+        };
+        let ring = ("Anneau", "/Azula#0", 10);
+        assert_eq!(
+            azula(character, FRENCH_ITEMS).stats.advanced,
+            [
+                vec![magic_find(
+                    "15% de chances suppl. d’obtenir des objets magiques",
+                    &[("Dague", "/Azula#1", 5), ring]
+                )],
+                vec![
+                    magic_find(
+                        "10% de chances suppl. d’obtenir des objets magiques",
+                        &[ring]
+                    ),
+                    // a text without number keeps its value and its parts
+                    AdvancedStatLine {
+                        stat: "item_knockback",
+                        layer: 0,
+                        text: "Renversement".to_owned(),
+                        value: 1,
+                        numbered: false,
+                        sources: item_lines(&[("Massue", "/Azula#2", 1)]),
+                    },
+                ],
+            ]
+        );
+    }
+
+    #[test]
+    fn the_advanced_statistics_of_the_mercenary_are_those_of_its_own_items() {
+        // a desert mercenary of act 2 in Hell, of level 94, with a cap or without item
+        let mercenary = |merc_items| {
+            let character = Character {
+                items: vec![giving("amu", 2, &[(MAGIC_FIND, 50)])],
+                merc_items,
+                has_mercenary: true,
+                mercenary_type: Some(34),
+                mercenary_experience: Some(110_609_912),
+                ..Character::default()
+            };
+            azula(character, FRENCH_ITEMS)
+                .mercenary_stats
+                .expect("a known mercenary")
+                .advanced
+        };
+        assert_eq!(
+            mercenary(vec![giving("cap", 1, &[(MAGIC_FIND, 7)])]),
+            [magic_find(
+                "7% de chances suppl. d’obtenir des objets magiques",
+                &[("Coiffe", "/Azula#1", 7)]
+            )]
+        );
+        assert_eq!(mercenary(Vec::new()), []);
     }
 
     #[test]

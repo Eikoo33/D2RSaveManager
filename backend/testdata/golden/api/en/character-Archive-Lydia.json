@@ -4074,6 +4074,460 @@
             "magicDamageReduced": []
           }
         ],
+        "advanced": [
+          [
+            {
+              "stat": "manadrainmindam",
+              "layer": 0,
+              "text": "6% Mana stolen per hit",
+              "value": 6,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Death Hold",
+                  "itemId": "Archive/Lydia#d4ff5090",
+                  "pieces": null,
+                  "value": 6
+                }
+              ]
+            },
+            {
+              "stat": "item_attackertakesdamage",
+              "layer": 0,
+              "text": "Attacker Takes Damage of 94",
+              "value": 94,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Razortail",
+                  "itemId": "Archive/Lydia#7bc0ee5e",
+                  "pieces": null,
+                  "value": 94
+                }
+              ]
+            },
+            {
+              "stat": "item_goldbonus",
+              "layer": 0,
+              "text": "92% Extra Gold from Monsters",
+              "value": 92,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Gheed's Fortune",
+                  "itemId": "Archive/Lydia#418b1273",
+                  "pieces": null,
+                  "value": 92
+                }
+              ]
+            },
+            {
+              "stat": "item_magicbonus",
+              "layer": 0,
+              "text": "36% Better Chance of Getting Magic Items",
+              "value": 36,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Gheed's Fortune",
+                  "itemId": "Archive/Lydia#418b1273",
+                  "pieces": null,
+                  "value": 36
+                }
+              ]
+            },
+            {
+              "stat": "item_reducedprices",
+              "layer": 0,
+              "text": "Reduces all Vendor Prices 11%",
+              "value": 11,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Gheed's Fortune",
+                  "itemId": "Archive/Lydia#418b1273",
+                  "pieces": null,
+                  "value": 11
+                }
+              ]
+            },
+            {
+              "stat": "item_fasterattackrate",
+              "layer": 0,
+              "text": "+20% Increased Attack Speed",
+              "value": 20,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Highlord's Wrath",
+                  "itemId": "Archive/Lydia#5004bf43",
+                  "pieces": null,
+                  "value": 20
+                }
+              ]
+            },
+            {
+              "stat": "item_fastermovevelocity",
+              "layer": 0,
+              "text": "+20% Faster Run/Walk",
+              "value": 20,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Raven Stalker",
+                  "itemId": "Archive/Lydia#853458b4",
+                  "pieces": null,
+                  "value": 20
+                }
+              ]
+            },
+            {
+              "stat": "item_attackertakeslightdamage",
+              "layer": 0,
+              "text": "Attacker Takes Lightning Damage of 15",
+              "value": 15,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Highlord's Wrath",
+                  "itemId": "Archive/Lydia#5004bf43",
+                  "pieces": null,
+                  "value": 15
+                }
+              ]
+            },
+            {
+              "stat": "item_deadlystrike",
+              "layer": 0,
+              "text": "+35% Deadly Strike",
+              "value": 35,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Highlord's Wrath",
+                  "itemId": "Archive/Lydia#5004bf43",
+                  "pieces": null,
+                  "value": 35
+                }
+              ]
+            },
+            {
+              "stat": "item_absorbcold_percent",
+              "layer": 0,
+              "text": "Cold Absorb +20%",
+              "value": 20,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Raven Frost",
+                  "itemId": "Archive/Lydia#3be56f6e",
+                  "pieces": null,
+                  "value": 20
+                }
+              ]
+            },
+            {
+              "stat": "item_cannotbefrozen",
+              "layer": 0,
+              "text": "Cannot Be Frozen",
+              "value": 1,
+              "numbered": false,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Raven Frost",
+                  "itemId": "Archive/Lydia#3be56f6e",
+                  "pieces": null,
+                  "value": 1
+                }
+              ]
+            },
+            {
+              "stat": "item_pierce",
+              "layer": 0,
+              "text": "+33% Piercing Attack",
+              "value": 33,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Razortail",
+                  "itemId": "Archive/Lydia#7bc0ee5e",
+                  "pieces": null,
+                  "value": 33
+                }
+              ]
+            },
+            {
+              "stat": "item_pierce_cold_immunity",
+              "layer": 0,
+              "text": "Monster Cold Immunity is Sundered",
+              "value": 300,
+              "numbered": false,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Cold Rupture",
+                  "itemId": "Archive/Lydia#caf0e5f6",
+                  "pieces": null,
+                  "value": 300
+                }
+              ]
+            },
+            {
+              "stat": "item_skillongethit",
+              "layer": 3075,
+              "text": "10% Chance to cast level 3 Nova when struck",
+              "value": 10,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Raven Stalker",
+                  "itemId": "Archive/Lydia#853458b4",
+                  "pieces": null,
+                  "value": 10
+                }
+              ]
+            }
+          ],
+          [
+            {
+              "stat": "manadrainmindam",
+              "layer": 0,
+              "text": "6% Mana stolen per hit",
+              "value": 6,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Death Hold",
+                  "itemId": "Archive/Lydia#d4ff5090",
+                  "pieces": null,
+                  "value": 6
+                }
+              ]
+            },
+            {
+              "stat": "item_attackertakesdamage",
+              "layer": 0,
+              "text": "Attacker Takes Damage of 94",
+              "value": 94,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Razortail",
+                  "itemId": "Archive/Lydia#7bc0ee5e",
+                  "pieces": null,
+                  "value": 94
+                }
+              ]
+            },
+            {
+              "stat": "item_goldbonus",
+              "layer": 0,
+              "text": "92% Extra Gold from Monsters",
+              "value": 92,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Gheed's Fortune",
+                  "itemId": "Archive/Lydia#418b1273",
+                  "pieces": null,
+                  "value": 92
+                }
+              ]
+            },
+            {
+              "stat": "item_magicbonus",
+              "layer": 0,
+              "text": "36% Better Chance of Getting Magic Items",
+              "value": 36,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Gheed's Fortune",
+                  "itemId": "Archive/Lydia#418b1273",
+                  "pieces": null,
+                  "value": 36
+                }
+              ]
+            },
+            {
+              "stat": "item_reducedprices",
+              "layer": 0,
+              "text": "Reduces all Vendor Prices 11%",
+              "value": 11,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Gheed's Fortune",
+                  "itemId": "Archive/Lydia#418b1273",
+                  "pieces": null,
+                  "value": 11
+                }
+              ]
+            },
+            {
+              "stat": "item_fasterattackrate",
+              "layer": 0,
+              "text": "+20% Increased Attack Speed",
+              "value": 20,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Highlord's Wrath",
+                  "itemId": "Archive/Lydia#5004bf43",
+                  "pieces": null,
+                  "value": 20
+                }
+              ]
+            },
+            {
+              "stat": "item_fastermovevelocity",
+              "layer": 0,
+              "text": "+20% Faster Run/Walk",
+              "value": 20,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Raven Stalker",
+                  "itemId": "Archive/Lydia#853458b4",
+                  "pieces": null,
+                  "value": 20
+                }
+              ]
+            },
+            {
+              "stat": "item_attackertakeslightdamage",
+              "layer": 0,
+              "text": "Attacker Takes Lightning Damage of 15",
+              "value": 15,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Highlord's Wrath",
+                  "itemId": "Archive/Lydia#5004bf43",
+                  "pieces": null,
+                  "value": 15
+                }
+              ]
+            },
+            {
+              "stat": "item_deadlystrike",
+              "layer": 0,
+              "text": "+35% Deadly Strike",
+              "value": 35,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Highlord's Wrath",
+                  "itemId": "Archive/Lydia#5004bf43",
+                  "pieces": null,
+                  "value": 35
+                }
+              ]
+            },
+            {
+              "stat": "item_absorbcold_percent",
+              "layer": 0,
+              "text": "Cold Absorb +20%",
+              "value": 20,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Raven Frost",
+                  "itemId": "Archive/Lydia#3be56f6e",
+                  "pieces": null,
+                  "value": 20
+                }
+              ]
+            },
+            {
+              "stat": "item_cannotbefrozen",
+              "layer": 0,
+              "text": "Cannot Be Frozen",
+              "value": 1,
+              "numbered": false,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Raven Frost",
+                  "itemId": "Archive/Lydia#3be56f6e",
+                  "pieces": null,
+                  "value": 1
+                }
+              ]
+            },
+            {
+              "stat": "item_pierce",
+              "layer": 0,
+              "text": "+33% Piercing Attack",
+              "value": 33,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Razortail",
+                  "itemId": "Archive/Lydia#7bc0ee5e",
+                  "pieces": null,
+                  "value": 33
+                }
+              ]
+            },
+            {
+              "stat": "item_pierce_cold_immunity",
+              "layer": 0,
+              "text": "Monster Cold Immunity is Sundered",
+              "value": 300,
+              "numbered": false,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Cold Rupture",
+                  "itemId": "Archive/Lydia#caf0e5f6",
+                  "pieces": null,
+                  "value": 300
+                }
+              ]
+            },
+            {
+              "stat": "item_skillongethit",
+              "layer": 3075,
+              "text": "10% Chance to cast level 3 Nova when struck",
+              "value": 10,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Raven Stalker",
+                  "itemId": "Archive/Lydia#853458b4",
+                  "pieces": null,
+                  "value": 10
+                }
+              ]
+            }
+          ]
+        ],
         "unusableItems": [
           [
             "Archive/Lydia#69edc693",
@@ -4455,6 +4909,7 @@
           "damageReducedPercent": [],
           "magicDamageReduced": []
         },
+        "advanced": [],
         "defense": {
           "base": 1600,
           "withItems": 1600,

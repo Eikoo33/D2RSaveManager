@@ -5640,6 +5640,1172 @@
             "magicDamageReduced": []
           }
         ],
+        "advanced": [
+          [
+            {
+              "stat": "manarecoverybonus",
+              "layer": 0,
+              "text": "Rend 16% de mana",
+              "value": 16,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Éternité",
+                  "itemId": "00000000",
+                  "pieces": null,
+                  "value": 16
+                }
+              ]
+            },
+            {
+              "stat": "normal_damage_reduction",
+              "layer": 0,
+              "text": "Dégâts réduits de 13",
+              "value": 13,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Fortitude",
+                  "itemId": "201c1f90",
+                  "pieces": null,
+                  "value": 7
+                },
+                {
+                  "kind": "item",
+                  "name": "Briseur d’os renouvelé",
+                  "itemId": "1a402153",
+                  "pieces": null,
+                  "value": 6
+                }
+              ]
+            },
+            {
+              "stat": "lifedrainmindam",
+              "layer": 0,
+              "text": "7% de vie volée à chaque coup",
+              "value": 7,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Éternité",
+                  "itemId": "00000000",
+                  "pieces": null,
+                  "value": 7
+                }
+              ]
+            },
+            {
+              "stat": "manadrainmindam",
+              "layer": 0,
+              "text": "10% de mana volé à chaque coup",
+              "value": 10,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Tour de la Mort",
+                  "itemId": "17c661fd",
+                  "pieces": null,
+                  "value": 6
+                },
+                {
+                  "kind": "item",
+                  "name": "Cercle inéluctable",
+                  "itemId": "584dcc74",
+                  "pieces": null,
+                  "value": 4
+                }
+              ]
+            },
+            {
+              "stat": "hpregen",
+              "layer": 0,
+              "text": "Rend +23 PV",
+              "value": 23,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Fortitude",
+                  "itemId": "201c1f90",
+                  "pieces": null,
+                  "value": 7
+                },
+                {
+                  "kind": "item",
+                  "name": "Éternité",
+                  "itemId": "00000000",
+                  "pieces": null,
+                  "value": 16
+                }
+              ]
+            },
+            {
+              "stat": "item_attackertakesdamage",
+              "layer": 0,
+              "text": "L’adversaire subit des dégâts de 95",
+              "value": 95,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Tranchant du rasoir",
+                  "itemId": "ae071192",
+                  "pieces": null,
+                  "value": 90
+                },
+                {
+                  "kind": "item",
+                  "name": "Foule-guerre",
+                  "itemId": "934f13ad",
+                  "pieces": null,
+                  "value": 5
+                }
+              ]
+            },
+            {
+              "stat": "item_goldbonus",
+              "layer": 0,
+              "text": "48% d’or suppl. sur les monstres",
+              "value": 48,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Cimier arlequin",
+                  "itemId": "8ad894b5",
+                  "pieces": null,
+                  "value": 25
+                },
+                {
+                  "kind": "item",
+                  "name": "Charme majeur aiguisé d’avidité",
+                  "itemId": "6399746f",
+                  "pieces": null,
+                  "value": 23
+                }
+              ]
+            },
+            {
+              "stat": "item_magicbonus",
+              "layer": 0,
+              "text": "194% de chances suppl. d’obtenir des objets magiques",
+              "value": 194,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Cimier arlequin",
+                  "itemId": "8ad894b5",
+                  "pieces": null,
+                  "value": 85
+                },
+                {
+                  "kind": "item",
+                  "name": "Éternité",
+                  "itemId": "00000000",
+                  "pieces": null,
+                  "value": 30
+                },
+                {
+                  "kind": "item",
+                  "name": "Tour de la Mort",
+                  "itemId": "17c661fd",
+                  "pieces": null,
+                  "value": 6
+                },
+                {
+                  "kind": "item",
+                  "name": "Foule-guerre",
+                  "itemId": "934f13ad",
+                  "pieces": null,
+                  "value": 48
+                },
+                {
+                  "kind": "item",
+                  "name": "Briseur d’os renouvelé",
+                  "itemId": "1a402153",
+                  "pieces": null,
+                  "value": 25
+                }
+              ]
+            },
+            {
+              "stat": "item_addexperience",
+              "layer": 0,
+              "text": "+3% au gain d’exp.",
+              "value": 3,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Cimier arlequin",
+                  "itemId": "8ad894b5",
+                  "pieces": null,
+                  "value": 3
+                }
+              ]
+            },
+            {
+              "stat": "item_lightradius",
+              "layer": 0,
+              "text": "+9 à la portée lumineuse",
+              "value": 9,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Fortitude",
+                  "itemId": "201c1f90",
+                  "pieces": null,
+                  "value": 1
+                },
+                {
+                  "kind": "item",
+                  "name": "Torche des flammes infernales",
+                  "itemId": "d72fe22d",
+                  "pieces": null,
+                  "value": 8
+                }
+              ]
+            },
+            {
+              "stat": "item_fasterattackrate",
+              "layer": 0,
+              "text": "+70% à la vitesse d’attaque",
+              "value": 70,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Courroux du Seigneur",
+                  "itemId": "019aaf81",
+                  "pieces": null,
+                  "value": 20
+                },
+                {
+                  "kind": "item",
+                  "name": "Éternité",
+                  "itemId": "00000000",
+                  "pieces": null,
+                  "value": 30
+                },
+                {
+                  "kind": "item",
+                  "name": "Coulée de lave",
+                  "itemId": "eec19569",
+                  "pieces": null,
+                  "value": 20
+                }
+              ]
+            },
+            {
+              "stat": "item_fastermovevelocity",
+              "layer": 0,
+              "text": "+51% à la Marche/Course",
+              "value": 51,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Foule-guerre",
+                  "itemId": "934f13ad",
+                  "pieces": null,
+                  "value": 25
+                },
+                {
+                  "kind": "item",
+                  "name": "Charme mineur grenat d’inertie",
+                  "itemId": "00497cf6",
+                  "pieces": null,
+                  "value": 3
+                },
+                {
+                  "kind": "item",
+                  "name": "Charme mineur de jade d’inertie",
+                  "itemId": "a3ce44c9",
+                  "pieces": null,
+                  "value": 3
+                },
+                {
+                  "kind": "item",
+                  "name": "Charme mineur smaragdin d’inertie",
+                  "itemId": "d5f0216d",
+                  "pieces": null,
+                  "value": 3
+                },
+                {
+                  "kind": "item",
+                  "name": "Charme mineur d’ambre d’inertie",
+                  "itemId": "d327bad9",
+                  "pieces": null,
+                  "value": 3
+                },
+                {
+                  "kind": "item",
+                  "name": "Charme mineur de lapis d’inertie",
+                  "itemId": "286ef482",
+                  "pieces": null,
+                  "value": 3
+                },
+                {
+                  "kind": "item",
+                  "name": "Charme mineur superbe d’inertie",
+                  "itemId": "addd29bd",
+                  "pieces": null,
+                  "value": 3
+                },
+                {
+                  "kind": "item",
+                  "name": "Charme mineur de lapis d’inertie",
+                  "itemId": "fcd756ea",
+                  "pieces": null,
+                  "value": 3
+                },
+                {
+                  "kind": "item",
+                  "name": "Briseur d’os renouvelé",
+                  "itemId": "1a402153",
+                  "pieces": null,
+                  "value": 5
+                }
+              ]
+            },
+            {
+              "stat": "item_fastercastrate",
+              "layer": 0,
+              "text": "Vitesse de sort très rapide : +25%",
+              "value": 25,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Fortitude",
+                  "itemId": "201c1f90",
+                  "pieces": null,
+                  "value": 25
+                }
+              ]
+            },
+            {
+              "stat": "item_stupidity",
+              "layer": 0,
+              "text": "Toucher la cible l’aveugle",
+              "value": 1,
+              "numbered": false,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Éternité",
+                  "itemId": "00000000",
+                  "pieces": null,
+                  "value": 1
+                }
+              ]
+            },
+            {
+              "stat": "item_damagetomana",
+              "layer": 0,
+              "text": "+12% des dégâts subis sont soustraits au mana",
+              "value": 12,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Fortitude",
+                  "itemId": "201c1f90",
+                  "pieces": null,
+                  "value": 12
+                }
+              ]
+            },
+            {
+              "stat": "item_halffreezeduration",
+              "layer": 0,
+              "text": "Diminue de moitié la durée d’Immobilisation",
+              "value": 1,
+              "numbered": false,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Coulée de lave",
+                  "itemId": "eec19569",
+                  "pieces": null,
+                  "value": 1
+                }
+              ]
+            },
+            {
+              "stat": "item_attackertakeslightdamage",
+              "layer": 0,
+              "text": "L’adversaire subit des dégâts de Foudre de 15",
+              "value": 15,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Courroux du Seigneur",
+                  "itemId": "019aaf81",
+                  "pieces": null,
+                  "value": 15
+                }
+              ]
+            },
+            {
+              "stat": "item_crushingblow",
+              "layer": 0,
+              "text": "+20% de chances de coup écrasant",
+              "value": 20,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Éternité",
+                  "itemId": "00000000",
+                  "pieces": null,
+                  "value": 20
+                }
+              ]
+            },
+            {
+              "stat": "item_deadlystrike",
+              "layer": 0,
+              "text": "+33% de chances de coup mortel",
+              "value": 33,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Courroux du Seigneur",
+                  "itemId": "019aaf81",
+                  "pieces": null,
+                  "value": 33
+                }
+              ]
+            },
+            {
+              "stat": "item_slow",
+              "layer": 0,
+              "text": "Ralentit l’adversaire de 33%",
+              "value": 33,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Éternité",
+                  "itemId": "00000000",
+                  "pieces": null,
+                  "value": 33
+                }
+              ]
+            },
+            {
+              "stat": "item_cannotbefrozen",
+              "layer": 0,
+              "text": "Ne peut pas être gelé",
+              "value": 1,
+              "numbered": false,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Éternité",
+                  "itemId": "00000000",
+                  "pieces": null,
+                  "value": 1
+                }
+              ]
+            },
+            {
+              "stat": "item_staminadrainpct",
+              "layer": 0,
+              "text": "Drain d’Endurance ralenti de 40%",
+              "value": 40,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Foule-guerre",
+                  "itemId": "934f13ad",
+                  "pieces": null,
+                  "value": 40
+                }
+              ]
+            },
+            {
+              "stat": "item_pierce",
+              "layer": 0,
+              "text": "+33% de chances d’attaque perforante",
+              "value": 33,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Tranchant du rasoir",
+                  "itemId": "ae071192",
+                  "pieces": null,
+                  "value": 33
+                }
+              ]
+            },
+            {
+              "stat": "item_pierce_damage_immunity",
+              "layer": 0,
+              "text": "L’immunité physique des monstres est brisée.",
+              "value": 300,
+              "numbered": false,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Briseur d’os renouvelé",
+                  "itemId": "1a402153",
+                  "pieces": null,
+                  "value": 300
+                }
+              ]
+            },
+            {
+              "stat": "item_skillonhit",
+              "layer": 3338,
+              "text": "2% de chances de lancer Enchanter - niv. 10 en touchant",
+              "value": 2,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Coulée de lave",
+                  "itemId": "eec19569",
+                  "pieces": null,
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "stat": "item_skillonhit",
+              "layer": 12618,
+              "text": "5% de chances de lancer Tempête de feu - niv. 10 en touchant",
+              "value": 5,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Torche des flammes infernales",
+                  "itemId": "d72fe22d",
+                  "pieces": null,
+                  "value": 5
+                }
+              ]
+            },
+            {
+              "stat": "item_skillongethit",
+              "layer": 3855,
+              "text": "20% de chances de lancer Armure de gel - niv. 15 quand touché",
+              "value": 20,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Fortitude",
+                  "itemId": "201c1f90",
+                  "pieces": null,
+                  "value": 20
+                }
+              ]
+            },
+            {
+              "stat": "item_skillongethit",
+              "layer": 17103,
+              "text": "1% de chances de lancer Transparence - niv. 15 quand touché",
+              "value": 1,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Cimier arlequin",
+                  "itemId": "8ad894b5",
+                  "pieces": null,
+                  "value": 1
+                }
+              ]
+            },
+            {
+              "stat": "passive_dmg_pierce",
+              "layer": 0,
+              "text": "-18% à la résistance aux dégâts physiques de l’ennemi",
+              "value": 18,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Cimier arlequin",
+                  "itemId": "8ad894b5",
+                  "pieces": null,
+                  "value": 9
+                },
+                {
+                  "kind": "item",
+                  "name": "Briseur d’os renouvelé",
+                  "itemId": "1a402153",
+                  "pieces": null,
+                  "value": 9
+                }
+              ]
+            }
+          ],
+          [
+            {
+              "stat": "normal_damage_reduction",
+              "layer": 0,
+              "text": "Dégâts réduits de 13",
+              "value": 13,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Fortitude",
+                  "itemId": "201c1f90",
+                  "pieces": null,
+                  "value": 7
+                },
+                {
+                  "kind": "item",
+                  "name": "Briseur d’os renouvelé",
+                  "itemId": "1a402153",
+                  "pieces": null,
+                  "value": 6
+                }
+              ]
+            },
+            {
+              "stat": "manadrainmindam",
+              "layer": 0,
+              "text": "10% de mana volé à chaque coup",
+              "value": 10,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Tour de la Mort",
+                  "itemId": "17c661fd",
+                  "pieces": null,
+                  "value": 6
+                },
+                {
+                  "kind": "item",
+                  "name": "Cercle inéluctable",
+                  "itemId": "584dcc74",
+                  "pieces": null,
+                  "value": 4
+                }
+              ]
+            },
+            {
+              "stat": "hpregen",
+              "layer": 0,
+              "text": "Rend +7 PV",
+              "value": 7,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Fortitude",
+                  "itemId": "201c1f90",
+                  "pieces": null,
+                  "value": 7
+                }
+              ]
+            },
+            {
+              "stat": "item_attackertakesdamage",
+              "layer": 0,
+              "text": "L’adversaire subit des dégâts de 95",
+              "value": 95,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Tranchant du rasoir",
+                  "itemId": "ae071192",
+                  "pieces": null,
+                  "value": 90
+                },
+                {
+                  "kind": "item",
+                  "name": "Foule-guerre",
+                  "itemId": "934f13ad",
+                  "pieces": null,
+                  "value": 5
+                }
+              ]
+            },
+            {
+              "stat": "item_goldbonus",
+              "layer": 0,
+              "text": "48% d’or suppl. sur les monstres",
+              "value": 48,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Cimier arlequin",
+                  "itemId": "8ad894b5",
+                  "pieces": null,
+                  "value": 25
+                },
+                {
+                  "kind": "item",
+                  "name": "Charme majeur aiguisé d’avidité",
+                  "itemId": "6399746f",
+                  "pieces": null,
+                  "value": 23
+                }
+              ]
+            },
+            {
+              "stat": "item_magicbonus",
+              "layer": 0,
+              "text": "164% de chances suppl. d’obtenir des objets magiques",
+              "value": 164,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Cimier arlequin",
+                  "itemId": "8ad894b5",
+                  "pieces": null,
+                  "value": 85
+                },
+                {
+                  "kind": "item",
+                  "name": "Tour de la Mort",
+                  "itemId": "17c661fd",
+                  "pieces": null,
+                  "value": 6
+                },
+                {
+                  "kind": "item",
+                  "name": "Foule-guerre",
+                  "itemId": "934f13ad",
+                  "pieces": null,
+                  "value": 48
+                },
+                {
+                  "kind": "item",
+                  "name": "Briseur d’os renouvelé",
+                  "itemId": "1a402153",
+                  "pieces": null,
+                  "value": 25
+                }
+              ]
+            },
+            {
+              "stat": "item_addexperience",
+              "layer": 0,
+              "text": "+3% au gain d’exp.",
+              "value": 3,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Cimier arlequin",
+                  "itemId": "8ad894b5",
+                  "pieces": null,
+                  "value": 3
+                }
+              ]
+            },
+            {
+              "stat": "item_lightradius",
+              "layer": 0,
+              "text": "+9 à la portée lumineuse",
+              "value": 9,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Fortitude",
+                  "itemId": "201c1f90",
+                  "pieces": null,
+                  "value": 1
+                },
+                {
+                  "kind": "item",
+                  "name": "Torche des flammes infernales",
+                  "itemId": "d72fe22d",
+                  "pieces": null,
+                  "value": 8
+                }
+              ]
+            },
+            {
+              "stat": "item_fasterattackrate",
+              "layer": 0,
+              "text": "+70% à la vitesse d’attaque",
+              "value": 70,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Courroux du Seigneur",
+                  "itemId": "019aaf81",
+                  "pieces": null,
+                  "value": 20
+                },
+                {
+                  "kind": "item",
+                  "name": "Coulée de lave",
+                  "itemId": "eec19569",
+                  "pieces": null,
+                  "value": 20
+                },
+                {
+                  "kind": "item",
+                  "name": "Mania",
+                  "itemId": "6926f596",
+                  "pieces": null,
+                  "value": 30
+                }
+              ]
+            },
+            {
+              "stat": "item_fastermovevelocity",
+              "layer": 0,
+              "text": "+51% à la Marche/Course",
+              "value": 51,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Foule-guerre",
+                  "itemId": "934f13ad",
+                  "pieces": null,
+                  "value": 25
+                },
+                {
+                  "kind": "item",
+                  "name": "Charme mineur grenat d’inertie",
+                  "itemId": "00497cf6",
+                  "pieces": null,
+                  "value": 3
+                },
+                {
+                  "kind": "item",
+                  "name": "Charme mineur de jade d’inertie",
+                  "itemId": "a3ce44c9",
+                  "pieces": null,
+                  "value": 3
+                },
+                {
+                  "kind": "item",
+                  "name": "Charme mineur smaragdin d’inertie",
+                  "itemId": "d5f0216d",
+                  "pieces": null,
+                  "value": 3
+                },
+                {
+                  "kind": "item",
+                  "name": "Charme mineur d’ambre d’inertie",
+                  "itemId": "d327bad9",
+                  "pieces": null,
+                  "value": 3
+                },
+                {
+                  "kind": "item",
+                  "name": "Charme mineur de lapis d’inertie",
+                  "itemId": "286ef482",
+                  "pieces": null,
+                  "value": 3
+                },
+                {
+                  "kind": "item",
+                  "name": "Charme mineur superbe d’inertie",
+                  "itemId": "addd29bd",
+                  "pieces": null,
+                  "value": 3
+                },
+                {
+                  "kind": "item",
+                  "name": "Charme mineur de lapis d’inertie",
+                  "itemId": "fcd756ea",
+                  "pieces": null,
+                  "value": 3
+                },
+                {
+                  "kind": "item",
+                  "name": "Briseur d’os renouvelé",
+                  "itemId": "1a402153",
+                  "pieces": null,
+                  "value": 5
+                }
+              ]
+            },
+            {
+              "stat": "item_fastercastrate",
+              "layer": 0,
+              "text": "Vitesse de sort très rapide : +25%",
+              "value": 25,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Fortitude",
+                  "itemId": "201c1f90",
+                  "pieces": null,
+                  "value": 25
+                }
+              ]
+            },
+            {
+              "stat": "item_damagetomana",
+              "layer": 0,
+              "text": "+12% des dégâts subis sont soustraits au mana",
+              "value": 12,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Fortitude",
+                  "itemId": "201c1f90",
+                  "pieces": null,
+                  "value": 12
+                }
+              ]
+            },
+            {
+              "stat": "item_halffreezeduration",
+              "layer": 0,
+              "text": "Diminue de moitié la durée d’Immobilisation",
+              "value": 1,
+              "numbered": false,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Coulée de lave",
+                  "itemId": "eec19569",
+                  "pieces": null,
+                  "value": 1
+                }
+              ]
+            },
+            {
+              "stat": "item_undeaddamage_percent",
+              "layer": 0,
+              "text": "Dégâts contre les Morts-vivants : +75%",
+              "value": 75,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Mania",
+                  "itemId": "6926f596",
+                  "pieces": null,
+                  "value": 75
+                }
+              ]
+            },
+            {
+              "stat": "item_attackertakeslightdamage",
+              "layer": 0,
+              "text": "L’adversaire subit des dégâts de Foudre de 15",
+              "value": 15,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Courroux du Seigneur",
+                  "itemId": "019aaf81",
+                  "pieces": null,
+                  "value": 15
+                }
+              ]
+            },
+            {
+              "stat": "item_deadlystrike",
+              "layer": 0,
+              "text": "+33% de chances de coup mortel",
+              "value": 33,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Courroux du Seigneur",
+                  "itemId": "019aaf81",
+                  "pieces": null,
+                  "value": 33
+                }
+              ]
+            },
+            {
+              "stat": "item_aura",
+              "layer": 122,
+              "text": "Aura de niveau 1 pour Fanatisme quand équipé",
+              "value": 1,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Mania",
+                  "itemId": "6926f596",
+                  "pieces": null,
+                  "value": 1
+                }
+              ]
+            },
+            {
+              "stat": "item_staminadrainpct",
+              "layer": 0,
+              "text": "Drain d’Endurance ralenti de 40%",
+              "value": 40,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Foule-guerre",
+                  "itemId": "934f13ad",
+                  "pieces": null,
+                  "value": 40
+                }
+              ]
+            },
+            {
+              "stat": "item_pierce",
+              "layer": 0,
+              "text": "+33% de chances d’attaque perforante",
+              "value": 33,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Tranchant du rasoir",
+                  "itemId": "ae071192",
+                  "pieces": null,
+                  "value": 33
+                }
+              ]
+            },
+            {
+              "stat": "item_pierce_damage_immunity",
+              "layer": 0,
+              "text": "L’immunité physique des monstres est brisée.",
+              "value": 300,
+              "numbered": false,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Briseur d’os renouvelé",
+                  "itemId": "1a402153",
+                  "pieces": null,
+                  "value": 300
+                }
+              ]
+            },
+            {
+              "stat": "item_skillonhit",
+              "layer": 3338,
+              "text": "2% de chances de lancer Enchanter - niv. 10 en touchant",
+              "value": 2,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Coulée de lave",
+                  "itemId": "eec19569",
+                  "pieces": null,
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "stat": "item_skillonhit",
+              "layer": 12618,
+              "text": "5% de chances de lancer Tempête de feu - niv. 10 en touchant",
+              "value": 5,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Torche des flammes infernales",
+                  "itemId": "d72fe22d",
+                  "pieces": null,
+                  "value": 5
+                }
+              ]
+            },
+            {
+              "stat": "item_skillonhit",
+              "layer": 16513,
+              "text": "5% de chances de lancer Rapidité - niv. 1 en touchant",
+              "value": 5,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Mania",
+                  "itemId": "6926f596",
+                  "pieces": null,
+                  "value": 5
+                }
+              ]
+            },
+            {
+              "stat": "item_skillongethit",
+              "layer": 3855,
+              "text": "20% de chances de lancer Armure de gel - niv. 15 quand touché",
+              "value": 20,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Fortitude",
+                  "itemId": "201c1f90",
+                  "pieces": null,
+                  "value": 20
+                }
+              ]
+            },
+            {
+              "stat": "item_skillongethit",
+              "layer": 17103,
+              "text": "1% de chances de lancer Transparence - niv. 15 quand touché",
+              "value": 1,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Cimier arlequin",
+                  "itemId": "8ad894b5",
+                  "pieces": null,
+                  "value": 1
+                }
+              ]
+            },
+            {
+              "stat": "passive_dmg_pierce",
+              "layer": 0,
+              "text": "-18% à la résistance aux dégâts physiques de l’ennemi",
+              "value": 18,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Cimier arlequin",
+                  "itemId": "8ad894b5",
+                  "pieces": null,
+                  "value": 9
+                },
+                {
+                  "kind": "item",
+                  "name": "Briseur d’os renouvelé",
+                  "itemId": "1a402153",
+                  "pieces": null,
+                  "value": 9
+                }
+              ]
+            }
+          ]
+        ],
         "unusableItems": [
           [],
           []
@@ -6053,6 +7219,207 @@
           ],
           "magicDamageReduced": []
         },
+        "advanced": [
+          {
+            "stat": "normal_damage_reduction",
+            "layer": 0,
+            "text": "Dégâts réduits de 7",
+            "value": 7,
+            "numbered": true,
+            "sources": [
+              {
+                "kind": "item",
+                "name": "Rempart",
+                "itemId": "96dc7a83",
+                "pieces": null,
+                "value": 7
+              }
+            ]
+          },
+          {
+            "stat": "damageresist",
+            "layer": 0,
+            "text": "Dégâts physiques subis réduits de 13 %",
+            "value": 13,
+            "numbered": true,
+            "sources": [
+              {
+                "kind": "item",
+                "name": "Rempart",
+                "itemId": "96dc7a83",
+                "pieces": null,
+                "value": 13
+              }
+            ]
+          },
+          {
+            "stat": "lifedrainmindam",
+            "layer": 0,
+            "text": "6% de vie volée à chaque coup",
+            "value": 6,
+            "numbered": true,
+            "sources": [
+              {
+                "kind": "item",
+                "name": "Rempart",
+                "itemId": "96dc7a83",
+                "pieces": null,
+                "value": 6
+              }
+            ]
+          },
+          {
+            "stat": "hpregen",
+            "layer": 0,
+            "text": "Rend +38 PV",
+            "value": 38,
+            "numbered": true,
+            "sources": [
+              {
+                "kind": "item",
+                "name": "Rempart",
+                "itemId": "96dc7a83",
+                "pieces": null,
+                "value": 30
+              },
+              {
+                "kind": "item",
+                "name": "Fierté",
+                "itemId": "2a69cdb4",
+                "pieces": null,
+                "value": 8
+              }
+            ]
+          },
+          {
+            "stat": "item_goldbonus",
+            "layer": 0,
+            "text": "168% d’or suppl. sur les monstres",
+            "value": 168,
+            "numbered": true,
+            "sources": [
+              {
+                "kind": "item",
+                "name": "Fierté",
+                "itemId": "2a69cdb4",
+                "pieces": null,
+                "value": 168
+              }
+            ]
+          },
+          {
+            "stat": "item_fastergethitrate",
+            "layer": 0,
+            "text": "Récupération très rapide après un coup : +20%",
+            "value": 20,
+            "numbered": true,
+            "sources": [
+              {
+                "kind": "item",
+                "name": "Rempart",
+                "itemId": "96dc7a83",
+                "pieces": null,
+                "value": 20
+              }
+            ]
+          },
+          {
+            "stat": "item_stupidity",
+            "layer": 0,
+            "text": "Toucher la cible l’aveugle",
+            "value": 1,
+            "numbered": false,
+            "sources": [
+              {
+                "kind": "item",
+                "name": "Fierté",
+                "itemId": "2a69cdb4",
+                "pieces": null,
+                "value": 1
+              }
+            ]
+          },
+          {
+            "stat": "item_demondamage_percent",
+            "layer": 0,
+            "text": "Dégâts contre les démons : +90%",
+            "value": 90,
+            "numbered": true,
+            "sources": [
+              {
+                "kind": "item",
+                "name": "Fierté",
+                "itemId": "2a69cdb4",
+                "pieces": null,
+                "value": 90
+              }
+            ]
+          },
+          {
+            "stat": "item_freeze",
+            "layer": 0,
+            "text": "Immobilise l’adversaire +3",
+            "value": 3,
+            "numbered": true,
+            "sources": [
+              {
+                "kind": "item",
+                "name": "Fierté",
+                "itemId": "2a69cdb4",
+                "pieces": null,
+                "value": 3
+              }
+            ]
+          },
+          {
+            "stat": "item_deadlystrike",
+            "layer": 0,
+            "text": "+20% de chances de coup mortel",
+            "value": 20,
+            "numbered": true,
+            "sources": [
+              {
+                "kind": "item",
+                "name": "Fierté",
+                "itemId": "2a69cdb4",
+                "pieces": null,
+                "value": 20
+              }
+            ]
+          },
+          {
+            "stat": "item_aura",
+            "layer": 113,
+            "text": "Aura de niveau 20 pour Concentration quand équipé",
+            "value": 20,
+            "numbered": true,
+            "sources": [
+              {
+                "kind": "item",
+                "name": "Fierté",
+                "itemId": "2a69cdb4",
+                "pieces": null,
+                "value": 20
+              }
+            ]
+          },
+          {
+            "stat": "item_skillongethit",
+            "layer": 3281,
+            "text": "25% de chances de lancer Mur de Feu - niv. 17 quand touché",
+            "value": 25,
+            "numbered": true,
+            "sources": [
+              {
+                "kind": "item",
+                "name": "Fierté",
+                "itemId": "2a69cdb4",
+                "pieces": null,
+                "value": 25
+              }
+            ]
+          }
+        ],
         "defense": {
           "base": 1487,
           "withItems": 1779,

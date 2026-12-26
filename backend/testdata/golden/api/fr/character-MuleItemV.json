@@ -2415,6 +2415,10 @@
             "magicDamageReduced": []
           }
         ],
+        "advanced": [
+          [],
+          []
+        ],
         "unusableItems": [
           [
             "82df6f66"

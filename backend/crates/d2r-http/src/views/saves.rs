@@ -354,6 +354,7 @@ mod tests {
                 base: StatValues::default(),
                 equipped: StatValues::default(),
                 equipped_sources: StatBreakdown::default(),
+                advanced: Vec::new(),
                 defense: MercenaryDefense::default(),
                 damage: Vec::new(),
                 unusable_items: Vec::new(),
