@@ -284,7 +284,7 @@ frontend/src/
   escape.ts         what Escape may have to close first: openWindows() (the open windows, with or without the focus) and
                     floatingAround() (the window or the floating element around the target, a toast excepted).
                     inFilledSearch(): true when the target is a search field that holds a text. This field goes first.
-                    emptiesSearch(): Escape empties this field, whatever the browser does with the key.
+                    emptiesSearch(): empties this field on Escape, whatever the browser does with the key.
                     useTabEscape(): Escape on a tab when nothing else uses the key (CharactersView, ItemsView).
                     provideSheetParts() and useSheetPart(): the parts of a sheet that Escape closes with its cards
                     (SheetItems, SourcedValue). Also used by dropdown.ts, floatingCards.ts and sheetCards.ts

@@ -222,7 +222,7 @@ The interface is a web application, served on the user's machine by the backend,
     |---|---|
     | a window is open and has the focus | the window closes. The sheet stays |
     | a window is open and has lost the focus | nothing closes, neither the window nor what is under it |
-    | a menu or the list of the item sizes is open, with or without the focus | it closes. The sheet stays |
+    | a menu or the list of the item sizes is open, with or without the focus | it closes. The sheet and the text of a search field stay |
     | the focus is in a search field that holds a text, in the sheet or in the list | the field empties. Nothing closes |
     | the tab shows an item card, floating or docked, or the pinned detail of a value | everything open in the sheet closes at once. The sheet stays |
     | any other case | the sheet closes |
@@ -1197,7 +1197,7 @@ The interface is a web application, served on the user's machine by the backend,
     |---|---|
     | a window is open and has the focus | the window closes. The card stays |
     | a window is open and has lost the focus | nothing closes |
-    | a menu is open, with or without the focus | the menu closes. The card stays. The search field keeps its text |
+    | a menu is open, with or without the focus | the menu closes. The card and the text of the search field stay |
     | the focus is in the search field, and this field holds a text | the field empties. The card stays |
     | an item is selected | the card closes. The item is no longer selected |
     | no item is selected | nothing |
