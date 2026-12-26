@@ -62,9 +62,13 @@ fn is_word_char(c: char) -> bool {
         )
 }
 
-/// Words of the normalized `s`, separated by one space, without surrounding spaces.
+/// Words of the normalized `s`, separated by one space, without surrounding spaces. The ligatures
+/// `œ` and `æ` become their two letters. [`normalize`] keeps them, because it also gives the
+/// order of the names and the keys of the runewords.
 fn word_list(s: &str) -> String {
     normalize(s)
+        .replace('œ', "oe")
+        .replace('æ', "ae")
         .split(|c| !is_word_char(c))
         .filter(|word| !word.is_empty())
         .collect::<Vec<_>>()
@@ -235,6 +239,16 @@ mod tests {
         );
         assert_eq!(words("l’arc"), " l arc ");
         assert_eq!(words("  -Ber-  "), " ber ");
+    }
+
+    #[test]
+    fn words_writes_the_ligature_of_oe_as_two_letters() {
+        assert_eq!(words("L’Œil, cœur"), " l oeil coeur ");
+    }
+
+    #[test]
+    fn words_writes_the_ligature_of_ae_as_two_letters() {
+        assert_eq!(words("Æther, præfix"), " aether praefix ");
     }
 
     #[test]
@@ -424,6 +438,27 @@ mod tests {
         assert!(!matches_query(&text, "rune -charme"));
         assert!(matches_query(&text, "\"charme mineur\""));
         assert!(matches_query(&text, "VITESSE 20%"));
+    }
+
+    #[test]
+    fn a_ligature_and_its_two_letters_find_each_other() {
+        for text in ["Œil d’Æther", "Oeil d’Aether"].map(words) {
+            for query in [
+                "oeil",
+                "œil",
+                "OEIL",
+                "ŒIL",
+                "oe",
+                "aether",
+                "ÆTHER",
+                "\"œil d\"",
+            ] {
+                assert!(matches_query(&text, query), "{query} in {text}");
+            }
+            for query in ["eil", "ether", "-œil", "-oeil"] {
+                assert!(!matches_query(&text, query), "{query} in {text}");
+            }
+        }
     }
 
     #[test]
