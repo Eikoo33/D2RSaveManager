@@ -733,7 +733,8 @@ describe('links of the note on the other settings', () => {
 })
 
 describe('tabs', () => {
-  const tabs = (w: Awaited<ReturnType<typeof open>>) => w.findAll('[role="tab"]')
+  /** the tabs of the window, without the sub-tabs of the Log tab */
+  const tabs = (w: Awaited<ReturnType<typeof open>>) => w.get('[role="tablist"]').findAll('[role="tab"]')
 
   it('opens the window on General, which has the form', async () => {
     const w = await open()

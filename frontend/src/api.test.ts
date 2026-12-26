@@ -260,10 +260,17 @@ describe('routes', () => {
     ['clearBuffer', () => api.clearBuffer(), 'DELETE', '/api/buffer', undefined],
     ['logs', () => api.logs(), 'GET', '/api/logs', undefined],
     [
-      'logs (filtres)',
+      'logs (filters)',
       () => api.logs({ level: 'warn', category: 'git & co', lines: 400 }),
       'GET',
       '/api/logs?level=warn&category=git%20%26%20co&lines=400',
+      undefined,
+    ],
+    [
+      'logs (of the overlay)',
+      () => api.logs({ source: 'overlay', level: 'info', lines: 200 }),
+      'GET',
+      '/api/logs?source=overlay&level=info&lines=200',
       undefined,
     ],
     ['openLogFolder', () => api.openLogFolder(), 'POST', '/api/logs/open-folder', undefined],

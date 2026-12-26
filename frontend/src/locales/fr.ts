@@ -139,10 +139,11 @@ const messages: Record<Key, string> = {
   'data.holds.collections': 'les collections, avec les collections datées et les trophées',
   'data.holds.favourites': 'les listes de favoris',
   'data.holds.histories': 'les historiques des scans et des backups',
+  'data.holds.overlayLog': "le journal de l'overlay",
   'data.leavesOut': "L'export ne contient pas",
   'data.leavesOut.buffer': 'le tampon de déplacement',
   'data.leavesOut.setAside': 'les versions mises de côté',
-  'data.leavesOut.logs': 'les journaux',
+  'data.leavesOut.applicationLog': "le journal de l'application",
   'data.leavesOut.saves': 'les sauvegardes du jeu',
   'data.exportHint': 'Un seul fichier zip, téléchargé par le navigateur.',
   'data.importText':
@@ -217,6 +218,8 @@ const messages: Record<Key, string> = {
   'settings.logLevelHint':
     'Les événements de ce niveau et des niveaux plus graves sont écrits ' +
     '(Erreur > Avertissement > Information > Débogage) ; appliqué sans redémarrage.',
+  'log.source.application': 'Application',
+  'log.source.overlay': 'Overlay',
   'log.level.error': 'Erreur',
   'log.level.warn': 'Avertissement',
   'log.level.info': 'Information',
@@ -244,6 +247,7 @@ const messages: Record<Key, string> = {
   'log.message': 'Message',
   'log.details': 'Détails ({n})',
   'log.empty': 'Aucune ligne',
+  'log.overlayEmpty': "L'overlay n'a encore écrit aucun événement.",
   'log.loadError': 'Impossible de lire le journal : {error}',
 
   'tab.backup': 'Sauvegardes',
