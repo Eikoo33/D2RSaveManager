@@ -257,7 +257,7 @@ impl OverlayControl {
             }
             self.time.pause(END_PAUSE);
         }
-        // an overlay that still runs at the limit is ended here
+        // at the limit, an overlay whose own 5 s are over is ended by force
         self.watch();
     }
 
