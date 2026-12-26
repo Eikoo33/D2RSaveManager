@@ -1814,14 +1814,15 @@ Moving items between saves, and inside one save.
     - **Place at the opening**: the card opens beside the grid or the doll of the item. For an item of the buffer or of the Favourites panel, it opens beside its tile.
     - **Grid that moves**: the grid or the tile moves when the window changes its size, when a message comes above the grids, or when the buffer changes. The card stays beside it. A card moved by the user keeps its place. A scroll does not move the cards.
     - **Tab of a shared stash**: when the tab of the item closes, its card stays where it is. When the tab opens again, the card is beside its grid.
-    - **Highlight**: the item of one card is marked in gold, wherever the sub-tab draws it. This card is the one focused or opened last. When this card closes by itself, its item keeps the mark. The mark goes to the next card opened or taken.
-    - **Closing by itself**: a card closes 2 seconds after the mouse is neither on its item nor on the card. This holds for the items of the grids, of the dolls, of the buffer and of the Favourites panel.
+    - **Highlight**: the item of one card is marked in gold, wherever the sub-tab draws it. This card is the one focused or opened last. When this card closes by itself, its item keeps the mark. The mark then goes to the item of the next card that opens or comes to the front.
+    - **Closing by itself**: a card closes once the mouse has been off its item and off the card for 2 seconds. This holds for the items of the grids, of the dolls, of the buffer and of the Favourites panel.
       - The mouse can come back on the item or on the card within the 2 seconds. The card then stays. The 2 seconds start again the next time the mouse leaves.
       - A pinned card stays open. Once unpinned, it follows the rule again.
       - The card stays while the keyboard focus is on its item or inside the card. The focus that a click of the mouse leaves there does not count.
-      - The item stays selected: its gold mark stays, and so does its tick for a move.
+      - The item keeps its gold mark. It also keeps its tick for a move.
       - The card opens again as soon as the mouse comes back on the item. A click there ticks or unticks the item, as usual.
       - A keyboard focus outside the card does not move. A focus that a click left inside the card is lost with it.
+      - The 2 seconds do not run while another tab or sub-tab is shown. They start again at the return.
     - **Like the cards of a character sheet** ([EF-PERS-12](#ef-pers-12)): the move by the band, the pin, the fold, the limit of the number of cards, ✕, Escape and the click outside work the same way. A card that grows stays inside the window. Each tab counts its own cards.
 
     What a hover does. The first case that applies wins:
@@ -1853,7 +1854,7 @@ Moving items between saves, and inside one save.
     | the side of the item shows another owner | its card closes |
     | the item hovered in the buffer leaves the buffer | its card closes |
     | the favourite hovered has no copy left | its card closes |
-    | another tab or sub-tab is shown | the cards come back with it, as they were. The 2 seconds do not run meanwhile. They start again at the return |
+    | another tab or sub-tab is shown | the cards come back with it, as they were |
 
 - <a id="ef-dep-05"></a>**EF-DEP-05** Move buffer ("tampon" in French), to collect items from several saves and drop them later.
   - **Putting an item in it**: with the buffer button at the end of its row (sheets and results of the Items tab), or by dropping it on the buffer panel of the Transfer tab. The button toggles: on an item already in the buffer, it takes it out.
@@ -2453,7 +2454,7 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
     - A compact item cannot be added ([RG-FAV-02](#rg-fav-02)). Its row and its button are disabled. Their tooltip is "Cannot be a favourite" / "Ne peut pas être un favori".
   - **Card of an item**: hovering an item found or a result opens its floating card beside its row. The keyboard focus on a result opens its card too. An item with several copies opens the card of the first one.
     - The card has the same content and the same behaviour as the floating cards of Move ([EF-DEP-04](#ef-dep-04)). The user can move it, pin it, fold it and close it.
-    - It closes by itself 2 seconds after the mouse is neither on the row nor on the card, as in Move. The row keeps its gold background.
+    - It closes by itself once the mouse has been off the row and off the card for 2 seconds, as in Move. The row keeps its gold background.
     - It stays while the keyboard focus is on the row or inside the card.
     - The next card replaces it, unless it is pinned.
     - Scrolling one of the windows closes the card that has no pin.

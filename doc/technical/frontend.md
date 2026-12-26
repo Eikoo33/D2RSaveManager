@@ -3465,13 +3465,17 @@ How `raisedPlace` chooses the `top`:
 | `root` | the element of the page that holds the items and the cards |
 | `cards` | the open cards |
 | `elementOf(card)` | the element drawn for a card |
-| `close(card)` | removes the card. It gives the focus to nothing. A focus left inside the card by a click goes away with the card |
+| `close(card)` | removes the card |
+
+`close` gives the focus to nothing. A focus left inside the card by a click goes away with the card.
 
 **A card is held** in these cases:
 
 - it is pinned;
 - the pointer is on the card, or on an element whose `data-item-id` is the id of its item;
-- the keyboard focus (`:focus-visible`) is on one of them. The focus left by a click of the mouse does not match this selector. So it does not hold the card.
+- the keyboard focus (`:focus-visible`) is on one of them.
+
+The focus left by a click of the mouse does not match this selector. So it does not hold the card.
 
 `update()` looks at each open card. Each card has its own timer:
 
@@ -3499,7 +3503,7 @@ flowchart TD
 - When the page is unmounted, the timers stop.
 - The timer of a card closed in another way stops too.
 
-**Mark of the item.** `shownId` is the id of the item of the front card. When this card closes by itself, `shownId` stays on its item (`left` of `useHoverCards`). It leaves this item in three cases:
+**Mark of the item.** `shownId` is the id of the item of the front card. When this card closes by itself, `shownId` stays on its item. `useHoverCards` keeps this item in `left`. `shownId` leaves it in three cases:
 
 - the card of a hovered item opens;
 - an open card comes to the front: its item is hovered, or the card is pressed or focused;

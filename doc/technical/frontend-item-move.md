@@ -882,7 +882,7 @@ Each card has a number of its own. `MoveView` uses it as the key of the card, no
 
 #### Visit to another tab
 
-`MoveView` stops drawing its cards while another tab or sub-tab is shown. Neither Escape nor a click closes them meanwhile, and the 2 seconds of a card left do not run. They come back open, with their pins. The 2 seconds then start again.
+`MoveView` stops drawing its cards while another tab or sub-tab is shown. Neither Escape nor a click closes them meanwhile. The 2 seconds of a card left do not run either. The cards come back open, with their pins. The 2 seconds then start again.
 
 ## Carry-limit warnings
 
