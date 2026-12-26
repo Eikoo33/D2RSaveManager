@@ -1010,11 +1010,11 @@ The module `properties::columns` reads the properties of a row. `RunewordDef.pro
 `Properties::roll` reads the first function of the property only (`func1`).
 
 - `ids` holds several statistics for the functions 5, 6 and 7 (`implied_stats`). The value is on the first one the item holds. An item made with older tables can hold none.
-- The function `PropertyStat::layer` gives the `layer` of `Carrier::Stats`. For a `skilltab`, it converts the parameter from class × 3 + tree to class × 8 + tree. `Properties::stats` uses the same function.
+- The function `PropertyStat::layer` gives the `layer` of `Carrier::Stats`. For a `skilltab`, it converts the parameter from class × 3 + tab to class × 8 + tab. `Properties::stats` uses the same function.
 - `None` covers the cases below. Nothing tells them apart.
   - The bounds are equal.
-  - The bounds are not a range.
-  - The value is a value per level (function 17).
+  - The bounds are not a range of values. A random skill (function 12) and a random class (function 36) are in this case: their bounds are identifiers.
+  - The function is 17. It gives the values per level.
   - The code is unknown.
 - `Property.param` must already be a number. The columns `par1` …, `apar1a` … and `T1Param1` … sometimes hold the name of a skill. Example: `apar2a` of M'avina's Caster holds `Nova`. The function `param` of `properties::columns` replaces this name with the identifier of the skill. It gives 0 for an unknown name.
 
@@ -1056,7 +1056,9 @@ The test `the_type_of_a_base_never_takes_less_than_the_highest_number_of_sockets
 
 The test `the_rolls_of_the_game_are_read_as_the_item_saves_them` checks the unique items, the set items and the runewords of the three tables, in both kinds of game:
 
-- the text of each roll shows the number saved, apart from the sign. No roll is on a statistic per level;
+- the text of each roll shows the number saved, apart from the sign;
+- no roll is on a statistic per level. The name of such a statistic holds `perlevel`;
+- no roll is on a statistic whose text shows another number. The description functions (`descfunc` of `itemstatcost.txt`) 5, 10, 11, 17 and 18 do so;
 - nine rolls have no text;
 - no range holds 0;
 - no other property of the same list adds to the value of a roll. The properties of a row are one list. Its own set bonuses are another one. An item saves these lists apart.

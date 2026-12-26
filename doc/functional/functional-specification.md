@@ -912,7 +912,7 @@ The interface is a web application, served on the user's machine by the backend,
     | the item does not have the property | "missing" / "absent" and the range. The text of the property gives its lowest value | "The item does not have this property." / "L’objet n’a pas cette propriété." |
 
   - **Language**: the lines are in the item language. The title and the number of rolls are in the interface language.
-  - **Not covered**: there is no score of the item. The rolls of a unique jewel in a socket do not show on the card of its item.
+  - **Not covered**: there is no score of the item. The rolls of a unique jewel in a socket do not show on the card of its item. A value per character level does not show as a roll, such as the life of the runeword Fortitude.
 
 - <a id="ef-obj-06"></a>**EF-OBJ-06** Below the sheet of a runeword: a box of its copies, exactly like the box of a unique.
   - It lists every copy made in a base of the same kind ([`RG-OBJ-06`](#rg-obj-06)), the copy of the card included, with their holders.

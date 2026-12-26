@@ -799,7 +799,7 @@ The function of the property row decides the value and the layer of the stat (`I
 | Function | What it gives |
 |---|---|
 | 16 | the value is the maximum |
-| 17 | the value is the parameter |
+| 17 | the value is the parameter, even when it is empty: the full set bonus `fade` of Natalya's Odium gets 0. Nothing reads this statistic |
 | 21 | the layer is the `val` of the row: the class of `item_addclassskills`, the element of `item_elemskill` |
 | 10 | the layer is the skill tab: class × 8 + tab |
 | 22 | the layer is the parameter: the skill |
