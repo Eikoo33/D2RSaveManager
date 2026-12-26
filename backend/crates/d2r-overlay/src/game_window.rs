@@ -55,10 +55,7 @@ impl Monitor {
 
     /// The places of the windows on this screen, for an overlay at `place` of its top edge.
     pub(crate) fn places(self, place: OverlayPlace) -> Places {
-        Places {
-            corner: (self.left, self.top),
-            ..Places::on(self.screen, place)
-        }
+        Places::on(self.screen, place)
     }
 
     fn area(self) -> Area {

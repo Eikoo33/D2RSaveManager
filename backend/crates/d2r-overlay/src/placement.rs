@@ -82,14 +82,10 @@ pub struct Places {
     pub screen_width: f64,
     /// Height of the screen.
     pub screen_height: f64,
-    /// Where the top left corner of the screen is on the desktop, in physical pixels: it tells a
-    /// screen from the others.
-    pub corner: (i32, i32),
 }
 
 impl Places {
-    /// The places on `screen`, at the corner of the desktop, for an overlay at `place` of its top
-    /// edge.
+    /// The places on `screen`, for an overlay at `place` of its top edge.
     pub fn on(screen: Screen, place: OverlayPlace) -> Places {
         let screen_width = f64::from(screen.width) / screen.scale_factor;
         let screen_height = f64::from(screen.height) / screen.scale_factor;
@@ -144,7 +140,6 @@ impl Places {
             },
             screen_width,
             screen_height,
-            corner: (0, 0),
         }
     }
 
@@ -248,7 +243,6 @@ mod tests {
                 card: place(1296.0, 60.0, 304.0, 728.0),
                 screen_width: 1920.0,
                 screen_height: 1080.0,
-                corner: (0, 0),
             }
         );
     }
@@ -264,7 +258,6 @@ mod tests {
                 card: place(1616.0, 60.0, 304.0, 728.0),
                 screen_width: 2560.0,
                 screen_height: 1440.0,
-                corner: (0, 0),
             }
         );
     }
