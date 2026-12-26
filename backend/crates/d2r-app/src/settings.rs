@@ -8,6 +8,8 @@
 //! no global state, the language is passed as an argument to the use cases.
 
 pub mod log_level;
+pub mod overlay_place;
+pub mod overlay_shortcut;
 mod settings_error_reports;
 pub mod settings_store;
 
@@ -25,6 +27,8 @@ use thiserror::Error;
 use crate::save_files::eq_ignore_case;
 use crate::save_store::SaveStore;
 use crate::settings::log_level::{LogLevel, LogLevelSwitch};
+use crate::settings::overlay_place::OverlayPlace;
+use crate::settings::overlay_shortcut::OverlayShortcut;
 use crate::settings::settings_store::{SettingsStore, StoredSettings};
 
 /// Highest interval of the automatic scan and of the copies while the game runs, in minutes.
@@ -88,6 +92,10 @@ pub struct Settings {
     pub overlay_opacity: i32,
     /// Whether the overlay starts when the game starts and stops when it closes.
     pub overlay_start_with_game: bool,
+    /// Where the band and the panel of the overlay sit at the top of the screen.
+    pub overlay_place: OverlayPlace,
+    /// Shortcut that opens and folds the overlay.
+    pub overlay_shortcut: OverlayShortcut,
     /// Copy of the saves to a dated folder.
     pub backup: Backup,
 }
@@ -273,6 +281,8 @@ impl<S: SettingsStore> AppSettings<S> {
             max_floating_cards: DEFAULT_FLOATING_CARDS,
             overlay_opacity: DEFAULT_OVERLAY_OPACITY,
             overlay_start_with_game: true,
+            overlay_place: OverlayPlace::default(),
+            overlay_shortcut: OverlayShortcut::default(),
             backup: Backup {
                 enabled: configured.backup_enabled,
                 dir: configured.backup_dir.trim().to_owned(),
@@ -458,6 +468,18 @@ impl<S: SettingsStore> AppSettings<S> {
                 "Start of the overlay with the game turned {}",
                 if start { "on" } else { "off" }
             );
+        }
+        if let Some(place) = update.overlay_place
+            && place != settings.overlay_place
+        {
+            settings.overlay_place = place;
+            tracing::info!("Overlay place: {}", place.key());
+        }
+        if let Some(shortcut) = update.overlay_shortcut
+            && shortcut != settings.overlay_shortcut
+        {
+            settings.overlay_shortcut = shortcut;
+            tracing::info!("Overlay shortcut: {shortcut}");
         }
         let level = settings.log_level;
         self.save(&mut current, &before);
@@ -682,6 +704,10 @@ pub struct SettingsUpdate {
     pub overlay_opacity: Option<i32>,
     /// Whether the overlay starts and stops with the game.
     pub overlay_start_with_game: Option<bool>,
+    /// Place of the overlay at the top of the screen (see [`overlay_place_update`]).
+    pub overlay_place: Option<OverlayPlace>,
+    /// Shortcut of the overlay (see [`overlay_shortcut_update`]).
+    pub overlay_shortcut: Option<OverlayShortcut>,
     /// Version of the settings this change was made on: refused if they are no longer at it;
     /// absent = not checked.
     pub settings_version: Option<u64>,
@@ -773,6 +799,22 @@ pub enum SettingsError {
         /// The value as typed.
         value: String,
     },
+    /// The place of the overlay is not exactly the key of a place (`OverlayPlace::ALL`).
+    #[error(
+        "unknown overlay place '{value}' (accepted values: {})",
+        OverlayPlace::accepted_keys()
+    )]
+    UnknownOverlayPlace {
+        /// The value as typed.
+        value: String,
+    },
+    /// The shortcut of the overlay is not exactly the text of a shortcut
+    /// ([`OverlayShortcut::parse`]).
+    #[error("invalid overlay shortcut '{value}'")]
+    InvalidOverlayShortcut {
+        /// The value as typed.
+        value: String,
+    },
     /// The mode shown is locked, and the update would change it.
     #[error("the game mode is locked")]
     GameModeLocked,
@@ -851,6 +893,24 @@ pub fn log_level_update(value: &str) -> Result<Option<LogLevel>, SettingsError> 
 pub fn game_kind_update(value: &str) -> Result<Option<GameKind>, SettingsError> {
     keyed_update(value, GameKind::from_key, |value| {
         SettingsError::UnknownGameKind { value }
+    })
+}
+
+/// A place of the overlay typed for a change of the settings: `None` (unchanged) if blank,
+/// otherwise the place whose key it is exactly ([`OverlayPlace::from_key`]); any other value is
+/// refused.
+pub fn overlay_place_update(value: &str) -> Result<Option<OverlayPlace>, SettingsError> {
+    keyed_update(value, OverlayPlace::from_key, |value| {
+        SettingsError::UnknownOverlayPlace { value }
+    })
+}
+
+/// A shortcut of the overlay typed for a change of the settings: `None` (unchanged) if blank,
+/// otherwise the shortcut whose text it is exactly ([`OverlayShortcut::parse`]); any other
+/// value is refused.
+pub fn overlay_shortcut_update(value: &str) -> Result<Option<OverlayShortcut>, SettingsError> {
+    keyed_update(value, OverlayShortcut::parse, |value| {
+        SettingsError::InvalidOverlayShortcut { value }
     })
 }
 
@@ -982,6 +1042,18 @@ fn apply(settings: &mut Settings, stored: StoredSettings) -> Option<PathBuf> {
     }
     if let Some(start) = stored.overlay_start_with_game {
         settings.overlay_start_with_game = start;
+    }
+    if let Some(key) = stored.overlay_place {
+        match OverlayPlace::from_key(&key) {
+            Some(place) => settings.overlay_place = place,
+            None => tracing::warn!("Unknown overlay place ignored: {key}"),
+        }
+    }
+    if let Some(text) = stored.overlay_shortcut {
+        match OverlayShortcut::parse(&text) {
+            Some(shortcut) => settings.overlay_shortcut = shortcut,
+            None => tracing::warn!("Unknown overlay shortcut ignored: {text}"),
+        }
     }
     let backup = &mut settings.backup;
     if let Some(enabled) = stored.backup_enabled {
@@ -1125,9 +1197,12 @@ mod tests {
         AppSettings, Backup, BackupUpdate, ConfiguredSettings, DEFAULT_MULE_REGEX, MAX_GIT_MESSAGE,
         MAX_LIVE_SECONDS, MAX_SCAN_INTERVAL, Settings, SettingsError, SettingsUpdate, TimeOfDay,
         VersionedSettings, daily_time_text, detect_saves_dir, game_kind_update,
-        is_valid_git_message, language_update, local_path, log_level_update,
+        is_valid_git_message, language_update, local_path, log_level_update, overlay_place_update,
+        overlay_shortcut_update,
     };
     use crate::settings::log_level::LogLevel;
+    use crate::settings::overlay_place::OverlayPlace;
+    use crate::settings::overlay_shortcut::OverlayShortcut;
     use crate::settings::settings_store::{SettingsStore, StoredSettings};
     use crate::testing::log_capture::captured;
     use crate::testing::log_levels::FakeLogLevels;
@@ -1143,6 +1218,11 @@ mod tests {
 
     fn detected() -> PathBuf {
         PathBuf::from("detected")
+    }
+
+    /// The shortcut of the overlay whose text is `text`.
+    fn shortcut(text: &str) -> OverlayShortcut {
+        OverlayShortcut::parse(text).expect("a shortcut")
     }
 
     /// The time `hour:minute`.
@@ -1344,6 +1424,8 @@ mod tests {
                 max_floating_cards: 10,
                 overlay_opacity: 50,
                 overlay_start_with_game: true,
+                overlay_place: OverlayPlace::Centre,
+                overlay_shortcut: shortcut("Ctrl+Space"),
                 backup: default_backup(),
             }
         );
@@ -1409,6 +1491,8 @@ mod tests {
                 max_floating_cards: 10,
                 overlay_opacity: 50,
                 overlay_start_with_game: true,
+                overlay_place: OverlayPlace::Centre,
+                overlay_shortcut: shortcut("Ctrl+Space"),
                 backup: Backup {
                     enabled: true,
                     dir: "/copies".to_owned(),
@@ -1476,6 +1560,8 @@ mod tests {
             max_floating_cards: Some(4),
             overlay_opacity: Some(80),
             overlay_start_with_game: Some(false),
+            overlay_place: Some("right".to_owned()),
+            overlay_shortcut: Some("Ctrl+Alt+F5".to_owned()),
             backup_enabled: Some(true),
             backup_dir: Some(" /copies ".to_owned()),
             backup_on_startup: Some(false),
@@ -1503,6 +1589,8 @@ mod tests {
                 max_floating_cards: 4,
                 overlay_opacity: 80,
                 overlay_start_with_game: false,
+                overlay_place: OverlayPlace::Right,
+                overlay_shortcut: shortcut("Ctrl+Alt+F5"),
                 backup: Backup {
                     enabled: true,
                     dir: "/copies".to_owned(),
@@ -1975,6 +2063,8 @@ mod tests {
             game_mode_locked: Some(false),
             overlay_opacity: Some(80),
             overlay_start_with_game: Some(false),
+            overlay_place: Some(OverlayPlace::Left),
+            overlay_shortcut: Some(shortcut("Alt+Shift+Tab")),
             // the current version: accepted
             settings_version: Some(1),
         };
@@ -1994,6 +2084,8 @@ mod tests {
             max_floating_cards: 10,
             overlay_opacity: 80,
             overlay_start_with_game: false,
+            overlay_place: OverlayPlace::Left,
+            overlay_shortcut: shortcut("Alt+Shift+Tab"),
             // the default message follows the language
             backup: Backup {
                 git_message: ENGLISH_MESSAGE.to_owned(),
@@ -2052,6 +2144,27 @@ mod tests {
     }
 
     #[test]
+    fn an_unknown_place_or_shortcut_of_the_overlay_of_the_file_is_ignored_with_a_warning() {
+        let store = FakeSettingsStore::holding(StoredSettings {
+            overlay_place: Some("top".to_owned()),
+            overlay_shortcut: Some("ctrl+space".to_owned()),
+            ..StoredSettings::default()
+        });
+        let (settings, logged) = captured(|| settings(&configured(""), &store));
+        assert_eq!(settings.overlay_place, OverlayPlace::Centre);
+        assert_eq!(settings.overlay_shortcut, shortcut("Ctrl+Space"));
+        let warning = |text: &str| (Level::WARN, text.to_owned());
+        assert_eq!(
+            logged,
+            [
+                warning("Unknown overlay place ignored: top"),
+                warning("Unknown overlay shortcut ignored: ctrl+space"),
+                (Level::INFO, "Saves folder: detected".to_owned())
+            ]
+        );
+    }
+
+    #[test]
     fn a_typed_log_level_is_exactly_a_key_and_a_blank_one_changes_nothing() {
         for level in LogLevel::ALL {
             assert_eq!(log_level_update(level.key()), Ok(Some(level)));
@@ -2066,6 +2179,42 @@ mod tests {
             assert_eq!(
                 log_level_update(value),
                 Err(SettingsError::UnknownLogLevel {
+                    value: value.to_owned()
+                }),
+                "{value:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_typed_place_of_the_overlay_is_exactly_a_key_and_a_blank_one_changes_nothing() {
+        for place in OverlayPlace::ALL {
+            assert_eq!(overlay_place_update(place.key()), Ok(Some(place)));
+        }
+        assert_eq!(overlay_place_update(""), Ok(None));
+        assert_eq!(overlay_place_update(" \t"), Ok(None));
+        for value in ["CENTRE", " left", "center", "top"] {
+            assert_eq!(
+                overlay_place_update(value),
+                Err(SettingsError::UnknownOverlayPlace {
+                    value: value.to_owned()
+                }),
+                "{value:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_typed_shortcut_of_the_overlay_is_exactly_its_text_and_a_blank_one_changes_nothing() {
+        for text in ["Ctrl+Space", "Ctrl+Alt+Shift+F12"] {
+            assert_eq!(overlay_shortcut_update(text), Ok(Some(shortcut(text))));
+        }
+        assert_eq!(overlay_shortcut_update(""), Ok(None));
+        assert_eq!(overlay_shortcut_update(" \t"), Ok(None));
+        for value in ["ctrl+space", "Shift+Ctrl+A", "Space", "Ctrl+Esc"] {
+            assert_eq!(
+                overlay_shortcut_update(value),
+                Err(SettingsError::InvalidOverlayShortcut {
                     value: value.to_owned()
                 }),
                 "{value:?}"
@@ -2307,6 +2456,49 @@ mod tests {
             info("Start of the overlay with the game turned on")
         );
         assert!(settings.current().overlay_start_with_game);
+    }
+
+    #[test]
+    fn a_change_of_the_place_of_the_overlay_is_logged_and_an_unchanged_one_is_not() {
+        let (settings, _) = app_settings();
+        let update = |overlay_place| {
+            let update = SettingsUpdate {
+                overlay_place,
+                ..SettingsUpdate::default()
+            };
+            captured(|| settings.update(&update)).1
+        };
+        assert_eq!(update(Some(OverlayPlace::Centre)), []);
+        assert_eq!(
+            update(Some(OverlayPlace::Right)),
+            [(Level::INFO, "Overlay place: right".to_owned())]
+        );
+        assert_eq!(settings.current().overlay_place, OverlayPlace::Right);
+        assert_eq!(update(None), []);
+        assert_eq!(update(Some(OverlayPlace::Right)), []);
+        assert_eq!(settings.current().overlay_place, OverlayPlace::Right);
+    }
+
+    #[test]
+    fn a_change_of_the_shortcut_of_the_overlay_is_logged_and_an_unchanged_one_is_not() {
+        let (settings, _) = app_settings();
+        let update = |overlay_shortcut| {
+            let update = SettingsUpdate {
+                overlay_shortcut,
+                ..SettingsUpdate::default()
+            };
+            captured(|| settings.update(&update)).1
+        };
+        let chosen = shortcut("Ctrl+Alt+F5");
+        assert_eq!(update(Some(shortcut("Ctrl+Space"))), []);
+        assert_eq!(
+            update(Some(chosen)),
+            [(Level::INFO, "Overlay shortcut: Ctrl+Alt+F5".to_owned())]
+        );
+        assert_eq!(settings.current().overlay_shortcut, chosen);
+        assert_eq!(update(None), []);
+        assert_eq!(update(Some(chosen)), []);
+        assert_eq!(settings.current().overlay_shortcut, chosen);
     }
 
     #[test]
@@ -3199,6 +3391,18 @@ mod tests {
                     value: "de".to_owned(),
                 },
                 "unknown language 'de' (accepted codes: en, fr)",
+            ),
+            (
+                SettingsError::UnknownOverlayPlace {
+                    value: "top".to_owned(),
+                },
+                "unknown overlay place 'top' (accepted values: left, centre, right)",
+            ),
+            (
+                SettingsError::InvalidOverlayShortcut {
+                    value: "Space".to_owned(),
+                },
+                "invalid overlay shortcut 'Space'",
             ),
             (SettingsError::GameModeLocked, "the game mode is locked"),
             (

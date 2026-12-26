@@ -39,6 +39,10 @@ pub struct StoredSettings {
     pub overlay_opacity: Option<i32>,
     /// `overlayStartWithGame`.
     pub overlay_start_with_game: Option<bool>,
+    /// `overlayPlace`.
+    pub overlay_place: Option<String>,
+    /// `overlayShortcut`.
+    pub overlay_shortcut: Option<String>,
     /// `backupEnabled`.
     pub backup_enabled: Option<bool>,
     /// `backupDir`.
