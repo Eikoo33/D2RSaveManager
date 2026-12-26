@@ -370,6 +370,37 @@ mod tests {
     }
 
     #[test]
+    fn a_card_that_only_touches_a_column_leaves_it_free() {
+        let places = places(1920, 1080, 1.0);
+        let first = places.card;
+        for (left, next) in [
+            (992.0, 1296.0),
+            (993.0, 320.0),
+            (1600.0, 1296.0),
+            (1599.0, 320.0),
+        ] {
+            // over the second column too in the last two cases
+            let open = [
+                Place { left, ..first },
+                Place {
+                    left: 1616.0,
+                    ..first
+                },
+            ];
+            assert_eq!(places.next_card(&open).left, next, "{left}");
+        }
+        // moved to the top of the screen, right above the column or over its first pixel
+        for (height, next) in [(60.0, 1296.0), (61.0, 1616.0)] {
+            let open = [Place {
+                top: 0.0,
+                height,
+                ..first
+            }];
+            assert_eq!(places.next_card(&open).left, next, "{height}");
+        }
+    }
+
+    #[test]
     fn a_card_never_opens_so_close_to_another_that_it_hides_its_head() {
         let places = places(1270, 852, 1.0);
         let card = |left: f64, top: f64| place(left, top, 304.0, 728.0);

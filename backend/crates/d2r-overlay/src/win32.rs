@@ -95,12 +95,12 @@ pub(crate) mod samples {
 /// keyboard. [`take_foreground`] has no test: calling it could take the keyboard of the user.
 #[cfg(test)]
 mod tests {
-    use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
+    use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, RECT, WPARAM};
     use windows::Win32::UI::Input::KeyboardAndMouse::IsWindowEnabled;
     use windows::Win32::UI::WindowsAndMessaging::{
-        CreateWindowExW, DestroyWindow, GW_HWNDNEXT, GetForegroundWindow, GetWindow, HWND_MESSAGE,
-        MA_ACTIVATE, MA_NOACTIVATE, SendMessageW, WINDOW_EX_STYLE, WINDOW_STYLE, WM_GETTEXTLENGTH,
-        WM_MOUSEACTIVATE,
+        CreateWindowExW, DestroyWindow, GW_HWNDNEXT, GetForegroundWindow, GetWindow, GetWindowRect,
+        HWND_MESSAGE, MA_ACTIVATE, MA_NOACTIVATE, SendMessageW, WINDOW_EX_STYLE, WINDOW_STYLE,
+        WM_GETTEXTLENGTH, WM_MOUSEACTIVATE,
     };
     use windows::core::w;
 
@@ -119,10 +119,10 @@ mod tests {
                     w!("STATIC"),
                     w!("seven.."),
                     WINDOW_STYLE(0),
-                    0,
-                    0,
-                    0,
-                    0,
+                    3,
+                    4,
+                    50,
+                    60,
                     Some(HWND_MESSAGE),
                     None,
                     None,
@@ -145,6 +145,15 @@ mod tests {
     }
 
     impl Hidden {
+        /// Where the window is, and its size.
+        fn place(&self) -> RECT {
+            let mut place = RECT::default();
+            // SAFETY: the window exists until `self` is dropped, and the call only writes in
+            // `place`, which lives longer than it.
+            unsafe { GetWindowRect(self.0, &mut place) }.expect("the place of the window");
+            place
+        }
+
         /// Whether the window comes before `other`, from the top to the bottom.
         fn is_above(&self, other: &Hidden) -> bool {
             let next = |window: HWND| {
@@ -178,7 +187,9 @@ mod tests {
     fn a_raised_window_goes_above_the_others() {
         let [one, other] = [Hidden::new(), Hidden::new()];
         for (above, below) in [(&one, &other), (&other, &one), (&one, &other)] {
+            let place = above.place();
             raise(above.0);
+            assert_eq!(above.place(), place);
             assert!(above.is_above(below));
             assert!(!below.is_above(above));
         }
