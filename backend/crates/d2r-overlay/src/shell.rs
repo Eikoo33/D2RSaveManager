@@ -4,7 +4,8 @@
 
 use std::ops::ControlFlow;
 
-use crate::overlay::{Command, Event, Overlay};
+use crate::overlay::{Command, Event, Overlay, Window};
+use crate::page_message::PageMessage;
 use crate::placement::Places;
 
 /// Why a window could not be created or changed (English text for the logs).
@@ -57,6 +58,7 @@ impl Shell {
         event: Event,
         windows: &mut impl OverlayWindows,
     ) -> ControlFlow<()> {
+        let quit = event == Event::Page(Window::Panel, PageMessage::Quit);
         for command in self.overlay.handle(event) {
             match command {
                 Command::ShowPanel => {
@@ -76,7 +78,12 @@ impl Shell {
                 Command::CloseCard => windows.close_card(),
                 Command::ResizePanel(height) => windows.resize_panel(height),
                 Command::ResizeCard(height) => windows.resize_card(height),
-                Command::Stop => return ControlFlow::Break(()),
+                Command::Stop => {
+                    if quit {
+                        tracing::info!("Order of the panel page received: quit");
+                    }
+                    return ControlFlow::Break(());
+                }
             }
         }
         ControlFlow::Continue(())
@@ -275,6 +282,23 @@ mod tests {
                 ControlFlow::Break(())
             );
             assert_eq!(windows.asked, Vec::<String>::new());
+        }
+    }
+
+    #[test]
+    fn a_stop_asked_by_the_panel_is_logged_and_one_of_another_page_is_ignored() {
+        let quit = |from| {
+            let event = Event::Page(from, PageMessage::Quit);
+            let mut shell = started();
+            captured(|| shell.handle(event, &mut FakeWindows::default()))
+        };
+        let asked = "Order of the panel page received: quit".to_owned();
+        assert_eq!(
+            quit(Window::Panel),
+            (ControlFlow::Break(()), vec![(Level::INFO, asked)])
+        );
+        for from in [Window::Band, Window::Card] {
+            assert_eq!(quit(from), (ControlFlow::Continue(()), vec![]));
         }
     }
 }

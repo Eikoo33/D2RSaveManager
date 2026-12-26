@@ -131,7 +131,12 @@ impl Overlay {
     pub fn handle(&mut self, event: Event) -> Vec<Command> {
         match (self.state, event) {
             (State::Stopped, _) => vec![],
-            (_, Event::Tray(TrayOrder::Stop) | Event::BackendLost) => {
+            (
+                _,
+                Event::Tray(TrayOrder::Stop)
+                | Event::BackendLost
+                | Event::Page(Window::Panel, PageMessage::Quit),
+            ) => {
                 self.state = State::Stopped;
                 vec![Command::Stop]
             }
@@ -626,6 +631,21 @@ mod tests {
                 last_commands(&[SHORTCUT, open_card("/Eikar#1"), event]),
                 [Command::Stop]
             );
+        }
+    }
+
+    #[test]
+    fn only_the_page_of_the_panel_stops_the_overlay_even_folded_since() {
+        for (from, commands) in [
+            (Window::Band, &[][..]),
+            (Window::Panel, &[Command::Stop]),
+            (Window::Card, &[]),
+        ] {
+            let quit = page(from, PageMessage::Quit);
+            for before in [&[][..], &[SHORTCUT, open_card("/Eikar#1")]] {
+                let events = [before, std::slice::from_ref(&quit)].concat();
+                assert_eq!(last_commands(&events), commands, "{events:?}");
+            }
         }
     }
 

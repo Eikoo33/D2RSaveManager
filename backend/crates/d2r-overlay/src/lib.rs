@@ -20,6 +20,7 @@ mod page_message;
 mod placement;
 mod session;
 mod shell;
+mod shortcut;
 pub mod startup;
 mod view;
 mod win32;
