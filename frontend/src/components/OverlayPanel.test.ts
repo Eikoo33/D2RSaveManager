@@ -286,6 +286,7 @@ describe('entries of the catalogue above the results', () => {
       entry('runeword:fortitude', 'runeword:fortitude', { kind: 'runeword', runes: ['r01', 'r12'] }),
       entry('rune:r31', 'rune:r31', { kind: 'rune' }),
     ]
+    vi.mocked(api.items).mockResolvedValue(page([LORE]))
     vi.mocked(api.catalogue).mockResolvedValue(matches)
     const w = await open()
     await type(w, 'x')
@@ -308,14 +309,17 @@ describe('entries of the catalogue above the results', () => {
   })
 
   it.each([
-    ['a unique', HARLEQUIN, 'unique:248'],
-    ['a rune', entry('rune:r30', 'Ber Rune', { kind: 'rune', baseName: 'Ber Rune', code: 'r30' }), 'item:stash#1'],
+    [
+      'a rune, on its first place',
+      entry('rune:r30', 'Ber Rune', { kind: 'rune', baseName: 'Ber Rune', code: 'r30' }),
+      'item:stash#1',
+    ],
     [
       'a runeword, on its first base',
       entry('runeword:spirit', 'Spirit', { kind: 'runeword', baseName: null, code: null, runes: ['r07', 'r10'] }),
       'runeword:spirit:shld',
     ],
-  ])('open the card of their row at a click: %s', async (_, match, key) => {
+  ])('open the card of the first of their rows at a click: %s', async (_, match, key) => {
     const posted = nativeShell()
     vi.mocked(api.items).mockResolvedValue(
       page([
@@ -324,7 +328,7 @@ describe('entries of the catalogue above the results', () => {
         { key: 'runeword:spirit:weap', items: [rec('c')] },
         { key: 'item:x', items: [rec('d')] },
         { key: 'item:stash#1', items: [rec('Stash', {}, { code: 'r30', name: 'Ber Rune' })] },
-        CREST,
+        { key: 'item:/Azula#7', items: [rec('Azula', {}, { code: 'r30', name: 'Ber Rune' })] },
       ]),
     )
     vi.mocked(api.catalogue).mockResolvedValue([match])
@@ -368,7 +372,7 @@ describe('entries of the catalogue above the results', () => {
     await type(w, 'shako')
     expect(w.findAll('.error-text').map((e) => e.text())).toEqual(['Unexpected error'])
     expect(names(w)).toEqual(['Harlequin Crest', 'Ornate Shako', 'Ber Rune ×4'])
-    vi.mocked(api.catalogue).mockResolvedValue([HARLEQUIN])
+    vi.mocked(api.catalogue).mockResolvedValue([JALAL])
     await answerStatus()
     expect(w.find('.error-text').exists()).toBe(false)
     expect(answers(w)).toHaveLength(1)
@@ -393,15 +397,6 @@ describe('entries of the catalogue above the results', () => {
     expect(w.get('.results').element.scrollTop).toBe(0)
   })
 
-  it('leave the results to the items of the saves: an entry never found has its line only', async () => {
-    vi.mocked(api.items).mockResolvedValue(page([CREST]))
-    vi.mocked(api.catalogue).mockResolvedValue([HARLEQUIN, JALAL])
-    const w = await open()
-    await type(w, 'a')
-    expect(answers(w).map((a) => a.get('.item-name').text())).toEqual(['Harlequin Crest', "Jalal's Mane"])
-    expect(rows(w).map((r) => r.get('.item-name').text())).toEqual(['Harlequin Crest'])
-  })
-
   it('take the place of "No item matches", but not of the message of a mode without a save', async () => {
     vi.mocked(api.items).mockResolvedValue(page([]))
     vi.mocked(api.catalogue).mockResolvedValue([JALAL])
@@ -412,6 +407,82 @@ describe('entries of the catalogue above the results', () => {
     store.status = { ...store.status!, gameModes: [] }
     await flushPromises()
     expect(w.get('.empty').text()).toBe('No save in Reign of the Warlock, Softcore.')
+  })
+})
+
+describe('entry of the catalogue whose copies make one result', () => {
+  const lines = (w: VueWrapper) => w.findAll('.answers .entry').map((a) => a.get('.item-name').text())
+
+  it('has no line of its own', async () => {
+    vi.mocked(api.catalogue).mockResolvedValue([HARLEQUIN, JALAL])
+    const w = await open()
+    await type(w, 'a')
+    expect(lines(w)).toEqual(["Jalal's Mane"])
+    expect(rows(w).map((r) => r.get('.item-name').text())).toEqual(['Harlequin Crest', 'Ornate Shako', 'Ber Rune ×4'])
+  })
+
+  it('writes on its row the copies, once, with those in a socket, and the state of the Collection', async () => {
+    vi.mocked(api.catalogue).mockResolvedValue([{ ...HARLEQUIN, copyCount: 6, socketedCount: 1 }])
+    const w = await open()
+    await type(w, 'harle')
+    const [crest, lore] = rows(w)
+    expect(crest.findAll('.item-name, .base, .owner, .copies, .count, .collection').map((e) => e.text())).toEqual([
+      'Harlequin Crest',
+      'Shako · Unique',
+      'Eikar, Ilda, Lydia +2',
+      '6 copies, 1 of them socketed',
+      'Collection: already found',
+    ])
+    expect(lore.find('.count').exists()).toBe(false)
+  })
+
+  // the end of the row already counts the runes of the stack
+  it('does not repeat the quantity of a stack of runes', async () => {
+    const ber = entry('rune:r30', 'Ber Rune', { kind: 'rune', baseName: 'Ber Rune', code: 'r30', copyCount: 4 })
+    vi.mocked(api.items).mockResolvedValue(
+      page([{ key: BER.key, items: [rec('Stash', {}, { ...BER.items[0].item, code: 'r30' })] }]),
+    )
+    vi.mocked(api.catalogue).mockResolvedValue([ber])
+    const w = await open()
+    await type(w, 'ber')
+    expect(names(w)).toEqual(['Ber Rune'])
+    expect(rows(w)[0].get('.count').text()).toBe('4 copies')
+    expect(rows(w)[0].get('.place').text()).toBe('Inventory')
+  })
+
+  it('opens its card at a click or on Enter, like any result', async () => {
+    const posted = nativeShell()
+    vi.mocked(api.catalogue).mockResolvedValue([HARLEQUIN])
+    const w = await open()
+    await type(w, 'harle')
+    await rows(w)[0].trigger('click')
+    await press(w, 'Enter')
+    expect(posted).toEqual(Array(2).fill({ type: 'openCard', itemId: 'unique:248' }))
+    expect(field(w).attributes('aria-activedescendant')).toBe(rows(w)[0].attributes('id'))
+  })
+
+  it.each([
+    ['one family of bases', ['weap'], [], ['1 copy']],
+    ['two families of bases', ['shld', 'weap'], ['Spirit'], []],
+  ])('is a runeword only when all its copies are in one family: %s', async (_, families, lineNames, counts) => {
+    const spirit = entry('runeword:spirit', 'Spirit', { kind: 'runeword', baseName: null, code: null, copyCount: 1 })
+    vi.mocked(api.items).mockResolvedValue(
+      page(families.map((family) => ({ key: `runeword:spirit:${family}`, items: [rec(family)] }))),
+    )
+    vi.mocked(api.catalogue).mockResolvedValue([spirit])
+    const w = await open()
+    await type(w, 'spirit')
+    expect(lines(w)).toEqual(lineNames)
+    expect(w.findAll('[role="option"] .count').map((c) => c.text())).toEqual(counts)
+  })
+
+  it('does not count among the 5 lines, nor among those left', async () => {
+    const others = Array.from({ length: 6 }, (_, i) => entry(`unique:${i}`, `Entry ${i}`))
+    vi.mocked(api.catalogue).mockResolvedValue([HARLEQUIN, ...others])
+    const w = await open()
+    await type(w, 'text')
+    expect(lines(w)).toEqual(['Entry 0', 'Entry 1', 'Entry 2', 'Entry 3', 'Entry 4'])
+    expect(w.get('.answers .more').text()).toBe('and 1 more')
   })
 })
 

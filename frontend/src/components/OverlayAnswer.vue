@@ -1,31 +1,17 @@
 <script setup lang="ts">
-import { computed } from 'vue'
 import type { CatalogueMatch } from '../api'
-import { t, tCount } from '../i18n'
+import OverlayCopies from './OverlayCopies.vue'
 import OverlayEntry from './OverlayEntry.vue'
 
 /**
- * Line of the panel of the overlay that answers "do I own it?" for an entry of the catalogue: its copies in the saves,
- * and whether the Collection found it once. A Collection that is not started or cannot be read says nothing. With
- * `opens`, a click opens its card.
+ * Line of the panel of the overlay that answers "do I own it?" for an entry of the catalogue that is not one row of the
+ * results. With `opens`, a click opens a card.
  */
-const props = defineProps<{ entry: CatalogueMatch; opens: boolean }>()
-
-/** "3 copies, 1 of them socketed" */
-const copies = computed(() => {
-  const { copyCount, socketedCount } = props.entry
-  const count = tCount('unique.copies', copyCount, { n: copyCount })
-  return socketedCount ? `${count}, ${tCount('overlay.answer.socketed', socketedCount, { n: socketedCount })}` : count
-})
+defineProps<{ entry: CatalogueMatch; opens: boolean }>()
 </script>
 
 <template>
-  <OverlayEntry :entry="entry" :class="{ opens }">
-    <span class="count" :class="{ none: !entry.copyCount }">{{ copies }}</span>
-    <span v-if="entry.state" class="collection">
-      {{ t(entry.state === 'missing' ? 'overlay.answer.neverFound' : 'overlay.answer.alreadyFound') }}
-    </span>
-  </OverlayEntry>
+  <OverlayEntry :entry="entry" :class="{ opens }"><OverlayCopies :entry="entry" /></OverlayEntry>
 </template>
 
 <style scoped>
@@ -34,13 +20,5 @@ const copies = computed(() => {
 }
 .opens:hover {
   background: color-mix(in srgb, var(--gold) 12%, transparent);
-}
-.count {
-  font-weight: 600;
-  color: var(--gold-pale);
-}
-.count.none,
-.collection {
-  color: var(--muted);
 }
 </style>

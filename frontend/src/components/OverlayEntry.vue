@@ -5,7 +5,7 @@ import CollectionPicture from './CollectionPicture.vue'
 
 /**
  * Entry of the catalogue in a line of the panel of the overlay: its picture (the runes of a runeword), its name and its
- * base. The slot says whether the player has it.
+ * base. The slot, on the right, says whether the player has it.
  */
 defineProps<{ entry: CatalogueMatch }>()
 </script>
@@ -17,7 +17,7 @@ defineProps<{ entry: CatalogueMatch }>()
       <span class="item-name line" :class="entryTone(entry.key)">{{ entry.name }}</span>
       <span v-if="entry.baseName && entry.baseName !== entry.name" class="base line">{{ entry.baseName }}</span>
     </span>
-    <span class="cell end"><slot /></span>
+    <slot />
   </li>
 </template>
 
@@ -36,10 +36,6 @@ defineProps<{ entry: CatalogueMatch }>()
 .cell {
   display: grid;
   min-width: 0;
-}
-.end {
-  text-align: right;
-  font-size: 13px;
 }
 .line {
   overflow: hidden;

@@ -1,14 +1,18 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { ItemGroup } from '../api'
+import type { CatalogueMatch, ItemGroup } from '../api'
 import { t } from '../i18n'
 import { groupBase, groupOwners } from '../itemGroups'
 import { recordOwner } from '../ownerLabel'
 import { qualityClass } from '../store'
 import ItemTypeIcon from './ItemTypeIcon.vue'
+import OverlayCopies from './OverlayCopies.vue'
 
-/** Row of a result in the panel of the overlay: an item, or the copies of one, with its owners in short. */
-const props = defineProps<{ group: ItemGroup; selected: boolean }>()
+/**
+ * Row of a result in the panel of the overlay: an item, or the copies of one, with its owners in short. When the row
+ * holds every row of an `entry` of the catalogue, it also says what the line of this entry would.
+ */
+const props = defineProps<{ group: ItemGroup; entry?: CatalogueMatch; selected: boolean }>()
 
 const first = computed(() => props.group.items[0])
 const item = computed(() => first.value.item)
@@ -22,12 +26,12 @@ const owners = computed(() => {
 </script>
 
 <template>
-  <li class="result" role="option" :aria-selected="selected">
+  <li class="result" :class="{ merged: entry }" role="option" :aria-selected="selected">
     <ItemTypeIcon :item="item" small />
     <span class="cell">
       <span class="item-name line" :class="qualityClass(item.quality, item.runeword, item.category)">
         {{ item.name }}
-        <span v-if="item.quantity && item.quantity > 1" class="faint">×{{ item.quantity }}</span>
+        <span v-if="!entry && item.quantity && item.quantity > 1" class="faint">×{{ item.quantity }}</span>
       </span>
       <span class="base line detail">{{ [groupBase(group), item.qualityLabel].filter(Boolean).join(' · ') }}</span>
     </span>
@@ -35,7 +39,8 @@ const owners = computed(() => {
       <span class="owner line">{{ owners }}</span>
       <span v-if="copies === 1" class="place line detail">{{ first.locationLabel }}</span>
     </span>
-    <span v-if="copies > 1" class="copies">{{ t('items.copies', { n: copies }) }}</span>
+    <OverlayCopies v-if="entry" :entry="entry" />
+    <span v-else-if="copies > 1" class="copies">{{ t('items.copies', { n: copies }) }}</span>
   </li>
 </template>
 
@@ -47,6 +52,17 @@ const owners = computed(() => {
   gap: 10px;
   min-height: 47px;
   padding: 4px 8px;
+}
+/* the end holds two texts: the owners give it room, and go on under their first line */
+.merged {
+  grid-template-columns: 30px minmax(0, 1fr) 170px minmax(0, 168px);
+}
+.merged .owner:only-child {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-height: 1.3;
+  white-space: normal;
 }
 .cell {
   display: grid;
