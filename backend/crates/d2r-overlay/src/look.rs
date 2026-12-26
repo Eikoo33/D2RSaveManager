@@ -21,9 +21,6 @@ impl WindowLook {
     /// A window at `place`, on a screen of `scale_factor` physical pixels per logical pixel. It
     /// never takes the keyboard at its creation, and only if `focusable` afterwards.
     pub(crate) fn at(place: Place, scale_factor: f64, visible: bool, focusable: bool) -> Self {
-        // in physical pixels: a logical position could be on several screens
-        let position: PhysicalPosition<i32> =
-            LogicalPosition::new(place.left, place.top).to_physical(scale_factor);
         WindowLook {
             attributes: WindowBuilder::new()
                 .with_title("D2R Save Manager overlay")
@@ -34,12 +31,18 @@ impl WindowLook {
                 .with_focusable(focusable)
                 .with_focused(false)
                 .with_visible(visible)
-                .with_position(position)
+                .with_position(corner(place.left, place.top, scale_factor))
                 .with_inner_size(LogicalSize::new(place.width, place.height)),
             skip_taskbar: true,
             undecorated_shadow: false,
         }
     }
+}
+
+/// The corner of a window at `left` and `top` on a screen of `scale_factor` physical pixels per
+/// logical pixel. It is in physical pixels: a logical position could be on several screens.
+pub(crate) fn corner(left: f64, top: f64, scale_factor: f64) -> PhysicalPosition<i32> {
+    LogicalPosition::new(left, top).to_physical(scale_factor)
 }
 
 /// The page to create in a window: transparent like it, without the tools of a browser.
@@ -105,7 +108,7 @@ mod tests {
     use tracing::Level;
 
     use super::{PageLook, WindowLook};
-    use crate::overlay::{Event, Window};
+    use crate::overlay::{CardId, Event, Window};
     use crate::page_message::PageMessage;
     use crate::placement::Place;
 
@@ -179,14 +182,14 @@ mod tests {
     fn a_message_of_the_page_is_sent_with_its_window_and_any_other_text_is_not() {
         let sent = RefCell::new(vec![]);
         let send = |event| sent.borrow_mut().push(event);
-        let gate = page(Window::Card).gate;
+        let gate = page(Window::Card(CardId(7))).gate;
         let ((), logs) = captured(|| {
             gate.received(r#"{"type":"fold"}"#, send);
             gate.received("stop", send);
         });
         assert_eq!(
             *sent.borrow(),
-            [Event::Page(Window::Card, PageMessage::Fold)]
+            [Event::Page(Window::Card(CardId(7)), PageMessage::Fold)]
         );
         assert_eq!(logs.len(), 1, "{logs:?}");
         assert_eq!(logs[0].0, Level::WARN);
@@ -194,7 +197,7 @@ mod tests {
 
     #[test]
     fn a_page_only_loads_the_backend() {
-        let gate = page(Window::Card).gate;
+        let gate = page(Window::Card(CardId(7))).gate;
         assert!(gate.may_load("http://127.0.0.1:8080/overlay.html#/panel"));
         assert!(!gate.may_load("http://127.0.0.1:8081/overlay.html"));
     }

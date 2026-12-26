@@ -5,7 +5,7 @@ use crate::logs::recent_logs::LogQuery;
 
 /// The commands of the logs, as the routes send them.
 pub trait LogCommands {
-    /// The last entries of the log files asked by `query`, and every category of the logs
+    /// The last entries of the log files of the process asked by `query`, and every category of the logs
     /// (`recent_logs` of `d2r_app::logs::recent_logs`).
     fn recent_logs(&self, query: &LogQuery) -> RecentLogs;
 

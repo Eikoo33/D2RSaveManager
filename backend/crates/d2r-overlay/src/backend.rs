@@ -1,8 +1,9 @@
 //! The backend of the overlay, asked again and again whether it still answers: the overlay stops
-//! with it.
+//! with it. The answer also says how many cards can be open.
 
 use std::io::{self, Read, Write};
 use std::net::TcpStream;
+use std::num::NonZeroUsize;
 use std::thread;
 use std::time::Duration;
 
@@ -12,15 +13,16 @@ use crate::overlay::Event;
 const LIMIT: u32 = 3;
 
 /// Watches the backend whose interface is at `interface_url` (`http://127.0.0.1:8080/`), on a
-/// thread of its own: once it no longer answers, gives [`Event::BackendLost`] to `send`.
+/// thread of its own: gives [`Event::CardLimit`] to `send` each time its settings hold another
+/// limit, then [`Event::BackendLost`] once it no longer answers.
 /// The thread ends with the process.
-pub(crate) fn watch(interface_url: &str, pace: Pace, send: impl FnOnce(Event) + Send + 'static) {
+pub(crate) fn watch(interface_url: &str, pace: Pace, send: impl Fn(Event) + Send + 'static) {
     let authority = interface_url
         .trim_start_matches("http://")
         .trim_end_matches('/')
         .to_owned();
     thread::spawn(move || {
-        until_lost(&authority, pace);
+        until_lost(&authority, pace, &send);
         send(Event::BackendLost);
     });
 }
@@ -40,13 +42,20 @@ pub(crate) const PACE: Pace = Pace {
     patience: Duration::from_secs(5),
 };
 
-/// Asks the backend at `authority` at this `pace`, until it no longer answers.
-fn until_lost(authority: &str, pace: Pace) {
+/// Asks the backend at `authority` at this `pace`, until it no longer answers. Gives `send` each
+/// new limit of the cards. An answer without a readable limit changes nothing.
+fn until_lost(authority: &str, pace: Pace, send: &dyn Fn(Event)) {
     let mut failures = 0;
+    let mut known = None;
     loop {
         thread::sleep(pace.pause);
         match answer(authority, pace.patience) {
-            Ok(()) => failures = 0,
+            Ok(limit) => {
+                failures = 0;
+                if let Some(changed) = limit.filter(|limit| known.replace(*limit) != Some(*limit)) {
+                    send(Event::CardLimit(changed));
+                }
+            }
             Err(error) => {
                 failures += 1;
                 if failures == LIMIT {
@@ -58,22 +67,39 @@ fn until_lost(authority: &str, pace: Pace) {
     }
 }
 
-/// Waits for the first byte of the answer of the backend at `authority`, whatever it says. The
-/// route never waits for a scan, unlike `/api/status`.
-fn answer(authority: &str, patience: Duration) -> io::Result<()> {
+/// The most bytes read of an answer, far more than the settings take.
+const LONGEST_ANSWER: u64 = 65_536;
+
+/// Waits for the first byte of the answer of the backend at `authority`, whatever it says, then
+/// reads the limit of the cards in the rest, if it can. The route never waits for a scan, unlike
+/// `/api/status`.
+fn answer(authority: &str, patience: Duration) -> io::Result<Option<NonZeroUsize>> {
     // no longest wait here: Windows refuses by itself, in about 2 s, a port nobody listens on
     let mut stream = TcpStream::connect(authority)?;
     stream.set_read_timeout(Some(patience))?;
     let request =
         format!("GET /api/settings HTTP/1.1\r\nHost: {authority}\r\nConnection: close\r\n\r\n");
     stream.write_all(request.as_bytes())?;
-    stream.read_exact(&mut [0])
+    let mut answer = vec![0];
+    stream.read_exact(&mut answer)?;
+    // the backend has answered: what fails from here on only leaves the limit unknown
+    let _ = stream.take(LONGEST_ANSWER).read_to_end(&mut answer);
+    Ok(card_limit(&answer))
+}
+
+/// The limit of the cards in the text of an answer, none if it is not that of the settings.
+fn card_limit(answer: &[u8]) -> Option<NonZeroUsize> {
+    let (_, body) = std::str::from_utf8(answer).ok()?.split_once("\r\n\r\n")?;
+    let settings: serde_json::Value = serde_json::from_str(body).ok()?;
+    let limit = settings.get("maxFloatingCards")?.as_u64()?;
+    NonZeroUsize::new(limit.try_into().ok()?)
 }
 
 #[cfg(test)]
 mod tests {
     use std::io::{BufRead, BufReader, ErrorKind, Write};
     use std::net::{SocketAddr, TcpListener, TcpStream};
+    use std::num::NonZeroUsize;
     use std::sync::mpsc::{self, Receiver};
     use std::thread;
     use std::time::{Duration, Instant};
@@ -82,7 +108,7 @@ mod tests {
     use d2r_app::testing::log_capture::{Logged, captured};
     use tracing::Level;
 
-    use super::{Pace, answer, until_lost, watch};
+    use super::{Pace, answer, card_limit, until_lost, watch};
     use crate::overlay::Event;
 
     /// What the fake backend does with a request.
@@ -135,7 +161,7 @@ mod tests {
     fn logs_until_lost(address: SocketAddr, pace: Pace) -> Vec<Logged> {
         let (lost, logs) = mpsc::channel();
         thread::spawn(move || {
-            let ((), logs) = captured(|| until_lost(&address.to_string(), pace));
+            let ((), logs) = captured(|| until_lost(&address.to_string(), pace, &drop));
             let _ = lost.send(logs);
         });
         awaited(&logs, "the loss of the backend")
@@ -215,5 +241,55 @@ mod tests {
         assert_eq!(awaited(&events, "the loss"), Event::BackendLost);
         assert!(events.recv().is_err());
         assert_eq!(requests.try_iter().count(), 4);
+    }
+
+    /// The answer of the backend whose settings hold `$settings`.
+    macro_rules! settings {
+        ($settings:literal) => {
+            Reply::Answer(concat!(
+                "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n\r\n{\"language\":\"fr\",",
+                $settings,
+                "}"
+            ))
+        };
+    }
+
+    #[test]
+    fn the_limit_of_the_cards_is_said_when_it_changes_and_never_after_an_unreadable_answer() {
+        let (address, requests) = fake(&[
+            settings!(r#""maxFloatingCards":4"#),
+            settings!(r#""maxFloatingCards":4"#),
+            OK,
+            settings!(r#""maxFloatingCards":0"#),
+            settings!(r#""maxFloatingCards":"12""#),
+            settings!(r#""savesDir":"C:/saves""#),
+            Reply::Answer("HTTP/1.1 200 OK"),
+            settings!(r#""maxFloatingCards":4"#),
+            settings!(r#""maxFloatingCards":6"#),
+        ]);
+        let (sent, events) = mpsc::channel();
+        watch(&format!("http://{address}/"), QUICK, move |event| {
+            let _ = sent.send(event);
+        });
+        let limit = |cards: usize| Event::CardLimit(NonZeroUsize::new(cards).unwrap());
+        assert_eq!(awaited(&events, "the first limit"), limit(4));
+        assert_eq!(awaited(&events, "the second limit"), limit(6));
+        assert_eq!(awaited(&events, "the loss"), Event::BackendLost);
+        // each of the nine answers counted as one
+        assert_eq!(requests.try_iter().count(), 12);
+    }
+
+    /// The golden file of the route: the overlay reads what the backend writes.
+    #[test]
+    fn the_limit_is_read_in_the_settings_that_the_backend_gives() {
+        let file = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../testdata/golden/api/en/settings.json"
+        );
+        let golden = std::fs::read_to_string(file).unwrap();
+        let golden: serde_json::Value = serde_json::from_str(&golden).unwrap();
+        let settings = &golden["response"]["body"];
+        let answer = format!("HTTP/1.1 200 OK\r\n\r\n{settings}");
+        assert_eq!(card_limit(answer.as_bytes()), NonZeroUsize::new(10));
     }
 }

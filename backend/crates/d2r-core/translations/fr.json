@@ -189,6 +189,7 @@
   "error.parameter.integerRangeExpected": "nombre entier de {min} à {max} attendu",
   "error.parameter.invalid": "Valeur invalide pour {name} : « {value} » ({expected})",
   "error.parameter.logLevelExpected": "error, warn, info ou debug attendu",
+  "error.parameter.logSourceExpected": "application ou overlay attendu",
   "error.parameter.unreadable": "Paramètres illisibles : {detail}",
   "error.read.chronicleExpected": "Chronique attendue, trouvé 0x{found}",
   "error.read.endOfFile": "Fin de fichier inattendue (bit {bit})",

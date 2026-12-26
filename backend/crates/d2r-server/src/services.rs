@@ -9,7 +9,7 @@ use d2r_app::backup::trash::Trash;
 use d2r_app::facade::{Adapters, AppFacade, Ports, Setup};
 use d2r_app::folder_opener::FolderOpener;
 use d2r_app::game_process::GameProbe;
-use d2r_app::logs::logs_folder;
+use d2r_app::logs::{OVERLAY_LOG, logs_folder};
 use d2r_app::time::clock::Clock;
 use d2r_infra::csv_zip_writer::CsvZipWriter;
 use d2r_infra::data_folder::FsDataFolder;
@@ -117,6 +117,7 @@ pub fn services_at<C: Clock + Clone + Send + Sync + 'static>(
             data: FsDataFolder::new(&data_dir),
             log_levels,
             log_files: LogFolder::new(logs_folder(&data_dir), logging::NAME),
+            overlay_log_files: LogFolder::new(logs_folder(&data_dir), OVERLAY_LOG),
             folders,
             trash,
         },
@@ -148,7 +149,7 @@ mod tests {
         Application, ArchiveCommands, BackupCommands, BufferCommands, CollectionCommands,
         DataCommands, FavouritesCommands, LogCommands, RestoreCommands, TrayFacade,
     };
-    use d2r_app::logs::recent_logs::LogQuery;
+    use d2r_app::logs::recent_logs::{LogQuery, LogSource};
     use d2r_app::scan::item_key::ItemKey;
     use d2r_app::scan::library::ScanSettings;
     use d2r_app::scan::scan_history::ScanFilter;
@@ -499,6 +500,34 @@ mod tests {
         .unwrap();
 
         let read = fixture.services().recent_logs(&LogQuery::default());
+
+        let messages: Vec<&str> = read
+            .entries
+            .iter()
+            .map(|entry| entry.message.as_str())
+            .collect();
+        assert_eq!(messages, ["Rolled", "Current"]);
+    }
+
+    #[test]
+    fn the_logs_of_the_overlay_are_read_from_its_own_files_of_the_same_folder() {
+        let fixture = Fixture::new();
+        let logs = fixture.path("data/logs");
+        fs::create_dir_all(&logs).unwrap();
+        for (file, message) in [
+            ("d2r-save-manager.log", "Backend"),
+            ("d2r-overlay.log", "Current"),
+            ("d2r-overlay.1.log", "Rolled"),
+        ] {
+            let line = format!("2026-12-18 13:20:56.508 INFO  [overlay]    {message}\n");
+            fs::write(logs.join(file), line).unwrap();
+        }
+        let query = LogQuery {
+            source: LogSource::Overlay,
+            ..LogQuery::default()
+        };
+
+        let read = fixture.services().recent_logs(&query);
 
         let messages: Vec<&str> = read
             .entries

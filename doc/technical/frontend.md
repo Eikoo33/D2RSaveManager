@@ -2446,7 +2446,7 @@ How the panel works:
 
 (`DataPanel`, `DataImportDialog`, `dataImport.ts`)
 
-The export and the import of the data of the application: the settings, the collections (dated collections and trophies included), the favourite lists and the histories of the scans and of the backups. The move buffer, the versions set aside and the logs are not part of it.
+The export and the import of the data of the application: the settings, the collections (dated collections and trophies included), the favourite lists and the histories of the scans and of the backups. The export also holds the log of the overlay. The import leaves it out. The export does not hold the move buffer, the versions set aside nor the log of the application.
 
 | Element | Content | Key |
 |---|---|---|
@@ -4616,7 +4616,7 @@ With any key other than `item:<owner>#<n>`, the card does not compare `contentHa
 
 **Height.** `usePostedHeight(surface)` of `overlayHeight.ts` watches the height of a surface with a `ResizeObserver`. It posts the message `contentHeight` when the surface is shown, then at each change. The card, the search and the settings use this function. The height is in logical pixels, rounded up. It is the height that the surface needs, not the height of its window.
 
-**No scroll bar around a surface.** `:root.overlay` of `style.css` has `scrollbar-width: none`. A window has the exact size of its surface, so it has no room for a bar. Without this rule, a window too low for an instant would keep two bars:
+**No scroll bar around a surface.** `:root.overlay` of `style.css` has `scrollbar-width: none`. A window has the size of its surface, so it has no room for a bar. But the height of a window has a limit: 544 for the panel and 728 for the card. The limit is lower on a low screen. Without this rule, a window too low for an instant would keep two bars:
 
 1. A vertical bar shows. It takes some of the width.
 2. So a horizontal bar shows too. It takes some of the height.
