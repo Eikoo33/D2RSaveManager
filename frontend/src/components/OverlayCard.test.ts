@@ -80,6 +80,8 @@ const texts = (w: VueWrapper, selector: string) => w.findAll(selector).map((e) =
 beforeEach(() => {
   store.status = { language: 'en', itemLanguage: 'en', muleRegex: '^Mule' } as Status
   store.offline = false
+  vi.spyOn(api, 'buffer').mockResolvedValue({ entries: [], removed: [], unverified: [] })
+  vi.spyOn(api, 'favourites').mockResolvedValue({ lists: [] })
   items = vi.spyOn(api, 'items').mockResolvedValue(found(copy(), inStash, onMule))
 })
 afterEach(() => vi.unstubAllGlobals())
@@ -152,6 +154,49 @@ describe('copies of the item', () => {
     expect(w.find('.copies').exists()).toBe(false)
     expect(w.get('.overlay-head').text()).toContain('MuleHelms')
     expect(texts(w, '.overlay-head .badge')).toEqual(['Mule', 'Old'])
+  })
+})
+
+describe('buttons of the card', () => {
+  it('are between the description and the copies, for the copy described', async () => {
+    const add = vi.spyOn(api, 'addToBuffer').mockReturnValue(new Promise(() => {}))
+    const w = await open()
+    const [description, buttons, copies] = w.findAll('.overlay-content > :is(.tooltip, .card-actions, .copies)')
+    expect([description.classes('tooltip'), copies.classes('copies')]).toEqual([true, true])
+    expect(buttons.findAll('button').map((b) => b.text())).toEqual(['Put in the buffer', '☆ Favourite'])
+    await buttons.get('button').trigger('click')
+    expect(add.mock.calls).toEqual([['1a2b3c4d']])
+  })
+
+  it('forget the refusal of a copy when the card describes another one', async () => {
+    vi.spyOn(api, 'addToBuffer').mockRejectedValue(new ApiError(409, 'ITEM_CHANGED', 'The save has changed.'))
+    const w = await open()
+    await w.get('.card-actions button').trigger('click')
+    await flushPromises()
+    expect(w.get('.card-actions .error-text').text()).toBe('Harlequin Crest: The save has changed.')
+    items.mockResolvedValue(found(inStash, onMule))
+    await w.setProps({ itemId: 'unique:249' })
+    await flushPromises()
+    expect(w.find('.card-actions .error-text').exists()).toBe(false)
+  })
+
+  it('close the menu of the lists when a save makes the card describe another copy', async () => {
+    Element.prototype.scrollIntoView = vi.fn()
+    vi.mocked(api.favourites).mockResolvedValue({ lists: [{ name: 'Build', entries: [] }] })
+    const w = await open()
+    await w.get('.card-actions .favourite').trigger('click')
+    await reread()
+    expect(w.find('.menu').exists()).toBe(true)
+    items.mockResolvedValue(found(inStash, onMule))
+    await reread()
+    expect(w.find('.menu').exists()).toBe(false)
+  })
+
+  it('leave the card with an item that is gone', async () => {
+    const w = await open()
+    items.mockResolvedValue(found())
+    await reread()
+    expect(w.find('.card-actions').exists()).toBe(false)
   })
 })
 
@@ -353,7 +398,14 @@ describe('pin and closing of the card', () => {
     expect(w.html()).toBe(before)
   })
 
-  it('keeps its buttons without an item to describe', async () => {
+  it('keeps its buttons and its copies once pinned', async () => {
+    const w = await open('unique:248', true)
+    expect(w.find('.card-actions .buffer').exists()).toBe(true)
+    expect(w.find('.card-actions .favourite').exists()).toBe(true)
+    expect(w.findAll('.copies li')).toHaveLength(3)
+  })
+
+  it('keeps its head buttons without an item to describe', async () => {
     items.mockResolvedValue(found())
     const w = await open('unique:248', true)
     const labels = w.findAll('.overlay-head button').map((b) => b.attributes('aria-label'))

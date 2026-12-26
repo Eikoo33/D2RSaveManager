@@ -8,15 +8,16 @@ import { sendToShell, type PageMessage } from '../overlayShell'
 import { store } from '../store'
 import CardTools from './CardTools.vue'
 import ItemTooltip from './ItemTooltip.vue'
+import OverlayCardActions from './OverlayCardActions.vue'
 import OverlayPlace from './OverlayPlace.vue'
 import OverlaySurface from './OverlaySurface.vue'
 
 /**
  * Card of an item, in its own window beside the panel. `itemId` is the key of a result of the search
- * (`ItemGroup.key`). The card describes the first copy of this group, like the row of a group in the Items tab, then
- * lists the copies when there are several. It is read again at each revision.
+ * (`ItemGroup.key`). The card describes the first copy of this group, like the row of a group in the Items tab, with
+ * its buttons, then lists the copies when there are several. It is read again at each revision.
  * Its head pins, moves and closes the window. The page only asks: `pinned` comes from its address, which the window
- * changes. The window never takes the keyboard: nothing here may need a key.
+ * changes. The window is made not to take the keyboard: nothing here may need a key.
  */
 const props = defineProps<{ itemId: string; pinned: boolean }>()
 const send = (message: PageMessage) => sendToShell(message, props.itemId)
@@ -106,6 +107,7 @@ usePostedHeight(computed(() => surface.value!.$el as HTMLElement))
     <p v-else-if="!described" class="note">{{ t('overlay.itemGone') }}</p>
     <template v-else>
       <ItemTooltip :item="described.item" />
+      <OverlayCardActions :key="described.id" :item="described" />
       <section v-if="copies.length > 1" class="copies">
         <h3 class="sub-title">{{ tCount('unique.copies', copies.length, { n: copies.length }) }}</h3>
         <ul class="scroll">

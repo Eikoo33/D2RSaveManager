@@ -2,8 +2,7 @@
 import { computed } from 'vue'
 import type { ItemRecord } from '../api'
 import { t } from '../i18n'
-import { BUFFER_ICON, bufferEntryOf, toggleBuffer } from '../moveBuffer'
-import { isPickable } from '../selection'
+import { BUFFER_ICON, bufferEntryOf, isBufferable, toggleBuffer } from '../moveBuffer'
 
 /**
  * Buffer button on the row of an item: puts it in the buffer, or removes it if it is there (cyan). Only for an item
@@ -20,7 +19,7 @@ const label = computed(() => (inBuffer.value ? t('buffer.remove') : t('buffer.pu
 
 <template>
   <button
-    v-if="isPickable(item) && !item.compact"
+    v-if="isBufferable(item)"
     type="button"
     class="small buffer-toggle"
     :class="{ on: inBuffer }"

@@ -1,6 +1,6 @@
 import { enableAutoUnmount, flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { api, ApiError, type BackupOverview, type ItemPage, type Settings, type Status } from '../api'
+import { api, ApiError, type BackupOverview, type BufferedItem, type ItemPage, type Settings, type Status } from '../api'
 import { config } from '../config'
 import { showView } from '../overlayFakeShell'
 import { overlaySearch } from '../overlaySearch'
@@ -29,6 +29,8 @@ function serve(settings: Partial<Settings>, settingsVersion: number, status: Par
     ...settings,
     settingsVersion,
   } as Settings)
+  vi.spyOn(api, 'buffer').mockResolvedValue({ entries: [], removed: [], unverified: [] })
+  vi.spyOn(api, 'favourites').mockResolvedValue({ lists: [] })
   vi.spyOn(api, 'backup').mockResolvedValue({ settingsVersion } as BackupOverview)
 }
 
@@ -239,6 +241,32 @@ describe('page in an ordinary browser', () => {
     expect(vi.mocked(api.items).mock.calls).toEqual([[{ key: 'a' }], [{ key: 'b' }]])
     await w.findAll('.card .close')[0].trigger('click')
     expect(cards()).toEqual(['b'])
+  })
+
+  it('marks in the buffer the item of the card whose button is clicked, and shows it on this card alone', async () => {
+    const record = (id: string) => ({
+      id,
+      ownerId: '/Eikar',
+      ownerName: 'Eikar',
+      location: 'equipped',
+      item: { name: id, quality: 'unique', category: 'helm', properties: [], setBonuses: [], socketed: [] },
+    })
+    vi.mocked(api.items).mockImplementation(({ key }) =>
+      Promise.resolve({ entries: [{ key, items: [record(String(key))] }] } as unknown as ItemPage),
+    )
+    const add = vi.spyOn(api, 'addToBuffer').mockResolvedValue({
+      entries: [{ reference: '/Eikar.d2s|character|10-34|1|bb', itemId: 'b' } as BufferedItem],
+      removed: [],
+      unverified: [],
+    })
+    const w = await open('#/card/a/pinned')
+    sendToShell({ type: 'openCard', itemId: 'b' })
+    await flushPromises()
+    const buttons = () => w.findAll('.card .buffer')
+    await buttons()[1].trigger('click')
+    await flushPromises()
+    expect(add.mock.calls).toEqual([['b']])
+    expect(buttons().map((b) => b.attributes('aria-pressed'))).toEqual(['false', 'true'])
   })
 
   it('keeps a pinned card once folded, which the mouse and the keyboard no longer reach', async () => {

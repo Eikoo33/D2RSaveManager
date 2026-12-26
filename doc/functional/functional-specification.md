@@ -995,7 +995,7 @@ The interface is a web application, served on the user's machine by the backend,
     - the properties and set bonuses;
     - for an ethereal item, the words "ethereal" and "éthéré", whatever the item language;
     - for an item with sockets, the words "socketed" and "serti", whatever the item language;
-    - for an item with sockets, the number of sockets;
+    - for an item with sockets, the number of sockets, then the word "socket" or "sockets", whatever the item language: "1 socket", "4 sockets";
     - the socketed items;
     - the owner, its location, its class and its archive folder.
   - **Matching**: accents and capitals are ignored, and a word finds the words that start with it.
@@ -2604,6 +2604,7 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | the overlay that the application cannot start | warning |
   | an order that the overlay does not take, without an end by force | warning |
   | an overlay ended by force, with the reason: it takes no order, or it does not end in time | warning |
+  | an overlay started by the application, then stopped by the user from its panel | information |
   | an overlay started by the application that ends without being asked, with its exit code | warning |
   | a check of the game for the overlay that fails | warning |
   | the overlay that stops because the application no longer answers | information |
@@ -2611,6 +2612,7 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | an order of the notification-area icon received by the overlay | information |
   | a stop of the overlay asked in its panel | information |
   | the shortcut that the overlay listens to, at its start and after a change | information |
+  | the place that the overlay takes on the top edge of the screen, at its start or after a change. Nothing is recorded at the start when this place is the centre | information |
   | an order of the notification-area icon refused by the overlay | warning |
   | the overlay that cannot receive the orders of the notification-area icon | warning |
   | a card of the overlay closed because too many cards are open | information |
@@ -3428,26 +3430,31 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   | "Open and fold" / "Ouvrir et replier" | the keyboard shortcut, captured from the keys pressed | Ctrl + Space |
   | "Start the overlay with the game" / "Lancer l'overlay avec le jeu" | a checkbox | ticked |
 
-  - The shortcut that opens the overlay is a setting too. It has no field yet. Its default is Ctrl + Space. [EF-OVL-02](#ef-ovl-02) says how the overlay follows it.
   - The opacity applies to the background of every surface of the overlay. It also applies to the gold strip under the band and under the head of the panel.
   - The texts, the images and the outlines stay opaque.
-  - Four light gold backgrounds do not follow the opacity: the chosen filter, the chosen place, the chosen row and the row under the pointer.
+  - Five light gold backgrounds do not follow the opacity:
+    - the chosen filter;
+    - the chosen place;
+    - the chosen row;
+    - the ticked list of a card;
+    - the row under the pointer.
   - The surfaces in view follow the slider while it moves. The opacity is saved when the user releases the slider.
   - The other windows of the overlay take the new opacity a few seconds later.
   - The place is saved as soon as it is chosen.
   - To change the shortcut, the user activates its field, then presses the keys. The shortcut is saved at once.
     - A shortcut needs Ctrl or Alt. Shift can be added. The last key is a letter, a digit, F1 to F12, Space or Tab.
     - Shift without Ctrl or Alt is refused. Such a shortcut would take the capital letters from every program.
-    - Alt + Tab and Alt + F4 are refused, because Windows uses them.
+    - Alt + Tab and Alt + F4 are refused, because Windows uses them. They are also refused with Ctrl or Shift added.
+    - The settings file follows the same rule. The application ignores a refused shortcut in the file. It then uses the default one.
     - When the keys are refused, a red line under the field says what is expected. Nothing is saved. The field still waits for the keys.
     - Escape stops the capture without any change. This Escape does not fold the overlay.
     - The capture also stops when the field loses the keyboard.
     - A button "Back to Ctrl + Space" / "Revenir à Ctrl + Espace" gives the default shortcut back.
     - When the save of the shortcut fails or is refused, the view shows the reason in red under the field.
-  - The overlay does not use the chosen place nor the chosen shortcut yet. It stays at the centre. Its shortcut stays Ctrl + Space.
+  - The overlay follows the chosen place and the chosen shortcut within about 5 s, without a restart. [EF-OVL-02](#ef-ovl-02) gives their effect.
   - There is no setting for the screen.
   - A click on the checkbox saves it at once.
-  - A line under the checkbox says "The application asks the overlay to stop when the game closes, whatever this setting says." / "L'application demande à l'overlay de s'arrêter à la fermeture du jeu, quel que soit ce réglage.". [EF-OVL-05](#ef-ovl-05) gives every stop of the overlay.
+  - A line under the checkbox says "The overlay stops when the game closes." / "L'overlay s'arrête à la fermeture du jeu.". This stop does not depend on the checkbox. [EF-OVL-05](#ef-ovl-05) gives every stop of the overlay.
   - When a save fails or is refused, the view shows the reason in red. The saved values show again.
 
 - <a id="ef-ovl-02"></a>**EF-OVL-02** Opening of the overlay.
@@ -3466,9 +3473,13 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   - The first time, the overlay opens on the search.
   - The overlay shows on the screen of the game. It shows on the main screen when the window of the game is minimised or not found. No setting chooses the screen.
   - The overlay looks for the screen of the game when it starts and each time it opens. If the game changed screen, the band goes there at the next opening.
-  - A card already open keeps its place and its screen. Only the cards opened afterwards go to the new screen.
+  - The open cards go to the new screen with the overlay ([EF-OVL-04](#ef-ovl-04)).
+  - **Place on the top edge**: the band stands at the left, at the centre or at the right of the top edge of the screen. The place is a setting ([EF-OVL-01](#ef-ovl-01)).
+    - At the left and at the right, the band keeps a small margin from the side of the screen. So do the search and the settings.
+    - The overlay follows a change within about 5 s, without a restart. The search and the settings move too when they are open.
+    - A change of this setting does not move the open cards. The cards opened afterwards take their places around the search or the settings.
   - The search and the settings open right under the band. The first card opens beside them. These windows do not cover one another when they open. The next cards have [their own places](#ef-ovl-04).
-  - On a narrow screen, the search and the settings move to the left to leave room for the card. If the room is still too small, the search, the settings and the card become narrower.
+  - On a narrow screen, the search and the settings move to leave room for the card. If the room is still too small, the search, the settings and the card become narrower.
   - On a low screen, the first card opens higher. It never goes higher than the bottom of the band. If the room is still too small, the card becomes shorter. On an even lower screen, the search and the settings become shorter too.
   - Folding the overlay closes the cards that are not pinned. A pinned card stays on the screen.
   - The overlay folds by itself when the user goes back to the game, for example with a click in the game. It stays open when the user goes to another application, such as a browser.
@@ -3480,7 +3491,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 
 - <a id="ef-ovl-03"></a>**EF-OVL-03** Search of an item in the overlay.
   - **Field**: it takes the keyboard as soon as the search shows. A ✕, "Clear the search" / "Vider la recherche", empties it.
-  - **Search**: it is the search of the Items tab. The syntax is the same ([EF-RECH-02](#ef-rech-02)). The hidden items are the same ([RG-OBJ-01](#rg-obj-01)). A blank field searches nothing.
+  - **Search**: it is the search of the Items tab. The syntax is the same ([EF-RECH-02](#ef-rech-02)). The hidden items are the same ([RG-OBJ-01](#rg-obj-01)). A blank field searches nothing. A text that starts with "/" is a command, not a search ([EF-OVL-07](#ef-ovl-07)).
   - **Quick filters**, one at a time:
 
     | Filter | Items shown |
@@ -3506,8 +3517,8 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     | Action | What happens |
     |---|---|
     | ↑ / ↓ | the choice moves from row to row. The first press chooses the first row |
-    | Enter | the card of the chosen row opens. Without a chosen row, nothing happens |
-    | a click on a row | the row is chosen and its card opens |
+    | Enter | the card of the chosen row opens. Without a chosen row, no card opens. In both cases, the text joins the recent searches ([EF-OVL-06](#ef-ovl-06)) |
+    | a click on a row | the row is chosen and its card opens. The text joins the recent searches |
 
   - **Time of the data**, at the foot: "Saves read at 09:14 PM" / "Sauvegardes lues à 21:14". When it was another day: "Saves read on 12/23/2026, 09:14 PM" / "Sauvegardes lues le 23/12/2026 21:14".
   - **New data**: when the saves change, the results are read again. The text and the filter stay. The chosen row stays chosen when the new results still hold it.
@@ -3517,7 +3528,8 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 
     | Case | Message |
     |---|---|
-    | the field is blank | "Type a name or a property." / "Saisissez un nom ou une propriété." |
+    | the field is blank, and there is no recent search | "Type a name or a property." / "Saisissez un nom ou une propriété." |
+    | the field is blank | "Type / for the commands." / "Tapez / pour les commandes.", under the recent searches or under the message above |
     | the field holds a text, and nothing matches | "No item matches the search." / "Aucun objet ne correspond à la recherche." |
     | the field holds a text, and the game mode has no save | the message of the Items tab, which names the mode |
     | the backend does not answer | "Backend unreachable: is it running?" / "Backend injoignable : est-il démarré ?", in red |
@@ -3530,9 +3542,24 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     - When the backend refuses the search, a new search starts every few seconds.
     - When the backend does not answer, a new search starts once it answers again.
 
-- <a id="ef-ovl-04"></a>**EF-OVL-04** Card of an item in the overlay. The first card opens beside the panel. Several cards can be open at once.
+- <a id="ef-ovl-04"></a>**EF-OVL-04** Card of an item in the overlay. The first card opens beside the search or the settings. Several cards can be open at once.
   - **Head**: the owner and the place of the copy described. A mule has its badge. An archived character shows the name of its folder. The pin and the ✕ are on the right.
   - **Description**: the item as in the game, in the item language ([EF-OBJ-01](#ef-obj-01)). When an item has several copies, the card describes the first one. The copies of active owners come first.
+  - **Buttons**: they are under the description. They act on the copy described.
+
+    | Button | What it does |
+    |---|---|
+    | "Put in the buffer" / "Mettre dans le tampon" | puts the copy in the move buffer. The button then says "In the buffer" / "Dans le tampon". A new click removes the copy |
+    | "☆ Favourite" / "☆ Favori" | opens the favourite lists in the card. The user ticks a list or unticks it ([EF-FAV-03](#ef-fav-03)). The star is filled when the copy is in a list |
+
+    - The overlay never moves an item. The buffer only marks it for a later move, in the application. Both buttons work while the game runs ([RG-DEP-10](#rg-dep-10)).
+    - Some items can never go in the buffer ([RG-DEP-15](#rg-dep-15)). They have no buffer button, like in the lists of the application.
+    - Some items cannot be favourites ([RG-FAV-02](#rg-fav-02)). The second button is then disabled. Its tooltip says why.
+    - The user creates a list in the application, not from the card. The card has no text field, because it never takes the keyboard from the game.
+    - Without any list, a click on "☆ Favourite" shows a line under the buttons: "No favourite list yet. Create one in the application." / "Aucune liste de favoris. Créez-en une dans l'application.".
+    - The card has no link to manage the lists. The application does it.
+    - A refusal shows in red under the buttons. It leaves at the next action, or when the saves change.
+    - An item gone from the saves leaves the buffer ([RG-DEP-15](#rg-dep-15)). The card can be the first to learn it. The message then shows under its buttons until the user closes it. The application does not show it again.
   - **Copies**: the number of copies, then the list of the copies with their owner and their place. The list marks the copy described. A single copy has no list. A click on a copy does nothing.
   - **Changes**: the card follows the saves. With several copies, the first copy can change after a save. The card then describes the new first copy.
   - **Item gone**: the card says "This item is no longer in the saves." / "Cet objet n'est plus dans les sauvegardes." when no copy is left.
@@ -3556,27 +3583,28 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     | Case | Result |
     |---|---|
     | its card is already open | this card goes above the others |
-    | one or more cards are not pinned | the item takes the place of the one opened last. The pinned cards stay |
+    | one or more cards are not pinned | the item takes the place of the one opened last. The other cards stay |
     | every open card is pinned | a new card opens |
 
   - **Number of cards**: the limit is that of the floating cards of the application ([EF-PERS-12](#ef-pers-12)). It is 10 by default. Beyond it, the oldest card closes, even pinned. The overlay counts its own cards only.
   - **Place of the next cards**: a card takes the first free place, in this order:
 
-    1. at the right of the panel;
-    2. at the left of the panel;
+    1. at the right of the search or the settings;
+    2. at the left of the search or the settings. The first card opens there when the overlay is at the right of the screen;
     3. a little lower than the first card, step by step. The head of the card below stays in view;
     4. the same steps a little further to the left, when the bottom of the screen stops the previous ones;
     5. exactly on the place of the first card, when no place is free.
 
-  - **Pin**: a button of the head. Its tooltip is "Pin this card" / "Épingler cette fiche". On a pinned card, its tooltip is "Unpin this card" / "Détacher cette fiche". A new card is not pinned. A pinned card stays on the screen when the overlay folds. While the overlay is folded:
+  - **Pin**: a button of the head. Its tooltip is "Pin this card" / "Épingler cette fiche". On a pinned card, its tooltip is "Unpin this card" / "Détacher cette fiche". A new card is not pinned. A pinned card keeps all its content. A pinned card stays on the screen when the overlay folds. While the overlay is folded:
     - the card never takes the keyboard from the game;
     - a click on the card does nothing. It does not reach the game;
     - the user cannot move, unpin nor close the card. The user opens the overlay first.
   - **Change of screen**: the game can go to another screen. The overlay goes there at its next opening ([EF-OVL-02](#ef-ovl-02)).
-    - A pinned card keeps its place and its screen.
-    - The cards opened afterwards go to the new screen.
-    - The user can unpin a card of the old screen. This card closes when the user chooses another item. The item opens on the new screen.
-  - **Move**: the user drags a card by its head, outside the buttons. The dragged card goes above the others. It stays inside its screen. It can cover the panel, the band and the button of the band. It keeps its place until it closes. The overlay does not remember this place afterwards.
+    - Every open card goes with it. Only pinned cards are still open at that moment.
+    - A card keeps the same place on the new screen, even when the user has moved it. If it would leave this screen, it moves just enough to be whole inside.
+    - A card that is too wide for the new screen becomes narrower.
+    - A card that is too high for the new screen becomes shorter. It gets its height back on a higher screen.
+  - **Move**: the user drags a card by its head, outside the buttons. The dragged card goes above the others. It stays inside its screen. It can cover the panel, the band and the button of the band. It keeps its place until it closes, even on another screen. The overlay does not remember this place afterwards.
   - **Closing**: the ✕ closes its card. Escape folds the whole overlay. The cards that are not pinned close with it.
 
 - <a id="ef-ovl-05"></a>**EF-OVL-05** Start and stop of the overlay.
@@ -3586,8 +3614,8 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   | the game starts | the overlay starts, if the setting "Start the overlay with the game" asks for it ([EF-OVL-01](#ef-ovl-01)) |
   | the game closes | the application asks the overlay to stop, whatever the setting and however the overlay was started |
   | the user quits the application from its icon | the application asks the overlay to stop, then stops itself |
-  | a window of the overlay is closed from outside, by Alt + F4 or by Windows | the overlay stops |
-  | the panel of the overlay asks for the stop | the overlay stops, as with the menu of the icon |
+  | the user stops the overlay from its panel, or closes the open panel with Alt + F4 | the overlay stops. It starts again with the next start of the game, if the setting asks for it |
+  | another program or Windows closes a window of the overlay | the overlay stops |
   | the installer updates the application, or the uninstaller removes it | the application stops, then the overlay ([`EF-INS-06`](#ef-ins-06)) |
   | the application stops in another way, for example with Ctrl+C | the overlay stops by itself, about 20 s later |
   | the application is frozen | the overlay stops by itself, about 30 s after the last answer |
@@ -3626,6 +3654,67 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   - When the overlay stops during the game, the application does not start it again. The user can start it from the menu.
   - The notification-area icon can be turned off at the start of the application. The application then neither starts nor stops the overlay.
   - These events are written to the log ([EF-JRN-01](#ef-jrn-01)).
+
+- <a id="ef-ovl-06"></a>**EF-OVL-06** Recent searches of the overlay. While the field is blank, the search shows the last searches under the title "Recent searches" / "Recherches récentes".
+  - **What enters the list**: a search joins the list when the user opens the card of a result or presses Enter in the field. Typing alone keeps nothing.
+  - **Order**: the newest search is the first one. A search made again goes back to the top. Upper and lower case count as the same search.
+  - **Number**: 8 at most. Beyond that, the oldest one leaves.
+  - **What is kept**: the text only, without the quick filter.
+  - **Choice**: a click, or ↑ / ↓ then Enter. The text goes into the field and the search starts, with the filter "All" / "Tous".
+  - The list is still there when the overlay starts again. It is not part of the export of the data ([EF-DON-01](#ef-don-01)).
+  - The list is lost when the setup moves the data to another folder ([RG-INS-02](#rg-ins-02)).
+  - A list that cannot be read is empty. The overlay shows no error.
+
+- <a id="ef-ovl-07"></a>**EF-OVL-07** Commands of the overlay. A text that starts with "/" is a command. The panel then lists the commands under the title "Commands" / "Commandes". The quick filters are hidden.
+
+  | Command | Text | Available |
+  |---|---|---|
+  | `/fold` | "Fold the overlay" / "Replier l'overlay" | yes |
+  | `/backup` | "Back up the saves now" / "Faire un backup maintenant" | yes |
+  | `/scan` | "Read the saves again now" / "Relire les sauvegardes maintenant" | yes |
+  | `/settings` | "Open the settings of the overlay" / "Ouvrir les réglages de l'overlay" | yes |
+  | `/run` | "Count one more run" / "Compter une partie de plus" | no |
+  | `/room` | "Find a mule with room for an item" / "Trouver une mule qui a de la place pour un objet" | no |
+  | `/spare` | "List the copies you can part with" / "Lister les exemplaires dont vous pouvez vous séparer" | no |
+  | `/cube` | "List the runes you can upgrade" / "Lister les runes à améliorer" | no |
+  | `/goals` | "Open your goals" / "Ouvrir vos objectifs" | no |
+  | `/char` | "Show the resistances, speeds and quests of a character" / "Voir les résistances, les vitesses et les quêtes d'un personnage" | no |
+  | `/close` | "Close the cards that are not pinned" / "Fermer les cartes qui ne sont pas épinglées" | no |
+  | `/quit` | "Stop the overlay until the next start of the game" / "Arrêter l'overlay jusqu'au prochain lancement du jeu" | no |
+  | `/buffer` | "List the items put in the buffer" / "Lister les objets mis dans le tampon" | no |
+  | `/fav` | "Open your favourite lists" / "Ouvrir vos listes de favoris" | no |
+  | `/rw` | "List the runewords you can make with your runes" / "Lister les mots runiques faisables avec vos runes" | no |
+  | `/grail` | "Show what the Collection still misses" / "Voir ce qui manque encore à la Collection" | no |
+  | `/set` | "Show the owned and missing pieces of a set" / "Voir les pièces possédées et manquantes d'un ensemble" | no |
+  | `/last` | "Show the last finds seen by the scans" / "Voir les dernières trouvailles vues par les scans" | no |
+
+  - **Order**: the available commands come first, and `/fold` is the first of them. So "/" then Enter only folds the overlay. A backup never starts by accident.
+  - **Names listed**: the ones that start with the first word typed. Upper and lower case count as the same.
+  - **Long list**: the list scrolls inside the panel. It always starts from its top.
+  - **Choice**: the command typed in full is chosen at once, otherwise the first available one. ↑ / ↓ move the choice. Enter or a click runs a command. The field then becomes empty.
+  - **Command not available**: it is greyed, with the mention "soon" / "bientôt". The arrows skip it. A click does nothing. When such a command is typed in full, Enter runs nothing. For example, `/set` never runs `/settings`. Enter also runs nothing when the list holds no available command. In both cases, the panel says "This command is not available yet." / "Cette commande n'est pas encore disponible.".
+  - **Unknown command**: the panel says "No command with this name. Type / alone to see them all." / "Aucune commande de ce nom. Tapez / seul pour les voir toutes.".
+  - A command never joins the recent searches ([EF-OVL-06](#ef-ovl-06)).
+  - **`/settings`** opens the settings of the overlay ([EF-OVL-01](#ef-ovl-01)), like the button of the search.
+  - **`/scan`** makes the same scan as "Scan now" ([EF-SCAN-04](#ef-scan-04)). The panel tells what happens, above the list:
+
+    | Case | What the panel says |
+    |---|---|
+    | the scan runs | "Scan in progress…" / "Scan en cours…". The command does not start a second one |
+    | it is done | "Scan done at 09:14 PM." / "Scan terminé à 21:14.". If the user has typed a search during the scan, this search starts again |
+    | it is refused, it fails, or the backend does not answer | the reason, in red |
+
+  - **`/backup`** makes the same backup as "Back up now" ([EF-COP-03](#ef-cop-03)). The panel tells what happens, above the list:
+
+    | Case | What the panel says |
+    |---|---|
+    | the backup runs | "Backup in progress…" / "Backup en cours…". The command does not start a second one |
+    | it copied files | "Backed up at 09:14 PM: 3 files copied." / "Backup fait à 21:14 : 3 fichiers copiés." |
+    | no file had changed | "Backed up at 09:14 PM: no change." / "Backup fait à 21:14 : aucun changement." |
+    | it is refused, it fails, or the backend does not answer | the reason, in red |
+    | the files are copied, but git fails ([RG-GIT-01](#rg-git-01)) | the result of the copy, then the reason of git, in red |
+
+  - The result of `/scan` or of `/backup` leaves when the user types a text or runs one of the two again. Until then, it stays, even when the overlay closes and opens again.
 
 ## 5. Interface: screens
 

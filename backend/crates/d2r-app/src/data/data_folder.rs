@@ -236,8 +236,8 @@ pub trait DataFolder {
     /// Every file of the data folder that an export holds, with its bytes as they are on the
     /// disk: `settings.json`, the collection, the dated collection and the trophies of each
     /// game mode, the favourite lists of each game mode, the two histories and the logs of the
-    /// overlay (the current one, then the rolled ones up to the first missing number), each only
-    /// when it exists; the first one that cannot be read otherwise.
+    /// overlay (the current one, then the rolled ones from 1 up to the first missing number), each
+    /// only when it exists; the first one that cannot be read otherwise.
     fn exported_files(&self) -> Result<Vec<DataFileBytes>, UnreadableDataFile>;
 
     /// The bytes of the zip holding the manifest `manifest` and `files`, each at its path.

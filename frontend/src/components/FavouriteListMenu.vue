@@ -13,12 +13,13 @@ import { t, tCount } from '../i18n'
  * - without it (several items): a line is a button (`add`);
  * - then the field that creates a list (`create`, name without spaces around it, empty refused);
  * - with `checked`, then the link "Manage the lists" (`manage`);
+ * - `unmanaged`: neither the field nor the link, for the overlay, which only ticks lists;
  * - Escape emits `escape`. The keys typed in the menu do not reach the list behind it, and the up and down arrows do
  *   nothing. A click on its band gives it the focus, which would otherwise go to that list.
  * When it opens, it comes whole into view and its first element takes the focus. It keeps the focus, and gives it back
  * to its button when it closes (focusTrap.ts).
  */
-defineProps<{ lists: FavouriteList[]; checked?: string[] }>()
+defineProps<{ lists: FavouriteList[]; checked?: string[]; unmanaged?: boolean }>()
 const emit = defineEmits<{
   toggle: [list: string, on: boolean]
   add: [list: string]
@@ -99,7 +100,7 @@ function create() {
         </button>
       </template>
     </div>
-    <form class="create-form" @submit.prevent="create">
+    <form v-if="!unmanaged" class="create-form" @submit.prevent="create">
       <input
         v-model="name"
         type="text"
@@ -108,7 +109,7 @@ function create() {
       />
       <button type="submit" class="small create" :disabled="!name.trim()">{{ t('favourite.create') }}</button>
     </form>
-    <div v-if="checked" class="foot">
+    <div v-if="checked && !unmanaged" class="foot">
       <button type="button" class="link manage" @click="emit('manage')">{{ t('favourite.manage') }}</button>
     </div>
   </div>

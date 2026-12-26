@@ -1092,6 +1092,7 @@ Where the code is, and the API code of each refusal: [Implementation of the busi
 | the log of the overlay, its older files included | the files of the browser engine of the overlay |
 
 - Each file is exported as it is on the disk, only when it exists.
+- The current log of the overlay can be missing for an instant, while the overlay renames it. The zip then holds its older files.
 - The export writes nothing, in the data folder nor in the saves.
 - A file that cannot be read fails the whole export: no partial zip is sent.
 

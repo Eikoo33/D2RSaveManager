@@ -124,8 +124,8 @@ mod tests {
             .chain((1..=12).map(|number| format!("F{number}")).zip(functions));
         let mut count = 0;
         for (key, code) in keys {
-            let HotKey { mods, key, .. } = hot_key(shortcut(&format!("Alt+{key}")));
-            assert_eq!((mods, key), (Modifiers::ALT, code));
+            let HotKey { mods, key, .. } = hot_key(shortcut(&format!("Ctrl+{key}")));
+            assert_eq!((mods, key), (Modifiers::CONTROL, code));
             count += 1;
         }
         assert_eq!(count, 50);
@@ -137,7 +137,6 @@ mod tests {
         for (text, modifiers) in [
             ("Ctrl+Space", ctrl),
             ("Alt+Space", alt),
-            ("Shift+Space", shift),
             ("Ctrl+Alt+Space", ctrl | alt),
             ("Ctrl+Shift+Space", ctrl | shift),
             ("Alt+Shift+Space", alt | shift),

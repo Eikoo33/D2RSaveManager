@@ -10,8 +10,12 @@ const KEYS: [&str; 50] = [
     "9", "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12",
 ];
 
-/// A shortcut of the overlay: at least one modifier (Ctrl, Alt, Shift), then one key. Its
-/// `Display` is its only accepted text: `Ctrl+Alt+F5`.
+/// The keys that Windows takes with Alt: Tab changes the window, F4 closes it.
+const TAKEN_WITH_ALT: [&str; 2] = ["Tab", "F4"];
+
+/// A shortcut of the overlay: Ctrl, Alt or both, with or without Shift, then one key. Its
+/// `Display` is its only accepted text: `Ctrl+Alt+F5`. The page of the overlay follows the same
+/// rule (`frontend/src/overlayShortcut.ts`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct OverlayShortcut {
     /// Ctrl is held.
@@ -26,13 +30,15 @@ pub struct OverlayShortcut {
 
 impl OverlayShortcut {
     /// The shortcut whose text is exactly `text`, none for any other text: another case,
-    /// another order of the modifiers, a key alone, or a key the overlay does not take.
+    /// another order of the modifiers, a key alone, or a key the overlay does not take. Shift
+    /// alone with a key is refused: it would take the capital letters from every program.
     pub fn parse(text: &str) -> Option<OverlayShortcut> {
         let (ctrl, rest) = without_modifier(text, "Ctrl+");
         let (alt, rest) = without_modifier(rest, "Alt+");
         let (shift, rest) = without_modifier(rest, "Shift+");
         let key = KEYS.into_iter().find(|key| *key == rest)?;
-        (ctrl || alt || shift).then_some(OverlayShortcut {
+        let taken_by_windows = alt && TAKEN_WITH_ALT.contains(&key);
+        ((ctrl || alt) && !taken_by_windows).then_some(OverlayShortcut {
             ctrl,
             alt,
             shift,
@@ -78,7 +84,7 @@ impl fmt::Display for OverlayShortcut {
 
 #[cfg(test)]
 mod tests {
-    use super::OverlayShortcut;
+    use super::{KEYS, OverlayShortcut};
 
     /// The shortcut `text` read, then written.
     fn written(text: &str) -> Option<String> {
@@ -95,11 +101,10 @@ mod tests {
     }
 
     #[test]
-    fn every_set_of_modifiers_is_accepted_in_the_fixed_order() {
+    fn every_set_of_modifiers_with_ctrl_or_alt_is_accepted_in_the_fixed_order() {
         for text in [
             "Ctrl+A",
             "Alt+A",
-            "Shift+A",
             "Ctrl+Alt+A",
             "Ctrl+Shift+A",
             "Alt+Shift+A",
@@ -117,9 +122,33 @@ mod tests {
             .chain(('0'..='9').map(String::from))
             .chain((1..=12).map(|number| format!("F{number}")));
         for key in keys {
-            let text = format!("Alt+{key}");
+            let text = format!("Ctrl+{key}");
             assert_eq!(written(&text), Some(text));
         }
+    }
+
+    #[test]
+    fn shift_as_the_only_modifier_is_refused() {
+        for key in KEYS {
+            let text = format!("Shift+{key}");
+            assert_eq!(OverlayShortcut::parse(&text), None, "{text:?}");
+        }
+    }
+
+    #[test]
+    fn alt_with_tab_or_f4_is_refused_whatever_the_other_modifiers() {
+        for key in KEYS {
+            for modifiers in ["Alt", "Ctrl+Alt", "Alt+Shift", "Ctrl+Alt+Shift"] {
+                let text = format!("{modifiers}+{key}");
+                let accepted = !["Tab", "F4"].contains(&key);
+                assert_eq!(
+                    OverlayShortcut::parse(&text).is_some(),
+                    accepted,
+                    "{text:?}"
+                );
+            }
+        }
+        assert_eq!(written("Ctrl+Shift+F4").as_deref(), Some("Ctrl+Shift+F4"));
     }
 
     #[test]

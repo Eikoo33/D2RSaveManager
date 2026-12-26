@@ -54,7 +54,8 @@ pub(crate) fn variable(name: &str) -> Option<String> {
 /// Runs the overlay configured by the arguments `args` (without the name of the program) and
 /// the environment variables read by `env`: the properties of the backend, so that both find the
 /// same address and the same data folder. Its logs are given to `install_logs`, `engine` answers
-/// the version of WebView2, and `show` runs the windows until they stop. Failure if the
+/// the version of WebView2, and `show` runs the windows until they stop, then gives the code to end
+/// with. Failure if the
 /// configuration is invalid, if WebView2 is missing or if the windows cannot be created. A second
 /// overlay on the same data folder ends at once, with success and without any window.
 pub(crate) fn run(
@@ -62,7 +63,7 @@ pub(crate) fn run(
     env: &dyn Fn(&str) -> Option<String>,
     install_logs: fn(Dispatch),
     engine: fn() -> wry::Result<String>,
-    show: impl FnOnce(&Launch) -> Result<(), Failure>,
+    show: impl FnOnce(&Launch) -> Result<i32, Failure>,
 ) -> ExitCode {
     let home = std::env::home_dir().unwrap_or_default();
     // masked in the logs
@@ -110,9 +111,9 @@ pub(crate) fn run(
         data_dir,
     };
     match show(&launch) {
-        Ok(()) => {
+        Ok(code) => {
             tracing::info!("Overlay stopped");
-            ExitCode::SUCCESS
+            u8::try_from(code).map_or(ExitCode::FAILURE, ExitCode::from)
         }
         Err(error) => {
             tracing::error!("Cannot create the windows of the overlay: {error}");
@@ -157,7 +158,7 @@ mod tests {
         data: &Path,
         args: &[&str],
         engine: fn() -> wry::Result<String>,
-        shown: Result<(), Failure>,
+        shown: Result<i32, Failure>,
     ) -> (ExitCode, Option<Launch>, Vec<Logged>) {
         let args: Vec<String> = args.iter().map(|arg| (*arg).to_owned()).collect();
         let settings = data.join("settings.json").to_string_lossy().into_owned();
@@ -203,7 +204,7 @@ mod tests {
                 "http://127.0.0.1:18192/",
             ),
         ] {
-            let (code, launch, logs) = ended(dir.path(), args, installed, Ok(()));
+            let (code, launch, logs) = ended(dir.path(), args, installed, Ok(0));
             assert_eq!(code, ExitCode::SUCCESS);
             assert_eq!(
                 launch,
@@ -220,7 +221,7 @@ mod tests {
     #[test]
     fn the_overlay_writes_its_own_log_file_in_the_folder_of_the_logs() {
         let dir = TempDir::new().expect("temporary folder");
-        let _ = ended(dir.path(), &[], installed, Ok(()));
+        let _ = ended(dir.path(), &[], installed, Ok(0));
         let logs = fs::read_to_string(dir.path().join("logs/d2r-overlay.log")).unwrap();
         assert!(logs.ends_with("INFO  [overlay]    Probe\n"), "{logs}");
         assert!(!dir.path().join("logs/d2r-save-manager.log").exists());
@@ -233,7 +234,7 @@ mod tests {
             let logs = dir.path().join("logs");
             fs::create_dir(&logs).unwrap();
             fs::write(logs.join("d2r-overlay.log"), "x".repeat(size)).unwrap();
-            let _ = ended(dir.path(), &["--d2r.log.max-size-mb=1"], installed, Ok(()));
+            let _ = ended(dir.path(), &["--d2r.log.max-size-mb=1"], installed, Ok(0));
             assert_eq!(logs.join("d2r-overlay.1.log").exists(), rolled, "{size}");
         }
     }
@@ -241,7 +242,7 @@ mod tests {
     #[test]
     fn without_webview2_the_overlay_stops_before_its_windows() {
         let dir = TempDir::new().expect("temporary folder");
-        let (code, launch, logs) = ended(dir.path(), &[], missing, Ok(()));
+        let (code, launch, logs) = ended(dir.path(), &[], missing, Ok(0));
         assert_eq!(code, ExitCode::FAILURE);
         assert_eq!(launch, None);
         assert_eq!(
@@ -252,6 +253,21 @@ mod tests {
                     .to_owned()
             )]
         );
+    }
+
+    #[test]
+    fn the_overlay_ends_with_the_code_of_the_end_of_its_windows() {
+        let dir = TempDir::new().expect("temporary folder");
+        for (code, expected) in [
+            (0, ExitCode::SUCCESS),
+            (10, ExitCode::from(10)),
+            // outside the codes that a program can give
+            (256, ExitCode::FAILURE),
+        ] {
+            let (ended, _, logs) = ended(dir.path(), &[], installed, Ok(code));
+            assert_eq!(ended, expected);
+            assert_eq!(logs, [(Level::INFO, "Overlay stopped".to_owned())]);
+        }
     }
 
     #[test]
@@ -271,7 +287,7 @@ mod tests {
     #[test]
     fn an_invalid_configuration_stops_the_overlay_without_a_log_file() {
         let dir = TempDir::new().expect("temporary folder");
-        let (code, launch, logs) = ended(dir.path(), &["--d2r.port=no"], installed, Ok(()));
+        let (code, launch, logs) = ended(dir.path(), &["--d2r.port=no"], installed, Ok(0));
         assert_eq!(code, ExitCode::FAILURE);
         assert_eq!(launch, None);
         assert_eq!(
@@ -285,7 +301,7 @@ mod tests {
     fn a_second_overlay_on_the_same_data_folder_stops_without_any_window() {
         let dir = TempDir::new().expect("temporary folder");
         let first = overlay_link::lock(dir.path()).unwrap().unwrap();
-        let (code, launch, logs) = ended(dir.path(), &[], installed, Ok(()));
+        let (code, launch, logs) = ended(dir.path(), &[], installed, Ok(0));
         assert_eq!(code, ExitCode::SUCCESS);
         assert_eq!(launch, None);
         assert_eq!(
@@ -297,7 +313,7 @@ mod tests {
         );
 
         drop(first);
-        let (_, launch, _) = ended(dir.path(), &[], installed, Ok(()));
+        let (_, launch, _) = ended(dir.path(), &[], installed, Ok(0));
         assert!(launch.is_some());
     }
 
@@ -306,7 +322,7 @@ mod tests {
         let dir = TempDir::new().expect("temporary folder");
         // a folder where the lock file would be
         fs::create_dir(dir.path().join("d2r-overlay.lock")).unwrap();
-        let (code, launch, logs) = ended(dir.path(), &[], installed, Ok(()));
+        let (code, launch, logs) = ended(dir.path(), &[], installed, Ok(0));
         assert_eq!(code, ExitCode::FAILURE);
         assert_eq!(launch, None);
         assert_eq!(logs.len(), 1, "{logs:?}");
@@ -325,7 +341,7 @@ mod tests {
         let _ = captured(|| {
             run(&args, &|_| None, log_probe, installed, |_| {
                 seen.set(running());
-                Ok(())
+                Ok(0)
             })
         });
         assert!(seen.get());

@@ -59,11 +59,14 @@ impl LogQuery {
 /// The last `query.lines` entries of `files` that pass the filters of `query`, from the oldest
 /// to the most recent, and every category of the logs. An entry is a dated line and its
 /// further lines; a further line at the start of a file, before any dated line, is left out.
+/// The current file can be missing; the rolled ones are read up to the first missing number.
 pub fn recent_logs(files: &impl LogFiles, query: &LogQuery) -> RecentLogs {
     let wanted = query.lines.get() as usize;
     // the most recent first
     let mut kept: Vec<LogEntry> = Vec::new();
-    for lines in (0..).map_while(|number| files.lines(number)) {
+    // the current file is missing for an instant, while its process renames it `.1`
+    let rolled = (1..).map_while(|number| files.lines(number));
+    for lines in files.lines(0).into_iter().chain(rolled) {
         let missing = wanted - kept.len();
         kept.extend(
             entries_of(&lines)
@@ -225,6 +228,20 @@ mod tests {
             messages(&files, &last(10)),
             ["oldest", "old", "first rolled", "rolled", "current"]
         );
+    }
+
+    #[test]
+    fn the_rolled_files_are_read_up_to_the_first_missing_one_while_the_current_one_is_renamed() {
+        struct Renamed;
+        impl crate::logs::log_files::LogFiles for Renamed {
+            fn lines(&self, number: usize) -> Option<Vec<String>> {
+                let exists = [1, 2, 4].contains(&number);
+                exists.then(|| vec![dated(1, "INFO", "scan", &format!("file {number}"))])
+            }
+        }
+        let read = recent_logs(&Renamed, &LogQuery::default());
+        let messages: Vec<String> = read.entries.into_iter().map(|e| e.message).collect();
+        assert_eq!(messages, ["file 2", "file 1"]);
     }
 
     #[test]

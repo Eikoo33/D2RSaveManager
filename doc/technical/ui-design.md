@@ -823,7 +823,7 @@ The panel shows the search or the settings.
 
 **Card of an item.** The card is 304 px wide.
 
-The card has up to three parts, from top to bottom:
+The card has up to four parts, from top to bottom:
 
 1. The head tells where the copy described is.
    - The owner is in bold. The badges of a mule and of an archive folder are beside it.
@@ -831,7 +831,14 @@ The card has up to three parts, from top to bottom:
    - The ✕ is in the corner. The pin is at its left. These are the buttons of the floating cards of the application.
    - The head is a grip. It has the six dots at its left edge, and the move cursor. The user drags the card by it.
 2. The description is the one of the item card of the application.
-3. The copies come last. The card shows this part only when the item has at least two copies.
+3. Two text buttons are under the description.
+   - The first one says "Put in the buffer". When the item is in the buffer, the button says "In the buffer". Its text and its border are then in `--buffer`.
+   - The second one says "☆ Favourite". When the item is in a list, the button turns gold and its star is filled. The button is also gold while its menu is open.
+   - Together they take the whole width. A longer text gets more of it. A button alone takes the whole width.
+   - The menu of the lists opens under the buttons and pushes the copies down. It has one line per list, and no field. The card has no text field at all.
+   - Without any list, a click on the second button shows a centred line in place of the menu.
+   - A refusal is a red line under the buttons.
+4. The copies come last. The card shows this part only when the item has at least two copies.
    - Their number is in `--gold`, in the display font.
    - Each copy has two lines, like the head. A hairline separates two copies.
 
@@ -858,7 +865,7 @@ The message is centred, and the card shrinks to it. The head then shows the titl
 - The opacity applies to the texture of a surface, with its gold strip.
 - It also applies to the stone plate of a text button.
 - It also applies to the dark background of the search field and of the quick filters that are not chosen.
-- It does not apply to the gold veils: the chosen quick filter, the chosen row and the row under the pointer.
+- It does not apply to the gold veils: the chosen quick filter, the chosen place, the chosen row, the ticked list of a card and the row under the pointer.
 - The texts, the icons and the outlines stay opaque.
 - The page around the surfaces has no background.
 
@@ -877,18 +884,35 @@ The message is centred, and the card shrinks to it. The head then shows the titl
    - The owner is in the middle.
    - The number of copies is on the right, when there are at least two.
    - The row has a second line, smaller and in `--muted`. Under the name, it gives the base and the quality. For a single item, it also gives the place under the owner.
+   - While the field is blank, the rows are the recent searches. Each one is a line of plain text, about 35 px high. All 8 show without scrolling.
+   - A text that is too long ends with "…".
 4. The foot says when the saves were read. When the search finds more rows than the list shows, the number of rows shown is on its right.
 
-Two rows stand out. The game shows through both.
+**Recent searches and commands.** Each list has a gold title in the display font (`.section-title`). A small `--muted` line under the recent searches says how to list the commands.
+
+The row of a command has three parts:
+
+| Part | Look |
+|---|---|
+| its name | bold, in `--gold-pale` |
+| what it does | the colour of the text |
+| a mention on the right | small, in `--muted`: "Enter" / "Entrée" on the chosen row, "soon" / "bientôt" on a command that is not available |
+
+- A command that is not available is greyed. Its name and its text are at 45 % opacity, like a disabled button. Its mention stays readable, because it gives the reason. The row has the default cursor and no veil under the pointer.
+- While the commands show, the quick filters are hidden.
+- The list of the commands is too long for the panel. It shows ten rows and a half, then scrolls. The half row shows that the list goes on.
+- The result of the commands `/backup` and `/scan` is a line above the list. The reason of a failure is in the error red. A long result scrolls inside a height of 56 px.
+
+**Marks of a row.** Two rows stand out. The game shows through both.
 
 | Row | Mark |
 |---|---|
 | the row under the pointer | a veil of 12 % gold |
 | the chosen row | a veil of 28 % gold, and the gold bar on its left |
 
-Only the rows scroll. The whole panel fits in its window of 640 × 544 px.
+The head, the filters and the foot never scroll. The whole panel fits in its window of 640 × 544 px.
 
-**Scroll bars.** No surface of the overlay has a scroll bar around it. Only two lists scroll with a bar: the results and the copies of a card. A card higher than its window scrolls with the wheel, without a bar.
+**Scroll bars.** No surface of the overlay has a scroll bar around it. Four parts scroll with a bar: the list of the panel, a long result of a command, the copies of a card and its menu of the favourite lists. A card higher than its window scrolls with the wheel, without a bar.
 
 **Readable texts.** A dark shadow surrounds the texts. They stay readable above a bright scene of the game.
 
@@ -966,6 +990,7 @@ A grid has no box around it. Its title is a `.panel-title` above it.
 | the open row of the narrow list of characters | `CharacterRow` |
 | the open favourite list | `FavouriteLists` |
 | a list that holds the item, in the menu of the star | `FavouriteListMenu` |
+| the chosen row of the panel of the overlay | `OverlayPanel` |
 | the copy described on the card of the overlay | `OverlayCard` |
 | the collection shown | `CollectionSelector` |
 | the chosen quest | `QuestsPanel` |

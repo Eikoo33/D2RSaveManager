@@ -49,7 +49,7 @@ The overlay is a set of small windows above the game. The player searches an ite
 
 | Constraint | Consequence |
 |---|---|
-| The overlay reads nothing inside the game: no memory, no content of its window, no network | all its data come from the backend of the application. The overlay only asks Windows [which window is the one of the game](#questions-to-windows) |
+| The overlay reads nothing inside the game: no memory, no content of its window, no network | all its data come from the backend of the application. The overlay also asks Windows [a few questions](#questions-to-windows) about the windows and the screens |
 | The overlay never simulates a key press | the panel gets the keyboard by another way than `set_focus` of `tao`: see [A key sent by the window library](#a-key-sent-by-the-window-library) |
 | The overlay only talks to our backend | its page loads nothing from the internet |
 | An item never moves while the game runs ([`RG-DEP-10`](../functional/functional-specification.md#rg-dep-10)) | the overlay prepares a move. The player does it once the game is closed |
@@ -57,6 +57,8 @@ The overlay is a set of small windows above the game. The player searches an ite
 | The overlay follows the look of the application | it uses the [textures](../technical/ui-design.md#textures) and the components of the front end |
 
 The backend looks for the process `D2R.exe` to know whether the game runs. The overlay looks for the same name to recognise the window of the game. Neither reads anything inside that process.
+
+The data are as old as the last save written by the game. The overlay always shows when the saves were read.
 
 ### Questions to Windows
 
@@ -67,12 +69,12 @@ The backend looks for the process `D2R.exe` to know whether the game runs. The o
 | the window library | in its function `set_focus`. The overlay never calls it | to know whether its window is already in front |
 | the overlay | every 100 ms, only while the panel is open | to [fold the panel](#automatic-folding) when the player goes back to the game |
 
-**The overlay also asks which window is the one of the game.** A window is the one of the game when its process is `D2R.exe`. The table lists all that the overlay asks:
+**The overlay also asks which window is the one of the game.** A window is the one of the game when its process is `D2R.exe`. The table lists the questions that find this window:
 
 | Question | About which windows | When | Why |
 |---|---|---|---|
-| which process owns the window? What is the name of this process? | the window in the foreground, when it is not one of the overlay | while the panel is open, each time this window changes | to fold the panel only towards the game |
-| which windows exist? Is each one visible? Is it minimised? | the windows of every program | at the start of the overlay and at each opening of the panel | to find the window of the game |
+| which process owns the window? What is the name of this process? | the window in the foreground, when it is not one of the overlay | while the panel is open, unless the overlay [still has the answer](#automatic-folding) | to fold the panel only towards the game |
+| which windows exist? Is each one visible? Is it minimised? | the windows of every program | at the start of the overlay and at each opening of the folded panel | to find the window of the game |
 | which process owns the window? What is the name of this process? | the visible windows that are not minimised | at the same moments | the same |
 | where is the window? | the window of the game | at the same moments | to go [to its screen](#screen-of-the-overlay) |
 
@@ -81,7 +83,7 @@ The backend looks for the process `D2R.exe` to know whether the game runs. The o
 - It never changes the window of the game.
 - The crate `sysinfo` gives the names of the processes, as in the backend. To do so, this crate opens the process of each window looked at. It reads the start time of the process. The rights it asks for would also allow reading the memory. The crate reads no memory with the options used here (read in the sources).
 
-The data are as old as the last save written by the game. The overlay always shows when the saves were read.
+**The overlay also asks for the list of the screens.** It asks for the place, the size and the scale of each screen. It also asks which screen is the main one. It asks at its start and at each opening of the folded panel. The answers give [the screen of the overlay](#screen-of-the-overlay).
 
 ## Technology
 
@@ -191,8 +193,8 @@ flowchart TB
     Cards --> Engine
     Hud --> Engine
     Engine -->|"page and /api, 127.0.0.1"| Backend
-    Watch -->|"does it still answer? which shortcut, how many cards?"| Backend
-    Watch -->|"shortcut, limit of the cards"| Loop
+    Watch -->|"does it still answer? which shortcut, which place, how many cards?"| Backend
+    Watch -->|"shortcut, place, limit of the cards"| Loop
     Watch -->|"no longer: stop"| Loop
     Game -->|"writes"| Saves
     Backend -->|"reads"| Saves
@@ -286,7 +288,7 @@ The backend already knows whether the game runs. The field `gameRunning` of `GET
 | the game closes | the application asks the overlay to stop, even when the player started it from the menu or without the application |
 | the player starts the overlay from the menu of the icon | the overlay starts, unless one already runs |
 | the player stops the overlay from the menu of the icon | the application asks the overlay to stop |
-| the page of the panel asks the overlay to stop (message `quit`) | the overlay stops by itself. The application is not told |
+| the player stops the overlay from its panel (message `quit`), or closes the open panel with Alt + F4 | the overlay stops by itself. Its exit code tells the application that the player asked for it |
 | the backend no longer answers | the overlay stops by itself |
 | the player quits the application from its icon | the application stops the overlay, then quits |
 
@@ -299,11 +301,14 @@ The overlay also stops when one of its windows is asked to close (see [developme
 ```mermaid
 flowchart TB
     Look["Every second: look at the overlay, then at the game"] --> Ended{"Has the overlay started by the application ended without being asked?"}
-    Ended -->|"yes"| Warn["Log its exit code. Do not start it again"]
+    Ended -->|"yes"| Panel{"Does its exit code say that the player stopped it from the panel?"}
+    Panel -->|"yes"| Told["Log it as information. Do not start it again"]
+    Panel -->|"no"| Warn["Log a warning with its exit code. Do not start it again"]
     Ended -->|"no"| Late{"Does it still run 5 s after its stop was asked?"}
     Late -->|"yes"| ForceLate["End its process by force"]
     Late -->|"no"| Change
-    Warn --> Change{"What changed for the game?"}
+    Told --> Change{"What changed for the game?"}
+    Warn --> Change
     ForceLate --> Change
     Change -->|"nothing"| Wait["Wait 1 s"]
     Change -->|"it started"| Setting{"overlayStartWithGame?"}
@@ -357,13 +362,19 @@ flowchart TB
 - **Quit** waits for the end of an overlay started by the application. If the overlay still runs 5 s after its stop was asked, Quit ends it by force. For an overlay started without the application, Quit only waits until the overlay takes the order. It waits 2 s at most.
 - `--quit` and Ctrl+C do not wait. They do not end a frozen overlay by force.
 
-**An end that nobody asked for.** The application watches the process that it started. The process may end without an order, without the end of the game and without Quit. The log then gives its exit code.
+**An end that nobody asked for.** The application watches the process that it started. The process may end without an order, without the end of the game and without Quit. The log then gives a warning with its exit code.
 
-Such an end has one of these causes:
+A stop asked in the panel is not such an end. The overlay then ends with the exit code 10. The log gives a line of information. Two gestures count as a stop asked in the panel:
+
+- the message `quit` of its page;
+- a request to close the open panel. Alt + F4 sends this request. Another program can send it too. The overlay cannot tell the difference.
+
+A hidden panel receives no key. A request to close it comes from another program. The end then counts as one that nobody asked for.
+
+An end that nobody asked for has one of these causes:
 
 - a crash;
-- a stop asked in the panel (message `quit`);
-- a window closed from outside;
+- a window closed from outside, except the open panel;
 - a process ended from outside, for example by the Task Manager;
 - a start that fails: WebView2 is missing, the lock cannot be taken or the windows cannot be created;
 - another overlay that took the lock first;
@@ -510,14 +521,14 @@ The first four windows exist. The goals and the alert are to build. One part of 
 
 | Window | Content | Takes the keyboard | Mouse |
 |---|---|---|---|
-| band | the folded overlay, at the top centre of the [screen of the game](#screen-of-the-overlay). TASK-180 adds the choice of the place | never | goes through it |
+| band | the folded overlay, on the top edge of the [screen of the game](#screen-of-the-overlay), at the [chosen place](#place-on-the-top-edge) | never | goes through it |
 | button of the band | nothing. The band draws the arrow under it | never | a click opens the panel, or folds it |
 | panel | search, views, settings | when the player opens it | normal |
 | card | the card of an item. Each card has its window | never by itself. See [The keyboard and the cards](#the-keyboard-and-the-cards) | normal while the panel is open. A pinned card receives nothing while the overlay is folded. Later, the mouse goes through it, according to a setting |
 | goals | the goals shown while playing | never | the mouse goes through it, according to a setting |
 | alert | a new find | never | undecided. The mockup has a close button on the alert. This button needs a window that receives the mouse |
 
-**Places.** `Places` of `d2r-overlay` computes the size and the place of each window. The figures are in logical pixels. At a Windows scale of 150 %, one logical pixel is 1.5 physical pixels.
+**Places.** `Places` of `d2r-overlay` computes the size and the place of each window. The figures are in logical pixels. At a Windows scale of 150 %, one logical pixel is 1.5 physical pixels. The table gives the places of an overlay at the centre. [Place on the top edge](#place-on-the-top-edge) gives the places at the left and at the right.
 
 | Window | Width × height | Place |
 |---|---|---|
@@ -535,13 +546,15 @@ The first four windows exist. The goals and the alert are to build. One part of 
 - An open card can take a new item. It then keeps its window.
 - The height that a card needs depends on its item. Some cards need more than 728 (see [Height of the cards](#height-of-the-cards)).
 
-**On a small screen.** The sizes of the screen in the table below are in logical pixels. At a Windows scale of 200 %, a screen of 1920 × 1080 has 960 × 540 logical pixels.
+<a id="on-a-small-screen"></a>**On a small screen.** The sizes of the screen in the table below are in logical pixels. At a Windows scale of 200 %, a screen of 1920 × 1080 has 960 × 540 logical pixels.
 
 | Screen | What `Places` does |
 |---|---|
-| at least 1280 wide | nothing: the panel is centred and the card fits beside it |
-| 960 to 1280 wide | it moves the panel to the left, just enough for the card. The panel stays under the band |
-| less than 960 wide | it narrows the panel, the gap and the card in the same proportion |
+| at least 1280 wide | nothing: the card fits beside the panel |
+| 960 to 1280 wide, overlay at the centre | it moves the panel to the left, just enough for the card. The panel stays under the band |
+| 976 to 1280 wide, overlay at the left or at the right | nothing: the card fits beside the panel |
+| 960 to 976 wide, overlay at the left or at the right | it reduces the margin of the panel, just enough for the card |
+| less than 960 wide | it narrows the panel, the gap and the card in the same proportion. The panel has no margin left |
 | less than 788 high | it moves the card up, no higher than the bottom of the band |
 | less than 754 high | it also shortens the card |
 | less than 570 high | it also shortens the panel |
@@ -556,10 +569,7 @@ flowchart TB
     Asked["A row of the search is chosen"] --> Same{"Is its card already open?"}
     Same -->|"yes"| Raise["Put this card above the others"]
     Same -->|"no"| Unpinned{"Is there a card that is not pinned?"}
-    Unpinned -->|"yes"| Where{"Is the one opened last on the screen of the overlay?"}
-    Where -->|"yes"| Take["This card will show the new item"]
-    Where -->|"no"| Leave["Close this card"]
-    Leave --> New
+    Unpinned -->|"yes"| Take["The one opened last will show the new item"]
     Unpinned -->|"no"| New["The new item will have its own window"]
     Take --> Limit
     New --> Limit{"Would there be more cards than maxFloatingCards?"}
@@ -574,24 +584,64 @@ flowchart TB
 
 **Place of a new card.** `Places` takes the first of these places:
 
-1. The place of the first card, then the next columns to the right.
+1. The columns at the right of the panel, from the nearest one.
 2. The columns at the left of the panel, from the nearest one.
-3. The place of the first card, moved down by steps of 32. When the bottom of the screen stops it, the same steps start again 32 further to the left.
+3. The place of the first card, moved down by steps of 32. When the bottom of the screen stops it, the same steps start again 32 further towards the panel.
 
 - A column is free when no card covers a part of it.
 - A place of the third kind is taken when the corner of a card is less than 32 away, both across and down. Otherwise, it is free. The head of the card below therefore stays in view.
 - Without any free place, the card opens at the place of the first one.
-- On a screen of 1920 × 1080, there are four columns: two at the right of the panel and two at its left.
+- A column that would pass a side of the screen does not count. An overlay at the right therefore opens its first card at the left of the panel.
+- On a screen of 1920 × 1080, the number of columns depends on the place of the overlay:
+
+  | Place | Columns |
+  |---|---|
+  | left | three, at the right of the panel |
+  | centre | four: two at the right of the panel and two at its left |
+  | right | three, at the left of the panel |
 
 **A moved card.**
 
 - The whole card stays inside its screen.
-- It keeps its place until it closes. The overlay does not remember this place afterwards.
+- It keeps its place until it closes. If the overlay goes to another screen, the card keeps [the same place there](#screen-of-the-overlay). Once the card is closed, the overlay does not remember its place.
 - When a growing card would pass the bottom of the screen, it goes up.
 - The card can take the item of another row. It then stays where the player has put it.
 - When the player grabs a card, it goes above the others.
 
 The cards can use the whole screen of the overlay. `tao` does not say which part the taskbar leaves free. The game covers the taskbar.
+
+### Place on the top edge
+
+The setting [`overlayPlace`](../technical/configuration.md#overlayplace) puts the band, its button and the panel at the left, at the centre or at the right of the top edge. The centre is the default. The figures are in logical pixels.
+
+| Place | Band | Panel | First card |
+|---|---|---|---|
+| `left` | 16 from the left side of the screen | 16 from the left side | 16 to the right of the panel |
+| `centre` | in the middle | in the middle, on a screen at least 1280 wide | 16 to the right of the panel |
+| `right` | 16 from the right side of the screen | 16 from the right side | 16 to the left of the panel |
+
+- The button is always in the middle of the band. The panel is always right under the band.
+- The margin at the side of the screen is 16, like the gap between the panel and the card.
+- The place does not change the size of the windows.
+- On a narrower screen, the panel can move to leave room for the card. The table [On a small screen](#on-a-small-screen) gives each case.
+
+**The overlay follows the setting.** It reads the place in the answers that also give the [shortcut](#keyboard-and-mouse). A change therefore takes effect within about 5 s, without a restart.
+
+```mermaid
+flowchart TB
+    Read["The settings are read"] --> Valid{"Do they hold a valid place?"}
+    Valid -->|"no"| Stay["Nothing moves"]
+    Valid -->|"yes"| Same{"Is the overlay already at this place?"}
+    Same -->|"yes"| Stay
+    Same -->|"no"| Move["Log the place. The band, its button and the panel go there. The open cards stay where they are"]
+```
+
+- An open panel moves too. The player then sees the effect of the setting at once. The panel does not take the keyboard again.
+- A change of the setting does not move the open cards. The panel can therefore overlap an open card. The player can move this card.
+- The cards opened afterwards follow the rule of a new card (see [One small window per surface](#one-small-window-per-surface)). They take the places around the panel at its new place.
+- A card that is not pinned can take a new item. It then keeps its own place.
+- The overlay starts at the centre. It goes to the chosen place at the first answer of the backend.
+- The overlay keeps its place when it goes to another screen. The open cards follow it there (see [Screen of the overlay](#screen-of-the-overlay)).
 
 ### Screen of the overlay
 
@@ -607,27 +657,42 @@ flowchart TB
     Main --> Same{"Is the overlay already there?"}
     Largest --> Same
     Same -->|"yes"| Stay["Nothing moves"]
-    Same -->|"no"| Move["The band, its button and the panel go there. The open cards stay where they are"]
+    Same -->|"no"| Move["The band, its button, the panel and the open cards go there"]
 ```
 
-- The rules of the places are the same on every screen. They use the size and the scale of the screen of the overlay.
-- A card already open keeps its place and its screen. Only a pinned card can be in this case. The other cards close when the panel folds.
-- A card opened afterwards goes to the new screen. The pinned cards of another screen take no room there.
-- A card of another screen moves and grows inside its own screen. It does not come to the new one.
-- The player can unpin such a card, then choose another item. This card then closes. The new item opens on the screen of the overlay.
-- The player can choose the item of a card already open on another screen. This card goes above the others there. It does not change screen.
-- The panel keeps the height of its content. If the screen is not high enough, the panel is shorter.
+**When the overlay moves.**
+
 - The overlay moves before the panel shows.
-- An open panel stays where it is. The order "open the settings" does not move it either.
+- An open panel stays on its screen. The order "open the settings" does not move it either.
 - A folded overlay does not follow the game. The band goes to the new screen of the game at the next opening.
 - The overlay can start before the window of the game exists. It then starts on the main screen. It goes to the game at the first opening.
-- A screen whose size or scale changed counts as another screen. The band, its button and the panel then take their new places. The open cards do not.
-- A pinned card on such a screen keeps the limits of the old size until it closes. It still takes room for the new cards.
-- The player can unplug a screen that holds a pinned card. The overlay does not handle this case. This is an [open point](#open-points).
-- If the game has several windows, the front one counts.
 - The log gives the screen at the start, then at each change.
 
-The overlay looks at all the windows, not only at the one in the foreground. The player can open the panel from a browser, or from the menu of the icon. The game is then not in the foreground. The overlay still finds its screen.
+**Which window of the game counts.**
+
+- If the game has several windows, the front one counts.
+- The overlay looks at all the windows, not only at the one in the foreground. The player can open the panel from a browser, or from the menu of the icon. The game is then not in the foreground. The overlay still finds its screen.
+
+**The band and the panel on the new screen.**
+
+- The rules of the places are the same on every screen. They use the size and the scale of the screen of the overlay.
+- The overlay keeps its [place on the top edge](#place-on-the-top-edge).
+- The panel keeps the height of its content. If the screen is not high enough, the panel is shorter.
+
+**The cards.**
+
+- Every open card goes to the new screen with the overlay. Only pinned cards are open at this moment. The other cards close when the panel folds.
+- A card keeps the same distances from the left side and from the top of the screen, in logical pixels. The rule is the same for a card that the player has moved.
+- A card that would leave the new screen moves just enough to be whole inside it. Two cards can then overlap.
+- A card takes the width of the cards of the new screen. It keeps the height of its content. If the screen is not high enough, the card is shorter.
+- From then on, the card follows the limits of the new screen when it moves and grows.
+- A small screen can force a card to move. On the next screen, this card does not go back to its former place.
+- The distances start from the corner of the whole screen, like every place of the overlay. The taskbar does not count.
+
+**A screen that changes.**
+
+- A screen whose size or scale changed counts as another screen. At the next opening, the band, its button, the panel and the open cards follow the rules above.
+- The player can unplug the screen of the overlay while a card is pinned. At the next opening, the overlay goes to a screen that exists. The card goes with it. Nobody has tried this case. What Windows does with the windows before this opening is an [open point](#open-points).
 
 ### Window properties
 
@@ -742,6 +807,7 @@ A pinned card stays above the game. It must never take the keyboard from the gam
 | `EnableWindow(false)` on the window that holds the page | while the overlay is folded | the page receives neither the mouse nor the keyboard |
 
 - These measures are those of the band (see [The keyboard pitfall](#the-keyboard-pitfall)).
+- A card has no text field, because the field would receive no key.
 - While the overlay is folded, a pinned card can therefore not be moved, unpinned nor closed. The player opens the overlay first. The page of the card then works again at once.
 - While the panel is open, a card can still get the foreground. This happens if its page takes it. The overlay then puts the panel in the foreground before it closes this card or hides the panel. Hiding the panel then gives the keyboard back to the game. Without this step, a pinned card would keep the keyboard.
 - When Windows refuses this step, the log records it.
@@ -779,7 +845,9 @@ flowchart TB
 
 - Only the game folds the panel. Alt + Tab to the game folds it too.
 - The player can go to a browser, then to the game. The panel folds once the game is in front.
-- The overlay looks for the process of a window once. This takes about 10 ms. The overlay keeps the answer while this window stays in front. It forgets the answer at the next opening of the panel.
+- The overlay looks for the process of a window. The process tells whether the window is one of the game. This takes about 10 ms.
+- The overlay keeps the answer for one window only, the last one that it asked about. A question about another window replaces this answer. For the first window, the overlay must then look for the process again.
+- The overlay keeps the answer even when one of its own windows comes to the front. It forgets the answer at the next opening of the panel.
 - The last case of the table has two causes. Windows has not given the foreground to the panel yet, or has refused it.
 - At each opening, the overlay forgets what it saw before. The order "open the settings" of the icon counts as an opening.
 - A folded overlay does not look at the foreground.
@@ -808,7 +876,7 @@ The game writes its saves only from time to time. The overlay shows the last sav
 | opacity, start with the game | the keys [`overlayOpacity`](../technical/configuration.md#overlayopacity) and [`overlayStartWithGame`](../technical/configuration.md#overlaystartwithgame) of `settings.json` |
 | number of open cards | the key [`maxFloatingCards`](../technical/configuration.md#maxfloatingcards), shared with the application |
 | shortcut | the key [`overlayShortcut`](../technical/configuration.md#overlayshortcut) of `settings.json` |
-| place | the key [`overlayPlace`](../technical/configuration.md#overlayplace) of `settings.json`. The overlay does not read it yet |
+| place | the key [`overlayPlace`](../technical/configuration.md#overlayplace) of `settings.json` |
 | mouse going through, alert | new keys of `settings.json` |
 | place of a moved card, pin of a card | the memory of the overlay, until the card closes |
 | recent searches | the local storage of the page |
@@ -822,7 +890,7 @@ The setup does not set the keys of the overlay. Its list `IsSetupKey` therefore 
 
 The player edits these settings in a view of the overlay.
 
-There is no setting for the screen. The overlay goes by itself to the screen of the game window. If it does not find this window, it goes to the main screen. This part is to build (TASK-180).
+There is no setting for the screen. The overlay goes by itself to the [screen of the game](#screen-of-the-overlay).
 
 | Settings | Task |
 |---|---|
@@ -867,7 +935,7 @@ The rule of 100 % holds for everything that decides. Only the direct calls to th
 | properties of each window and of its page (`look.rs`) | the tests compare them before any window is created |
 | creation of the windows, their order, opening, card, end (`session.rs`) | behind the trait `System`, with a fake written by hand |
 | calls to `tao`, `wry`, `global-hotkey` and Win32 (`native.rs`, `desktop.rs`, `main.rs` and `take_foreground` of `win32.rs`) | no automatic test covers them. This code decides nothing |
-| shortcut of the settings (`shortcut.rs`, `settings_answer.rs`) | every key and every set of modifiers. A fake system gives or refuses the shortcuts. No test takes a real one |
+| shortcut of the settings (`shortcut.rs`, `settings_answer.rs`) | every key and every set of modifiers that the setting accepts. A fake system gives or refuses the shortcuts. No test takes a real one |
 | loss of the backend, reading of the settings, limit of the cards (`backend.rs`) | a fake backend on a free port, which answers, answers too late or closes the connection |
 | orders of the icon (`channel.rs`, and `overlay_link.rs` of `d2r-server`) | real named pipes, named after a temporary folder |
 | start, stop and end of the overlay (`overlay_control.rs` and `game_follower.rs` of `d2r-server`) | the program is behind the trait `OverlayProgram`, with a fake written by hand. The real start is tried with programs of Windows. No test starts `d2r-overlay.exe` |
@@ -1010,7 +1078,7 @@ Edge drew one card for each of 232 rows of search results. It ran without a wind
 | cards higher than 728 | 5 of 232 |
 | highest card | 929, the runeword Ice with two copies |
 
-The heights are in logical pixels.
+The heights are in logical pixels. They were measured before the card had its two buttons. The buttons add 46 to each card.
 
 ### Ways to lower the memory
 
@@ -1075,7 +1143,7 @@ The prototype calls `set_focus` when the panel opens. After a refusal, the game 
 
 | Step of `set_focus` | For the overlay |
 |---|---|
-| the question about the foreground window | accepted: see [The overlay and its constraints](#the-overlay-and-its-constraints) |
+| the question about the foreground window | accepted: see [Questions to Windows](#questions-to-windows) |
 | the simulated Alt key | forbidden |
 
 The overlay therefore never calls `set_focus` of `tao`. It opens the panel in three steps:
@@ -1126,23 +1194,33 @@ The column "Exists" was checked in this repository. A requirement is linked when
 | State | Exists | Missing |
 |---|---|---|
 | `rest` | the time of the last scan, the move buffer (`/buffer`) | the window |
-| `search` | the search `/items` ([`EF-RECH-02`](../functional/functional-specification.md#ef-rech-02)), the search in the panel ([`EF-OVL-03`](../functional/functional-specification.md#ef-ovl-03)) | keeping the recent searches |
-| `card` | the search, the item card, the card of the overlay with its copies ([`EF-OVL-04`](../functional/functional-specification.md#ef-ovl-04)). The application also shows the lines that differ between copies | the lines that differ, in the card of the overlay, two chosen values shown for each copy |
-| `commands` | nothing | the eight commands below |
+| `search` | the search `/items` ([`EF-RECH-02`](../functional/functional-specification.md#ef-rech-02)), the search in the panel ([`EF-OVL-03`](../functional/functional-specification.md#ef-ovl-03)), the recent searches ([`EF-OVL-06`](../functional/functional-specification.md#ef-ovl-06)) | the number of items found beside each recent search |
+| `card` | the search, the item card, the card of the overlay with its copies and its two buttons, buffer and favourite ([`EF-OVL-04`](../functional/functional-specification.md#ef-ovl-04)). The application also shows the lines that differ between copies | the lines that differ, in the card of the overlay, two chosen values shown for each copy |
+| `commands` | the list of the 18 commands ([`EF-OVL-07`](../functional/functional-specification.md#ef-ovl-07)). Four work: `/fold`, `/backup`, `/scan` and `/settings` | the 14 other commands. The list shows them greyed, with "soon" |
 | `settings` | the opacity, the place, the shortcut and the start with the game, in the settings view of the overlay ([`EF-OVL-01`](../functional/functional-specification.md#ef-ovl-01)) | the other settings of the mockup |
 
-The front end reads the commands. Each command arrives with the view or the function it needs.
+The front end reads the commands. Each command works once the view or the function it needs exists. Until then, the list shows it greyed. The available commands come first, `/fold` before `/backup`. So "/" then Enter never starts a backup.
 
 | Command | What it does | What it needs |
 |---|---|---|
 | `/run` | counts one more run | the counter of runs, which is missing |
-| `/backup` | backs up the saves now | the route `/backup/run`, which exists |
+| `/backup` | backs up the saves now | nothing: it works |
 | `/room 2x3` | finds a mule with room for this size | the view of the free room |
 | `/spare` | lists the spare copies | the rule of a spare copy, which is missing |
 | `/cube` | lists the runes to upgrade | the list of the possible upgrades, which is missing |
 | `/goals` | opens the goals | the goals, which are missing |
 | `/char` | opens the character | the view of the character |
-| `/fold` | folds the overlay | the panel |
+| `/fold` | folds the overlay | nothing: it works |
+| `/scan` | reads the saves again now | nothing: it works |
+| `/settings` | opens the settings of the overlay | nothing: it works |
+| `/close` | closes every card that is not pinned | a message of the shell, which is missing |
+| `/quit` | stops the overlay until the next start of the game | the message `quit`. The overlay accepts it, but the page does not send it yet |
+| `/buffer` | lists the items put in the buffer | the view of the buffer. The route `/buffer` exists |
+| `/fav` | opens the favourite lists | the view of the favourite lists |
+| `/rw` | lists the runewords that can be made with the runes in stock | the [runewords that can be made](#runewords-that-can-be-made), a rule to build |
+| `/grail` | shows what the Collection still misses | the view of the Collection. The backend gives each entry, found or not |
+| `/set` | shows the owned and the missing pieces of a set | the view of a set. The route `/set` exists |
+| `/last` | shows the last finds seen by the scans | the view of the last finds |
 
 ### States that judge a find
 
@@ -1283,7 +1361,7 @@ flowchart LR
 | windows | band and panel, at the top centre of the main screen | choice of the place. The overlay goes to the screen of the game by itself |
 | folding | by Escape, the shortcut or the arrow. Also by itself, towards any other application | by itself towards the game only |
 | shortcut | Ctrl + Space, fixed | choice of the shortcut |
-| search | quick filters All, Unique, Set, Runeword, Magic and rare, Bases. Choice of a result with the keyboard | recent searches, commands |
+| search | quick filters All, Unique, Set, Runeword, Magic and rare, Bases. Choice of a result with the keyboard | recent searches, list of the commands. Four commands work: `/fold`, `/backup`, `/scan` and `/settings` |
 | card | one at a time, with its copies and their owners. It opens and closes | moving, pinning, several cards. Buttons "Put in the buffer" and "Favourite" |
 | freshness | time of the last reading, content read again when it changes | |
 | menu of the icon | start, stop, settings | |
@@ -1308,7 +1386,7 @@ The rules of the backend do not need the window. They can be built before it.
 | Task | Events |
 |---|---|
 | TASK-179 | overlay started, stopped, ended by force or crashed. Program of the overlay not installed. Second start refused. Lock that cannot be taken. Backend that no longer answers. Order of the icon received or refused. Pipe that cannot be created or that stops working. Shortcut refused. WebView2 missing. Settings of the overlay written |
-| TASK-180 | shortcut taken or refused. Stop asked in the panel. Settings of the overlay written. Card closed by the limit. Card that cannot be shown or changed. Keyboard left to a card by Windows. Item put in the buffer from the overlay. The backend already logs each addition (`Item added to the buffer`, category `move`) |
+| TASK-180 | shortcut taken or refused. Place taken. Stop asked in the panel. Settings of the overlay written. Card closed by the limit. Card that cannot be shown or changed. Keyboard left to a card by Windows. Item put in the buffer from the overlay (nothing to add). The backend already logs each addition (`Item added to the buffer`, category `move`) |
 | TASK-184 | goal created, changed or deleted. Session started. Run proposed, with its reason. Count of runs corrected. Backup asked from the overlay |
 | TASK-185 | alert of a new find shown |
 
@@ -1327,7 +1405,7 @@ Each point is asked at the start of its wave. The proposal is the starting point
 | detection rule of a run | none before the capture | TASK-178 |
 | how long a session lasts | it is lost when the application stops | TASK-184 |
 | mouse on the alert | none yet | TASK-185 |
-| a screen unplugged while a card is pinned on it | the overlay does not handle this case. Nobody has tried it | TASK-180 |
+| a screen unplugged while the overlay is on it | nothing until the next opening. The overlay and its cards then go to another screen. The player can plug the screen in again before this opening. The overlay then moves nothing, even if Windows has moved its windows. Nobody has tried these cases | TASK-180 |
 
 ## Risks
 

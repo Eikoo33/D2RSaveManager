@@ -4,9 +4,10 @@
 
 use std::ops::ControlFlow;
 
+use d2r_app::settings::overlay_place::OverlayPlace;
 use d2r_app::settings::overlay_shortcut::OverlayShortcut;
 
-use crate::overlay::{CardId, Command, Event, Overlay, Window};
+use crate::overlay::{CardId, Command, Event, Overlay, StopCause, Window};
 use crate::page_message::PageMessage;
 use crate::placement::{Place, Places};
 
@@ -16,8 +17,9 @@ pub type Failure = Box<dyn std::error::Error>;
 /// The windows of the overlay. The band is always shown; the panel starts hidden, on the
 /// search; there is no card at first.
 pub(crate) trait OverlayWindows {
-    /// Moves the windows to the screen of the game before the panel opens. Gives their new
-    /// places, none when they stay where they are.
+    /// Moves the band, its button and the panel to the screen of the game before the panel opens.
+    /// Gives their new places, none when they stay where they are. From then on, the cards are
+    /// moved and resized on this screen.
     fn follow_game(&mut self) -> Option<Places>;
 
     /// Shows the panel and gives it the keyboard. False when Windows refuses the keyboard: the
@@ -60,6 +62,10 @@ pub(crate) trait OverlayWindows {
     /// Whether what [`OverlayWindows::tell_shortcut`] says has changed.
     fn take_shortcut(&mut self, wanted: OverlayShortcut) -> bool;
 
+    /// Puts the band, its button and the panel at `place` of the top edge of their screen. Gives
+    /// their new places, none when they are there already.
+    fn take_place(&mut self, place: OverlayPlace) -> Option<Places>;
+
     /// Tells the page of the panel the shortcut listened to and the one refused.
     fn tell_shortcut(&mut self) -> Result<(), Failure>;
 }
@@ -79,19 +85,19 @@ impl Shell {
         }
     }
 
-    /// Does what `event` asks to `windows`. Breaks once the overlay must stop.
+    /// Does what `event` asks to `windows`. Breaks once the overlay must stop, with the
+    /// reason.
     pub(crate) fn handle(
         &mut self,
         event: Event,
         windows: &mut impl OverlayWindows,
-    ) -> ControlFlow<()> {
+    ) -> ControlFlow<StopCause> {
         let quit = event == Event::Page(Window::Panel, PageMessage::Quit);
         for command in self.overlay.handle(event) {
             match command {
                 Command::ShowPanel => {
-                    let places = windows.follow_game();
-                    if let Some(height) = places.and_then(|places| self.overlay.fit(&places)) {
-                        windows.resize_panel(height);
+                    if let Some(places) = windows.follow_game() {
+                        self.go_to_screen(&places, windows);
                     }
                     let shown = windows.show_panel();
                     if done("show the panel", shown) == Some(false) {
@@ -127,16 +133,34 @@ impl Shell {
                         tell_shortcut(windows);
                     }
                 }
+                Command::TakePlace(place) => {
+                    if let Some(places) = windows.take_place(place) {
+                        self.overlay.fit(&places);
+                    }
+                }
                 Command::TellShortcut => tell_shortcut(windows),
-                Command::Stop => {
+                Command::Stop(cause) => {
                     if quit {
                         tracing::info!("Order of the panel page received: quit");
                     }
-                    return ControlFlow::Break(());
+                    return ControlFlow::Break(cause);
                 }
             }
         }
         ControlFlow::Continue(())
+    }
+
+    /// Gives the panel and the open cards their size on another screen, where they are at
+    /// `places`, and brings the cards there.
+    fn go_to_screen(&mut self, places: &Places, windows: &mut impl OverlayWindows) {
+        if let Some(height) = self.overlay.fit(places) {
+            windows.resize_panel(height);
+        }
+        for (card, place) in self.overlay.bring_cards() {
+            windows.move_card(card, place.left, place.top);
+            // after the move: a logical size follows the scale of the screen of its window
+            windows.resize_card(card, place.height);
+        }
     }
 
     /// Closes and forgets `card` when `result` is a failure, so that its row can be chosen again.
@@ -171,12 +195,13 @@ mod tests {
     use std::num::NonZeroU32;
     use std::ops::ControlFlow;
 
+    use d2r_app::settings::overlay_place::OverlayPlace;
     use d2r_app::settings::overlay_shortcut::OverlayShortcut;
     use d2r_app::testing::log_capture::{Logged, captured};
     use tracing::Level;
 
     use super::{Failure, OverlayWindows, Shell};
-    use crate::overlay::{CardId, Event, TrayOrder, Window};
+    use crate::overlay::{CardId, Event, StopCause, TrayOrder, Window};
     use crate::page_message::PageMessage;
     use crate::placement::{Place, Places, Screen};
 
@@ -190,6 +215,8 @@ mod tests {
         broken: bool,
         /// Where the windows go before the opening of the panel.
         moved: Option<Places>,
+        /// Where a new place puts the windows.
+        placed: Option<Places>,
         /// Whether a shortcut taken changes what the page knows.
         shortcut_changed: bool,
         asked: Vec<String>,
@@ -262,17 +289,28 @@ mod tests {
             self.shortcut_changed
         }
 
+        fn take_place(&mut self, place: OverlayPlace) -> Option<Places> {
+            self.asked.push(format!("take the place {}", place.key()));
+            self.placed
+        }
+
         fn tell_shortcut(&mut self) -> Result<(), Failure> {
             self.note("tell the shortcut".to_owned(), ())
         }
     }
 
-    fn started() -> Shell {
-        let places = Places::on(Screen {
+    /// The places on a screen 1920 wide and this high.
+    fn places(height: u32, place: OverlayPlace) -> Places {
+        let screen = Screen {
             width: 1920,
-            height: 1080,
+            height,
             scale_factor: 1.0,
-        });
+        };
+        Places::on(screen, place)
+    }
+
+    fn started() -> Shell {
+        let places = places(1080, OverlayPlace::Centre);
         Shell::start(INTERFACE, &places)
     }
 
@@ -360,11 +398,7 @@ mod tests {
     #[test]
     fn a_panel_that_opens_on_another_screen_first_takes_its_height_there() {
         let windows = || FakeWindows {
-            moved: Some(Places::on(Screen {
-                width: 1920,
-                height: 400,
-                scale_factor: 1.0,
-            })),
+            moved: Some(places(400, OverlayPlace::Centre)),
             ..FakeWindows::default()
         };
         let (asked, _) = after(windows(), &[Event::ShortcutPressed]);
@@ -376,6 +410,67 @@ mod tests {
         assert_eq!(
             asked,
             ["panel height: 500", "panel height: 374", "show the panel"]
+        );
+    }
+
+    /// Neither the panel, whose height does not change, nor the open card is touched.
+    #[test]
+    fn the_next_card_opens_beside_the_panel_at_its_new_place() {
+        let left = OverlayPlace::Left;
+        let events = [
+            height(Window::Panel, 300),
+            Event::ShortcutPressed,
+            open_card("7"),
+            from_card(PageMessage::PinCard),
+            Event::PlaceChosen(left),
+            open_card("8"),
+        ];
+        for (placed, corner) in [(Some(places(1080, left)), "672, 60"), (None, "1616, 60")] {
+            let windows = FakeWindows {
+                placed,
+                ..FakeWindows::default()
+            };
+            let (asked, _) = after(windows, &events);
+            let card = "http://127.0.0.1:8080/overlay.html#/card/8";
+            assert_eq!(
+                asked[4..],
+                [
+                    "take the place left".to_owned(),
+                    format!("CardId(1) at {corner}: {card}")
+                ]
+            );
+        }
+    }
+
+    #[test]
+    fn the_pinned_cards_come_to_the_new_screen_before_the_panel_is_shown() {
+        let mut windows = FakeWindows {
+            moved: Some(places(400, OverlayPlace::Centre)),
+            ..FakeWindows::default()
+        };
+        let mut shell = started();
+        for event in [
+            Event::ShortcutPressed,
+            open_card("7"),
+            from_card(PageMessage::PinCard),
+            Event::ShortcutPressed,
+        ] {
+            assert!(shell.handle(event, &mut windows).is_continue());
+        }
+        windows.asked.clear();
+        assert!(
+            shell
+                .handle(Event::ShortcutPressed, &mut windows)
+                .is_continue()
+        );
+        assert_eq!(
+            windows.asked,
+            [
+                "CardId(0) frozen: false",
+                "move CardId(0) to 1296, 26",
+                "CardId(0) height: 374",
+                "show the panel",
+            ]
         );
     }
 
@@ -480,7 +575,7 @@ mod tests {
             let mut windows = FakeWindows::default();
             assert_eq!(
                 started().handle(event, &mut windows),
-                ControlFlow::Break(())
+                ControlFlow::Break(StopCause::Other)
             );
             assert_eq!(windows.asked, Vec::<String>::new());
         }
@@ -496,7 +591,10 @@ mod tests {
         let asked = "Order of the panel page received: quit".to_owned();
         assert_eq!(
             quit(Window::Panel),
-            (ControlFlow::Break(()), vec![(Level::INFO, asked)])
+            (
+                ControlFlow::Break(StopCause::AskedInPanel),
+                vec![(Level::INFO, asked)]
+            )
         );
         for from in [Window::Band, Window::Card(CardId(0))] {
             assert_eq!(quit(from), (ControlFlow::Continue(()), vec![]));
