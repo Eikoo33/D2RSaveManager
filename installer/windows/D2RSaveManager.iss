@@ -973,10 +973,12 @@ begin
   Result := WebView2Missing() and (not WizardSilent or (CmdParam('WebView2', V) and (V = 'true')));
 end;
 
-// what is said when WebView2 could not be installed: never an error of the setup, the application works without it
+// what is said when WebView2 could not be installed: never an error of the setup, the application works without it.
+// A silent installation says nothing, its log does.
 procedure WebView2FailedBox();
 begin
-  SuppressibleMsgBox(FmtMessage(CustomMessage('WebView2Failed'), [WebView2Site]), mbInformation, MB_OK, IDOK);
+  if not WizardSilent then
+    SuppressibleMsgBox(FmtMessage(CustomMessage('WebView2Failed'), [WebView2Site]), mbInformation, MB_OK, IDOK);
 end;
 
 // on Next of the ready page, before anything is touched: downloads the bootstrapper of WebView2, when its task is
@@ -1265,9 +1267,9 @@ begin
     Result := -1;
 end;
 
-// stops the application and the overlay of this installation before their files are replaced or removed. First "--quit": it asks the
-// instance running on the data folder Data (named by its settings file: the variable of this process may be
-// out of date) to stop cleanly, and waits up to 10 s for its lock. Then, if an executable of {app} still runs
+// stops the application and the overlay of this installation before their files are replaced or removed.
+// First "--quit": it asks the instance running on the data folder Data (named by its settings file: the variable of
+// this process may be out of date) to stop cleanly, and waits up to 10 s for its lock. Then, if an executable of {app} still runs
 // (a version without --quit, or a stop that did not finish), its forced end; never another copy (a development
 // build, for example).
 // Then the overlay, whoever started it: "--quit" does not stop it, and it would hold its executable for about 20 s
@@ -1431,9 +1433,9 @@ begin
     DiscardStaged(NewDir, Staged);
 end;
 
-// last step of the move, after a successful copy: the old data folder is deleted, with the
-// entries of NeverMoved; the sub-folders
-// of KeptOut, which were not copied, stay, and the old folder with them. False when something else is left.
+// last step of the move, after a successful copy: the old data folder is deleted, with the entries
+// of NeverMoved; the sub-folders of KeptOut, which were not copied, stay, and the old folder with them. False when
+// something else is left.
 function DeleteOldData(OldDir, NewDir: String): Boolean;
 var
   R: TFindRec;
