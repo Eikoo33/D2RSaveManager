@@ -79,7 +79,7 @@ The backend looks for the process `D2R.exe` to know whether the game runs. The o
 - The overlay asks neither the title nor the content of a window.
 - It reads nothing in the memory of the game.
 - It never changes the window of the game.
-- The crate `sysinfo` gives the names of the processes, as in the backend. To do so, this crate opens the process of each window looked at. The rights it asks for would allow reading the memory. The crate reads no memory with the options used here (read in the sources).
+- The crate `sysinfo` gives the names of the processes, as in the backend. To do so, this crate opens the process of each window looked at. It reads the time when the process started. The rights it asks for would also allow reading the memory. The crate reads no memory with the options used here (read in the sources).
 
 The data are as old as the last save written by the game. The overlay always shows when the saves were read.
 

@@ -19,7 +19,7 @@ cast_possible_truncation = "warn"
 [dependencies]
 # The configuration, the address of the interface and the logs, those of the backend.
 d2r-server = { path = "../d2r-server" }
-# The folder of the settings, which is the data folder.
+# The folder of the settings, which is the data folder, and the process of the game.
 d2r-infra = { path = "../d2r-infra" }
 # The global shortcut.
 global-hotkey = "0.11.0"

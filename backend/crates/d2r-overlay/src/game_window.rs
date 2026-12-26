@@ -375,7 +375,7 @@ mod tests {
     #[test]
     fn the_real_windows_are_listed_with_their_place() {
         let windows = UserWindows::new();
-        assert!(!windows.top_level().is_empty());
+        assert!(windows.top_level().len() > 1);
         let desktop = desktop();
         assert!(windows.owner(desktop) > 1);
         assert!(windows.is_shown(desktop));
