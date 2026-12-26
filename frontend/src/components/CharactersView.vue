@@ -5,8 +5,9 @@ import { isMule, muleRegex, store, toastError } from '../store'
 import { formatNumber, locale, t, tCount } from '../i18n'
 import { openWindows } from '../escape'
 import { normalizeSearchText } from '../searchText'
+import { onDemand } from '../onDemand'
+import { views } from '../views'
 import FolderSidebar, { MULES_VIEW, PLAYED_VIEW, STASH_VIEW } from './FolderSidebar.vue'
-import CharacterDetail from './CharacterDetail.vue'
 import StashDetail from './StashDetail.vue'
 import MoveMenu from './MoveMenu.vue'
 import { freeSpace } from '../freeSpace'
@@ -15,6 +16,9 @@ import SizeSelect from './SizeSelect.vue'
 import FolderBadge from './FolderBadge.vue'
 import CharacterCard from './CharacterCard.vue'
 import CharacterRow from './CharacterRow.vue'
+
+/** loaded when the first sheet opens */
+const CharacterDetail = onDemand(views.characterSheet)
 
 const folders = ref<FolderInfo[]>([])
 const characters = ref<CharacterInfo[]>([])
