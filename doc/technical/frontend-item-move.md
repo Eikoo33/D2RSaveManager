@@ -806,7 +806,7 @@ What a hover does (`hover` of `useHoverCards`):
 | otherwise | the card opens. It replaces the last one without a pin |
 
 - `drop` and `putDragged` name the item just moved with `justMoved` ([frontend.md, Items just moved](frontend.md#items-just-moved-justmoved)). `ItemMoveDialog` does it for "Move to…".
-- Leaving the tile keeps the card.
+- Leaving the tile and its card closes the card after 2 seconds, unless it is pinned ([frontend.md, Card that closes by itself](frontend.md#card-that-closes-by-itself-usecardautoclose)).
 - The click still picks a layout tile, and does nothing special on a tile of the buffer or of the favourites.
 - `startDrag` closes the card without a pin. This card does not come back after the drag. The pinned cards stay.
 
@@ -855,7 +855,7 @@ Its corner holds the fold button, the pin and the ✕ (`CardTools`). A folded ca
 
 #### Mark of the item shown
 
-The item of the front card has the gold mark wherever the sub-tab draws it. `MoveView` gives its API id to the panels as `shownId`.
+The item of the front card has the gold mark wherever the sub-tab draws it. When this card closes by itself, its item keeps the mark. `useHoverCards` gives the API id of this item (`shownId`). `MoveView` passes it to the panels.
 
 | Panel | What is marked |
 |---|---|
@@ -882,7 +882,7 @@ Each card has a number of its own. `MoveView` uses it as the key of the card, no
 
 #### Visit to another tab
 
-`MoveView` stops drawing its cards while another tab or sub-tab is shown. Neither Escape nor a click closes them meanwhile. They come back open, with their pins.
+`MoveView` stops drawing its cards while another tab or sub-tab is shown. Neither Escape nor a click closes them meanwhile, and the 2 seconds of a card left do not run. They come back open, with their pins. The 2 seconds then start again.
 
 ## Carry-limit warnings
 
@@ -1480,7 +1480,7 @@ From top to bottom:
 |---|---|
 | `list?` | the open list. Without it, the window shows `favourites.noneOpen` |
 | `askedId?` | the item of the filter: its row has the class `target` |
-| `shownId?` | the item of the front card: its row has the class `shown` and `aria-current` |
+| `shownId?` | the item of the front card, or of the last card closed by itself: its row has the class `shown` and `aria-current` |
 | model `refusal` | the refusal of the last action on the items, kept by `FavouritesView` |
 | event `hover(entry)` | a row is hovered, found or not |
 | event `openMove` | the Move sub-tab is asked |
@@ -1592,6 +1592,7 @@ What `FavouritesView` adds:
   | a search result | it keeps the same record |
 
 - The cards follow their rows (`followRows`) when `.layout` changes its size, when the open list changes, and when the refusal above the items shows or goes. A `ResizeObserver` watches `.layout` only, not each window.
+- A card closes by itself 2 seconds after its row and the card are left ([frontend.md, Card that closes by itself](frontend.md#card-that-closes-by-itself-usecardautoclose)). Its row keeps the class `shown`.
 - The cards go when another sub-tab is shown, and come back with this one.
 
 ### Search of items to add
@@ -1602,7 +1603,7 @@ What `FavouritesView` adds:
 |---|---|---|
 | `marked?` | the reason to mark an item | none |
 | `disabled?` | the field takes nothing | false |
-| `shownId?` | the id of the item of the front card: its row has the class `shown` and `aria-current` | none |
+| `shownId?` | the id of the item of the front card, or of the last card closed by itself: its row has the class `shown` and `aria-current` | none |
 | event `pick(record)` | a result was chosen | |
 | event `hover(record)` | a result is hovered or focused | |
 

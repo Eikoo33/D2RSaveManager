@@ -2969,6 +2969,7 @@ Several screens draw the same elements. Each of these elements exists once, as o
 | `floatingCards.ts` | several floating cards on one page: opening, pin, fold, limit, front card, closing |
 | `sheetCards.ts` | the cards and the chosen item of a sheet (character or shared stash). See [Several floating cards](#several-floating-cards-usefloatingcards) |
 | `hoverCards.ts` | the floating cards that open at the hover of an item. See [Cards of the hovered items](#cards-of-the-hovered-items-usehovercards) |
+| `cardAutoClose.ts` | the closing of a card 2 seconds after it is left. See [Card that closes by itself](#card-that-closes-by-itself-usecardautoclose) |
 | `rereadItem.ts` | an item found again in a new read of its owner |
 | `wholeRows.ts` | the number of rows that a list shows whole, without a scroll. See [Last finds](#last-finds) |
 | `bufferPlace.ts` | the owner and the place of an item of the buffer, for its tile and for its card. See [frontend-item-move.md](frontend-item-move.md#place-of-a-buffer-entry-bufferplacets) |
@@ -3453,6 +3454,57 @@ How `raisedPlace` chooses the `top`:
 | it passes the bottom of the room | raised just enough to show its bottom |
 | it is taller than the room | the top of the room, or the ceiling when it is lower. The card passes the bottom |
 
+#### Card that closes by itself (`useCardAutoClose`)
+
+`useCardAutoClose(page)` of `cardAutoClose.ts` closes a card 2 seconds after it is left. Only `useHoverCards` calls it. So the rule holds in `MoveView` and `FavouritesView`, for every source: grids, dolls, buffer, favourites and search results. The other pages keep their cards open.
+
+**What `useHoverCards` gives** (`AutoClosePage`):
+
+| Field | What it gives |
+|---|---|
+| `root` | the element of the page that holds the items and the cards |
+| `cards` | the open cards |
+| `elementOf(card)` | the element drawn for a card |
+| `close(card)` | removes the card. It does not move the focus |
+
+**A card is held** in these cases:
+
+- it is pinned;
+- the pointer is on the card, or on an element whose `data-item-id` is the id of its item;
+- the keyboard focus (`:focus-visible`) is on one of them. The focus left by a click of the mouse does not match this selector. So it does not hold the card.
+
+`update()` looks at each open card. Each card has its own timer:
+
+```mermaid
+flowchart TD
+  event["update()"] --> away{"has another tab taken the page away?"}
+  away -- yes --> nothing["nothing is counted"]
+  away -- no --> held{"is the card held?"}
+  held -- yes --> stop["its timer stops"]
+  held -- no --> running{"is its timer already running?"}
+  running -- yes --> go["the timer goes on"]
+  running -- no --> start["its timer starts, for 2 seconds"]
+  start --> close["at the end, the card closes and its item keeps the mark"]
+```
+
+| What calls `update` | When |
+|---|---|
+| `mouseover` on `root` | the pointer goes on another element |
+| `mouseleave` of `root` | the pointer goes out of the page, or over a window above it |
+| `focusin`, `focusout` on `root` | the focus moves |
+| a watcher of `cards` | a card opens, closes, shows another item, or its pin changes |
+| `onActivated` | the page comes back from behind another tab |
+
+- When another tab takes the page away, the timers stop (`onDeactivated`). The page also forgets where the pointer was.
+- When the page is unmounted, the timers stop.
+- The timer of a card closed in another way stops too.
+
+**Mark of the item.** `shownId` is the id of the item of the front card. When this card closes by itself, `shownId` stays on its item (`left` of `useHoverCards`). It leaves this item in three cases:
+
+- the card of a hovered item opens;
+- an open card comes to the front: its item is hovered, or the card is pressed or focused;
+- `refresh` no longer finds the item.
+
 ### Several floating cards (`useFloatingCards`)
 
 `useFloatingCards(page)` of `floatingCards.ts` holds the floating cards of a page. Each page has its own cards and its own count. Only `CollectionWall` calls it directly. The other pages go through another function:
@@ -3497,6 +3549,7 @@ The values of `MoveView` and `FavouritesView` are in [Cards of the hovered items
 | `refresh(find)` | to call after a new read of the items |
 | `follow()` | to call when the page has moved what opens the cards. `CollectionWall`, `MoveView` and `FavouritesView` call it, see below |
 | `bind(card)` | the props, the style and the listeners of the component that draws a card |
+| `elementOf(card)` | the element drawn for a card. `undefined` while the page does not draw it |
 
 | Field of a card | What it is |
 |---|---|
@@ -3561,6 +3614,7 @@ A card keeps its place in two cases:
 | Escape, listened to on the document, while no window is open | `front` | back to the tile of its item |
 | click outside the cards and outside `keep` | those without a pin | stays on the control clicked. When nothing took it, back to the tile |
 
+- In `MoveView` and `FavouritesView`, a card also closes 2 seconds after it is left ([Card that closes by itself](#card-that-closes-by-itself-usecardautoclose)).
 - A card is known by its drawn element, whatever its component.
 - These callers also use `closeUnpinned`:
 
@@ -3640,10 +3694,11 @@ The element that opens a card is the one of `openers` whose `data-item-id` is th
 2. the closest element around it that matches `anchor`;
 3. `root`.
 
-**What it returns:** it passes on `cards`, `front`, `closeUnpinned`, `follow` and `bind` of `useFloatingCards`. It adds two functions:
+**What it returns:** it passes on `cards`, `closeUnpinned`, `follow` and `bind` of `useFloatingCards`. It adds:
 
-| Function | What it does |
+| Result | What it is |
 |---|---|
+| `shownId` | the id of the item to mark. See [Card that closes by itself](#card-that-closes-by-itself-usecardautoclose) |
 | `hover(source)` | decides whether a card opens (diagram below). No other function decides it |
 | `refresh()` | to call after a new read of the items. It calls `describe` again for each card. The card shows the item given, or closes without one. The card of a search result never changes nor closes here, since `describe` gives the same record |
 
@@ -3727,7 +3782,7 @@ The item is kept when `idAt` does not find it at its new place. This happens in 
 Two more facts:
 
 - While the pointer is over a window above the page, such as "Move to…", no item is forgotten. This window is outside `root`.
-- No timer is used.
+- `pointAt` uses no timer.
 
 ### Item found again after a read (`rereadItem.ts`)
 

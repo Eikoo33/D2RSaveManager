@@ -2332,7 +2332,7 @@ A card holds:
 
 It has no block of copies.
 
-The sub-tab marks the item of the front card in gold, everywhere it draws this item:
+The sub-tab marks the item of the front card in gold, everywhere it draws this item. The mark stays when this card closes by itself:
 
 | Where | Mark |
 |---|---|
@@ -3531,6 +3531,8 @@ The floating card of an item can be moved, so that it never hides what the user 
 
 - a click picks the item. So the hover opens the card, not the click;
 - a card opened by a hover takes the focus only when its tile had it;
+- the card closes by itself 2 seconds after the pointer is neither on the item nor on the card. A pinned card stays. So does the card whose item or content has the keyboard focus;
+- the item of the card closed in this way keeps its gold mark, until another card opens or comes to the front;
 - a resize, a message above the grids, another stash tab or a change of the buffer can move the grid or the tile. The card then stays beside it, unless the user has moved the card;
 - the card of the item hovered may already be open. It then comes to the front, without the focus;
 - for an item of the buffer or of the favourites panel, the card opens beside its tile;
