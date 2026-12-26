@@ -829,7 +829,9 @@ The card has up to four parts, from top to bottom:
    - The owner is in bold. The badges of a mule and of an archive folder are beside it.
    - The place is under the owner, in `--muted`.
    - The ✕ is in the corner. The pin is at its left. These are the buttons of the floating cards of the application.
+   - The pin and the ✕ are `--gold-pale`, with a `--black` outline of 1 px. So they show on a light place and on a dark one. A pinned pin is filled and `--gold`, even under the pointer. The ✕ and a pin that is not pinned are `--text` under the pointer.
    - The head is a grip. It has the six dots at its left edge, and the move cursor. The user drags the card by it.
+   - The dots are `--gold-pale`, with a `--black` rim. The game shows through the head. The light dots show on a dark place. The rim shows on a light one. The dots are bigger than the ones of the application.
 2. The description is the one of the item card of the application.
 3. Two text buttons are under the description.
    - The first one says "Put in the buffer". When the item is in the buffer, the button says "In the buffer". Its text and its border are then in `--buffer`.
@@ -922,8 +924,9 @@ The head, the filters and the foot never scroll. The whole panel fits in its win
 - The surfaces follow the slider at once. So the user judges the result above the game.
 - The place has three flat buttons: left, centre, right. There is no gap between them. They have the look of the quick filters. The chosen one has a `--gold` outline and a veil of 28 % gold.
 - The shortcut is a text button. During the capture, it says "Press the keys (Esc cancels)" / "Pressez les touches (Échap annule)".
-  - A smaller button beside it gives the default shortcut back.
+  - A smaller button beside it gives the default shortcut back. It shows only when the saved shortcut is not the default one.
   - The line under them is in `--muted`. It turns red to say what is expected, or to give a refusal of the backend.
+  - The name of a shortcut always stays on one line.
   - A second line shows only when the saved shortcut does not open the overlay:
 
     | Case | Colour of the line |
@@ -937,7 +940,14 @@ The head, the filters and the foot never scroll. The whole panel fits in its win
 - There is no "Save" button. A choice is saved as soon as it is made.
 - A refusal is a red line under the settings. A refusal of the shortcut is under its field.
 
-**Arrows.** The arrow of the band points up, whether the panel is open or folded. The arrow of the button "Fold (Esc)" / "Replier (Échap)" points down. This button is in the head of the search and of the settings.
+**Arrows.** An arrow that opens points down. An arrow that folds points up.
+
+| Where the arrow is | Direction |
+|---|---|
+| the band | down, whether the panel is folded or open |
+| the button "Fold (Esc)" / "Replier (Échap)", in the head of the search and of the settings | up |
+
+The page of the band does not know whether the panel is open. So its arrow does not turn.
 
 **Buttons.** The band and the icon buttons have no plate, even under the pointer. A plate would be an opaque surface above the game.
 

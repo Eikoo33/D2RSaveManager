@@ -573,7 +573,7 @@ describe('commands', () => {
       ['/scan', 'Read the saves again now', ''],
       ['/settings', 'Open the settings of the overlay', ''],
       ['/close', 'Close the cards that are not pinned', ''],
-      ['/quit', 'Stop the overlay until the next start of the game', ''],
+      ['/quit', 'Stop the overlay', ''],
       ['/run', 'Count one more run', 'soon'],
       ['/room', 'Find a mule with room for an item', 'soon'],
       ['/spare', 'List the copies you can part with', 'soon'],
@@ -584,7 +584,7 @@ describe('commands', () => {
       ['/fav', 'Open your favourite lists', 'soon'],
       ['/rw', 'List the runewords you can make with your runes', 'soon'],
       ['/grail', 'Show what the Collection still misses', 'soon'],
-      ['/set', 'Show the owned and missing pieces of a set', 'soon'],
+      ['/sets', 'Show the owned and missing pieces of a set', 'soon'],
       ['/last', 'Show the last finds seen by the scans', 'soon'],
     ])
     expect(greyed(w)).toEqual(commands(w).slice(6))
@@ -663,8 +663,10 @@ describe('commands', () => {
 
   it.each([
     ['/sett', 'openSettings'],
+    ['/c', 'closeCards'],
     ['/close', 'closeCards'],
     ['/quit', 'quit'],
+    [' /QUIT ', 'quit'],
   ])('asks the window with %s: %s', async (text, message) => {
     const posted = nativeShell()
     const w = await open()
@@ -674,15 +676,68 @@ describe('commands', () => {
     expect(field(w).element.value).toBe('')
   })
 
-  it('does not take a longer name for a greyed one typed in full', async () => {
+  // it stops the overlay: a slip of the keyboard must not run it
+  it.each(['/q', '/qui'])('does not stop the overlay on "%s" then Enter, and says nothing', async (text) => {
+    const posted = nativeShell()
+    const w = await open()
+    await type(w, text)
+    expect(commands(w)).toEqual(['/quit'])
+    expect(selected(w)).toEqual([])
+    await press(w, 'Enter')
+    expect(posted).toEqual([])
+    expect(field(w).element.value).toBe(text)
+    expect(w.find('.refused').exists()).toBe(false)
+  })
+
+  it.each<[string, (w: VueWrapper) => Promise<void>]>([
+    ['with the arrow then Enter', (w) => press(w, 'ArrowDown').then(() => press(w, 'Enter'))],
+    ['with a click', (w) => rows(w)[0].trigger('click')],
+  ])('stops the overlay on "/q" once /quit is chosen %s', async (_, choose) => {
+    vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {})
+    const posted = nativeShell()
+    const w = await open()
+    await type(w, '/q')
+    await choose(w)
+    expect(posted).toEqual([{ type: 'quit' }])
+  })
+
+  it('opens the settings on "/set" then Enter, not the sets, which are not available yet', async () => {
     const posted = nativeShell()
     const w = await open()
     await type(w, '/set')
-    expect(commands(w)).toEqual(['/settings', '/set'])
+    expect(commands(w)).toEqual(['/settings', '/sets'])
+    expect(selected(w)).toEqual(['/settings'])
+    await press(w, 'Enter')
+    expect(posted).toEqual([{ type: 'openSettings' }])
+  })
+
+  it('runs nothing on "/sets" then Enter, and says that it is not available yet', async () => {
+    const posted = nativeShell()
+    const w = await open()
+    await type(w, '/sets')
+    expect(commands(w)).toEqual(['/sets'])
     expect(selected(w)).toEqual([])
     await press(w, 'Enter')
     expect(w.get('.refused').text()).toBe(NOT_YET)
     expect(posted).toEqual([])
+  })
+
+  it.each(['/close', '/backup', '/scan'])('leaves an empty field and no chosen row after %s', async (text) => {
+    vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {})
+    vi.spyOn(api, 'runBackup').mockReturnValue(new Promise(() => {}))
+    vi.spyOn(api, 'rescan').mockReturnValue(new Promise(() => {}))
+    nativeShell()
+    const w = await open()
+    await type(w, 'shako')
+    await rows(w)[1].trigger('click')
+    await type(w, text)
+    await press(w, 'Enter')
+    await flushPromises()
+    expect(field(w).element.value).toBe('')
+    expect(w.findAll('[aria-selected="true"]')).toHaveLength(0)
+    expect(overlaySearch.selected).toBeNull()
+    await type(w, 'shako')
+    expect(chosen(w)).toEqual([])
   })
 
   it('shows its list from the top, whatever the scroll of the results', async () => {
@@ -736,6 +791,7 @@ describe('commands', () => {
     expect(w.find('.command-hint').exists()).toBe(false)
     expect(rows(w)[6].text()).toContain('bientôt')
     expect(rows(w)[1].text()).toContain('Faire un backup maintenant')
+    expect(rows(w)[5].findAll('span')[1].text()).toBe("Arrêter l'overlay")
     expect(w.get('.section-title').text()).toBe('Commandes')
   })
 })

@@ -67,7 +67,7 @@ Both executables accept it. It asks the instance running on the same data folder
 | 1 | it still runs after 10 s, or the request failed |
 
 - A pipe and not an HTTP route, because any web page could call an HTTP route.
-- `--quit` does not stop the overlay above the game. The overlay then stops by itself, about 20 s later. Only Quit in the menu of the icon stops the overlay before the application. The installer and the uninstaller stop the overlay themselves (see [Update and uninstallation](#update-and-uninstallation)).
+- `--quit` sends no order to the overlay above the game. When the application ends, Windows ends at once the overlay that it started. An overlay started without the application stops by itself, about 20 s later. Only Quit in the menu of the icon stops the overlay before the application. The installer and the uninstaller stop the overlay themselves (see [Update and uninstallation](#update-and-uninstallation)).
 - The overlay has its own pipe, `\\.\pipe\d2r-overlay-<same hash>` (see [Channel between the processes](../design/overlay-study.md#channel-between-the-processes)).
 - `--quit` starts no server, scan or backup, and writes its logs to the console only.
 - A second `--quit` sent at the same time waits for the stop already asked.
@@ -163,7 +163,7 @@ The procedure `StopRunning` of the script stops the running application, then th
 
 The forced stop of step 2 also covers a version without `--quit`.
 
-Step 3 is needed because `--quit` leaves the overlay running for about 20 s. A running program cannot be replaced nor deleted.
+Windows already ends the overlay that the application started, when the application ends. Step 3 is needed for an overlay started without the application. It would run for about 20 s more. A running program cannot be replaced nor deleted.
 
 - The overlay comes last. Only a running application starts it, so nothing starts it again.
 - It is found by its path. An overlay started by hand from the installation folder is therefore stopped too, whatever its data folder.

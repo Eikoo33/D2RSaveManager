@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /** Icon button of the head of a surface of the overlay; its label is its tip too. */
 const PATHS = {
-  fold: 'M6 9l6 6 6-6',
+  fold: 'M6 15l6-6 6 6',
   search: 'M4 10.5a6.5 6.5 0 1 0 13 0a6.5 6.5 0 1 0 -13 0M15.5 15.5L21 21',
   settings: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4',
 }

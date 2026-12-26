@@ -153,7 +153,7 @@ function onKey(e: KeyboardEvent) {
   if (mode.value === 'results') rememberSearch(typed.value)
   const chosen = shown.value.lines[chosenIndex.value]
   if (chosen) chosen.run!()
-  else refused.value = mode.value === 'commands' && commands.value.length > 0
+  else refused.value = mode.value === 'commands' && commands.value.some((c) => !c.run)
 }
 
 /** when the data were read: the time alone when it was today */

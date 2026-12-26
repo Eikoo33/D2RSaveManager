@@ -1272,8 +1272,8 @@ end;
 // this process may be out of date) to stop cleanly, and waits up to 10 s for its lock. Then, if an executable of {app} still runs
 // (a version without --quit, or a stop that did not finish), its forced end; never another copy (a development
 // build, for example).
-// Then the overlay, whoever started it: "--quit" does not stop it, and it would hold its executable for about 20 s
-// more. Last, because only a running application starts it. Its windows are asked to close (taskkill without /F),
+// Then the overlay: the one the application started has ended with it, but one started by hand would hold its
+// executable for about 20 s more. Last, because only a running application starts it. Its windows are asked to close (taskkill without /F),
 // then it is ended by force after 5 s. The wait for its end matters: until then, its executable cannot be replaced.
 procedure StopRunning(Data: String);
 var

@@ -3369,7 +3369,7 @@ The move is for the pointer only: there is no keyboard way.
 | `ItemCardColumn` with `floating` | the column | the top band `.where` |
 | `CollectionEntryDetail` | the detail | its head |
 
-The band of a card has the class `grip` of `style.css`. The class draws a mark of six dots at its left edge and gives the move cursor.
+The band of a card has the class `grip` of `style.css`. The class draws a mark of six dots at its left edge and gives the move cursor. `OverlaySurface` draws these dots in lighter colours on the cards of the overlay.
 
 The module also exports two functions, shared with `floatingPlace.ts`:
 
@@ -4441,7 +4441,7 @@ One window shows one view. The hash of the address names the view. `viewOf(hash)
 
 | Address | Component | Width × height |
 |---|---|---|
-| `overlay.html#/band` | `OverlayBand`: a dot, an arrow that points up and the place of a count | 148 × 26 px |
+| `overlay.html#/band` | `OverlayBand`: a dot, an arrow that points down and the place of a count | 148 × 26 px |
 | `overlay.html#/panel` | `OverlayPanel`: the search | 640 px × its content |
 | `overlay.html#/settings` | `OverlaySettings`: the settings of the overlay | 640 px × its content |
 | `overlay.html#/card/<key>` | `OverlayCard`: the [card of an item](#card-of-an-item-in-the-overlay) | 304 px × its content |
@@ -4545,13 +4545,14 @@ The text of the field decides which list the panel shows. `mode` of `OverlayPane
 
 (`overlayCommands.ts`, [`EF-OVL-07`](../functional/functional-specification.md#ef-ovl-07))
 
-`COMMANDS` holds the 18 commands. The available ones come first. `/fold` leads them, because Enter runs the first available command. A command has three fields:
+`COMMANDS` holds the 18 commands. The available ones come first. `/fold` leads them, because Enter runs the first available command. A command has four fields:
 
 | Field | Role |
 |---|---|
 | `name` | what the user types, with its "/" |
 | `label` | the key of its text |
 | `run` | what it does. The field is missing while the command is not available |
+| `inFull` | `true` for `/quit` only. The start of its name is not enough for Enter to run it |
 
 - To make a command available, add its `run`. It then goes up with the available ones by itself.
 - `matchingCommands(text)` gives the commands whose name starts with the first word of the text.
@@ -4561,17 +4562,25 @@ The text of the field decides which list the panel shows. `mode` of `OverlayPane
   |---|---|
   | an available command, typed in full | this command |
   | a command that is not available, typed in full | none |
-  | any other text | the first available command of `matchingCommands(text)` |
+  | any other text | the first available command of `matchingCommands(text)` that has no `inFull` |
+  | any other text, when there is no such command, for example `/q` | none |
 
 - `runCommand` of `OverlayPanel` empties the field, then calls `run`. It does nothing for a command without `run`.
+- When the field becomes empty, `chosenLine` and `overlaySearch.selected` become empty too. So no row stays chosen.
 - A command without `run` has `aria-disabled`.
+- `/quit` runs in three cases:
+  - the user types it in full, then presses Enter;
+  - the user chooses its row with the arrows, then presses Enter;
+  - the user clicks its row.
 - When there is no command to run, the text shown depends on `matchingCommands(text)`:
 
   | `matchingCommands(text)` | Text shown | When it shows |
   |---|---|---|
-  | at least one command | `overlay.commandNotYet`, under the list (`refused`) | when the user presses Enter |
+  | at least one command that is not available | `overlay.commandNotYet`, under the list (`refused`) | when the user presses Enter |
+  | `/quit` alone, for example for `/q` | none | – |
   | no command | `overlay.commandUnknown`, in place of the list (`message`) | as soon as the text is typed |
 
+  - For `/q`, the row of `/quit` stays in the list, not chosen.
   - `overlay.commandNotYet` leaves when the text changes.
   - While `overlay.commandUnknown` shows, Enter does nothing.
 
@@ -4783,7 +4792,9 @@ flowchart TD
   - a combination that writes a character with AltGr, such as `€`. The browser then gives neither Ctrl nor Alt;
   - a key that the setting does not accept, such as Enter or Escape.
 - The field ignores a key held down (`event.repeat`). So it does not refuse the Enter that starts the capture.
-- The field shows the text of the setting with spaces. It translates `Shift` and `Space` (`overlay.key.shift`, `overlay.key.space`).
+- The field shows the text of the setting. It translates `Shift` and `Space` (`overlay.key.shift`, `overlay.key.space`).
+- Every text of this view writes the name of a shortcut with no-break spaces. So a line break never cuts this name.
+- The button `overlay.shortcutDefault` saves the default shortcut (`DEFAULT_SHORTCUT`). It is in the page only when the saved shortcut is another one.
 
 #### Shortcut that works
 
@@ -4847,20 +4858,17 @@ The `x` and `y` of `moveCard` are the distances from the point of the press, to 
 
 The messages of a card do not name it. The shell knows which window sent them. The fake shell has every card in one page, so it cannot know. A card therefore gives its key as the second argument of `sendToShell`. This argument never goes into the message.
 
-A view never changes by itself after a message. The shell answers with a new address or with an order. It can also close the window.
+A view never changes by itself after a message. The shell changes it with a new address. It can also close the window.
 
-**From the shell to the page.** The shell runs a script in the page: `window.overlayShell.receive({"type":"shortcut","listened":"Ctrl+Space","refused":null})`. This function is the only entry point. `followShell` opens it when `OverlayApp` is mounted. Before that, `window.overlayShell` does not exist. The list of orders is closed too (type `ShellOrder`):
+**From the shell to the page.** The shell runs a script in the page: `window.overlayShell.receive({"type":"shortcut","listened":"Ctrl+Space","refused":null})`. This function is the only entry point. `followShell` opens it when `OverlayApp` is mounted. Before that, `window.overlayShell` does not exist. There is one order (type `ShellOrder`):
 
 | Order | What the page does |
 |---|---|
-| `{"type":"showSearch"}` | shows the search |
-| `{"type":"showSettings"}` | shows the settings |
-| `{"type":"showCard","itemId":"…"}` | shows the card of this item |
 | `{"type":"shortcut","listened":"Ctrl+Space","refused":null}` | keeps [the shortcut that works](#shortcut-that-works). The view does not change |
 
 [Order of the shortcut](architecture.md#order-of-the-shortcut) gives the meaning of `listened` and `refused`.
 
-The page ignores any other order. An order does not change the address of the page. The program of the overlay sends only `shortcut`. It changes the view with a new address.
+The page ignores any other order. An order never changes the view. Only a new address does.
 
 ### Fake shell
 
@@ -4884,8 +4892,8 @@ In an ordinary browser, `window.ipc` does not exist. `overlayFakeShell.ts` then 
   - `quit` removes every surface, the band and the pinned cards included (`stopped`). The page stays empty. A reload or a new address brings the surfaces back.
   - Folding closes the cards that are not pinned. The pinned ones stay. The attribute `inert` then keeps the mouse and the keyboard away from them.
   - The next opening shows the last view again: the search or the settings. The first opening shows the search.
-- An address or an order opens the page on a view, with what this view needs. For example, `#/card/<key>` opens the panel and the card.
-- An address or an order shows its view alone. It closes every other card, even pinned.
+- An address opens the page on a view, with what this view needs. For example, `#/card/<key>` opens the panel and the card.
+- An address shows its view alone. It closes every other card, even pinned.
 - `contentHeight` does nothing here. In one page, a surface already has the height of its content.
 - `grabCard` and `moveCard` do nothing here. The cards have no window to move.
 - The number of cards has no limit here.
