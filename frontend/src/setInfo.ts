@@ -1,16 +1,17 @@
-import { ref, shallowRef, watch } from 'vue'
+import { ref, watch } from 'vue'
 import { api, type SetInfo } from './api'
 import { store } from './store'
 
 /**
  * Loading of the pieces of a set and of their owners, shared by `SetPanel` and `OverlayCard`: `setKey()` gives the set
- * to ask for (nothing for an item outside a set). Loaded again when the set changes and at each revision.
- * `failure` holds the last request that failed: the caller tells it to the user.
+ * to ask for (nothing for an item outside a set). Loaded again when the set changes and at each revision; `load` asks
+ * again for the set shown. `failure` says why the set shown could not be read, empty when it was; `onFailure` hears
+ * each failure, even the one of a set no longer shown.
  */
-export function useSetInfo(setKey: () => string | null | undefined) {
+export function useSetInfo(setKey: () => string | null | undefined, onFailure?: (error: unknown) => void) {
   const info = ref<SetInfo | null>(null)
   const loading = ref(false)
-  const failure = shallowRef<{ key: string; error: unknown } | null>(null)
+  const failure = ref('')
 
   // one answer per set, forgotten at each new scan
   const cache = new Map<string, SetInfo>()
@@ -32,7 +33,10 @@ export function useSetInfo(setKey: () => string | null | undefined) {
    */
   async function load() {
     const key = setKey()
-    if (key !== lastKey) info.value = null
+    if (key !== lastKey) {
+      info.value = null
+      failure.value = ''
+    }
     lastKey = key
     if (!key) return
     const cached = cache.get(key)
@@ -49,16 +53,20 @@ export function useSetInfo(setKey: () => string | null | undefined) {
       const res = await request
       if (!isLast()) return
       cache.set(key, res)
-      if (isShown()) info.value = res
-    } catch (error) {
-      if (isLast()) failure.value = { key, error }
+      if (!isShown()) return
+      info.value = res
+      failure.value = ''
+    } catch (e) {
+      if (!isLast()) return
+      onFailure?.(e)
+      if (isShown()) failure.value = (e as Error).message
     } finally {
       if (isLast() && isShown()) loading.value = false
     }
   }
   watch(() => [setKey(), store.revision], load, { immediate: true })
 
-  return { info, loading, failure }
+  return { info, loading, failure, load }
 }
 
 /** number of pieces of the set owned at least once */

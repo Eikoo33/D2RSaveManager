@@ -1,0 +1,46 @@
+/* part of the card of the overlay that a tab shows (the copies, the pieces of the set): its title, then a list that
+   scrolls. OverlayCard and OverlayCardSet load this file in their scope */
+/* message in place of the item, or of a part */
+.note {
+  margin: 0;
+  padding: 14px 16px;
+  text-align: center;
+}
+/* it gives nearly the whole missing height, down to its title and a line and a half */
+.card-part {
+  display: flex;
+  flex-direction: column;
+  flex: 0 1000000 auto;
+  min-height: 104px;
+  border-top: 1px solid var(--gold-deep);
+  padding: 8px 0 6px;
+}
+/* under the tabs, whose strip is the line already */
+.subtabs + .card-part {
+  border-top: 0;
+}
+.card-part h3 {
+  flex: none;
+  padding: 0 14px 4px;
+  font-size: 13px;
+  color: var(--gold);
+}
+/* five copies and a half, which tells that the list scrolls: the length of a list never makes the card too high */
+.card-part .scroll {
+  max-height: 240px;
+}
+.card-part ul {
+  margin: 0;
+  padding: 0 8px;
+  list-style: none;
+}
+.card-part li {
+  padding: 4px 8px;
+}
+.card-part li + li {
+  border-top: 1px solid var(--border);
+}
+/* the copy described and its piece: the gold bar of a selection, no background over the game */
+.card-part li[aria-current] {
+  box-shadow: inset var(--selection-bar) 0 0 var(--gold);
+}

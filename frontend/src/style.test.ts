@@ -710,6 +710,7 @@ describe('tabs of the header and sub-tabs', () => {
       './App.vue',
       './components/CharacterDetail.vue',
       './components/LogPanel.vue',
+      './components/OverlayCardTabs.vue',
       './components/SettingsDialog.vue',
       './components/StashDetail.vue',
       './components/StashTabs.vue',
@@ -1220,7 +1221,7 @@ describe('rows of the Favourites sub-tab', () => {
 })
 
 describe('card of the overlay', () => {
-  it('is never higher than its window: its head and its buttons stay, its copies give their height, then its text', () => {
+  it('is never higher than its window: its head, buttons and tabs stay, its open tab gives its height, then its text', () => {
     const surface = scoped('OverlaySurface')
     const card = scoped('OverlayCard')
     const height = rule(surface, '.overlay-surface.floats')
@@ -1230,9 +1231,13 @@ describe('card of the overlay', () => {
     expect(rule(surface, '.floats .overlay-head')).toContain('flex: none;')
     expect(rule(surface, '.floats .overlay-content')).toContain('min-height: 0;')
     expect(rule(scoped('OverlayCardActions'), '.card-actions')).toContain('flex: none;')
-    expect(rule(card, '.copies')).toContain('flex: 0 1000000 auto;')
-    expect(rule(card, '.copies')).toContain('min-height: 104px;')
-    expect(rule(card, '.copies .scroll')).toContain('max-height: 240px;')
+    expect(rule(scoped('OverlayCardTabs'), '.subtabs')).toContain('flex: none;')
+    const part = components['./components/overlayCardPart.css']
+    expect(rule(part, '.card-part')).toContain('flex: 0 1000000 auto;')
+    expect(rule(part, '.card-part')).toContain('min-height: 104px;')
+    expect(rule(part, '.card-part .scroll')).toContain('max-height: 240px;')
+    for (const name of ['OverlayCard', 'OverlayCardSet'])
+      expect(components[`./components/${name}.vue`]).toContain('<style scoped src="./overlayCardPart.css">')
     expect(rule(card, '.text')).toContain('overflow: hidden auto;')
   })
 
@@ -1309,10 +1314,10 @@ describe('vertical gold bar of a selection', () => {
       'FavouriteListMenu.vue .line.on',
       'FavouriteLists.vue .lists li.on',
       'FolderSidebar.vue li.active:not(.drop)',
-      'OverlayCard.vue .copies li[aria-current]',
       "OverlayPanel.vue .option[aria-selected='true']",
       'QuestsPanel.vue tbody tr.selected > :first-child',
       'SkillDetails.vue .facts tr.shown > :first-child',
+      'overlayCardPart.css .card-part li[aria-current]',
       'style.css #app .result:has(> .row.child.sel)',
       'style.css #app :is(.result:has(> .row.sel), .row:has(> .item.sel), .favourites-view li.shown)',
     ])

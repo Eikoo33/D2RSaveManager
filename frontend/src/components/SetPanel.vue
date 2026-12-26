@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { watch } from 'vue'
 import type { DescribedItem } from '../api'
 import { t, tCount } from '../i18n'
 import { ownedPieces, useSetInfo } from '../setInfo'
@@ -13,8 +12,7 @@ import ItemTypeIcon from './ItemTypeIcon.vue'
  */
 const props = defineProps<{ item: DescribedItem; itemId?: string; readOnly?: boolean }>()
 
-const { info, loading, failure } = useSetInfo(() => props.item.setKey)
-watch(failure, (failed) => toastError(failed!.error), { flush: 'sync' })
+const { info, loading } = useSetInfo(() => props.item.setKey, toastError)
 </script>
 
 <template>

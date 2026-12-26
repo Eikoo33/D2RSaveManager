@@ -28,16 +28,15 @@ const open = defineModel<CardTab>()
 </template>
 
 <style scoped>
-/* the tabs share the whole width, up to four of them */
+/* the tabs share the whole width, up to four of them; a longer name takes more */
 .subtabs {
   --tab-side: 6px;
   --tab-spacing: 0.03em;
   flex: none;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-rows: 36px;
   padding: 0 14px;
-}
-.subtabs button {
-  flex: 1 1 auto;
-  height: 36px;
   white-space: nowrap;
 }
 </style>

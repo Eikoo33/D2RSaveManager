@@ -1,6 +1,17 @@
 import { enableAutoUnmount, flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest'
-import { api, ApiError, type DescribedItem, type ItemPage, type ItemRecord, type Status } from '../api'
+import { nextTick } from 'vue'
+import {
+  api,
+  ApiError,
+  type DescribedItem,
+  type ItemPage,
+  type ItemRecord,
+  type SetInfo,
+  type SetMember,
+  type SetOwner,
+  type Status,
+} from '../api'
 import { panelOpen } from '../overlayOrders'
 import { stubResizeObserver } from '../resizeObserver.fixture'
 import { store } from '../store'
@@ -169,6 +180,160 @@ describe('tabs of the card', () => {
     items.mockResolvedValue(found(...held))
     const w = await open()
     expect(w.findAll('[role=tablist], [role=tab]')).toHaveLength(0)
+  })
+})
+
+describe('pieces of the set of the item', () => {
+  const setItem = (over: Partial<ItemRecord> = {}) =>
+    copy({
+      item: shako({ name: "Cathan's Sigil", quality: 'set', setKey: '3', setItemId: 10 }),
+      locationLabel: 'Inventory',
+      ...over,
+    })
+  const owner = (itemId: string, ownerName: string, over: Partial<SetOwner> = {}) =>
+    ({
+      itemId,
+      ownerType: 'character',
+      ownerId: `/${ownerName}`,
+      ownerName,
+      folder: '',
+      archived: false,
+      locationLabel: 'Inventory',
+      ...over,
+    }) as SetOwner
+  const piece = (id: number, name: string, ...owners: SetOwner[]) =>
+    ({ id, name, baseName: 'Ring', owners }) as SetMember
+  const CATHAN: SetInfo = {
+    key: '3',
+    name: "Cathan's Traps",
+    members: [
+      piece(
+        10,
+        "Cathan's Sigil",
+        owner('1a2b3c4d', 'Eikar'),
+        owner('2', 'Ilda'),
+        owner('3', 'MuleSet', { archived: true, folder: 'Mules' }),
+      ),
+      piece(11, "Cathan's Seal"),
+    ],
+  }
+  let set: MockInstance<typeof api.set>
+  const labels = (w: VueWrapper) => w.findAll('[role=tab]').map((b) => [b.text(), b.attributes('aria-selected')])
+
+  /** opens the card on the tab of the set, once its click has been drawn */
+  async function openSet() {
+    const w = await open('set:10')
+    await w.findAll('[role=tab]')[1].trigger('click')
+    return w
+  }
+
+  beforeEach(() => {
+    items.mockResolvedValue(found(setItem(), setItem({ id: '2', ownerName: 'Ilda' })))
+    set = vi.spyOn(api, 'set').mockResolvedValue(CATHAN)
+  })
+
+  it('have the second tab, after the copies, which are open first', async () => {
+    const w = await open('set:10')
+    expect(labels(w)).toEqual([
+      ['Copies', 'true'],
+      ['Set', 'false'],
+    ])
+    expect(w.findAll('.copies li')).toHaveLength(2)
+  })
+
+  it('take the place of the copies: each one with its owners, or not owned', async () => {
+    const w = await openSet()
+    expect(set.mock.calls).toEqual([['3']])
+    expect(w.find('.copies').exists()).toBe(false)
+    expect(w.get('.set h3').text()).toBe("Cathan's Traps 1 of 2 owned")
+    expect(w.findAll('.set .piece-name').map((name) => name.text())).toEqual(["Cathan's Sigil", "Cathan's Seal"])
+    expect(w.findAll('.set .piece').map((p) => p.findAll('.owners li, .none').map((o) => o.text()))).toEqual([
+      ['Eikar · Inventory', 'Ilda · Inventory', 'MuleSet · InventoryMules'],
+      ['Not owned'],
+    ])
+  })
+
+  it('have no bar for a single copy: they are shown at once under the buttons', async () => {
+    items.mockResolvedValue(found(setItem()))
+    const w = await open('set:10')
+    expect(w.find('[role=tab]').exists()).toBe(false)
+    expect(w.findAll('.set .piece')).toHaveLength(2)
+  })
+
+  it('mark the piece and the copy described', async () => {
+    const w = await openSet()
+    expect(w.findAll('.set .piece').map((p) => p.attributes('aria-current'))).toEqual(['true', undefined])
+    expect(w.findAll('.set .self').map((o) => o.text())).toEqual(['Eikar · Inventory'])
+  })
+
+  it('waits for its answer in the tab, whose place is kept', async () => {
+    set.mockReturnValue(new Promise(() => {}))
+    const w = await openSet()
+    expect(w.get('.set').text()).toBe('Loading…')
+  })
+
+  it('give the reason in their place when they cannot be read, then come at the next status', async () => {
+    set.mockRejectedValue(new ApiError(0, 'OFFLINE', 'Backend unreachable'))
+    const w = await openSet()
+    expect(w.get('.set').text()).toBe('Backend unreachable')
+    expect(w.get('.set .error-text').text()).toBe('Backend unreachable')
+    expect(store.toasts).toEqual([])
+    set.mockResolvedValue(CATHAN)
+    await answerStatus()
+    expect(w.find('.set .error-text').exists()).toBe(false)
+    expect(w.findAll('.set .piece')).toHaveLength(2)
+    await answerStatus()
+    expect(set).toHaveBeenCalledTimes(2)
+  })
+
+  it('have owners that open nothing, unlike the links of the application', async () => {
+    store.navigate = null
+    const w = await openSet()
+    expect(w.findAll('.set button, .set a, .set [role=link]')).toHaveLength(0)
+    await w.get('.set .owner').trigger('click')
+    expect(store.navigate).toBeNull()
+  })
+
+  it('stay open for another item of a set, and give way to the copies for an item outside a set', async () => {
+    const w = await openSet()
+    await w.setProps({ itemId: 'set:11' })
+    await flushPromises()
+    expect(w.find('.set').exists()).toBe(true)
+    items.mockResolvedValue(found(copy(), onMule))
+    await w.setProps({ itemId: 'unique:248' })
+    await flushPromises()
+    expect(w.find('[role=tab]').exists()).toBe(false)
+    expect(w.findAll('.copies li')).toHaveLength(2)
+  })
+
+  it('stay in view while the saves are read again, asked once more', async () => {
+    const w = await openSet()
+    set.mockResolvedValue({ ...CATHAN, members: CATHAN.members.slice(1) })
+    store.revision++
+    await nextTick()
+    expect(w.findAll('.set .piece')).toHaveLength(2)
+    await flushPromises()
+    expect(w.get('.set h3').text()).toBe("Cathan's Traps 0 of 1 owned")
+    expect(set).toHaveBeenCalledTimes(2)
+  })
+
+  it('stay in view while the panel is folded, and their tabs keep their place without being drawn', async () => {
+    const w = await openSet()
+    panelOpen.value = false
+    await flushPromises()
+    expect(w.get('.overlay-surface').classes()).toContain('bare')
+    expect(w.findAll('[role=tab]')).toHaveLength(2)
+    expect(w.findAll('.set .piece')).toHaveLength(2)
+  })
+
+  it('are the panel of their tab, like the copies; without a bar, there is no panel', async () => {
+    const w = await open('set:10')
+    expect(w.get('.copies').attributes('role')).toBe('tabpanel')
+    await w.findAll('[role=tab]')[1].trigger('click')
+    expect(w.get('.set').attributes('role')).toBe('tabpanel')
+    items.mockResolvedValue(found(setItem()))
+    await reread()
+    expect(w.get('.set').attributes('role')).toBeUndefined()
   })
 })
 
@@ -491,11 +656,15 @@ describe('window of the card', () => {
     ['its description', '.text > .tooltip'],
     ['its buttons, with their menu and their messages', '.card-actions'],
     ['its copies', '.copies .scroll > ul'],
+    ['the pieces of its set', '.set .scroll > ul'],
   ])('receives the height of the card again when the size of %s changes', async (_, content) => {
     const postMessage = vi.fn()
     vi.stubGlobal('ipc', { postMessage })
     const { resized } = stubResizeObserver()
+    items.mockResolvedValue(found(copy({ item: shako({ setKey: '3' }) }), inStash))
+    vi.spyOn(api, 'set').mockResolvedValue({ key: '3', name: "Cathan's Traps", members: [] })
     const w = await open()
+    if (content.startsWith('.set')) await w.findAll('[role=tab]')[1].trigger('click')
     vi.spyOn(w.get('.overlay-surface').element, 'getBoundingClientRect').mockReturnValue({ height: 610 } as DOMRect)
     resized(w.get(content).element)
     expect(postMessage.mock.calls).toEqual([['{"type":"contentHeight","height":610}']])
