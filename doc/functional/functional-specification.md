@@ -2602,6 +2602,7 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | a stop asked a second time, for an overlay started by the application | information |
   | the settings of the overlay opened from the menu of the icon, or not opened because the overlay does not run | information |
   | the overlay that the application cannot start | warning |
+  | the start of an overlay that will not end at once if the application is killed ([EF-OVL-05](#ef-ovl-05)) | warning |
   | an order that the overlay does not take, without an end by force | warning |
   | an overlay ended by force, with the reason: it takes no order, or it does not end in time | warning |
   | an overlay started by the application, then stopped by the user from its panel. When another program closes the open panel, the log says the same | information |
@@ -3472,7 +3473,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     - The capture also stops when the field loses the keyboard.
     - A button "Back to Ctrl + Space" / "Revenir à Ctrl + Espace" gives the default shortcut back. It shows only when the saved shortcut is not Ctrl + Space.
     - When the save of the shortcut fails or is refused, the view shows the reason in red under the field.
-  - The overlay follows the chosen place and the chosen shortcut within about 5 s, without a restart. [EF-OVL-02](#ef-ovl-02) gives their effect.
+  - The overlay follows the chosen place and the chosen shortcut as soon as they are saved, without a restart. [EF-OVL-02](#ef-ovl-02) gives their effect.
   - A second line shows under the shortcut when the saved shortcut does not open the overlay:
 
     | Case | Shortcut that still opens the overlay | Line |
@@ -3493,7 +3494,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 - <a id="ef-ovl-02"></a>**EF-OVL-02** Opening of the overlay.
 
   - A keyboard shortcut opens the overlay above the game. The same shortcut folds it. It is Ctrl + Space by default.
-  - The shortcut is a setting of the overlay ([EF-OVL-01](#ef-ovl-01)). The overlay follows a change within about 5 s, without a restart.
+  - The shortcut is a setting of the overlay ([EF-OVL-01](#ef-ovl-01)). The overlay follows a change as soon as it is saved, without a restart.
   - Another program may already use the shortcut:
 
     | Case | What happens |
@@ -3502,6 +3503,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     | every shortcut was refused since the start of the overlay | the overlay goes on without a shortcut. The user opens it with a click on the band |
 
     In both cases, the log gives the refusal. The settings of the overlay show it too ([EF-OVL-01](#ef-ovl-01)). The overlay tries again every few seconds. It takes the shortcut once the other program no longer uses it.
+  - The band comes back above the game each time the overlay opens or folds.
   - The overlay opens on the last view shown. This view is the search or the settings.
   - The first time, the overlay opens on the search.
   - The overlay shows on the screen of the game. It shows on the main screen when the window of the game is minimised or not found. No setting chooses the screen.
@@ -3513,7 +3515,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   - The open cards go to the new screen with the overlay ([EF-OVL-04](#ef-ovl-04)).
   - **Place on the top edge**: the band stands at the left, at the centre or at the right of the top edge of the screen. The place is a setting ([EF-OVL-01](#ef-ovl-01)).
     - At the left and at the right, the band keeps a small margin from the side of the screen. So do the search and the settings.
-    - The overlay follows a change within about 5 s, without a restart. The search and the settings move too when they are open.
+    - The overlay follows a change as soon as it is saved, without a restart. The search and the settings move too when they are open.
     - A change of this setting does not move the open cards. The cards opened afterwards take their places around the search or the settings.
   - The search and the settings open right under the band. The first card opens beside them. These windows do not cover one another when they open. The next cards have [their own places](#ef-ovl-04).
   - On a narrow screen, the search and the settings move to leave room for the card. If the room is still too small, the search, the settings and the card become narrower.
@@ -3634,14 +3636,14 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 
   - **Pin**: a button of the head. Its tooltip is "Pin this card" / "Épingler cette fiche". On a pinned card, its tooltip is "Unpin this card" / "Détacher cette fiche". A new card is not pinned. A pinned card keeps all its content. A pinned card stays on the screen when the overlay folds. While the overlay is folded:
     - the card never takes the keyboard from the game;
-    - a click on the card does nothing. It does not reach the game;
-    - the user cannot move, unpin nor close the card. The user opens the overlay first.
+    - a click on the card goes through it and reaches the game;
+    - the user cannot move, unpin nor close the card. The user opens the overlay first. The card then receives the clicks again.
   - **Change of screen**: the game can go to another screen. The overlay goes there at its next opening ([EF-OVL-02](#ef-ovl-02)).
     - Every open card goes with it. Only pinned cards are still open at that moment.
     - A card keeps the same place on the new screen, even when the user has moved it. If it would leave this screen, it moves just enough to be whole inside.
     - A card takes the width of the cards of the new screen. This width is smaller on a narrow screen.
     - A card that is too high for the new screen becomes shorter. It gets its height back on a higher screen.
-  - **Move**: the user drags a card by its head, outside the buttons. The dragged card goes above the others. It stays inside its screen. It can cover the panel, the band and the button of the band. It keeps its place until it closes, even on another screen. The overlay does not remember this place afterwards.
+  - **Move**: the user drags a card by its head, outside the buttons. The dragged card goes above the others. It stays inside its screen. It can cover the panel, the band and the button of the band. At the next opening or fold, the band goes back above the card. The card keeps its place until it closes, even on another screen. The overlay does not remember this place afterwards.
   - **Closing**: the ✕ closes its card. Escape folds the whole overlay. The cards that are not pinned close with it.
 
 - <a id="ef-ovl-05"></a>**EF-OVL-05** Start and stop of the overlay.
@@ -3654,7 +3656,9 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   | the user stops the overlay with the command `/quit` ([EF-OVL-07](#ef-ovl-07)), or closes the open panel with Alt + F4 | the overlay stops. It starts again with the next start of the game, if the setting asks for it |
   | another program or Windows closes a window of the overlay | the overlay stops |
   | the installer updates the application, or the uninstaller removes it | the application stops, then the overlay ([`EF-INS-06`](#ef-ins-06)) |
-  | the application stops in another way, for example with Ctrl+C | the overlay stops by itself, about 20 s later |
+  | the application is killed, for example from the Task Manager, or crashes | the overlay that the application started ends at once |
+  | the application stops in another way than from its icon, for example with Ctrl+C | the overlay that the application started ends at once |
+  | the application ends, and the overlay was started without it | the overlay stops by itself, about 20 s later |
   | the application is frozen | the overlay stops by itself, about 30 s after the last answer |
   | the application has never answered the overlay | the overlay stops by itself, about 20 s after its start. It has shown nothing ([EF-OVL-02](#ef-ovl-02)) |
   | the band cannot be created | the overlay stops at once. The log gives the reason |
@@ -3679,9 +3683,10 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     | started without it | the overlay takes the order | 2 s |
 
     An overlay started without the application may not take the order in time. The application stops all the same. The overlay then stops by itself, about 20 s later.
-  - The application can stop in another way than from its icon, then start again within about 15 s. The overlay then goes on. It counts as started without the application. This does not happen with the installer. The installer stops the overlay itself ([`EF-INS-06`](#ef-ins-06)).
+  - An overlay started without the application can outlive it for a moment. If the application starts again within about 15 s, the overlay goes on. This does not happen with the installer. The installer stops the overlay itself ([`EF-INS-06`](#ef-ins-06)).
   - **Program of the overlay that is missing.** The application looks for this program at its own start. Without this program, the menu shows nothing about the overlay. The overlay does not start with the game. An overlay started without the application does not stop with the game either.
   - **Program that cannot start.** The application goes on without the overlay. The log gives the reason. The user can try again from the menu.
+  - **Overlay that Windows does not tie to the application.** The overlay starts all the same. The log gives a warning. If the application is killed, this overlay stops by itself, about 20 s later.
   - The menu of the notification-area icon has three commands for the overlay:
 
     | Command | Can be chosen |

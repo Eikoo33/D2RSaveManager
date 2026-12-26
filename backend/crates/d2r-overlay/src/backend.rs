@@ -4,8 +4,9 @@
 
 use std::io::{self, Read, Write};
 use std::net::TcpStream;
+use std::sync::mpsc::{self, Receiver, RecvTimeoutError, SyncSender};
 use std::thread;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use crate::overlay::Event;
 use crate::settings_answer;
@@ -13,18 +14,41 @@ use crate::settings_answer;
 /// The requests in a row without an answer after which the backend is lost.
 const LIMIT: u32 = 3;
 
+/// Asks for a reading of the settings without waiting for the next one.
+pub(crate) struct ReadNow(SyncSender<()>);
+
+impl ReadNow {
+    /// With the readings asked, for [`watch`].
+    pub(crate) fn new() -> (ReadNow, Receiver<()>) {
+        // one is enough: it starts after all those who asked for it
+        let (ask, asked) = mpsc::sync_channel(1);
+        (ReadNow(ask), asked)
+    }
+
+    /// Asks for a reading, unless one already asked has not started yet.
+    pub(crate) fn ask(&self) {
+        // refused when one waits already
+        let _ = self.0.try_send(());
+    }
+}
+
 /// Watches the backend whose interface is at `interface_url` (`http://127.0.0.1:8080/`), on a
 /// thread of its own: gives [`Event::ShortcutChosen`] and [`Event::PlaceChosen`] to `send` at each
 /// answer that holds the settings, [`Event::CardLimit`] each time they hold another limit, then
-/// [`Event::BackendLost`] once it no longer answers. The thread ends with the process.
-pub(crate) fn watch(interface_url: &str, pace: Pace, send: impl Fn(Event) + Send + 'static) {
+/// [`Event::BackendLost`] once it no longer answers. A reading asked by [`ReadNow`] goes at once.
+/// The thread ends with the process, or once its [`ReadNow`] is dropped.
+pub(crate) fn watch(
+    interface_url: &str,
+    pace: Pace,
+    asked: Receiver<()>,
+    send: impl Fn(Event) + Send + 'static,
+) {
     let authority = interface_url
         .trim_start_matches("http://")
         .trim_end_matches('/')
         .to_owned();
     thread::spawn(move || {
-        until_lost(&authority, pace, &send);
-        send(Event::BackendLost);
+        until_lost(&authority, pace, &asked, &send);
     });
 }
 
@@ -47,7 +71,11 @@ pub(crate) const PACE: Pace = Pace {
 /// each place read and each new limit of the cards are given to `send`. A first request goes
 /// without any pause, so that the overlay has its shortcut at once: its failure does not count,
 /// the backend may not be ready yet.
-fn until_lost(authority: &str, pace: Pace, send: &dyn Fn(Event)) {
+///
+/// A reading `asked` goes without a pause too, between two of the others, which keep their times.
+/// Its failure does not count: the requests of the pace alone say that the backend is lost. Ends
+/// without a word once nobody can ask any more.
+fn until_lost(authority: &str, pace: Pace, asked: &Receiver<()>, send: &dyn Fn(Event)) {
     let mut known = None;
     let mut ask = || {
         let settings = settings_answer::read(&answer(authority, pace.patience)?);
@@ -65,17 +93,28 @@ fn until_lost(authority: &str, pace: Pace, send: &dyn Fn(Event)) {
     };
     let _ = ask();
     let mut failures = 0;
+    let mut next = Instant::now() + pace.pause;
     loop {
-        thread::sleep(pace.pause);
-        match ask() {
+        let pause = next.saturating_duration_since(Instant::now());
+        if asked.recv_timeout(pause) == Err(RecvTimeoutError::Disconnected) {
+            return;
+        }
+        let in_time = Instant::now() >= next;
+        let answered = ask();
+        if in_time {
+            next = Instant::now() + pace.pause;
+        }
+        match answered {
             Ok(()) => failures = 0,
-            Err(error) => {
+            Err(error) if in_time => {
                 failures += 1;
                 if failures == LIMIT {
                     tracing::info!("The backend no longer answers, the overlay stops: {error}");
+                    send(Event::BackendLost);
                     return;
                 }
             }
+            Err(_) => {}
         }
     }
 }
@@ -103,7 +142,7 @@ mod tests {
     use std::io::{BufRead, BufReader, ErrorKind, Write};
     use std::net::{SocketAddr, TcpListener, TcpStream};
     use std::num::NonZeroUsize;
-    use std::sync::mpsc::{self, Receiver};
+    use std::sync::mpsc::{self, Receiver, RecvTimeoutError};
     use std::thread;
     use std::time::{Duration, Instant};
 
@@ -113,7 +152,7 @@ mod tests {
     use d2r_app::testing::log_capture::{Logged, captured};
     use tracing::Level;
 
-    use super::{Pace, answer, until_lost, watch};
+    use super::{Pace, ReadNow, answer, until_lost, watch};
     use crate::overlay::Event;
 
     /// What the fake backend does with a request.
@@ -140,16 +179,25 @@ mod tests {
     /// A backend on a free port, which gives `replies` in their order, then nothing more to any
     /// request. With its address and the lines of each request received.
     fn fake(replies: &'static [Reply]) -> (SocketAddr, Receiver<Vec<String>>) {
+        fake_that(replies, |_| {})
+    }
+
+    /// The same, that calls `before` with the rank of each request before it replies.
+    fn fake_that(
+        replies: &'static [Reply],
+        before: impl Fn(usize) + Send + 'static,
+    ) -> (SocketAddr, Receiver<Vec<String>>) {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let address = listener.local_addr().unwrap();
         let (received, requests) = mpsc::channel();
         thread::spawn(move || {
             let replies = replies.iter().chain(std::iter::repeat(&Reply::Nothing));
-            for (stream, reply) in listener.incoming().zip(replies) {
+            for (rank, (stream, reply)) in listener.incoming().zip(replies).enumerate() {
                 let mut stream: TcpStream = stream.unwrap();
                 let lines = BufReader::new(&stream).lines().map(Result::unwrap);
                 let request = lines.take_while(|line| !line.is_empty()).collect();
                 let _ = received.send(request);
+                before(rank);
                 match reply {
                     Reply::Answer(text) => stream.write_all(text.as_bytes()).unwrap(),
                     Reply::Nothing => {}
@@ -167,9 +215,15 @@ mod tests {
     /// What is logged until the backend at `address` is lost. A backend never lost fails the test,
     /// it does not hang it.
     fn logs_until_lost(address: SocketAddr, pace: Pace) -> Vec<Logged> {
+        let (_read_now, asked) = ReadNow::new();
+        logs_while_asked(address, pace, asked)
+    }
+
+    /// The same, with the readings `asked`.
+    fn logs_while_asked(address: SocketAddr, pace: Pace, asked: Receiver<()>) -> Vec<Logged> {
         let (lost, logs) = mpsc::channel();
         thread::spawn(move || {
-            let ((), logs) = captured(|| until_lost(&address.to_string(), pace, &drop));
+            let ((), logs) = captured(|| until_lost(&address.to_string(), pace, &asked, &drop));
             let _ = lost.send(logs);
         });
         awaited(&logs, "the loss of the backend")
@@ -239,11 +293,106 @@ mod tests {
             pause: Duration::from_secs(3600),
             ..QUICK
         };
-        watch(&format!("http://{address}/"), pace, move |event| {
+        let (_read_now, asked) = ReadNow::new();
+        watch(&format!("http://{address}/"), pace, asked, move |event| {
             sent.send(event).unwrap();
         });
         let chosen = awaited(&events, "the shortcut");
         assert_eq!(chosen, Event::ShortcutChosen(OverlayShortcut::default()));
+    }
+
+    /// Only a reading asked can come before the end of such a pause.
+    const ENDLESS: Pace = Pace {
+        pause: Duration::from_secs(3600),
+        ..QUICK
+    };
+
+    #[test]
+    fn a_reading_asked_does_not_wait_for_the_pause() {
+        let (address, _) = fake(&[CTRL_SPACE, ALT_F5, CTRL_SPACE]);
+        let (sent, events) = mpsc::channel();
+        let (read_now, asked) = ReadNow::new();
+        watch(
+            &format!("http://{address}/"),
+            ENDLESS,
+            asked,
+            move |event| {
+                sent.send(event).unwrap();
+            },
+        );
+        let chosen = |text| Event::ShortcutChosen(OverlayShortcut::parse(text).unwrap());
+        assert_eq!(awaited(&events, "the first reading"), chosen("Ctrl+Space"));
+        for text in ["Alt+F5", "Ctrl+Space"] {
+            read_now.ask();
+            assert_eq!(awaited(&events, "the reading asked"), chosen(text));
+        }
+    }
+
+    #[test]
+    fn the_readings_asked_before_one_starts_are_one_and_the_watch_ends_with_who_asks() {
+        let (address, requests) = fake(&[CTRL_SPACE]);
+        let (sent, events) = mpsc::channel();
+        let (read_now, asked) = ReadNow::new();
+        for _ in 0..3 {
+            read_now.ask();
+        }
+        drop(read_now);
+        watch(
+            &format!("http://{address}/"),
+            ENDLESS,
+            asked,
+            move |event| {
+                sent.send(event).unwrap();
+            },
+        );
+        let chosen = awaited(&events, "the first reading");
+        assert_eq!(chosen, Event::ShortcutChosen(OverlayShortcut::default()));
+        // the thread is over, and the backend is not said lost
+        let end = events.recv_timeout(Duration::from_secs(10));
+        assert_eq!(end, Err(RecvTimeoutError::Disconnected));
+        assert_eq!(requests.try_iter().count(), 2);
+    }
+
+    /// Long enough for a reading asked to come before the end of the pause.
+    const SHORT: Pace = Pace {
+        pause: Duration::from_millis(300),
+        ..QUICK
+    };
+
+    #[test]
+    fn a_reading_asked_that_fails_does_not_count_among_the_failures() {
+        let (address, requests) = fake(&[]);
+        let (read_now, asked) = ReadNow::new();
+        read_now.ask();
+        let logs = logs_while_asked(address, SHORT, asked);
+        // the first one, the one asked, then the three that count
+        assert_eq!(requests.try_iter().count(), 5);
+        assert_eq!(logs.len(), 1, "{logs:?}");
+        drop(read_now);
+    }
+
+    #[test]
+    fn a_reading_asked_that_succeeds_forgets_the_failures_before_it() {
+        const NOTHING: Reply = Reply::Nothing;
+        let (read_now, asked) = ReadNow::new();
+        let (address, requests) = fake_that(&[OK, NOTHING, NOTHING, OK], move |rank| {
+            if rank == 2 {
+                read_now.ask();
+            }
+        });
+        logs_while_asked(address, SHORT, asked);
+        assert_eq!(requests.try_iter().count(), 7);
+    }
+
+    /// A page that asks without end does not hide the loss of the backend.
+    #[test]
+    fn the_readings_asked_do_not_put_off_the_others() {
+        let (read_now, asked) = ReadNow::new();
+        let (address, _) = fake_that(&[], move |_| read_now.ask());
+        let start = Instant::now();
+        let logs = logs_while_asked(address, SHORT, asked);
+        assert_eq!(logs.len(), 1, "{logs:?}");
+        assert!(start.elapsed() >= 3 * SHORT.pause, "{:?}", start.elapsed());
     }
 
     #[test]
@@ -260,7 +409,8 @@ mod tests {
     fn the_shortcut_of_each_answer_then_the_loss_of_the_backend_are_said_to_the_overlay() {
         let (address, requests) = fake(&[CTRL_SPACE, OK, ALT_F5, ALT_F5]);
         let (sent, events) = mpsc::channel();
-        watch(&format!("http://{address}/"), QUICK, move |event| {
+        let (_read_now, asked) = ReadNow::new();
+        watch(&format!("http://{address}/"), QUICK, asked, move |event| {
             sent.send(event).unwrap();
         });
         let chosen = |text| Event::ShortcutChosen(OverlayShortcut::parse(text).unwrap());
@@ -298,7 +448,8 @@ mod tests {
             settings!(r#""overlayPlace":"right""#),
         ]);
         let (sent, events) = mpsc::channel();
-        watch(&format!("http://{address}/"), QUICK, move |event| {
+        let (_read_now, asked) = ReadNow::new();
+        watch(&format!("http://{address}/"), QUICK, asked, move |event| {
             let _ = sent.send(event);
         });
         for event in [
@@ -325,7 +476,8 @@ mod tests {
             settings!(r#""maxFloatingCards":6"#),
         ]);
         let (sent, events) = mpsc::channel();
-        watch(&format!("http://{address}/"), QUICK, move |event| {
+        let (_read_now, asked) = ReadNow::new();
+        watch(&format!("http://{address}/"), QUICK, asked, move |event| {
             let _ = sent.send(event);
         });
         let limit = |cards: usize| Event::CardLimit(NonZeroUsize::new(cards).unwrap());

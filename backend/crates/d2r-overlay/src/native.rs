@@ -21,7 +21,7 @@ use wry::{
     WebViewExtWindows,
 };
 
-use crate::backend;
+use crate::backend::{self, ReadNow};
 use crate::channel;
 use crate::game_window::{self, Area, Monitor, UserWindows};
 use crate::look::{PageLook, WindowLook};
@@ -84,19 +84,22 @@ pub fn run<D: Desktop>(desktop: D, launch: &Launch) -> Result<i32, Failure> {
         // refused once the loop has ended: nothing left to do
         let _ = events.send_event(event);
     });
+    let (read_now, readings_asked) = ReadNow::new();
     let system = Native {
         desktop,
         // one folder and one set of processes of WebView2 for every window
         context: WebContext::new(Some(launch.webview_dir.clone())),
         events: event_loop.create_proxy(),
+        read_now,
         windows: UserWindows::new(),
     };
     let mut session = Session::start(system, &event_loop, launch, D::VISIBLE)?;
     let events = event_loop.create_proxy();
-    backend::watch(&launch.interface_url, backend::PACE, move |event| {
+    let send = move |event| {
         // refused once the loop has ended: nothing left to do
         let _ = events.send_event(event);
-    });
+    };
+    backend::watch(&launch.interface_url, backend::PACE, readings_asked, send);
     Ok(event_loop.run_return(|event, target, flow| {
         let happened = match event {
             LoopEvent::UserEvent(event) => Happened::Event(event),
@@ -114,6 +117,7 @@ struct Native<D> {
     desktop: D,
     context: WebContext,
     events: EventLoopProxy<Event>,
+    read_now: ReadNow,
     /// The windows of every program, among which is the one of the game.
     windows: UserWindows,
 }
@@ -185,6 +189,10 @@ impl<D: Desktop> System for Native<D> {
         Ok(window.set_ignore_cursor_events(true)?)
     }
 
+    fn pass_clicks(&self, window: &Window, through: bool) {
+        win32::pass_clicks(handle(window), through);
+    }
+
     fn enable(&self, page: &WebView, enabled: bool) {
         win32::enable(page.hwnd(), enabled);
     }
@@ -231,6 +239,10 @@ impl<D: Desktop> System for Native<D> {
 
     fn raise(&self, window: &Window) {
         win32::raise(handle(window));
+    }
+
+    fn read_settings(&self) {
+        self.read_now.ask();
     }
 
     fn now(&self) -> Instant {

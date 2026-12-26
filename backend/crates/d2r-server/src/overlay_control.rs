@@ -5,10 +5,12 @@
 use std::io;
 use std::net::SocketAddr;
 use std::path::{Path, PathBuf};
-use std::process::{Child, Command, ExitStatus, Stdio};
+use std::process::{Command, ExitStatus, Stdio};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::thread;
 use std::time::{Duration, Instant};
+
+use process_wrap::std::{ChildWrapper, CommandWrap, JobObject, KillOnDrop};
 
 use crate::overlay_link::{self, Delivery, TrayOrder};
 
@@ -41,29 +43,65 @@ impl Executable {
     pub fn beside(application: &Path) -> Executable {
         Executable(application.with_file_name(PROGRAM))
     }
+
+    /// Starts the program through `in_job`, which puts it in a job that ends with the application.
+    /// Without the job, it starts all the same: it then only stops by itself, once the backend no
+    /// longer answers.
+    fn start_through(&self, in_job: Spawn, args: &[String]) -> io::Result<Box<dyn StartedOverlay>> {
+        let Executable(program) = self;
+        let command = || {
+            let mut command = Command::new(program);
+            command
+                .args(args)
+                .stdin(Stdio::null())
+                .stdout(Stdio::null())
+                .stderr(Stdio::null());
+            command
+        };
+        in_job(command())
+            .or_else(|refused| {
+                // a process that no job takes is ended before it runs: this one is the only one
+                let child = command().spawn()?;
+                tracing::warn!(
+                    "The overlay will not end at once if the application is killed: {refused}"
+                );
+                Ok(Box::new(child) as Box<dyn ChildWrapper>)
+            })
+            .map(|child| Box::new(child) as Box<dyn StartedOverlay>)
+            .map_err(|error: io::Error| io::Error::other(format!("{}: {error}", program.display())))
+    }
 }
+
+/// Starts a command: [`spawn_in_job`], unless a test makes it fail.
+type Spawn = fn(Command) -> io::Result<Box<dyn ChildWrapper>>;
 
 impl OverlayProgram for Executable {
     fn installed(&self) -> bool {
         self.0.is_file()
     }
 
-    /// Starts the program, which reads and writes nothing in the console of the application; its
-    /// error names it.
+    /// Starts the program, which reads and writes nothing in the console of the application and
+    /// ends with it; its error names it.
     fn start(&self, args: &[String]) -> io::Result<Box<dyn StartedOverlay>> {
-        let Executable(program) = self;
-        Command::new(program)
-            .args(args)
-            .stdin(Stdio::null())
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .spawn()
-            .map(|child| Box::new(child) as Box<dyn StartedOverlay>)
-            .map_err(|error| io::Error::other(format!("{}: {error}", program.display())))
+        self.start_through(spawn_in_job, args)
     }
 }
 
-impl StartedOverlay for Child {
+/// Starts `command` inside a Windows Job Object of its own, which Windows closes when the
+/// application ends, however it ends: the process and those it started then end at once.
+///
+/// `into_inner` twice leaves the process alone, without the end by [`KillOnDrop`] nor the wait for
+/// the whole job by [`JobObject`]. It keeps the job open until the end of the application: an
+/// overlay that stops by itself leaves its `WebView2` processes the time to close.
+fn spawn_in_job(command: Command) -> io::Result<Box<dyn ChildWrapper>> {
+    let child = CommandWrap::from(command)
+        .wrap(JobObject)
+        .wrap(KillOnDrop)
+        .spawn()?;
+    Ok(child.into_inner().into_inner())
+}
+
+impl StartedOverlay for Box<dyn ChildWrapper> {
     /// A process that cannot be looked at is taken for running.
     fn ended(&mut self) -> Option<ExitStatus> {
         self.try_wait().ok().flatten()
@@ -71,7 +109,7 @@ impl StartedOverlay for Child {
 
     /// The only refusal of Windows is for a process that has just ended.
     fn end_by_force(&mut self) {
-        let _ = self.kill();
+        let _ = self.start_kill();
     }
 }
 
@@ -330,21 +368,25 @@ pub(crate) mod fakes;
 
 #[cfg(test)]
 mod tests {
+    use std::env;
+    use std::fs;
+    use std::io;
     use std::path::{Path, PathBuf};
-    use std::process::ExitStatus;
+    use std::process::{Command, ExitStatus, Stdio};
     use std::slice;
     use std::sync::{Arc, OnceLock};
     use std::thread;
     use std::time::{Duration, Instant};
 
     use d2r_app::testing::log_capture::{Logged, captured};
+    use process_wrap::std::ChildWrapper;
     use tempfile::TempDir;
     use tracing::Level;
 
     use super::fakes::{FakeProgram, FakeTime, control};
     use super::{
         Executable, MachineTime, OverlayControl, OverlayProgram, StartedBy, StartedOverlay,
-        StoppedBy, Time,
+        StoppedBy, Time, spawn_in_job,
     };
     use crate::overlay_link::{
         self,
@@ -812,8 +854,88 @@ mod tests {
         let dir = TempDir::new().expect("temporary folder");
         let missing = Executable::beside(&dir.path().join("d2r-server.exe"));
         assert!(!missing.installed());
-        let error = missing.start(&[]).err().unwrap().to_string();
+        let (started, logs) = captured(|| missing.start(&[]));
+        // the job is not the reason: nothing is said of it
+        assert_eq!(logs, []);
+        let error = started.err().unwrap().to_string();
         let path = dir.path().join("d2r-overlay.exe").display().to_string();
         assert!(error.starts_with(&format!("{path}: ")), "{error}");
+    }
+
+    /// The variable that makes [`an_application_that_starts_a_program`] play its part, with the
+    /// file that the program keeps open.
+    const APPLICATION: &str = "D2R_TEST_APPLICATION_FILE";
+
+    /// Not a test by itself: the process of an application, run by the tests below. It starts a
+    /// program without any window, whose own child lasts a minute, then goes on until its input
+    /// closes.
+    #[test]
+    fn an_application_that_starts_a_program() {
+        let Ok(file) = env::var(APPLICATION) else {
+            return;
+        };
+        // both processes keep the file open: Windows only lets it go once both have ended
+        let args = ["/d", "/c", "ping", "-n", "60", "127.0.0.1", ">", &file].map(str::to_owned);
+        interpreter().start(&args).expect("program");
+        io::stdin().read_line(&mut String::new()).expect("input");
+    }
+
+    /// Whether `done` is true within 20 seconds.
+    fn within_twenty_seconds(mut done: impl FnMut() -> bool) -> bool {
+        (0..2000).any(|_| {
+            thread::sleep(Duration::from_millis(10));
+            done()
+        })
+    }
+
+    /// Whether the program started by an application, and its child, end with the process of this
+    /// application, which `end` ends. The application is itself in a job, which stays open: a
+    /// terminal or `cargo` can put it in one.
+    fn ends_with_the_application(end: impl FnOnce(&mut dyn ChildWrapper)) -> bool {
+        let dir = TempDir::new().expect("temporary folder");
+        let file = dir.path().join("kept-open.txt");
+        let test = "overlay_control::tests::an_application_that_starts_a_program";
+        let mut command = Command::new(env::current_exe().expect("test executable"));
+        command
+            .args(["--exact", test])
+            .env(APPLICATION, &file)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::null());
+        let mut application = spawn_in_job(command).expect("application");
+        // the child of the program writes there
+        assert!(within_twenty_seconds(
+            || fs::read(&file).is_ok_and(|text| !text.is_empty())
+        ));
+        assert!(fs::remove_file(&file).is_err(), "the program runs");
+        end(&mut *application);
+        application.wait().expect("end of the application");
+        within_twenty_seconds(|| fs::remove_file(&file).is_ok())
+    }
+
+    #[test]
+    fn a_program_started_ends_with_the_application_that_is_killed() {
+        assert!(ends_with_the_application(|application| {
+            application.start_kill().expect("killed");
+        }));
+    }
+
+    #[test]
+    fn a_program_started_ends_with_the_application_that_stops() {
+        assert!(ends_with_the_application(|application| {
+            drop(application.stdin().take());
+        }));
+    }
+
+    #[test]
+    fn a_program_that_no_job_takes_starts_all_the_same_and_the_log_says_so() {
+        let args = ["/d", "/c", "exit", "3"].map(str::to_owned);
+        let refused = |_| Err(io::Error::other("access denied"));
+        let (started, logs) = captured(|| interpreter().start_through(refused, &args));
+        assert_eq!(
+            ended(&mut *started.unwrap()).and_then(|status| status.code()),
+            Some(3)
+        );
+        let text = "The overlay will not end at once if the application is killed: access denied";
+        assert_eq!(logs, [logged(Level::WARN, text)]);
     }
 }

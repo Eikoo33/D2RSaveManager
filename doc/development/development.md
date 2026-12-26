@@ -343,7 +343,12 @@ A backend started with `--d2r.tray=false` never starts the overlay. Without this
 - [`overlayStartWithGame`](../technical/configuration.md#overlaystartwithgame) is `true`, its default value;
 - `d2r-overlay.exe` is beside the executable of the server.
 
-The overlay also stops by itself about 20 s after the end of the backend. Without any backend, it stops about 20 s after its start. It shows nothing in that case, because its band waits for the settings.
+The end of the backend also ends the overlay:
+
+- an overlay started by the application ends at once, with the application;
+- an overlay started by hand stops by itself, about 20 s later.
+
+Without any backend, an overlay started by hand stops about 20 s after its start. It shows nothing in that case, because its band waits for the settings.
 
 The overlay reads these properties, or their variables, as the backend does:
 

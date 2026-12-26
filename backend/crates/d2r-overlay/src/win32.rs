@@ -6,9 +6,10 @@ use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, RECT, WPARAM};
 use windows::Win32::UI::Input::KeyboardAndMouse::EnableWindow;
 use windows::Win32::UI::Shell::{DefSubclassProc, SetWindowSubclass};
 use windows::Win32::UI::WindowsAndMessaging::{
-    EnumWindows, GetForegroundWindow, GetWindowRect, GetWindowThreadProcessId, HWND_TOP, IsIconic,
-    IsWindowVisible, MA_NOACTIVATE, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SetForegroundWindow,
-    SetWindowPos, WM_MOUSEACTIVATE,
+    EnumWindows, GWL_EXSTYLE, GetForegroundWindow, GetWindowLongPtrW, GetWindowRect,
+    GetWindowThreadProcessId, HWND_TOP, IsIconic, IsWindowVisible, MA_NOACTIVATE, SWP_NOACTIVATE,
+    SWP_NOMOVE, SWP_NOSIZE, SetForegroundWindow, SetWindowLongPtrW, SetWindowPos, WM_MOUSEACTIVATE,
+    WS_EX_LAYERED, WS_EX_TRANSPARENT,
 };
 use windows::core::BOOL;
 
@@ -90,6 +91,23 @@ pub(crate) fn enable(window: HWND, enabled: bool) {
     let _ = unsafe { EnableWindow(window, enabled) };
 }
 
+/// Whether the mouse goes through `window` and what it holds, to the window under it, even one of
+/// another program. `Window::set_ignore_cursor_events` of `tao` sets the same styles, then shows
+/// the window again, in a way that activates it.
+pub(crate) fn pass_clicks(window: HWND, through: bool) {
+    // SAFETY: the call only reads a number, and refuses a window that does not exist.
+    let mut style = unsafe { GetWindowLongPtrW(window, GWL_EXSTYLE) };
+    for skipped in [WS_EX_TRANSPARENT.0 as isize, WS_EX_LAYERED.0 as isize] {
+        style = if through {
+            style | skipped
+        } else {
+            style & !skipped
+        };
+    }
+    // SAFETY: the value is a style, no pointer. Windows refuses a window that does not exist.
+    unsafe { SetWindowLongPtrW(window, GWL_EXSTYLE, style) };
+}
+
 /// Puts `window` above the others of its kind (those always on top, for the overlay), without
 /// activating it.
 pub(crate) fn raise(window: HWND) {
@@ -153,48 +171,60 @@ pub(crate) mod samples {
 }
 
 /// These tests use message-only windows: Windows never shows them, and they never get the
-/// keyboard. [`take_foreground`] has no test: calling it could take the keyboard of the user.
+/// keyboard. One test needs a window of the desktop: it stays hidden too. [`take_foreground`] has no test: calling it could take the keyboard of the user.
 #[cfg(test)]
 mod tests {
     use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, RECT, WPARAM};
     use windows::Win32::UI::Input::KeyboardAndMouse::IsWindowEnabled;
     use windows::Win32::UI::WindowsAndMessaging::{
-        CreateWindowExW, DestroyWindow, GW_CHILD, GW_HWNDNEXT, GWL_STYLE, GetForegroundWindow,
-        GetWindow, GetWindowRect, HWND_MESSAGE, IsIconic, MA_ACTIVATE, MA_NOACTIVATE, SendMessageW,
-        SetWindowLongPtrW, WINDOW_EX_STYLE, WINDOW_STYLE, WM_GETTEXTLENGTH, WM_MOUSEACTIVATE,
-        WS_MINIMIZE,
+        CreateWindowExW, DestroyWindow, GW_CHILD, GW_HWNDNEXT, GWL_EXSTYLE, GWL_STYLE,
+        GetForegroundWindow, GetWindow, GetWindowLongPtrW, GetWindowRect, HWND_MESSAGE, IsIconic,
+        MA_ACTIVATE, MA_NOACTIVATE, SendMessageW, SetWindowLongPtrW, WINDOW_EX_STYLE,
+        WM_GETTEXTLENGTH, WM_MOUSEACTIVATE, WS_EX_LAYERED, WS_EX_NOACTIVATE, WS_EX_TRANSPARENT,
+        WS_MINIMIZE, WS_POPUP,
     };
     use windows::core::w;
 
     use super::samples::desktop;
     use super::{
-        area, enable, foreground, is_shown, never_activate, owner, raise, top_level_windows,
+        area, enable, foreground, is_shown, never_activate, owner, pass_clicks, raise,
+        top_level_windows,
     };
 
-    /// A message-only window whose text is `seven..`, destroyed once dropped.
+    /// A window never shown, whose text is `seven..`, destroyed once dropped.
     struct Hidden(HWND);
 
     impl Hidden {
+        /// A message-only window.
         fn new() -> Hidden {
+            Hidden::inside(Some(HWND_MESSAGE))
+        }
+
+        /// A window of the desktop: Windows refuses `WS_EX_LAYERED` to a message-only one.
+        fn of_the_desktop() -> Hidden {
+            Hidden::inside(None)
+        }
+
+        fn inside(parent: Option<HWND>) -> Hidden {
             // SAFETY: every argument is valid: a class of the system, texts that live for the
-            // whole program, no pointer to data.
+            // whole program, no pointer to data. Without `WS_VISIBLE`, the window stays hidden.
             let window = unsafe {
                 CreateWindowExW(
-                    WINDOW_EX_STYLE(0),
+                    WS_EX_NOACTIVATE,
                     w!("STATIC"),
                     w!("seven.."),
-                    WINDOW_STYLE(0),
+                    WS_POPUP,
                     3,
                     4,
                     50,
                     60,
-                    Some(HWND_MESSAGE),
+                    parent,
                     None,
                     None,
                     None,
                 )
             };
-            Hidden(window.expect("a message-only window"))
+            Hidden(window.expect("a hidden window"))
         }
 
         /// The answer of the window to `message`.
@@ -209,6 +239,12 @@ mod tests {
             unsafe { SetWindowLongPtrW(self.0, GWL_STYLE, WS_MINIMIZE.0 as isize) };
             // SAFETY: the window exists until `self` is dropped.
             assert!(unsafe { IsIconic(self.0) }.as_bool());
+        }
+
+        fn extended_style(&self) -> WINDOW_EX_STYLE {
+            // SAFETY: the window exists until `self` is dropped.
+            let style = unsafe { GetWindowLongPtrW(self.0, GWL_EXSTYLE) };
+            WINDOW_EX_STYLE(style.try_into().expect("32 bits"))
         }
 
         fn enabled(&self) -> bool {
@@ -253,6 +289,25 @@ mod tests {
         assert!(!window.enabled());
         enable(window.0, true);
         assert!(window.enabled());
+    }
+
+    /// Windows skips a window that has these two styles, with its children, when it looks for the
+    /// one under the mouse.
+    #[test]
+    fn the_clicks_go_through_a_window_until_they_reach_it_again() {
+        let window = Hidden::of_the_desktop();
+        let clickable = window.extended_style();
+        assert!(clickable.contains(WS_EX_NOACTIVATE));
+        for (through, style) in [
+            (true, clickable | WS_EX_TRANSPARENT | WS_EX_LAYERED),
+            (true, clickable | WS_EX_TRANSPARENT | WS_EX_LAYERED),
+            (false, clickable),
+            (false, clickable),
+        ] {
+            pass_clicks(window.0, through);
+            assert_eq!(window.extended_style(), style, "{through}");
+            assert!(!is_shown(window.0.0 as isize));
+        }
     }
 
     /// The other tests also create windows: only the order of these two counts.

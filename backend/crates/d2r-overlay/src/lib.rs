@@ -19,6 +19,7 @@ pub mod native;
 mod overlay;
 mod page_guard;
 mod page_message;
+mod page_order;
 mod placement;
 mod session;
 mod settings_answer;
