@@ -1339,7 +1339,7 @@ The interface is a web application, served on the user's machine by the backend,
   | Tab | Content |
   |---|---|
   | "General" / "Général", open first | the settings listed below |
-  | "Log" / "Journal" | the last events of the log ([`EF-JRN-03`](#ef-jrn-03)) |
+  | "Log" / "Journal" | the last events of the log of the application and of the log of the overlay ([`EF-JRN-03`](#ef-jrn-03)) |
   | "Data" / "Données" | the export and the import of the data (§ 4.21) |
 
   The General tab holds its settings in titled groups, on two columns:
@@ -2543,7 +2543,7 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
 
 ### 4.17 Logs
 
-The application keeps a log of what it does, to understand a problem afterwards (Backlog task TASK-39). The overlay writes a log of its own, in the same format. The application can read that log too. The filter by level and the number of events are the same. When the overlay never ran, its log has no event. Format of a line, categories and files: [configuration.md](../technical/configuration.md#logs).
+The application keeps a log of what it does, to understand a problem afterwards (Backlog task TASK-39). The overlay writes a log of its own, in the same format. The Log tab of the Settings window shows both logs ([EF-JRN-03](#ef-jrn-03)). Format of a line, categories and files: [configuration.md](../technical/configuration.md#logs).
 
 - <a id="ef-jrn-01"></a>**EF-JRN-01** What the log records, in English, each line with its date, its level and its category:
 
@@ -2641,9 +2641,16 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | each request the interface sends to the application | debug |
   | a failure of the application | error |
 
-- <a id="ef-jrn-02"></a>**EF-JRN-02** Log level. The setting "Log level" / "Niveau des journaux" of the General tab chooses the lowest level written: Error, Warning, Information (default) or Debug. It applies as soon as the settings are saved, without a restart.
+- <a id="ef-jrn-02"></a>**EF-JRN-02** Log level. The setting "Log level" / "Niveau des journaux" of the General tab chooses the lowest level written: Error, Warning, Information (default) or Debug. It applies as soon as the settings are saved, without a restart. This setting concerns the log of the application only. The overlay always writes from the level Information.
 
-- <a id="ef-jrn-03"></a>**EF-JRN-03** Log tab of the Settings window: the last events of the log, the most recent on top, in a table.
+- <a id="ef-jrn-03"></a>**EF-JRN-03** Log tab of the Settings window. It has two sub-tabs:
+
+  | Sub-tab | Log shown |
+  |---|---|
+  | "Application" in both languages, open first | the log of the application |
+  | "Overlay" in both languages | the log of the overlay |
+
+  Each sub-tab keeps its own filters while the Log tab stays open. It shows the last events of its log, the most recent on top, in a table.
 
   | Column | Content |
   |---|---|
@@ -2660,14 +2667,23 @@ The application keeps a log of what it does, to understand a problem afterwards 
   - The filter by level opens on the level written at present. While this level is not known yet, it opens on Debug.
   - Under the filters, the tab gives that level: "Level written at present: Information (General tab)" / "Niveau écrit actuellement : Information (onglet Général)". "General" is a link to the setting of the log level.
   - An entry of the filter below the level written is marked "(not written at present)" / "(non écrit actuellement)". It can still be chosen: the log may hold older lines, written when the level was lower.
-  - "Refresh" / "Actualiser" reads the log again. The log is also read each time the tab opens.
+  - "Refresh" / "Actualiser" reads the log again. The log is also read each time its sub-tab opens.
   - Without any event, the tab says "No lines" / "Aucune ligne".
+
+  The Overlay sub-tab works the same way, except for these points:
+
+  | Point | On the Overlay sub-tab |
+  |---|---|
+  | filter by category | not shown. Every event of the overlay has the same category |
+  | level on which the filter by level opens | Information, the lowest level the overlay writes |
+  | level written at present, and the mark "(not written at present)" | not shown. The setting of the log level does not concern the overlay |
+  | no event, with the filter on Information or Debug | "The overlay has not written any event yet." / "L'overlay n'a encore écrit aucun événement." |
 
 - <a id="ef-jrn-04"></a>**EF-JRN-04** "Open the logs folder" / "Ouvrir le dossier des journaux" opens the folder of the log files in the Explorer of Windows. It is a button of the Log tab, a button of the Data tab and an entry of the menu of the notification-area icon.
 
 - <a id="rg-jrn-01"></a>**RG-JRN-01** Personal data. The application never sends the log anywhere. The zip of an export holds the log of the overlay ([EF-DON-01](#ef-don-01)). That log leaves the machine only with that zip. The folder of the Windows user is never written: it is replaced by `%USERPROFILE%`. A user name, a password or a token of the address of the git repository is never written. The names of the characters are written.
 
-- <a id="rg-jrn-02"></a>**RG-JRN-02** Size. The log is a single file, cut when it reaches its size limit. A limited number of older files is kept, and the oldest is deleted. The size and the number are start-up properties ([configuration.md](../technical/configuration.md#rolling)).
+- <a id="rg-jrn-02"></a>**RG-JRN-02** Size. There are two logs: the log of the application and the log of the overlay. Each one is a single file, cut when it reaches its size limit. A limited number of older files is kept, and the oldest is deleted. The limits are the same for both logs. The size and the number are start-up properties ([configuration.md](../technical/configuration.md#rolling)).
 
 ### 4.18 Game modes
 
@@ -3342,13 +3358,13 @@ The data of the application live in its data folder ([storage.md](../technical/s
   | the history of the scans and the history of the backups | the saves of the game |
   | the log of the overlay, with its older files | |
 
-  - The Data tab lists what the export holds and what it does not hold. The saves are in the second list. The technical files of the data folder are in neither list.
+  - The Data tab lists what the export holds and what it does not hold. The log of the overlay is in the first list. The log of the application and the saves are in the second list. The technical files of the data folder are in neither list.
   - The Data tab also says where the files are. Its button "Open the logs folder" opens the logs folder ([EF-JRN-04](#ef-jrn-04)).
   - Each file is exported as it is, only when it exists. The export changes nothing.
   - When a file cannot be read, nothing is exported, and the error names the file.
   - Each export, done or failed, is written to the log ([EF-JRN-01](#ef-jrn-01)).
 
-- <a id="ef-don-02"></a>**EF-DON-02** Import of the data, from the Settings. The user chooses the zip of an export. The Data tab already says the rule before that choice. The files listed replace those of the application, without a copy. What the zip does not hold is kept.
+- <a id="ef-don-02"></a>**EF-DON-02** Import of the data, from the Settings. The user chooses the zip of an export. The Data tab already says the rule before that choice. The files listed replace those of the application, without a copy. The log of the overlay is the exception: the import never writes it, and the window does not list it. What the zip does not hold is kept.
   1. **Inspection**: the application checks the whole zip and shows what it holds, without writing anything:
 
      | Shown | Detail |
@@ -3383,7 +3399,7 @@ The data of the application live in its data folder ([storage.md](../technical/s
      - take those of the zip. Those in progress are set aside first.
 
      "Import" stays disabled until an answer is picked. The bottom of the window says why: "Choose which dated collections you keep." / "Choisissez les collections datées à garder.". This choice is asked whatever the setting. When the application still asks for the choice at the import, the same question comes, and "Import" waits for an answer.
-  3. **Import**: each file of the zip replaces the one on this machine, without a copy. The files the zip does not hold are kept.
+  3. **Import**: the files of the zip replace those on this machine, without a copy. The files the zip does not hold are kept. The exceptions are:
      - The log of the overlay is not imported. This machine keeps its own.
      - The trophies of the zip are added to those of the mode.
      - Each dated collection of the zip follows the rules of a restore ([EF-COL-11](#ef-col-11)). One choice of the user covers the whole zip.
@@ -3600,7 +3616,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 | Transfer *(item move)* | two sub-tabs. Move holds two owners with their free room and their grids, the move buffer between them, the Favourites panel under them, drag and drop, the pick bar and "Move to…", and the floating item cards. Favourites holds the favourite lists, the items of the open list, the search to add items, and the floating item cards | 4.14, 4.16 |
 | Backups | four windows on one screen: the state of the backups with "Back up now", the dated backups to restore (their characters, read-only sheet, restore), the backup history, the backup and git settings | 4.9, 4.15 |
 | Scans | two windows on one screen. The first holds the state of the scans, "Scan now" and the scan history. The second holds the scan settings | 4.1 |
-| ⚙ Settings (dialogue) | General tab: the settings in titled groups. Log tab: the last events of the log. Data tab: export, import, place of the files | 4.10, 4.11, 4.17, 4.21 |
+| ⚙ Settings (dialogue) | General tab: the settings in titled groups. Log tab: the last events of the log of the application or of the overlay. Data tab: export, import, place of the files | 4.10, 4.11, 4.17, 4.21 |
 | ⓘ About (dialogue) | name, version, state of the version, links to the user guide, the issues, the licences, the repository and its releases | 4.10 |
 
 The histories of the Backups and Scans tabs:

@@ -639,8 +639,8 @@ The data of the data folder can be exported as a zip ([`EF-DON-01`](../functiona
 
 - Each file is in the zip at its path of the data folder, with its bytes as they are on the disk, and only when it exists.
 - The entries are deflated.
-- The stores write each file to a temporary file, then rename it. So a file read by the export is always whole.
-- The overlay can write its log during the export. The zip then holds what the log held when the export read it.
+- The stores write each of their files to a temporary file, then rename it. So the export always reads a whole file of a store.
+- The logs of the overlay are not written that way. The overlay can write its log during the export. The zip then holds what the log held when the export read it.
 
 **What is left out:**
 
@@ -683,7 +683,7 @@ The parsers check each file as follows:
 - the collections, the dated collections, the trophies, the favourite lists and the histories are read with their `version` 1 and their fields;
 - a newer version is refused.
 
-No parser reads the logs of the overlay. The import only checks their path.
+No parser reads the logs of the overlay. The import does not check their content. It checks their path, and it refuses an entry present twice, as for every other file.
 
 **What the import writes:**
 

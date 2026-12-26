@@ -2224,7 +2224,7 @@ No other code calls `api.settings()`: showing a screen, switching the game mode,
 | Settings window | only the fields that the user did not change take the new values. The foot says so (see [Changes not saved](#changes-not-saved)) |
 | Scans tab | it is filled again only when the scan interval or the live scan changed |
 | `BackupSettings` | a form without change is filled again entirely. Of a modified form, only the commit message follows, and only if it was not edited |
-| `GameModePicker`, `LogPanel` | they read [`gameModeLocked`](configuration.md#gamemodelocked) and [`logLevel`](configuration.md#loglevel) in `config.settings` |
+| `GameModePicker`, `LogList` | they read [`gameModeLocked`](configuration.md#gamemodelocked) and [`logLevel`](configuration.md#loglevel) in `config.settings` |
 
 `useFloatingCards` reads [`maxFloatingCards`](configuration.md#maxfloatingcards) in `config.settings`, at each opening of a card. No form changes this key.
 
@@ -2258,7 +2258,7 @@ The window has three tabs:
 
 - The tab chosen is not remembered: the window always opens on General.
 - The form stays mounted under the other tabs (`v-show`). So it keeps what was typed and not saved. **Save**, in the foot, submits the form from every tab.
-- `LogPanel` and `DataPanel` are mounted only while their tab is shown (`v-if`). So the panel reads the log again each time the Log tab opens.
+- `LogPanel` and `DataPanel` are mounted only while their tab is shown (`v-if`). So each opening of the Log tab reads the log again. It shows the log of the application, with its first filters.
 - On the Log tab, the `role="tabpanel"` has the class `fills`. It takes the height of the content, so only the table scrolls. Under 240 px, the tab scrolls too.
 
 ### Fields
@@ -2380,7 +2380,20 @@ flowchart TD
 
 ### Log tab
 
-(`LogPanel`, [`EF-JRN-03`](../functional/functional-specification.md#ef-jrn-03), [`EF-JRN-04`](../functional/functional-specification.md#ef-jrn-04))
+(`LogPanel`, `LogList`, [`EF-JRN-03`](../functional/functional-specification.md#ef-jrn-03), [`EF-JRN-04`](../functional/functional-specification.md#ef-jrn-04))
+
+`LogPanel` holds a sub-tab bar (`.subtabs`), one sub-tab per entry of `LOG_SOURCES` of `api.ts`:
+
+| Sub-tab | Key | Log shown |
+|---|---|---|
+| Application / Application, open first | `log.source.application` | the log of the application |
+| Overlay / Overlay | `log.source.overlay` | the log of the overlay |
+
+- `LogList` shows one log. Its prop `source` names it.
+- Each sub-tab has its own `LogList`, in a `<KeepAlive>`. So each one keeps its filters while the Log tab stays open.
+- A `LogList` reads its log each time its sub-tab opens (`onActivated`).
+
+What `LogList` shows:
 
 | Part | What it does |
 |---|---|
@@ -2397,11 +2410,21 @@ flowchart TD
 | "Show more events" (`log.showMore`, `button.more`) | asks for 200 more events, see below |
 | "Details (n)" (`log.details`) | on an event that has continuation lines: a `small` framed button with `aria-expanded` that unfolds them in a row under the event |
 
-The "Minimum level" filter:
+What differs on the Overlay sub-tab:
+
+| Part | Application | Overlay |
+|---|---|---|
+| filter "Category" | shown | not shown. `category` is not sent, and the `categories` of the answer are not used |
+| filter "Minimum level", when it opens | on the level written | on Information. The overlay always writes from this level |
+| level written, marks "(not written at present)" | shown | not shown. The [`logLevel`](configuration.md#loglevel) setting has no effect on the overlay |
+| `source` in the request | not sent | `overlay` |
+| empty answer | `log.empty` | `log.overlayEmpty` or `log.empty`, see the states below |
+
+The "Minimum level" filter of the Application sub-tab:
 
 - opens on the level written, or on Debug while the settings are not read;
 - is always sent to the API (`level=debug`);
-- names each entry as a minimum (`log.minLevel.<level>`): "Debug and more serious", "Information and more serious", "Warning and more serious", "Error only";
+- names each entry as a minimum (`log.minLevel.<level>`), as on the Overlay sub-tab: "Debug and more serious", "Information and more serious", "Warning and more serious", "Error only";
 - wraps an entry below the level written in `log.notWritten` ("… (not written at present)"). That entry stays selectable.
 
 The level written:
@@ -2415,7 +2438,7 @@ A block of the table holds:
 - a row `tr.day` with the date;
 - one row per event, with its time, level, category and message.
 
-The API answers the oldest event first. The panel reverses the list.
+The API answers the oldest event first. `LogList` reverses the list.
 
 The "Show more events" button:
 
@@ -2425,11 +2448,11 @@ The "Show more events" button:
 
 How the panel works:
 
-- **Loading.** The panel calls `api.logs(filter)` (`GET /api/logs`) when it is mounted, when a filter changes, on "Show more events" and on Refresh.
+- **Loading.** `LogList` calls `api.logs(filter)` (`GET /api/logs`) when its sub-tab opens, when a filter changes, on "Show more events" and on Refresh.
   - The level written is the [`logLevel`](configuration.md#loglevel) of the configuration kept (`config.settings`).
   - While the settings are not read, the lines still show, without the level written and without marks on the entries. No error message is added.
   - Each reading folds the details again.
-  - The panel always sends the parameter `lines`. It is 200 at first. It keeps its value when a filter changes and on Refresh.
+  - `LogList` always sends the parameter `lines`. It is 200 at first. It keeps its value when a filter changes and on Refresh.
 - **Level.** The level of a line is shown translated (`log.level.<level>`), not as the `ERROR` of the file.
 - **Entries below the level written.** The order of the levels is the order of `LOG_LEVELS` of `api.ts`, from the most to the least serious. An entry is marked when it comes after the level written in that list. It is not disabled: the file may hold older lines, written when the setting was lower.
 - **States.**
@@ -2438,9 +2461,10 @@ How the panel works:
   |---|---|
   | before the first answer | `loading` |
   | empty answer | `log.empty` ("No lines" / "Aucune ligne") |
+  | empty answer on the Overlay sub-tab, filter on Information or Debug | `log.overlayEmpty` ("The overlay has not written any event yet." / "L'overlay n'a encore écrit aucun événement."). At these levels, the filter hides nothing that the overlay writes |
   | the reading fails | `log.loadError` in `.error-text`, cleared by the next successful reading |
 
-- **`api.ts`.** `LogLevel` and `LOG_LEVELS`, `LogEntry`, `LogView { entries, categories }`, `LogFilter { level?, category?, lines? }`, `MAX_LOG_LINES`. `request()` answers `undefined` to a 204, the answer of `openLogFolder`.
+- **`api.ts`.** `LogLevel` and `LOG_LEVELS`, `LogSource` and `LOG_SOURCES`, `LogEntry`, `LogView { entries, categories }`, `LogFilter { source?, level?, category?, lines? }`, `MAX_LOG_LINES`. `request()` answers `undefined` to a 204, the answer of `openLogFolder`.
 
 ### Data tab
 
@@ -2450,7 +2474,7 @@ The export and the import of the data of the application: the settings, the coll
 
 | Element | Content | Key |
 |---|---|---|
-| `.export` | block "Export": what the export holds (`.held`), then what it does not hold (`.left-out`). The saves of the game are in the second list | `data.group.export`, `data.holds`, `data.holds.*`, `data.leavesOut`, `data.leavesOut.*` |
+| `.export` | block "Export": what the export holds (`.held`), then what it does not hold (`.left-out`). The log of the overlay is in the first list. The log of the application and the saves of the game are in the second one | `data.group.export`, `data.holds`, `data.holds.*`, `data.leavesOut`, `data.leavesOut.*` |
 | `.export button.primary` | "Export the data…": clicks the hidden link of the export, see below | `data.export`, `data.exportHint` |
 | `.import` | block "Import": how the import works, then the rule (`ImportRule`). The rule is shown before a file is chosen | `data.group.import`, `data.importText`, `data.import.rules`, `data.import.noCopy` |
 | `.import button` | "Import data…": clicks the hidden `input[type=file]` (`accept=".zip,application/zip"`) | `data.import` |

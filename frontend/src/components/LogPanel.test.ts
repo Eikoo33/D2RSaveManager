@@ -409,7 +409,7 @@ describe('sub-tabs, one per log', () => {
     }
   })
 
-  it('keeps the filters of each sub-tab while the tab stays open, and reads its log again each time it opens', async () => {
+  it('keeps the filters of each sub-tab while the tab stays open, and reads its log each time it opens', async () => {
     const w = await openOverlay()
     await selects(w)[0].setValue('error')
     await show(w, 'Application')

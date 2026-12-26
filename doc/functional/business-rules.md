@@ -1089,9 +1089,10 @@ Where the code is, and the API code of each refusal: [Implementation of the busi
 | the collection, the dated collection and the trophies of each game mode | the versions of characters and of collections set aside |
 | the favourite lists of each game mode | the log of the application |
 | the history of the scans and the history of the backups | the lock of the running instance, the fingerprints of the git servers, the temporary files of the writes, the files of older versions |
-| the log of the overlay, its older files included | the files of the browser engine of the overlay |
+| the log of the overlay, its older files included | the files of the browser engine of the overlay, the lock of the overlay |
 
 - Each file is exported as it is on the disk, only when it exists.
+- The older files of the log of the overlay are numbered from 1. The export takes them in order and stops at the first missing number.
 - The export writes nothing, in the data folder nor in the saves.
 - A file that cannot be read fails the whole export: no partial zip is sent.
 
@@ -1128,7 +1129,7 @@ The import reads a zip made by the export. It runs in two steps:
 
 **What the import writes:**
 
-- each file of the zip replaces the file at the same path, as it is in the zip;
+- each file of the zip replaces the file at the same path, as it is in the zip. The logs of the overlay, the trophies and the dated collections are exceptions, described below;
 - the import does not write the logs of the overlay. They are in the zip for a person to read. This computer keeps its own logs;
 - the files replaced are not copied first;
 - the files of the data folder that the zip does not hold are kept. Only one file can be deleted: the dated collection in progress, when a trophy of the zip already won it (below);

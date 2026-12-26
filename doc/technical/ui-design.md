@@ -1887,7 +1887,9 @@ A boxed note closes the right column. It says that the scan settings are in the 
 
 When the user unticks "Dated collections", Save first asks a confirmation. Its confirm button is "Turn off" (`primary`). The confirmation says what is kept, and what never counts while the setting is off.
 
-**Log tab**, top → bottom:
+**Log tab.** It has two sub-tabs: Application, open first, and Overlay. They are a sub-tab bar (`.subtabs`, section 5), at the top of the tab. The bar does not scroll. Each sub-tab shows one log.
+
+A sub-tab, top → bottom:
 
 1. the line of the filters:
    - the filter by lowest level, the filter by category, then the text button "Refresh";
@@ -1899,9 +1901,14 @@ When the user unticks "Dated collections", Save first asks a confirmation. Its c
 3. the table of the events, in a zone boxed by a `--border` line. The zone takes the height left. Only the zone scrolls. In a very low window, the tab scrolls too. The header of the table is sticky;
 4. after the oldest event, "Show more events", centred. It shows while the log may hold others. It disappears at 1000 events, the limit.
 
+The Overlay sub-tab has the same look. It leaves out what would be false or useless there:
+
+- no filter by category: every event of the overlay has the same category;
+- no level written at present, and no mark on the entries of the filter: the setting of the log level does not concern the overlay.
+
 The filter by level of the Log tab is a minimum, and says so:
 
-- It opens on the level written at present. While this level is not known yet, it opens on Debug.
+- It opens on the level written at present. While this level is not known yet, it opens on Debug. On the Overlay sub-tab, it opens on Information.
 - Each entry names what it shows ("Warning and more serious", "Error only"). An entry never names a single level: it would read as an exact filter.
 - An entry below the level written is marked "(not written at present)". It stays selectable. Nothing new is written at that level, but the file may hold older lines.
 

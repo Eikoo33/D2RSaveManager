@@ -2472,7 +2472,8 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Backups and Scans tabs | `HistoryPager` | pagination of a history, in the foot of its window |
 | Windows and banners | `PopWindow` | the window that opens over the page: veil, frame, title strip, content that scrolls, foot with the buttons. It keeps the focus and gives it back when it closes. Every dialog is built on it |
 | Windows and banners | `SettingsDialog` | ⚙ settings, in three tabs: General, Log and Data. It keeps the changes not saved. Its foot names them |
-| Windows and banners | `LogPanel` | the Log tab of SettingsDialog: the last events of the logs, by day, with their filters and their counts |
+| Windows and banners | `LogPanel` | the Log tab of SettingsDialog: a sub-tab for the log of the application, and one for the log of the overlay |
+| Windows and banners | `LogList` | the last events of one log, by day, with their filters and their counts. LogPanel shows one per sub-tab |
 | Windows and banners | `DataPanel` | the Data tab of SettingsDialog: the export of the data of the application, the choice of a zip to import, and the place of the files. The backend inspects the zip before anything is written |
 | Windows and banners | `ImportRule` | the framed rule of an import: what it replaces and what it keeps. DataPanel and DataImportDialog show it |
 | Windows and banners | `DataImportDialog` | window "Import data", on PopWindow, inside the Settings window. It shows what the chosen zip holds and what it replaces. It imports the zip after an explicit confirmation |
@@ -2491,7 +2492,7 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Overlay | `OverlayButton` | icon button of the head of a surface |
 | Shared controls | `ViewSelector` | choice among a few views, as joined buttons with their counts. It serves the choice of the saves in the Items tab, the filter of the collection wall, the period of the pace of the finds, the weapon set, and the quests or the waypoints of a character |
 | Shared controls | `LegendRow` | row of samples that starts with the word "Legend". Shared by CollectionWall, LayoutLegend and SheetCharacter |
-| Shared controls | `SlottedText` | a text of the dictionaries with elements inside it, such as a link. Used by SettingsDialog, LogPanel, DataPanel and ImportRule |
+| Shared controls | `SlottedText` | a text of the dictionaries with elements inside it, such as a link. Used by SettingsDialog, LogList, DataPanel and ImportRule |
 | Windows and banners | `UpdateBanner` | turquoise new version banner, under the red and yellow banners of App. It starts the check of the version |
 
 ## Scan cycle

@@ -477,7 +477,7 @@ The lists of these tests are exact sets, like the ledgers:
 | `COLOURS`, `RADII`, `FONTS` | `localStyles.test.ts` | per component, each literal it may write, with its reason |
 | `TITLES` | `style.test.ts` | the selectors of the single rule that gives the display font |
 | the seven components that open a `PopWindow` | `style.test.ts` | the dialogs |
-| the four tab bars | `style.test.ts` | the components that hold a `role="tablist"` |
+| the tab bars | `style.test.ts` | the components that hold a `role="tablist"` |
 | the windows of each view | `windows.test.ts` | per view, the name of each window and the title of its strip |
 | the side windows of each view | `windows.test.ts` | per view, the name of each window that has the class `side` |
 | the tiles and their sizes | `textures.test.ts` | the seven files of `assets/textures/`, and the size at which the layer draws each one |
