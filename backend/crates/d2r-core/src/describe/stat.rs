@@ -33,7 +33,8 @@ impl ItemDescriber<'_> {
             .stat(id)
             .filter(|def| !matches!(def.desc_func, 0 | 17 | 18))?;
         let text = self.resolved_stat_text(def, layer, value, language)?;
-        // no text of a stat holds a digit of its own, except beside its value
+        // only the texts of function 11 hold a digit of their own, "Repairs 1 durability": they
+        // count as numbered, even "per second", which does not show the value
         let numbered = text.contains(|c: char| c.is_ascii_digit());
         Some(SummedStatText { text, numbered })
     }
@@ -908,7 +909,8 @@ mod tests {
         for kind in [GameKind::Expansion, GameKind::Warlock] {
             let describer = ItemDescriber::game(kind);
             for (id, language) in (0..368).flat_map(|id| [(id, En), (id, Fr)]) {
-                // far enough apart for the 128ths and for the durations of the repairs
+                // far enough apart for the 128ths; the first one is low enough for function 11 to show
+                // a duration, "per second" being the same text for every high value
                 let [some, more] =
                     [10, 1000].map(|value| describer.summed_stat_text(id, 0, value, language));
                 assert_eq!(

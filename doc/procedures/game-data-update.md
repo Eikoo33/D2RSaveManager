@@ -1233,7 +1233,7 @@ flowchart LR
 
 - It does not apply the per-level value: the sum is already resolved.
 - It gives nothing for the values by time (functions 17 and 18).
-- It tells whether the text shows a number (`SummedStatText.numbered`). It looks for a digit in the text. A new text with a digit but no value would be wrongly marked. The test `every_summed_text_is_numbered_when_its_number_changes_it` then fails.
+- It tells whether the text shows a number (`SummedStatText.numbered`). It looks for a digit in the text. The texts of function 11 hold a fixed `1` ("Repairs 1 durability per second"), so they always count as numbered. A new text with a digit but no value would be wrongly marked. The test `every_summed_text_is_numbered_when_its_number_changes_it` then fails.
 
 **`descval` is not read**. In D2R, the strings themselves carry the place of the value (`%+d to Strength`). Function 12 is the only one that appends the value itself.
 
