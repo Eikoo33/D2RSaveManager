@@ -9,8 +9,8 @@ import StatsPanel from './StatsPanel.vue'
 /**
  * Character tab of the sheet, in three blocks: the doll (none for a mule), the main statistics (with the
  * defence, the attack rating and the damage), then the resistances and the advanced statistics, under the first two or,
- * in a wide window, beside them. A save that could not be read has only the doll. A legend explains the colours of the
- * values.
+ * in a wide window, beside them. A legend explains the colours of the values. A save that could not be read has only the
+ * doll.
  */
 defineProps<{
   character: CharacterInfo
@@ -41,7 +41,7 @@ const COLOURS = ['raised', 'lowered', 'capped'] as const
 <template>
   <div class="tab-panel" role="tabpanel">
     <template v-if="stats">
-      <LegendRow>
+      <LegendRow v-if="character.classId >= 0">
         <span v-for="c in COLOURS" :key="c"
           ><span :class="['sample', c]" aria-hidden="true" />{{ t(`stats.legend.${c}`) }}</span
         >

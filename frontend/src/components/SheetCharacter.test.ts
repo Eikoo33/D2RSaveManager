@@ -96,6 +96,17 @@ describe('Character tab', () => {
     expect(columns(partial, 'character')).toEqual([['Statistics'], ['Resistances'], ['Advanced statistics']])
   })
 
+  it('Character: no legend of the colours for a save that could not be read, but one for a save read in part', async () => {
+    const error = 'Unexpected end of file'
+    answer({ items: [], stats: characterStats([null, null]) })
+    const w = await sheet({ ...CHARACTER, classId: -1, error }, {}, 'Character')
+    expect(layoutPart(w, 'equipment').exists()).toBe(true)
+    expect(w.findComponent({ name: 'LegendRow' }).exists()).toBe(false)
+    answer({ items: [] })
+    const partial = await sheet({ ...CHARACTER, error }, {}, 'Character')
+    expect(partial.getComponent({ name: 'LegendRow' }).text()).toContain('Click an underlined value')
+  })
+
   it('Character: shows the card of an item named in the detail of a value, from each block', async () => {
     answer()
     const w = await sheet(CHARACTER, {}, 'Character')

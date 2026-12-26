@@ -700,17 +700,48 @@ describe('sheet of the character', () => {
       expect(weaponSetChoice(await overview({ ...CHARACTER, name: 'MuleA' })).exists()).toBe(false)
     })
 
-    it('stays on the set chosen for the next character, even with an empty second set, but not for a mule', async () => {
-      store.status = { language: 'en', muleRegex: '^Mule' } as Status
+    it('is not shown for a save that could not be read, but is for a save read in part', async () => {
+      const error = 'Unexpected end of file'
+      answer({ items: [] })
+      const w = await overview({ ...CHARACTER, classId: -1, error })
+      const partial = await overview({ ...CHARACTER, error })
+      for (const label of ['Overview', 'Character', 'Skills']) {
+        await openTab(w, label)
+        expect(weaponSetChoice(w).exists(), label).toBe(false)
+        await openTab(partial, label)
+        expect(weaponSetChoice(partial).exists(), label).toBe(true)
+      }
+    })
+
+    it('leaves the help sentence of the Skills tab alone in the bar for a save that could not be read', async () => {
+      answer({ items: [] })
+      const w = await overview({ ...CHARACTER, classId: -1, error: 'Unexpected end of file' })
+      await openTab(w, 'Skills')
+      expect(w.findAll('.sheet-bar > *').map((e) => e.classes())).toEqual([['help-line']])
+      await openTab(w, 'Character')
+      expect(w.find('.sheet-bar').exists()).toBe(false)
+    })
+
+    it('stays on the set chosen for the same character, and goes back to I for the next one', async () => {
       const w = await overview()
       await chooseWeaponSet(w, 'II')
+      await openTab(w, 'Character')
+      await openTab(w, 'Overview')
       expect(overviewLayout(w).props('weaponSet')).toBe(1)
-      answer()
+      await w.setProps({ character: { ...CHARACTER } })
+      await flushPromises()
+      expect(overviewLayout(w).props('weaponSet')).toBe(1)
       await w.setProps({ character: { ...CHARACTER, id: '/Bob', name: 'Bob' } })
       await flushPromises()
-      expect(overviewLayout(w).props('weaponSet')).toBe(1)
-      await w.setProps({ character: { ...CHARACTER, id: '/MuleA', name: 'MuleA' } })
+      expect(overviewLayout(w).props('weaponSet')).toBe(0)
+    })
+
+    it('is the set I for a character that becomes a mule while the set II is shown', async () => {
+      const w = await overview()
+      await chooseWeaponSet(w, 'II')
+      store.status = { language: 'en', muleRegex: '^Azula' } as Status
       await flushPromises()
+      expect(weaponSetChoice(w).exists()).toBe(false)
       expect(overviewLayout(w).props('weaponSet')).toBe(0)
     })
 
