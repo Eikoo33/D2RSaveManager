@@ -255,9 +255,17 @@ Rules of `PUT /settings`:
   - locking and changing it in one request is refused;
   - sending the values already set is accepted;
 - an [`overlayOpacity`](configuration.md#overlayopacity) outside its range is refused before any change: 400 [`BAD_REQUEST`](#bad-request), `Overlay opacity must be between 10 and 100%`;
-- [`overlayPlace`](configuration.md#overlayplace) accepts exactly one of its three values, and a blank value is unchanged. Any other value is refused before any change: 400 [`BAD_REQUEST`](#bad-request), `Unknown overlay place: top (accepted values: left, centre, right)`. The check is `d2r-app` `settings::overlay_place_update`;
-- [`overlayShortcut`](configuration.md#overlayshortcut) accepts exactly the text of a shortcut, and a blank value is unchanged. Any other text is refused before any change: 400 [`BAD_REQUEST`](#bad-request), `Invalid overlay shortcut: Space (expected: Ctrl, Alt or Shift, then a letter, a digit, F1 to F12, Space or Tab, such as Ctrl+Space)`. The check is `d2r-app` `settings::overlay_shortcut_update`;
-- a shortcut that another program already uses is accepted;
+- [`overlayPlace`](configuration.md#overlayplace):
+  - it accepts exactly one of its three values;
+  - a blank value is unchanged;
+  - any other value is refused before any change: 400 [`BAD_REQUEST`](#bad-request), `Unknown overlay place: top (accepted values: left, centre, right)`;
+  - the check is `d2r-app` `settings::overlay_place_update`;
+- [`overlayShortcut`](configuration.md#overlayshortcut):
+  - it accepts only a text in the [fixed form](configuration.md#shortcut-of-the-overlay);
+  - a blank value is unchanged;
+  - any other text is refused before any change: 400 [`BAD_REQUEST`](#bad-request), `Invalid overlay shortcut: Space (expected: Ctrl, Alt or Shift, then a letter, a digit, F1 to F12, Space or Tab, such as Ctrl+Space)`;
+  - a shortcut that another program already uses is accepted;
+  - the check is `d2r-app` `settings::overlay_shortcut_update`;
 - a change of [`overlayOpacity`](configuration.md#overlayopacity), [`overlayStartWithGame`](configuration.md#overlaystartwithgame), [`overlayPlace`](configuration.md#overlayplace) or [`overlayShortcut`](configuration.md#overlayshortcut) does not scan the saves;
 - a change of [`gameKind`](configuration.md#gamekind) or [`hardcore`](configuration.md#hardcore) scans the saves again before the answer;
 - [`logLevel`](configuration.md#loglevel) accepts exactly one of its four values, in lower case, and a blank value is unchanged. Any other value is refused before any change: 400 [`BAD_REQUEST`](#bad-request), `Unknown log level: verbose (accepted values: error, warn, info, debug)`. The check is `d2r-app` `settings::log_level_update`.

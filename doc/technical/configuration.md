@@ -103,7 +103,7 @@ These settings are stored in `settings.json` of the data folder. The labels are 
 
 [`overlayOpacity`](#overlayopacity) and [`overlayStartWithGame`](#overlaystartwithgame) are the settings of the overlay above the game. Their fields are in the [settings view of the overlay](frontend.md#settings-view-of-the-overlay), not in the Settings window of the application.
 
-[`overlayPlace`](#overlayplace) and [`overlayShortcut`](#overlayshortcut) also belong to the overlay. They have no field in the interface yet, and the overlay does not read them yet. The API and the file change them.
+[`overlayPlace`](#overlayplace) and [`overlayShortcut`](#overlayshortcut) also belong to the overlay. They have no field in the interface yet. The overlay does not read them yet. The user changes them through the API or in the file.
 
 Each key has one anchor in the table below. Every other mention of a key links to it, here and in the other documents (see [documentation.md](../development/documentation.md#a-new-setting-key)).
 
@@ -170,7 +170,7 @@ Details of some keys:
 | modifiers, at least one | `Ctrl`, `Alt`, `Shift`, always in this order |
 | key, exactly one | `Space`, `Tab`, `A` to `Z`, `0` to `9`, `F1` to `F12` |
 
-- Only this exact text is accepted. `ctrl+space` and `Shift+Ctrl+A` are refused. They are not corrected.
+- Only this exact form is accepted. `ctrl+space` and `Shift+Ctrl+A` are refused. They are not corrected.
 - `Esc` is refused, because this key folds the panel. `Enter` is refused too.
 - The application does not check whether another program already uses the shortcut.
 
@@ -255,8 +255,8 @@ The port and the address are not in `settings.json`, so an import never changes 
 - Unknown keys are not kept.
 - A value of the wrong type is ignored.
 - An unknown [`logLevel`](#loglevel) is ignored, with a warning in the log (`Unknown log level ignored: <value>`): the level stays `info`.
-- An unknown [`overlayPlace`](#overlayplace) is ignored, with a warning in the log (`Unknown overlay place ignored: <value>`): the place stays `centre`.
-- An unknown [`overlayShortcut`](#overlayshortcut) is ignored, with a warning in the log (`Unknown overlay shortcut ignored: <value>`): the shortcut stays `Ctrl+Space`.
+- An unknown [`overlayPlace`](#overlayplace) is ignored, with a warning in the log (`Unknown overlay place ignored: <value>`). The place stays `centre`.
+- An unknown [`overlayShortcut`](#overlayshortcut) is ignored, with a warning in the log (`Unknown overlay shortcut ignored: <value>`). The shortcut stays `Ctrl+Space`.
 - A mule pattern is validated by the `regex` crate: a pattern with lookaround or a back-reference is refused.
 - An entered path is used as typed. Only the Unicode whitespace around it is trimmed (`str::trim`): no-break spaces are trimmed, control characters are kept.
 

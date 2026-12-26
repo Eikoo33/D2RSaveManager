@@ -1857,7 +1857,7 @@ A test of `d2r-server` `logging` reads back with `read_line` a line written by t
 |---|---|
 | `settings` | `AppSettings`, `detect_saves_dir`, the typed updates and `applying_log_level` (below) |
 | `settings::log_level` | `LogLevel` (`Error`, `Warn`, `Info` by default, `Debug`, ordered from the most to the least serious): its key in the settings (`key`, `from_key`: `info`) and its label in a log line (`label`, `from_label`: `INFO`); the port `LogLevelSwitch` |
-| `settings::overlay_place` | `OverlayPlace` (`Left`, `Centre` by default, `Right`): the place of the overlay, with its key in the settings (`key`, `from_key`) |
+| `settings::overlay_place` | `OverlayPlace` (`Left`, `Centre` by default, `Right`): the place of the overlay. `key` gives its key in the settings. `from_key` finds the place of a key |
 | `settings::overlay_shortcut` | `OverlayShortcut`: the shortcut of the overlay. `parse` reads its text and accepts only the exact form. `Display` writes this text |
 | `settings_store` | the port `SettingsStore` |
 | `settings::settings_error_reports` | the code and the en / fr text of each `SettingsError` |
@@ -1876,7 +1876,7 @@ The typed updates of `settings`:
 | `overlay_place_update` | the same for the place of the overlay |
 | `overlay_shortcut_update` | the same for the shortcut of the overlay |
 
-- They all go through the private `keyed_update`. It finds a typed value by its key or its text, and builds the refusal of an unknown one.
+- They all go through the private `keyed_update`. It finds a typed value by its key or its text. It builds the refusal of an unknown value.
 - `applying_log_level` gives the level to a `LogLevelSwitch` when the settings are read, then after each change of the settings.
 
 Instants and durations are `Timestamp` / `Duration` inside. They are milliseconds only at the edges: `d2r-http` `json_time` and views, the history files, `d2r-infra` `system_clock` `timestamp_of`.
