@@ -154,7 +154,7 @@ mod tests {
     fn logs_until_lost(address: SocketAddr, pace: Pace) -> Vec<Logged> {
         let (lost, logs) = mpsc::channel();
         thread::spawn(move || {
-            let ((), logs) = captured(|| until_lost(&address.to_string(), pace, &|_| {}));
+            let ((), logs) = captured(|| until_lost(&address.to_string(), pace, &drop));
             let _ = lost.send(logs);
         });
         awaited(&logs, "the loss of the backend")
