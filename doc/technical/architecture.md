@@ -1684,8 +1684,9 @@ The collection of the items found, one per game mode (Backlog task TASK-25). It 
 - `d2r_core::collection_catalogue::search_names` finds the entries.
 - The number of copies comes from the items of the snapshot.
 - The state comes from the global collection of the mode.
-- `EntryPicture` (`collection_dto`) holds what shows the picture of an entry. `CollectionEntry` and `CatalogueMatch` share it.
-- The rules: [Search of the catalogue](rules-implementation.md#search-of-the-catalogue).
+- `EntryPicture` (`collection_dto`) holds the fields that show the picture of an entry. `CollectionEntry` and `CatalogueMatch` share it.
+
+The rules are in [Search of the catalogue](rules-implementation.md#search-of-the-catalogue).
 
 `Collection`:
 

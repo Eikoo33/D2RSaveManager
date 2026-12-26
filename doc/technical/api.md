@@ -1528,7 +1528,7 @@ The golden files record 5 exchanges of the global collection, between `collectio
 
 ### Search of the catalogue
 
-`GET /catalogue?q=` answers "do I already own this item?" from its name. The item search (`GET /items`) finds only the items the saves hold. This route finds every entry of the catalogue of the collection: the uniques, the set items, the runes and the runewords. Type: [`CatalogueMatch`](data-model.md#collection). Code: [rules-implementation.md](rules-implementation.md#search-of-the-catalogue).
+`GET /catalogue?q=` answers "do I already own this item?" from its name. The item search (`GET /items`) finds only the items the saves hold. This route searches the whole catalogue of the collection. The catalogue holds the uniques, the set items, the runes and the runewords. Type: [`CatalogueMatch`](data-model.md#collection). Code: [rules-implementation.md](rules-implementation.md#search-of-the-catalogue).
 
 ```json
 [
@@ -1544,15 +1544,17 @@ The parameter `q`:
 
 | `q` | Answer |
 |---|---|
-| a name, or the start of its words | the entries that match. The syntax is that of the [item search](#item-search). The name of the base is not searched |
+| a name, or the start of its words | the entries that match |
 | an exclusion alone (`-word`) | every other entry of the catalogue |
 | empty, blank or without a word | `[]` |
 | absent | 400 [`MISSING_PARAMETER`](#missing-parameter) |
 
-- The catalogue is the one of the kind of game shown. An item outside the catalogue is never found, even when a save holds it.
-- The name is searched and served in the item language ([`itemLanguage`](configuration.md#itemlanguage)).
+- The syntax of `q` is that of the [item search](#item-search).
+- The route searches the name of the entry. It does not search the name of its base.
+- The route searches the catalogue of the kind of game shown. It never finds an item outside this catalogue, even when a save holds it.
+- The route searches and gives the name in the item language ([`itemLanguage`](configuration.md#itemlanguage)).
 - The entries named exactly `q` come first. The others follow in the order of the catalogue.
-- Every match is served. There is neither page nor limit: the whole catalogue holds 676 entries at most.
+- The answer holds every match, without page nor limit. The whole catalogue holds 676 entries at most.
 - `copyCount` and `state` have two different sources. One does not follow from the other (see [data-model.md](data-model.md#collection)).
 - The route records nothing. It is served while D2R runs.
 

@@ -1093,7 +1093,7 @@ The tree of the wall:
 
 An entry has no picture variant (`DescribedItem.graphic`). A ring, an amulet, a jewel or a charm without an own picture shows its first variant.
 
-**`CatalogueMatch`**: an entry of the catalogue whose name matches a search. The answer of `GET /api/catalogue` is a list of them (see [api.md](api.md#search-of-the-catalogue)). An entry is served whether the saves hold it or not.
+**`CatalogueMatch`**: an entry of the catalogue whose name matches a search. The answer of `GET /api/catalogue` is a list of them (see [api.md](api.md#search-of-the-catalogue)). The list gives an entry whether the saves hold it or not.
 
 | Field | Type | Meaning |
 |---|---|---|
@@ -1101,17 +1101,17 @@ An entry has no picture variant (`DescribedItem.graphic`). A ring, an amulet, a 
 | `kind` | string | `unique`, `setItem`, `rune` or `runeword` |
 | `baseName` | string or null | the name of the base, in the item language. Null for a runeword |
 | `state` | string or null | the `state` of `CollectionEntry`, in the global collection of the mode shown. Null when this collection is not started or cannot be read |
-| `copyCount` | integer | the copies the last scan lists, see below |
+| `copyCount` | integer | the number of copies the last scan lists, see below |
 
 `copyCount` by kind of entry:
 
 | Entry | Counted |
 |---|---|
 | a unique, a set item | the items of its row in the search results (`unique:<id>`, `set:<id>`) |
-| a runeword | the items of all its rows in the search results: one row per category of base |
-| a rune | the runes that lie by themselves. A stack counts its quantity |
+| a runeword | the items of all its rows in the search results. It has one row per category of base |
+| a rune | the runes outside a socket. A stack counts its quantity |
 
-A copy in a socket is not counted, as in the search results. `state` sees it. So the two fields can differ:
+`copyCount` leaves out a copy in a socket, as the search results do. `state` takes this copy into account. So the two fields can differ:
 
 | `state` | `copyCount` | When |
 |---|---|---|
