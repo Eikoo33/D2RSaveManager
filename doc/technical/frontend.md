@@ -4562,19 +4562,25 @@ The text of the field decides which list the panel shows. `mode` of `OverlayPane
   |---|---|
   | an available command, typed in full | this command |
   | a command that is not available, typed in full | none |
-  | any other text | the first available command of `matchingCommands(text)` without `inFull`. None when there is no such command, for example for `/q` |
+  | any other text | the first available command of `matchingCommands(text)` that has no `inFull` |
+  | any other text, when there is no such command, for example `/q` | none |
 
-- `runCommand` of `OverlayPanel` empties the field, then calls `run`. The empty field also empties `chosenLine` and `overlaySearch.selected`: no row stays chosen. It does nothing for a command without `run`.
+- `runCommand` of `OverlayPanel` empties the field, then calls `run`. It does nothing for a command without `run`.
+- When the field becomes empty, `chosenLine` and `overlaySearch.selected` become empty too. So no row stays chosen.
 - A command without `run` has `aria-disabled`.
-- `/quit` runs in three cases: typed in full then Enter, chosen with the arrows then Enter, or clicked.
+- `/quit` runs in three cases:
+  - the user types it in full, then presses Enter;
+  - the user chooses its row with the arrows, then presses Enter;
+  - the user clicks its row.
 - When there is no command to run, the text shown depends on `matchingCommands(text)`:
 
   | `matchingCommands(text)` | Text shown | When it shows |
   |---|---|---|
   | at least one command that is not available | `overlay.commandNotYet`, under the list (`refused`) | when the user presses Enter |
-  | `/quit` alone, for `/q` | none. Its row stays in the list, not chosen | – |
+  | `/quit` alone, for example for `/q` | none | – |
   | no command | `overlay.commandUnknown`, in place of the list (`message`) | as soon as the text is typed |
 
+  - For `/q`, the row of `/quit` stays in the list, not chosen.
   - `overlay.commandNotYet` leaves when the text changes.
   - While `overlay.commandUnknown` shows, Enter does nothing.
 
@@ -4786,7 +4792,8 @@ flowchart TD
   - a combination that writes a character with AltGr, such as `€`. The browser then gives neither Ctrl nor Alt;
   - a key that the setting does not accept, such as Enter or Escape.
 - The field ignores a key held down (`event.repeat`). So it does not refuse the Enter that starts the capture.
-- The field shows the text of the setting with no-break spaces. So a line break never cuts the name of a shortcut, in any text of this view. It translates `Shift` and `Space` (`overlay.key.shift`, `overlay.key.space`).
+- The field shows the text of the setting. It translates `Shift` and `Space` (`overlay.key.shift`, `overlay.key.space`).
+- Every text of this view writes the name of a shortcut with no-break spaces. So a line break never cuts this name.
 - The button `overlay.shortcutDefault` saves the default shortcut (`DEFAULT_SHORTCUT`). It is in the page only when the saved shortcut is another one.
 
 #### Shortcut that works

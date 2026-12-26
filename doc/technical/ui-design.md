@@ -829,9 +829,9 @@ The card has up to four parts, from top to bottom:
    - The owner is in bold. The badges of a mule and of an archive folder are beside it.
    - The place is under the owner, in `--muted`.
    - The ✕ is in the corner. The pin is at its left. These are the buttons of the floating cards of the application.
-   - The pin and the ✕ are `--gold-pale`, with a `--black` outline of 1 px. So they show on a light place and on a dark one. A pinned pin is filled and `--gold`. Under the pointer, a button that is not a pinned pin is `--text`.
+   - The pin and the ✕ are `--gold-pale`, with a `--black` outline of 1 px. So they show on a light place and on a dark one. A pinned pin is filled and `--gold`, even under the pointer. The ✕ and a pin that is not pinned are `--text` under the pointer.
    - The head is a grip. It has the six dots at its left edge, and the move cursor. The user drags the card by it.
-   - The dots are `--gold-pale`, with a `--black` rim. The game shows through the head: the light dots show on a dark place, the rim shows on a light one. They are bigger than the dots of the application.
+   - The dots are `--gold-pale`, with a `--black` rim. The game shows through the head. The light dots show on a dark place. The rim shows on a light one. The dots are bigger than the ones of the application.
 2. The description is the one of the item card of the application.
 3. Two text buttons are under the description.
    - The first one says "Put in the buffer". When the item is in the buffer, the button says "In the buffer". Its text and its border are then in `--buffer`.
@@ -942,10 +942,10 @@ The head, the filters and the foot never scroll. The whole panel fits in its win
 
 **Arrows.** An arrow that opens points down. An arrow that folds points up.
 
-| Arrow | Direction |
+| Where the arrow is | Direction |
 |---|---|
-| the one of the band | down, whether the panel is folded or open |
-| the one of the button "Fold (Esc)" / "Replier (Échap)", in the head of the search and of the settings | up |
+| the band | down, whether the panel is folded or open |
+| the button "Fold (Esc)" / "Replier (Échap)", in the head of the search and of the settings | up |
 
 The page of the band does not know whether the panel is open. So its arrow does not turn.
 

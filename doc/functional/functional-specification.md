@@ -3732,11 +3732,14 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 
   - **Order**: the available commands come first, and `/fold` is the first of them. So "/" then Enter only folds the overlay. A backup never starts by accident.
   - **`/close`**: the panel stays open. The pinned cards stay too.
-  - **`/quit`**: the user types it in full, then presses Enter. The start of its name, such as `/q`, is not enough: Enter then does nothing. The user can also choose its row with ↑ / ↓ then Enter, or click it. The overlay then stops at once. The pinned cards close too. [EF-OVL-05](#ef-ovl-05) says when it starts again.
+  - **`/quit`**: the overlay stops at once. The pinned cards close too. [EF-OVL-05](#ef-ovl-05) says when it starts again.
+    - The user types it in full, then presses Enter.
+    - The user can also choose its row with ↑ / ↓ then Enter, or click it.
+    - The start of its name, such as `/q`, is not enough. Enter then does nothing.
   - **Names listed**: the ones that start with the first word typed. Upper and lower case count as the same.
   - **Long list**: the list scrolls inside the panel. It always starts from its top.
-  - **Choice**: the command typed in full is chosen at once, otherwise the first available one. `/quit` is never chosen before it is typed in full. ↑ / ↓ move the choice. Enter or a click runs a command. The field then becomes empty. No row stays chosen, neither a command nor a result of the last search.
-  - **Command not available**: it is greyed, with the mention "soon" / "bientôt". The arrows skip it. A click does nothing. When such a command is typed in full, Enter runs nothing. Enter also runs nothing when every command listed is not available. In both cases, the panel says "This command is not available yet." / "Cette commande n'est pas encore disponible.".
+  - **Choice**: the panel chooses the command typed in full at once. Otherwise, it chooses the first available one. It never chooses `/quit` by itself before the user types it in full. ↑ / ↓ move the choice. Enter or a click runs a command. The field then becomes empty. No row stays chosen, neither a command nor a result of the last search.
+  - **Command not available**: it is greyed, with the mention "soon" / "bientôt". The arrows skip it. A click does nothing. When such a command is typed in full, Enter runs nothing. Enter also runs nothing when no command of the list is available. In both cases, the panel says "This command is not available yet." / "Cette commande n'est pas encore disponible.".
   - **Unknown command**: the panel says "No command with this name. Type / alone to see them all." / "Aucune commande de ce nom. Tapez / seul pour les voir toutes.".
   - A command never joins the recent searches ([EF-OVL-06](#ef-ovl-06)).
   - **`/settings`** opens the settings of the overlay ([EF-OVL-01](#ef-ovl-01)), like the button of the search. `/set` then Enter opens them too.
