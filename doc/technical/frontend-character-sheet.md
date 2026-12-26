@@ -777,7 +777,7 @@ From one tab to the next:
 2. `undocked` becomes true. `selected` then reads `null`, even when another card is pinned;
 3. a new choice, or another tab (`tabChanged`), puts `undocked` back to false.
 
-**Everything closed by Escape** (`closeOpened` of `useSheetCards`): every card, even pinned, and the pinned detail of a value. `selected` then reads `null`. See [Escape and the character sheet](frontend.md#escape-and-the-character-sheet).
+**Everything closed by Escape.** `closeOpened` of `useSheetCards` closes every card, even pinned. It also closes the pinned detail of a value. `selected` then reads `null`. See [Escape and the character sheet](frontend.md#escape-and-the-character-sheet).
 
 **The other shared values:**
 

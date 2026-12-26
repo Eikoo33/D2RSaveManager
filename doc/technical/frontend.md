@@ -117,13 +117,13 @@ flowchart TD
   which -- backup --> window["PopWindow emits close: BackupSheet closes"]
 ```
 
-**What is open in the sheet.** One listener of [`useFloatingCards`](#several-floating-cards-usefloatingcards) hears the key for the sheet. It calls `closeOpened` of `useSheetCards`, for `CharacterDetail` and for `StashDetail`. `closeOpened`:
+**What is open in the sheet.** One listener of [`useFloatingCards`](#several-floating-cards-usefloatingcards) hears the key for the sheet. It calls `closeOpened` of `useSheetCards`, for `CharacterDetail` and for `StashDetail`. `closeOpened` works in this order:
 
-1. reads the parts of the sheet that are open;
-2. closes the front card (`closeFront`), when the tab draws floating cards. The tile of its item takes the focus;
-3. closes these parts;
-4. empties `cards`, pinned cards included. So `selected` reads `null`;
-5. gives the focus to the window that holds the sheet, when the focus has left it. Without this step, the window would not hear the next key.
+1. It reads the parts of the sheet that are open.
+2. It closes the front card with `closeFront`, when the tab draws floating cards. The tile of its item takes the focus.
+3. It closes the parts read in step 1.
+4. It empties `cards`, pinned cards included. So `selected` reads `null`.
+5. It gives the focus to the window that holds the sheet, when the focus has left this window. Without this step, the window would not hear the next key.
 
 When the tab shows nothing to close, `closeOpened` returns false. The event then goes on.
 
@@ -131,14 +131,14 @@ A part is a component of the sheet that can be open beside the floating cards. T
 
 | Function | Called by | What it does |
 |---|---|---|
-| `provideSheetParts()` | `useSheetCards` | returns a function that gives the open parts of the components under the sheet |
+| `provideSheetParts()` | `useSheetCards` | returns a function that lists the open parts of the sheet |
 | `useSheetPart({ isOpen, close })` | `SheetItems` (docked card), `SourcedValue` (pinned detail) | gives a part to the sheet, until the component leaves the page |
 
-**The sheet itself.** `CharactersView` calls `useTabEscape` of `escape.ts`, which sets `opened` to null, like the event `close` of the sheet. `useTabEscape(close)` listens to `keydown` on `window`. The other listeners are on an element of the page or on `document`. So it hears the key last, whatever the order in which the components are mounted. `ItemsView` uses it too, for its [docked card](#keyboard).
+**The sheet itself.** `CharactersView` calls `useTabEscape` of `escape.ts`. It passes a function that sets `opened` to null, like the event `close` of the sheet. `useTabEscape(close)` listens to `keydown` on `window`. The other listeners are on an element of the page or on `document`. So `useTabEscape` hears the key last, whatever the order in which the components are mounted. `ItemsView` uses it too, for its [docked card](#keyboard).
 
 `useTabEscape` does not call `close` in these cases:
 
-| Case | How it knows it |
+| Case | How `useTabEscape` knows it |
 |---|---|
 | the key has just closed something else | the code that used the key marks the event (next table) |
 | a menu has the focus | `floatingAround(target)` of `escape.ts` finds it |
@@ -171,7 +171,7 @@ Two other functions of `escape.ts` tell what is above:
 
 Nothing under an open window closes. `floatingAround` ignores a toast. A toast has the class `.floats` too, but it has no use for Escape.
 
-- **Sheet of a backup.** `PopWindow` holds this sheet and closes on Escape. So `useFloatingCards` listens on the dialog of this window instead of `document`. It hears the key before `PopWindow`. When it closes something, it stops the event, and the window stays open.
+- **Sheet of a backup.** `PopWindow` holds this sheet and closes on Escape. So `useFloatingCards` listens on the dialog of this window, not on `document`. It hears the key before `PopWindow`. When it closes something, it stops the event. The window then stays open.
 - **Sheet of the shared stash.** `StashDetail` depends on `folder`, not on `opened`. So `useTabEscape` changes nothing there. `closeOpened` closes the cards, as on the other sheets.
 - A new component that closes something with Escape in this tab must stop the event or prevent its default action. A component of the sheet that stays open can call `useSheetPart` instead.
 - `useFloatingCards` stops the event and does not prevent its default action. So the browser can still empty a search field.
@@ -3610,16 +3610,16 @@ A card keeps its place in two cases:
   | `FavouritesView` | when a window scrolls |
   | `useHoverCards` | at the hover of a source without an item: an entry not found of `FavouritesView` |
 
-- Escape is listened to on the document. When a window holds the page, as for the sheet of a backup, it is listened to on this window.
+- `useFloatingCards` listens to Escape on the document. When a window holds the page, it listens on this window instead. This is the case of the sheet of a backup.
 - Escape closes no card while another window (`[aria-modal]`) is open, wherever the focus is.
 - Escape closes no card either when its target is in a window or in a menu (`floatingAround` of `escape.ts`). These close first.
 - The key may have just closed a window. This window is then gone from the page, but it is still a parent of the target. So the code looks for a window among the parents of the target too.
 - A toast has the class `.floats` too, but it is not a menu. So Escape pressed in a toast closes the front card.
 - A card of the wall has the look `.floats` too, but it does not count as a menu. So Escape pressed in a card of the wall closes the front card.
 - A press can start inside a card and end outside. It is not a click outside, so the user can select the text of a card.
-- When Escape closes something, the event stops there. So the character sheet stays open ([Escape and the character sheet](#escape-and-the-character-sheet)).
+- When Escape closes something, the listener stops the event. So the character sheet stays open ([Escape and the character sheet](#escape-and-the-character-sheet)).
 - Escape does nothing while the page is out of the document, behind another tab of the application.
-- While the page draws no card, a click closes none. Escape closes none either, except on the Items tab of a sheet: there, it closes the docked card and every other card.
+- While the page draws no card, a click closes none. Escape closes none either, with one exception. On the Items tab of a sheet, it closes the docked card and every other card.
 
 **After a new read of the collection**, `CollectionWall` calls `refresh` alone: its cards stay drawn.
 

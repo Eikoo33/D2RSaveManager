@@ -3426,10 +3426,11 @@ A toast is the message of the last action.
   - no item is chosen;
   - the click closes the place of the chosen item.
 - In the menu of the favourite lists, the arrows do nothing, and the list behind does not move.
-- **Escape closes what is on top first**, one step at each press:
+- **Escape closes what is on top first.** Each press does one step:
   1. the window that has the focus, or the open menu or list, with or without the focus;
-  2. on the sheet of a character, of the shared stash or of a backup, everything open at once: every item card, floating or docked, even pinned, and the pinned detail of a value. The item is no longer selected;
+  2. on the sheet of a character, of the shared stash or of a backup, everything open in the sheet at once;
   3. the sheet of a character, like its ✕ ([`EF-PERS-05`](../functional/functional-specification.md#ef-pers-05)).
+- Step 2 closes every item card, floating or docked, even pinned. It also closes the pinned detail of a value. The item is no longer selected.
 - The sheet of a backup character is in a window. Step 2 comes before the closing of this window.
 - In the Items tab of the application, Escape closes the docked card, like its ✕. The row of the item takes the focus.
 - In the Transfer and Collection tabs, Escape closes one floating card at a time, the one focused last.

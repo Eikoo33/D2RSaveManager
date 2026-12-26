@@ -222,12 +222,12 @@ The interface is a web application, served on the user's machine by the backend,
     - **Everything open in the sheet** is:
       - every item card, even pinned ([`EF-PERS-12`](#ef-pers-12));
       - the pinned detail of a value ([`RG-PERS-05`](#rg-pers-05)).
-    - The item of the card is then no longer selected.
-    - The next Escape closes the sheet.
     - A detail that only the mouse shows does not count as open.
-    - The Skills tab and the Quests and Waypoints tab show no item card. There, Escape closes the sheet at once, even when cards are open on another tab.
+    - After this first Escape, the item of the card is no longer selected.
+    - The next Escape closes the sheet.
+    - The Skills tab and the Quests and Waypoints tab show no item card. There, the first Escape closes the sheet, even when cards are open on another tab.
     - A message of the last action does not change this order, even when one of its buttons has the focus.
-    - The sheet of a shared stash follows the same rule, but Escape never closes this sheet ([`EF-COF-01`](#ef-cof-01)).
+    - The sheet of a shared stash follows the same rule. But Escape never closes this sheet ([`EF-COF-01`](#ef-cof-01)).
     - The sheet of a backup follows the same rule. The next Escape closes its window ([EF-RST-02](#ef-rst-02)).
   - **Tabs**: the sheet always opens on **Overview**. The bar of the tabs goes across the whole sheet, above its content.
 
@@ -562,7 +562,7 @@ The interface is a web application, served on the user's machine by the backend,
     | with its own game identifier | this identifier, wherever the item is on the character |
     | compact, or with a duplicated identifier | the same content at the same place. So its card closes when the item was moved |
 
-  - **Backup**: the read-only sheet of a character of a backup has the same cards. They have no favourite lists, and their owners are not links ([EF-RST-02](#ef-rst-02)). Escape closes them all too. The next Escape closes the window of the sheet.
+  - **Backup**: the read-only sheet of a character of a backup has the same cards. They have no favourite lists, and their owners are not links ([EF-RST-02](#ef-rst-02)). Escape closes all these cards. The next Escape closes the window of the sheet.
 
 - <a id="ef-pers-13"></a>**EF-PERS-13** Windows of the Characters tab. The locations, the list and the sheet are three windows side by side. The *Shared stash* view has two windows: the locations and the sheet of the stash ([EF-COF-01](#ef-cof-01)).
   - They fill the height of the browser window. The content of each one scrolls inside its frame. A higher screen shows more rows.
@@ -831,7 +831,7 @@ The interface is a web application, served on the user's machine by the backend,
   - A game mode has one shared stash. The sheet shows the one of the mode shown ([`RG-MOD-01`](#rg-mod-01), [`RG-MOD-07`](#rg-mod-07)). It is a `.d2i` file of the saves folder.
   - The sheet takes the whole width beside the menu.
   - It has no ✕. Another entry of the menu leaves it.
-  - Escape does not close the sheet. It still closes what is open over it: a window, a menu, or every item card at once. The item is then no longer selected.
+  - Escape does not close the sheet. It still closes what is open over the sheet: a window, a menu or the item cards. All the item cards close at once. The item is then no longer selected.
   - Without a shared stash, the view says so.
 
 - <a id="ef-cof-02"></a>**EF-COF-02** Sheet of a shared stash. It has a header, then tabs, like the character sheet ([EF-PERS-05](#ef-pers-05)).
@@ -1175,12 +1175,12 @@ The interface is a web application, served on the user's machine by the backend,
   - **A copy** takes one line: its owner, then its place. The copy shown is in gold and bold.
   - **Height**: the card never leaves the window. When the room is short, the third block shrinks first and scrolls. The description scrolls after it.
   - **✕** of the band closes the card and removes the choice. The row of the item takes the keyboard focus. ↑ / ↓ then go on from this row.
-  - **Escape** does the same as ✕, wherever the focus is. Something else can use the key first:
+  - **Escape** does the same as ✕, wherever the focus is. Something else can use the key first. The first case that applies counts:
 
     | Case when the user presses Escape | Result |
     |---|---|
     | a window or a menu is open | the card stays. The window or the menu closes as usual |
-    | the focus is in the search field, which holds a text | the card stays |
+    | the focus is in the search field, and this field holds a text | the card stays |
     | an item is selected | the card closes. The item is no longer selected |
     | no item is selected | nothing |
 
@@ -2268,7 +2268,7 @@ Moving items between saves, and inside one save.
     - Its rows and tiles have no buffer mark and no favourite mark.
     - The card of an item has no box of the favourite lists under it.
     - Its owners have no links.
-    - The cross of the sheet or a click outside the window closes it. Escape first closes the item cards and the detail of a value open in the sheet ([EF-PERS-05](#ef-pers-05)). When nothing is open there, it closes the window. The characters of the backup are still listed.
+    - The cross of the sheet or a click outside the window closes it. Escape first closes what is open in the sheet: the item cards and the detail of a value ([EF-PERS-05](#ef-pers-05)). When nothing is open there, Escape closes the window. The characters of the backup are still listed.
   - **Restore.** The button asks for a confirmation. The current character is set aside, not deleted. The result is then written in the sheet, under its header:
     - after a restore: where the character was restored, and the full path of the folder where the current one was set aside;
     - on a refusal: the reason.

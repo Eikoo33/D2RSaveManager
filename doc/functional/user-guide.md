@@ -52,10 +52,10 @@ The application opens in your browser, at http://127.0.0.1:8080/.
 - **Messages:** a short message at the bottom right tells the result of an action. It leaves by itself after a few seconds. A few messages stay until you close them with ✕.
 - **Escape key:** each press closes the next thing, in this order:
   1. the window open over the page, or an open menu;
-  2. in a sheet, everything open at once: every item card, even pinned, and the detail of a value that you opened with a click;
+  2. in a sheet, all the item cards at once, even pinned, with the detail of a value that you opened with a click;
   3. the sheet of the character. The cards of the characters come back.
 
-  In the **Items** tab, Escape closes the card of the selected item. In the **Transfer** and **Collection** tabs, it closes one card at a time, the one you used last first.
+  In the **Items** tab, Escape closes the card of the selected item. In the **Transfer** and **Collection** tabs, it closes one card at a time. The card you used last closes first.
 
   The sheet does not close while you are in a search field that holds a text. The card of the **Items** tab stays open in this case too. Escape never closes the sheet of a shared stash.
 
@@ -945,7 +945,7 @@ Three buttons act on the folders of the backups:
 
 *The characters of a backup, in the Restore window.*
 
-Click a character to open its sheet as it was in that backup. The sheet opens in a window over the tab, marked **Read only**. You can look at every tab and every item, but you cannot move anything. ✕ or a click outside closes it. Escape first closes the item cards open in the sheet, then the window.
+Click a character to open its sheet as it was in that backup. The sheet opens in a window over the tab, marked **Read only**. You can look at every tab and every item, but you cannot move anything. ✕ or a click outside closes it. Escape first closes the item cards open in the sheet. The next Escape closes the window.
 
 **Restore**, at the top of the sheet, asks for a confirmation. It then puts the character back:
 
