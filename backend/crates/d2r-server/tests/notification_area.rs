@@ -58,12 +58,12 @@ fn the_icon_is_shown_in_the_notification_area_then_removed() {
     let tray = Tray::new(
         Arc::new(Idle),
         Arc::new(NoBrowser),
-        Arc::new(OverlayControl::new(
+        Some(Arc::new(OverlayControl::new(
             Arc::new(Executable::beside(&folder.path().join("app.exe"))),
             "127.0.0.1:1".parse().unwrap(),
             &folder.path().join("settings.json"),
             folder.path(),
-        )),
+        ))),
         "127.0.0.1:1".parse().unwrap(),
         Box::new(|| {}),
     );

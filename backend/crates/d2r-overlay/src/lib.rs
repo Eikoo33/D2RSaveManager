@@ -25,7 +25,7 @@ mod view;
 mod win32;
 
 pub use desktop::launch;
-pub use overlay::{Command, Event, Overlay, TrayOrder, Window};
+pub use overlay::{Command, Event, Foreground, Overlay, TrayOrder, Window};
 pub use page_message::{PageMessage, RefusedMessage};
 pub use placement::{Place, Places, Screen};
 pub use shell::Failure;

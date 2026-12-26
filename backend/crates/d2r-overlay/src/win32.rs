@@ -6,7 +6,7 @@ use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
 use windows::Win32::UI::Input::KeyboardAndMouse::EnableWindow;
 use windows::Win32::UI::Shell::{DefSubclassProc, SetWindowSubclass};
 use windows::Win32::UI::WindowsAndMessaging::{
-    MA_NOACTIVATE, SetForegroundWindow, WM_MOUSEACTIVATE,
+    GetForegroundWindow, MA_NOACTIVATE, SetForegroundWindow, WM_MOUSEACTIVATE,
 };
 
 /// Number of the subclass of [`never_activate`], its own among those of a window.
@@ -18,6 +18,14 @@ const NEVER_ACTIVATE: usize = 1;
 pub(crate) fn take_foreground(window: HWND) -> bool {
     // SAFETY: the call takes no pointer to data, and refuses a window that does not exist.
     unsafe { SetForegroundWindow(window) }.as_bool()
+}
+
+/// The handle of the window in the foreground, none for an instant while it changes. It is only
+/// compared with those of the overlay: nothing is asked about the window itself.
+pub(crate) fn foreground() -> Option<isize> {
+    // SAFETY: the call takes nothing and only returns a handle.
+    let window = unsafe { GetForegroundWindow() };
+    (!window.is_invalid()).then_some(window.0 as isize)
 }
 
 /// Disables `window`: it receives neither the mouse nor the keyboard any more.
@@ -81,12 +89,13 @@ mod tests {
     use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
     use windows::Win32::UI::Input::KeyboardAndMouse::IsWindowEnabled;
     use windows::Win32::UI::WindowsAndMessaging::{
-        CreateWindowExW, DestroyWindow, HWND_MESSAGE, MA_ACTIVATE, MA_NOACTIVATE, SendMessageW,
-        WINDOW_EX_STYLE, WINDOW_STYLE, WM_GETTEXTLENGTH, WM_MOUSEACTIVATE,
+        CreateWindowExW, DestroyWindow, GetForegroundWindow, HWND_MESSAGE, MA_ACTIVATE,
+        MA_NOACTIVATE, SendMessageW, WINDOW_EX_STYLE, WINDOW_STYLE, WM_GETTEXTLENGTH,
+        WM_MOUSEACTIVATE,
     };
     use windows::core::w;
 
-    use super::{disable, never_activate};
+    use super::{disable, foreground, never_activate};
 
     /// A message-only window whose text is `seven..`, destroyed once dropped.
     struct Hidden(HWND);
@@ -154,6 +163,18 @@ mod tests {
             LRESULT(MA_NOACTIVATE as isize)
         );
         assert_eq!(window.answer(WM_GETTEXTLENGTH), LRESULT(7));
+    }
+
+    /// The foreground is only read: nothing changes on the desktop of the user.
+    #[test]
+    fn the_window_in_the_foreground_is_the_one_windows_gives() {
+        let given = || {
+            // SAFETY: the call takes nothing and only returns a handle, never used as a window.
+            let window = unsafe { GetForegroundWindow() };
+            (!window.is_invalid()).then_some(window.0 as isize)
+        };
+        // read again when the foreground changes between the two calls
+        assert!((0..100).any(|_| foreground() == given()));
     }
 
     #[test]

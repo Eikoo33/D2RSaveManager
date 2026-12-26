@@ -9,7 +9,7 @@ pub enum View {
     Search,
     /// The settings of the overlay, in the panel.
     Settings,
-    /// The card of the item of this id.
+    /// The card of the row of the search that has this key (`item:/Eikar#0`, `unique:7`).
     Card(String),
 }
 

@@ -12,7 +12,8 @@ pub enum PageMessage {
     Toggle,
     /// Folds the panel (Escape, the arrow).
     Fold,
-    /// Shows the card of the item of this id.
+    /// Shows the card of a row of the search, whose key is given: one item (`item:/Eikar#0`), or
+    /// the copies that the search groups (`unique:7`).
     OpenCard(String),
     /// Closes the card.
     CloseCard,
@@ -51,18 +52,18 @@ pub enum RefusedMessage {
     /// The text is not JSON, or not a message of the list.
     #[error("not a message of the page: {0}")]
     Unknown(#[source] serde_json::Error),
-    /// The message lacks its item id or its height, or has one that belongs to another message.
+    /// The message lacks its `itemId` or its height, or has one that belongs to another message.
     #[error("field missing, empty or unexpected")]
     Field,
 }
 
-/// A message as the page writes it: `{"type":"openCard","itemId":"/Eikar#0"}`.
+/// A message as the page writes it: `{"type":"openCard","itemId":"item:/Eikar#0"}`.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct WrittenMessage {
     #[serde(rename = "type")]
     kind: Kind,
-    /// The item of the card to open.
+    /// The key of the row whose card is to open.
     #[serde(rename = "itemId")]
     item_id: Option<String>,
     /// The height of the content of the window.

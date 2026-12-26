@@ -95,11 +95,11 @@ pub(crate) fn tray(
     tray_with(app, browser, overlay, listening)
 }
 
-/// [`tray`], with the overlay `overlay`.
+/// [`tray`], with the overlay `overlay`, none if its program is not installed.
 pub(crate) fn tray_with(
     app: FakeApp,
     browser: &Arc<FakeBrowser>,
-    overlay: Arc<OverlayControl>,
+    overlay: impl Into<Option<Arc<OverlayControl>>>,
     listening: &str,
 ) -> (Tray, Arc<FakeApp>, Arc<AtomicBool>) {
     let app = Arc::new(app);
@@ -108,7 +108,7 @@ pub(crate) fn tray_with(
     let tray = Tray::new(
         app.clone(),
         browser.clone(),
-        overlay,
+        overlay.into(),
         listening.parse::<SocketAddr>().unwrap(),
         Box::new(move || asked.store(true, Ordering::SeqCst)),
     );

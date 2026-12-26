@@ -67,7 +67,7 @@ Both executables accept it. It asks the instance running on the same data folder
 | 1 | it still runs after 10 s, or the request failed |
 
 - A pipe and not an HTTP route, because any web page could call an HTTP route.
-- `--quit` does not stop the overlay above the game. The overlay then stops by itself, about 20 s later. Only Quit in the menu of the icon stops it first.
+- `--quit` does not stop the overlay above the game. The overlay then stops by itself, about 20 s later. Only Quit in the menu of the icon stops the overlay before the application.
 - The overlay has its own pipe, `\\.\pipe\d2r-overlay-<same hash>` (see [Channel between the processes](../design/overlay-study.md#channel-between-the-processes)).
 - `--quit` starts no server, scan or backup, and writes its logs to the console only.
 - A second `--quit` sent at the same time waits for the stop already asked.
@@ -90,8 +90,8 @@ Both executables accept it.
 ### Notification-area icon
 
 - Its menu: open the interface, back up now, rescan, start or stop the overlay, open its settings, status (game, overlay, last backup), open the logs folder, quit.
-- The executable looks for the program of the overlay, `d2r-overlay.exe`, in its own folder.
-- The setup does not install this program yet. Without it, each start of the overlay fails. The log says so.
+- The executable looks for the program of the overlay, `d2r-overlay.exe`, in its own folder. It looks once, when it starts.
+- The setup does not install this program yet. Without it, the menu shows nothing about the overlay. The application runs as if the overlay did not exist. The log says once per start that the program is missing.
 - The menu is in the interface language.
 - Setting `d2r.tray`: see [configuration.md](../technical/configuration.md#notification-area-icon).
 

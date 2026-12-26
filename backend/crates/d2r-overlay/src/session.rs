@@ -2,7 +2,7 @@
 //! order, and what each event does to them. It only makes gestures on a [`System`], which the
 //! real windows implement in [`crate::native`].
 
-use std::ops::ControlFlow;
+use std::time::{Duration, Instant};
 
 use tao::dpi::LogicalSize;
 use tao::event::WindowEvent;
@@ -10,7 +10,7 @@ use tao::event_loop::ControlFlow as LoopFlow;
 
 use crate::event;
 use crate::look::{PageLook, WindowLook};
-use crate::overlay::{Event, Window};
+use crate::overlay::{Event, Foreground, Window};
 use crate::placement::{Place, Places, Screen};
 use crate::shell::{Failure, OverlayWindows, Shell};
 use crate::startup::Launch;
@@ -64,7 +64,19 @@ pub(crate) trait System {
     fn load(&self, page: &Self::Page, address: &str) -> Result<(), Failure>;
 
     fn resize(&self, window: &Self::Window, size: LogicalSize<f64>);
+
+    fn now(&self) -> Instant;
+
+    /// The handle of `window` in Windows.
+    fn handle(&self, window: &Self::Window) -> isize;
+
+    /// The handle of the window in the foreground, none for an instant while it changes. Nothing
+    /// else is asked about this window, which can be the one of the game.
+    fn foreground(&self) -> Option<isize>;
 }
+
+/// The pause between two looks at the foreground while the panel is open.
+const LOOK_PAUSE: Duration = Duration::from_millis(100);
 
 /// What the event loop says.
 pub(crate) enum Happened<'a, Id> {
@@ -131,19 +143,21 @@ impl<S: System> Session<S> {
             windows: Windows {
                 card: None,
                 panel,
-                _band: band,
+                band,
                 button,
                 interface_url: interface_url.clone(),
                 places,
                 scale_factor: screen.scale_factor,
                 visible,
+                next_look: None,
                 system,
             },
             _shortcut: shortcut,
         })
     }
 
-    /// Does what `happened` asks to the windows, and says whether the loop goes on.
+    /// Does what `happened` asks to the windows, looks at the foreground when it is time to, and
+    /// says whether the loop goes on and when it wakes up by itself.
     pub(crate) fn follow(&mut self, happened: Happened<'_, S::Id>, target: &S::Target) -> LoopFlow {
         let event = match happened {
             Happened::Event(event) => Some(event),
@@ -153,14 +167,19 @@ impl<S: System> Session<S> {
             }
             Happened::Other => None,
         };
+        let seen = self.windows.foreground().map(Event::Foreground);
         let mut windows = OnTarget {
             windows: &mut self.windows,
             target,
         };
-        match event.map(|event| self.shell.handle(event, &mut windows)) {
-            Some(ControlFlow::Break(())) => LoopFlow::Exit,
-            Some(ControlFlow::Continue(())) | None => LoopFlow::Wait,
+        for event in event.into_iter().chain(seen) {
+            if self.shell.handle(event, &mut windows).is_break() {
+                return LoopFlow::Exit;
+            }
         }
+        self.windows
+            .next_look
+            .map_or(LoopFlow::Wait, LoopFlow::WaitUntil)
     }
 }
 
@@ -175,7 +194,7 @@ struct Windows<S: System> {
     card: Option<Surface<S>>,
     panel: Surface<S>,
     /// Kept open: no command changes it.
-    _band: Surface<S>,
+    band: Surface<S>,
     button: S::Window,
     interface_url: String,
     places: Places,
@@ -183,10 +202,31 @@ struct Windows<S: System> {
     scale_factor: f64,
     /// Whether a card is visible at its opening.
     visible: bool,
+    /// When to look at the foreground, only while the panel is shown.
+    next_look: Option<Instant>,
     system: S,
 }
 
 impl<S: System> Windows<S> {
+    /// The window in the foreground, none when it is not time to look.
+    fn foreground(&mut self) -> Option<Foreground> {
+        let now = self.system.now();
+        self.next_look.filter(|at| *at <= now)?;
+        self.next_look = Some(now + LOOK_PAUSE);
+        let Some(foreground) = self.system.foreground() else {
+            return Some(Foreground::None);
+        };
+        let card = self.card.as_ref().map(|card| &card.window);
+        let mut ours = [&self.band.window, &self.button, &self.panel.window]
+            .into_iter()
+            .chain(card);
+        if ours.any(|window| self.system.handle(window) == foreground) {
+            Some(Foreground::Overlay)
+        } else {
+            Some(Foreground::Other)
+        }
+    }
+
     /// Gives the window of `surface`, if it exists, this size in logical pixels.
     fn resize(&self, surface: Option<&Surface<S>>, width: f64, height: f64) {
         if let Some(surface) = surface {
@@ -205,6 +245,7 @@ struct OnTarget<'a, S: System> {
 
 impl<S: System> OverlayWindows for OnTarget<'_, S> {
     fn show_panel(&mut self) -> Result<bool, Failure> {
+        self.windows.next_look = Some(self.windows.system.now() + LOOK_PAUSE);
         let Windows { panel, system, .. } = &*self.windows;
         system.show(&panel.window);
         let given = system.bring_to_front(&panel.window);
@@ -213,6 +254,7 @@ impl<S: System> OverlayWindows for OnTarget<'_, S> {
     }
 
     fn hide_panel(&mut self) {
+        self.windows.next_look = None;
         self.windows.system.hide(&self.windows.panel.window);
     }
 
@@ -266,6 +308,8 @@ mod tests {
     use std::num::NonZeroU32;
     use std::path::PathBuf;
     use std::rc::Rc;
+    use std::sync::LazyLock;
+    use std::time::{Duration, Instant};
 
     use d2r_app::testing::log_capture::{Logged, captured};
     use tao::dpi::{LogicalSize, PhysicalPosition};
@@ -273,7 +317,7 @@ mod tests {
     use tao::event_loop::ControlFlow;
     use tracing::Level;
 
-    use super::{Happened, Session, System};
+    use super::{Happened, LOOK_PAUSE, Session, System};
     use crate::look::{PageLook, WindowLook};
     use crate::overlay::{Event, TrayOrder, Window};
     use crate::page_message::PageMessage;
@@ -312,12 +356,22 @@ mod tests {
     /// The windows of the overlay, in the order of their creation.
     const NAMES: [&str; 4] = ["the band", "the button", "the panel", "the card"];
 
+    /// The time when the tests start.
+    fn start() -> Instant {
+        static START: LazyLock<Instant> = LazyLock::new(Instant::now);
+        *START
+    }
+
     /// A system without windows, that notes its gestures. The gesture `refused` fails.
     #[derive(Default)]
     struct FakeSystem {
         gestures: Gestures,
         refused: &'static str,
         created: Cell<usize>,
+        /// The time since [`start`].
+        elapsed: Cell<Duration>,
+        /// The handle of the window in the foreground: see [`FakeSystem::handle`].
+        foreground: Cell<Option<isize>>,
     }
 
     impl FakeSystem {
@@ -428,13 +482,27 @@ mod tests {
             let LogicalSize { width, height } = size;
             self.done(&format!("resize {} to {width} x {height}", window.name));
         }
+
+        fn now(&self) -> Instant {
+            start() + self.elapsed.get()
+        }
+
+        /// The rank of the window in [`NAMES`].
+        fn handle(&self, window: &Part) -> isize {
+            let rank = NAMES.iter().position(|name| *name == window.name);
+            rank.unwrap().try_into().unwrap()
+        }
+
+        fn foreground(&self) -> Option<isize> {
+            self.foreground.get()
+        }
     }
 
     const CREATE_BAND: &str = "create the band at 886, 0, 148 x 26, visible";
     const CREATE_BAND_PAGE: &str = "create the page of the band, Page(Band, Fold): \
                                     http://127.0.0.1:8080/overlay.html#/band";
     const CREATE_BUTTON: &str = "create the button at 940, 0, 40 x 26, visible";
-    const CREATE_PANEL: &str = "create the panel at 640, 0, 640 x 544, hidden, focusable";
+    const CREATE_PANEL: &str = "create the panel at 640, 26, 640 x 544, hidden, focusable";
     const CREATE_PANEL_PAGE: &str = "create the page of the panel, Page(Panel, Fold): \
                                      http://127.0.0.1:8080/overlay.html#/panel";
     const CREATE_CARD: &str = "create the card at 1296, 60, 304 x 728, visible";
@@ -482,7 +550,7 @@ mod tests {
     fn follow(session: &mut Session<FakeSystem>, events: &[Event]) {
         for event in events {
             let flow = session.follow(Happened::Event(event.clone()), &Some(SCREEN));
-            assert_eq!(flow, ControlFlow::Wait);
+            assert_ne!(flow, ControlFlow::Exit);
         }
     }
 
@@ -542,7 +610,7 @@ mod tests {
         for created in [
             "create the band at 1809, 0, 148 x 26, visible",
             "create the button at 1890, 0, 40 x 26, visible",
-            "create the panel at 1440, 0, 640 x 544, hidden, focusable",
+            "create the panel at 1440, 39, 640 x 544, hidden, focusable",
             "create the card at 2424, 90, 304 x 728, visible",
         ] {
             assert!(
@@ -720,7 +788,7 @@ mod tests {
             let (mut session, gestures) = started("");
             let click = mouse(ElementState::Pressed, MouseButton::Left);
             let happened = Happened::OfWindow(window.to_owned(), click);
-            assert_eq!(session.follow(happened, &Some(SCREEN)), ControlFlow::Wait);
+            assert_ne!(session.follow(happened, &Some(SCREEN)), ControlFlow::Exit);
             assert_eq!(gestures.taken(), gestures_made, "{window}");
         }
     }
@@ -731,6 +799,95 @@ mod tests {
         let flow = session.follow(Happened::Other, &Some(SCREEN));
         assert_eq!(flow, ControlFlow::Wait);
         assert_eq!(gestures.taken(), Vec::<String>::new());
+    }
+
+    /// The loop wakes up after `pause`, while the window of this handle is in the foreground.
+    fn wake(
+        session: &mut Session<FakeSystem>,
+        pause: Duration,
+        foreground: Option<isize>,
+    ) -> ControlFlow {
+        let system = &session.windows.system;
+        system.elapsed.set(system.elapsed.get() + pause);
+        system.foreground.set(foreground);
+        session.follow(Happened::Other, &Some(SCREEN))
+    }
+
+    /// The handle of a window that is not of the overlay.
+    const GAME: Option<isize> = Some(77);
+    const PANEL: Option<isize> = Some(2);
+
+    #[test]
+    fn the_loop_wakes_up_again_and_again_while_the_panel_is_open_only() {
+        let (mut session, _) = started("");
+        let shortcut = || Happened::Event(Event::ShortcutPressed);
+        let until = |pauses: u32| ControlFlow::WaitUntil(start() + LOOK_PAUSE * pauses);
+
+        assert_eq!(session.follow(shortcut(), &Some(SCREEN)), until(1));
+        let short = LOOK_PAUSE / 2;
+        assert_eq!(wake(&mut session, short, PANEL), until(1));
+        assert_eq!(wake(&mut session, short, PANEL), until(2));
+        assert_eq!(wake(&mut session, LOOK_PAUSE, PANEL), until(3));
+        assert_eq!(session.follow(shortcut(), &Some(SCREEN)), ControlFlow::Wait);
+        assert_eq!(wake(&mut session, LOOK_PAUSE, PANEL), ControlFlow::Wait);
+    }
+
+    #[test]
+    fn a_click_in_the_game_folds_the_panel_at_the_second_look() {
+        let (mut session, gestures) = started("");
+        follow(&mut session, &[Event::ShortcutPressed, open_card("7")]);
+        wake(&mut session, LOOK_PAUSE, PANEL);
+        gestures.taken();
+
+        wake(&mut session, LOOK_PAUSE, GAME);
+        // woken up by something else before the time of the next look
+        wake(&mut session, LOOK_PAUSE / 2, GAME);
+        assert_eq!(gestures.taken(), Vec::<String>::new());
+        let flow = wake(&mut session, LOOK_PAUSE / 2, GAME);
+        assert_eq!(
+            gestures.taken(),
+            [
+                "end of the page of the card",
+                "end of the card",
+                "hide the panel"
+            ]
+        );
+        assert_eq!(flow, ControlFlow::Wait);
+
+        // the next opening starts from nothing: the game keeps the foreground for an instant
+        follow(&mut session, &[Event::ShortcutPressed]);
+        gestures.taken();
+        wake(&mut session, LOOK_PAUSE, GAME);
+        wake(&mut session, LOOK_PAUSE, GAME);
+        assert_eq!(gestures.taken(), Vec::<String>::new());
+    }
+
+    #[test]
+    fn the_foreground_that_goes_between_the_windows_of_the_overlay_folds_nothing() {
+        let (mut session, gestures) = started("");
+        follow(&mut session, &[Event::ShortcutPressed, open_card("7")]);
+        wake(&mut session, LOOK_PAUSE, PANEL);
+        gestures.taken();
+        let windows = 0..NAMES.len();
+        for window in windows.map(|window| Some(window.try_into().unwrap())) {
+            // two looks: a window taken for another application would fold the panel
+            wake(&mut session, LOOK_PAUSE, window);
+            wake(&mut session, LOOK_PAUSE, window);
+            assert_eq!(gestures.taken(), Vec::<String>::new(), "{window:?}");
+        }
+        // no window at all, while the foreground changes
+        wake(&mut session, LOOK_PAUSE, None);
+        wake(&mut session, LOOK_PAUSE, None);
+        assert_eq!(gestures.taken(), Vec::<String>::new());
+        // the handle of a card already closed is no longer one of the overlay
+        follow(
+            &mut session,
+            &[Event::Page(Window::Card, PageMessage::CloseCard)],
+        );
+        gestures.taken();
+        wake(&mut session, LOOK_PAUSE, Some(3));
+        wake(&mut session, LOOK_PAUSE, Some(3));
+        assert_eq!(gestures.taken(), ["hide the panel"]);
     }
 
     #[test]

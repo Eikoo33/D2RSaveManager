@@ -8,7 +8,9 @@ use std::sync::mpsc;
 use std::thread::{self, JoinHandle};
 
 use tokio::runtime::Handle;
-use tray_icon::menu::{Menu, MenuEvent, MenuEventReceiver, MenuId, MenuItem, PredefinedMenuItem};
+use tray_icon::menu::{
+    IsMenuItem, Menu, MenuEvent, MenuEventReceiver, MenuId, MenuItem, PredefinedMenuItem,
+};
 use tray_icon::{Icon, TrayIconEventReceiver};
 use winit::application::ApplicationHandler;
 use winit::event::WindowEvent;
@@ -73,14 +75,20 @@ struct TrayMenu {
     open: MenuItem,
     backup_now: MenuItem,
     rescan: MenuItem,
-    start_overlay: MenuItem,
-    stop_overlay: MenuItem,
-    overlay_settings: MenuItem,
     open_logs: MenuItem,
     quit: MenuItem,
     game: MenuItem,
-    overlay: MenuItem,
+    /// None when the program of the overlay is not installed.
+    overlay: Option<OverlayItems>,
     last_copy: MenuItem,
+}
+
+/// The items of the menu on the overlay.
+struct OverlayItems {
+    start: MenuItem,
+    stop: MenuItem,
+    settings: MenuItem,
+    status: MenuItem,
 }
 
 impl TrayMenu {
@@ -92,33 +100,47 @@ impl TrayMenu {
             open: item(true),
             backup_now: item(true),
             rescan: item(true),
-            start_overlay: item(true),
-            stop_overlay: item(true),
-            overlay_settings: item(true),
             open_logs: item(true),
             quit: item(true),
             // the status: lines that cannot be chosen
             game: item(false),
-            overlay: item(false),
+            overlay: tray.has_overlay().then(|| OverlayItems {
+                start: item(true),
+                stop: item(true),
+                settings: item(true),
+                status: item(false),
+            }),
             last_copy: item(false),
         };
-        menu.menu
-            .append_items(&[
-                &menu.open,
-                &menu.backup_now,
-                &menu.rescan,
-                &PredefinedMenuItem::separator(),
-                &menu.start_overlay,
-                &menu.stop_overlay,
-                &menu.overlay_settings,
-                &PredefinedMenuItem::separator(),
+        let [first, second, third] = [(); 3].map(|()| PredefinedMenuItem::separator());
+        let mut items: Vec<&dyn IsMenuItem> =
+            vec![&menu.open, &menu.backup_now, &menu.rescan, &first];
+        if let Some(OverlayItems {
+            start,
+            stop,
+            settings,
+            status,
+        }) = &menu.overlay
+        {
+            items.extend([
+                start as &dyn IsMenuItem,
+                stop,
+                settings,
+                &second,
                 &menu.game,
-                &menu.overlay,
-                &menu.last_copy,
-                &PredefinedMenuItem::separator(),
-                &menu.open_logs,
-                &menu.quit,
-            ])
+                status,
+            ]);
+        } else {
+            items.push(&menu.game);
+        }
+        items.extend([
+            &menu.last_copy as &dyn IsMenuItem,
+            &third,
+            &menu.open_logs,
+            &menu.quit,
+        ]);
+        menu.menu
+            .append_items(&items)
             .expect("the items of a new menu");
         menu.refresh(tray);
         menu
@@ -131,32 +153,39 @@ impl TrayMenu {
         self.open.set_text(texts.open);
         self.backup_now.set_text(texts.backup_now);
         self.rescan.set_text(texts.rescan);
-        self.start_overlay.set_text(texts.start_overlay);
-        self.start_overlay.set_enabled(!texts.overlay_running);
-        self.stop_overlay.set_text(texts.stop_overlay);
-        self.stop_overlay.set_enabled(texts.overlay_running);
-        self.overlay_settings.set_text(texts.overlay_settings);
-        self.overlay_settings.set_enabled(texts.overlay_running);
+        if let Some((items, texts)) = self.overlay.as_ref().zip(texts.overlay) {
+            items.start.set_text(texts.start);
+            items.start.set_enabled(!texts.running);
+            items.stop.set_text(texts.stop);
+            items.stop.set_enabled(texts.running);
+            items.settings.set_text(texts.settings);
+            items.settings.set_enabled(texts.running);
+            items.status.set_text(texts.status);
+        }
         self.open_logs.set_text(texts.open_logs);
         self.quit.set_text(texts.quit);
         self.game.set_text(texts.game);
-        self.overlay.set_text(texts.overlay);
         self.last_copy.set_text(texts.last_copy);
     }
 
     /// The action of the item `id`, none for a line of the status.
     fn action(&self, id: &MenuId) -> Option<TrayAction> {
+        let of_overlay = self.overlay.iter().flat_map(|items| {
+            [
+                (&items.start, TrayAction::StartOverlay),
+                (&items.stop, TrayAction::StopOverlay),
+                (&items.settings, TrayAction::OverlaySettings),
+            ]
+        });
         [
             (&self.open, TrayAction::Open),
             (&self.backup_now, TrayAction::BackupNow),
             (&self.rescan, TrayAction::Rescan),
-            (&self.start_overlay, TrayAction::StartOverlay),
-            (&self.stop_overlay, TrayAction::StopOverlay),
-            (&self.overlay_settings, TrayAction::OverlaySettings),
             (&self.open_logs, TrayAction::OpenLogs),
             (&self.quit, TrayAction::Quit),
         ]
         .into_iter()
+        .chain(of_overlay)
         .find(|(item, _)| item.id() == id)
         .map(|(_, action)| action)
     }
@@ -498,14 +527,8 @@ mod tests {
         let browser = Arc::default();
         let (tray, _, _) = tray_with(FakeApp::default(), &browser, overlay, "127.0.0.1:18191");
         let menu = TrayMenu::new(&tray);
-        let enabled = || {
-            [
-                &menu.start_overlay,
-                &menu.stop_overlay,
-                &menu.overlay_settings,
-            ]
-            .map(|item| item.is_enabled())
-        };
+        let items = menu.overlay.as_ref().unwrap();
+        let enabled = || [&items.start, &items.stop, &items.settings].map(|item| item.is_enabled());
         assert_eq!(enabled(), [true, false, false]);
 
         tray.run(TrayAction::StartOverlay);
@@ -515,6 +538,28 @@ mod tests {
         program.end(0);
         menu.refresh(&tray);
         assert_eq!(enabled(), [true, false, false]);
+    }
+
+    #[test]
+    fn without_the_program_of_the_overlay_the_menu_is_the_one_of_the_application_alone() {
+        let browser = Arc::default();
+        let (tray, _, _) = tray_with(FakeApp::default(), &browser, None, "127.0.0.1:18191");
+        let menu = TrayMenu::new(&tray);
+        assert_eq!(
+            texts(&menu.menu),
+            [
+                "Open D2R Save Manager",
+                "Back up now",
+                "Rescan",
+                "-",
+                "Game not running",
+                "No backup yet",
+                "-",
+                "Open the logs folder",
+                "Quit",
+            ]
+        );
+        assert_eq!(menu.action(menu.quit.id()), Some(TrayAction::Quit));
     }
 
     // a single test runs the loop: winit allows one event loop per process
@@ -611,6 +656,8 @@ mod tests {
         pending.icon.send(entered).unwrap();
         events.send_event(chosen(MenuId::new("elsewhere"))).unwrap();
         wait_until(asked("status"));
+        // Quit waits for the end of the overlay
+        program.end(0);
         events.send_event(chosen(id(13))).unwrap();
         wait_until(|| quit.load(Ordering::SeqCst));
         assert_eq!(*app.asked.lock().unwrap(), ["status"]);

@@ -7,6 +7,8 @@ use std::net::SocketAddr;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, ExitStatus, Stdio};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::thread;
+use std::time::{Duration, Instant};
 
 use crate::overlay_link::{self, Delivery, TrayOrder};
 
@@ -15,6 +17,9 @@ const PROGRAM: &str = "d2r-overlay.exe";
 
 /// Port to the program of the overlay.
 pub trait OverlayProgram: Send + Sync {
+    /// Whether the program is installed.
+    fn installed(&self) -> bool;
+
     /// Starts the overlay with the arguments `args`, without waiting for it.
     fn start(&self, args: &[String]) -> io::Result<Box<dyn StartedOverlay>>;
 }
@@ -39,6 +44,10 @@ impl Executable {
 }
 
 impl OverlayProgram for Executable {
+    fn installed(&self) -> bool {
+        self.0.is_file()
+    }
+
     /// Starts the program, which reads and writes nothing in the console of the application; its
     /// error names it.
     fn start(&self, args: &[String]) -> io::Result<Box<dyn StartedOverlay>> {
@@ -63,6 +72,28 @@ impl StartedOverlay for Child {
     /// The only refusal of Windows is for a process that has just ended.
     fn end_by_force(&mut self) {
         let _ = self.kill();
+    }
+}
+
+/// Port to the time that passes.
+pub(crate) trait Time: Send + Sync {
+    /// Now.
+    fn now(&self) -> Instant;
+
+    /// Waits for `pause`.
+    fn pause(&self, pause: Duration);
+}
+
+/// The time of the machine.
+struct MachineTime;
+
+impl Time for MachineTime {
+    fn now(&self) -> Instant {
+        Instant::now()
+    }
+
+    fn pause(&self, pause: Duration) {
+        thread::sleep(pause);
     }
 }
 
@@ -110,9 +141,15 @@ impl StoppedBy {
 /// An overlay started by the application.
 struct Launched {
     process: Box<dyn StartedOverlay>,
-    /// The application asked it to stop: its end is expected.
-    stop_asked: bool,
+    /// When the application asked it to stop: its end is expected from then on.
+    stop_asked: Option<Instant>,
 }
+
+/// How long an overlay asked to stop may take to end, before it is ended by force.
+const LONGEST_END: Duration = Duration::from_secs(5);
+
+/// Pause between two looks at an overlay that closes, when the application waits for its end.
+const END_PAUSE: Duration = Duration::from_millis(20);
 
 /// The overlay of a data folder.
 pub struct OverlayControl {
@@ -120,6 +157,7 @@ pub struct OverlayControl {
     args: Vec<String>,
     data_dir: PathBuf,
     launched: Mutex<Option<Launched>>,
+    time: Arc<dyn Time>,
 }
 
 impl OverlayControl {
@@ -140,6 +178,7 @@ impl OverlayControl {
             ],
             data_dir: data_dir.to_path_buf(),
             launched: Mutex::default(),
+            time: Arc::new(MachineTime),
         }
     }
 
@@ -167,7 +206,7 @@ impl OverlayControl {
             Ok(process) => {
                 *launched = Some(Launched {
                     process,
-                    stop_asked: false,
+                    stop_asked: None,
                 });
                 tracing::info!("Overlay started {}", by.how());
             }
@@ -175,17 +214,19 @@ impl OverlayControl {
         }
     }
 
-    /// Stops the overlay, whoever started it. An overlay started by the application that takes no
-    /// order is ended by force. One already asked to stop is left to close. It waits at most 2 s for the overlay to take the order.
+    /// Stops the overlay, whoever started it. It waits at most 2 s for the overlay to take the
+    /// order. An overlay started by the application that takes no order is ended by force. One
+    /// already asked to stop is left to close: [`OverlayControl::watch`] sees that it does.
     pub fn stop(&self, by: StoppedBy) {
         let why = by.why();
         // before the order: the overlay may end as soon as it takes it
-        if let Some(overlay) = alive(&mut self.launched())
-            && std::mem::replace(&mut overlay.stop_asked, true)
-        {
-            // it no longer listens while it closes: a second order would find it silent
-            tracing::info!("Stop of the overlay already asked: {why}");
-            return;
+        if let Some(overlay) = alive(&mut self.launched()) {
+            if overlay.stop_asked.is_some() {
+                // it no longer listens while it closes: a second order would find it silent
+                tracing::info!("Stop of the overlay already asked: {why}");
+                return;
+            }
+            overlay.stop_asked = Some(self.time.now());
         }
         // without the lock on the process, which the icon also reads
         let delivery = overlay_link::send(&self.data_dir, TrayOrder::Stop);
@@ -195,11 +236,29 @@ impl OverlayControl {
             // it does not listen yet, or no longer
             (_, Some(overlay)) => {
                 overlay.process.end_by_force();
+                *launched = None;
                 tracing::warn!("Overlay ended by force, it took no order: {why}");
             }
             (Ok(Delivery::NotRunning), None) => {}
             (Err(error), None) => tracing::warn!("Cannot stop the overlay ({why}): {error}"),
         }
+    }
+
+    /// Stops the overlay because the application quits. If the application started it, waits for
+    /// its end, and ends it by force if it takes too long: nothing could end it afterwards.
+    pub fn stop_and_wait(&self) {
+        self.stop(StoppedBy::Quit);
+        let limit = self.time.now() + LONGEST_END;
+        loop {
+            let now = self.time.now();
+            // the wait has its own limit, whatever still closes
+            if limit.saturating_duration_since(now).is_zero() || !self.closing_at(now) {
+                break;
+            }
+            self.time.pause(END_PAUSE);
+        }
+        // at the limit, an overlay whose own 5 s are over is ended by force
+        self.watch();
     }
 
     /// Opens the settings of the overlay. It waits at most 2 s for the overlay to take the order.
@@ -214,8 +273,31 @@ impl OverlayControl {
     }
 
     /// Looks at the process started by the application: an end that nobody asked is logged, once.
+    /// An overlay that takes too long to end once asked to stop is ended by force.
     pub fn watch(&self) {
-        alive(&mut self.launched());
+        self.closing_at(self.time.now());
+    }
+
+    /// [`OverlayControl::watch`] at the time `now`: whether the overlay started by the application
+    /// still closes.
+    fn closing_at(&self, now: Instant) -> bool {
+        let mut launched = self.launched();
+        let Some(overlay) = alive(&mut launched) else {
+            return false;
+        };
+        let Some(asked) = overlay.stop_asked else {
+            return false;
+        };
+        if now < asked + LONGEST_END {
+            return true;
+        }
+        // then forgotten: Windows may take a moment to end the process
+        overlay.process.end_by_force();
+        *launched = None;
+        tracing::warn!(
+            "Overlay ended by force, it still ran {LONGEST_END:?} after its stop was asked"
+        );
+        false
     }
 
     /// The overlay started by the application, none once its end is seen.
@@ -230,7 +312,7 @@ fn alive(launched: &mut Option<Launched>) -> Option<&mut Launched> {
     if let Some(overlay) = launched
         && let Some(status) = overlay.process.ended()
     {
-        if !overlay.stop_asked {
+        if overlay.stop_asked.is_none() {
             tracing::warn!("The overlay stopped without being asked ({status})");
         }
         *launched = None;
@@ -246,16 +328,19 @@ mod tests {
     use std::path::{Path, PathBuf};
     use std::process::ExitStatus;
     use std::slice;
-    use std::sync::Arc;
+    use std::sync::{Arc, OnceLock};
     use std::thread;
-    use std::time::Duration;
+    use std::time::{Duration, Instant};
 
     use d2r_app::testing::log_capture::{Logged, captured};
     use tempfile::TempDir;
     use tracing::Level;
 
-    use super::fakes::{FakeProgram, control};
-    use super::{Executable, OverlayProgram, StartedBy, StartedOverlay, StoppedBy};
+    use super::fakes::{FakeProgram, FakeTime, control};
+    use super::{
+        Executable, MachineTime, OverlayControl, OverlayProgram, StartedBy, StartedOverlay,
+        StoppedBy, Time,
+    };
     use crate::overlay_link::{
         self,
         fakes::{order_sent_by, refusing_orders},
@@ -511,11 +596,153 @@ mod tests {
         assert!(overlay.running());
     }
 
+    /// A control whose overlay has taken the order to stop, and when it was asked.
+    fn closing(program: &Arc<FakeProgram>, dir: &TempDir) -> (OverlayControl, Instant) {
+        let overlay = control(program, "127.0.0.1:18191", dir.path());
+        overlay.start(StartedBy::Game);
+        order_sent_by(dir.path(), || overlay.stop(StoppedBy::GameClosed));
+        let asked = overlay.launched().as_ref().unwrap().stop_asked.unwrap();
+        (overlay, asked)
+    }
+
+    const STILL_RAN: &str = "Overlay ended by force, it still ran 5s after its stop was asked";
+
+    #[test]
+    fn an_overlay_that_took_the_order_but_does_not_end_is_ended_by_force_after_five_seconds() {
+        let dir = TempDir::new().expect("temporary folder");
+        let program = Arc::new(FakeProgram::default());
+        let (overlay, asked) = closing(&program, &dir);
+        let limit = asked + Duration::from_secs(5);
+
+        let before = limit - Duration::from_nanos(1);
+        assert_eq!(captured(|| overlay.closing_at(before)), (true, vec![]));
+        assert_eq!(program.forced(), 0);
+
+        // once, even if the process takes a moment to go
+        let (_, logs) = captured(|| {
+            assert!(!overlay.closing_at(limit));
+            assert!(!overlay.closing_at(limit + Duration::from_secs(1)));
+        });
+        assert_eq!(logs, [logged(Level::WARN, STILL_RAN)]);
+        assert_eq!(program.forced(), 1);
+    }
+
+    #[test]
+    fn a_second_stop_leaves_no_more_time_to_the_overlay() {
+        let dir = TempDir::new().expect("temporary folder");
+        let program = Arc::new(FakeProgram::default());
+        let (overlay, asked) = closing(&program, &dir);
+        thread::sleep(Duration::from_millis(1));
+        overlay.stop(StoppedBy::Menu);
+        overlay.closing_at(asked + Duration::from_secs(5));
+        assert_eq!(program.forced(), 1);
+    }
+
+    #[test]
+    fn an_overlay_that_nobody_asked_to_stop_runs_as_long_as_it_wants() {
+        let dir = TempDir::new().expect("temporary folder");
+        let program = Arc::new(FakeProgram::default());
+        let overlay = control(&program, "127.0.0.1:18191", dir.path());
+        overlay.start(StartedBy::Game);
+        assert!(!overlay.closing_at(Instant::now() + Duration::from_secs(3600)));
+        assert_eq!(program.forced(), 0);
+        assert!(overlay.running());
+    }
+
+    /// An overlay started by the application, on the data folder `dir` and in the time `time`.
+    fn started_in(
+        time: &Arc<FakeTime>,
+        program: &Arc<FakeProgram>,
+        dir: &TempDir,
+    ) -> OverlayControl {
+        let mut overlay = control(program, "127.0.0.1:18191", dir.path());
+        overlay.time = time.clone();
+        overlay.start(StartedBy::Menu);
+        overlay
+    }
+
+    #[test]
+    fn the_application_that_quits_waits_for_the_end_of_the_overlay() {
+        let dir = TempDir::new().expect("temporary folder");
+        let program = Arc::new(FakeProgram::default());
+        let ending = Arc::clone(&program);
+        let time = Arc::new(FakeTime::new(move |passed| {
+            if passed == Duration::from_millis(200) {
+                ending.end(0);
+            }
+        }));
+        let overlay = started_in(&time, &program, &dir);
+
+        let order = order_sent_by(dir.path(), || overlay.stop_and_wait());
+
+        assert_eq!(order, "stop");
+        assert_eq!(time.passed(), Duration::from_millis(200));
+        assert_eq!(program.forced(), 0);
+    }
+
+    #[test]
+    fn the_application_that_quits_ends_a_frozen_overlay_by_force() {
+        let dir = TempDir::new().expect("temporary folder");
+        let program = Arc::new(FakeProgram::default());
+        let time = Arc::new(FakeTime::new(|_| {}));
+        let overlay = started_in(&time, &program, &dir);
+
+        let (_, logs) = captured(|| order_sent_by(dir.path(), || overlay.stop_and_wait()));
+
+        assert_eq!(time.passed(), Duration::from_secs(5));
+        assert_eq!(program.forced(), 1);
+        assert_eq!(logs.last(), Some(&logged(Level::WARN, STILL_RAN)));
+    }
+
+    /// As if an overlay was started and asked to stop again at each look: none is ever late.
+    #[test]
+    fn the_application_that_quits_waits_five_seconds_at_most_whatever_still_closes() {
+        let dir = TempDir::new().expect("temporary folder");
+        let program = Arc::new(FakeProgram::default());
+        let closing = Arc::new(OnceLock::<Arc<OverlayControl>>::new());
+        let asked_again = Arc::clone(&closing);
+        let time = Arc::new(FakeTime::new(move |_| {
+            let overlay = asked_again.get().unwrap();
+            overlay.launched().as_mut().unwrap().stop_asked = Some(overlay.time.now());
+        }));
+        let overlay = Arc::new(started_in(&time, &program, &dir));
+        assert!(closing.set(Arc::clone(&overlay)).is_ok());
+
+        order_sent_by(dir.path(), || overlay.stop_and_wait());
+
+        assert_eq!(time.passed(), Duration::from_secs(5));
+    }
+
+    #[test]
+    fn the_time_of_the_machine_passes_during_a_pause() {
+        let pause = Duration::from_millis(20);
+        let before = MachineTime.now();
+        MachineTime.pause(pause);
+        assert!(MachineTime.now() - before >= pause);
+    }
+
+    /// Nothing of the application holds its process: it is neither waited for nor ended.
+    #[test]
+    fn the_application_that_quits_does_not_wait_for_an_overlay_started_without_it() {
+        let dir = TempDir::new().expect("temporary folder");
+        let program = Arc::new(FakeProgram::default());
+        let overlay = control(&program, "127.0.0.1:18191", dir.path());
+        let ((), logs) = captured(|| {
+            order_sent_by(dir.path(), || {
+                overlay.stop_and_wait();
+                assert!(overlay.running());
+            });
+        });
+        let asked = "Stop of the overlay asked: the application quits";
+        assert_eq!(logs, [logged(Level::INFO, asked)]);
+    }
+
     #[test]
     fn a_program_started_can_be_ended_by_force() {
         // a program of Windows without any window, which lasts a minute
         let system = PathBuf::from(std::env::var("SystemRoot").unwrap()).join("System32");
         let ping = Executable(system.join("PING.EXE"));
+        assert!(ping.installed());
         let args = ["-n", "60", "127.0.0.1"].map(str::to_owned);
         let mut started = ping.start(&args).unwrap();
         assert!(started.ended().is_none());
@@ -557,6 +784,7 @@ mod tests {
     fn a_program_missing_on_the_disk_is_an_error_that_names_it() {
         let dir = TempDir::new().expect("temporary folder");
         let missing = Executable::beside(&dir.path().join("d2r-server.exe"));
+        assert!(!missing.installed());
         let error = missing.start(&[]).err().unwrap().to_string();
         let path = dir.path().join("d2r-overlay.exe").display().to_string();
         assert!(error.starts_with(&format!("{path}: ")), "{error}");

@@ -2592,9 +2592,12 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | the start of the overlay with the game, turned off or on | information |
   | the start and the stop of the overlay, in a file of its own | information |
   | the overlay started or stopped by the application, with the reason: the menu of the icon, the game or Quit ([EF-OVL-05](#ef-ovl-05)) | information |
-  | a start of the overlay asked while one already runs, or a stop asked a second time | information |
+  | a start of the application without the program of the overlay | information |
+  | a start of the overlay asked while one already runs | information |
+  | a stop asked a second time, for an overlay started by the application | information |
   | the settings of the overlay opened from the menu of the icon, or not opened because the overlay does not run | information |
   | the overlay that the application cannot start or stop, or that takes no order | warning |
+  | an overlay ended by force, with the reason: it takes no order, or it does not end in time | warning |
   | an overlay started by the application that ends without being asked, with its exit code | warning |
   | a check of the game for the overlay that fails | warning |
   | the overlay that stops because the application no longer answers | information |
@@ -3406,7 +3409,12 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 
   - The overlay opens on the last view shown. This view is the search or the settings.
   - The first time, the overlay opens on the search.
+  - The search and the settings open right under the band. The card opens beside them. None of these windows covers another one.
+  - On a narrow screen, the search and the settings move to the left to leave room for the card. If the room is still too small, the search, the settings and the card become narrower.
   - Folding the overlay closes the card of an item.
+  - The overlay folds by itself when the user goes back to the game, for example with a click in the game. It also folds when the user goes to any other application.
+  - A click in a window of the overlay does not fold it.
+  - Windows can leave the keyboard to the game when the overlay opens. The overlay then does not fold by itself. The user folds it.
   - Only one overlay runs per data folder. A second one opens no window and ends at once.
 
 - <a id="ef-ovl-03"></a>**EF-OVL-03** Search of an item in the overlay.
@@ -3483,13 +3491,26 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   | Event | What happens |
   |---|---|
   | the game starts | the overlay starts, if the setting "Start the overlay with the game" asks for it ([EF-OVL-01](#ef-ovl-01)) |
-  | the game closes | the overlay stops, whatever the setting and however it was started |
-  | the user quits the application from its icon | the overlay stops first |
+  | the game closes | the application asks the overlay to stop, whatever the setting and however the overlay was started |
+  | the user quits the application from its icon | the overlay stops, then the application stops |
+  | a window of the overlay is closed | the overlay stops |
   | the application stops in another way, for example with Ctrl+C | the overlay stops by itself, about 20 s later |
   | the application is frozen | the overlay stops by itself, about 30 s after the last answer |
 
   - A short silence of the application does not stop the overlay.
-  - The menu of the notification-area icon has three commands:
+  - **Overlay that does not stop.** What happens depends on how the overlay was started:
+
+    | Case | Started by the application | Started without it |
+    |---|---|---|
+    | it does not take the order to stop within 2 s | the application ends it by force | it goes on |
+    | it still runs 5 s after its stop was asked | the application ends it by force | it goes on |
+
+    An overlay that has just started may not be able to take an order yet. The application then ends it by force at once.
+  - When the user quits from the icon, the application waits for the end of the overlay it started. It waits 5 s at most.
+  - When the application starts again within a few seconds, the overlay goes on. It then counts as started without the application.
+  - **Program of the overlay that is missing.** The application looks for this program at its own start. Without this program, the menu shows nothing about the overlay. The overlay does not start with the game.
+  - **Program that cannot start.** The application goes on without the overlay. The log gives the reason. The user can try again from the menu.
+  - The menu of the notification-area icon has three commands for the overlay:
 
     | Command | Can be chosen |
     |---|---|
@@ -3582,7 +3603,7 @@ API errors are rendered in the interface language.
 
 - <a id="enf-07"></a>**ENF-07 Quality** (see [testing.md](../development/testing.md)):
   - 100% line and branch coverage. The only exception is the code of the overlay that acts on the desktop of the user.
-  - Mutation tests on the backend: parsers, code that writes to disk, domain and use cases.
+  - Mutation tests on every crate of the backend. The exception is the same.
 
 - <a id="enf-08"></a>**ENF-08 Reference volume**: validated on 89 characters and 3,412 items, with no read error.
 

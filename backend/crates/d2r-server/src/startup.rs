@@ -226,15 +226,22 @@ async fn serve(
     let quit = Arc::new(Notify::new());
     let icon = config.tray.then(|| {
         let asked = Arc::clone(&quit);
-        let overlay = Arc::new(OverlayControl::new(
-            session.overlay,
-            listening,
-            &config.settings_file,
-            data_dir,
-        ));
+        // looked at once: a program installed later is seen at the next start
+        let overlay = session.overlay.installed().then(|| {
+            Arc::new(OverlayControl::new(
+                session.overlay,
+                listening,
+                &config.settings_file,
+                data_dir,
+            ))
+        });
         // with `d2r.tray` off nothing starts the overlay: not even a test while the user plays
-        let follower = GameFollower::new(services.clone(), Arc::clone(&overlay));
-        tasks.spawn(follow(Arc::new(follower), LONGEST_SLEEP));
+        if let Some(overlay) = &overlay {
+            let follower = GameFollower::new(services.clone(), Arc::clone(overlay));
+            tasks.spawn(follow(Arc::new(follower), LONGEST_SLEEP));
+        } else {
+            tracing::info!("The overlay is not installed: the application runs without it");
+        }
         (session.tray)(Tray::new(
             services.clone(),
             session.browser,
@@ -700,11 +707,11 @@ mod tests {
 
     /// The number of starts of the overlay by a backend with the variable `D2R_TRAY` at `tray`,
     /// the game running, once `enough` of them are seen or after a while.
-    fn starts_of_the_overlay(tray: &str, enough: usize) -> usize {
+    fn starts_of_the_overlay(tray: &str, enough: usize, program: FakeProgram) -> usize {
         let dir = TempDir::new().expect("temporary folder");
         let mut variables = variables(&dir, "0");
         variables.insert("D2R_TRAY".to_owned(), tray.to_owned());
-        let program = Arc::new(FakeProgram::default());
+        let program = Arc::new(program);
         let seen = Arc::clone(&program);
         let mut session = session(
             Opened::default(),
@@ -731,9 +738,56 @@ mod tests {
 
     #[test]
     fn the_overlay_starts_with_the_game_but_never_without_the_icon() {
-        assert_eq!(starts_of_the_overlay("true", 1), 1);
+        assert_eq!(starts_of_the_overlay("true", 1, FakeProgram::default()), 1);
         // a backend of a test, or without a session
-        assert_eq!(starts_of_the_overlay("false", 1), 0);
+        assert_eq!(starts_of_the_overlay("false", 1, FakeProgram::default()), 0);
+    }
+
+    #[test]
+    fn an_overlay_that_is_not_installed_is_never_started() {
+        let absent = FakeProgram {
+            absent: true,
+            ..FakeProgram::default()
+        };
+        assert_eq!(starts_of_the_overlay("true", 1, absent), 0);
+    }
+
+    #[test]
+    fn an_overlay_that_is_not_installed_is_said_once_at_the_start_and_left_out_of_the_menu() {
+        for (absent, lines) in [(true, 1), (false, 0)] {
+            let dir = TempDir::new().expect("temporary folder");
+            let mut variables = variables(&dir, "0");
+            variables.remove("D2R_TRAY");
+            let shown = Arc::new(Mutex::new(None));
+            let kept = Arc::clone(&shown);
+            let show: ShowTray = Box::new(move |tray| {
+                *kept.lock().unwrap() = Some(tray.texts().overlay.is_some());
+                Box::new(())
+            });
+            let mut session = session(Opened::default(), show);
+            session.overlay = Arc::new(FakeProgram {
+                absent,
+                ..FakeProgram::default()
+            });
+            let backend = thread::spawn(move || {
+                run(
+                    &[],
+                    &|name| variables.get(name).cloned(),
+                    Arc::new(Game(false)),
+                    install_on_thread,
+                    session,
+                    future::ready,
+                )
+            });
+            assert_eq!(backend.join().unwrap(), ExitCode::SUCCESS);
+
+            assert_eq!(*shown.lock().unwrap(), Some(!absent));
+            let logs = dir.path().join("data/logs/d2r-save-manager.log");
+            let logs = fs::read_to_string(logs).unwrap();
+            let said = "INFO  [server]     The overlay is not installed: \
+                        the application runs without it\n";
+            assert_eq!(logs.matches(said).count(), lines, "{logs}");
+        }
     }
 
     #[test]
