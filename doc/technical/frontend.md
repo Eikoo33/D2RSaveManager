@@ -4518,6 +4518,7 @@ The text of the field decides which list the panel shows. `mode` of `OverlayPane
   - `searchOverlay()` also empties it when the text is blank or a command.
   - A failed search keeps it.
 - Enter calls the `run` of the chosen line. For a result, `run` sends the message `openCard` with the key of the row. Without a chosen line, Enter sends nothing.
+- On a search, Enter always adds the text to the [recent searches](#recent-searches-of-the-overlay), even without a chosen line.
 - The field has the type `text`, not `search`. Escape folds the overlay. In a field of type `search`, the browser would also empty the field on Escape.
 
 **The row.** `OverlayResult` writes the owners as plain text. It does not use `OwnerLink`, because `OwnerLink` opens a sheet of the application. `itemGroups.ts` gives the base and the owners in short. The Items tab uses this module too.
@@ -4563,7 +4564,17 @@ The text of the field decides which list the panel shows. `mode` of `OverlayPane
   | any other text | the first available command of `matchingCommands(text)` |
 
 - `runCommand` of `OverlayPanel` empties the field, then calls `run`. It does nothing for a command without `run`.
-- A command without `run` has `aria-disabled`. When Enter finds no command to run, `refused` shows `overlay.commandNotYet`.
+- A command without `run` has `aria-disabled`.
+- When there is no command to run, the text shown depends on `matchingCommands(text)`:
+
+  | `matchingCommands(text)` | Text shown | When it shows |
+  |---|---|---|
+  | at least one command | `overlay.commandNotYet`, under the list (`refused`) | when the user presses Enter |
+  | no command | `overlay.commandUnknown`, in place of the list (`message`) | as soon as the text is typed |
+
+  - `overlay.commandNotYet` leaves when the text changes.
+  - While `overlay.commandUnknown` shows, Enter does nothing.
+
 - The list has the `key` of the `mode`. So the list of the commands starts from its top, even when the results were scrolled.
 
 | Command | What its `run` does |
@@ -4790,7 +4801,7 @@ flowchart TD
     A["order shortcut, or new saved shortcut"] --> B{"is listened the saved shortcut?"}
     B -->|yes| N["no line"]
     B -->|no| C{"are listened and refused both null?"}
-    C -->|"yes: the overlay has not read its settings"| N
+    C -->|"yes: no order has come, or the overlay has not read its settings"| N
     C -->|no| D{"is refused the saved shortcut?"}
     D -->|yes| R["red line: Windows refused it"]
     D -->|"no: the overlay has not read it yet"| W["discreet line: the change comes within about 5 s"]
@@ -4829,6 +4840,8 @@ flowchart TD
 | `{"type":"contentHeight","height":520}` | give the window this height, in logical pixels | the search, the settings and the card, when they are shown and when their height changes |
 
 The `itemId` of `openCard` is the key of a row of the search results. The new card takes the place of the last card that is not pinned. When every card is pinned, one more card opens ([`EF-OVL-04`](../functional/functional-specification.md#ef-ovl-04)).
+
+The setting [`maxFloatingCards`](configuration.md#maxfloatingcards) limits the number of open cards. It is 10 by default. When a new card would go beyond this limit, the oldest card closes, even pinned.
 
 The `x` and `y` of `moveCard` are the distances from the point of the press, to the right and down. They are integers, in logical pixels.
 

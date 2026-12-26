@@ -3477,6 +3477,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     | Windows refused the shortcut | the former one | "Windows refused Ctrl + Shift + D: another program uses it. Ctrl + Space still opens the overlay." / "Windows a refusé Ctrl + Maj + D : un autre programme l'utilise. Ctrl + Espace ouvre toujours l'overlay." |
     | Windows refused the shortcut | none | "Windows refused Ctrl + Shift + D: another program uses it. The overlay has no shortcut: click its band to open it." / "Windows a refusé Ctrl + Maj + D : un autre programme l'utilise. L'overlay n'a pas de raccourci : cliquez sur son bandeau pour l'ouvrir." |
 
+    - The line does not show as long as the overlay has said nothing about its shortcut.
     - The line of a refusal is red.
     - The line goes away by itself when the saved shortcut works.
   - There is no setting for the screen.
