@@ -147,7 +147,7 @@ The sheet stands in a window of its page. The parent gives the frame, with the g
 | Parent | Element |
 |---|---|
 | `CharactersView` | `aside.drawer.window`. Escape closes it: see [frontend.md](frontend.md#escape-and-the-character-sheet) |
-| `BackupSheet` | a `PopWindow` with a set height: the dialog is the frame |
+| `BackupSheet` | a `PopWindow` with a set height: the dialog is the frame. Escape first closes what is open in the sheet |
 
 ### Header of the sheet
 
@@ -776,6 +776,8 @@ From one tab to the next:
 1. `closeDocked` closes the card of its item, pinned or not, through `close` of `useFloatingCards`;
 2. `undocked` becomes true. `selected` then reads `null`, even when another card is pinned;
 3. a new choice, or another tab (`tabChanged`), puts `undocked` back to false.
+
+**Everything closed by Escape** (`closeOpened` of `useSheetCards`): every card, even pinned, and the pinned detail of a value. `selected` then reads `null`. See [Escape and the character sheet](frontend.md#escape-and-the-character-sheet).
 
 **The other shared values:**
 
@@ -1426,8 +1428,9 @@ A value with a detail is a `button.link.value`, underlined with dots. Its cell h
 |---|---|
 | the pointer enters the cell | the detail shows. It leaves with the pointer. It holds no link and lets the clicks through |
 | a click in the cell, or the focus by the keyboard | the detail is pinned (class `pinned`). It stays until the focus leaves the cell. Its item names are links |
-| Escape, with the focus in the cell | closes the detail alone, and gives the focus back to the value. The event goes no further, so no card closes with it |
+| Escape, with the focus in the cell | the sheet closes the detail with every item card. The focus goes back to the value |
 
+- `SourcedValue` does not listen to Escape. It gives its pinned detail to the sheet with `useSheetPart` ([Escape and the character sheet](frontend.md#escape-and-the-character-sheet)).
 - The focus is in one cell at a time, so one detail is pinned at a time.
 - A detail shown by the pointer opens above the pinned one (`z-index` 21 over 20).
 - `aria-expanded` of the button tells whether the detail is open.
@@ -1588,6 +1591,8 @@ The ✕ closes the card:
 
 1. the row of the item takes the focus, or the list when it does not show the item;
 2. `SheetItems` emits `close`, and `CharacterDetail` runs `closeDocked` (see [Shared state of the tabs](#shared-state-of-the-tabs)).
+
+Escape does the same, then closes the other cards. `SheetItems` gives its docked card to the sheet with `useSheetPart`.
 
 Without a chosen item there is no card. The list takes the whole width.
 

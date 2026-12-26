@@ -214,16 +214,21 @@ The interface is a web application, served on the user's machine by the backend,
     | a window is open and has the focus | the window closes. The sheet stays |
     | a window is open and has lost the focus | nothing closes, neither the window nor what is under it |
     | a menu or the list of the item sizes is open, with or without the focus | it closes. The sheet stays |
-    | the pinned detail of a value has the focus | the detail closes. The sheet stays |
-    | a floating card is shown ([`EF-PERS-12`](#ef-pers-12)) | the card closes. The sheet stays |
+    | the tab shows an item card, floating or docked, or the pinned detail of a value | everything open in the sheet closes at once. The sheet stays |
     | the focus is in a search field that holds a text, in the sheet or in the list | the sheet stays |
     | any other case | the sheet closes |
 
-    - When several cases apply, the first one of the table counts. There is one exception. A window can hold the pinned detail of a value, as the sheet of a backup does ([EF-RST-02](#ef-rst-02)). When this detail has the focus, it closes first. The window stays open.
+    - When several cases apply, the first one of the table counts.
+    - **Everything open in the sheet** is:
+      - every item card, even pinned ([`EF-PERS-12`](#ef-pers-12));
+      - the pinned detail of a value ([`RG-PERS-05`](#rg-pers-05)).
+    - The item of the card is then no longer selected.
+    - The next Escape closes the sheet.
+    - A detail that only the mouse shows does not count as open.
+    - The Skills tab and the Quests and Waypoints tab show no item card. There, Escape closes the sheet at once, even when cards are open on another tab.
     - A message of the last action does not change this order, even when one of its buttons has the focus.
-    - The next Escape closes the next thing. When nothing else is left to close, it closes the sheet.
-    - The docked card of the Items tab does not keep the sheet open. It goes away with the sheet.
-    - Escape does not close the sheet of a shared stash ([`EF-COF-01`](#ef-cof-01)).
+    - The sheet of a shared stash follows the same rule, but Escape never closes this sheet ([`EF-COF-01`](#ef-cof-01)).
+    - The sheet of a backup follows the same rule. The next Escape closes its window ([EF-RST-02](#ef-rst-02)).
   - **Tabs**: the sheet always opens on **Overview**. The bar of the tabs goes across the whole sheet, above its content.
 
     | Tab | Content | Requirement |
@@ -299,7 +304,7 @@ The interface is a web application, served on the user's machine by the backend,
     | Items | a card docked at the right of the list |
     | Skills, Quests and Waypoints | none |
 
-    The docked card gives the owner, the place and the size of the item. Its ✕ closes it. The list then takes the whole width.
+    The docked card gives the owner, the place and the size of the item. Its ✕ closes it. Escape closes it with every other card. The list then takes the whole width.
 
   - **Side window**: three tabs have a side window.
 
@@ -533,11 +538,11 @@ The interface is a web application, served on the user's machine by the backend,
     | Action | Cards closed |
     |---|---|
     | ✕ of the band | this card, even pinned |
-    | Escape | the card focused last, even pinned |
+    | Escape | all, even pinned |
     | click outside the cards | the cards without a pin |
     | another character opened | all |
 
-    The next Escape closes the next card. When no card is left, it closes the sheet ([`EF-PERS-05`](#ef-pers-05)). A menu open above the sheet closes first. While a window is open, Escape closes no card, even when the window has lost the focus.
+    Escape closes the pinned detail of a value too. The next Escape closes the sheet ([`EF-PERS-05`](#ef-pers-05)). A menu open above the sheet closes first. While a window is open, Escape closes no card, even when the window has lost the focus.
 
     A click on the bar of the tabs closes no card.
   - **Highlight**: the layout highlights the item of the card focused last. The other tabs show this item as the selected one.
@@ -557,7 +562,7 @@ The interface is a web application, served on the user's machine by the backend,
     | with its own game identifier | this identifier, wherever the item is on the character |
     | compact, or with a duplicated identifier | the same content at the same place. So its card closes when the item was moved |
 
-  - **Backup**: the read-only sheet of a character of a backup has the same cards. They have no favourite lists, and their owners are not links ([EF-RST-02](#ef-rst-02)). There, Escape closes the window of the sheet.
+  - **Backup**: the read-only sheet of a character of a backup has the same cards. They have no favourite lists, and their owners are not links ([EF-RST-02](#ef-rst-02)). Escape closes them all too. The next Escape closes the window of the sheet.
 
 - <a id="ef-pers-13"></a>**EF-PERS-13** Windows of the Characters tab. The locations, the list and the sheet are three windows side by side. The *Shared stash* view has two windows: the locations and the sheet of the stash ([EF-COF-01](#ef-cof-01)).
   - They fill the height of the browser window. The content of each one scrolls inside its frame. A higher screen shows more rows.
@@ -607,7 +612,7 @@ The interface is a web application, served on the user's machine by the backend,
     |---|---|
     | the mouse over the value | it shows. It closes when the mouse leaves |
     | a click on the value, or the focus by the keyboard | it stays open until the focus leaves it. Only one stays open at a time |
-    | Escape, with the focus in the cell of the value | it closes. The cards and the window behind stay open |
+    | Escape, with the focus in the cell of the value | it closes, with every item card of the sheet ([`EF-PERS-05`](#ef-pers-05)). The sheet stays open |
 
   - **Item links**: in a detail that stays open, the name of an item is a link. A click opens the card of the item over the tab ([`EF-PERS-12`](#ef-pers-12)). The detail of the damage has no such link.
   - **Where**:
@@ -826,7 +831,7 @@ The interface is a web application, served on the user's machine by the backend,
   - A game mode has one shared stash. The sheet shows the one of the mode shown ([`RG-MOD-01`](#rg-mod-01), [`RG-MOD-07`](#rg-mod-07)). It is a `.d2i` file of the saves folder.
   - The sheet takes the whole width beside the menu.
   - It has no ✕. Another entry of the menu leaves it.
-  - Escape does not close the sheet. It still closes what is open over it: a window, a menu or a floating card.
+  - Escape does not close the sheet. It still closes what is open over it: a window, a menu, or every item card at once. The item is then no longer selected.
   - Without a shared stash, the view says so.
 
 - <a id="ef-cof-02"></a>**EF-COF-02** Sheet of a shared stash. It has a header, then tabs, like the character sheet ([EF-PERS-05](#ef-pers-05)).
@@ -864,7 +869,7 @@ The interface is a web application, served on the user's machine by the backend,
     | Tab | Card |
     |---|---|
     | Overview | a floating card, beside the grid of the item. It works as on the character sheet ([EF-PERS-12](#ef-pers-12)) |
-    | Items | a card docked at the right of the list. Its ✕ closes it |
+    | Items | a card docked at the right of the list. Its ✕ or Escape closes it |
     | Runes, Gems, Materials | none |
 
   - **Scroll**: the sheet has the height of the browser window.
@@ -1170,6 +1175,14 @@ The interface is a web application, served on the user's machine by the backend,
   - **A copy** takes one line: its owner, then its place. The copy shown is in gold and bold.
   - **Height**: the card never leaves the window. When the room is short, the third block shrinks first and scrolls. The description scrolls after it.
   - **✕** of the band closes the card and removes the choice. The row of the item takes the keyboard focus. ↑ / ↓ then go on from this row.
+  - **Escape** does the same as ✕, wherever the focus is. Something else can use the key first:
+
+    | Case when the user presses Escape | Result |
+    |---|---|
+    | a window or a menu is open | the card stays. The window or the menu closes as usual |
+    | the focus is in the search field, which holds a text | the card stays |
+    | an item is selected | the card closes. The item is no longer selected |
+    | no item is selected | nothing |
 
 ### 4.7 Navigation between views
 
@@ -1815,7 +1828,7 @@ Moving items between saves, and inside one save.
     - **Grid that moves**: the grid or the tile moves when the window changes its size, when a message comes above the grids, or when the buffer changes. The card stays beside it. A card moved by the user keeps its place. A scroll does not move the cards.
     - **Tab of a shared stash**: when the tab of the item closes, its card stays where it is. When the tab opens again, the card is beside its grid.
     - **Highlight**: the item of one card is marked in gold, wherever the sub-tab draws it. This card is the one focused or opened last.
-    - **Like the cards of a character sheet** ([EF-PERS-12](#ef-pers-12)): the move by the band, the pin, the fold, the limit of the number of cards, ✕, Escape and the click outside work the same way. A card that grows stays inside the window. Each tab counts its own cards.
+    - **Like the cards of a character sheet** ([EF-PERS-12](#ef-pers-12)): the move by the band, the pin, the fold, the limit of the number of cards, ✕ and the click outside work the same way. Escape closes one card at a time: the one focused last, even pinned. A card that grows stays inside the window. Each tab counts its own cards.
 
     What a hover does. The first case that applies wins:
 
@@ -2255,7 +2268,7 @@ Moving items between saves, and inside one save.
     - Its rows and tiles have no buffer mark and no favourite mark.
     - The card of an item has no box of the favourite lists under it.
     - Its owners have no links.
-    - The cross of the sheet, Escape or a click outside the window closes it. The characters of the backup are still listed.
+    - The cross of the sheet or a click outside the window closes it. Escape first closes the item cards and the detail of a value open in the sheet ([EF-PERS-05](#ef-pers-05)). When nothing is open there, it closes the window. The characters of the backup are still listed.
   - **Restore.** The button asks for a confirmation. The current character is set aside, not deleted. The result is then written in the sheet, under its header:
     - after a restore: where the character was restored, and the full path of the folder where the current one was set aside;
     - on a refusal: the reason.
@@ -3491,7 +3504,7 @@ API errors are rendered in the interface language.
   | it opens | it is announced as a window, with its name. It takes the keyboard focus |
   | Tab or Shift+Tab is pressed | the focus stays inside the window. It goes from the last control to the first one, and from the first to the last with Shift+Tab |
   | a window opens over another | the focus stays in the window on top |
-  | Escape is pressed | only the window on top closes |
+  | Escape is pressed | only the window on top closes. The sheet of a backup first closes what is open in it ([EF-RST-02](#ef-rst-02)) |
   | the page is pressed outside the window | the window closes |
   | it closes | the focus returns to the control that opened it. Without that control, it goes to the window underneath |
 
