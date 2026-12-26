@@ -103,7 +103,7 @@ These settings are stored in `settings.json` of the data folder. The labels are 
 
 [`overlayOpacity`](#overlayopacity) and [`overlayStartWithGame`](#overlaystartwithgame) are the settings of the overlay above the game. Their fields are in the [settings view of the overlay](frontend.md#settings-view-of-the-overlay), not in the Settings window of the application.
 
-[`overlayPlace`](#overlayplace) and [`overlayShortcut`](#overlayshortcut) also belong to the overlay. Their fields are in the same view. The overlay follows a change of either one within about 5 s, without a restart.
+[`overlayPlace`](#overlayplace) and [`overlayShortcut`](#overlayshortcut) also belong to the overlay. Their fields are in the same view. The overlay follows a change of either one at once when it is made in this view. It follows any other change of the file within about 5 s. No restart is needed.
 
 Each key has one anchor in the table below. Every other mention of a key links to it, here and in the other documents (see [documentation.md](../development/documentation.md#a-new-setting-key)).
 
@@ -133,7 +133,7 @@ Each key has one anchor in the table below. Every other mention of a key links t
 | none: in the file only | none | <a id="maxfloatingcards"></a>`maxFloatingCards` | the highest number of cards open at the same time, counted apart in [each place](#number-of-floating-cards); `10` by default, at least `1`, no property |
 | settings of the overlay | "Opacity" | <a id="overlayopacity"></a>`overlayOpacity` | the opacity of the surfaces of the overlay, in percent, from `10` to `100`; `50` by default, no property |
 | settings of the overlay | "Start the overlay with the game" | <a id="overlaystartwithgame"></a>`overlayStartWithGame` | whether the overlay starts with the game; `true` by default, no property. At the end of the game, the application asks the overlay to stop, whatever the value |
-| settings of the overlay | "Place on the top edge" | <a id="overlayplace"></a>`overlayPlace` | where the band and the panel of the overlay sit at the top of the screen: `left`, `centre` (default) or `right`; no property. The overlay shows only once it has read this place. It follows a change within about 5 s, without a restart. See [Place on the top edge](../design/overlay-study.md#place-on-the-top-edge) |
+| settings of the overlay | "Place on the top edge" | <a id="overlayplace"></a>`overlayPlace` | where the band and the panel of the overlay sit at the top of the screen: `left`, `centre` (default) or `right`; no property. The overlay shows only once it has read this place. It follows a change made in its settings at once, without a restart. See [Place on the top edge](../design/overlay-study.md#place-on-the-top-edge) |
 | settings of the overlay | "Open and fold" | <a id="overlayshortcut"></a>`overlayShortcut` | the keyboard shortcut that opens and folds the overlay; `Ctrl+Space` by default, no property. See [Shortcut of the overlay](#shortcut-of-the-overlay) |
 
 Details of some keys:
@@ -176,7 +176,7 @@ Details of some keys:
 - `Alt` with `Tab` or `F4` is refused, even with `Ctrl` or `Shift`. Windows uses these keys to change or close a window.
 - The [settings view of the overlay](frontend.md#capture-of-the-shortcut), the API and the file follow the same rule.
 - The application does not check whether another program already uses the shortcut. The overlay finds out when it tries to take the shortcut.
-- The overlay reads the setting at its start, then every 5 s. A change needs no restart.
+- The overlay reads the setting at its start, then every 5 s. It also reads it as soon as its settings view has saved a change. A change needs no restart.
 - When Windows refuses the new shortcut, the overlay keeps the former one. If Windows has granted it no shortcut since its start, the overlay goes on without one. In both cases, it tries again at each reading.
 - The log of the overlay says which shortcut works and which one is refused (see [What the logs record](#what-the-logs-record)).
 
@@ -367,7 +367,7 @@ The setting [`logLevel`](#loglevel) gives the lowest level written. It is applie
 | A page of the overlay asks for an address other than the backend | `WARN` | `Page refused, not the backend: <scheme and host>` |
 | A page of the overlay asks for a new window | `WARN` | `New window refused: <scheme and host>` |
 | A page of the overlay sends a message outside the list | `WARN` | `Message of the <band, panel or card> page refused: <reason>` |
-| The panel or a card of the overlay cannot be shown or changed. The overlay goes on. A card that fails closes | `ERROR` | `Cannot <show the panel, change the view of the panel, show a card, change a card or tell the shortcut to the settings> of the overlay: <error>` |
+| The panel or a card of the overlay cannot be shown or changed. The overlay goes on. A card that fails closes | `ERROR` | `Cannot <show the panel, change the view of the panel, show a card, change a card, tell the shortcut to the settings, tell a closed card to the panel or tell the state of the panel to a page> of the overlay: <error>` |
 | A new card of the overlay goes beyond the limit ([`maxFloatingCards`](#maxfloatingcards)). The oldest card closes | `INFO` | `Oldest card closed: at most <n> cards are open` |
 | Windows refuses to move the keyboard from a card of the overlay to the panel, when the card closes or the overlay folds | `WARN` | `Windows left the keyboard to a card of the overlay` |
 | The application starts the overlay | `INFO` | `Overlay started from the menu of the notification-area icon` / `Overlay started with the game`. The category is `server`, as for the next lines on the overlay |

@@ -3472,7 +3472,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     - The capture also stops when the field loses the keyboard.
     - A button "Back to Ctrl + Space" / "Revenir à Ctrl + Espace" gives the default shortcut back.
     - When the save of the shortcut fails or is refused, the view shows the reason in red under the field.
-  - The overlay follows the chosen place and the chosen shortcut within about 5 s, without a restart. [EF-OVL-02](#ef-ovl-02) gives their effect.
+  - The overlay follows the chosen place and the chosen shortcut as soon as they are saved, without a restart. [EF-OVL-02](#ef-ovl-02) gives their effect.
   - A second line shows under the shortcut when the saved shortcut does not open the overlay:
 
     | Case | Shortcut that still opens the overlay | Line |
@@ -3493,7 +3493,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 - <a id="ef-ovl-02"></a>**EF-OVL-02** Opening of the overlay.
 
   - A keyboard shortcut opens the overlay above the game. The same shortcut folds it. It is Ctrl + Space by default.
-  - The shortcut is a setting of the overlay ([EF-OVL-01](#ef-ovl-01)). The overlay follows a change within about 5 s, without a restart.
+  - The shortcut is a setting of the overlay ([EF-OVL-01](#ef-ovl-01)). The overlay follows a change as soon as it is saved, without a restart.
   - Another program may already use the shortcut:
 
     | Case | What happens |
@@ -3514,7 +3514,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   - The open cards go to the new screen with the overlay ([EF-OVL-04](#ef-ovl-04)).
   - **Place on the top edge**: the band stands at the left, at the centre or at the right of the top edge of the screen. The place is a setting ([EF-OVL-01](#ef-ovl-01)).
     - At the left and at the right, the band keeps a small margin from the side of the screen. So do the search and the settings.
-    - The overlay follows a change within about 5 s, without a restart. The search and the settings move too when they are open.
+    - The overlay follows a change as soon as it is saved, without a restart. The search and the settings move too when they are open.
     - A change of this setting does not move the open cards. The cards opened afterwards take their places around the search or the settings.
   - The search and the settings open right under the band. The first card opens beside them. These windows do not cover one another when they open. The next cards have [their own places](#ef-ovl-04).
   - On a narrow screen, the search and the settings move to leave room for the card. If the room is still too small, the search, the settings and the card become narrower.
@@ -3635,8 +3635,8 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 
   - **Pin**: a button of the head. Its tooltip is "Pin this card" / "Épingler cette fiche". On a pinned card, its tooltip is "Unpin this card" / "Détacher cette fiche". A new card is not pinned. A pinned card keeps all its content. A pinned card stays on the screen when the overlay folds. While the overlay is folded:
     - the card never takes the keyboard from the game;
-    - a click on the card does nothing. It does not reach the game;
-    - the user cannot move, unpin nor close the card. The user opens the overlay first.
+    - a click on the card goes through it and reaches the game;
+    - the user cannot move, unpin nor close the card. The user opens the overlay first. The card then receives the clicks again.
   - **Change of screen**: the game can go to another screen. The overlay goes there at its next opening ([EF-OVL-02](#ef-ovl-02)).
     - Every open card goes with it. Only pinned cards are still open at that moment.
     - A card keeps the same place on the new screen, even when the user has moved it. If it would leave this screen, it moves just enough to be whole inside.

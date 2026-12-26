@@ -407,6 +407,7 @@ The log of the overlay often gives the cause. It says nothing of a crash. The ap
 - The overlay sends a first request as soon as its hidden panel is created. The answer gives its [place](#place-on-the-top-edge) and its [shortcut](#keyboard-and-mouse). The overlay needs its place to show. A failure of this request does not count.
 - The next requests follow the rule of the table. A backend that is not ready yet has at least 15 s to answer.
 - A thread of its own sends the requests. The windows never wait for it.
+- The overlay sends one more request as soon as its page has saved the settings. This request does not replace the next one of the table. Its failure does not count.
 
 `--quit` keeps its rule. It targets the backend of a data folder, not the overlay.
 
@@ -470,6 +471,8 @@ The fake lets the front end of the overlay be written, tested and captured witho
 | `{"type":"moveCard","x":<integer>,"y":<integer>}` | move the card that sends it | card |
 | `{"type":"contentHeight","height":<integer>}` | the height of the content of the window | panel, card |
 | `{"type":"askShortcut"}` | which shortcut the overlay listens to. The process answers with [an order](../technical/architecture.md#order-of-the-shortcut) | panel |
+| `{"type":"askPanel"}` | whether the panel is open. The process answers with [an order](../technical/architecture.md#order-of-the-panel) | band, card |
+| `{"type":"settingsSaved"}` | the settings of the overlay have just been saved. The process reads them at once | panel |
 | `{"type":"quit"}` | stop the overlay | panel |
 
 The process knows which window sent a message. A page cannot act for another window. A message has no effect when its window may not send it.
@@ -479,8 +482,17 @@ While the overlay is folded, only these messages have an effect:
 - `toggle` opens the panel. A `toggle` can leave the page before a fold and reach the process after it. The panel then opens again.
 - `contentHeight` changes the height of the hidden panel. The panel stays hidden. This message also changes the height of a pinned card.
 - `closeCard` closes a pinned card. `unpinCard` closes it too: only a pinned card stays while the overlay is folded. The page sent these messages just before the fold.
-- `askShortcut` gets its answer. The panel stays hidden.
+- `askShortcut` and `askPanel` get their answer. The panel stays hidden.
+- `settingsSaved` makes the process read the settings. The panel stays hidden.
 - `quit` stops the overlay. The page can send it just before a fold. The process then reads it after the fold.
+
+**The orders.** The process runs a script in a page to tell it something. There are three orders:
+
+| Order | What the process says | Page that receives it |
+|---|---|---|
+| [`shortcut`](../technical/architecture.md#order-of-the-shortcut) | which shortcut works, and which one was refused | panel |
+| [`cardClosed`](../technical/architecture.md#order-of-a-closed-card) | which card has just closed. The row of this card is then no longer the chosen one | panel |
+| [`panel`](../technical/architecture.md#order-of-the-panel) | whether the panel is open. The arrow of the band points up or down. The buttons of a pinned card show or not | band, card |
 
 **The pin.** The page of a card learns from its address whether the card is pinned.
 
@@ -528,7 +540,7 @@ The first four windows exist. The goals and the alert are to build. One part of 
 | band | the folded overlay, on the top edge of the [screen of the game](#screen-of-the-overlay), at the [chosen place](#place-on-the-top-edge) | never | goes through it |
 | button of the band | nothing. The band draws the arrow under it | never | a click opens the panel, or folds it |
 | panel | search, views, settings | when the player opens it | normal |
-| card | the card of an item. Each card has its window | never by itself. See [The keyboard and the cards](#the-keyboard-and-the-cards) | normal while the panel is open. A pinned card receives nothing while the overlay is folded. Later, the mouse goes through it, according to a setting |
+| card | the card of an item. Each card has its window | never by itself. See [The keyboard and the cards](#the-keyboard-and-the-cards) | normal while the panel is open. It goes through a pinned card while the overlay is folded |
 | goals | the goals shown while playing | never | the mouse goes through it, according to a setting |
 | alert | a new find | never | undecided. The mockup has a close button on the alert. This button needs a window that receives the mouse |
 
@@ -629,7 +641,7 @@ The setting [`overlayPlace`](../technical/configuration.md#overlayplace) puts th
 - The place does not change the size of the windows.
 - On a narrower screen, the panel can move to leave room for the card. The table [On a small screen](#on-a-small-screen) gives each case.
 
-**The overlay follows the setting.** It reads the place in the answers that also give the [shortcut](#keyboard-and-mouse). A change therefore takes effect within about 5 s, without a restart.
+**The overlay follows the setting.** It reads the place in the answers that also give the [shortcut](#keyboard-and-mouse). A change made in the settings view takes effect at once, without a restart. A change of the file by another way takes effect within about 5 s.
 
 **Nothing shows before the first place.** The overlay would otherwise show at the centre, then jump to its place. The rule is the same for the three places.
 
@@ -721,6 +733,7 @@ flowchart TB
 | not in the taskbar | `with_skip_taskbar(true)` | the taskbar does not list the window |
 | never the keyboard | `with_focusable(false)` | style `WS_EX_NOACTIVATE`. It is not enough: see [The keyboard pitfall](#the-keyboard-pitfall) |
 | mouse going through the band | `set_ignore_cursor_events(true)` | styles `WS_EX_TRANSPARENT` and `WS_EX_LAYERED` |
+| mouse going through a pinned card, while the overlay is folded | none. `SetWindowLongPtrW` of Win32, in `win32` | the same two styles. The function of `tao` would then show the window again, in a way that activates it (read in its sources) |
 | place on the screen of the game | `with_position`, then `set_outer_position`, in physical pixels of the desktop | the window opens on this screen, then moves without being activated |
 | transparent window and page | `with_transparent(true)` on both | the background of the page is fully transparent |
 | moved by the player | `set_outer_position`, at each message `moveCard` | the window moves without being activated |
@@ -750,8 +763,8 @@ The background of a WebView2 page is opaque or fully transparent, with nothing b
 | opening refused by Windows | the panel is shown without the keyboard | the log records the refusal. The overlay simulates no key |
 | choosing a result | the arrows and Enter choose a result, and its card opens | the page of the panel |
 | folding | Escape, the shortcut, the arrow or a [return to the game](#automatic-folding). The cards that are not pinned close too | the panel is hidden. Windows gives the keyboard to another window. In the test, it was the game |
-| pinned card | it stays on the screen. While the overlay is folded, it receives neither the mouse nor the keyboard. The clicks on it do not reach the game | see [The keyboard and the cards](#the-keyboard-and-the-cards) |
-| goals, and later the pinned card | they stay on the screen, and the mouse goes through them | window that ignores the mouse |
+| pinned card | it stays on the screen. While the overlay is folded, it receives neither the mouse nor the keyboard. The clicks on it go to the game | see [The keyboard and the cards](#the-keyboard-and-the-cards) |
+| goals | they stay on the screen, and the mouse goes through them | window that ignores the mouse |
 | shortcut already taken by another program | the log records the refusal. The overlay keeps its former shortcut. If Windows has granted none since the start of the overlay, it goes on without a shortcut. The page can show the refusal | `register` of `global-hotkey` answers the error `AlreadyRegistered` |
 
 The panel opens on its last view. This view is the search or the settings.
@@ -759,7 +772,7 @@ The panel opens on its last view. This view is the search or the settings.
 **The shortcut follows the setting [`overlayShortcut`](../technical/configuration.md#overlayshortcut).** Its default is Ctrl + Space. Once Windows has granted the shortcut to the overlay, no other program receives it.
 
 1. The overlay reads the setting in the answers of `GET /api/settings`. It already sends this request to know [whether the backend answers](#when-the-overlay-runs).
-2. The overlay sends the first request at its start, then one about every 5 s. A change of the setting therefore takes effect within about 5 s.
+2. The overlay sends the first request at its start, then one about every 5 s. It sends one more as soon as the settings view has saved a change. This change therefore takes effect at once.
 3. The overlay takes the new shortcut first. It then gives the former one back.
 4. When Windows refuses the new shortcut, the overlay keeps the former one, if it has one. It tries again at each reading of the settings. While the same refusal goes on, the log records it once.
 5. The overlay tells the page which shortcut works and which one was refused. It does so each time one of the two changes. The page can also ask for them. The [order of the shortcut](../technical/architecture.md#order-of-the-shortcut) gives the exact form.
@@ -832,15 +845,17 @@ A pinned card stays above the game. It must never take the keyboard from the gam
 | the answer `MA_NOACTIVATE` to the message `WM_MOUSEACTIVATE` | always. A card is not shown if Windows refuses this measure | a click does not activate the window |
 | `with_focused(false)` on the page | always | the page does not take the keyboard at its creation |
 | `EnableWindow(false)` on the window that holds the page | while the overlay is folded | the page receives neither the mouse nor the keyboard |
+| the styles `WS_EX_TRANSPARENT` and `WS_EX_LAYERED` on the window | while the overlay is folded | the mouse goes through the card, to the game |
 
-- These measures are those of the band (see [The keyboard pitfall](#the-keyboard-pitfall)).
+- The band has the same measures, but its measures for the mouse never stop (see [The keyboard pitfall](#the-keyboard-pitfall)).
 - A card has no text field, because the field would receive no key.
+- Only pinned cards stay while the overlay is folded, and all of them let the mouse go through. A card cannot be pinned while the overlay is folded.
 - While the overlay is folded, a pinned card can therefore not be moved, unpinned nor closed. The player opens the overlay first. The page of the card then works again at once.
 - While the panel is open, a card can still get the foreground. This happens if its page takes it. The overlay then puts the panel in the foreground before it closes this card or hides the panel. Hiding the panel then gives the keyboard back to the game. Without this step, a pinned card would keep the keyboard.
 - When Windows refuses this step, the log records it.
 - A pinned card can close just after a fold. The overlay then leaves the hidden panel alone.
 
-A card of `d2r-overlay` was opened in the game, but nobody looked at the keyboard. Nobody has tried a pinned card of `d2r-overlay` in the game. Only the pinned card of the prototype was tried there.
+A card of `d2r-overlay` was opened in the game, but nobody looked at the keyboard. Nobody has tried a pinned card of `d2r-overlay` in the game. Only the pinned card of the prototype was tried there. Nobody has tried a click through a pinned card.
 
 ### Automatic folding
 
@@ -904,7 +919,7 @@ The game writes its saves only from time to time. The overlay shows the last sav
 | number of open cards | the key [`maxFloatingCards`](../technical/configuration.md#maxfloatingcards), shared with the application |
 | shortcut | the key [`overlayShortcut`](../technical/configuration.md#overlayshortcut) of `settings.json` |
 | place | the key [`overlayPlace`](../technical/configuration.md#overlayplace) of `settings.json` |
-| mouse going through, alert | new keys of `settings.json` |
+| alert | new keys of `settings.json` |
 | place of a moved card, pin of a card | the memory of the overlay, until the card closes |
 | recent searches | the local storage of the page |
 | goals | one file per game mode in the data folder, like the move buffer |
@@ -966,6 +981,7 @@ The rule of 100 % holds for everything that decides. Only the direct calls to th
 | loss of the backend, reading of the settings, limit of the cards (`backend.rs`) | a fake backend on a free port, which answers, answers too late or closes the connection |
 | orders of the icon (`channel.rs`, and `overlay_link.rs` of `d2r-server`) | real named pipes, named after a temporary folder |
 | start, stop and end of the overlay (`overlay_control.rs` and `game_follower.rs` of `d2r-server`) | the program is behind the trait `OverlayProgram`, with a fake written by hand. The real start is tried with programs of Windows. No test starts `d2r-overlay.exe` |
+| clicks through a pinned card (`overlay.rs`, `session.rs`, `win32.rs`) | the fake system gives the gestures. The styles are checked on a hidden window. No real click was tried |
 | real windows | one integration test, `native_windows.rs`, alone in its process |
 | automatic folding (`overlay.rs`, `session.rs`) | the fake system gives the time and the window in the foreground. No real click was tried |
 | window and screen of the game (`game_window.rs`) | fake windows and fake screens. The real questions to Windows are tested on the desktop, on a hidden window and on the process of the test. No real game nor second screen was tried |
@@ -1283,7 +1299,7 @@ The front end reads the commands. Each command works once the view or the functi
 
 | State | Exists | Missing |
 |---|---|---|
-| `pinned` | the item card, its window and the button that pins it. The window of a pinned card stays when the overlay is folded | the mouse going through it |
+| `pinned` | the item card, its window and the button that pins it. The window of a pinned card stays when the overlay is folded. The mouse then goes through it | nothing |
 | `hud` | nothing | the window of the goals, and the goals themselves |
 | `toast` | each scan records the new finds ([`EF-COL-03`](../functional/functional-specification.md#ef-col-03)) and marks them as new ([`EF-COL-04`](../functional/functional-specification.md#ef-col-04)) | the window, and showing each find once |
 
@@ -1364,7 +1380,7 @@ The work is cut into eight waves. Each wave is one Backlog task. The task holds 
 | TASK-182 | wave 4, store: free room, buffer, favourites, spare copies | TASK-181 |
 | TASK-183 | wave 5, craft: runes, runewords, cube | TASK-180 |
 | TASK-184 | wave 6, follow: character, breakpoints, collection, goals, session | TASK-183, TASK-178 |
-| TASK-185 | wave 7, while fighting: the mouse going through a pinned card, goals on screen, alert | TASK-184 |
+| TASK-185 | wave 7, while fighting: goals on screen, alert | TASK-184 |
 | TASK-186 | wave 8, finish: several screens, measurements, user guide, release | TASK-182, TASK-185 |
 
 ```mermaid
@@ -1389,7 +1405,7 @@ flowchart LR
 | folding | by Escape, the shortcut or the arrow. Also by itself, towards any other application | by itself towards the game only |
 | shortcut | Ctrl + Space, fixed | choice of the shortcut |
 | search | quick filters All, Unique, Set, Runeword, Magic and rare, Bases. Choice of a result with the keyboard | recent searches, list of the commands. Four commands work: `/fold`, `/backup`, `/scan` and `/settings` |
-| card | one at a time, with its copies and their owners. It opens and closes | moving, pinning, several cards. Buttons "Put in the buffer" and "Favourite" |
+| card | one at a time, with its copies and their owners. It opens and closes | moving, pinning, several cards. The mouse goes through a pinned card while the overlay is folded. Buttons "Put in the buffer" and "Favourite" |
 | freshness | time of the last reading, content read again when it changes | |
 | menu of the icon | start, stop, settings | |
 | start | with the game, according to a setting | |
@@ -1439,7 +1455,7 @@ Each point is asked at the start of its wave. The proposal is the starting point
 | Risk | Level | Answer |
 |---|---|---|
 | the keyboard does not go back to the game | low when the panel has it: it goes back in the test. The band no longer takes it in the test | to try again in game with the real windows |
-| a window of the overlay takes the keyboard without being asked | low for the band: its cause is known and corrected. Medium for the cards, above all the pinned ones. A card opens in the game, but nobody looked at the keyboard | a card is not focusable and refuses the activation by a click. A pinned card is frozen while the overlay is folded. Tests check these three measures. The keyboard is still to check in game |
+| a window of the overlay takes the keyboard without being asked | low for the band: its cause is known and corrected. Medium for the cards, above all the pinned ones. A card opens in the game, but nobody looked at the keyboard | a card is not focusable and refuses the activation by a click. A pinned card is frozen while the overlay is folded, and the mouse goes through it. Tests check these measures. The keyboard is still to check in game |
 | the game receives an Alt key when the panel opens | none: the overlay does not call the function of `tao` that sends it | a test reads the sources of the overlay |
 | Windows refuses the foreground to the panel, and the keys stay in the game | low: never observed after a gesture of the player | the panel is shown without the keyboard, and the log records the refusal |
 | the full-screen mode of the game hides the overlay | low: the three display modes work on one machine | try again after an update of the game or of WebView2 |
