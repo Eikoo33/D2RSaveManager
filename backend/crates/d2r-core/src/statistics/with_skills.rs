@@ -516,6 +516,7 @@ mod tests {
     #[test]
     fn increased_stamina_raises_the_stamina_of_the_reference_barbarian() {
         let picsou = reference(include_bytes!("../../../../testdata/saves/Picsou.d2s"));
+        assert_eq!(picsou.max_stamina, 468 * FIXED_POINT);
         let stamina = |weapon_set| {
             let stamina = with_skills(&picsou, weapon_set).and_then(|values| values.stamina);
             stamina.as_ref().map(shown)

@@ -3599,12 +3599,17 @@ A capture of the Advanced Stats screen of Ilda, with weapon set I, shows "Regene
 
 - 75 is 45 + 30. 30 is what Warmth gives at level 1. Ilda has 1 point in Warmth, and her items add 9 levels.
 - The same screen shows the three masteries at their full level, with the items. The level 6 of the three passive skills of Picsou also counts in full. He has 1 point in each of them.
-- No column of `skills.txt` explains the difference. Warmth has the same formula, `ln12`, and the same `passive` as the masteries.
+- Warmth and the three masteries have the same `passive`, the same formula `ln12` and no `passiveitype`.
+- `skills.txt` has other differences. None is known to change the level that counts:
+  - `InTown` is 1 for Warmth. Of the other passive skills, only Pierce has it. The column seems to say that the skill works in town;
+  - `reqlevel`, the required level, is 1 for Warmth and 30 for the masteries;
+  - `attackrank` is 0 for Warmth and 3 or 5 for the masteries. It is 0 too for the passive skills of Picsou, which count in full.
 
 | Reading | What would show it |
 |---|---|
 | the levels from the items do not count for Warmth | a Sorceress with several points in Warmth: the line follows her points |
 | Warmth always counts as level 1 | the same Sorceress: the line stays at 30 % above her items |
+| the line depends on the place of the character (`InTown`) | the line of Ilda in town, then outside |
 | the game did not update the state of Warmth when the items raised its level | Ilda puts her items on again, or leaves the game and comes back: the line changes |
 
 #### Lines of the detail with the skills
