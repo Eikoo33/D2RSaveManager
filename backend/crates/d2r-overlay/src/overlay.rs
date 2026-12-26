@@ -101,9 +101,9 @@ pub enum Command {
 /// Where the overlay is.
 #[derive(Clone, Copy, Debug)]
 enum State {
-    /// The band only.
+    /// The band, with the pinned cards.
     Folded,
-    /// The panel is shown, with or without a card.
+    /// The panel is shown, with or without cards.
     Open,
     /// The windows are being closed: no event changes anything any more.
     Stopped,
