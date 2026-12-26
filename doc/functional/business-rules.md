@@ -1087,8 +1087,9 @@ Where the code is, and the API code of each refusal: [Implementation of the busi
 |---|---|
 | the settings | the move buffers: they only hold references to items of the saves |
 | the collection, the dated collection and the trophies of each game mode | the versions of characters and of collections set aside |
-| the favourite lists of each game mode | the logs |
+| the favourite lists of each game mode | the log of the application |
 | the history of the scans and the history of the backups | the lock of the running instance, the fingerprints of the git servers, the temporary files of the writes, the files of older versions |
+| the log of the overlay, its older files included | the files of the browser engine of the overlay |
 
 - Each file is exported as it is on the disk, only when it exists.
 - The export writes nothing, in the data folder nor in the saves.
@@ -1117,8 +1118,8 @@ The import reads a zip made by the export. It runs in two steps:
 |---|---|
 | the size | the zip holds more than 10,000 files, or more than 256 MiB once its files are inflated |
 | the manifest | it is missing, not the first file of the zip, not the manifest of an export, or of another version than 1 |
-| the paths | a file is not one of those an export holds (the settings, a collection, a dated collection, the trophies of a mode, a favourite list, a history), or is twice in the zip |
-| each file | its reader of the application refuses it: a file that is not valid JSON, a missing field, a newer version of its format |
+| the paths | a file is not one of those an export holds (the settings, a collection, a dated collection, the trophies of a mode, a favourite list, a history, a log of the overlay), or is twice in the zip |
+| each file, except the logs of the overlay | its reader of the application refuses it: a file that is not valid JSON, a missing field, a newer version of its format |
 
 - The size is checked twice: first what the files declare, then what they really inflate to while they are read. A declared size may lie.
 - A folder, an absolute path, `..` or `\` is never one of the files an export holds.
@@ -1127,6 +1128,7 @@ The import reads a zip made by the export. It runs in two steps:
 **What the import writes:**
 
 - each file of the zip replaces the file at the same path, as it is in the zip;
+- the logs of the overlay are not written: they are in the zip to be read by a person, and this computer keeps its own;
 - the files replaced are not copied first;
 - the files of the data folder that the zip does not hold are kept. Only one file can be deleted: the dated collection in progress, when a trophy of the zip already won it (below);
 - the settings of the zip are taken as a whole, with one exception: the folder of the saves configured at the start of the application (command line or environment variable). When there is one, the configured folder stays;
@@ -1162,7 +1164,7 @@ flowchart TD
     Manifest -- no --> Refused[refused: not an export, nothing written]
     Manifest -- yes --> Paths{each path a file of an export, once?}
     Paths -- no --> Refused
-    Paths -- yes --> Read{each file read by its reader?}
+    Paths -- yes --> Read{each file, except the logs of the overlay,<br/>read by its reader?}
     Read -- no --> Unreadable[refused: the file cannot be read, nothing written]
     Read -- yes --> Inspect[inspection: what would be replaced]
     Inspect --> Confirm{confirmed by the user?}
@@ -1171,7 +1173,7 @@ flowchart TD
     Busy -- yes --> BusyRefused[refused, naming what runs, nothing written]
     Busy -- no --> Dated{another dated collection in progress<br/>and no choice?}
     Dated -- yes --> DatedRefused[refused: the user must choose, nothing written]
-    Dated -- no --> Write[each file written in the order of the zip]
+    Dated -- no --> Write[each file, except the logs of the overlay,<br/>written in the order of the zip]
     Write -- a file cannot be written --> Stopped[stopped: the files written before it named]
     Write -- all written --> Reload[settings, histories and collections read again]
     Stopped --> Reload

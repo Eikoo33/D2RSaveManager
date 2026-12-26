@@ -673,7 +673,7 @@ LogEntry        { time, level, category, message, details }
 | `Settings` | [`overlayShortcut`](configuration.md#overlayshortcut) | the shortcut that opens and folds the overlay. Its text follows a [fixed form](configuration.md#shortcut-of-the-overlay), such as `Ctrl+Alt+F5`. `Ctrl+Space` by default |
 | `Settings` | [`logLevel`](configuration.md#loglevel) | the lowest level written to the logs: `error`, `warn`, `info` (default) or `debug` |
 | `RecentLogs` | `entries` | the last events of the logs, from the oldest to the newest |
-| `RecentLogs` | `categories` | every category the application writes, sorted |
+| `RecentLogs` | `categories` | every category of the logs, sorted. The list is the same for the logs of the application and for those of the overlay |
 | `LogEntry` | `time` | the local date and time as written in the log (`2026-12-18 13:20:56.508`). A text, not a date of the API |
 | `LogEntry` | `level` | `ERROR`, `WARN`, `INFO` or `DEBUG` |
 | `LogEntry` | `category` | the part of the application that wrote the line (`scan`, `git`, `move`…, see [configuration.md](configuration.md#categories)) |

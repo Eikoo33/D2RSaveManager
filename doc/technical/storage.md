@@ -596,12 +596,15 @@ Deleting a list deletes its file. The items stay in their saves.
 - beyond `d2r.log.max-size-mb` (10 MiB by default), the file becomes `d2r-save-manager.1.log`, and the older ones shift up;
 - `d2r.log.max-files` rolled files are kept (`.1.log` to `.5.log` by default).
 
-The overlay is another process. It writes `logs/d2r-overlay.log` with the same rules. Each process renames its file when it is full. So two processes never write in the same file.
+The overlay is another process. It writes `logs/d2r-overlay.log` with the same rules, except the level: it always writes from `info`. Each process renames its file when it is full. So two processes never write in the same file.
+
+The application also reads the files of the overlay, without a lock. The overlay can write or rename them during the read.
 
 | Crate | Module | What it does |
 |---|---|---|
 | `d2r-app` | `logs::log_line` | the format of a line, written and read back by the same module, and the table of the categories |
-| `d2r-app` | `logs::recent_logs` | the last events of the logs, filtered by level and category |
+| `d2r-app` | `logs` | the folder of the logs, the name of the files of the overlay (`OVERLAY_LOG`), the name of a rolled file (`log_file_name`) |
+| `d2r-app` | `logs::recent_logs` | the last events of the logs of the application or of the overlay, filtered by level and category |
 | `d2r-infra` | `rolling_file` | the log file rolled by size |
 | `d2r-infra` | `log_folder` | reads the lines of the current file, then of the rolled ones |
 | `d2r-server` | `logging` | sets up the logs: console and file, level, masking of the folder of the user |
@@ -631,16 +634,19 @@ The data of the data folder can be exported as a zip ([`EF-DON-01`](../functiona
 | `favourites/<mode>/<list name>.json` | each favourite list of each game mode: the `.json` files of the folder of the mode, extension regardless of case |
 | `history/scans.json` | the history of the scans |
 | `history/backups.json` | the history of the backups |
+| `logs/d2r-overlay.log` | the log of the overlay |
+| `logs/d2r-overlay.<number>.log` | each rolled file of that log, from `.1.log` up to the first missing number |
 
 - Each file is in the zip at its path of the data folder, with its bytes as they are on the disk, and only when it exists.
 - The entries are deflated.
 - The stores write each file to a temporary file, then rename it. So a file read by the export is always whole.
+- The overlay can write its log during the export. The zip then holds the log as it was when it was read.
 
 **What is left out:**
 
 - the move buffers (`move-buffer-<mode>.json`);
 - the versions set aside by a restore (`set-aside/`);
-- the logs (`logs/`), the files of WebView2 (`webview2/`), the two locks (`d2r-save-manager.lock` and `d2r-overlay.lock`) and `known_hosts`;
+- the logs of the application (`logs/d2r-save-manager.log` and its rolled files), the files of WebView2 (`webview2/`), the two locks (`d2r-save-manager.lock` and `d2r-overlay.lock`) and `known_hosts`;
 - the temporary files of the writes (`.tmp`, `.renamed`), the lists of an older version left at the root of `favourites/` or in `favourites/warlock-hardcore/`, and any other file.
 
 **The manifest**, `manifest.json`, a compact JSON object:
@@ -675,6 +681,8 @@ The parsers check each file as follows:
 - the collections, the dated collections, the trophies, the favourite lists and the histories are read with their `version` 1 and their fields;
 - a newer version is refused.
 
+The logs of the overlay are not read. The import only checks their path.
+
 **What the import writes:**
 
 | The zip holds | The data folder |
@@ -682,6 +690,7 @@ The parsers check each file as follows:
 | a file | the file at the same path is replaced by the bytes of the zip, as they are |
 | the trophies of a mode | the trophies of the zip are added to those of the mode (below) |
 | the dated collection of a mode | written as it is, only when it is put back (below) |
+| a log of the overlay | nothing is written: the log of this computer is kept |
 | no file at a path | the file at that path, if any, is kept |
 
 - A zip without a dated collection keeps the dated collection of the mode, unless a trophy of the zip has its start date.

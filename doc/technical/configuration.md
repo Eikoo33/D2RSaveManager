@@ -267,7 +267,7 @@ The logs are written:
 - to the console of `d2r-server.exe`, and to the console of `d2r-save-manager.exe` only when its output is redirected;
 - to `logs/d2r-save-manager.log` in the data folder: a single file for the whole application.
 
-The overlay is another process. It writes its own file, `logs/d2r-overlay.log`, beside the first one. The format, the size and the number of files kept are the same. The overlay always writes from the level `info`. The setting [`logLevel`](#loglevel) has no effect on it. The Log tab of the application does not show this file.
+The overlay is another process. It writes its own file, `logs/d2r-overlay.log`, beside the first one. The format, the size and the number of files kept are the same. The overlay always writes from the level `info`. The setting [`logLevel`](#loglevel) has no effect on it. The application can read this file ([Reading the logs](#reading-the-logs)).
 
 The messages are short English sentences.
 
@@ -440,11 +440,11 @@ The setting [`logLevel`](#loglevel) gives the lowest level written. It is applie
 | A rune not found yet that a scan takes as made in the Horadric Cube from the runes just below, so does not record ([`EF-COL-09`](../functional/functional-specification.md#ef-col-09)) | `INFO` | `Collection of <mode>: <rune> (<code>) taken as made in the Horadric Cube, not recorded` (category `collection`), the rune by its English name, as `Gul Rune (r25)` |
 | A Chronicle that cannot be read after a scan | `DEBUG` | `The Chronicle of <stash> cannot be read, the scan records the items alone: <error>` (category `collection`) |
 | The novelties of a collection cleared once seen ([`EF-COL-04`](../functional/functional-specification.md#ef-col-04)) | `DEBUG` | `Collection of <mode>: <n> novelties seen` (category `collection`) |
-| An export of the data ([`EF-DON-01`](../functional/functional-specification.md#ef-don-01)) | `INFO` | `Data exported: <n> files, <n> bytes` (category `data`): the files of the data folder in the zip, the manifest not counted, and the size of the zip |
+| An export of the data ([`EF-DON-01`](../functional/functional-specification.md#ef-don-01)) | `INFO` | `Data exported: <n> files, <n> bytes` (category `data`): the files of the data folder in the zip, the logs of the overlay included and the manifest not counted, and the size of the zip |
 | A history of the scans or of the backups that cannot be read, at start-up or after an import of the data: it starts empty | `WARN` | `The history of the <scans or backups> cannot be read, it starts empty: <reason>` (category `history`) |
 | A history of the scans or of the backups that cannot be written: the record stays in memory | `WARN` | `Cannot write the history of the <scans or backups>: <reason>` (category `history`) |
 | An export of the data that fails on a file or a folder of the data folder that cannot be read | `ERROR` | `The data cannot be exported: <path>: <reason>` (category `data`), `<path>` in the data folder (`history/scans.json`); the route that answers the refusal (500 [`DATA_EXPORT_FAILED`](api.md#data-export-failed)) logs nothing more |
-| An import of the data inspected ([`EF-DON-02`](../functional/functional-specification.md#ef-don-02)) | `INFO` | `Data import inspected: <n> files, exported by version <version>` (category `data`), the manifest not counted |
+| An import of the data inspected ([`EF-DON-02`](../functional/functional-specification.md#ef-don-02)) | `INFO` | `Data import inspected: <n> files, exported by version <version>` (category `data`), the manifest and the logs of the overlay not counted |
 | An import of the data refused by a rule | `INFO` | `The data import is refused: <reason>` (category `data`): `not an export of the data: <reason>`, `the file <path> cannot be read: <reason>`, `another import of the data is running`, `a backup is running`, `a backup deletion is running`, `a restore of the collection is running` or `the zip holds another dated collection than the one in progress for <modes, separated by semicolons>: a choice is required` |
 | A collection replaced by an import | `INFO` | `Collection of <mode> replaced by the import: <before> before, <n> finds after` (category `data`), `<before>` being `<n> finds`, `not started` or `unreadable` |
 | The trophies of a mode merged by an import | `INFO` | `Trophies of <mode> merged by the import: <n> before, <n> after, <n> added` (category `data`) |
@@ -490,7 +490,9 @@ What becomes of a dated collection brought back by a restore or an import: one l
 
 ### Reading the logs
 
-- The **Log** tab of the Settings window shows the last events (see [frontend.md](frontend.md)). It shows 200 at first and 1000 at most. It reads them with `GET /api/logs` (see [api.md](api.md)).
+- The **Log** tab of the Settings window shows the last events (see [frontend.md](frontend.md)). It shows 200 at first and 1000 at most. It reads them with `GET /api/logs` (see [api.md](api.md#logs)).
+- The same route reads the log of the overlay, with the parameter `source=overlay`.
+- The [export of the data](storage.md#export-of-the-data) holds the log of the overlay. It does not hold the log of the application.
 - Two commands open the folder `logs` in the Explorer:
   - the button "Open the logs folder" of that tab;
   - the entry of the same name in the menu of the notification-area icon.
