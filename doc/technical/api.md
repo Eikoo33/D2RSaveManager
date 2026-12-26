@@ -699,7 +699,7 @@ Refusals:
 
 In the example of `category`, `helm` stands for the helms and `tors` for the body armours. In the example of `code`, `cm3` is the Grand Charm and `cs2` the Crafted Sunder Charm (column `code` of `misc.txt`).
 
-**Syntax of `q`.** The text is normalised without accents or capitals. The ligatures `œ` and `æ` are read as `oe` and `ae`. Any Unicode whitespace separates the terms, no-break spaces included. The terms are trimmed of it.
+**Syntax of `q`.** The search ignores accents and capitals. It reads the ligatures `œ` and `æ` as `oe` and `ae`. Any Unicode whitespace separates the terms, no-break spaces included. The terms are trimmed of it.
 
 The search looks into these texts:
 
@@ -708,7 +708,7 @@ The search looks into these texts:
 | the item | the name, the base, the code of the base, the category, the quality |
 | its lines | the properties, the set bonuses |
 | an ethereal item | the words "ethereal" and "éthéré", whatever the item language |
-| an item with sockets | the words of the sockets, whatever the item language. Each word follows the number of sockets. The words are in [Sockets in the searched text](../functional/business-rules.md#sockets-in-the-searched-text) |
+| an item with sockets | the number of sockets before each [word of the sockets](../functional/business-rules.md#sockets-in-the-searched-text), whatever the item language |
 | each socketed item | the same texts as in the rows above |
 | the owner | its name, the location of the item, the class of the character |
 | an archived owner | its archive folder |

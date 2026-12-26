@@ -1116,7 +1116,7 @@ The interface is a web application, served on the user's machine by the backend,
     - the owner, its location, its class and its archive folder.
   - **Matching**: accents and capitals are ignored, and a word finds the words that start with it.
   - **Ligatures and apostrophes**: "œ" and "oe" are the same text, and so are "æ" and "ae". The apostrophes `’` and `'` are the same too. The rule is in [business-rules.md](business-rules.md#ligatures-in-the-searched-text).
-  - **Sockets**: one word finds every item with sockets. The words are "socket", "sockets", "socketed", "serti", "châsse", "châsses", "emplacement" and "emplacements". They work in both item languages. A number just before the word finds the items with exactly that number of sockets, filled or empty. The rule is in [business-rules.md](business-rules.md#sockets-in-the-searched-text).
+  - **Sockets**: one word finds every item with sockets. The words are "socket", "sockets", "socketed", "serti", "châsse", "châsses", "emplacement" and "emplacements". They work in both item languages. A number just before the word finds the items with exactly that number of sockets. Filled and empty sockets both count. The rule is in [business-rules.md](business-rules.md#sockets-in-the-searched-text).
   - **Field**: a ✕, "Clear the search" / "Vider la recherche", empties it. The cursor then goes back to the field. The ✕ shows only while the field holds text.
   - **Help**: the syntax is written under the field.
   - **Examples**: buttons under the help. A click on an example replaces the text of the field.
@@ -1891,7 +1891,7 @@ Moving items between saves, and inside one save.
     - **Band**: it gives the owner of the item, its place and its size in the inventory ("Inventory size: 2 × 3 cells" / "Taille dans l'inventaire : 2 × 3 cases"). For an archived owner, it also gives the archive folder. The name of the owner is a link.
     - **Place at the opening**: the card opens beside the grid or the doll of the item. For an item of the buffer or of the Favourites panel, it opens beside its tile.
     - **Grid that moves**: the grid or the tile moves when the window changes its size, when a message comes above the grids, or when the buffer changes. The card stays beside it, inside the window. A card moved by the user keeps its place. A scroll does not move the cards.
-    - **Tab of a shared stash**: when the tab of the item closes, its card stays where it is. The card goes up only when the window becomes too low for it. It closes by itself like any other card. When the tab opens again before that, the card is beside its grid.
+    - **Tab of a shared stash**: when the tab of the item closes, its card stays where it is. The card goes up only when the window becomes too low for it. The card still closes by itself, like any other card. If the tab opens again before the card closes, the card is beside its grid.
     - **Highlight**: the item of one card is marked in gold, wherever the sub-tab draws it. This card is the one focused or opened last. When a card closes, the mark depends on the case:
 
       | Case | Mark |

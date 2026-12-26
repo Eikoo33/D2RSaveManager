@@ -752,7 +752,7 @@ Three computations read this list:
 
 Both sides of the search go through `word_list`:
 
-- `words` calls it for the searched text of an item, and for the name of an entry of the catalogue (`search_names` of `d2r-core` `collection_catalogue/search.rs`);
+- `words` calls it for the searched text of an item. It also calls it for the name of an entry of the catalogue. `search_names` of `d2r-core` `collection_catalogue/search.rs` searches these names.
 - `parse_query` calls it for each part of the query, through `alternative`.
 
 `normalize` itself keeps the ligatures, because it also gives the keys of the runewords. The search must not change them:

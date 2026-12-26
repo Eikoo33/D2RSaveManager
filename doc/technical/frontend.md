@@ -349,7 +349,7 @@ The "Free space" list (`SizeSelect`, value `spaceSize`) keeps only the mules tha
 
 - A window that holds the list is not above it. Escape closes the list first.
 - A toast does not listen to Escape. With the focus in a toast, Escape closes the list.
-- The card of the overlay has such a list, the menu of the favourite lists (`OverlayCardActions`). Escape closes the menu. The key does not reach `OverlayApp`, so the overlay does not fold.
+- `OverlayCardActions` uses `useDropdown` for the menu of the favourite lists, in the card of the overlay. Escape closes this menu. The key does not reach `OverlayApp`. So the overlay does not fold.
 - When the list has the focus, `SizeSelect` closes it on Escape and prevents the default action of the key. The character sheet stays open, whether `SizeSelect` or `useDropdown` closes the list ([Escape and the character sheet](#escape-and-the-character-sheet)).
 - For each mule of the current folder, `CharactersView` reads its sheet (`api.character`) and computes `freeSpace()` (`freeSpace.ts`: the free spots of the grids, for the sizes of `ITEM_SIZES`).
 - The counts are kept per character (`spaceCounts`). When `store.revision` changes, the sheets are read again. The former counts stay shown until the answer.
@@ -5469,5 +5469,5 @@ Both builds put the style sheets in the same two groups, `component-styles` then
 
 A single build of the two pages would keep this order. But it would have two drawbacks:
 
-- each page would load the styles of the components of both;
-- the code that both pages use would be cut into more files. The application would load one more file at its start.
+- each page would load the styles of the components of both pages;
+- the build would cut the code that both pages use into more files. The application would load one more file at its start.
