@@ -246,8 +246,8 @@ frontend/src/
                     overlayShell.ts, overlayFakeShell.ts, OverlayBand, OverlayCard and OverlayCardActions
   overlayFakeShell.ts  stand-in for the windows of the overlay in an ordinary browser. It holds what is open and does
                     what each message asks. Used by overlayShell.ts and OverlayStage
-  overlaySearch.ts  search of the overlay: text, filter, chosen row, results, entries of the catalogue, reasons of the
-                    failures. The page keeps them until it closes. searchOverlay() searches. QUICK_FILTERS: what each
+  overlaySearch.ts  search of the overlay: text, filter, chosen row, results, entries of the catalogue, why a search
+                    failed. The page keeps them until it closes. searchOverlay() searches. QUICK_FILTERS: what each
                     filter asks
   overlayRecent.ts  recent searches of the overlay, kept in localStorage. rememberSearch() adds one
   overlayCommands.ts  commands of the overlay typed after "/": their list, and what /backup and /scan asked
@@ -317,8 +317,8 @@ frontend/src/
                     revision. It drops the answer of a request that a newer one or a new revision replaced. It
                     gives a failure to the caller. ownedPieces() counts the pieces owned. Shared by SetPanel,
                     OverlayCard and OverlayCardSet
-  cardTabs.ts       useCardTabs(): open tab of the card of an item. CardTab: its copies, its rolls or its set. Used by
-                    ItemCardColumn and OverlayCard
+  cardTabs.ts       useCardTabs(): open tab of the card of an item. CardTab: what a tab shows, the copies, the rolls
+                    or the set. Used by ItemCardColumn and OverlayCard
   rolls.ts          rollLines(): the rolls of an item, the values that the game picked in a range. For
                     each one: its text, its value, its range and its place in this range. Used by RollsList
   dropdown.ts       home-made drop-down (useDropdown): open state, closed by a click outside its root element or by Escape. It leaves Escape alone when a window above the list is open, or when the focus is in the list itself or in another floating element. A toast does not count. The component of the list closes the list that has the focus. Shared by SizeSelect, ExportMenu, FavouriteButtons, MoveSelectionBar, OverlayCardActions and CollectionProgressChart
@@ -2685,7 +2685,7 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Items | `ItemFilters` | "Search" window of the Items tab: text, help, examples, filters, export. It keeps no value and emits each change |
 | Items | `ItemResultRow` | a result of the Items tab: its row, then the column of its buttons |
 | Items | `ExportMenu` | button and menu of the inventory export, at the bottom of the "Search" window |
-| Items | `ItemCardColumn` | card of an item, wherever one is shown. It is a column of blocks: description, favourite lists, then its copies, its rolls or its set, one tab at a time. A band above the description gives the owner, the place and the size. The card is docked in its page, or it floats and its band moves it. The band can hold a fold button, a pin and a ✕. A folded card keeps its band and its buttons. Under them, it shows only the picture, the name, the runes of a runeword, the base name when it differs from the name, and the meta line (quality, type, tier, item level) |
+| Items | `ItemCardColumn` | card of an item, wherever one is shown. It is a column of blocks: description, favourite lists, then the open tab. The tabs are its copies, its rolls and its set. A band above the description gives the owner, the place and the size. The card is docked in its page, or it floats and its band moves it. The band can hold a fold button, a pin and a ✕. A folded card keeps its band and its buttons. Under them, it shows only the picture, the name, the runes of a runeword, the base name when it differs from the name, and the meta line (quality, type, tier, item level) |
 | Items | `CardTabs` | the tab bar of the card: Copies, Rolls, Set. A single tab has no bar. Shared by ItemCardColumn and OverlayCard |
 | Items | `CardTools` | the buttons in the corner of a card: the fold button, the pin and the ✕. Shared by ItemCardColumn, CollectionEntryDetail and OverlayCard. Only ItemCardColumn has the fold button |
 | Items | `ItemTooltip` | description of an item, first block of its card |
@@ -2780,8 +2780,8 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Overlay | `OverlayBand` | the band: the dot of the game, the arrow that opens or folds, the place of a count |
 | Overlay | `OverlayPanel` | the search of the overlay: field, quick filters, lines "do I own it?", rows, recent searches, commands, messages, time of the data |
 | Overlay | `OverlayResult` | row of a result of the overlay |
-| Overlay | `OverlayAnswer` | line "do I own it?" of an entry of the catalogue: its copies and the state of the Collection |
-| Overlay | `OverlayEntry` | picture, name and base of an entry of the catalogue. Used by OverlayAnswer, and by OverlayPanel for the dimmed row of an entry never found |
+| Overlay | `OverlayAnswer` | line "do I own it?" of an entry of the catalogue: the number of its copies and its state in the Collection |
+| Overlay | `OverlayEntry` | picture, name and base of an entry of the catalogue. OverlayAnswer uses it. OverlayPanel uses it for the dimmed row of an entry never found |
 | Overlay | `OverlaySettings` | the settings of the overlay: its opacity, its place, its shortcut, its start with the game |
 | Overlay | `OverlayShortcut` | the shortcut in the settings of the overlay, captured from the keys pressed |
 | Overlay | `OverlayCard` | the card of an item in the overlay: its description (`ItemTooltip`), its buttons, its tabs, then its copies, its rolls or the pieces of its set. `CardTools` draws its pin and its ✕ |

@@ -874,7 +874,7 @@ The card has up to five parts, from top to bottom:
      - When the pieces cannot be read again, the reason is a red line above the pieces already there.
      - The name of the set is in the green of the sets, in the display font. The number of pieces owned follows it, in `--muted`.
      - The name of a piece is in bold. A hairline separates two pieces.
-     - The name of a piece owned is in the green of the sets. Its owners are under it, one line per copy, behind a `--gold-deep` vertical line. A mule has the badge "Mule". They have no underline, because a click on them does nothing.
+     - The name of a piece owned is in the green of the sets. Its owners are under it, one line per copy, behind a `--gold-deep` vertical line. The owners have no underline, because a click on them does nothing. A mule has the badge "Mule".
      - The name of a piece not owned is in `--muted`, like a missing entry on the collection wall. "Not owned" / "Non possédé" is under it, in `--muted` too.
      - The mockup shows a piece not owned in red. The application keeps this red for the errors.
 
@@ -935,10 +935,10 @@ The message is centred, and the card shrinks to it. The head then shows the titl
 
 **"Do I own it?"** The entries of the Collection that the text names are above the results, one line each. They scroll with the results.
 
-- A line is 41 px high, a little less than a result. It has the picture, 26 px high without a frame, then the name in the colour of its quality, and the base in `--muted`.
+- A line is 41 px high, a little less than a result. The picture comes first. It is 26 px high and has no frame. The name follows, in the colour of its quality. The base is in `--muted`.
 - A runeword shows its runes, 24 px each, in place of a picture. It has no base.
-- The answer is on the right, on two lines of 13 px. The number of copies is first, bold and `--gold-pale`. Zero copies are in `--muted`. The state of the Collection is under it, in `--muted`.
-- "and 7 more" / "et 7 autres" ends the list when there are more than 5 entries. It is on the right, in `--muted`.
+- The answer is on the right, on two lines of 13 px. The first line gives the number of copies, bold and `--gold-pale`. Zero copies are in `--muted`. The second line gives the state of the Collection, in `--muted`.
+- When there are more than 5 entries, "and 7 more" / "et 7 autres" ends the list. It is on the right, in `--muted`.
 - The lines have the veil of the fields behind them. A `--gold-deep` line separates them from the results.
 - A line that opens a card has the light gold veil under the pointer. The other lines have the default cursor.
 - An entry never found has a row after the results. Its picture is grey and faded, like a missing entry on the collection wall. Its texts are in `--muted`. "Not owned" / "Non possédé" is on the right.
@@ -969,7 +969,7 @@ The head, the filters and the foot never scroll. The whole panel fits in its win
 
 **Scroll bars.** No surface of the overlay has a scroll bar around it. Five parts scroll with a bar:
 
-- the list of the panel, with the lines "do I own it?" above it;
+- the list of the panel, with the lines "Do I own it?" above it;
 - a long result of a command;
 - the open tab of a card: the copies, the rolls, or the pieces of a set;
 - the description of a card, when the window is too low;
@@ -2941,8 +2941,10 @@ The card of an item, wherever the application shows one. It is a column of block
 
 <a id="tabs-of-the-item-card"></a>**Tabs of the item card.** They are the tabs of the card of the overlay, with the same names and the same order.
 
-- The bar is a [sub-tab bar](#tabs-and-sub-tabs), with its gold strip and its gem. Its tabs are 36 px high and share the width of the card.
-- The bar has the frame and the background of a block. It is joined to the content of the open tab: no gap and no line between them. On a floating card, only the outer corners of the two are round.
+- The bar is a [sub-tab bar](#tabs-and-sub-tabs), with its gold strip and its gem.
+- Its tabs are 36 px high. They share the width of the card.
+- The bar has the frame and the background of a block. It touches the content of the open tab. There is no gap and no line between them.
+- On a floating card, the bar and the content have round corners on the outside only.
 - A single tab has no bar. Its block then stands alone, 8 px under the one before.
 - The content keeps its title band under the tabs. The band gives the name and the count.
 
@@ -3025,7 +3027,7 @@ The name of a list is a link (`button.link`): a click opens the Favourites sub-t
 
 #### `RollsList`
 
-The rolls of a unique, of a set item or of a runeword: the values that the game picked in a range. They are in the tab "Rolls" of the card. On the card of the application, a title band is above them: "Rolls" / "Tirages" on the left, their number on the right.
+The rolls of a unique, of a set item or of a runeword: the values that the game picked in a range. They are in the tab "Rolls" of the card. On the card of the application, a title band is above them. It has "Rolls" / "Tirages" on the left and their number on the right.
 
 Each roll has two lines. A `--border` hairline separates two rolls.
 

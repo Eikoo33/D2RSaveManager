@@ -777,7 +777,7 @@ A refusal has the text `itemMove.refused`, which names the item. `showUndoRefusa
 
 Hovering an item opens its card over the windows. No column is kept for the cards.
 
-Each card is an `ItemCardColumn` with `floating` and without the tabs "Copies" and "Set" (`copies` false). See [frontend.md, Item card](frontend.md#item-card-itemcardcolumn). It has the description, the favourite lists that hold the item (`ItemFavouriteLists`), then the [rolls](frontend.md#rolls-of-an-item-rollslist) of the item (`RollsPanel`). A single part has no tab bar.
+Each card is an `ItemCardColumn` with `floating` and without the tabs "Copies" and "Set" (`copies` false). See [frontend.md, Item card](frontend.md#item-card-itemcardcolumn). It has the description, the favourite lists that hold the item (`ItemFavouriteLists`), then the [rolls](frontend.md#rolls-of-an-item-rollslist) of the item (`RollsPanel`). These cards have one tab at most, so they have no tab bar.
 
 `useHoverCards` of `hoverCards.ts` holds the cards. This section gives what `MoveView` adds. Two sections of `frontend.md` describe the rest:
 
@@ -1283,7 +1283,7 @@ It is the second block of the item card. `ItemCardColumn` mounts it right after 
 | Transfer › Move | the item of each open card: a hovered item, a buffer entry (`BufferedItem.itemId`) or the first copy of a favourite |
 | Transfer › Favourites | the item of each open card: the first copy of a hovered entry, or a hovered search result |
 
-The [tabs of the item card](frontend.md#tabs-of-the-item-card) come after it. The floating cards of the Transfer tab only show the rolls.
+The [tabs of the item card](frontend.md#tabs-of-the-item-card) come after it. In the floating cards of the Transfer tab, only the rolls come after it.
 
 Its content:
 

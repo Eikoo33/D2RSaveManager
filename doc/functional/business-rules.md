@@ -3715,7 +3715,7 @@ A choice of the application.
 - An item the last scan holds but that the collection has not recorded yet stays missing: the scan that follows records it (see [Finds after a scan](#finds-after-a-scan)).
 - A rune made in the Horadric Cube stays missing while the saves hold it, without its copies: it is not a find (see [A rune made in the Horadric Cube is not a find](#a-rune-made-in-the-horadric-cube-is-not-a-find)).
 - A copy counts wherever the scan sees it, as for the take-over (see [Taking over what exists](#taking-over-what-exists)). A copy in a socket lies where the item that holds it lies.
-- A copy set in a socket counts as a copy. The answer of the search on an entry gives the number of copies, and says how many of them are socketed.
+- A copy in a socket counts as a copy. The answer of the search on an entry gives the number of copies. It also says how many of them are in a socket.
 - The find of an entry gives its date, its origin and, for a find of the Chronicle, the name of what dropped it in the item language, when the game knows that source.
 
 ### Percentages of the collection

@@ -653,7 +653,7 @@ Two lists declare this container:
 
 ### Copies of a unique or a runeword
 
-Two blocks list every copy of the same item and where it is. They are the tab "Copies" of the item card. `ItemCardColumn` leaves them out when its prop `copies` is false (see [Item card](#item-card-itemcardcolumn)). So they show in the card of:
+Two blocks list every copy of the same item and where it is. They show in the tab "Copies" of the item card. `ItemCardColumn` leaves them out when its prop `copies` is false (see [Item card](#item-card-itemcardcolumn)). So they show in the card of:
 
 - the Items tab (`ItemsView`);
 - the character sheet (`CharacterDetail`, with `readOnly` on a dated backup);
@@ -699,7 +699,7 @@ The block itself is `CopiesPanel`, a presentational component. It is a `section.
 
 - Its default slot holds the picture of the item, before the name.
 - The global class `card-band` of `style.css` gives the band the display font.
-- `UniquePanel` and `RunewordPanel` use `CopiesPanel`. `ItemCardColumn` uses it too, for a piece of a set that has several copies.
+- `UniquePanel` and `RunewordPanel` use `CopiesPanel`. `ItemCardColumn` uses it too, for a piece of a set with several copies.
 
 `SetPanel` is built the same way: a `section.card-block`, a title band, then one `CopyList` per piece of the set that has an owner. It does not use `useCopiesLoading`. It loads its set with `useSetInfo(setKey, onFailure)` of `setInfo.ts`. The [card of the overlay](#tabs-of-the-card) uses the same function.
 
@@ -729,7 +729,7 @@ What `SetPanel` shows:
 - "Loading…" shows while the panel has nothing to show and waits for the set of the item. The answer for another set does not end it.
 - A failure shows an error toast. If the panel already shows the pieces of this set, they stay. Otherwise, the panel is empty.
 
-`SetPanel` exposes `info`. `ItemCardColumn` reads in it the owners of the piece shown: they are its copies.
+`SetPanel` exposes `info`. `ItemCardColumn` reads the owners of the piece shown in `info`. These owners are the copies of the piece.
 
 ### Keyboard
 
@@ -3273,22 +3273,22 @@ The page places the column and gives its width. A moved card keeps its place whe
 
 | Tab | When it exists | Panel |
 |---|---|---|
-| `copies` | `copies` is true, and the item is a unique, a runeword, or a piece of a set that has two copies or more | `UniquePanel`, `RunewordPanel` or `CopiesPanel` |
+| `copies` | the prop `copies` is true. The item is a unique, a runeword, or a piece of a set with two copies or more | `UniquePanel`, `RunewordPanel` or `CopiesPanel` |
 | `rolls` | the item has `rolls` | `RollsPanel`: the [rolls](#rolls-of-an-item-rollslist) |
-| `set` | `copies` is true, and the item has a `setKey` | `SetPanel` |
+| `set` | the prop `copies` is true, and the item has a `setKey` | `SetPanel` |
 
-- The copies of a piece of a set are the owners of this piece in the set that `SetPanel` reads. So no request is added. This tab comes with the answer.
+- `SetPanel` reads the set of the item. The owners of the piece in this set are its copies. So the tab `copies` of a piece adds no request. It comes with the answer for the set.
 - A closed panel stays in the page with the attribute `hidden`. So it does not read its data again when the user comes back to its tab.
-- `CardTabs` and `useCardTabs` are shared with the [card of the overlay](#tabs-of-the-card).
+- The [card of the overlay](#tabs-of-the-card) uses `CardTabs` and `useCardTabs` too.
 
 `useCardTabs(tabs)` of `cardTabs.ts` holds the open tab:
 
 | Field | Content |
 |---|---|
 | `open` | the tab chosen last, when the item has it. Otherwise, the first tab |
-| `role` | `tabpanel` when there is a bar, for the content of the tab. Undefined otherwise |
+| `role` | the role of the content of the tab: `tabpanel` when there is a bar, undefined otherwise |
 
-- The choice stays when the card takes another item. It also stays while its tab is gone.
+- The choice stays when the card takes another item. It also stays while the chosen tab is gone.
 - The labels are `itemCard.tab.copies`, `itemCard.tab.rolls` and `itemCard.tab.set`, in the interface language.
 - A tab is a button. The Tab key reaches it and the Enter key opens it.
 - `CardTabs` draws nothing for a single tab.
@@ -3404,7 +3404,7 @@ It emits no event.
 A line is a `li`. It holds:
 
 1. an `OwnerLink`: the owner, then its place (`locationLabel`) as `detail`. It gets the `itemId` of the copy, so the click opens the sheet on the item. A place that is too long is cut with "…";
-2. the badge "Mule" (`mule.badge`) when the owner is a character whose name `isMule` recognises. A shared stash never has it;
+2. the badge "Mule" (`mule.badge`), when the owner is a character and `isMule` recognises its name. A shared stash never has this badge;
 3. a `FolderBadge` with the folder of an archived owner.
 
 ### Floating card moved by its band (`useDraggableCard`)
@@ -4648,32 +4648,39 @@ The text of the field decides which list the panel shows. `mode` of `OverlayPane
 ```mermaid
 flowchart TD
     A[a text to search] --> B[api.items]
-    A --> C{"does the filter keep a kind of entry, and does the text name something?"}
+    A --> C{"does the filter keep a kind of entry, and the text name something?"}
     C -->|yes| D[api.catalogue]
     C -->|no| E[no entry]
     B --> F[both answers show together]
     D --> F
     E --> F
-    F --> G["at most 5 lines OverlayAnswer, then the number left"]
+    F --> G["5 lines OverlayAnswer at most, then the number left"]
     F --> H["the results, OverlayResult"]
-    F --> I["one dimmed row OverlayEntry per entry never found"]
+    F --> I["a dimmed row OverlayEntry for each entry never found"]
 ```
 
 - `CATALOGUE_KINDS` gives the kinds that each quick filter keeps. "Magic and rare" and "Bases" keep none, so the route is not asked.
-- `namesSomething` refuses a text made only of exclusions. A group of alternatives with an exclusion, such as `jah|-zod`, counts as one too. Such a text names nearly the whole catalogue.
+- `namesSomething` refuses a text made only of exclusions. Such a text names nearly the whole catalogue. A group of alternatives with an exclusion, such as `jah|-zod`, counts as an exclusion too.
 - Both answers show together. So the results do not move under the mouse.
-- When one request fails, the answer of the other one shows. `catalogueError` holds the message of `api.catalogue`. The panel shows one message only: the one of the results first.
+- When one request fails, the answer of the other one shows. `catalogueError` holds the message of `api.catalogue`. The panel shows one message only. The message of the results comes first.
 
 | Part | What it shows |
 |---|---|
 | `OverlayEntry` | the picture (`CollectionPicture`), the name in its colour (`entryTone`), the base when it differs from the name |
-| `OverlayAnswer` | an `OverlayEntry`, then the copies (`copyCount`), the part in a socket (`socketedCount`) and the `state` |
+| `OverlayAnswer` | an `OverlayEntry`, then the number of copies (`copyCount`), how many of them are in a socket (`socketedCount`) and the `state` |
 
 - `MAX_ANSWERS` is the largest number of lines: 5.
-- `rowOf` finds the result of an entry. A unique and a set item have the key of their row. A runeword has one row per family of bases, and its key starts with the one of the entry. A rune has a row like any other item: `rowOf` compares its code.
+- `rowOf` finds the row of an entry in the results:
+
+  | Entry | Row that `rowOf` finds |
+  |---|---|
+  | a unique, a set item | the row with the key of the entry |
+  | a runeword | the first row whose key starts with the key of the entry. A runeword has one row per family of bases |
+  | a rune | the row whose item has the code of the entry. A rune has a row like any other item |
+
 - A click on a line opens the card of this row. Without a row, the line has no class `opens` and does nothing.
 - An entry never found has the `state` `missing` and no copy. Its row is an option with `aria-disabled`. The arrows skip it.
-- The lines are a list of their own, outside the `listbox`. Both are in the scroller `.results`. It goes back to its top when the text changes.
+- The lines are a list of their own, outside the `listbox`. The scroller `.results` holds both lists. It goes back to its top when the text changes.
 
 ### Recent searches of the overlay
 
@@ -4855,7 +4862,7 @@ With any key other than `item:<owner>#<n>`, the card does not compare `contentHa
 
 - `CardTabs` draws the bar, like on the [item card of the application](#tabs-of-the-item-card). It draws nothing for a single tab. The content of this tab then shows right under the buttons.
 - Without any tab, the card ends with its buttons.
-- `useCardTabs` holds the open tab: the one clicked last, when the item has it. Otherwise, it is the first tab.
+- `useCardTabs` holds the open tab. It is the tab clicked last, when the item has it. Otherwise, it is the first tab.
 - The choice stays when the card takes another item. So a user who compares sets stays on the tab "Set".
 - The labels are in the interface language (`t()`), like the title of the copies.
 - Only a click changes the tab. No tab listens to a key. In an ordinary browser, a tab is a button like any other. The Tab key reaches it and the Enter key opens it.
