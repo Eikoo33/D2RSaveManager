@@ -216,7 +216,7 @@ A justification that starts with **`DEBT`** would mark code written outside this
 
 | Side | Tests | Coverage (lines and branches) | Ledgers |
 | --- | --- | --- | --- |
-| Front end | 4334, in 173 files | 100% | empty |
+| Front end | 4367, in 174 files | 100% | empty |
 | Rust backend | 3589 passed, 3 ignored (`measure_scan` and `measure_store_queries`, run by hand on a copy of the saves, and `native_windows`, which starts WebView2) | 100%, except four files of `d2r-overlay` that act on the desktop of the user | coverage: these four files. Mutations and layers: empty |
 
 This table gives the last figures validated by the runners, and nothing else. Whoever adds or removes tests replaces the figures.
@@ -428,7 +428,8 @@ There is no mocking library. The ports of `d2r-app` have fakes in its `testing` 
 - `src/components/OverlayApp.test.ts` tests **the page of the overlay** through `OverlayApp`, in two ways:
   - As in a window of the overlay. The test provides `window.ipc` and reads the messages that the page posts.
   - As in an ordinary browser. There is no `window.ipc`. The fake shell (`src/overlayFakeShell.ts`) replaces the program of the overlay. It opens and closes the surfaces.
-- `src/components/OverlayPanel.test.ts` tests the search of the overlay. It mounts the panel alone. It empties `overlaySearch` before each test, because this module outlives the panel.
+- `src/components/OverlayPanel.test.ts` tests the search of the overlay. It mounts the panel alone. It empties `overlaySearch`, `recentSearches` and `overlayBackup` before each test, because these modules outlive the panel.
+- `src/overlayRecent.test.ts` loads its module again for each start of the page (`vi.resetModules`). The module reads the `localStorage` when it loads.
 - `src/components/OverlayCard.test.ts` tests **the card of the overlay** alone, with `api.items` mocked. It changes `store.revision` to have the item read again.
 - `src/components/OverlaySettings.test.ts` tests the settings view in the page of the overlay. The mocks of the API keep the settings and their version, like the backend.
 - `src/overlay.test.ts` and `src/main.test.ts` import a whole page. The import is slow on `/mnt/c`. Each of these tests has a time limit of its own, 90 s.

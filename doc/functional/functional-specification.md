@@ -3419,7 +3419,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 
 - <a id="ef-ovl-03"></a>**EF-OVL-03** Search of an item in the overlay.
   - **Field**: it takes the keyboard as soon as the search shows. A ✕, "Clear the search" / "Vider la recherche", empties it.
-  - **Search**: it is the search of the Items tab. The syntax is the same ([EF-RECH-02](#ef-rech-02)). The hidden items are the same ([RG-OBJ-01](#rg-obj-01)). A blank field searches nothing.
+  - **Search**: it is the search of the Items tab. The syntax is the same ([EF-RECH-02](#ef-rech-02)). The hidden items are the same ([RG-OBJ-01](#rg-obj-01)). A blank field searches nothing. A text that starts with "/" is a command, not a search ([EF-OVL-07](#ef-ovl-07)).
   - **Quick filters**, one at a time:
 
     | Filter | Items shown |
@@ -3445,8 +3445,8 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     | Action | What happens |
     |---|---|
     | ↑ / ↓ | the choice moves from row to row. The first press chooses the first row |
-    | Enter | the card of the chosen row opens. Without a chosen row, nothing happens |
-    | a click on a row | the row is chosen and its card opens |
+    | Enter | the card of the chosen row opens. Without a chosen row, no card opens. In both cases, the text joins the recent searches ([EF-OVL-06](#ef-ovl-06)) |
+    | a click on a row | the row is chosen and its card opens. The text joins the recent searches |
 
   - **Time of the data**, at the foot: "Saves read at 09:14 PM" / "Sauvegardes lues à 21:14". When it was another day: "Saves read on 12/23/2026, 09:14 PM" / "Sauvegardes lues le 23/12/2026 21:14".
   - **New data**: when the saves change, the results are read again. The text and the filter stay. The chosen row stays chosen when the new results still hold it.
@@ -3456,7 +3456,8 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 
     | Case | Message |
     |---|---|
-    | the field is blank | "Type a name or a property." / "Saisissez un nom ou une propriété." |
+    | the field is blank, and there is no recent search | "Type a name or a property." / "Saisissez un nom ou une propriété." |
+    | the field is blank | "Type / for the commands." / "Tapez / pour les commandes.", under the recent searches or under the message above |
     | the field holds a text, and nothing matches | "No item matches the search." / "Aucun objet ne correspond à la recherche." |
     | the field holds a text, and the game mode has no save | the message of the Items tab, which names the mode |
     | the backend does not answer | "Backend unreachable: is it running?" / "Backend injoignable : est-il démarré ?", in red |
@@ -3530,6 +3531,45 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   - When the overlay stops during the game, the application does not start it again. The user can start it from the menu.
   - The notification-area icon can be turned off at the start of the application. The application then neither starts nor stops the overlay.
   - These events are written to the log ([EF-JRN-01](#ef-jrn-01)).
+
+- <a id="ef-ovl-06"></a>**EF-OVL-06** Recent searches of the overlay. While the field is blank, the search shows the last searches under the title "Recent searches" / "Recherches récentes".
+  - **What enters the list**: a search on which the user acts. The user opens the card of a result, or presses Enter in the field. Typing alone keeps nothing.
+  - **Order**: the newest search is the first one. A search made again goes back to the top. Upper and lower case count as the same search.
+  - **Number**: 8 at most. The oldest one leaves.
+  - **What is kept**: the text only, without the quick filter.
+  - **Choice**: a click, or ↑ / ↓ then Enter. The text goes into the field and the search starts, with the filter "All" / "Tous".
+  - The list is still there when the overlay starts again. It is not part of the export of the data ([EF-DON-01](#ef-don-01)).
+  - A list that cannot be read is empty. The overlay shows no error.
+
+- <a id="ef-ovl-07"></a>**EF-OVL-07** Commands of the overlay. A text that starts with "/" is a command. The panel then lists the commands under the title "Commands" / "Commandes". The quick filters are hidden.
+
+  | Command | Text | Available |
+  |---|---|---|
+  | `/run` | "Count one more run" / "Compter une partie de plus" | no |
+  | `/backup` | "Back up the saves now" / "Faire un backup maintenant" | yes |
+  | `/room` | "Find a mule with room for an item" / "Trouver une mule qui a de la place pour un objet" | no |
+  | `/spare` | "List the copies you can part with" / "Lister les exemplaires dont vous pouvez vous séparer" | no |
+  | `/cube` | "List the runes you can upgrade" / "Lister les runes à améliorer" | no |
+  | `/goals` | "Open your goals" / "Ouvrir vos objectifs" | no |
+  | `/char` | "Show the resistances, speeds and quests of a character" / "Voir les résistances, les vitesses et les quêtes d'un personnage" | no |
+  | `/fold` | "Fold the overlay" / "Replier l'overlay" | yes |
+
+  - **Names listed**: the ones that start with the first word typed. Upper and lower case are the same.
+  - **Choice**: the first available command is chosen at once. ↑ / ↓ move the choice. Enter or a click runs a command, and the field becomes empty.
+  - **Command not available**: it is greyed, with the mention "soon" / "bientôt". The arrows skip it. A click does nothing. When Enter finds no available command, it runs nothing and the panel says "This command is not available yet." / "Cette commande n'est pas encore disponible.".
+  - **Unknown command**: the panel says "No command with this name. Type / alone to see them all." / "Aucune commande de ce nom. Tapez / seul pour les voir toutes.".
+  - A command never joins the recent searches ([EF-OVL-06](#ef-ovl-06)).
+  - **`/backup`** makes the same backup as "Back up now" ([EF-COP-03](#ef-cop-03)). The panel tells what happens, above the list:
+
+    | Case | What the panel says |
+    |---|---|
+    | the backup runs | "Backup in progress…" / "Backup en cours…". The command does not start a second one |
+    | it copied files | "Backed up at 09:14 PM: 3 files copied." / "Backup fait à 21:14 : 3 fichiers copiés." |
+    | no file had changed | "Backed up at 09:14 PM: no change." / "Backup fait à 21:14 : aucun changement." |
+    | it is refused, it fails, or the backend does not answer | the reason, in red |
+    | the files are copied, but git fails ([RG-GIT-01](#rg-git-01)) | the result of the copy, then the reason of git, in red |
+
+    The result leaves when the user types a text. Until then, it is still there when the overlay opens again.
 
 ## 5. Interface: screens
 

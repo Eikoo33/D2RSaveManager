@@ -612,7 +612,8 @@ WebView2 is the engine that shows the pages of the overlay. It keeps its cache a
 
 - The overlay gives this folder to WebView2. By default, WebView2 would write beside the executable.
 - WebView2 creates the folder and manages its content. The application never reads it.
-- The folder can be deleted while the overlay is stopped. WebView2 creates it again.
+- The page of the overlay keeps one value in the local storage: the 8 last searches, under the key `d2r.overlay.recentSearches` (see [frontend.md](frontend.md#recent-searches-of-the-overlay)).
+- The folder can be deleted while the overlay is stopped. WebView2 creates it again. The recent searches are then lost.
 
 ## Export of the data
 
