@@ -291,6 +291,9 @@ impl Overlay {
             (State::Open, Event::Page(Window::Panel, PageMessage::OpenCard(key))) => {
                 self.open_card(key)
             }
+            (State::Open, Event::Page(Window::Panel, PageMessage::CloseCards)) => {
+                self.close_unpinned()
+            }
             (State::Open, Event::Page(Window::Panel, PageMessage::OpenSettings)) => {
                 self.navigate(View::Settings)
             }
@@ -424,6 +427,12 @@ impl Overlay {
         commands
     }
 
+    /// Closes the cards that are not pinned, the oldest one first. The panel stays as it is.
+    fn close_unpinned(&mut self) -> Vec<Command> {
+        let closed = self.cards.extract_if(.., |card| !card.pinned);
+        closed.map(|card| Command::CloseCard(card.id)).collect()
+    }
+
     /// What the page of the card `id` asks for itself. A card already closed asks for nothing.
     fn card_asks(&mut self, id: CardId, message: PageMessage) -> Vec<Command> {
         let Some(index) = self.cards.iter().position(|card| card.id == id) else {
@@ -521,6 +530,7 @@ mod tests {
     const FOLD: Event = page(Window::Panel, PageMessage::Fold);
     const FOLD_FROM_CARD: Event = page(CARD, PageMessage::Fold);
     const CLOSE_CARD: Event = page(CARD, PageMessage::CloseCard);
+    const CLOSE_CARDS: Event = page(Window::Panel, PageMessage::CloseCards);
     const PIN: Event = page(CARD, PageMessage::PinCard);
     const UNPIN: Event = page(CARD, PageMessage::UnpinCard);
     const GRAB: Event = page(CARD, PageMessage::GrabCard);
@@ -666,6 +676,7 @@ mod tests {
                 &replace_card(CARD_2),
             ),
             (PageMessage::CloseCard, &[CARD], &[close_card(0)]),
+            (PageMessage::CloseCards, &[Panel], &[close_card(0)]),
             (PageMessage::PinCard, &[CARD], &[navigate_card(PINNED_1)]),
             (
                 PageMessage::GrabCard,
@@ -1117,6 +1128,45 @@ mod tests {
     }
 
     #[test]
+    fn the_panel_closes_the_cards_that_are_not_pinned() {
+        let mut overlay = started();
+        for event in two_cards() {
+            overlay.handle(event);
+        }
+        let (commands, logs) = captured(|| overlay.handle(CLOSE_CARDS));
+        assert_eq!(commands, [close_card(1)]);
+        assert_eq!(logs, []);
+        // the pinned card is still open where it was, the other one opens again
+        assert_eq!(
+            overlay.handle(open_card("/Eikar#1")),
+            [Command::RaiseCard(CardId(0))]
+        );
+        assert_eq!(
+            overlay.handle(open_card("/Eikar#2")),
+            [show_nth_card(2, CARD_2, (1616.0, 60.0))]
+        );
+
+        let two_unpinned = [&two_cards()[..], &[UNPIN, CLOSE_CARDS]].concat();
+        assert_eq!(last_commands(&two_unpinned), [close_card(0), close_card(1)]);
+    }
+
+    #[test]
+    fn the_panel_closes_nothing_without_a_card_that_is_not_pinned() {
+        for before in [
+            &[SHORTCUT][..],
+            &[SHORTCUT, open_card("/Eikar#1"), PIN],
+            &[&two_cards()[..], &[FOLD]].concat(),
+        ] {
+            let mut overlay = started();
+            for event in before {
+                overlay.handle(event.clone());
+            }
+            let nothing = captured(|| overlay.handle(CLOSE_CARDS));
+            assert_eq!(nothing, (vec![], vec![]), "{before:?}");
+        }
+    }
+
+    #[test]
     fn folding_the_panel_closes_the_card_first() {
         for gesture in [SHORTCUT, TOGGLE, FOLD] {
             assert_eq!(
@@ -1443,6 +1493,7 @@ mod tests {
             Event::PlaceChosen(OverlayPlace::Left),
             ASK_SHORTCUT,
             QUIT,
+            CLOSE_CARDS,
             SHORTCUT,
             TRAY_SETTINGS,
             TRAY_STOP,
@@ -1467,6 +1518,7 @@ mod tests {
             open_card("/Eikar#2"),
             limit(1),
             CLOSE_CARD,
+            CLOSE_CARDS,
             PIN,
             UNPIN,
             GRAB,
