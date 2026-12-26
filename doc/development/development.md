@@ -285,7 +285,7 @@ Then open `http://127.0.0.1:18192/` in a Windows browser. Ctrl+C stops it. Confi
 
 ### Size of the JavaScript files
 
-`npm run build` lists every file of `frontend/dist/assets/`. It gives the size of each file. For the JavaScript files, the style sheets and `index.html`, it also gives the size once compressed (`gzip`). It gives no compressed size for the images and the fonts.
+`npm run build` lists `index.html` and every file of `frontend/dist/assets/`. It gives the size of each file. For the JavaScript files, the style sheets and `index.html`, it also gives the size once compressed (`gzip`). It gives no compressed size for the images and the fonts.
 
 - Each tab and the character sheet have a file of their own (see [Views loaded on demand](../technical/frontend.md#views-loaded-on-demand)).
 - Vite warns when a JavaScript file is over 500 kB: `Some chunks are larger than 500 kB after minification`. The build must not print this warning.
