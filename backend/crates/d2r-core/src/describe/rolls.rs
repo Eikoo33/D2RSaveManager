@@ -144,13 +144,8 @@ impl ItemDescriber<'_> {
                 });
                 let value = stat.map(|stat| stat.value);
                 // no text: the card never shows this value (the durability)
-                let text = self.roll_text(
-                    property,
-                    value.unwrap_or(min),
-                    layer,
-                    character_level,
-                    language,
-                )?;
+                let text =
+                    self.roll_text(property, value.unwrap_or(min), character_level, language)?;
                 let line = stat.and_then(|stat| {
                     held.lines
                         .iter()
@@ -176,13 +171,12 @@ impl ItemDescriber<'_> {
         })
     }
 
-    /// Text of the roll `property` alone, of value `value`, its stats on the layer `layer`, for
-    /// a character of `character_level`.
+    /// Text of the roll `property` alone, of value `value`, for a character of
+    /// `character_level`.
     fn roll_text(
         &self,
         property: &Property,
         value: i32,
-        layer: i32,
         character_level: i32,
         language: Language,
     ) -> Option<String> {
@@ -190,11 +184,7 @@ impl ItemDescriber<'_> {
             .properties
             .stats(self.codec, property)
             .into_iter()
-            .map(|stat| ItemStat {
-                layer,
-                value,
-                ..stat
-            })
+            .map(|stat| ItemStat { value, ..stat })
             .collect();
         self.describe_stats(&stats, character_level, language)
             .into_iter()
@@ -913,7 +903,7 @@ mod tests {
                     }
                     // the number of the text is the value saved, apart from the sign: a text
                     // such as "-5% to Enemy Fire Resistance" writes a minus itself
-                    let text = describer.roll_text(property, property.max, *layer, 1, En);
+                    let text = describer.roll_text(property, property.max, 1, En);
                     without_text += usize::from(text.is_none());
                     let number = property.max.unsigned_abs().to_string();
                     let shown = |text: String| {

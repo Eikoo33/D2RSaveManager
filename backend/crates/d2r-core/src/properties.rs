@@ -40,9 +40,13 @@ fn implied_stats(function: i32) -> &'static [&'static str] {
 /// property (`dmg-fire`, `dmg-norm`…).
 const MAX_DAMAGE: i32 = 16;
 
-/// Functions of a property whose stat takes the parameter of the property as its layer: a
-/// class skill tab (10, `skilltab`) or a skill (22, `oskill`, `aura`).
-const LAYER_FROM_PARAM: [i32; 2] = [10, 22];
+/// Function of a property that gives levels to a skill tab (`skilltab`): its parameter is the
+/// class × 3 + the tab, the layer the item saves is the class × 8 + the tab.
+const SKILL_TAB: i32 = 10;
+
+/// Function of a property that gives levels to the skill of its parameter, its layer (`skill`,
+/// `oskill`, `aura`).
+const SKILL: i32 = 22;
 
 /// Function of a property whose stat takes the `val` of its row as its layer: the class of
 /// `item_addclassskills` (`sor`, `war`…), the element of `item_elemskill` (`fireskill`).
@@ -71,6 +75,20 @@ struct PropertyStat {
     stat: String,
     /// Value of the row (`val<n>`), 0 if empty.
     val: i32,
+}
+
+impl PropertyStat {
+    /// The layer of the stat, as an item saves it, for a property of parameter `param`: the
+    /// `val` of its row for a class or an element, the skill tab or the skill of `param`, 0
+    /// otherwise.
+    fn layer(&self, param: i32) -> i32 {
+        match self.function {
+            LAYER_FROM_VAL => self.val,
+            SKILL_TAB => param / 3 * 8 + param % 3,
+            SKILL => param,
+            _ => 0,
+        }
+    }
 }
 
 /// The stats of each property code.
@@ -107,8 +125,7 @@ impl Properties {
     /// The stats `property` gives, their identifiers from `tables`: each stat of its code and
     /// the stats its functions imply (see [`implied_stats`]), valued `param` by the function 17
     /// (a value per character level), `max` by the function 16 (a maximum damage) and `value`
-    /// otherwise, on the layer `val` of its row by the function 21 (a class, an element),
-    /// `param` by the functions 10 and 22 (a skill tab, a skill) and 0 otherwise; none for an
+    /// otherwise, on the layer an item saves (see [`PropertyStat::layer`]); none for an
     /// unknown code, a stat without name or unknown.
     pub fn stats(&self, tables: &CodecTables, property: &Property) -> Vec<ItemStat> {
         self.by_code
@@ -129,11 +146,7 @@ impl Properties {
                     MAX_DAMAGE => property.max,
                     _ => property.value,
                 };
-                let layer = match definition.function {
-                    LAYER_FROM_VAL => definition.val,
-                    function if LAYER_FROM_PARAM.contains(&function) => property.param,
-                    _ => 0,
-                };
+                let layer = definition.layer(property.param);
                 Some(ItemStat { id, layer, value })
             })
             .collect()
@@ -239,7 +252,7 @@ mod tests {
     }
 
     #[test]
-    fn a_skill_property_gives_its_stat_with_the_class_the_element_the_skill_or_the_tab() {
+    fn a_skill_property_gives_its_stat_with_the_class_the_element_or_the_skill() {
         let stats = |code: &str, param: i32, value: i32| -> Vec<(i32, i32, i32)> {
             let property = Property {
                 code: code.to_owned(),
@@ -259,11 +272,33 @@ mod tests {
         assert_eq!(stats("sor", 0, 3), [(83, 1, 3)]);
         assert_eq!(stats("war", 0, 2), [(83, 7, 2)]);
         assert_eq!(stats("fireskill", 0, 2), [(126, 1, 2)]);
-        // functions 22 and 10: the layer is the parameter, a skill or a class tab
+        // function 22: the layer is the parameter, a skill
         assert_eq!(stats("oskill", 54, 2), [(97, 54, 2)]);
-        assert_eq!(stats("skilltab", 10, 1), [(188, 10, 1)]);
         // the other functions: no layer
         assert_eq!(stats("str", 7, 10), [(0, 0, 10)]);
+    }
+
+    #[test]
+    fn a_skill_tab_with_a_range_gives_its_stat_on_the_layer_the_item_saves() {
+        // function 10: the parameter counts three tabs per class, the layer eight: the tab 2 of
+        // the Amazon (0), the tab 1 of the Paladin (3), the tab 2 of the Assassin (6)
+        for kind in [GameKind::Expansion, GameKind::Warlock] {
+            for (param, layer) in [(2, 2), (10, 25), (20, 50)] {
+                let property = Property {
+                    code: "skilltab".to_owned(),
+                    param,
+                    value: 1,
+                    max: 3,
+                };
+                let stats = Properties::game(kind).stats(CodecTables::game(kind), &property);
+                let expected = ItemStat {
+                    id: 188,
+                    layer,
+                    value: 1,
+                };
+                assert_eq!(stats, [expected], "{kind:?}");
+            }
+        }
     }
 
     #[test]

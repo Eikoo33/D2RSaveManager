@@ -2,16 +2,8 @@
 //! `setitems.txt` or `runes.txt` is rolled when the game makes the item, and what the item
 //! saves of it.
 
-use super::{LAYER_FROM_VAL, Properties, Property, implied_stats};
+use super::{LAYER_FROM_VAL, Properties, Property, SKILL, SKILL_TAB, implied_stats};
 use crate::codec_tables::CodecTables;
-
-/// Function of a property that gives levels to the skill of its parameter (`skill`, `oskill`,
-/// `aura`).
-const SKILL: i32 = 22;
-
-/// Function of a property that gives levels to a skill tab (`skilltab`): its parameter is the
-/// class × 3 + the tab, the layer the item saves is the class × 8 + the tab.
-const SKILL_TAB: i32 = 10;
 
 /// Function of a property that gives sockets (`sock`).
 const SOCKETS: i32 = 14;
@@ -55,21 +47,17 @@ impl Properties {
             return None;
         }
         let definition = self.by_code.get(&property.code)?.first()?;
-        let on_layer = |layer| Carrier::Stats {
-            ids: implied_stats(definition.function)
-                .iter()
-                .copied()
-                .chain([definition.stat.as_str()])
-                .filter_map(|stat| tables.stat_id(stat))
-                .collect(),
-            layer,
-        };
         let carrier = match definition.function {
             // a plain stat, a defense percent, a minimum, maximum or enhanced damage, a speed
-            1 | 2 | 5 | 6 | 7 | 8 => on_layer(0),
-            SKILL_TAB => on_layer(property.param / 3 * 8 + property.param % 3),
-            LAYER_FROM_VAL => on_layer(definition.val),
-            SKILL => on_layer(property.param),
+            1 | 2 | 5 | 6 | 7 | 8 | SKILL_TAB | LAYER_FROM_VAL | SKILL => Carrier::Stats {
+                ids: implied_stats(definition.function)
+                    .iter()
+                    .copied()
+                    .chain([definition.stat.as_str()])
+                    .filter_map(|stat| tables.stat_id(stat))
+                    .collect(),
+                layer: definition.layer(property.param),
+            },
             SOCKETS => Carrier::Sockets,
             _ => return None,
         };
