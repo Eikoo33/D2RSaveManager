@@ -2439,7 +2439,7 @@ components:
         stat: { type: string, description: 'name of the statistic (Stat of itemstatcost.txt: item_magicbonus, item_aura...), the same in every language' }
         layer: { type: integer, format: int32, description: 'parameter of the statistic: the skill of an aura, the skill x 64 + the level of a chance to cast, the monster of a reanimation; 0 without parameter' }
         text: { type: string, description: 'text of the game for that sum, in the item language' }
-        value: { type: integer, format: int64, description: 'the sum, in the unit of the text: for the monsters that flee (item_howl), the percentage shown, not the 128ths of the save' }
+        value: { type: integer, format: int64, description: 'the sum, in the unit of the text and with the sign it shows (-18 for -18% to Enemy Physical Damage Resistance): for the monsters that flee (item_howl), the percentage shown, not the 128ths of the save' }
         numbered: { type: boolean, description: 'whether the text shows a number; false for a text such as Monster Fire Immunity is Sundered (value 300): neither value nor the values of the sources are to be shown' }
         sources:
           description: 'parts of value, adding up to it: the active items (by slot), each followed by its own set bonuses, then the whole sets, then the rounding; no base line, a part at 0 left out'
