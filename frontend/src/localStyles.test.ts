@@ -513,7 +513,7 @@ describe('floating card kept inside a page that never scrolls as a whole', () =>
 
   it('takes the height of the rolls first, then of the description, then of the favourite lists', () => {
     expect(card('.card-block')).toMatch(/flex: 0 1000000 auto;\s*min-height: min\(93px, 25cqh\);/)
-    expect(card('.description')).toContain('flex-shrink: 1000;')
+    expect(card('.description')).toMatch(/flex-shrink: 1000;\s*min-height: 0;/)
     expect(card('.description:not(:has(> .folded))')).toContain('min-height: min(160px, 40cqh);')
     expect(card('.item-favourite-lists')).toMatch(/flex-shrink: 1;\s*min-height: min\(78px, 20cqh\);/)
   })

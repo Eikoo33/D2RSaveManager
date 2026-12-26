@@ -868,8 +868,8 @@ input::placeholder {
 .card-column.in-view {
   max-height: 100cqh;
 }
-/* the rolls give their height first, down to their band and one roll; then the description, then the favourite lists. In
-   a page too low for these heights, a part of the page each: the card always fits */
+/* the rolls give their height first, down to their band and one roll; then the description, then the favourite lists.
+   In a page too low for these heights, a part of the page each: the card always fits */
 .card-column.in-view > .card-block {
   flex: 0 1000000 auto;
   min-height: min(93px, 25cqh);

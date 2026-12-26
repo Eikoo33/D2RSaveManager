@@ -180,11 +180,11 @@ describe('tabs of the card of an item', () => {
   it('show the rolls of a runeword beside its copies, with the figures of the backend', async () => {
     // the line can hold more than the roll: here, the sockets give the same property
     const line: RolledValue = { place: 'properties', line: 0, value: 35, min: 25, max: 40, inRange: true }
-    const w = column({ item: described({ runeword: true, properties: ['+45% Increased Attack Speed'], rolls: [line] }) })
+    const w = column({ item: described({ runeword: true, properties: ['+45% Attack Speed'], rolls: [line] }) })
     await flushPromises()
     expect(w.findAll('[role=tab]').map((tab) => tab.text())).toEqual(['Copies', 'Rolls'])
     await w.findAll('[role=tab]')[1].trigger('click')
-    expect(w.get('.rolls-panel li').text()).toMatch(/^\+45% Increased Attack Speed.*35.*25–40$/)
+    expect(w.get('.rolls-panel li').text()).toMatch(/^\+45% Attack Speed.*35.*25–40$/)
   })
 
   it('are three for a piece of a set that has several copies: its copies, its rolls, its set', async () => {
