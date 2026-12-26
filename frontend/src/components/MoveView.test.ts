@@ -1051,7 +1051,7 @@ describe('Transfer tab: card of the hovered items', () => {
     expect(w.find('.item-card').exists()).toBe(false)
   })
 
-  it('shows the card of the hovered item and keeps it when the pointer leaves it, until the next one', async () => {
+  it('shows the card of the hovered item, still there just after the leave, until the next one', async () => {
     stashItems.mockResolvedValue({
       items: [{ ...rec(1, 'Amulet', 'stash-tab-1'), id: '/Shared.d2i#1' }],
       hiddenCells: [],
@@ -1764,6 +1764,85 @@ describe('Transfer tab: several floating cards', () => {
     expect(names(w)).toEqual(['Ring'])
     expect(marked(w)).toEqual(['Ring'])
     expect(places(w)).toEqual([['354px', '224px']])
+  })
+
+  describe('when the pointer leaves an item and its card', () => {
+    beforeEach(() => vi.useFakeTimers())
+    afterEach(() => vi.useRealTimers())
+
+    /** the pointer goes on this element: the browser fires `mouseover` before `mouseenter` */
+    async function pointAt(el: Pick<DOMWrapper<Element>, 'trigger'>) {
+      await el.trigger('mouseover')
+      await el.trigger('mouseenter')
+      await flushPromises()
+    }
+    async function wait(ms: number) {
+      vi.advanceTimersByTime(ms)
+      await flushPromises()
+    }
+
+    it('closes the card after 2 seconds, leaves the item picked and marked, opens it again at a click', async () => {
+      const w = await page()
+      const shako = () => w.get('.tile[title="Shako"]')
+      await pointAt(shako())
+      await shako().trigger('click')
+      await pointAt(cards(w)[0].get('.tooltip'))
+      await wait(5000)
+      expect(names(w)).toEqual(['Shako'])
+      await pointAt(w.get('.transfer'))
+      await wait(1999)
+      expect(names(w)).toEqual(['Shako'])
+      await wait(1)
+      expect(names(w)).toEqual([])
+      expect(isPicked(SHAKO.id)).toBe(true)
+      expect(marked(w)).toEqual(['Shako'])
+      await pointAt(shako())
+      await shako().trigger('click')
+      expect(names(w)).toEqual(['Shako'])
+    })
+
+    it('does the same for an item of the buffer', async () => {
+      const w = await page()
+      const entry = () => w.get('.buffer-panel .entry')
+      await pointAt(entry())
+      await pointAt(w.get('.transfer'))
+      await wait(1500)
+      await pointAt(entry())
+      await wait(5000)
+      expect(names(w)).toEqual(['Ruby Small Charm'])
+      await pointAt(w.get('.transfer'))
+      await wait(2000)
+      expect(names(w)).toEqual([])
+      expect(entry().attributes('aria-current')).toBe('true')
+      expect(moveBuffer.entries).toHaveLength(1)
+      await pointAt(entry())
+      expect(names(w)).toEqual(['Ruby Small Charm'])
+    })
+
+    it('does the same for an item of the Favourites panel', async () => {
+      const entry = { id: '0000beef', name: 'Shako', quality: 'unique', code: 'uap', category: 'helm' }
+      const copies = [rec(8, 'Harlequin Crest', 'stash')]
+      favouritesRead.mockResolvedValue({ lists: [{ name: 'Build', entries: [{ ...entry, copies }] }] })
+      localStorage.setItem('favouritesPanel', 'open')
+      const w = await page()
+      const row = () => w.get('.favourites-panel .entry')
+      await pointAt(row())
+      await wait(5000)
+      expect(names(w)).toEqual(['Harlequin Crest'])
+      await pointAt(w.get('.transfer'))
+      await wait(2000)
+      expect(names(w)).toEqual([])
+      expect(row().attributes('aria-current')).toBe('true')
+    })
+
+    it('keeps a pinned card', async () => {
+      const w = await page()
+      await pointAt(w.get('.tile[title="Shako"]'))
+      await pin(w, 0)
+      await pointAt(w.get('.transfer'))
+      await wait(5000)
+      expect(names(w)).toEqual(['Shako'])
+    })
   })
 
   it('takes its cards away with the tab, where Escape no longer closes them, and finds them again', async () => {

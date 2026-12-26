@@ -216,6 +216,8 @@ export function useFloatingCards<T extends { id: string }>(page: CardsPage) {
     }
   }
 
+  /** element drawn for this card, undefined while the page does not draw it */
+  const elementOf = (card: FloatingCard<T>) => drawn.get(card)
   /** the drawn cards, whatever component draws them */
   const elements = () => [...drawn.values()]
 
@@ -262,5 +264,5 @@ export function useFloatingCards<T extends { id: string }>(page: CardsPage) {
     document.removeEventListener('click', onPageClick)
   })
 
-  return { cards, front, open, close, closeUnpinned, hold, refresh, follow, bind }
+  return { cards, front, open, close, closeUnpinned, hold, refresh, follow, bind, elementOf }
 }
