@@ -172,6 +172,8 @@ pub struct ClassDef {
     pub stamina_per_vitality: u32,
     /// Maximum mana given by a point of energy, in quarters (`ManaPerMagic`).
     pub mana_per_energy: u32,
+    /// Bonus of the class to its attack rating (`ToHitFactor`), negative for some classes.
+    pub to_hit_factor: i32,
 }
 
 /// Skills and character classes.
@@ -362,6 +364,7 @@ fn parse_classes(charstats: &str) -> Vec<ClassDef> {
             life_per_vitality: table.get_number(row, "LifePerVitality"),
             stamina_per_vitality: table.get_number(row, "StaminaPerVitality"),
             mana_per_energy: table.get_number(row, "ManaPerMagic"),
+            to_hit_factor: table.get_int(row, "ToHitFactor"),
         })
         .collect()
 }
@@ -640,8 +643,8 @@ mod tests {
             "",
             "",
             "class\tStrAllSkills\tStrSkillTab1\tStrSkillTab2\tStrSkillTab3\tStrClassOnly\t\
-             LifePerVitality\tStaminaPerVitality\tManaPerMagic\n\
-             Amazon\tModStr3a\tStrSklTabItem3\tStrSklTabItem2\tStrSklTabItem1\tAmaOnly\t12\t4\t6\n\
+             LifePerVitality\tStaminaPerVitality\tManaPerMagic\tToHitFactor\n\
+             Amazon\tModStr3a\tStrSklTabItem3\tStrSklTabItem2\tStrSklTabItem1\tAmaOnly\t12\t4\t6\t-7\n\
              Expansion\t\t\t\t\t\n\
              Druid\tModStre8a\tStrSklTabItem16\tStrSklTabItem17\tStrSklTabItem18\tDruOnly\n",
         );
@@ -659,6 +662,7 @@ mod tests {
                 life_per_vitality: 12,
                 stamina_per_vitality: 4,
                 mana_per_energy: 6,
+                to_hit_factor: -7,
             })
         );
         assert_eq!(
@@ -812,8 +816,20 @@ mod tests {
                 life_per_vitality: 12,
                 stamina_per_vitality: 4,
                 mana_per_energy: 8,
+                to_hit_factor: 5,
             })
         );
+    }
+
+    #[test]
+    fn the_to_hit_factor_of_each_class_of_the_game() {
+        for kind in [GameKind::Expansion, GameKind::Warlock] {
+            let factors: Vec<_> = (0..8)
+                .filter_map(|class_id| SkillsAndClasses::game(kind).class_def(class_id))
+                .map(|class| class.to_hit_factor)
+                .collect();
+            assert_eq!(factors, [5, -15, -10, 20, 20, 5, 15, 5], "{kind:?}");
+        }
     }
 
     #[test]

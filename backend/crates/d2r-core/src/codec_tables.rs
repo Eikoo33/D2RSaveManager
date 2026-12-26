@@ -58,6 +58,10 @@ pub struct StatDef {
     pub op_param: i32,
     /// `op stat1`: name of the first stat the operation changes.
     pub op_stat1: String,
+    /// `advdisplay`: 0 if the stat is not on the Advanced Stats screen of the game.
+    pub adv_display: i32,
+    /// Index of its row in the table, from 0. It is not always the identifier.
+    pub row: usize,
 }
 
 /// Category of an item, from its type.
@@ -281,6 +285,19 @@ impl CodecTables {
             .map(|stat| stat.id)
     }
 
+    /// Stats of the Advanced Stats screen of the game (`advdisplay` neither empty nor 0), in
+    /// row order, which is the order of that screen.
+    pub fn advanced_stats(&self) -> Vec<&StatDef> {
+        let mut stats: Vec<&StatDef> = self
+            .stats
+            .iter()
+            .flatten()
+            .filter(|stat| stat.adv_display != 0)
+            .collect();
+        stats.sort_by_key(|stat| stat.row);
+        stats
+    }
+
     /// Stats of description group `group`, in row order.
     pub fn desc_group(&self, group: i32) -> &[i32] {
         self.desc_groups.get(&group).map_or(&[], Vec::as_slice)
@@ -337,6 +354,8 @@ fn parse_stats(itemstatcost: &str) -> Stats {
             op: int("op"),
             op_param: int("op param"),
             op_stat1: text("op stat1"),
+            adv_display: int("advdisplay"),
+            row,
         });
     }
     (stats, desc_groups)
@@ -479,9 +498,10 @@ mod tests {
     fn reads_every_field_of_a_stat() {
         let tables = stats(
             "Stat\t*ID\tdescpriority\tdescfunc\tdescstrpos\tdescstrneg\tdescstr2\t\
-             dgrp\tdgrpfunc\tdgrpstrpos\tdgrpstr2\top\top param\top stat1\n\
+             dgrp\tdgrpfunc\tdgrpstrpos\tdgrpstr2\top\top param\top stat1\tadvdisplay\n\
+             first\t7\n\
              strength\t3\t67\t19\tModStr1a\tModStr1b\tModStr1c\t\
-             5\t18\tGrpPos\tGrpTwo\t2\t-3\tlevel\n",
+             5\t18\tGrpPos\tGrpTwo\t2\t-3\tlevel\t2\n",
         );
         assert_eq!(
             tables.stat(3),
@@ -500,8 +520,53 @@ mod tests {
                 op: 2,
                 op_param: -3,
                 op_stat1: "level".to_owned(),
+                adv_display: 2,
+                row: 1,
             })
         );
+    }
+
+    /// Names of the advanced stats of `tables`, in order.
+    fn advanced(tables: &CodecTables) -> Vec<&str> {
+        tables
+            .advanced_stats()
+            .iter()
+            .map(|stat| stat.name.as_str())
+            .collect()
+    }
+
+    #[test]
+    fn the_advanced_stats_have_an_advdisplay_and_keep_the_order_of_the_rows() {
+        let tables = stats(
+            "Stat\t*ID\tadvdisplay\n\
+             two\t9\t2\n\
+             one\t3\t1\n\
+             empty\t5\t\n\
+             zero\t4\t0\n\
+             last\t1\t2\n",
+        );
+        assert_eq!(advanced(&tables), ["two", "one", "last"]);
+        // a row added in the middle appears at its place
+        let tables = stats(
+            "Stat\t*ID\tadvdisplay\n\
+             two\t9\t2\n\
+             added\t2\t2\n\
+             one\t3\t1\n\
+             empty\t5\t\n\
+             zero\t4\t0\n\
+             last\t1\t2\n",
+        );
+        assert_eq!(advanced(&tables), ["two", "added", "one", "last"]);
+    }
+
+    #[test]
+    fn the_advanced_stats_of_the_game_tables() {
+        for kind in [GameKind::Expansion, GameKind::Warlock] {
+            let names = advanced(CodecTables::game(kind));
+            assert_eq!(names.len(), 97, "{kind:?}");
+            assert_eq!(names.first(), Some(&"manarecoverybonus"), "{kind:?}");
+            assert_eq!(names.last(), Some(&"passive_dmg_pierce"), "{kind:?}");
+        }
     }
 
     /// Tables whose only sources are the item files (`itemtypes` and `TYPES`).
@@ -928,6 +993,8 @@ mod tests {
                 op: 0,
                 op_param: 0,
                 op_stat1: String::new(),
+                adv_display: 0,
+                row: 0,
             }
         );
         // item_hp_perlevel: described by level, through its operation
