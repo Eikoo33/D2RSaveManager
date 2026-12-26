@@ -482,6 +482,7 @@ What the columns are:
 | `namestr` | item tables | key of the name in the strings |
 | `normcode`, `ubercode`, `ultracode` | item tables | codes of the normal, exceptional and elite versions (the tier) |
 | `levelreq`, `reqstr`, `reqdex` | item tables | required level, strength, dexterity |
+| `gemsockets` | item tables | highest number of sockets the base takes. The range of the sockets of a unique or set item stops there |
 | `2handed`, `1or2handed` | item tables | `2handed`: held in both hands. `1or2handed`: a two-handed weapon a barbarian holds in one hand |
 | `mindam`, `maxdam`, `2handmindam`, `2handmaxdam` | item tables | damage held in one hand, in both hands |
 | `StrBonus`, `DexBonus` | item tables | damage percent a point of strength / dexterity gives, in hundredths |
@@ -554,6 +555,9 @@ What the columns are:
 | `Name` | `runes.txt` | key of the name of the runeword |
 | `complete` | `runes.txt` | 1 when the game makes the runeword. The collection counts only those |
 | `Rune1` … `Rune6` | `runes.txt` | the runes of the runeword, in order. The collection shows them |
+| `T1Code1` … `T1Code7` | `runes.txt` | the properties of the runeword, those of its runes left out |
+| `T1Param1` … `T1Param7` | `runes.txt` | the parameter of each property: a number or the name of a skill |
+| `T1Min1` … `T1Min7`, `T1Max1` … `T1Max7` | `runes.txt` | the minimum and the maximum of each property. A runeword owned shows the range of its values |
 | `name` | affix tables | key of the name of the affix |
 | `levelreq` | `magicprefix.txt`, `magicsuffix.txt`, `automagic.txt` | required level |
 | `Name` | `lowqualityitems.txt` | key of the name ("Crude", "Cracked"…) |
@@ -1101,7 +1105,7 @@ A new unique, set item, set, runeword, magic or rare affix, or changed values or
 
    - its range does not hold 0;
    - its text shows the number saved, apart from the sign. The life per level of the runeword Fortitude is the only exception, which the test names;
-   - no other property of the same list adds to it. The properties of the row are one list, the own set bonuses of the item are another one.
+   - no other property of the same list adds to it. The properties of the row are one list, the own set bonuses of a set item are another one.
 
    It also counts the values without text. There are nine in each kind of game.
 

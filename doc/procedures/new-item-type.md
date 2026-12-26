@@ -171,6 +171,7 @@ flowchart TD
 | [`codec_tables.rs`](../../backend/crates/d2r-core/src/codec_tables.rs) | `Category` (enum, `PRIORITY`, `code()`, `label()`) | the categories, their order, their API code and their text key |
 | same | `ItemBase.category`, `charm`, `throwing_potion` | the category and the families of a base |
 | same | `ItemBase.misc_item` (`MISC_ITEM_TYPES`, `REAL_QUEST_ITEMS`) | whether the base is a hidden miscellaneous item |
+| same | `ItemBase.max_sockets` (column `gemsockets`) | the highest number of sockets of the base. The range of the sockets of a unique or set item stops there |
 | same | `ItemBase.quest_item` (column `quest` not 0) | whether the base is a quest item. The collection leaves out a unique or a set item on it (`collected_base` of `collection_catalogue.rs`) |
 | same | `inv_width` / `inv_height`, `tier` | the size in cells and the tier of a base |
 | same | `ItemBase.ui_category` (`UICategory` of the type) | the type of a unique weapon or armour in the collection, and the key of its label |

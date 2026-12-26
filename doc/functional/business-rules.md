@@ -2831,7 +2831,7 @@ A missing value cannot be a value of 0. No range holds 0.
 
 - The range applies to the value that the item itself saves. What its sockets add does not count.
 - A line of the card can show another value. It adds the runes, gems and jewels of the sockets. Example: the unique Measured Wrath of a reference save shows "All Resistances +41" with its sockets. Its own value is 22.
-- A runeword adds its own statistics to those of its base. The range applies to those of the runeword alone. Example: a superior base with 15% of enhanced damage, and the runeword Insight with 240%. The card shows 255%. The value of the roll is 240.
+- A runeword adds its own statistics to those of its base. The range applies to those of the runeword alone. Example: a superior base with 15% of enhanced damage, and the runeword Insight with 240%. The card shows 255%. The value of the roll is 240. This is deduced from the save format, to check: no reference save holds a runeword in a superior base.
 - One line can hold two rolls. Example: "Adds 7-22 damage" shows a minimum damage and a maximum damage. Each one has its range.
 - One roll can give several statistics the same value, such as the four resistances. The card then shows one line. A socketed item can split it into one line per statistic. Example: a jewel of fire resistance changes the fire resistance alone. The card then shows four lines. The range goes with one line only, the one of the first statistic: the fire resistance or the strength.
 - A roll of a set bonus is read in the bonus itself. Only Civerb's Ward has some. No reference save holds this item. How the save holds these rolls is deduced from the game, to check.
