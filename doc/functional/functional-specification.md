@@ -3716,7 +3716,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   | `/scan` | "Read the saves again now" / "Relire les sauvegardes maintenant" | yes |
   | `/settings` | "Open the settings of the overlay" / "Ouvrir les réglages de l'overlay" | yes |
   | `/close` | "Close the cards that are not pinned" / "Fermer les cartes qui ne sont pas épinglées" | yes |
-  | `/quit` | "Stop the overlay until the next start of the game" / "Arrêter l'overlay jusqu'au prochain lancement du jeu" | yes |
+  | `/quit` | "Stop the overlay" / "Arrêter l'overlay" | yes |
   | `/run` | "Count one more run" / "Compter une partie de plus" | no |
   | `/room` | "Find a mule with room for an item" / "Trouver une mule qui a de la place pour un objet" | no |
   | `/spare` | "List the copies you can part with" / "Lister les exemplaires dont vous pouvez vous séparer" | no |
@@ -3727,7 +3727,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   | `/fav` | "Open your favourite lists" / "Ouvrir vos listes de favoris" | no |
   | `/rw` | "List the runewords you can make with your runes" / "Lister les mots runiques faisables avec vos runes" | no |
   | `/grail` | "Show what the Collection still misses" / "Voir ce qui manque encore à la Collection" | no |
-  | `/set` | "Show the owned and missing pieces of a set" / "Voir les pièces possédées et manquantes d'un ensemble" | no |
+  | `/sets` | "Show the owned and missing pieces of a set" / "Voir les pièces possédées et manquantes d'un ensemble" | no |
   | `/last` | "Show the last finds seen by the scans" / "Voir les dernières trouvailles vues par les scans" | no |
 
   - **Order**: the available commands come first, and `/fold` is the first of them. So "/" then Enter only folds the overlay. A backup never starts by accident.
@@ -3736,10 +3736,10 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   - **Names listed**: the ones that start with the first word typed. Upper and lower case count as the same.
   - **Long list**: the list scrolls inside the panel. It always starts from its top.
   - **Choice**: the command typed in full is chosen at once, otherwise the first available one. `/quit` is never chosen before it is typed in full. ↑ / ↓ move the choice. Enter or a click runs a command. The field then becomes empty. No row stays chosen, neither a command nor a result of the last search.
-  - **Command not available**: it is greyed, with the mention "soon" / "bientôt". The arrows skip it. A click does nothing. When such a command is typed in full, Enter runs nothing. For example, `/set` never runs `/settings`. Enter also runs nothing when every command listed is not available. In both cases, the panel says "This command is not available yet." / "Cette commande n'est pas encore disponible.".
+  - **Command not available**: it is greyed, with the mention "soon" / "bientôt". The arrows skip it. A click does nothing. When such a command is typed in full, Enter runs nothing. Enter also runs nothing when every command listed is not available. In both cases, the panel says "This command is not available yet." / "Cette commande n'est pas encore disponible.".
   - **Unknown command**: the panel says "No command with this name. Type / alone to see them all." / "Aucune commande de ce nom. Tapez / seul pour les voir toutes.".
   - A command never joins the recent searches ([EF-OVL-06](#ef-ovl-06)).
-  - **`/settings`** opens the settings of the overlay ([EF-OVL-01](#ef-ovl-01)), like the button of the search.
+  - **`/settings`** opens the settings of the overlay ([EF-OVL-01](#ef-ovl-01)), like the button of the search. `/set` then Enter opens them too.
   - **`/scan`** makes the same scan as "Scan now" ([EF-SCAN-04](#ef-scan-04)). The panel tells what happens, above the list:
 
     | Case | What the panel says |

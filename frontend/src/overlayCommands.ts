@@ -73,7 +73,7 @@ const COMMANDS: OverlayCommand[] = [
   { name: '/fav', label: 'overlay.command.fav' },
   { name: '/rw', label: 'overlay.command.rw' },
   { name: '/grail', label: 'overlay.command.grail' },
-  { name: '/set', label: 'overlay.command.set' },
+  { name: '/sets', label: 'overlay.command.sets' },
   { name: '/last', label: 'overlay.command.last' },
 ]
 const isGreyed = (command: OverlayCommand) => Number(!command.run)
@@ -87,8 +87,8 @@ export const matchingCommands = (text: string) => COMMANDS.filter(({ name }) => 
 
 /**
  * command that Enter runs without any other choice: the one typed in full, otherwise the first available one
- * that does not have to be. None when the one typed in full is not available: a longer name (`/settings` for `/set`) is
- * not what the user wrote
+ * that does not have to be. None when the one typed in full is not available: a longer name is not what the
+ * user wrote
  */
 export function defaultCommand(text: string): OverlayCommand | undefined {
   const found = matchingCommands(text)

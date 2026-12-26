@@ -829,6 +829,7 @@ The card has up to four parts, from top to bottom:
    - The owner is in bold. The badges of a mule and of an archive folder are beside it.
    - The place is under the owner, in `--muted`.
    - The ✕ is in the corner. The pin is at its left. These are the buttons of the floating cards of the application.
+   - The pin and the ✕ are `--gold-pale`, with a `--black` outline of 1 px. So they show on a light place and on a dark one. A pinned pin is filled and `--gold`. Under the pointer, a button that is not a pinned pin is `--text`.
    - The head is a grip. It has the six dots at its left edge, and the move cursor. The user drags the card by it.
    - The dots are `--gold-pale`, with a `--black` rim. The game shows through the head: the light dots show on a dark place, the rim shows on a light one. They are bigger than the dots of the application.
 2. The description is the one of the item card of the application.
