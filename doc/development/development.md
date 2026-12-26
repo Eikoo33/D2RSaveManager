@@ -350,7 +350,7 @@ An invalid value of another property of the backend also stops the overlay.
 | second start | a second overlay on the same data folder ends at once. The log says so |
 | shortcut | the one of the settings, Ctrl + Space by default. No other program receives it while the overlay runs. Without a backend, the overlay has no shortcut |
 | need | WebView2. Windows 11 has it |
-| folding | the panel folds by itself when another application takes the foreground, a terminal for example (see [Automatic folding](../design/overlay-study.md#automatic-folding)) |
+| folding | the panel folds by itself when another application takes the foreground, a terminal for example (see [Automatic folding](../design/overlay-study.md#automatic-folding)). A pinned card stays on the screen |
 
 **The test of the real windows** is ignored by default. It creates hidden windows and starts WebView2. It never shows a window. It takes neither the keyboard nor a shortcut. Run it only with the agreement of whoever uses the machine:
 

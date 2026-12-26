@@ -1,58 +1,119 @@
 //! What the overlay reads in the answer of the backend to `GET /api/settings`.
 
-use d2r_app::settings::overlay_shortcut::OverlayShortcut;
-use serde::Deserialize;
+use std::num::NonZeroUsize;
 
-/// The shortcut of the overlay in the HTTP answer `answer`, none when the answer does not hold
-/// it: an error, or an answer that is not whole.
-pub(crate) fn shortcut(answer: &[u8]) -> Option<OverlayShortcut> {
-    let end_of_head = answer.windows(4).position(|bytes| bytes == b"\r\n\r\n")?;
-    let settings: Settings = serde_json::from_slice(&answer[end_of_head + 4..]).ok()?;
-    OverlayShortcut::parse(&settings.overlay_shortcut)
+use d2r_app::settings::overlay_shortcut::OverlayShortcut;
+use serde_json::Value;
+
+/// The settings that the overlay follows, each one none when the answer does not hold it.
+#[derive(Debug, PartialEq)]
+pub(crate) struct Settings {
+    /// The shortcut that opens and folds the overlay.
+    pub(crate) shortcut: Option<OverlayShortcut>,
+    /// How many cards can be open at once.
+    pub(crate) card_limit: Option<NonZeroUsize>,
 }
 
-/// The settings that the overlay reads, among all those served.
-#[derive(Deserialize)]
-struct Settings {
-    #[serde(rename = "overlayShortcut")]
-    overlay_shortcut: String,
+/// The settings in the HTTP answer `answer`: nothing for an error, or for an answer that is not
+/// whole.
+pub(crate) fn read(answer: &[u8]) -> Settings {
+    let settings = body(answer).unwrap_or_default();
+    let limit = settings["maxFloatingCards"].as_u64();
+    Settings {
+        shortcut: settings["overlayShortcut"]
+            .as_str()
+            .and_then(OverlayShortcut::parse),
+        card_limit: limit
+            .and_then(|limit| limit.try_into().ok())
+            .and_then(NonZeroUsize::new),
+    }
+}
+
+/// The JSON body of the HTTP answer `answer`.
+fn body(answer: &[u8]) -> Option<Value> {
+    let (_, body) = std::str::from_utf8(answer).ok()?.split_once("\r\n\r\n")?;
+    serde_json::from_str(body).ok()
 }
 
 #[cfg(test)]
 mod tests {
-    use super::shortcut;
+    use std::num::NonZeroUsize;
 
-    /// The text of the shortcut read in `answer`.
-    fn read(answer: &str) -> Option<String> {
-        shortcut(answer.as_bytes()).map(|shortcut| shortcut.to_string())
+    use d2r_app::settings::overlay_shortcut::OverlayShortcut;
+
+    use super::{Settings, read};
+
+    const NOTHING: Settings = Settings {
+        shortcut: None,
+        card_limit: None,
+    };
+
+    /// The settings read in an answer whose body is `body`.
+    fn read_in(body: &str) -> Settings {
+        let head = "HTTP/1.1 200 OK\r\ncontent-type: application/json";
+        read(format!("{head}\r\n\r\n{body}").as_bytes())
     }
 
+    /// The golden file of the route: the overlay reads what the backend writes.
     #[test]
-    fn the_shortcut_is_read_among_the_other_settings() {
-        // the settings that the backend serves
+    fn the_settings_of_the_overlay_are_read_among_those_that_the_backend_serves() {
         let golden = include_str!("../../../testdata/golden/api/en/settings.json");
         let golden: serde_json::Value = serde_json::from_str(golden).unwrap();
-        let served = golden["response"]["body"].to_string();
-        let answer =
-            |body: &str| format!("HTTP/1.1 200 OK\r\ncontent-type: application/json\r\n\r\n{body}");
-        assert_eq!(read(&answer(&served)).as_deref(), Some("Ctrl+Space"));
-        let other = r#"{"overlayPlace":"left","overlayShortcut":"Alt+F5"}"#;
-        assert_eq!(read(&answer(other)).as_deref(), Some("Alt+F5"));
+        assert_eq!(
+            read_in(&golden["response"]["body"].to_string()),
+            Settings {
+                shortcut: Some(OverlayShortcut::default()),
+                card_limit: NonZeroUsize::new(10),
+            }
+        );
     }
 
     #[test]
-    fn an_answer_without_a_whole_and_valid_shortcut_gives_none() {
-        for answer in [
+    fn a_setting_missing_or_invalid_leaves_the_other_one() {
+        let shortcut = Settings {
+            shortcut: OverlayShortcut::parse("Alt+F5"),
+            ..NOTHING
+        };
+        for limit in [
             "",
-            "HTTP/1.1 200 OK\r\n",
-            "HTTP/1.1 200 OK\r\n\r\n",
-            "{\"overlayShortcut\":\"Alt+F5\"}",
-            "HTTP/1.1 200 OK\r\n\r\n{\"overlayShortcut\":\"Alt+F5\"",
-            "HTTP/1.1 200 OK\r\n\r\n{\"overlayShortcut\":\"alt+f5\"}",
-            "HTTP/1.1 200 OK\r\n\r\n{\"overlayShortcut\":5}",
-            "HTTP/1.1 503 Service Unavailable\r\n\r\n{\"code\":\"NO\"}",
+            r#","maxFloatingCards":0"#,
+            r#","maxFloatingCards":"12""#,
         ] {
-            assert_eq!(read(answer), None, "{answer:?}");
+            let body = format!(r#"{{"overlayShortcut":"Alt+F5"{limit}}}"#);
+            assert_eq!(read_in(&body), shortcut, "{body}");
+        }
+        let card_limit = Settings {
+            card_limit: NonZeroUsize::new(4),
+            ..NOTHING
+        };
+        for text in [
+            "",
+            r#","overlayShortcut":"alt+f5""#,
+            r#","overlayShortcut":5"#,
+        ] {
+            let body = format!(r#"{{"maxFloatingCards":4{text}}}"#);
+            assert_eq!(read_in(&body), card_limit, "{body}");
+        }
+    }
+
+    #[test]
+    fn an_answer_that_is_not_whole_or_does_not_hold_the_settings_gives_nothing() {
+        for body in [
+            "",
+            "[]",
+            r#"{"overlayShortcut":"Alt+F5""#,
+            r#"{"code":"NO"}"#,
+        ] {
+            assert_eq!(read_in(body), NOTHING, "{body:?}");
+        }
+        let settings = r#"{"overlayShortcut":"Alt+F5"}"#;
+        for answer in [
+            b"",
+            settings.as_bytes(),
+            b"HTTP/1.1 200 OK\r\n",
+            b"\xff\r\n\r\n{}",
+        ] {
+            assert_eq!(read(answer), NOTHING, "{answer:?}");
         }
     }
 }

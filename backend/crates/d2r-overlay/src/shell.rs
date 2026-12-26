@@ -6,9 +6,9 @@ use std::ops::ControlFlow;
 
 use d2r_app::settings::overlay_shortcut::OverlayShortcut;
 
-use crate::overlay::{Command, Event, Overlay, Window};
+use crate::overlay::{CardId, Command, Event, Overlay, Window};
 use crate::page_message::PageMessage;
-use crate::placement::Places;
+use crate::placement::{Place, Places};
 
 /// Why a window could not be created or changed (English text for the logs).
 pub type Failure = Box<dyn std::error::Error>;
@@ -26,17 +26,31 @@ pub(crate) trait OverlayWindows {
     /// Loads `address` in the panel.
     fn load_in_panel(&mut self, address: &str) -> Result<(), Failure>;
 
-    /// Shows `address` in the window of the card, without giving it the keyboard.
-    fn show_card(&mut self, address: &str) -> Result<(), Failure>;
+    /// Creates the window of `card` at `place`, on the page `address`, without giving it the
+    /// keyboard.
+    fn show_card(&mut self, card: CardId, address: &str, place: Place) -> Result<(), Failure>;
 
-    /// Removes the card.
-    fn close_card(&mut self);
+    /// Loads `address` in the window of `card`.
+    fn load_in_card(&mut self, card: CardId, address: &str) -> Result<(), Failure>;
+
+    /// Puts `card` above the other windows, without giving it the keyboard.
+    fn raise_card(&mut self, card: CardId);
+
+    /// Moves `card` to this place from the left side and the top of the screen, in logical
+    /// pixels.
+    fn move_card(&mut self, card: CardId, left: f64, top: f64);
+
+    /// Whether the page of `card` receives the mouse and the keyboard.
+    fn freeze_card(&mut self, card: CardId, frozen: bool);
+
+    /// Removes `card`, if its window exists.
+    fn close_card(&mut self, card: CardId);
 
     /// Gives the panel this height, in logical pixels.
     fn resize_panel(&mut self, height: f64);
 
-    /// Gives the card, if there is one, this height, in logical pixels.
-    fn resize_card(&mut self, height: f64);
+    /// Gives `card` this height, in logical pixels.
+    fn resize_card(&mut self, card: CardId, height: f64);
 
     /// Listens to the shortcut `wanted`, or keeps the former one if the system refuses it.
     /// Whether what [`OverlayWindows::tell_shortcut`] says has changed.
@@ -81,12 +95,25 @@ impl Shell {
                     let loaded = windows.load_in_panel(&address);
                     done("change the view of the panel", loaded);
                 }
-                Command::ShowCard(address) => {
-                    done("show the card", windows.show_card(&address));
+                Command::ShowCard {
+                    card,
+                    address,
+                    place,
+                } => {
+                    let shown = windows.show_card(card, &address, place);
+                    self.keep_if_done(card, "show a card", shown, windows);
                 }
-                Command::CloseCard => windows.close_card(),
+                Command::NavigateCard(card, address) => {
+                    let loaded = windows.load_in_card(card, &address);
+                    self.keep_if_done(card, "change a card", loaded, windows);
+                }
+                Command::RaiseCard(card) => windows.raise_card(card),
+                Command::MoveCard(card, left, top) => windows.move_card(card, left, top),
+                Command::FreezeCard(card) => windows.freeze_card(card, true),
+                Command::UnfreezeCard(card) => windows.freeze_card(card, false),
+                Command::CloseCard(card) => windows.close_card(card),
                 Command::ResizePanel(height) => windows.resize_panel(height),
-                Command::ResizeCard(height) => windows.resize_card(height),
+                Command::ResizeCard(card, height) => windows.resize_card(card, height),
                 Command::TakeShortcut(wanted) => {
                     if windows.take_shortcut(wanted) {
                         tell_shortcut(windows);
@@ -102,6 +129,20 @@ impl Shell {
             }
         }
         ControlFlow::Continue(())
+    }
+
+    /// Closes and forgets `card` when `result` is a failure, so that its row can be chosen again.
+    fn keep_if_done(
+        &mut self,
+        card: CardId,
+        action: &str,
+        result: Result<(), Failure>,
+        windows: &mut impl OverlayWindows,
+    ) {
+        if done(action, result).is_none() {
+            windows.close_card(card);
+            self.overlay.forget(card);
+        }
     }
 }
 
@@ -127,9 +168,9 @@ mod tests {
     use tracing::Level;
 
     use super::{Failure, OverlayWindows, Shell};
-    use crate::overlay::{Event, TrayOrder, Window};
+    use crate::overlay::{CardId, Event, TrayOrder, Window};
     use crate::page_message::PageMessage;
-    use crate::placement::{Places, Screen};
+    use crate::placement::{Place, Places, Screen};
 
     const INTERFACE: &str = "http://127.0.0.1:8080/";
 
@@ -169,20 +210,37 @@ mod tests {
             self.note(format!("panel: {address}"), ())
         }
 
-        fn show_card(&mut self, address: &str) -> Result<(), Failure> {
-            self.note(format!("card: {address}"), ())
+        fn show_card(&mut self, card: CardId, address: &str, place: Place) -> Result<(), Failure> {
+            let Place { left, top, .. } = place;
+            self.note(format!("{card:?} at {left}, {top}: {address}"), ())
         }
 
-        fn close_card(&mut self) {
-            self.asked.push("close the card".to_owned());
+        fn load_in_card(&mut self, card: CardId, address: &str) -> Result<(), Failure> {
+            self.note(format!("{card:?}: {address}"), ())
+        }
+
+        fn raise_card(&mut self, card: CardId) {
+            self.asked.push(format!("raise {card:?}"));
+        }
+
+        fn move_card(&mut self, card: CardId, left: f64, top: f64) {
+            self.asked.push(format!("move {card:?} to {left}, {top}"));
+        }
+
+        fn freeze_card(&mut self, card: CardId, frozen: bool) {
+            self.asked.push(format!("{card:?} frozen: {frozen}"));
+        }
+
+        fn close_card(&mut self, card: CardId) {
+            self.asked.push(format!("close {card:?}"));
         }
 
         fn resize_panel(&mut self, height: f64) {
             self.asked.push(format!("panel height: {height}"));
         }
 
-        fn resize_card(&mut self, height: f64) {
-            self.asked.push(format!("card height: {height}"));
+        fn resize_card(&mut self, card: CardId, height: f64) {
+            self.asked.push(format!("{card:?} height: {height}"));
         }
 
         fn take_shortcut(&mut self, wanted: OverlayShortcut) -> bool {
@@ -219,6 +277,16 @@ mod tests {
         (windows.asked, logs)
     }
 
+    const CARD: Window = Window::Card(CardId(0));
+
+    fn open_card(key: &str) -> Event {
+        Event::Page(Window::Panel, PageMessage::OpenCard(key.to_owned()))
+    }
+
+    fn from_card(message: PageMessage) -> Event {
+        Event::Page(CARD, message)
+    }
+
     fn height(window: Window, height: u32) -> Event {
         Event::Page(
             window,
@@ -244,9 +312,14 @@ mod tests {
             height(Window::Panel, 300),
             Event::ShortcutPressed,
             Event::Page(Window::Panel, PageMessage::OpenSettings),
-            Event::Page(Window::Panel, PageMessage::OpenCard("unique:7".to_owned())),
-            height(Window::Card, 200),
+            open_card("unique:7"),
+            height(CARD, 200),
+            from_card(PageMessage::PinCard),
+            from_card(PageMessage::GrabCard),
+            from_card(PageMessage::MoveCard(-6, 5)),
             Event::ShortcutPressed,
+            Event::ShortcutPressed,
+            from_card(PageMessage::CloseCard),
         ];
         let (asked, logs) = after(FakeWindows::default(), &events);
         assert_eq!(
@@ -255,10 +328,16 @@ mod tests {
                 "panel height: 300",
                 "show the panel",
                 "panel: http://127.0.0.1:8080/overlay.html#/settings",
-                "card: http://127.0.0.1:8080/overlay.html#/card/unique%3A7",
-                "card height: 200",
-                "close the card",
+                "CardId(0) at 1296, 60: http://127.0.0.1:8080/overlay.html#/card/unique%3A7",
+                "CardId(0) height: 200",
+                "CardId(0): http://127.0.0.1:8080/overlay.html#/card/unique%3A7/pinned",
+                "raise CardId(0)",
+                "move CardId(0) to 1290, 65",
+                "CardId(0) frozen: true",
                 "hide the panel",
+                "CardId(0) frozen: false",
+                "show the panel",
+                "close CardId(0)",
             ]
         );
         assert_eq!(logs, []);
@@ -309,21 +388,54 @@ mod tests {
         let events = [
             Event::ShortcutPressed,
             Event::Page(Window::Panel, PageMessage::OpenSettings),
-            Event::Page(Window::Panel, PageMessage::OpenCard("7".to_owned())),
+            open_card("7"),
+            open_card("7"),
             Event::Page(Window::Panel, PageMessage::AskShortcut),
         ];
         let (asked, logs) = after(windows, &events);
-        assert_eq!(asked.len(), 4, "{asked:?}");
+        // nothing is left of a card that failed: its row opens it again
+        assert_eq!(
+            asked[3..],
+            [
+                "close CardId(0)",
+                "CardId(1) at 1296, 60: http://127.0.0.1:8080/overlay.html#/card/7",
+                "close CardId(1)",
+                "tell the shortcut",
+            ]
+        );
         let failure = |what: &str| (Level::ERROR, format!("Cannot {what}: broken"));
         assert_eq!(
             logs,
             [
                 failure("show the panel of the overlay"),
                 failure("change the view of the panel of the overlay"),
-                failure("show the card of the overlay"),
+                failure("show a card of the overlay"),
+                failure("show a card of the overlay"),
                 failure("tell the shortcut to the settings of the overlay"),
             ]
         );
+    }
+
+    #[test]
+    fn a_card_that_cannot_change_its_page_is_logged_and_closed() {
+        let mut windows = FakeWindows::default();
+        let mut shell = started();
+        for event in [Event::ShortcutPressed, open_card("7")] {
+            assert!(shell.handle(event, &mut windows).is_continue());
+        }
+        windows.broken = true;
+        windows.asked.clear();
+        let (_, logs) = captured(|| shell.handle(open_card("8"), &mut windows));
+        assert_eq!(
+            windows.asked,
+            [
+                "raise CardId(0)",
+                "CardId(0): http://127.0.0.1:8080/overlay.html#/card/8",
+                "close CardId(0)",
+            ]
+        );
+        let failure = "Cannot change a card of the overlay: broken";
+        assert_eq!(logs, [(Level::ERROR, failure.to_owned())]);
     }
 
     #[test]
@@ -350,7 +462,7 @@ mod tests {
             quit(Window::Panel),
             (ControlFlow::Break(()), vec![(Level::INFO, asked)])
         );
-        for from in [Window::Band, Window::Card] {
+        for from in [Window::Band, Window::Card(CardId(0))] {
             assert_eq!(quit(from), (ControlFlow::Continue(()), vec![]));
         }
     }

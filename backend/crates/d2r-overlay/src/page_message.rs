@@ -15,8 +15,17 @@ pub enum PageMessage {
     /// Shows the card of a row of the search, whose key is given: one item (`item:/Eikar#0`), or
     /// the copies that the search groups (`unique:7`).
     OpenCard(String),
-    /// Closes the card.
+    /// Closes the card that sends it.
     CloseCard,
+    /// Pins the card that sends it: it stays when the panel folds.
+    PinCard,
+    /// Unpins the card that sends it.
+    UnpinCard,
+    /// The player presses the head of the card that sends it: a move starts from where it is.
+    GrabCard,
+    /// The player drags the card that sends it: how far the mouse is from where it grabbed the
+    /// card, in logical pixels, to the right then down.
+    MoveCard(i32, i32),
     /// Shows the settings in the panel.
     OpenSettings,
     /// Shows the search in the panel.
@@ -36,17 +45,30 @@ impl PageMessage {
             kind,
             item_id,
             height,
+            x,
+            y,
         } = serde_json::from_str(text).map_err(RefusedMessage::Unknown)?;
-        match (kind, item_id, height) {
-            (Kind::Toggle, None, None) => Ok(PageMessage::Toggle),
-            (Kind::Fold, None, None) => Ok(PageMessage::Fold),
-            (Kind::OpenCard, Some(id), None) if !id.is_empty() => Ok(PageMessage::OpenCard(id)),
-            (Kind::CloseCard, None, None) => Ok(PageMessage::CloseCard),
-            (Kind::OpenSettings, None, None) => Ok(PageMessage::OpenSettings),
-            (Kind::OpenSearch, None, None) => Ok(PageMessage::OpenSearch),
-            (Kind::ContentHeight, None, Some(height)) => Ok(PageMessage::ContentHeight(height)),
-            (Kind::AskShortcut, None, None) => Ok(PageMessage::AskShortcut),
-            (Kind::Quit, None, None) => Ok(PageMessage::Quit),
+        match (kind, item_id, height, x, y) {
+            (Kind::OpenCard, Some(id), None, None, None) if !id.is_empty() => {
+                Ok(PageMessage::OpenCard(id))
+            }
+            (Kind::ContentHeight, None, Some(height), None, None) => {
+                Ok(PageMessage::ContentHeight(height))
+            }
+            (Kind::MoveCard, None, None, Some(x), Some(y)) => Ok(PageMessage::MoveCard(x, y)),
+            (kind, None, None, None, None) => match kind {
+                Kind::Toggle => Ok(PageMessage::Toggle),
+                Kind::Fold => Ok(PageMessage::Fold),
+                Kind::CloseCard => Ok(PageMessage::CloseCard),
+                Kind::PinCard => Ok(PageMessage::PinCard),
+                Kind::UnpinCard => Ok(PageMessage::UnpinCard),
+                Kind::GrabCard => Ok(PageMessage::GrabCard),
+                Kind::OpenSettings => Ok(PageMessage::OpenSettings),
+                Kind::OpenSearch => Ok(PageMessage::OpenSearch),
+                Kind::AskShortcut => Ok(PageMessage::AskShortcut),
+                Kind::Quit => Ok(PageMessage::Quit),
+                Kind::OpenCard | Kind::ContentHeight | Kind::MoveCard => Err(RefusedMessage::Field),
+            },
             _ => Err(RefusedMessage::Field),
         }
     }
@@ -58,7 +80,7 @@ pub enum RefusedMessage {
     /// The text is not JSON, or not a message of the list.
     #[error("not a message of the page: {0}")]
     Unknown(#[source] serde_json::Error),
-    /// The message lacks its `itemId` or its height, or has one that belongs to another message.
+    /// The message lacks a field of its own, or has one that belongs to another message.
     #[error("field missing, empty or unexpected")]
     Field,
 }
@@ -74,6 +96,9 @@ struct WrittenMessage {
     item_id: Option<String>,
     /// The height of the content of the window.
     height: Option<NonZeroU32>,
+    /// How far the card is dragged to the right, then down.
+    x: Option<i32>,
+    y: Option<i32>,
 }
 
 /// The kinds of message, the closed list.
@@ -84,6 +109,10 @@ enum Kind {
     Fold,
     OpenCard,
     CloseCard,
+    PinCard,
+    UnpinCard,
+    GrabCard,
+    MoveCard,
     OpenSettings,
     OpenSearch,
     ContentHeight,
@@ -112,6 +141,17 @@ mod tests {
                 PageMessage::OpenCard("Archive/Lydia#51".to_owned()),
             ),
             (r#"{"type":"closeCard"}"#, PageMessage::CloseCard),
+            (r#"{"type":"pinCard"}"#, PageMessage::PinCard),
+            (r#"{"type":"unpinCard"}"#, PageMessage::UnpinCard),
+            (r#"{"type":"grabCard"}"#, PageMessage::GrabCard),
+            (
+                r#"{"type":"moveCard","x":-12,"y":0}"#,
+                PageMessage::MoveCard(-12, 0),
+            ),
+            (
+                r#"{"type":"moveCard","x":2147483647,"y":-2147483648}"#,
+                PageMessage::MoveCard(i32::MAX, i32::MIN),
+            ),
             (r#"{"type":"openSettings"}"#, PageMessage::OpenSettings),
             (r#"{"type":"openSearch"}"#, PageMessage::OpenSearch),
             (
@@ -151,6 +191,9 @@ mod tests {
             r#"{"type":"contentHeight","height":300.5}"#,
             r#"{"type":"contentHeight","height":"300"}"#,
             r#"{"type":"contentHeight","height":4294967296}"#,
+            r#"{"type":"moveCard","x":1.5,"y":0}"#,
+            r#"{"type":"moveCard","x":"1","y":0}"#,
+            r#"{"type":"moveCard","x":0,"y":2147483648}"#,
         ] {
             let refusal = parsed(text).unwrap_err();
             assert!(
@@ -183,6 +226,17 @@ mod tests {
             r#"{"type":"askShortcut","height":300}"#,
             r#"{"type":"quit","itemId":"/Eikar#0"}"#,
             r#"{"type":"quit","height":300}"#,
+            r#"{"type":"moveCard"}"#,
+            r#"{"type":"moveCard","x":1}"#,
+            r#"{"type":"moveCard","y":1}"#,
+            r#"{"type":"moveCard","x":1,"y":null}"#,
+            r#"{"type":"moveCard","x":1,"y":1,"height":300}"#,
+            r#"{"type":"moveCard","x":1,"y":1,"itemId":"/Eikar#0"}"#,
+            r#"{"type":"grabCard","x":1,"y":1}"#,
+            r#"{"type":"pinCard","itemId":"/Eikar#0"}"#,
+            r#"{"type":"unpinCard","height":300}"#,
+            r#"{"type":"toggle","x":1}"#,
+            r#"{"type":"fold","y":1}"#,
         ] {
             assert_eq!(
                 parsed(text),
