@@ -46,7 +46,7 @@ pub(crate) const PACE: Pace = Pace {
 
 /// Asks the backend at `authority` at this `pace`, until it no longer answers. Gives `send` each
 /// new limit of the cards. An answer without a readable limit changes nothing.
-fn until_lost(authority: &str, pace: Pace, send: &impl Fn(Event)) {
+fn until_lost(authority: &str, pace: Pace, send: &dyn Fn(Event)) {
     let mut failures = 0;
     let mut known = None;
     loop {

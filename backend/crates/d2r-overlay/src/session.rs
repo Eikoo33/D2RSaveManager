@@ -234,26 +234,23 @@ impl<S: System> Windows<S> {
         }
     }
 
-    /// Gives the window of `surface` this size in logical pixels.
-    fn resize(&self, surface: &Surface<S>, width: f64, height: f64) {
-        let size = LogicalSize::new(width, height);
-        self.system.resize(&surface.window, size);
-    }
-
     /// Puts the open panel in the foreground when `card` has it. Closing the card would give the
-    /// keyboard to any window, and hiding the panel would leave it to a pinned card.
+    /// keyboard to any window, and hiding the panel would leave it to a pinned card. A hidden
+    /// panel is left alone: it would keep the keyboard from the game.
     fn take_keyboard_back(&self, card: &Surface<S>) {
         let system = &self.system;
+        let panel_shown = self.next_look.is_some();
         let held = system.foreground() == Some(system.handle(&card.window));
-        if held && !system.bring_to_front(&self.panel.window) {
+        if panel_shown && held && !system.bring_to_front(&self.panel.window) {
             tracing::warn!("Windows left the keyboard to a card of the overlay");
         }
     }
 
-    /// The window of `card`, none if it could not be created.
-    fn card(&self, card: CardId) -> Option<&Surface<S>> {
-        let found = self.cards.iter().find(|(id, _)| *id == card);
-        found.map(|(_, card)| card)
+    /// Does `gesture` on the window of `card`, unless it could not be created.
+    fn on_card(&self, card: CardId, gesture: impl Fn(&Self, &Surface<S>)) {
+        for (_, surface) in self.cards.iter().filter(|(id, _)| *id == card) {
+            gesture(self, surface);
+        }
     }
 }
 
@@ -275,10 +272,10 @@ impl<S: System> OverlayWindows for OnTarget<'_, S> {
     }
 
     fn hide_panel(&mut self) {
-        self.windows.next_look = None;
         for (_, card) in &self.windows.cards {
             self.windows.take_keyboard_back(card);
         }
+        self.windows.next_look = None;
         self.windows.system.hide(&self.windows.panel.window);
     }
 
@@ -311,46 +308,52 @@ impl<S: System> OverlayWindows for OnTarget<'_, S> {
     }
 
     fn load_in_card(&mut self, card: CardId, address: &str) -> Result<(), Failure> {
-        let card = self.windows.card(card).ok_or("no such card")?;
-        self.windows.system.load(&card.page, address)
+        let Windows { cards, system, .. } = &*self.windows;
+        cards
+            .iter()
+            .filter(|(id, _)| *id == card)
+            .try_for_each(|(_, card)| system.load(&card.page, address))
     }
 
     fn raise_card(&mut self, card: CardId) {
-        if let Some(card) = self.windows.card(card) {
-            self.windows.system.raise(&card.window);
-        }
+        self.windows
+            .on_card(card, |windows, card| windows.system.raise(&card.window));
     }
 
     fn move_card(&mut self, card: CardId, left: f64, top: f64) {
-        if let Some(card) = self.windows.card(card) {
-            let corner = look::corner(left, top, self.windows.scale_factor);
-            self.windows.system.move_to(&card.window, corner);
-        }
+        let corner = look::corner(left, top, self.windows.scale_factor);
+        self.windows.on_card(card, |windows, card| {
+            windows.system.move_to(&card.window, corner);
+        });
     }
 
     fn freeze_card(&mut self, card: CardId, frozen: bool) {
-        if let Some(card) = self.windows.card(card) {
-            self.windows.system.enable(&card.page, !frozen);
-        }
+        self.windows.on_card(card, |windows, card| {
+            windows.system.enable(&card.page, !frozen);
+        });
     }
 
     fn close_card(&mut self, card: CardId) {
-        if let Some(closed) = self.windows.card(card) {
-            self.windows.take_keyboard_back(closed);
-        }
+        self.windows.on_card(card, Windows::take_keyboard_back);
         self.windows.cards.retain(|(id, _)| *id != card);
     }
 
     fn resize_panel(&mut self, height: f64) {
-        let Windows { panel, places, .. } = &*self.windows;
-        self.windows.resize(panel, places.panel.width, height);
+        let Windows {
+            panel,
+            places,
+            system,
+            ..
+        } = &*self.windows;
+        let size = LogicalSize::new(places.panel.width, height);
+        system.resize(&panel.window, size);
     }
 
     fn resize_card(&mut self, card: CardId, height: f64) {
-        if let Some(card) = self.windows.card(card) {
-            let width = self.windows.places.card.width;
-            self.windows.resize(card, width, height);
-        }
+        let size = LogicalSize::new(self.windows.places.card.width, height);
+        self.windows.on_card(card, |windows, card| {
+            windows.system.resize(&card.window, size);
+        });
     }
 }
 
@@ -934,6 +937,28 @@ mod tests {
             assert_eq!(gestures.taken(), made);
             assert_eq!(logs, []);
         }
+    }
+
+    /// The panel is hidden: in the foreground, it would keep the keyboard from the game.
+    #[test]
+    fn a_card_that_closes_while_the_overlay_is_folded_leaves_the_panel_alone() {
+        let (mut session, gestures) = started("");
+        follow(
+            &mut session,
+            &[
+                Event::ShortcutPressed,
+                open_card("7"),
+                from_card(PageMessage::PinCard),
+                Event::ShortcutPressed,
+            ],
+        );
+        gestures.taken();
+        session.windows.system.foreground.set(Some(FIRST_CARD));
+        follow(&mut session, &[from_card(PageMessage::CloseCard)]);
+        assert_eq!(
+            gestures.taken(),
+            ["end of the page of card 0", "end of card 0"]
+        );
     }
 
     #[test]

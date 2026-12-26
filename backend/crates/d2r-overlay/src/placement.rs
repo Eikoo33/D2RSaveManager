@@ -428,10 +428,8 @@ mod tests {
             let mut open: Vec<Place> = vec![];
             for _ in 0..10 {
                 let next = places.next_card(&open);
-                assert!(
-                    next.left >= 0.0 && next.top >= places.band.height,
-                    "{next:?}"
-                );
+                assert!(next.left >= 0.0, "{next:?}");
+                assert!(next.top >= places.band.height, "{next:?}");
                 assert!(next.left + next.width <= places.screen_width + NOTHING);
                 assert!(next.top + next.height <= places.screen_height);
                 assert!(!open.contains(&next), "{next:?} on {width} x {height}");

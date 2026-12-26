@@ -2229,7 +2229,7 @@ The mutations leave out `native`, `desktop`, `main` and `take_foreground`. The [
 - The panel is created hidden, on the search.
 - The window of a card is created with the card and destroyed with it. It refuses to be activated by a click.
 
-Before it closes a card or hides the panel, `session` looks at the foreground. When a card has it, `session` first puts the panel in the foreground. The study gives [the reason](../design/overlay-study.md#the-keyboard-and-the-cards).
+While the panel is shown, `session` looks at the foreground before it closes a card or hides the panel. When a card has it, `session` first puts the panel in the foreground. The study gives [the reason](../design/overlay-study.md#the-keyboard-and-the-cards).
 
 Closing any window stops the overlay, like the order "stop".
 

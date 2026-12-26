@@ -656,6 +656,7 @@ A pinned card stays above the game. It must never take the keyboard from the gam
 - These measures are those of the band (see [The keyboard pitfall](#the-keyboard-pitfall)).
 - While the overlay is folded, a pinned card can therefore not be moved, unpinned nor closed. The player opens the overlay first. Its page works again at once.
 - A card can still get the foreground while the panel is open, if its page takes it. The overlay then puts the panel in the foreground before it closes this card or hides the panel. Hiding the panel then gives the keyboard back to the game. Without this, a pinned card would keep the keyboard.
+- A pinned card can close just after a fold. The overlay then leaves the hidden panel alone.
 - When Windows refuses this step, the log records it.
 
 Nobody has tried these measures on a card in game.
