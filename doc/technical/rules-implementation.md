@@ -742,14 +742,18 @@ Three computations read this list:
 
 ### Ligatures in the searched text
 
-`word_list` of `d2r-core` `search` cuts a text into words. It first calls `normalize`, then writes `œ` as `oe` and `æ` as `ae`. `normalize` has already lowered the capitals.
+`word_list` of `d2r-core` `search` cuts a text into words, in these steps:
+
+1. It calls `normalize`. This function lowers the capitals.
+2. It writes `œ` as `oe` and `æ` as `ae`. The capitals are already lowered.
+3. It cuts the text into words.
 
 Both sides of the search go through `word_list`:
 
 - `words` calls it for the searched text of an item;
 - `parse_query` calls it for each part of the query, through `alternative`.
 
-`normalize` itself keeps the ligatures. It also gives the order of the names and the key of a runeword, which the search must not change.
+`normalize` itself keeps the ligatures. It also gives the order of the names and the key of a runeword. The search must not change them.
 
 The filters of the front end go through `normalizeSearchText` of `frontend/src/searchText.ts`. It writes the ligatures as two letters too. No sort uses it. Its callers are in [frontend.md](frontend.md#shared-helpers).
 
@@ -769,7 +773,7 @@ The words are fixed, like "ethere ethereal" for an ethereal item. The user never
 2. `split_terms` separates the terms.
 3. `join_socket_counts` looks for a term made of digits only. It joins this term and the next one when the next one is in `SOCKET_WORDS`. `2 châsses` becomes the phrase `2 chasses`.
 4. `parse_query` cuts each term at the `|`.
-5. `alternative` reads the `-` at the start of each part. It then cuts the part into words with `word_list`, which splits the ligatures.
+5. `alternative` reads the `-` at the start of each part. It then cuts the part into words with `word_list`. This function also writes the ligatures as two letters.
 
 Step 3 compares whole terms. A term with a `|` or a `-` is never joined. The quoted phrases give these searches:
 

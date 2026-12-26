@@ -1236,10 +1236,16 @@ The properties of an item are merged into one list, from four origins:
 
 The French texts of the game write some names with the ligature `œ`, such as "Œil sans paupière de Tal Rasha". A keyboard has no key for it. The rule is a choice of the application.
 
-- A ligature is searched as its two letters: `œ` as `oe`, `æ` as `ae`.
+- The search reads a ligature as its two letters: `œ` as `oe`, `æ` as `ae`.
 - The rule holds for the searched text and for the words typed.
 - Capitals do not matter.
-- The rule holds for every search: the item search, the filter of the characters by name, the filter of a sheet and the search of the collection wall.
+
+The rule holds for every search:
+
+- the item search;
+- the filter of the characters by name;
+- the filter of a sheet;
+- the search of the collection wall.
 
 In the item search:
 

@@ -496,9 +496,9 @@ The rest of the search is the same for every language.
   - Unicode lower case;
   - `’` → `'`;
   - no-break space → space.
-- It writes the ligatures as two letters (`word_list`, same file): `œ` → `oe`, `æ` → `ae`. The other special letters, such as the German `ß`, stay as they are.
+- The backend then writes each ligature as two letters (`word_list`, same file): `œ` → `oe`, `æ` → `ae`. The other special letters, such as the German `ß`, stay as they are.
 - It matches each term against the **start of a word** (`matches`).
-- The front-end filters remove the accents and the capitals too (`frontend/src/searchText.ts`). They write the same ligatures as two letters.
+- The front-end filters also remove the accents and the capitals (`normalizeSearchText`, `frontend/src/searchText.ts`). They write the same ligatures as two letters.
 
 This suits the languages written in the Latin alphabet, the only ones the application will offer ([`RG-LANG-02`](../functional/functional-specification.md#rg-lang-02)).
 
