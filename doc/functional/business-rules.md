@@ -3696,6 +3696,12 @@ Source: `skills.txt`. Each kind of game has its own table. The kinds are the Exp
 | `aurafilter` | a number whose bits tell whom the aura reaches |
 | `aurastat1` to `aurastat6` | the names of the statistics of the aura |
 | `aurastatcalc1` to `aurastatcalc6` | the formula of each statistic of the aura |
+| `ToHit`, `LevToHit` | the attack rating of the skill: at level 1, then what each level adds |
+| `ToHitCalc` | a formula that gives the attack rating instead of `ToHit` and `LevToHit` |
+| `EMin`, `EMinLev1` to `EMinLev5` | the minimum elemental damage of the skill: at level 1, then what each level adds ([brackets](#elemental-damage-of-a-skill)) |
+| `EMax`, `EMaxLev1` to `EMaxLev5` | the maximum elemental damage, in the same way |
+| `HitShift` | the unit of the damage. 8 stands for whole points, 7 for half points |
+| `EDmgSymPerCalc` | the formula of the percentage that other skills add to the elemental damage. It is the synergy of the skill |
 
 - The meaning of `passivestate`, `passiveitype`, `passivereqweaponcount`, `aurastate` and `aurafilter` is deduced from the game, to check.
 - Only four skills have a `passivereqweaponcount`: Levitate, Hex Bane, Hex Siphon and Hex Purge of the Warlock. It is 1 for each of them.
@@ -3721,6 +3727,9 @@ A formula is a calculation on whole numbers. The level is the one of the skill w
 | `lnXY` | X + (level − 1) × Y. X and Y are two parameters | confirmed by captures of the game ([examples](#examples-of-values-with-the-skills)) |
 | `dmXY` | X + (Y − X) × P / 100, with P = 110 × level / (level + 6). Each division drops its remainder | confirmed by a capture of the game at level 6 ([examples](#examples-of-values-with-the-skills)) |
 | `skill('Name'.lvl)`, `skill('Name'.blvl)` | the level of another skill, with the items or as the points invested. The name is the column `skill` | deduced from the game, to check |
+| `toht` | the attack rating of the skill: `ToHit` + (level − 1) × `LevToHit` | `skills.txt`. The calculation is deduced from the game, to check |
+| `enms`, `exms` | the minimum and the maximum [elemental damage of the skill](#elemental-damage-of-a-skill), in 256ths of a point | `skills.txt`. The calculation is deduced from the game, to check |
+| `edmn` | the minimum elemental damage of the skill, in whole points: `enms` / 256 | `skills.txt`. The calculation is deduced from the game, to check |
 
 Two texts of `skills.txt` agree with these readings:
 
@@ -3749,6 +3758,39 @@ The last three pairs come from the descriptions of the parameters in `skills.txt
 
 **The percentage of `dmXY`.** P is 15 at level 1, 84 at level 20 and 100 at level 60. It stays at 100 up to level 67. It goes on above 100: 101 at level 68, 103 at level 99. So the value can pass Y from level 68. The dropped remainder can delay it. Natural Resistance (0, 80) still gives 80 at level 76. It gives 81 at level 77. The game may stop at Y. This is to check. The formula of Berserk writes its own stop, with `min`.
 
+#### Elemental damage of a skill
+
+The damage is calculated in three steps. Each division drops its remainder.
+
+1. Take the damage of the table at the level of the skill, with the items.
+2. Multiply it by 2 to the power of `HitShift`. The result is in 256ths of a point.
+3. Add the percentage of the synergy: damage + damage × percentage / 100.
+
+**The brackets of levels.** The table gives five amounts per level. Each amount counts for the levels of its bracket:
+
+| Columns | Levels that add this amount |
+|---|---|
+| `EMin`, `EMax` | the damage at level 1 |
+| `EMinLev1`, `EMaxLev1` | 2 to 8 |
+| `EMinLev2`, `EMaxLev2` | 9 to 16 |
+| `EMinLev3`, `EMaxLev3` | 17 to 22 |
+| `EMinLev4`, `EMaxLev4` | 23 to 28 |
+| `EMinLev5`, `EMaxLev5` | 29 and above |
+
+No column gives these levels. They are deduced from the game, to check.
+
+**The synergy.** `EDmgSymPerCalc` is a formula like the others. It uses the parameters of the skill and the points invested in other skills. An empty one adds nothing. Example: `skill('Resist Fire'.blvl)*par8+skill('Salvation'.blvl)*par7` of Holy Fire.
+
+**The unit.** The tables agree with the 256ths of a point:
+
+- Holy Fire, Holy Freeze and Holy Shock divide `enms` and `exms` by 256 to give a damage.
+- Prayer gives `edns` to the life. The game counts the life in 256ths of a point (`ValShift` 8 of `itemstatcost.txt`). The description of Prayer shows `edmn` for the same number (`skilldesc.txt`).
+
+To check in the game:
+
+- the synergy applies to the 256ths, before the last division. Applied to the whole points of the table, it would give other numbers. Example: Holy Fire of level 1 with one point in Salvation gives a maximum of 19, not 18;
+- the damage may also count the elemental mastery of the character, such as "+x% to Fire Skill Damage". The values here do not count it. The table uses `enms` for the damage that Holy Fire adds. The description of the skill uses `edns` for the same damage (`skilldesc.txt`). So the two symbols may differ by the mastery.
+
 #### Examples
 
 | Skill | Formula | Parameters | Level | Value |
@@ -3762,6 +3804,25 @@ The last three pairs come from the descriptions of the parameters in `skills.txt
 
 These values follow from the table and the symbols. Captures of the game confirm those of Lightning Mastery and of Penetrate. The others are to check in the game.
 
+Examples of auras, all to check in the game. The level is the one with the items:
+
+| Aura | What it gives | Synergy | Level 1 | Level 20 | Level 31 |
+|---|---|---|---|---|---|
+| Fanaticism | attack rating | none | 40 % | 135 % | 190 % |
+| Thorns | damage returned | none | 4 | 144 | 324 |
+| Holy Fire | fire damage of the attacks | none | 6–18 | 195–264 | 429–531 |
+| Holy Fire | fire damage of the attacks | 520 %: 20 points in Resist Fire, 10 in Salvation | 37–111 | 1209–1636 | 2659–3292 |
+| Holy Freeze | cold damage of the attacks | none | 10–15 | 185–190 | 410–415 |
+| Holy Freeze | cold damage of the attacks | 370 %: 20 points in Resist Cold, 10 in Salvation | 46–70 | 869–892 | 1926–1950 |
+| Holy Shock | lightning damage of the attacks | none | 1–60 | 1–936 | 1–1758 |
+| Holy Shock | lightning damage of the attacks | 280 %: 20 points in Resist Lightning, 10 in Salvation | 1–228 | 1–3556 | 1–6680 |
+
+Calculation of Holy Fire at level 20, without a synergy:
+
+1. The minimum is 2 + 7 × 1 + 8 × 4 + 4 × 6 = 65.
+2. `HitShift` is 7: 65 × 128 = 8320.
+3. The formula is `enms*par5/256`, with `Param5` = 6: 8320 × 6 / 256 = 195.
+
 #### Formulas left out
 
 A formula has no value in these cases:
@@ -3769,22 +3830,17 @@ A formula has no value in these cases:
 - it has a symbol other than those above;
 - its parentheses do not match;
 - it divides by zero;
-- it asks for the level of a skill that does not exist.
+- it asks for the level of a skill that does not exist, itself or through its synergy;
+- it uses `toht` and the skill has a `ToHitCalc`. Example: Valkyrie.
 
-The passive skills of the classes have no such formula. The auras of the Paladin have ten. They are the same in both kinds of game:
+The passive skills of the classes have no such formula. The auras have three, those of the Paladin and those of no class included. They are the same in both kinds of game:
 
 | Aura | Statistic | Formula |
 |---|---|---|
 | Prayer | `hitpoints` (life) | `edns` |
 | Cleansing, Meditation | `hitpoints` | `skill('Prayer'.edns)` |
-| Holy Fire | `firemindam`, `firemaxdam` (fire damage) | `enms*par5/256`, `exms*par5/256` |
-| Holy Freeze | `coldmindam`, `coldmaxdam` (cold damage) | `enms*par5/256`, `exms*par5/256` |
-| Holy Shock | `lightmaxdam` (maximum lightning damage) | `exms*par5/256` |
-| Thorns | `item_attackertakesdamage` (damage returned) | `edmn` |
-| Fanaticism | `item_tohit_percent` (attack rating) | `toht` |
 
-- `edns`, `edmn`, `enms` and `exms` stand for the elemental damage of the skill. Deduced from the game, to check.
-- `toht` stands for the attack rating of the skill. Deduced from the game, to check.
+`edns` stands for the life that each pulse of the aura gives back. Deduced from the game, to check. It is not a number of the character sheet.
 
 ### Passive skills in the statistics
 

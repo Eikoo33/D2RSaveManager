@@ -147,7 +147,7 @@ What it is: more stash tabs, a bigger stash, a new equipment slot, a new save se
 
 - **Backend internal**:
   - `d2r-core` `skills_and_classes.rs` (reads `charstats.txt`, `skills.txt`, `skilldesc.txt`);
-  - `d2r-core` `skill_effects.rs` (reads the parameters and the statistics of `skills.txt`) and `skill_formulas.rs` (calculates their formulas);
+  - `d2r-core` `skill_effects.rs` (reads the parameters, the attack rating, the elemental damage and the statistics of `skills.txt`) and `skill_formulas.rs` (calculates their formulas);
   - description functions 13, 14, 27 (they show class names);
   - `d2r-save` class field.
 - **Front / back interface**: `class` values, Skills tab DTOs, golden files.
@@ -531,7 +531,7 @@ What the readers do:
 | `experience.rs` | the experience that reaches each level |
 | `mercenaries.rs` | the mercenaries |
 | `skills_and_classes.rs` | skills and character classes |
-| `skill_effects.rs` | the parameters of a skill, and the statistics it gives with their formulas |
+| `skill_effects.rs` | the parameters of a skill, its attack rating, its elemental damage, and the statistics it gives with their formulas |
 | `string_table.rs` | the game texts in English and French, by key |
 | `quest_names.rs` | quest titles and waypoint areas |
 | `chronicle_sources.rs` | names of the monsters, characters and objects that the Chronicle gives as the source of a find |

@@ -588,9 +588,10 @@ Embedded tables of `donnees/`:
 
 | Function or type | Module | What it does |
 |---|---|---|
-| `SkillEffects` | `skill_effects` | the parameters of a skill, its passive statistics with the weapon they ask for, and the statistics of its aura. `SkillsAndClasses::parse` builds it with `SkillEffects::read` |
+| `SkillEffects` | `skill_effects` | the numbers of a skill, its passive statistics with the weapon they ask for, and the statistics of its aura. `SkillsAndClasses::parse` builds it with `SkillEffects::read` |
 | `StatFormula` | `skill_effects` | the name of a statistic and its formula, without the double quotes of the table |
-| `StatFormula::value` | `skill_effects` | the value of the statistic for the parameters and the level of a skill |
+| `StatFormula::value` | `skill_effects` | the value of the statistic for the numbers and the level of a skill |
+| `SkillNumbers` | `skill_formulas` | the numbers that the formulas of a skill use: its parameters, its attack rating and its `ElementalDamage` |
 | `FormulaLevel` | `skill_formulas` | the level of a skill: the points invested (`base`) and the level with the items (`with_items`) |
 | `evaluate` | `skill_formulas` | the value of a formula. None when the formula holds something unknown, or when its calculation has no result. It never panics on a formula of the game |
 
