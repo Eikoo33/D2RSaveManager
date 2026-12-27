@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-26T15:19:26Z'
-updated_date: '2026-12-27T19:55:16Z'
+updated_date: '2026-12-27T22:32:36Z'
 labels:
   - game-data
 milestone: m-12
@@ -94,10 +94,23 @@ Attack rating of the mercenary
 | 2026-12-27 | 25. Shield or grimoire in hand; the defense of the staff does not count | Eikar, weapon set I | Defense 383 | confirmed |
 | 2026-12-27 | 33. Total of the weapon set I of Eikar | Eikar, weapon set I | Attack Rating 209 | confirmed |
 | 2026-12-27 | 34 and 35. Base attack rating of a mercenary without items | none | the game does not show the attack rating of a mercenary | cannot be checked in the game (user) |
-
-| Date | Rule | Check in the game | Game | Result |
-|---|---|---|---|---|
 | 2026-12-27 | 9. One usable weapon and one unusable in hand | Picsou, Grief and a Blade of Ali Baba made unusable (strength 48 for 70), in each hand in turn | one line, Attack Damage 541-632, Attack Rating 1742, in both cases | confirmed: the unusable weapon is ignored, the sheet is the one of Grief alone; the application gives the same on the save (one line, 541-632, 1742) |
 | 2026-12-27 | Normal damage and mastery with one weapon | Picsou, Grief alone | 541-632, 1742 | confirmed |
 | 2026-12-27 | Percent of maximum mana: the percents are added, one rounding down | Picsou, two Suicide Branch and a charm of +25 mana | Mana 196 | confirmed (195 per item, 197 to the nearest) |
+| 2026-12-27 | 13. Bow | Valhara in town, tab I of the game (Eternity), Attack on the left button | Attack Damage 919-6302, Attack Rating 5446, Defense 2132 | confirmed: the application gives physical 902-6219, fire 13-46, cold 3-7, lightning 1-30, total 919-6302; attack rating 5446 with Penetrate; defense 2132 |
+| 2026-12-27 | 17. One rounding after the three percents | the same capture | 919-6302 | confirmed (exact on both bounds) |
+| 2026-12-27 | 19. Enhanced damage of the weapon on its base, that of the other items on the whole sum | the same capture | 919-6302 | confirmed |
+| 2026-12-27 | 20. Maximum damage per level counted as flat damage | the same capture; Urdyl, Civerb's Cudgel alone | 919-6302; 21-348 | confirmed on both |
+| 2026-12-27 | 22. Elements counted in the single line of the game | the same capture | 919-6302 holds fire, cold and lightning | confirmed for fire, cold and lightning; poison and magic not seen on a character |
+| 2026-12-27 | 4. Line of an aura in the advanced statistics | Valhara, tab II of the game (Mania, "Level 1 Fanaticism Aura When Equipped"), whole list scrolled | no line of the aura: "+33% Deadly Strike" is followed by "40% Slower Stamina Drain" | WRONG: the game shows no line for an aura; the application shows "Level 1 Fanaticism Aura When Equipped" |
+| 2026-12-27 | 5. Lines of the chances to cast in the advanced statistics | Valhara, tabs I and II, whole list scrolled | no such line: the list ends with "Monster Physical Immunity is Sundered" then "-18% to Enemy Physical Damage Resistance" | WRONG: the game shows no chance to cast; the application shows 4 lines on tab I and 5 on tab II |
+| 2026-12-27 | Plain lines and their order | Valhara, tabs I and II | 25 lines on tab I, 20 on tab II | confirmed: the same lines, texts, values and order as the application, once the aura and the chances to cast are left out |
+| 2026-12-27 | The aura of an item acts in town | Valhara, tab II, in town | Attack Damage 312-1301, Attack Rating 6632, Defense 2134 | the application gives the same with Fanaticism 1 alone (physical 279-1150 + 16-68, elements 17-83; 6632 with Penetrate and Fanaticism); the auras of the mercenary (Might, Concentration) do not count in the capture |
+| 2026-12-27 | 23. Bare hands: base 1-2, strength factor 100 | Urdyl without items, strength 170 | Attack Damage 2-5 | confirmed: 1 x 2.7 and 2 x 2.7, rounded down |
+| 2026-12-27 | 24. No own defense of the class | Urdyl (Druid) without items, dexterity 56; Valhara (Amazon) with her items | Defense 14; 2132 and 2134 | confirmed for the Druid; exact total for the Amazon |
+| 2026-12-27 | 28. Class bonus of the attack rating | Urdyl (Druid) without items, dexterity 56; Valhara (Amazon) with her items | Attack Rating 250; 5446 and 6632 | confirmed for the Druid (5 x 49 + 5); exact total for the Amazon |
+| 2026-12-27 | 31. The percent applied to the whole, base included | Urdyl, Civerb's Cudgel then the whole set (+25 %) | Attack Rating 325 then 406 | confirmed: 325 x 1.25 = 406 |
+| 2026-12-27 | 21. Elemental rules, poison with two sources | Durga, mercenary of Urdyl, Trident with Tal and a Perfect Emerald | 391-430 | confirmed for a mercenary after TASK-223 (physical 215-254, poison 176); not seen on a character |
+
+Left to check: 1, 2, 3, 6, 7, 10, 11, 12, 14, 15, 16, 18, 26, 27, 29, 30, 32, and 24 / 28 for the other classes. 34, 35 and 36 cannot be checked.
 <!-- SECTION:NOTES:END -->
