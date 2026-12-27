@@ -4078,7 +4078,7 @@ So Prayer, Cleansing, Sanctuary, Conviction and Redemption are not in the list o
 
 - A character has one aura of its own active at a time. The auras of its items, of its mercenary and of the items of its mercenary act together with it. Deduced from the game, to check.
 - The same aura from two origins acts once, at its highest level. Example: Qarom has Might 12 with his weapon set II. His mercenary has Might 16. Only Might 16 acts. Deduced from the game, to check.
-- An aura that gives nothing to the character is set aside before the levels are compared. Example: the Holy Fire of a mercenary never replaces that of the character.
+- An aura that gives nothing to the character is set aside before the levels are compared. Example: the Holy Freeze of a mercenary never replaces that of the character.
 - At the same level, the first origin of this list counts: the character, its items, its mercenary, the items of its mercenary. This is a choice of the application.
 - The levels are compared, not the values. Example: a character bears Fanaticism 1, which gives it 50 % of damage. An ally bears Fanaticism 2. The character then gets the share of an ally at level 2, which is lower. To check in the game.
 - The same aura on several items of one wearer is one aura. Its [levels add up](#item-auras).
