@@ -6,6 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-27T19:16:08Z'
+updated_date: '2026-12-27T19:20:00Z'
 labels:
   - frontend
 milestone: m-12
@@ -17,7 +18,7 @@ ordinal: 226000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-User's remark (2026-12-27, capture of Baltazar with the interface in English and the items in French): in the Character tab, the names of the auras and the lines of the advanced statistics are in the item language, but the words around them stay in the interface language (None, lvl, skill, mercenary, the headings of the aura block). The user wants these two blocks in the item language, not the interface language.
+User's remarks (2026-12-27, captures of Baltazar with two different languages): in the Character tab, some texts follow the interface language where the user wants the item language. Texts in the item language: the names of the rows of the Statistics block (Strength to Damage), the names of the rows of the Resistances block, the lines of the Advanced statistics block, the names of the auras and the choice None of the active aura. Texts that stay in the interface language: the titles of the blocks, the column headings, the headings of the aura block and the words after the name of an aura (level, skill, mercenary).
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
