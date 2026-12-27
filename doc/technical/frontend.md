@@ -5254,7 +5254,7 @@ The list is a window beside the panel. It works like a menu. The [number of copi
 | `copiesOf(id)` | gives the key and the text of this name. A key alone has no text |
 
 - The list sends `api.items({ key, q })`. The backend keeps the copies of this row that the text finds. The number of the row counts the same copies.
-- The key of a row with several copies holds no `?`. So the first `?q=` always ends the key.
+- The key of a row with several copies never holds `?q=`. So the first `?q=` always ends the key.
 - The quick filter is not in the name. All the copies of a row have the same quality, so a filter keeps them all or none.
 - A key alone only comes from an address typed by hand. The list then shows every copy.
 

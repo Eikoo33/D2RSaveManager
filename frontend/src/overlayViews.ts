@@ -19,8 +19,8 @@ export const catalogueKeyOf = (itemId: string) => itemId.slice(REFERENCE.length)
 
 /**
  * List of the copies of a row: the key of the row (`ItemGroup.key`), `?q=`, then the text that found it. The list shows
- * the copies that this text finds, the ones that the row counts. The shell reads nothing in it. A key holds no "?":
- * a row with several copies is a unique, a set item or a runeword.
+ * the copies that this text finds, the ones that the row counts. The shell reads nothing in it. A key never holds
+ * `?q=`: a row with several copies is a unique, a set item or a runeword.
  */
 const SEARCH = '?q='
 export const copiesId = (key: string, q: string) => key + SEARCH + q
