@@ -1238,7 +1238,7 @@ The properties of an item are merged into one list, from four origins:
 
 ### Ligatures in the searched text
 
-([`EF-RECH-02`](functional-specification.md#ef-rech-02), [`EF-FAV-02`](functional-specification.md#ef-fav-02), [`EF-PERS-02`](functional-specification.md#ef-pers-02), [`EF-PERS-05`](functional-specification.md#ef-pers-05), [`EF-COF-02`](functional-specification.md#ef-cof-02), [`EF-COL-05`](functional-specification.md#ef-col-05), [`EF-OVL-08`](functional-specification.md#ef-ovl-08))
+([`EF-RECH-02`](functional-specification.md#ef-rech-02), [`EF-FAV-02`](functional-specification.md#ef-fav-02), [`EF-PERS-02`](functional-specification.md#ef-pers-02), [`EF-PERS-05`](functional-specification.md#ef-pers-05), [`EF-COF-02`](functional-specification.md#ef-cof-02), [`EF-COL-05`](functional-specification.md#ef-col-05), [`EF-OVL-03`](functional-specification.md#ef-ovl-03), [`EF-OVL-08`](functional-specification.md#ef-ovl-08))
 
 The French texts of the game write some names with the ligature `œ`, such as "Œil sans paupière de Tal Rasha". Most keyboards have no key for it. In the French names, the apostrophe is nearly always the curly one, `’`, as in "L’Œil d’Etlich". Most keyboards type `'`. The rule is a choice of the application.
 
@@ -1252,7 +1252,7 @@ The rule holds for every search. The searches differ in how they read the text t
 
 | Search | Is the text typed cut into words? | Where a word or the text is found |
 |---|---|---|
-| the item search, in the Items tab and in "Add items" of the favourite lists | yes, but a text in quotes stays whole | at the start of a word |
+| the item search, in the Items tab, in "Add items" of the favourite lists and in the search of the overlay | yes, but a text in quotes stays whole | at the start of a word |
 | the names of the catalogue, in the search of the overlay | yes, but a text in quotes stays whole | at the start of a word of the name |
 | the filter of the sheet of a character or of the shared stash | yes. Every word must be found | anywhere in the name, the base or the properties |
 | the filter of the characters | yes, as explained below. Every part must be found, in any order | anywhere in the name |
@@ -1306,6 +1306,10 @@ The rule holds for these lists:
 | the folders of a character, in the message of a refused restore | the archive folders |
 | the [skill bonuses](#skill-bonuses-of-the-items) of a character | the sources, then the targets |
 | the list of the characters | the characters |
+| the characters of a backup, in the "Restore" window | the archive folders |
+| the stacks of the shared stash that have the same place in the order of the game | the stacks |
+
+The browser sorts the last three lists. Its language can change the place of a ligature: [Implementation](../technical/rules-implementation.md#ligatures-in-the-sorted-names).
 
 The German `ß` is not a ligature for this rule. Its reading depends on the place:
 
@@ -1313,7 +1317,7 @@ The German `ß` is not a ligature for this rule. Its reading depends on the plac
 |---|---|
 | the searches and the filters | as `ß`. `ss` does not find it |
 | the lists sorted by the server | as `ß`, after `z` |
-| the list of the characters, sorted by the browser | as `ss` |
+| the lists sorted by the browser: the characters, the folders of a backup, the stacks of the shared stash | as `ss` |
 
 ### Sockets in the searched text
 
@@ -2044,21 +2048,21 @@ The uniques, the sets, the runes and the gems name properties, not statistics. A
 | --- | --- | --- |
 | in general | the value of the property: its minimum. The tables read give a fixed value, except for a range of damage | |
 | 16 | its maximum (a maximum damage) | the property `dmg-fire` (fire damage) of the rune Ral, 5 to 30, gives the statistics `firemindam` 5 and `firemaxdam` 30 |
-| 17 | its parameter, with one exception below | the properties `str/lvl` and `dex/lvl` (strength, dexterity per level); the length of `dmg-pois` and `dmg-cold` (poison, cold damage) |
+| 17 | its parameter, 0 when it is empty | the properties `str/lvl` and `dex/lvl` (strength, dexterity per level); the length of `dmg-pois` and `dmg-cold` (poison, cold damage) |
 
-The full set bonus `fade` of Natalya's Odium is the exception for the function 17. Its parameter is empty. Its minimum and its maximum are 1. This property is only a visual effect (`*Notes` of `properties.txt`). The application gives it the value 0. The statistics it shows do not use `fade`.
+The full set bonus `fade` of Natalya's Odium has the function 17 and an empty parameter. So the application gives it the value 0. Its minimum and its maximum are 1, and the application does not read them here. This property is only a visual effect. The column `*Notes` of `properties.txt` says so ("Visuals Only"). Only the table of the Expansion has this column. The statistics that the application shows do not use `fade`.
 
 **Parameter of each stat** (called the layer of the stat in the save).
 
 | Function | Parameter | Example |
 | --- | --- | --- |
 | 21 | the `val1` to `val7` of the row | the properties `ama`, `sor` … `war` (+N to the skills of a class) give the statistic `item_addclassskills` with the class as parameter: 0 for `ama`, 1 for `sor` … 7 for `war`. The property `fireskill` gives `item_elemskill` with the parameter 1 (fire) |
-| 10 | class × 8 + tab, see below | the property `skilltab` (+N to a skill tree) gives `item_addskill_tab` |
+| 10 | class × 8 + tab, see below | the property `skilltab` (+N to a skill tab) gives `item_addskill_tab` |
 | 11 | the skill × 64 + its level | the property `gethit-skill` (chance to cast a skill when struck) gives `item_skillongethit` |
 | 22 | the parameter of the property | the property `oskill` (+N to a skill, for any class) gives `item_nonclassskill`; the property `aura` gives `item_aura` |
 | otherwise | 0 | |
 
-- A tab is a skill tree of a class. Its number goes from 0 to 2.
+- A skill tab is a skill tree of a class. Its number goes from 0 to 2.
 - The function 10 changes the number of the skill tab. The parameter of the property is class × 3 + tab. The parameter of the statistic is class × 8 + tab.
 - Example: `skilltab` with the parameter 10 is the tab 1 of the Paladin (class 3). It gives `item_addskill_tab` with the parameter 25.
 - Example: the full set bonus "+3 to Sorceress Skill Levels" of Tal Rasha's Wrappings (column `FCode2`, property `sor`) gives `item_addclassskills` with the parameter 1, the Sorceress.
@@ -3162,7 +3166,7 @@ The parameter of a statistic says what the statistic applies to: a skill, a clas
 | 6 | `dmg-max` (maximum damage) | one of the three maximum damages, see below | |
 | 7 | `dmg%` (enhanced damage) | `item_maxdamage_percent` and `item_mindamage_percent`, equal | |
 | 8 | `cast1`, `move1`, `balance1` (speeds) | `stat1` of the row | |
-| 10 | `skilltab` (a skill tree) | `item_addskill_tab` | the class and the tab, see below |
+| 10 | `skilltab` (a skill tab) | `item_addskill_tab` | the class and the tab, see below |
 | 14 | `sock` (sockets) | none: the value is the number of sockets of the item | |
 | 21 | `sor`, `pal` (skills of a class) | `item_addclassskills` | `val1` of the row: the class |
 | 22 | `skill`, `oskill`, `aura` | `item_singleskill`, `item_nonclassskill`, `item_aura` | the parameter of the property: the skill |
@@ -3192,7 +3196,7 @@ The reference saves hold these properties with fixed values. They show which sta
 - No reference save holds a rolled minimum or maximum damage. A roll is saved like a fixed value. This is deduced from the game, to check.
 - Example: the bow Cliffkiller rolls `dmg-min` from 5 to 10. Its value should be on `secondary_mindamage`.
 
-**Skill tab.** A tab is a skill tree of a class. The tables and the save do not number the tabs in the same way:
+**Skill tab.** A skill tab is a skill tree of a class. The tables and the save do not number the tabs in the same way:
 
 | Where | Number of the tab |
 |---|---|
@@ -3219,9 +3223,18 @@ A base takes a limited number of sockets. The column `gemsockets` of `weapons.tx
 
 #### Values per level
 
-The properties per level have the function 17 in `func1`. Examples: `hp/lvl` (life), `str/lvl` (strength).
+The properties per level have the function 17 in `func1`. Examples: `hp/lvl` (life), `str/lvl` (strength). Their code ends with `/lvl`.
 
-Three other properties have it in `func1` too. They do not depend on the level:
+Two codes with this ending do not have the function 17 in both kinds of game:
+
+| Property | Expansion | Reign of the Warlock |
+|---|---|---|
+| `gems%/lvl` | no function, no statistic | no function, no statistic |
+| `dmg-mag/lvl` | no function, no statistic | the function 17, on the statistic `item_magic_damagemax_perlevel` |
+
+A property without a function gives no statistic, and it is never a roll. No item of the tables names these two codes.
+
+Three other properties have the function 17 in `func1` too. They do not depend on the level:
 
 | Property | What it gives |
 |---|---|
