@@ -902,6 +902,8 @@ The interface is a web application, served on the user's machine by the backend,
   - **Gems**, by stone then by quality;
   - **Materials**, by subcategory: keys, organs, essences and token, shards, statues.
 
+  An item type without a place in these orders comes last, under "Other" / "Autres". The item types of this group are sorted by name. The order is the alphabetical order of the browser.
+
   Each item type has its icon and its quantity, each subcategory and each tab has its total. Empty stacks are ignored.
 
 - <a id="ef-cof-04"></a>**EF-COF-04** The Overview and Items tabs share the selected item, as on the character sheet. The item stays selected when another tab of the sheet is opened.
@@ -2334,6 +2336,7 @@ Moving items between saves, and inside one save.
     - a bin button, to delete the backup ([EF-RST-04](#ef-rst-04)).
   - **Characters of a backup.** A click on a backup lists its characters inside the Restore window, in place of the backups.
     - The characters are simple rows, grouped by folder. The active characters come first, then the archive folders.
+    - The archive folders are sorted by name. The order is the alphabetical order of the browser.
     - Above them, the window shows:
       - the way back, "All backups" / "Tous les backups";
       - the day of the backup;

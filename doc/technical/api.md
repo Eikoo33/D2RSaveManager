@@ -699,7 +699,7 @@ Refusals:
 
 In the example of `category`, `helm` stands for the helms and `tors` for the body armours. In the example of `code`, `cm3` is the Grand Charm and `cs2` the Crafted Sunder Charm (column `code` of `misc.txt`).
 
-**Syntax of `q`.** The search ignores accents and capitals. It reads the ligatures `œ` and `æ` as `oe` and `ae`. Any Unicode whitespace separates the terms, no-break spaces included. The terms are trimmed of it.
+**Syntax of `q`.** The search ignores accents and capitals. It reads the ligatures `œ` and `æ` as `oe` and `ae`. It reads the curly apostrophe `’` as the straight one `'`. Any Unicode whitespace separates the terms, no-break spaces included. The terms are trimmed of it.
 
 The search looks into these texts:
 
