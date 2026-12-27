@@ -97,7 +97,7 @@ usePostedHeight(rootOf(surface), [
     <p v-else-if="!described" class="note">{{ t('overlay.itemGone') }}</p>
     <template v-else>
       <div class="text"><ItemTooltip ref="text" :item="described.item" /></div>
-      <OverlayCardActions ref="actions" :key="described.id" :item="described" />
+      <OverlayCardActions ref="actions" :item="described" />
       <CardTabs v-model="tab" :tabs="tabs" />
       <section v-if="tab === 'rolls'" :role="panelRole" class="card-part">
         <h3 class="sub-title">{{ tCount('rolls.count', rollCount, { n: rollCount }) }}</h3>
