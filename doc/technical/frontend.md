@@ -3646,7 +3646,7 @@ flowchart TD
 
 ### Buttons of a card (`CardTools`)
 
-`CardTools` draws the buttons in the top right corner of a card. `ItemCardColumn`, `CollectionEntryDetail`, `CollectionReferenceCard`, `OverlayCard` and `OverlayReferenceCard` use it. The band of the card is positioned, so the buttons sit in its corner.
+`CardTools` draws the buttons in the top right corner of a card. `ItemCardColumn`, `CollectionEntryDetail`, `CollectionReferenceCard`, `OverlayCard`, `OverlayReferenceCard` and `OverlayCopiesList` use it. `OverlayCopiesList` only asks for the ✕ (`closable`). The band of the card is positioned, so the buttons sit in its corner.
 
 | Prop | What it does |
 |---|---|
@@ -5489,12 +5489,14 @@ What the card shows, from top to bottom:
 - The card has no owner, no tab, no buffer button and no favourite button. All of them need a copy.
 - The pin, the ✕, the move, the folded panel and the height work as on [the card of an item](#card-of-an-item-in-the-overlay).
 
-**When the card reads its item.** The card reads its item with `api.reference(key)`. It reads it in the [same cases](#when-the-card-reads-its-item) as the card of an item. Each revision counts, because a scan can change the item language. Before the first answer, the card shows `loading`. After a failed reading, it shows the message of the error. This message takes the place of the description and of the last line. The head then depends on the earlier readings of this item:
+**When the card reads its item.** The card reads its item with `api.reference(key)`. It reads it in the [same cases](#when-the-card-reads-its-item) as the card of an item. Each revision counts, because a scan can change the item language. Before the first answer, the card shows `loading`. After a failed reading, it shows the message of the error. This message takes the place of the description and of the last line.
 
-| Earlier readings | Head |
+The head depends on the readings of this item. The same rule applies during a reading and after a failure:
+
+| Readings of this item | Head |
 |---|---|
-| none succeeded | the title `itemCard.label` |
-| one succeeded | the name of the item, as read before |
+| none has succeeded yet | the title `itemCard.label` |
+| one has succeeded | the name of the item, as read last |
 
 **The last line.** `useItemCopies` reads the copies of the key `unique:<id>` or `set:<id>`. This answer decides whether the line shows:
 
@@ -5502,11 +5504,11 @@ What the card shows, from top to bottom:
 |---|---|
 | the answer holds no copy | shows |
 | the user pins the card, then finds the item | leaves. The description stays |
-| the first reading of the copies failed | does not show |
-| a later reading of the copies failed | still follows the last answer |
+| no reading of the copies has succeeded yet | does not show |
+| a reading of the copies failed after one that succeeded | still follows the last answer |
 | the only copy is in a socket | stays, because this copy has no row in the answer |
 
-After a later reading that failed, the card reads the copies again at the next status.
+After a failed reading of the copies, the card reads them again at the next status.
 
 ### Settings view of the overlay
 

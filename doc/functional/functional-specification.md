@@ -3853,6 +3853,8 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     - In the description, a value that varies shows its minimum and its maximum.
     - This card has no button for a copy, no tab and no number of copies.
     - It stays open when the player finds the item. Its last line disappears as soon as the search finds a copy. A copy set in a socket does not count.
+    - "No copy in the saves." shows only once the copies have been read.
+    - The head shows the title "Item card" / "Carte de l'objet" until the item has been read. It keeps this title when the first reading of the item fails.
     - The card can fail to read its item again. The name then stays in the head. The reason takes the place of the description and of the last line.
     - It is a card like the others. The rules on failed readings, on the number of cards, on their place, on the pin and on the fold apply to it.
   - **Another item**:
