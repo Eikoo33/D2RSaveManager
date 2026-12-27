@@ -450,7 +450,7 @@ The application starts the overlay in a job. A job is a group of processes that 
 | `#/settings` | the settings, in the panel | built |
 | `#/card/<key>/copy/<id>` | the card of one copy of a row of the search results. The address holds the encoded key of the row and the encoded identifier of the copy | built |
 | `#/card/<key>/copy/<id>/pinned` | the same card, pinned | built |
-| `#/card/reference%3A<key>`, with or without `/pinned` | the card of an item without a copy. `<key>` is the encoded key of its entry in the Collection | built |
+| `#/card/reference%3A<key>`, with or without `/pinned` | the card of an item without a copy to show. `<key>` is the encoded key of its entry in the Collection | built |
 | `#/copies/<key>` | the list of the copies of this row. `<key>` is an encoded identifier. It holds the key of the row and the text of the search: `<key>?q=<text>`. A click on a copy opens its card | built |
 | `#/hud` (proposed name) | the goals | to build |
 
@@ -487,7 +487,7 @@ The fake lets the front end of the overlay be written, tested and captured witho
 | `{"type":"escape"}` | Escape was pressed. Close the list of the copies when it is open. Otherwise, fold the panel | panel, card, list of the copies |
 | `{"type":"openSearch"}` | show the search in the panel | panel |
 | `{"type":"openSettings"}` | show the settings in the panel | panel |
-| `{"type":"openCard","itemId":"<key>"}` | show the card of an item without a copy. The key is `reference:unique:<id>` or `reference:set:<id>`. Only the panel sends this form. The process also accepts it from the list, and with the key of a row. The page shows no card for the key of a row alone | panel, list of the copies |
+| `{"type":"openCard","itemId":"<key>"}` | show the card of an item without a copy to show. The key is `reference:unique:<id>` or `reference:set:<id>`. Only the panel sends this form. The process also accepts it from the list, and with the key of a row. The page shows no card for the key of a row alone | panel, list of the copies |
 | `{"type":"openCard","itemId":"<key>","copy":"<id>"}` | show the card of one copy of the row that has this key. An example of `<key>`: `unique:7`. An example of `<id>`: `/Eikar#0` | panel, list of the copies |
 | `{"type":"openCopies","itemId":"<key>?q=<text>"}` | show the list of the copies of this row that the text of the search finds. If the list already shows this row, close it | panel |
 | `{"type":"closeCopies"}` | close the list of the copies | panel, list of the copies |
@@ -528,7 +528,7 @@ While the overlay is folded, only these messages have an effect:
 
 **The pin.** The page of a card learns from its address whether the card is pinned.
 
-1. A new card is not pinned. Its address is `#/card/<key>/copy/<id>`. The address of the card of an item without a copy is `#/card/reference%3A<key>`.
+1. A new card is not pinned. Its address is `#/card/<key>/copy/<id>`. The address of the card of an item without a copy to show is `#/card/reference%3A<key>`.
 2. The page sends `pinCard`. The page changes nothing by itself.
 3. The process loads the same address with `/pinned` at its end. Only the part after `#` changes. The page therefore stays and receives the event `hashchange`. This is deduced: nobody has seen it in a real window.
 4. The page shows the card as pinned. It does not read the item again. `unpinCard` works in the same way, in the other direction.
@@ -1344,7 +1344,7 @@ The front end reads the commands. Each command works once the view or the functi
 | State | Exists | Missing |
 |---|---|---|
 | `missing` | the collection gives each entry, found or not, with its copies ([`EF-COL-06`](../functional/functional-specification.md#ef-col-06)) | nothing: the search answers with the number of copies and the state of the Collection ([`EF-OVL-08`](../functional/functional-specification.md#ef-ovl-08)) |
-| `reference` | the name, the base and the required level of each unique and set item. The route `/reference` describes the item from the game tables alone, with the ranges of its values. The card of an item without a copy opens from the search ([`EF-OVL-04`](../functional/functional-specification.md#ef-ovl-04)) | the button "Set as a goal" |
+| `reference` | the name, the base and the required level of each unique and set item. The route `/reference` describes the item from the game tables alone, with the ranges of its values. The card of an item without a copy to show opens from the search ([`EF-OVL-04`](../functional/functional-specification.md#ef-ovl-04)) | the button "Set as a goal" |
 | `rolls` | the rolls of a unique, of a set item or of a runeword, each one placed in its range, in the tab "Rolls" of the card ([`EF-OVL-04`](../functional/functional-specification.md#ef-ovl-04)) and on the item card of the application ([`EF-OBJ-07`](../functional/functional-specification.md#ef-obj-07)) | nothing. There is no score of the item |
 | `tryon` | the statistics with and without items, the requirements of an item ([`EF-OBJ-05`](../functional/functional-specification.md#ef-obj-05)) and whether its wearer meets them ([`RG-OBJ-05`](../functional/functional-specification.md#rg-obj-05)) | computing the statistics again with one item in place of another |
 | `set` | the pieces of a set, their holders and their places (`SetInfo` of `/set`, [`EF-OBJ-02`](../functional/functional-specification.md#ef-obj-02)) | nothing: the tab "Set" of the card shows them ([`EF-OVL-04`](../functional/functional-specification.md#ef-ovl-04)) |

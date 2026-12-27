@@ -241,7 +241,8 @@ frontend/src/
                     style sheets (see frontend.md, Page of the overlay)
   overlayViews.ts   viewOf(): reads the view of a window of the overlay in the hash of its address. CardId: names a card
                     by the key of a row, and by a copy when there is one. The CardId of d2r-overlay is a number.
-                    referenceId(), isReference(), catalogueKeyOf(): the key of the card of an item without a copy.
+                    referenceId(), isReference(), catalogueKeyOf(): the key of the card of an item without a
+                    copy to show.
                     copiesId(), copiesOf(): the name of a list of copies, which holds the key of the row and the text
                     of the search
   overlayShell.ts   bridge between a page of the overlay and its window. sendToShell() posts a message.
@@ -2582,7 +2583,7 @@ The panel, the cards and the list of the copies start at their height in `Places
 | folded | the panel is asked to close (`PanelClosed`) | stop, for another cause |
 | folded or open | "stop" from the icon, or the backend no longer answers | stop, for another cause |
 
-A row of the search results can have several cards: its own, and one for each of its copies. Each time the last card of a row closes, the overlay also tells the panel. This holds for every row of the table.
+A row of the search results can have several cards, one for each of its copies. A [reference card](frontend.md#reference-card-of-the-overlay) is the only card of its key. Each time the last card of a row closes, the overlay also tells the panel. This holds for every row of the table.
 
 Two cards or more can be without a pin at once. This happens when the user opens a card beside a pinned one, then unpins the first. The next `openCard` leaves at most one card without a pin. This card is the one it asks for.
 
@@ -2628,7 +2629,7 @@ When the window of a card cannot be created or cannot load its page, `Shell` clo
 | `toggle` | none | band |
 | `fold` | none | panel |
 | `escape` | none | panel, card, list of the copies |
-| `openCard` | `itemId`, the key of a row of the search results or of the card of an item without a copy. An optional `copy`, the identifier of one of its copies | panel, list of the copies |
+| `openCard` | `itemId`, the key of a row of the search results or of the card of an item without a copy to show. An optional `copy`, the identifier of one of its copies | panel, list of the copies |
 | `openCopies` | `itemId`, the key of a row of the search results, then `?q=` and the text of the search. The overlay reads nothing in it. So two different texts are two different lists for it, even for the same row | panel |
 | `closeCopies` | none | panel, list of the copies |
 | `previousCopy`, `nextCopy`, `chooseCopy` | none | panel |
@@ -2688,9 +2689,9 @@ An `escape` of a card already closed gives no command, even when the list is ope
 | a `height` outside `contentHeight` | `Field` |
 | an `x` or a `y` outside `moveCard` | `Field` |
 
-The card of an item without a copy has a key such as `reference:unique:7`. The overlay reads nothing in an `itemId`. So its tables hold this card as the card of a row. Only the page [tells it apart](frontend.md#reference-card-of-the-overlay).
+The card of an item without a copy to show has a key such as `reference:unique:7`. The overlay reads nothing in an `itemId`. So its tables hold this card as the card of a row. Only the page [tells it apart](frontend.md#reference-card-of-the-overlay).
 
-An `openCard` whose `copy` is `null` opens the card of the row, like an `openCard` without a `copy`.
+An `openCard` whose `copy` is `null` opens a card without a copy, like an `openCard` without a `copy`. The page sends this form for a reference card only. For the key of a row, the page would show no card.
 
 `quit` stops the overlay. `Shell` logs who asked for it.
 
@@ -2749,7 +2750,7 @@ window.overlayShell?.receive({"itemId":"item:/Eikar#0","type":"cardClosed"})
 | `itemId` | text | the key of the row, as `openCard` gave it |
 
 - The order goes to the page of the panel only.
-- It goes when the last card of a row closes. The card of the row counts. The card of each of its copies counts too. A card closes in these cases:
+- It goes when the last card of a row closes. The card of each of its copies counts. A card closes in these cases:
   - the user closes it with the ✕;
   - the page sends `closeCards`;
   - `openCard` arrives for another card, and this one is not pinned;
@@ -2905,7 +2906,7 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Items | `ItemResultRow` | a result of the Items tab: its row, then the column of its buttons |
 | Items | `ExportMenu` | button and menu of the inventory export, at the bottom of the "Search" window |
 | Items | `ItemCardColumn` | card of an item, wherever one is shown. It is a column of blocks: description, favourite lists, then the open tab. The tabs are its copies, its rolls and its set. A band above the description gives the owner, the place and the size. The card is docked in its page, or it floats and its band moves it. The band can hold a fold button, a pin and a ✕. A folded card keeps its band and its buttons. Under them, it shows only the picture, the name, the runes of a runeword, the base name when it differs from the name, and the meta line (quality, type, tier, item level) |
-| Items | `CardTabs` | the tab bar of the card: Copies, Rolls, Set. A single tab has no bar. Shared by ItemCardColumn and OverlayCard |
+| Items | `CardTabs` | the tab bar of the card: Copies, Rolls, Set. The card of the overlay has no tab Copies. A single tab has no bar. Shared by ItemCardColumn and OverlayCard |
 | Items | `CardTools` | the buttons in the corner of a card: the fold button, the pin and the ✕. Shared by ItemCardColumn, CollectionEntryDetail, CollectionReferenceCard and OverlayCard. Only ItemCardColumn has the fold button |
 | Items | `ItemTooltip` | description of an item, first block of its card |
 | Items | `ItemPicture` | picture above the name of an item. Shared by ItemTooltip and ReferenceItemText |
@@ -3012,11 +3013,11 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Overlay | `OverlayEntry` | picture, name and base of an entry of the catalogue, in the line of OverlayAnswer |
 | Overlay | `OverlaySettings` | the settings of the overlay: its opacity, its place, its shortcut, its start with the game |
 | Overlay | `OverlayShortcut` | the shortcut in the settings of the overlay, captured from the keys pressed |
-| Overlay | `OverlayCard` | the card of an item in the overlay: its description (`ItemTooltip`), its buttons, its tabs, then its copies, its rolls or the pieces of its set. `CardTools` draws its pin and its ✕ |
+| Overlay | `OverlayCard` | the card of an item in the overlay: its description (`ItemTooltip`), its buttons, its tabs, then its rolls or the pieces of its set. `CardTools` draws its pin and its ✕ |
 | Overlay | `OverlayReferenceCard` | the card of a unique or of a set item without a copy to show, described from the game tables (`ReferenceItemText`). `CardTools` draws its pin and its ✕ |
 | Overlay | `OverlayCardActions` | the buttons of the card: the buffer and the menu of the favourite lists, with their refusals |
 | Overlay | `OverlayCardSet` | the tab "Set" of the card: the pieces of the set of the item and their owners |
-| Overlay | `OverlayPlace` | owner and place of a copy, in the head of the card, in its tab "Copies" and in the list of the copies |
+| Overlay | `OverlayPlace` | owner and place of a copy, in the head of the card and in the list of the copies |
 | Overlay | `OverlaySurface` | frame, head and content of the panel, of the settings, of the card and of the list of the copies |
 | Overlay | `OverlayTexture` | texture of a surface, on the layer that takes the opacity |
 | Overlay | `OverlayButton` | icon button of the head of a surface |
