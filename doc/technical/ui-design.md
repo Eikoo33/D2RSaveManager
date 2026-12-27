@@ -867,9 +867,6 @@ The card has up to five parts, from top to bottom:
    - A tab exists only when it has something to show.
    - A single tab has no bar. A `--gold-deep` line then separates the buttons from its content.
 5. The content of the open tab comes last.
-   - **Copies**: this tab exists only for an item that has at least two copies.
-     - The number of copies is in `--gold`, in the display font.
-     - Each copy has two lines, like the head. A hairline separates two copies.
    - **Rolls**: this tab exists only for an item that has rolls. Their number is in `--gold`, in the display font. The [lines of the rolls](#rollslist) follow.
    - **Set**: this tab exists only for an item of a set.
      - When the pieces cannot be read again, the reason is a red line above the pieces already there.
@@ -879,15 +876,9 @@ The card has up to five parts, from top to bottom:
      - The name of a piece not owned is in `--muted`, like a missing entry on the collection wall. "Not owned" / "Non possédé" is under it, in `--muted` too.
      - The mockup shows a piece not owned in red. The application keeps this red for the errors.
 
-The copy described stands out in the list of the copies:
+In the tab "Set", the piece described has the gold bar of a selection at its left. It has no background, because a background would hide the game. Among its owners, the line of the copy described is in bold and `--gold-pale`.
 
-- It has the gold bar of a selection at its left.
-- Its owner is in `--gold-pale`.
-- It has no background, because a background would hide the game.
-
-In the tab "Set", the piece described has the same gold bar. Among its owners, the line of the copy described is in bold and `--gold-pale`.
-
-The list of a tab is at most 240 px high. Beyond that, it scrolls. In the tab "Copies", this height shows five copies and a half. The half copy tells that the list goes on.
+The list of a tab is at most 240 px high. Beyond that, it scrolls.
 
 **Fixed card.** The card never slides inside its window. Its head, its two buttons and its tab bar always stay in view. When the window is too low:
 
@@ -911,15 +902,21 @@ The message is centred, and the card shrinks to it. The head then shows the titl
 **List of the copies.** It is a menu in a window of its own, beside the panel. It has the look of a card: its width, its outline and its textures.
 
 - The head gives the name of the item, in the colour of its quality. The ✕ is in the corner. The head has no dots, because the window does not move.
-- The number of copies follows, like in the tab "Copies".
+- The number of copies follows, in `--gold`, in the display font.
 - Each copy has two lines. The first one gives the owner, with the badge of a mule and the folder of an archived character. The second one gives the place, in `--muted`. A hairline separates two copies.
 - The whole line is a button, without a frame nor a plate. Under the pointer, it has a veil of 12 % gold.
-- One copy is highlighted, for the arrows and Enter. It looks like the [chosen row](#marks-of-a-row) of the search: a veil of 28 % gold and the gold bar on its left. It keeps this look under the pointer.
+- One copy is highlighted, for the arrows and Enter. The first one is highlighted when the list opens, and its card opens too. The highlighted copy looks like the [chosen row](#marks-of-a-row) of the search: a veil of 28 % gold and the gold bar on its left. It keeps this look under the pointer.
 - The head stays in view. The lines scroll when the window is too low.
 
 **Pinned card.** Its pin is filled and `--gold`. The pin of the other cards is only an outline, in the colour of the ✕. The pin has no background, because a background would hide the game. Like every icon of the overlay, it stays opaque.
 
-**Card without buttons.** While the overlay is folded, a card shows no button at all: no pin, no ✕, no text button, no tab. Its head has no dots. The clicks go through the card to the game, so a button would be a false promise. The hidden buttons keep their room. The open tab keeps its content, and the line above it: the gold strip of the tab bar, or the `--gold-deep` line of a single tab. So nothing moves in the card when the overlay folds or opens. There is one exception. An open menu of the lists closes, and the card gets shorter.
+**Card without buttons.** While the overlay is folded, a card shows no button at all: no pin, no ✕, no text button, no tab. Its head has no dots. The clicks go through the card to the game, so a button would be a false promise.
+
+- The two buttons under the description leave no empty band. The card gets shorter. Without any tab, it ends right after the last line of the item. The buttons come back when the overlay opens.
+- A message under these buttons stays.
+- The pin, the ✕ and the tabs keep their room. So the head and the description do not move.
+- The open tab keeps its content, and the line above it: the gold strip of the tab bar, or the `--gold-deep` line of a single tab.
+- An open menu of the lists closes.
 
 **Opacity.** `--overlay-opacity` sets the opacity of all the surfaces. It goes from 10 % to 100 %. It is 50 % by default. The user chooses it in the settings of the overlay. Below 100 %, the game shows through every surface.
 
@@ -954,7 +951,7 @@ The message is centred, and the card shrinks to it. The head then shows the titl
 **"Do I own it?"** When an entry of the Collection has one result, this result shows its answer. The other entries that the text names have a line. The lines and the results scroll together, in this order:
 
 1. the lines of the entries that have a copy but no result, such as an item in a socket;
-2. the results. An entry with several results has its line just above the first one;
+2. the results. When there are more than 100, the ones of the items that the text names come first. An entry with several results has its line just above the first one;
 3. the lines of the entries without a copy;
 4. the number of the entries left out.
 
@@ -1002,7 +999,7 @@ The head, the filters and the foot never scroll. The whole panel fits in its win
 
 - the list of the panel, with the results and the lines of the entries;
 - a long result of a command;
-- the open tab of a card: the copies, the rolls, or the pieces of a set;
+- the open tab of a card: the rolls, or the pieces of a set;
 - the description of a card, when the window is too low;
 - the lines of the list of the copies, when the window is too low;
 - the menu of the favourite lists of a card.
@@ -1096,7 +1093,6 @@ A grid has no box around it. Its title is a `.panel-title` above it.
 | a list that holds the item, in the menu of the star | `FavouriteListMenu` |
 | the chosen row of the panel of the overlay | `OverlayPanel` |
 | the highlighted copy, in the list of the copies of the overlay | `OverlayCopiesList` |
-| the copy described, in the tab "Copies" of the card of the overlay | `OverlayCard` |
 | the piece described, in the tab "Set" of the card of the overlay | `OverlayCardSet` |
 | the collection shown | `CollectionSelector` |
 | the chosen quest | `QuestsPanel` |

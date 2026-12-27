@@ -3787,41 +3787,42 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     - When the backend does not answer, a new search starts once it answers again.
 
 - <a id="ef-ovl-04"></a>**EF-OVL-04** Card of an item in the overlay. The first card opens beside the search or the settings. Several cards can be open at once.
-  - **Choice of a copy**: a row of the search can have several copies. A click on this row, or Enter on it, opens the list of these copies. The list is a small window beside the search. It shows the copies that the search finds. The number counts the same copies. It can also count the copies set in a socket. These copies have no line in the list ([EF-OVL-08](#ef-ovl-08)).
+  - **Choice of a copy**: a row of the search can have several copies. A click on this row, or Enter on it, opens the list of these copies. It also opens the card of the first copy. The list is a small window beside the search. It shows the copies that the search finds. The number counts the same copies. It can also count the copies set in a socket. These copies have no line in the list ([EF-OVL-08](#ef-ovl-08)).
 
     | Action | What happens |
     |---|---|
-    | a click on a row with several copies, without an open list | the list opens |
-    | the same click, when the list shows this row | the list closes |
-    | the same click, when the list shows another row | the list takes the copies of the clicked row |
-    | a click on a row with a single copy, or on an entry without a copy that opens a card, while the list of another row is open | the card opens. The list stays open. ↑, ↓ and Enter still act in the list |
-    | Enter on such a row, without an open list | the list opens |
+    | a click on a row with several copies, without an open list | the list opens, with the card of its first copy |
+    | the same click, when the list shows this row | the list closes. The cards that are not pinned close too |
+    | the same click, when the list shows another row | the list takes the copies of the clicked row. The card of its first copy opens |
+    | a click on a row with a single copy, or on an entry without a copy that opens a card, while the list of another row is open | the list closes and the card opens. ↑ and ↓ go through the rows again |
+    | Enter on a row with several copies, without an open list | the list opens, with the card of its first copy |
     | ↑ / ↓ in the search while the list is open | the highlight goes to the previous or to the next copy. It stops at the first one and at the last one |
     | Enter in the search while the list is open | the card of the highlighted copy opens. The list stays open |
     | a click on a copy of the list | the card of this copy opens. The list highlights this copy and stays open |
     | the ✕ of the list | the list closes |
     | Escape | the list closes. The next Escape folds the overlay. [EF-OVL-02](#ef-ovl-02) gives the cases where Escape does something else |
     | the text of the search or the quick filter changes | the list closes. A typed command changes the text too |
+    | the settings open | the list closes |
     | the overlay folds | the list closes too |
 
     - **Number of copies**: it is marked while its list is open. A click on this number does the same as a click on its row.
     - **Single copy**: when the search finds a single copy, the row has no list. A click on the row, or Enter, opens the card of this copy at once.
-    - **Highlight**: the first copy is highlighted when the list opens. An arrow, a click or Enter chooses a copy.
-      - When the saves change, the highlight stays on the chosen copy. When this copy is gone, the first one is highlighted again.
-      - As long as the user has chosen no copy, the highlight stays on the first line. After a change of the saves, this line can show another copy.
+      - A second click on the same row closes this card, unless it is pinned. Enter never closes it.
+      - The next click opens the card again.
+    - **Another row**: its card takes the place of the open card that is not pinned ([Another item](#another-item)). The pinned cards stay.
+    - **Highlight**: the first copy is highlighted when the list opens. An arrow or a click moves the highlight.
+      - When the saves change, the highlight stays on its copy. When this copy is gone, the first one is highlighted again.
       - After an arrow, the list scrolls to the highlighted copy.
       - The pointer does not move the highlight. It only puts a lighter mark on the copy under it.
     - **Keyboard**: it stays in the search when the list opens. The user can type another text at any time.
-      - While the settings are shown, the list can stay open. ↑, ↓ and Enter then do nothing in the list. They act in it again when the search is back.
-      - When the user holds Enter down, only the list opens. No card opens.
-      - Once the list is closed, ↑ and ↓ go through the rows again. They start from the chosen row.
+      - When the user holds Enter down, only the list and the card of its first copy open.
+      - Once the list is closed, ↑ and ↓ go through the rows again. They start from the chosen row. After a second click on a row, this row is no longer chosen, because its card is closed. ↓ then takes the first row.
     - Each line gives the owner and the place of a copy, as in the card. The title gives the name of the item.
     - Example: the text `shako -mule` finds three of the five copies of an item. The number says 3, and the list has three lines.
     - Spaces before or after the text do not change the search. The list stays open.
     - The list follows the saves. A copy that is gone leaves the list. The number of the row changes too.
     - When the search finds no copy any more, the list says "No item matches the search." / "Aucun objet ne correspond à la recherche.".
     - When the reading fails, the list gives the reason in red, like the card.
-    - The list stays open when a click on the settings button shows the settings.
     - The list does not count in the number of cards.
     - The user cannot move nor pin the list.
     - The card of a copy is a card like the others. The rules below apply to it.
@@ -3846,14 +3847,13 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 
     | Tab | When it shows | Content |
     |---|---|---|
-    | "Copies" / "Exemplaires" | the item has at least two copies | the copies |
     | "Rolls" / "Tirages" | the item has at least one roll | its number of rolls, then each roll ([EF-OBJ-07](#ef-obj-07)) |
     | "Set" / "Ensemble" | the item belongs to a set | the pieces of the set |
 
     - A click opens a tab. The card opens on the first one.
     - With a single tab, the card has no tab bar. It shows the content of this tab under the buttons.
     - The card can take another item. The chosen tab stays open when the new item has it too.
-  - **Copies**: the number of copies, then the list of the copies with their owner and their place. This list holds every copy in the saves, whatever the search. The copies set in a socket are the only exception: neither the number nor the list holds them. The list marks the copy described. A single copy has no list. A click on a copy of this tab does nothing. The user chooses a copy in the list beside the search. In this tab, the copies of active owners come first.
+  - **Other copies**: the card does not list them. The user finds them in the list beside the search. The card of the application keeps its tab "Copies" / "Exemplaires" ([EF-OBJ-02](#ef-obj-02)).
   - **Set**: the name of the set and the number of pieces owned, then every piece of the set. The names of the set and of its pieces are in the item language.
     - Each piece shows one line per copy: its owner, then its place. A mule has the badge "Mule" after its name. An owner of two copies has two lines. The active owners come first. The archived ones follow, with the name of their folder.
     - A piece that nobody has shows "Not owned" / "Non possédé".
@@ -3885,13 +3885,13 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     | last line | "No copy in the saves." / "Aucun exemplaire dans les sauvegardes." |
 
     - In the description, a value that varies shows its minimum and its maximum.
-    - This card has no button for a copy, no tab and no number of copies.
+    - This card has no button for a copy and no tab.
     - It stays open when the player finds the item. Its last line disappears as soon as the search finds a copy. A copy set in a socket does not count.
     - "No copy in the saves." shows only once the copies have been read.
     - The head shows the title "Item card" / "Carte de l'objet" until the item has been read. It keeps this title when the first reading of the item fails.
     - The card can fail to read its item again. The name then stays in the head. The reason takes the place of the description and of the last line.
     - It is a card like the others. The rules on failed readings, on the number of cards, on their place, on the pin and on the fold apply to it.
-  - **Another item**:
+  - <a id="another-item"></a>**Another item**:
 
     | Case | Result |
     |---|---|
@@ -3911,20 +3911,22 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     A new card does not take the place of the open list of the copies, as long as another place beside the search or the settings is free. Otherwise, it can cover a part of the list.
 
   - **Pin**: a button of the head. Its tooltip is "Pin this card" / "Épingler cette fiche". On a pinned card, its tooltip is "Unpin this card" / "Détacher cette fiche". A new card is not pinned. A pinned card stays on the screen when the overlay folds. While the overlay is folded:
-    - the card keeps its description and the content of its open tab, at the same place;
-    - the card shows no button: no pin, no ✕, no "Put in the buffer", no "☆ Favourite", no tab. Their places stay empty;
+    - the card keeps its description and the content of its open tab;
+    - the card shows no button: no pin, no ✕, no "Put in the buffer", no "☆ Favourite", no tab;
+    - the two buttons under the description leave no empty place. The card gets shorter. A message under these buttons stays;
+    - the places of the pin, of the ✕ and of the tabs stay empty;
     - the head no longer shows the dots of the move;
     - an open menu of the lists closes;
     - the card never takes the keyboard from the game;
     - a click on the card goes through it and reaches the game;
-    - the user cannot move, unpin nor close the card. The user opens the overlay first. The buttons then come back, and the card receives the clicks again.
+    - the user cannot move, unpin nor close the card. The user opens the overlay first. The buttons then come back, the card gets its height back, and it receives the clicks again.
   - **Change of screen**: the game can go to another screen. The overlay goes there at its next opening ([EF-OVL-02](#ef-ovl-02)).
     - Every open card goes with it. Only pinned cards are still open at that moment.
     - A card keeps the same place on the new screen, even when the user has moved it. If it would leave this screen, it moves just enough to be whole inside.
     - A card takes the width of the cards of the new screen. This width is smaller on a narrow screen.
     - A card that is too high for the new screen becomes shorter. It gets its height back on a higher screen.
   - **Move**: the user drags a card by its head, outside the buttons. The dragged card goes above the others. It stays inside its screen. It can cover the panel, the band and the button of the band. At the next opening or fold, the band goes back above the card. The card keeps its place until it closes, even on another screen. The overlay does not remember this place afterwards.
-  - **Closing**: the ✕ closes its card. Escape folds the whole overlay. The cards that are not pinned close with it. While the list of the copies is open, Escape closes this list only, even in a card. The next Escape folds the overlay. When a card closes, its row in the search is no longer chosen. However, the row stays chosen while another card shows the same item or one of its copies.
+  - **Closing**: the ✕ closes its card. Escape folds the whole overlay. The cards that are not pinned close with it. While the list of the copies is open, Escape closes this list only, even in a card. The next Escape folds the overlay. When a card closes, its row in the search is no longer chosen. However, the row stays chosen while another card shows a copy of the same item.
 
 - <a id="ef-ovl-05"></a>**EF-OVL-05** Start and stop of the overlay.
 
@@ -4018,16 +4020,18 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 
     The state comes from the global Collection of the game mode. The answer gives no state when this Collection is not started or cannot be read.
   - **Number of lines**: 5 at most in the whole list. The entries that the user owns take these lines first. When more entries need a line, the list ends with "and 7 more" / "et 7 autres".
-  - **More than 100 results**: the place of the answer depends on the results shown only ([EF-OVL-03](#ef-ovl-03)). An entry can then seem to have fewer results, or none. When it seems to have none, its line is above all the results. A click on this line opens nothing. The number of copies on its line stays right.
+  - **More than 100 results**: the place of the answer depends on the results shown only ([EF-OVL-03](#ef-ovl-03)). An entry can then seem to have fewer results.
+    - The text can name an item that the user owns, while the result of this item is not among the 100 first ones. This happens with a text of one letter. The search then adds this result above the others. It is a result like the others.
+    - The search does this for 5 entries at most. The other ones are not shown. The number of rows at the foot says that more results exist.
   - **Entry without a copy**: its line is its only answer. The results hold the items of the saves only.
-  - **Click on a result with the answer**: this click does the same as a click on any other result. When the search finds at least two copies of the item, the [list of the copies](#ef-ovl-04) opens. This list has no line for a copy set in a socket.
+  - **Click on a result with the answer**: this click does the same as a click on any other result. When the search finds at least two copies of the item, the [list of the copies](#ef-ovl-04) opens, with the card of the first one. This list has no line for a copy set in a socket.
   - **One copy found**: the answer still counts every copy in the saves. Its number can be higher than one, such as "2 copies, 1 of them socketed" / "2 exemplaires, dont 1 serti". The number is plain text. A click on the result opens the card of the copy found. It never opens the card of another copy.
   - **Number of copies of a line**: it is plain text. A click on it does the same as a click on the rest of the line.
   - **Click on a line**: it depends on the entry.
 
     | Line | What a click opens |
     |---|---|
-    | an entry with several results | what a click on the first result opens: the card of its copy, or the [list of its copies](#ef-ovl-04) |
+    | an entry with several results | what a click on the first result opens: the card of its copy, or the [list of its copies](#ef-ovl-04) with the card of the first one |
     | a unique or a set item without a copy | its [reference card](#card-of-an-item-without-a-copy) |
     | a rune or a runeword without a copy | nothing |
     | an entry with a copy but no result | nothing |
@@ -4039,7 +4043,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     | the card or the list of the first result | this result, not the line of the entry |
     | a reference card | the line of the entry |
 
-  - **Keyboard**: the arrows go through the results, then through the lines that open a reference card. They skip the other lines. Enter opens the card of the chosen line.
+  - **Keyboard**: the arrows go through the results, then through the lines that open a reference card. They skip the other lines. Enter opens the card of the chosen line. When the chosen result has several copies, it opens their list too.
   - **Quick filter**: "Unique", "Set" and "Runeword" keep the entries of their kind. "Magic and rare" and "Bases" show no line.
   - **Exclusion**: a text that only excludes words shows no line. Such a text would match nearly every entry.
 
