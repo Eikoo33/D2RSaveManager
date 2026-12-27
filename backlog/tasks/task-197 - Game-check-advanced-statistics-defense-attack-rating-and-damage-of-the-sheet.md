@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-26T15:19:26Z'
-updated_date: '2026-12-27T22:56:39Z'
+updated_date: '2026-12-27T22:56:53Z'
 labels:
   - game-data
 milestone: m-12
@@ -130,7 +130,7 @@ Attack rating of the mercenary
 | 2026-12-27 | Skills in the Advanced Stats of the game (for TASK-219) | Ilda, in town with her mercenary | Regenerate Mana 75%, +100% to Fire Skill Damage, +386% to Lightning Skill Damage, -65% to Enemy Cold Resistance | the masteries equal the application with skills; the mana differs: 75 in the game, 45 of the items + 138 of Warmth 10 = 183 in the application without Meditation. Open: the game seems to count Warmth for 30. Meditation of the mercenary does not count for Ilda in this capture |
 | 2026-12-27 | Lot 3 replayed in the application | the six states of Urdyl set on a copy of his save (test server of main) | 288, 341, 240 and defense 110, defense 274, defense 1100 and one line of 131 % | the application gives the same six results |
 
-Left to check: 6, 7, 12, 14, 18, 29, 26, 27, 29, 30, 32, and 24 / 28 for the other classes. 34, 35 and 36 cannot be checked.
+Left to check: 6, 7, 12, 14, 18, 29, and 24 / 28 for the Assassin (28 for the Sorceress). 34, 35 and 36 cannot be checked.
 
 | Date | Decision | By |
 |---|---|---|
