@@ -4891,7 +4891,16 @@ The computed `failure` chooses the message, in the order `error`, `catalogueErro
 
 **The row.** `OverlayResult` writes the owners as plain text. It does not use `OwnerLink`, because `OwnerLink` opens a sheet of the application. `itemGroups.ts` gives the base and the owners in short. The Items tab uses this module too. The column of the number of copies is `minmax(90px, max-content)`. Its text never wraps. The French "×12 exemplaires" is 90 px wide. So the owners start at the same place in every plain row, as long as the number has one or two digits.
 
-**The number of copies.** `OverlayCopyCount` writes it at the end of a line. For a row with two copies or more, it receives the key of the row (`listOf`). It then draws a `button.link`. Otherwise, it draws plain text.
+**The number of copies.** `OverlayCopyCount` writes it at the end of a line. With the property `listOf`, the key of a row, it draws a `button.link`. Without it, it draws plain text.
+
+| Line | What it shows |
+|---|---|
+| a row with two copies or more in the results | the button |
+| a row with one copy, with the answer of its entry | plain text |
+| a row with one copy, without an entry | no number: the row does not draw `OverlayCopyCount` |
+| the line of an entry (`OverlayAnswer`) | plain text |
+
+The copies in the results (`group.items`) decide for the button. The number of an entry (`copyCount`) does not.
 
 A click on this button:
 

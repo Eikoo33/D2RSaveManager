@@ -437,7 +437,7 @@ The application starts the overlay in a job. A job is a group of processes that 
 |---|---|---|
 | Entry | a second page of the front end, `overlay.html`, built by Vite after the first one | exists. `npm run build` writes it. It has a build of its own ([why](../technical/frontend.md#build-of-the-overlay-page)) |
 | Serving | the backend serves every file of its web folder outside `/api` | exists. `overlay.html` needs no new route |
-| Views | one address per view, see the table of the views below | the first five exist. The table below gives the state of each view |
+| Views | one address per view, see the table of the views below | all exist, except the one of the goals. The table below gives the state of each view |
 | Shell bridge | a module `overlayShell.ts` between the page and its window | exists. See its [messages and its orders](../technical/frontend.md#bridge-to-the-window) |
 | Shared screen state | `BroadcastChannel`, a channel of the browser between pages of one address | not verified. The fallback is a relay by the process |
 
@@ -663,7 +663,7 @@ flowchart TB
 
 - Only one list is open at a time. It does not count in the limit of the cards.
 - The card of a copy is a card like the others. It takes the window of the last card that is not pinned.
-- The list closes with its close button, with Escape in the panel, or with a second click on the number.
+- The list closes with its close button, with Escape in the panel or in the list, or with a second click on the number.
 - It also closes each time the overlay folds. The folded overlay never shows it.
 - The command that closes the cards leaves the list open. So does the opening of the settings.
 - The list is as wide as a card. Its largest height is that of a card.
@@ -823,7 +823,7 @@ The background of a WebView2 page is opaque or fully transparent, with nothing b
 | opening | the shortcut, or a click on the button of the band. The search field receives the keys | the panel is shown, then it takes the keyboard without any simulated key |
 | opening refused by Windows | the panel is shown without the keyboard | the log records the refusal. The overlay simulates no key |
 | choosing a result | the arrows and Enter choose a result, and its card opens | the page of the panel |
-| folding | Escape, the shortcut, the arrow of the band or a [return to the game](#automatic-folding). When the list of the copies is open, Escape closes the list first. The list of the copies and the cards that are not pinned close too | the panel is hidden. Windows gives the keyboard to another window. In the test, it was the game |
+| folding | Escape, the shortcut, the arrow of the band or a [return to the game](#automatic-folding). When the list of the copies is open, Escape in the panel or in the list closes the list first. Escape in a card folds the overlay at once. The list of the copies and the cards that are not pinned close too | the panel is hidden. Windows gives the keyboard to another window. In the test, it was the game |
 | pinned card | it stays on the screen. While the overlay is folded, it receives neither the mouse nor the keyboard. The clicks on it go to the game | see [The keyboard and the cards](#the-keyboard-and-the-cards) |
 | goals | they stay on the screen, and the mouse goes through them | window that ignores the mouse |
 | shortcut already taken by another program | the log records the refusal. The overlay keeps its former shortcut. If Windows has granted none since the start of the overlay, it goes on without a shortcut. The page can show the refusal | `register` of `global-hotkey` answers the error `AlreadyRegistered` |

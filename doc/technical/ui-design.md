@@ -905,7 +905,7 @@ The message is centred, and the card shrinks to it. The head then shows the titl
 
 - The head gives the name of the item, in the colour of its quality. The ✕ is in the corner. The head has no dots, because the window does not move.
 - The number of copies follows, like in the tab "Copies".
-- Each copy is a line of two texts: the owner, then the place in `--muted`. A hairline separates two copies.
+- Each copy has two lines. The first one gives the owner, with the badge of a mule and the folder of an archived character. The second one gives the place, in `--muted`. A hairline separates two copies.
 - The whole line is a button, without a frame nor a plate. Under the pointer, it has a veil of 12 % gold.
 - The head stays in view. The lines scroll when the window is too low.
 
@@ -936,7 +936,7 @@ The message is centred, and the card shrinks to it. The head then shows the titl
    - A quantity of two or more follows the name, in `--faint`.
    - The owner is in the middle.
    - The number of copies is on the right, when there are at least two. An entry of the Collection with a single result has its answer there instead (see "Do I own it?" below).
-   - With at least two copies, the number is a [button presented as a link](#5-buttons-and-controls). Dots underline it. It has a veil of 28 % gold while the list of these copies is open.
+   - On a result with at least two copies, the number is a [button presented as a link](#5-buttons-and-controls). Dots underline it. It has a veil of 28 % gold while the list of these copies is open. The number on the line of an entry stays plain text.
    - The number of copies stays on one line: "×12 copies" / "×12 exemplaires". Its column is at least 90 px wide. A longer text widens the column. The name then has less room.
    - The row has a second line, smaller and in `--muted`. Under the name, it gives the base and the quality. For a single item, it also gives the place under the owner.
    - While the field is blank, the rows are the recent searches. Each one is a line of plain text, about 35 px high. All 8 show without scrolling.
@@ -1276,10 +1276,10 @@ A tab is a button too, with its own look (below). The rule of the text buttons l
 
   Its look:
   - A real button: keyboard reachable, Enter and Space.
-  - Neither frame nor background nor padding.
+  - Neither frame nor background nor padding. There is one exception for the background: the number of copies of a row of the overlay has a veil of 28 % gold while its list is open.
   - The font and colour of its text: muted, or the colour of a set line (set green, or the game's gold for a whole set).
   - On hover and keyboard focus, it is underlined in gold and its text turns `--gold`. An owner name (`OwnerLink`) looks the same on hover.
-  - No focus outline: the gold text and underline mark it.
+  - No focus outline: the gold text and underline mark it. There is one exception: the number of copies has a `--gold` outline of 1 px at keyboard focus.
 - **Decorative icon.** A text button may start with a decorative SVG icon (`aria-hidden`), at the height of the neighbouring lists: "Select all" / "Unselect all" have a ticked and an empty box.
 - **Titles of the item move buttons** *(item move)*. Every button of the item move interface has a native `title`: Transfer tab, buffer window, selection bar, "Move to…" window.
   - It is a short sentence saying what happens: "Untick every selected item", "Remove every item from the buffer; the items stay in their saves"…
