@@ -27,7 +27,10 @@ export const panelOpen = shallowRef<boolean | null>(null)
 /** open list of copies (`copiesId`), null without a list. The panel sets it when it asks for the list */
 export const openCopiesList = shallowRef<string | null>(null)
 
-/** card opened by a row with a single copy: a second click on this row closes it. Null once no card shows its item */
+/**
+ * Card opened by a row with a single copy, or reference card opened by the line of an entry: a second click on this row
+ * or line closes it. Null once no card shows its item.
+ */
 export const openedCard = shallowRef<CardId | null>(null)
 
 /** last key given to the list of the copies: a new object for each one, even for the same key twice */

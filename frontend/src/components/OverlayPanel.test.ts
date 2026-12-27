@@ -908,6 +908,20 @@ describe('line of a unique or set item without a copy', () => {
     expect(recentSearches.value).toEqual(['text'])
   })
 
+  it('closes its card at a second click, then opens it again; Enter never closes it', async () => {
+    const posted = nativeShell()
+    const w = await openOn(JALAL, CRUSHER)
+    const click = (name: string) => line(w, name).trigger('click')
+    await click("Jalal's Mane")
+    await click("Jalal's Mane")
+    await click("Jalal's Mane")
+    await press(w, 'Enter')
+    // another line opens its own card
+    await click('Stone Crusher')
+    const [jalal, crusher] = ['unique:249', 'set:75'].map((key) => ({ type: 'openCard', itemId: `reference:${key}` }))
+    expect(posted).toEqual([jalal, { type: 'closeCards' }, jalal, jalal, crusher])
+  })
+
   it('is reached by the arrows after the results, in the order shown, without the runes', async () => {
     const posted = nativeShell()
     const w = await openOn(JALAL, ZOD, CRUSHER)

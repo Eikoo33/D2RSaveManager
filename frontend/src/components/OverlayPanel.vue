@@ -153,14 +153,22 @@ function openRow({ key, items }: ItemGroup) {
 function clickRow(group: ItemGroup) {
   const { itemId, copy } = openedCard.value ?? {}
   if (group.items.length > 1 || itemId !== group.key || copy !== group.items[0].id) return openRow(group)
+  closeOpenedCard()
+}
+function closeOpenedCard() {
   openedCard.value = null
   sendToShell({ type: 'closeCards' })
 }
 function openReference(id: string) {
   choose(id)
-  openedCard.value = null
   closeCopiesList()
+  openedCard.value = { itemId: id }
   sendToShell({ type: 'openCard', itemId: id })
+}
+/** the same second click as on a row with a single copy */
+function clickReference(id: string) {
+  if (openedCard.value?.itemId === id) closeOpenedCard()
+  else openReference(id)
 }
 function searchAgain(text: string) {
   rememberSearch(text)
@@ -190,7 +198,7 @@ function answerLine({ key }: CatalogueMatch) {
     class: 'option',
     role: 'option',
     'aria-selected': i === chosenIndex.value,
-    onClick: () => openReference(id),
+    onClick: () => clickReference(id),
   }
 }
 const commands = computed(() => matchingCommands(typed.value))
