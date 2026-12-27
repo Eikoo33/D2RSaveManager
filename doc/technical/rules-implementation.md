@@ -1204,6 +1204,7 @@ These tests of `d2r-core` pin the damages that the game shows:
 | `a_mercenary_without_a_weapon_follows_its_level` | `src/statistics/damage.rs` | a naked desert mercenary of level 86: 175–198 |
 | `the_might_of_a_mercenary_raises_its_own_damage_even_dead` | `tests/auras_on_the_sheet.rs` | the mercenary of Lydia with its Might, alive then dead: 357–399 |
 | `the_damages_of_valhara_and_of_her_mercenary_are_those_of_the_game` | `tests/auras_on_the_sheet.rs` | Valhara and her mercenary, in town and outside |
+| `the_poisons_of_a_character_add_up_over_the_mean_of_their_lengths` | `tests/auras_on_the_sheet.rs` | one, two, then three poisons with bare hands: 15, 82 and 133, as the game shows |
 | `the_poison_of_a_charm_is_in_the_damage_of_the_game` | `tests/auras_on_the_sheet.rs` | Valhara with one more poison charm: 944–6327 |
 
 The first test builds its mercenary. The game shows 208–232 for the mercenary of Lydia. Both have the same level and the same strength.
@@ -1580,6 +1581,8 @@ Where the values take the auras:
 | `iron_skin_raises_the_defense_of_a_mercenary_like_the_game` (`tests/auras_on_the_sheet.rs`) | the three defenses that the game shows for a Barbarian of level 91: without an item, with one armour, then with a helm too |
 | `a_barbarian_mercenary_without_a_weapon_hits_like_in_the_game` (`tests/auras_on_the_sheet.rs`) | the damage that the game shows for the same Barbarian with bare hands |
 | `each_sword_of_a_barbarian_mercenary_hits_like_in_the_game` (`tests/auras_on_the_sheet.rs`) | the two damages that the game shows for the same Barbarian with two swords |
+| `the_poison_of_the_helm_of_a_barbarian_mercenary_counts_for_its_two_swords` (`tests/auras_on_the_sheet.rs`) | the damages and the defense that the game shows for the same Barbarian with Wormskull |
+| `a_bonus_to_all_skills_raises_the_iron_skin_of_a_mercenary` (`tests/auras_on_the_sheet.rs`) | the defense of the same Barbarian with +1, then +2 to all skills, and its other values with a Harlequin Crest |
 | `the_points_of_the_character_do_not_count_for_an_aura_of_its_mercenary` | the points of the character in a skill are not those of its mercenary |
 | the tests of the reference characters | the examples of the rule: Baltazar, Qarom, Clood, Valhara, Ilda, Lydia and Picsou. No aura helps Picsou |
 | `some_auras_give_a_statistic_all_the_time_by_the_points_of_the_character` | `permanent_bonuses` for Baltazar, Qarom and Clood |

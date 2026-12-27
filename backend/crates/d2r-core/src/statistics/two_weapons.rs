@@ -417,8 +417,8 @@ mod tests {
     }
 
     /// The weapon set II of Picsou holds two wands, Suicide Branch (8–18). He has no level in
-    /// Mace Mastery, the mastery of the wands: 11.84 and 26.64 with his strength of 48. Not
-    /// checked in the game.
+    /// Mace Mastery, the mastery of the wands: 11.84 and 26.64 with his strength of 48. The game
+    /// shows 968 and 85–158 for each one.
     #[test]
     fn the_two_wands_of_the_reference_barbarian_have_no_mastery() {
         let weapons = two_weapons(&picsou(), WeaponSet::Second).expect("two weapons");

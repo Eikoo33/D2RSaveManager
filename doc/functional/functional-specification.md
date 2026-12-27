@@ -478,14 +478,14 @@ The interface is a web application, served on the user's machine by the backend,
       - under the physical damage, its sources (base, items, strength…);
       - under each other type, its sources (items, set bonuses, auras), with their minimum and maximum. The line of an aura also gives its level and where it comes from. The poison can have a rounding line;
       - the total.
-    - The bonus "+400 Damage" of Grief and the poison of several items follow the rules of the character. These two rules are to check in the game for a mercenary.
+    - The bonus "+400 Damage" of Grief and the poison of several items follow the rules of the character. The game confirms the rule of the poison for a mercenary. The bonus of Grief is to check for a mercenary.
     - Rules in [business-rules.md](business-rules.md#damage-of-the-mercenary).
   - **Two swords**: a Barbarian can hold two swords. When it can use both, each sword has its own attack rating and its own damage.
     - These values replace the single attack rating and the single damage.
     - The sword of the right hand comes first.
     - The name of each sword is above its values. A click on the name opens the card of the sword ([`EF-PERS-12`](#ef-pers-12)).
     - No skill counts, except the auras. A sword has values with the skills only when an aura changes them.
-    - The game confirms the damage of each sword and the order of the two swords. Three points are to check ([rules](business-rules.md#two-weapons-of-a-mercenary)): the attack rating of each sword, the bonus "+400 Damage" of a sword such as Grief, and the poison damage of the other items.
+    - The game confirms the damage of each sword and the order of the two swords. Two points are to check ([rules](business-rules.md#two-weapons-of-a-mercenary)): the attack rating of each sword, and the bonus "+400 Damage" of a sword such as Grief.
   - **Layout**:
     1. its identity card;
     2. a first row: its equipment doll, then a **Statistics** panel, with its defense, its attack rating and its damage;
@@ -812,7 +812,7 @@ The interface is a web application, served on the user's machine by the backend,
   - **Difference with the game**: the game shows two lines of attack rating and two lines of damage. With one weapon or bare hands, the application shows one of each. With two weapons, it shows two of each.
   - **Bare hands**: a character has the damage of its bare hands when it holds no weapon that it can use. No mastery raises it. An aura can raise it, or add elemental damage to it.
   - **Mastery of the weapon**: it counts for the weapons of its type. It gives the attack rating and the damage a second value, "with the skills". The detail of this value names the mastery, with its level. With two weapons, the game shows this value. With one weapon, this is to check.
-  - **Two weapons**: this case applies when the character holds a weapon in each hand and can use both. Each weapon then has its own attack rating and its own damage, as in the game. The weapon of the right hand comes first. This order is to check in the game.
+  - **Two weapons**: this case applies when the character holds a weapon in each hand and can use both. Each weapon then has its own attack rating and its own damage, as in the game. The weapon of the right hand comes first, as in the game.
     - What a weapon adds to the hits counts for this weapon alone.
     - The mastery of each weapon counts for this weapon alone.
     - The detail of these values has the same lines as with one weapon.
@@ -831,10 +831,9 @@ The interface is a web application, served on the user's machine by the backend,
     | attack rating and damage with one weapon | the mastery of the weapon. The game confirms the rule with two weapons |
     | damage with one weapon or bare hands | the bonus "+400 Damage" of Grief. The game confirms the rule with two weapons |
     | damage of every kind | the limits of the exception for an item that gives enhanced damage and adds damage |
-    | poison damage | with one weapon or bare hands: how the poison of several items adds up. The game confirms the rule with two weapons. It confirms the poison of one item with one weapon |
+    | poison damage | with one weapon: how the poison of several items adds up. The game confirms the rule with two weapons and with bare hands |
     | magic damage of the items | that it does not count for a normal attack |
     | attack rating and damage | the masteries other than Blade Mastery |
-    | damage and attack rating with two weapons | the order of the two weapons |
     | damage and attack rating with two weapons | the bonuses of a whole set. They count for both weapons |
     | damage and attack rating with two weapons | what a weapon adds to its own hits, other than the fire damage and the bonus "+400 Damage" |
 

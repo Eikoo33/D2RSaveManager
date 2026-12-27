@@ -499,12 +499,14 @@ fn parts(lines: Vec<(Source, i64, i64)>) -> Vec<DamagePart> {
 }
 
 /// The poison damage the sources of `detailed` give, read in `tables`: their damages per frame
-/// (in 256ths) added up, over the average of their lengths in whole frames, rounded down. The
+/// (in 256ths) added up, over the average of their lengths in whole frames, rounded down once. The
 /// part of a source is its own damage per frame over this average.
 ///
 /// Verified in the game on a character with two weapons: two charms of Picsou, 21 over 75
 /// frames and 86 over 150, give 46 to each weapon. Their cards, 6 and 50, would give 56. Verified
-/// with one weapon too: a charm of 52 over 125 frames gives 25. To check for a mercenary.
+/// with one weapon too: a charm of 52 over 125 frames gives 25. Verified with bare hands and for
+/// a mercenary: 39 over 100 frames, 102 over 200 and 86 over 150 give 133, 24 over 75 and 102 over
+/// 200 give 67.
 fn poison(tables: &CodecTables, detailed: &DetailedTotals) -> Damage {
     let id = |name: &str| tables.stat_id(name).expect("a stat of the game");
     let (min_id, max_id, length_id) = (id("poisonmindam"), id("poisonmaxdam"), id("poisonlength"));

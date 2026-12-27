@@ -2531,10 +2531,30 @@ Example: Picsou has two poison charms. One gives 21 over 75 frames. The other gi
 What supports this rule:
 
 - The capture of Picsou, with [two weapons](#values-of-two-weapons), confirms the 46. The cards of the two charms show 6 and 50. Their sum would be 56.
-- Each source could also be rounded down on its own, with the average length. This gives 9 + 37 = 46 too. So the place of the rounding is to check.
 - A capture of Valhara, with one weapon, confirms the sum. A Small Charm of Pestilence shows "+25 poison damage over 5 seconds". It gives 52 over 125 frames: 52 × 125 / 256 = 25. Her damage goes from 919–6302 to 944–6327. So the total of the poison is added to the minimum and to the maximum, after the percents.
-- With bare hands and for a mercenary, the rule is deduced from these captures. It is to check.
+- Captures of Eikard and of Hoku confirm the sum of several poisons and the place of the rounding. See the table below.
 - A poison can have two different damages per frame. The total of the lower ones goes to the minimum. The total of the higher ones goes to the maximum. This is deduced from the game, to check.
+
+**Several poisons, checked in the game on Eikard and on Hoku.** Eikard is a Warlock with bare hands. Hoku is a Barbarian mercenary with two swords.
+
+| Item | Poison on its card | Damage per frame | Length in frames |
+|---|---|---|---|
+| charm of Venom | 15 over 4 seconds | 39 | 100 |
+| Wormskull | 80 over 8 seconds | 102 | 200 |
+| charm of Anthrax | 50 over 6 seconds | 86 | 150 |
+| War Sword of Blight | 7 over 3 seconds | 24 | 75 |
+
+| Wearer | Items that count | Computation | Poison shown by the game |
+|---|---|---|---|
+| Eikard | charm of Venom | 39 × 100 / 256 | 15 |
+| Eikard | charm of Venom, Wormskull | 141 × 150 / 256 | 82 |
+| Eikard | the two charms, Wormskull | 227 × 150 / 256 | 133 |
+| Hoku, War Sword of Blight | the sword, Wormskull | 126 × 137 / 256 | 67 |
+| Hoku, Dimensional Blade | Wormskull | 102 × 200 / 256 | 79 |
+
+The rounding comes once, after the sum. Rounded down one by one, the poisons would give 81, 131 and 66 instead of 82, 133 and 67.
+
+Sources of the damages per frame: `uniqueitems.txt` for Wormskull, `magicsuffix.txt` for the others.
 
 The card of an item rounds its own poison damage half up. So the damage of a single source can be 1 below its card.
 
@@ -2646,8 +2666,8 @@ A damage line of the game includes the elemental damages:
 
 | Kind | Source |
 |---|---|
-| fire, cold, lightning | confirmed by two captures of the game: the damage of Valhara and the damages of Picsou. The two damages of Picsou differ by the fire damage and by the +400 damage of Grief, one of his weapons |
-| poison | confirmed by the capture of Picsou, with [two weapons](#two-weapons-in-hand), and by a capture of Valhara, with [one weapon](#poison-damage). To check with bare hands |
+| fire, cold, lightning | confirmed by two captures of the game: the damage of Valhara and the damages of Picsou. The two damages of Picsou with weapon set I differ by the fire damage and by the +400 damage of Grief, one of his weapons |
+| poison | confirmed by the capture of Picsou, with [two weapons](#two-weapons-in-hand), and by a capture of Valhara, with [one weapon](#poison-damage). Captures of Eikard confirm it with [bare hands](#poison-damage) |
 | magic | not in the line: see [Magic damage of the items](#magic-damage-of-the-items) |
 
 ##### Colour of the damage
@@ -2672,7 +2692,7 @@ Source: deduced from the game, on six captures of Valhara and of her mercenary.
 
 ##### Two weapons in hand
 
-A character holds two weapons when it can use the weapon of each hand. The game lets a Barbarian hold two weapons, and an Assassin two claws ([Hands](#hands)). The game then shows one damage and one attack rating per weapon. In the capture below, the first line is for the right hand. This order is to check for a character. It is checked in the game [for a mercenary](#what-the-game-confirms-for-the-two-swords).
+A character holds two weapons when it can use the weapon of each hand. The game lets a Barbarian hold two weapons, and an Assassin two claws ([Hands](#hands)). The game then shows one damage and one attack rating per weapon. In the capture below, the first line is for the right hand. This order is checked in the game for a character, and [for a mercenary](#what-the-game-confirms-for-the-two-swords).
 
 The rules come from a capture of the Character screen. It shows Picsou with weapon set I and the plain Attack. He holds the runeword Grief in the right hand. He holds a Phase Blade with six Lem runes in the left hand.
 
@@ -2686,6 +2706,8 @@ The rules come from a capture of the Character screen. It shows Picsou with weap
 
 The statistics that act on the hits include those of the runeword of the weapon, of its sockets and of its own set bonuses.
 
+The bonus "+400 Damage" of Grief counts for Grief alone. This is checked in the game.
+
 **Damage.** The [computation](#computation) of the character applies to each weapon. So do the normal damage, the [poison damage](#poison-damage) and the [mastery of the weapon](#mastery-of-a-weapon). The capture confirms these three rules.
 
 The value with the items alone leaves the mastery out. The value with the skills counts it.
@@ -2696,8 +2718,8 @@ The value with the items alone leaves the mastery out. The value with the skills
 |---|---|---|---|---|---|---|
 | Picsou, weapon set I | right hand: Grief | 968 | 1742 | 524–613 | 541–632 | yes: 1742 and 541–632 |
 | | left hand: Phase Blade | 968 | 1742 | 119–183 | 136–202 | yes: 1742 and 136–202 |
-| Picsou, weapon set II | right hand: Suicide Branch | 968 | none | 85–158 | none | not checked |
-| | left hand: Suicide Branch | 968 | none | 85–158 | none | not checked |
+| Picsou, weapon set II | right hand: Suicide Branch | 968 | none | 85–158 | none | yes |
+| | left hand: Suicide Branch | 968 | none | 85–158 | none | yes |
 
 The damages with the skills of weapon set I:
 
@@ -2716,7 +2738,7 @@ Suicide Branch is a wand. The mastery of the wands is Mace Mastery. Picsou has n
 
 The Barbarian is the only mercenary that can hold two swords ([What each kind wears](#what-each-kind-wears)). Each sword has its own attack rating and its own damage. The sword of the right hand comes first.
 
-These rules are deduced from those of a character. A capture confirms the [damage of each sword](#what-the-game-confirms-for-the-two-swords). Three points are to check in the game: the attack rating of each sword, the normal damage of a sword, and the poison damage of the other items.
+These rules are deduced from those of a character. A capture confirms the [damage of each sword](#what-the-game-confirms-for-the-two-swords). Two points are to check in the game: the attack rating of each sword, and the normal damage of a sword.
 
 - The table "What counts for each weapon" applies to each sword.
 - The [damage](#physical-damage) of a sword follows the steps of the mercenary. The damage of the type of the mercenary counts for each sword.
@@ -2750,6 +2772,8 @@ The capture confirms these points:
 
 - The damage of the type counts for each sword. The 1–2 of the bare hands does not count.
 - The poison damage of a sword counts for this sword alone. So does its lightning damage.
+- The poison damage of another item counts for both swords. With Wormskull, the game shows 323–374 and 352–528. The two lines are then green, even the one with lightning damage.
+- The strength of the items raises the damage of both swords. With a Harlequin Crest, the strength is 222. The game shows 264–316 and 274–451.
 - Each line has [its own colour](#colour-of-the-damage).
 - The sword of the right hand comes first. The game draws the right hand on the left of the window.
 
@@ -3014,7 +3038,7 @@ The level is 0 when the mercenary has no `Skill2` skill known to `skills.txt`. O
 
 | Bonus of an item | Counts? |
 |---|---|
-| `item_allskills`: +N to all skills | yes |
+| `item_allskills`: +N to all skills | yes. [Checked in the game](#passive-skill-of-the-mercenary) on Iron Skin |
 | `item_nonclassskill` whose parameter is the identifier of that skill (column `*Id` of `skills.txt`): "+N to <skill>" | yes |
 | `item_addclassskills`: the skills of a class | no |
 | `item_addskill_tab`: a skill tree | no |
@@ -4080,6 +4104,7 @@ Example: a Barbarian of type 38 at level 92, without items.
 | Rule | Source |
 |---|---|
 | the skill and its level | `hireling.txt`, columns `Skill2`, `Level2` and `LvlPerLvl2` |
+| a bonus to all skills raises the level | confirmed by the game |
 | the percent applies to the whole defense | confirmed by the game for a character and for the mercenary |
 
 **How it was checked in the game.** The mercenary is a Barbarian of type 38 at level 91. It has 142 dexterity. Its Iron Skin is at level 14. This level gives 160 %.
@@ -4090,11 +4115,19 @@ Example: a Barbarian of type 38 at level 92, without items.
 | one armour of defense 753 | in town | 2505 | 6513 | (1752 + 753) × 260 / 100 |
 | the same armour, a helm of defense 184 and two swords | in town | 2689 | 6991 | (1752 + 753 + 184) × 260 / 100 |
 
+**With a bonus to all skills.** This bonus raises the level of Iron Skin. The game confirms it on the same Barbarian. It wears the same armour, the two swords and one of these helms:
+
+| Helm | Iron Skin | Defense with the items | Defense shown by the game |
+|---|---|---|---|
+| Wormskull, defense 34 | level 14: 160 % | 1752 + 753 + 34 = 2539 | 6601 |
+| Hellwarden's Will, defense 247, +1 to all skills | level 15: 170 % | 1752 + 753 + 247 = 2752 | 7430 |
+| Harlequin Crest, defense 141, +2 to all skills, +2 to the dexterity | level 16: 180 % | 1753 + 753 + 141 = 2647 | 7411 |
+
 So the percent raises the base defense, the part of the dexterity and the defense of the items. The passive skill also counts in town.
 
 #### Examples of values with the skills
 
-A "yes" means that a capture of the game shows the value. The captures show the Character screen and the Advanced Stats screen, in Hell, with weapon set I. The other values follow from the same rules.
+A "yes" means that a capture of the game shows the value. The captures show the Character screen and the Advanced Stats screen, in Hell. The other values follow from the same rules.
 
 | Character | Skill and level | With the items | With the skills | Shown by the game |
 |---|---|---|---|---|
@@ -4105,10 +4138,11 @@ A "yes" means that a capture of the game shows the value. The captures show the 
 | Ilda, weapon set I | Lightning Mastery 29: 50 + 28 × 12 | no line | +386 % | yes |
 | Ilda, weapon set I | Cold Mastery 10, without a point: 20 + 9 × 5 | no line | −65 % | yes |
 | Picsou, weapon set I | Natural Resistance 6: 80 × 55 / 100 = 44 | cold resistance 75 in Normal, 48 in Nightmare, −12 in Hell | 75, 75 and 32. The maximum is 75 | yes, in Hell |
+| Picsou, weapon set II | Natural Resistance 8: 80 × 62 / 100 = 49 | in Hell: 28 to fire, 8 to cold, −13 to lightning and to poison | 77, 57, 36 and 36. The maximum of fire is 85 | yes |
 | Picsou, weapon set I | Iron Skin 6: 30 + 5 × 10 = 80 % | defense 197 | 197 × 180 / 100 = 354 | yes |
-| Picsou, weapon set II | Iron Skin 8: 30 + 7 × 10 = 100 % | defense 197 | 197 × 200 / 100 = 394 | not checked |
+| Picsou, weapon set II | Iron Skin 8: 30 + 7 × 10 = 100 % | defense 197 | 197 × 200 / 100 = 394 | yes |
 | Picsou, weapon set I | Increased Stamina 6: 30 + 5 × 15 = 105 % | stamina 526: 468 in the save, 40 from the items, 18 from their vitality | 508 × 205 / 100 + 18 = 1059 | yes |
-| Picsou, weapon set II | Increased Stamina 8: 30 + 7 × 15 = 135 % | stamina 526 | 508 × 235 / 100 + 18 = 1211 | not checked |
+| Picsou, weapon set II | Increased Stamina 8: 30 + 7 × 15 = 135 % | stamina 526 | 508 × 235 / 100 + 18 = 1211 | yes |
 
 ### Auras that act on a character
 

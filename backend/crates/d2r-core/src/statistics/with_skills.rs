@@ -189,7 +189,8 @@ pub fn mercenary_with_skills(
 ///
 /// Verified in the game: Picsou, of defense 197 with his items, has 354 with Iron Skin at
 /// 80 %. A barbarian mercenary of level 91 has 4555 without any item, 6513 with an armour of
-/// 753, and 6991 with a helm of 184 too, with Iron Skin at 160 %. That the
+/// 753, and 6991 with a helm of 184 too, with Iron Skin at 160 %. A bonus to
+/// all skills raises its level. That the
 /// percents of Iron Skin and of Defiance add up is a choice, to check in the game.
 fn raised_defense(
     tables: &CodecTables,
@@ -597,7 +598,7 @@ mod tests {
     /// Picsou, a Barbarian whose Natural Resistance is at level 6 with the weapon set I
     /// (80 × 55 / 100 = 44) and 8 with the set II (80 × 62 / 100 = 49). His resistances with
     /// the items, cold for example: 75, 48 and -12, then 75, 68 and 8. The maximum is 75, and
-    /// 85 for the fire.
+    /// 85 for the fire. The game shows those of the set II in Hell.
     #[test]
     fn natural_resistance_raises_the_resistances_of_the_reference_barbarian_up_to_their_maximum() {
         let picsou = reference(include_bytes!("../../../../testdata/saves/Picsou.d2s"));
@@ -675,7 +676,7 @@ mod tests {
 
     /// Picsou, a Barbarian: Iron Skin at level 6 gives 30 + 5 × 10 = 80 % with the weapon set
     /// I, and 100 % at level 8 with the set II, of his whole defense of 197. The game shows
-    /// 354 with the set I (capture of the user).
+    /// 354 and 394 (captures of the user).
     #[test]
     fn iron_skin_raises_the_defense_of_the_reference_barbarian() {
         let picsou = reference(include_bytes!("../../../../testdata/saves/Picsou.d2s"));
@@ -784,8 +785,8 @@ mod tests {
 
     /// Picsou, a Barbarian of stamina 468 in his save, whose items give 40 points and 18 of
     /// vitality: Increased Stamina at level 6 gives 30 + 5 × 15 = 105 % of 508 with the weapon
-    /// set I, and 135 % at level 8 with the set II. The game shows 1059 with the set I
-    /// (capture of the user).
+    /// set I, and 135 % at level 8 with the set II. The game shows 1059 and 1211 (captures
+    /// of the user).
     #[test]
     fn increased_stamina_raises_the_stamina_of_the_reference_barbarian() {
         let picsou = reference(include_bytes!("../../../../testdata/saves/Picsou.d2s"));

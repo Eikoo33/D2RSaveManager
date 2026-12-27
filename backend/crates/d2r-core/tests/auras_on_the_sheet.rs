@@ -17,6 +17,14 @@ use d2r_save::character::{Character, read_d2s};
 use d2r_save::item::{Item as SavedItem, ItemStat, Mode};
 
 /// Statistics of `itemstatcost.txt`.
+const STRENGTH: i32 = 0;
+const DEXTERITY: i32 = 2;
+const ENHANCED_DEFENSE: i32 = 16;
+const ALL_SKILLS: i32 = 127;
+const LIFE_PER_LEVEL: i32 = 216;
+const COLD_RESISTANCE: i32 = 43;
+const LIGHTNING_RESISTANCE: i32 = 41;
+const POISON_RESISTANCE: i32 = 45;
 const FIRE_RESISTANCE: i32 = 39;
 const LIGHTNING_MIN: i32 = 50;
 const LIGHTNING_MAX: i32 = 51;
@@ -1097,31 +1105,184 @@ fn a_barbarian_mercenary_without_a_weapon_hits_like_in_the_game() {
     assert_eq!(damages, [(233, 249)]);
 }
 
+/// The poison damage that `item` of `uniqueitems.txt` or of `magicsuffix.txt` gives: `rate` per
+/// frame, in 256ths, for `frames`.
+fn poison(rate: i32, frames: i32) -> [(i32, i32); 3] {
+    [
+        (POISON_MIN, rate),
+        (POISON_MAX, rate),
+        (POISON_LENGTH, frames),
+    ]
+}
+
+/// Wormskull (`uniqueitems.txt`): "+80 poison damage over 8 seconds" on its card.
+fn wormskull() -> SavedItem {
+    worn("bhm", 1, Some(34), &poison(102, 200))
+}
+
+/// The barbarian of level 91 with the armour of the captures, `helm`, a War Sword of Blight
+/// (`magicsuffix.txt`: 24 per frame over 75 frames) in the right hand and a Dimensional Blade of 1–94
+/// lightning damage in the left one.
+fn with_two_swords(helm: Option<SavedItem>) -> Character {
+    let lightning = [(LIGHTNING_MIN, 1), (LIGHTNING_MAX, 94)];
+    let mut items = vec![
+        worn("uld", 3, Some(753), &[(COLD_RESISTANCE, 30)]),
+        worn("wsd", 4, None, &poison(24, 75)),
+        worn("9cr", 5, None, &lightning),
+    ];
+    items.extend(helm);
+    barbarian_of_level_91(items)
+}
+
+/// A kind of damage, its bounds and the length of a poison, in seconds.
+type Hit = (DamageKind, i64, i64, Option<i64>);
+
+/// The damages of `barbarian` with each of its two swords.
+fn of_each_sword(barbarian: &Character) -> [Vec<Hit>; 2] {
+    let choice = AuraChoice::default();
+    mercenary_two_weapons(GameKind::Warlock, barbarian, WeaponSet::First, &choice)
+        .expect("two swords")
+        .map(|sword| {
+            let hits = sword.damage.iter();
+            hits.map(|hit| (hit.kind, hit.min, hit.max, hit.seconds))
+                .collect()
+        })
+}
+
+/// The defense of `barbarian` with Iron Skin, and the level of this skill.
+fn with_iron_skin(barbarian: &Character) -> (i64, i64) {
+    let changed = of_the_mercenary(barbarian, WeaponSet::First, &AuraChoice::default());
+    let (defense, skills) = raised(changed.expect("Iron Skin").defense).expect("Iron Skin");
+    let [
+        (
+            Source::Skill {
+                skill_id: IRON_SKIN,
+                level,
+            },
+            _,
+        ),
+    ] = skills[..]
+    else {
+        panic!("Iron Skin alone: {skills:?}");
+    };
+    (defense, level)
+}
+
+/// The game shows 323–374 and 352–528, and the defense 6601. The poison of the helm counts for the two
+/// swords, that of a sword for it alone. The rates of two poisons add up over the mean of their
+/// lengths: each one rounded down on its own would give 54 + 12.
+#[test]
+fn the_poison_of_the_helm_of_a_barbarian_mercenary_counts_for_its_two_swords() {
+    let barbarian = with_two_swords(Some(wormskull()));
+    assert_eq!(
+        of_each_sword(&barbarian),
+        [
+            // (102 + 24) × (200 + 75) / 2 frames / 256
+            vec![
+                (DamageKind::Physical, 256, 307, None),
+                (DamageKind::Poison, 67, 67, Some(5))
+            ],
+            vec![
+                (DamageKind::Physical, 272, 355, None),
+                (DamageKind::Lightning, 1, 94, None),
+                (DamageKind::Poison, 79, 79, Some(8)),
+            ],
+        ]
+    );
+    assert_eq!(with_iron_skin(&barbarian), (6601, 14));
+}
+
+/// The game shows the defense 7430 with a helm of +1 to all skills (defense 87, +184 %), and 7411 with a
+/// Harlequin Crest of +2 to all skills and +2 to the attributes. The strength raises the damages to
+/// 264–316 and 274–451.
+#[test]
+fn a_bonus_to_all_skills_raises_the_iron_skin_of_a_mercenary() {
+    let helm = [(ENHANCED_DEFENSE, 184), (ALL_SKILLS, 1)];
+    let helm = with_two_swords(Some(worn("xsk", 1, Some(87), &helm)));
+    // (1752 + 753 + 247) × 270 %
+    assert_eq!(with_iron_skin(&helm), (7430, 15));
+    let harlequin = [
+        (ALL_SKILLS, 2),
+        (STRENGTH, 2),
+        (DEXTERITY, 2),
+        // 12 / 8 per level
+        (LIFE_PER_LEVEL, 12),
+        (FIRE_RESISTANCE, 15),
+        (COLD_RESISTANCE, 15),
+        (LIGHTNING_RESISTANCE, 15),
+        (POISON_RESISTANCE, 15),
+    ];
+    let harlequin = with_two_swords(Some(worn("uap", 1, Some(141), &harlequin)));
+    // (1717 + 144 / 4 + 753 + 141) × 280 %
+    assert_eq!(with_iron_skin(&harlequin), (7411, 16));
+    let shown = mercenary_statistics(GameKind::Warlock, &harlequin).expect("a mercenary");
+    let shown = shown.equipped;
+    assert_eq!(
+        (shown.strength, shown.dexterity, shown.life),
+        (222, 144, 2311)
+    );
+    let in_hell = shown.resistances.map(|[_, _, hell]| hell);
+    let expected = Elements {
+        fire: 74,
+        cold: 75,
+        lightning: 74,
+        poison: 74,
+    };
+    assert_eq!(in_hell, expected);
+    assert_eq!(
+        of_each_sword(&harlequin),
+        [
+            vec![
+                (DamageKind::Physical, 257, 309, None),
+                (DamageKind::Poison, 7, 7, Some(3))
+            ],
+            vec![
+                (DamageKind::Physical, 273, 357, None),
+                (DamageKind::Lightning, 1, 94, None)
+            ],
+        ]
+    );
+}
+
+/// The game shows these poison damages for a Warlock with bare hands: 15 with a charm of Venom,
+/// 82 with Wormskull too, and 133 with a charm of Anthrax too (`magicsuffix.txt`: 39 per frame
+/// over 100 frames, and 86 over 150). Each one rounded down on its own would give 81, then 131.
+#[test]
+fn the_poisons_of_a_character_add_up_over_the_mean_of_their_lengths() {
+    let mut eikar = reference!("Eikar");
+    eikar.items.retain(|item| item.mode != Mode::Equipped);
+    let shown = |character: &Character| {
+        let damages = character_damage(GameKind::Warlock, character, WeaponSet::First);
+        let mut poisons = damages
+            .into_iter()
+            .flatten()
+            .filter(|hit| hit.kind == DamageKind::Poison);
+        let hit = poisons.next().expect("a poison damage");
+        (hit.min, hit.max, hit.seconds)
+    };
+    add_a_charm(&mut eikar, &poison(39, 100));
+    assert_eq!(shown(&eikar), (15, 15, Some(4)));
+    eikar.items.push(wormskull());
+    assert_eq!(shown(&eikar), (82, 82, Some(6)));
+    add_a_charm(&mut eikar, &poison(86, 150));
+    assert_eq!(shown(&eikar), (133, 133, Some(6)));
+}
+
 /// The game shows 263–314 for the War Sword and 273–449 for the Dimensional Blade: the poison
 /// damage of the first counts for it alone, like the lightning damage of the second.
 #[test]
 fn each_sword_of_a_barbarian_mercenary_hits_like_in_the_game() {
-    // 24 / 256 per frame, for 3 seconds of 25 frames: 7
-    let poison = [(POISON_MIN, 24), (POISON_MAX, 24), (POISON_LENGTH, 75)];
-    let lightning = [(LIGHTNING_MIN, 1), (LIGHTNING_MAX, 94)];
-    let barbarian = barbarian_of_level_91(vec![
-        worn("wsd", 4, None, &poison),
-        worn("9cr", 5, None, &lightning),
-    ]);
-    let choice = AuraChoice::default();
-    let swords = mercenary_two_weapons(GameKind::Warlock, &barbarian, WeaponSet::First, &choice);
-    let damages = swords.expect("two swords").map(|sword| {
-        let hits = sword.damage.iter().map(|hit| (hit.kind, hit.min, hit.max));
-        hits.collect::<Vec<_>>()
-    });
     // (72–76 + 8–20) and (72–76 + 13–35), × (100 + 220) %
     assert_eq!(
-        damages,
+        of_each_sword(&with_two_swords(None)),
         [
-            vec![(DamageKind::Physical, 256, 307), (DamageKind::Poison, 7, 7)],
             vec![
-                (DamageKind::Physical, 272, 355),
-                (DamageKind::Lightning, 1, 94)
+                (DamageKind::Physical, 256, 307, None),
+                (DamageKind::Poison, 7, 7, Some(3))
+            ],
+            vec![
+                (DamageKind::Physical, 272, 355, None),
+                (DamageKind::Lightning, 1, 94, None)
             ],
         ]
     );
