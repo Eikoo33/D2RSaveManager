@@ -1356,7 +1356,7 @@ Resistances: the four resistances in their own table (`table.resistances`).
 - `maxResistances` holds the maximum of each resistance that an aura raises. The label of the resistance then shows this maximum.
 - A value with the items is gold when it reaches the maximum with the items. A value with the skills is gold when it reaches the maximum of the label.
 - The class `raised` or `lowered` compares the value with the skills to the value with the items. The exceptions are in [Formats and labels](#formats-and-labels).
-- Each value is a [`SourcedValue`](#sourcedvalue). In its detail, the line of a skill gives the name of the skill and its level. Example: "Levitation Mastery (level 5)". The line of an aura also tells where it comes from ([Lines of `StatSources`](#lines-of-statsources)).
+- Each value is a [`SourcedValue`](#sourcedvalue). In its detail, the line of a skill gives the name of the skill and its level. Example: "Levitation Mastery (level 5)". The line of an active aura also tells where it comes from. The line of an aura that is not active says that it is a passive bonus ([Lines of `StatSources`](#lines-of-statsources)).
 
 #### Auras chosen (`auraChoice.ts`)
 
@@ -1591,6 +1591,7 @@ Labels of the lines are `stats.source.<kind>`, with `{name}` / `{pieces}`:
 | `ownSetBonus` | "{name} (set bonus)" | "{name} (bonus de set)" |
 | `setBonus` | "{name} ({pieces} pieces)" | "{name} ({pieces} pièces)" |
 | `skill` | "{name} (level {level})" | "{name} (niveau {level})" |
+| `skill` with `passiveAuraPoints` | "{name}, passive bonus ({points} base points)" | "{name}, bonus passif ({points} points de base)" |
 | `percent` | "% of the maximum" | "% du maximum" |
 | `rounding` | "Rounding" | "Arrondi" |
 | `penalty` | "Difficulty penalty" | "Pénalité de difficulté" |
@@ -1769,15 +1770,18 @@ Style of the sections:
 - values are in the text colour. The values of a charm and of a set bonus keep their own colour;
 - a tooltip without `damage` has neither.
 
-The label of a `skill` line depends on its `origin`. The name is in the item language. The other words are in the interface language.
+The label of a `skill` line depends on its `origin` and on its `passiveAuraPoints`. The name is in the item language. The other words are in the interface language.
 
 | `origin` | Key | Example |
 |---|---|---|
 | none: a passive skill or a mastery | `stats.source.skill` | "Levitation Mastery (level 5)" |
+| none, with `passiveAuraPoints`: the bonus of an aura that is not active | `stats.source.passiveAura`, or `stats.source.passiveAuraOne` for one point | "Blessed Aim, passive bonus (20 base points)" |
 | `own` | `stats.source.aura.own` | "Concentration (level 20, character)" |
 | `item` | `stats.source.aura.item` | "Fanaticism (level 1, item)" |
 | `mercenary` | `stats.source.aura.mercenary` | "Might (level 18, mercenary)" |
 | `mercenaryItem` | `stats.source.aura.mercenaryItem` | "Concentration (level 20, item of the mercenary)" |
+
+`passiveAuraPoints` holds the points invested in the aura, without the items. The label gives these points and not the `level` of the line, because the bonus depends on the points alone. `tCount` chooses the singular or the plural text. Only a `SourceLine` has this field, never a `DamageSourceLine`.
 
 An aura can add elemental damage. Its line is then in the section of this damage, after the items. Example: "Holy Fire (level 5, character)".
 

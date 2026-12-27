@@ -98,6 +98,30 @@ describe('StatSources', () => {
     ])
   })
 
+  it('says that the bonus of an aura that is not active is a passive one, with its points instead of its level', () => {
+    const lines = [
+      { ...skillLine('Resist Fire', 23, 10), passiveAuraPoints: 20 },
+      { ...skillLine('Blessed Aim', 4, 5), passiveAuraPoints: 1 },
+      skillLine('Penetrate', 20, 60),
+    ]
+    const labels = () =>
+      mount(StatSources, { props: { lines, total: 75 } })
+        .findAll('tbody tr:not(.total) th')
+        .map((th) => th.text())
+    store.status = { language: 'en', itemLanguage: 'fr' } as Status
+    expect(labels()).toEqual([
+      'Resist Fire, passive bonus (20 base points)',
+      'Blessed Aim, passive bonus (1 base point)',
+      'Penetrate (level 20)',
+    ])
+    store.status = { language: 'fr', itemLanguage: 'en' } as Status
+    expect(labels()).toEqual([
+      'Resist Fire, bonus passif (20 points de base)',
+      'Blessed Aim, bonus passif (1 point de base)',
+      'Penetrate (niveau 20)',
+    ])
+  })
+
   it('names an aura with its level and where it comes from, in the language of the interface', () => {
     const lines = (['own', 'item', 'mercenary', 'mercenaryItem'] as const).map((origin) => ({
       ...skillLine('Might', 18, 40),

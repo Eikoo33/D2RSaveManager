@@ -150,7 +150,7 @@ The full, numbered list of requirements is in the [functional specification](fun
       - The Paladin needs at least one point in the aura.
       - The bonus counts without any choice. When the aura is active, its full effect replaces the bonus.
       - The bonus is for the Paladin only, not for his mercenary.
-      - In the detail of a value, its line gives the level alone. For example: "Blessed Aim (level 20)".
+      - In the detail of a value, its line says that it is a passive bonus. It gives the points invested in the aura, without the items. For example: "Blessed Aim, passive bonus (20 base points)".
   - **Values in town:** the sheet gives the values outside town. In town, the game leaves out some auras. Untick them to see the values in town:
 
     | Values in town | Auras to untick |

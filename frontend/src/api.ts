@@ -883,6 +883,8 @@ export interface SourceLine {
   level?: number
   /** aura only: where it comes from */
   origin?: AuraOrigin
+  /** bonus of an aura that is not active only: points invested in the aura, without the items */
+  passiveAuraPoints?: number
   /** `ItemRecord.id` of the item (item, ownSetBonus); null otherwise */
   itemId: string | null
   value: number

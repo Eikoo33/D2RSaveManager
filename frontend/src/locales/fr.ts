@@ -979,6 +979,8 @@ const messages: Record<Key, string> = {
   'stats.source.ownSetBonus': '{name} (bonus de set)',
   'stats.source.setBonus': '{name} ({pieces} pièces)',
   'stats.source.skill': '{name} (niveau {level})',
+  'stats.source.passiveAura': '{name}, bonus passif ({points} points de base)',
+  'stats.source.passiveAuraOne': '{name}, bonus passif ({points} point de base)',
   'stats.source.aura.own': '{name} (niveau {level}, personnage)',
   'stats.source.aura.item': '{name} (niveau {level}, objet)',
   'stats.source.aura.mercenary': '{name} (niveau {level}, mercenaire)',

@@ -743,7 +743,7 @@ The interface is a web application, served on the user's machine by the backend,
     - The skills without a passive statistic in the game data, such as Skeleton Mastery or Lycanthropy.
   - **Known difference**: the skill Warmth raises the mana regeneration. For the reference character Ilda, the application gives a higher value than the game. Her items raise her Warmth. No other character was checked. The rule of the game is not known ([details](business-rules.md#warmth-does-not-agree-with-the-game)).
   - **Mercenary**: its values with the skills count the auras and its passive skill. Only a Barbarian with two swords has a passive skill. This skill is Iron Skin. It raises the defense of the mercenary. The skills that it casts do not count.
-  - **Interface**: the Character and Mercenary tabs show the values with the skills beside or under the values with the items ([`EF-PERS-08`](#ef-pers-08), [`EF-PERS-09`](#ef-pers-09)). The detail names the skill or the aura, with its level. For an active aura, it also tells where the aura comes from. Sometimes a resistance changes for one reason alone: its maximum is higher. Its detail then names no skill and no aura.
+  - **Interface**: the Character and Mercenary tabs show the values with the skills beside or under the values with the items ([`EF-PERS-08`](#ef-pers-08), [`EF-PERS-09`](#ef-pers-09)). The detail names the skill or the aura, with its level. For an active aura, it also tells where the aura comes from. For an aura that is not active, it says "passive bonus" and gives the points invested instead of the level. Sometimes a resistance changes for one reason alone: its maximum is higher. Its detail then names no skill and no aura.
   - **Rules**: [Passive skills in the statistics](business-rules.md#passive-skills-in-the-statistics).
 
 - <a id="rg-pers-04"></a>**RG-PERS-04** Life, mana and stamina.
@@ -783,11 +783,13 @@ The interface is a web application, served on the user's machine by the backend,
        | Line | Example (en / fr) |
        |---|---|
        | a passive skill | "Levitation Mastery (level 5)" / « Maîtrise de la lévitation (niveau 5) » |
-       | the bonus of an aura that is not active | "Blessed Aim (level 20)" / « Tir béni (niveau 20) » |
+       | the bonus of an aura that is not active | "Blessed Aim, passive bonus (20 base points)" / « Tir béni, bonus passif (20 points de base) » |
        | an aura of the character | "Concentration (level 20, character)" / « Concentration (niveau 20, personnage) » |
        | an aura of an item | "Fanaticism (level 1, item)" / « Fanatisme (niveau 1, objet) » |
        | the aura of the mercenary | "Might (level 18, mercenary)" / « Puissance (niveau 18, mercenaire) » |
        | an aura of an item of the mercenary | "Concentration (level 20, item of the mercenary)" / « Concentration (niveau 20, objet du mercenaire) » |
+
+       The base points are the points invested in the aura, without the items. The bonus depends on these points, not on the level.
 
     9. a rounding line, when the lines rounded down on their own do not add up to the value;
     10. for a resistance, the penalty of the difficulty and the cap;
@@ -825,10 +827,10 @@ The interface is a web application, served on the user's machine by the backend,
     3. each whole set;
     4. the dexterity;
     5. for the attack rating only, the percent bonus of the items ("Attack rating bonus" / « Bonus au taux d'attaque »);
-    6. in a value with the skills, these lines with their levels:
-       - each passive skill;
-       - then each bonus of an aura that is not active;
-       - then each active aura;
+    6. in a value with the skills, these lines:
+       - each passive skill, with its level;
+       - then each bonus of an aura that is not active, with the points invested in the aura;
+       - then each active aura, with its level;
     7. for the attack rating only, the rounding.
   - **Damage**: the total of every type, on one line. It has the same look and the same detail as the damage of the mercenary ([`EF-PERS-09`](#ef-pers-09)). In a value with the skills, the detail has more lines. The mastery of the weapon has a line. Each aura that raises the physical damage has a line too. An aura can also add elemental damage, such as the fire damage of Holy Fire. It then has a line under this type, after the items.
   - **Difference with the game**: the game shows two lines of attack rating and two lines of damage. With one weapon or bare hands, the application shows one of each. With two weapons, it shows two of each.
