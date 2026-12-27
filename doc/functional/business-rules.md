@@ -3925,7 +3925,7 @@ The lines are those of the value with the items, with one line per skill. This l
 |---|---|
 | maximum stamina | after the items and the sets, before the rounding |
 | resistance | after the items and the sets, before the rounding, the penalty and the cap |
-| defense | last, after the dexterity |
+| defense | after the dexterity, before the rounding. There is a rounding only when two percents add up |
 | attack rating | after the percent of the items, before the rounding |
 | physical damage | after the percent of the items, before the rounding |
 | advanced statistic | after the items and the sets, before the rounding |
