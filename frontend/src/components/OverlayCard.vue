@@ -20,8 +20,9 @@ import RollsList from './RollsList.vue'
 
 /**
  * Card of an item, in its own window beside the panel. `itemId` is the key of a result of the search
- * (`ItemGroup.key`). The card describes the first copy of this group, like the row of a group in the Items tab, with
- * its buttons, then the part of the open tab: the copies when there are several, its rolls, the pieces of its
+ * (`ItemGroup.key`). The card describes the copy `copyId` of this group (`ItemRecord.id`), and never another one in its
+ * place. Without `copyId`, it describes the first copy, like the row of a group in the Items tab. Under it are the
+ * buttons of this copy, then the part of the open tab: the copies when there are several, its rolls, the pieces of its
  * set. There is no tab bar for a single part. The card is read again at each revision.
  * Its head pins, moves and closes the window. The page only asks: `pinned` comes from its address, which the window
  * changes. The window is made not to take the keyboard: nothing here may need a key. While the panel is folded, the
@@ -36,24 +37,28 @@ const send = (message: PageMessage) => sendToShell(message, { itemId: props.item
 const copies = shallowRef<ItemRecord[] | null>(null)
 /** why the last reading failed, empty when it did not */
 const failure = ref('')
-const described = computed(() => (failure.value ? undefined : copies.value?.[0]))
+/** the copy that the card describes, among the ones read */
+const describedAmong = (read: ItemRecord[]) =>
+  props.copyId === undefined ? read[0] : read.find(({ id }) => id === props.copyId)
+const described = computed(() => (failure.value ? undefined : describedAmong(copies.value ?? [])))
 
 /** number of the last reading: the answer of an older one is out of date */
 let lastReading = 0
-/** item first read under this key */
-let firstRead: ItemRecord | undefined
+/** what the first answer held for this card: undefined before it, null when the item was not there */
+let firstRead: ItemRecord | null | undefined
 
 /**
- * whether the first copy read is still the item of the card. A key `item:<owner>#<number>` holds the number of the item
- * in its file, which the next save can give to another item: only the content tells it, or the code of a stack (runes,
- * gems, materials), whose quantity changes. Eight digits are not a number, but the identifier that the game gave to a
- * duplicated item
+ * whether the copy to describe is still the item of the card. The id `<owner>#<number>` of a copy, and the key
+ * `item:<owner>#<number>`, hold the number of the item in its file, which the next save can give to another item: only
+ * the content tells it, or the code of a stack (runes, gems, materials), whose quantity changes. Eight digits are not a
+ * number, but the identifier that the game gave to a duplicated item
  */
-function isSameItem([first]: ItemRecord[]) {
-  firstRead ??= first
-  if (!first || !/#\d{1,7}$/.test(props.itemId)) return true
-  const isStack = first.compact && first.item.quantity !== null
-  return first.contentHash === firstRead.contentHash || (isStack && first.item.code === firstRead.item.code)
+function isSameItem(item: ItemRecord | undefined) {
+  if (firstRead === undefined) firstRead = item ?? null
+  if (!item || !/#\d{1,7}$/.test(props.copyId ?? props.itemId)) return true
+  if (!firstRead) return false
+  const isStack = item.compact && item.item.quantity !== null
+  return item.contentHash === firstRead.contentHash || (isStack && item.item.code === firstRead.item.code)
 }
 
 async function read() {
@@ -63,7 +68,7 @@ async function read() {
     const entries = props.itemId.trim() ? (await api.items({ key: props.itemId })).entries : []
     if (reading !== lastReading) return
     const found = entries.flatMap((group) => group.items)
-    copies.value = isSameItem(found) ? found : []
+    copies.value = isSameItem(describedAmong(found)) ? found : []
     failure.value = ''
   } catch (e) {
     if (reading === lastReading) failure.value = (e as Error).message
@@ -71,7 +76,7 @@ async function read() {
 }
 
 watch(
-  () => props.itemId,
+  [() => props.itemId, () => props.copyId],
   () => {
     copies.value = null
     failure.value = ''

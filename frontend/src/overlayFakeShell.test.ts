@@ -68,7 +68,13 @@ describe('messages received by the fake shell', () => {
     openCards('a!')
     receiveMessage({ type: 'fold' })
     receiveMessage(message, { itemId: 'a' })
-    expect(fakeShell).toMatchObject({ open: false, content: 'panel', cards: [{ itemId: 'a', pinned: true }], copies: null })
+    expect(fakeShell).toEqual({
+      stopped: false,
+      open: false,
+      content: 'panel',
+      cards: [{ itemId: 'a', pinned: true }],
+      copies: null,
+    })
   })
 
   it('opens the settings in the panel, then the search again', () => {

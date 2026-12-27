@@ -99,6 +99,27 @@ describe('page of a window of the overlay', () => {
     expect(w.get('.overlay-surface').attributes('data-item')).toBe('char:Eikar')
   })
 
+  it('shows the copy of its address, pinned or not, then the first one at the address of the item', async () => {
+    const held = ['Eikar', 'Ilda'].map((ownerName, i) => ({
+      id: `/${ownerName}#${i}`,
+      ownerId: `/${ownerName}`,
+      ownerName,
+      location: 'equipped',
+      item: { name: 'Shako', quality: 'unique', category: 'helm', properties: [], setBonuses: [], socketed: [] },
+    }))
+    vi.mocked(api.items).mockResolvedValue({ entries: [{ key: 'unique:248', items: held }] } as unknown as ItemPage)
+    nativeShell()
+    const w = await open('#/card/unique%3A248/copy/%2FIlda%231')
+    const owner = () => w.get('.overlay-head .owner').text()
+    expect(owner()).toBe('Ilda')
+    location.hash = '#/card/unique%3A248/copy/%2FIlda%231/pinned'
+    await vi.waitFor(() => expect(w.get('.pin').attributes('aria-pressed')).toBe('true'))
+    expect(owner()).toBe('Ilda')
+    expect(api.items).toHaveBeenCalledTimes(1)
+    location.hash = '#/card/unique%3A248'
+    await vi.waitFor(() => expect(owner()).toBe('Eikar'))
+  })
+
   it('follows the pin of its address without reading the item again', async () => {
     vi.mocked(api.items).mockResolvedValue({ entries: [] } as unknown as ItemPage)
     nativeShell()
