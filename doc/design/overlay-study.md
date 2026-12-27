@@ -441,7 +441,7 @@ The application starts the overlay in a job. A job is a group of processes that 
 | Shell bridge | a module `overlayShell.ts` between the page and its window | exists. See its [messages and its orders](../technical/frontend.md#bridge-to-the-window) |
 | Shared screen state | `BroadcastChannel`, a channel of the browser between pages of one address | not verified. The fallback is a relay by the process |
 
-**The views.** `View` of `d2r-overlay` writes the first five addresses.
+**The views.** `View` of `d2r-overlay` writes every address of this table, except the one of the goals.
 
 | Address | What the view shows | State |
 |---|---|---|
@@ -450,6 +450,8 @@ The application starts the overlay in a job. A job is a group of processes that 
 | `#/settings` | the settings, in the panel | built |
 | `#/card/<key>` | the card of a row of the search results. The address holds the encoded key of the row | built |
 | `#/card/<key>/pinned` | the same card, pinned | built |
+| `#/card/<key>/copy/<id>` | the card of one copy of this row. The address holds the encoded identifier of the copy | the process opens it. The page is to build |
+| `#/card/<key>/copy/<id>/pinned` | the same card, pinned | the process opens it. The page is to build |
 | `#/hud` (proposed name) | the goals | to build |
 
 The page can reuse these parts of the front end:
@@ -485,6 +487,7 @@ The fake lets the front end of the overlay be written, tested and captured witho
 | `{"type":"openSearch"}` | show the search in the panel | panel |
 | `{"type":"openSettings"}` | show the settings in the panel | panel |
 | `{"type":"openCard","itemId":"<key>"}` | show the card of the row that has this key. Two examples of keys: `item:/Eikar#0` and `unique:7` | panel |
+| `{"type":"openCard","itemId":"<key>","copy":"<id>"}` | show the card of one copy of this row. An example of `<id>`: `/Eikar#0` | panel |
 | `{"type":"closeCard"}` | close the card that sends it | card |
 | `{"type":"closeCards"}` | close every card that is not pinned | panel |
 | `{"type":"pinCard"}` | pin the card that sends it | card |
@@ -513,17 +516,17 @@ While the overlay is folded, only these messages have an effect:
 | Order | What the process says | Page that receives it |
 |---|---|---|
 | [`shortcut`](../technical/architecture.md#order-of-the-shortcut) | which shortcut works, and which one was refused | panel |
-| [`cardClosed`](../technical/architecture.md#order-of-a-closed-card) | which card has just closed. The row of this card is then no longer the chosen one | panel |
+| [`cardClosed`](../technical/architecture.md#order-of-a-closed-card) | which row has just lost its last card. This row is then no longer the chosen one | panel |
 | [`panel`](../technical/architecture.md#order-of-the-panel) | whether the panel is open. The arrow of the band points up or down. The buttons of a pinned card show or not | band, card |
 
 **The pin.** The page of a card learns from its address whether the card is pinned.
 
-1. A new card is not pinned. Its address is `#/card/<key>`.
+1. A new card is not pinned. Its address is `#/card/<key>`. The address of a copy is `#/card/<key>/copy/<id>`.
 2. The page sends `pinCard`. The page changes nothing by itself.
-3. The process loads `#/card/<key>/pinned` in the page. Only the part after `#` changes. The page therefore stays and receives the event `hashchange`. This is deduced: nobody has seen it in a real window.
+3. The process loads the same address with `/pinned` at its end. Only the part after `#` changes. The page therefore stays and receives the event `hashchange`. This is deduced: nobody has seen it in a real window.
 4. The page shows the card as pinned. It does not read the item again. `unpinCard` works in the same way, in the other direction.
 
-The encoded key never holds a `/`. A `/pinned` at the end of the address is therefore never a part of the key.
+The encoded key and the encoded identifier never hold a `/`. A `/copy/` or a `/pinned` of the address is therefore never a part of them.
 
 **The move.** The page follows the mouse. The process moves the window.
 
@@ -604,7 +607,7 @@ The first four windows exist. The goals and the alert are to build. One part of 
 
 ```mermaid
 flowchart TB
-    Asked["A row of the search is chosen"] --> Same{"Is its card already open?"}
+    Asked["A row of the search, or one of its copies, is chosen"] --> Same{"Is its card already open?"}
     Same -->|"yes"| Raise["Put this card above the others"]
     Same -->|"no"| Unpinned{"Is there a card that is not pinned?"}
     Unpinned -->|"yes"| Take["The one opened last will show the new item"]
@@ -616,6 +619,7 @@ flowchart TB
     Limit -->|"no"| Show["Show the item"]
 ```
 
+- A row and each of its copies have a card of their own. Two of these cards can be open at once.
 - The limit is the setting [`maxFloatingCards`](../technical/configuration.md#maxfloatingcards) of the application, 10 by default.
 - The overlay asks the backend again and again whether it still answers (see [When the overlay runs](#when-the-overlay-runs)). It reads the limit in these answers. It uses 10 until the first answer that holds a valid limit. It sends the first request at its start.
 - A lower limit closes no card at once. It applies at the next opening of a card.

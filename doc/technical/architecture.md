@@ -2313,7 +2313,7 @@ The logic, without any window:
 | `page_order` | functions `card_closed`, `panel` | writes the text of two orders for the pages: the [order of a closed card](#order-of-a-closed-card) and the [order of the panel](#order-of-the-panel) |
 | `placement` | `Screen`, `Place`, `Places` | the place of the windows. `Places::on` computes it in logical pixels. It takes the size and the scale factor of the screen of the overlay. It also takes the `OverlayPlace` of `d2r-app`: left, centre or right. The button is over the band. Otherwise, the band, the panel and the first card do not cover one another at their opening. Other functions give the place of a card (list below) |
 | `game_window` | `Monitor`, `Chosen`, `Area`, trait `AllWindows`, `UserWindows`, functions `chosen`, `is_of_game`, `area_of_game` | recognises the window of the game and chooses the screen of the overlay (below) |
-| `view` | `View` | the views of the page. `View::address` gives the address of a view. The address of a card holds the encoded key of the row of the search results. The address of a pinned card ends with `/pinned` |
+| `view` | `View`, `CardItem` | the views of the page. `View::address` gives the address of a view. The address of a card holds the encoded key of the row of the search results. The card of a copy adds `/copy/` and the encoded identifier of this copy. The address of a pinned card ends with `/pinned`. `CardItem` says what a card shows: the key of the row, and the copy if there is one |
 | `event` | `About`, functions `on_shortcut`, `of_page`, `of_window` | turns what happens into an `Event` (list below). It logs a refused message |
 | `shortcut` | `Shortcut`, function `hot_key` | holds the shortcut that the overlay listens to and the one refused. `hot_key` turns an `OverlayShortcut` of `d2r-app` into a `HotKey` of `global-hotkey`. `Shortcut::follow` takes the shortcut of the settings and logs the result. `Shortcut::order` writes the [order of the shortcut](#order-of-the-shortcut) |
 | `settings_answer` | `Settings`, function `read` | reads the shortcut, the place and the limit of the cards in the answer of the backend. One reading gives the three. A setting that is missing or invalid gives no value. An error, or an answer that is not whole, gives no value either |
@@ -2519,9 +2519,9 @@ The panel and the cards start at their height in `Places`. This height is also t
 | folded | the shortcut or `toggle` | unfreeze the pinned cards, then show the panel, on the last view it showed. Tell the pages that the panel is open |
 | open | the shortcut, `toggle` or `fold` | close each card that is not pinned and freeze each pinned one, then hide the panel. Tell the pages that the panel is folded |
 | open | two looks in a row find the game in the foreground, after the overlay had it | close each card that is not pinned and freeze each pinned one, then hide the panel. Tell the pages that the panel is folded |
-| open | `openCard`, when the card of this key is open | put this card above the others |
-| open | `openCard`, when a card is not pinned | close the oldest cards beyond the limit. Take the card not pinned that was opened last. Put it above the others, then load the new address in it. Tell the panel that the card of the former item is closed |
-| open | `openCard`, when every card is pinned or no card is open | close the oldest cards beyond the limit, then show a new card |
+| open | `openCard`, when this row or this copy already has its card | put this card above the others |
+| open | `openCard`, when a card is not pinned | close the oldest cards beyond the limit. Take the card not pinned that was opened last. Put it above the others, then load the new address in it. Tell the panel each row that has no card any more |
+| open | `openCard`, when every card is pinned or no card is open | close the oldest cards beyond the limit, then show a new card. Tell the panel each row that has no card any more |
 | open | `pinCard`, `unpinCard` | load the new address of the card, unless nothing changes |
 | open | `grabCard` | put the card above the others |
 | open | `moveCard`, after `grabCard` | move the card, unless it is there already |
@@ -2542,7 +2542,7 @@ The panel and the cards start at their height in `Places`. This height is also t
 | folded | the panel is asked to close (`PanelClosed`) | stop, for another cause |
 | folded or open | "stop" from the icon, or the backend no longer answers | stop, for another cause |
 
-Each time a card closes, the overlay also tells the panel. This holds for every row of the table.
+A row of the search results can have several cards: its own, and one for each of its copies. Each time the last card of a row closes, the overlay also tells the panel. This holds for every row of the table.
 
 Before the place is known, the overlay treats these events as when it is folded:
 
@@ -2573,7 +2573,7 @@ When the window of a card cannot be created or cannot load its page, `Shell` clo
 |---|---|---|
 | `toggle` | none | band |
 | `fold` | none | panel, card |
-| `openCard` | `itemId`, the key of a row of the search results | panel |
+| `openCard` | `itemId`, the key of a row of the search results. `copy`, the identifier of one of its copies, is optional | panel |
 | `closeCard` | none | card |
 | `closeCards` | none | panel |
 | `pinCard` | none | card |
@@ -2596,13 +2596,16 @@ The search and the settings of the panel send `contentHeight`. The card sends it
 |---|---|
 | a text that is not JSON, or a `type` outside the list | `Unknown` |
 | a field that no message has, or a field written twice | `Unknown` |
-| an `itemId` that is not a text | `Unknown` |
+| an `itemId` or a `copy` that is not a text | `Unknown` |
 | a `height` that is not an integer from 1 to 4294967295 | `Unknown` |
 | an `x` or a `y` that is not an integer from -2147483648 to 2147483647 | `Unknown` |
 | `openCard` when its `itemId` is missing, empty or `null` | `Field` |
+| `openCard` when its `copy` is empty | `Field` |
 | `contentHeight` when its `height` is missing or `null` | `Field` |
 | `moveCard` when its `x` or its `y` is missing or `null` | `Field` |
-| an `itemId` outside `openCard`, a `height` outside `contentHeight`, or an `x` or a `y` outside `moveCard` | `Field` |
+| an `itemId` or a `copy` outside `openCard`, a `height` outside `contentHeight`, or an `x` or a `y` outside `moveCard` | `Field` |
+
+An `openCard` whose `copy` is `null` opens the card of the row, like an `openCard` without a `copy`.
 
 `quit` stops the overlay. `Shell` logs who asked for it.
 
@@ -2649,7 +2652,7 @@ An order sent before the page is loaded is lost. A view that shows the shortcut 
 
 After a change of the setting, the order comes at the next reading of the settings. `settingsSaved` asks for this reading at once. Without this message, the reading comes within about 5 s. Until then, the change is waiting. The shortcut of the setting is neither `listened` nor `refused`. No order comes when nothing changed for the overlay. This happens when the user saves the same value again.
 
-<a id="order-of-a-closed-card"></a>**Order of a closed card.** The overlay tells the page of the panel which card has just closed. The panel can then unselect its row.
+<a id="order-of-a-closed-card"></a>**Order of a closed card.** The overlay tells the page of the panel which row has no card any more. The panel can then unselect this row.
 
 ```js
 window.overlayShell?.receive({"itemId":"item:/Eikar#0","type":"cardClosed"})
@@ -2661,14 +2664,15 @@ window.overlayShell?.receive({"itemId":"item:/Eikar#0","type":"cardClosed"})
 | `itemId` | text | the key of the row, as `openCard` gave it |
 
 - The order goes to the page of the panel only.
-- It goes each time a card closes:
+- It goes when the last card of a row closes. The card of the row counts, and so does the card of each of its copies. A card closes in these cases:
   - the user closes it with the ✕;
   - the page sends `closeCards`;
   - the overlay folds and the card is not pinned;
   - `unpinCard` arrives after a fold;
   - the limit of the cards is passed;
   - the card cannot be shown, or cannot load its new address.
-- It also goes when an open card takes another item. `itemId` is then the key of the former item.
+- It also goes when an open card takes an item of another row. `itemId` is then the key of the former row.
+- It does not go while another card shows the same row or one of its copies. A card can thus go from a row to one of its copies without this order.
 - It goes to the hidden panel too, after a fold.
 - It does not go when the overlay stops.
 
