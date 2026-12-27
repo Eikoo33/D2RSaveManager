@@ -14,10 +14,10 @@ import OverlaySurface from './OverlaySurface.vue'
 import ReferenceItemText from './ReferenceItemText.vue'
 
 /**
- * Card of a unique or set item without a copy, described from the game tables. `itemId` is the key of its line in the
- * panel (`referenceId`). Its window is the one of any card: it is pinned, moved, closed and folded like OverlayCard.
- * Without a copy, it has no owner, no button for a copy and no tab. The item is read again at each revision: its text
- * follows the language of the items.
+ * Card of a unique or set item whose line in the panel has no copy to show, described from the game tables. `itemId`
+ * is the key of this line (`referenceId`). Its window is the one of any card: it is pinned, moved, closed and folded
+ * like OverlayCard. It describes no copy: it has no owner, no button for a copy and no tab. The item is read again at
+ * each revision: its text follows the language of the items.
  */
 const props = defineProps<{ itemId: string; pinned: boolean }>()
 const send = (message: PageMessage) => sendToShell(message, { itemId: props.itemId })
@@ -56,7 +56,7 @@ watch(
   },
 )
 
-/** the copies are only read to know that there is none: a pinned card stays while the player finds the item */
+/** the copies are only read to know whether there is one: a pinned card stays while the player finds the item */
 const { copies } = useItemCopies(() => key.value)
 
 const surface = useTemplateRef('surface')

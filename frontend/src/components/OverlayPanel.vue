@@ -113,8 +113,7 @@ const answers = computed(() => unmerged.value.slice(0, MAX_ANSWERS))
 const moreAnswers = computed(() => unmerged.value.length - answers.value.length)
 /**
  * What the player owns comes first: the lines without a row, then the rows. The line of an entry with several rows is
- * just above the first one. The lines without a copy are under the rows: those of a unique or of a set item open its
- * reference card.
+ * just above the first one. The lines without a copy are under the rows.
  */
 const answersAbove = computed(() => answers.value.filter(({ entry, keys }) => entry.copyCount && !keys.length))
 const totals = computed(() => new Map(answers.value.map(({ entry, keys }) => [keys[0], entry])))
@@ -174,21 +173,27 @@ function searchAgain(text: string) {
   rememberSearch(text)
   Object.assign(search, { q: text, filter: 'all' })
 }
-/** the lines that can be chosen, from top to bottom: the rows, then the uniques and the set items without a copy */
-const cardLines = computed<Line[]>(() => {
-  const described = answersBelow.value.filter(({ entry }) => ['unique', 'setItem'].includes(entry.kind))
-  const references = described.map(({ entry }) => referenceId(entry.key))
-  return [
-    ...rows.value.map((group) => ({ id: group.key, run: () => openRow(group) })),
-    ...references.map((id) => ({ id, run: () => openReference(id) })),
-  ]
-})
+/** the lines that can be chosen among these: the uniques and the set items, which have a reference card */
+const referencesOf = (lines: typeof answers.value): Line[] =>
+  lines
+    .filter(({ entry }) => ['unique', 'setItem'].includes(entry.kind))
+    .map(({ entry }) => referenceId(entry.key))
+    .map((id) => ({ id, run: () => openReference(id) }))
+const referencesAbove = computed(() => referencesOf(answersAbove.value))
+/** the lines that can be chosen, from top to bottom */
+const cardLines = computed<Line[]>(() => [
+  ...referencesAbove.value,
+  ...rows.value.map((group) => ({ id: group.key, run: () => openRow(group) })),
+  ...referencesOf(answersBelow.value),
+])
+/** place of a row among the lines that can be chosen */
+const lineOfRow = (i: number) => referencesAbove.value.length + i
 // a line that leaves the list is no longer chosen, even when it comes back. A failed answer takes no line away
 watch(cardLines, (lines) => {
   const failed = search.error || (isReference(search.selected ?? '') && search.catalogueError)
   if (!failed && !lines.some(({ id }) => id === search.selected)) search.selected = null
 })
-/** what the line of an entry without a copy is in the list: an option that opens its reference card, or a mere text */
+/** what the line of an entry without a row is in the list: an option that opens its reference card, or a mere text */
 function answerLine({ key }: CatalogueMatch) {
   const id = referenceId(key)
   const i = cardLines.value.findIndex((line) => line.id === id)
@@ -391,10 +396,10 @@ usePostedHeight(computed(() => surface.value!.$el as HTMLElement))
       class="results"
       @mousedown.prevent
     >
-      <ul v-if="answersAbove.length" class="answers" :aria-label="t('overlay.answers')">
-        <OverlayAnswer v-for="{ entry } in answersAbove" :key="entry.key" :entry="entry" />
-      </ul>
       <div id="overlay-results" ref="list" role="listbox" :aria-label="shown.title">
+        <ul v-if="answersAbove.length" class="answers" role="group" :aria-label="t('overlay.answers')">
+          <OverlayAnswer v-for="{ entry } in answersAbove" :key="entry.key" :entry="entry" v-bind="answerLine(entry)" />
+        </ul>
         <ul role="presentation">
           <template v-if="mode === 'results'">
             <template v-for="(g, i) in rows" :key="g.key">
@@ -407,11 +412,11 @@ usePostedHeight(computed(() => surface.value!.$el as HTMLElement))
                 @click="clickRow(g)"
               />
               <OverlayResult
-                :id="`overlay-line-${i}`"
+                :id="`overlay-line-${lineOfRow(i)}`"
                 class="option"
                 :group="g"
                 :entry="merged.get(g.key)"
-                :selected="i === chosenIndex"
+                :selected="lineOfRow(i) === chosenIndex"
                 @click="clickRow(g)"
               />
             </template>

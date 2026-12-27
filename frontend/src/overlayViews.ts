@@ -1,7 +1,6 @@
 /**
  * What tells a card of the overlay from another one: the key of a row of the search (`ItemGroup.key`), and the copy
- * found or chosen in the list of its copies (`ItemRecord.id`). Only the card of an item without a copy (`referenceId`)
- * has no `copy`.
+ * found or chosen in the list of its copies (`ItemRecord.id`). Only a reference card (`referenceId`) has no `copy`.
  */
 export interface CardId {
   itemId: string
@@ -9,8 +8,8 @@ export interface CardId {
 }
 
 /**
- * Card of an item without a copy (OverlayReferenceCard): its `itemId` is this prefix, then the key of an entry of the
- * catalogue (`CatalogueMatch.key`). The shell reads nothing in it: such a card is a card like the others.
+ * Card of an item without a copy to show (OverlayReferenceCard): its `itemId` is this prefix, then the key of an entry
+ * of the catalogue (`CatalogueMatch.key`). The shell reads nothing in it: such a card is a card like the others.
  */
 const REFERENCE = 'reference:'
 export const referenceId = (catalogueKey: string) => REFERENCE + catalogueKey

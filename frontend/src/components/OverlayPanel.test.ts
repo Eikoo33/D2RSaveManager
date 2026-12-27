@@ -371,7 +371,7 @@ describe('entries of the catalogue among the results', () => {
   it.each([
     ['a rune never found', entry('rune:r33', 'Zod Rune', { kind: 'rune', state: 'missing', copyCount: 0 })],
     ['a runeword never found', entry('runeword:pride', 'Pride', { kind: 'runeword', state: 'missing', copyCount: 0 })],
-    ['a unique only in a socket', entry('unique:424', "Protector's Stone", { copyCount: 1, socketedCount: 1 })],
+    ['a rune whose copies the text leaves out', entry('rune:r31', 'Jah Rune', { kind: 'rune' })],
   ])('do nothing at a click without a row: %s', async (_, match) => {
     const posted = nativeShell()
     vi.mocked(api.catalogue).mockResolvedValue([match])
@@ -874,7 +874,7 @@ describe('entry of the catalogue whose copies make one result', () => {
   })
 })
 
-describe('line of a unique or set item without a copy', () => {
+describe('line of a unique or set item without a row', () => {
   const ZOD = entry('rune:r33', 'Zod Rune', { kind: 'rune', state: 'missing', copyCount: 0 })
   const CRUSHER = entry('set:75', 'Stone Crusher', { kind: 'setItem', state: 'missing', copyCount: 0 })
   /** the search names these entries, under the rows `Harlequin Crest` and `Ornate Shako` */
@@ -899,6 +899,8 @@ describe('line of a unique or set item without a copy', () => {
     ['a set item never found', CRUSHER, 'reference:set:75'],
     ['a unique found once', { ...JALAL, state: 'notOwned' as const }, 'reference:unique:249'],
     ['a unique, while the Collection is not started', { ...JALAL, state: null }, 'reference:unique:249'],
+    ['a unique only in a socket', { ...JALAL, copyCount: 1, socketedCount: 1 }, 'reference:unique:249'],
+    ['a set item whose copies the text leaves out', { ...CRUSHER, copyCount: 2 }, 'reference:set:75'],
   ])('opens its reference card at a click, and becomes the chosen line: %s', async (_, match, itemId) => {
     const posted = nativeShell()
     const w = await openOn(match)
@@ -935,6 +937,19 @@ describe('line of a unique or set item without a copy', () => {
     await press(w, 'Enter')
     expect(posted).toEqual([{ type: 'openCard', itemId: 'reference:set:75' }])
     expect(line(w, 'Zod Rune').attributes('role')).toBe('presentation')
+  })
+
+  it('is reached by the arrows before the results when the player owns the item', async () => {
+    const BER = entry('rune:r30', 'Ber Rune', { kind: 'rune' })
+    const w = await openOn(ZOD, JALAL, BER, { ...CRUSHER, copyCount: 1 })
+    const reached = []
+    for (let i = 0; i < 4; i++) {
+      await press(w, 'ArrowDown')
+      reached.push(active(w))
+      expect(chosen(w)).toEqual([active(w)])
+    }
+    expect(reached).toEqual(['Stone Crusher', 'Harlequin Crest', 'Ornate Shako', "Jalal's Mane"])
+    expect(line(w, 'Ber Rune').attributes('role')).toBe('presentation')
   })
 
   it('is reached by the arrows when the search finds no item', async () => {
