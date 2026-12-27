@@ -83,7 +83,7 @@ const emit = defineEmits<{ press: [e: PointerEvent] }>()
   border-color: transparent;
   background: none;
 }
-/* hidden, a button keeps its room: neither the text nor the copies of a card move when the panel folds or opens */
+/* hidden, a button of the head or a tab keeps its room. The buttons of the copy keep none (OverlayCardActions) */
 .overlay-surface.bare :deep(button) {
   visibility: hidden;
 }

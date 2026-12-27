@@ -679,6 +679,20 @@ describe('card while the panel is folded', () => {
     expect(isBare(w)).toEqual([false, false])
   })
 
+  it('keeps no room for the buttons of its copy, which come back with the panel', async () => {
+    const w = await open('unique:248', true)
+    const actions = w.get('.card-actions')
+    expect(w.find('.card-actions .buttons').exists()).toBe(true)
+    panelOpen.value = false
+    await flushPromises()
+    expect(w.find('.card-actions .buttons').exists()).toBe(false)
+    expect(actions.isVisible()).toBe(false)
+    panelOpen.value = true
+    await flushPromises()
+    expect(w.find('.card-actions .buttons').exists()).toBe(true)
+    expect(actions.isVisible()).toBe(true)
+  })
+
   it('keeps its item and the message of a refusal', async () => {
     vi.spyOn(api, 'addToBuffer').mockRejectedValue(new ApiError(409, 'ITEM_CHANGED', 'The save has changed.'))
     const w = await open('unique:248', true)
@@ -687,6 +701,7 @@ describe('card while the panel is folded', () => {
     await flushPromises()
     expect(w.get('.tooltip .name').text()).toBe('Harlequin Crest')
     expect(w.get('.card-actions .error-text').text()).toBe('Harlequin Crest: The save has changed.')
+    expect(w.get('.card-actions').isVisible()).toBe(true)
   })
 
   it('has no menu of the lists any more, not even when the panel opens again', async () => {
