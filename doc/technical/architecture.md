@@ -2553,8 +2553,8 @@ The panel, the cards and the list of the copies start at their height in `Places
 | open | the shortcut, `toggle` or `fold` | close the list of the copies. Freeze each pinned card, then close each other card. Then hide the panel. Tell the pages that the panel is folded |
 | open | `escape` of the panel or of a card, when no list of the copies is open | freeze each pinned card, then close each other card. Then hide the panel. Tell the pages that the panel is folded |
 | open | two looks in a row find the game in the foreground, after the overlay had it | close the list of the copies. Freeze each pinned card, then close each other card. Then hide the panel. Tell the pages that the panel is folded |
-| open | `openCard`, when this row or this copy already has its card | put this card above the others |
-| open | `openCard`, when a card is not pinned | close the oldest cards beyond the limit. Take the card not pinned that was opened last. Put it above the others, then load the new address in it. Tell the panel which rows have no card any more |
+| open | `openCard`, when this row or this copy already has its card | put this card above the others. Then close each other card that is not pinned. Tell the panel which rows have no card any more |
+| open | `openCard`, when at least one card is not pinned. The row or the copy has no card yet | keep the card not pinned that was opened last. Close the other cards that are not pinned, then the oldest cards beyond the limit. Put the card kept above the others, then load the new address in it. Tell the panel which rows have no card any more |
 | open | `openCard`, when every card is pinned or no card is open | close the oldest cards beyond the limit, then show a new card. Tell the panel which rows have no card any more |
 | open | `openCopies`, when no list of the copies is open | show this list |
 | open | `openCopies`, when another list is open. Its `itemId` is different | put the window of the list above the other windows, then load the new address in it. Tell the panel that the former list has closed |
@@ -2583,6 +2583,8 @@ The panel, the cards and the list of the copies start at their height in `Places
 | folded or open | "stop" from the icon, or the backend no longer answers | stop, for another cause |
 
 A row of the search results can have several cards: its own, and one for each of its copies. Each time the last card of a row closes, the overlay also tells the panel. This holds for every row of the table.
+
+Two cards or more can be without a pin at once. This happens when the user opens a card beside a pinned one, then unpins the first. The next `openCard` leaves one card without a pin at most: the one it asks for.
 
 Each time the list of the copies closes, the overlay also tells the panel.
 
@@ -2750,6 +2752,7 @@ window.overlayShell?.receive({"itemId":"item:/Eikar#0","type":"cardClosed"})
 - It goes when the last card of a row closes. The card of the row counts. The card of each of its copies counts too. A card closes in these cases:
   - the user closes it with the ✕;
   - the page sends `closeCards`;
+  - `openCard` arrives for another card, and this one is not pinned;
   - the overlay folds and the card is not pinned;
   - `unpinCard` arrives after a fold;
   - the limit of the cards is passed;

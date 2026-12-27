@@ -485,18 +485,22 @@ impl Overlay {
         }
     }
 
-    /// Opens the card of `item`, by the rule of the floating cards of the application. A
-    /// card already open goes above the others: a row and each of its copies have their own card.
-    /// A new one takes the window of the card not pinned that was opened last. Beyond the limit,
-    /// the oldest cards close, even pinned.
+    /// Opens the card of `item`, which stays the only one that is not pinned. A card already open
+    /// goes above the others: a row and each of its copies have their own card. A new one takes the
+    /// window of the card not pinned that was opened last. The other cards not pinned close. Beyond
+    /// the limit, the oldest cards close, even pinned.
     fn open_card(&mut self, item: CardItem) -> Vec<Command> {
+        let others = |card: &mut Card| !card.pinned && card.item != item;
+        let mut others: Vec<Card> = self.cards.extract_if(.., others).collect();
         if let Some(card) = self.cards.iter().find(|card| card.item == item) {
-            return vec![Command::RaiseCard(card.id)];
+            let mut commands = vec![Command::RaiseCard(card.id)];
+            commands.extend(self.close(others));
+            return commands;
         }
-        let not_pinned = self.cards.iter().rposition(|card| !card.pinned);
-        let replaced = not_pinned.map(|index| self.cards.remove(index));
-        let mut commands = vec![];
-        let mut closed = vec![];
+        let replaced = others.pop();
+        let windows = others.iter().map(|card| Command::CloseCard(card.id));
+        let mut commands: Vec<Command> = windows.collect();
+        let mut closed: Vec<String> = others.into_iter().map(|card| card.item.key).collect();
         while self.cards.len() >= self.card_limit {
             tracing::info!(
                 "Oldest card closed: at most {} cards are open",
@@ -1108,7 +1112,8 @@ mod tests {
 
     #[test]
     fn a_result_whose_card_is_open_puts_it_above_the_others() {
-        for before in [&[SHORTCUT, open_card("/Eikar#1")][..], &two_cards()] {
+        let pinned = [SHORTCUT, open_card("/Eikar#1"), PIN];
+        for before in [&pinned[..2], &pinned] {
             let events = [before, &[open_card("/Eikar#1")]].concat();
             assert_eq!(last_commands(&events), [Command::RaiseCard(CardId(0))]);
         }
@@ -1122,6 +1127,27 @@ mod tests {
             ]),
             [show_nth_card(1, CARD_1, (1296.0, 60.0))]
         );
+    }
+
+    #[test]
+    fn a_result_whose_card_is_open_closes_the_other_cards_that_are_not_pinned() {
+        let two_unpinned = [&two_cards()[..], &[UNPIN]].concat();
+        for (before, asked, kept, closed) in [
+            (&two_cards()[..], "/Eikar#1", 0, 1),
+            (&two_unpinned, "/Eikar#1", 0, 1),
+            (&two_unpinned, "/Eikar#2", 1, 0),
+        ] {
+            let events = [before, &[open_card(asked)]].concat();
+            let raise = Command::RaiseCard(CardId(kept));
+            assert_eq!(
+                last_commands(&events),
+                [&[raise][..], &close_card(closed)].concat(),
+                "{asked}"
+            );
+        }
+        // the pinned card stays
+        let events = [&two_cards()[..], &[open_card("/Eikar#2")]].concat();
+        assert_eq!(last_commands(&events), [Command::RaiseCard(CardId(1))]);
     }
 
     #[test]
@@ -1143,9 +1169,15 @@ mod tests {
         let both = [SHORTCUT, open_card("/Eikar#1"), PIN, open_copy()];
         assert_eq!(last_commands(&both), [show_nth_card(1, COPY, second)]);
         // each one is found again
-        for (open, card) in [(open_copy(), 1), (open_card("/Eikar#1"), 0)] {
+        let raise = |card| Command::RaiseCard(CardId(card));
+        // the copy is not pinned
+        let close = Command::CloseCard(CardId(1));
+        for (open, commands) in [
+            (open_copy(), &[raise(1)][..]),
+            (open_card("/Eikar#1"), &[raise(0), close]),
+        ] {
             let events = [&both[..], &[open]].concat();
-            assert_eq!(last_commands(&events), [Command::RaiseCard(CardId(card))]);
+            assert_eq!(last_commands(&events), commands);
         }
         // and the copy is pinned like any card
         assert_eq!(
@@ -1421,7 +1453,7 @@ mod tests {
         assert_eq!(overlay.forget(CardId(0)), Some("/Eikar#1".to_owned()));
     }
 
-    /// Two cards can be unpinned at once: the one opened last leaves its window.
+    /// Two cards can be unpinned at once: the one opened last leaves its window, the other one closes.
     #[test]
     fn a_result_replaces_the_card_not_pinned_that_was_opened_last() {
         let open_3 = open_card("/Eikar#3");
@@ -1431,8 +1463,10 @@ mod tests {
         assert_eq!(
             last_commands(&events),
             [
+                Command::CloseCard(CardId(0)),
                 Command::RaiseCard(second),
                 Command::NavigateCard(second, address.to_owned()),
+                told("/Eikar#1"),
                 told("/Eikar#2"),
             ]
         );
@@ -1444,7 +1478,16 @@ mod tests {
         let events = [&events[..], &[unpin_second, open_card("/Eikar#4")]].concat();
         let address = address.replace("233", "234");
         let [raise, navigate, _] = replace_card(&address);
-        assert_eq!(last_commands(&events), [raise, navigate, told("/Eikar#3")]);
+        assert_eq!(
+            last_commands(&events),
+            [
+                Command::CloseCard(second),
+                raise,
+                navigate,
+                told("/Eikar#2"),
+                told("/Eikar#3")
+            ]
+        );
     }
 
     #[test]
@@ -2548,6 +2591,22 @@ mod tests {
                     pinned.map(|card| card.id).collect::<Vec<_>>()
                 };
                 assert_eq!(pinned(before), pinned(after), "{event:?} from {before:?}");
+            }
+        });
+    }
+
+    #[test]
+    fn a_card_asked_for_is_the_only_one_that_is_not_pinned() {
+        at_each_event(|event, before, _, after| {
+            let open = before.panel_shown && !before.stopped;
+            if let Event::Page(_, PageMessage::OpenCard(item)) = event
+                && open
+            {
+                let asked = address_of(item);
+                for card in &after.cards {
+                    let expected = card.is_pinned() || card.address == asked;
+                    assert!(expected, "{event:?} from {before:?}");
+                }
             }
         });
     }

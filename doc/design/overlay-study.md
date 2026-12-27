@@ -612,14 +612,14 @@ The first five windows exist. The goals and the alert are to build. One part of 
 - The panel has the same place with or without a card.
 - `Places` keeps every window inside the screen.
 
-**Several cards.** The overlay follows the rule of the [floating cards](../technical/frontend.md#several-floating-cards-usefloatingcards) of the application. This diagram starts when the player chooses an item in the search:
+**Several cards.** The overlay follows the rule of the [floating cards](../technical/frontend.md#several-floating-cards-usefloatingcards) of the application, with one difference. In the overlay, the choice of an item closes every other card that is not pinned. This diagram starts when the player chooses an item in the search:
 
 ```mermaid
 flowchart TB
     Asked["A copy, or an item without a copy, is chosen"] --> Same{"Is its card already open?"}
-    Same -->|"yes"| Raise["Put this card above the others"]
+    Same -->|"yes"| Raise["Put this card above the others. Close every other card that is not pinned"]
     Same -->|"no"| Unpinned{"Is there a card that is not pinned?"}
-    Unpinned -->|"yes"| Take["The one opened last will show the new item"]
+    Unpinned -->|"yes"| Take["The one opened last will show the new item. The other cards that are not pinned close"]
     Unpinned -->|"no"| New["The new item will have its own window"]
     Take --> Limit
     New --> Limit{"Would there be more cards than maxFloatingCards?"}
@@ -666,7 +666,7 @@ flowchart TB
 ```
 
 - Only one list is open at a time. It does not count in the limit of the cards.
-- The card of a copy is a card like the others. It takes the window of the last card that is not pinned.
+- The card of a copy is a card like the others. It takes the window of the last card that is not pinned. The other cards that are not pinned close.
 - Enter on a row opens the list too. While the list is open, Enter opens the card of the highlighted copy. It never closes the list.
 - The panel keeps the keyboard while the list is open. It sends the arrows and Enter to the list.
 - The list closes with its close button, with Escape, or with a second click on the row.

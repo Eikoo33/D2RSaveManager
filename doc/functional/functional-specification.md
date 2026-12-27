@@ -3895,9 +3895,11 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 
     | Case | Result |
     |---|---|
-    | its card is already open | this card goes above the others |
-    | one or more cards are not pinned | the item takes the place of the one opened last. The other cards stay |
+    | its card is already open, pinned or not | this card goes above the others. The other cards that are not pinned close |
+    | one or more cards are not pinned | the item takes the place of the one opened last. The other cards that are not pinned close |
     | every open card is pinned | a new card opens |
+
+    The pinned cards stay, within the limit below.
 
   - **Number of cards**: the limit is that of the floating cards of the application ([EF-PERS-12](#ef-pers-12)). It is 10 by default. Beyond it, the oldest card closes, even pinned. The overlay counts its own cards only.
   - **Place of the next cards**: a card takes the first free place, in this order:
