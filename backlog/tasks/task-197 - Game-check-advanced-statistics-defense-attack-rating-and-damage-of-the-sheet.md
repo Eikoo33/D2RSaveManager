@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-26T15:19:26Z'
-updated_date: '2026-12-27T22:54:47Z'
+updated_date: '2026-12-27T22:56:39Z'
 labels:
   - game-data
 milestone: m-12
@@ -123,9 +123,14 @@ Attack rating of the mercenary
 | 2026-12-27 | 29. Attack rating per level | Urdyl, Angelic Halo alone | Attack Rating unchanged (365) | not tested: the attack rating per level of this ring is a bonus of its set with two pieces; to redo with Sigon's Visor |
 | 2026-12-27 | 21. Elemental rules, poison with two sources | Durga, mercenary of Urdyl, Trident with Tal and a Perfect Emerald | 391-430 | confirmed for a mercenary after TASK-223 (physical 215-254, poison 176); not seen on a character |
 | 2026-12-27 | 24 and 28 for the Necromancer | Nekryo, level 75, no weapon in hand, a few items worn, strength 78, dexterity 45 | Attack Damage 1-5, Attack Rating 256, Defense 78, Life 928, Mana 250 | confirmed: the application gives the same five values on the save |
+| 2026-12-27 | 2 and 26. Own bonuses of a set and bonuses of the whole set, in the lines and in the defense | Ilda, the whole Tal Rasha's set | Defense 1647, Life 1229, Mana 525; 19 lines of Advanced Stats | confirmed: the application gives the same defense and the same 16 lines of the items, in the same order (220 % magic find, +105 % hit recovery, +106 % cast rate) |
+| 2026-12-27 | 24 for the Sorceress | Ilda with her items | Defense 1647 | exact total; her attack rating is not on the sheet (Chain Lightning on the left button) |
+| 2026-12-27 | 1. Lines of the mercenary | Zanarhi, mercenary of Ilda: Insight, Andariel's Visage, Treachery | the mercenary has an Advanced Stats screen: Regenerate Mana 575%, 9% Life stolen, 50% Extra Gold, 23% magic find, +65% attack speed, +20% hit recovery, +35% cast rate, +2 to Mana after each Kill | confirmed: the application gives the same seven lines of the items, in the same order; the 575 % is his Meditation 12, which the application does not count in the lines of the mercenary; its aura and chance to cast lines are the kept addition |
+| 2026-12-27 | Sheet of the mercenary of Ilda | the same capture | Life 2030, Strength 230, Dexterity 166, Damage 591-3048, Defense 2568, resistances 27 / 75 / 57 / 85 | the application gives the same values; 591-3048 is physical 511-2943 + fire 5-30 + poison 75 |
+| 2026-12-27 | Skills in the Advanced Stats of the game (for TASK-219) | Ilda, in town with her mercenary | Regenerate Mana 75%, +100% to Fire Skill Damage, +386% to Lightning Skill Damage, -65% to Enemy Cold Resistance | the masteries equal the application with skills; the mana differs: 75 in the game, 45 of the items + 138 of Warmth 10 = 183 in the application without Meditation. Open: the game seems to count Warmth for 30. Meditation of the mercenary does not count for Ilda in this capture |
 | 2026-12-27 | Lot 3 replayed in the application | the six states of Urdyl set on a copy of his save (test server of main) | 288, 341, 240 and defense 110, defense 274, defense 1100 and one line of 131 % | the application gives the same six results |
 
-Left to check: 1, 2, 6, 7, 12, 14, 18, 26, 27, 29, 30, 32, and 24 / 28 for the other classes. 34, 35 and 36 cannot be checked.
+Left to check: 6, 7, 12, 14, 18, 29, 26, 27, 29, 30, 32, and 24 / 28 for the other classes. 34, 35 and 36 cannot be checked.
 
 | Date | Decision | By |
 |---|---|---|
