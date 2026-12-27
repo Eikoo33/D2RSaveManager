@@ -3698,7 +3698,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   - On a low screen, the first card opens higher. It never goes higher than the bottom of the band. If the room is still too small, the card becomes shorter. On an even lower screen, the search and the settings become shorter too.
   - Folding the overlay closes the cards that are not pinned. A pinned card stays on the screen.
   - The overlay folds by itself when the user goes back to the game, for example with a click in the game. It stays open when the user goes to another application, such as a browser.
-  - The user folds the overlay with the arrow of the band, with Escape, with the shortcut or with the command `/fold` ([EF-OVL-07](#ef-ovl-07)). When the [list of the copies](#ef-ovl-04) is open, Escape closes the list first, in any window of the overlay. The next Escape folds the overlay. The search and the settings have no button that folds.
+  - The user folds the overlay with the arrow of the band, with Escape, with the shortcut or with the command `/fold` ([EF-OVL-07](#ef-ovl-07)). While the [list of the copies](#ef-ovl-04) is open, Escape closes this list only. It does so in any window of the overlay. The next Escape folds the overlay. The search and the settings have no button that folds.
   - Only two clicks in the overlay fold it: a click on the arrow of the band, and a click on `/fold` in the list of the commands. Any other click in a window of the overlay does not fold it.
   - Windows can leave the keyboard to the game when the overlay opens. The overlay then does not fold by itself. The user folds it. A click in the search or in the settings gives the keyboard to the overlay. From then on, the overlay folds by itself again.
   - Only one overlay runs per data folder. A second one opens no window and ends at once.
@@ -3732,17 +3732,21 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     | Action | What happens |
     |---|---|
     | ↑ / ↓ | the choice moves from row to row, then to the [lines that open a card](#ef-ovl-08). The first press chooses the first row or line |
-    | Enter | the chosen row or line opens. Without a choice, nothing opens. In both cases, the text joins the recent searches ([EF-OVL-06](#ef-ovl-06)) |
-    | a click on a row, or on its number of copies | the row is chosen and opens. The text joins the recent searches |
+    | Enter | the chosen row or line opens. Without a choice, nothing opens |
+    | a click on a row, or on its number of copies | the row is chosen and opens |
+
+    The text joins the recent searches after Enter or after a click on a row ([EF-OVL-06](#ef-ovl-06)). After Enter, it joins them even without a choice.
 
     What a row opens depends on the copies that the search finds:
 
     | Copies found | What opens |
     |---|---|
     | one | the [card](#ef-ovl-04) of this copy |
-    | several | the [list of these copies](#ef-ovl-04), to choose one. When this list is already open, it closes |
+    | several | the [list of these copies](#ef-ovl-04) |
 
-    While this list is open, ↑, ↓ and Enter act in the list. The chosen row does not move.
+    The user chooses a copy in this list. A click on the row closes its list when it is already open.
+
+    While the list is open, ↑, ↓ and Enter act in the list. These keys do not move the chosen row.
 
   - **Time of the data**, at the foot: "Saves read at 09:14 PM" / "Sauvegardes lues à 21:14". When it was another day: "Saves read on 12/23/2026, 09:14 PM" / "Sauvegardes lues le 23/12/2026 21:14".
   - **New data**: when the saves change, the results are read again. The text and the filter stay. The chosen row stays chosen when the new results still hold it.
@@ -3785,20 +3789,20 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     | Enter on such a row, without an open list | the list opens |
     | ↑ / ↓ while the list is open | the highlight goes to the previous or to the next copy. It stops at the first one and at the last one |
     | Enter while the list is open | the card of the highlighted copy opens. The list stays open |
-    | a click on a copy of the list | the card of this copy opens, and this copy is highlighted. The list stays open |
+    | a click on a copy of the list | the card of this copy opens. The list highlights this copy and stays open |
     | the ✕ of the list | the list closes |
     | Escape in any window of the overlay | the list closes. The next Escape folds the overlay |
     | the text of the search or the quick filter changes | the list closes. A typed command changes the text too |
     | the overlay folds | the list closes too |
 
-    - The number of copies is marked while its list is open. A click on this number does the same as a click on its row.
-    - A row with a single copy found has no list. Its card opens at once, and shows this copy.
-    - The first copy is highlighted when the list opens. The highlight stays on its copy when the saves change. When this copy is gone, the first one is highlighted again.
-    - The list scrolls to the highlighted copy.
-    - The pointer does not move the highlight. The copy under it only has a lighter mark.
-    - The keyboard always stays in the search. The user can type another text at any time.
-    - Enter held down opens the list only. It does not open a card too.
-    - Once the list is closed, ↑ and ↓ go through the rows again, from the chosen row.
+    - **Number of copies**: it is marked while its list is open. A click on this number does the same as a click on its row.
+    - **Single copy**: when the search finds a single copy, the row has no list. A click on the row, or Enter, opens the card of this copy at once.
+    - **Highlight**: the first copy is highlighted when the list opens. The highlight stays on its copy when the saves change. When this copy is gone, the first one is highlighted again.
+      - The list scrolls to the highlighted copy.
+      - The pointer does not move the highlight. It only puts a lighter mark on the copy under it.
+    - **Keyboard**: it always stays in the search. The user can type another text at any time.
+      - When the user holds Enter down, only the list opens. No card opens.
+      - Once the list is closed, ↑ and ↓ go through the rows again. They start from the chosen row.
     - Each line gives the owner and the place of a copy, as in the card. The title gives the name of the item.
     - Example: the text `shako -mule` finds three of the five copies of an item. The number says 3, and the list has three lines.
     - Spaces before or after the text do not change the search. The list stays open.
@@ -3908,7 +3912,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     - A card takes the width of the cards of the new screen. This width is smaller on a narrow screen.
     - A card that is too high for the new screen becomes shorter. It gets its height back on a higher screen.
   - **Move**: the user drags a card by its head, outside the buttons. The dragged card goes above the others. It stays inside its screen. It can cover the panel, the band and the button of the band. At the next opening or fold, the band goes back above the card. The card keeps its place until it closes, even on another screen. The overlay does not remember this place afterwards.
-  - **Closing**: the ✕ closes its card. Escape folds the whole overlay. The cards that are not pinned close with it. When the list of the copies is open, Escape closes the list first, in a card too. When a card closes, its row in the search is no longer chosen. However, the row stays chosen while another card shows the same item or one of its copies.
+  - **Closing**: the ✕ closes its card. Escape folds the whole overlay. The cards that are not pinned close with it. While the list of the copies is open, Escape closes this list only, even in a card. The next Escape folds the overlay. When a card closes, its row in the search is no longer chosen. However, the row stays chosen while another card shows the same item or one of its copies.
 
 - <a id="ef-ovl-05"></a>**EF-OVL-05** Start and stop of the overlay.
 
@@ -4004,8 +4008,8 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   - **Number of lines**: 5 at most in the whole list. The entries that the user owns take these lines first. When more entries need a line, the list ends with "and 7 more" / "et 7 autres".
   - **More than 100 results**: the place of the answer depends on the results shown only ([EF-OVL-03](#ef-ovl-03)). An entry can then seem to have fewer results, or none. When it seems to have none, its line is above all the results. A click on this line opens nothing. The number of copies on its line stays right.
   - **Entry without a copy**: its line is its only answer. The results hold the items of the saves only.
-  - **Click on a result with the answer**: it does the same as on any result. When the search finds at least two copies of the item, the [list of the copies](#ef-ovl-04) opens. This list has no line for a copy set in a socket.
-  - **One copy found**: the answer still counts every copy in the saves. Its number can be higher than one, such as "2 copies, 1 of them socketed" / "2 exemplaires, dont 1 serti". The number is plain text. A click on the result opens the card of the copy found, not the one of another copy.
+  - **Click on a result with the answer**: this click does the same as a click on any other result. When the search finds at least two copies of the item, the [list of the copies](#ef-ovl-04) opens. This list has no line for a copy set in a socket.
+  - **One copy found**: the answer still counts every copy in the saves. Its number can be higher than one, such as "2 copies, 1 of them socketed" / "2 exemplaires, dont 1 serti". The number is plain text. A click on the result opens the card of the copy found. It never opens the card of another copy.
   - **Number of copies of a line**: it is plain text. A click on it does the same as a click on the rest of the line.
   - **Click on a line**: it depends on the entry.
 

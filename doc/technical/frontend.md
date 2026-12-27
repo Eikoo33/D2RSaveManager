@@ -2234,7 +2234,7 @@ A scan is a `li.history-row`. It holds a `details`. The `summary.row` of this `d
 |---|---|---|
 | `useCopiesLoading(key, fetch)` | `copiesLoading.ts` | loads the copies of the item under its card |
 | `useListKeys(navigable, selected, listEl, rowSelector, resume)` | `listKeys.ts` | gives the `onKey` handler of the up / down arrows on a list of items, or of other lines that have an `id` |
-| `useListSteps(navigable, selected, listEl, rowSelector, resume)` | `listKeys.ts` | gives the function `move(step)` behind `useListKeys`. The list of the copies of the overlay calls it without a key event |
+| `useListSteps(navigable, selected, listEl, rowSelector, resume)` | `listKeys.ts` | gives the function `move(step)`. `useListKeys` uses this function. The list of the copies of the overlay calls `move` without a key event |
 | `usePagedHistory(storageKey, fetchPage)` | `pagedHistory.ts` | holds the page read, the current page and the size |
 | `usePolling(load, refresh)` | `polling.ts` | calls `load()` on mount, then `refresh()` every 5 s |
 | `useSetInfo(setKey, onFailure)` | `setInfo.ts` | loads the pieces of a set and their owners, for `SetPanel` and the card of the overlay |
@@ -5013,19 +5013,20 @@ The computed `failure` chooses the message, in the order `error`, `catalogueErro
   - The panel empties it when `cardLines` changes and no longer holds this key.
   - So a blank text or a command empties it too.
   - A failed search keeps it. When only `api.catalogue` failed, the panel keeps the `itemId` of a reference card.
-- Enter calls the `run` of the chosen line. On a search, it does what a click on this line does (table below). Without a chosen line, Enter sends nothing.
-- While the [list of the copies](#list-of-the-copies-of-a-row) is open, ↑, ↓ and Enter act in this list. The panel sends them to the shell (`COPY_KEYS`). The chosen line stays the same.
+- Enter calls the `run` of the chosen line. On a search, `run` does the same as a click on this line. The table below gives the case of a row. Without a chosen line, Enter sends nothing.
+- While the [list of the copies](#list-of-the-copies-of-a-row) is open, ↑, ↓ and Enter act in this list. The panel sends them to the shell. `COPY_KEYS` gives the message of each key. The chosen line of the panel stays the same.
 - On a search, Enter always adds the text to the [recent searches](#recent-searches-of-the-overlay), even without a chosen line.
-- The field has the type `text`, not `search`. Escape closes the [list of the copies](#list-of-the-copies-of-a-row), or folds the overlay. In a field of type `search`, the browser would also empty the field on Escape.
+- Escape closes the [list of the copies](#list-of-the-copies-of-a-row) when it is open. Otherwise, it folds the overlay.
+- The field has the type `text`, not `search`. In a field of type `search`, the browser would also empty the field on Escape.
 
-**The choice of a row.** A click on a row and Enter on the chosen row both call `openRow`. It adds the text to the recent searches, and the row becomes the chosen one. The copies in the results (`group.items`) then decide:
+**The choice of a row.** A click on a row and Enter on the chosen row both call `openRow`. This function adds the text to the recent searches. The row becomes the chosen one. The message then depends on the copies in the results (`group.items`):
 
 | Copies in the results | What `openRow` sends |
 |---|---|
 | one | `openCard` with the key of the row and the `id` of this copy |
 | several | `openCopies` with the name of their list. The shell opens this list, or closes it when it is already open |
 
-- The card needs the `id` of the copy. With the key alone, it would show the first of all the copies. The search may have left out this one.
+- The card needs the `id` of the copy. With the key alone, it would show the first of all the copies of the item. The search may not have found that copy.
 - `openRow` builds the name of the list with `copiesId(key, q)` of `overlayViews.ts`. This name holds the key of the row and the text of the search, without its outer spaces.
 - It writes this name in `openCopiesList` of `overlayOrders.ts` before it sends the message.
 - A line without a copy calls `openReference`. It sends `openCard` with the `itemId` of the [reference card](#reference-card-of-the-overlay).
@@ -5043,7 +5044,7 @@ The computed `failure` chooses the message, in the order `error`, `catalogueErro
 
 The copies in the results (`group.items`) decide for the button. The number of an entry (`copyCount`) does not.
 
-- The button has no action of its own. Its click reaches the row, which opens or closes the list.
+- The button has no action of its own. Its click reaches the row. The row then opens or closes the list.
 - `aria-expanded` is `true` while `openCopiesList` holds the name of the list of this row.
 - The line of an entry with several rows keeps plain text. Its number covers all these rows, and a list shows the copies of one row only.
 
@@ -5116,8 +5117,8 @@ The search never finds a copy set in a socket. So `OverlayCopies` removes `socke
   | `totals` | several rows | just above the first row of the entry |
   | `answersBelow` | no copy | below the rows, before `moreAnswers` |
 
-- A merged row does the same as any row on a click or on Enter.
-- A click on a line of `totals` does what a click on the first row of the entry does (`openRow`). The line has the class `opens`.
+- On a click or on Enter, a merged row does the same as any other row.
+- A click on a line of `totals` calls `openRow` for the first row of the entry. A click on this row does the same. The line has the class `opens`.
 - `answerLine` gives the attributes of a line of `answersBelow`:
 
   | Entry (`kind`) | Role | A click, or Enter on the chosen line |
@@ -5145,10 +5146,11 @@ The search never finds a copy set in a socket. So `OverlayCopies` removes `socke
 | `recentSearches` | the texts of the last searches, the newest first |
 | `rememberSearch(text)` | puts a text at the top, without its outer spaces. It removes the same text in another case, then keeps the first 8 |
 
-- `OverlayPanel` calls `rememberSearch` in three cases:
-  - the user presses Enter on a search. While the list of the copies is open, Enter acts in this list and adds nothing;
-  - the user clicks a row or a line that opens something: a card, or the list of the copies;
-  - the user chooses a recent search.
+- `OverlayPanel` calls `rememberSearch` when the user:
+  - presses Enter on a search;
+  - clicks a row, or a line that opens a card or the list of the copies;
+  - chooses a recent search.
+- While the list of the copies is open, Enter acts in this list. It adds no text to the recent searches.
 
 - When the user chooses a recent search, the panel writes its text in the field and sets the filter `all`. One watcher follows both. So the page sends one request only.
 - The page keeps the list in its `localStorage`, under the key `d2r.overlay.recentSearches`. The value is a JSON list of texts. No route and no file of the application hold it. [Files of WebView2](storage.md#files-of-webview2) says where this storage is.
@@ -5261,12 +5263,12 @@ The list is a window beside the panel. It works like a menu. A [row with several
 | the pointer goes over a copy | the same as before. The copy under the pointer only has a light veil |
 | the saves change | the same copy, even at another place. When it is gone, the first one |
 
-- The window of the list never has the keyboard. The panel sends the keys, and the shell gives them to the list as [orders](#bridge-to-the-window).
-- `receiveOrder` writes each order in `copyKey` of `overlayOrders.ts`. The list watches it with `flush: 'sync'`. So two keys typed very fast both count.
+- The window of the list never has the keyboard. The panel sends the keys to the shell. The shell gives them to the list as [orders](#bridge-to-the-window).
+- `receiveOrder` writes each of these orders in `copyKey` of `overlayOrders.ts`. The list watches it with `flush: 'sync'`. So two keys typed very fast both count.
 - `useListSteps` of `listKeys.ts` moves the highlight and scrolls to its line. `useListKeys` of the panel uses it too. So both lists stop at their ends in the same way.
 - Enter does what a click on the highlighted copy does.
 - The panel ignores a repeated Enter (`event.repeat`). Otherwise, an Enter held down on a row would open the list, then the card of its first copy.
-- A key does nothing while no copy shows: during the first reading, after a failure, or when no copy is left.
+- A key does nothing while no copy shows. This happens during the first reading, after a failure, or when no copy is left.
 - A press on a line leaves the focus in the field of the panel. This matters in an ordinary browser, where one page holds both.
 
 <a id="the-text-of-the-search-in-the-list"></a>**The text of the search in the list.** The window of the list is another page. It does not know the field of the panel. So the `itemId` of `openCopies` holds the text of the search. The shell reads nothing in this `itemId`. It only copies it into the address of the list.
@@ -5291,7 +5293,7 @@ The list is a window beside the panel. It works like a menu. A [row with several
 | the quick filter | the panel sends `closeCopies` at once |
 | `store.revision` | the panel and the list both read again, with the same text |
 
-After `closeCopies`, the panel empties `openCopiesList` at once. It does not wait for the order `copiesClosed`. So the next key is for the panel again.
+After `closeCopies`, the panel empties `openCopiesList` at once. It does not wait for the order `copiesClosed`. So the next key acts in the panel again.
 
 **Escape.** `onEscape` of `OverlayApp` sends `escape` in every view. The page of a card does not know that a list is open. So the shell chooses:
 
@@ -5311,7 +5313,7 @@ What the card shows, from top to bottom:
 | Part | Component | Content |
 |---|---|---|
 | head | `OverlayPlace`, [`CardTools`](#buttons-of-a-card-cardtools) | the owner and the place of the copy described, then the pin and the ✕ |
-| description (`.text`) | `ItemTooltip` | the copy described, in the item language. It is [the chosen one](#card-of-one-copy), or the first copy of the row when the address names no copy |
+| description (`.text`) | `ItemTooltip` | the copy described, in the item language. It is [the chosen one](#card-of-one-copy). When the address names no copy, it is the first copy of the row |
 | buttons | `OverlayCardActions` | the [buffer and the favourite lists](#buttons-of-the-card) of the copy described |
 | tab bar, when there are two tabs or more | `CardTabs` | the [tabs](#tabs-of-the-card) |
 | tab "Copies", when there are two copies or more | `OverlayPlace`, one per copy | the owner and the place of each copy, in the order of the API |
@@ -5324,7 +5326,7 @@ What the card shows, from top to bottom:
 - When there is no copy to describe, the head shows the title `itemCard.label`.
 - The list of the copies shows five copies and a half, then it scrolls. It shows fewer copies in a [low window](#height-of-a-card).
 
-<a id="card-of-one-copy"></a>**Card of one copy.** The property `copyId` of `OverlayCard` is the `id` of a copy. It comes from the address. The panel and the list of the copies always give it. An address without a copy only comes from an address typed by hand.
+<a id="card-of-one-copy"></a>**Card of one copy.** The property `copyId` of `OverlayCard` is the `id` of a copy. It comes from the address. The panel and the list of the copies always give it. The address of this card has no copy only when it is typed by hand.
 
 - The request stays the same. The card reads every copy of the row. It then describes the copy that has this `id`, not the first one.
 - The head, the buttons, the rolls and the mark in the set are those of this copy. The tab "Copies" still lists every copy.
@@ -5706,14 +5708,14 @@ A view never changes by itself after a message. The shell changes it with a new 
 | `{"type":"shortcut","listened":"Ctrl+Space","refused":null}` | keeps [the shortcut that works](#shortcut-that-works) in `shortcutState` |
 | `{"type":"cardClosed","itemId":"…"}` | empties `overlaySearch.selected` when it holds this key. The line is then no longer chosen. The page of the panel receives this order |
 | `{"type":"copiesClosed","itemId":"…"}` | empties `openCopiesList` of `overlayOrders.ts` when it holds this list. The count of the row is then no longer marked. The page of the panel receives this order |
-| `{"type":"previousCopy"}`, `{"type":"nextCopy"}`, `{"type":"chooseCopy"}` | keeps the key in `copyKey`. The page of the list receives it, and acts on its [highlighted copy](#list-of-the-copies-of-a-row) |
+| `{"type":"previousCopy"}`, `{"type":"nextCopy"}`, `{"type":"chooseCopy"}` | keeps the key in `copyKey`. The page of the list receives this order. It acts on its [highlighted copy](#list-of-the-copies-of-a-row) |
 | `{"type":"panel","open":true}` | keeps `open` in `panelOpen`. The [band](#band-of-the-overlay) turns its arrow. The [card](#card-while-the-panel-is-folded) shows or hides its buttons |
 
 - [Order of the shortcut](architecture.md#order-of-the-shortcut) gives the meaning of `listened` and `refused`.
 - `cardClosed` also comes when a card takes an item of another row. It then holds the key of the former row. The row just chosen has another key, so it stays chosen.
 - `cardClosed` does not come while another card shows the same row or one of its copies.
 - `copiesClosed` also comes when the window takes another list. It then holds the name of the former list. The page then keeps the name of the new one.
-- `copiesClosed` also comes when the shell receives `openCopies` once the overlay is folded. No list opens then.
+- `copiesClosed` also comes when the shell receives `openCopies` while the overlay is folded. No list opens then.
 - `copiesClosed` does not come when the overlay stops.
 - `panelOpen` is `null` until the first order `panel`.
 

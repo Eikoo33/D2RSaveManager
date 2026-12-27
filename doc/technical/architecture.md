@@ -2332,7 +2332,7 @@ The logic, without any window:
 
 | Module | Main types | What it does |
 |---|---|---|
-| `overlay` | `Overlay`, `Event`, `Window`, `CardId`, `Foreground`, `TrayOrder`, `Command`, `StopCause` | the state of the overlay, its cards and its list of the copies. The overlay has four states: place not known yet, folded, open, stopped. `CardId` is the number of a card. No number serves twice. The front end has another type `CardId`. It names a card by its row, and by its copy when there is one. `Overlay::handle` receives an event and returns the ordered commands to apply to the windows. Its open list of the copies decides [what Escape closes](#message-of-escape), and whether a key of the panel goes to the list |
+| `overlay` | `Overlay`, `Event`, `Window`, `CardId`, `Foreground`, `TrayOrder`, `Command`, `StopCause` | the state of the overlay, its cards and its list of the copies. The overlay has four states: place not known yet, folded, open, stopped. `CardId` is the number of a card. No number serves twice. The front end has another type `CardId`. It names a card by its row, and by its copy when there is one. `Overlay::handle` receives an event and returns the ordered commands to apply to the windows. Its open list of the copies decides [what Escape closes](#message-of-escape). It also decides whether a key of the panel goes to the list |
 | `page_message` | `PageMessage`, `CopyKey`, `RefusedMessage` | the messages of the page. `PageMessage::parse` reads their JSON text and refuses any message outside the closed list. `CopyKey` is a key for the list of the copies: previous, next or choose. The messages `previousCopy`, `nextCopy` and `chooseCopy` give it |
 | `page_order` | functions `card_closed`, `copies_closed`, `copy_key`, `panel` | writes the text of four orders for the pages: the [order of a closed card](#order-of-a-closed-card), the [order of a closed list of the copies](#order-of-a-closed-list-of-the-copies), the [order of a key for the list of the copies](#order-of-a-key-for-the-list-of-the-copies) and the [order of the panel](#order-of-the-panel) |
 | `placement` | `Screen`, `Place`, `Places` | the place of the windows. `Places::on` computes it in logical pixels. It takes the size and the scale factor of the screen of the overlay. It also takes the `OverlayPlace` of `d2r-app`: left, centre or right. The button is over the band. Otherwise, the band, the panel and the first card do not cover one another at their opening. Other functions give the place of a card and of the list of the copies (list below) |
@@ -2550,7 +2550,8 @@ The panel, the cards and the list of the copies start at their height in `Places
 | place not known yet | the first place of the settings (`PlaceChosen`) | take this place, then show the band. The overlay is then folded |
 | place not known yet | the shortcut, or "open the settings" from the notification-area icon | none. `Overlay` logs that it ignores the opening |
 | folded | the shortcut or `toggle` | unfreeze the pinned cards, then show the panel, on the last view it showed. Tell the pages that the panel is open |
-| open | the shortcut, `toggle`, `fold`, or `escape` of the panel or of a card when no list of the copies is open | close the list of the copies. Freeze each pinned card, then close each other card. Then hide the panel. Tell the pages that the panel is folded |
+| open | the shortcut, `toggle` or `fold` | close the list of the copies. Freeze each pinned card, then close each other card. Then hide the panel. Tell the pages that the panel is folded |
+| open | `escape` of the panel or of a card, when no list of the copies is open | freeze each pinned card, then close each other card. Then hide the panel. Tell the pages that the panel is folded |
 | open | two looks in a row find the game in the foreground, after the overlay had it | close the list of the copies. Freeze each pinned card, then close each other card. Then hide the panel. Tell the pages that the panel is folded |
 | open | `openCard`, when this row or this copy already has its card | put this card above the others |
 | open | `openCard`, when a card is not pinned | close the oldest cards beyond the limit. Take the card not pinned that was opened last. Put it above the others, then load the new address in it. Tell the panel which rows have no card any more |
@@ -2607,7 +2608,7 @@ A message of the list of the copies can arrive after the list has closed. The ta
 | `openCard`, while the panel is open | those of any `openCard`. The overlay does not check that the list is still open |
 | `openCard`, once the overlay is folded | none |
 
-A key of the panel for the list can arrive after the list has closed too. It gives no command.
+`previousCopy`, `nextCopy` and `chooseCopy` of the panel can also arrive after the list has closed. They give no command.
 
 A frozen card receives neither the mouse nor the keyboard. The clicks on it go to the window under it. This window is the game. `freeze_card` of `OverlayWindows` makes two gestures:
 
@@ -2770,11 +2771,11 @@ window.overlayShell?.receive({"itemId":"unique:7?q=shako","type":"copiesClosed"}
   - the overlay folds;
   - the list cannot be shown, or cannot load its new address.
 - It also goes when the window takes another list. This list can be the one of the same row with another text. `itemId` is then the one that `openCopies` gave for the former list.
-- It also goes when `openCopies` arrives once the overlay is folded. No list opens then. The panel sent this message just before the fold, and already marked the list as open. Without this order, the panel would give its next arrows to a list that is not there.
+- It also goes when `openCopies` arrives once the overlay is folded. No list opens then. The panel sent this message just before the fold. It had already marked the list as open. Without this order, it would give its next arrows to a list that is not there.
 - At a fold, it goes before the panel is hidden.
 - It does not go when the overlay stops.
 
-<a id="order-of-a-key-for-the-list-of-the-copies"></a>**Order of a key for the list of the copies.** The window of the list never has the keyboard. The panel has it. So the panel sends the key, and the overlay gives it to the page of the list. The order has the text of the message.
+<a id="order-of-a-key-for-the-list-of-the-copies"></a>**Order of a key for the list of the copies.** The window of the list never has the keyboard. The panel has it. So the panel sends the key to the overlay. The overlay gives it to the page of the list. The order has the same text as the message.
 
 ```js
 window.overlayShell?.receive({"type":"nextCopy"})
@@ -2798,8 +2799,8 @@ sequenceDiagram
   List->>Overlay: openCard, with itemId and copy
 ```
 
-- The order has no other field than `type`.
-- It goes to the page of the list only, once per message.
+- `type` is the only field of the order.
+- The order goes to the page of the list only. It goes once per message.
 - It goes only while the list is open.
 - The overlay keeps nothing for it. The page of the list knows which copy is highlighted.
 - An order sent before the page of the list is loaded is lost. The key then does nothing.
@@ -2992,7 +2993,7 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Overlay | `OverlayResult` | row of a result of the overlay. When it is the only row of an entry of the catalogue, it also says "do I own it?" |
 | Overlay | `OverlayAnswer` | line "do I own it?" of an entry of the catalogue with no row in the results, or with several rows |
 | Overlay | `OverlayCopies` | the answer to "do I own it?": the number of copies of an entry, then "already found" or "never found" for the Collection. An entry without a state shows nothing about the Collection. OverlayAnswer and OverlayResult both use it |
-| Overlay | `OverlayCopyCount` | the number of copies at the end of a line. On a row with several copies, it is a button. Its click is the one of the row, which opens or closes the list of these copies |
+| Overlay | `OverlayCopyCount` | the number of copies at the end of a line. On a row with several copies, it is a button. A click on it does the same as a click on the row. It opens or closes the list of these copies |
 | Overlay | `OverlayCopiesList` | the list of the copies of a row, in its own window. A click on a copy opens its card. The arrows and Enter of the panel act on its highlighted copy |
 | Overlay | `OverlayEntry` | picture, name and base of an entry of the catalogue, in the line of OverlayAnswer |
 | Overlay | `OverlaySettings` | the settings of the overlay: its opacity, its place, its shortcut, its start with the game |
