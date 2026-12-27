@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-26T15:19:26Z'
-updated_date: '2026-12-27T22:32:36Z'
+updated_date: '2026-12-27T22:33:42Z'
 labels:
   - game-data
 milestone: m-12
@@ -113,4 +113,8 @@ Attack rating of the mercenary
 | 2026-12-27 | 21. Elemental rules, poison with two sources | Durga, mercenary of Urdyl, Trident with Tal and a Perfect Emerald | 391-430 | confirmed for a mercenary after TASK-223 (physical 215-254, poison 176); not seen on a character |
 
 Left to check: 1, 2, 3, 6, 7, 10, 11, 12, 14, 15, 16, 18, 26, 27, 29, 30, 32, and 24 / 28 for the other classes. 34, 35 and 36 cannot be checked.
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-27 | The lines of the auras and of the chances to cast stay in the advanced statistics of the application, although the game does not list them. The documents say that they are an addition of the application. No bug task for rules 4 and 5 | user |
 <!-- SECTION:NOTES:END -->
