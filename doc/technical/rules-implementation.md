@@ -716,6 +716,8 @@ The lines logged, category `data`:
 |---|---|---|---|
 | Monster names | `d2r-core` | `describe::stat` | describes a statistic. It knows the monster names |
 | Properties with the socketed items | `d2r-core` | `describe::described_item` | builds the description of an item, its merged properties included |
+| Properties of an item read from its row alone | `d2r-core` | `properties::effects` | gives what a saved item would hold for a property of a row. See [Properties of an item read from its row alone](#properties-of-an-item-read-from-its-row-alone) |
+| Lines of an item described from its row | `d2r-core` | `describe::table_rows` | gives the lines of a unique item or of a set item from its row, with the ranges. See [Lines of an item described from its row](#lines-of-an-item-described-from-its-row) |
 | Ranges of the variable values | `d2r-core` | `describe::rolls` | gives the value and the range of each roll. Served in the field `DescribedItem.rolls`. See [Ranges of the variable values of an item](#ranges-of-the-variable-values-of-an-item) |
 | Sockets in the searched text | `d2r-core` | `search::socket_text` | writes the text of the sockets, from the words of `SOCKET_WORDS` (below) |
 | Sockets in the searched text | `d2r-app` | `append_item` of `scan::search_index` | writes the searched text of an item. It adds the text of the sockets when `DescribedItem.sockets` is above 0 |
@@ -763,9 +765,16 @@ A game text holds conversions, such as `%+d` in `%+d to Life`. The function `for
 - `format` never rounds a fraction. It writes no useless zero at the end. `16 / 2^3` gives `2`, and `1 / 2^3` gives `0.125`.
 - `Arg::Fraction` carries the language of the text. The function `decimal_separator` gives the decimal separator of a language. It is a point in English and a comma in French.
 
-### Properties of an item from the tables
+### Lines of an item described from its row
 
 `d2r-core` `describe/table_rows.rs` describes the properties of a row of `uniqueitems.txt` or `setitems.txt`. No route serves this description yet.
+
+Two functions read a row. Neither one calls the other:
+
+| Function | What it reads | What it gives |
+|---|---|---|
+| `ItemDescriber::describe_rows` | all the properties of an item together | the lines, with the ranges |
+| `Properties::effect`, see [Properties of an item read from its row alone](#properties-of-an-item-read-from-its-row-alone) | one property alone | what a saved item would hold, with the minimum of a range |
 
 | Function or type | What it does |
 |---|---|
@@ -773,9 +782,19 @@ A game text holds conversions, such as `%+d` in `%+d to Life`. The function `for
 | `RowsDescription` | `lines`, in the order of the game. `without_line` gives the index of each property without line, with the reason |
 | `RowLine` | `text`, and `range` when the line has one range |
 | `WithoutLine::NoText` | the game has no text for the property |
-| `WithoutLine::OtherFunction` | a function of `OTHER_FUNCTIONS`: 12, 14, 19, 20, 23, 24 or 36 |
+| `WithoutLine::OtherFunction` | a function of `OTHER_FUNCTIONS`: 12, 14, 19, 20, 23, 24 or 36. `Properties::effect` handles it |
 | `WithoutLine::UnknownCode` | the code has no row in `properties.txt` |
 | `WithoutLine::UnknownValue` | the row does not tell the value that the card shows, or no list of the file holds the function |
+
+The two functions leave out the same properties of the tables, except one:
+
+| Property of a unique or set item | `describe_rows` | `Properties::effect` | Expansion | Reign of the Warlock |
+|---|---|---|---|---|
+| a code without row in `properties.txt` | `UnknownCode` | `None` | 4 | 44 |
+| a skill cast at the level 0 | `UnknownValue` | `None` | 7 | 7 |
+| a monster without name (function 24) | `OtherFunction` | `None` | 0 | 1 |
+
+So `Properties::effect` gives 11 `None` in the Expansion and 52 in Reign of the Warlock.
 
 The description of a saved item and the one of a row share the same code. A line is built once, from the values that each statistic can take. Nothing describes a row at its minimum, then at its maximum: the two results could have different lines.
 
@@ -818,7 +837,7 @@ flowchart LR
 | `every_own_bonus_of_a_set_item_is_described` | the same file | each own set bonus gives one line |
 | `the_items_of_the_reference_saves_have_the_lines_of_their_rows` | `tests/table_rows_reference_saves.rs` | the row of each unique and set item of the reference saves, with the values of the item in place of the ranges, gives the lines of the item |
 
-The second test leaves some items out:
+The last test has limits:
 
 - It reads the statistics of the item alone, without its set bonuses and its sockets.
 - It compares a value per level by its place only.
@@ -918,6 +937,7 @@ Where the rules come from, in the repository:
 | Rule | Crate | Module, function or field | What it does |
 |---|---|---|---|
 | Item bases | `d2r-core`, `d2r-save` | `codec_tables` (one in each crate) | read the tables of the bases and of the types |
+| Item bases | `d2r-core` | `codec_tables` `ItemBase.defense`, `durability`, `no_durability`, `throw_damage` | the defense range, the durability and the throw damage of a base. `defense`, `durability` and `throw_damage` are `None` when their columns are empty, or missing from the table of the base |
 | Item bases | `d2r-core` | `DescribedItem.invWidth` / `invHeight` | the size of the item in a grid, served by the API |
 | Item types | `d2r-core` | `CLASS_CODES` | the list of the class codes, in the order of the class identifiers of the saves |
 | Grids | `d2r-core` | `placement::Grid` | the grids and their sizes |
@@ -1174,6 +1194,47 @@ This key changes with the item language. `ItemGroup.catalogue_key` does not chan
 It sorts them by `(archived, search::sort_text(owner_name))`, as `unique_info` does.
 
 The name asked is in the item language, as `DescribedItem.name` is. The same runeword has another name in another item language.
+
+### Properties of an item read from its row alone
+
+`d2r-core` `properties/effects.rs` gives what a property of a row would put on a saved item. It needs no item. It reads one property at a time. The lines of a whole item, with their ranges, come from `describe_rows`: see [Lines of an item described from its row](#lines-of-an-item-described-from-its-row).
+
+| Function or type | What it does |
+|---|---|
+| `Properties::effect(tables, skills, base, property)` | the `Effect` of a `Property` on an item of the base `base`. `None` means that the tables cannot describe it |
+| `Effect::Stats` | the statistics, as an item saves them. The describer writes their lines (`ItemDescriber::describe_stats`) |
+| `Effect::Sockets` | the lowest and the highest number of sockets. Both stop at `ItemBase.max_sockets` |
+| `Effect::Ethereal` | the ethereal flag of the item |
+| `Effect::RandomSkill` | the number of levels, and the class of the skills the game can pick |
+| `Effect::RandomClassSkills` | the number of levels |
+| `ItemDescriber::random_skill_text`, `ItemDescriber::random_class_skills_text` (`describe/random_skills.rs`) | the texts of the last two effects |
+
+Each function of `properties.txt` has one treatment:
+
+| Function | Effect | Constant |
+|---|---|---|
+| 12 | `RandomSkill` | `RANDOM_SKILL` |
+| 14 | `Sockets` | `SOCKETS`, of `properties/ranges.rs` |
+| 19 | `Stats`. The layer is skill × 64 + level. The value is charges × 256 + charges | `CHARGES` |
+| 20 | `Stats`, with `item_indesctructible` | `INDESTRUCTIBLE` |
+| 23 | `Ethereal` | `ETHEREAL` |
+| 24 | `Stats`. The layer is the parameter | `MONSTER_OR_STATE` |
+| 36 | `RandomClassSkills` | `RANDOM_CLASS` |
+| the functions of the list `PLAIN` | `Stats`, given by `Properties::stats` | `PLAIN` |
+| any other | `None` | |
+
+- When the game picks a value, `Effect::Stats` holds its minimum. `Properties::roll` gives its range.
+- `PLAIN` holds the same functions as `DESCRIBED` of `describe/table_rows.rs`. The two lists change together.
+- `Properties::stats` gives 0 for an empty parameter of the function 17. `Properties::effect` takes the minimum instead, only when the function 17 is the first function of the code. `describe_rows` does the same, but only when the minimum equals the maximum. The function 17 of `dmg-cold` comes last: its value stays 0.
+- `NAMED_MONSTER` is the one monster that `describe/stat.rs` can name (`monster_name`). The two change together.
+- Each `None` of an item is a property that the tables cannot describe. The number of `None` is the number of these properties.
+
+Two tests check the number of properties of each effect, in both kinds of game:
+
+| Test | Table |
+|---|---|
+| `every_property_of_the_unique_items_is_described_or_counted` | `uniqueitems.txt` |
+| `every_property_of_the_set_items_is_described_or_counted` | `setitems.txt` |
 
 ### Ranges of the variable values of an item
 

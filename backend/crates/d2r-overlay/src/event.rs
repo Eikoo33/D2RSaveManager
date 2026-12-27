@@ -24,6 +24,7 @@ pub(crate) fn of_page(window: Window, message: &str) -> Option<Event> {
             let page = match window {
                 Window::Band => "band",
                 Window::Panel => "panel",
+                Window::Copies => "copies",
                 Window::Card(_) => "card",
             };
             tracing::warn!("Message of the {page} page refused: {refusal}");
@@ -39,7 +40,7 @@ pub(crate) enum About {
     Button,
     /// The panel.
     Panel,
-    /// The band or a card.
+    /// The band, the list of the copies or a card.
     Other,
 }
 
@@ -86,7 +87,12 @@ mod tests {
 
     #[test]
     fn a_message_of_a_page_keeps_the_window_that_sent_it() {
-        for window in [Window::Band, Window::Panel, Window::Card(CardId(7))] {
+        for window in [
+            Window::Band,
+            Window::Panel,
+            Window::Copies,
+            Window::Card(CardId(7)),
+        ] {
             let (event, logs) = captured(|| of_page(window, r#"{"type":"fold"}"#));
             assert_eq!(event, Some(Event::Page(window, PageMessage::Fold)));
             assert_eq!(logs, []);
@@ -98,6 +104,7 @@ mod tests {
         for (window, name) in [
             (Window::Band, "band"),
             (Window::Panel, "panel"),
+            (Window::Copies, "copies"),
             (Window::Card(CardId(7)), "card"),
         ] {
             let (event, logs) = captured(|| of_page(window, r#"{"type":"openCard"}"#));

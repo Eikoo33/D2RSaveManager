@@ -2,6 +2,7 @@
 //! (`gems.txt`, `sets.txt`…) gives to an item.
 
 pub(crate) mod columns;
+pub mod effects;
 pub mod ranges;
 
 use std::collections::HashMap;

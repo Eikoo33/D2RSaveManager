@@ -1214,7 +1214,9 @@ Where the code is: [Implementation of the business rules](../technical/rules-imp
 Some properties name a monster. They are the statistics whose description function is 22 or 23. The description function is the column `descfunc` of `itemstatcost.txt`. Among these statistics is the statistic 155 "Reanimate as".
 
 - The table of the monsters, `monstats.txt`, is not bundled with the application.
-- The description only knows the monsters that game items carry: index 1, "Returned" ("Ranimé" in French), read from the game on 2026-12-08.
+- The description only knows the name of the index 1: "Returned" ("Ranimé" in French). This name was read from the game on 2026-12-08.
+- Tomb Reaver and the runeword Faith carry the index 1.
+- Grim's Burning Dead carries the index 575, in Reign of the Warlock only. The application does not know its name.
 - An unknown index is displayed as `#<index>`.
 - The texts stay those of the game's language files ("Reanimate as", lower case), even if a website displays something else.
 
@@ -1236,13 +1238,22 @@ The properties of an item are merged into one list, from four origins:
 - Each socketed item is still described on its own: a jewel keeps its own properties.
 - The search and the export use these merged properties.
 
-### Properties of an item from the tables
+### Lines of an item described from its row
 
 ([`EF-OBJ-01`](functional-specification.md#ef-obj-01))
 
 Sources: `uniqueitems.txt` and `setitems.txt` (the columns of each property), `properties.txt` (`func1` to `func7`), `itemstatcost.txt` (`descpriority`, `descfunc`, `dgrp`, `op param`), the texts of the game.
 
 A unique item or a set item can be described without a copy of it. Its row in the tables gives its properties. The card of a copy shows one value. The description from the tables shows every value that the game can pick, its [range](#ranges-of-the-variable-values-of-an-item).
+
+The row of an item has two readings:
+
+| Reading | What it takes | What it gives | Where |
+|---|---|---|---|
+| the lines of the whole item | all the properties of the row together | the lines, in their order, with the ranges and the rules per level | this section |
+| the effect of one property | one property alone | what a saved item would hold for it, at its minimum when the game picks the value | [Properties of an item read from its row alone](#properties-of-an-item-read-from-its-row-alone) |
+
+The two readings agree on the statistics of a fixed value.
 
 **How a value is written.**
 
@@ -1276,7 +1287,7 @@ A unique item or a set item can be described without a copy of it. Its row in th
 
 - The game rounds the total down, not the rule. Example: 1.25 per level gives 2 at level 2.
 - The rule ends with "Per Level", a text of the game. The card says "(Based on Character Level)" instead.
-- When the parameter is empty, the value is in the minimum and the maximum. They must be equal. Example: `+0.25 Absorbs Cold Damage Per Level` on Griswold's Valor. See [Values per level](#values-per-level).
+- When the parameter is empty, the value is in the minimum and the maximum. They must be equal. Otherwise the rule is not known, and the property has no line. No unique nor set item is in this case. Example: `+0.25 Absorbs Cold Damage Per Level` on Griswold's Valor. See [Values per level](#values-per-level).
 
 **Order of the lines.** The lines follow `descpriority`, from the highest. The range does not count. Two equal priorities follow the identifier of the statistic. An item saves its statistics in this order, as the reference saves show.
 
@@ -1285,9 +1296,12 @@ A unique item or a set item can be described without a copy of it. Its row in th
 | Case | Examples | What it means |
 |---|---|---|
 | the game has no text for the statistic | `dur` (durability), `cold-len` (length of the cold damage), `bloody` | a card shows nothing either |
-| the property gives no value and no range | the functions 12, 14, 19, 20, 23, 24 and 36: a random skill or class, sockets, charges, indestructible, ethereal, reanimation | the description of the values does not cover it |
+| the function is 12, 14, 19, 20, 23, 24 or 36 | sockets, charges, indestructible | these lines do not cover it. The other reading does: see [Properties of an item read from its row alone](#properties-of-an-item-read-from-its-row-alone) |
 | the code has no row in `properties.txt` | `*hp`, `Gelid-Affix1` | the tables do not say what it does |
-| a chance to cast a skill has the level 0 | `hit-skill` of Stormrider | the game sets the level on each copy. The Stormrider of a reference save holds the level 20. How the game picks it is to check |
+| a chance to cast a skill has the level 0 | `hit-skill` of Stormrider | the row does not give the level |
+
+- The length of the poison (`pois-len`) has no line of its own. The line of the poison damage shows it, in seconds.
+- The last two cases have no description in the other reading either. Their numbers and their items are in [Properties that cannot be described](#properties-that-cannot-be-described).
 
 ### Ligatures in the searched text
 
@@ -1677,11 +1691,17 @@ A base is one kind of item of the game: a Short Sword, a Ring, a Minor Healing P
 | its tier: normal, exceptional, elite | `normcode` / `ubercode` / `ultracode` |
 | its required level | `levelreq` |
 | its required strength and dexterity (empty, negative or invalid = 0) | `reqstr`, `reqdex` |
+| its defense, from the lowest to the highest (armours only) | `minac`, `maxac` |
+| its maximum durability (weapons and armours only) | `durability` |
+| whether it has no durability: bows, crossbows, throwing potions, Phase Blade | `nodurability` |
+| its damage when thrown (javelins, throwing knives, throwing axes) | `minmisdam`, `maxmisdam` |
 | two-handed | `2handed` |
 | held in one hand by a barbarian | `1or2handed` |
 | its size in a grid, width × height | `invwidth` × `invheight` |
 | whether a quantity is saved | `stackable` |
 | quest item | `quest`, `questdiffcheck` |
+
+A bow or a crossbow has no durability. Its column `durability` is filled all the same. The reference saves hold this number too, as the maximum durability of the item.
 
 ### Item types
 
@@ -2103,7 +2123,7 @@ The uniques, the sets, the runes and the gems name properties, not statistics. A
 | 16 | its maximum (a maximum damage) | the property `dmg-fire` (fire damage) of the rune Ral, 5 to 30, gives the statistics `firemindam` 5 and `firemaxdam` 30 |
 | 17 | its parameter | the properties `str/lvl` and `dex/lvl` (strength, dexterity per level); the length of `dmg-pois` and `dmg-cold` (poison, cold damage) |
 
-The application reads an empty parameter of the function 17 as 0. The meaning of the empty parameter depends on the place of the function 17 in the row of `properties.txt`:
+The statistics of a wearer read an empty parameter of the function 17 as 0. The [reading of a row alone](#value-per-level-without-parameter) does not always do so. The meaning of the empty parameter depends on the place of the function 17 in the row of `properties.txt`:
 
 | Place of the function 17 | Properties | Where the value is |
 |---|---|---|
@@ -2114,7 +2134,7 @@ The application reads an empty parameter of the function 17 as 0. The meaning of
 - For these uniques and runewords, the minimum and the maximum are the damage, not the length of the cold.
 - For a unique or a runeword, the application takes the length of the cold (`coldlength`) from the save, not from the tables. It never shows this length.
 
-The full set bonus `fade` of Natalya's Odium has the function 17. Its parameter is empty, so the application gives it the value 0. Its minimum and its maximum are 1. The application does not read them here. This property is only a visual effect. The column `*Notes` of `properties.txt` says so ("Visuals Only"). Only the table of the Expansion has this column. The statistics that the application shows do not use `fade`.
+The full set bonus `fade` of Natalya's Odium has the function 17. Its parameter is empty, so the statistics of a wearer give it the value 0. Its minimum and its maximum are 1. The statistics of a wearer do not read them. This property is only a visual effect. The column `*Notes` of `properties.txt` says so ("Visuals Only"). Only the table of the Expansion has this column. The statistics that the application shows do not use `fade`.
 
 **Parameter of each stat** (called the layer of the stat in the save).
 
@@ -2148,6 +2168,144 @@ The full set bonus `fade` of Natalya's Odium has the function 17. Its parameter 
 | `str` | strength |
 | `dex` | dexterity |
 | `all-stats` | strength, energy, dexterity and vitality |
+
+#### Properties of an item read from its row alone
+
+An item that nobody saved has only its row in `uniqueitems.txt` or `setitems.txt`. The reading of the row alone gives, for each property, what a saved item would hold. The describer can then write the same text as for a saved item.
+
+This section reads each property alone. It gives the minimum of a value that the game picks. The lines of the whole item, with the ranges, are another reading: see [Lines of an item described from its row](#lines-of-an-item-described-from-its-row).
+
+The section above covers the functions 1, 2, 3, 5, 6, 7, 8, 10, 11, 15, 16, 17, 21 and 22. Seven other functions need a rule of their own:
+
+| Function | Property | What a saved item holds | What the row gives |
+|---|---|---|---|
+| 12 | `skill-rand` | the statistic `item_singleskill`, with the skill as parameter | a [skill picked at random](#skill-or-class-picked-at-random) |
+| 14 | `sock` | a number of sockets, apart from the statistics | a [number of sockets](#sockets-read-from-the-row) |
+| 19 | `charged` | the statistic `item_charged_skill` | the [charges of a skill](#charges-read-from-the-row) |
+| 20 | `indestruct` | the statistic `item_indesctructible`, with the value 1 | the same statistic |
+| 23 | `ethereal` | the ethereal flag of the item, not a statistic | the same flag |
+| 24 | `reanimate`, `state` | a statistic with a monster or a state as parameter | the [same statistic](#monster-or-state-read-from-the-row) |
+| 36 | `randclassskill` | the statistic `item_addclassskills`, with the class as parameter | a [class picked at random](#skill-or-class-picked-at-random) |
+
+- The column `stat1` of `indestruct` is empty.
+- A saved Ethereal Edge confirms the statistic of `indestruct` and the flag of `ethereal`.
+
+##### Charges read from the row
+
+Source: `par1` …, `min1` … and `max1` … of `uniqueitems.txt` and `setitems.txt`. The columns `*Parameter`, `*Min` and `*Max` of `properties.txt` explain them, in the table of the Expansion.
+
+| Column of the row | What it gives |
+|---|---|
+| parameter | the skill: its number or its name |
+| minimum | the number of charges |
+| maximum | the level of the skill |
+
+- Example: Spellsteel has `charged` with 54, 20 and 1. It gives "Level 1 Teleport (20/20 Charges)".
+- The reading gives a new item: all its charges are left. This is a choice of the application.
+- The save keeps the level on 6 bits. So the level goes from 1 to 63.
+- The save keeps the charges on 8 bits. So the charges go from 1 to 255.
+- A level or a number of charges that is zero or negative is not described. No row of a unique or set item has one. The tables do not say what it means. To check in the game.
+
+##### Sockets read from the row
+
+Source: `par1` …, `min1` … and `max1` … of `uniqueitems.txt` and `setitems.txt`; `gemsockets` of `weapons.txt` and `armor.txt`.
+
+| Minimum and maximum | Number of sockets | Example |
+|---|---|---|
+| different | from the minimum to the maximum | Crown of Ages: 1 to 2 |
+| equal | this number | Hellrack: 2 |
+| empty | the parameter | Black Hades: 3 |
+
+- The number never goes above what the base takes. Example: Blade of Ali Baba has the parameter 3. Its base, the Tulwar, takes 2. It gives 2 sockets.
+- The use of the parameter is deduced. To check in the game.
+- A saved copy of The Ward agrees with it. In Reign of the Warlock, its row has `sock` with the parameter 1. The saved copy has 1 socket. The row of the Expansion has no `sock`.
+- A row without any number is not described. No unique nor set item has one.
+
+##### Monster or state read from the row
+
+Source: `par1` … and `min1` … of `uniqueitems.txt`, `setitems.txt` and `sets.txt`; `stat1` of `properties.txt`; `descfunc` of `itemstatcost.txt`.
+
+| Property | Parameter | Value | Text |
+|---|---|---|---|
+| `reanimate` | the number of the monster in `monstats.txt` | the minimum, which is the chance | "10% Reanimate as: Returned" for Tomb Reaver |
+| `state` | the state of the wearer | 1 | none |
+
+- The statistic `state` has no description function. So it has no text.
+- The application knows the name of one monster, the number 1. See [Monster names](#monster-names).
+- Grim's Burning Dead names the monster 575, in Reign of the Warlock only. The application does not know its name. So this property is not described.
+- Only the full bonuses of some sets have the property `state`. No unique nor set item has it.
+
+##### Skill or class picked at random
+
+Source: `par1` …, `min1` … and `max1` … of `uniqueitems.txt`; `val1` of `properties.txt`; `charclass` of `skills.txt`.
+
+| Property | Number of levels | What the game picks |
+|---|---|---|
+| `skill-rand` | the parameter | one skill, from the minimum to the maximum |
+| `randclassskill` | `val1` of `properties.txt`: 3 | one class, from the minimum to the maximum |
+
+Example: Ormus' Robes has `skill-rand` with 3, 36 and 60. It gives 3 levels of one of the skills 36 to 60. All these skills are of the Sorceress.
+
+The row names neither the skill nor the class. The text written for it says so:
+
+| Property | English | French | Where the text comes from |
+|---|---|---|---|
+| `randclassskill` | +3 to a Random Class' Skill Levels | +3 au niv. de compétence d’une classe aléatoire | the game (`ChronicleRandomClassSkillLevel`) |
+| `skill-rand` | +3 to a random skill (Sorceress Only) | +3 à une compétence aléatoire (Sorcière uniquement) | wording of the application. Only the part in brackets comes from the game |
+
+- The game has a text for a random skill too. Its key is `ChronicleItemModifierClassSkillRandom`. Its English text is "%+d to a random %s Skill %s". The files do not say what fills its two `%s`. To check in the game.
+- The skills 61 to 65 of the Sorceress are outside the range of Ormus' Robes. The text does not say it.
+- Skills of two classes, or of no class, are not described. No row has them.
+
+##### Value per level without parameter
+
+A property can have the function 17 and an empty parameter. The reading of a row alone then depends on the place of the function 17:
+
+| Place of the function 17 | Value given | Example |
+|---|---|---|
+| `func1` | the minimum | `abs-cold/lvl` of Griswold's Valor: 2, which is 0.25 per level |
+| a later function | 0 | `dmg-cold`: the length of the cold |
+
+The statistics of a wearer give 0 in both cases. See [From a property code to stats](#from-a-property-code-to-stats) and [Values per level](#values-per-level).
+
+##### Properties that cannot be described
+
+The meaning of a property is never guessed. When the tables do not give it, the reading of the row returns no effect: the property is not described.
+
+These cases exist in the tables:
+
+| Case | Properties of unique items | Example |
+|---|---|---|
+| the code has no row in `properties.txt` | 4 in the Expansion, on 4 items. 44 in Reign of the Warlock, on 19 items | `*hp`, `Gethit-skill`, `skilltab-war` |
+| the monster has no name in the application | 1, in Reign of the Warlock | Grim's Burning Dead |
+| a chance to cast a skill (function 11) has the level 0 | 7 in each kind of game | see below |
+
+- That makes 11 properties in the Expansion and 52 in Reign of the Warlock.
+- Every property of the set items is described, their own set bonuses included.
+- The seven unique items whose level is 0 are Stormrider, Boneslayer Blade, Snowclash, Hellslayer, Lightsabre, Stormspire and The Rising Sun.
+- The game does not cast these skills at level 0. The saved Stormrider and the saved Boneslayer Blade have the level 20. The tables do not say how the game finds this level. To check in the game.
+
+No unique nor set item has these other cases. They are not described either:
+
+| Function | Case |
+|---|---|
+| any | the function is not in the lists above, as for `dur%`, or the code has no function, as for `gems%/lvl` |
+| 11, 19, 22 | the skill is not in `skills.txt` |
+| 11 | the level is negative, or above 63 |
+| 12 | the skills are of two classes, or of no class, or one is not in `skills.txt` |
+| 14 | the row gives no number of sockets |
+| 19 | the level is not from 1 to 63, or the charges are not from 1 to 255 |
+
+Some properties are described but have no line when they are read alone. Their statistic has no text of its own. They are not in the count of the properties not described.
+
+| Property | What it gives | Unique items | Set items |
+|---|---|---|---|
+| `dur` | durability | 37 | 1 |
+| `cold-len` | length of a cold damage | 2 | 0 |
+| `pois-len` | length of a poison damage | 2 | 0 |
+| `bloody` | more blood | 2 | 0 |
+
+The line of a poison damage shows the length of `pois-len`, when the item is described as a whole.
 
 #### Source of `gems.txt` and `properties.txt`
 

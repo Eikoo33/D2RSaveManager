@@ -34,4 +34,4 @@ pub use overlay::{CardId, Command, Event, Foreground, Overlay, StopCause, TrayOr
 pub use page_message::{PageMessage, RefusedMessage};
 pub use placement::{Place, Places, Screen};
 pub use shell::Failure;
-pub use view::View;
+pub use view::{CardItem, View};
