@@ -1309,6 +1309,114 @@ The two readings agree on the statistics of a fixed value.
 - The length of the poison (`pois-len`) has no line of its own. The line of the poison damage shows it, in seconds.
 - The other reading does not describe three cases either: a code without row, a skill cast at the level 0, and a monster without a name. Their numbers and their items are in [Properties that cannot be described](#properties-that-cannot-be-described).
 
+### Whole description of an item from the tables
+
+A unique item or a set item can be described whole without any copy of it. This section gives the rules of this description.
+
+The description joins three readings of the tables:
+
+| Part of the description | Rules |
+|---|---|
+| names, size, requirements, defense, damage, durability | [Base of an item described from the tables](#base-of-an-item-described-from-the-tables) |
+| most property lines, with their ranges | [Lines of an item described from its row](#lines-of-an-item-described-from-its-row) |
+| the other properties: charges, sockets, indestructible… | [Properties of an item read from its row alone](#properties-of-an-item-read-from-its-row-alone) |
+
+This section says how the three readings join. It also gives the bonuses of the set.
+
+A rune and a runeword have no such description.
+
+**Where each property goes.**
+
+| Property | What the description holds |
+|---|---|
+| a statistic with a text | a line, with its range |
+| the charges of a skill, `indestruct`, `reanimate` with a known monster | a line, at the place that a copy gives it |
+| a skill picked at random | a line, at the place of the statistic `item_singleskill` |
+| a class picked at random | a line, at the place of the statistic `item_addclassskills` |
+| `sock` | the lowest and the highest number of sockets |
+| `ethereal` | the ethereal state |
+| a property without a text in the game, such as `dur` | nothing, as the card of a copy shows nothing |
+| a property that cannot be described | nothing, but the description counts it |
+
+- A copy holds the statistic `item_singleskill` or `item_addclassskills` for what the game picked. The line of a random skill or class comes after the lines of the same `descpriority`.
+- A fixed number of sockets gives the same number twice.
+
+**Properties not described.** The description gives the number of properties that cannot be described. The three cases are in [Properties that cannot be described](#properties-that-cannot-be-described). A property without a text in the game does not count.
+
+| Kind of game | Properties not described | Items that have some |
+|---|---|---|
+| Expansion | 11 | 11 uniques |
+| Reign of the Warlock | 52 | 27 uniques |
+
+Every bonus of a set is described.
+
+**Item that is always ethereal.** Its row has the property `ethereal`.
+
+| Value | Rule | Source |
+|---|---|---|
+| required strength and dexterity | 10 less, as in [Required strength and dexterity](#required-strength-and-dexterity) | an owned Ethereal Edge |
+| maximum durability | half that of the base, rounded down, plus 1 | the ethereal items of the reference saves |
+| maximum durability of an indestructible item | none, as for every indestructible item (below) | choice of the application |
+| damage | that of the base, not raised | choice of the application |
+
+- Wraithflight then has a durability of 9, a required strength of 79 and a required dexterity of 127. To check in the game.
+- The damage of the wearer counts half more base damage for an ethereal weapon, rounded down. This is deduced from the game, to check. See [Damage of the character](#damage-of-the-character). The description does not add this half.
+
+**Indestructible item.** Its row has the property `indestruct`. The description gives it no maximum durability. It keeps the line "Indestructible". This is a choice of the application. Examples: Crown of Ages, Immortal King's Stone Crusher, Ethereal Edge.
+
+**Set bonuses.** Each group holds the bonuses that come together. The groups are in this order:
+
+| Order | Group | Condition | Source |
+|---|---|---|---|
+| 1 | the own bonuses of the item | by number of pieces, from 2. Exception: Civerb's Ward, below | `aprop1a` to `aprop5b` and `add func` of `setitems.txt` |
+| 2 | the partial bonuses of the set | by number of pieces, from 2 to 5 | `PCode2a` to `PCode5b` of `sets.txt` |
+| 3 | the bonuses of the full set | every piece | `FCode1` to `FCode8` of `sets.txt` |
+
+- The conditions are those of the statistics of a wearer. See [Own set bonuses of a set item](#own-set-bonuses-of-a-set-item) and [Bonuses of the whole set](#bonuses-of-the-whole-set).
+- A group shows only what its number of pieces adds. The groups before it still count.
+- The lines follow the same rules as the property lines. The text of a line holds its range.
+- Only the own bonuses of Civerb's Ward have ranges.
+- A bonus without a text in the game has no line. An example is `state`, a visual effect.
+- A group without line is left out.
+
+The own bonuses of Civerb's Ward each need a given piece. They make one group, without a number of pieces. Each line names its piece:
+
+| Language | Line |
+|---|---|
+| English | `+(21-22) to Mana (with Civerb's Icon)` |
+| French | `+(21-22) au Mana (avec Icône de Civerb)` |
+
+The application writes the words around the name of the piece. They are not a text of the game.
+
+The order of the pieces is a hypothesis: the Icon for the first bonus, then the Cudgel for the second one. See [Own set bonuses of a set item](#own-set-bonuses-of-a-set-item).
+
+Two set items have own bonuses in the tables, but an empty `add func`. By the rule of the wearer, these bonuses never come. So the description leaves them out. It does not count them among the properties that cannot be described.
+
+| Item | Bonus left out |
+|---|---|
+| Civerb's Cudgel | maximum damage per level (`dmg/lvl`) |
+| Trang-Oul's Claws | +25 % to poison skill damage (`extra-pois`) |
+
+The game may give these bonuses at all times. To check in the game.
+
+**Agreement with the owned items.** The reference saves hold 39 unique and set items with a property outside the reading of the lines. The comparison puts the values of the copy in place of the ranges:
+
+| Items | Result |
+|---|---|
+| 34 | the same lines, in the same order |
+| Ethereal Edge | the lines of the row of the Expansion |
+| Boneslayer Blade, Stormrider, Crafted Bone Break, Crafted Flame Rift | other lines than the copy. At least one property of the row cannot be described |
+
+The comparison changes three things before it compares the lines:
+
+- the charges of a skill go back to their highest number, as on a new item;
+- a value per level is compared without its number. The copy gives the value at a level, the description gives the rule;
+- the class of a Hellfire Torch counts as "a random class".
+
+The copy of Ethereal Edge is older than the change of its row.
+
+The saved own bonuses agree too. Angelic Mantle and Isenhart's Parry have the bonuses of the Expansion. These two items are older than the change of their row.
+
 ### Ligatures in the searched text
 
 ([`EF-RECH-02`](functional-specification.md#ef-rech-02), [`EF-FAV-02`](functional-specification.md#ef-fav-02), [`EF-PERS-02`](functional-specification.md#ef-pers-02), [`EF-PERS-05`](functional-specification.md#ef-pers-05), [`EF-COF-02`](functional-specification.md#ef-cof-02), [`EF-COL-05`](functional-specification.md#ef-col-05), [`EF-OVL-03`](functional-specification.md#ef-ovl-03), [`EF-OVL-08`](functional-specification.md#ef-ovl-08))
@@ -1777,6 +1885,8 @@ A requirement of 0 is shown as no requirement.
 | the lower durability of an ethereal item | the durability is too high for an ethereal item that is not indestructible |
 | what lies in the sockets | none: an item never found has nothing in its sockets |
 
+The [whole description](#whole-description-of-an-item-from-the-tables) applies the two rules of the ethereal items. It gives no durability to an indestructible item.
+
 The skills raise the level of two uniques:
 
 | Unique | Level here | Level with its skills |
@@ -2190,7 +2300,7 @@ They count when the active pieces unlock them. The column `add func` of `setitem
 | --- | --- | --- |
 | 2 | with `n + 1` pieces of its set worn | 95 |
 | 1 | with the `n`-th other piece of its set worn, in the order of their `*ID` | Civerb's Ward only: the Icon, then the Cudgel |
-| 0 or empty | never | 45 |
+| 0 or empty | never | 44 |
 
 For `add func` 1, this mapping of a list to a piece is a **hypothesis**, consistent with the item's description in the game.
 

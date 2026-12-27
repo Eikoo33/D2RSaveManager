@@ -80,6 +80,15 @@ pub struct SetItemDef {
     pub own_bonuses: Vec<(u8, Property)>,
 }
 
+/// What an own set bonus of a set item needs to count.
+#[derive(Debug, PartialEq)]
+pub(crate) enum OwnBonusCondition<'a> {
+    /// This number of pieces of its set worn, itself included.
+    Pieces(u8),
+    /// This other piece of its set worn.
+    Piece(&'a SetItemDef),
+}
+
 /// The bonuses of a whole set (`sets.txt`), which come with the number of its items worn.
 #[derive(Debug, Default, PartialEq)]
 pub struct SetBonuses {
@@ -214,6 +223,26 @@ impl UniquesAndSets {
         )
     }
 
+    /// What the list `list` (1 to 5) of the own set bonuses of `item` needs: by `add func` 2,
+    /// `list + 1` pieces of its set; by `add func` 1, the `list`-th other piece of its set, in
+    /// the order of their identifiers. `None` for a list that never counts.
+    pub(crate) fn own_bonus_condition(
+        &self,
+        item: &SetItemDef,
+        list: u8,
+    ) -> Option<OwnBonusCondition<'_>> {
+        match item.add_func {
+            1 => self
+                .set_members(&item.set_key)
+                .into_iter()
+                .filter(|member| member.id != item.id)
+                .nth(usize::from(list) - 1)
+                .map(OwnBonusCondition::Piece),
+            2 => Some(OwnBonusCondition::Pieces(list + 1)),
+            _ => None,
+        }
+    }
+
     /// The bonuses of the whole set `set_key` (index in `sets.txt`); none for a set without
     /// bonus or unknown.
     pub fn set_bonuses(&self, set_key: &str) -> Option<&SetBonuses> {
@@ -257,7 +286,7 @@ mod tests {
 
     use d2r_save::txt_table::TxtTable;
 
-    use super::{SetBonuses, SetItemDef, UniqueDef, UniquesAndSets};
+    use super::{OwnBonusCondition, SetBonuses, SetItemDef, UniqueDef, UniquesAndSets};
     use crate::game_mode::GameKind;
     use crate::per_kind::excel;
     use crate::properties::Property;
@@ -408,6 +437,20 @@ mod tests {
             tables.set_item(7).expect("a set item").properties,
             [range("str", 0, 1, 2), range("oskill", 22, 3, 5)]
         );
+    }
+
+    #[test]
+    fn an_own_set_bonus_needs_a_number_of_pieces_or_a_given_piece() {
+        let tables = UniquesAndSets::game(GameKind::Warlock);
+        let [ward, icon, cudgel] = [0, 1, 2].map(|id| tables.set_item(id).expect("a set item"));
+        let condition = |item, list| tables.own_bonus_condition(item, list);
+        assert_eq!(condition(icon, 1), Some(OwnBonusCondition::Pieces(2)));
+        assert_eq!(condition(icon, 5), Some(OwnBonusCondition::Pieces(6)));
+        // Civerb's Vestments has three pieces
+        assert_eq!(condition(ward, 1), Some(OwnBonusCondition::Piece(icon)));
+        assert_eq!(condition(ward, 2), Some(OwnBonusCondition::Piece(cudgel)));
+        assert_eq!(condition(ward, 3), None);
+        assert_eq!(condition(cudgel, 1), None);
     }
 
     #[test]

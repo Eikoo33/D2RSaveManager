@@ -772,7 +772,7 @@ A game text holds conversions, such as `%+d` in `%+d to Life`. The function `for
 
 `d2r-core` `describe/table_rows.rs` describes the properties of a row of `uniqueitems.txt` or `setitems.txt`. No route serves this description yet.
 
-Two functions read a row. Neither one calls the other:
+[`describe_reference`](#whole-description-of-an-item-from-the-tables) joins two readings of a row. Two functions give these readings. Neither one calls the other:
 
 | Function | What it reads | What it gives |
 |---|---|---|
@@ -787,7 +787,7 @@ Two functions read a row. Neither one calls the other:
 | `WithoutLine::NoText` | the game has no text for the property |
 | `WithoutLine::OtherFunction` | a function of `OTHER_FUNCTIONS`: 12, 14, 19, 20, 23, 24 or 36. `Properties::effect` reads it |
 | `WithoutLine::UnknownCode` | the code has no row in `properties.txt` |
-| `WithoutLine::UnknownValue` | the row does not tell the value that the card shows, or no list of the file holds the function |
+| `WithoutLine::UnknownValue` | the row does not tell the value that the card shows, or neither `STAT_FUNCTIONS` (`properties.rs`) nor `OTHER_FUNCTIONS` holds the function |
 
 `describe_rows` leaves out more properties than `Properties::effect`. These are the properties of the unique and set items without line:
 
@@ -807,8 +807,11 @@ The description of a saved item and the one of a row share the same code. A line
 flowchart LR
   I[saved item] --> P[describe_properties]
   T[row of a table] --> R[describe_rows]
+  T --> W[describe_reference]
   P -->|"one value, PerLevel::At(level)"| L[described_lines]
-  R -->|"a range, PerLevel::Rule"| L
+  R --> S[lines_as_saved]
+  W --> S
+  S -->|"a range, PerLevel::Rule"| L
   L --> C[lines, with their range and their stats]
 ```
 
@@ -821,6 +824,8 @@ flowchart LR
 | `only_range` | `stats.rs` | the range of a line, when it writes exactly one |
 | `PerLevel` | `stats.rs` | how a value per level is written: at a level of character, or as its rule |
 | `ItemDescriber::per_level_rule` | `stat.rs` | the text of a rule, with an `Arg::Fraction`, followed by the string `ModStre10c` ("Per Level") |
+| `rows_stats` | `table_rows.rs` | the statistics of each property of a list (`RowStats`). For a property without statistics, the reason. `describe_rows` and `described_properties` call it |
+| `lines_as_saved` | `table_rows.rs` | the lines of these statistics, in the order of a save |
 | `row_stats` | `table_rows.rs` | the statistics of a property. It calls `Properties::stats` twice: for the lowest value, then for the highest. The highest value is the maximum when `Properties::roll` says that the property is a roll. Otherwise it is the minimum again |
 | `with_known_value` | `table_rows.rs` | refuses a property whose row does not give the value shown. See the cases below |
 
@@ -841,7 +846,7 @@ flowchart LR
 | a damage with both ends rolled, `Adds (5-10)-(20-30) damage` | `None`: one range cannot express both |
 | a text that shows another number than the saved one | the range after the conversion of `shown` (`stat.rs`): 10 to 20 for a reduction from -20 to -10 |
 
-Before it builds the lines, `describe_rows` sorts the statistics by identifier, then by layer. A save holds them in this order.
+Before it builds the lines, `lines_as_saved` sorts the statistics by identifier, then by layer. A save holds them in this order.
 
 | Test | File | What it checks |
 |---|---|---|
@@ -951,6 +956,7 @@ Where the rules come from, in the repository:
 |---|---|---|---|
 | Item bases | `d2r-core`, `d2r-save` | `codec_tables` (one in each crate) | read the tables of the bases and of the types |
 | Item bases | `d2r-core` | `codec_tables` `ItemBase.defense`, `durability`, `no_durability`, `throw_damage` | the defense range, the durability and the throw damage of a base (below) |
+| Whole description of an item from the tables | `d2r-core` | `describe::reference` `ItemDescriber::describe_reference` | builds the whole description of a unique or set item from its key. See [Whole description of an item from the tables](#whole-description-of-an-item-from-the-tables) |
 | Base of an item described from the tables | `d2r-core` | `describe::reference_base` `ItemDescriber::reference_base` | builds the base part of a unique or set item from its key (below) |
 | Item bases | `d2r-core` | `DescribedItem.invWidth` / `invHeight` | the size of the item in a grid, served by the API |
 | Item types | `d2r-core` | `CLASS_CODES` | the list of the class codes, in the order of the class identifiers of the saves |
@@ -1091,6 +1097,88 @@ Tests:
 | `every_unique_and_set_item_of_the_catalogue_has_a_base_part` | `d2r-core` `tests/reference_base.rs` | every unique and set item of the catalogue of each kind of game, with the numbers of items |
 | `the_base_part_of_an_owned_item_agrees_with_its_description` | same file | the owned items of the reference saves that are not ethereal |
 | the tests of the module | `describe/reference_base.rs` | named items: an armour, weapons, a bow, a thrown weapon, a shield, a class item, a set item |
+
+### Whole description of an item from the tables
+
+The rule: [Whole description of an item from the tables](../functional/business-rules.md#whole-description-of-an-item-from-the-tables).
+
+`ItemDescriber::describe_reference(key, language)` gives the whole description of a unique or set item. It is in `d2r-core` `describe/reference.rs`. It returns the same errors as `reference_base` (`ReferenceBaseError`). No route serves this description yet.
+
+```mermaid
+flowchart TD
+  K[key] --> R["row_and_base<br/>row and base"]
+  R --> D["described_properties<br/>properties of the row"]
+  R --> S["described_set_bonuses<br/>set items only"]
+  S -->|each group of bonuses| D
+  D --> P[lines, sockets, ethereal state, number not described]
+  P -->|ethereal state| B["base_part<br/>names, size, requirements, base values"]
+  P --> I[ReferenceItem]
+  B --> C["describe_reference<br/>durability: none if indestructible,<br/>else halved plus 1 if ethereal"]
+  P -->|indestructible, ethereal state| C
+  C --> I
+  S --> I
+```
+
+| Type of `describe::reference` | What it is |
+|---|---|
+| `ReferenceItem` | the description. Its field `base` is a `ReferenceBase` |
+| `ReferenceProperty` | a line: `text`, `min`, `max` |
+| `ReferenceSetBonus` | a group of bonuses: `pieces`, `full`, `own`, `lines` |
+
+- The JSON writes the fields of `base` at the same level as the other fields of the description.
+- A line has `min` and `max` when it has one range. Otherwise the JSON leaves them out.
+
+Three fields tell the kind of a group:
+
+| Group | `pieces` | `full` | `own` |
+|---|---|---|---|
+| own bonuses by number of pieces | the number | `false` | `true` |
+| own bonuses by given piece | left out of the JSON | `false` | `true` |
+| partial bonuses of the set | the number | `false` | `false` |
+| bonuses of the full set | left out of the JSON | `true` | `false` |
+
+`base_part` gives the durability of the base. `describe_reference` then changes it:
+
+| Item | `max_durability` |
+|---|---|
+| indestructible, ethereal or not | `None` |
+| always ethereal, not indestructible | half that of the base, rounded down, plus 1 |
+| other | that of the base |
+
+An item is indestructible when its statistics hold `item_indesctructible`.
+
+How `described_properties` reads a list of properties:
+
+1. `rows_stats` gives the statistics of the properties it can read.
+2. `Properties::effect` reads the others (`WithoutLine::OtherFunction`).
+3. The statistics of these effects join the first ones. So `lines_as_saved` puts the charges, the indestructible line and the monster at the place of a saved item.
+4. `insert_line` (`stats.rs`) adds the text of a random skill or class. The line takes the priority of the statistic that a save would hold.
+5. `undescribed` counts the properties that cannot be described.
+
+A property counts in `undescribed` in one of these cases:
+
+- its code is unknown;
+- its value is unknown;
+- `Properties::effect` gives `None`.
+
+| Function | File | What it does |
+|---|---|---|
+| `ItemDescriber::row_and_base` | `reference_base.rs` | the row of a key and its base. `reference_base` calls it too |
+| `ItemDescriber::base_part` | `reference_base.rs` | the `ReferenceBase` of a row, with or without the 10 points less of an ethereal item |
+| `UniquesAndSets::own_bonus_condition` | `uniques_and_sets.rs` | what an own bonus list needs: `OwnBonusCondition::Pieces` or `OwnBonusCondition::Piece`. `placement::attributes` calls it too, for the statistics of a wearer |
+| the text `setBonus.withPiece` | `translations/en.json`, `fr.json` | the line of a bonus followed by the piece it needs |
+
+Tests:
+
+| Test | File | What it checks |
+|---|---|---|
+| `every_unique_and_set_item_of_the_catalogue_is_described`, `every_unique_and_set_item_of_the_tables_is_described` | `tests/reference_items.rs` | every item of both kinds of game: the numbers of lines, of ranges, of groups of bonuses and of properties not described |
+| `two_set_items_have_bonuses_that_never_come` | same file | the exact list of the items whose own bonuses have an empty `add func` |
+| `the_items_left_out_by_the_rows_have_the_lines_of_their_reference_description` | `tests/table_rows_reference_saves.rs` | the items of the reference saves that `describe_rows` does not describe whole |
+| `an_item_always_ethereal_has_the_requirements_of_its_copy` | same file | the required strength and dexterity of the saved Ethereal Edge. Its description has no durability. The copy holds the durability that `reference_base` gives |
+| `an_indestructible_item_has_no_durability_and_keeps_its_line` | `describe/reference.rs` | Immortal King's Stone Crusher and Crown of Ages |
+| `the_own_bonuses_of_a_set_item_are_the_lists_its_copy_saves` | same file | the own bonuses of the saved set items |
+| `some_reference_items_match_their_golden_file_in_every_language` | `tests/golden_reference.rs` | the whole description of twelve items |
 
 ### Tables of each kind of game
 
@@ -1294,11 +1382,11 @@ Each function of `properties.txt` has one treatment:
 | 23 | `Ethereal` | `ETHEREAL` |
 | 24 | `Stats`. The layer is the parameter | `MONSTER_OR_STATE` |
 | 36 | `RandomClassSkills` | `RANDOM_CLASS` |
-| the functions of the list `PLAIN` | `Stats`, given by `Properties::stats` | `PLAIN` |
+| the functions of the list `STAT_FUNCTIONS` | `Stats`, given by `Properties::stats` | `STAT_FUNCTIONS`, of `properties.rs` |
 | any other | `None` | |
 
 - When the game picks a value, `Effect::Stats` holds its minimum. `Properties::roll` gives its range.
-- `PLAIN` holds the same functions as `DESCRIBED` of `describe/table_rows.rs`. The two lists change together.
+- `STAT_FUNCTIONS` (`properties.rs`) lists the functions whose statistics `Properties::stats` gives. `describe_rows` reads the same list.
 - `NAMED_MONSTER` is the one monster that `describe/stat.rs` can name (`monster_name`). The two change together.
 - Each `None` of an item is a property that the tables cannot describe. The number of `None` is the number of these properties.
 

@@ -1,0 +1,828 @@
+{
+  "expansion": [
+    {
+      "baseName": "War Hammer",
+      "category": "weap",
+      "categoryLabel": "Weapons",
+      "code": "whm",
+      "defense": null,
+      "dexterityReq": null,
+      "ethereal": false,
+      "invHeight": 3,
+      "invWidth": 2,
+      "key": "unique:22",
+      "levelReq": 27,
+      "maxDurability": 55,
+      "name": "Ironstone",
+      "oneHandDamage": {
+        "max": 29,
+        "min": 19
+      },
+      "properties": [
+        {
+          "max": 150,
+          "min": 100,
+          "text": "+(100-150)% Enhanced Damage"
+        },
+        {
+          "max": 150,
+          "min": 100,
+          "text": "+(100-150) to Attack Rating"
+        },
+        {
+          "text": "Adds 1-10 lightning damage"
+        },
+        {
+          "text": "+10 to Strength"
+        }
+      ],
+      "quality": "unique",
+      "qualityLabel": "Unique",
+      "requiredClass": null,
+      "setBonuses": [],
+      "setItemId": null,
+      "setKey": null,
+      "sockets": null,
+      "strengthReq": 53,
+      "throwDamage": null,
+      "tier": "normal",
+      "twoHandDamage": null,
+      "undescribed": 1,
+      "uniqueId": 22
+    }
+  ],
+  "warlock": [
+    {
+      "baseName": "Balrog Skin",
+      "category": "tors",
+      "categoryLabel": "Body armor",
+      "code": "upl",
+      "defense": {
+        "max": 517,
+        "min": 410
+      },
+      "dexterityReq": null,
+      "ethereal": false,
+      "invHeight": 3,
+      "invWidth": 2,
+      "key": "unique:251",
+      "levelReq": 85,
+      "maxDurability": 30,
+      "name": "Arkaine's Valor",
+      "oneHandDamage": null,
+      "properties": [
+        {
+          "max": 2,
+          "min": 1,
+          "text": "+(1-2) to All Skills"
+        },
+        {
+          "text": "+30% Faster Hit Recovery"
+        },
+        {
+          "max": 180,
+          "min": 150,
+          "text": "+(150-180)% Enhanced Defense"
+        },
+        {
+          "text": "+0.5 to Vitality Per Level"
+        },
+        {
+          "max": 15,
+          "min": 10,
+          "text": "Damage Reduced by (10-15)"
+        }
+      ],
+      "quality": "unique",
+      "qualityLabel": "Unique",
+      "requiredClass": null,
+      "setBonuses": [],
+      "setItemId": null,
+      "setKey": null,
+      "sockets": null,
+      "strengthReq": 165,
+      "throwDamage": null,
+      "tier": "elite",
+      "twoHandDamage": null,
+      "undescribed": 0,
+      "uniqueId": 251
+    },
+    {
+      "baseName": "Corona",
+      "category": "helm",
+      "categoryLabel": "Helms",
+      "code": "urn",
+      "defense": {
+        "max": 165,
+        "min": 111
+      },
+      "dexterityReq": null,
+      "ethereal": false,
+      "invHeight": 2,
+      "invWidth": 2,
+      "key": "unique:344",
+      "levelReq": 82,
+      "maxDurability": null,
+      "name": "Crown of Ages",
+      "oneHandDamage": null,
+      "properties": [
+        {
+          "text": "Indestructible"
+        },
+        {
+          "text": "+1 to All Skills"
+        },
+        {
+          "text": "+30% Faster Hit Recovery"
+        },
+        {
+          "text": "+50% Enhanced Defense"
+        },
+        {
+          "max": 150,
+          "min": 100,
+          "text": "+(100-150) Defense"
+        },
+        {
+          "max": 30,
+          "min": 20,
+          "text": "All Resistances +(20-30)"
+        },
+        {
+          "max": 15,
+          "min": 10,
+          "text": "Physical Damage Received Reduced by (10-15)%"
+        }
+      ],
+      "quality": "unique",
+      "qualityLabel": "Unique",
+      "requiredClass": null,
+      "setBonuses": [],
+      "setItemId": null,
+      "setKey": null,
+      "sockets": {
+        "max": 2,
+        "min": 1
+      },
+      "strengthReq": 174,
+      "throwDamage": null,
+      "tier": "elite",
+      "twoHandDamage": null,
+      "undescribed": 0,
+      "uniqueId": 344
+    },
+    {
+      "baseName": "Silver-edged Axe",
+      "category": "weap",
+      "categoryLabel": "Weapons",
+      "code": "7ba",
+      "defense": null,
+      "dexterityReq": 55,
+      "ethereal": true,
+      "invHeight": 3,
+      "invWidth": 2,
+      "key": "unique:324",
+      "levelReq": 74,
+      "maxDurability": null,
+      "name": "Ethereal Edge",
+      "oneHandDamage": null,
+      "properties": [
+        {
+          "text": "Indestructible"
+        },
+        {
+          "text": "+40% Increased Attack Speed"
+        },
+        {
+          "max": 260,
+          "min": 220,
+          "text": "+(220-260)% Enhanced Damage"
+        },
+        {
+          "text": "+2 to Maximum Damage Per Level"
+        },
+        {
+          "max": 350,
+          "min": 270,
+          "text": "+(270-350) to Attack Rating"
+        },
+        {
+          "max": 200,
+          "min": 150,
+          "text": "+(150-200)% Damage to Demons"
+        },
+        {
+          "max": 12,
+          "min": 10,
+          "text": "+(10-12) Fire Absorb"
+        },
+        {
+          "max": 10,
+          "min": 5,
+          "text": "+(5-10) Life after each Demon Kill"
+        }
+      ],
+      "quality": "unique",
+      "qualityLabel": "Unique",
+      "requiredClass": null,
+      "setBonuses": [],
+      "setItemId": null,
+      "setKey": null,
+      "sockets": null,
+      "strengthReq": 156,
+      "throwDamage": null,
+      "tier": "elite",
+      "twoHandDamage": {
+        "max": 110,
+        "min": 62
+      },
+      "undescribed": 0,
+      "uniqueId": 324
+    },
+    {
+      "baseName": "Ghost Glaive",
+      "category": "weap",
+      "categoryLabel": "Weapons",
+      "code": "7gl",
+      "defense": null,
+      "dexterityReq": 127,
+      "ethereal": true,
+      "invHeight": 4,
+      "invWidth": 1,
+      "key": "unique:386",
+      "levelReq": 76,
+      "maxDurability": 9,
+      "name": "Wraith Flight",
+      "oneHandDamage": {
+        "max": 60,
+        "min": 19
+      },
+      "properties": [
+        {
+          "max": 190,
+          "min": 150,
+          "text": "+(150-190)% Enhanced Damage"
+        },
+        {
+          "max": 13,
+          "min": 9,
+          "text": "(9-13)% Life stolen per hit"
+        },
+        {
+          "text": "+15 to Mana after each Kill"
+        },
+        {
+          "text": "Replenishes quantity"
+        }
+      ],
+      "quality": "unique",
+      "qualityLabel": "Unique",
+      "requiredClass": null,
+      "setBonuses": [],
+      "setItemId": null,
+      "setKey": null,
+      "sockets": null,
+      "strengthReq": 79,
+      "throwDamage": {
+        "max": 85,
+        "min": 30
+      },
+      "tier": "elite",
+      "twoHandDamage": null,
+      "undescribed": 0,
+      "uniqueId": 386
+    },
+    {
+      "baseName": "Ceremonial Javelin",
+      "category": "weap",
+      "categoryLabel": "Weapons",
+      "code": "ama",
+      "defense": null,
+      "dexterityReq": 109,
+      "ethereal": false,
+      "invHeight": 3,
+      "invWidth": 1,
+      "key": "unique:281",
+      "levelReq": 42,
+      "maxDurability": 6,
+      "name": "Titan's Revenge",
+      "oneHandDamage": {
+        "max": 35,
+        "min": 18
+      },
+      "properties": [
+        {
+          "text": "+2 to Javelin and Spear Skills (Amazon Only)"
+        },
+        {
+          "text": "+2 to Amazon Skill Levels"
+        },
+        {
+          "text": "+30% Faster Run/Walk"
+        },
+        {
+          "max": 200,
+          "min": 150,
+          "text": "+(150-200)% Enhanced Damage"
+        },
+        {
+          "text": "Adds 25-50 damage"
+        },
+        {
+          "max": 9,
+          "min": 5,
+          "text": "(5-9)% Life stolen per hit"
+        },
+        {
+          "text": "+20 to Strength"
+        },
+        {
+          "text": "+20 to Dexterity"
+        },
+        {
+          "text": "Increased Stack Size"
+        },
+        {
+          "text": "Replenishes quantity"
+        }
+      ],
+      "quality": "unique",
+      "qualityLabel": "Unique",
+      "requiredClass": {
+        "id": 0,
+        "name": "Amazon"
+      },
+      "setBonuses": [],
+      "setItemId": null,
+      "setKey": null,
+      "sockets": null,
+      "strengthReq": 25,
+      "throwDamage": {
+        "max": 54,
+        "min": 18
+      },
+      "tier": "exceptional",
+      "twoHandDamage": null,
+      "undescribed": 0,
+      "uniqueId": 281
+    },
+    {
+      "baseName": "Large Charm",
+      "category": "char",
+      "categoryLabel": "Charms",
+      "code": "cm2",
+      "defense": null,
+      "dexterityReq": null,
+      "ethereal": false,
+      "invHeight": 2,
+      "invWidth": 1,
+      "key": "unique:400",
+      "levelReq": 75,
+      "maxDurability": null,
+      "name": "Hellfire Torch",
+      "oneHandDamage": null,
+      "properties": [
+        {
+          "text": "5% Chance to cast level 10 Firestorm on striking"
+        },
+        {
+          "text": "+3 to a Random Class' Skill Levels"
+        },
+        {
+          "max": 20,
+          "min": 10,
+          "text": "+(10-20) to all Attributes"
+        },
+        {
+          "max": 20,
+          "min": 10,
+          "text": "All Resistances +(10-20)"
+        },
+        {
+          "text": "+8 to Light Radius"
+        },
+        {
+          "text": "Level 30 Hydra (10/10 Charges)"
+        }
+      ],
+      "quality": "unique",
+      "qualityLabel": "Unique",
+      "requiredClass": null,
+      "setBonuses": [],
+      "setItemId": null,
+      "setKey": null,
+      "sockets": null,
+      "strengthReq": null,
+      "throwDamage": null,
+      "tier": null,
+      "twoHandDamage": null,
+      "undescribed": 0,
+      "uniqueId": 400
+    },
+    {
+      "baseName": "Dusk Shroud",
+      "category": "tors",
+      "categoryLabel": "Body armor",
+      "code": "uui",
+      "defense": {
+        "max": 467,
+        "min": 361
+      },
+      "dexterityReq": null,
+      "ethereal": false,
+      "invHeight": 3,
+      "invWidth": 2,
+      "key": "unique:358",
+      "levelReq": 75,
+      "maxDurability": 20,
+      "name": "Ormus' Robes",
+      "oneHandDamage": null,
+      "properties": [
+        {
+          "text": "+20% Faster Cast Rate"
+        },
+        {
+          "max": 15,
+          "min": 10,
+          "text": "+(10-15)% to Fire Skill Damage"
+        },
+        {
+          "max": 15,
+          "min": 10,
+          "text": "+(10-15)% to Lightning Skill Damage"
+        },
+        {
+          "max": 15,
+          "min": 10,
+          "text": "+(10-15)% to Cold Skill Damage"
+        },
+        {
+          "text": "+3 to a random skill (Sorceress Only)"
+        },
+        {
+          "max": 20,
+          "min": 10,
+          "text": "+(10-20) Defense"
+        },
+        {
+          "max": 15,
+          "min": 10,
+          "text": "Regenerate Mana (10-15)%"
+        }
+      ],
+      "quality": "unique",
+      "qualityLabel": "Unique",
+      "requiredClass": null,
+      "setBonuses": [],
+      "setItemId": null,
+      "setKey": null,
+      "sockets": null,
+      "strengthReq": 77,
+      "throwDamage": null,
+      "tier": "elite",
+      "twoHandDamage": null,
+      "undescribed": 0,
+      "uniqueId": 358
+    },
+    {
+      "baseName": "Grim Scythe",
+      "category": "weap",
+      "categoryLabel": "Weapons",
+      "code": "9wc",
+      "defense": null,
+      "dexterityReq": 70,
+      "ethereal": false,
+      "invHeight": 4,
+      "invWidth": 2,
+      "key": "unique:182",
+      "levelReq": 45,
+      "maxDurability": 55,
+      "name": "Grim's Burning Dead",
+      "oneHandDamage": null,
+      "properties": [
+        {
+          "text": "+4 to Necromancer Skill Levels"
+        },
+        {
+          "max": 180,
+          "min": 140,
+          "text": "+(140-180)% Enhanced Damage"
+        },
+        {
+          "text": "-50% Target Defense"
+        },
+        {
+          "max": 250,
+          "min": 200,
+          "text": "+(200-250) to Attack Rating"
+        },
+        {
+          "text": "Adds 131-232 fire damage"
+        },
+        {
+          "max": 5,
+          "min": 3,
+          "text": "+(3-5) to Fire Golem (Necromancer Only)"
+        },
+        {
+          "text": "+20% Enhanced Defense"
+        },
+        {
+          "text": "Fire Resist +45%"
+        },
+        {
+          "text": "Attacker Takes Damage of 8"
+        },
+        {
+          "text": "Requirements -50%"
+        }
+      ],
+      "quality": "unique",
+      "qualityLabel": "Unique",
+      "requiredClass": null,
+      "setBonuses": [],
+      "setItemId": null,
+      "setKey": null,
+      "sockets": null,
+      "strengthReq": 70,
+      "throwDamage": null,
+      "tier": "exceptional",
+      "twoHandDamage": {
+        "max": 70,
+        "min": 30
+      },
+      "undescribed": 1,
+      "uniqueId": 182
+    },
+    {
+      "baseName": "Ogre Maul",
+      "category": "weap",
+      "categoryLabel": "Weapons",
+      "code": "7m7",
+      "defense": null,
+      "dexterityReq": null,
+      "ethereal": false,
+      "invHeight": 4,
+      "invWidth": 2,
+      "key": "set:75",
+      "levelReq": 76,
+      "maxDurability": null,
+      "name": "Immortal King's Stone Crusher",
+      "oneHandDamage": null,
+      "properties": [
+        {
+          "text": "Indestructible"
+        },
+        {
+          "text": "+40% Increased Attack Speed"
+        },
+        {
+          "text": "+200% Enhanced Damage"
+        },
+        {
+          "text": "+200% Damage to Demons"
+        },
+        {
+          "text": "+200% Damage to Undead"
+        },
+        {
+          "max": 40,
+          "min": 35,
+          "text": "+(35-40)% Chance of Crushing Blow"
+        }
+      ],
+      "quality": "set",
+      "qualityLabel": "Set",
+      "requiredClass": null,
+      "setBonuses": [
+        {
+          "full": false,
+          "lines": [
+            "Adds 211-397 fire damage"
+          ],
+          "own": true,
+          "pieces": 2
+        },
+        {
+          "full": false,
+          "lines": [
+            "Adds 7-477 lightning damage"
+          ],
+          "own": true,
+          "pieces": 3
+        },
+        {
+          "full": false,
+          "lines": [
+            "Adds 127-364 cold damage"
+          ],
+          "own": true,
+          "pieces": 4
+        },
+        {
+          "full": false,
+          "lines": [
+            "+204 poison damage over 6 seconds"
+          ],
+          "own": true,
+          "pieces": 5
+        },
+        {
+          "full": false,
+          "lines": [
+            "Adds 250-361 magic damage"
+          ],
+          "own": true,
+          "pieces": 6
+        },
+        {
+          "full": false,
+          "lines": [
+            "+50 to Attack Rating"
+          ],
+          "own": false,
+          "pieces": 2
+        },
+        {
+          "full": false,
+          "lines": [
+            "+75 to Attack Rating"
+          ],
+          "own": false,
+          "pieces": 3
+        },
+        {
+          "full": false,
+          "lines": [
+            "+125 to Attack Rating"
+          ],
+          "own": false,
+          "pieces": 4
+        },
+        {
+          "full": false,
+          "lines": [
+            "+200 to Attack Rating"
+          ],
+          "own": false,
+          "pieces": 5
+        },
+        {
+          "full": true,
+          "lines": [
+            "+3 to Barbarian Skill Levels",
+            "+150 to Life",
+            "All Resistances +50",
+            "Magic Damage Reduced by 10"
+          ],
+          "own": false
+        }
+      ],
+      "setItemId": 75,
+      "setKey": "Immortal King",
+      "sockets": {
+        "max": 2,
+        "min": 2
+      },
+      "strengthReq": 225,
+      "throwDamage": null,
+      "tier": "elite",
+      "twoHandDamage": {
+        "max": 106,
+        "min": 77
+      },
+      "undescribed": 0,
+      "uniqueId": null
+    },
+    {
+      "baseName": "Large Shield",
+      "category": "shld",
+      "categoryLabel": "Shields",
+      "code": "lrg",
+      "defense": {
+        "max": 14,
+        "min": 12
+      },
+      "dexterityReq": null,
+      "ethereal": false,
+      "invHeight": 3,
+      "invWidth": 2,
+      "key": "set:0",
+      "levelReq": 9,
+      "maxDurability": 24,
+      "name": "Civerb's Ward",
+      "oneHandDamage": null,
+      "properties": [
+        {
+          "text": "15% Increased Chance of Blocking"
+        },
+        {
+          "text": "+15 Defense"
+        }
+      ],
+      "quality": "set",
+      "qualityLabel": "Set",
+      "requiredClass": null,
+      "setBonuses": [
+        {
+          "full": false,
+          "lines": [
+            "+(21-22) to Mana (with Civerb's Icon)",
+            "Poison Resist +(25-26)% (with Civerb's Cudgel)"
+          ],
+          "own": true
+        },
+        {
+          "full": false,
+          "lines": [
+            "Fire Resist +25%"
+          ],
+          "own": false,
+          "pieces": 2
+        },
+        {
+          "full": true,
+          "lines": [
+            "25% Bonus to Attack Rating",
+            "+200% Damage to Undead",
+            "+50 Defense",
+            "+15 to Strength",
+            "Lightning Resist +25%"
+          ],
+          "own": false
+        }
+      ],
+      "setItemId": 0,
+      "setKey": "Civerb's Vestments",
+      "sockets": null,
+      "strengthReq": 34,
+      "throwDamage": null,
+      "tier": "normal",
+      "twoHandDamage": null,
+      "undescribed": 0,
+      "uniqueId": null
+    },
+    {
+      "baseName": "Grand Scepter",
+      "category": "weap",
+      "categoryLabel": "Weapons",
+      "code": "gsc",
+      "defense": null,
+      "dexterityReq": null,
+      "ethereal": false,
+      "invHeight": 3,
+      "invWidth": 1,
+      "key": "set:2",
+      "levelReq": 9,
+      "maxDurability": 60,
+      "name": "Civerb's Cudgel",
+      "oneHandDamage": {
+        "max": 18,
+        "min": 8
+      },
+      "properties": [
+        {
+          "max": 23,
+          "min": 17,
+          "text": "+(17-23) to Maximum Damage"
+        },
+        {
+          "text": "+75 to Attack Rating"
+        }
+      ],
+      "quality": "set",
+      "qualityLabel": "Set",
+      "requiredClass": null,
+      "setBonuses": [
+        {
+          "full": false,
+          "lines": [
+            "Fire Resist +25%"
+          ],
+          "own": false,
+          "pieces": 2
+        },
+        {
+          "full": true,
+          "lines": [
+            "25% Bonus to Attack Rating",
+            "+200% Damage to Undead",
+            "+50 Defense",
+            "+15 to Strength",
+            "Lightning Resist +25%"
+          ],
+          "own": false
+        }
+      ],
+      "setItemId": 2,
+      "setKey": "Civerb's Vestments",
+      "sockets": null,
+      "strengthReq": 37,
+      "throwDamage": null,
+      "tier": "normal",
+      "twoHandDamage": null,
+      "undescribed": 0,
+      "uniqueId": null
+    }
+  ]
+}

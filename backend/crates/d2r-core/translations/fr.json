@@ -328,6 +328,7 @@
   "quality.tempered": "Trempé",
   "quality.unique": "Unique",
   "quality.unknown": "Inconnu",
+  "setBonus.withPiece": "{line} (avec {piece})",
   "stash.shared": "Coffre partagé {mode}",
   "tier.elite": "Élite",
   "tier.exceptional": "Exceptionnel",

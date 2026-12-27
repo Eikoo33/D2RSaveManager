@@ -89,7 +89,7 @@ The game's string files have one column per game locale. The application reads `
 | Layer | What changes | Where |
 |---|---|---|
 | `d2r-save` | nothing: a save holds no text in a language; a character's name is kept as is | — |
-| `d2r-core` | the `Language` enum (variant, `ALL`, `key`); the translation file and its registration; the game string tables (one more column) and `string_table::Entry`; the golden describe tests | `src/language.rs`, `translations/<code>.json`, `src/translations.rs`, `donnees/strings/*.json`, `src/string_table.rs`, `tests/golden_describe.rs`, `tests/golden_describe_stats.rs` |
+| `d2r-core` | the `Language` enum (variant, `ALL`, `key`); the translation file and its registration; the game string tables (one more column) and `string_table::Entry`; the golden describe tests | `src/language.rs`, `translations/<code>.json`, `src/translations.rs`, `donnees/strings/*.json`, `src/string_table.rs`, `tests/golden_describe.rs`, `tests/golden_describe_stats.rs`, `tests/golden_reference.rs` |
 | `d2r-app` | no production code: the language is an argument everywhere, parsed in one place. Only the golden error macro of the tests | `src/error_messages.rs`, `src/scan/scan_error_reports.rs`, `src/settings/settings_error_reports.rs`, `src/backup/backup_error_reports.rs`, `src/archive/archive_error_reports.rs` (tests) |
 | `d2r-infra` | nothing: `settings.json` and `history/scans.json` write `Language::key()` / serde | — |
 | `d2r-http` | nothing: `language_update` accepts every key of `Language::ALL` | — |
@@ -108,7 +108,7 @@ What the files of `d2r-core` do:
 | `src/translations.rs` | loads the translation files (`translations::file`) and looks a text up: `text`, `text_with` for a text with parameters, `text_counted` for a text that agrees with a count |
 | `donnees/strings/*.json` | the game string tables |
 | `src/string_table.rs` | reads the string tables. `Entry` is one string with its text in each language |
-| `tests/golden_describe.rs`, `tests/golden_describe_stats.rs` | compare the descriptions of the reference items and statistics with the golden files |
+| `tests/golden_describe.rs`, `tests/golden_describe_stats.rs`, `tests/golden_reference.rs` | compare the descriptions of the reference items and statistics with the golden files |
 
 ## What happens today with an unknown language code
 
@@ -377,7 +377,7 @@ The contract test (`backend/crates/d2r-http/tests/contract_golden.rs`) validates
 
 ### C2. Golden files of the new language (if the user approved them)
 
-The golden tests loop over `Language::ALL`: `golden_describe`, `golden_describe_stats`, `golden_api`, `golden_replay`, `contract_golden`, and the index of `d2r-replay`. As soon as the variant exists, they ask for the files of the new language.
+The golden tests loop over `Language::ALL`: `golden_describe`, `golden_describe_stats`, `golden_reference`, `golden_api`, `golden_replay`, `contract_golden`, and the index of `d2r-replay`. As soon as the variant exists, they ask for the files of the new language.
 
 Extend the `golden!` macro and the `assert_golden` function by hand. They belong to the tests of `d2r-app`. Each of these files has its own copy of both:
 

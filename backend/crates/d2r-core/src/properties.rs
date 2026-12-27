@@ -57,6 +57,27 @@ const LAYER_FROM_VAL: i32 = 21;
 /// the parameter of the property, the chance its value and the level of the skill its maximum.
 pub(crate) const CHANCE_TO_CAST: i32 = 11;
 
+/// The functions whose stats [`Properties::stats`] gives as an item saves them, with a value or a
+/// range: a plain stat (1, 3), a defense percent (2), a damage (5 to 7, 15, 16), a speed (8), a
+/// skill tab (10), a chance to cast a skill (11), a value per level (17), a class (21), a skill
+/// (22). A property can have several of them (15 then 16: the two ends of a damage).
+pub(crate) const STAT_FUNCTIONS: [i32; 14] = [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7,
+    8,
+    SKILL_TAB,
+    CHANCE_TO_CAST,
+    15,
+    MAX_DAMAGE,
+    PER_LEVEL,
+    LAYER_FROM_VAL,
+    SKILL,
+];
+
 /// A property of a row of a table: its code, its parameter and its value.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Property {
