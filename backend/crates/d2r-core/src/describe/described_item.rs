@@ -11,7 +11,7 @@ use super::required_attributes::{RequiredAttributes, required_attributes};
 use super::rolls::RolledValue;
 use super::stats::Properties;
 use super::text_format::plain;
-use crate::codec_tables::{Category, Tier};
+use crate::codec_tables::{Category, ItemBase, Tier};
 use crate::language::Language;
 use crate::placement::attributes::given_stats;
 use crate::placement::equipment::{accepted_slot_numbers, required_class_id};
@@ -161,10 +161,7 @@ impl ItemDescriber<'_> {
             strength: strength_req,
             dexterity: dexterity_req,
         } = required_attributes(*self, item);
-        let required_class = required_class_id(&base.type_code).map(|id| RequiredClass {
-            id,
-            name: class_name(self.strings, id, language),
-        });
+        let required_class = self.required_class(base, language);
         let (quality, quality_label) = quality(item.quality.kind(), runeword, language);
         let properties = self.describe_properties(&stats, character_level, language);
         let rolls = self.rolls(item, base, &properties, &set_bonuses, language);
@@ -214,6 +211,19 @@ impl ItemDescriber<'_> {
         }
     }
 
+    /// Class the items of base `base` are restricted to, named in `language`, `None` for every
+    /// class.
+    pub(super) fn required_class(
+        &self,
+        base: &ItemBase,
+        language: Language,
+    ) -> Option<RequiredClass> {
+        required_class_id(&base.type_code).map(|id| RequiredClass {
+            id,
+            name: class_name(self.strings, id, language),
+        })
+    }
+
     /// Name of the set (index in `sets.txt`) in `language`.
     pub fn set_name(&self, set_key: &str, language: Language) -> String {
         plain(self.text(self.uniques_and_sets.set_name_key(set_key), language))
@@ -245,7 +255,11 @@ impl ItemDescriber<'_> {
 
 /// Key and label of `quality`, unknown outside the values of the game; a runeword takes the
 /// label of the runewords.
-fn quality(quality: Quality, runeword: bool, language: Language) -> (&'static str, &'static str) {
+pub(super) fn quality(
+    quality: Quality,
+    runeword: bool,
+    language: Language,
+) -> (&'static str, &'static str) {
     let (key, label) = match quality {
         Quality::Inferior => ("inferior", "quality.inferior"),
         Quality::Normal => ("normal", "quality.normal"),
