@@ -1223,11 +1223,12 @@ The name of a rare, crafted or tempered item is made of two words. The save give
 | 1 to 155 | `raresuffix.txt`, the rare suffixes, in the order of its rows | the key of the text, such as `scarab` |
 | 156 to 201 | `rareprefix.txt`, the rare prefixes, in the order of its rows | the key of the text, such as `GhoulRI` |
 
-The key is never shown when the game has a text for it. The text is looked for in the string files of the game, in this order. The first file that has the key wins:
+The application never shows the key when the game has a text for it. It looks for the text in the string files of the game, in this order. The first file that has the key wins:
 
 1. the string files of the items: `item-names.json`, `item-modifiers.json`, `item-nameaffixes.json`, `item-runes.json`, `skills.json`, `ui.json`, `mercenaries.json`;
 2. the names of the monsters, `monsters.json`;
-3. the names of the characters, `npcs.json`, then those of the objects, `objects.json`.
+3. the names of the characters, `npcs.json`;
+4. the names of the objects, `objects.json`.
 
 This order is a choice of the application, not a rule of the game. It matters for one key only, `Corpse` of `rareprefix.txt`:
 

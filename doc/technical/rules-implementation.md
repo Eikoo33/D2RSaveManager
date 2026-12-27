@@ -745,15 +745,15 @@ Three computations read this list:
 
 ### Name of a rare item
 
-`rare_affix_entry` looks a key up in two tables of strings, in this order:
+`rare_affix_entry` looks for a key in two tables of strings, in this order:
 
 1. `StringTable::game()`, the texts that describe the items;
 2. `chronicle_sources::source_entry`, the names of the monsters, characters and objects (`monsters.json`, `npcs.json`, `objects.json`).
 
 - Each table looks for the exact key first, then for the key without case.
 - `rare_name` writes the key itself when neither table has it.
-- The other texts of an item never read the second table. Some of its keys are also keys of the first one, with another text (`Urn`).
-- `every_rare_affix_of_the_game_has_a_text_in_english_and_in_french` (`describe/name.rs`) checks the two tables of rare words, in both kinds of game.
+- The other texts of an item never read the second table. Some keys are in both tables, with a different text in each. Example: `Urn`.
+- `every_rare_affix_of_the_game_has_a_text_in_english_and_in_french` (`describe/name.rs`) checks every word of `raresuffix.txt` and `rareprefix.txt`, in both kinds of game.
 
 ### Ligatures in the searched text
 
@@ -964,7 +964,7 @@ Tables kept once, for both kinds:
 | game texts (`donnees/strings/`) | `d2r-core` `StringTable::game` | they are not tables of a kind of game. One set of text files serves both kinds. The tables of each kind give the keys to look up | no: the key comes from the tables of the kind |
 | item types of the equipment | `d2r-core` `EquipmentTypes` of `placement::equipment` | the two kinds differ only for `csch` (the type of `cs2`, Reign of the Warlock only) and the column `Class` of `warl` and `grim` (empty in the Expansion) | no: no base of the Expansion has these types |
 | collection catalogue | `d2r-core` `collection_catalogue` (`TABLES_CATALOGUE`) | only Reign of the Warlock has `disableChronicle`. So the base catalogue is built once, from the tables of Reign of the Warlock. The Expansion leaves out the same items. The lists `WARLOCK_ONLY_LIST` and `EXPANSION_ONLY_LIST` make the difference. Each kind of game removes the list of the other kind from the base catalogue (see [One catalogue per kind of game](#one-catalogue-per-kind-of-game)) | not applicable: each kind leaves out its own list |
-| names of the Chronicle sources | `d2r-core` `chronicle_sources` | game texts. The Chronicle only exists in Reign of the Warlock. The names of the rare items of both kinds of game read these texts too | no |
+| names of the Chronicle sources | `d2r-core` `chronicle_sources` | game texts. The Chronicle only exists in Reign of the Warlock. The name of a rare item uses these texts too, in both kinds of game | no |
 | quest and level names | `d2r-core` `quest_names` | game texts | no |
 
 The runewords of each kind (`Runewords::game`) are named with the same game texts.

@@ -507,7 +507,7 @@ The table below gives the format of the files of Reign of the Warlock. The files
 | `sets.txt` | same | `index`, `name`, `PCode2a` … `PCode5b` and `FCode1` … `FCode8` with their `Param`, `Min`, `Max` | `index` (= `set` of `setitems.txt`) | whole game file |
 | `runes.txt` | `runewords.rs` | `Name`, `complete`, `Rune1` … `Rune6` | the `id` of that key in `strings/item-runes.json` (D2R saves the string id), else the row position | whole game file |
 | `magicprefix.txt`, `magicsuffix.txt` | `affixes.rs` | `name`, `levelreq` | **row position** (saved id; 0 = none) | whole game file |
-| `rareprefix.txt`, `raresuffix.txt` | `affixes.rs` | `name`, a key of the string files: those of `string_table.rs`, then those of `chronicle_sources.rs` | **row position** (from 1: suffixes then prefixes) | whole game file |
+| `rareprefix.txt`, `raresuffix.txt` | `affixes.rs` | `name`, a key of the string files of `string_table.rs`, then of `chronicle_sources.rs` | **row position** (from 1: suffixes then prefixes) | whole game file |
 | `lowqualityitems.txt` | `affixes.rs` | `Name` | **row position** (from 0) | the `Name` column only |
 | `automagic.txt` | `affixes.rs` | `levelreq` | **row position** (from 1) | whole file, from the game's archives |
 | `gems.txt` | `gems.rs` | `code`, `weaponMod1…3Code/Param/Min/Max`, `helmMod…`, `shieldMod…` | `code` | converted from d2data: `name`, `code` and the 36 mod columns |
@@ -535,7 +535,7 @@ What the readers do:
 | `skill_effects.rs` | the parameters of a skill, its attack rating, its elemental damage, and the statistics it gives with their formulas |
 | `string_table.rs` | the game texts in English and French, by key |
 | `quest_names.rs` | quest titles and waypoint areas |
-| `chronicle_sources.rs` | names of the monsters, characters and objects that the Chronicle gives as the source of a find. They also give the words of a rare name that the item strings do not have |
+| `chronicle_sources.rs` | names of the monsters, characters and objects that the Chronicle gives as the source of a find, and the words of a rare name missing from the item strings |
 
 What the columns are:
 
@@ -690,7 +690,7 @@ How each case shows today (read from the code):
 - Its properties are shown from the save.
 - `uniqueId` / `setItemId` of its `DescribedItem` are `null`.
 
-**String key missing**: `ItemDescriber::text` (the text of a key in a language) returns the key itself when the string table does not have it. Where: `describe/item_describer.rs`, and `string_table.rs`, `StringTable::get`. A word of a rare name is also looked for in `monsters.json`, `npcs.json` and `objects.json` before its key is shown. Where: `rare_affix_entry` of `describe/name.rs`.
+**String key missing**: `ItemDescriber::text` (the text of a key in a language) returns the key itself when the string table does not have it. Where: `describe/item_describer.rs`, and `string_table.rs`, `StringTable::get`. For a word of a rare name, `rare_affix_entry` (`describe/name.rs`) then searches `monsters.json`, `npcs.json` and `objects.json`. The key is shown only when none of these files has it.
 
 **Stat without description**: `stat_text` (`describe/stat.rs`, the text of one stat) gives no line.
 
@@ -1095,7 +1095,7 @@ A new unique, set item, set, runeword, magic or rare affix, or changed values or
 2. **Replace the tables** of `backend/crates/d2r-core/donnees/excel/` that changed, in the folder of each kind of game the patch changed ([Tables of each kind of game](#tables-of-each-kind-of-game)). Replace the strings of `donnees/strings/` together with them:
    - a new unique or set item needs its **name string** (`index` → `item-names.json`);
    - a new set needs its `name` string;
-   - a new word of a rare name needs its `name` string, in `item-nameaffixes.json`, `item-names.json` or `monsters.json`: refresh the file of the game that has it;
+   - a new word of a rare name needs its `name` string, in `item-nameaffixes.json`, `item-names.json` or `monsters.json`. Refresh the file of the game that has it;
    - a new runeword needs its `Name` key in `item-runes.json`, **with the game's `id`** (D2R saves the runeword as that string id);
    - a new set item or unique on a **new base** needs that base in the codec tables first (Case 2);
    - a new property code used by `sets.txt` or `gems.txt` needs its row in `properties.txt` (converted from d2data);
