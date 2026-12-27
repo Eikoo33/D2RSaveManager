@@ -89,7 +89,7 @@ Columns of the game tables read in this procedure:
 | `weapons.txt` / `armor.txt` / `misc.txt` | `quest` | whether it is a quest item (the number of its quest, 0 otherwise) |
 | `armor.txt` | `minac`, `maxac` | the lowest and the highest defense of the base |
 | `weapons.txt` / `armor.txt` | `durability` | the maximum durability of the base |
-| `weapons.txt` / `armor.txt` | `nodurability` | non-zero when the base has no durability |
+| `weapons.txt` / `armor.txt` / `misc.txt` | `nodurability` | non-zero when the base has no durability. Nearly every base of `misc.txt` has it |
 | `weapons.txt` | `minmisdam`, `maxmisdam` | the damage of the base when thrown |
 | `weapons.txt` / `armor.txt` | `normcode` / `ubercode` / `ultracode` | the codes of the normal, exceptional and elite versions (they give the tier) |
 | `gems.txt` | weapon / shield / armour columns | the properties a rune or gem gives in each kind of item |
@@ -183,6 +183,7 @@ flowchart TD
 | same | `ItemBase.quest_item` (column `quest` not 0) | whether the base is a quest item. The collection leaves out a unique or a set item on it (`collected_base` of `collection_catalogue.rs`) |
 | same | `inv_width` / `inv_height`, `tier` | the size in cells and the tier of a base |
 | same | `ItemBase.ui_category` (`UICategory` of the type) | the type of a unique weapon or armour in the collection, and the key of its label |
+| `describe/reference_base.rs` | `ItemDescriber::reference_base` | the base part of a unique or set item described from the tables. It shows a damage for the category `Weapon` only |
 | [`placement/equipment.rs`](../../backend/crates/d2r-core/src/placement/equipment.rs) | slots (`BodyLoc1` / `BodyLoc2`), class (`Class`) | where a type can be equipped, and by which class |
 | same | `weap` / `h2h` / `grim` families, quiver pairs | two-weapon rules, two-handed weapon with a grimoire, ammunition with its launcher |
 | same | `MERCENARY_FAMILIES` and `mercenary_slots` | what a mercenary can hold |
@@ -345,7 +346,7 @@ Steps:
    - its roots (`Equiv1` / `Equiv2` chain);
    - `BodyLoc1` / `BodyLoc2`, `Class`;
    - `Shoots` / `Quiver`, `VarInvGfx`, `Throwable`, `Beltable`, `UICategory` (for a weapon or armour type, with its label in `item-names.json`).
-4. For each new base, write down: `code`, `type`, `type2`, `namestr`, `invwidth`, `invheight`, `stackable`, `quest`, `normcode` / `ubercode` / `ultracode`.
+4. For each new base, write down: `code`, `type`, `type2`, `namestr`, `invwidth`, `invheight`, `stackable`, `quest`, `normcode` / `ubercode` / `ultracode`. For an armour, add `minac`, `maxac`. For a weapon, add `minmisdam`, `maxmisdam`. For both, add `durability`, `nodurability`.
 
 Tests to write or update:
 

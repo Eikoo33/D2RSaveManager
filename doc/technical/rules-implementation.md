@@ -721,7 +721,7 @@ The lines logged, category `data`:
 | Sockets in the searched text | `d2r-app` | `append_item` of `scan::search_index` | writes the searched text of an item. It adds the text of the sockets when `DescribedItem.sockets` is above 0 |
 | Sockets in the searched text | `d2r-core` | `search::parse_query` | reads a query. It joins a number and the word of the sockets that follows it into one phrase (below) |
 | Status icons | `d2r-core` | `describe::badges` | chooses the icons; served in the field `DescribedItem.badges`, in the order of the enumeration `BadgeStat` |
-| Required level | `d2r-core` | `describe::required_level` | computes the required level |
+| Required level | `d2r-core` | `describe::required_level` | computes the required level. `complete_level` is the part shared with the [base of an item described from the tables](#base-of-an-item-described-from-the-tables) |
 | Required strength and dexterity | `d2r-core` | `describe::required_attributes` | computes both; served as `DescribedItem.strengthReq` / `dexterityReq` |
 | Required strength and dexterity | `d2r-core` | `placement::attributes::given_stats` | lists the statistics an item gives |
 | Required class | `d2r-core` | `placement::equipment::required_class_id` | reads the class of the type through the list `CLASS_CODES`; served as `DescribedItem.requiredClass`, the same identifier as `CharacterInfo.classId` |
@@ -854,7 +854,8 @@ Where the rules come from, in the repository:
 | Rule | Crate | Module, function or field | What it does |
 |---|---|---|---|
 | Item bases | `d2r-core`, `d2r-save` | `codec_tables` (one in each crate) | read the tables of the bases and of the types |
-| Item bases | `d2r-core` | `codec_tables` `ItemBase.defense`, `durability`, `no_durability`, `throw_damage` | the defense range, the durability and the throw damage of a base. `defense`, `durability` and `throw_damage` are `None` when their columns are empty, or missing from the table of the base |
+| Item bases | `d2r-core` | `codec_tables` `ItemBase.defense`, `durability`, `no_durability`, `throw_damage` | the defense range, the durability and the throw damage of a base (below) |
+| Base of an item described from the tables | `d2r-core` | `describe::reference_base` `ItemDescriber::reference_base` | builds the base part of a unique or set item from its key (below) |
 | Item bases | `d2r-core` | `DescribedItem.invWidth` / `invHeight` | the size of the item in a grid, served by the API |
 | Item types | `d2r-core` | `CLASS_CODES` | the list of the class codes, in the order of the class identifiers of the saves |
 | Grids | `d2r-core` | `placement::Grid` | the grids and their sizes |
@@ -876,6 +877,14 @@ Where the rules come from, in the repository:
 | Requirements | `d2r-core` | `placement::attributes` | the effective strength and dexterity of a wearer, read by `check_equip` |
 | Requirements | `d2r-core` | `EquipWarning::Strength` / `Dexterity`, `MoveWarning` | the warnings: `required` is the requirement, `actual` the effective value, `base` the base value |
 | Requirements | `d2r-core` | `DescribedItem.strengthReq` / `dexterityReq` | the requirements of the description |
+
+The fields of `ItemBase` read from optional columns:
+
+| Field | Value |
+|---|---|
+| `defense`, `throw_damage` | the two ends. `None` as soon as one of the two columns is empty, negative, invalid, or missing from the table of the base |
+| `durability` | the number of the column. `None` when it is empty, negative, invalid, or missing from the table of the base |
+| `no_durability` | a boolean: true when the column `nodurability` holds a number other than 0. False when it is empty. It changes neither `durability` nor any other field |
 
 `first_free_slot` tries the slots one by one. When no slot takes the item, the refusals it met decide which one it returns:
 
@@ -934,6 +943,50 @@ These tests of `placement/equipment.rs` check `first_free_slot`:
 | `the_mercenary_gets_the_first_free_slot_its_own_rules_allow` | a cap, an armour and a spear for a desert mercenary, then a second armour | the head, the torso and the right hand, then refused, `EquipRefusal::SlotTaken` |
 | `the_mercenary_refuses_what_its_rules_refuse_on_every_slot` | a ring, a sword and an Amazon spear for a desert mercenary | refused, `EquipRefusal::MercenaryCannotUse`, and `EquipRefusal::ClassRestricted` for the Amazon spear |
 | `the_free_hand_of_a_barbarian_mercenary_gives_the_rule_of_the_hands` | a sword next to a two-handed sword | refused, `EquipRefusal::NeedsBothHands` |
+
+### Base of an item described from the tables
+
+`ItemDescriber::reference_base(key, language)` describes a unique or set item without an item of a save. It reads the tables of its describer: those of the kind of game given to `ItemDescriber::game(kind)`.
+
+| Type of `describe::reference_base` | What it is |
+|---|---|
+| `ReferenceBase` | the base part: names, size, requirements, defense, damage, durability. A field with the name of a field of `DescribedItem` has its meaning and its values |
+| `BaseRange` | the two ends `min` and `max` of the defense or of a damage |
+| `ReferenceBaseError` | the reason of a refusal (below) |
+
+The key is the one of the catalogue of the collection: `unique:<id>` or `set:<id>`. `reference_base` does not ask the catalogue. So it also describes an item that the catalogue leaves out.
+
+| Error | When |
+|---|---|
+| `UnknownItem { key }` | the key names no unique nor set item of the tables. A rune or a runeword gives this error too |
+| `UnknownBase { key, code }` | the tables have the row, not its base. Example: Dreadfang in the Expansion, whose `code` is empty |
+
+An owned item and an item described from the tables share these functions:
+
+| Function | What it computes |
+|---|---|
+| `required_level::complete_level` | the required level, from the level of the quality, the level of the base, the highest level of what the item carries and the levels added |
+| `RequiredAttributes::of_base` | the required strength and dexterity, from the base, the requirement percent, the ethereal state and the requirements of the socketed items |
+| `ItemDescriber::required_class` | the required class of a base, with its name |
+| `described_item::quality` | the key and the label of a quality |
+
+`fixed_requirement_percent` gives the requirement percent of a row. It adds the statistic 91 of the properties whose two bounds are equal. It reads them through `Properties::stats`.
+
+These fields differ from `DescribedItem`:
+
+| Field | Difference |
+|---|---|
+| `defense` | a range. `DescribedItem.defense` is one number |
+| `max_durability` | `None` for 0. `DescribedItem.max_durability` can be 0. The integer is unsigned in Rust |
+| `key`, `one_hand_damage`, `two_hand_damage`, `throw_damage` | `DescribedItem` has none of them |
+
+Tests:
+
+| Test | File | What it checks |
+|---|---|---|
+| `every_unique_and_set_item_of_the_catalogue_has_a_base_part` | `d2r-core` `tests/reference_base.rs` | every unique and set item of the catalogue of each kind of game, with the numbers of items |
+| `the_base_part_of_an_owned_item_agrees_with_its_description` | same file | the owned items of the reference saves that are not ethereal |
+| the tests of the module | `describe/reference_base.rs` | named items: an armour, weapons, a bow, a thrown weapon, a shield, a class item, a set item |
 
 ### Tables of each kind of game
 

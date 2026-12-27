@@ -1626,7 +1626,7 @@ A base is one kind of item of the game: a Short Sword, a Ring, a Minor Healing P
 | its required strength and dexterity (empty, negative or invalid = 0) | `reqstr`, `reqdex` |
 | its defense, from the lowest to the highest (armours only) | `minac`, `maxac` |
 | its maximum durability (weapons and armours only) | `durability` |
-| whether it has no durability: bows, crossbows, throwing potions, Phase Blade | `nodurability` |
+| whether a weapon or an armour has no durability: bows, crossbows, throwing potions, Phase Blade | `nodurability` |
 | its damage when thrown (javelins, throwing knives, throwing axes) | `minmisdam`, `maxmisdam` |
 | two-handed | `2handed` |
 | held in one hand by a barbarian | `1or2handed` |
@@ -1634,7 +1634,72 @@ A base is one kind of item of the game: a Short Sword, a Ring, a Minor Healing P
 | whether a quantity is saved | `stackable` |
 | quest item | `quest`, `questdiffcheck` |
 
-A bow or a crossbow has no durability. Its column `durability` is filled all the same. The reference saves hold this number too, as the maximum durability of the item.
+The column `durability` of a weapon without durability is filled all the same:
+
+| Weapon | Its column `durability` |
+|---|---|
+| a bow, a crossbow | a number above 0. The reference saves hold this number for a bow, as the maximum durability of the item |
+| one of the six throwing potions | 2 |
+| Phase Blade | 0 |
+
+In `misc.txt`, nearly every base has a non-zero `nodurability`. This table has no column `durability`.
+
+### Base of an item described from the tables
+
+A unique item or a set item can be described without owning it. The description then reads the game tables only, those of the kind of game asked. This section gives the base part of that description. The properties of the item are another part.
+
+**What the base part gives.**
+
+| What | Value | Source |
+|---|---|---|
+| name | the text of the key of the row, in the item language | `uniqueitems.txt` / `setitems.txt`, column `index` |
+| base | the base of the row | `uniqueitems.txt`, column `code`. `setitems.txt`, column `item` |
+| set | the set of a set item | `setitems.txt`, column `set` |
+| name, category, tier and size of the base | see [Item bases](#item-bases) | the table of the base |
+| required class | see [Required class](#required-class) | `itemtypes.txt`, column `Class` |
+| defense | from the lowest to the highest defense of the base | `minac`, `maxac` |
+| damage in one hand | the damage of the base, for a weapon | `mindam`, `maxdam` |
+| damage in both hands | the damage of the base, for a weapon | `2handmindam`, `2handmaxdam` |
+| damage when thrown | the damage of the base, for a weapon | `minmisdam`, `maxmisdam` |
+| maximum durability | the durability of the base, when it is above 0 | `durability` |
+
+These points are choices of the application:
+
+- The defense and the damage are those of the base. The properties of the item change none of them.
+- Only a weapon shows a damage. The tables also give one to the shields and to the boots: 12 to 34 for a Monarch. It is not shown.
+- A weapon that can be held both ways shows its two damages. The Grandfather is an example.
+- The durability follows the card of an owned item. A bow shows one, although it has none in the game. A Phase Blade shows none.
+- The base part does not tell that an item is indestructible. A property of the item says it.
+
+**Required level.** It is the highest of two levels:
+
+- the level of the row (`lvl req`);
+- the level of the base (`levelreq`).
+
+**Required strength and dexterity.** They start from the base (`reqstr`, `reqdex`). The property `ease` of the row is its requirement percent, the statistic 91 `item_req_percent`.
+
+| Property `ease` of the row | Requirement given |
+|---|---|
+| none | that of the base |
+| a fixed value (`min` equal to `max`) | that of the base, changed by the percent. The computation is the one of [Required strength and dexterity](#required-strength-and-dexterity) |
+| a range | that of the base. The line of the property gives the range. This is a choice of the application. No row of the game has one |
+
+A requirement of 0 is shown as no requirement.
+
+**What the requirements leave out.** An owned item counts more things (see [Required level](#required-level)). The base part leaves these out:
+
+| Left out | Effect | To check in the game |
+|---|---|---|
+| the level of the skills of the item | the card of an owned item can ask a higher level. Two uniques are concerned: Rusthandle (17 here, 18 with its skills) and Stormeye (23 here, 30) | the level the game asks for these two items |
+| the 10 points less of an ethereal item | the requirements are too high for the items that are always ethereal: Ethereal Edge, Ghostflame, Shadowkiller and Wraithflight. An owned Ethereal Edge of the reference saves requires 10 less | the requirements of these four items |
+| the halved durability of an ethereal item | the durability is too high for the same items | the durability of these four items |
+| what lies in the sockets | none: an item never found has nothing in its sockets | |
+
+The property `levelreq` would add levels to the item. No unique nor set item of the tables has it.
+
+**Agreement with the owned items.** The reference saves hold 218 unique and set items that are not ethereal. With their sockets emptied, their descriptions agree with the base part on the names, the category, the tier, the size, the class, the requirements and the maximum durability. There is one exception: an Atlantean made with older tables. It keeps its requirements of 127 strength and 88 dexterity. The row now has a percent of −20 %.
+
+The defense cannot be compared as one number. An owned item holds the one value the game picked. An item with an enhanced defense holds the highest value of the base plus 1.
 
 ### Item types
 
