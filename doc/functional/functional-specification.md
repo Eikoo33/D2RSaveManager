@@ -413,6 +413,13 @@ The interface is a web application, served on the user's machine by the backend,
 
   - **Resistances**: one column each for Normal, Nightmare and Hell. Each cell gives the value with its items, then the base in parentheses. The header of the table says it: "with items (base)" / « avec objets (base) ». The maximum resistance is shown by each label. An aura can raise the maximum. The bonus of an aura that is not active can raise it too ([`RG-PERS-03`](#rg-pers-03)). The label then shows the raised maximum. A row "With skills" / « Avec compétences » follows a resistance when a skill or an aura changes it in at least one difficulty. The row also shows when only the detail changes. Example: a resistance that was already at its maximum. The other resistances have no such row.
   - **Advanced statistics**: one line of text per statistic. They have no base column. The lines of the items come first. The lines that a skill or an aura changes or adds come next. Their title is "With skills" / « Avec compétences ». The title shows only when there is such a line. A click on a line opens its detail by source.
+  - **Languages** ([`EF-LANG-01`](#ef-lang-01)). They are the same for the mercenary.
+
+    | Language | Texts |
+    |---|---|
+    | item language | the names of the statistics and of the resistances, the maximum of a resistance, the lines of the advanced statistics, the names of the skills, of the auras and of the items |
+    | interface language | the titles of the blocks, the headings of the columns, the legend, the words of the choice of the auras ("None" / « Aucune » included), the other words of a detail |
+
   - **Two weapons**: each weapon has its own attack rating and its own damage, under its name. A click on the name opens the card of the weapon ([`RG-PERS-07`](#rg-pers-07)).
   - **Choice of the auras**: it is under the main statistics ([`RG-PERS-03`](#rg-pers-03)).
   - **Weapon set**: it is chosen in the bar under the tabs ([`EF-PERS-05`](#ef-pers-05)). Switching the set switches these values:
@@ -769,7 +776,7 @@ The interface is a web application, served on the user's machine by the backend,
     3. each active item, by its name in the item language: its own stats, those of its runeword and of what is in its sockets;
     4. right after the item, its own set bonuses: "<item> (set bonus)", in set green;
     5. then each whole set: "<set> (N pieces)", in the game's gold, the colour the game gives to the bonuses of a whole set (colour code `ÿc4` in the game texts);
-    6. for the defense and the attack rating, what the dexterity of the items adds;
+    6. for the defense and the attack rating, what the dexterity of the items adds. The word "Dexterity" is in the item language, like the row of this statistic;
     7. for life and mana, the percent of the maximum. For the attack rating, the percent bonus of the items;
     8. in a value with the skills ([`RG-PERS-03`](#rg-pers-03)), each passive skill, then each bonus of an aura that is not active, then each active aura. For the defense, they come after the dexterity. The name is in the item language, the other words in the interface language:
 
@@ -1766,7 +1773,7 @@ The interface is a web application, served on the user's machine by the backend,
 
 - <a id="ef-lang-01"></a>**EF-LANG-01** Two independent settings, English or French:
   - the **interface language** (English by default): texts, locations, tabs, classes, errors;
-  - the **item language** (English by default, like the game): names, types, properties, set bonuses, labels of an item's sheet, words and tooltips of the status icons, and searched text.
+  - the **item language** (English by default, like the game): names, types, properties, set bonuses, labels of an item's sheet, words and tooltips of the status icons, names of the statistics and of the resistances of a sheet ([`EF-PERS-08`](#ef-pers-08)), and searched text.
 
 - <a id="rg-lang-01"></a>**RG-LANG-01** Changing the saves folder or a language triggers a scan at the next access. That scan describes the items again. It also counts every save again in the history ([EF-SCAN-08](#ef-scan-08)). The same happens after a new version of the application, or without a history file.
 

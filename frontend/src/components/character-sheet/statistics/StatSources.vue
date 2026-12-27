@@ -11,7 +11,8 @@ import { useSourceTone } from '../../../charmTones'
  * damage, two columns of shares, the minimum and the maximum, under their header; with `damage`, one section per type:
  * its title (name, with the duration of the poison, then minimum and maximum in their columns, in the colour of the
  * type), its sources (class `sub`: indented label, muted), then the total of all. Its labels are in the language of the
- * interface, or in the one of the items with `itemTexts` (Skills tab). With `pickable` (right column of the Skills tab,
+ * interface, or in the one of the items with `itemTexts` (Skills tab); the strength and the dexterity are always named
+ * in the language of the items, like their rows. With `pickable` (right column of the Skills tab,
  * pinned detail of a value), the name of an item is a link button that emits `pick` with its identifier; a line without
  * an item (base, complete set) stays text. The whole line of a charm takes its colour (`useSourceTone`: charm, Hellfire
  * Torch, Annihilus), from the items provided by the sheet.
@@ -53,6 +54,8 @@ const heading = (d: DamageLine) =>
 const ranged = computed(() => totals.value.length > 1)
 const label = (l: SourceLine | DamageSourceLine) => {
   if (l.kind === 'percent' && props.enhanced) return tr(`stats.source.enhanced.${props.enhanced}`)
+  // named like the row of the same statistic (`StatsPanel`)
+  if (l.kind === 'strength' || l.kind === 'dexterity') return tItem(`stats.source.${l.kind}`)
   return tr(`stats.source.${l.origin ? (`aura.${l.origin}` as const) : l.kind}`, {
     name: l.name,
     pieces: l.pieces,

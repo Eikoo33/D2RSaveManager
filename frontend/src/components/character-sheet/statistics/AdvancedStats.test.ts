@@ -30,6 +30,18 @@ describe('advanced statistics of a wearer', () => {
     ])
   })
 
+  it('keeps its lines as received, in the language of the items, under a title in the one of the interface', () => {
+    const texts = () => {
+      const w = panel([advancedLine({ text: 'As received' })], [advancedLine({ text: 'With a skill' })])
+      return [...w.element.parentElement!.querySelectorAll('li, h5')].map((e) => e.textContent)
+    }
+    store.status = { language: 'fr', itemLanguage: 'en' } as Status
+    expect(texts()).toEqual(['As received', 'Avec compétences', 'With a skill'])
+    document.body.innerHTML = ''
+    store.status = { language: 'en', itemLanguage: 'fr' } as Status
+    expect(texts()).toEqual(['As received', 'With skills', 'With a skill'])
+  })
+
   it('shows a dash instead of the list without any line', () => {
     const w = panel([])
     expect(w.find('ul').exists()).toBe(false)

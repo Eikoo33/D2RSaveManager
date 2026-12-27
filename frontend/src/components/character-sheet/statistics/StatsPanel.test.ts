@@ -129,8 +129,82 @@ describe('statistics of a wearer', () => {
     expect(rows(w).map((r) => r[0])).toEqual(['Strength', 'Dexterity', 'Life'])
   })
 
+  describe('with an interface and items in two languages', () => {
+    const detailed = { base: 1, withItems: 2, sources: [] }
+    const damage: DamageLine[] = [{ kind: 'physical', min: 1, max: 4, seconds: null, sources: [] }]
+    const withSkills = statsWithSkills({
+      stamina: { value: 99, sources: [] },
+      resistances: { ...statsWithSkills().resistances, fire: [1, 2, 3].map((value) => ({ value, sources: [] })) },
+    })
+    const part = (only: 'main' | 'resistances') => {
+      const combat = only === 'main' ? { defense: detailed, attackRating: detailed, damage } : {}
+      const points = { stat: 0, skill: 0 }
+      return mount(StatsPanel, { props: { base: BASE, equipped: BASE, points, withSkills, only, ...combat } })
+    }
+    const headings = (w: ReturnType<typeof part>) => w.findAll('thead th').map((c) => c.text())
+    const labels = (w: ReturnType<typeof part>) => w.findAll('tbody th').map((c) => c.text())
+
+    it('names the rows and the maximums in English, the language of the items, under French headings', () => {
+      store.status = { language: 'fr', itemLanguage: 'en' } as Status
+      const main = part('main')
+      expect(headings(main)).toEqual(['', 'Base', 'Avec objets', 'Avec compétences'])
+      expect(labels(main)).toEqual([
+        'Strength',
+        'Dexterity',
+        'Vitality',
+        'Energy',
+        'Stat points remaining',
+        'Skill points remaining',
+        'Stamina',
+        'Life',
+        'Mana',
+        'Defense',
+        'Attack rating',
+        'Damage',
+      ])
+      const res = part('resistances')
+      expect(headings(res)).toEqual(['avec objets (base)', 'Normal', 'Cauchemar', 'Enfer'])
+      expect(labels(res)).toEqual([
+        'Fire resistancemax 75%',
+        'Avec compétences',
+        'Cold resistancemax 75%',
+        'Lightning resistancemax 75%',
+        'Poison resistancemax 75%',
+      ])
+    })
+
+    it('names the rows and the maximums in French, the language of the items, under English headings', () => {
+      store.status = { language: 'en', itemLanguage: 'fr' } as Status
+      const main = part('main')
+      expect(headings(main)).toEqual(['', 'Base', 'With items', 'With skills'])
+      expect(labels(main)).toEqual([
+        'Force',
+        'Dextérité',
+        'Vitalité',
+        'Énergie',
+        'Points de stat. restants',
+        'Points de compétence restants',
+        'Endurance',
+        'Vie',
+        'Mana',
+        'Défense',
+        "Taux d'attaque",
+        'Dégâts',
+      ])
+      const res = part('resistances')
+      expect(headings(res)).toEqual(['with items (base)', 'Normal', 'Nightmare', 'Hell'])
+      expect(labels(res)).toEqual([
+        'Résistance au feumax. 75 %',
+        'With skills',
+        'Résistance au froidmax. 75 %',
+        'Résistance à la foudremax. 75 %',
+        'Résistance au poisonmax. 75 %',
+      ])
+    })
+  })
+
   it('shows the main statistics and the resistances in French', () => {
-    store.status = { language: 'fr' } as Status
+    store.status = { language: 'fr', itemLanguage: 'fr' } as Status
     const part = (only: 'main' | 'resistances') =>
       mount(StatsPanel, { props: { base: BASE, equipped: BASE, points: { stat: 0, skill: 0 }, only } })
     const main = part('main')
@@ -263,7 +337,7 @@ describe('statistics of a wearer', () => {
         ['Difficulty penalty', '-100'],
         ['Total', '15'],
       ])
-      store.status = { language: 'fr' } as Status
+      store.status = { language: 'fr', itemLanguage: 'fr' } as Status
       expect((await hover())[1]).toEqual(['Quête d’Anya', '+30'])
     })
 
@@ -308,7 +382,7 @@ describe('statistics of a wearer', () => {
     })
 
     it('in French', async () => {
-      store.status = { language: 'fr' } as Status
+      store.status = { language: 'fr', itemLanguage: 'fr' } as Status
       const w = life()
       await row(w, 'Vie').get('td.equipped').trigger('mouseenter')
       expect(tip(w).map((r) => r[0])).toEqual([
@@ -364,7 +438,7 @@ describe('statistics of a wearer', () => {
         ['Dexterity', '+10'],
         ['Total', '380'],
       ])
-      store.status = { language: 'fr' } as Status
+      store.status = { language: 'fr', itemLanguage: 'fr' } as Status
       expect((await hover()).map((r) => r[0])).toEqual(['Base', 'Shako', 'Défense améliorée', 'Dextérité', 'Total'])
     })
 
@@ -401,7 +475,7 @@ describe('statistics of a wearer', () => {
         return w.get('.sources th').text()
       }
       expect(await label()).toBe('Attack rating bonus')
-      store.status = { language: 'fr' } as Status
+      store.status = { language: 'fr', itemLanguage: 'fr' } as Status
       expect(await label()).toBe("Bonus au taux d'attaque")
     })
 
@@ -606,7 +680,7 @@ describe('statistics of a wearer', () => {
           ['Total', '30', '168'],
         ])
         expect(w.findAll('.sources tr.sub').map((tr) => tr.classes())).toEqual(Array(4).fill(['sub']))
-        store.status = { language: 'fr' } as Status
+        store.status = { language: 'fr', itemLanguage: 'fr' } as Status
         const { w: french } = await hover(lines)
         expect(tip(french).map((r) => r[0])).toContain('Holy Shock (niveau 12, objet)')
       })
@@ -630,7 +704,7 @@ describe('statistics of a wearer', () => {
       })
 
       it('in French', async () => {
-        store.status = { language: 'fr' } as Status
+        store.status = { language: 'fr', itemLanguage: 'fr' } as Status
         const { w } = await hover()
         expect(damageRow(w).get('th').text()).toBe('Dégâts')
         expect(damageRow(w).get('td').text()).toMatch(/^97–1 759/)
@@ -662,7 +736,7 @@ describe('statistics of a wearer', () => {
       })
 
       it('in French, the duration of the poison in its label', async () => {
-        store.status = { language: 'fr' } as Status
+        store.status = { language: 'fr', itemLanguage: 'fr' } as Status
         const { w } = await hover([damage('poison', 75, 75, 5)])
         expect(w.get('.sources tr.section').findAll('th, td').map((c) => c.text())).toEqual([
           'Dégâts de poison (5 s)',
@@ -790,7 +864,7 @@ describe('statistics of a wearer', () => {
     })
 
     it('names the column in French', () => {
-      store.status = { language: 'fr' } as Status
+      store.status = { language: 'fr', itemLanguage: 'fr' } as Status
       const w = main(statsWithSkills({ stamina: { value: 1059, sources: [] } }))
       expect(w.findAll('table.stats thead th').at(-1)!.text()).toBe('Avec compétences')
     })

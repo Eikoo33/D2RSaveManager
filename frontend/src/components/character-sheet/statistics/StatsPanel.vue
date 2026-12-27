@@ -11,7 +11,7 @@ import type {
   ValueWithSkills,
   WeaponStats,
 } from '../../../api'
-import { formatNumber, formatRange, t } from '../../../i18n'
+import { formatNumber, formatRange, t, tItem } from '../../../i18n'
 import SourcedValue from './SourcedValue.vue'
 
 /**
@@ -20,6 +20,8 @@ import SourcedValue from './SourcedValue.vue'
  * value is blue, a lowered one red, as in the game: the value with the items against the base, the value with the
  * skills against the value with the items. A resistance at its maximum is gold. The resistances, in their own table,
  * show the three difficulties side by side: "with items (base)", words written over their labels.
+ * The names of the rows and the maximums of the resistances are in the language of the items, the headings in the one
+ * of the interface.
  * `only` chooses the part shown, one column of the statistics block of the sheet (character or mercenary).
  */
 const props = withDefaults(
@@ -104,7 +106,7 @@ const valueRow = (
   })
   return {
     key,
-    label: t(`stats.${key}`),
+    label: tItem(`stats.${key}`),
     base: v.base,
     equipped: value(v.withItems, v.base, v.sources),
     skilled: skills ? value(skills.value, v.withItems, skills.sources) : null,
@@ -121,7 +123,7 @@ const simple = (key: Simple, skills?: ValueWithSkills | null): Row[] => {
 /** unspent points: the items do not change them, a single value is written */
 const points = (key: 'statPoints' | 'skillPoints', n: number): Row => ({
   key,
-  label: t(`stats.${key}`),
+  label: tItem(`stats.${key}`),
   base: null,
   remaining: true,
   equipped: { text: formatNumber(n), tone: { remaining: n }, detail: { total: n } },
@@ -160,7 +162,7 @@ const damageRow = (lines: DamageLine[], skills?: DamageLine[] | null): Row[] =>
     ? [
         {
           key: 'damage',
-          label: t('stats.damage.total'),
+          label: tItem('stats.damage.total'),
           base: null,
           equipped: damageValue(lines),
           skilled: skills ? damageValue(skills) : null,
@@ -197,7 +199,7 @@ const skilled = computed(() => tables.value.some((table) => table.rows.some((r) 
 
 const resistance = (key: Element): Resistance => ({
   key,
-  label: t(`stats.${key}`),
+  label: tItem(`stats.${key}`),
   max: props.withSkills?.maxResistances[key]?.value ?? props.equipped.maxResistances[key],
   maxWithItems: props.equipped.maxResistances[key],
   cells: DIFFICULTIES.map((_, i) => ({
@@ -210,7 +212,7 @@ const resistance = (key: Element): Resistance => ({
 const resistances = computed(() => (['fire', 'cold', 'lightning', 'poison'] as const).map(resistance))
 /** resistance at its maximum, `max` (the values received are already capped) */
 const capped = (value: number, max: number) => ({ capped: value >= max })
-const maxLabel = (r: Resistance) => t('stats.max', { n: t('stats.percent', { n: formatNumber(r.max) }) })
+const maxLabel = (r: Resistance) => tItem('stats.max', { n: tItem('stats.percent', { n: formatNumber(r.max) }) })
 </script>
 
 <template>

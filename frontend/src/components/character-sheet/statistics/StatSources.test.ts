@@ -61,6 +61,43 @@ describe('StatSources', () => {
     expect(labels()[1]).toEqual(['Levitate (niveau 5)', '+60'])
   })
 
+  it('names a statistic in the language of the items, like its row, the other labels in the interface', () => {
+    // a source of damage only
+    const strength = { kind: 'strength', name: null, pieces: null, itemId: null, min: 1, max: 4 } as const
+    const lines = [
+      line({ kind: 'base' }),
+      strength,
+      line({ kind: 'dexterity' }),
+      line({ kind: 'percent' }),
+      line({ kind: 'ownSetBonus', name: 'Shako' }),
+      skillLine('Levitate', 5, 60),
+    ]
+    const labels = () =>
+      mount(StatSources, { props: { lines, total: 65, enhanced: 'defense' } })
+        .findAll('tbody th')
+        .map((th) => th.text())
+    store.status = { language: 'fr', itemLanguage: 'en' } as Status
+    expect(labels()).toEqual([
+      'Base',
+      'Strength',
+      'Dexterity',
+      'Défense améliorée',
+      'Shako (bonus de set)',
+      'Levitate (niveau 5)',
+      'Total',
+    ])
+    store.status = { language: 'en', itemLanguage: 'fr' } as Status
+    expect(labels()).toEqual([
+      'Base',
+      'Force',
+      'Dextérité',
+      'Enhanced defense',
+      'Shako (set bonus)',
+      'Levitate (level 5)',
+      'Total',
+    ])
+  })
+
   it('names an aura with its level and where it comes from, in the language of the interface', () => {
     const lines = (['own', 'item', 'mercenary', 'mercenaryItem'] as const).map((origin) => ({
       ...skillLine('Might', 18, 40),

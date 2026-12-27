@@ -1482,7 +1482,7 @@ The origin:
 - The text of the weapon set is `layout.weaponSet`. Its first letter becomes lower case too: "weapon set II" / « jeu d'armes II ».
 - An item without a `slot` has no place: "Mania (Valhara)".
 - Several items are separated by ", ". Each one has its own parentheses.
-- The names of the aura and of the items are in the item language, as received. The other words are in the interface language (`t()`), like the rest of the block.
+- The names of the aura and of the items are in the item language, as received. The other words are in the interface language (`t()`), like the rest of the block, "None" included.
 
 An aura from elsewhere is greyed when `levels[weaponSet]` is null. Only the other weapon set then gives this aura.
 
@@ -1533,7 +1533,22 @@ The shares and the total have no percent sign. The API does not give the unit of
 
 - The maximum of a resistance goes through `stats.percent` (`{n}%`, `{n} %` in French).
 - Numbers go through `formatNumber`.
-- Labels are interface texts (`t()`, keys `stats.*`), French as in the French game: Force, Dextérité, Vitalité, Énergie, Points de stat. restants, Endurance, Vie, Mana, Résistance au feu / au froid / à la foudre / au poison, Cauchemar, Enfer.
+- The labels use the keys `stats.*`, French as in the French game: Force, Dextérité, Vitalité, Énergie, Points de stat. restants, Endurance, Vie, Mana, Résistance au feu / au froid / à la foudre / au poison, Cauchemar, Enfer.
+
+The texts of the statistics are in two languages:
+
+| Text | Language |
+|---|---|
+| the names of the rows of `StatsPanel`, from Strength to Mana, then Defense, Attack rating and Damage | item (`tItem`) |
+| the names of the resistances and their maximum ("max 75%") | item (`tItem`) |
+| the lines of the advanced statistics | item, as received |
+| the names of the skills, of the auras and of the items | item, as received |
+| in a detail, the lines `strength` and `dexterity`: they repeat the name of a row | item (`tItem`) |
+| the titles of the blocks | interface (`t`) |
+| the headings of the columns, and "With skills" everywhere | interface (`t`) |
+| the legend of the colours and the help sentence | interface (`t`) |
+| the other words of a detail: "Base", "Total", "(level 5)", "(set bonus)", the types of damage… | interface (`t`) |
+| the words of [`AuraChoice`](#aurachoice), "None" included | interface (`t`) |
 
 A "With items" value is the cell, or the value before the parentheses of a resistance. A "With skills" value is the whole cell. This table gives the classes of both. Their colours are in `ui-design-character-sheet.md`.
 
@@ -1773,7 +1788,7 @@ The prop `enhanced` chooses the label of a `percent` line, among the keys `stats
 | `attackRating` | "Attack rating bonus" |
 | `damage` | "Enhanced damage" |
 
-The labels of the `strength` and `dexterity` lines are `stats.source.strength` / `dexterity`.
+The labels of the `strength` and `dexterity` lines are `stats.source.strength` / `dexterity`. They are always in the item language, like the rows of these statistics in `StatsPanel`.
 
 ### Floating cards of the sheet
 
