@@ -8,11 +8,11 @@ import { USER_GUIDE } from './links'
 import { newerRelease } from './updateCheck'
 import { onDemand } from './onDemand'
 import { views } from './views'
-import SettingsDialog from './components/SettingsDialog.vue'
-import AboutDialog from './components/AboutDialog.vue'
-import DialogHost from './components/DialogHost.vue'
-import UpdateBanner from './components/UpdateBanner.vue'
-import GameModePicker from './components/GameModePicker.vue'
+import SettingsDialog from './components/settings/SettingsDialog.vue'
+import AboutDialog from './components/shell/AboutDialog.vue'
+import DialogHost from './components/common/DialogHost.vue'
+import UpdateBanner from './components/shell/UpdateBanner.vue'
+import GameModePicker from './components/shell/GameModePicker.vue'
 
 const CharactersView = onDemand(views.characters)
 const ItemsView = onDemand(views.items)

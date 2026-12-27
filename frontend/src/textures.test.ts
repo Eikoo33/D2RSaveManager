@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
-import ViewSelector from './components/ViewSelector.vue'
+import ViewSelector from './components/common/ViewSelector.vue'
 import main from './main.ts?raw'
 import base from './style.css?raw'
 import css from './textures.css?raw'

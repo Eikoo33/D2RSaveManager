@@ -13,7 +13,7 @@ import {
   type MercenaryStats,
   type Status,
 } from './api'
-import CharacterDetail from './components/CharacterDetail.vue'
+import CharacterDetail from './components/character-sheet/CharacterDetail.vue'
 import { favourites } from './favourites'
 import { moveBuffer } from './moveBuffer'
 import { advancedLine, breakdown, characterStats, detailedValue, statValues, TWO_WEAPONS } from './statValues.fixture'

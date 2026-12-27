@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import html from '../index.html?raw'
 import frame from './assets/frame.svg?raw'
-import tooltip from './components/ItemTooltip.vue?raw'
+import tooltip from './components/common/item-card/ItemTooltip.vue?raw'
 import css from './style.css?raw'
 import textures from './textures.css?raw'
 
@@ -360,7 +360,7 @@ describe('frame of the windows of the page and of the dialogs', () => {
     const styled = Object.keys(components).filter((path) =>
       /\.(backdrop|dialog)\b|var\(--veil\)/.test(components[path]),
     )
-    expect(styled).toEqual(['./components/PopWindow.vue'])
+    expect(styled).toEqual(['./components/common/PopWindow.vue'])
   })
 
   // the frame is drawn in the box of the window: it would scroll away with its content
@@ -719,11 +719,11 @@ describe('tabs of the header and sub-tabs', () => {
   it('knows every tab bar of the application', () => {
     expect(tabBars).toEqual([
       './App.vue',
-      './components/CharacterDetail.vue',
-      './components/SettingsDialog.vue',
-      './components/StashDetail.vue',
-      './components/StashTabs.vue',
-      './components/TransferView.vue',
+      './components/character-sheet/CharacterDetail.vue',
+      './components/settings/SettingsDialog.vue',
+      './components/stash/StashDetail.vue',
+      './components/transfer/TransferView.vue',
+      './components/transfer/move/StashTabs.vue',
     ])
   })
 
@@ -752,10 +752,10 @@ describe('tabs of the header and sub-tabs', () => {
   })
 
   it('holds the sub-tabs of the Transfer tab, its help and its selection on one line that wraps', () => {
-    const strip = rule(styleOf('./components/TransferView.vue'), '.strip')
+    const strip = rule(scoped('TransferView'), '.strip')
     expect(strip).toContain('display: flex;')
     expect(strip).toContain('flex-wrap: wrap;')
-    expect(rule(styleOf('./components/TransferView.vue'), '.help')).toContain('flex: 1 1 320px;')
+    expect(rule(scoped('TransferView'), '.help')).toContain('flex: 1 1 320px;')
   })
 
   it('lets a bar reduce the size of its tabs, unchanged for the other bars', () => {
@@ -767,13 +767,13 @@ describe('tabs of the header and sub-tabs', () => {
 
   // the six French tabs hold on one line from 781 px, their letters at the full size: only their sides give way
   it('keeps the letters of the sheet tabs at the size of the mockup, their sides following the width of the sheet', () => {
-    const sheet = styleOf('./components/CharacterDetail.vue')
+    const sheet = scoped('CharacterDetail')
     expect(rule(sheet, '.subtabs')).toContain('--tab-side: clamp(4px, calc((100cqi - 749px) / 12), 12px);')
     expect(rule(sheet, '.subtabs')).not.toMatch(/--tab-size|--tab-spacing/)
   })
 
   it('gives the tabs of the sheet the small size of the mockup when the sheet is too narrow', () => {
-    const narrow = styleOf('./components/CharacterDetail.vue').split('@container (width < 800px) {')[1]?.split('\n}')[0]
+    const narrow = scoped('CharacterDetail').split('@container (width < 800px) {')[1]?.split('\n}')[0]
     expect(narrow).toContain('--tab-side: 7px;')
     expect(narrow).toContain('--tab-size: 12px;')
     expect(narrow).toContain('--tab-spacing: 0.04em;')
@@ -1396,7 +1396,7 @@ describe('line between the rows of a list of items', () => {
 
   it('is drawn by one rule, whose id wins over the transparent border of a row of a sheet', () => {
     expect(rule(css, LINE)?.trim()).toBe('border-bottom: 1px solid var(--border);')
-    expect(rule(components['./components/itemRow.css'], '.result')).not.toContain('border')
+    expect(rule(components['./components/items/itemRow.css'], '.result')).not.toContain('border')
     expect(rule(scoped('SheetItems'), '.row')).not.toContain('border-bottom')
   })
 

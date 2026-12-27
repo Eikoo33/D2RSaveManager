@@ -1,0 +1,98 @@
+import { mount } from '@vue/test-utils'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { defineComponent, h, ref } from 'vue'
+import type { DamageLine, ItemRecord, SourceLine, Status } from '../../../api'
+import { provideSourceTones } from '../../../charmTones'
+import { skillLine } from '../../../statValues.fixture'
+import { store } from '../../../store'
+import StatSources from './StatSources.vue'
+
+/** item record with only its identifier and what the tone reads */
+const record = (id: string, category: string, uniqueId: number | null = null) =>
+  ({ id, item: { category, uniqueId } }) as unknown as ItemRecord
+
+const line = (over: Partial<SourceLine>): SourceLine => ({
+  kind: 'item',
+  name: null,
+  pieces: null,
+  itemId: null,
+  value: 1,
+  ...over,
+})
+
+beforeEach(() => {
+  store.status = { language: 'en' } as Status
+})
+
+describe('StatSources', () => {
+  it('colours the whole line of a charm source; the base and the other items keep their colour', () => {
+    const lines = [
+      line({ kind: 'base', value: 10 }),
+      line({ name: 'Grand Charm', itemId: 'c' }),
+      line({ name: 'Hellfire Torch', itemId: 't' }),
+      line({ name: 'Annihilus', itemId: 'a' }),
+      line({ name: 'Shako', itemId: 's' }),
+    ]
+    const Sheet = defineComponent(() => {
+      provideSourceTones(
+        ref([record('c', 'char'), record('t', 'char', 400), record('a', 'char', 381), record('s', 'helm')]),
+      )
+      return () => h(StatSources, { lines, total: 14 })
+    })
+    const rows = mount(Sheet).findAll('tbody tr')
+    expect(rows.map((r) => r.classes().filter((c) => c.startsWith('tone-')))).toEqual([
+      [],
+      ['tone-charm'],
+      ['tone-torch'],
+      ['tone-annihilus'],
+      [],
+      [],
+    ])
+  })
+
+  it('names the skill that gives a part of a value, with its level, in English and in French', () => {
+    const lines = [line({ kind: 'base', value: 100 }), skillLine('Levitate', 5, 60)]
+    const labels = () =>
+      mount(StatSources, { props: { lines, total: 160, enhanced: 'attackRating' } })
+        .findAll('tbody tr')
+        .map((tr) => tr.findAll('th, td').map((c) => c.text()))
+    expect(labels()[1]).toEqual(['Levitate (level 5)', '+60'])
+    store.status = { language: 'fr' } as Status
+    expect(labels()[1]).toEqual(['Levitate (niveau 5)', '+60'])
+  })
+
+  it('names an aura with its level and where it comes from, in the language of the interface', () => {
+    const lines = (['own', 'item', 'mercenary', 'mercenaryItem'] as const).map((origin) => ({
+      ...skillLine('Might', 18, 40),
+      origin,
+    }))
+    const labels = () =>
+      mount(StatSources, { props: { lines, total: 160 } })
+        .findAll('tbody tr:not(.total) th')
+        .map((th) => th.text())
+    expect(labels()).toEqual([
+      'Might (level 18, character)',
+      'Might (level 18, item)',
+      'Might (level 18, mercenary)',
+      'Might (level 18, item of the mercenary)',
+    ])
+    store.status = { language: 'fr', itemLanguage: 'en' } as Status
+    expect(labels()).toEqual([
+      'Might (niveau 18, personnage)',
+      'Might (niveau 18, objet)',
+      'Might (niveau 18, mercenaire)',
+      'Might (niveau 18, objet du mercenaire)',
+    ])
+  })
+
+  it('names the skill that gives a part of a damage, with its level', () => {
+    const { value: _, ...skill } = skillLine('Levitate', 5, 0)
+    const damage = [
+      { kind: 'physical', min: 41, max: 82, seconds: null, sources: [{ ...skill, min: 41, max: 82 }] },
+    ] as DamageLine[]
+    const w = mount(StatSources, { props: { damage, total: { min: 41, max: 82 }, enhanced: 'damage' } })
+    expect(w.findAll('tbody tr.sub').map((tr) => tr.findAll('th, td').map((c) => c.text()))).toEqual([
+      ['Levitate (level 5)', '+41', '+82'],
+    ])
+  })
+})

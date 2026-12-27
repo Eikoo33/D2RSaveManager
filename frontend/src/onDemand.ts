@@ -1,6 +1,6 @@
 import { defineAsyncComponent, type Component } from 'vue'
-import ViewFailed from './components/ViewFailed.vue'
-import ViewLoading from './components/ViewLoading.vue'
+import ViewFailed from './components/common/ViewFailed.vue'
+import ViewLoading from './components/common/ViewLoading.vue'
 
 /** time before "Loading…" shows, in milliseconds: a load from this machine ends before, and nothing flashes */
 const LOADING_DELAY_MS = 200
