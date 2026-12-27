@@ -348,7 +348,7 @@ The backend gives the real state of the game. The dot of the band follows it.
 
 A card is never higher than the page. To see it scroll, make the browser window lower. The copies scroll first, then the description.
 
-The addresses `overlay.html#/panel`, `#/settings`, `#/card/<key>`, `#/card/<key>/pinned`, `#/card/<key>/copy/<id>` and `#/copies/<key>` open the page on a view. They are useful to take a screenshot.
+These addresses open the page on a view: `overlay.html#/panel`, `#/settings`, `#/card/<key>`, `#/card/<key>/pinned`, `#/card/<key>/copy/<id>` and `#/copies/<key>`. They are useful to take a screenshot.
 
 The page has no background of its own. The browser shows its default colour behind the surfaces.
 

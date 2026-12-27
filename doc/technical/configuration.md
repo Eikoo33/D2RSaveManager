@@ -367,9 +367,9 @@ The setting [`logLevel`](#loglevel) gives the lowest level written. It is applie
 | A page of the overlay asks for an address other than the backend | `WARN` | `Page refused, not the backend: <scheme and host>` |
 | A page of the overlay asks for a new window | `WARN` | `New window refused: <scheme and host>` |
 | A page of the overlay sends a message outside the list | `WARN` | `Message of the <band, panel, copies or card> page refused: <reason>`. `copies` is the list of the copies |
-| The panel, a card or the list of the copies of the overlay cannot be shown or changed. Or a page of the overlay cannot be told the shortcut, a closed card, a closed list of the copies or the state of the panel. The overlay goes on. A card or a list of the copies that cannot be shown or changed closes | `ERROR` | `Cannot <show the panel, change the view of the panel, show a card, change a card, show the list of the copies, change the list of the copies, tell the shortcut to the settings, tell a closed card to the panel, tell a closed list of the copies to the panel or tell the state of the panel to a page> of the overlay: <error>` |
+| The overlay cannot show or change the panel, a card or the list of the copies. Or it cannot send an order to one of its pages. The overlay goes on | `ERROR` | `Cannot <action> of the overlay: <error>` (actions under the table) |
 | A new card of the overlay goes beyond the limit ([`maxFloatingCards`](#maxfloatingcards)). The oldest card closes | `INFO` | `Oldest card closed: at most <n> cards are open` |
-| Windows refuses to move the keyboard from a card or from the list of the copies of the overlay to the panel, when this window closes or the overlay folds | `WARN` | `Windows left the keyboard to <a card or the list of the copies> of the overlay` |
+| A card or the list of the copies has the keyboard. This window closes, or the overlay folds. Windows refuses to give the keyboard to the panel | `WARN` | `Windows left the keyboard to <a card or the list of the copies> of the overlay` |
 | The application starts the overlay | `INFO` | `Overlay started from the menu of the notification-area icon` / `Overlay started with the game`. The category is `server`, as for the next lines on the overlay |
 | The application does not start the overlay, because one already runs | `INFO` | `Overlay not started again: it already runs` |
 | The program of the overlay is not beside the executable when the application starts | `INFO` | `The overlay is not installed: the application runs without it`. It is written once per start, and never when [`d2r.tray`](#notification-area-icon) is `false` |
@@ -502,6 +502,19 @@ The setting [`logLevel`](#loglevel) gives the lowest level written. It is applie
 - A refused or failed move names the item by its identifier (`Lydia#2`): its file may not have been read.
 - The previews of a move, and the files of the interface served by the backend, are not logged.
 - In the lines of the collections, `<file>` is the full path of the file set aside. It ends with `-2`, `-3`… when its name was already taken in that second ([storage.md](storage.md#versions-set-aside-by-a-restore)).
+
+The line `Cannot <action> of the overlay: <error>` has one row in the table for all the actions below. The other lines of this form have their own row.
+
+| `<action>` | What fails | What follows |
+|---|---|---|
+| `show the panel` | the panel is not shown | the overlay goes on |
+| `change the view of the panel` | the panel does not change its view | the overlay goes on |
+| `show a card`, `change a card` | the card is not shown or not changed | this card closes |
+| `show the list of the copies`, `change the list of the copies` | the list is not shown or not changed | the list closes |
+| `tell the shortcut to the settings` | the page does not learn the shortcut | the overlay goes on |
+| `tell a closed card to the panel` | the page does not learn that a card closed | the overlay goes on |
+| `tell a closed list of the copies to the panel` | the page does not learn that the list closed | the overlay goes on |
+| `tell the state of the panel to a page` | the page does not learn the state of the panel | the overlay goes on |
 
 What becomes of a dated collection brought back by a restore or an import: one line per case. `<from>` is `the backup <dated folder>` or `the import`.
 

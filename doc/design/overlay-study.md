@@ -489,7 +489,7 @@ The fake lets the front end of the overlay be written, tested and captured witho
 | `{"type":"openSettings"}` | show the settings in the panel | panel |
 | `{"type":"openCard","itemId":"<key>"}` | show the card of the row that has this key. Two examples of keys: `item:/Eikar#0` and `unique:7` | panel |
 | `{"type":"openCard","itemId":"<key>","copy":"<id>"}` | show the card of one copy of this row. An example of `<id>`: `/Eikar#0` | panel, list of the copies |
-| `{"type":"openCopies","itemId":"<key>"}` | show the list of the copies of this row, or close it when it shows them already | panel |
+| `{"type":"openCopies","itemId":"<key>"}` | show the list of the copies of this row. If the list already shows this row, close it | panel |
 | `{"type":"closeCopies"}` | close the list of the copies | panel, list of the copies |
 | `{"type":"closeCard"}` | close the card that sends it | card |
 | `{"type":"closeCards"}` | close every card that is not pinned | panel |
@@ -525,7 +525,7 @@ While the overlay is folded, only these messages have an effect:
 
 **The pin.** The page of a card learns from its address whether the card is pinned.
 
-1. A new card is not pinned. Its address is `#/card/<key>`. The address of a copy is `#/card/<key>/copy/<id>`.
+1. A new card is not pinned. Its address is `#/card/<key>`. The address of the card of a copy is `#/card/<key>/copy/<id>`.
 2. The page sends `pinCard`. The page changes nothing by itself.
 3. The process loads the same address with `/pinned` at its end. Only the part after `#` changes. The page therefore stays and receives the event `hashchange`. This is deduced: nobody has seen it in a real window.
 4. The page shows the card as pinned. It does not read the item again. `unpinCard` works in the same way, in the other direction.
@@ -667,10 +667,10 @@ flowchart TB
 - It also closes each time the overlay folds. The folded overlay never shows it.
 - The command that closes the cards leaves the list open. So does the opening of the settings.
 - The list is as wide as a card. Its largest height is that of a card.
-- The list takes the free column nearest to the panel. If a column is as near at the right as at the left, the list takes the one at the right.
+- The list takes the free column nearest to the panel. If two free columns are equally near, the list takes the one at the right.
 - A new card does not take the column of the list, as long as another place is free.
-- On a small screen, no column may be free. The list then takes the place of the first card, above the cards. It never covers the panel nor the band.
-- With a single column, a new card opened from the list covers almost all of it. On a screen of 1024 × 800, only 32 of its 304 pixels stay in view. The card also covers 16 pixels of the panel. The player can move this card.
+- On a small screen, there may be no free column. The list then takes the place of the first card, above the cards. It never covers the panel nor the band.
+- With a single column, a new card opened from the list covers almost all of the list. On a screen of 1024 × 800, only 32 pixels of the list stay in view, out of a width of 304. The card also covers 16 pixels of the panel. The player can move this card.
 - An overlay at the left or at the right has a single column on a screen of 1280 × 720. This is a screen of 1920 × 1080 at a Windows scale of 150 %.
 - When the setting moves the panel to another place of the top edge, the list goes beside the panel again.
 - An open panel stays on its screen. The list therefore never changes screen.
@@ -716,7 +716,8 @@ flowchart TB
 ```
 
 - An open panel moves too. The player then sees the effect of the setting at once. The panel does not take the keyboard again.
-- A change of the setting does not move the open cards. It moves the [list of the copies](#list-of-the-copies) with the panel. The panel can therefore overlap an open card. The player can move this card.
+- A change of the setting does not move the open cards. The panel can therefore overlap an open card. The player can move this card.
+- The [list of the copies](#list-of-the-copies) moves with the panel.
 - The cards opened afterwards follow the rule of a new card (see [One small window per surface](#one-small-window-per-surface)). They take the places around the panel at its new place.
 - A card that is not pinned can take a new item. It then keeps its own place.
 - The overlay asks for the settings as soon as it starts. If the backend does not answer, the overlay asks again about every 5 s. Nothing shows in the meantime.
@@ -822,7 +823,7 @@ The background of a WebView2 page is opaque or fully transparent, with nothing b
 | opening | the shortcut, or a click on the button of the band. The search field receives the keys | the panel is shown, then it takes the keyboard without any simulated key |
 | opening refused by Windows | the panel is shown without the keyboard | the log records the refusal. The overlay simulates no key |
 | choosing a result | the arrows and Enter choose a result, and its card opens | the page of the panel |
-| folding | Escape (when the list of the copies is open, Escape closes the list first), the shortcut, the arrow of the band or a [return to the game](#automatic-folding). The list of the copies and the cards that are not pinned close too | the panel is hidden. Windows gives the keyboard to another window. In the test, it was the game |
+| folding | Escape, the shortcut, the arrow of the band or a [return to the game](#automatic-folding). When the list of the copies is open, Escape closes the list first. The list of the copies and the cards that are not pinned close too | the panel is hidden. Windows gives the keyboard to another window. In the test, it was the game |
 | pinned card | it stays on the screen. While the overlay is folded, it receives neither the mouse nor the keyboard. The clicks on it go to the game | see [The keyboard and the cards](#the-keyboard-and-the-cards) |
 | goals | they stay on the screen, and the mouse goes through them | window that ignores the mouse |
 | shortcut already taken by another program | the log records the refusal. The overlay keeps its former shortcut. If Windows has granted none since the start of the overlay, it goes on without a shortcut. The page can show the refusal | `register` of `global-hotkey` answers the error `AlreadyRegistered` |
@@ -908,7 +909,7 @@ A pinned card stays above the game. It must never take the keyboard from the gam
 | the styles `WS_EX_TRANSPARENT` and `WS_EX_LAYERED` on the window | while the overlay is folded | the mouse goes through the card, to the game |
 
 - The band has the same measures. Its measures for the mouse never stop (see [The keyboard pitfall](#the-keyboard-pitfall)).
-- The list of the copies has the same measures as a card. It closes at the fold, so the last two never apply to it.
+- The list of the copies has the same measures as a card. It closes at the fold. The last two measures therefore never apply to it.
 - A card has no text field, because the field would receive no key.
 - Only pinned cards stay while the overlay is folded. The mouse goes through all of them. A card cannot be pinned while the overlay is folded.
 - While the overlay is folded, a pinned card can therefore not be moved, unpinned nor closed. The player opens the overlay first. The page of the card then works again at once.
@@ -920,7 +921,7 @@ A card of `d2r-overlay` was opened in the game, but nobody looked at the keyboar
 
 ### Automatic folding
 
-The open panel takes the clicks meant for the game under it. The character of the player then does not move. The panel therefore folds by itself when the player goes back to the game. It then folds as with the shortcut. The list of the copies and the cards that are not pinned close too.
+The open panel takes the clicks meant for the game under it. The character of the player then does not move. The panel therefore folds by itself when the player goes back to the game. It folds as with the shortcut. The list of the copies and the cards that are not pinned close too.
 
 While the panel is open, the overlay asks Windows every 100 ms which window is in the foreground. It folds the panel when two looks in a row find the game. A click in the game therefore folds the panel after 100 to 200 ms.
 

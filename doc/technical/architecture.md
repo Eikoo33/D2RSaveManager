@@ -2505,7 +2505,13 @@ The mutations leave out `native`, `desktop`, `main` and `take_foreground`. The [
 - The window of a card is created with the card and destroyed with it. It refuses to be activated by a click.
 - The window of the list of the copies follows the same rules as that of a card. `show_beside` creates both.
 
-While the panel is shown, `session` looks at the foreground before it closes a card or the list of the copies, and before it hides the panel. When one of these windows is in the foreground, `session` first puts the panel there. The study gives [the reason](../design/overlay-study.md#the-keyboard-and-the-cards).
+While the panel is shown, `session` looks at the foreground before each of these gestures:
+
+- close a card;
+- close the list of the copies;
+- hide the panel.
+
+When a card or the list of the copies is in the foreground, `session` first puts the panel there. The study gives [the reason](../design/overlay-study.md#the-keyboard-and-the-cards).
 
 `session` takes no shortcut while it creates the panel. It takes the shortcut at the first `Event::ShortcutChosen`.
 
@@ -2520,11 +2526,11 @@ The panel, the cards and the list of the copies start at their height in `Places
 | place not known yet | the first place of the settings (`PlaceChosen`) | take this place, then show the band. The overlay is then folded |
 | place not known yet | the shortcut, or "open the settings" from the notification-area icon | none. `Overlay` logs that it ignores the opening |
 | folded | the shortcut or `toggle` | unfreeze the pinned cards, then show the panel, on the last view it showed. Tell the pages that the panel is open |
-| open | the shortcut, `toggle` or `fold` | close the list of the copies. Then close each card that is not pinned and freeze each pinned one, then hide the panel. Tell the pages that the panel is folded |
-| open | two looks in a row find the game in the foreground, after the overlay had it | close the list of the copies. Then close each card that is not pinned and freeze each pinned one, then hide the panel. Tell the pages that the panel is folded |
+| open | the shortcut, `toggle` or `fold` | close the list of the copies. Close each card that is not pinned and freeze each pinned one. Then hide the panel. Tell the pages that the panel is folded |
+| open | two looks in a row find the game in the foreground, after the overlay had it | close the list of the copies. Close each card that is not pinned and freeze each pinned one. Then hide the panel. Tell the pages that the panel is folded |
 | open | `openCard`, when this row or this copy already has its card | put this card above the others |
-| open | `openCard`, when a card is not pinned | close the oldest cards beyond the limit. Take the card not pinned that was opened last. Put it above the others, then load the new address in it. Tell the panel each row that has no card any more |
-| open | `openCard`, when every card is pinned or no card is open | close the oldest cards beyond the limit, then show a new card. Tell the panel each row that has no card any more |
+| open | `openCard`, when a card is not pinned | close the oldest cards beyond the limit. Take the card not pinned that was opened last. Put it above the others, then load the new address in it. Tell the panel which rows have no card any more |
+| open | `openCard`, when every card is pinned or no card is open | close the oldest cards beyond the limit, then show a new card. Tell the panel which rows have no card any more |
 | open | `openCopies`, when no list of the copies is open | show the list of the copies of this row |
 | open | `openCopies`, when the list shows another row | put the list above the other windows, then load the new address in it. Tell the panel that the list no longer shows the former row |
 | open | `openCopies`, when the list shows this row | close the list |
@@ -2538,7 +2544,7 @@ The panel, the cards and the list of the copies start at their height in `Places
 | folded or open | `settingsSaved` | read the settings at once |
 | folded or open | `askPanel` | tell the page that sent it whether the panel is open |
 | open | `openSettings`, `openSearch` | load this view in the panel, unless the panel already shows it |
-| folded or open | `contentHeight` | give this height to the window that sent the message. The list of the copies exists only while the panel is open. The height of this window in `Places` is the limit. A card that would pass the bottom of the screen first goes up |
+| folded or open | `contentHeight` | give this height to the window that sent the message. The height of this window in `Places` is the limit. A card that would pass the bottom of the screen first goes up. The list of the copies exists only while the panel is open |
 | folded | "open the settings" from the notification-area icon | load the settings in the panel, unless the panel already shows them. Unfreeze the pinned cards, then show the panel. Tell the pages that the panel is open |
 | open | "open the settings" from the notification-area icon | load the settings in the panel, unless the panel already shows them. Then show the panel |
 | folded or open | the shortcut of the settings (`ShortcutChosen`) | take this shortcut |
@@ -2582,7 +2588,7 @@ When the window of a card cannot be created or cannot load its page, `Shell` clo
 |---|---|---|
 | `toggle` | none | band |
 | `fold` | none | panel, card |
-| `openCard` | `itemId`, the key of a row of the search results. `copy`, the identifier of one of its copies, is optional | panel, list of the copies |
+| `openCard` | `itemId`, the key of a row of the search results. An optional `copy`, the identifier of one of its copies | panel, list of the copies |
 | `openCopies` | `itemId`, the key of a row of the search results | panel |
 | `closeCopies` | none | panel, list of the copies |
 | `closeCard` | none | card |
@@ -2614,7 +2620,10 @@ The search and the settings of the panel send `contentHeight`. The card and the 
 | `openCard` when its `copy` is empty | `Field` |
 | `contentHeight` when its `height` is missing or `null` | `Field` |
 | `moveCard` when its `x` or its `y` is missing or `null` | `Field` |
-| an `itemId` outside `openCard` and `openCopies`, a `copy` outside `openCard`, a `height` outside `contentHeight`, or an `x` or a `y` outside `moveCard` | `Field` |
+| an `itemId` outside `openCard` and `openCopies` | `Field` |
+| a `copy` outside `openCard` | `Field` |
+| a `height` outside `contentHeight` | `Field` |
+| an `x` or a `y` outside `moveCard` | `Field` |
 
 An `openCard` whose `copy` is `null` opens the card of the row, like an `openCard` without a `copy`.
 
@@ -2675,7 +2684,7 @@ window.overlayShell?.receive({"itemId":"item:/Eikar#0","type":"cardClosed"})
 | `itemId` | text | the key of the row, as `openCard` gave it |
 
 - The order goes to the page of the panel only.
-- It goes when the last card of a row closes. The card of the row counts, and so does the card of each of its copies. A card closes in these cases:
+- It goes when the last card of a row closes. The card of the row counts. The card of each of its copies counts too. A card closes in these cases:
   - the user closes it with the ✕;
   - the page sends `closeCards`;
   - the overlay folds and the card is not pinned;
@@ -2725,7 +2734,7 @@ window.overlayShell?.receive({"open":true,"type":"panel"})
 | the panel folds | the band, then each pinned card |
 | the page of the band or of a card has sent `askPanel` | this page only |
 
-An order sent before the page is loaded is lost. A page therefore sends `askPanel` once, when it is ready. The page of the panel never receives this order. The list of the copies never receives it either: it closes when the panel folds.
+An order sent before the page is loaded is lost. A page therefore sends `askPanel` once, when it is ready. The page of the panel never receives this order. The list of the copies never receives it either. This list closes when the panel folds.
 
 **Rules on the keyboard.** The tests of `overlay` check these rules over every sequence of three events. The looks at the foreground are among these events. The sequences start from seven states:
 
