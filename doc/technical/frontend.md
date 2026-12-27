@@ -1443,7 +1443,7 @@ The wall holds its cards with [`useFloatingCards`](#several-floating-cards-usefl
   | Card of | Lookup | The card closes when |
   |---|---|---|
   | a found entry | `findFound` | the entry is no longer found |
-  | a missing entry | `findMissing` | the entry is now found |
+  | a missing entry | `findMissing` | the entry is now found, or it is no longer in the view |
 
 - The tile of the front card gets `shown`.
 - A card stays open when the filter, the search or a fold hides its tile.
@@ -3628,7 +3628,7 @@ The field `own` tells the two blocks of set bonuses apart. The component leaves 
 | `own` | Block | Title | Colour |
 |---|---|---|---|
 | true | `.set`: the bonuses of the item itself | `tip.setBonuses`: "Set bonuses", as in `ItemTooltip` | set green |
-| false | `.set.q-set-bonus`: the bonuses of its whole set | `tip.wholeSetBonuses`: "Bonuses of the whole set" | the pale gold of `--q-set-bonus` |
+| false | `.set.q-set-bonus`: the bonuses of its whole set | `tip.wholeSetBonuses`: "Bonuses of the whole set" | the game's gold, `--q-set-bonus` |
 
 In a block, the groups keep the order of the backend. Above its lines, each group says what it asks for (`.pieces`):
 
