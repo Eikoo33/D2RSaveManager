@@ -10,4 +10,5 @@ pub mod rolls;
 mod span;
 pub mod stat;
 pub(crate) mod stats;
+pub mod table_rows;
 pub mod text_format;

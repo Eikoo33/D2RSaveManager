@@ -11,7 +11,7 @@ use d2r_save::item::ItemStat;
 use super::badges::{Badge, BadgeStat};
 use super::item_describer::ItemDescriber;
 use super::span::Span;
-use super::text_format::format;
+use super::text_format::{Arg, format};
 use crate::language::Language;
 
 /// Stats described together: minimum, maximum, text of a single value, text of a range.
@@ -42,19 +42,41 @@ const FIRE_RESIST: i32 = 39;
 /// Identifier and layer of a stat.
 pub(super) type StatKey = (i32, i32);
 
-/// A stat to describe, with the values it can take.
-struct SpanStat {
-    id: i32,
-    layer: i32,
-    value: Span,
+/// How the values per character level are written.
+#[derive(Clone, Copy)]
+pub(super) enum PerLevel {
+    /// Computed for a character of this level.
+    At(i32),
+    /// As the number each level adds.
+    Rule,
 }
 
-/// A property, its priority, the badge of its stat, if any, and the stats it describes.
-struct Line {
-    text: String,
+/// A stat to describe, with the values it can take.
+pub(super) struct SpanStat {
+    pub(super) id: i32,
+    pub(super) layer: i32,
+    pub(super) value: Span,
+    /// The rows of a table whose rolls give the values, none for a single value.
+    pub(super) rolls: Vec<usize>,
+}
+
+impl SpanStat {
+    /// Whether this stat and `other` always have the same value: a single one, or the one of the
+    /// same rolls.
+    fn always_equals(&self, other: &SpanStat) -> bool {
+        (self.value, &self.rolls) == (other.value, &other.rolls)
+    }
+}
+
+/// A property, its range, its priority, the badge of its stat, if any, and the stats it
+/// describes.
+pub(super) struct Line {
+    pub(super) text: String,
+    /// The numbers the text writes for the values of its only roll.
+    pub(super) range: Option<Span>,
     priority: i32,
     badge: Option<Badge>,
-    stats: Vec<StatKey>,
+    pub(super) stats: Vec<StatKey>,
 }
 
 /// Lines of properties, by decreasing priority, and the badges of their stats, each tied to its
@@ -74,11 +96,19 @@ struct Lines {
 }
 
 impl Lines {
-    /// Adds `text` with `priority` and its `badge`, the stats `ids`, without parameter, being
-    /// described by it.
-    fn add(&mut self, text: String, priority: i32, ids: &[i32], badge: Option<Badge>) {
+    /// Adds `text`, which writes the values `shown`, with `priority` and its `badge`, the stats
+    /// `ids`, without parameter, being described by it.
+    fn add(
+        &mut self,
+        text: String,
+        shown: &[Span],
+        priority: i32,
+        ids: &[i32],
+        badge: Option<Badge>,
+    ) {
         self.lines.push(Line {
             text,
+            range: only_range(shown),
             priority,
             badge,
             stats: ids.iter().map(|&id| (id, 0)).collect(),
@@ -111,8 +141,9 @@ impl ItemDescriber<'_> {
             id: stat.id,
             layer: stat.layer,
             value: Span::fixed(stat.value),
+            rolls: Vec::new(),
         });
-        let lines = self.described_lines(stats, character_level, language);
+        let lines = self.described_lines(stats.collect(), PerLevel::At(character_level), language);
         let mut properties = Properties {
             lines: Vec::with_capacity(lines.len()),
             badges: Vec::new(),
@@ -128,68 +159,75 @@ impl ItemDescriber<'_> {
         properties
     }
 
-    /// Lines describing `stats` for a character of `character_level`, by decreasing priority.
-    fn described_lines(
+    /// Lines describing `stats`, by decreasing priority, the values per character level written
+    /// as `per_level` says.
+    pub(super) fn described_lines(
         &self,
-        stats: impl Iterator<Item = SpanStat>,
-        character_level: i32,
+        stats: Vec<SpanStat>,
+        per_level: PerLevel,
         language: Language,
     ) -> Vec<Line> {
         let merged = merge(stats);
         // stats without parameter, each identifier once after the merge
-        let simple: Vec<(i32, Span)> = merged
-            .iter()
-            .filter(|stat| stat.layer == 0)
-            .map(|stat| (stat.id, stat.value))
-            .collect();
-        let value = |id: i32| simple.iter().find(|&&(s, _)| s == id).map(|&(_, v)| v);
+        let simple: Vec<&SpanStat> = merged.iter().filter(|stat| stat.layer == 0).collect();
+        let find = |id: i32| simple.iter().copied().find(|stat| stat.id == id);
         let mut lines = Lines::default();
 
-        if let (Some(max), Some(min)) = (value(ENHANCED_MAX_DAMAGE), value(ENHANCED_MIN_DAMAGE))
-            && max == min
+        if let (Some(max), Some(min)) = (find(ENHANCED_MAX_DAMAGE), find(ENHANCED_MIN_DAMAGE))
+            && max.always_equals(min)
         {
-            let text = format(self.text("strModEnhancedDamage", language), &[max.arg()]);
+            let damage = max.value;
+            let text = format(self.text("strModEnhancedDamage", language), &[damage.arg()]);
             let priority = self.priority(ENHANCED_MAX_DAMAGE);
-            let badge = Badge::new(BadgeStat::EnhancedDamage, max.min);
+            let badge = Badge::new(BadgeStat::EnhancedDamage, damage.min);
             let ids = [ENHANCED_MAX_DAMAGE, ENHANCED_MIN_DAMAGE];
-            lines.add(text, priority, &ids, Some(badge));
+            lines.add(text, &[damage], priority, &ids, Some(badge));
         }
-        if value(PRIMARY_DAMAGE.0).is_some() || value(PRIMARY_DAMAGE.1).is_some() {
+        if find(PRIMARY_DAMAGE.0).is_some() || find(PRIMARY_DAMAGE.1).is_some() {
             lines
                 .consumed
                 .extend([SECONDARY_DAMAGE.0, SECONDARY_DAMAGE.1]);
-            self.pair(&mut lines, &value, PRIMARY_DAMAGE, language);
+            self.pair(&mut lines, &find, PRIMARY_DAMAGE, language);
         } else {
-            self.pair(&mut lines, &value, SECONDARY_DAMAGE, language);
+            self.pair(&mut lines, &find, SECONDARY_DAMAGE, language);
         }
         for damage in ELEMENTAL_DAMAGES {
-            self.pair(&mut lines, &value, damage, language);
+            self.pair(&mut lines, &find, damage, language);
         }
-        if let (Some(min), Some(max)) = (value(POISON_MIN), value(POISON_MAX)) {
-            let length = value(POISON_LENGTH).unwrap_or(Span::fixed(0));
-            let over_length = |damage: Span| Span {
-                min: poison(damage.min, length.min),
-                max: poison(damage.max, length.max),
+        if let (Some(min), Some(max)) = (find(POISON_MIN), find(POISON_MAX)) {
+            let length = find(POISON_LENGTH).map_or(Span::fixed(0), |stat| stat.value);
+            let over_length = |stat: &SpanStat| Span {
+                min: poison(stat.value.min, length.min),
+                max: poison(stat.value.max, length.max),
             };
+            let same_rolls = min.rolls == max.rolls;
             let (min, max) = (over_length(min), over_length(max));
             let seconds = length.map(|frames| frames / 25).arg();
             let badge = Badge::new(BadgeStat::PoisonDamage, min.min);
-            let (text, badge) = if min == max {
+            let (text, shown, badge) = if min == max && same_rolls {
                 let text = format(
                     self.text("strModPoisonDamage", language),
                     &[min.arg(), seconds],
                 );
-                (text, badge)
+                (text, vec![min], badge)
             } else {
                 let text = format(
                     self.text("strModPoisonDamageRange", language),
                     &[min.arg(), max.arg(), seconds],
                 );
-                let max = Some(max.max);
-                (text, Badge { max, ..badge })
+                let highest = Some(max.max);
+                (
+                    text,
+                    vec![min, max],
+                    Badge {
+                        max: highest,
+                        ..badge
+                    },
+                )
             };
             let priority = self.priority(POISON_MIN);
-            lines.add(text, priority, &[POISON_MIN, POISON_MAX], Some(badge));
+            let ids = [POISON_MIN, POISON_MAX, POISON_LENGTH];
+            lines.add(text, &shown, priority, &ids, Some(badge));
         }
         self.groups(&mut lines, &simple, language);
 
@@ -198,12 +236,12 @@ impl ItemDescriber<'_> {
             if lines.consumed.contains(&stat.id) {
                 continue;
             }
-            if let Some(text) =
-                self.stat_text(stat.id, stat.layer, stat.value, character_level, language)
+            if let Some(text) = self.stat_text(stat.id, stat.layer, stat.value, per_level, language)
             {
                 let badge = self.stat_badge(stat.id, stat.layer, stat.value, language);
                 lines.lines.push(Line {
                     text,
+                    range: only_range(&[self.shown_values(stat.id, stat.value)]),
                     priority: self.priority(stat.id),
                     badge,
                     stats: vec![(stat.id, stat.layer)],
@@ -219,10 +257,10 @@ impl ItemDescriber<'_> {
 
     /// Line of the description groups (all resistances, all attributes): the first member met
     /// in `simple` gives the priority, if all the members have its value.
-    fn groups(&self, lines: &mut Lines, simple: &[(i32, Span)], language: Language) {
+    fn groups(&self, lines: &mut Lines, simple: &[&SpanStat], language: Language) {
         let mut done = Vec::new();
-        for &(id, value) in simple {
-            let Some(def) = self.codec.stat(id).filter(|def| def.dgrp > 0) else {
+        for &stat in simple {
+            let Some(def) = self.codec.stat(stat.id).filter(|def| def.dgrp > 0) else {
                 continue;
             };
             if done.contains(&def.dgrp) {
@@ -230,10 +268,13 @@ impl ItemDescriber<'_> {
             }
             done.push(def.dgrp);
             let members = self.codec.desc_group(def.dgrp);
-            if members
-                .iter()
-                .all(|&member| simple.contains(&(member, value)))
-            {
+            let has_the_value = |&member: &i32| {
+                simple
+                    .iter()
+                    .any(|other| other.id == member && other.always_equals(stat))
+            };
+            if members.iter().all(has_the_value) {
+                let value = stat.value;
                 // the two groups of the tables have the same positive and negative texts and the
                 // function 19, which always gives a text
                 let text = self
@@ -250,28 +291,31 @@ impl ItemDescriber<'_> {
                 let badge = members
                     .contains(&FIRE_RESIST)
                     .then(|| Badge::new(BadgeStat::AllResist, value.min));
-                lines.add(text, def.desc_priority, members, badge);
+                lines.add(text, &[value], def.desc_priority, members, badge);
             }
         }
     }
 
-    /// Line of `pair` if its two stats are present: single value if equal, else range.
-    fn pair(
+    /// Line of `pair` if its two stats, given by `find`, are present: single value if always
+    /// equal, else range.
+    fn pair<'s>(
         &self,
         lines: &mut Lines,
-        value: &impl Fn(i32) -> Option<Span>,
+        find: &impl Fn(i32) -> Option<&'s SpanStat>,
         (min_id, max_id, single, range): Pair,
         language: Language,
     ) {
-        let (Some(min), Some(max)) = (value(min_id), value(max_id)) else {
+        let (Some(min), Some(max)) = (find(min_id), find(max_id)) else {
             return;
         };
-        let text = if min == max {
-            format(self.text(single, language), &[min.arg()])
+        let (key, shown) = if min.always_equals(max) {
+            (single, vec![min.value])
         } else {
-            format(self.text(range, language), &[min.arg(), max.arg()])
+            (range, vec![min.value, max.value])
         };
-        lines.add(text, self.priority(min_id), &[min_id, max_id], None);
+        let args: Vec<Arg> = shown.iter().map(|value| value.arg()).collect();
+        let text = format(self.text(key, language), &args);
+        lines.add(text, &shown, self.priority(min_id), &[min_id, max_id], None);
     }
 
     /// Description priority of stat `id`, known.
@@ -280,15 +324,28 @@ impl ItemDescriber<'_> {
     }
 }
 
-/// Stats of identical identifier and layer summed, in order of first appearance.
-fn merge(stats: impl Iterator<Item = SpanStat>) -> Vec<SpanStat> {
+/// The range among the values `shown` by a line, if it is the only one.
+fn only_range(shown: &[Span]) -> Option<Span> {
+    let mut ranges = shown.iter().filter(|value| value.min != value.max);
+    match (ranges.next(), ranges.next()) {
+        (Some(&range), None) => Some(range),
+        _ => None,
+    }
+}
+
+/// Stats of identical identifier and layer summed, with their rolls, in order of first
+/// appearance.
+fn merge(stats: Vec<SpanStat>) -> Vec<SpanStat> {
     let mut merged: Vec<SpanStat> = Vec::new();
     for stat in stats {
         match merged
             .iter_mut()
             .find(|m| m.id == stat.id && m.layer == stat.layer)
         {
-            Some(m) => m.value = m.value.plus(stat.value),
+            Some(m) => {
+                m.value = m.value.plus(stat.value);
+                m.rolls.extend(stat.rolls);
+            }
             None => merged.push(stat),
         }
     }

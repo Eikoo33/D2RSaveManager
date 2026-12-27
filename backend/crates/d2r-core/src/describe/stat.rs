@@ -3,6 +3,7 @@
 use super::badges::{Badge, BadgeStat};
 use super::item_describer::ItemDescriber;
 use super::span::Span;
+use super::stats::PerLevel;
 use super::text_format::{Arg, format, plain};
 use crate::codec_tables::StatDef;
 use crate::language::Language;
@@ -73,24 +74,45 @@ impl ItemDescriber<'_> {
         Some(SummedStatText { text, numbered })
     }
 
-    /// Text of stat `id` described alone, with its parameter `layer` and its values `value`, for
-    /// a character of `character_level`; `None` if the stat is unknown or has no description.
+    /// Text of stat `id` described alone, with its parameter `layer` and its values `value`, a
+    /// value per character level written as `per_level` says; `None` if the stat is unknown or has no description.
     pub(super) fn stat_text(
         &self,
         id: i32,
         layer: i32,
         value: Span,
-        character_level: i32,
+        per_level: PerLevel,
         language: Language,
     ) -> Option<String> {
         let def = self.codec.stat(id).filter(|def| def.desc_func != 0)?;
-        // every stat described "per level" has an operation parameter
-        let value = if def.name.contains("perlevel") {
-            value.map(|value| per_level(value, character_level, def.op_param))
-        } else {
-            value
+        let value = match per_level {
+            _ if !def.name.contains("perlevel") => value,
+            // every stat described "per level" has an operation parameter
+            PerLevel::At(level) => value.map(|value| self::per_level(value, level, def.op_param)),
+            PerLevel::Rule => return Some(self.per_level_rule(def, value, language)),
         };
         self.resolved_stat_text(def, layer, value, language)
+    }
+
+    /// The rule of `def`, a stat per character level of description function 19, of the single
+    /// value `value`: its text with the number each level adds, all its decimals written, then
+    /// "Per Level" in place of "(Based on Character Level)".
+    fn per_level_rule(&self, def: &StatDef, value: Span, language: Language) -> String {
+        let number = Arg::Fraction {
+            numerator: value.min,
+            bits: u32::try_from(def.op_param).expect("a power of two"),
+            language,
+        };
+        let text = format(self.text(text_key(def, value), language), &[number]);
+        self.with_str2(&text, "ModStre10c", language)
+    }
+
+    /// The numbers the text of stat `id`, known, described alone, shows for its values `value`.
+    pub(super) fn shown_values(&self, id: i32, value: Span) -> Span {
+        shown(
+            self.codec.stat(id).expect("described stat").desc_func,
+            value,
+        )
     }
 
     /// Text of the stat `def`, which has a description function, with its parameter `layer` and
@@ -298,7 +320,7 @@ fn per_level(value: i64, character_level: i32, op_param: i32) -> i64 {
 
 #[cfg(test)]
 mod tests {
-    use super::{Span, SummedStatText};
+    use super::{PerLevel, Span, SummedStatText};
     use crate::describe::item_describer::ItemDescriber;
     use crate::game_mode::GameKind;
     use crate::language::Language::{self, En, Fr};
@@ -312,8 +334,8 @@ mod tests {
     fn texts_at_level(id: i32, value: i32, level: i32) -> (Option<String>, Option<String>) {
         let describer = ItemDescriber::game(GameKind::Warlock);
         (
-            describer.stat_text(id, 0, Span::fixed(value), level, En),
-            describer.stat_text(id, 0, Span::fixed(value), level, Fr),
+            describer.stat_text(id, 0, Span::fixed(value), PerLevel::At(level), En),
+            describer.stat_text(id, 0, Span::fixed(value), PerLevel::At(level), Fr),
         )
     }
 
@@ -523,8 +545,8 @@ mod tests {
     fn texts_with(id: i32, layer: i32, value: i32) -> (Option<String>, Option<String>) {
         let describer = ItemDescriber::game(GameKind::Warlock);
         (
-            describer.stat_text(id, layer, Span::fixed(value), 50, En),
-            describer.stat_text(id, layer, Span::fixed(value), 50, Fr),
+            describer.stat_text(id, layer, Span::fixed(value), PerLevel::At(50), En),
+            describer.stat_text(id, layer, Span::fixed(value), PerLevel::At(50), Fr),
         )
     }
 
@@ -963,6 +985,40 @@ mod tests {
                     "stat {id}: {some:?}"
                 );
             }
+        }
+    }
+
+    #[test]
+    fn every_stat_per_level_of_the_game_adds_its_value_over_a_power_of_two_at_each_level() {
+        for kind in GameKind::ALL {
+            let describer = ItemDescriber::game(kind);
+            let mut described = 0;
+            for id in 0..520 {
+                let Some(def) = describer
+                    .codec
+                    .stat(id)
+                    .filter(|def| def.name.contains("perlevel") && def.desc_func != 0)
+                else {
+                    continue;
+                };
+                described += 1;
+                // "(Based on Character Level)" is the text the rule replaces
+                assert_eq!(def.desc_func, 19, "{}", def.name);
+                assert_eq!(def.desc_str2, "increaseswithplaylevelX", "{}", def.name);
+                assert!([1, 3].contains(&def.op_param), "{}", def.name);
+                // at a level that needs no rounding, the item shows level times the rule
+                let rule = describer.stat_text(id, 0, Span::fixed(12), PerLevel::Rule, En);
+                let rule = rule.expect("a text");
+                let number = if def.op_param == 1 { "6" } else { "1.5" };
+                assert!(rule.ends_with(" Per Level"), "{rule}");
+                assert!(rule.contains(number), "{rule}");
+                let computed = describer.stat_text(id, 0, Span::fixed(12), PerLevel::At(8), En);
+                let expected = rule
+                    .replace(number, if def.op_param == 1 { "48" } else { "12" })
+                    .replace(" Per Level", " (Based on Character Level)");
+                assert_eq!(computed, Some(expected));
+            }
+            assert_eq!(described, 37, "{kind:?}");
         }
     }
 }
