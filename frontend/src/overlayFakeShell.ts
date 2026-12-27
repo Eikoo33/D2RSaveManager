@@ -80,21 +80,25 @@ export function showView(view: OverlayView) {
 }
 
 /**
- * Does what a message of the page asks, by the rules of the native shell: folded, only `toggle` does something, and
- * `askPanel` gets its answer; folding closes the list of the copies and the cards not pinned, and the next opening
- * shows the last view again, the search or the settings. `sender` is the card that sends the message: what a card asks
- * for itself does nothing without it.
+ * Does what a message of the page asks, by the rules of the native shell: folded, only `toggle` does something,
+ * `askPanel` gets its answer, and a list of copies asked for is told closed; folding closes the list of the copies and
+ * the cards not pinned, and the next opening shows the last view again, the search or the settings. `sender` is the
+ * card that sends the message: what a card asks for itself does nothing without it.
  */
 export function receiveMessage(message: PageMessage, sender?: CardId) {
   if (message.type === 'askPanel') return tellPanel()
   if (!fakeShell.open) {
     if (message.type === 'toggle') setOpen(true)
+    // the panel has marked this list as open before it asked
+    if (message.type === 'openCopies') receiveOrder({ type: 'copiesClosed', itemId: message.itemId })
     return
   }
   switch (message.type) {
     case 'toggle':
     case 'fold':
       return fold()
+    case 'escape':
+      return fakeShell.copies === null ? fold() : closeCopies()
     case 'openSearch':
       fakeShell.content = 'panel'
       break
@@ -107,6 +111,10 @@ export function receiveMessage(message: PageMessage, sender?: CardId) {
       return toggleCopies(message.itemId)
     case 'closeCopies':
       return closeCopies()
+    case 'previousCopy':
+    case 'nextCopy':
+    case 'chooseCopy':
+      return receiveOrder(message)
     case 'closeCards':
       return closeCards(isUnpinned)
     case 'askShortcut':

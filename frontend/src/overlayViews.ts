@@ -59,7 +59,8 @@ function viewWithIds(hash: string): OverlayView | undefined {
 
 /**
  * View of an address: `#/band`, `#/panel`, `#/settings`, `#/card/<item id>`, `#/card/<item id>/copy/<copy id>`, each
- * card with or without `/pinned` at its end, or `#/copies/<item id>`, the ids through `encodeURIComponent`.
+ * card with or without `/pinned` at its end, or `#/copies/<list>` (`copiesId`), each id through
+ * `encodeURIComponent`.
  * Any other address shows the band: an empty view would be an invisible window that takes the clicks of the game.
  */
 export function viewOf(hash: string): OverlayView {

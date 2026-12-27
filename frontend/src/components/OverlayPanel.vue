@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, useTemplateRef, watch } from 'vue'
-import { type CatalogueMatch, instantMs } from '../api'
+import { type CatalogueMatch, instantMs, type ItemGroup } from '../api'
 import { noSaveInMode } from '../gameMode'
 import { formatDate, formatDayOf, formatHour, t, tCount, tItem } from '../i18n'
 import { useListKeys } from '../listKeys'
@@ -14,10 +14,10 @@ import {
   overlayScan,
 } from '../overlayCommands'
 import { usePostedHeight } from '../overlayHeight'
-import { openCopiesList } from '../overlayOrders'
+import { type CopyKey, openCopiesList } from '../overlayOrders'
 import { recentSearches, rememberSearch } from '../overlayRecent'
 import { sendToShell } from '../overlayShell'
-import { isReference, referenceId } from '../overlayViews'
+import { copiesId, isReference, referenceId } from '../overlayViews'
 import { store } from '../store'
 import OverlayAnswer from './OverlayAnswer.vue'
 import OverlayButton from './OverlayButton.vue'
@@ -60,7 +60,10 @@ watch([() => search.q, () => search.filter, () => store.revision], ([q], [before
 })
 // an open list holds the copies of the search that opened it: it would no longer be the one of its row
 watch([typed, () => search.filter], () => {
-  if (openCopiesList.value !== null) sendToShell({ type: 'closeCopies' })
+  if (openCopiesList.value === null) return
+  sendToShell({ type: 'closeCopies' })
+  // at once, not when the window says it: the keys are for the panel again
+  openCopiesList.value = null
 })
 // a failed search is tried again at each status that the backend answers: the revision does not change when it comes
 // back with the same saves
@@ -119,20 +122,36 @@ interface Line {
   id: string
   run?: () => void
 }
-function openCard(key: string) {
+function choose(key: string) {
   rememberSearch(typed.value)
   search.selected = key
-  sendToShell({ type: 'openCard', itemId: key })
+}
+/**
+ * Opens the card of the copy found, which may not be the first one of the item. With several copies found, asks for the
+ * list to choose from, with the text that found them: the window opens it, or closes it when it shows already.
+ */
+function openRow({ key, items }: ItemGroup) {
+  choose(key)
+  if (items.length === 1) return sendToShell({ type: 'openCard', itemId: key, copy: items[0].id })
+  openCopiesList.value = copiesId(key, typed.value)
+  sendToShell({ type: 'openCopies', itemId: openCopiesList.value })
+}
+function openReference(id: string) {
+  choose(id)
+  sendToShell({ type: 'openCard', itemId: id })
 }
 function searchAgain(text: string) {
   rememberSearch(text)
   Object.assign(search, { q: text, filter: 'all' })
 }
-/** the lines that open a card, from top to bottom: the rows, then the uniques and the set items without a copy */
+/** the lines that can be chosen, from top to bottom: the rows, then the uniques and the set items without a copy */
 const cardLines = computed<Line[]>(() => {
   const described = answersBelow.value.filter(({ entry }) => ['unique', 'setItem'].includes(entry.kind))
-  const keys = [...rows.value.map(({ key }) => key), ...described.map(({ entry }) => referenceId(entry.key))]
-  return keys.map((id) => ({ id, run: () => openCard(id) }))
+  const references = described.map(({ entry }) => referenceId(entry.key))
+  return [
+    ...rows.value.map((group) => ({ id: group.key, run: () => openRow(group) })),
+    ...references.map((id) => ({ id, run: () => openReference(id) })),
+  ]
 })
 // a line that leaves the list is no longer chosen, even when it comes back. A failed answer takes no line away
 watch(cardLines, (lines) => {
@@ -149,7 +168,7 @@ function answerLine({ key }: CatalogueMatch) {
     class: 'option',
     role: 'option',
     'aria-selected': i === chosenIndex.value,
-    onClick: () => openCard(id),
+    onClick: () => openReference(id),
   }
 }
 const commands = computed(() => matchingCommands(typed.value))
@@ -202,10 +221,23 @@ const moveChoice = useListKeys(
   }),
   list,
   '[aria-selected="true"]',
-  () => -1,
 )
 
+/** what a key does in the list of the copies, whose window never has the keyboard */
+const COPY_KEYS: Partial<Record<string, CopyKey['type']>> = {
+  ArrowUp: 'previousCopy',
+  ArrowDown: 'nextCopy',
+  Enter: 'chooseCopy',
+}
+
 function onKey(e: KeyboardEvent) {
+  const copyKey = COPY_KEYS[e.key]
+  if (copyKey && openCopiesList.value !== null) {
+    e.preventDefault()
+    // held down, the Enter that opened the list would choose its first copy
+    if (copyKey !== 'chooseCopy' || !e.repeat) sendToShell({ type: copyKey })
+    return
+  }
   if (e.key !== 'Enter') return moveChoice(e)
   if (mode.value === 'results') rememberSearch(typed.value)
   const chosen = shown.value.lines[chosenIndex.value]
@@ -341,7 +373,7 @@ usePostedHeight(computed(() => surface.value!.$el as HTMLElement))
                 role="presentation"
                 :entry="totals.get(g.key)!"
                 opens
-                @click="openCard(g.key)"
+                @click="openRow(g)"
               />
               <OverlayResult
                 :id="`overlay-line-${i}`"
@@ -349,7 +381,7 @@ usePostedHeight(computed(() => surface.value!.$el as HTMLElement))
                 :group="g"
                 :entry="merged.get(g.key)"
                 :selected="i === chosenIndex"
-                @click="openCard(g.key)"
+                @click="openRow(g)"
               />
             </template>
           </template>

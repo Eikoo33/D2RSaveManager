@@ -218,36 +218,22 @@ describe('page of a window of the overlay', () => {
     expect(heard).toEqual(Array(times).fill(true))
   })
 
-  it('asks the window to fold on Escape, and on no other key', async () => {
-    const posted = nativeShell()
-    await open('#/panel')
-    await press('a')
-    expect(posted).toEqual([])
-    await press('Escape')
-    expect(posted).toEqual([{ type: 'fold' }])
-  })
-
+  // the window alone knows whether the list of the copies is open: the page of a card does not
   it.each([
-    ['#/panel'],
-    ['#/settings'],
-  ])('at %s, closes the list of the copies on Escape first, then asks to fold', async (hash) => {
+    '#/panel',
+    '#/settings',
+    '#/card/a',
+    '#/card/a/pinned',
+    '#/copies/a',
+  ])('at %s, tells Escape to the window, which chooses what closes, and tells no other key', async (hash) => {
     const posted = nativeShell()
     await open(hash)
     openCopiesList.value = 'unique:248'
     posted.length = 0
+    await press('a')
+    expect(posted).toEqual([])
     await press('Escape')
-    await order({ type: 'copiesClosed', itemId: 'unique:248' })
-    await press('Escape')
-    expect(posted).toEqual([{ type: 'closeCopies' }, { type: 'fold' }])
-  })
-
-  it('closes the list of the copies on each Escape in its own window, which cannot fold the overlay', async () => {
-    const posted = nativeShell()
-    await open('#/copies/unique%3A248')
-    posted.length = 0
-    await press('Escape')
-    await press('Escape')
-    expect(posted).toEqual([{ type: 'closeCopies' }, { type: 'closeCopies' }])
+    expect(posted).toEqual([{ type: 'escape' }])
   })
 
   it('reads the item of the card again when the status announces other saves', async () => {
@@ -559,7 +545,7 @@ describe('search that follows the status', () => {
 describe('card opened from the search', () => {
   afterEach(() => Object.assign(overlaySearch, { q: '', results: null, selected: null }))
 
-  it('is the one of the result chosen, whose key it reads', async () => {
+  it('is the one of the copy chosen by the keyboard alone, in the list of the result', async () => {
     const crest = {
       key: 'unique:248',
       items: ['Eikar', 'Ilda'].map((ownerName) => ({
@@ -574,10 +560,17 @@ describe('card opened from the search', () => {
     Object.assign(overlaySearch, { q: 'shako', filter: 'all', results: null, selected: null, error: '' })
     const w = await open('#/panel')
     expect(surfaces(w)).toEqual(['band', 'Search'])
-    await w.get('input').trigger('keydown', { key: 'ArrowDown' })
-    await w.get('input').trigger('keydown', { key: 'Enter' })
-    await flushPromises()
-    expect(surfaces(w)).toEqual(['band', 'Search', 'Item card'])
+    const press = async (key: string) => {
+      await w.get('input').trigger('keydown', { key })
+      await flushPromises()
+    }
+    await press('ArrowDown')
+    await press('Enter')
+    expect(surfaces(w)).toEqual(['band', 'Search', 'List of the copies'])
+    await press('ArrowDown')
+    await press('Enter')
+    expect(surfaces(w)).toEqual(['band', 'Search', 'List of the copies', 'Item card'])
+    expect(w.get('.card .overlay-head .owner').text()).toBe('Ilda')
     expect(api.items).toHaveBeenLastCalledWith({ key: 'unique:248' })
     expect(w.get('.card .tooltip .name').text()).toBe('Harlequin Crest')
     expect(w.findAll('.card .copies li')).toHaveLength(2)

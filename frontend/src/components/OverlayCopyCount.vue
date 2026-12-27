@@ -2,37 +2,21 @@
 import { computed } from 'vue'
 import { t } from '../i18n'
 import { openCopiesList } from '../overlayOrders'
-import { rememberSearch } from '../overlayRecent'
 import { overlaySearch } from '../overlaySearch'
-import { sendToShell } from '../overlayShell'
 import { copiesId } from '../overlayViews'
 
 /**
  * Number of copies at the end of a line of the panel of the overlay. With `listOf`, the key of a row with several
- * copies, a click opens the list of these copies beside the panel, or closes it: the window decides, and says when the
- * list closes. The list gets the text of the search, to show the copies counted here. The rest of the row keeps its own
- * click.
+ * copies, it is a button marked while the list of these copies is open. Its click is the one of its row, which opens
+ * this list or closes it (OverlayPanel).
  */
 const props = defineProps<{ text: string; listOf?: string }>()
 
-const listId = computed(() => copiesId(props.listOf!, overlaySearch.q.trim()))
-const isOpen = computed(() => openCopiesList.value === listId.value)
-function askList() {
-  rememberSearch(overlaySearch.q)
-  openCopiesList.value = listId.value
-  sendToShell({ type: 'openCopies', itemId: listId.value })
-}
+const isOpen = computed(() => openCopiesList.value === copiesId(props.listOf!, overlaySearch.q.trim()))
 </script>
 
 <template>
-  <button
-    v-if="listOf"
-    type="button"
-    class="link"
-    :title="t('overlay.copiesList')"
-    :aria-expanded="isOpen"
-    @click.stop="askList"
-  >
+  <button v-if="listOf" type="button" class="link" :title="t('overlay.copiesList')" :aria-expanded="isOpen">
     {{ text }}
   </button>
   <span v-else>{{ text }}</span>

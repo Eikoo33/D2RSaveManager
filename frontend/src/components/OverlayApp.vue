@@ -3,7 +3,6 @@ import { onMounted, onUnmounted, shallowRef, watch } from 'vue'
 import { config } from '../config'
 import { lang } from '../i18n'
 import { applyOverlayOpacity } from '../overlayOpacity'
-import { openCopiesList } from '../overlayOrders'
 import { followShell, hasNativeShell, sendToShell } from '../overlayShell'
 import { isReference, viewOf } from '../overlayViews'
 import { useStatusPolling } from '../statusPolling'
@@ -23,11 +22,9 @@ const native = hasNativeShell()
 const view = shallowRef(viewOf(location.hash))
 
 const readAddress = () => (view.value = viewOf(location.hash))
-/** closes the list of the copies first, then folds the overlay. The window of the list cannot fold it */
+/** the shell chooses what Escape closes: this page does not know which other windows are open */
 function onEscape(e: KeyboardEvent) {
-  if (e.key !== 'Escape') return
-  const isListWindow = native && view.value.name === 'copies'
-  sendToShell({ type: isListWindow || openCopiesList.value !== null ? 'closeCopies' : 'fold' })
+  if (e.key === 'Escape') sendToShell({ type: 'escape' })
 }
 
 // the status carries the language of the user, and the version of the settings: each window is a page of its own, which

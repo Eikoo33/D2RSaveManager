@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { Settings } from './api'
 import { config } from './config'
 import { fakeShell, receiveMessage, showView } from './overlayFakeShell'
-import { openCopiesList, panelOpen } from './overlayOrders'
+import { copyKey, openCopiesList, panelOpen } from './overlayOrders'
 import { overlaySearch } from './overlaySearch'
 import type { PageMessage } from './overlayShell'
 import { shortcutState } from './overlayShortcut'
@@ -57,6 +57,7 @@ describe('messages received by the fake shell', () => {
 
   it.each<PageMessage>([
     { type: 'fold' },
+    { type: 'escape' },
     { type: 'openSearch' },
     { type: 'openSettings' },
     { type: 'openCard', itemId: 'b' },
@@ -216,6 +217,20 @@ describe('list of the copies of the fake shell', () => {
     expect(list()).toEqual([null, null])
   })
 
+  it('closes first on Escape, which then folds the overlay', () => {
+    receiveMessage({ type: 'escape' })
+    expect(list()).toEqual([null, null])
+    expect(fakeShell.open).toBe(true)
+    receiveMessage({ type: 'escape' })
+    expect(fakeShell.open).toBe(false)
+  })
+
+  it.each(['previousCopy', 'nextCopy', 'chooseCopy'] as const)('gets the key %s of the panel', (type) => {
+    receiveMessage({ type })
+    expect(copyKey.value).toEqual({ type })
+    expect(list()).toEqual(['a', 'a'])
+  })
+
   it.each(['closeCopies', 'fold', 'toggle'] as const)('closes on %s, and tells it to the panel', (type) => {
     receiveMessage({ type })
     expect(list()).toEqual([null, null])
@@ -239,6 +254,13 @@ describe('list of the copies of the fake shell', () => {
     showView({ name: 'copies', itemId: 'b' })
     expect(list()).toEqual(['b', 'b'])
     showView({ name: 'settings' })
+    expect(list()).toEqual([null, null])
+  })
+
+  // sent just before a fold and received after it: the panel would otherwise give its arrows to a list that is not there
+  it('does not open once folded, and tells it to the panel', () => {
+    receiveMessage({ type: 'fold' })
+    askCopies('a')
     expect(list()).toEqual([null, null])
   })
 
