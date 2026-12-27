@@ -2050,7 +2050,15 @@ The uniques, the sets, the runes and the gems name properties, not statistics. A
 | 16 | its maximum (a maximum damage) | the property `dmg-fire` (fire damage) of the rune Ral, 5 to 30, gives the statistics `firemindam` 5 and `firemaxdam` 30 |
 | 17 | its parameter | the properties `str/lvl` and `dex/lvl` (strength, dexterity per level); the length of `dmg-pois` and `dmg-cold` (poison, cold damage) |
 
-The application reads an empty parameter of the function 17 as 0. But the value is then in the minimum and the maximum: see [Values per level](#values-per-level).
+The application reads an empty parameter of the function 17 as 0. What the empty parameter means depends on the place of the function 17 in the row of `properties.txt`:
+
+| Place of the function 17 | Properties | Where the value is |
+|---|---|---|
+| `func1` | `ac/lvl`, `abs-cold/lvl`, `fade` and `hp/lvl`, on four rows | in the minimum and the maximum: see [Values per level](#values-per-level) |
+| a later function | `dmg-cold` (cold damage) and `dmg-elem` (fire, lightning and cold damage), on two uniques and four runewords | the tables give no length of the cold. The minimum and the maximum are the damage |
+
+- The two uniques are Baranar's Star and The Reaper's Toll. The four runewords are Lawbringer, Voice of Reason, Famine and Harmony.
+- For a unique or a runeword, the application takes the length of the cold (`coldlength`) from the save, not from the tables. It never shows this length.
 
 The full set bonus `fade` of Natalya's Odium has the function 17. Its parameter is empty, so the application gives it the value 0. Its minimum and its maximum are 1. The application does not read them here. This property is only a visual effect. The column `*Notes` of `properties.txt` says so ("Visuals Only"). Only the table of the Expansion has this column. The statistics that the application shows do not use `fade`.
 
