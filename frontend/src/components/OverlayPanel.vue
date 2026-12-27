@@ -14,6 +14,7 @@ import {
   overlayScan,
 } from '../overlayCommands'
 import { usePostedHeight } from '../overlayHeight'
+import { openCopiesList } from '../overlayOrders'
 import { recentSearches, rememberSearch } from '../overlayRecent'
 import { sendToShell } from '../overlayShell'
 import { isReference, referenceId } from '../overlayViews'
@@ -56,6 +57,10 @@ watch([() => search.q, () => search.filter, () => store.revision], ([q], [before
   // a blank text and a command have nothing to wait for: the rows or the reason of a failure leave at once
   if (q !== before && mode.value === 'results') timer = window.setTimeout(searchOverlay, 220)
   else void searchOverlay()
+})
+// an open list holds the copies of the search that opened it: it would no longer be the one of its row
+watch([typed, () => search.filter], () => {
+  if (openCopiesList.value !== null) sendToShell({ type: 'closeCopies' })
 })
 // a failed search is tried again at each status that the backend answers: the revision does not change when it comes
 // back with the same saves

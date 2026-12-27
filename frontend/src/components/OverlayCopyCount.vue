@@ -5,19 +5,22 @@ import { openCopiesList } from '../overlayOrders'
 import { rememberSearch } from '../overlayRecent'
 import { overlaySearch } from '../overlaySearch'
 import { sendToShell } from '../overlayShell'
+import { copiesId } from '../overlayViews'
 
 /**
  * Number of copies at the end of a line of the panel of the overlay. With `listOf`, the key of a row with several
  * copies, a click opens the list of these copies beside the panel, or closes it: the window decides, and says when the
- * list closes. The rest of the row keeps its own click.
+ * list closes. The list gets the text of the search, to show the copies counted here. The rest of the row keeps its own
+ * click.
  */
 const props = defineProps<{ text: string; listOf?: string }>()
 
-const isOpen = computed(() => openCopiesList.value === props.listOf)
-function askList(itemId: string) {
+const listId = computed(() => copiesId(props.listOf!, overlaySearch.q.trim()))
+const isOpen = computed(() => openCopiesList.value === listId.value)
+function askList() {
   rememberSearch(overlaySearch.q)
-  openCopiesList.value = itemId
-  sendToShell({ type: 'openCopies', itemId })
+  openCopiesList.value = listId.value
+  sendToShell({ type: 'openCopies', itemId: listId.value })
 }
 </script>
 
@@ -28,7 +31,7 @@ function askList(itemId: string) {
     class="link"
     :title="t('overlay.copiesList')"
     :aria-expanded="isOpen"
-    @click.stop="askList(listOf)"
+    @click.stop="askList"
   >
     {{ text }}
   </button>

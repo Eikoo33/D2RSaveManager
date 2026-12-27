@@ -77,6 +77,16 @@ describe('list of the copies of an item', () => {
     expect(w.html()).toBe(before)
   })
 
+  // the number of the row counts the copies that the search finds: the list holds the same ones
+  it('reads the copies that the search of its address finds, and opens their cards by the key of the row', async () => {
+    items.mockResolvedValue(found(inStash, onMule))
+    const w = await open('unique:248?q="shako" -a|b?q=é')
+    expect(items.mock.calls).toEqual([[{ key: 'unique:248', q: '"shako" -a|b?q=é' }]])
+    expect(w.get('h3').text()).toBe('2 copies')
+    await lines(w)[0].trigger('click')
+    expect(posted).toEqual([{ type: 'openCard', itemId: 'unique:248', copy: '2' }])
+  })
+
   it('asks its window to close it by its ✕, alone in the head, and has no grip: it does not move', async () => {
     const w = await open()
     expect(w.findAll('.overlay-head button').map((b) => b.attributes('aria-label'))).toEqual(['Close'])
@@ -92,8 +102,9 @@ describe('list of the copies of an item', () => {
     expect(content(w)).toBe('Loading…')
   })
 
-  it('follows the saves, until no copy is left', async () => {
-    const w = await open()
+  // a copy that the search does not find any more can still be in the saves, under another owner for instance
+  it('follows the saves, until its search finds no copy', async () => {
+    const w = await open('unique:248?q=shako')
     items.mockResolvedValue(found(inStash))
     store.revision++
     await flushPromises()
@@ -101,8 +112,9 @@ describe('list of the copies of an item', () => {
     items.mockResolvedValue(found())
     store.revision++
     await flushPromises()
-    expect(content(w)).toBe('This item is no longer in the saves.')
+    expect(content(w)).toBe('No item matches the search.')
     expect(w.get('h2').text()).toBe('List of the copies')
+    expect(items.mock.calls).toEqual(Array(3).fill([{ key: 'unique:248', q: 'shako' }]))
   })
 
   it('gives the reason of a failed reading, then the copies at the next status', async () => {

@@ -16,7 +16,7 @@ export type PageMessage =
   | { type: 'openSettings' }
   /** with `copy`, the card of this copy (`ItemRecord.id`), otherwise the one of the whole row of the search */
   | ({ type: 'openCard' } & CardId)
-  /** sent by the panel: opens the list of the copies of an item, or closes it when it shows this item already */
+  /** sent by the panel: opens a list of copies (`itemId` is a `copiesId`), or closes it when it shows already */
   | { type: 'openCopies'; itemId: string }
   /** sent by the panel or by the list itself */
   | { type: 'closeCopies' }

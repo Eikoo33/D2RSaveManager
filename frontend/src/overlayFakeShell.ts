@@ -18,7 +18,7 @@ export const fakeShell = reactive({
   content: 'panel' as 'panel' | 'settings',
   /** open cards, the oldest one first: at most one per item without a copy, and one per copy */
   cards: [] as (CardId & { pinned: boolean })[],
-  /** item whose list of copies is open, null without a list */
+  /** open list of copies, by the id that its message gave; null without a list */
   copies: null as string | null,
 })
 

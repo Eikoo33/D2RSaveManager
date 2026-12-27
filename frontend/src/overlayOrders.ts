@@ -8,7 +8,7 @@ export type ShellOrder =
   | ({ type: 'shortcut' } & ShortcutState)
   /** to the panel: no card shows this item any more (its key), neither the one of the whole row nor one of a copy */
   | { type: 'cardClosed'; itemId: string }
-  /** to the panel: the list of the copies of this item has closed, or has taken another item */
+  /** to the panel: this list of copies (`copiesId`) has closed, or another one has taken its place */
   | { type: 'copiesClosed'; itemId: string }
   /** to the band and to the cards: at each opening and at each fold, and in answer to `askPanel` */
   | { type: 'panel'; open: boolean }
@@ -16,7 +16,7 @@ export type ShellOrder =
 /** whether the panel is open, for the band and the cards; null as long as the window has told nothing */
 export const panelOpen = shallowRef<boolean | null>(null)
 
-/** key of the item whose list of copies is open, null without a list. The panel sets it when it asks for the list */
+/** open list of copies (`copiesId`), null without a list. The panel sets it when it asks for the list */
 export const openCopiesList = shallowRef<string | null>(null)
 
 /** does what an order asks. One out of the list does nothing: the shell may be newer than the page */
