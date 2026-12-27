@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-27T19:16:08Z'
-updated_date: '2026-12-27T19:25:43Z'
+updated_date: '2026-12-27T19:34:32Z'
 labels:
   - frontend
 milestone: m-12
@@ -26,6 +26,7 @@ User's remarks (2026-12-27, captures of Baltazar with two different languages): 
 - [ ] #1 With two different languages, every text of the aura block of the Character and Mercenary tabs is in the item language
 - [ ] #2 With two different languages, every text of the advanced statistics block is in the item language
 - [ ] #3 frontend-character-sheet.md and CLAUDE.md list these texts among those of the item language
+- [ ] #4 In the detail of a value, the passive bonus of an aura that is not active says that it is the passive bonus
 <!-- AC:END -->
 
 ## Definition of Done
