@@ -4,6 +4,7 @@ title: 'Front end: components sorted into sub-folders by screen'
 status: To Do
 assignee: []
 created_date: '2026-12-27T12:01:40Z'
+updated_date: '2026-12-27T12:03:46Z'
 labels:
   - frontend
 milestone: m-12
@@ -45,3 +46,13 @@ Open points, asked when the task is launched:
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-27 | Components sorted by screen, one sub-folder per part of the application | user |
+| 2026-12-27 | Done on main right after TASK-27 is merged, before the release 1.9; main merged once into feature/overlay afterwards | user |
+| 2026-12-27 | A component used by at least two screens goes into a sub-folder common/; a component used by one screen stays in the folder of that screen | orchestrator, approved by the user |
+<!-- SECTION:NOTES:END -->
