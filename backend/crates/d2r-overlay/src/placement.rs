@@ -1,5 +1,7 @@
 //! The place of the windows of the overlay on their screen.
 
+use std::ops::RangeInclusive;
+
 use d2r_app::settings::overlay_place::OverlayPlace;
 
 /// Width and height of the band.
@@ -51,6 +53,11 @@ impl Place {
             && other.left < self.left + self.width
             && self.top < other.top + other.height
             && other.top < self.top + self.height
+    }
+
+    /// Whether none of `others` shares a part of the screen with this window.
+    fn is_free_of(self, others: &[Place]) -> bool {
+        !others.iter().any(|other| other.overlaps(self))
     }
 
     /// Whether this card is so close to `other` that the two cannot be told apart.
@@ -143,23 +150,13 @@ impl Places {
         }
     }
 
-    /// The place of a new card when the cards at `open` are shown: the first free column among
+    /// The place of a new card when the windows at `open`, cards or list of copies, are shown: the first free column among
     /// those at the right of the panel, then those at its left. Without one, the place of the
     /// first card, or a few steps lower then further towards the panel, so that the head of the
     /// card below stays in view.
     pub(crate) fn next_card(&self, open: &[Place]) -> Place {
-        let last = self.screen_width - self.card.width;
-        let inside = |left: &f64| (0.0..=last).contains(left);
-        // the gap is as narrowed as the card
-        let gap = CARD_GAP * self.card.width / CARD.0;
-        let step = self.card.width + gap;
-        let at_right = steps(self.panel.left + self.panel.width + gap, step);
-        let at_left = steps(self.panel.left, -step).skip(1);
-        let free_column = at_right
-            .take_while(inside)
-            .chain(at_left.take_while(inside))
-            .map(|left| Place { left, ..self.card })
-            .find(|column| !open.iter().any(|card| card.overlaps(*column)));
+        let mut columns = self.columns().map(|(_, column)| column);
+        let free_column = columns.find(|column| column.is_free_of(open));
         let lower = |left: f64| {
             steps(self.card.top, CASCADE)
                 .take_while(|top| top + self.card.height <= self.screen_height)
@@ -173,11 +170,42 @@ impl Places {
         free_column
             .or_else(|| {
                 steps(self.card.left, towards_panel)
-                    .take_while(inside)
+                    .take_while(|left| self.lefts().contains(left))
                     .flat_map(lower)
                     .find(|place| !open.iter().any(|card| card.hides_head_of(*place)))
             })
             .unwrap_or(self.card)
+    }
+
+    /// The place of the list of the copies when the cards at `cards` are shown: the free column
+    /// that is the nearest to the panel, at its right if both sides are as near. Without one, the
+    /// place of the first card. The list is as wide as a card, and never over the panel.
+    pub(crate) fn copies(&self, cards: &[Place]) -> Place {
+        self.columns()
+            .filter(|(_, column)| column.is_free_of(cards))
+            .min_by_key(|(rank, _)| *rank)
+            .map_or(self.card, |(_, column)| column)
+    }
+
+    /// The columns of the cards inside the screen: those at the right of the panel, then those at
+    /// its left. Each one comes with its rank from the panel on its side.
+    fn columns(&self) -> impl Iterator<Item = (usize, Place)> {
+        let lefts = self.lefts();
+        let inside = move |left: &f64| lefts.contains(left);
+        // the gap is as narrowed as the card
+        let gap = CARD_GAP * self.card.width / CARD.0;
+        let step = self.card.width + gap;
+        let at_right = steps(self.panel.left + self.panel.width + gap, step);
+        let at_left = steps(self.panel.left, -step).skip(1);
+        let at_right = at_right.take_while(inside.clone()).enumerate();
+        let at_left = at_left.take_while(inside).enumerate();
+        let column = |(rank, left)| (rank, Place { left, ..self.card });
+        at_right.chain(at_left).map(column)
+    }
+
+    /// Where the left side of a card inside the screen can be.
+    fn lefts(&self) -> RangeInclusive<f64> {
+        0.0..=self.screen_width - self.card.width
     }
 
     /// The card at `from` moved by `x` to the right and `y` down, kept inside the screen.
@@ -562,6 +590,74 @@ mod tests {
         let corners = opened(&places, 4);
         assert!(!corners[1..3].contains(&corners[0]), "{corners:?}");
         assert_eq!(corners[3], corners[0]);
+    }
+
+    /// The corners of the lists opened on `places` beside the first cards, none of them moved, from
+    /// no card to `count` cards.
+    fn lists(places: &Places, count: usize) -> Vec<(f64, f64)> {
+        let mut open = vec![];
+        let mut lists = vec![];
+        for _ in 0..=count {
+            let list = places.copies(&open);
+            assert_eq!(
+                (list.width, list.height),
+                (places.card.width, places.card.height)
+            );
+            lists.push((list.left, list.top));
+            open.push(places.next_card(&open));
+        }
+        lists
+    }
+
+    #[test]
+    fn the_list_of_the_copies_takes_the_free_column_nearest_to_the_panel() {
+        // the cards open at 1296, 1616, 320 then 0
+        assert_eq!(
+            lists(&places(1920, 1080, 1.0), 3),
+            [(1296.0, 60.0), (320.0, 60.0), (320.0, 60.0), (0.0, 60.0)]
+        );
+        for (place, columns) in [
+            (OverlayPlace::Left, [672.0, 992.0, 1312.0]),
+            (OverlayPlace::Right, [944.0, 624.0, 304.0]),
+        ] {
+            let places = places_at(place, 1920, 1080, 1.0);
+            assert_eq!(lists(&places, 2), columns.map(|left| (left, 60.0)));
+        }
+    }
+
+    #[test]
+    fn without_a_free_column_the_list_of_the_copies_covers_the_first_card_not_the_panel() {
+        for (place, left) in [(OverlayPlace::Left, 672.0), (OverlayPlace::Right, 48.0)] {
+            let places = places_at(place, 1024, 800, 1.0);
+            assert_eq!(lists(&places, 3), [(left, 60.0); 4], "{place:?}");
+        }
+    }
+
+    #[test]
+    fn the_list_of_the_copies_never_covers_the_panel_nor_the_band_nor_leaves_the_screen() {
+        for (width, height, scale_factor) in [
+            (3840, 2160, 1.5),
+            (1920, 1080, 1.0),
+            (1366, 768, 1.5),
+            (1280, 720, 1.75),
+            (1080, 1920, 1.25),
+            (800, 600, 1.3),
+            (320, 200, 2.0),
+        ] {
+            for place in OverlayPlace::ALL {
+                let places = places_at(place, width, height, scale_factor);
+                let mut open = vec![];
+                for _ in 0..6 {
+                    let list = places.copies(&open);
+                    assert!(!overlap(list, places.panel), "{list:?} on {places:?}");
+                    assert!(!overlap(list, places.band), "{list:?} on {places:?}");
+                    assert!(list.left >= -NOTHING, "{list:?}");
+                    assert!(list.left + list.width <= places.screen_width + NOTHING);
+                    assert!(list.top + list.height <= places.screen_height + NOTHING);
+                    open.push(places.next_card(&open));
+                }
+            }
+        }
     }
 
     #[test]

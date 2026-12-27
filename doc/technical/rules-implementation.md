@@ -716,6 +716,7 @@ The lines logged, category `data`:
 |---|---|---|---|
 | Monster names | `d2r-core` | `describe::stat` | describes a statistic. It knows the monster names |
 | Properties with the socketed items | `d2r-core` | `describe::described_item` | builds the description of an item, its merged properties included |
+| Properties of an item read from its row alone | `d2r-core` | `properties::effects` | gives what a saved item would hold for a property of a row. See [Properties of an item read from its row alone](#properties-of-an-item-read-from-its-row-alone) |
 | Ranges of the variable values | `d2r-core` | `describe::rolls` | gives the value and the range of each roll. Served in the field `DescribedItem.rolls`. See [Ranges of the variable values of an item](#ranges-of-the-variable-values-of-an-item) |
 | Sockets in the searched text | `d2r-core` | `search::socket_text` | writes the text of the sockets, from the words of `SOCKET_WORDS` (below) |
 | Sockets in the searched text | `d2r-app` | `append_item` of `scan::search_index` | writes the searched text of an item. It adds the text of the sockets when `DescribedItem.sockets` is above 0 |
@@ -1164,6 +1165,46 @@ This key changes with the item language. `ItemGroup.catalogue_key` does not chan
 It sorts them by `(archived, search::sort_text(owner_name))`, as `unique_info` does.
 
 The name asked is in the item language, as `DescribedItem.name` is. The same runeword has another name in another item language.
+
+### Properties of an item read from its row alone
+
+`d2r-core` `properties/effects.rs` gives what a property of a row would put on a saved item. It needs no item.
+
+| Function or type | What it does |
+|---|---|
+| `Properties::effect(tables, skills, base, property)` | the `Effect` of a `Property` on an item of the base `base`. `None` means that the tables cannot describe it |
+| `Effect::Stats` | the statistics, as an item saves them. The describer writes their lines (`ItemDescriber::describe_stats`) |
+| `Effect::Sockets` | the lowest and the highest number of sockets. Both stop at `ItemBase.max_sockets` |
+| `Effect::Ethereal` | the ethereal flag of the item |
+| `Effect::RandomSkill` | the number of levels, and the class of the skills the game can pick |
+| `Effect::RandomClassSkills` | the number of levels |
+| `ItemDescriber::random_skill_text`, `ItemDescriber::random_class_skills_text` (`describe/random_skills.rs`) | the texts of the last two effects |
+
+Each function of `properties.txt` has one treatment:
+
+| Function | Effect | Constant |
+|---|---|---|
+| 12 | `RandomSkill` | `RANDOM_SKILL` |
+| 14 | `Sockets` | `SOCKETS`, of `properties/ranges.rs` |
+| 19 | `Stats`. The layer is skill × 64 + level. The value is charges × 256 + charges | `CHARGES` |
+| 20 | `Stats`, with `item_indesctructible` | `INDESTRUCTIBLE` |
+| 23 | `Ethereal` | `ETHEREAL` |
+| 24 | `Stats`. The layer is the parameter | `MONSTER_OR_STATE` |
+| 36 | `RandomClassSkills` | `RANDOM_CLASS` |
+| the functions of the list `PLAIN` | `Stats`, given by `Properties::stats` | `PLAIN` |
+| any other | `None` | |
+
+- When the game picks a value, `Effect::Stats` holds its minimum. `Properties::roll` gives its range.
+- `Properties::stats` gives 0 for an empty parameter of the function 17. `Properties::effect` takes the minimum instead, only when the function 17 is the first function of the code. The function 17 of `dmg-cold` comes last: its value stays 0.
+- `NAMED_MONSTER` is the one monster that `describe/stat.rs` can name (`monster_name`). The two change together.
+- Each `None` of an item is a property that the tables cannot describe. The number of `None` is the number of these properties.
+
+Two tests check the number of properties of each effect, in both kinds of game:
+
+| Test | Table |
+|---|---|
+| `every_property_of_the_unique_items_is_described_or_counted` | `uniqueitems.txt` |
+| `every_property_of_the_set_items_is_described_or_counted` | `setitems.txt` |
 
 ### Ranges of the variable values of an item
 

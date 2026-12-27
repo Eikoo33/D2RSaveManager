@@ -6,7 +6,7 @@ use super::{LAYER_FROM_VAL, Properties, Property, SKILL, SKILL_TAB, implied_stat
 use crate::codec_tables::CodecTables;
 
 /// Function of a property that gives sockets (`sock`).
-const SOCKETS: i32 = 14;
+pub(super) const SOCKETS: i32 = 14;
 
 /// Where an item saves the value of a roll.
 #[derive(Clone, Debug, PartialEq, Eq)]

@@ -593,7 +593,7 @@ The pure domain.
 | `move_buffer` | references of the items to move: [below](#move_buffer) |
 | `experience` | the experience of the levels (`experience.txt`): [below](#experience) |
 | `gems` | `gems.txt`: `Gems::properties(code, Socketed)`, the properties a rune or a gem gives in a weapon, an armour or a shield |
-| `properties` | `properties.txt`: the stats of a property: [below](#properties). `properties::ranges`: whether a property is rolled, and where the item saves its value. `properties::columns`: reads the properties of a row of `uniqueitems.txt`, `setitems.txt`, `sets.txt` or `runes.txt` |
+| `properties` | `properties.txt`: the stats of a property: [below](#properties). `properties::ranges`: whether a property is rolled, and where the item saves its value. `properties::effects`: what a property gives to an item, from its row alone. `properties::columns`: reads the properties of a row of `uniqueitems.txt`, `setitems.txt`, `sets.txt` or `runes.txt` |
 | `mercenaries` | the kinds of mercenary, from `hireling.txt`: [below](#mercenaries) |
 | `quest_status` | the state of a quest and its reward not collected yet, [`RG-QUE-01`](../functional/functional-specification.md#rg-que-01): [below](#quest_status) |
 | `statistics` | the statistics of a wearer, [`EF-PERS-08`](../functional/functional-specification.md#ef-pers-08) / [`EF-PERS-09`](../functional/functional-specification.md#ef-pers-09): [below](#statistics) |
@@ -654,6 +654,7 @@ Embedded tables of `donnees/`:
 | `name` | the name of an item: base, magic, rare, set, unique, runeword and ear names |
 | `stat` | the text of a stat: of one item (`stat_text`) or summed over several items (`summed_stat_text`) |
 | `stats` | the properties of an item: each stat described, the stats of a group paired into one line. Each line keeps the stats it describes |
+| `random_skills` | the texts of a skill or of a class that the game picks at random. The row of the item names neither of them |
 | `rolls` | `RolledValue`, `RollPlace`: the values that the game picked in a range, for a unique item, a set item or a runeword. Each value has its range and its line. Reads `properties::ranges` |
 | `described_item` | `DescribedItem` (with `RequiredClass`) |
 | `item_describer` | the describer of the items: `ItemDescriber::game(kind)` gathers the tables of a kind of game |
@@ -834,6 +835,8 @@ For the function 10, the parameter of the table is class × 3 + tab. An item sav
 For the function 17, an empty parameter gives 0. Example: the full set bonus `fade` of Natalya's Odium. Nothing reads this statistic.
 
 The module `properties::ranges` adds `Properties::roll(tables, property)`. It gives a `Roll`: the range of a value that the game picks when it makes the item. The `Carrier` of the roll says where the item saves this value. `PropertyStat::layer` gives the layer to `Properties::stats` and to `Properties::roll`. See [Ranges of the variable values of an item](rules-implementation.md#ranges-of-the-variable-values-of-an-item).
+
+The module `properties::effects` adds `Properties::effect(tables, skills, base, property)`. It gives an `Effect`: what a saved item would hold for this property. It also handles the functions that `Properties::stats` does not: 12, 14, 19, 20, 23, 24 and 36. It gives `None` when the tables cannot describe the property. See [Properties of an item read from its row alone](rules-implementation.md#properties-of-an-item-read-from-its-row-alone).
 
 #### mercenaries
 
@@ -2290,7 +2293,7 @@ flowchart LR
   shell --> overlay
   overlay -->|"Command"| shell
   shell -->|"trait OverlayWindows"| session
-  shell -->|"closed card, state of the panel"| pageorder["page_order"]
+  shell -->|"closed card, closed list of copies, state of the panel"| pageorder["page_order"]
   session -->|"WindowLook, PageLook"| look
   session -->|"shortcut of the settings"| shortcut
   session -->|"trait System"| native
@@ -2309,12 +2312,12 @@ The logic, without any window:
 
 | Module | Main types | What it does |
 |---|---|---|
-| `overlay` | `Overlay`, `Event`, `Window`, `CardId`, `Foreground`, `TrayOrder`, `Command`, `StopCause` | the state of the overlay and its cards. The overlay has four states: place not known yet, folded, open, stopped. `CardId` is the number of a card. No number serves twice. `Overlay::handle` receives an event and returns the ordered commands to apply to the windows |
+| `overlay` | `Overlay`, `Event`, `Window`, `CardId`, `Foreground`, `TrayOrder`, `Command`, `StopCause` | the state of the overlay, its cards and its list of the copies. The overlay has four states: place not known yet, folded, open, stopped. `CardId` is the number of a card. No number serves twice. `Overlay::handle` receives an event and returns the ordered commands to apply to the windows |
 | `page_message` | `PageMessage`, `RefusedMessage` | the messages of the page. `PageMessage::parse` reads their JSON text and refuses any message outside the closed list |
-| `page_order` | functions `card_closed`, `panel` | writes the text of two orders for the pages: the [order of a closed card](#order-of-a-closed-card) and the [order of the panel](#order-of-the-panel) |
-| `placement` | `Screen`, `Place`, `Places` | the place of the windows. `Places::on` computes it in logical pixels. It takes the size and the scale factor of the screen of the overlay. It also takes the `OverlayPlace` of `d2r-app`: left, centre or right. The button is over the band. Otherwise, the band, the panel and the first card do not cover one another at their opening. Other functions give the place of a card (list below) |
+| `page_order` | functions `card_closed`, `copies_closed`, `panel` | writes the text of three orders for the pages: the [order of a closed card](#order-of-a-closed-card), the [order of a closed list of the copies](#order-of-a-closed-list-of-the-copies) and the [order of the panel](#order-of-the-panel) |
+| `placement` | `Screen`, `Place`, `Places` | the place of the windows. `Places::on` computes it in logical pixels. It takes the size and the scale factor of the screen of the overlay. It also takes the `OverlayPlace` of `d2r-app`: left, centre or right. The button is over the band. Otherwise, the band, the panel and the first card do not cover one another at their opening. Other functions give the place of a card and of the list of the copies (list below) |
 | `game_window` | `Monitor`, `Chosen`, `Area`, trait `AllWindows`, `UserWindows`, functions `chosen`, `is_of_game`, `area_of_game` | recognises the window of the game and chooses the screen of the overlay (below) |
-| `view` | `View` | the views of the page. `View::address` gives the address of a view. The address of a card holds the encoded key of the row of the search results. The address of a pinned card ends with `/pinned` |
+| `view` | `View`, `CardItem` | the views of the page. `View::address` gives the address of a view. The address of a card holds the encoded key of the row of the search results. The card of a copy adds `/copy/` and the encoded identifier of this copy. The address of a pinned card ends with `/pinned`. The address of the list of the copies holds the encoded key of the row. `CardItem` says what a card shows: the key of the row, and the copy if there is one |
 | `event` | `About`, functions `on_shortcut`, `of_page`, `of_window` | turns what happens into an `Event` (list below). It logs a refused message |
 | `shortcut` | `Shortcut`, function `hot_key` | holds the shortcut that the overlay listens to and the one refused. `hot_key` turns an `OverlayShortcut` of `d2r-app` into a `HotKey` of `global-hotkey`. `Shortcut::follow` takes the shortcut of the settings and logs the result. `Shortcut::order` writes the [order of the shortcut](#order-of-the-shortcut) |
 | `settings_answer` | `Settings`, function `read` | reads the shortcut, the place and the limit of the cards in the answer of the backend. One reading gives the three. A setting that is missing or invalid gives no value. An error, or an answer that is not whole, gives no value either |
@@ -2326,9 +2329,10 @@ The logic, without any window:
 | `session` | `Session`, `Happened`, trait `System` | creates the hidden panel, then does what each event of the loop asks. It looks at the foreground while the panel is open (below). It implements `OverlayWindows`. It acts on the windows through the trait `System` |
 | `startup` | `run`, `Launch`, functions `arguments`, `variable` | starts the overlay (steps below) |
 
-Three functions of `Places` give the place of a card:
+Four functions of `Places` give the place of a window beside the panel:
 
-- `Places::next_card`: a new card;
+- `Places::copies`: the list of the copies;
+- `next_card`: a new card;
 - `moved`: a card that the player moves;
 - `resized`: a card whose height changes.
 
@@ -2350,7 +2354,7 @@ Each function of the trait `System` makes a single gesture or asks a single ques
 **Look at the foreground.** `Session::follow` tells the event loop when to wake up.
 
 1. The opening of the panel plans the first look 100 ms later (`LOOK_PAUSE`).
-2. At each look, `Session` asks for the handle of the window in the foreground. It compares this handle with those of the band, of its button, of the panel and of the cards.
+2. At each look, `Session` asks for the handle of the window in the foreground. It compares this handle with those of the band, of its button, of the panel, of the cards and of the list of the copies.
 3. If the window is not one of these, `Session` asks whether it is one of the game. The field `last_asked` keeps this window and the answer. `Session` asks again only for another window. A window of the overlay does not count as another one. The next opening of the panel forgets the answer.
 4. `Session` gives `Overlay` the event `Event::Foreground`, with `Overlay`, `Game`, `Other` or `None`.
 5. While the panel is open, `Session` plans the next look. Once the panel is folded, it plans none. The loop then waits for the next event.
@@ -2385,6 +2389,7 @@ All the windows are on one screen. `Session` keeps one `Monitor` for all of them
 4. `Shell` calls `take_place` of `OverlayWindows`.
 5. `Session` compares the place with the present one. If they are the same, it does nothing. Otherwise, it logs the new place. It moves the panel. It also moves the band and its button when they exist. It then returns their new places.
 6. `Overlay::fit` takes these places for the next cards. The open cards keep theirs.
+7. When the list of the copies is open, `Overlay::place_copies` gives its place beside the panel. `Shell` moves the list there.
 
 `Session` holds the present place. It starts at `OverlayPlace::default()`, the centre. Only the hidden panel exists then. `follow_game` uses the present place on the new screen. `follow_game` and `take_place` both move the windows with `Windows::go_to`. This function resizes the windows only when the screen changes. The study gives [the rules](../design/overlay-study.md#place-on-the-top-edge).
 
@@ -2502,14 +2507,21 @@ The mutations leave out `native`, `desktop`, `main` and `take_foreground`. The [
 - `show_panel` and `hide_panel` put the band, then its button, above the other windows (`Windows::raise_band`). The study gives [the reason](../design/overlay-study.md#window-properties).
 - The button of the band is a transparent window without a page. A left click on it gives the same event as the message `toggle`.
 - The window of a card is created with the card and destroyed with it. It refuses to be activated by a click.
+- The window of the list of the copies follows the same rules as that of a card. `show_beside` creates both.
 
-While the panel is shown, `session` looks at the foreground before it closes a card or hides the panel. When a card is in the foreground, `session` first puts the panel there. The study gives [the reason](../design/overlay-study.md#the-keyboard-and-the-cards).
+While the panel is shown, `session` looks at the foreground before each of these gestures:
+
+- close a card;
+- close the list of the copies;
+- hide the panel.
+
+When a card or the list of the copies is in the foreground, `session` first puts the panel there. The study gives [the reason](../design/overlay-study.md#the-keyboard-and-the-cards).
 
 `session` takes no shortcut while it creates the panel. It takes the shortcut at the first `Event::ShortcutChosen`.
 
 A request to close any window stops the overlay. This request comes from Alt + F4, from another program or from Windows. `of_window` gives `Event::PanelClosed` for the panel and the order "stop" for the other windows.
 
-The panel and the cards start at their height in `Places`. This height is also their largest height.
+The panel, the cards and the list of the copies start at their height in `Places`. This height is also their largest height. The list has the width and the largest height of a card.
 
 **Events and commands of `overlay`.** The table lists the events that give commands in each state. Any other event gives no command.
 
@@ -2518,11 +2530,15 @@ The panel and the cards start at their height in `Places`. This height is also t
 | place not known yet | the first place of the settings (`PlaceChosen`) | take this place, then show the band. The overlay is then folded |
 | place not known yet | the shortcut, or "open the settings" from the notification-area icon | none. `Overlay` logs that it ignores the opening |
 | folded | the shortcut or `toggle` | unfreeze the pinned cards, then show the panel, on the last view it showed. Tell the pages that the panel is open |
-| open | the shortcut, `toggle` or `fold` | close each card that is not pinned and freeze each pinned one, then hide the panel. Tell the pages that the panel is folded |
-| open | two looks in a row find the game in the foreground, after the overlay had it | close each card that is not pinned and freeze each pinned one, then hide the panel. Tell the pages that the panel is folded |
-| open | `openCard`, when the card of this key is open | put this card above the others |
-| open | `openCard`, when a card is not pinned | close the oldest cards beyond the limit. Take the card not pinned that was opened last. Put it above the others, then load the new address in it. Tell the panel that the card of the former item is closed |
-| open | `openCard`, when every card is pinned or no card is open | close the oldest cards beyond the limit, then show a new card |
+| open | the shortcut, `toggle` or `fold` | close the list of the copies. Freeze each pinned card, then close each other card. Then hide the panel. Tell the pages that the panel is folded |
+| open | two looks in a row find the game in the foreground, after the overlay had it | close the list of the copies. Freeze each pinned card, then close each other card. Then hide the panel. Tell the pages that the panel is folded |
+| open | `openCard`, when this row or this copy already has its card | put this card above the others |
+| open | `openCard`, when a card is not pinned | close the oldest cards beyond the limit. Take the card not pinned that was opened last. Put it above the others, then load the new address in it. Tell the panel which rows have no card any more |
+| open | `openCard`, when every card is pinned or no card is open | close the oldest cards beyond the limit, then show a new card. Tell the panel which rows have no card any more |
+| open | `openCopies`, when no list of the copies is open | show the list of the copies of this row |
+| open | `openCopies`, when the list shows another row | put the list above the other windows, then load the new address in it. Tell the panel that the list no longer shows the former row |
+| open | `openCopies`, when the list shows this row | close the list |
+| open | `closeCopies`, when the list is open | close the list |
 | open | `pinCard`, `unpinCard` | load the new address of the card, unless nothing changes |
 | open | `grabCard` | put the card above the others |
 | open | `moveCard`, after `grabCard` | move the card, unless it is there already |
@@ -2532,7 +2548,7 @@ The panel and the cards start at their height in `Places`. This height is also t
 | folded or open | `settingsSaved` | read the settings at once |
 | folded or open | `askPanel` | tell the page that sent it whether the panel is open |
 | open | `openSettings`, `openSearch` | load this view in the panel, unless the panel already shows it |
-| folded or open | `contentHeight` | give this height to the window that sent the message. The height of this window in `Places` is the limit. A card that would pass the bottom of the screen first goes up |
+| folded or open | `contentHeight` | give this height to the window that sent the message. The height of this window in `Places` is the limit. A card that would pass the bottom of the screen first goes up. The list of the copies exists only while the panel is open |
 | folded | "open the settings" from the notification-area icon | load the settings in the panel, unless the panel already shows them. Unfreeze the pinned cards, then show the panel. Tell the pages that the panel is open |
 | open | "open the settings" from the notification-area icon | load the settings in the panel, unless the panel already shows them. Then show the panel |
 | folded or open | the shortcut of the settings (`ShortcutChosen`) | take this shortcut |
@@ -2543,7 +2559,9 @@ The panel and the cards start at their height in `Places`. This height is also t
 | folded | the panel is asked to close (`PanelClosed`) | stop, for another cause |
 | folded or open | "stop" from the icon, or the backend no longer answers | stop, for another cause |
 
-Each time a card closes, the overlay also tells the panel. This holds for every row of the table.
+A row of the search results can have several cards: its own, and one for each of its copies. Each time the last card of a row closes, the overlay also tells the panel. This holds for every row of the table.
+
+Each time the list of the copies closes, the overlay also tells the panel.
 
 Before the place is known, the overlay treats these events as when it is folded:
 
@@ -2559,6 +2577,14 @@ The shortcut and the place of the settings, the limit of the cards and the loss 
 
 A stopped overlay gives no more commands. A message of a card already closed gives none either.
 
+A message of the list of the copies can arrive after the list has closed. The table supposes that no other list is open:
+
+| Message | Commands |
+|---|---|
+| `closeCopies`, `contentHeight` | none |
+| `openCard`, while the panel is open | those of any `openCard`. The overlay does not check that the list is still open |
+| `openCard`, once the overlay is folded | none |
+
 A frozen card receives neither the mouse nor the keyboard. The clicks on it go to the window under it. This window is the game. `freeze_card` of `OverlayWindows` makes two gestures:
 
 | Gesture | On | To freeze | To unfreeze |
@@ -2566,7 +2592,7 @@ A frozen card receives neither the mouse nor the keyboard. The clicks on it go t
 | `System::enable` | the page | disable it | enable it |
 | `System::pass_clicks` | the window | let the mouse go through it | give it the mouse back |
 
-When the window of a card cannot be created or cannot load its page, `Shell` closes this card. It then calls `Overlay::forget`. The same row can open the card again.
+When the window of a card cannot be created or cannot load its page, `Shell` closes this card. It then calls `Overlay::forget`. The same row can open the card again. The list of the copies has the same rule, with `Overlay::forget_copies`.
 
 **Messages of the page.** `Event::Page` carries the window that sent the message. The table gives the closed list of `PageMessage`. It also gives the windows that may send each message. A message from another window gives no command.
 
@@ -2574,7 +2600,9 @@ When the window of a card cannot be created or cannot load its page, `Shell` clo
 |---|---|---|
 | `toggle` | none | band |
 | `fold` | none | panel, card |
-| `openCard` | `itemId`, the key of a row of the search results | panel |
+| `openCard` | `itemId`, the key of a row of the search results. An optional `copy`, the identifier of one of its copies | panel, list of the copies |
+| `openCopies` | `itemId`, the key of a row of the search results | panel |
+| `closeCopies` | none | panel, list of the copies |
 | `closeCard` | none | card |
 | `closeCards` | none | panel |
 | `pinCard` | none | card |
@@ -2583,13 +2611,13 @@ When the window of a card cannot be created or cannot load its page, `Shell` clo
 | `moveCard` | `x` and `y`, the distances of the mouse from the point of `grabCard`, to the right and down, in logical pixels | card |
 | `openSettings` | none | panel |
 | `openSearch` | none | panel |
-| `contentHeight` | `height`, the height of the content in logical pixels | panel, card |
+| `contentHeight` | `height`, the height of the content in logical pixels | panel, card, list of the copies |
 | `askShortcut` | none | panel |
 | `askPanel` | none | band, card |
 | `settingsSaved` | none | panel |
 | `quit` | none | panel |
 
-The search and the settings of the panel send `contentHeight`. The card sends it too. A card only acts for itself. The study gives [the rules for the page](../design/overlay-study.md#the-page).
+The search and the settings of the panel send `contentHeight`. The card and the list of the copies send it too. A card only acts for itself. The study gives [the rules for the page](../design/overlay-study.md#the-page).
 
 `PageMessage::parse` refuses these texts:
 
@@ -2597,13 +2625,19 @@ The search and the settings of the panel send `contentHeight`. The card sends it
 |---|---|
 | a text that is not JSON, or a `type` outside the list | `Unknown` |
 | a field that no message has, or a field written twice | `Unknown` |
-| an `itemId` that is not a text | `Unknown` |
+| an `itemId` or a `copy` that is not a text | `Unknown` |
 | a `height` that is not an integer from 1 to 4294967295 | `Unknown` |
 | an `x` or a `y` that is not an integer from -2147483648 to 2147483647 | `Unknown` |
-| `openCard` when its `itemId` is missing, empty or `null` | `Field` |
+| `openCard` or `openCopies` when its `itemId` is missing, empty or `null` | `Field` |
+| `openCard` when its `copy` is empty | `Field` |
 | `contentHeight` when its `height` is missing or `null` | `Field` |
 | `moveCard` when its `x` or its `y` is missing or `null` | `Field` |
-| an `itemId` outside `openCard`, a `height` outside `contentHeight`, or an `x` or a `y` outside `moveCard` | `Field` |
+| an `itemId` outside `openCard` and `openCopies` | `Field` |
+| a `copy` outside `openCard` | `Field` |
+| a `height` outside `contentHeight` | `Field` |
+| an `x` or a `y` outside `moveCard` | `Field` |
+
+An `openCard` whose `copy` is `null` opens the card of the row, like an `openCard` without a `copy`.
 
 `quit` stops the overlay. `Shell` logs who asked for it.
 
@@ -2650,7 +2684,7 @@ An order sent before the page is loaded is lost. A view that shows the shortcut 
 
 After a change of the setting, the order comes at the next reading of the settings. `settingsSaved` asks for this reading at once. Without this message, the reading comes within about 5 s. Until then, the change is waiting. The shortcut of the setting is neither `listened` nor `refused`. No order comes when nothing changed for the overlay. This happens when the user saves the same value again.
 
-<a id="order-of-a-closed-card"></a>**Order of a closed card.** The overlay tells the page of the panel which card has just closed. The panel can then unselect its row.
+<a id="order-of-a-closed-card"></a>**Order of a closed card.** The overlay tells the page of the panel which row has no card any more. The panel can then unselect this row.
 
 ```js
 window.overlayShell?.receive({"itemId":"item:/Eikar#0","type":"cardClosed"})
@@ -2662,15 +2696,37 @@ window.overlayShell?.receive({"itemId":"item:/Eikar#0","type":"cardClosed"})
 | `itemId` | text | the key of the row, as `openCard` gave it |
 
 - The order goes to the page of the panel only.
-- It goes each time a card closes:
+- It goes when the last card of a row closes. The card of the row counts. The card of each of its copies counts too. A card closes in these cases:
   - the user closes it with the ✕;
   - the page sends `closeCards`;
   - the overlay folds and the card is not pinned;
   - `unpinCard` arrives after a fold;
   - the limit of the cards is passed;
   - the card cannot be shown, or cannot load its new address.
-- It also goes when an open card takes another item. `itemId` is then the key of the former item.
+- It also goes when an open card takes an item of another row. `itemId` is then the key of the former row.
+- It does not go while another card shows the same row or one of its copies. A card can thus go from a row to one of its copies without this order.
 - It goes to the hidden panel too, after a fold.
+- It does not go when the overlay stops.
+
+<a id="order-of-a-closed-list-of-the-copies"></a>**Order of a closed list of the copies.** The overlay tells the page of the panel that the list no longer shows a row. The panel can then unmark this row.
+
+```js
+window.overlayShell?.receive({"itemId":"unique:7","type":"copiesClosed"})
+```
+
+| Field | Type | Value |
+|---|---|---|
+| `type` | text | always `copiesClosed` |
+| `itemId` | text | the key of the row, as `openCopies` gave it |
+
+- The order goes to the page of the panel only.
+- It goes each time the list closes:
+  - the panel sends `openCopies` for the row that the list shows;
+  - the panel or the list sends `closeCopies`;
+  - the overlay folds;
+  - the list cannot be shown, or cannot load its new address.
+- It also goes when the list takes another row. `itemId` is then the key of the former row.
+- At a fold, it goes before the panel is hidden. It never goes while the overlay is folded, because the list no longer exists.
 - It does not go when the overlay stops.
 
 <a id="order-of-the-panel"></a>**Order of the panel.** The overlay tells the pages of the band and of the cards whether the panel is open.
@@ -2690,13 +2746,14 @@ window.overlayShell?.receive({"open":true,"type":"panel"})
 | the panel folds | the band, then each pinned card |
 | the page of the band or of a card has sent `askPanel` | this page only |
 
-An order sent before the page is loaded is lost. A page therefore sends `askPanel` once, when it is ready. The page of the panel never receives this order.
+An order sent before the page is loaded is lost. A page therefore sends `askPanel` once, when it is ready. The page of the panel never receives this order. The list of the copies never receives it either. This list closes when the panel folds.
 
-**Rules on the keyboard.** The tests of `overlay` check these rules over every sequence of three events. The looks at the foreground are among these events. The sequences start from six states:
+**Rules on the keyboard.** The tests of `overlay` check these rules over every sequence of three events. The looks at the foreground are among these events. The sequences start from seven states:
 
 - the start of the overlay, whose place is not known yet;
 - the folded overlay, without any card;
 - one card;
+- one card, with the list of the copies;
 - two cards, one of them pinned;
 - the same, folded;
 - two cards, none of them pinned.
@@ -2705,7 +2762,8 @@ The rules:
 
 - `Command::ShowPanel` is the only command that gives the keyboard to a window. That window is the panel.
 - Only the shortcut, a click on the band and the order "open the settings" of the icon produce this command.
-- Neither the panel nor a card opens before the band shows.
+- Neither the panel, nor the list of the copies, nor a card opens before the band shows.
+- The list of the copies is never open while the panel is hidden.
 - Folding always hides the panel. Hiding it gives the keyboard back to the game.
 - The folded overlay shows no card but the pinned ones. All of them are frozen.
 

@@ -5340,10 +5340,13 @@ flowchart TD
 | Message | What it asks | Who sends it |
 |---|---|---|
 | `{"type":"toggle"}` | open the panel, or fold it when it is open | a click on the band |
-| `{"type":"fold"}` | fold the overlay | Escape in any view, the command `/fold` |
+| `{"type":"fold"}` | fold the overlay | Escape in the panel while the list of the copies is closed, Escape in a card, the command `/fold`. The shell ignores this message when it comes from the list |
 | `{"type":"openSearch"}` | show the search in the panel | the search button of the settings |
 | `{"type":"openSettings"}` | show the settings in the panel | the settings button of the search, the command `/settings` |
 | `{"type":"openCard","itemId":"…"}` | show the card of an item | the choice of a result in the search |
+| `{"type":"openCard","itemId":"…","copy":"…"}` | show the card of one copy of this item | the choice of a copy in the list of the copies |
+| `{"type":"openCopies","itemId":"…"}` | show the list of the copies of an item, or close it when it shows them already | a click on the number of copies of a row |
+| `{"type":"closeCopies"}` | close the list of the copies | the close button of the list, or Escape in the panel while the list is open |
 | `{"type":"closeCards"}` | close every card that is not pinned | the command `/close` |
 | `{"type":"askShortcut"}` | tell which shortcut works. The answer is the order `shortcut` | the settings, when they show and when the saved shortcut changes |
 | `{"type":"settingsSaved"}` | read the settings of the overlay again at once | the settings, after each successful save |
@@ -5354,9 +5357,9 @@ flowchart TD
 | `{"type":"unpinCard"}` | unpin this card | the pin of a pinned card |
 | `{"type":"grabCard"}` | start a move of this card | a press on the head of the card |
 | `{"type":"moveCard","x":-16,"y":41}` | move this card with the pointer | the pointer that moves after this press |
-| `{"type":"contentHeight","height":520}` | give the window this height, in logical pixels | the search, the settings and the card, when they are shown and when their height changes |
+| `{"type":"contentHeight","height":520}` | give the window this height, in logical pixels | the search, the settings, the card and the list of the copies, when they are shown and when their height changes |
 
-The `itemId` of `openCard` is the key of a row of the search results. The new card takes the place of the last card that is not pinned. When every card is pinned, one more card opens ([`EF-OVL-04`](../functional/functional-specification.md#ef-ovl-04)).
+The `itemId` of `openCard` is the key of a row of the search results. Its `copy` is the identifier of one copy of this row, for example `/Eikar#0`. Without `copy`, the card shows the whole row. The new card takes the place of the last card that is not pinned. When every card is pinned, one more card opens ([`EF-OVL-04`](../functional/functional-specification.md#ef-ovl-04)).
 
 The setting [`maxFloatingCards`](configuration.md#maxfloatingcards) limits the number of open cards. It is 10 by default. When a new card would go beyond this limit, the oldest card closes, even pinned.
 
@@ -5366,16 +5369,19 @@ The messages of a card do not name it. The shell knows which window sent them. T
 
 A view never changes by itself after a message. The shell changes it with a new address. It can also close the window.
 
-**From the shell to the page.** The shell runs a script in the page: `window.overlayShell.receive({"type":"shortcut","listened":"Ctrl+Space","refused":null})`. This function is the only entry point. `followShell` opens it when `OverlayApp` is mounted. Before that, `window.overlayShell` does not exist. `receiveOrder` of `overlayOrders.ts` does what the order asks. There are three orders (type `ShellOrder`):
+**From the shell to the page.** The shell runs a script in the page: `window.overlayShell.receive({"type":"shortcut","listened":"Ctrl+Space","refused":null})`. This function is the only entry point. `followShell` opens it when `OverlayApp` is mounted. Before that, `window.overlayShell` does not exist. `receiveOrder` of `overlayOrders.ts` does what the order asks. The shell sends four orders (type `ShellOrder`):
 
 | Order | What the page does |
 |---|---|
 | `{"type":"shortcut","listened":"Ctrl+Space","refused":null}` | keeps [the shortcut that works](#shortcut-that-works) in `shortcutState` |
 | `{"type":"cardClosed","itemId":"…"}` | empties `overlaySearch.selected` when it holds this key. The row is then no longer chosen. The page of the panel receives this order |
+| `{"type":"copiesClosed","itemId":"…"}` | the list of the copies no longer shows this row. The row is then no longer marked. The page of the panel receives this order |
 | `{"type":"panel","open":true}` | keeps `open` in `panelOpen`. The [band](#band-of-the-overlay) turns its arrow. The [card](#card-while-the-panel-is-folded) shows or hides its buttons |
 
 - [Order of the shortcut](architecture.md#order-of-the-shortcut) gives the meaning of `listened` and `refused`.
-- `cardClosed` also comes when a card takes another item. It then holds the key of the former item. The row just chosen has another key, so it stays chosen.
+- `cardClosed` also comes when a card takes an item of another row. It then holds the key of the former row. The row just chosen has another key, so it stays chosen.
+- `cardClosed` does not come while another card shows the same row or one of its copies.
+- `copiesClosed` also comes when the list takes another row. It then holds the key of the former row.
 - `panelOpen` is `null` until the first order `panel`.
 
 The page ignores any other order. An order never changes the view. Only a new address does.
