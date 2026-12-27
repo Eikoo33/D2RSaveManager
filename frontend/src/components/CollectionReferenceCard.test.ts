@@ -2,18 +2,18 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ref } from 'vue'
 import { api, type CollectionEntry, type ReferenceItem, type Status } from '../api'
-import { referenceItem, SET_WEAPON } from '../referenceItem.fixture'
+import { referenceItem, REFUSALS, SET_WEAPON } from '../referenceItem.fixture'
 import { store } from '../store'
 import CollectionReferenceCard from './CollectionReferenceCard.vue'
 import ReferenceItemText from './ReferenceItemText.vue'
 
 /** missing entry of the wall: a unique, except what `over` changes */
 const entry = (over: Partial<CollectionEntry> = {}): CollectionEntry => ({
-  key: 'unique:7',
+  key: 'unique:154',
   name: 'Bloodletter',
   code: 'gld',
   category: 'weap',
-  uniqueId: 7,
+  uniqueId: 154,
   setItemId: null,
   runes: [],
   state: 'missing',
@@ -25,6 +25,9 @@ const entry = (over: Partial<CollectionEntry> = {}): CollectionEntry => ({
 const mountCard = (e = entry()) => mount(CollectionReferenceCard, { props: { entry: e } })
 
 enableAutoUnmount(afterEach)
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
 
 beforeEach(() => {
   store.status = { language: 'en', itemLanguage: 'en' } as Status
@@ -46,7 +49,7 @@ function pendingAnswers() {
 
 describe('card of a missing entry of the collection', () => {
   it.each([
-    ['unique:7', referenceItem()],
+    ['unique:154', referenceItem()],
     ['set:75', SET_WEAPON],
   ])('reads the item of the entry in the game tables and shows its text (%s)', async (key, item) => {
     const reference = vi.spyOn(api, 'reference').mockResolvedValue(item)
@@ -75,6 +78,16 @@ describe('card of a missing entry of the collection', () => {
     expect(w.get('.name').text()).toBe('Bloodletter')
     expect(w.get('.error-text').text()).toBe('No such item')
     expect(w.find('.loading').exists()).toBe(false)
+  })
+
+  it.each(REFUSALS)('shows the message of the backend when it refuses the key (%i %s: %s)', async (...refusal) => {
+    const [status, code, message] = refusal
+    vi.stubGlobal('fetch', async () => Response.json({ code, message, timestamp: 0 }, { status }))
+    const w = mountCard(entry({ key: 'unique:9999' }))
+    await flushPromises()
+    expect(w.get('.name').text()).toBe('Bloodletter')
+    expect(w.get('.error-text').text()).toBe(message)
+    expect(w.findComponent(ReferenceItemText).exists()).toBe(false)
   })
 
   it('reads the item again when the saves are read again: the language of the items may have changed', async () => {

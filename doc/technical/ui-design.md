@@ -3063,7 +3063,14 @@ The description of an item: the first block of its card. Its frame is the one of
 The text of a unique or of a set item described from the game tables. It has the look of `ItemTooltip`. The picture, the sizes and the colours are the same. It has no frame of its own. Top → bottom:
 
 1. the picture, the name, the base name and the meta line, as above. The base name always shows. There is no item level;
-2. the lines before the properties: defense, damage in one hand, in two hands and when thrown, durability, requirements, sockets, ethereal. The defense and the damage are the ones of the base. The required level is the one of the item. No requirement is red, because nobody wears the item;
+2. the lines before the properties: defense, damage in one hand, in two hands and when thrown, durability, requirements, sockets, ethereal. The defense, the damage and the durability are the ones of the base. The required level is the highest of three levels: the one of the item, the one of its base and the one of the skills it gives. No requirement is red, because nobody wears the item. An item that is always ethereal has other values:
+
+   | Value | Always ethereal |
+   |---|---|
+   | defense and damage | half more than the base, rounded down |
+   | durability | half the one of the base, rounded down, plus 1. An indestructible item has no such line |
+   | required strength and dexterity | 10 less |
+
 3. the properties, 6 px above;
 4. the set bonuses, in two blocks 8 px apart. Each block has its small upper-case muted title:
 
@@ -3073,13 +3080,15 @@ The text of a unique or of a set item described from the game tables. It has the
    | the bonuses of its whole set | "Bonuses of the whole set" / "Bonus de tout l'ensemble" | the game's gold, `--q-set-bonus` |
 
    In a block, a muted line (12.5 px) says what the next bonuses ask for: "2 pieces" / "2 pièces", or "Full set" / "Ensemble complet". Both blocks can have "2 pieces". Their titles tell them apart without the colour;
-5. the note of the properties that could not be described, in `--muted`, 8 px above: "1 property could not be described."
+5. the note of what could not be described, in `--muted`, 8 px above: "1 property could not be described." Its number counts the properties and the set bonuses.
 
 | Property | Colour |
 |---|---|
 | its value is fixed, or grows with the level | the blue of the properties, `--q-magic` |
-| its value varies | `--gold`, the gold of the bars of [`RollsList`](#rollslist) |
+| its value varies, with one range in the line | `--gold`, the gold of the bars of [`RollsList`](#rollslist) |
+| two values vary: "Adds (10-12)-(15-25) fire damage" | the blue of the properties. The backend gives `min` and `max` only for a line with one range |
 
+- This table holds for the properties only. A set bonus with a range keeps the colour of its block: "+(21-22) to Mana (with Civerb's Icon)" is set green.
 - The whole line is gold, so the eye finds the ranges.
 - The colour is never the only sign. The text holds the range itself: "+(150-180)% Enhanced Defense".
 - There is no bar, because the item has no value to place in the range.
