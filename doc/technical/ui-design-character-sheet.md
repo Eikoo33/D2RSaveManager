@@ -754,10 +754,13 @@ What the origin of a greyed line shows:
 | What gives the aura | Origin | Weapon set in the origin |
 |---|---|---|
 | a weapon or a shield | "Mania (Valhara, right hand, set II)" | yes |
-| another item. Example: a helm that only the strength of the weapon of set II makes usable | "Dream (Valhara, head)" | no |
-| the bonus of a whole set. Example: a set that is complete only with the weapon of set II | "Warlord's Glory (Valhara)" | no |
+| another item | "Dream (Valhara, head)" | no |
+| the bonus of a whole set | "Warlord's Glory (Valhara)" | no |
 
-In the last two cases, only the tooltip names the weapon set.
+In the last two cases, only the tooltip names the weapon set. Examples of these cases:
+
+- another item: a helm that is usable only with the strength of the weapon of set II;
+- the bonus of a whole set: a set that is complete only with the weapon of set II.
 
 ### Detail of a value
 
