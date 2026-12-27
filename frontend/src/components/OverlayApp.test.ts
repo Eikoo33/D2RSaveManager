@@ -296,6 +296,14 @@ describe('page in an ordinary browser', () => {
     expect(surfaces(w)).toEqual(['band', 'Search'])
   })
 
+  it('closes the list of the copies when the settings take the place of the search', async () => {
+    const w = await open('#/copies/a')
+    expect(surfaces(w)).toEqual(['band', 'Search', 'List of the copies'])
+    await button(w, 'Settings').trigger('click')
+    await flushPromises()
+    expect(surfaces(w)).toEqual(['band', 'Settings'])
+  })
+
   it('shows the card beside the panel, until it is closed or the overlay folded', async () => {
     const w = await open('#/card/a')
     expect(surfaces(w)).toEqual(['band', 'Search', 'Item card'])

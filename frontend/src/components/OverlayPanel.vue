@@ -66,6 +66,8 @@ function closeCopiesList() {
 }
 // an open list holds the copies of the search that opened it: it would no longer be the one of its row
 watch([typed, () => search.filter], closeCopiesList)
+// the settings take the place of the search: nothing would give the keys to the list any more
+onUnmounted(closeCopiesList)
 // a failed search is tried again at each status that the backend answers: the revision does not change when it comes
 // back with the same saves
 watch(

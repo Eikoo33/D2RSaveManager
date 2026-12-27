@@ -547,6 +547,16 @@ describe('number of copies of a row', () => {
     expect(rows(w)[0].get('button').attributes('aria-expanded')).toBe('true')
   })
 
+  // the settings take the place of the search, which alone gives the arrows and Enter to the list
+  it('closes the list when the panel leaves the search', async () => {
+    const w = await openOn(CREST)
+    await rows(w)[0].trigger('click')
+    posted.length = 0
+    w.unmount()
+    expect(posted).toEqual([{ type: 'closeCopies' }])
+    expect(openCopiesList.value).toBeNull()
+  })
+
   it.each([
     ['a row with a single copy', 'Ornate Shako', { type: 'openCard', itemId: 'unique:7', copy: 'Lydia' }],
     ['an entry without a copy', "Jalal's Mane", { type: 'openCard', itemId: 'reference:unique:249' }],
