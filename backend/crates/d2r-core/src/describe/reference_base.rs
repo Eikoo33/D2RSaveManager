@@ -11,10 +11,10 @@ use super::item_describer::ItemDescriber;
 use super::required_attributes::{ITEM_REQ_PERCENT, RequiredAttributes};
 use super::required_level::complete_level;
 use super::text_format::plain;
-use crate::codec_tables::{Category, Tier};
+use crate::codec_tables::{Category, ItemBase, Tier};
 use crate::language::Language;
 use crate::properties::Property;
-use crate::uniques_and_sets::UniquesAndSets;
+use crate::uniques_and_sets::{SetItemDef, UniquesAndSets};
 
 /// Base part of a unique or a set item described from the tables. A field of the name of one of
 /// `DescribedItem` has its meaning and its values.
@@ -105,15 +105,15 @@ pub enum ReferenceBaseError {
 }
 
 /// What the row of a unique or of a set item gives to its base part.
-struct Row<'a> {
+pub(super) struct Row<'a> {
     name_key: &'a str,
     code: &'a str,
     level_req: i32,
-    properties: &'a [Property],
+    pub(super) properties: &'a [Property],
     quality: Quality,
     unique_id: Option<i32>,
-    set_item_id: Option<i32>,
-    set_key: Option<&'a str>,
+    /// The row itself of a set item.
+    pub(super) set_item: Option<&'a SetItemDef>,
 }
 
 impl<'a> Row<'a> {
@@ -130,8 +130,7 @@ impl<'a> Row<'a> {
                 properties: &unique.properties,
                 quality: Quality::Unique,
                 unique_id: Some(unique.id),
-                set_item_id: None,
-                set_key: None,
+                set_item: None,
             }),
             "set" => tables.set_item(id).map(|item| Row {
                 name_key: &item.name_key,
@@ -140,15 +139,14 @@ impl<'a> Row<'a> {
                 properties: &item.properties,
                 quality: Quality::Set,
                 unique_id: None,
-                set_item_id: Some(item.id),
-                set_key: Some(&item.set_key),
+                set_item: Some(item),
             }),
             _ => None,
         }
     }
 }
 
-impl ItemDescriber<'_> {
+impl<'a> ItemDescriber<'a> {
     /// Base part of the unique or set item of key `key` (`unique:<id>`, `set:<id>`), in
     /// `language`. An item the collection does not count has one too.
     ///
@@ -164,6 +162,15 @@ impl ItemDescriber<'_> {
         key: &str,
         language: Language,
     ) -> Result<ReferenceBase, ReferenceBaseError> {
+        let (row, base) = self.row_and_base(key)?;
+        Ok(self.base_part(key, &row, base, false, language))
+    }
+
+    /// The row of the unique or set item of key `key`, and its base.
+    pub(super) fn row_and_base(
+        &self,
+        key: &str,
+    ) -> Result<(Row<'a>, &'a ItemBase), ReferenceBaseError> {
         let row = Row::of_key(self.uniques_and_sets, key).ok_or_else(|| {
             ReferenceBaseError::UnknownItem {
                 key: key.to_owned(),
@@ -176,13 +183,26 @@ impl ItemDescriber<'_> {
                 key: key.to_owned(),
                 code: row.code.to_owned(),
             })?;
+        Ok((row, base))
+    }
+
+    /// Base part of the item of key `key`, of row `row` and of base `base`, with the
+    /// requirements of an ethereal item when it is `ethereal`.
+    pub(super) fn base_part(
+        &self,
+        key: &str,
+        row: &Row,
+        base: &ItemBase,
+        ethereal: bool,
+        language: Language,
+    ) -> ReferenceBase {
         let RequiredAttributes {
             strength: strength_req,
             dexterity: dexterity_req,
         } = RequiredAttributes::of_base(
             base,
             self.fixed_requirement_percent(row.properties),
-            false,
+            ethereal,
             &[],
         );
         let (quality, quality_label) = quality(row.quality, false, language);
@@ -192,7 +212,7 @@ impl ItemDescriber<'_> {
                 .filter(|&damage| base.category == Category::Weapon && damage != (0, 0))
                 .map(BaseRange::of)
         };
-        Ok(ReferenceBase {
+        ReferenceBase {
             key: key.to_owned(),
             name: plain(self.text(row.name_key, language)),
             base_name: plain(self.text(&base.name_key, language)),
@@ -203,8 +223,8 @@ impl ItemDescriber<'_> {
             quality_label,
             tier: base.tier,
             unique_id: row.unique_id,
-            set_item_id: row.set_item_id,
-            set_key: row.set_key.map(str::to_owned),
+            set_item_id: row.set_item.map(|item| item.id),
+            set_key: row.set_item.map(|item| item.set_key.clone()),
             inv_width: base.inv_width,
             inv_height: base.inv_height,
             required_class: self.required_class(base, language),
@@ -216,7 +236,7 @@ impl ItemDescriber<'_> {
             two_hand_damage: weapon_damage(Some(base.two_hand_damage)),
             throw_damage: weapon_damage(base.throw_damage),
             max_durability: base.durability.filter(|&durability| durability > 0),
-        })
+        }
     }
 
     /// Requirement percent (`item_req_percent`) that `properties` give to every item. A property

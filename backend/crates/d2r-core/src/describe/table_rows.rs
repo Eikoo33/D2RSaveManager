@@ -4,7 +4,7 @@
 
 use super::item_describer::ItemDescriber;
 use super::span::Span;
-use super::stats::{PerLevel, SpanStat, StatKey};
+use super::stats::{Line, PerLevel, SpanStat, StatKey};
 use crate::language::Language;
 use crate::properties::{CHANCE_TO_CAST, PER_LEVEL, Property, STAT_FUNCTIONS};
 
@@ -47,6 +47,24 @@ pub struct RowsDescription {
     pub without_line: Vec<(usize, WithoutLine)>,
 }
 
+impl From<Line> for RowLine {
+    fn from(line: Line) -> RowLine {
+        RowLine {
+            text: line.text,
+            range: line.range.map(|range| (range.min, range.max)),
+        }
+    }
+}
+
+/// The stats of a list of properties.
+#[derive(Default)]
+pub(super) struct RowStats {
+    /// The stats of each property, with its index.
+    pub(super) given: Vec<(usize, Vec<SpanStat>)>,
+    /// The index of each other property and the reason, never [`WithoutLine::NoText`].
+    pub(super) without_line: Vec<(usize, WithoutLine)>,
+}
+
 impl ItemDescriber<'_> {
     /// Description of `rows`, the properties of one item with their index in its row.
     pub fn describe_rows(
@@ -54,24 +72,21 @@ impl ItemDescriber<'_> {
         rows: &[(usize, &Property)],
         language: Language,
     ) -> RowsDescription {
-        let mut stats = Vec::new();
-        let mut without_line = Vec::new();
-        let mut keys: Vec<(usize, Vec<StatKey>)> = Vec::new();
-        for &(row, property) in rows {
-            match self.row_stats(row, property) {
-                Ok(given) => {
-                    keys.push((
-                        row,
-                        given.iter().map(|stat| (stat.id, stat.layer)).collect(),
-                    ));
-                    stats.extend(given);
-                }
-                Err(reason) => without_line.push((row, reason)),
-            }
-        }
-        // the order in which an item saves its stats: it decides between equal priorities
-        stats.sort_by_key(|stat| (stat.id, stat.layer));
-        let lines = self.described_lines(stats, PerLevel::Rule, language);
+        let RowStats {
+            given,
+            mut without_line,
+        } = self.rows_stats(rows);
+        let keys: Vec<(usize, Vec<StatKey>)> = given
+            .iter()
+            .map(|(row, stats)| {
+                (
+                    *row,
+                    stats.iter().map(|stat| (stat.id, stat.layer)).collect(),
+                )
+            })
+            .collect();
+        let stats = given.into_iter().flat_map(|(_, stats)| stats).collect();
+        let lines = self.lines_as_saved(stats, language);
         let described: Vec<StatKey> = lines.iter().flat_map(|line| line.stats.clone()).collect();
         let silent = keys
             .into_iter()
@@ -80,15 +95,28 @@ impl ItemDescriber<'_> {
         without_line.extend(silent);
         without_line.sort_by_key(|&(row, _)| row);
         RowsDescription {
-            lines: lines
-                .into_iter()
-                .map(|line| RowLine {
-                    text: line.text,
-                    range: line.range.map(|range| (range.min, range.max)),
-                })
-                .collect(),
+            lines: lines.into_iter().map(RowLine::from).collect(),
             without_line,
         }
+    }
+
+    /// The stats of `rows`, the properties of one item with their index in its row.
+    pub(super) fn rows_stats(&self, rows: &[(usize, &Property)]) -> RowStats {
+        let mut stats = RowStats::default();
+        for &(row, property) in rows {
+            match self.row_stats(row, property) {
+                Ok(given) => stats.given.push((row, given)),
+                Err(reason) => stats.without_line.push((row, reason)),
+            }
+        }
+        stats
+    }
+
+    /// The lines of `stats`, the values per character level written as their rule, in the order
+    /// in which an item saves its stats: the identifier decides between equal priorities.
+    pub(super) fn lines_as_saved(&self, mut stats: Vec<SpanStat>, language: Language) -> Vec<Line> {
+        stats.sort_by_key(|stat| (stat.id, stat.layer));
+        self.described_lines(stats, PerLevel::Rule, language)
     }
 
     /// The stats of `property`, at the index `row` of its item, with the values it can give them;
