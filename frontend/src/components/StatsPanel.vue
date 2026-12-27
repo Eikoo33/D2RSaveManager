@@ -262,7 +262,7 @@ const maxLabel = (r: Resistance) => t('stats.max', { n: t('stats.percent', { n: 
     </tbody>
   </table>
   <!-- resistances: one column per difficulty, each cell "with items (base)", then a row with the skills under each
-       resistance that one raises -->
+       resistance that one changes -->
   <table v-if="only === 'resistances'" class="resistances">
     <thead>
       <tr>
