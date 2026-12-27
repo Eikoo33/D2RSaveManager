@@ -475,7 +475,8 @@ The interface is a web application, served on the user's machine by the backend,
     - The line is written as one value when its minimum equals its maximum.
     - Its detail gives:
       - each type in the game's colour of the type, with its minimum and maximum in two columns ("Physical damage", "Fire damage", "Poison damage (5 s)");
-      - the physical damage with its sources (base, items, strength…);
+      - under the physical damage, its sources (base, items, strength…);
+      - under each other type, the items and the set bonuses that give it, with their minimum and maximum. The poison can have a rounding line. An aura has no line there: its damage is in the total of the type;
       - the total.
     - The bonus "+400 Damage" of Grief and the poison of several items follow the rules of the character. These two rules are to check in the game for a mercenary.
     - Rules in [business-rules.md](business-rules.md#damage-of-the-mercenary).
@@ -798,7 +799,7 @@ The interface is a web application, served on the user's machine by the backend,
     5. for the attack rating only, the percent bonus of the items ("Attack rating bonus" / « Bonus au taux d'attaque »);
     6. in a value with the skills, each passive skill, then each aura that counts, with its level;
     7. for the attack rating only, the rounding.
-  - **Damage**: the total of every type, on one line. It has the same look and the same detail as the damage of the mercenary ([`EF-PERS-09`](#ef-pers-09)). In a value with the skills, the detail has more lines. The mastery of the weapon has a line. Each aura that raises the physical damage has a line too. An aura can also add elemental damage. The detail then shows this damage in the total of its type, without the name of the aura.
+  - **Damage**: the total of every type, on one line. It has the same look and the same detail as the damage of the mercenary ([`EF-PERS-09`](#ef-pers-09)). In a value with the skills, the detail has more lines. The mastery of the weapon has a line. Each aura that raises the physical damage has a line too. An aura can also add elemental damage. The detail then counts this damage in the total of its type. The items that give this type have their lines. The aura has none.
   - **Difference with the game**: the game shows two lines of attack rating and two lines of damage. With one weapon or bare hands, the application shows one of each. With two weapons, it shows two of each.
   - **Bare hands**: a character has the damage of its bare hands when it holds no weapon that it can use. No mastery raises it. An aura can raise it, or add elemental damage to it.
   - **Mastery of the weapon**: it counts for the weapons of its type. It gives the attack rating and the damage a second value, "with the skills". The detail of this value names the mastery, with its level. With two weapons, the game shows this value. With one weapon, this is to check.

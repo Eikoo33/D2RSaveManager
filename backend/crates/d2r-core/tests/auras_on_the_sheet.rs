@@ -16,6 +16,7 @@ use d2r_save::character::{Character, read_d2s};
 use d2r_save::item::{Item as SavedItem, ItemStat, Mode};
 
 /// Statistics of `itemstatcost.txt`.
+const FIRE_RESISTANCE: i32 = 39;
 const POISON_MIN: i32 = 57;
 const POISON_MAX: i32 = 58;
 const POISON_LENGTH: i32 = 59;
@@ -215,8 +216,8 @@ fn blessed_aim_raises_the_attack_rating_by_its_points_when_it_is_not_active() {
 }
 
 /// Checked in the game, on the tooltips of the skills: the points of Qarom in Resist Fire raise
-/// his maximum by 10 all the time, those of Clood in Resist Fire and Resist Lightning by 3. That
-/// the active aura replaces this part is deduced from Blessed Aim.
+/// his maximum by 10 all the time, those of Clood in Resist Fire and Resist Lightning by 3.
+/// The active aura replaces this part.
 #[test]
 fn a_resistance_aura_raises_the_maximum_by_half_its_points_when_it_is_not_active() {
     let maximums = |character: &Character, choice: &AuraChoice| {
@@ -245,6 +246,39 @@ fn a_resistance_aura_raises_the_maximum_by_half_its_points_when_it_is_not_active
             lightning: Some((78, vec![(passive(RESIST_LIGHTNING, 8), 3)])),
             ..Elements::default()
         }
+    );
+}
+
+/// Adds to `character` a copy of one of its small charms, with the statistics `stats` alone.
+fn add_a_charm(character: &mut Character, stats: &[(i32, i32)]) {
+    let is_a_charm = |item: &&SavedItem| item.code == "cm1";
+    let charm = character.items.iter().find(is_a_charm).expect("a charm");
+    let stats = stats.iter().map(|&(id, value)| ItemStat {
+        id,
+        layer: 0,
+        value,
+    });
+    let charm = SavedItem {
+        stats: stats.collect(),
+        ..charm.clone()
+    };
+    character.items.push(charm);
+}
+
+/// Checked in the game: Clood with Resist Fire active at level 8, 6 points, and two more charms of
+/// +11 % to the fire. In Hell he has 72. In Nightmare his maximum holds him back at 81: 75 + 6.
+/// The 3 of the aura when it is not active do not add up.
+#[test]
+fn an_active_resistance_aura_replaces_what_it_gives_when_it_is_not_active() {
+    let mut clood = reference!("Clood");
+    add_a_charm(&mut clood, &[(FIRE_RESISTANCE, 11)]);
+    add_a_charm(&mut clood, &[(FIRE_RESISTANCE, 11)]);
+    let changed = values(&clood, WeaponSet::First, &choice(Some(RESIST_FIRE), &[]));
+    let [_, nightmare, hell] = by_difficulty(changed.resistances.fire).expect("a change");
+    assert_eq!((nightmare, hell), (81, 72));
+    assert_eq!(
+        raised(changed.max_resistances.fire),
+        Some((81, vec![(aura(RESIST_FIRE, 8, Own), 6)]))
     );
 }
 
@@ -782,20 +816,8 @@ fn the_damages_of_valhara_and_of_her_mercenary_are_those_of_the_game() {
 #[test]
 fn the_poison_of_a_charm_is_in_the_damage_of_the_game() {
     let mut valhara = reference!("Valhara");
-    let is_a_charm = |item: &&SavedItem| item.code == "cm1";
-    let mut charm = valhara
-        .items
-        .iter()
-        .find(is_a_charm)
-        .expect("a charm")
-        .clone();
     let poison = [(POISON_MIN, 52), (POISON_MAX, 52), (POISON_LENGTH, 125)];
-    charm.stats = Vec::from(poison.map(|(id, value)| ItemStat {
-        id,
-        layer: 0,
-        value,
-    }));
-    valhara.items.push(charm);
+    add_a_charm(&mut valhara, &poison);
     let damages = character_damage(GameKind::Warlock, &valhara, WeaponSet::First);
     assert_eq!(
         hits(damages.clone()).last(),

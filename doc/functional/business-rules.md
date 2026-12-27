@@ -4212,8 +4212,22 @@ What the tooltips of the game show:
 | Qarom | Resist Fire | 20, level 23 | +135 %, maximum +20 | maximum +10 |
 | Qarom | Salvation | 20, level 23 | +110 % | nothing |
 | Clood | Resist Fire, Resist Lightning | 6, level 8 | +106 %, maximum +6 | maximum +3 |
+| Clood | Resist Fire | 6, level 9 | +110 %, maximum +6 | maximum +3 |
+| Clood | Resist Fire | 7, level 9 | +110 %, maximum +7 | maximum +3.5 |
+| Clood | Resist Fire | 7, level 10 | +113 %, maximum +7 | maximum +3.5 |
+| Clood | Resist Cold | 1, level 1 | +52 %, maximum +1 | maximum +0.5 |
 
-The formulas of the tables give all these values.
+The formulas of the tables give all these values, except the half points. Two facts follow from the lines of Resist Fire:
+
+- The active resistance follows the level with the items. The formula is `dm34` (`aurastatcalc1`).
+- The active maximum follows the points invested alone. The formula is `skill('Resist Fire'.blvl)` (`aurastatcalc2`). At level 9, 6 points give 6 and 7 points give 7.
+
+The tooltip writes a half point when the points are odd. The Character screen rounds it down. Checked in the game on Clood, in Normal, with 7 points in Resist Fire:
+
+| Resist Fire | Fire resistance shown | Maximum |
+|---|---|---|
+| active, level 9 | 82 % | 75 + 7 |
+| not active. Redemption is active. An amulet gives +26 % and a charm +11 % | 78 %, in gold: it is at its maximum | 75 + 3 |
 
 | Rule | Source |
 |---|---|
@@ -4221,7 +4235,8 @@ The formulas of the tables give all these values.
 | the part counts when no aura is active | checked in the game: Baltazar has an attack rating of 525 without skills, and 1050 on the Character screen |
 | the part counts under another aura, for Resist Fire | checked in the game: Qarom has Salvation active in Hell, and one more charm of +11 % fire resistance. His fire resistance is 81 %, instead of 70 % without the charm. With a second charm like it, the sum is 92. The game shows 85. So his maximum is 85, as in the computation: 75 + 10 |
 | the active aura replaces this part, for Blessed Aim | checked in the game: Baltazar has 2415 with Blessed Aim active |
-| the active aura replaces this part, for the resistances | deduced from Blessed Aim, to check |
+| the active aura replaces this part, for Resist Fire | checked in the game: Clood has Resist Fire active, with 6 points. He carries two more charms of +11 % fire resistance. In Nightmare, his maximum holds his fire resistance back at 81 %. This is 75 + 6. With the 3 of the other part, it would be 84 |
+| the active aura replaces this part, for Resist Cold and Resist Lightning | deduced from Resist Fire: the formulas are the same |
 
 #### Several auras
 

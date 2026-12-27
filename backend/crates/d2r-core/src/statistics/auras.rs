@@ -375,6 +375,7 @@ mod tests {
 
     const MIGHT: i32 = 98;
     const RESIST_FIRE: i32 = 100;
+    const RESIST_COLD: i32 = 105;
     const HOLY_FIRE: i32 = 102;
     const THORNS: i32 = 103;
     const DEFIANCE: i32 = 104;
@@ -863,7 +864,8 @@ mod tests {
     }
 
     /// Read in the game, on the tooltips of the skills of Baltazar, Qarom and Clood: what an aura
-    /// gives when it is active, then all the time, at a level reached with these points.
+    /// gives when it is active, then all the time, at a level reached with these points. The
+    /// sheet of the game rounds a half point down.
     #[test]
     fn the_auras_give_what_the_tooltips_of_the_game_show() {
         for (skill_id, points, level, active, passive) in [
@@ -894,6 +896,35 @@ mod tests {
                 8,
                 totals(&[("lightresist", 106), ("maxlightresist", 6)]),
                 totals(&[("maxlightresist", 3)]),
+            ),
+            // the maximum follows the points, not the level; the tooltip writes 3.5 and 0.5
+            (
+                RESIST_FIRE,
+                6,
+                9,
+                totals(&[("fireresist", 110), ("maxfireresist", 6)]),
+                totals(&[("maxfireresist", 3)]),
+            ),
+            (
+                RESIST_FIRE,
+                7,
+                9,
+                totals(&[("fireresist", 110), ("maxfireresist", 7)]),
+                totals(&[("maxfireresist", 3)]),
+            ),
+            (
+                RESIST_FIRE,
+                7,
+                10,
+                totals(&[("fireresist", 113), ("maxfireresist", 7)]),
+                totals(&[("maxfireresist", 3)]),
+            ),
+            (
+                RESIST_COLD,
+                1,
+                1,
+                totals(&[("coldresist", 52), ("maxcoldresist", 1)]),
+                StatTotals::default(),
             ),
             (
                 SALVATION,
