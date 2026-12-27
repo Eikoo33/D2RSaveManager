@@ -716,6 +716,7 @@ The lines logged, category `data`:
 |---|---|---|---|
 | Monster names | `d2r-core` | `describe::stat` | describes a statistic. It knows the monster names |
 | Properties with the socketed items | `d2r-core` | `describe::described_item` | builds the description of an item, its merged properties included |
+| Properties of an item read from its row alone | `d2r-core` | `properties::effects` | gives what a saved item would hold for a property of a row. See [Properties of an item read from its row alone](#properties-of-an-item-read-from-its-row-alone) |
 | Ranges of the variable values | `d2r-core` | `describe::rolls` | gives the value and the range of each roll. Served in the field `DescribedItem.rolls`. See [Ranges of the variable values of an item](#ranges-of-the-variable-values-of-an-item) |
 | Sockets in the searched text | `d2r-core` | `search::socket_text` | writes the text of the sockets, from the words of `SOCKET_WORDS` (below) |
 | Sockets in the searched text | `d2r-app` | `append_item` of `scan::search_index` | writes the searched text of an item. It adds the text of the sockets when `DescribedItem.sockets` is above 0 |
@@ -1124,7 +1125,6 @@ Each function of `properties.txt` has one treatment:
 - `Properties::stats` gives 0 for an empty parameter of the function 17. `Properties::effect` takes the minimum instead.
 - `NAMED_MONSTER` is the one monster that `describe/stat.rs` can name (`monster_name`). The two change together.
 - The number of `None` of an item is the number of its properties that could not be described.
-- No screen uses this module yet.
 
 The tests `every_property_of_the_unique_items_is_described_or_counted` and `every_property_of_the_set_items_is_described_or_counted` go through both tables, in both kinds of game. They check the number of properties of each effect.
 

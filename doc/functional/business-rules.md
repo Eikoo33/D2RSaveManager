@@ -1214,7 +1214,7 @@ Where the code is: [Implementation of the business rules](../technical/rules-imp
 Some properties name a monster. They are the statistics whose description function is 22 or 23. The description function is the column `descfunc` of `itemstatcost.txt`. Among these statistics is the statistic 155 "Reanimate as".
 
 - The table of the monsters, `monstats.txt`, is not bundled with the application.
-- The description only knows the index 1, "Returned" ("Ranimé" in French), carried by Tomb Reaver and by the runeword Faith.
+- The description only knows the index 1, "Returned" ("Ranimé" in French), carried by Tomb Reaver and by the runeword Faith. This name was read from the game.
 - Grim's Burning Dead carries the index 575, in Reign of the Warlock only. The application does not know its name.
 - An unknown index is displayed as `#<index>`.
 - The texts stay those of the game's language files ("Reanimate as", lower case), even if a website displays something else.
