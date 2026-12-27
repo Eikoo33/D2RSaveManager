@@ -361,7 +361,10 @@ describe('entries of the catalogue among the results', () => {
     const w = await open()
     await type(w, 'spirit')
     await answers(w)[0].trigger('click')
-    expect(posted).toEqual([{ type: 'openCopies', itemId: 'runeword:spirit:shld?q=spirit' }])
+    expect(posted).toEqual([
+      { type: 'openCopies', itemId: 'runeword:spirit:shld?q=spirit' },
+      { type: 'openCard', itemId: 'runeword:spirit:shld', copy: 'a' },
+    ])
   })
 
   it.each([
@@ -436,6 +439,10 @@ describe('entries of the catalogue among the results', () => {
   })
 })
 
+/** what the panel sends for the row `Harlequin Crest`, whose first copy is the one of the first owner */
+const OPEN_LIST = { type: 'openCopies', itemId: 'unique:248?q=shako' }
+const FIRST_CARD = { type: 'openCard', itemId: 'unique:248', copy: CREST.items[0].id }
+
 describe('number of copies of a row', () => {
   let posted: unknown[]
   beforeEach(() => {
@@ -458,14 +465,14 @@ describe('number of copies of a row', () => {
       [{ ...HARLEQUIN, copyCount: 6, socketedCount: 1 }],
       '6 copies, 1 of them socketed',
     ],
-  ])('asks for their list, once, and chooses the row: %s', async (_, entries, text) => {
+  ])('asks for their list and the card of the first one, once, and chooses the row: %s', async (_, entries, text) => {
     vi.spyOn(api, 'catalogue').mockResolvedValue(entries)
     const w = await openOn(CREST, LORE)
     const count = rows(w)[0].get('button')
     expect(count.text()).toBe(text)
     expect(count.attributes()).toMatchObject({ title: 'List of the copies', 'aria-expanded': 'false' })
     await count.trigger('click')
-    expect(posted).toEqual([{ type: 'openCopies', itemId: 'unique:248?q=shako' }])
+    expect(posted).toEqual([OPEN_LIST, FIRST_CARD])
     expect(chosen(w)).toEqual(['Harlequin Crest'])
     expect(recentSearches.value).toEqual(['shako'])
   })
@@ -485,9 +492,16 @@ describe('number of copies of a row', () => {
     receiveOrder({ type: 'copiesClosed', itemId: 'unique:7?q=shako' })
     await flushPromises()
     expect(marked()).toEqual(['false', 'false'])
-    expect(posted).toEqual(
-      ['unique:248', 'unique:7', 'unique:7'].map((key) => ({ type: 'openCopies', itemId: `${key}?q=shako` })),
-    )
+    // the card of the first copy goes with the list
+    const other7 = { type: 'openCopies', itemId: 'unique:7?q=shako' }
+    expect(posted).toEqual([
+      OPEN_LIST,
+      FIRST_CARD,
+      other7,
+      { ...FIRST_CARD, itemId: 'unique:7' },
+      other7,
+      { type: 'closeCards' },
+    ])
   })
 
   it('gives the search to the list as the panel sends it, without its outer spaces', async () => {
@@ -495,7 +509,7 @@ describe('number of copies of a row', () => {
     await type(w, '  "shako" -mule  ')
     await rows(w)[0].get('button').trigger('click')
     expect(vi.mocked(api.items).mock.lastCall![0]).toMatchObject({ q: '"shako" -mule' })
-    expect(posted).toEqual([{ type: 'openCopies', itemId: 'unique:248?q="shako" -mule' }])
+    expect(posted).toEqual([{ type: 'openCopies', itemId: 'unique:248?q="shako" -mule' }, FIRST_CARD])
   })
 
   // the list has a line for each copy that the search finds, and none for a copy set in a socket
@@ -594,13 +608,13 @@ describe('number of copies of a row', () => {
     expect(w.findAll('.results button')).toHaveLength(0)
   })
 
-  it('does what the rest of the row does: a click opens the list, the next one closes it', async () => {
+  it('does what the rest of the row does: a click opens the list and a card, the next one closes both', async () => {
     const w = await openOn(CREST)
     await rows(w)[0].get('.owner').trigger('click')
     expect(chosen(w)).toEqual(['Harlequin Crest'])
     expect(rows(w)[0].get('button').attributes('aria-expanded')).toBe('true')
     await rows(w)[0].get('button').trigger('click')
-    expect(posted).toEqual(Array(2).fill({ type: 'openCopies', itemId: 'unique:248?q=shako' }))
+    expect(posted).toEqual([OPEN_LIST, FIRST_CARD, OPEN_LIST, { type: 'closeCards' }])
   })
 })
 
@@ -613,7 +627,7 @@ describe('keyboard while the list of the copies is open', () => {
     await type(w, 'shako')
     await press(w, 'ArrowDown')
     await press(w, 'Enter')
-    expect(posted).toEqual([{ type: 'openCopies', itemId: 'unique:248?q=shako' }])
+    expect(posted).toEqual([OPEN_LIST, FIRST_CARD])
     expect(recentSearches.value).toEqual(['shako'])
     posted.length = 0
     return { w, posted }

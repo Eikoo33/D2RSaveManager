@@ -34,7 +34,7 @@ const list = useTemplateRef<HTMLElement>('list')
 const lines = computed(() => (failure.value ? [] : (copies.value ?? [])))
 /** gives the name of the head: it is the same for every copy */
 const item = computed(() => lines.value[0]?.item)
-/** id of the copy of the last arrow or of the last click */
+/** id of the first copy, then of the one of the last arrow or of the last click */
 const chosen = ref<string | null>(null)
 watch(
   () => props.itemId,
@@ -43,6 +43,10 @@ watch(
 const highlighted = computed({
   get: () => lines.value.find(({ id }) => id === chosen.value) ?? lines.value[0] ?? null,
   set: (copy) => (chosen.value = copy!.id),
+})
+// the panel has opened the card of the first copy: it stays the highlighted one when another copy comes before it
+watch(lines, ([first]) => {
+  if (first) chosen.value ??= first.id
 })
 const move = useListSteps(() => lines.value, highlighted, list, '[aria-current="true"]')
 function openCard(copy: ItemRecord) {

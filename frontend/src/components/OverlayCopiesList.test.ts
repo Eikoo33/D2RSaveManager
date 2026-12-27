@@ -149,6 +149,15 @@ describe('list of the copies of an item', () => {
     expect(highlighted(w)).toEqual(['Eikar'])
   })
 
+  // the card of this copy opened with the list
+  it('keeps its first copy highlighted when the saves put another one before it', async () => {
+    const w = await open()
+    items.mockResolvedValue(found(inStash, copy('1a2b3c4d')))
+    store.revision++
+    await flushPromises()
+    expect(highlighted(w)).toEqual(['Eikar'])
+  })
+
   it('starts from its first copy again when it takes another list', async () => {
     const w = await open()
     await press('nextCopy')

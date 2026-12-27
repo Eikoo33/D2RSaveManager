@@ -586,7 +586,8 @@ describe('card opened from the search', () => {
     }
     await press('ArrowDown')
     await press('Enter')
-    expect(surfaces(w)).toEqual(['band', 'Search', 'List of the copies'])
+    expect(surfaces(w)).toEqual(['band', 'Search', 'List of the copies', 'Item card'])
+    expect(w.get('.card .overlay-head .owner').text()).toBe('Eikar')
     await press('ArrowDown')
     await press('Enter')
     expect(surfaces(w)).toEqual(['band', 'Search', 'List of the copies', 'Item card'])

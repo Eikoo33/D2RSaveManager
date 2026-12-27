@@ -131,8 +131,9 @@ function choose(key: string) {
 }
 /**
  * Opens the card of the copy found, which may not be the first one of the item, and closes the list of another row.
- * With several copies found, asks for the list to choose from, with the text that found them: the window opens it in
- * place of the one of another row, or closes it when it shows already.
+ * With several copies found, asks for the list to choose from, with the text that found them, and for the card of its
+ * first copy. The window opens the list in place of the one of another row, or closes it when it shows already: the
+ * card then goes with it. The window puts each new card in place of the last one that is not pinned.
  */
 function openRow({ key, items }: ItemGroup) {
   choose(key)
@@ -140,8 +141,11 @@ function openRow({ key, items }: ItemGroup) {
     closeCopiesList()
     return sendToShell({ type: 'openCard', itemId: key, copy: items[0].id })
   }
-  openCopiesList.value = copiesId(key, typed.value)
-  sendToShell({ type: 'openCopies', itemId: openCopiesList.value })
+  const list = copiesId(key, typed.value)
+  const closes = openCopiesList.value === list
+  openCopiesList.value = list
+  sendToShell({ type: 'openCopies', itemId: list })
+  sendToShell(closes ? { type: 'closeCards' } : { type: 'openCard', itemId: key, copy: items[0].id })
 }
 function openReference(id: string) {
   choose(id)
