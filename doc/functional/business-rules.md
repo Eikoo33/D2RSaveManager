@@ -2482,15 +2482,19 @@ A mercenary has bare hands when it has no weapon that it can use. Two rules then
 - Its base part is the damage of its type plus 1–2. The 1–2 is the damage of the bare hands of a character.
 - One point of strength gives 1 % of damage. The dexterity gives nothing.
 
-These values are checked in the game on two desert mercenaries of act 2. They wear no item. No table gives these values.
+These values are checked in the game on two desert mercenaries of act 2 and on a Barbarian of act 5. They wear no item. No table gives these values.
 
-The damage of their type comes from `hireling.txt`. It is 48–55 at level 75, plus 1 per level above 75. It is the same in every difficulty.
+The damage of their type comes from `hireling.txt`:
+
+- Desert mercenary: 48–55 at level 75, plus 1 per level above 75. It is the same in every difficulty.
+- Barbarian of type 38: 61–65 at level 80, plus 1 per level above 80.
 
 | Mercenary | Damage of its type | Active aura | Damage shown by the game | Computation |
 |---|---|---|---|---|
 | level 86, 192 strength | 59–66 | none, in town | 175–198 | 60–68 × (100 + 192) % |
 | the one of Lydia: level 94, 206 strength | 67–74 | none, in town | 208–232 | 68–76 × (100 + 206) % |
 | the same | 67–74 | its Might 19: 220 % | 357–399 | 68–76 × (100 + 206 + 220) % |
+| the Barbarian: level 91, 220 strength | 72–76 | none, in town | 233–249 | 73–78 × (100 + 220) % |
 
 ##### Fire, cold and lightning damage
 
@@ -2711,7 +2715,7 @@ Suicide Branch is a wand. The mastery of the wands is Mace Mastery. Picsou has n
 
 The Barbarian is the only mercenary that can hold two swords ([What each kind wears](#what-each-kind-wears)). Each sword has its own attack rating and its own damage. The sword of the right hand comes first.
 
-These rules are deduced from those of a character. They are all to check in the game.
+These rules are deduced from those of a character. A capture confirms the [damage of each sword](#what-the-game-confirms-for-the-two-swords). The attack rating, the normal damage and the poison damage of the other items are to check in the game.
 
 - The table "What counts for each weapon" applies to each sword.
 - The [damage](#physical-damage) of a sword follows the steps of the mercenary. The damage of the type of the mercenary counts for each sword.
@@ -2731,6 +2735,21 @@ The attack rating of 2745 has two parts:
 
 - its type: 1520 + 45 × 12 = 2060;
 - its dexterity: 5 × (144 − 7) = 685.
+
+###### What the game confirms for the two swords
+
+The mercenary is a Barbarian of type 38 at level 91, in town. Its strength is 220. The damage of its type is 72–76. The game shows two damage lines:
+
+| Sword | Physical damage | Elemental damage | Damage shown by the game | Colour |
+|---|---|---|---|---|
+| War Sword, 8–20 | (72–76 + 8–20) × 320 / 100 = 256–307 | poison 7 | 263–314 | green |
+| Dimensional Blade, 13–35 | (72–76 + 13–35) × 320 / 100 = 272–355 | lightning 1–94 | 273–449 | yellow |
+
+The capture confirms these points:
+
+- The damage of the type counts for each sword. The 1–2 of the bare hands does not count.
+- The poison damage of a sword counts for this sword alone. So does its lightning damage.
+- Each line has [its own colour](#colour-of-the-damage).
 
 ##### Mastery of a weapon
 
@@ -4059,7 +4078,17 @@ Example: a Barbarian of type 38 at level 92, without items.
 | Rule | Source |
 |---|---|
 | the skill and its level | `hireling.txt`, columns `Skill2`, `Level2` and `LvlPerLvl2` |
-| the percent applies to the whole defense | confirmed by the game for a character. Deduced from it for the mercenary, to check |
+| the percent applies to the whole defense | confirmed by the game for a character and for the mercenary |
+
+**How it was checked in the game.** The mercenary is a Barbarian of type 38 at level 91. It has 142 dexterity. Its Iron Skin is at level 14, which gives 160 %.
+
+| Items | Place | Defense with the items | Defense shown by the game | Computation |
+|---|---|---|---|---|
+| none | in town and out of town | 1752 | 4555 | (1332 + 11 × 35 + 142 / 4) × 260 / 100 |
+| one armour of defense 753 | in town | 2505 | 6513 | (1752 + 753) × 260 / 100 |
+| the same armour, a helm of defense 184 and two swords | in town | 2689 | 6991 | (1752 + 753 + 184) × 260 / 100 |
+
+So the percent raises the base defense, the part of the dexterity and the defense of the items. The passive skill also counts in town.
 
 #### Examples of values with the skills
 

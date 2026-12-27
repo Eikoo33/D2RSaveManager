@@ -1565,6 +1565,9 @@ Where the values take the auras:
 | `the_statistics_of_the_auras_that_are_left_out_are_these` | the exact list of the statistics left out |
 | `the_aura_or_the_passive_skill_of_a_mercenary_is_always_its_second_skill` | no other skill of `hireling.txt` is an aura or a passive skill. Iron Skin is the only passive skill |
 | `iron_skin_of_a_barbarian_mercenary_raises_its_whole_defense` (`tests/auras_on_the_sheet.rs`) | the defense of a Barbarian with Iron Skin, without an aura, then with Defiance |
+| `iron_skin_raises_the_defense_of_a_mercenary_like_the_game` (`tests/auras_on_the_sheet.rs`) | the three defenses that the game shows for a Barbarian of level 91: without an item, with one armour, then with a helm too |
+| `a_barbarian_mercenary_without_a_weapon_hits_like_in_the_game` (`tests/auras_on_the_sheet.rs`) | the damage that the game shows for the same Barbarian with bare hands |
+| `each_sword_of_a_barbarian_mercenary_hits_like_in_the_game` (`tests/auras_on_the_sheet.rs`) | the two damages that the game shows for the same Barbarian with two swords |
 | `the_points_of_the_character_do_not_count_for_an_aura_of_its_mercenary` | the points of the character in a skill are not those of its mercenary |
 | the tests of the reference characters | the examples of the rule: Baltazar, Qarom, Clood, Valhara, Ilda, Lydia and Picsou. No aura helps Picsou |
 | `some_auras_give_a_statistic_all_the_time_by_the_points_of_the_character` | `permanent_bonuses` for Baltazar, Qarom and Clood |

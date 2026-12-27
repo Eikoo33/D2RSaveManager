@@ -9,8 +9,8 @@
 //!
 //! Verified in the game: Picsou and his two swords. The capture shows the rule of the stats of
 //! a weapon for the fire damage and for the normal damage; the others are to check. The
-//! rule of a character is applied to a mercenary, without any skill but the auras: every value
-//! of a mercenary is to check.
+//! rule of a character is applied to a mercenary, without any skill but the auras. The game
+//! confirms the damage of each sword of a barbarian mercenary; its attack rating is to check.
 
 use d2r_save::character::Character;
 

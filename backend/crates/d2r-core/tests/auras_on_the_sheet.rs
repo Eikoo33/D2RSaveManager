@@ -1,22 +1,25 @@
 //! The values of the character sheet that the auras switched on change, on the reference saves.
-//! They follow from the tables of the game: they are all to check in the game.
+//! They follow from the tables of the game: they are to check in the game, except where a test
+//! says that the game shows them.
 
 use d2r_core::game_mode::GameKind;
 use d2r_core::language::Language;
 use d2r_core::placement::attributes::WeaponSet;
 use d2r_core::statistics::auras::AuraOrigin::{Item, Mercenary, MercenaryItem, Own};
 use d2r_core::statistics::auras::{AuraChoice, AuraOrigin};
-use d2r_core::statistics::damage::{Damage, DamageKind, character_damage};
+use d2r_core::statistics::damage::{Damage, DamageKind, character_damage, mercenary_damage};
 use d2r_core::statistics::two_weapons::{character_two_weapons, mercenary_two_weapons};
 use d2r_core::statistics::with_skills::{
     ValueWithSkills, WithSkills, character_with_skills, mercenary_with_skills,
 };
-use d2r_core::statistics::{Elements, Source};
+use d2r_core::statistics::{Elements, Source, mercenary_statistics};
 use d2r_save::character::{Character, read_d2s};
 use d2r_save::item::{Item as SavedItem, ItemStat, Mode};
 
 /// Statistics of `itemstatcost.txt`.
 const FIRE_RESISTANCE: i32 = 39;
+const LIGHTNING_MIN: i32 = 50;
+const LIGHTNING_MAX: i32 = 51;
 const POISON_MIN: i32 = 57;
 const POISON_MAX: i32 = 58;
 const POISON_LENGTH: i32 = 59;
@@ -988,7 +991,7 @@ fn at_the_same_level_the_aura_of_the_bearer_counts() {
 
 /// The barbarian of act 5 in Hell (type 38 of `hireling.txt`) at level 92, without any item. Its
 /// Iron Skin is a passive skill: it counts whatever the auras. Its level is 12 + 12 levels × 6 / 32.
-/// To check in the game.
+/// The sum with Defiance is to check in the game.
 #[test]
 fn iron_skin_of_a_barbarian_mercenary_raises_its_whole_defense() {
     let barbarian = |character: Character| Character {
@@ -1022,6 +1025,105 @@ fn iron_skin_of_a_barbarian_mercenary_raises_its_whole_defense() {
             5900,
             vec![(iron_skin, 2860), (aura(DEFIANCE, 1, Own), 1251)]
         ))
+    );
+}
+
+/// The barbarian of act 5 in Hell (type 38 of `hireling.txt`) at level 91, with these items.
+fn barbarian_of_level_91(merc_items: Vec<SavedItem>) -> Character {
+    Character {
+        mercenary_type: Some(38),
+        mercenary_experience: Some(106_659_280),
+        merc_items,
+        ..reference!("Eikar")
+    }
+}
+
+/// An item `code` that the mercenary wears at `body_location`.
+fn worn(code: &str, body_location: u8, defense: Option<i32>, stats: &[(i32, i32)]) -> SavedItem {
+    let stats = stats.iter().map(|&(id, value)| ItemStat {
+        id,
+        layer: 0,
+        value,
+    });
+    SavedItem {
+        code: code.to_owned(),
+        mode: Mode::Equipped,
+        body_location,
+        defense,
+        stats: stats.collect(),
+        ..SavedItem::new(0)
+    }
+}
+
+/// The game shows these values: 4555 without any item, in town and out of town, 6513 with an
+/// armour of defense 753 alone, and 6991 with a helm of defense 184 too.
+#[test]
+fn iron_skin_raises_the_defense_of_a_mercenary_like_the_game() {
+    let defense = |character: &Character| {
+        let mercenary = mercenary_statistics(GameKind::Warlock, character).expect("a mercenary");
+        assert_eq!(mercenary.level, 91);
+        let changed = of_the_mercenary(character, WeaponSet::First, &AuraChoice::default());
+        raised(changed.expect("Iron Skin").defense)
+    };
+    let iron_skin = Source::Skill {
+        skill_id: IRON_SKIN,
+        level: 14,
+    };
+    let armour = worn("uld", 3, Some(753), &[]);
+    let helm = worn("uh9", 1, Some(184), &[]);
+    // 1332 + 35 × 11 + 142 / 4 = 1752, × (100 + 160) %
+    assert_eq!(
+        defense(&barbarian_of_level_91(Vec::new())),
+        Some((4555, vec![(iron_skin.clone(), 2803)]))
+    );
+    // the defense of the armour is raised too: (1752 + 753) × 260 %
+    assert_eq!(
+        defense(&barbarian_of_level_91(vec![armour.clone()])),
+        Some((6513, vec![(iron_skin.clone(), 4008)]))
+    );
+    assert_eq!(
+        defense(&barbarian_of_level_91(vec![armour, helm])),
+        Some((6991, vec![(iron_skin, 4302)]))
+    );
+}
+
+/// The game shows 233–249.
+#[test]
+fn a_barbarian_mercenary_without_a_weapon_hits_like_in_the_game() {
+    let barbarian = barbarian_of_level_91(Vec::new());
+    let damages = mercenary_damage(GameKind::Warlock, &barbarian).expect("a mercenary");
+    let damages: Vec<(i64, i64)> = damages.iter().map(|hit| (hit.min, hit.max)).collect();
+    // (72 + 1) and (76 + 2), × (100 + 220) %
+    assert_eq!(damages, [(233, 249)]);
+}
+
+/// The game shows 263–314 for the War Sword and 273–449 for the Dimensional Blade: the poison
+/// damage of the first counts for it alone, like the lightning damage of the second.
+#[test]
+fn each_sword_of_a_barbarian_mercenary_hits_like_in_the_game() {
+    // 24 / 256 per frame, for 3 seconds of 25 frames: 7
+    let poison = [(POISON_MIN, 24), (POISON_MAX, 24), (POISON_LENGTH, 75)];
+    let lightning = [(LIGHTNING_MIN, 1), (LIGHTNING_MAX, 94)];
+    let barbarian = barbarian_of_level_91(vec![
+        worn("wsd", 4, None, &poison),
+        worn("9cr", 5, None, &lightning),
+    ]);
+    let choice = AuraChoice::default();
+    let swords = mercenary_two_weapons(GameKind::Warlock, &barbarian, WeaponSet::First, &choice);
+    let damages = swords.expect("two swords").map(|sword| {
+        let hits = sword.damage.iter().map(|hit| (hit.kind, hit.min, hit.max));
+        hits.collect::<Vec<_>>()
+    });
+    // (72–76 + 8–20) and (72–76 + 13–35), × (100 + 220) %
+    assert_eq!(
+        damages,
+        [
+            vec![(DamageKind::Physical, 256, 307), (DamageKind::Poison, 7, 7)],
+            vec![
+                (DamageKind::Physical, 272, 355),
+                (DamageKind::Lightning, 1, 94)
+            ],
+        ]
     );
 }
 

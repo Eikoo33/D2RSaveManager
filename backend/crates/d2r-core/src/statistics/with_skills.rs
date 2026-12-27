@@ -188,7 +188,9 @@ pub fn mercenary_with_skills(
 /// dexterity and the flat defense of the items included. The percents add up, rounded down once.
 ///
 /// Verified in the game: Picsou, of defense 197 with his items, has 354 with Iron Skin at
-/// 80 %. That the percents of Iron Skin and of Defiance add up is a choice, to check in the game.
+/// 80 %. A barbarian mercenary of level 91 has 4555 without any item, 6513 with an armour of
+/// 753, and 6991 with a helm of 184 too, with Iron Skin at 160 %. That the
+/// percents of Iron Skin and of Defiance add up is a choice, to check in the game.
 fn raised_defense(
     tables: &CodecTables,
     mut detail: Detail,
