@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-27T19:16:08Z'
-updated_date: '2026-12-27T19:21:14Z'
+updated_date: '2026-12-27T19:25:43Z'
 labels:
   - frontend
 milestone: m-12
@@ -18,7 +18,7 @@ ordinal: 226000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-User's remarks (2026-12-27, captures of Baltazar with two different languages): in the Character tab, some texts follow the interface language where the user wants the item language. Texts in the item language: the names of the rows of the Statistics block (Strength to Damage), the names of the rows of the Resistances block, the lines of the Advanced statistics block and the names of the auras. Texts that stay in the interface language: the titles of the blocks, the column headings, the headings of the aura block, the words after the name of an aura (level, skill, mercenary) and the choice None of the active aura, whose French text becomes « Aucun ».
+User's remarks (2026-12-27, captures of Baltazar with two different languages): in the Character tab, some texts follow the interface language where the user wants the item language. Texts in the item language: the names of the rows of the Statistics block (Strength to Damage), the names of the rows of the Resistances block, the lines of the Advanced statistics block and the names of the auras. Texts that stay in the interface language: the titles of the blocks, the column headings, the headings of the aura block, the words after the name of an aura (level, skill, mercenary) and the choice None of the active aura (« Aucune » in French, unchanged).
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
