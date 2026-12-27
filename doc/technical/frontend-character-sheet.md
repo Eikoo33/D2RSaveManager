@@ -1676,10 +1676,10 @@ These props draw `table.stats.combat`, under the main table:
 - The value with the skills takes its own column ([Values with the skills](#values-with-the-skills)).
 - The damage range goes through `formatRange` (`i18n.ts`): `stats.damage.range` "{min}–{max}", or a single number when the minimum equals the maximum.
 - The Damage row has the classes `damage <kind>` of one of its elements (`damageColor`):
-  - it is the first element present, in the order poison, cold, lightning, fire (`ELEMENTS`);
+  - this element is the first one present, in the order poison, cold, lightning, fire (`ELEMENTS`);
   - the values of the elements do not matter;
   - without an element, the row has none of these classes.
-- `DamageKind` has no `magic`. The magic damage of the items does not count.
+- The type `DamageKind` (`api.ts`) has no `magic` value. The magic damage of the items does not count.
 - The `.damage.*` colour rules are global in `style.css`, shared with `StatSources`.
 
 #### Two weapons in hand

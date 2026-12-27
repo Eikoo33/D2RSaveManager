@@ -2235,13 +2235,16 @@ A resistance is computed in this order:
 5. capped at the maximum resistance: 75 + the maximum resistance of the items (the statistics `maxfireresist`, `maxcoldresist`, `maxlightresist`, `maxpoisonresist`), at most 95;
 6. and never below −100.
 
-**Anya's scrolls.** Character only. Each scroll of resistance read gives +10 to fire, cold, lightning and poison. The scroll comes from the quest "Prison of Ice" (act 5). A scroll counts in **every difficulty**, whatever the difficulty where it was read. Three scrolls read give +30 in Normal, in Nightmare and in Hell. With the penalty of the difficulty, the base values are then 30, −10 and −70.
+**Anya's scrolls.** Character only. Each scroll of resistance read gives +10 to fire, cold, lightning and poison. The scroll comes from the quest "Prison of Ice" (act 5). A scroll counts in **every difficulty**. The difficulty where it was read does not matter. Three scrolls read give +30 in Normal, in Nightmare and in Hell. With the penalty of the difficulty, the base values are then 30, −10 and −70.
 
 They are counted in the base values, not in the maximum resistances. They never count for the mercenary.
 
-Sources: the scrolls read come from the quest flags of the save (save format). That they count in every difficulty is deduced from the game.
+Sources:
 
-**How it was checked in the game.** Baltazar read the three scrolls. His items give 15 to the fire and to the lightning. The game shows:
+- the scrolls read: the quest flags of the save (save format);
+- the count in every difficulty: deduced from the game.
+
+**How it was checked in the game.** Baltazar read the three scrolls. His items give 15 to fire and 15 to lightning. The game shows:
 
 | Difficulty | Fire | Cold | Lightning | Poison |
 |---|---|---|---|---|
@@ -2251,8 +2254,7 @@ Sources: the scrolls read come from the quest flags of the save (save format). T
 
 A character that read one or two scrolls was not checked. Other checks:
 
-- Clood read the three scrolls. The game shows 30 to the cold and to the poison in Normal, and −10 in Nightmare.
-
+- Clood read the three scrolls. For cold and for poison, the game shows 30 in Normal and −10 in Nightmare.
 - Established on Ilda, whose game shows the three scrolls.
 - On Eikar, confirmed in the game on 2026-12-14 (his Hell resistances match).
 - Lydia's, set the same way, not checked.
@@ -4043,7 +4045,7 @@ A value that no skill changes has no value with the skills. A resistance that is
 
 A skill can raise the maximum resistance alone. The maximum without the skill can hold a resistance back. This resistance then has a value with the skills. Its detail has no line of the skill. The line of the cap takes fewer points off.
 
-A resistance to an element has its values with the skills for the three difficulties together. One difficulty that changes is enough. The values of the two others can then be the same as with the items.
+A resistance to an element has its values with the skills for the three difficulties together. A change in one difficulty is enough. In the two others, the values can then be the same as with the items.
 
 #### What the passive skills do not change
 
@@ -4081,7 +4083,7 @@ Example: a Barbarian of type 38 at level 92, without items.
 | the skill and its level | `hireling.txt`, columns `Skill2`, `Level2` and `LvlPerLvl2` |
 | the percent applies to the whole defense | confirmed by the game for a character and for the mercenary |
 
-**How it was checked in the game.** The mercenary is a Barbarian of type 38 at level 91. It has 142 dexterity. Its Iron Skin is at level 14, which gives 160 %.
+**How it was checked in the game.** The mercenary is a Barbarian of type 38 at level 91. It has 142 dexterity. Its Iron Skin is at level 14. This level gives 160 %.
 
 | Items | Place | Defense with the items | Defense shown by the game | Computation |
 |---|---|---|---|---|
@@ -4111,7 +4113,7 @@ A "yes" means that a capture of the game shows the value. The captures show the 
 
 ### Auras that act on a character
 
-An aura is a skill. The one who has it is its **bearer**. The aura acts on those around its bearer. This rule tells which auras can act on a character and [on its mercenary](#auras-that-act-on-the-mercenary). It also tells what each one gives. The values with the skills count the auras of the current choice. Before any choice, it is the [default choice](#auras-counted-by-default).
+An aura is a skill. The one who has it is its **bearer**. The aura acts on those around its bearer. This rule tells which auras can act on a character and [on its mercenary](#auras-that-act-on-the-mercenary). It also tells what each one gives. The values with the skills count the auras of the current choice. The application starts from the [default choice](#auras-counted-by-default).
 
 #### Where the auras come from
 
@@ -4256,21 +4258,35 @@ The formulas of the tables give all these values, except the half points. Two fa
 - The active resistance follows the level with the items. The formula is `dm34` (`aurastatcalc1`).
 - The active maximum follows the points invested alone. The formula is `skill('Resist Fire'.blvl)` (`aurastatcalc2`). At level 9, 6 points give 6 and 7 points give 7.
 
-The tooltip writes a half point when the points are odd. The Character screen rounds it down. Checked in the game on Clood, in Normal, with 7 points in Resist Fire:
+The tooltip writes a half point when the points are odd. The Character screen rounds it down. Checked in the game on Clood, in Normal. He has 7 points in Resist Fire:
 
 | Resist Fire | Fire resistance shown | Maximum |
 |---|---|---|
 | active, level 9 | 82 % | 75 + 7 |
-| not active. Redemption is active. An amulet gives +26 % and a charm +11 % | 78 %, in gold: it is at its maximum | 75 + 3 |
+| not active, under Redemption | 78 %, in gold | 75 + 3 |
+
+In the second line, an amulet gives +26 % and a charm gives +11 %. The gold colour means that the resistance is at its maximum.
 
 | Rule | Source |
 |---|---|
 | the statistic and its formula | `skills.txt`, columns `passivestat1`, `passivecalc1` and `Param8`. Checked in the game, on the tooltips |
 | the part counts when no aura is active | checked in the game: Baltazar has an attack rating of 525 without skills, and 1050 on the Character screen |
-| the part counts under another aura, for Resist Fire | checked in the game: Qarom has Salvation active in Hell, and one more charm of +11 % fire resistance. His fire resistance is 81 %, instead of 70 % without the charm. With a second charm like it, the sum is 92. The game shows 85. So his maximum is 85, as in the computation: 75 + 10 |
+| the part counts under another aura, for Resist Fire | checked in the game on Qarom, see below |
 | the active aura replaces this part, for Blessed Aim | checked in the game: Baltazar has 2415 with Blessed Aim active |
-| the active aura replaces this part, for Resist Fire | checked in the game: Clood has Resist Fire active, with 6 points. He carries two more charms of +11 % fire resistance. In Nightmare, his maximum holds his fire resistance back at 81 %. This is 75 + 6. With the 3 of the other part, it would be 84 |
+| the active aura replaces this part, for Resist Fire | checked in the game on Clood, see below |
 | the active aura replaces this part, for Resist Cold and Resist Lightning | deduced from Resist Fire: the formulas are the same |
+
+**Resist Fire under another aura.** Qarom has Salvation active, in Hell. The game shows his fire resistance:
+
+| More charms of +11 % fire resistance | Sum | Shown by the game |
+|---|---|---|
+| none | 70 | 70 % |
+| one | 81 | 81 % |
+| two | 92 | 85 % |
+
+So his maximum is 85, as in the computation: 75 + 10.
+
+**Resist Fire active.** Clood has Resist Fire active, with 6 points. He carries two more charms of +11 % fire resistance. In Nightmare, his maximum holds his fire resistance back at 81 %. This is 75 + 6. With the 3 of the other part, it would be 84.
 
 #### Several auras
 
@@ -4312,7 +4328,7 @@ Source: checked in the game on Valhara and her mercenary. The mercenary has Conc
 
 The application always shows the values outside town, with the auras of the choice. This is a choice of the application. Another choice of auras gives the values of the town:
 
-- for the character: neither the own aura of the mercenary nor the auras of its items;
+- for the character: neither the own aura of the mercenary nor the auras of the items of the mercenary;
 - for the mercenary: its own aura is off. The auras of its items stay.
 
 The two choices differ when an item of the mercenary gives an aura.
@@ -4329,7 +4345,7 @@ An active aura changes a value like a passive skill. The passive skills and the 
 | `fireresist`, `coldresist`, `lightresist` | resistances | the points of the items | the same statistics as Natural Resistance |
 | `maxfireresist`, `maxcoldresist`, `maxlightresist` | maximum resistances | 75 and the points of the items | the same statistics as those of the [items](#resistances) |
 | `skill_staminapercent` | maximum stamina | the percent of Increased Stamina | `itemstatcost.txt`: `op` 1 towards `maxstamina`, like `skill_passive_staminapercent`. The sum is to check in the game |
-| `firemindam`, `firemaxdam`, `coldmindam`, `coldmaxdam`, `lightmindam`, `lightmaxdam` | elemental damage | the damage of the same element of the items | the same statistics as those of the items. That the two damages add up is to check in the game |
+| `firemindam`, `firemaxdam`, `coldmindam`, `coldmaxdam`, `lightmindam`, `lightmaxdam` | elemental damage | the damage of the same element of the items | the same statistics as those of the items. The sum of the two damages is to check in the game |
 | `staminarecoverybonus`, `manarecoverybonus`, `item_attackertakesdamage` | lines of the [advanced statistics](#advanced-statistics) | the sum of the items | the same statistics as those of the items. To check in the game |
 
 How each value is then computed:

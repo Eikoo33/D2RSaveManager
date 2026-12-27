@@ -234,7 +234,7 @@ Where each one is used:
 | `--dmg-cold` | `#6f8cff` | cold |
 | `--dmg-lightning` | `#ffef5a` | lightning |
 | `--dmg-poison` | `#3ee63e` | poison |
-| `--dmg-magic` | `#ffa83a` | magic. Only the skills use it: the magic damage of the items does not count |
+| `--dmg-magic` | `#ffa83a` | magic, for the skills only. The magic damage of the items does not count |
 
 They colour:
 

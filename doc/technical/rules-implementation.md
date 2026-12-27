@@ -1200,11 +1200,13 @@ These tests of `d2r-core` pin the damages that the game shows:
 
 | Test | File | What it pins |
 |---|---|---|
-| `a_mercenary_without_a_weapon_adds_its_type_to_the_bare_hands_raised_by_its_strength` | `src/statistics/damage.rs` | a naked desert mercenary of level 94, built by the test (type 34), without its aura: 208–232. The game shows these values for the mercenary of Lydia, of the same level and strength |
+| `a_mercenary_without_a_weapon_adds_its_type_to_the_bare_hands_raised_by_its_strength` | `src/statistics/damage.rs` | a naked desert mercenary (type 34) of level 94, without its aura: 208–232 |
 | `a_mercenary_without_a_weapon_follows_its_level` | `src/statistics/damage.rs` | a naked desert mercenary of level 86: 175–198 |
 | `the_might_of_a_mercenary_raises_its_own_damage_even_dead` | `tests/auras_on_the_sheet.rs` | the mercenary of Lydia with its Might, alive then dead: 357–399 |
 | `the_damages_of_valhara_and_of_her_mercenary_are_those_of_the_game` | `tests/auras_on_the_sheet.rs` | Valhara and her mercenary, in town and outside |
 | `the_poison_of_a_charm_is_in_the_damage_of_the_game` | `tests/auras_on_the_sheet.rs` | Valhara with one more poison charm: 944–6327 |
+
+The first test builds its mercenary. The game shows 208–232 for the mercenary of Lydia. Both have the same level and the same strength.
 
 The two tests on Valhara add up the damages of every kind, as the line of the game does.
 
@@ -1352,7 +1354,7 @@ Rules: [Attack rating of the mercenary](../functional/business-rules.md#attack-r
 - same layout in versions 97 to 105;
 - on Eikar, bits 7 to 10 are all set.
 
-**How they count**: `anya_resistance` (`d2r-core` `statistics`) gives 10 per scroll read, whatever its difficulty. `Base.quest_resistance` holds this single number. The values and their details use it in the three difficulties. The test `the_resistances_of_the_reference_paladins_are_those_of_the_game` pins what the game shows for Baltazar and Clood.
+**How they count**: `anya_resistance` (`d2r-core` `statistics`) gives 10 per scroll read, whatever its difficulty. `Base.quest_resistance` holds the total. The values and their details use this total in the three difficulties. The test `the_resistances_of_the_reference_paladins_are_those_of_the_game` pins what the game shows for Baltazar and Clood.
 
 ## Quests and waypoints
 
@@ -1467,8 +1469,15 @@ What `WithSkills` holds when no skill changes a value:
 | Field | Without a change |
 |---|---|
 | `stamina`, `defense`, `attack_rating`, `damage` | the field is `None`. With two weapons, `damage` is always `None` |
-| `resistances`, `max_resistances` | the field is never `None`. Each of its four elements is `None` without a change. For `max_resistances`, this means that no skill raises the maximum. For `resistances`, it means that the detail is the same with and without the skills, in the three difficulties. So a maximum raised alone can give a resistance its values |
+| `resistances`, `max_resistances` | the field is never `None`. Each of its four elements is `None` without a change |
 | `advanced` | the line is not in the list |
+
+When an element of the resistances is without a change:
+
+- `max_resistances`: no skill raises the maximum.
+- `resistances`: the detail is the same with and without the skills, in the three difficulties.
+
+A skill that raises only a maximum can therefore change a resistance.
 
 What the percent of a maximum applies to:
 

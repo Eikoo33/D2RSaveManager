@@ -431,7 +431,14 @@ ValueWithSkills { value, sources: SourceLine[] }
 | `stamina`, `defense`, `attackRating` | the value with the skills. Null when no skill changes it. `stamina` is the maximum stamina. `attackRating` counts the mastery of the only weapon that the character can use |
 | `damage` | every damage that is not 0, with the skills. See below |
 | `advanced` | only the lines that the skills change or add. Each one replaces the line of the field `advanced` of the wearer (`CharacterStats` or `MercenaryStats`) with the same `stat` and `layer`. When that field has no such line, the line comes from the skills alone |
-| `value`, `sources` | the value and its detail. The lines of the detail add up to the value. Each passive skill that counts has its own `skill` line. Each active aura has one too. The bonus of an aura that is not active (Blessed Aim, Resist Fire, Resist Cold, Resist Lightning) also has one, without `origin`. The same aura from two origins has one line |
+| `value`, `sources` | the value and its detail. See below |
+
+The lines of the detail, in `sources` of `ValueWithSkills`:
+
+- They add up to the value.
+- Each passive skill that counts has its own `skill` line.
+- Each active aura has one too. The same aura from two origins has one line.
+- These auras give a bonus when they are not active: Blessed Aim, Resist Fire, Resist Cold and Resist Lightning. This bonus also has a `skill` line, without `origin`.
 
 The field `damage` of `StatsWithSkills`:
 
@@ -515,7 +522,7 @@ An `AuraOption` is an aura that a user can switch on. The list `auras` of `Chara
 | `name` | the name of the skill, in the item language |
 | `origin` | where the aura comes from. See the next table |
 | `levels` | the level with each weapon set of the character (I, then II). Null for a weapon set without the aura. One of the two is always a number |
-| `sourceNames` | names of items, in the item language. For `item` and `mercenaryItem`, the items that give the aura. For `own`, the items that raise its level: a bonus to this skill, to its tree, to its class or to all skills. For `mercenary`, the same with two bonuses only: to all skills (`item_allskills`), or to this skill for any class (`item_nonclassskill`). The bonus of a set has the name of the set. Each name is there once. `[]` when no item counts |
+| `sourceNames` | names of items, in the item language. `[]` when no item counts. See below |
 
 | `origin` | Where the aura comes from |
 |---|---|
@@ -523,6 +530,17 @@ An `AuraOption` is an aura that a user can switch on. The list `auras` of `Chara
 | `item` | an active item of the character |
 | `mercenary` | the skill of its mercenary, dead or alive |
 | `mercenaryItem` | an item that its mercenary wears. An item whose requirements the mercenary does not meet gives no aura |
+
+The items that `sourceNames` names depend on `origin`:
+
+| `origin` | Items named |
+|---|---|
+| `item`, `mercenaryItem` | the items that give the aura |
+| `own` | the items that raise its level, by a bonus to this skill, to its tree, to its class or to all skills |
+| `mercenary` | the items that raise its level, by one of two bonuses only: to all skills (`item_allskills`), or to this skill for any class (`item_nonclassskill`) |
+
+- The bonus of a set has the name of the set.
+- Each name is there once.
 
 ```ts
 AdvancedStatLine { stat, layer, text, value, numbered: boolean, sources: SourceLine[] }
@@ -622,7 +640,7 @@ One part of a value.
 | `item` | an active item: its own stats, runeword, socketed items |
 | `ownSetBonus` | the own set bonuses of an active set item |
 | `setBonus` | the bonuses of a whole set |
-| `skill` | a passive skill of the character or of its mercenary (Iron Skin), an active aura, or the bonus of an aura that is not active (`withSkills` only) |
+| `skill` | `withSkills` only: a passive skill of the character or of its mercenary (Iron Skin), an active aura, or the bonus of an aura that is not active |
 | `percent` | the percent bonuses of life / mana, or of an attack rating |
 | `dexterity` | what the dexterity of the items adds to the defense and to the attack rating, in a `DetailedValue` or in a `withSkills` |
 | `rounding` | the rounding |

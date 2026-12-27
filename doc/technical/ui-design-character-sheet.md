@@ -642,7 +642,7 @@ The size of each element does not matter. Example: fire 13–46 with lightning 1
   - its minimum in the Min column;
   - its maximum in the Max column.
 - The minimum and the maximum of a title row are in the colour of their type (`--dmg-*`). Those of the physical damage keep the normal text colour.
-- Each section lists its source lines under its title, each with its minimum and its maximum:
+- Each section lists its source lines under its title. Each line has its minimum and its maximum. The sources depend on the type:
   - physical damage: base, items, set bonuses, enhanced damage, strength / dexterity bonus, rounding;
   - fire, cold and lightning: items, set bonuses and auras;
   - poison: items, set bonuses and rounding.
@@ -650,7 +650,8 @@ The size of each element does not matter. Example: fire 13–46 with lightning 1
 - The line of an aura looks the same under every type. It gives the level and the origin. Example: "Holy Fire (level 5, character)".
 - An item that gives several types has a line under each one.
 - The title rows are semi-bold.
-- The source lines are indented 14 px, so that they read as belonging to their title. Their label is in `--muted`, their values in the normal text colour. A set bonus keeps its colour: set green, or the game's gold.
+- The source lines are indented 14 px. The indent shows that they belong to their title.
+- The label of a source line is in `--muted`. Its values are in the normal text colour. A set bonus keeps its colour: set green, or the game's gold.
 - A final Total of every type.
 
 ### Statistics
