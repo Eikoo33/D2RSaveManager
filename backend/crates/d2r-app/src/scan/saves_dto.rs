@@ -468,6 +468,7 @@ mod tests {
                 pieces: None,
                 level: None,
                 origin: None,
+                passive_aura_points: None,
                 value: 16,
             }],
             auras: vec![MercenaryAura {
@@ -482,6 +483,7 @@ mod tests {
                     pieces: None,
                     level: None,
                     origin: None,
+                    passive_aura_points: None,
                     value: 20,
                 }],
             }],
@@ -544,6 +546,7 @@ mod tests {
                     pieces: None,
                     level: None,
                     origin: None,
+                    passive_aura_points: None,
                     value: 5,
                 }],
             }

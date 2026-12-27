@@ -413,6 +413,20 @@ The interface is a web application, served on the user's machine by the backend,
 
   - **Resistances**: one column each for Normal, Nightmare and Hell. Each cell gives the value with its items, then the base in parentheses. The header of the table says it: "with items (base)" / « avec objets (base) ». The maximum resistance is shown by each label. An aura can raise the maximum. The bonus of an aura that is not active can raise it too ([`RG-PERS-03`](#rg-pers-03)). The label then shows the raised maximum. A row "With skills" / « Avec compétences » follows a resistance when a skill or an aura changes it in at least one difficulty. The row also shows when only the detail changes. Example: a resistance that was already at its maximum. The other resistances have no such row.
   - **Advanced statistics**: one line of text per statistic. They have no base column. The lines of the items come first. The lines that a skill or an aura changes or adds come next. Their title is "With skills" / « Avec compétences ». The title shows only when there is such a line. A click on a line opens its detail by source.
+  - **Languages**: each text follows one of the two languages ([`EF-LANG-01`](#ef-lang-01)). The rule is the same for the mercenary.
+
+    | Text | Language |
+    |---|---|
+    | the names of the statistics and of the resistances | item language |
+    | the names of the types of damage ("Fire damage" / « Dégâts de feu ») | item language |
+    | the maximum of a resistance | item language |
+    | the lines of the advanced statistics | item language |
+    | the names of the skills, of the auras and of the items | item language |
+    | the titles of the blocks and the headings of the columns | interface language |
+    | the legend | interface language |
+    | the words of the choice of the auras ("None" / « Aucune » included) | interface language |
+    | the other words of a detail | interface language |
+
   - **Two weapons**: each weapon has its own attack rating and its own damage, under its name. A click on the name opens the card of the weapon ([`RG-PERS-07`](#rg-pers-07)).
   - **Choice of the auras**: it is under the main statistics ([`RG-PERS-03`](#rg-pers-03)).
   - **Weapon set**: it is chosen in the bar under the tabs ([`EF-PERS-05`](#ef-pers-05)). Switching the set switches these values:
@@ -474,7 +488,7 @@ The interface is a web application, served on the user's machine by the backend,
       The largest element does not decide. Example: a damage with fire 13–46, lightning 1–30 and cold 3–7 is blue ([rule](business-rules.md#colour-of-the-damage)).
     - The line is written as one value when its minimum equals its maximum.
     - Its detail gives:
-      - each type in the game's colour of the type, with its minimum and maximum in two columns ("Physical damage", "Fire damage", "Poison damage (5 s)");
+      - each type in the game's colour of the type, with its minimum and maximum in two columns ("Physical damage", "Fire damage", "Poison damage (5 s)"). The name of the type is in the item language;
       - under the physical damage, its sources (base, items, strength…);
       - under each other type, its sources (items, set bonuses, auras), with their minimum and maximum. The line of an aura also gives its level and where it comes from. The poison can have a rounding line;
       - the total.
@@ -736,7 +750,7 @@ The interface is a web application, served on the user's machine by the backend,
     - The skills without a passive statistic in the game data, such as Skeleton Mastery or Lycanthropy.
   - **Known difference**: the skill Warmth raises the mana regeneration. For the reference character Ilda, the application gives a higher value than the game. Her items raise her Warmth. No other character was checked. The rule of the game is not known ([details](business-rules.md#warmth-does-not-agree-with-the-game)).
   - **Mercenary**: its values with the skills count the auras and its passive skill. Only a Barbarian with two swords has a passive skill. This skill is Iron Skin. It raises the defense of the mercenary. The skills that it casts do not count.
-  - **Interface**: the Character and Mercenary tabs show the values with the skills beside or under the values with the items ([`EF-PERS-08`](#ef-pers-08), [`EF-PERS-09`](#ef-pers-09)). The detail names the skill or the aura, with its level. For an active aura, it also tells where the aura comes from. Sometimes a resistance changes for one reason alone: its maximum is higher. Its detail then names no skill and no aura.
+  - **Interface**: the Character and Mercenary tabs show the values with the skills beside or under the values with the items ([`EF-PERS-08`](#ef-pers-08), [`EF-PERS-09`](#ef-pers-09)). The detail names the skill or the aura. For a passive skill, it gives the level. For an active aura, it gives the level and tells where the aura comes from. For an aura that is not active, it says "passive bonus" and gives the points invested, not the level. Sometimes a resistance changes for one reason alone: its maximum is higher. Its detail then names no skill and no aura.
   - **Rules**: [Passive skills in the statistics](business-rules.md#passive-skills-in-the-statistics).
 
 - <a id="rg-pers-04"></a>**RG-PERS-04** Life, mana and stamina.
@@ -769,18 +783,20 @@ The interface is a web application, served on the user's machine by the backend,
     3. each active item, by its name in the item language: its own stats, those of its runeword and of what is in its sockets;
     4. right after the item, its own set bonuses: "<item> (set bonus)", in set green;
     5. then each whole set: "<set> (N pieces)", in the game's gold, the colour the game gives to the bonuses of a whole set (colour code `ÿc4` in the game texts);
-    6. for the defense and the attack rating, what the dexterity of the items adds;
+    6. for the defense and the attack rating, what the dexterity of the items adds. The word "Dexterity" is in the item language, like the row of this statistic;
     7. for life and mana, the percent of the maximum. For the attack rating, the percent bonus of the items;
     8. in a value with the skills ([`RG-PERS-03`](#rg-pers-03)), each passive skill, then each bonus of an aura that is not active, then each active aura. For the defense, they come after the dexterity. The name is in the item language, the other words in the interface language:
 
        | Line | Example (en / fr) |
        |---|---|
        | a passive skill | "Levitation Mastery (level 5)" / « Maîtrise de la lévitation (niveau 5) » |
-       | the bonus of an aura that is not active | "Blessed Aim (level 20)" / « Tir béni (niveau 20) » |
+       | the bonus of an aura that is not active | "Blessed Aim, passive bonus (20 base points)" / « Tir béni, bonus passif (20 points de base) » |
        | an aura of the character | "Concentration (level 20, character)" / « Concentration (niveau 20, personnage) » |
        | an aura of an item | "Fanaticism (level 1, item)" / « Fanatisme (niveau 1, objet) » |
        | the aura of the mercenary | "Might (level 18, mercenary)" / « Puissance (niveau 18, mercenaire) » |
        | an aura of an item of the mercenary | "Concentration (level 20, item of the mercenary)" / « Concentration (niveau 20, objet du mercenaire) » |
+
+       The base points are the points invested in the aura, without the items. The bonus depends on these points, not on the level.
 
     9. a rounding line, when the lines rounded down on their own do not add up to the value;
     10. for a resistance, the penalty of the difficulty and the cap;
@@ -818,10 +834,10 @@ The interface is a web application, served on the user's machine by the backend,
     3. each whole set;
     4. the dexterity;
     5. for the attack rating only, the percent bonus of the items ("Attack rating bonus" / « Bonus au taux d'attaque »);
-    6. in a value with the skills, these lines with their levels:
-       - each passive skill;
-       - then each bonus of an aura that is not active;
-       - then each active aura;
+    6. in a value with the skills, these lines:
+       - each passive skill, with its level;
+       - then each bonus of an aura that is not active, with the points invested in the aura;
+       - then each active aura, with its level;
     7. for the attack rating only, the rounding.
   - **Damage**: the total of every type, on one line. It has the same look and the same detail as the damage of the mercenary ([`EF-PERS-09`](#ef-pers-09)). In a value with the skills, the detail has more lines. The mastery of the weapon has a line. Each aura that raises the physical damage has a line too. An aura can also add elemental damage, such as the fire damage of Holy Fire. It then has a line under this type, after the items.
   - **Difference with the game**: the game shows two lines of attack rating and two lines of damage. With one weapon or bare hands, the application shows one of each. With two weapons, it shows two of each.
@@ -1766,7 +1782,12 @@ The interface is a web application, served on the user's machine by the backend,
 
 - <a id="ef-lang-01"></a>**EF-LANG-01** Two independent settings, English or French:
   - the **interface language** (English by default): texts, locations, tabs, classes, errors;
-  - the **item language** (English by default, like the game): names, types, properties, set bonuses, labels of an item's sheet, words and tooltips of the status icons, and searched text.
+  - the **item language** (English by default, like the game):
+    - names, types, properties and set bonuses;
+    - labels of an item's sheet;
+    - words and tooltips of the status icons;
+    - on the sheet of a character, names of the statistics, of the resistances and of the types of damage ([`EF-PERS-08`](#ef-pers-08));
+    - searched text.
 
 - <a id="rg-lang-01"></a>**RG-LANG-01** Changing the saves folder or a language triggers a scan at the next access. That scan describes the items again. It also counts every save again in the history ([EF-SCAN-08](#ef-scan-08)). The same happens after a new version of the application, or without a history file.
 

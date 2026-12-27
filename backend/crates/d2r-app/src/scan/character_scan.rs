@@ -859,6 +859,7 @@ mod tests {
             pieces: None,
             level: None,
             origin: None,
+            passive_aura_points: None,
             value,
         };
         assert_eq!(
@@ -880,6 +881,7 @@ mod tests {
                         pieces: None,
                         level: None,
                         origin: None,
+                        passive_aura_points: None,
                         value: 20,
                     },
                     item("Harlequin Crest", 2),
@@ -955,6 +957,7 @@ mod tests {
                     pieces: None,
                     level: None,
                     origin: None,
+                    passive_aura_points: None,
                     value: 16,
                 }],
                 auras: Vec::new(),
@@ -981,6 +984,7 @@ mod tests {
             pieces: None,
             level: Some(2),
             origin: None,
+            passive_aura_points: None,
             value: 471,
         };
         for values in french_items {
@@ -1115,6 +1119,7 @@ mod tests {
             pieces: None,
             level: None,
             origin: None,
+            passive_aura_points: None,
             value,
         }
     }
@@ -1245,6 +1250,7 @@ mod tests {
             pieces: None,
             level: None,
             origin: None,
+            passive_aura_points: None,
             value,
         };
         // its type in Hell at level 90 and a quarter of its dexterity, its Andariel's Visage,
@@ -1352,6 +1358,7 @@ mod tests {
                         pieces: None,
                         level: None,
                         origin: None,
+                        passive_aura_points: None,
                         value: 18,
                     },
                     SourceLine {
@@ -1361,6 +1368,7 @@ mod tests {
                         pieces: None,
                         level: None,
                         origin: None,
+                        passive_aura_points: None,
                         value: 2,
                     },
                 ]
@@ -1394,6 +1402,7 @@ mod tests {
                     pieces: None,
                     level: None,
                     origin: None,
+                    passive_aura_points: None,
                     value: 20,
                 }],
             }]
@@ -1587,6 +1596,7 @@ mod tests {
             pieces: None,
             level: None,
             origin: None,
+            passive_aura_points: None,
             value,
         };
         let [first, second] = &detail.stats.equipped_sources;
@@ -2088,6 +2098,7 @@ mod tests {
                     pieces: None,
                     level: None,
                     origin: None,
+                    passive_aura_points: None,
                     value: 50,
                 },
                 SourceLine {
@@ -2097,6 +2108,7 @@ mod tests {
                     pieces: Some(2),
                     level: None,
                     origin: None,
+                    passive_aura_points: None,
                     value: 10,
                 },
             ]
@@ -2142,6 +2154,7 @@ mod tests {
                 pieces: Some(2),
                 level: None,
                 origin: None,
+                passive_aura_points: None,
                 value: 2,
             })
         );
@@ -2178,6 +2191,7 @@ mod tests {
             pieces: None,
             level: None,
             origin: None,
+            passive_aura_points: None,
             value,
         };
         assert_eq!(
@@ -2232,6 +2246,7 @@ mod tests {
                 pieces: None,
                 level: None,
                 origin: None,
+                passive_aura_points: None,
                 value,
             })
             .collect()

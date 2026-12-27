@@ -471,6 +471,7 @@ mod tests {
                 pieces: None,
                 level: None,
                 origin: None,
+                passive_aura_points: None,
                 value: 16,
             }],
             auras: Vec::new(),

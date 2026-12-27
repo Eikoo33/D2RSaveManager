@@ -1356,7 +1356,7 @@ Resistances: the four resistances in their own table (`table.resistances`).
 - `maxResistances` holds the maximum of each resistance that an aura raises. The label of the resistance then shows this maximum.
 - A value with the items is gold when it reaches the maximum with the items. A value with the skills is gold when it reaches the maximum of the label.
 - The class `raised` or `lowered` compares the value with the skills to the value with the items. The exceptions are in [Formats and labels](#formats-and-labels).
-- Each value is a [`SourcedValue`](#sourcedvalue). In its detail, the line of a skill gives the name of the skill and its level. Example: "Levitation Mastery (level 5)". The line of an aura also tells where it comes from ([Lines of `StatSources`](#lines-of-statsources)).
+- Each value is a [`SourcedValue`](#sourcedvalue). In its detail, the line of a skill gives the name of the skill and its level. Example: "Levitation Mastery (level 5)". The line of an active aura also tells where it comes from. The line of an aura that is not active says that it is a passive bonus ([Lines of `StatSources`](#lines-of-statsources)).
 
 #### Auras chosen (`auraChoice.ts`)
 
@@ -1482,7 +1482,7 @@ The origin:
 - The text of the weapon set is `layout.weaponSet`. Its first letter becomes lower case too: "weapon set II" / « jeu d'armes II ».
 - An item without a `slot` has no place: "Mania (Valhara)".
 - Several items are separated by ", ". Each one has its own parentheses.
-- The names of the aura and of the items are in the item language, as received. The other words are in the interface language (`t()`), like the rest of the block.
+- The names of the aura and of the items are in the item language, as received. The other words are in the interface language (`t()`), like the rest of the block. "None" is one of these words.
 
 An aura from elsewhere is greyed when `levels[weaponSet]` is null. Only the other weapon set then gives this aura.
 
@@ -1533,9 +1533,27 @@ The shares and the total have no percent sign. The API does not give the unit of
 
 - The maximum of a resistance goes through `stats.percent` (`{n}%`, `{n} %` in French).
 - Numbers go through `formatNumber`.
-- Labels are interface texts (`t()`, keys `stats.*`), French as in the French game: Force, Dextérité, Vitalité, Énergie, Points de stat. restants, Endurance, Vie, Mana, Résistance au feu / au froid / à la foudre / au poison, Cauchemar, Enfer.
+- The labels use the keys `stats.*`. Their French texts are those of the French game: Force, Dextérité, Vitalité, Énergie, Points de stat. restants, Endurance, Vie, Mana, Résistance au feu / au froid / à la foudre / au poison, Cauchemar, Enfer.
 
-A "With items" value is the cell, or the value before the parentheses of a resistance. A "With skills" value is the whole cell. This table gives the classes of both. Their colours are in `ui-design-character-sheet.md`.
+The texts of the statistics are in two languages:
+
+| Text | Language |
+|---|---|
+| the names of the rows of `StatsPanel`: Strength to Mana, Defense, Attack rating, Damage | item (`tItem`) |
+| the names of the resistances | item (`tItem`) |
+| the maximum of a resistance ("max 75%") | item (`tItem`) |
+| the lines of the advanced statistics | item, as received |
+| the names of the skills, of the auras and of the items | item, as received |
+| the lines `strength` and `dexterity` of a detail, named like the rows | item (`tItem`) |
+| the names of the types of damage, in the detail of a damage | item (`tItem`) |
+| the titles of the blocks | interface (`t`) |
+| the headings of the columns | interface (`t`) |
+| "With skills", everywhere | interface (`t`) |
+| the legend of the colours and the help sentence | interface (`t`) |
+| the other words of a detail: "Base", "Total", "(level 5)", "(set bonus)"… | interface (`t`) |
+| the words of [`AuraChoice`](#aurachoice), "None" included | interface (`t`) |
+
+A "With items" value is the cell, or the value before the parentheses of a resistance. A "With skills" value is the whole cell. The next table gives the classes of both. Their colours are in `ui-design-character-sheet.md`.
 
 | Class | "With items" value | "With skills" value |
 |---|---|---|
@@ -1575,6 +1593,7 @@ Labels of the lines are `stats.source.<kind>`, with `{name}` / `{pieces}`:
 | `ownSetBonus` | "{name} (set bonus)" | "{name} (bonus de set)" |
 | `setBonus` | "{name} ({pieces} pieces)" | "{name} ({pieces} pièces)" |
 | `skill` | "{name} (level {level})" | "{name} (niveau {level})" |
+| `skill` with `passiveAuraPoints` | "{name}, passive bonus ({points} base points)" | "{name}, bonus passif ({points} points de base)" |
 | `percent` | "% of the maximum" | "% du maximum" |
 | `rounding` | "Rounding" | "Arrondi" |
 | `penalty` | "Difficulty penalty" | "Pénalité de difficulté" |
@@ -1742,7 +1761,7 @@ In the type `DamageLine` (`api.ts`), only a poison has a duration (`seconds`). A
 
 Each damage section:
 
-1. `tr.section`, titled `stats.damage.<kind>` (`physical`: "Physical damage" / "Dégâts physiques"), or for poison `stats.damage.poisonLength` "Poison damage ({seconds} s)";
+1. `tr.section`, titled `stats.damage.<kind>` (`physical`: "Physical damage" / "Dégâts physiques"), or for poison `stats.damage.poisonLength` "Poison damage ({seconds} s)". The title is always in the item language;
 2. its minimum and its maximum, in the Min and Max columns, through `formatNumber`. Each is in its own `td.damage.<kind>`, coloured by `--dmg-*`. The physical kind has no such colour and keeps the one of the text. Both are shown even when equal;
 3. its `sources`, each with its minimum and its maximum.
 
@@ -1753,15 +1772,18 @@ Style of the sections:
 - values are in the text colour. The values of a charm and of a set bonus keep their own colour;
 - a tooltip without `damage` has neither.
 
-The label of a `skill` line depends on its `origin`. The name is in the item language. The other words are in the interface language.
+The label of a `skill` line depends on its `origin` and on its `passiveAuraPoints`. The name is in the item language. The other words are in the interface language.
 
 | `origin` | Key | Example |
 |---|---|---|
 | none: a passive skill or a mastery | `stats.source.skill` | "Levitation Mastery (level 5)" |
+| none, with `passiveAuraPoints`: the bonus of an aura that is not active | `stats.source.passiveAura`, or `stats.source.passiveAuraOne` for one point | "Blessed Aim, passive bonus (20 base points)" |
 | `own` | `stats.source.aura.own` | "Concentration (level 20, character)" |
 | `item` | `stats.source.aura.item` | "Fanaticism (level 1, item)" |
 | `mercenary` | `stats.source.aura.mercenary` | "Might (level 18, mercenary)" |
 | `mercenaryItem` | `stats.source.aura.mercenaryItem` | "Concentration (level 20, item of the mercenary)" |
+
+`passiveAuraPoints` holds the points invested in the aura, without the items. The bonus depends on these points alone. So the label gives them, not the `level` of the line. `tCount` chooses the singular or the plural text. Only a `SourceLine` has this field, never a `DamageSourceLine`.
 
 An aura can add elemental damage. Its line is then in the section of this damage, after the items. Example: "Holy Fire (level 5, character)".
 
@@ -1773,7 +1795,7 @@ The prop `enhanced` chooses the label of a `percent` line, among the keys `stats
 | `attackRating` | "Attack rating bonus" |
 | `damage` | "Enhanced damage" |
 
-The labels of the `strength` and `dexterity` lines are `stats.source.strength` / `dexterity`.
+The labels of the `strength` and `dexterity` lines are `stats.source.strength` / `dexterity`. They are always in the item language, like the rows of these statistics in `StatsPanel`.
 
 ### Floating cards of the sheet
 

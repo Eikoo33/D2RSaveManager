@@ -61,6 +61,67 @@ describe('StatSources', () => {
     expect(labels()[1]).toEqual(['Levitate (niveau 5)', '+60'])
   })
 
+  it('names a statistic in the language of the items, like its row, the other labels in the interface', () => {
+    // a source of damage only
+    const strength = { kind: 'strength', name: null, pieces: null, itemId: null, min: 1, max: 4 } as const
+    const lines = [
+      line({ kind: 'base' }),
+      strength,
+      line({ kind: 'dexterity' }),
+      line({ kind: 'percent' }),
+      line({ kind: 'ownSetBonus', name: 'Shako' }),
+      skillLine('Levitate', 5, 60),
+    ]
+    const labels = () =>
+      mount(StatSources, { props: { lines, total: 65, enhanced: 'defense' } })
+        .findAll('tbody th')
+        .map((th) => th.text())
+    store.status = { language: 'fr', itemLanguage: 'en' } as Status
+    expect(labels()).toEqual([
+      'Base',
+      'Strength',
+      'Dexterity',
+      'Défense améliorée',
+      'Shako (bonus de set)',
+      'Levitate (niveau 5)',
+      'Total',
+    ])
+    store.status = { language: 'en', itemLanguage: 'fr' } as Status
+    expect(labels()).toEqual([
+      'Base',
+      'Force',
+      'Dextérité',
+      'Enhanced defense',
+      'Shako (set bonus)',
+      'Levitate (level 5)',
+      'Total',
+    ])
+  })
+
+  it('says that the bonus of an aura that is not active is a passive one, with its points instead of its level', () => {
+    const lines = [
+      { ...skillLine('Resist Fire', 23, 10), passiveAuraPoints: 20 },
+      { ...skillLine('Blessed Aim', 4, 5), passiveAuraPoints: 1 },
+      skillLine('Penetrate', 20, 60),
+    ]
+    const labels = () =>
+      mount(StatSources, { props: { lines, total: 75 } })
+        .findAll('tbody tr:not(.total) th')
+        .map((th) => th.text())
+    store.status = { language: 'en', itemLanguage: 'fr' } as Status
+    expect(labels()).toEqual([
+      'Resist Fire, passive bonus (20 base points)',
+      'Blessed Aim, passive bonus (1 base point)',
+      'Penetrate (level 20)',
+    ])
+    store.status = { language: 'fr', itemLanguage: 'en' } as Status
+    expect(labels()).toEqual([
+      'Resist Fire, bonus passif (20 points de base)',
+      'Blessed Aim, bonus passif (1 point de base)',
+      'Penetrate (niveau 20)',
+    ])
+  })
+
   it('names an aura with its level and where it comes from, in the language of the interface', () => {
     const lines = (['own', 'item', 'mercenary', 'mercenaryItem'] as const).map((origin) => ({
       ...skillLine('Might', 18, 40),
@@ -82,6 +143,42 @@ describe('StatSources', () => {
       'Might (niveau 18, objet)',
       'Might (niveau 18, mercenaire)',
       'Might (niveau 18, objet du mercenaire)',
+    ])
+  })
+
+  it('names the types of a damage in the language of the items, the other labels in the interface', () => {
+    const part = { min: 1, max: 4, sources: [] }
+    const damage: DamageLine[] = [
+      { ...part, kind: 'physical', seconds: null },
+      { ...part, kind: 'fire', seconds: null },
+      { ...part, kind: 'cold', seconds: null },
+      { ...part, kind: 'lightning', seconds: null },
+      { ...part, kind: 'poison', seconds: 3 },
+    ]
+    damage[0]!.sources = [{ kind: 'percent', name: null, pieces: null, itemId: null, min: 1, max: 4 }]
+    const labels = () =>
+      mount(StatSources, { props: { damage, total: { min: 5, max: 20 }, enhanced: 'damage' } })
+        .findAll('tbody th')
+        .map((th) => th.text())
+    store.status = { language: 'fr', itemLanguage: 'en' } as Status
+    expect(labels()).toEqual([
+      'Physical damage',
+      'Dégâts améliorés',
+      'Fire damage',
+      'Cold damage',
+      'Lightning damage',
+      'Poison damage (3 s)',
+      'Total',
+    ])
+    store.status = { language: 'en', itemLanguage: 'fr' } as Status
+    expect(labels()).toEqual([
+      'Dégâts physiques',
+      'Enhanced damage',
+      'Dégâts de feu',
+      'Dégâts de froid',
+      'Dégâts de foudre',
+      'Dégâts de poison (3 s)',
+      'Total',
     ])
   })
 

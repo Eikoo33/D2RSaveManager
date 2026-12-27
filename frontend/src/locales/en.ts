@@ -972,6 +972,8 @@ const messages = {
   'stats.source.ownSetBonus': '{name} (set bonus)',
   'stats.source.setBonus': '{name} ({pieces} pieces)',
   'stats.source.skill': '{name} (level {level})',
+  'stats.source.passiveAura': '{name}, passive bonus ({points} base points)',
+  'stats.source.passiveAuraOne': '{name}, passive bonus ({points} base point)',
   'stats.source.aura.own': '{name} (level {level}, character)',
   'stats.source.aura.item': '{name} (level {level}, item)',
   'stats.source.aura.mercenary': '{name} (level {level}, mercenary)',
