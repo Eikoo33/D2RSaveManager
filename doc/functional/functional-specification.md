@@ -3767,7 +3767,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     - When the backend does not answer, a new search starts once it answers again.
 
 - <a id="ef-ovl-04"></a>**EF-OVL-04** Card of an item in the overlay. The first card opens beside the search or the settings. Several cards can be open at once.
-  - **Choice of a copy**: a row of the search can have several copies. A click on the number of copies opens the list of these copies. The list is a small window beside the search.
+  - **Choice of a copy**: a row of the search can have several copies. A click on the number of copies opens the list of these copies. The list is a small window beside the search. It shows the copies that the search finds. The number counts the same copies. A copy set in a socket is the only exception ([EF-OVL-08](#ef-ovl-08)).
 
     | Action | What happens |
     |---|---|
@@ -3777,12 +3777,17 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     | a click on a copy of the list | the card of this copy opens. The list stays open |
     | a click elsewhere on the row, or Enter | the card of the row opens. It describes the first copy |
     | the ✕ of the list, or Escape in the panel or in the list | the list closes. The next Escape in the panel folds the overlay |
+    | the text of the search or the quick filter changes | the list closes |
     | the overlay folds | the list closes too |
 
     - The number of copies is marked while its list is open. A row with a single copy has no list.
     - Each line gives the owner and the place of a copy, as in the card. The title gives the name of the item.
-    - The list follows the saves. When the item is gone or when the reading fails, the list gives the same messages as the card.
-    - The list stays open when the settings show.
+    - Example: the text `shako -mule` finds three of the five copies of an item. The number says 3, and the list has three lines.
+    - Outer spaces do not change the text of the search. The list stays open.
+    - The list follows the saves. A copy that is gone leaves the list. The number of the row changes too.
+    - The search can find no copy any more. The list then says "No item matches the search." / "Aucun objet ne correspond à la recherche.".
+    - When the reading fails, the list gives the reason in red, like the card.
+    - The list stays open when a click on the settings button shows the settings. The command `/settings` changes the text of the search, so it closes the list.
     - The list does not count in the number of cards.
     - The user cannot move nor pin the list.
     - The arrows of the keyboard do not go through the list.
@@ -3815,7 +3820,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     - A click opens a tab. The card opens on the first one.
     - With a single tab, the card has no tab bar. It shows the content of this tab under the buttons.
     - The card can take another item. The chosen tab stays open when the new item has it too.
-  - **Copies**: the number of copies, then the list of the copies with their owner and their place. The list marks the copy described. A single copy has no list. A click on a copy of this tab does nothing. The user chooses a copy in the list beside the search.
+  - **Copies**: the number of copies, then the list of the copies with their owner and their place. It holds every copy in the saves, whatever the search. The list marks the copy described. A single copy has no list. A click on a copy of this tab does nothing. The user chooses a copy in the list beside the search.
   - **Set**: the name of the set and the number of pieces owned, then every piece of the set. The names of the set and of its pieces are in the item language.
     - Each piece shows one line per copy: its owner, then its place. A mule has the badge "Mule" after its name. An owner of two copies has two lines. The active owners come first. The archived ones follow, with the name of their folder.
     - A piece that nobody has shows "Not owned" / "Non possédé".
@@ -3962,7 +3967,14 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 
   - **Order**: what the user owns comes first. The items without a copy come last.
   - **Answer on a result**: the result keeps its name, its base, its quality and its owners. The answer is at its end, in place of the number of copies. So this number shows only once. For the same reason, a rune has no quantity after its name.
-    - The answer counts every copy in the saves. The result names only the owners of the copies that the search finds. An exclusion in the text can leave out some copies.
+    - The result names only the owners of the copies that the search finds. An exclusion in the text can leave out some copies.
+    - The number of copies depends on what the search finds:
+
+      | What the search finds | Number of copies |
+      |---|---|
+      | every copy that is not in a socket | every copy in the saves, those in a socket included |
+      | at least two copies, but not all | the copies found only, like the [list of the copies](#ef-ovl-04) |
+      | one copy | every copy in the saves |
   - **Line of an entry**: it shows the picture of the entry, its name, its base, then the answer. A runeword shows its runes.
   - **The answer** gives two facts: the copies in the saves, then the state of the entry in the Collection.
 
@@ -3977,10 +3989,10 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 
     The state comes from the global Collection of the game mode. The answer gives no state when this Collection is not started or cannot be read.
   - **Number of lines**: 5 at most in the whole list. The entries that the user owns take these lines first. When more entries need a line, the list ends with "and 7 more" / "et 7 autres".
-  - **More than 100 results**: the place of the answer depends on the results shown only ([EF-OVL-03](#ef-ovl-03)). An entry can then seem to have fewer results, or none. When it seems to have none, its line is above all the results. A click on this line opens nothing. The number of copies stays right.
+  - **More than 100 results**: the place of the answer depends on the results shown only ([EF-OVL-03](#ef-ovl-03)). An entry can then seem to have fewer results, or none. When it seems to have none, its line is above all the results. A click on this line opens nothing. The number of copies on its line stays right.
   - **Entry without a copy**: its line is its only answer. The results hold the items of the saves only.
   - **Click on a result with the answer**: its card opens, like the card of any result. A click on its number of copies opens the [list of the copies](#ef-ovl-04), when the search finds at least two copies of the item. This list has no line for a copy set in a socket.
-  - **One copy found**: the answer can give a higher number, such as "2 copies, 1 of them socketed" / "2 exemplaires, dont 1 serti". The number is then plain text and opens no list. A click on it opens the card of the result, like the rest of the row.
+  - **One copy found**: the answer still counts every copy in the saves. It can give a higher number, such as "2 copies, 1 of them socketed" / "2 exemplaires, dont 1 serti". The number is then plain text and opens no list. A click on it opens the card of the result, like the rest of the row.
   - **Number of copies of a line**: a click on it opens no list.
   - **Click on a line**: it depends on the entry.
 

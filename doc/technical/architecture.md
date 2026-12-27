@@ -241,13 +241,15 @@ frontend/src/
                     style sheets (see frontend.md, Page of the overlay)
   overlayViews.ts   viewOf(): reads the view of a window of the overlay in the hash of its address. CardId: names a card
                     by the key of a row, and by a copy when there is one. The CardId of d2r-overlay is a number.
-                    referenceId(), isReference(), catalogueKeyOf(): the key of the card of an item without a copy
+                    referenceId(), isReference(), catalogueKeyOf(): the key of the card of an item without a copy.
+                    copiesId(), copiesOf(): the name of a list of copies, which holds the key of the row and the text
+                    of the search
   overlayShell.ts   bridge between a page of the overlay and its window. sendToShell() posts a message.
                     followShell() opens window.overlayShell.receive(), the entry point of the shell
   overlayOrders.ts  receiveOrder(): does what an order of the shell asks. panelOpen: whether the panel is open.
-                    openCopiesList: the item whose list of copies is open. Used by overlayShell.ts, overlayFakeShell.ts,
-                    OverlayApp, OverlayBand, OverlayCard, OverlayReferenceCard, OverlayCardActions and
-                    OverlayCopyCount
+                    openCopiesList: the open list of copies. Used by overlayShell.ts, overlayFakeShell.ts,
+                    OverlayApp, OverlayBand, OverlayCard, OverlayReferenceCard, OverlayCardActions,
+                    OverlayCopyCount and OverlayPanel
   overlayFakeShell.ts  stand-in for the windows of the overlay in an ordinary browser. It holds what is open and does
                     what each message asks. Used by overlayShell.ts and OverlayStage
   overlayItemCopies.ts  useItemCopies(): reads the copies of a row, and finds the one that a card describes. Used by
@@ -2334,7 +2336,7 @@ The logic, without any window:
 | `page_order` | functions `card_closed`, `copies_closed`, `panel` | writes the text of three orders for the pages: the [order of a closed card](#order-of-a-closed-card), the [order of a closed list of the copies](#order-of-a-closed-list-of-the-copies) and the [order of the panel](#order-of-the-panel) |
 | `placement` | `Screen`, `Place`, `Places` | the place of the windows. `Places::on` computes it in logical pixels. It takes the size and the scale factor of the screen of the overlay. It also takes the `OverlayPlace` of `d2r-app`: left, centre or right. The button is over the band. Otherwise, the band, the panel and the first card do not cover one another at their opening. Other functions give the place of a card and of the list of the copies (list below) |
 | `game_window` | `Monitor`, `Chosen`, `Area`, trait `AllWindows`, `UserWindows`, functions `chosen`, `is_of_game`, `area_of_game` | recognises the window of the game and chooses the screen of the overlay (below) |
-| `view` | `View`, `CardItem` | the views of the page. `View::address` gives the address of a view. The address of a card holds the encoded key of the row of the search results. The card of a copy adds `/copy/` and the encoded identifier of this copy. The address of a pinned card ends with `/pinned`. The address of the list of the copies holds the encoded key of the row. `CardItem` says what a card shows: the key of the row, and the copy if there is one |
+| `view` | `View`, `CardItem` | the views of the page. `View::address` gives the address of a view. The address of a card holds the encoded key of the row of the search results. The card of a copy adds `/copy/` and the encoded identifier of this copy. The address of a pinned card ends with `/pinned`. The address of the list of the copies holds the encoded `itemId` of `openCopies`. `CardItem` says what a card shows: the key of the row, and the copy if there is one |
 | `event` | `About`, functions `on_shortcut`, `of_page`, `of_window` | turns what happens into an `Event` (list below). It logs a refused message |
 | `shortcut` | `Shortcut`, function `hot_key` | holds the shortcut that the overlay listens to and the one refused. `hot_key` turns an `OverlayShortcut` of `d2r-app` into a `HotKey` of `global-hotkey`. `Shortcut::follow` takes the shortcut of the settings and logs the result. `Shortcut::order` writes the [order of the shortcut](#order-of-the-shortcut) |
 | `settings_answer` | `Settings`, function `read` | reads the shortcut, the place and the limit of the cards in the answer of the backend. One reading gives the three. A setting that is missing or invalid gives no value. An error, or an answer that is not whole, gives no value either |
@@ -2618,7 +2620,7 @@ When the window of a card cannot be created or cannot load its page, `Shell` clo
 | `toggle` | none | band |
 | `fold` | none | panel, card |
 | `openCard` | `itemId`, the key of a row of the search results or of the card of an item without a copy. An optional `copy`, the identifier of one of its copies | panel, list of the copies |
-| `openCopies` | `itemId`, the key of a row of the search results | panel |
+| `openCopies` | `itemId`, the key of a row of the search results, then `?q=` and the text of the search. The overlay reads nothing in it: two different texts are two different rows for it | panel |
 | `closeCopies` | none | panel, list of the copies |
 | `closeCard` | none | card |
 | `closeCards` | none | panel |
@@ -2736,7 +2738,7 @@ window.overlayShell?.receive({"itemId":"unique:7","type":"copiesClosed"})
 | Field | Type | Value |
 |---|---|---|
 | `type` | text | always `copiesClosed` |
-| `itemId` | text | the key of the row, as `openCopies` gave it |
+| `itemId` | text | the `itemId` that `openCopies` gave |
 
 - The order goes to the page of the panel only.
 - It goes each time the list closes:
@@ -2744,7 +2746,7 @@ window.overlayShell?.receive({"itemId":"unique:7","type":"copiesClosed"})
   - the panel or the list sends `closeCopies`;
   - the overlay folds;
   - the list cannot be shown, or cannot load its new address.
-- It also goes when the list takes another row. `itemId` is then the key of the former row.
+- It also goes when the list takes another row. `itemId` is then the one of the former row.
 - At a fold, it goes before the panel is hidden. It never goes while the overlay is folded, because the list no longer exists.
 - It does not go when the overlay stops.
 
