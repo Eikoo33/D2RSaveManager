@@ -3908,7 +3908,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 
     - In the description, a value that varies shows its minimum and its maximum.
     - This card has no button for a copy and no tab.
-    - The last line follows the saves. The card stays open when the player finds the item. The last line then follows the table above. It disappears for a copy outside a socket. It says "Only socketed in another item." / "Seulement serti dans un autre objet." for a copy in a socket.
+    - The last line follows the saves, as in the table above. The card stays open when the player finds the item. When the new copy is outside a socket, the last line disappears. When it is in a socket, the last line says "Only socketed in another item." / "Seulement serti dans un autre objet."
     - The last line waits until the copies have been read, those in a socket included.
     - The head shows the title "Item card" / "Carte de l'objet" until the item has been read. It keeps this title when the first reading of the item fails.
     - The card can fail to read its item again. The name then stays in the head. The reason takes the place of the description and of the last line.
@@ -4047,7 +4047,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   - **Number of lines**: 5 at most in the whole list. The entries that the user owns take these lines first. When more entries need a line, the list ends with "and 7 more" / "et 7 autres".
   - **More than 100 results**: the place of the answer depends on the results shown only ([EF-OVL-03](#ef-ovl-03)). An entry can then seem to have fewer results.
     - The text can name an item that the user owns, but the first 100 results do not hold this item. This happens with a text of one letter. The search then adds the result of this item above the others. It is a result like the others.
-    - The search does this for 5 entries at most. The other entries are not shown. Beyond 100 results, an item is not shown either when the text leaves out every copy outside a socket. With 100 results or fewer, this item has its line above the results. The number of rows at the foot says that more results exist.
+    - The search does this for 5 entries at most. The other entries are not shown. The text can also leave out every copy of an item outside a socket. With 100 results or fewer, this item has its line above the results. Beyond 100 results, it is not shown. The number of rows at the foot says that more results exist.
   - **Entry without any result**: its line is its only answer. The results hold the items of the saves only.
   - **Click on a result with the answer**: this click does the same as a click on any other result. When the search finds at least two copies of the item, the [list of the copies](#ef-ovl-04) opens, with the card of the first one. This list has no line for a copy set in a socket.
   - **One copy found**: the answer still counts every copy in the saves. Its number can be higher than one, such as "2 copies, 1 of them socketed" / "2 exemplaires, dont 1 serti". The number is plain text. A click on the result opens the card of the copy found. It never opens the card of another copy.

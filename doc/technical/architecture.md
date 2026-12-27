@@ -2760,7 +2760,7 @@ window.overlayShell?.receive({"itemId":"item:/Eikar#0","type":"cardClosed"})
   - `unpinCard` arrives after a fold;
   - the limit of the cards is passed;
   - the card cannot be shown, or cannot load its new address.
-- It also goes when an open card takes an item of another key. `itemId` is then the former key: the one of a row or of a reference card.
+- The order also goes when an open card takes an item that has another key. `itemId` is then the former key. It is the key of a row or of a reference card.
 - It does not go while another card shows the same row or one of its copies. A card can thus go from a row to one of its copies without this order.
 - It goes to the hidden panel too, after a fold.
 - It does not go when the overlay stops.
