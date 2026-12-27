@@ -678,7 +678,7 @@ This field gives the values that the passive skills of the character and the aur
 - `advanced` holds only the lines that a skill changes or adds.
 - The part of a skill is a `SourceLine` of kind `skill`. Its `name` is the name of the skill in the item language. Its `level` is the level of the skill with the items. The other kinds of line have no `level`.
 - The line of an aura also has an `origin`, as in [`auras`](#auras). The line of a passive skill has none.
-- Some auras give a bonus when they are not active. The line of this bonus has a `passiveAuraPoints`: the points invested in the aura, without the items. The other lines have none.
+- Some auras give a bonus when they are not active. The line of this bonus has the field `passiveAuraPoints`. This field holds the points invested in the aura, without the items. The other lines do not have it.
 - [`mercenaryStats`](#mercenarystats) has the same field, for the mercenary.
 
 Example: the reference character Valhara, an Amazon. Her skill Penetrate is at level 8. The example leaves out the lines of the items. These lines add up to 507 in each element. It leaves out the line of the rounding too. It also leaves out the damages. Two auras change them with the weapon set I, three with the weapon set II.

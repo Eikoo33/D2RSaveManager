@@ -413,12 +413,19 @@ The interface is a web application, served on the user's machine by the backend,
 
   - **Resistances**: one column each for Normal, Nightmare and Hell. Each cell gives the value with its items, then the base in parentheses. The header of the table says it: "with items (base)" / « avec objets (base) ». The maximum resistance is shown by each label. An aura can raise the maximum. The bonus of an aura that is not active can raise it too ([`RG-PERS-03`](#rg-pers-03)). The label then shows the raised maximum. A row "With skills" / « Avec compétences » follows a resistance when a skill or an aura changes it in at least one difficulty. The row also shows when only the detail changes. Example: a resistance that was already at its maximum. The other resistances have no such row.
   - **Advanced statistics**: one line of text per statistic. They have no base column. The lines of the items come first. The lines that a skill or an aura changes or adds come next. Their title is "With skills" / « Avec compétences ». The title shows only when there is such a line. A click on a line opens its detail by source.
-  - **Languages** ([`EF-LANG-01`](#ef-lang-01)). They are the same for the mercenary.
+  - **Languages**: each text follows one of the two languages ([`EF-LANG-01`](#ef-lang-01)). The rule is the same for the mercenary.
 
-    | Language | Texts |
+    | Text | Language |
     |---|---|
-    | item language | the names of the statistics, of the resistances and of the types of damage ("Fire damage" / « Dégâts de feu »), the maximum of a resistance, the lines of the advanced statistics, the names of the skills, of the auras and of the items |
-    | interface language | the titles of the blocks, the headings of the columns, the legend, the words of the choice of the auras ("None" / « Aucune » included), the other words of a detail |
+    | the names of the statistics and of the resistances | item language |
+    | the names of the types of damage ("Fire damage" / « Dégâts de feu ») | item language |
+    | the maximum of a resistance | item language |
+    | the lines of the advanced statistics | item language |
+    | the names of the skills, of the auras and of the items | item language |
+    | the titles of the blocks and the headings of the columns | interface language |
+    | the legend | interface language |
+    | the words of the choice of the auras ("None" / « Aucune » included) | interface language |
+    | the other words of a detail | interface language |
 
   - **Two weapons**: each weapon has its own attack rating and its own damage, under its name. A click on the name opens the card of the weapon ([`RG-PERS-07`](#rg-pers-07)).
   - **Choice of the auras**: it is under the main statistics ([`RG-PERS-03`](#rg-pers-03)).
@@ -743,7 +750,7 @@ The interface is a web application, served on the user's machine by the backend,
     - The skills without a passive statistic in the game data, such as Skeleton Mastery or Lycanthropy.
   - **Known difference**: the skill Warmth raises the mana regeneration. For the reference character Ilda, the application gives a higher value than the game. Her items raise her Warmth. No other character was checked. The rule of the game is not known ([details](business-rules.md#warmth-does-not-agree-with-the-game)).
   - **Mercenary**: its values with the skills count the auras and its passive skill. Only a Barbarian with two swords has a passive skill. This skill is Iron Skin. It raises the defense of the mercenary. The skills that it casts do not count.
-  - **Interface**: the Character and Mercenary tabs show the values with the skills beside or under the values with the items ([`EF-PERS-08`](#ef-pers-08), [`EF-PERS-09`](#ef-pers-09)). The detail names the skill or the aura, with its level. For an active aura, it also tells where the aura comes from. For an aura that is not active, it says "passive bonus" and gives the points invested instead of the level. Sometimes a resistance changes for one reason alone: its maximum is higher. Its detail then names no skill and no aura.
+  - **Interface**: the Character and Mercenary tabs show the values with the skills beside or under the values with the items ([`EF-PERS-08`](#ef-pers-08), [`EF-PERS-09`](#ef-pers-09)). The detail names the skill or the aura. For a passive skill, it gives the level. For an active aura, it gives the level and tells where the aura comes from. For an aura that is not active, it says "passive bonus" and gives the points invested, not the level. Sometimes a resistance changes for one reason alone: its maximum is higher. Its detail then names no skill and no aura.
   - **Rules**: [Passive skills in the statistics](business-rules.md#passive-skills-in-the-statistics).
 
 - <a id="rg-pers-04"></a>**RG-PERS-04** Life, mana and stamina.
@@ -1775,7 +1782,12 @@ The interface is a web application, served on the user's machine by the backend,
 
 - <a id="ef-lang-01"></a>**EF-LANG-01** Two independent settings, English or French:
   - the **interface language** (English by default): texts, locations, tabs, classes, errors;
-  - the **item language** (English by default, like the game): names, types, properties, set bonuses, labels of an item's sheet, words and tooltips of the status icons, names of the statistics, of the resistances and of the types of damage of a sheet ([`EF-PERS-08`](#ef-pers-08)), and searched text.
+  - the **item language** (English by default, like the game):
+    - names, types, properties and set bonuses;
+    - labels of an item's sheet;
+    - words and tooltips of the status icons;
+    - on the sheet of a character, names of the statistics, of the resistances and of the types of damage ([`EF-PERS-08`](#ef-pers-08));
+    - searched text.
 
 - <a id="rg-lang-01"></a>**RG-LANG-01** Changing the saves folder or a language triggers a scan at the next access. That scan describes the items again. It also counts every save again in the history ([EF-SCAN-08](#ef-scan-08)). The same happens after a new version of the application, or without a history file.
 

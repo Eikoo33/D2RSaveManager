@@ -674,7 +674,7 @@ One part of a value.
 | `name` | the item (`item`, `ownSetBonus`) as the describer names it, the set (`setBonus`) or the skill (`skill`), in the item language (`itemLanguage`). Null otherwise |
 | `level` | the level of the skill with the items (`skill`). The field is absent from the other lines |
 | `origin` | where the aura comes from. Only the `skill` line of an active aura has this field. The line of a passive skill does not have it. Neither does the line of an aura that is not active |
-| `passiveAuraPoints` | the points invested in the aura, without the items. Only the `skill` line of an aura that is not active has this field. Its bonus depends on these points, not on `level` ([rule](../functional/business-rules.md#what-an-aura-gives-when-it-is-not-active)) |
+| `passiveAuraPoints` | the points invested in the aura, without the items. Only the `skill` line of an aura that is not active has this field. The bonus of the aura depends on these points, not on `level` ([rule](../functional/business-rules.md#what-an-aura-gives-when-it-is-not-active)) |
 | `itemId` | the `ItemRecord.id` of that item (`item`, `ownSetBonus`) among the items of its wearer: `CharacterDetail.items`, or `hiddenItems` for a hidden one. The Skills tab uses it to open the item. Null otherwise |
 | `pieces` | `setBonus` only: the active pieces of the set |
 

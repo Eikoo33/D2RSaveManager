@@ -1482,7 +1482,7 @@ The origin:
 - The text of the weapon set is `layout.weaponSet`. Its first letter becomes lower case too: "weapon set II" / « jeu d'armes II ».
 - An item without a `slot` has no place: "Mania (Valhara)".
 - Several items are separated by ", ". Each one has its own parentheses.
-- The names of the aura and of the items are in the item language, as received. The other words are in the interface language (`t()`), like the rest of the block, "None" included.
+- The names of the aura and of the items are in the item language, as received. The other words are in the interface language (`t()`), like the rest of the block. "None" is one of these words.
 
 An aura from elsewhere is greyed when `levels[weaponSet]` is null. Only the other weapon set then gives this aura.
 
@@ -1533,25 +1533,27 @@ The shares and the total have no percent sign. The API does not give the unit of
 
 - The maximum of a resistance goes through `stats.percent` (`{n}%`, `{n} %` in French).
 - Numbers go through `formatNumber`.
-- The labels use the keys `stats.*`, French as in the French game: Force, Dextérité, Vitalité, Énergie, Points de stat. restants, Endurance, Vie, Mana, Résistance au feu / au froid / à la foudre / au poison, Cauchemar, Enfer.
+- The labels use the keys `stats.*`. Their French texts are those of the French game: Force, Dextérité, Vitalité, Énergie, Points de stat. restants, Endurance, Vie, Mana, Résistance au feu / au froid / à la foudre / au poison, Cauchemar, Enfer.
 
 The texts of the statistics are in two languages:
 
 | Text | Language |
 |---|---|
-| the names of the rows of `StatsPanel`, from Strength to Mana, then Defense, Attack rating and Damage | item (`tItem`) |
-| the names of the resistances and their maximum ("max 75%") | item (`tItem`) |
+| the names of the rows of `StatsPanel`: Strength to Mana, Defense, Attack rating, Damage | item (`tItem`) |
+| the names of the resistances | item (`tItem`) |
+| the maximum of a resistance ("max 75%") | item (`tItem`) |
 | the lines of the advanced statistics | item, as received |
 | the names of the skills, of the auras and of the items | item, as received |
-| in a detail, the lines `strength` and `dexterity`: they repeat the name of a row | item (`tItem`) |
-| in the detail of a damage, the names of the types of damage | item (`tItem`) |
+| the lines `strength` and `dexterity` of a detail, named like the rows | item (`tItem`) |
+| the names of the types of damage, in the detail of a damage | item (`tItem`) |
 | the titles of the blocks | interface (`t`) |
-| the headings of the columns, and "With skills" everywhere | interface (`t`) |
+| the headings of the columns | interface (`t`) |
+| "With skills", everywhere | interface (`t`) |
 | the legend of the colours and the help sentence | interface (`t`) |
 | the other words of a detail: "Base", "Total", "(level 5)", "(set bonus)"… | interface (`t`) |
 | the words of [`AuraChoice`](#aurachoice), "None" included | interface (`t`) |
 
-A "With items" value is the cell, or the value before the parentheses of a resistance. A "With skills" value is the whole cell. This table gives the classes of both. Their colours are in `ui-design-character-sheet.md`.
+A "With items" value is the cell, or the value before the parentheses of a resistance. A "With skills" value is the whole cell. The next table gives the classes of both. Their colours are in `ui-design-character-sheet.md`.
 
 | Class | "With items" value | "With skills" value |
 |---|---|---|
@@ -1781,7 +1783,7 @@ The label of a `skill` line depends on its `origin` and on its `passiveAuraPoint
 | `mercenary` | `stats.source.aura.mercenary` | "Might (level 18, mercenary)" |
 | `mercenaryItem` | `stats.source.aura.mercenaryItem` | "Concentration (level 20, item of the mercenary)" |
 
-`passiveAuraPoints` holds the points invested in the aura, without the items. The label gives these points and not the `level` of the line, because the bonus depends on the points alone. `tCount` chooses the singular or the plural text. Only a `SourceLine` has this field, never a `DamageSourceLine`.
+`passiveAuraPoints` holds the points invested in the aura, without the items. The bonus depends on these points alone. So the label gives them, not the `level` of the line. `tCount` chooses the singular or the plural text. Only a `SourceLine` has this field, never a `DamageSourceLine`.
 
 An aura can add elemental damage. Its line is then in the section of this damage, after the items. Example: "Holy Fire (level 5, character)".
 
