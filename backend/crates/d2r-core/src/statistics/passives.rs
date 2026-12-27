@@ -28,8 +28,8 @@ pub(super) struct WeaponMastery {
     /// To the attack rating: a percent like the one of the other skills
     /// (`item_tohit_percent`).
     pub(super) attack_rating: Vec<(Source, StatTotals)>,
-    /// To the damage, in percent.
-    pub(super) damage: Vec<(Source, i64)>,
+    /// To the damage: a percent like the one of the auras (`damagepercent`).
+    pub(super) damage: Vec<(Source, StatTotals)>,
 }
 
 /// What the masteries of a weapon of the type `weapon_type` give: the passive skills of
@@ -46,21 +46,19 @@ pub(super) fn weapon_mastery(
         !asked.is_empty() && tables.is_type(weapon_type, asked)
     });
     let id = |name: &str| tables.stat_id(name).expect("a stat of the game");
-    let given = |stat: &str| -> Vec<(Source, i64)> {
-        let stat = id(stat);
+    // what the masteries give by `stat`, as the statistic `counted`
+    let given = |stat: &str, counted: &str| -> Vec<(Source, StatTotals)> {
+        let (stat, counted) = (id(stat), id(counted));
         masteries
             .iter()
             .map(|(source, totals)| (source.clone(), totals.get(stat)))
             .filter(|&(_, percent)| percent != 0)
+            .map(|(source, percent)| (source, [(counted, percent)].into_iter().collect()))
             .collect()
     };
-    let percent = id("item_tohit_percent");
     WeaponMastery {
-        attack_rating: given("passive_mastery_melee_th")
-            .into_iter()
-            .map(|(source, value)| (source, [(percent, value)].into_iter().collect()))
-            .collect(),
-        damage: given("passive_mastery_melee_dmg"),
+        attack_rating: given("passive_mastery_melee_th", "item_tohit_percent"),
+        damage: given("passive_mastery_melee_dmg", "damagepercent"),
     }
 }
 

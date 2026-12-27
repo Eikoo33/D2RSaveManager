@@ -1,36 +1,41 @@
-//! Statistics of a character with its active items and its passive skills: the values "with
-//! the items" of the sheet that a skill changes, computed again with the skills as sources of
-//! their own, after the items. The values with the items alone do not change.
+//! Statistics of a character with its active items, its passive skills and the auras switched on
+//! ([`auras`](super::auras)): the values "with the items" of the sheet that a skill changes,
+//! computed again with the skills as sources of their own, after the items. The values with the
+//! items alone do not change.
 
 use d2r_save::character::Character;
 
 use super::advanced::{AdvancedLine, advanced_lines};
 use super::attack::character_rating;
-use super::damage::{Damage, single_weapon, weapon_damage};
+use super::auras::{AuraChoice, aura_bonuses};
+use super::damage::{Damage, damage_with_skills, held_weapons};
 use super::defense::character_defense;
 use super::passives::{passive_bonuses, weapon_mastery};
 use super::skills::character_skills;
-use super::{Bonuses, Contribution, Detail, Elements, Source, character_base};
+use super::{Bonuses, Detail, Elements, Source, character_base, closed};
 use crate::codec_tables::CodecTables;
 use crate::game_mode::GameKind;
 use crate::language::Language;
 use crate::placement::attributes::{StatTotals, WeaponSet, character_detailed_totals};
 use crate::skills_and_classes::SkillsAndClasses;
 
-/// The values of a character that its skills change, with its items of a weapon set. A value
-/// that no skill changes is `None`.
+/// The values of a character that its passive skills and the auras switched on change, with its
+/// items of a weapon set. A value that no skill changes is `None`.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct WithSkills {
     /// The resistances in Normal, Nightmare and Hell, `None` for an element that no skill
     /// raises.
     pub resistances: Elements<Option<[ValueWithSkills; 3]>>,
+    /// The maximum resistances.
+    pub max_resistances: Elements<Option<ValueWithSkills>>,
     /// The maximum stamina.
     pub stamina: Option<ValueWithSkills>,
     /// The defense.
     pub defense: Option<ValueWithSkills>,
     /// The attack rating.
     pub attack_rating: Option<ValueWithSkills>,
-    /// The damages, all of them when a skill changes one.
+    /// The damages, all of them when a skill changes one; `None` with a weapon it can use in each
+    /// hand, which has the damages of each weapon ([`two_weapons`](super::two_weapons)).
     pub damage: Option<Vec<Damage>>,
     /// The lines of the advanced statistics that the skills change or add, in the order of the
     /// game.
@@ -46,39 +51,52 @@ pub struct ValueWithSkills {
     pub detail: Detail,
 }
 
-/// The values of `character` that its skills change, with its items of `weapon_set`, the texts
-/// of its advanced statistics in `language`; `None` when they change none.
+/// The values of `character` that its passive skills and the auras of `choice` change, with its
+/// items of `weapon_set`, the texts of its advanced statistics in `language`; `None` when they
+/// change none.
 pub fn character_with_skills(
     kind: GameKind,
     character: &Character,
     weapon_set: WeaponSet,
+    choice: &AuraChoice,
     language: Language,
 ) -> Option<WithSkills> {
     let skills = SkillsAndClasses::game(kind);
     let levels = character_skills(kind, skills, character, weapon_set);
     let tables = CodecTables::game(kind);
     let passives = passive_bonuses(tables, skills, &levels);
+    let auras = aura_bonuses(kind, character, weapon_set, choice);
+    let skills_and_auras = [&passives[..], &auras].concat();
     let totals = character_detailed_totals(kind, character, weapon_set);
-    let bonuses = Bonuses::from(totals.clone()).and_skills(&passives);
-    // with a weapon in each hand, each weapon has its own mastery (`two_weapons`)
-    let weapon = single_weapon(kind, character, weapon_set);
+    let bonuses = Bonuses::from(totals.clone()).and_skills(&skills_and_auras);
+    // with a weapon in each hand, each weapon has its own mastery and damages (`two_weapons`)
+    let (weapon, has_one_damage) = match held_weapons(kind, character, weapon_set) {
+        [Some(_), Some(_)] => (None, false),
+        [right, left] => (right.or(left), true),
+    };
     let mastery = weapon
         .as_ref()
         .map(|weapon| weapon_mastery(tables, skills, &levels, &weapon.base.type_code))
         .unwrap_or_default();
-    let ratings = [&passives[..], &mastery.attack_rating].concat();
+    let ratings = [&passives[..], &mastery.attack_rating, &auras].concat();
     let rating_bonuses = Bonuses::from(totals.clone()).and_skills(&ratings);
     let rating = character_rating(kind, character, &rating_bonuses);
-    let damage = weapon
-        .filter(|_| !mastery.damage.is_empty())
-        .map(|weapon| weapon_damage(kind, character, &weapon, &totals, mastery.damage));
+    let hits = [mastery.damage, auras].concat();
+    let damage = has_one_damage
+        .then(|| damage_with_skills(kind, character, weapon.as_ref(), &totals, &hits))
+        .flatten();
     let base = character_base(kind, character);
     let dexterity = base.with(tables, &bonuses.total).dexterity;
     let breakdown = base.breakdown(tables, &bonuses);
     let defense = character_defense(kind, character, weapon_set, dexterity);
     let values = WithSkills {
+        max_resistances: breakdown.max_resistances.map(ValueWithSkills::changed),
         stamina: breakdown.stamina.and_then(ValueWithSkills::changed),
-        defense: ValueWithSkills::changed(raised_defense(tables, defense.detail, &passives)),
+        defense: ValueWithSkills::changed(raised_defense(
+            tables,
+            defense.detail,
+            &skills_and_auras,
+        )),
         resistances: breakdown.resistances.map(|[normal, nightmare, hell]| {
             Some([
                 ValueWithSkills::changed(normal)?,
@@ -96,12 +114,12 @@ pub fn character_with_skills(
     (values != WithSkills::default()).then_some(values)
 }
 
-/// The parts `detail` of a defense, then what each of the `skills` adds to it: its percent
-/// (`skill_armor_percent`, read in `tables`) of the whole defense, the dexterity and the flat
-/// defense of the items included, rounded down.
+/// The parts `detail` of a defense, then what each of the `skills`, passive ones and auras, adds
+/// to it: its percent (`skill_armor_percent`, read in `tables`) of the whole defense, the
+/// dexterity and the flat defense of the items included. The percents add up, rounded down once.
 ///
 /// Verified in the game: Picsou, of defense 197 with his items, has 354 with Iron Skin at
-/// 80 %.
+/// 80 %. That the percents of Iron Skin and of Defiance add up is a choice, to check in the game.
 fn raised_defense(
     tables: &CodecTables,
     mut detail: Detail,
@@ -111,11 +129,12 @@ fn raised_defense(
         .stat_id("skill_armor_percent")
         .expect("a stat of the game");
     let whole: i64 = detail.iter().map(|part| part.value).sum();
-    let lines = skills.iter().map(|(source, totals)| Contribution {
-        source: source.clone(),
-        value: (whole * totals.get(id)).div_euclid(100),
-    });
-    detail.extend(lines.filter(|line| line.value != 0));
+    let raised_by = |percent: i64| (whole * percent).div_euclid(100);
+    let percents = skills.iter().map(|(_, totals)| totals.get(id));
+    let lines = skills
+        .iter()
+        .map(|(source, totals)| (source.clone(), raised_by(totals.get(id))));
+    detail.extend(closed(lines.collect(), raised_by(percents.sum())));
     detail
 }
 
@@ -139,7 +158,7 @@ mod tests {
     use d2r_save::character::{Character, FIXED_POINT};
     use d2r_save::item::{Item, ItemStat, Mode};
 
-    use super::{ValueWithSkills, WithSkills, character_with_skills};
+    use super::{AuraChoice, ValueWithSkills, WithSkills, character_with_skills};
     use crate::game_mode::GameKind;
     use crate::language::Language;
     use crate::placement::attributes::WeaponSet;
@@ -191,7 +210,13 @@ mod tests {
 
     /// The values of `character` that its skills change with `weapon_set`.
     fn with_skills(character: &Character, weapon_set: WeaponSet) -> Option<WithSkills> {
-        character_with_skills(GameKind::Warlock, character, weapon_set, Language::En)
+        character_with_skills(
+            GameKind::Warlock,
+            character,
+            weapon_set,
+            &AuraChoice::default(),
+            Language::En,
+        )
     }
 
     /// `value` with its lines, those of the items summed in the first one. The lines add up to

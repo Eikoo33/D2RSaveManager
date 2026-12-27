@@ -18,6 +18,7 @@ use d2r_core::statistics::advanced::{
     AdvancedLine, character_advanced_lines, mercenary_advanced_lines,
 };
 use d2r_core::statistics::attack::{character_attack_rating, mercenary_attack_rating};
+use d2r_core::statistics::auras::AuraChoice;
 use d2r_core::statistics::damage::{character_damage, mercenary_damage};
 use d2r_core::statistics::defense::{character_defense, mercenary_defense};
 use d2r_core::statistics::skills::{character_skills, mercenary_item_auras};
@@ -321,12 +322,13 @@ fn wearers(
         let defense = character_defense(kind, character, weapon_set, dexterity);
         DetailedValue::of_defense(defense, character_names)
     });
+    let no_aura = AuraChoice::default();
     let with_skills = [WeaponSet::First, WeaponSet::Second].map(|weapon_set| {
-        character_with_skills(kind, character, weapon_set, languages.items)
+        character_with_skills(kind, character, weapon_set, &no_aura, languages.items)
             .map(|values| StatsWithSkills::new(values, character_names))
     });
     let two_weapons = [WeaponSet::First, WeaponSet::Second].map(|weapon_set| {
-        character_two_weapons(kind, character, weapon_set)
+        character_two_weapons(kind, character, weapon_set, &no_aura)
             .map(|weapons| weapons.map(|weapon| WeaponStats::new(weapon, character_names)))
     });
     let stats = CharacterStats {

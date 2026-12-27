@@ -4,7 +4,8 @@
 //!
 //! What the active items give counts for both weapons, but the stats of a weapon that act on
 //! the hits (`damagerelated` of `itemstatcost.txt`): they count for this weapon alone. The
-//! mastery of a weapon counts for the weapons of its type.
+//! mastery of a weapon counts for the weapons of its type. An aura switched on
+//! ([`auras`](super::auras)) counts for both weapons.
 //!
 //! Verified in the game: Picsou and his two swords. The capture shows the rule of the stats of
 //! a weapon for the fire damage and for the normal damage; the others are to check. The
@@ -14,10 +15,12 @@
 use d2r_save::character::Character;
 
 use super::attack::{AttackRating, character_rating, mercenary_rating};
+use super::auras::{AuraChoice, aura_bonuses};
 use super::damage::{
-    Damage, Weapon, character_weapons, mercenary_weapon_damage, mercenary_weapons, weapon_damage,
+    Damage, Weapon, character_weapons, damage_with_skills, mercenary_weapon_damage,
+    mercenary_weapons, weapon_damage,
 };
-use super::passives::{WeaponMastery, passive_bonuses, weapon_mastery};
+use super::passives::{passive_bonuses, weapon_mastery};
 use super::skills::character_skills;
 use super::with_skills::ValueWithSkills;
 use super::{Bonuses, Source};
@@ -43,7 +46,8 @@ pub struct HeldWeapon {
     pub with_skills: Option<HeldWeaponWithSkills>,
 }
 
-/// The values of a character with one of the two weapons it holds and with its passive skills.
+/// The values of a character with one of the two weapons it holds, with its passive skills and
+/// the auras switched on.
 /// A value that no skill changes is `None`.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct HeldWeaponWithSkills {
@@ -54,22 +58,26 @@ pub struct HeldWeaponWithSkills {
 }
 
 /// The values of `character` with each of the two weapons it holds with `weapon_set`: the one
-/// of the right hand, then the one of the left hand. `None` unless it holds a weapon it can use
-/// in each hand.
+/// of the right hand, then the one of the left hand, the auras of `choice` counted among its
+/// skills. `None` unless it holds a weapon it can use in each hand.
 pub fn character_two_weapons(
     kind: GameKind,
     character: &Character,
     weapon_set: WeaponSet,
+    choice: &AuraChoice,
 ) -> Option<[HeldWeapon; 2]> {
     let weapons = character_weapons(kind, character, weapon_set)?;
     let tables = CodecTables::game(kind);
     let skills = SkillsAndClasses::game(kind);
     let levels = character_skills(kind, skills, character, weapon_set);
     let passives = passive_bonuses(tables, skills, &levels);
+    let auras = aura_bonuses(kind, character, weapon_set, choice);
     Some(with_each(&weapons, |weapon, other| {
         let totals = character_hit_totals(kind, character, weapon_set, other);
         let mastery = weapon_mastery(tables, skills, &levels, &weapon.base.type_code);
-        held_weapon(kind, character, weapon, &totals, &passives, mastery)
+        let ratings = [&passives[..], &mastery.attack_rating, &auras].concat();
+        let hits = [&mastery.damage[..], &auras].concat();
+        held_weapon(kind, character, weapon, &totals, &ratings, &hits)
     }))
 }
 
@@ -99,30 +107,28 @@ fn with_each(
 }
 
 /// The values of `character` with `weapon`, one of the two it holds: `totals` are the bonuses
-/// of the items that count for its hits, `passives` those of the passive skills that ask for no
-/// weapon and `mastery` what those that ask for this one give.
+/// of the items that count for its hits, `ratings` those of its skills that count for its attack
+/// rating and `hits` those that count for its damages, the auras among both.
 fn held_weapon(
     kind: GameKind,
     character: &Character,
     weapon: &Weapon,
     totals: &DetailedTotals,
-    passives: &[(Source, StatTotals)],
-    mastery: WeaponMastery,
+    ratings: &[(Source, StatTotals)],
+    hits: &[(Source, StatTotals)],
 ) -> HeldWeapon {
-    let ratings = [passives, &mastery.attack_rating].concat();
     let rating = |skills| {
         let bonuses = Bonuses::from(totals.clone()).and_skills(skills);
         character_rating(kind, character, &bonuses)
     };
-    let damage = |skills| weapon_damage(kind, character, weapon, totals, skills);
     let with_skills = HeldWeaponWithSkills {
-        attack_rating: ValueWithSkills::changed(rating(&ratings).detail),
-        damage: (!mastery.damage.is_empty()).then(|| damage(mastery.damage)),
+        attack_rating: ValueWithSkills::changed(rating(ratings).detail),
+        damage: damage_with_skills(kind, character, Some(weapon), totals, hits),
     };
     HeldWeapon {
         index: weapon.index,
         attack_rating: rating(&[]),
-        damage: damage(Vec::new()),
+        damage: weapon_damage(kind, character, Some(weapon), totals, &[]),
         with_skills: (with_skills != HeldWeaponWithSkills::default()).then_some(with_skills),
     }
 }
@@ -132,7 +138,9 @@ mod tests {
     use d2r_save::character::Character;
     use d2r_save::item::{Item, ItemStat, Mode, QualityData};
 
-    use super::{HeldWeapon, HeldWeaponWithSkills, character_two_weapons, mercenary_two_weapons};
+    use super::{
+        AuraChoice, HeldWeapon, HeldWeaponWithSkills, character_two_weapons, mercenary_two_weapons,
+    };
     use crate::codec_tables::CodecTables;
     use crate::game_mode::GameKind;
     use crate::placement::attributes::WeaponSet;
@@ -188,7 +196,12 @@ mod tests {
 
     /// The two weapons of `character` with `weapon_set`.
     fn two_weapons(character: &Character, weapon_set: WeaponSet) -> Option<[HeldWeapon; 2]> {
-        character_two_weapons(GameKind::Warlock, character, weapon_set)
+        character_two_weapons(
+            GameKind::Warlock,
+            character,
+            weapon_set,
+            &AuraChoice::default(),
+        )
     }
 
     /// The two weapons of `character` with the weapon set I.

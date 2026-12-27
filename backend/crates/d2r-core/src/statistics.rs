@@ -18,6 +18,7 @@ use crate::placement::attributes::{
     mercenary_skill_bonuses,
 };
 use crate::skills_and_classes::SkillsAndClasses;
+use auras::AuraOrigin;
 
 pub mod advanced;
 pub mod attack;
@@ -166,6 +167,15 @@ pub enum Source {
         /// Its level with the items.
         level: i64,
     },
+    /// An aura that acts on the character ([`auras`]).
+    Aura {
+        /// Identifier of the skill (`*Id` of `skills.txt`).
+        skill_id: i32,
+        /// Its level with the items.
+        level: i64,
+        /// Where the aura comes from.
+        origin: AuraOrigin,
+    },
     /// The percent bonuses of the maximum life or mana or of the attack rating, or the
     /// enhanced damage of the items other than the weapon.
     Percent,
@@ -184,9 +194,9 @@ pub enum Source {
 }
 
 impl Source {
-    /// Whether it is a skill.
+    /// Whether it is a skill: a passive one or an aura.
     fn is_skill(&self) -> bool {
-        matches!(self, Source::Skill { .. })
+        matches!(self, Source::Skill { .. } | Source::Aura { .. })
     }
 }
 
@@ -269,7 +279,7 @@ impl From<DetailedTotals> for Bonuses {
 }
 
 impl Bonuses {
-    /// These bonuses, then those of the skills `skills`.
+    /// These bonuses, then those of the skills `skills`, passive ones and auras.
     fn and_skills(mut self, skills: &[(Source, StatTotals)]) -> Self {
         for (_, totals) in skills {
             self.total.add(totals);
@@ -450,7 +460,10 @@ impl Base {
             flat: "maxstamina",
             attribute: "vitality",
             rate: self.rates.stamina_per_vitality,
-            percent: MaximumPercent::OfTheWhole("skill_passive_staminapercent"),
+            percent: MaximumPercent::OfTheWhole(&[
+                "skill_passive_staminapercent",
+                "skill_staminapercent",
+            ]),
         }
     }
 
@@ -635,10 +648,11 @@ struct Maximum {
 enum MaximumPercent {
     /// `op` 11: a percent of the base value of the wearer alone.
     OfTheBase(&'static str),
-    /// `op` 1: a percent of the base value and of the points of the sources, not of what the
-    /// attribute gives. Verified in the game: Picsou, of stamina 468 in his save, with 40
+    /// `op` 1: percents, added up, of the base value and of the points of the sources, not of
+    /// what the attribute gives. The passive skills have a stat of their own, and the auras
+    /// another. Verified in the game: Picsou, of stamina 468 in his save, with 40
     /// points and 18 of vitality from his items, has 1059 with Increased Stamina at 105 %.
-    OfTheWhole(&'static str),
+    OfTheWhole(&'static [&'static str]),
 }
 
 impl Maximum {
@@ -652,7 +666,7 @@ impl Maximum {
         let flat = base + total(self.flat) * POINT;
         let percent = match self.percent {
             MaximumPercent::OfTheBase(name) => base * total(name),
-            MaximumPercent::OfTheWhole(name) => flat * total(name),
+            MaximumPercent::OfTheWhole(names) => flat * sum(names, total),
         };
         let attribute = total(self.attribute) * self.rate * POINT / 4;
         (100 * (flat + attribute) + percent).div_euclid(100 * POINT)
@@ -663,7 +677,9 @@ impl Maximum {
     fn part(&self, base: i64, total: &dyn Fn(&str) -> i64, given: &dyn Fn(&str) -> i64) -> i64 {
         let percent = match self.percent {
             MaximumPercent::OfTheBase(_) => 0,
-            MaximumPercent::OfTheWhole(name) => (base + total(self.flat) * POINT) * given(name),
+            MaximumPercent::OfTheWhole(names) => {
+                (base + total(self.flat) * POINT) * sum(names, given)
+            }
         };
         given(self.flat)
             + (given(self.attribute) * self.rate).div_euclid(4)
@@ -677,6 +693,11 @@ impl Maximum {
             MaximumPercent::OfTheWhole(_) => 0,
         }
     }
+}
+
+/// The sum of the stats `names`, given by `stat`.
+fn sum(names: &[&str], stat: &dyn Fn(&str) -> i64) -> i64 {
+    names.iter().map(|name| stat(name)).sum()
 }
 
 /// Stats of the resistances (`itemstatcost.txt`).

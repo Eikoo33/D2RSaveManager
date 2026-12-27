@@ -1,0 +1,542 @@
+//! The values of the character sheet that the auras switched on change, on the reference saves.
+//! They follow from the tables of the game: they are all to check in the game.
+
+use d2r_core::game_mode::GameKind;
+use d2r_core::language::Language;
+use d2r_core::placement::attributes::WeaponSet;
+use d2r_core::statistics::auras::AuraOrigin::{Item, Mercenary, MercenaryItem, Own};
+use d2r_core::statistics::auras::{AuraChoice, AuraOrigin};
+use d2r_core::statistics::damage::{Damage, DamageKind};
+use d2r_core::statistics::two_weapons::character_two_weapons;
+use d2r_core::statistics::with_skills::{ValueWithSkills, WithSkills, character_with_skills};
+use d2r_core::statistics::{Elements, Source};
+use d2r_save::character::{Character, read_d2s};
+use d2r_save::item::ItemStat;
+
+const MIGHT: i32 = 98;
+const RESIST_FIRE: i32 = 100;
+const HOLY_FIRE: i32 = 102;
+const THORNS: i32 = 103;
+const DEFIANCE: i32 = 104;
+const BLESSED_AIM: i32 = 108;
+const CONCENTRATION: i32 = 113;
+const VIGOR: i32 = 115;
+const HOLY_SHOCK: i32 = 118;
+const MEDITATION: i32 = 120;
+const FANATICISM: i32 = 122;
+const SALVATION: i32 = 125;
+const PENETRATE: i32 = 23;
+const WARMTH: i32 = 37;
+const IRON_SKIN: i32 = 145;
+
+/// Identifier of `item_aura` (`itemstatcost.txt`), the skill in its parameter.
+const ITEM_AURA: i32 = 151;
+
+/// A reference save (`backend/testdata/saves/`).
+macro_rules! reference {
+    ($name:literal) => {
+        read_d2s(include_bytes!(concat!(
+            "../../../testdata/saves/",
+            $name,
+            ".d2s"
+        )))
+        .expect("a reference save")
+    };
+}
+
+/// The aura `own` of the character and the auras `others`.
+fn choice(own: Option<i32>, others: &[(AuraOrigin, i32)]) -> AuraChoice {
+    AuraChoice {
+        own,
+        others: others.iter().copied().collect(),
+    }
+}
+
+/// The values of `character` with `weapon_set` that its skills and the auras of `choice`
+/// change.
+fn values(character: &Character, weapon_set: WeaponSet, choice: &AuraChoice) -> WithSkills {
+    character_with_skills(
+        GameKind::Warlock,
+        character,
+        weapon_set,
+        choice,
+        Language::En,
+    )
+    .expect("a value that changes")
+}
+
+/// An aura as a source.
+fn aura(skill_id: i32, level: i64, origin: AuraOrigin) -> Source {
+    Source::Aura {
+        skill_id,
+        level,
+        origin,
+    }
+}
+
+/// `value`, whose lines add up to it, and its lines that come from a skill or an aura.
+fn raised(value: Option<ValueWithSkills>) -> Option<(i64, Vec<(Source, i64)>)> {
+    let ValueWithSkills { value, detail } = value?;
+    assert_eq!(detail.iter().map(|part| part.value).sum::<i64>(), value);
+    let skills = detail
+        .into_iter()
+        .filter(|part| matches!(part.source, Source::Skill { .. } | Source::Aura { .. }))
+        .map(|part| (part.source, part.value))
+        .collect();
+    Some((value, skills))
+}
+
+/// The kind of `damages`, their bounds, and their lines that come from an aura. The lines of a
+/// damage add up to it.
+type Hits = Vec<(DamageKind, i64, i64, Vec<(Source, i64, i64)>)>;
+
+fn hits(damages: Option<Vec<Damage>>) -> Hits {
+    let shown = |damage: Damage| {
+        let parts = damage.detail.iter();
+        let sums = parts.fold((0, 0), |(min, max), part| (min + part.min, max + part.max));
+        assert_eq!(sums, (damage.min, damage.max), "{:?}", damage.kind);
+        let auras = damage
+            .detail
+            .into_iter()
+            .filter(|part| matches!(part.source, Source::Aura { .. }))
+            .map(|part| (part.source, part.min, part.max))
+            .collect();
+        (damage.kind, damage.min, damage.max, auras)
+    };
+    damages.into_iter().flatten().map(shown).collect()
+}
+
+/// A resistance in Normal, Nightmare and Hell.
+fn by_difficulty(values: Option<[ValueWithSkills; 3]>) -> Option<[i64; 3]> {
+    values.map(|values| values.map(|value| value.value))
+}
+
+/// Without a choice, or with an aura that the character does not have, the values are those of
+/// the passive skills alone. The golden files of the API pin all of them.
+#[test]
+fn without_an_aura_the_values_are_those_of_the_passive_skills() {
+    let nobody_has = choice(Some(SALVATION), &[(Item, MIGHT), (MercenaryItem, VIGOR)]);
+    for choice in [AuraChoice::default(), nobody_has] {
+        for weapon_set in [WeaponSet::First, WeaponSet::Second] {
+            let shown = |character: &Character| {
+                character_with_skills(
+                    GameKind::Warlock,
+                    character,
+                    weapon_set,
+                    &choice,
+                    Language::En,
+                )
+            };
+            for paladin in [reference!("Baltazar"), reference!("Clood")] {
+                assert_eq!(shown(&paladin), None);
+            }
+            let valhara = shown(&reference!("Valhara")).expect("Penetrate");
+            let expected = match weapon_set {
+                WeaponSet::First => (5446, 2789),
+                WeaponSet::Second => (5549, 2842),
+            };
+            let penetrate = Source::Skill {
+                skill_id: PENETRATE,
+                level: 8,
+            };
+            assert_eq!(
+                raised(valhara.attack_rating.clone()),
+                Some((expected.0, vec![(penetrate, expected.1)]))
+            );
+            let rating_alone = WithSkills {
+                attack_rating: valhara.attack_rating.clone(),
+                ..WithSkills::default()
+            };
+            assert_eq!(valhara, rating_alone);
+        }
+    }
+}
+
+#[test]
+fn blessed_aim_raises_the_attack_rating_alone() {
+    let changed = values(
+        &reference!("Baltazar"),
+        WeaponSet::First,
+        &choice(Some(BLESSED_AIM), &[]),
+    );
+    // 525 + 360 %
+    assert_eq!(
+        raised(changed.attack_rating.clone()),
+        Some((2415, vec![(aura(BLESSED_AIM, 20, Own), 1890)]))
+    );
+    let rating_alone = WithSkills {
+        attack_rating: changed.attack_rating.clone(),
+        ..WithSkills::default()
+    };
+    assert_eq!(changed, rating_alone);
+}
+
+#[test]
+fn defiance_raises_the_whole_defense() {
+    let changed = values(
+        &reference!("Baltazar"),
+        WeaponSet::First,
+        &choice(Some(DEFIANCE), &[]),
+    );
+    // 27 + 70 %
+    assert_eq!(
+        raised(changed.defense),
+        Some((45, vec![(aura(DEFIANCE, 1, Own), 18)]))
+    );
+}
+
+/// Picsou, of defense 197, with an aura on his item 50 and Iron Skin at 80 %. That the two
+/// percents add up is a choice, to check in the game.
+#[test]
+fn the_percents_of_defiance_and_of_iron_skin_add_up() {
+    let changed = values(
+        &with_auras_on_an_item(reference!("Picsou"), &[(DEFIANCE, 1)]),
+        WeaponSet::First,
+        &choice(None, &[(Item, DEFIANCE)]),
+    );
+    let defense = changed.defense.expect("a defense");
+    let rounding = defense.detail.last().map(|part| part.source.clone());
+    // 197 × 250 % = 492.5; 157.6 and 137.9 rounded down
+    let iron_skin = Source::Skill {
+        skill_id: IRON_SKIN,
+        level: 6,
+    };
+    assert_eq!(
+        raised(Some(defense)),
+        Some((492, vec![(iron_skin, 157), (aura(DEFIANCE, 1, Item), 137)]))
+    );
+    assert_eq!(rounding, Some(Source::Rounding));
+}
+
+#[test]
+fn vigor_raises_the_maximum_stamina_and_its_recovery() {
+    let changed = values(
+        &reference!("Baltazar"),
+        WeaponSet::First,
+        &choice(Some(VIGOR), &[]),
+    );
+    // 534 + 525 %
+    assert_eq!(
+        raised(changed.stamina),
+        Some((3337, vec![(aura(VIGOR, 20, Own), 2803)]))
+    );
+    let lines = changed.advanced.into_iter();
+    let lines: Vec<(&str, i64)> = lines.map(|line| (line.stat, line.value)).collect();
+    assert_eq!(lines, [("staminarecoverybonus", 525)]);
+}
+
+/// Baltazar has no weapon he can use: 1–2, with 25 % for his strength.
+#[test]
+fn an_aura_raises_the_damage_of_bare_hands() {
+    let changed = values(
+        &reference!("Baltazar"),
+        WeaponSet::First,
+        &choice(Some(CONCENTRATION), &[]),
+    );
+    // 1 and 2 × 470 %
+    assert_eq!(
+        hits(changed.damage),
+        [
+            (
+                DamageKind::Physical,
+                4,
+                9,
+                vec![(aura(CONCENTRATION, 20, Own), 3, 6)]
+            ),
+            (DamageKind::Cold, 2, 4, vec![]),
+        ]
+    );
+}
+
+/// Qarom has bare hands: 1–4 with his items, and 159 % for his strength.
+#[test]
+fn the_strongest_might_of_qarom_and_of_his_mercenary_counts() {
+    let qarom = reference!("Qarom");
+    let physical = |weapon_set, choice: &AuraChoice| {
+        hits(values(&qarom, weapon_set, choice).damage).swap_remove(0)
+    };
+    let own = choice(Some(MIGHT), &[]);
+    let both = choice(Some(MIGHT), &[(Mercenary, MIGHT)]);
+    // 1 and 4 × (259 + 130) %, then × (259 + 150) %
+    assert_eq!(
+        physical(WeaponSet::First, &own),
+        (
+            DamageKind::Physical,
+            3,
+            15,
+            vec![(aura(MIGHT, 10, Own), 1, 5)]
+        )
+    );
+    assert_eq!(
+        physical(WeaponSet::Second, &own),
+        (
+            DamageKind::Physical,
+            4,
+            16,
+            vec![(aura(MIGHT, 12, Own), 1, 6)]
+        )
+    );
+    // × (259 + 190) %
+    for weapon_set in [WeaponSet::First, WeaponSet::Second] {
+        assert_eq!(
+            physical(weapon_set, &both),
+            (
+                DamageKind::Physical,
+                4,
+                17,
+                vec![(aura(MIGHT, 16, Mercenary), 1, 7)]
+            )
+        );
+    }
+}
+
+#[test]
+fn a_holy_aura_adds_its_elemental_damage_to_the_hits_of_its_bearer() {
+    let changed = values(
+        &reference!("Qarom"),
+        WeaponSet::Second,
+        &choice(Some(HOLY_FIRE), &[]),
+    );
+    assert_eq!(
+        hits(changed.damage),
+        [
+            (DamageKind::Physical, 2, 10, vec![]),
+            (
+                DamageKind::Fire,
+                3088,
+                3823,
+                vec![(aura(HOLY_FIRE, 31, Own), 3088, 3823)]
+            ),
+            (DamageKind::Cold, 15, 45, vec![]),
+            (DamageKind::Lightning, 2, 10, vec![]),
+        ]
+    );
+    // 1–6 of his items
+    let changed = values(
+        &reference!("Clood"),
+        WeaponSet::First,
+        &choice(Some(HOLY_SHOCK), &[]),
+    );
+    assert_eq!(
+        hits(changed.damage),
+        [
+            (DamageKind::Physical, 1, 2, vec![]),
+            (
+                DamageKind::Lightning,
+                2,
+                1822,
+                vec![(aura(HOLY_SHOCK, 22, Own), 1, 1816)]
+            ),
+        ]
+    );
+}
+
+/// The resistances of Qarom in Hell with his weapon set I: -40, -37 and -41, and 0, 38 and 34
+/// with the set II.
+#[test]
+fn a_resistance_aura_raises_the_resistance_and_its_maximum() {
+    let qarom = reference!("Qarom");
+    let resist_fire = choice(Some(RESIST_FIRE), &[]);
+    let changed = values(&qarom, WeaponSet::Second, &resist_fire);
+    let fire = by_difficulty(changed.resistances.fire.clone());
+    assert_eq!(fire, Some([95, 95, 95]));
+    let hell = changed.resistances.fire.map(|[_, _, hell]| hell);
+    // 0 + 136, at most 75 + 20
+    let own = || aura(RESIST_FIRE, 25, Own);
+    assert_eq!(raised(hell), Some((95, vec![(own(), 136)])));
+    assert_eq!(
+        changed.max_resistances.map(raised),
+        Elements {
+            fire: Some((95, vec![(own(), 20)])),
+            ..Elements::default()
+        }
+    );
+    assert_eq!(changed.resistances.cold, None);
+}
+
+#[test]
+fn salvation_raises_three_resistances_and_no_maximum() {
+    let qarom = reference!("Qarom");
+    let salvation = choice(Some(SALVATION), &[]);
+    let shown = |weapon_set| {
+        let changed = values(&qarom, weapon_set, &salvation);
+        assert_eq!(changed.max_resistances, Elements::default());
+        changed.resistances.map(by_difficulty)
+    };
+    // level 23: 50 + 70 × 87 / 100 = 110; the quests give 10, 20 then 30
+    assert_eq!(
+        shown(WeaponSet::First),
+        Elements {
+            fire: Some([75, 75, 70]),
+            cold: Some([75, 75, 73]),
+            lightning: Some([75, 75, 69]),
+            poison: None,
+        }
+    );
+    assert_eq!(
+        shown(WeaponSet::Second),
+        Elements {
+            fire: Some([75, 75, 75]),
+            cold: Some([75, 75, 75]),
+            lightning: Some([75, 75, 75]),
+            poison: None,
+        }
+    );
+}
+
+/// Valhara: 108–744 with her items of the weapon set I, 436 % for her dexterity and 300 % for
+/// her armour; 33–136 and 446 % with the set II.
+#[test]
+fn different_auras_add_their_percents_to_those_of_the_items() {
+    let valhara = reference!("Valhara");
+    let of_the_mercenary = [(Mercenary, MIGHT), (MercenaryItem, CONCENTRATION)];
+    let changed = values(&valhara, WeaponSet::First, &choice(None, &of_the_mercenary));
+    // × (836 + 210 + 345) %
+    assert_eq!(
+        hits(changed.damage)[0],
+        (
+            DamageKind::Physical,
+            1502,
+            10349,
+            vec![
+                (aura(MIGHT, 18, Mercenary), 226, 1562),
+                (aura(CONCENTRATION, 20, MercenaryItem), 372, 2566)
+            ]
+        )
+    );
+    let every = [&of_the_mercenary[..], &[(Item, FANATICISM)]].concat();
+    let fanaticism = choice(None, &every[2..]);
+    let physical = |choice: &AuraChoice| {
+        let changed = values(&valhara, WeaponSet::Second, choice);
+        // 2707 × (100 + 105 of Penetrate + 40) %
+        let penetrate = Source::Skill {
+            skill_id: PENETRATE,
+            level: 8,
+        };
+        assert_eq!(
+            raised(changed.attack_rating),
+            Some((
+                6632,
+                vec![(penetrate, 2842), (aura(FANATICISM, 1, Item), 1082)]
+            ))
+        );
+        let (kind, min, max, _) = hits(changed.damage).swap_remove(0);
+        (kind, min, max)
+    };
+    // × (846 + 50) %, then × (846 + 50 + 210 + 345) %
+    assert_eq!(physical(&fanaticism), (DamageKind::Physical, 295, 1218));
+    assert_eq!(
+        physical(&choice(None, &every)),
+        (DamageKind::Physical, 478, 1973)
+    );
+}
+
+#[test]
+fn the_might_of_a_mercenary_and_the_passive_skills_count_together() {
+    let changed = values(
+        &reference!("Lydia"),
+        WeaponSet::First,
+        &choice(None, &[(Mercenary, MIGHT)]),
+    );
+    // 1 and 19 × (100 + 32 + 220) %
+    assert_eq!(
+        hits(changed.damage)[0],
+        (
+            DamageKind::Physical,
+            3,
+            66,
+            vec![(aura(MIGHT, 19, Mercenary), 2, 41)]
+        )
+    );
+    assert_eq!(
+        raised(changed.attack_rating).map(|(value, _)| value),
+        Some(1519)
+    );
+}
+
+#[test]
+fn an_aura_adds_to_the_lines_of_the_advanced_statistics() {
+    let ilda = values(
+        &reference!("Ilda"),
+        WeaponSet::First,
+        &choice(None, &[(MercenaryItem, MEDITATION)]),
+    );
+    let mana = &ilda.advanced[0];
+    let skills = raised(Some(ValueWithSkills {
+        value: mana.value,
+        detail: mana.detail.clone(),
+    }));
+    let warmth = Source::Skill {
+        skill_id: WARMTH,
+        level: 10,
+    };
+    // 45 of her items
+    assert_eq!(
+        (mana.text.as_str(), skills),
+        (
+            "Regenerate Mana 758%",
+            Some((
+                758,
+                vec![(warmth, 138), (aura(MEDITATION, 12, MercenaryItem), 575)]
+            ))
+        )
+    );
+    let clood = values(
+        &reference!("Clood"),
+        WeaponSet::First,
+        &choice(Some(THORNS), &[]),
+    );
+    let texts: Vec<String> = clood.advanced.into_iter().map(|line| line.text).collect();
+    assert_eq!(texts, ["Attacker Takes Damage of 12"]);
+}
+
+/// `character` with the auras `auras`, a skill and its level, on its item 50, worn whatever the
+/// weapon set.
+fn with_auras_on_an_item(mut character: Character, auras: &[(i32, i32)]) -> Character {
+    let stats = auras.iter().map(|&(layer, value)| ItemStat {
+        id: ITEM_AURA,
+        layer,
+        value,
+    });
+    character.items[50].stats.extend(stats);
+    character
+}
+
+/// Picsou: 968 of attack rating and 31–35 of damage for each of his two swords, 80 % and 53 % of
+/// Blade Mastery, 48 % for his strength, 400 of normal damage for the first sword.
+#[test]
+fn an_aura_counts_for_each_of_two_weapons() {
+    let picsou = with_auras_on_an_item(reference!("Picsou"), &[(FANATICISM, 1), (HOLY_FIRE, 1)]);
+    let shown = |choice: &AuraChoice| {
+        let weapons = character_two_weapons(GameKind::Warlock, &picsou, WeaponSet::First, choice);
+        weapons.expect("two swords").map(|weapon| {
+            let changed = weapon.with_skills.expect("a mastery");
+            let rating = raised(changed.attack_rating).map(|(value, _)| value);
+            let damages = hits(changed.damage).into_iter();
+            let damages = damages.map(|(_, min, max, _)| (min, max));
+            (rating, damages.take(2).collect::<Vec<_>>())
+        })
+    };
+    assert_eq!(
+        shown(&AuraChoice::default()),
+        [
+            (Some(1742), vec![(462, 470), (17, 63)]),
+            (Some(1742), vec![(62, 70), (12, 33)])
+        ]
+    );
+    // 968 × 220 %, 31–35 × 251 %, and 6–18 of fire
+    assert_eq!(
+        shown(&choice(None, &[(Item, FANATICISM), (Item, HOLY_FIRE)])),
+        [
+            (Some(2129), vec![(477, 487), (23, 81)]),
+            (Some(2129), vec![(77, 87), (18, 51)])
+        ]
+    );
+    // each weapon has its own damages
+    let changed = values(
+        &picsou,
+        WeaponSet::First,
+        &choice(None, &[(Item, HOLY_FIRE)]),
+    );
+    assert_eq!(changed.damage, None);
+}

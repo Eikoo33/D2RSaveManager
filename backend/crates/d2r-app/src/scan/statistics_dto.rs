@@ -326,7 +326,10 @@ impl SourceNames<'_> {
                 pieces: Some(pieces),
                 level: None,
             },
-            Source::Skill { skill_id, level } => NamedSource {
+            Source::Skill { skill_id, level }
+            | Source::Aura {
+                skill_id, level, ..
+            } => NamedSource {
                 name: Some((self.skill)(skill_id)),
                 level: Some(level),
                 ..unnamed(SourceKind::Skill)
@@ -749,6 +752,7 @@ impl DetailedValue {
 pub(crate) mod tests {
     use d2r_core::statistics::advanced::AdvancedLine;
     use d2r_core::statistics::attack::AttackRating;
+    use d2r_core::statistics::auras::AuraOrigin;
     use d2r_core::statistics::damage::{Damage, DamageKind, DamagePart};
     use d2r_core::statistics::two_weapons::{HeldWeapon, HeldWeaponWithSkills};
     use d2r_core::statistics::with_skills::{ValueWithSkills as CoreValue, WithSkills};
@@ -1314,6 +1318,23 @@ pub(crate) mod tests {
         );
     }
 
+    /// The API does not tell the origin of an aura yet.
+    #[test]
+    fn an_aura_is_written_like_a_skill() {
+        let of = |source| NAMES.lines(vec![Contribution { source, value: 210 }]);
+        assert_eq!(
+            of(Source::Aura {
+                skill_id: 98,
+                level: 18,
+                origin: AuraOrigin::Mercenary,
+            }),
+            of(Source::Skill {
+                skill_id: 98,
+                level: 18,
+            })
+        );
+    }
+
     #[test]
     fn the_values_with_the_skills_are_written_with_the_names_of_the_api_and_null_when_unchanged() {
         let value = |value| CoreValue {
@@ -1330,6 +1351,7 @@ pub(crate) mod tests {
             detail: Vec::new(),
         };
         let values = WithSkills {
+            max_resistances: Elements::default(),
             stamina: Some(value(1059)),
             resistances: Elements {
                 fire: Some([value(85), value(84), value(52)]),
