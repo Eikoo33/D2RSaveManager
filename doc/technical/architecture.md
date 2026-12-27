@@ -239,7 +239,8 @@ frontend/src/
                     (global styles, see ui-design.md)
   overlay.ts        entry point of the page of the overlay (overlay.html). It mounts OverlayApp and imports the same two
                     style sheets (see frontend.md, Page of the overlay)
-  overlayViews.ts   viewOf(): reads the view of a window of the overlay in the hash of its address
+  overlayViews.ts   viewOf(): reads the view of a window of the overlay in the hash of its address. CardId: what names a
+                    card, the key of a row and a copy
   overlayShell.ts   bridge between a page of the overlay and its window. sendToShell() posts a message.
                     followShell() opens window.overlayShell.receive(), the entry point of the shell
   overlayOrders.ts  receiveOrder(): does what an order of the shell asks. panelOpen: whether the panel is open.

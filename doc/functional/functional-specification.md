@@ -3795,7 +3795,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     | a duplicate | it is no longer a duplicate |
     | a runeword | the item language changes, and the runeword has another name in the new language |
 
-    The first five rows do not apply to the uniques, the set pieces and the runewords. The card knows them as a group of copies. The card of a chosen copy follows one item only, so these rows apply to it too.
+    The first five rows do not apply to the uniques, the set pieces and the runewords. The card knows them as a group of copies. The card of a chosen copy follows one item only. The rows on duplicates and on identifiers in the game apply to it too.
 
     The card keeps a stack of runes, of gems or of materials when only its quantity changes.
   - **Failed reading**: the application does not answer, or refuses. The card gives the reason in red. It tries again every few seconds while the application runs.

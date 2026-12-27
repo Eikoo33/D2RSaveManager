@@ -5399,8 +5399,8 @@ A view never changes by itself after a message. The shell changes it with a new 
 
 - [Order of the shortcut](architecture.md#order-of-the-shortcut) gives the meaning of `listened` and `refused`.
 - `cardClosed` also comes when a card takes another item. It then holds the key of the former item. The row just chosen has another key, so it stays chosen.
-- `openCopiesList` holds the key of the item whose list of copies is open. The panel is to write the key there before it sends `openCopies`. Nothing writes it yet.
-- `copiesClosed` also comes when the list takes another item. It then holds the key of the former item. The key just written is another one, so it stays.
+- `openCopiesList` holds the key of the item whose list of copies is open. Nothing writes a key there yet.
+- `copiesClosed` also comes when the list takes another item. It then holds the key of the former item. The page then keeps the key of the new one.
 - `panelOpen` is `null` until the first order `panel`.
 
 The page ignores any other order. An order never changes the view. Only a new address does.
@@ -5423,7 +5423,7 @@ In an ordinary browser, `window.ipc` does not exist. `overlayFakeShell.ts` then 
   - Each opening and each fold gives the order `panel`.
   - Each card that closes or takes another item gives the order `cardClosed`. There are two exceptions: `quit`, and a new address that replaces the cards.
   - A new item takes the place of the last card that is not pinned. When every card is pinned, one more card opens. When the same card is already open, `openCard` opens nothing. The same card has the same item and the same copy.
-  - `openCopies` opens the list of an item (`fakeShell.copies`), closes it, or gives its place to another item. `closeCopies` closes it. Folding closes it too. Each list that closes gives the order `copiesClosed`, with the same two exceptions as `cardClosed`. The page does not draw the list yet.
+  - `openCopies` opens the list of an item (`fakeShell.copies`), closes it, or gives its place to another item. `closeCopies` closes it. Folding closes it too. `quit` and a new address close it too. Each list that closes gives the order `copiesClosed`. The page does not draw the list yet.
   - `closeCard`, `pinCard` and `unpinCard` act on the card that sends them. From the panel, they do nothing.
   - `closeCards` closes the cards that are not pinned. The panel stays open.
   - `askShortcut` and `settingsSaved` give the saved shortcut as the one that works. Nothing is ever refused here.
