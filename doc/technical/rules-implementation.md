@@ -1503,7 +1503,7 @@ Rules: [Auras that act on a character](../functional/business-rules.md#auras-tha
 | Several auras | `active_auras(available, choice)` | the auras switched on, each skill once, at its highest level |
 | How an active aura changes a value | `aura_bonuses(available, choice)` | the active auras, each one a `Source::Aura` with its `StatTotals` |
 | How an active aura changes a value | `Source::Aura` | the source of a line: the identifier of the skill, its level and its `AuraOrigin` |
-| What an aura gives | `permanent_bonuses(kind, character, weapon_set)` | the statistics that Blessed Aim and the resistance auras keep all the time. Only the tests call it |
+| What an aura gives when it is not active | `permanent_bonuses(tables, skills, levels, active)` | the statistics of Blessed Aim and of the resistance auras, each one as a `Source::Skill`. It leaves out the skills whose aura is among the `active` ones |
 
 Where the values take the auras:
 
@@ -1526,12 +1526,14 @@ Where the values take the auras:
 - `available_auras` and `available_mercenary_auras` both call `auras_on`. An `AuraOrigin` has the same meaning in both. `Own` is always the character. So the same `AuraChoice` works for both.
 - `available_auras` and `available_mercenary_auras` may return different auras. Only `available_mercenary_auras` returns the Holy Freeze of a mercenary.
 - An aura without a statistic to keep is not returned. So `totals` is never empty.
-- `passives::passive_bonuses` reads only the skills with `passive` at 1. Blessed Aim, Resist Fire, Resist Cold and Resist Lightning have an empty `passive`. So no code counts the statistics that these auras keep all the time.
+- `passives::passive_bonuses` reads only the skills with `passive` at 1. Blessed Aim, Resist Fire, Resist Cold and Resist Lightning have an empty `passive`. `permanent_bonuses` reads them instead.
 - Three skills have both `aura` and `passive` at 1: Blade Mastery, Axe Mastery and Mace Mastery (127, 128, 129). `passives` counts them as masteries. Their `passivestate` is filled and their `aurafilter` is empty. So `totals_of` returns nothing for them, and `available_auras` leaves them out.
 - `permanent_bonuses` reads the skills with `aura` at 1 and a filled `passivestate`. It also reads Blade Mastery, Axe Mastery and Mace Mastery. `SHEET_STATS` holds none of their statistics, so they give nothing here. The formulas of the four auras read the points only (`blvl`). So an aura without a point gives nothing. Its result has the form that `Bonuses::and_skills` takes.
 - No field of `WithSkills` holds the maximum life. So `item_maxhp_percent` would show nowhere. No origin gives Oak Sage, the only aura with this statistic.
 - `d2r-app` `SourceNames::name` names a `Source::Aura` like a `Source::Skill`. It adds the origin. `auras_dto::origin_text` writes it.
-- No passive skill changes a maximum resistance. Only the auras do.
+- `character_with_skills` and `character_two_weapons` add the result of `permanent_bonuses` to the passive skills. The mercenary has none.
+- Only the auras change a maximum resistance, active or not.
+- `changed_values` compares the parts of each resistance with those without the skills. So a resistance held back by its maximum changes when a skill raises this maximum. Its detail then has no line of a skill.
 - `wearers` joins the lists of `available_auras` and `available_mercenary_auras` for the two weapon sets. Without a choice, it builds the default one from the joined lists. `AuraOption::all` makes `CharacterDetail.auras` from the same lists.
 - `Snapshot.read_characters` keeps the character as read. It holds only the characters read without error. So a new computation for another choice does not read the save again.
 - `read_queries::character` takes the text of the parameter `auras`. The function `auras_dto::choice_of` makes the `AuraChoice`. It keeps the options whose key is in the text, so an unknown key is ignored. It keeps the first option of origin `Own`, and the options are sorted by skill.
@@ -1547,6 +1549,10 @@ Where the values take the auras:
 | `the_points_of_the_character_do_not_count_for_an_aura_of_its_mercenary` | the points of the character in a skill are not those of its mercenary |
 | the tests of the reference characters | the examples of the rule: Baltazar, Qarom, Clood, Valhara, Ilda, Lydia and Picsou. No aura helps Picsou |
 | `some_auras_give_a_statistic_all_the_time_by_the_points_of_the_character` | `permanent_bonuses` for Baltazar, Qarom and Clood |
+| `the_auras_give_what_the_tooltips_of_the_game_show` | the active part and the other part of Blessed Aim, Resist Fire, Resist Lightning and Salvation, as read in the game |
+| `blessed_aim_raises_the_attack_rating_by_its_points_when_it_is_not_active` (`tests/auras_on_the_sheet.rs`) | 1050 for Baltazar without Blessed Aim |
+| `a_resistance_aura_raises_the_maximum_by_half_its_points_when_it_is_not_active` (`tests/auras_on_the_sheet.rs`) | the maximums of Qarom and Clood, with and without the active aura |
+| `a_higher_maximum_raises_a_resistance_that_the_maximum_held_back` (`tests/auras_on_the_sheet.rs`) | the fire resistance of Qarom in Normal |
 | `by_default_every_aura_is_active_but_those_of_the_character_itself` | `AuraChoice::by_default` |
 | `by_default_every_aura_counts_in_the_values_with_the_skills` (`character_scan.rs`) | the options and the values of Valhara and of her mercenary with the default choice |
 | `an_option_is_written_once_with_its_level_for_each_weapon_set_and_the_items_that_give_it` (`auras_dto.rs`) | the options of the API |

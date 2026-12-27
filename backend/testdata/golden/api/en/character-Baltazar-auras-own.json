@@ -2814,7 +2814,26 @@
               "poison": null
             },
             "defense": null,
-            "attackRating": null,
+            "attackRating": {
+              "value": 1050,
+              "sources": [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": 525
+                },
+                {
+                  "kind": "skill",
+                  "name": "Blessed Aim",
+                  "itemId": null,
+                  "pieces": null,
+                  "level": 20,
+                  "value": 525
+                }
+              ]
+            },
             "damage": [
               {
                 "kind": "physical",
@@ -2884,7 +2903,26 @@
               "poison": null
             },
             "defense": null,
-            "attackRating": null,
+            "attackRating": {
+              "value": 1050,
+              "sources": [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": 525
+                },
+                {
+                  "kind": "skill",
+                  "name": "Blessed Aim",
+                  "itemId": null,
+                  "pieces": null,
+                  "level": 20,
+                  "value": 525
+                }
+              ]
+            },
             "damage": [
               {
                 "kind": "physical",

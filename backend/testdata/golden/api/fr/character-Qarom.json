@@ -4699,7 +4699,26 @@
               "poison": null
             },
             "maxResistances": {
-              "fire": null,
+              "fire": {
+                "value": 85,
+                "sources": [
+                  {
+                    "kind": "base",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": 75
+                  },
+                  {
+                    "kind": "skill",
+                    "name": "Résistance au Feu",
+                    "itemId": null,
+                    "pieces": null,
+                    "level": 23,
+                    "value": 10
+                  }
+                ]
+              },
               "cold": null,
               "lightning": null,
               "poison": null
@@ -4803,13 +4822,167 @@
           {
             "stamina": null,
             "resistances": {
-              "fire": null,
+              "fire": [
+                {
+                  "value": 80,
+                  "sources": [
+                    {
+                      "kind": "quest",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 10
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Bague du chaos",
+                      "itemId": "b08bb3a6",
+                      "pieces": null,
+                      "value": 11
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Esprit",
+                      "itemId": "ab4205e8",
+                      "pieces": null,
+                      "value": 40
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme mineur pourpre de choc",
+                      "itemId": "043070d2",
+                      "pieces": null,
+                      "value": 5
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Torche des flammes infernales",
+                      "itemId": "52967a42",
+                      "pieces": null,
+                      "value": 14
+                    }
+                  ]
+                },
+                {
+                  "value": 50,
+                  "sources": [
+                    {
+                      "kind": "quest",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 20
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Bague du chaos",
+                      "itemId": "b08bb3a6",
+                      "pieces": null,
+                      "value": 11
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Esprit",
+                      "itemId": "ab4205e8",
+                      "pieces": null,
+                      "value": 40
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme mineur pourpre de choc",
+                      "itemId": "043070d2",
+                      "pieces": null,
+                      "value": 5
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Torche des flammes infernales",
+                      "itemId": "52967a42",
+                      "pieces": null,
+                      "value": 14
+                    },
+                    {
+                      "kind": "penalty",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": -40
+                    }
+                  ]
+                },
+                {
+                  "value": 0,
+                  "sources": [
+                    {
+                      "kind": "quest",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 30
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Bague du chaos",
+                      "itemId": "b08bb3a6",
+                      "pieces": null,
+                      "value": 11
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Esprit",
+                      "itemId": "ab4205e8",
+                      "pieces": null,
+                      "value": 40
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme mineur pourpre de choc",
+                      "itemId": "043070d2",
+                      "pieces": null,
+                      "value": 5
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Torche des flammes infernales",
+                      "itemId": "52967a42",
+                      "pieces": null,
+                      "value": 14
+                    },
+                    {
+                      "kind": "penalty",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": -100
+                    }
+                  ]
+                }
+              ],
               "cold": null,
               "lightning": null,
               "poison": null
             },
             "maxResistances": {
-              "fire": null,
+              "fire": {
+                "value": 85,
+                "sources": [
+                  {
+                    "kind": "base",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": 75
+                  },
+                  {
+                    "kind": "skill",
+                    "name": "Résistance au Feu",
+                    "itemId": null,
+                    "pieces": null,
+                    "level": 25,
+                    "value": 10
+                  }
+                ]
+              },
               "cold": null,
               "lightning": null,
               "poison": null

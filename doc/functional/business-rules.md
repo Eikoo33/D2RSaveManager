@@ -3728,7 +3728,7 @@ A formula is a calculation on whole numbers. The level is the one of the skill w
 | `min(a,b)`, `max(a,b)` | the lower and the higher of two values | the formulas of `skills.txt` |
 | `par1` to `par9`, `pa10` and above | one parameter, by its number | `skills.txt`, `Param…` |
 | `lvl` | the level of the skill with the items | deduced from the game, to check |
-| `blvl` | the points invested in the skill | deduced from the game, to check |
+| `blvl` | the points invested in the skill | confirmed by the game ([examples](#what-an-aura-gives-when-it-is-not-active)) |
 | `lnXY` | X + (level − 1) × Y. X and Y are two parameters | confirmed by captures of the game ([examples](#examples-of-values-with-the-skills)) |
 | `dmXY` | X + (Y − X) × P / 100, with P = 110 × level / (level + 6). Each division drops its remainder | confirmed by a capture of the game at level 6 ([examples](#examples-of-values-with-the-skills)) |
 | `skill('Name'.lvl)`, `skill('Name'.blvl)` | the level of another skill, with the items or as the points invested. The name is the column `skill` | deduced from the game, to check |
@@ -3941,6 +3941,8 @@ The defense has a rounding only when two percents add up.
 
 A value that no skill changes has no value with the skills. A resistance that is already at its maximum has one. Its detail shows the points of the skill. The line of the cap then takes more points off.
 
+A skill can raise the maximum alone. A resistance that the old maximum held back then has a value with the skills. Its detail has no line of the skill. The line of the cap takes fewer points off.
+
 #### What the passive skills do not change
 
 | Left out | Why |
@@ -3951,7 +3953,7 @@ A value that no skill changes has no value with the skills. A resistance that is
 | Increased Speed (Barbarian) | it gives `velocitypercent` (speed of movement). This is not the statistic `item_fastermovevelocity` (faster run/walk of the items) |
 | Weapon Block (Assassin) | it asks for a type of weapon. It gives a chance to block. No value of the sheet shows this chance |
 | Throwing Mastery (Barbarian) | it asks for a type of weapon. It gives [statistics of the thrown weapons](#mastery-of-a-weapon) |
-| the auras | they are not passive skills. They have [their own rules](#auras-that-act-on-a-character) |
+| the auras | they are not passive skills. They have [their own rules](#auras-that-act-on-a-character), also when they [are not active](#what-an-aura-gives-when-it-is-not-active) |
 | the skills that are cast | they are not passive skills |
 
 #### Passive skill of the mercenary
@@ -4055,13 +4057,12 @@ The table above does not hold every row of `skills.txt` with `aura` at 1. The ta
 |---|---|---|
 | `aurastat…`, `aurastatcalc…` | while the aura is active, when the aura helps | the bearer and its allies |
 | `passivestat…`, `passivecalc…`, with an empty `passivestate` | while the aura is active | the bearer alone |
-| `passivestat…`, `passivecalc…`, with a `passivestate` | all the time, even under another aura | the one who has points in the skill |
+| `passivestat…`, `passivecalc…`, with a `passivestate` | while the aura [is not active](#what-an-aura-gives-when-it-is-not-active) | the one who has points in the skill |
 
-All of this is deduced from the tables, to check in the game.
+The last line is checked in the game. The others are deduced from the tables, to check in the game.
 
 - **Holy Fire, Holy Freeze and Holy Shock.** They act on the enemies. They also add elemental damage to the attacks of their bearer. So they count for a character that bears them. Only this damage counts. When a mercenary bears one of them, it gives nothing to the character.
 - **Fanaticism.** Its damage is in both groups. The description of the skill (`skilldesc.txt`) gives a damage for the bearer. The party gets half of it. So the bearer gets its own damage alone, not the sum of both. To check in the game.
-- **Statistics kept all the time.** Blessed Aim, Resist Fire, Resist Cold and Resist Lightning have such statistics. These statistics are not part of what the active aura gives. No value counts them yet.
 - **Points in other skills.** A formula can ask for the points of the character in another skill. A skill without a point counts as 0. A mercenary has no points. So every other skill counts as 0 for its auras.
 - **An item that gives an aura to a Paladin.** The points of the Paladin in the synergies count for this aura. To check in the game.
 
@@ -4100,6 +4101,41 @@ What is left out:
 Example for Cleansing at level 1: the formula `100-dm34` gives 61. The description gives 39 %.
 
 So Prayer, Cleansing, Sanctuary, Conviction and Redemption are not in the list of the auras that act on a character.
+
+#### What an aura gives when it is not active
+
+Four auras give a character a statistic when they are not active. The tooltip of the skill in the game shows it with the word "Passive". It shows what the active aura gives with the word "Active".
+
+| Aura | Statistic | Formula |
+|---|---|---|
+| Blessed Aim | attack rating in percent | 5 % per point |
+| Resist Fire, Resist Cold, Resist Lightning | maximum resistance to the element | half the points, rounded down |
+
+- **Points.** Only the points invested count. The items raise the level of the skill, not this part. The formulas say so: they read `blvl`.
+- **Without a point.** The aura gives nothing.
+- **When the aura is active.** Only what the active aura gives counts. The two parts do not add up. The aura can be active from any origin. That any origin counts is a choice of the application.
+- **Under another aura.** This part counts.
+- **For the mercenary.** This part of the character does not count for its mercenary.
+- **Resistance.** A higher maximum also raises a resistance that the maximum held back. Example: the items and the quests of Qarom give him 80 to the fire in Normal, with his weapon set II. With his maximum of 85, he has 80 instead of 75.
+- **Salvation.** It has no such part, in the tables nor in the game.
+
+What the tooltips of the game show:
+
+| Character | Skill | Points and level | Active | Passive |
+|---|---|---|---|---|
+| Baltazar | Blessed Aim | 20, level 20 | +360 % | +100 % |
+| Qarom | Resist Fire | 20, level 23 | +135 %, maximum +20 | maximum +10 |
+| Qarom | Salvation | 20, level 23 | +110 % | nothing |
+| Clood | Resist Fire, Resist Lightning | 6, level 8 | +106 %, maximum +6 | maximum +3 |
+
+The formulas of the tables give all these values.
+
+| Rule | Source |
+|---|---|
+| the statistic and its formula | `skills.txt`, columns `passivestat1`, `passivecalc1` and `Param8`. Checked in the game, on the tooltips |
+| the part counts when no aura is active | checked in the game: Baltazar has an attack rating of 525 without skills, and 1050 on the Character screen |
+| the active aura replaces this part, for Blessed Aim | checked in the game: Baltazar has 2415 with Blessed Aim active |
+| the active aura replaces this part, for the resistances | deduced from Blessed Aim, to check |
 
 #### Several auras
 
@@ -4216,7 +4252,7 @@ Where these rules come from:
 | Picsou | Holy Freeze of his mercenary | nothing to Picsou: it acts on the enemies, and he is not its bearer |
 | Ilda | Meditation 12 of the Insight of her mercenary | 300 + 11 × 25 = 575 % of mana regeneration |
 
-These values follow from the tables. They are all to check in the game.
+These values follow from the tables. The game confirms the one of Blessed Aim. The others are to check in the game.
 
 The next table tells what some of these auras change. Each line names its active auras. It gives the values for these auras. These auras are not always those of the [default choice](#auras-counted-by-default).
 
@@ -4237,6 +4273,8 @@ The next table tells what some of these auras change. Each line names its active
 | Valhara, weapon set II | Fanaticism 1 | attack rating 2707 | 2707 × (100 + 105 of Penetrate + 40) % = 6632 |
 | Lydia | Might 19 of her mercenary | physical damage 1–25 | 1–19 × (100 + 32 + 220) % = 3–66 |
 | Ilda, weapon set I | Meditation 12 of the Insight of her mercenary | mana regeneration 45 % | 45 + 138 of Warmth + 575 = 758 % |
+
+The captures of the game confirm three of these lines: 2415 for Baltazar with Blessed Aim, 95 in Hell for Qarom with Resist Fire at level 23 (weapon set I), and his resistances with Salvation.
 
 The last table does the same for the mercenaries.
 

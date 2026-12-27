@@ -15,7 +15,9 @@
 use d2r_save::character::Character;
 
 use super::attack::{AttackRating, character_rating, mercenary_rating};
-use super::auras::{AuraChoice, aura_bonuses, available_auras, available_mercenary_auras};
+use super::auras::{
+    AuraChoice, aura_bonuses, available_auras, available_mercenary_auras, permanent_bonuses,
+};
 use super::damage::{
     Damage, Weapon, change_the_damage, character_weapons, mercenary_weapon_damage,
     mercenary_weapons, weapon_damage,
@@ -70,8 +72,9 @@ pub fn character_two_weapons(
     let tables = CodecTables::game(kind);
     let skills = SkillsAndClasses::game(kind);
     let levels = character_skills(kind, skills, character, weapon_set);
-    let passives = passive_bonuses(tables, skills, &levels);
     let auras = aura_bonuses(&available_auras(kind, character, weapon_set), choice);
+    let mut passives = passive_bonuses(tables, skills, &levels);
+    passives.extend(permanent_bonuses(tables, skills, &levels, &auras));
     Some(with_each(&weapons, |weapon, other| {
         let totals = character_hit_totals(kind, character, weapon_set, other);
         let mastery = weapon_mastery(tables, skills, &levels, &weapon.base.type_code);

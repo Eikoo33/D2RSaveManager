@@ -3,15 +3,17 @@
 //! statistics each one gives to it (`skills.txt`, read by [`skill_effects`](crate::skill_effects)).
 //!
 //! An aura gives its `aurastat…` to the allies it reaches. To its bearer, it also gives its
-//! `passivestat…` while it is active. Not counted here: the passive statistics that a skill
-//! keeps when its aura is not active (`passivestate` filled: Blessed Aim, the resistance
-//! auras; [`permanent_bonuses`] reads them), and the auras that only touch the enemies.
+//! `passivestat…` while it is active, unless the skill keeps them when its aura is not active
+//! (`passivestate` filled: Blessed Aim, the resistance auras): [`permanent_bonuses`] reads those.
+//! Not counted here: the auras that only touch the enemies.
 
 use std::collections::BTreeSet;
 
 use d2r_save::character::Character;
 
-use super::skills::{CharacterSkills, character_skills, mercenary_item_auras, mercenary_skill};
+use super::skills::{
+    CharacterSkill, CharacterSkills, character_skills, mercenary_item_auras, mercenary_skill,
+};
 use super::{SkillLevel, Source};
 use crate::codec_tables::CodecTables;
 use crate::game_mode::GameKind;
@@ -239,24 +241,30 @@ pub(super) fn aura_bonuses(
         .collect()
 }
 
-/// What the auras of `character` give to it all the time, even when they are not active, with
-/// its items of `weapon_set`: the passive statistics of its skills with a `passivestate`
-/// (Blessed Aim, the resistance auras), at least one per source. The formulas of these auras only
+/// What the auras of a character of skills `levels` give to it when they are not active: the
+/// passive statistics of its skills with a `passivestate` (Blessed Aim, the resistance auras), at
+/// least one per source. The formulas of these auras only
 /// read the points, so an aura without a point gives none. The three masteries that the table
 /// marks as auras have a `passivestate` too: [`SHEET_STATS`] holds none of their statistics.
-/// Only the tests call this function: these statistics are to check in the game first.
-pub fn permanent_bonuses(
-    kind: GameKind,
-    character: &Character,
-    weapon_set: WeaponSet,
+///
+/// Checked in the game for Blessed Aim: the active aura replaces these statistics, it does not add
+/// up with them. So the skills whose aura is among the `active` ones give nothing here.
+pub(super) fn permanent_bonuses(
+    tables: &CodecTables,
+    skills: &SkillsAndClasses,
+    levels: &CharacterSkills,
+    active: &[(Source, StatTotals)],
 ) -> Vec<(Source, StatTotals)> {
-    let skills = SkillsAndClasses::game(kind);
-    let tables = CodecTables::game(kind);
-    let levels = character_skills(kind, skills, character, weapon_set);
-    let level_of = |name: &str| character_level(skills, &levels, name);
+    let level_of = |name: &str| character_level(skills, levels, name);
+    let is_active = |skill: &&CharacterSkill| {
+        active.iter().any(|(source, _)| {
+            matches!(source, Source::Aura { skill_id, .. } if *skill_id == skill.skill_id)
+        })
+    };
     levels
         .class
         .iter()
+        .filter(|skill| !is_active(skill))
         .filter_map(|skill| {
             let effects = skills
                 .skill_effects(skill.skill_id)
@@ -355,13 +363,14 @@ mod tests {
     use super::AuraOrigin::{Item, Mercenary, MercenaryItem, Own};
     use super::{
         AuraChoice, AuraOrigin, AvailableAura, SHEET_STATS, active_auras, available_auras,
-        helps_allies, permanent_bonuses, totals_of,
+        character_level, helps_allies, permanent_bonuses, totals_of,
     };
     use crate::codec_tables::CodecTables;
     use crate::game_mode::GameKind;
     use crate::placement::attributes::{StatTotals, WeaponSet};
     use crate::skill_effects::SkillEffects;
     use crate::skills_and_classes::SkillsAndClasses;
+    use crate::statistics::skills::{CharacterSkill, CharacterSkills, character_skills};
     use crate::statistics::{SkillLevel, Source};
 
     const MIGHT: i32 = 98;
@@ -805,15 +814,16 @@ mod tests {
     }
 
     /// Baltazar has 20 points in Blessed Aim, Qarom 20 in Resist Fire, Clood 6 in Resist
-    /// Fire and in Resist Lightning. Valhara has none. To check in the game.
+    /// Fire and in Resist Lightning. Valhara has none.
     #[test]
     fn some_auras_give_a_statistic_all_the_time_by_the_points_of_the_character() {
         let given = |character: &Character| {
-            let first = permanent_bonuses(GameKind::Warlock, character, WeaponSet::First);
-            assert_eq!(
-                permanent_bonuses(GameKind::Expansion, character, WeaponSet::First),
-                first
-            );
+            let [first, other] = [GameKind::Warlock, GameKind::Expansion].map(|kind| {
+                let skills = SkillsAndClasses::game(kind);
+                let levels = character_skills(kind, skills, character, WeaponSet::First);
+                permanent_bonuses(CodecTables::game(kind), skills, &levels, &[])
+            });
+            assert_eq!(first, other);
             first
         };
         let source = |skill_id, level| Source::Skill { skill_id, level };
@@ -849,6 +859,79 @@ mod tests {
         // Blade Mastery, marked as an aura too, is a passive skill
         for character in [reference!("Valhara"), reference!("Picsou")] {
             assert_eq!(given(&character), []);
+        }
+    }
+
+    /// Read in the game, on the tooltips of the skills of Baltazar, Qarom and Clood: what an aura
+    /// gives when it is active, then all the time, at a level reached with these points.
+    #[test]
+    fn the_auras_give_what_the_tooltips_of_the_game_show() {
+        for (skill_id, points, level, active, passive) in [
+            (
+                BLESSED_AIM,
+                20,
+                20,
+                totals(&[("item_tohit_percent", 360)]),
+                totals(&[("item_tohit_percent", 100)]),
+            ),
+            (
+                RESIST_FIRE,
+                6,
+                8,
+                totals(&[("fireresist", 106), ("maxfireresist", 6)]),
+                totals(&[("maxfireresist", 3)]),
+            ),
+            (
+                RESIST_FIRE,
+                20,
+                23,
+                totals(&[("fireresist", 135), ("maxfireresist", 20)]),
+                totals(&[("maxfireresist", 10)]),
+            ),
+            (
+                RESIST_LIGHTNING,
+                6,
+                8,
+                totals(&[("lightresist", 106), ("maxlightresist", 6)]),
+                totals(&[("maxlightresist", 3)]),
+            ),
+            (
+                SALVATION,
+                20,
+                23,
+                totals(&[
+                    ("fireresist", 110),
+                    ("coldresist", 110),
+                    ("lightresist", 110),
+                ]),
+                StatTotals::default(),
+            ),
+        ] {
+            let tables = CodecTables::game(GameKind::Warlock);
+            let skills = SkillsAndClasses::game(GameKind::Warlock);
+            let level = SkillLevel {
+                base: points,
+                with_items: level,
+                detail: Vec::new(),
+            };
+            let levels = CharacterSkills {
+                class: vec![CharacterSkill {
+                    skill_id,
+                    level: level.clone(),
+                }],
+                ..CharacterSkills::default()
+            };
+            let effects = skills.skill_effects(skill_id).expect("an aura");
+            let level_of = |name: &str| character_level(skills, &levels, name);
+            assert_eq!(totals_of(tables, effects, &level, true, &level_of), active);
+            let permanent = permanent_bonuses(tables, skills, &levels, &[]);
+            let permanent: Vec<StatTotals> =
+                permanent.into_iter().map(|(_, given)| given).collect();
+            let expected: Vec<StatTotals> = (passive != StatTotals::default())
+                .then_some(passive)
+                .into_iter()
+                .collect();
+            assert_eq!(permanent, expected, "{skill_id}");
         }
     }
 

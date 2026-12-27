@@ -7,7 +7,9 @@ use d2r_save::character::Character;
 
 use super::advanced::{AdvancedLine, advanced_lines};
 use super::attack::{character_rating, mercenary_rating};
-use super::auras::{AuraChoice, aura_bonuses, available_auras, available_mercenary_auras};
+use super::auras::{
+    AuraChoice, aura_bonuses, available_auras, available_mercenary_auras, permanent_bonuses,
+};
 use super::damage::{
     Damage, change_the_damage, held_weapons, mercenary_damage_with, weapon_damage,
 };
@@ -29,7 +31,7 @@ use crate::skills_and_classes::SkillsAndClasses;
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct WithSkills {
     /// The resistances in Normal, Nightmare and Hell, `None` for an element that no skill
-    /// raises.
+    /// changes, by itself or by its maximum.
     pub resistances: Elements<Option<[ValueWithSkills; 3]>>,
     /// The maximum resistances.
     pub max_resistances: Elements<Option<ValueWithSkills>>,
@@ -69,8 +71,9 @@ pub fn character_with_skills(
     let skills = SkillsAndClasses::game(kind);
     let levels = character_skills(kind, skills, character, weapon_set);
     let tables = CodecTables::game(kind);
-    let passives = passive_bonuses(tables, skills, &levels);
     let auras = aura_bonuses(&available_auras(kind, character, weapon_set), choice);
+    let mut passives = passive_bonuses(tables, skills, &levels);
+    passives.extend(permanent_bonuses(tables, skills, &levels, &auras));
     let skills_and_auras = [&passives[..], &auras].concat();
     let totals = character_detailed_totals(kind, character, weapon_set);
     let bonuses = Bonuses::from(totals.clone()).and_skills(&skills_and_auras);
@@ -94,6 +97,7 @@ pub fn character_with_skills(
     let defense = character_defense(kind, character, weapon_set, dexterity);
     changed_values(
         base.breakdown(tables, &bonuses),
+        base.breakdown(tables, &totals.into()).resistances,
         raised_defense(tables, defense.detail, &skills_and_auras),
         rating.detail,
         damage,
@@ -103,9 +107,12 @@ pub fn character_with_skills(
 
 /// Those of the values of a wearer that a skill changes: the values of `breakdown`, the defense
 /// and the attack rating of parts `defense` and `attack_rating`, the damages `damage`, `None`
-/// when no skill changes them, and the lines `advanced`. `None` when there is none.
+/// when no skill changes them, and the lines `advanced`. `None` when there is none. `without` are
+/// the resistances without the skills: a skill that raises a maximum changes a resistance that
+/// the maximum held back, without a line of its own.
 fn changed_values(
     breakdown: Breakdown,
+    without: Elements<[Detail; 3]>,
     defense: Detail,
     attack_rating: Detail,
     damage: Option<Vec<Damage>>,
@@ -115,13 +122,10 @@ fn changed_values(
         max_resistances: breakdown.max_resistances.map(ValueWithSkills::changed),
         stamina: breakdown.stamina.and_then(ValueWithSkills::changed),
         defense: ValueWithSkills::changed(defense),
-        resistances: breakdown.resistances.map(|[normal, nightmare, hell]| {
-            Some([
-                ValueWithSkills::changed(normal)?,
-                ValueWithSkills::changed(nightmare)?,
-                ValueWithSkills::changed(hell)?,
-            ])
-        }),
+        resistances: breakdown
+            .resistances
+            .zip(without)
+            .map(|(with, without)| (with != without).then(|| with.map(ValueWithSkills::of))),
         attack_rating: ValueWithSkills::changed(attack_rating),
         damage,
         advanced: advanced
@@ -157,7 +161,7 @@ pub fn mercenary_with_skills(
     let passives = passive_bonuses(tables, skills, &levels);
     let skills_and_auras = [&passives[..], &auras].concat();
     let totals = mercenary_items_detailed_totals(kind, character, mercenary);
-    let bonuses = Bonuses::from(totals).and_skills(&skills_and_auras);
+    let bonuses = Bonuses::from(totals.clone()).and_skills(&skills_and_auras);
     let dexterity = base.with(tables, &bonuses.total).dexterity;
     let defense = mercenary_defense(kind, character, base.dexterity, dexterity)?;
     let damage = change_the_damage(kind, &auras)
@@ -165,6 +169,7 @@ pub fn mercenary_with_skills(
         .flatten();
     changed_values(
         base.breakdown(tables, &bonuses),
+        base.breakdown(tables, &totals.into()).resistances,
         raised_defense(tables, defense.detail, &skills_and_auras),
         mercenary_rating(kind, mercenary, &bonuses).detail,
         damage,
@@ -199,10 +204,15 @@ fn raised_defense(
 impl ValueWithSkills {
     /// The value of parts `detail`, `None` when no skill gives a part.
     pub(super) fn changed(detail: Detail) -> Option<ValueWithSkills> {
-        has_skill(&detail).then(|| ValueWithSkills {
+        has_skill(&detail).then(|| ValueWithSkills::of(detail))
+    }
+
+    /// The value of parts `detail`.
+    fn of(detail: Detail) -> ValueWithSkills {
+        ValueWithSkills {
             value: detail.iter().map(|part| part.value).sum(),
             detail,
-        })
+        }
     }
 }
 

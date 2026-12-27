@@ -2798,8 +2798,82 @@
           ]
         ],
         "withSkills": [
-          null,
-          null
+          {
+            "stamina": null,
+            "resistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
+            },
+            "maxResistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
+            },
+            "defense": null,
+            "attackRating": {
+              "value": 1050,
+              "sources": [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": 525
+                },
+                {
+                  "kind": "skill",
+                  "name": "Tir béni",
+                  "itemId": null,
+                  "pieces": null,
+                  "level": 20,
+                  "value": 525
+                }
+              ]
+            },
+            "damage": null,
+            "advanced": []
+          },
+          {
+            "stamina": null,
+            "resistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
+            },
+            "maxResistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
+            },
+            "defense": null,
+            "attackRating": {
+              "value": 1050,
+              "sources": [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": 525
+                },
+                {
+                  "kind": "skill",
+                  "name": "Tir béni",
+                  "itemId": null,
+                  "pieces": null,
+                  "level": 20,
+                  "value": 525
+                }
+              ]
+            },
+            "damage": null,
+            "advanced": []
+          }
         ]
       },
       "mercenaryStats": {

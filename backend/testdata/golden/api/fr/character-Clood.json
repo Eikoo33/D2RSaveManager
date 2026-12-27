@@ -3115,8 +3115,120 @@
           ]
         ],
         "withSkills": [
-          null,
-          null
+          {
+            "stamina": null,
+            "resistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
+            },
+            "maxResistances": {
+              "fire": {
+                "value": 78,
+                "sources": [
+                  {
+                    "kind": "base",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": 75
+                  },
+                  {
+                    "kind": "skill",
+                    "name": "Résistance au Feu",
+                    "itemId": null,
+                    "pieces": null,
+                    "level": 8,
+                    "value": 3
+                  }
+                ]
+              },
+              "cold": null,
+              "lightning": {
+                "value": 78,
+                "sources": [
+                  {
+                    "kind": "base",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": 75
+                  },
+                  {
+                    "kind": "skill",
+                    "name": "Résistance à la Foudre",
+                    "itemId": null,
+                    "pieces": null,
+                    "level": 8,
+                    "value": 3
+                  }
+                ]
+              },
+              "poison": null
+            },
+            "defense": null,
+            "attackRating": null,
+            "damage": null,
+            "advanced": []
+          },
+          {
+            "stamina": null,
+            "resistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
+            },
+            "maxResistances": {
+              "fire": {
+                "value": 78,
+                "sources": [
+                  {
+                    "kind": "base",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": 75
+                  },
+                  {
+                    "kind": "skill",
+                    "name": "Résistance au Feu",
+                    "itemId": null,
+                    "pieces": null,
+                    "level": 8,
+                    "value": 3
+                  }
+                ]
+              },
+              "cold": null,
+              "lightning": {
+                "value": 78,
+                "sources": [
+                  {
+                    "kind": "base",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": 75
+                  },
+                  {
+                    "kind": "skill",
+                    "name": "Résistance à la Foudre",
+                    "itemId": null,
+                    "pieces": null,
+                    "level": 8,
+                    "value": 3
+                  }
+                ]
+              },
+              "poison": null
+            },
+            "defense": null,
+            "attackRating": null,
+            "damage": null,
+            "advanced": []
+          }
         ]
       },
       "mercenaryStats": {

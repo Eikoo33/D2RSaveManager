@@ -22,6 +22,7 @@ const THORNS: i32 = 103;
 const DEFIANCE: i32 = 104;
 const BLESSED_AIM: i32 = 108;
 const CONCENTRATION: i32 = 113;
+const RESIST_LIGHTNING: i32 = 110;
 const VIGOR: i32 = 115;
 const HOLY_FREEZE: i32 = 114;
 const HOLY_SHOCK: i32 = 118;
@@ -130,9 +131,11 @@ fn without_an_aura_the_values_are_those_of_the_passive_skills() {
                     Language::En,
                 )
             };
-            for paladin in [reference!("Baltazar"), reference!("Clood")] {
-                assert_eq!(shown(&paladin), None);
-            }
+            // the Holy Freeze of his mercenary gives him nothing
+            assert_eq!(
+                shown(&reference!("Lydia")).map(|v| v.max_resistances),
+                Some(Elements::default())
+            );
             let valhara = shown(&reference!("Valhara")).expect("Penetrate");
             let expected = match weapon_set {
                 WeaponSet::First => (5446, 2789),
@@ -174,6 +177,91 @@ fn blessed_aim_raises_the_attack_rating_alone() {
     assert_eq!(changed, rating_alone);
 }
 
+/// `skill_id` as a passive skill, with its level.
+fn passive(skill_id: i32, level: i64) -> Source {
+    Source::Skill { skill_id, level }
+}
+
+/// Checked in the game: Baltazar, with 20 points in Blessed Aim and an attack rating of 525, has
+/// 1050 without any aura, and 2415 with Blessed Aim: its two parts do not add up.
+#[test]
+fn blessed_aim_raises_the_attack_rating_by_its_points_when_it_is_not_active() {
+    let baltazar = reference!("Baltazar");
+    // 525 + 20 × 5 %
+    let without = Some((1050, vec![(passive(BLESSED_AIM, 20), 525)]));
+    for own in [None, Some(CONCENTRATION)] {
+        for weapon_set in [WeaponSet::First, WeaponSet::Second] {
+            let changed = values(&baltazar, weapon_set, &choice(own, &[]));
+            assert_eq!(raised(changed.attack_rating), without);
+        }
+    }
+    // whoever bears the active aura
+    let mut baltazar = with_auras_on_an_item(baltazar, 0, &[(BLESSED_AIM, 1)]);
+    baltazar.items[0].mode = Mode::Equipped;
+    baltazar.items[0].body_location = 6;
+    let changed = values(
+        &baltazar,
+        WeaponSet::First,
+        &choice(None, &[(Item, BLESSED_AIM)]),
+    );
+    let auras = raised(changed.attack_rating).expect("Blessed Aim").1;
+    let sources: Vec<Source> = auras.into_iter().map(|(source, _)| source).collect();
+    assert_eq!(sources, [aura(BLESSED_AIM, 1, Item)]);
+}
+
+/// Checked in the game, on the tooltips of the skills: the points of Qarom in Resist Fire raise
+/// his maximum by 10 all the time, those of Clood in Resist Fire and Resist Lightning by 3. That
+/// the active aura replaces this part is deduced from Blessed Aim.
+#[test]
+fn a_resistance_aura_raises_the_maximum_by_half_its_points_when_it_is_not_active() {
+    let maximums = |character: &Character, choice: &AuraChoice| {
+        let changed = values(character, WeaponSet::First, choice);
+        changed.max_resistances.map(raised)
+    };
+    let qarom = reference!("Qarom");
+    let fire = |max| Elements {
+        fire: max,
+        ..Elements::default()
+    };
+    for own in [None, Some(SALVATION)] {
+        assert_eq!(
+            maximums(&qarom, &choice(own, &[])),
+            fire(Some((85, vec![(passive(RESIST_FIRE, 23), 10)])))
+        );
+    }
+    assert_eq!(
+        maximums(&qarom, &choice(Some(RESIST_FIRE), &[])),
+        fire(Some((95, vec![(aura(RESIST_FIRE, 23, Own), 20)])))
+    );
+    assert_eq!(
+        maximums(&reference!("Clood"), &AuraChoice::default()),
+        Elements {
+            fire: Some((78, vec![(passive(RESIST_FIRE, 8), 3)])),
+            lightning: Some((78, vec![(passive(RESIST_LIGHTNING, 8), 3)])),
+            ..Elements::default()
+        }
+    );
+}
+
+/// Qarom with his weapon set II: his items and his quests give 80 to the fire in Normal, 50 in
+/// Nightmare and 0 in Hell. His maximum of 85 lets the first one through, without a line of its
+/// own in the detail.
+#[test]
+fn a_higher_maximum_raises_a_resistance_that_the_maximum_held_back() {
+    let qarom = reference!("Qarom");
+    let changed = values(&qarom, WeaponSet::Second, &AuraChoice::default());
+    assert_eq!(
+        changed.resistances.map(by_difficulty),
+        Elements {
+            fire: Some([80, 50, 0]),
+            ..Elements::default()
+        }
+    );
+    // with the set I, no resistance reaches 75
+    let changed = values(&qarom, WeaponSet::First, &AuraChoice::default());
+    assert_eq!(changed.resistances, Elements::default());
+}
+
 #[test]
 fn defiance_raises_the_whole_defense() {
     let changed = values(
@@ -193,7 +281,7 @@ fn defiance_raises_the_whole_defense() {
 #[test]
 fn the_percents_of_defiance_and_of_iron_skin_add_up() {
     let changed = values(
-        &with_auras_on_an_item(reference!("Picsou"), &[(DEFIANCE, 1)]),
+        &with_auras_on_an_item(reference!("Picsou"), 50, &[(DEFIANCE, 1)]),
         WeaponSet::First,
         &choice(None, &[(Item, DEFIANCE)]),
     );
@@ -361,25 +449,33 @@ fn a_resistance_aura_raises_the_resistance_and_its_maximum() {
 fn salvation_raises_three_resistances_and_no_maximum() {
     let qarom = reference!("Qarom");
     let salvation = choice(Some(SALVATION), &[]);
-    let shown = |weapon_set| {
+    let shown = |weapon_set, level| {
         let changed = values(&qarom, weapon_set, &salvation);
-        assert_eq!(changed.max_resistances, Elements::default());
+        // the points of Resist Fire, not Salvation
+        let own = Some((85, vec![(passive(RESIST_FIRE, level), 10)]));
+        assert_eq!(
+            changed.max_resistances.map(raised),
+            Elements {
+                fire: own,
+                ..Elements::default()
+            }
+        );
         changed.resistances.map(by_difficulty)
     };
     // level 23: 50 + 70 × 87 / 100 = 110; the quests give 10, 20 then 30
     assert_eq!(
-        shown(WeaponSet::First),
+        shown(WeaponSet::First, 23),
         Elements {
-            fire: Some([75, 75, 70]),
+            fire: Some([85, 85, 70]),
             cold: Some([75, 75, 73]),
             lightning: Some([75, 75, 69]),
             poison: None,
         }
     );
     assert_eq!(
-        shown(WeaponSet::Second),
+        shown(WeaponSet::Second, 25),
         Elements {
-            fire: Some([75, 75, 75]),
+            fire: Some([85, 85, 85]),
             cold: Some([75, 75, 75]),
             lightning: Some([75, 75, 75]),
             poison: None,
@@ -493,15 +589,19 @@ fn an_aura_adds_to_the_lines_of_the_advanced_statistics() {
     assert_eq!(texts, ["Attacker Takes Damage of 12"]);
 }
 
-/// `character` with the auras `auras`, a skill and its level, on its item 50, worn whatever the
-/// weapon set.
-fn with_auras_on_an_item(mut character: Character, auras: &[(i32, i32)]) -> Character {
+/// `character` with the auras `auras`, a skill and its level, on its item `index`, worn whatever
+/// the weapon set.
+fn with_auras_on_an_item(
+    mut character: Character,
+    index: usize,
+    auras: &[(i32, i32)],
+) -> Character {
     let stats = auras.iter().map(|&(layer, value)| ItemStat {
         id: ITEM_AURA,
         layer,
         value,
     });
-    character.items[50].stats.extend(stats);
+    character.items[index].stats.extend(stats);
     character
 }
 
@@ -509,7 +609,8 @@ fn with_auras_on_an_item(mut character: Character, auras: &[(i32, i32)]) -> Char
 /// Blade Mastery, 48 % for his strength, 400 of normal damage for the first sword.
 #[test]
 fn an_aura_counts_for_each_of_two_weapons() {
-    let picsou = with_auras_on_an_item(reference!("Picsou"), &[(FANATICISM, 1), (HOLY_FIRE, 1)]);
+    let picsou =
+        with_auras_on_an_item(reference!("Picsou"), 50, &[(FANATICISM, 1), (HOLY_FIRE, 1)]);
     let shown = |choice: &AuraChoice| {
         let weapons = character_two_weapons(GameKind::Warlock, &picsou, WeaponSet::First, choice);
         weapons.expect("two swords").map(|weapon| {

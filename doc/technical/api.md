@@ -578,7 +578,7 @@ Example: the reference character Baltazar with `auras=own:113`, its own aura Con
 
 | Physical damage, weapon set I | Without `auras` | `auras=own:113` | `auras=` |
 |---|---|---|---|
-| the character | `withSkills` is null | 4–9 | `withSkills` is null |
+| the character | `damage` is null | 4–9 | `damage` is null |
 | its mercenary | 59–66, plus cold damage 125–130 | 262–293, without cold damage | `withSkills` is null |
 
 #### `defense`, `attackRating` and `damage` of `stats`
@@ -668,8 +668,8 @@ This field gives the values that the passive skills of the character and the aur
 - `damage` is the full list of the `DamageLine`s when the mastery of this weapon or an aura changes them. Otherwise it is null.
 - The mastery only changes the physical damage. An aura changes the physical damage or adds an elemental damage. Their lines have the kind `skill`.
 - With a usable weapon in each hand, this field counts no mastery. `damage` is null. The masteries and the damages with the auras are in [`twoWeapons`](#twoweapons-of-stats).
-- `resistances` has four elements: `fire`, `cold`, `lightning` and `poison`. Each one is an array of three `ValueWithSkills` (Normal, Nightmare, Hell), or null.
-- `maxResistances` has the same four elements. Each one is a `ValueWithSkills`, or null. Only an aura raises a maximum resistance.
+- `resistances` has four elements: `fire`, `cold`, `lightning` and `poison`. Each one is an array of three `ValueWithSkills` (Normal, Nightmare, Hell), or null. An element can have no line of kind `skill`, when a skill only raises its maximum.
+- `maxResistances` has the same four elements. Each one is a `ValueWithSkills`, or null. Only an aura raises a maximum resistance, [active or not](../functional/business-rules.md#what-an-aura-gives-when-it-is-not-active). The line of an aura that is not active has no `origin`.
 - `advanced` holds only the lines that a skill changes or adds.
 - The part of a skill is a `SourceLine` of kind `skill`. Its `name` is the name of the skill in the item language. Its `level` is the level of the skill with the items. The other kinds of line have no `level`.
 - The line of an aura also has an `origin`, as in [`auras`](#auras). The line of a passive skill has none.
