@@ -31,11 +31,6 @@ groma:
       file: frontend/src/components/wearer.css
     - scanner: vue
       file: frontend/src/components/SourcedValue.vue
-    - scanner: typescript
-      file: frontend/src/statRow.ts
-      symbol: STAT_ROW
-    - scanner: vue
-      file: frontend/src/statRow.ts
   technology: Vue
 description: Statistics with their sources, mercenary card and experience
 ---
