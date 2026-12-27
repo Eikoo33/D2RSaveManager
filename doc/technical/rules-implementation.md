@@ -1352,6 +1352,8 @@ Rules: [Attack rating of the mercenary](../functional/business-rules.md#attack-r
 - same layout in versions 97 to 105;
 - on Eikar, bits 7 to 10 are all set.
 
+**How they count**: `anya_resistance` (`d2r-core` `statistics`) gives 10 per scroll read, whatever its difficulty. `Base.quest_resistance` holds this single number. The values and their details use it in the three difficulties. The test `the_resistances_of_the_reference_paladins_are_those_of_the_game` pins what the game shows for Baltazar and Clood.
+
 ## Quests and waypoints
 
 | Rule | Crate | Module, function or type | What it does |

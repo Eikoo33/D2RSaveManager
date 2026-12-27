@@ -4808,23 +4808,23 @@
           "stamina": 468,
           "resistances": {
             "fire": [
-              10,
-              -20,
+              30,
+              -10,
               -70
             ],
             "cold": [
-              10,
-              -20,
+              30,
+              -10,
               -70
             ],
             "lightning": [
-              10,
-              -20,
+              30,
+              -10,
               -70
             ],
             "poison": [
-              10,
-              -20,
+              30,
+              -10,
               -70
             ]
           },
@@ -4857,22 +4857,22 @@
             "resistances": {
               "fire": [
                 85,
-                58,
+                68,
                 8
               ],
               "cold": [
-                68,
-                38,
+                75,
+                48,
                 -12
               ],
               "lightning": [
-                47,
-                17,
+                67,
+                27,
                 -33
               ],
               "poison": [
-                47,
-                17,
+                67,
+                27,
                 -33
               ]
             },
@@ -4904,22 +4904,22 @@
             "resistances": {
               "fire": [
                 85,
-                78,
+                85,
                 28
               ],
               "cold": [
                 75,
-                58,
+                68,
                 8
               ],
               "lightning": [
-                67,
-                37,
+                75,
+                47,
                 -13
               ],
               "poison": [
-                67,
-                37,
+                75,
+                47,
                 -13
               ]
             },
@@ -5175,7 +5175,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 10
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -5210,7 +5210,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": -3
+                    "value": -23
                   }
                 ],
                 [
@@ -5219,7 +5219,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 20
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -5309,7 +5309,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 10
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -5338,6 +5338,13 @@
                     "itemId": "75dc016b",
                     "pieces": null,
                     "value": 16
+                  },
+                  {
+                    "kind": "cap",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": -13
                   }
                 ],
                 [
@@ -5346,7 +5353,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 20
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -5436,7 +5443,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 10
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -5459,7 +5466,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 20
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -5521,7 +5528,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 10
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -5544,7 +5551,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 20
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -5989,7 +5996,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 10
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -6038,7 +6045,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": -23
+                    "value": -43
                   }
                 ],
                 [
@@ -6047,7 +6054,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 20
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -6097,6 +6104,13 @@
                     "itemId": null,
                     "pieces": null,
                     "value": -40
+                  },
+                  {
+                    "kind": "cap",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": -3
                   }
                 ],
                 [
@@ -6165,7 +6179,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 10
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -6214,7 +6228,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": -13
+                    "value": -33
                   }
                 ],
                 [
@@ -6223,7 +6237,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 20
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -6341,7 +6355,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 10
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -6370,6 +6384,13 @@
                     "itemId": "75dc016b",
                     "pieces": null,
                     "value": 16
+                  },
+                  {
+                    "kind": "cap",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": -12
                   }
                 ],
                 [
@@ -6378,7 +6399,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 20
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -6468,7 +6489,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 10
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -6497,6 +6518,13 @@
                     "itemId": "75dc016b",
                     "pieces": null,
                     "value": 16
+                  },
+                  {
+                    "kind": "cap",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": -12
                   }
                 ],
                 [
@@ -6505,7 +6533,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 20
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -7753,7 +7781,7 @@
                       "name": null,
                       "itemId": null,
                       "pieces": null,
-                      "value": 10
+                      "value": 30
                     },
                     {
                       "kind": "item",
@@ -7796,7 +7824,7 @@
                       "name": null,
                       "itemId": null,
                       "pieces": null,
-                      "value": -47
+                      "value": -67
                     }
                   ]
                 },
@@ -7808,7 +7836,7 @@
                       "name": null,
                       "itemId": null,
                       "pieces": null,
-                      "value": 20
+                      "value": 30
                     },
                     {
                       "kind": "item",
@@ -7858,7 +7886,7 @@
                       "name": null,
                       "itemId": null,
                       "pieces": null,
-                      "value": -17
+                      "value": -27
                     }
                   ]
                 },
@@ -7927,7 +7955,7 @@
                       "name": null,
                       "itemId": null,
                       "pieces": null,
-                      "value": 10
+                      "value": 30
                     },
                     {
                       "kind": "item",
@@ -7970,7 +7998,7 @@
                       "name": null,
                       "itemId": null,
                       "pieces": null,
-                      "value": -37
+                      "value": -57
                     }
                   ]
                 },
@@ -7982,7 +8010,7 @@
                       "name": null,
                       "itemId": null,
                       "pieces": null,
-                      "value": 20
+                      "value": 30
                     },
                     {
                       "kind": "item",
@@ -8032,7 +8060,7 @@
                       "name": null,
                       "itemId": null,
                       "pieces": null,
-                      "value": -7
+                      "value": -17
                     }
                   ]
                 },
@@ -8101,7 +8129,7 @@
                       "name": null,
                       "itemId": null,
                       "pieces": null,
-                      "value": 10
+                      "value": 30
                     },
                     {
                       "kind": "item",
@@ -8130,19 +8158,19 @@
                       "name": null,
                       "itemId": null,
                       "pieces": null,
-                      "value": -16
+                      "value": -36
                     }
                   ]
                 },
                 {
-                  "value": 61,
+                  "value": 71,
                   "sources": [
                     {
                       "kind": "quest",
                       "name": null,
                       "itemId": null,
                       "pieces": null,
-                      "value": 20
+                      "value": 30
                     },
                     {
                       "kind": "item",
@@ -8226,7 +8254,7 @@
                       "name": null,
                       "itemId": null,
                       "pieces": null,
-                      "value": 10
+                      "value": 30
                     },
                     {
                       "kind": "item",
@@ -8255,19 +8283,19 @@
                       "name": null,
                       "itemId": null,
                       "pieces": null,
-                      "value": -16
+                      "value": -36
                     }
                   ]
                 },
                 {
-                  "value": 61,
+                  "value": 71,
                   "sources": [
                     {
                       "kind": "quest",
                       "name": null,
                       "itemId": null,
                       "pieces": null,
-                      "value": 20
+                      "value": 30
                     },
                     {
                       "kind": "item",
@@ -8453,7 +8481,7 @@
                       "name": null,
                       "itemId": null,
                       "pieces": null,
-                      "value": 10
+                      "value": 30
                     },
                     {
                       "kind": "item",
@@ -8510,7 +8538,7 @@
                       "name": null,
                       "itemId": null,
                       "pieces": null,
-                      "value": -72
+                      "value": -92
                     }
                   ]
                 },
@@ -8522,7 +8550,7 @@
                       "name": null,
                       "itemId": null,
                       "pieces": null,
-                      "value": 20
+                      "value": 30
                     },
                     {
                       "kind": "item",
@@ -8586,7 +8614,7 @@
                       "name": null,
                       "itemId": null,
                       "pieces": null,
-                      "value": -42
+                      "value": -52
                     }
                   ]
                 },
@@ -8669,7 +8697,7 @@
                       "name": null,
                       "itemId": null,
                       "pieces": null,
-                      "value": 10
+                      "value": 30
                     },
                     {
                       "kind": "item",
@@ -8726,7 +8754,7 @@
                       "name": null,
                       "itemId": null,
                       "pieces": null,
-                      "value": -62
+                      "value": -82
                     }
                   ]
                 },
@@ -8738,7 +8766,7 @@
                       "name": null,
                       "itemId": null,
                       "pieces": null,
-                      "value": 20
+                      "value": 30
                     },
                     {
                       "kind": "item",
@@ -8802,7 +8830,7 @@
                       "name": null,
                       "itemId": null,
                       "pieces": null,
-                      "value": -32
+                      "value": -42
                     }
                   ]
                 },
@@ -8885,7 +8913,7 @@
                       "name": null,
                       "itemId": null,
                       "pieces": null,
-                      "value": 10
+                      "value": 30
                     },
                     {
                       "kind": "item",
@@ -8928,7 +8956,7 @@
                       "name": null,
                       "itemId": null,
                       "pieces": null,
-                      "value": -41
+                      "value": -61
                     }
                   ]
                 },
@@ -8940,7 +8968,7 @@
                       "name": null,
                       "itemId": null,
                       "pieces": null,
-                      "value": 20
+                      "value": 30
                     },
                     {
                       "kind": "item",
@@ -8990,7 +9018,7 @@
                       "name": null,
                       "itemId": null,
                       "pieces": null,
-                      "value": -11
+                      "value": -21
                     }
                   ]
                 },
@@ -9059,7 +9087,7 @@
                       "name": null,
                       "itemId": null,
                       "pieces": null,
-                      "value": 10
+                      "value": 30
                     },
                     {
                       "kind": "item",
@@ -9102,7 +9130,7 @@
                       "name": null,
                       "itemId": null,
                       "pieces": null,
-                      "value": -41
+                      "value": -61
                     }
                   ]
                 },
@@ -9114,7 +9142,7 @@
                       "name": null,
                       "itemId": null,
                       "pieces": null,
-                      "value": 20
+                      "value": 30
                     },
                     {
                       "kind": "item",
@@ -9164,7 +9192,7 @@
                       "name": null,
                       "itemId": null,
                       "pieces": null,
-                      "value": -11
+                      "value": -21
                     }
                   ]
                 },

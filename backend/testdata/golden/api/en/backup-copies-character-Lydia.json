@@ -2744,23 +2744,23 @@
           "stamina": 550,
           "resistances": {
             "fire": [
-              10,
-              -20,
+              30,
+              -10,
               -70
             ],
             "cold": [
-              10,
-              -20,
+              30,
+              -10,
               -70
             ],
             "lightning": [
-              10,
-              -20,
+              30,
+              -10,
               -70
             ],
             "poison": [
-              10,
-              -20,
+              30,
+              -10,
               -70
             ]
           },
@@ -2792,23 +2792,23 @@
             "stamina": 555,
             "resistances": {
               "fire": [
-                31,
-                1,
+                51,
+                11,
                 -49
               ],
               "cold": [
-                18,
-                -12,
+                38,
+                -2,
                 -62
               ],
               "lightning": [
-                72,
-                42,
+                75,
+                52,
                 -8
               ],
               "poison": [
-                48,
-                18,
+                68,
+                28,
                 -32
               ]
             },
@@ -2839,23 +2839,23 @@
             "stamina": 555,
             "resistances": {
               "fire": [
-                31,
-                1,
+                51,
+                11,
                 -49
               ],
               "cold": [
-                18,
-                -12,
+                38,
+                -2,
                 -62
               ],
               "lightning": [
-                72,
-                42,
+                75,
+                52,
                 -8
               ],
               "poison": [
-                48,
-                18,
+                68,
+                28,
                 -32
               ]
             },
@@ -3013,7 +3013,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 10
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -3036,7 +3036,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 20
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -3098,7 +3098,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 10
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -3149,7 +3149,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 20
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -3267,7 +3267,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 10
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -3282,6 +3282,13 @@
                     "itemId": "/Lydia#d4ff5090",
                     "pieces": null,
                     "value": 27
+                  },
+                  {
+                    "kind": "cap",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": -17
                   }
                 ],
                 [
@@ -3290,7 +3297,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 20
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -3352,7 +3359,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 10
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -3375,7 +3382,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 20
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -3609,7 +3616,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 10
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -3632,7 +3639,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 20
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -3694,7 +3701,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 10
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -3745,7 +3752,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 20
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -3863,7 +3870,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 10
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -3878,6 +3885,13 @@
                     "itemId": "/Lydia#d4ff5090",
                     "pieces": null,
                     "value": 27
+                  },
+                  {
+                    "kind": "cap",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": -17
                   }
                 ],
                 [
@@ -3886,7 +3900,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 20
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -3948,7 +3962,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 10
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -3971,7 +3985,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 20
+                    "value": 30
                   },
                   {
                     "kind": "item",

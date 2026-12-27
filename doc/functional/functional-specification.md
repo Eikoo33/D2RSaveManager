@@ -639,13 +639,13 @@ The interface is a web application, served on the user's machine by the backend,
 - <a id="rg-pers-02"></a>**RG-PERS-02** Resistances.
   - **Per difficulty**: each resistance is shown for Normal, Nightmare and Hell, with the penalty of the difficulty applied to the base value plus the items:
 
-    | Difficulty | Penalty | Anya's scrolls counted |
-    |---|---|---|
-    | Normal | 0 | Normal's |
-    | Nightmare | −40 | Normal's and Nightmare's |
-    | Hell | −100 | all three |
+    | Difficulty | Penalty |
+    |---|---|
+    | Normal | 0 |
+    | Nightmare | −40 |
+    | Hell | −100 |
 
-  - **Anya's scrolls**: the base value of the character counts them. Each scroll of resistance of Anya's quest ("Prison of Ice", act 5) gives +10 to every resistance once read. It counts in the difficulty it was read in and in the next ones. The mercenary gets nothing from them.
+  - **Anya's scrolls**: the base value of the character counts them. Each scroll of resistance of Anya's quest ("Prison of Ice", act 5) gives +10 to every resistance once read. It counts in every difficulty, whatever the difficulty where it was read. The mercenary gets nothing from them.
   - **Caps**: the result is capped at 75 % plus the maximum resistance given by the items for that element, never above 95 %, and never below −100 %.
 
 - <a id="rg-pers-03"></a>**RG-PERS-03** Passive skills, masteries and auras.
@@ -744,7 +744,7 @@ The interface is a web application, served on the user's machine by the backend,
     - for both, each resistance cell and each line of the advanced statistics.
   - **Lines, in this order**. The damage has its own lines ([`EF-PERS-09`](#ef-pers-09)).
     1. the base value. The advanced statistics have none;
-    2. for a resistance of the character, the "Anya's quest" line: +10 per scroll read in that difficulty or a previous one;
+    2. for a resistance of the character, the "Anya's quest" line: +10 per scroll read, the same in every difficulty;
     3. each active item, by its name in the item language: its own stats, those of its runeword and of what is in its sockets;
     4. right after the item, its own set bonuses: "<item> (set bonus)", in set green;
     5. then each whole set: "<set> (N pieces)", in the game's gold, the colour the game gives to the bonuses of a whole set (colour code `ÿc4` in the game texts);

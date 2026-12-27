@@ -1665,23 +1665,23 @@
           "stamina": 552,
           "resistances": {
             "fire": [
-              10,
-              -20,
+              30,
+              -10,
               -70
             ],
             "cold": [
-              10,
-              -20,
+              30,
+              -10,
               -70
             ],
             "lightning": [
-              10,
-              -20,
+              30,
+              -10,
               -70
             ],
             "poison": [
-              10,
-              -20,
+              30,
+              -10,
               -70
             ]
           },
@@ -1713,23 +1713,23 @@
             "stamina": 572,
             "resistances": {
               "fire": [
-                24,
-                -6,
+                44,
+                4,
                 -56
               ],
               "cold": [
-                10,
-                -20,
+                30,
+                -10,
                 -70
               ],
               "lightning": [
-                21,
-                -9,
+                41,
+                1,
                 -59
               ],
               "poison": [
-                10,
-                -20,
+                30,
+                -10,
                 -70
               ]
             },
@@ -1760,23 +1760,23 @@
             "stamina": 572,
             "resistances": {
               "fire": [
-                24,
-                -6,
+                44,
+                4,
                 -56
               ],
               "cold": [
-                10,
-                -20,
+                30,
+                -10,
                 -70
               ],
               "lightning": [
-                21,
-                -9,
+                41,
+                1,
                 -59
               ],
               "poison": [
-                10,
-                -20,
+                30,
+                -10,
                 -70
               ]
             },
@@ -1962,7 +1962,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 10
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -1985,7 +1985,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 20
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -2047,7 +2047,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 10
+                    "value": 30
                   }
                 ],
                 [
@@ -2056,7 +2056,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 20
+                    "value": 30
                   },
                   {
                     "kind": "penalty",
@@ -2090,7 +2090,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 10
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -2106,7 +2106,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 20
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -2154,7 +2154,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 10
+                    "value": 30
                   }
                 ],
                 [
@@ -2163,7 +2163,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 20
+                    "value": 30
                   },
                   {
                     "kind": "penalty",
@@ -2403,7 +2403,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 10
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -2426,7 +2426,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 20
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -2488,7 +2488,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 10
+                    "value": 30
                   }
                 ],
                 [
@@ -2497,7 +2497,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 20
+                    "value": 30
                   },
                   {
                     "kind": "penalty",
@@ -2531,7 +2531,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 10
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -2547,7 +2547,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 20
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -2595,7 +2595,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 10
+                    "value": 30
                   }
                 ],
                 [
@@ -2604,7 +2604,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 20
+                    "value": 30
                   },
                   {
                     "kind": "penalty",

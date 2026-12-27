@@ -2235,24 +2235,28 @@ A resistance is computed in this order:
 5. capped at the maximum resistance: 75 + the maximum resistance of the items (the statistics `maxfireresist`, `maxcoldresist`, `maxlightresist`, `maxpoisonresist`), at most 95;
 6. and never below −100.
 
-**Anya's scrolls.** Character only. Each scroll of resistance read gives +10 to fire, cold, lightning and poison. The scroll comes from the quest "Prison of Ice" (act 5). The scrolls are counted **by difficulty**. The column of a difficulty counts the scrolls read in that difficulty and in the ones before it, so up to +10 / +20 / +30:
-
-| Column | Scrolls counted |
-| --- | --- |
-| Normal | Normal's scroll |
-| Nightmare | Normal's and Nightmare's |
-| Hell | all three |
+**Anya's scrolls.** Character only. Each scroll of resistance read gives +10 to fire, cold, lightning and poison. The scroll comes from the quest "Prison of Ice" (act 5). A scroll counts in **every difficulty**, whatever the difficulty where it was read. Three scrolls read give +30 in Normal, in Nightmare and in Hell. With the penalty of the difficulty, the base values are then 30, −10 and −70.
 
 They are counted in the base values, not in the maximum resistances. They never count for the mercenary.
 
-Source: the quest flags of the save (save format).
+Sources: the scrolls read come from the quest flags of the save (save format). That they count in every difficulty is deduced from the game.
 
-**How it was checked in the game.**
+**How it was checked in the game.** Baltazar read the three scrolls. His items give 15 to the fire and to the lightning. The game shows:
+
+| Difficulty | Fire | Cold | Lightning | Poison |
+|---|---|---|---|---|
+| Normal | 45 | 30 | 45 | 30 |
+| Nightmare | 5 | −10 | 5 | −10 |
+| Hell | −55 | −70 | −55 | −70 |
+
+A character that read one or two scrolls was not checked. Other checks:
+
+- Clood read the three scrolls. The game shows 30 to the cold and to the poison in Normal, and −10 in Nightmare.
 
 - Established on Ilda, whose game shows the three scrolls.
 - On Eikar, confirmed in the game on 2026-12-14 (his Hell resistances match).
 - Lydia's, set the same way, not checked.
-- The game's rule, checked on Ilda, who read the three scrolls: base Normal 10, Nightmare −20, Hell −70. With weapon set I: Hell fire 64, cold, lightning and poison 75, as the game shows.
+- Ilda with weapon set I, in Hell: fire 64, cold, lightning and poison 75, as the game shows.
 
 #### Speeds, find and reductions
 
@@ -2297,7 +2301,7 @@ The per level stats are resolved on the values of each source alone (rounded dow
   2. Then a percent part: the percent of the items summed × the base value / 100, rounded down.
 - **Resistances, for each difficulty.** In order:
   1. the base value;
-  2. Anya's scrolls: character only, +10 per scroll read in that difficulty or a previous one, left out at 0;
+  2. Anya's scrolls: character only, +10 per scroll read, the same in every difficulty, left out at 0;
   3. the sources;
   4. the penalty of the difficulty (0, −40, −100);
   5. the cap: down to the maximum resistance, or up to −100.
@@ -4069,7 +4073,7 @@ A "yes" means that a capture of the game shows the value. The captures show the 
 | Ilda, weapon set I | Fire Mastery 11, without a point: 30 + 10 × 7 | no line | +100 % | yes |
 | Ilda, weapon set I | Lightning Mastery 29: 50 + 28 × 12 | no line | +386 % | yes |
 | Ilda, weapon set I | Cold Mastery 10, without a point: 20 + 9 × 5 | no line | −65 % | yes |
-| Picsou, weapon set I | Natural Resistance 6: 80 × 55 / 100 = 44 | cold resistance 68 in Normal, 38 in Nightmare, −12 in Hell | 75, 75 and 32. The maximum is 75 | yes, in Hell |
+| Picsou, weapon set I | Natural Resistance 6: 80 × 55 / 100 = 44 | cold resistance 75 in Normal, 48 in Nightmare, −12 in Hell | 75, 75 and 32. The maximum is 75 | yes, in Hell |
 | Picsou, weapon set I | Iron Skin 6: 30 + 5 × 10 = 80 % | defense 197 | 197 × 180 / 100 = 354 | yes |
 | Picsou, weapon set II | Iron Skin 8: 30 + 7 × 10 = 100 % | defense 197 | 197 × 200 / 100 = 394 | not checked |
 | Picsou, weapon set I | Increased Stamina 6: 30 + 5 × 15 = 105 % | stamina 526: 468 in the save, 40 from the items, 18 from their vitality | 508 × 205 / 100 + 18 = 1059 | yes |
@@ -4201,7 +4205,7 @@ Four auras give a character a statistic when they are not active. In the game, t
 - **When the aura is active.** Only what the active aura gives counts. The two parts do not add up. The origin of the active aura does not matter. This last point is a choice of the application.
 - **Under another aura.** This part counts.
 - **For the mercenary.** This part counts for the character alone, not for its mercenary.
-- **Resistance.** The maximum can hold a resistance back. A higher maximum then raises this resistance too. Example: the items and the quests of Qarom give him 80 to the fire in Normal, with his weapon set II. With his maximum of 85, he has 80 instead of 75.
+- **Resistance.** The maximum can hold a resistance back. A higher maximum then raises this resistance too. Example: the items and the quests of Qarom give him 100 to the fire in Normal, with his weapon set II. With his maximum of 85, he has 85 instead of 75.
 - **Salvation.** It has no such part. The tables and the game agree.
 
 What the tooltips of the game show:
@@ -4401,7 +4405,7 @@ The next table tells what some of these auras change. Each line names its active
 | Qarom, both weapon sets | Might 16 of his mercenary, stronger than his own | bare hands 2–10 | 1–4 × (100 + 159 + 190) % = 4–17 |
 | Qarom, weapon set I | Holy Fire 29 | no fire damage | 2743–3434 |
 | Qarom, weapon set II | Holy Fire 31 | no fire damage | 3088–3823 |
-| Qarom, weapon set II | Resist Fire 25: 136, and 20 to the maximum | fire resistance 75, 50 and 0 | 95 in the three difficulties |
+| Qarom, weapon set II | Resist Fire 25: 136, and 20 to the maximum | fire resistance 75, 60 and 0 | 95 in the three difficulties |
 | Qarom, weapon set I | Resist Fire 23: 135, and 20 to the maximum | in Hell: fire resistance −40 | 95 |
 | Qarom, weapon set I | Salvation 23: 110 | in Hell: fire −40, cold −37, lightning −41 | 70, 73 and 69 |
 | Clood | Holy Shock 22 | lightning damage 1–6 | 2–1822 |

@@ -282,9 +282,9 @@ fn an_active_resistance_aura_replaces_what_it_gives_when_it_is_not_active() {
     );
 }
 
-/// Qarom with his weapon set II: his items and his quests give 80 to the fire in Normal, 50 in
-/// Nightmare and 0 in Hell. His maximum of 85 lets the first one through, without a line of its
-/// own in the detail.
+/// Qarom with his weapon set II: his items and his quests give 100 to the fire in Normal, 60 in
+/// Nightmare and 0 in Hell. With his maximum of 85 he has 85 instead of 75 in Normal, without a
+/// line of its own in the detail.
 #[test]
 fn a_higher_maximum_raises_a_resistance_that_the_maximum_held_back() {
     let qarom = reference!("Qarom");
@@ -292,7 +292,7 @@ fn a_higher_maximum_raises_a_resistance_that_the_maximum_held_back() {
     assert_eq!(
         changed.resistances.map(by_difficulty),
         Elements {
-            fire: Some([80, 50, 0]),
+            fire: Some([85, 60, 0]),
             ..Elements::default()
         }
     );

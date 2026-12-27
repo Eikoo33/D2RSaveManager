@@ -368,13 +368,10 @@ pub fn mercenary_statistics(kind: GameKind, character: &Character) -> Option<Mer
 }
 
 /// What the scrolls of Anya's quest read (`scrolls`: Normal, Nightmare, Hell) add to every
-/// resistance in each difficulty: the scrolls read in that difficulty and the ones before it.
-fn anya_resistance(scrolls: [bool; 3]) -> [i64; 3] {
-    let mut total = 0;
-    scrolls.map(|read| {
-        total += ANYA_SCROLL_RESISTANCE * i64::from(read);
-        total
-    })
+/// resistance, in every difficulty.
+fn anya_resistance(scrolls: [bool; 3]) -> i64 {
+    let read = scrolls.map(|read| ANYA_SCROLL_RESISTANCE * i64::from(read));
+    read.iter().sum()
 }
 
 /// The type and level of the mercenary of `character` and its base values: those of its type
@@ -394,7 +391,7 @@ fn mercenary_base(kind: GameKind, character: &Character) -> Option<((u16, u8), B
         mana: None,
         stamina: None,
         resistances: attributes.resistances.map(i64::from),
-        quest_resistance: [0; 3],
+        quest_resistance: 0,
         // the vitality and the energy of its items give it nothing
         rates: Rates::default(),
     };
@@ -415,8 +412,8 @@ struct Base {
     stamina: Option<i64>,
     /// Resistances, before the penalty of the difficulty.
     resistances: Elements<i64>,
-    /// What the quests add to every resistance, by difficulty.
-    quest_resistance: [i64; 3],
+    /// What the quests add to every resistance, in every difficulty.
+    quest_resistance: i64,
     /// What a point of vitality and of energy of the items gives.
     rates: Rates,
 }
@@ -489,8 +486,7 @@ impl Base {
                 .zip(max_resistances)
                 .map(|(resistance, max)| {
                     std::array::from_fn(|difficulty| {
-                        let value =
-                            resistance + self.quest_resistance[difficulty] - PENALTIES[difficulty];
+                        let value = resistance + self.quest_resistance - PENALTIES[difficulty];
                         let value = value.min(max).max(LOWEST_RESISTANCE);
                         i32::try_from(value).expect("a resistance between -100 and 95")
                     })
@@ -568,8 +564,8 @@ impl Base {
                 .zip(value.resistances)
                 .map(|((base, name), values)| {
                     let id = id(name);
+                    let quest = self.quest_resistance;
                     std::array::from_fn(|difficulty| {
-                        let quest = self.quest_resistance[difficulty];
                         let mut lines = parts(base, &|totals| totals.get(id));
                         // the quests right after the base value, before the items
                         lines.insert(1, (Source::Quest, quest));
@@ -719,7 +715,7 @@ const MAX_RESISTANCES: Elements<&str> = Elements {
 /// Penalty of the resistances in Normal, Nightmare and Hell.
 const PENALTIES: [i64; 3] = [0, 40, 100];
 
-/// Resistance each scroll of Anya's quest read gives, in its difficulty and the next ones.
+/// Resistance each scroll of Anya's quest read gives, in every difficulty: checked in the game.
 const ANYA_SCROLL_RESISTANCE: i64 = 10;
 
 /// Maximum resistance without the bonuses of the items.
@@ -1234,19 +1230,19 @@ mod tests {
         }
     }
 
-    /// The base resistances of a character who read the three scrolls of Anya's quest: +10
-    /// in Normal, +20 in Nightmare, +30 in Hell.
+    /// The base resistances of a character who read the three scrolls of Anya's quest: +30
+    /// in every difficulty.
     fn three_scrolls() -> Elements<[i32; 3]> {
         resistances(
-            [10, -20, -70],
-            [10, -20, -70],
-            [10, -20, -70],
-            [10, -20, -70],
+            [30, -10, -70],
+            [30, -10, -70],
+            [30, -10, -70],
+            [30, -10, -70],
         )
     }
 
     #[test]
-    fn each_anya_scroll_read_raises_the_resistances_by_10_in_its_difficulty_and_the_next_ones() {
+    fn each_anya_scroll_read_raises_the_resistances_by_10_in_every_difficulty() {
         let character = Character {
             anya_scrolls: [true, false, true],
             ..amazon(vec![worn(
@@ -1256,12 +1252,12 @@ mod tests {
             )])
         };
         let statistics = of(&character);
-        // +10 in Normal and Nightmare (Normal's scroll), +20 in Hell (Normal's and Hell's)
+        // the scrolls of Normal and of Hell: +20 in every difficulty
         let two_scrolls = resistances(
-            [10, -30, -80],
-            [10, -30, -80],
-            [10, -30, -80],
-            [10, -30, -80],
+            [20, -20, -80],
+            [20, -20, -80],
+            [20, -20, -80],
+            [20, -20, -80],
         );
         assert_eq!(
             statistics.base,
@@ -1276,8 +1272,8 @@ mod tests {
             StatValues {
                 // still capped at 75: the scrolls do not raise the maximum
                 resistances: Elements {
-                    fire: [40, 0, -50],
-                    cold: [75, 70, 20],
+                    fire: [50, 10, -50],
+                    cold: [75, 75, 20],
                     ..two_scrolls
                 },
                 ..naked()
@@ -1321,6 +1317,24 @@ mod tests {
         );
     }
 
+    /// Checked in the game, in the three difficulties: Baltazar, who read the three scrolls of
+    /// resistance, with 15 to the fire and to the lightning from his items. Clood read them too.
+    /// No item gives him cold nor poison resistance.
+    #[test]
+    fn the_resistances_of_the_reference_paladins_are_those_of_the_game() {
+        let baltazar = reference(include_bytes!("../../../testdata/saves/Baltazar.d2s"));
+        let [first, _] = of(&baltazar).equipped;
+        assert_eq!(
+            first.resistances,
+            resistances([45, 5, -55], [30, -10, -70], [45, 5, -55], [30, -10, -70])
+        );
+        let clood = reference(include_bytes!("../../../testdata/saves/Clood.d2s"));
+        let [first, _] = of(&clood).equipped;
+        assert_eq!(first.resistances.lightning[1], 1);
+        assert_eq!(first.resistances.cold[..2], [30, -10]);
+        assert_eq!(first.resistances.poison[..2], [30, -10]);
+    }
+
     /// Eikar, Warlock of level 95 (`charstats.txt`: 3 life, 1 stamina and 2 mana per point).
     #[test]
     fn statistics_of_the_reference_warlock() {
@@ -1359,7 +1373,7 @@ mod tests {
                 mana: Some(325),
                 // 633 + 25 vitality
                 stamina: Some(658),
-                resistances: resistances([62, 32, -18], [75, 75, 46], [75, 75, 32], [75, 60, 10]),
+                resistances: resistances([75, 42, -18], [75, 75, 46], [75, 75, 32], [75, 70, 10]),
                 cast_rate: 85,
                 magic_find: 111,
                 gold_find: 156,
@@ -1378,7 +1392,7 @@ mod tests {
                 life: 1843,
                 mana: Some(325),
                 stamina: Some(640),
-                resistances: resistances([21, -9, -59], [75, 55, 5], [71, 41, -9], [49, 19, -31]),
+                resistances: resistances([41, 1, -59], [75, 65, 5], [75, 51, -9], [69, 29, -31]),
                 cast_rate: 60,
                 magic_find: 111,
                 gold_find: 156,
@@ -1422,7 +1436,7 @@ mod tests {
                 life: 1450,
                 mana: Some(194),
                 stamina: Some(555),
-                resistances: resistances([31, 1, -49], [18, -12, -62], [72, 42, -8], [48, 18, -32]),
+                resistances: resistances([51, 11, -49], [38, -2, -62], [75, 52, -8], [68, 28, -32]),
                 // Ice (strength 87, dexterity 187) and the War Gauntlets (strength 110) are
                 // worn but beyond her: neither their attack speed nor the gold find of Ice
                 attack_speed: 20,
@@ -1744,10 +1758,10 @@ mod tests {
         assert_eq!(
             breakdown.resistances.fire,
             [
-                // no scroll read in Normal
-                detail(&[(cap.clone(), 30)]),
+                // the scrolls of Nightmare and of Hell count in Normal too
+                detail(&[(Source::Quest, 20), (cap.clone(), 30)]),
                 detail(&[
-                    (Source::Quest, 10),
+                    (Source::Quest, 20),
                     (cap.clone(), 30),
                     (Source::Penalty, -40)
                 ]),

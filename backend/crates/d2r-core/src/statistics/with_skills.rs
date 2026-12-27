@@ -594,7 +594,7 @@ mod tests {
 
     /// Picsou, a Barbarian whose Natural Resistance is at level 6 with the weapon set I
     /// (80 × 55 / 100 = 44) and 8 with the set II (80 × 62 / 100 = 49). His resistances with
-    /// the items, cold for example: 68, 38 and -12, then 75, 58 and 8. The maximum is 75, and
+    /// the items, cold for example: 75, 48 and -12, then 75, 68 and 8. The maximum is 75, and
     /// 85 for the fire.
     #[test]
     fn natural_resistance_raises_the_resistances_of_the_reference_barbarian_up_to_their_maximum() {
@@ -604,8 +604,8 @@ mod tests {
             Elements {
                 fire: Some([85, 85, 52]),
                 cold: Some([75, 75, 32]),
-                lightning: Some([75, 61, 11]),
-                poison: Some([75, 61, 11]),
+                lightning: Some([75, 71, 11]),
+                poison: Some([75, 71, 11]),
             }
         );
         assert_eq!(
