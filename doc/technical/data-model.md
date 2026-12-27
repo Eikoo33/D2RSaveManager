@@ -1325,7 +1325,7 @@ A unique or a set item described from the game tables. The saves do not have to 
 
 ```ts
 {
-  key, name, baseName, code, category, categoryLabel, quality, qualityLabel, tier,
+  key, name, baseName, code, category, categoryLabel, quality, qualityLabel, tier?,
   uniqueId?: number, setItemId?: number, setKey?: string,
   invWidth: number, invHeight: number,
   requiredClass?: { id: number, name: string },
@@ -1346,7 +1346,7 @@ A field marked `?` above is always written. It is null when the item has no such
 | `quality`, `qualityLabel` | `unique` or `set`, and its label |
 | `uniqueId` | the identifier of a unique. Null for a set item |
 | `setItemId`, `setKey` | the identifier of a set item, and its set. Null for a unique |
-| `levelReq` | the required level |
+| `levelReq` | the required level: the higher of the level of the item in its table and the level of its base. The skills that the item gives are not counted |
 | `strengthReq`, `dexterityReq` | the required strength and dexterity |
 | `defense` | the defense of the base, without the properties of the item |
 | `oneHandDamage`, `twoHandDamage` | the damage of a weapon in one hand and in both hands, without the properties of the item |

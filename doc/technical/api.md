@@ -80,9 +80,19 @@ The HTTP layer answers in the same format. The message names the method and the 
 | a body that cannot be read (connection cut while it is sent) | 400 | [`MALFORMED_BODY`](#malformed-body) | `Invalid JSON body: Failed to buffer the request body: …` | |
 | a body sent without Content-Type, or with a type other than JSON | 415 | <a id="unsupported-media-type"></a>`UNSUPPORTED_MEDIA_TYPE` | `Unsupported content type: the body must be JSON (application/json)` / `Type de contenu non pris en charge : le corps doit être en JSON (application/json)` | `Accept: application/json, application/*+json` |
 | a body larger than 2 MB | 413 | <a id="payload-too-large"></a>`PAYLOAD_TOO_LARGE` | `Request body too large (limit: 2 MB)` / `Corps de requête trop volumineux (limite : 2 Mo)` | |
-| a required query parameter absent or empty (`/api/unique?id=`) | 400 | <a id="missing-parameter"></a>`MISSING_PARAMETER` | `Missing parameter: id` / `Paramètre manquant : id` | |
+| a required query parameter absent, or a required number empty (`/api/unique?id=`) | 400 | <a id="missing-parameter"></a>`MISSING_PARAMETER` | `Missing parameter: id` / `Paramètre manquant : id` | |
 
 Details of these cases:
+
+- **Required query parameter present but empty.** The answer depends on the parameter:
+
+  | Parameter | Answer to an empty value |
+  |---|---|
+  | a number: `id` of `/unique`, `started` of `/collection?which=trophy` | 400 [`MISSING_PARAMETER`](#missing-parameter) |
+  | `name` of `/character` and of `/backup/copies/{day}/character`, `name` or `category` of `/runeword`, `key` of `/set` and of `/reference` | 404 [`NOT_FOUND`](#not-found): nothing has an empty name or key |
+  | `id` of `/stash` | 200, empty lists, as for an unknown stash |
+  | `q` of `/catalogue` | 200, `[]` |
+  | `format` of `/items/export` | 400 [`BAD_REQUEST`](#bad-request): not a known format |
 
 - **`Allow` header.** It is `GET,HEAD` for a reading route, and `PATCH,DELETE` for `/folders/{name}`.
 - **Detail of a malformed body.** `{detail}` is the English text of serde_json, in both languages: `Invalid JSON body: EOF while parsing an object at line 1 column 1`, `Corps JSON invalide : invalid type: string "15", expected i32 at line 1 column 27`.
