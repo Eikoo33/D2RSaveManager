@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-26T15:19:26Z'
-updated_date: '2026-12-27T22:43:26Z'
+updated_date: '2026-12-27T22:44:54Z'
 labels:
   - game-data
 milestone: m-12
@@ -113,7 +113,7 @@ Attack rating of the mercenary
 | 2026-12-27 | 16. Ethereal weapon | Urdyl, a plain ethereal Berserker Axe (base 24-71, requirements 138 / 59); Ethereal Edge | card "One-Hand Damage: 36 to 106", strength 128, dexterity 49; card "Two-Hand Damage: 238 to 422" | confirmed: half more base damage, rounded down (71 x 1.5 = 106.5 gives 106); requirements lowered by 10 |
 | 2026-12-27 | 10. One-handed weapon, with then without a shield | Urdyl, the same axe alone, then with Civerb's Ward; strength 170, dexterity 54 | 97-286 and Attack Rating 240 in both cases; Defense 13 then 40 | confirmed: 36 x 2.7 = 97 and 106 x 2.7 = 286, rounded down; the shield changes no damage; its defense 27 is added (rule of the shield in hand) |
 | 2026-12-27 | 11. Two-handed weapon | Urdyl, Ethereal Edge, strength 170, dexterity 79 | Attack Damage 642-1139, Attack Rating 691, Defense 119 | confirmed: the application gives 642-1139, 691 and 119 on the save |
-| 2026-12-27 | 15. Sword for one or two hands held by another class than the Barbarian | Urdyl (Druid), an ethereal The Patriarch (Great Sword, +117 %), strength 180, dexterity 79 | card "Two-Hand Damage: 80 to 136", the sword takes both hands; Attack Damage 224-380, Attack Rating 365 | confirmed by the arithmetic: two-hand base 25-42, ethereal 37-63, x 2.17 = 80-136, x 2.8 = 224-380; not compared with the application yet (the save was not written) |
+| 2026-12-27 | 15. Sword for one or two hands held by another class than the Barbarian | Urdyl (Druid), an ethereal The Patriarch (Great Sword, +117 %), strength 180, dexterity 79 | card "Two-Hand Damage: 80 to 136", the sword takes both hands; Attack Damage 224-380, Attack Rating 365 | confirmed by the arithmetic: two-hand base 25-42, ethereal 37-63, x 2.17 = 80-136, x 2.8 = 224-380; the application gives 224-380, 365 and defense 119 on the save |
 | 2026-12-27 | 21. Elemental rules, poison with two sources | Durga, mercenary of Urdyl, Trident with Tal and a Perfect Emerald | 391-430 | confirmed for a mercenary after TASK-223 (physical 215-254, poison 176); not seen on a character |
 
 Left to check: 1, 2, 3, 6, 7, 12, 14, 18, 26, 27, 29, 30, 32, and 24 / 28 for the other classes. 34, 35 and 36 cannot be checked.
