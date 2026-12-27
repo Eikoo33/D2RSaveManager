@@ -112,7 +112,8 @@ usePostedHeight(
   padding-right: 28px;
   overflow-wrap: anywhere;
 }
-/* nothing else is in the window: the list takes its whole height, and the line of the head is enough */
+/* nothing else is in the window: the list, or its message, has no line under the head */
+.overlay-content > .note,
 .card-part {
   border-top: 0;
 }

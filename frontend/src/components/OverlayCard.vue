@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, useTemplateRef, watch, type Ref } from 'vue'
+import type { DescribedItem } from '../api'
 import { type CardTab, useCardTabs } from '../cardTabs'
 import { t, tCount } from '../i18n'
 import { usePostedHeight } from '../overlayHeight'
@@ -8,7 +9,7 @@ import { moveWindow } from '../overlayMove'
 import { panelOpen } from '../overlayOrders'
 import { sendToShell, type PageMessage } from '../overlayShell'
 import { useSetInfo } from '../setInfo'
-import { store } from '../store'
+import { qualityClass, store } from '../store'
 import CardTabs from './CardTabs.vue'
 import CardTools from './CardTools.vue'
 import ItemTooltip from './ItemTooltip.vue'
@@ -24,9 +25,10 @@ import RollsList from './RollsList.vue'
  * place. Under it are the buttons of this copy, then the part of the open tab: its rolls or the pieces of its set. The
  * other copies are in the list beside the panel (OverlayCopiesList). There is no tab bar for a single part. The card is
  * read again at each revision.
- * Its head pins, moves and closes the window. The page only asks: `pinned` comes from its address, which the window
- * changes. The window is made not to take the keyboard: nothing here may need a key. While the panel is folded, the
- * mouse goes through the window to the game: the card then has no button.
+ * Its head names the item, then tells where the copy is. It pins, moves and closes the window. The page only asks:
+ * `pinned` comes from its address, which the window changes. The window is made not to take the keyboard: nothing here
+ * may need a key. While the panel is folded, the mouse goes through the window to the game: the card then has no
+ * button.
  * The card is never higher than its window. The open tab gives its height first, then the text of the item: both scroll
  * inside the card, whose head, buttons and tabs stay.
  */
@@ -34,6 +36,8 @@ const props = defineProps<{ itemId: string; copyId: string; pinned: boolean }>()
 const send = (message: PageMessage) => sendToShell(message, { itemId: props.itemId, copy: props.copyId })
 
 const { copies, described, failure } = useItemCopies(() => props.itemId, { copyId: () => props.copyId })
+
+const toneOf = ({ quality, runeword, category }: DescribedItem) => qualityClass(quality, runeword, category)
 
 /** the same set while its item is read again */
 const setKey = computed(() => described.value?.item.setKey)
@@ -85,7 +89,12 @@ usePostedHeight(rootOf(surface), [
     :data-item="itemId"
     @press="moveWindow($event, send)"
   >
-    <template v-if="described" #title><OverlayPlace class="described" :copy="described" /></template>
+    <template v-if="described" #title>
+      <div class="described">
+        <div class="item-name" :class="toneOf(described.item)">{{ described.item.name }}</div>
+        <OverlayPlace :copy="described" />
+      </div>
+    </template>
     <template #tools>
       <CardTools
         pinnable
@@ -123,6 +132,8 @@ usePostedHeight(rootOf(surface), [
 /* room for the pin and the ✕, in the corner of the head */
 .described {
   flex: 1;
+  min-width: 0;
   padding-right: 56px;
+  overflow-wrap: anywhere;
 }
 </style>
