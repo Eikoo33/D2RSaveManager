@@ -25,8 +25,7 @@ use crate::codec_tables::CodecTables;
 use crate::game_mode::GameKind;
 use crate::mercenaries::Mercenaries;
 use crate::placement::attributes::{
-    DetailedTotals, WeaponSet, character_detailed_totals, mercenary_items_detailed_totals,
-    mercenary_level,
+    WeaponSet, character_detailed_totals, mercenary_items_detailed_totals, mercenary_level,
 };
 use crate::skills_and_classes::SkillsAndClasses;
 
@@ -74,15 +73,15 @@ pub(super) fn character_rating(
 pub fn mercenary_attack_rating(kind: GameKind, character: &Character) -> Option<AttackRating> {
     let mercenary = mercenary_level(kind, character)?;
     let totals = mercenary_items_detailed_totals(kind, character, mercenary);
-    Some(mercenary_rating(kind, mercenary, totals))
+    Some(mercenary_rating(kind, mercenary, &totals.into()))
 }
 
-/// The attack rating of a mercenary of type and level `mercenary` with the bonuses `totals` of
-/// its items.
+/// The attack rating of a mercenary of type and level `mercenary` with the bonuses `bonuses`
+/// of its sources.
 pub(super) fn mercenary_rating(
     kind: GameKind,
     (mercenary_type, level): (u16, u8),
-    totals: DetailedTotals,
+    bonuses: &Bonuses,
 ) -> AttackRating {
     let attributes = Mercenaries::game(kind)
         .attributes(mercenary_type, level)
@@ -90,7 +89,7 @@ pub(super) fn mercenary_rating(
     attack_rating(
         CodecTables::game(kind),
         base_attack_rating(i64::from(attributes.attack_rating), attributes.dexterity),
-        &totals.into(),
+        bonuses,
     )
 }
 

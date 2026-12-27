@@ -1,6 +1,6 @@
-//! The auras that can act on a character: its own ones, those of its items, that of its
-//! mercenary and those of the items its mercenary wears, with the statistics each one gives
-//! to it (`skills.txt`, read by [`skill_effects`](crate::skill_effects)).
+//! The auras that can act on a character, and those that can act on its mercenary: those of the
+//! character, of its items, of its mercenary and of the items its mercenary wears, with the
+//! statistics each one gives to it (`skills.txt`, read by [`skill_effects`](crate::skill_effects)).
 //!
 //! An aura gives its `aurastat…` to the allies it reaches. To its bearer, it also gives its
 //! `passivestat…` while it is active. Not counted here: the passive statistics that a skill
@@ -71,7 +71,17 @@ pub enum AuraOrigin {
     MercenaryItem,
 }
 
-/// An aura that can act on a character.
+impl AuraOrigin {
+    /// Who bears an aura of this origin.
+    fn bearer(self) -> Wearer {
+        match self {
+            AuraOrigin::Own | AuraOrigin::Item => Wearer::Character,
+            AuraOrigin::Mercenary | AuraOrigin::MercenaryItem => Wearer::Mercenary,
+        }
+    }
+}
+
+/// An aura that can act on a character or on its mercenary.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct AvailableAura {
     /// Identifier of the skill (`*Id` of `skills.txt`).
@@ -81,11 +91,12 @@ pub struct AvailableAura {
     /// Its level. The items its detail names are those of the character for
     /// [`AuraOrigin::Own`] and [`AuraOrigin::Item`], and those of the mercenary otherwise.
     pub level: SkillLevel,
-    /// The statistics it gives to the character, at least one.
+    /// The statistics it gives to the character, or to its mercenary, at least one.
     pub totals: StatTotals,
 }
 
-/// The auras that a user switches on.
+/// The auras that a user switches on. An origin has the same meaning for the character and for
+/// its mercenary: [`AuraOrigin::Own`] is always the character.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct AuraChoice {
     /// The aura of the character itself: it has one active at a time.
@@ -94,11 +105,41 @@ pub struct AuraChoice {
     pub others: BTreeSet<(AuraOrigin, i32)>,
 }
 
+/// Who the auras act on.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Wearer {
+    /// The character.
+    Character,
+    /// Its mercenary.
+    Mercenary,
+}
+
 /// The auras that can act on `character` with its items of `weapon_set`, those of the items of
 /// the other set left out: first its own ones, then those of its items, of its mercenary and of
 /// the items of its mercenary. An aura that changes no value of the sheet is left out. The aura
 /// of a dead mercenary is among them.
 pub fn available_auras(
+    kind: GameKind,
+    character: &Character,
+    weapon_set: WeaponSet,
+) -> Vec<AvailableAura> {
+    auras_on(Wearer::Character, kind, character, weapon_set)
+}
+
+/// The auras that can act on the mercenary of `character`, dead or alive, like
+/// [`available_auras`]: the same origins, but what it bears comes first and gives it what a
+/// bearer gets. The auras of the character are those with its items of `weapon_set`.
+pub fn available_mercenary_auras(
+    kind: GameKind,
+    character: &Character,
+    weapon_set: WeaponSet,
+) -> Vec<AvailableAura> {
+    auras_on(Wearer::Mercenary, kind, character, weapon_set)
+}
+
+/// The auras that can act on `wearer`, those it bears first, then in the order of their origins.
+fn auras_on(
+    wearer: Wearer,
     kind: GameKind,
     character: &Character,
     weapon_set: WeaponSet,
@@ -116,22 +157,21 @@ pub fn available_auras(
     let worn_by_the_mercenary = mercenary_item_auras(kind, character)
         .into_iter()
         .map(|aura| (AuraOrigin::MercenaryItem, aura.skill_id, aura.level));
-    own.chain(worn)
+    let mut auras: Vec<AvailableAura> = own
+        .chain(worn)
         .chain(hired)
         .chain(worn_by_the_mercenary)
         .filter_map(|(origin, skill_id, level)| {
             let effects = skills
                 .skill_effects(skill_id)
                 .filter(|effects| effects.aura)?;
-            let totals = match origin {
-                AuraOrigin::Own | AuraOrigin::Item => {
-                    totals_of(tables, effects, &level, true, &level_of)
-                }
-                // a mercenary has no point in another skill
-                AuraOrigin::Mercenary | AuraOrigin::MercenaryItem => {
-                    totals_of(tables, effects, &level, false, &|_| Some(NO_LEVEL))
-                }
+            let bearer = origin.bearer();
+            // a mercenary has no point in another skill
+            let skill_level: &dyn Fn(&str) -> Option<FormulaLevel> = match bearer {
+                Wearer::Character => &level_of,
+                Wearer::Mercenary => &|_| Some(NO_LEVEL),
             };
+            let totals = totals_of(tables, effects, &level, bearer == wearer, skill_level);
             (totals != StatTotals::default()).then_some(AvailableAura {
                 skill_id,
                 origin,
@@ -139,7 +179,9 @@ pub fn available_auras(
                 totals,
             })
         })
-        .collect()
+        .collect();
+    auras.sort_by_key(|aura| aura.origin.bearer() != wearer);
+    auras
 }
 
 /// The auras of `available` that `choice` switches on, in their order. The same aura from two
@@ -175,16 +217,12 @@ pub fn sum(auras: &[&AvailableAura]) -> StatTotals {
     totals
 }
 
-/// What the auras of `choice` give to `character` with its items of `weapon_set`, a source per
-/// aura.
+/// What the auras of `available` that `choice` switches on give, a source per aura.
 pub(super) fn aura_bonuses(
-    kind: GameKind,
-    character: &Character,
-    weapon_set: WeaponSet,
+    available: &[AvailableAura],
     choice: &AuraChoice,
 ) -> Vec<(Source, StatTotals)> {
-    let available = available_auras(kind, character, weapon_set);
-    active_auras(&available, choice)
+    active_auras(available, choice)
         .into_iter()
         .map(|aura| {
             let source = Source::Aura {
@@ -199,8 +237,10 @@ pub(super) fn aura_bonuses(
 
 /// What the auras of `character` give to it all the time, even when they are not active, with
 /// its items of `weapon_set`: the passive statistics of its skills with a `passivestate`
-/// (Blessed Aim, the resistance auras), at least one per source. Their formulas only read the
-/// points, so a skill without a point gives none. Nothing calls this function: these statistics are to check in the game first.
+/// (Blessed Aim, the resistance auras), at least one per source. The formulas of these auras only
+/// read the points, so an aura without a point gives none. The three masteries that the table
+/// marks as auras have a `passivestate` too: [`SHEET_STATS`] holds none of their statistics.
+/// Nothing calls this function: these statistics are to check in the game first.
 pub fn permanent_bonuses(
     kind: GameKind,
     character: &Character,

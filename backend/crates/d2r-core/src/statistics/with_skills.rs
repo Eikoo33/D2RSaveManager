@@ -1,26 +1,31 @@
 //! Statistics of a character with its active items, its passive skills and the auras switched on
 //! ([`auras`](super::auras)): the values "with the items" of the sheet that a skill changes,
 //! computed again with the skills as sources of their own, after the items. The values with the
-//! items alone do not change.
+//! items alone do not change. The same for its mercenary, with the auras alone.
 
 use d2r_save::character::Character;
 
 use super::advanced::{AdvancedLine, advanced_lines};
-use super::attack::character_rating;
-use super::auras::{AuraChoice, aura_bonuses};
-use super::damage::{Damage, damage_with_skills, held_weapons};
-use super::defense::character_defense;
+use super::attack::{character_rating, mercenary_rating};
+use super::auras::{AuraChoice, aura_bonuses, available_auras, available_mercenary_auras};
+use super::damage::{
+    Damage, change_the_damage, held_weapons, mercenary_damage_with, weapon_damage,
+};
+use super::defense::{character_defense, mercenary_defense};
 use super::passives::{passive_bonuses, weapon_mastery};
 use super::skills::character_skills;
-use super::{Bonuses, Detail, Elements, Source, character_base, closed};
+use super::{Bonuses, Breakdown, Detail, Elements, Source, character_base, closed, mercenary_base};
 use crate::codec_tables::CodecTables;
 use crate::game_mode::GameKind;
 use crate::language::Language;
-use crate::placement::attributes::{StatTotals, WeaponSet, character_detailed_totals};
+use crate::placement::attributes::{
+    StatTotals, WeaponSet, character_detailed_totals, mercenary_items_detailed_totals,
+};
 use crate::skills_and_classes::SkillsAndClasses;
 
 /// The values of a character that its passive skills and the auras switched on change, with its
-/// items of a weapon set. A value that no skill changes is `None`.
+/// items of a weapon set, or those of its mercenary that the auras change. A value that no skill
+/// changes is `None`.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct WithSkills {
     /// The resistances in Normal, Nightmare and Hell, `None` for an element that no skill
@@ -65,7 +70,7 @@ pub fn character_with_skills(
     let levels = character_skills(kind, skills, character, weapon_set);
     let tables = CodecTables::game(kind);
     let passives = passive_bonuses(tables, skills, &levels);
-    let auras = aura_bonuses(kind, character, weapon_set, choice);
+    let auras = aura_bonuses(&available_auras(kind, character, weapon_set), choice);
     let skills_and_auras = [&passives[..], &auras].concat();
     let totals = character_detailed_totals(kind, character, weapon_set);
     let bonuses = Bonuses::from(totals.clone()).and_skills(&skills_and_auras);
@@ -82,21 +87,34 @@ pub fn character_with_skills(
     let rating_bonuses = Bonuses::from(totals.clone()).and_skills(&ratings);
     let rating = character_rating(kind, character, &rating_bonuses);
     let hits = [mastery.damage, auras].concat();
-    let damage = has_one_damage
-        .then(|| damage_with_skills(kind, character, weapon.as_ref(), &totals, &hits))
-        .flatten();
+    let damage = (has_one_damage && change_the_damage(kind, &hits))
+        .then(|| weapon_damage(kind, character, weapon.as_ref(), &totals, &hits));
     let base = character_base(kind, character);
     let dexterity = base.with(tables, &bonuses.total).dexterity;
-    let breakdown = base.breakdown(tables, &bonuses);
     let defense = character_defense(kind, character, weapon_set, dexterity);
+    changed_values(
+        base.breakdown(tables, &bonuses),
+        raised_defense(tables, defense.detail, &skills_and_auras),
+        rating.detail,
+        damage,
+        advanced_lines(kind, &bonuses, language),
+    )
+}
+
+/// Those of the values of a wearer that a skill changes: the values of `breakdown`, the defense
+/// and the attack rating of parts `defense` and `attack_rating`, the damages `damage`, `None`
+/// when no skill changes them, and the lines `advanced`. `None` when there is none.
+fn changed_values(
+    breakdown: Breakdown,
+    defense: Detail,
+    attack_rating: Detail,
+    damage: Option<Vec<Damage>>,
+    advanced: Vec<AdvancedLine>,
+) -> Option<WithSkills> {
     let values = WithSkills {
         max_resistances: breakdown.max_resistances.map(ValueWithSkills::changed),
         stamina: breakdown.stamina.and_then(ValueWithSkills::changed),
-        defense: ValueWithSkills::changed(raised_defense(
-            tables,
-            defense.detail,
-            &skills_and_auras,
-        )),
+        defense: ValueWithSkills::changed(defense),
         resistances: breakdown.resistances.map(|[normal, nightmare, hell]| {
             Some([
                 ValueWithSkills::changed(normal)?,
@@ -104,14 +122,45 @@ pub fn character_with_skills(
                 ValueWithSkills::changed(hell)?,
             ])
         }),
-        attack_rating: ValueWithSkills::changed(rating.detail),
+        attack_rating: ValueWithSkills::changed(attack_rating),
         damage,
-        advanced: advanced_lines(kind, &bonuses, language)
+        advanced: advanced
             .into_iter()
             .filter(|line| has_skill(&line.detail))
             .collect(),
     };
     (values != WithSkills::default()).then_some(values)
+}
+
+/// The values of the mercenary of `character` that the auras of `choice` change, with the items
+/// it wears, the texts of its advanced statistics in `language`. The auras of the character are
+/// those with its items of `weapon_set`. `None` when they change none, without a mercenary, or
+/// when its type or its experience is unknown.
+pub fn mercenary_with_auras(
+    kind: GameKind,
+    character: &Character,
+    weapon_set: WeaponSet,
+    choice: &AuraChoice,
+    language: Language,
+) -> Option<WithSkills> {
+    let tables = CodecTables::game(kind);
+    let (mercenary, base) = mercenary_base(kind, character)?;
+    let available = available_mercenary_auras(kind, character, weapon_set);
+    let auras = aura_bonuses(&available, choice);
+    let totals = mercenary_items_detailed_totals(kind, character, mercenary);
+    let bonuses = Bonuses::from(totals).and_skills(&auras);
+    let dexterity = base.with(tables, &bonuses.total).dexterity;
+    let defense = mercenary_defense(kind, character, base.dexterity, dexterity)?;
+    let damage = change_the_damage(kind, &auras)
+        .then(|| mercenary_damage_with(kind, character, mercenary, &auras))
+        .flatten();
+    changed_values(
+        base.breakdown(tables, &bonuses),
+        raised_defense(tables, defense.detail, &auras),
+        mercenary_rating(kind, mercenary, &bonuses).detail,
+        damage,
+        advanced_lines(kind, &bonuses, language),
+    )
 }
 
 /// The parts `detail` of a defense, then what each of the `skills`, passive ones and auras, adds

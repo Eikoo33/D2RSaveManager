@@ -381,7 +381,7 @@ fn wearers(
                 statistics.equipped.dexterity,
             )
             .expect("a mercenary with statistics has a defense");
-            let two_weapons = mercenary_two_weapons(kind, character)
+            let two_weapons = mercenary_two_weapons(kind, character, WeaponSet::First, &no_aura)
                 .map(|weapons| weapons.map(|weapon| WeaponStats::new(weapon, &mercenary_names)));
             MercenaryStats {
                 two_weapons,

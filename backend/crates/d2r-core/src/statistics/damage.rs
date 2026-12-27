@@ -64,6 +64,17 @@ pub struct Damage {
 /// mercenary, or when its type or its experience is unknown.
 pub fn mercenary_damage(kind: GameKind, character: &Character) -> Option<Vec<Damage>> {
     let mercenary = mercenary_level(kind, character)?;
+    mercenary_damage_with(kind, character, mercenary, &[])
+}
+
+/// The damages of the mercenary of `character`, of type and level `mercenary`, with what the
+/// auras switched on give, `auras`; `None` with a weapon it can use in each hand.
+pub(super) fn mercenary_damage_with(
+    kind: GameKind,
+    character: &Character,
+    mercenary: (u16, u8),
+    auras: &[(Source, StatTotals)],
+) -> Option<Vec<Damage>> {
     let weapon = match mercenary_held_weapons(kind, character, mercenary) {
         [Some(_), Some(_)] => return None,
         [right, left] => right.or(left),
@@ -74,17 +85,19 @@ pub fn mercenary_damage(kind: GameKind, character: &Character) -> Option<Vec<Dam
         mercenary,
         weapon.as_ref(),
         &detailed,
+        auras,
     ))
 }
 
 /// The damages of a mercenary of type and level `mercenary` with `weapon`, its only weapon or
 /// one of the two it holds, `None` for bare hands, the bonuses that count for its hits being
-/// `detailed`.
+/// `detailed` and what the auras switched on give `auras`.
 pub(super) fn mercenary_weapon_damage(
     kind: GameKind,
     (mercenary_type, level): (u16, u8),
     weapon: Option<&Weapon>,
     detailed: &DetailedTotals,
+    auras: &[(Source, StatTotals)],
 ) -> Vec<Damage> {
     let attributes = Mercenaries::game(kind)
         .attributes(mercenary_type, level)
@@ -97,7 +110,7 @@ pub(super) fn mercenary_weapon_damage(
         attribute_bonuses: weapon.map_or((0, 0), Weapon::attribute_bonuses),
         // the barbarian is the only mercenary that can hold a sword of both hands
         weapon: weapon.map(|weapon| (weapon.index, weapon.damage(true))),
-        skills: &[],
+        skills: auras,
     };
     damages(CodecTables::game(kind), &wearer, detailed)
 }
@@ -124,15 +137,8 @@ pub fn character_damage(
     ))
 }
 
-/// The damages of `character` with `weapon`, like [`weapon_damage`]; `None` when none of the
-/// `skills` gives a statistic of the damages.
-pub(super) fn damage_with_skills(
-    kind: GameKind,
-    character: &Character,
-    weapon: Option<&Weapon>,
-    detailed: &DetailedTotals,
-    skills: &[(Source, StatTotals)],
-) -> Option<Vec<Damage>> {
+/// Whether one of the `skills` gives a statistic of the damages.
+pub(super) fn change_the_damage(kind: GameKind, skills: &[(Source, StatTotals)]) -> bool {
     let tables = CodecTables::game(kind);
     let elemental = ELEMENTS.into_iter().flat_map(|(_, min, max)| [min, max]);
     let stats: Vec<i32> = std::iter::once(SKILL_PERCENT)
@@ -142,7 +148,6 @@ pub(super) fn damage_with_skills(
     skills
         .iter()
         .any(|(_, totals)| stats.iter().any(|&stat| totals.get(stat) != 0))
-        .then(|| weapon_damage(kind, character, weapon, detailed, skills))
 }
 
 /// The damages of `character` with `weapon`, its only weapon or one of the two it holds, `None`

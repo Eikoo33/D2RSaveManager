@@ -9,15 +9,15 @@
 //!
 //! Verified in the game: Picsou and his two swords. The capture shows the rule of the stats of
 //! a weapon for the fire damage and for the normal damage; the others are to check. The
-//! rule of a character is applied to a mercenary, without any skill: every value of a mercenary
-//! is to check.
+//! rule of a character is applied to a mercenary, without any skill but the auras: every value
+//! of a mercenary is to check.
 
 use d2r_save::character::Character;
 
 use super::attack::{AttackRating, character_rating, mercenary_rating};
-use super::auras::{AuraChoice, aura_bonuses};
+use super::auras::{AuraChoice, aura_bonuses, available_auras, available_mercenary_auras};
 use super::damage::{
-    Damage, Weapon, character_weapons, damage_with_skills, mercenary_weapon_damage,
+    Damage, Weapon, change_the_damage, character_weapons, mercenary_weapon_damage,
     mercenary_weapons, weapon_damage,
 };
 use super::passives::{passive_bonuses, weapon_mastery};
@@ -27,8 +27,7 @@ use super::{Bonuses, Source};
 use crate::codec_tables::CodecTables;
 use crate::game_mode::GameKind;
 use crate::placement::attributes::{
-    DetailedTotals, StatTotals, WeaponSet, character_hit_totals, mercenary_hit_totals,
-    mercenary_level,
+    StatTotals, WeaponSet, character_hit_totals, mercenary_hit_totals, mercenary_level,
 };
 use crate::skills_and_classes::SkillsAndClasses;
 
@@ -42,7 +41,8 @@ pub struct HeldWeapon {
     /// The damages with this weapon, without the skills: those that are not 0, in the order of
     /// the game.
     pub damage: Vec<Damage>,
-    /// The values that the skills change, `None` when they change none and for a mercenary.
+    /// The values that the skills change, `None` when they change none. For a mercenary, only the
+    /// auras count.
     pub with_skills: Option<HeldWeaponWithSkills>,
 }
 
@@ -71,30 +71,51 @@ pub fn character_two_weapons(
     let skills = SkillsAndClasses::game(kind);
     let levels = character_skills(kind, skills, character, weapon_set);
     let passives = passive_bonuses(tables, skills, &levels);
-    let auras = aura_bonuses(kind, character, weapon_set, choice);
+    let auras = aura_bonuses(&available_auras(kind, character, weapon_set), choice);
     Some(with_each(&weapons, |weapon, other| {
         let totals = character_hit_totals(kind, character, weapon_set, other);
         let mastery = weapon_mastery(tables, skills, &levels, &weapon.base.type_code);
         let ratings = [&passives[..], &mastery.attack_rating, &auras].concat();
         let hits = [&mastery.damage[..], &auras].concat();
-        held_weapon(kind, character, weapon, &totals, &ratings, &hits)
+        held_weapon(
+            weapon.index,
+            |skills| {
+                let bonuses = Bonuses::from(totals.clone()).and_skills(skills);
+                character_rating(kind, character, &bonuses)
+            },
+            |skills| weapon_damage(kind, character, Some(weapon), &totals, skills),
+            &ratings,
+            change_the_damage(kind, &hits).then_some(&hits[..]),
+        )
     }))
 }
 
 /// The values of the mercenary of `character` with each of the two weapons it holds: the one of
-/// the right hand, then the one of the left hand. They never count skills. `None` unless it
+/// the right hand, then the one of the left hand. They never count its skills but the auras of
+/// `choice`, those of the character with its items of `weapon_set`. `None` unless it
 /// holds a weapon it can use in each hand.
-pub fn mercenary_two_weapons(kind: GameKind, character: &Character) -> Option<[HeldWeapon; 2]> {
+pub fn mercenary_two_weapons(
+    kind: GameKind,
+    character: &Character,
+    weapon_set: WeaponSet,
+    choice: &AuraChoice,
+) -> Option<[HeldWeapon; 2]> {
     let mercenary = mercenary_level(kind, character)?;
     let weapons = mercenary_weapons(kind, character, mercenary)?;
+    let available = available_mercenary_auras(kind, character, weapon_set);
+    let auras = aura_bonuses(&available, choice);
     Some(with_each(&weapons, |weapon, other| {
         let totals = mercenary_hit_totals(kind, character, mercenary, other);
-        HeldWeapon {
-            index: weapon.index,
-            damage: mercenary_weapon_damage(kind, mercenary, Some(weapon), &totals),
-            attack_rating: mercenary_rating(kind, mercenary, totals),
-            with_skills: None,
-        }
+        held_weapon(
+            weapon.index,
+            |auras| {
+                let bonuses = Bonuses::from(totals.clone()).and_skills(auras);
+                mercenary_rating(kind, mercenary, &bonuses)
+            },
+            |auras| mercenary_weapon_damage(kind, mercenary, Some(weapon), &totals, auras),
+            &auras,
+            change_the_damage(kind, &auras).then_some(&auras[..]),
+        )
     }))
 }
 
@@ -106,29 +127,26 @@ fn with_each(
     [values(right, left.index), values(left, right.index)]
 }
 
-/// The values of `character` with `weapon`, one of the two it holds: `totals` are the bonuses
-/// of the items that count for its hits, `ratings` those of its skills that count for its attack
-/// rating and `hits` those that count for its damages, the auras among both.
+/// The values of a wearer with the weapon at `index` of its items, one of the two it holds:
+/// `rating` and `damage` give its attack rating and its damages with the bonuses of its skills,
+/// `ratings` are those that count for the first and `hits` those that count for the second,
+/// `None` when none does.
 fn held_weapon(
-    kind: GameKind,
-    character: &Character,
-    weapon: &Weapon,
-    totals: &DetailedTotals,
+    index: usize,
+    rating: impl Fn(&[(Source, StatTotals)]) -> AttackRating,
+    damage: impl Fn(&[(Source, StatTotals)]) -> Vec<Damage>,
     ratings: &[(Source, StatTotals)],
-    hits: &[(Source, StatTotals)],
+    hits: Option<&[(Source, StatTotals)]>,
 ) -> HeldWeapon {
-    let rating = |skills| {
-        let bonuses = Bonuses::from(totals.clone()).and_skills(skills);
-        character_rating(kind, character, &bonuses)
-    };
+    let without_skills = damage(&[]);
     let with_skills = HeldWeaponWithSkills {
         attack_rating: ValueWithSkills::changed(rating(ratings).detail),
-        damage: damage_with_skills(kind, character, Some(weapon), totals, hits),
+        damage: hits.map(damage),
     };
     HeldWeapon {
-        index: weapon.index,
+        index,
         attack_rating: rating(&[]),
-        damage: weapon_damage(kind, character, Some(weapon), totals, &[]),
+        damage: without_skills,
         with_skills: (with_skills != HeldWeaponWithSkills::default()).then_some(with_skills),
     }
 }
@@ -257,7 +275,8 @@ mod tests {
 
     /// The two weapons of the mercenary of `character`.
     fn held_by_the_mercenary(character: &Character) -> Option<[HeldWeapon; 2]> {
-        mercenary_two_weapons(GameKind::Warlock, character)
+        let choice = AuraChoice::default();
+        mercenary_two_weapons(GameKind::Warlock, character, WeaponSet::First, &choice)
     }
 
     /// The sum of `damages`, as the Character screen of the game shows it on one line. The

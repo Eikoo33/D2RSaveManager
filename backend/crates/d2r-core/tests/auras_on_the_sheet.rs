@@ -7,11 +7,13 @@ use d2r_core::placement::attributes::WeaponSet;
 use d2r_core::statistics::auras::AuraOrigin::{Item, Mercenary, MercenaryItem, Own};
 use d2r_core::statistics::auras::{AuraChoice, AuraOrigin};
 use d2r_core::statistics::damage::{Damage, DamageKind};
-use d2r_core::statistics::two_weapons::character_two_weapons;
-use d2r_core::statistics::with_skills::{ValueWithSkills, WithSkills, character_with_skills};
+use d2r_core::statistics::two_weapons::{character_two_weapons, mercenary_two_weapons};
+use d2r_core::statistics::with_skills::{
+    ValueWithSkills, WithSkills, character_with_skills, mercenary_with_auras,
+};
 use d2r_core::statistics::{Elements, Source};
 use d2r_save::character::{Character, read_d2s};
-use d2r_save::item::ItemStat;
+use d2r_save::item::{Item as SavedItem, ItemStat, Mode};
 
 const MIGHT: i32 = 98;
 const RESIST_FIRE: i32 = 100;
@@ -21,6 +23,7 @@ const DEFIANCE: i32 = 104;
 const BLESSED_AIM: i32 = 108;
 const CONCENTRATION: i32 = 113;
 const VIGOR: i32 = 115;
+const HOLY_FREEZE: i32 = 114;
 const HOLY_SHOCK: i32 = 118;
 const MEDITATION: i32 = 120;
 const FANATICISM: i32 = 122;
@@ -539,4 +542,284 @@ fn an_aura_counts_for_each_of_two_weapons() {
         &choice(None, &[(Item, HOLY_FIRE)]),
     );
     assert_eq!(changed.damage, None);
+}
+
+/// The values of the mercenary of `character` that the auras of `choice` change, those of the
+/// character with its items of `weapon_set`.
+fn of_the_mercenary(
+    character: &Character,
+    weapon_set: WeaponSet,
+    choice: &AuraChoice,
+) -> Option<WithSkills> {
+    mercenary_with_auras(
+        GameKind::Warlock,
+        character,
+        weapon_set,
+        choice,
+        Language::En,
+    )
+}
+
+/// The physical damage of the mercenary of `character`: its bounds, and the lines of the auras.
+fn physical_of_the_mercenary(
+    character: &Character,
+    weapon_set: WeaponSet,
+    choice: &AuraChoice,
+) -> (i64, i64, Vec<(Source, i64, i64)>) {
+    let changed = of_the_mercenary(character, weapon_set, choice).expect("a value that changes");
+    let (kind, min, max, auras) = hits(changed.damage).swap_remove(0);
+    assert_eq!(kind, DamageKind::Physical);
+    (min, max, auras)
+}
+
+/// Without an active aura, no value changes: the skills of a mercenary other than its aura never
+/// count.
+#[test]
+fn without_an_active_aura_no_value_of_the_mercenary_changes() {
+    let every = choice(None, &[(Mercenary, MIGHT), (Mercenary, HOLY_FREEZE)]);
+    let nobody = Character::default();
+    for weapon_set in [WeaponSet::First, WeaponSet::Second] {
+        for character in [
+            reference!("Baltazar"),
+            reference!("Qarom"),
+            reference!("Clood"),
+            reference!("Valhara"),
+            reference!("Ilda"),
+            reference!("Lydia"),
+            reference!("Picsou"),
+        ] {
+            let changed = of_the_mercenary(&character, weapon_set, &AuraChoice::default());
+            assert_eq!(changed, None);
+        }
+        assert_eq!(of_the_mercenary(&nobody, weapon_set, &every), None);
+        // Holy Fire only helps its bearer
+        let holy_fire = choice(Some(HOLY_FIRE), &[]);
+        assert_eq!(
+            of_the_mercenary(&reference!("Qarom"), weapon_set, &holy_fire),
+            None
+        );
+    }
+}
+
+/// The mercenary of Lydia wears nothing: 67–74 with bare hands, which have no bonus of strength.
+/// It keeps its values when it is dead.
+#[test]
+fn the_might_of_a_mercenary_raises_its_own_damage_even_dead() {
+    let mut lydia = reference!("Lydia");
+    let might = choice(None, &[(Mercenary, MIGHT)]);
+    for is_dead in [false, true] {
+        lydia.mercenary_dead = Some(is_dead);
+        // × (100 + 220) %
+        assert_eq!(
+            physical_of_the_mercenary(&lydia, WeaponSet::First, &might),
+            (214, 236, vec![(aura(MIGHT, 19, Mercenary), 147, 162)])
+        );
+    }
+}
+
+/// The mercenary of Valhara: 123–241 with its Pride, and 199 % for its strength.
+#[test]
+fn the_auras_of_the_items_of_the_mercenary_and_of_the_character_add_up_on_the_mercenary() {
+    let valhara = reference!("Valhara");
+    let own = [(Mercenary, MIGHT), (MercenaryItem, CONCENTRATION)];
+    let lines = vec![
+        (aura(MIGHT, 18, Mercenary), 258, 506),
+        (aura(CONCENTRATION, 20, MercenaryItem), 424, 831),
+    ];
+    // × (299 + 210 + 345) %
+    assert_eq!(
+        physical_of_the_mercenary(&valhara, WeaponSet::First, &choice(None, &own)),
+        (1050, 2058, lines.clone())
+    );
+    // the character holds its Fanaticism with the weapon set II: an ally gets 25 % of damage
+    // and 40 % of attack rating, and the mercenary has 299 % from its helm
+    let every = choice(None, &[&own[..], &[(Item, FANATICISM)]].concat());
+    let fanaticism = aura(FANATICISM, 1, Item);
+    assert_eq!(
+        physical_of_the_mercenary(&valhara, WeaponSet::First, &every),
+        (1050, 2058, lines.clone())
+    );
+    assert_eq!(
+        physical_of_the_mercenary(&valhara, WeaponSet::Second, &every),
+        (
+            1081,
+            2118,
+            [lines, vec![(fanaticism.clone(), 30, 60)]].concat()
+        )
+    );
+    let changed = of_the_mercenary(&valhara, WeaponSet::Second, &every);
+    // 2506 × (100 + 299 + 40) %
+    assert_eq!(
+        changed.and_then(|values| raised(values.attack_rating)),
+        Some((11001, vec![(fanaticism, 1002)]))
+    );
+}
+
+/// The mercenary of Qarom: 55–62 with bare hands, and 64 to each resistance in Hell.
+#[test]
+fn the_auras_of_the_character_reach_its_mercenary() {
+    let qarom = reference!("Qarom");
+    let own = choice(Some(MIGHT), &[]);
+    let both = choice(Some(MIGHT), &[(Mercenary, MIGHT)]);
+    // × (100 + 150) %, and × (100 + 190) % with the strongest of the two
+    assert_eq!(
+        physical_of_the_mercenary(&qarom, WeaponSet::Second, &own),
+        (137, 155, vec![(aura(MIGHT, 12, Own), 82, 93)])
+    );
+    assert_eq!(
+        physical_of_the_mercenary(&qarom, WeaponSet::Second, &both),
+        (159, 179, vec![(aura(MIGHT, 16, Mercenary), 104, 117)])
+    );
+    let resisting = |skill_id| {
+        of_the_mercenary(&qarom, WeaponSet::Second, &choice(Some(skill_id), &[]))
+            .expect("a resistance that changes")
+    };
+    // the 20 points of Qarom raise the maximum of his mercenary
+    let fire = resisting(RESIST_FIRE);
+    assert_eq!(by_difficulty(fire.resistances.fire), Some([95, 95, 95]));
+    assert_eq!(
+        raised(fire.max_resistances.fire),
+        Some((95, vec![(aura(RESIST_FIRE, 25, Own), 20)]))
+    );
+    assert_eq!(fire.resistances.cold, None);
+    assert_eq!(
+        resisting(SALVATION).resistances.map(by_difficulty),
+        Elements {
+            fire: Some([75; 3]),
+            cold: Some([75; 3]),
+            lightning: Some([75; 3]),
+            poison: None,
+        }
+    );
+}
+
+/// The mercenary of Baltazar: defense 2303, attack rating 2332, 59–66 with bare hands and Holy
+/// Freeze 16.
+#[test]
+fn each_value_of_the_mercenary_of_baltazar_follows_its_auras() {
+    let baltazar = reference!("Baltazar");
+    let changed = |choice: &AuraChoice| {
+        of_the_mercenary(&baltazar, WeaponSet::First, choice).expect("a value that changes")
+    };
+    // + 70 %
+    let defiance = changed(&choice(Some(DEFIANCE), &[]));
+    assert_eq!(
+        raised(defiance.defense.clone()),
+        Some((3915, vec![(aura(DEFIANCE, 1, Own), 1612)]))
+    );
+    let defense_alone = WithSkills {
+        defense: defiance.defense.clone(),
+        ..WithSkills::default()
+    };
+    assert_eq!(defiance, defense_alone);
+    // + 360 %
+    let blessed_aim = changed(&choice(Some(BLESSED_AIM), &[]));
+    assert_eq!(
+        raised(blessed_aim.attack_rating),
+        Some((10727, vec![(aura(BLESSED_AIM, 20, Own), 8395)]))
+    );
+    assert_eq!(blessed_aim.damage, None);
+    // (2 + 7 × 1 + 8 × 2) × 5 and (3 + 7 × 1 + 8 × 2) × 5
+    let holy_freeze = changed(&choice(None, &[(Mercenary, HOLY_FREEZE)]));
+    assert_eq!(
+        hits(holy_freeze.damage),
+        [
+            (DamageKind::Physical, 59, 66, vec![]),
+            (
+                DamageKind::Cold,
+                125,
+                130,
+                vec![(aura(HOLY_FREEZE, 16, Mercenary), 125, 130)]
+            )
+        ]
+    );
+}
+
+#[test]
+fn the_meditation_of_the_items_of_a_mercenary_has_a_line_of_its_advanced_statistics() {
+    let ilda = of_the_mercenary(
+        &reference!("Ilda"),
+        WeaponSet::First,
+        &choice(None, &[(MercenaryItem, MEDITATION)]),
+    )
+    .expect("a line");
+    let texts: Vec<&str> = ilda
+        .advanced
+        .iter()
+        .map(|line| line.text.as_str())
+        .collect();
+    assert_eq!(texts, ["Regenerate Mana 575%"]);
+}
+
+/// Valhara and her mercenary both bear Fanaticism 1: each one gets the damage of its own, 50 %,
+/// not the 25 % of the other.
+#[test]
+fn at_the_same_level_the_aura_of_the_bearer_counts() {
+    let mut valhara = reference!("Valhara");
+    valhara.merc_items[1].stats.push(ItemStat {
+        id: ITEM_AURA,
+        layer: FANATICISM,
+        value: 1,
+    });
+    let both = choice(None, &[(Item, FANATICISM), (MercenaryItem, FANATICISM)]);
+    // 123–241 × (299 + 50) %
+    assert_eq!(
+        physical_of_the_mercenary(&valhara, WeaponSet::Second, &both),
+        (
+            429,
+            841,
+            vec![(aura(FANATICISM, 1, MercenaryItem), 61, 120)]
+        )
+    );
+    let of_the_character = hits(values(&valhara, WeaponSet::Second, &both).damage);
+    assert_eq!(of_the_character[0].3, [(aura(FANATICISM, 1, Item), 16, 68)]);
+}
+
+/// The barbarian of act 5 in Hell (type 38 of `hireling.txt`) at level 92, hired by Valhara, with
+/// a Short Sword in each hand: attack rating 2745, 75–84 and 222 % for its strength. Its first
+/// sword bears Holy Fire 1.
+#[test]
+fn the_auras_count_for_each_of_the_two_swords_of_a_mercenary() {
+    let sword = |body_location, auras: &[(i32, i32)]| SavedItem {
+        code: "ssd".to_owned(),
+        mode: Mode::Equipped,
+        body_location,
+        stats: auras
+            .iter()
+            .map(|&(layer, value)| ItemStat {
+                id: ITEM_AURA,
+                layer,
+                value,
+            })
+            .collect(),
+        ..SavedItem::new(0)
+    };
+    let valhara = Character {
+        mercenary_type: Some(38),
+        mercenary_experience: Some(110_609_912),
+        merc_items: vec![sword(4, &[(HOLY_FIRE, 1)]), sword(5, &[])],
+        ..reference!("Valhara")
+    };
+    let swords = |choice: &AuraChoice| {
+        mercenary_two_weapons(GameKind::Warlock, &valhara, WeaponSet::Second, choice)
+            .expect("two swords")
+    };
+    assert_eq!(
+        swords(&AuraChoice::default()).map(|sword| sword.with_skills),
+        [None, None]
+    );
+    let choice = choice(None, &[(Item, FANATICISM), (MercenaryItem, HOLY_FIRE)]);
+    // 2745 × 140 %, 75–84 × (322 + 25) %, and 6–18 of fire
+    for sword in swords(&choice) {
+        assert_eq!(sword.attack_rating.with_items, 2745);
+        let changed = sword.with_skills.expect("the auras");
+        let rating = raised(changed.attack_rating).map(|(value, _)| value);
+        assert_eq!(rating, Some(3843));
+        let damages = hits(changed.damage).into_iter();
+        let damages: Vec<(i64, i64)> = damages.map(|(_, min, max, _)| (min, max)).collect();
+        assert_eq!(damages, [(260, 291), (6, 18)]);
+    }
+    // each sword has its own damages
+    let changed = of_the_mercenary(&valhara, WeaponSet::Second, &choice);
+    assert_eq!(changed.expect("the attack rating").damage, None);
 }
