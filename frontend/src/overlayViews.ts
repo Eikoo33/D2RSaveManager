@@ -14,7 +14,7 @@ export interface CardId {
 const REFERENCE = 'reference:'
 export const referenceId = (catalogueKey: string) => REFERENCE + catalogueKey
 export const isReference = (itemId: string) => itemId.startsWith(REFERENCE)
-/** key of the entry that a card without a copy describes */
+/** key of the entry that a reference card describes */
 export const catalogueKeyOf = (itemId: string) => itemId.slice(REFERENCE.length)
 
 /**

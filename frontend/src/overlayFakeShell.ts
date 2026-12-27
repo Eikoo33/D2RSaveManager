@@ -16,7 +16,7 @@ export const fakeShell = reactive({
   open: false,
   /** what the panel shows: the search, or the settings. Folded, it keeps the last one for the next opening */
   content: 'panel' as 'panel' | 'settings',
-  /** open cards, the oldest one first: at most one per item without a copy, and one per copy */
+  /** open cards, the oldest one first: at most one per reference card, and one per copy */
   cards: [] as (CardId & { pinned: boolean })[],
   /** open list of copies, by the id that its message gave; null without a list */
   copies: null as string | null,

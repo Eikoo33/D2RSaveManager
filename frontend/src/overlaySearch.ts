@@ -38,7 +38,7 @@ export const overlaySearch = reactive({
   q: '',
   filter: 'all' as QuickFilter,
   /**
-   * key of the chosen line: the one of a row (`ItemGroup.key`), or the one of an entry without a copy (`referenceId`).
+   * key of the chosen line: the one of a row (`ItemGroup.key`), or the one of an entry without a row (`referenceId`).
    * It stays chosen as long as the panel shows it, and through a failed search
    */
   selected: null as string | null,

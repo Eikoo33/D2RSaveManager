@@ -673,7 +673,7 @@ describe('list and card of the rows chosen one after the other', () => {
   })
 })
 
-describe('card of an item without a copy, opened from the search', () => {
+describe('card of an item without a copy to show, opened from the search', () => {
   beforeEach(() => {
     serve({}, 1, { gameModes: [] })
     vi.spyOn(api, 'items').mockResolvedValue({ entries: [], entryTotal: 0 } as unknown as ItemPage)

@@ -16,7 +16,7 @@ export type PageMessage =
   | { type: 'escape' }
   | { type: 'openSearch' }
   | { type: 'openSettings' }
-  /** with `copy`, the card of this copy (`ItemRecord.id`); without it, the card of an item without a copy */
+  /** with `copy`, the card of this copy (`ItemRecord.id`); without it, a reference card */
   | ({ type: 'openCard' } & CardId)
   /** sent by the panel: opens a list of copies (`itemId` is a `copiesId`), or closes it when it shows already */
   | { type: 'openCopies'; itemId: string }

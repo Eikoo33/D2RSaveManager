@@ -28,7 +28,7 @@ describe('view of an overlay window, read in the hash of its address', () => {
     '#/card',
     '#/card/%E0%A4%A',
     '#/card//pinned',
-    // only the card of an item without a copy has no copy in its address
+    // only a reference card has no copy in its address
     '#/card/a',
     '#/card/a/pinned',
     '#/card/a/more',

@@ -55,7 +55,7 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-describe('reference card of an item without a copy', () => {
+describe('reference card of an item without a copy to show', () => {
   it('describes the item asked by the key of its entry, with its name in the head', async () => {
     const w = await open()
     expect(reference.mock.calls).toEqual([['unique:154']])
