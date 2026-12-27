@@ -5029,8 +5029,10 @@ The computed `failure` chooses the message, in the order `error`, `catalogueErro
 
 - The first copy of `group.items` is also the first line of the list. Both requests have the same order. They also have the same text, except just after a keystroke. The rows are then still those of the former text. The list already reads the copies of the new text.
   - `overlaySearch.answered` holds the text of the last search answered. The panel watches it.
-  - When the new results no longer hold the row, the panel sends `closeCopies`.
-  - When they still hold it, the panel sends nothing. The list itself [opens the card](#list-of-the-copies-of-a-row) of its first copy. The user may already have chosen another card in the list. This card always stays.
+  - It reacts only when this text changes. So this concerns a list opened just after a keystroke, before the answer.
+  - When the new results do not hold the row, the panel sends `closeCopies`. It does the same when the search of the new text fails, because there are no results then.
+  - After a change of the saves, the text is the same. A row that leaves the results does not close its list. The list then shows `items.none`.
+  - When the new results still hold the row, the panel sends nothing. The list itself [opens the card](#list-of-the-copies-of-a-row) of its first copy. The user may already have chosen another card in the list. This card always stays.
 - The shell puts a new card in place of the last card that is not pinned. It closes the other cards that are not pinned. So the card of the former row leaves. The panel sends no message for that.
 - `openRow` builds the name of the list with `copiesId(key, q)` of `overlayViews.ts`. This name holds the key of the row and the text of the search, without its outer spaces.
 - It writes this name in `openCopiesList` of `overlayOrders.ts` before it sends the message.
@@ -5277,14 +5279,14 @@ The list is a window beside the panel. It works like a menu. A [row with several
 - The page sends `contentHeight`, like the card. In a window too low, the lines scroll under the head.
 - The list does not ask for the state of the panel (`askPanel`). It never stays open while the panel is folded.
 
-**The card of the first copy.** At its first answer, the list sends `openCard` for its first copy.
+**The card of the first copy.** At its first answer that holds a copy, the list sends `openCard` for its first copy. This is a later answer when the first reading fails or finds no copy.
 
 - The panel has already sent the same message. So the card opens without waiting for the list. When the list sends its message, the card is already open. The shell only puts it above the others.
 - Just after a keystroke, the first copy of the panel can still be the one of the former text. The card of the list then takes its place.
 - Before this answer, the list has no line. So the user cannot have chosen another copy, and this message never replaces a chosen card.
-- A later reading of the same list opens no card.
+- After this answer, no other reading of the same list opens a card.
 
-**The highlighted copy.** One line is highlighted as soon as the list shows a copy. It has `aria-current`. `chosen` holds the `id` of this copy. The first answer writes the `id` of the first copy in it. An arrow or a click then writes the `id` of another copy.
+**The highlighted copy.** One line is highlighted as soon as the list shows a copy. It has `aria-current`. `chosen` holds the `id` of this copy. The first answer that holds a copy writes the `id` of the first copy in it. An arrow or a click then writes the `id` of another copy.
 
 | Event | Highlighted copy |
 |---|---|
@@ -5325,7 +5327,8 @@ The list is a window beside the panel. It works like a menu. A [row with several
 | the quick filter | the panel sends `closeCopies` at once |
 | the panel shows the settings | `OverlayPanel` sends `closeCopies` when it leaves the page (`onUnmounted`), whatever has opened the settings |
 | the user chooses a row with one copy, or a line that opens a reference card | the panel sends `closeCopies`, then `openCard` |
-| `store.revision` | the panel and the list both read again, with the same text |
+| the answer to a new text, for a list opened before it | the panel sends `closeCopies` when the row is not in the results, or when the search failed |
+| `store.revision` | the panel and the list both read again, with the same text. The list stays open, even when its row leaves the results |
 
 After `closeCopies`, the panel empties `openCopiesList` at once. It does not wait for the order `copiesClosed`. So the next key acts in the panel again.
 
@@ -5703,9 +5706,9 @@ flowchart TD
 | `{"type":"openSearch"}` | show the search in the panel | the search button of the settings |
 | `{"type":"openSettings"}` | show the settings in the panel | the settings button of the search, the command `/settings` |
 | `{"type":"openCard","itemId":"…"}` | show the card of an item | the choice of the line of a unique or set item without a row |
-| `{"type":"openCard","itemId":"…","copy":"…"}` | show the card of one copy of this item | the choice of a result, for its first copy found. The first answer of the list of the copies, for its first copy. The choice of a copy in this list |
+| `{"type":"openCard","itemId":"…","copy":"…"}` | show the card of one copy of this item | the choice of a result, for its first copy found. The first answer of the list of the copies that holds a copy, for its first copy. The choice of a copy in this list |
 | `{"type":"openCopies","itemId":"…"}` | show this [list of copies](#the-text-of-the-search-in-the-list), or close it when it is already open | the choice of a result with several copies found |
-| `{"type":"closeCopies"}` | close the list of the copies | the ✕ of the list. While the list is open, a change of the text or of the quick filter, the choice of a line without a list, the opening of the settings, and an answer that no longer holds the row of the list |
+| `{"type":"closeCopies"}` | close the list of the copies | the ✕ of the list. While the list is open, a change of the text or of the quick filter, the choice of a line without a list, and the opening of the settings. Also the answer to a new text, when it fails or does not hold the row of the list |
 | `{"type":"previousCopy"}` | give ↑ to the list of the copies | ↑ in the search, while the list is open |
 | `{"type":"nextCopy"}` | give ↓ to the list of the copies | ↓ in the search, while the list is open |
 | `{"type":"chooseCopy"}` | give Enter to the list of the copies | Enter in the search, while the list is open |

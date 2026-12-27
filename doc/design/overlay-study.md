@@ -489,7 +489,7 @@ The fake lets the front end of the overlay be written, tested and captured witho
 | `{"type":"openSettings"}` | show the settings in the panel | panel |
 | `{"type":"openCard","itemId":"<key>"}` | show the card of an item without a copy to show. The key is `reference:unique:<id>` or `reference:set:<id>`. Only the panel sends this form. The process also accepts it from the list, and with the key of a row. The page shows no card for the key of a row alone | panel, list of the copies |
 | `{"type":"openCard","itemId":"<key>","copy":"<id>"}` | show the card of one copy of the row that has this key. An example of `<key>`: `unique:7`. An example of `<id>`: `/Eikar#0` | panel, list of the copies |
-| `{"type":"openCopies","itemId":"<key>?q=<text>"}` | show the list of the copies of this row that the text of the search finds. If the list already shows this row, close it | panel |
+| `{"type":"openCopies","itemId":"<key>?q=<text>"}` | show the list of the copies of this row that the text of the search finds. If the list already shows this row for the same text, close it. If it shows another row or another text, its window takes the new list | panel |
 | `{"type":"closeCopies"}` | close the list of the copies | panel, list of the copies |
 | `{"type":"previousCopy"}`, `{"type":"nextCopy"}`, `{"type":"chooseCopy"}` | give ↑, ↓ or Enter to the page of the list of the copies, with [an order](../technical/architecture.md#order-of-a-key-for-the-list-of-the-copies) | panel |
 | `{"type":"closeCard"}` | close the card that sends it | card |
@@ -657,7 +657,7 @@ flowchart TB
 flowchart TB
     Row["Click on a row with several copies"] --> Open{"Is the list open?"}
     Open -->|"no"| Show["Open the list beside the panel"]
-    Open -->|"yes"| Same{"Does it show this row?"}
+    Open -->|"yes"| Same{"Does it show this row, for the same text?"}
     Same -->|"yes"| Close["Close the list and the cards that are not pinned"]
     Same -->|"no"| Take["Show the copies of this row in the same window"]
     Show --> First["Open the card of the first copy"]

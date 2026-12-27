@@ -2738,7 +2738,7 @@ An order sent before the page is loaded is lost. A view that shows the shortcut 
 
 After a change of the setting, the order comes at the next reading of the settings. `settingsSaved` asks for this reading at once. Without this message, the reading comes within about 5 s. Until then, the change is waiting. The shortcut of the setting is neither `listened` nor `refused`. No order comes when nothing changed for the overlay. This happens when the user saves the same value again.
 
-<a id="order-of-a-closed-card"></a>**Order of a closed card.** The overlay tells the page of the panel which row has no card any more. The panel can then unselect this row.
+<a id="order-of-a-closed-card"></a>**Order of a closed card.** The overlay tells the page of the panel which key has no card any more. It is the key of a row or of a reference card. The panel can then unselect its row or its line.
 
 ```js
 window.overlayShell?.receive({"itemId":"item:/Eikar#0","type":"cardClosed"})
@@ -2747,10 +2747,12 @@ window.overlayShell?.receive({"itemId":"item:/Eikar#0","type":"cardClosed"})
 | Field | Type | Value |
 |---|---|---|
 | `type` | text | always `cardClosed` |
-| `itemId` | text | the key of the row, as `openCard` gave it |
+| `itemId` | text | the key of the row or of the reference card, as `openCard` gave it |
 
 - The order goes to the page of the panel only.
-- It goes when the last card of a row closes. The card of each of its copies counts. A card closes in these cases:
+- It goes when the last card of a row closes. The card of each of its copies counts.
+- It also goes when a [reference card](frontend.md#reference-card-of-the-overlay) closes. This card has no row. `itemId` is then its own key, such as `reference:unique:7`. The panel unselects the line that opened it.
+- A card closes in these cases:
   - the user closes it with the ✕;
   - the page sends `closeCards`;
   - `openCard` arrives for another card, and this one is not pinned;
@@ -2758,7 +2760,7 @@ window.overlayShell?.receive({"itemId":"item:/Eikar#0","type":"cardClosed"})
   - `unpinCard` arrives after a fold;
   - the limit of the cards is passed;
   - the card cannot be shown, or cannot load its new address.
-- It also goes when an open card takes an item of another row. `itemId` is then the key of the former row.
+- It also goes when an open card takes an item of another key. `itemId` is then the former key: the one of a row or of a reference card.
 - It does not go while another card shows the same row or one of its copies. A card can thus go from a row to one of its copies without this order.
 - It goes to the hidden panel too, after a fold.
 - It does not go when the overlay stops.
