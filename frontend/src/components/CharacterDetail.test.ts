@@ -2506,7 +2506,7 @@ describe('auras that count in the values with the skills', () => {
     const expected = [
       'None',
       'Concentration · lvl 20 · skill (Azula)',
-      'Fanaticism · lvl 1 · Mania (Azula, right hand, set II)',
+      'Fanaticism · lvl 1 · Mania (Azula, right hand, weapon set II)',
       `Might · lvl 18 · mercenary (${INFO.name})`,
     ]
     expect(lines()).toEqual(expected)

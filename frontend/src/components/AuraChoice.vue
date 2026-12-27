@@ -61,12 +61,17 @@ const own = computed(() => props.options.filter((o) => o.origin === 'own'))
 const others = computed(() => props.options.filter((o) => o.origin !== 'own'))
 
 const SETS = ['I', 'II']
+/** a text of the equipment inside a line: its first letter only is lowered, the number of a weapon set keeps its own */
+const inLine = (text: string) => text[0]!.toLocaleLowerCase(locale.value) + text.slice(1)
+/** weapon set I (0) or II (1), named as in the rest of the interface */
+const setName = (set: number) => inLine(t('layout.weaponSet', { n: SETS[set]! }))
+const levelText = (n: number) => t('chars.level', { n: formatNumber(n) })
 /** level of an aura: one per weapon set when they give two levels, otherwise a single one */
 const level = (o: AuraOption): string => {
   const [first, second] = o.levels
   return first && second && first !== second
-    ? [first, second].map((n, i) => t('auras.levelInSet', { n: formatNumber(n), set: SETS[i] })).join(' · ')
-    : t('chars.level', { n: formatNumber((first ?? second)!) })
+    ? [first, second].map((n, i) => `${levelText(n)} (${setName(i)})`).join(' · ')
+    : levelText((first ?? second)!)
 }
 /** only the other weapon set gives this aura: no value shown counts it */
 const away = (o: AuraOption) => o.levels[props.weaponSet] === null
@@ -74,10 +79,8 @@ const away = (o: AuraOption) => o.levels[props.weaponSet] === null
 /** place of a worn item, in the words of the equipment doll; with its weapon set for a hand of the character */
 const place = (slot: number, ofCharacter: boolean): string[] => {
   const { key, locations } = SLOTS.find((s) => s.locations.includes(slot))!
-  const name = t(`layout.slot.${key}` as Parameters<typeof t>[0]).toLocaleLowerCase(locale.value)
-  return ofCharacter && locations.length > 1
-    ? [name, t('auras.set', { set: SETS[locations.indexOf(slot)] })]
-    : [name]
+  const name = inLine(t(`layout.slot.${key}` as Parameters<typeof t>[0]))
+  return ofCharacter && locations.length > 1 ? [name, setName(locations.indexOf(slot))] : [name]
 }
 /** item that gives an aura: its name, then who wears it and where */
 const item = ({ name, slot }: AuraSource, carrier: string | undefined, ofCharacter: boolean) =>

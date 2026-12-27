@@ -96,10 +96,11 @@ describe('choice of the auras that count', () => {
     expect(choices(w, 'radio')).toEqual([
       '[x] None',
       '[ ] Concentration · lvl 20 · skill (Valhara)',
-      '[ ] Fanaticism · lvl 18 (set I) · lvl 21 (set II) · skill (Valhara)',
+      '[ ] Fanaticism · lvl 18 (weapon set I) · lvl 21 (weapon set II) · skill (Valhara)',
     ])
     expect(choices(w, 'checkbox')).toEqual([
-      '[x] Holy Fire · lvl 14 · Dragon (Valhara, left hand, set II), Hand of Justice (Valhara, right hand, set II)',
+      '[x] Holy Fire · lvl 14 · Dragon (Valhara, left hand, weapon set II), ' +
+        'Hand of Justice (Valhara, right hand, weapon set II)',
       '[x] Might · lvl 22 · mercenary (Ilzan)',
       '[x] Concentration · lvl 17 · Pride (Ilzan, right hand)',
     ])
@@ -110,7 +111,7 @@ describe('choice of the auras that count', () => {
       choices(block([{ ...option, levels: [5, 5], sources: [source('Dream', slot)] }]), 'checkbox')[0]!.split(' · ')[2]
     expect(from(HOLY_FIRE, 1)).toBe('Dream (Valhara, head)')
     expect(from(HOLY_FIRE, 3)).toBe('Dream (Valhara, body armor)')
-    expect(from(HOLY_FIRE, 5)).toBe('Dream (Valhara, left hand, set I)')
+    expect(from(HOLY_FIRE, 5)).toBe('Dream (Valhara, left hand, weapon set I)')
     expect(from(HOLY_FIRE, null)).toBe('Dream (Valhara)')
     expect(from(PRIDE, 1)).toBe('Dream (Ilzan, head)')
     expect(from(PRIDE, 5)).toBe('Dream (Ilzan, left hand)')
@@ -119,7 +120,8 @@ describe('choice of the auras that count', () => {
   it('names two items of the same name apart, and keeps a level per set when they give more in one', () => {
     const dream = { ...HOLY_FIRE, levels: [15, 30], sources: [source('Dream', 1), source('Dream', 12)] }
     expect(choices(block([dream]), 'checkbox')).toEqual([
-      '[x] Holy Fire · lvl 15 (set I) · lvl 30 (set II) · Dream (Valhara, head), Dream (Valhara, left hand, set II)',
+      '[x] Holy Fire · lvl 15 (weapon set I) · lvl 30 (weapon set II) · Dream (Valhara, head), ' +
+        'Dream (Valhara, left hand, weapon set II)',
     ])
   })
 
@@ -136,7 +138,7 @@ describe('choice of the auras that count', () => {
     const levels = block(ALL).findAll('.level')
     expect(levels.map((l) => `${l.text()}${l.classes('from-item') ? ' blue' : ''}`)).toEqual([
       'lvl 20',
-      'lvl 18 (set I) · lvl 21 (set II)',
+      'lvl 18 (weapon set I) · lvl 21 (weapon set II)',
       'lvl 14 blue',
       'lvl 22',
       'lvl 17 blue',
@@ -259,9 +261,12 @@ describe('choice of the auras that count', () => {
     const w = block(ALL)
     expect(w.findAll('legend').map((l) => l.text())).toEqual(['Aura active du personnage', 'Autres auras'])
     expect(choices(w, 'radio')[0]).toBe('[x] Aucune')
-    expect(choices(w, 'radio')[2]).toBe('[ ] Fanaticism · niv. 18 (jeu I) · niv. 21 (jeu II) · compétence (Valhara)')
+    expect(choices(w, 'radio')[2]).toBe(
+      "[ ] Fanaticism · niv. 18 (jeu d'armes I) · niv. 21 (jeu d'armes II) · compétence (Valhara)",
+    )
     expect(choices(w, 'checkbox')).toEqual([
-      '[x] Holy Fire · niv. 14 · Dragon (Valhara, main gauche, jeu II), Hand of Justice (Valhara, main droite, jeu II)',
+      "[x] Holy Fire · niv. 14 · Dragon (Valhara, main gauche, jeu d'armes II), " +
+        "Hand of Justice (Valhara, main droite, jeu d'armes II)",
       '[x] Might · niv. 22 · mercenaire (Ilzan)',
       '[x] Concentration · niv. 17 · Pride (Ilzan, main droite)',
     ])

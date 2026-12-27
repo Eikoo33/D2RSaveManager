@@ -1465,20 +1465,20 @@ The level:
 |---|---|
 | same level with both weapon sets | "lvl 20" (`chars.level`) |
 | a single set has the aura | its level alone: "lvl 1" |
-| two different levels | one text per set: "lvl 18 (set I) · lvl 21 (set II)" (`auras.levelInSet`) |
+| two different levels | one text per set: "lvl 18 (weapon set I) · lvl 21 (weapon set II)" (`chars.level` and `layout.weaponSet`) |
 
 The origin:
 
 | Case | Text |
 |---|---|
 | own aura | "skill (Valhara)" (`auras.skill`) |
-| aura of an item | "Mania (Valhara, right hand, set II)" |
+| aura of an item | "Mania (Valhara, right hand, weapon set II)" |
 | aura of the mercenary | "mercenary (Ilzan)" (`auras.mercenary`) |
 | aura of an item of the mercenary | "Pride (Ilzan, right hand)" |
 
 - The carrier comes first in the parentheses, then the place of the item.
-- The place comes from `slot`, through `SLOTS` of `dollSlots.ts`. Its text is the one of the equipment doll (`layout.slot.*`), in lower case.
-- The weapon set (`auras.set`) is written only for a hand of the character: the slots 4, 5, 11 and 12. The mercenary has a single set.
+- The place comes from `slot`, through `SLOTS` of `dollSlots.ts`. Its text is the one of the equipment doll (`layout.slot.*`), with a lower case first letter.
+- The weapon set is written only for a hand of the character: the slots 4, 5, 11 and 12. Its text is `layout.weaponSet`, with a lower case first letter: "weapon set II" / « jeu d'armes II ». The mercenary has a single set.
 - An item without a `slot` has no place: "Mania (Valhara)".
 - Several items are separated by ", ". Each one has its own parentheses.
 - The names of the aura and of the items are in the item language, as received. The other words are in the interface language (`t()`), like the rest of the block.

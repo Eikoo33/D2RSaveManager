@@ -692,7 +692,7 @@ The interface is a web application, served on the user's machine by the backend,
       | Where the aura comes from | Example (en / fr) |
       |---|---|
       | a skill of the character | "Holy Fire · lvl 29 · skill (Qarom)" / « Feu sacré · niv. 29 · compétence (Qarom) » |
-      | an item of the character | "Fanaticism · lvl 1 · Mania (Valhara, right hand, set II)" / « Fanatisme · niv. 1 · Mania (Valhara, main droite, jeu II) » |
+      | an item of the character | "Fanaticism · lvl 1 · Mania (Valhara, right hand, weapon set II)" / « Fanatisme · niv. 1 · Mania (Valhara, main droite, jeu d'armes II) » |
       | the mercenary | "Might · lvl 18 · mercenary (Ilzan)" / « Puissance · niv. 18 · mercenaire (Ilzan) » |
       | an item of the mercenary | "Concentration · lvl 20 · Pride (Ilzan, right hand)" / « Concentration · niv. 20 · Fierté (Ilzan, main droite) » |
 
@@ -700,7 +700,7 @@ The interface is a web application, served on the user's machine by the backend,
     - When several items give the same aura, the line names each one with its place.
     - The line does not name the items that only raise the level of an aura.
     - The level is blue when an item gives the aura.
-    - The level can be different with each weapon set. The line then gives both: "lvl 29 (set I) · lvl 31 (set II)".
+    - The level can be different with each weapon set. The line then gives both: "lvl 29 (weapon set I) · lvl 31 (weapon set II)" / « niv. 29 (jeu d'armes I) · niv. 31 (jeu d'armes II) ».
     - **Aura of the other weapon set**: an item can give an aura with one weapon set only. While the sheet shows the other set, the line of this aura is greyed and cannot be clicked. The tooltip says why: "This aura comes from weapon set II. Show this set to choose it." / « Cette aura vient du jeu d'armes II. Affichez ce jeu pour la choisir. »
       - No value shown counts this aura.
       - Its box is greyed and keeps its tick. The choice can be changed again when the sheet shows the right set.

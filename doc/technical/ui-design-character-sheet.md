@@ -735,7 +735,7 @@ The block is 10 px under the tables. It has **two parts**, 8 px apart, in this o
 
 The parts are separated by " · ", in `--muted`.
 
-Examples: "Might · lvl 22 · mercenary (Ilzan)", "Fanaticism · lvl 1 · Mania (Valhara, right hand, set II)".
+Examples: "Might · lvl 22 · mercenary (Ilzan)", "Fanaticism · lvl 1 · Mania (Valhara, right hand, weapon set II)".
 
 - The blue of a level has the same meaning as in the panel "Auras" of the mercenary: the level comes from an item.
 - A long line wraps under the name, not under the radio button or the checkbox.
@@ -753,7 +753,7 @@ What the origin of a greyed line shows:
 
 | What gives the aura | Origin | Weapon set in the origin |
 |---|---|---|
-| a weapon or a shield | "Mania (Valhara, right hand, set II)" | yes |
+| a weapon or a shield | "Mania (Valhara, right hand, weapon set II)" | yes |
 | another item | "Dream (Valhara, head)" | no |
 | the bonus of a whole set | "Warlord's Glory (Valhara)" | no |
 
