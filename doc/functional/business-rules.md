@@ -2679,16 +2679,23 @@ Source: knowledge of the game, not measured in the game.
 
 ##### Poison damage
 
-The same rule applies to a mercenary, to a character and to the card of an item. Only the rounding of the damage differs: the card rounds it half up.
+The same rule applies to a mercenary, to a character and to the card of an item. Only the rounding of the damage differs. The card rounds it half up.
 
-One item can hold several sources. Its own properties are one source. Its runeword is another one. Each rune, gem or jewel in its sockets is one more.
+One item can hold several sources of poison:
+
+- its own properties are one source;
+- its runeword is another one;
+- each rune, gem or jewel in its sockets is one more.
+
+The computation has three steps:
 
 1. Add the damages per frame of the sources (`poisonmindam`, `poisonmaxdam`). They are in 256ths.
 2. Average the lengths of the sources (`poisonlength`). A source without a length is left out. The average is in whole frames, rounded down.
 3. Compute the damage: `sum × average length / 256`, rounded down.
 
 - The length shown is the average length in seconds of 25 frames, rounded down.
-- The detail of the damage has one line per item, whatever its number of poisons. The set bonuses have their own lines. The part of a line is its own damage per frame over the average length, rounded down. A rounding line closes the difference.
+- The detail of the damage has one line per item, even when the item has several poisons. The set bonuses have their own lines.
+- The part of a line is its own damage per frame over the average length, rounded down. A rounding line closes the difference.
 
 Example: Picsou has two poison charms. One gives 21 over 75 frames. The other gives 86 over 150 frames. The average length is 112 frames. The damage is 107 × 112 / 256 = 46.
 
@@ -2726,7 +2733,7 @@ Sources of the damages per frame: `uniqueitems.txt` for Wormskull, `magicsuffix.
 |---|---|---|
 | Tal | 154 | 125 |
 | Perfect Emerald | 143 | 179 |
-| the Trident | 297 | (125 + 179) / 2 = 152 |
+| the Trident, in total | 297 | (125 + 179) / 2 = 152 |
 
 The poison is 297 × 152 / 256 = 176. Its length is 152 / 25 = 6 seconds.
 
@@ -2738,12 +2745,12 @@ The poison is 297 × 152 / 256 = 176. Its length is 152 / 25 = 6 seconds.
 
 Sources of the damages per frame and of the lengths: `gems.txt`, the columns `weaponMod1Code` to `weaponMod3Max`.
 
-Two cases follow the same rule. They are deduced from it, to check in the game:
+Two other cases are deduced from the same rule. They are to check in the game:
 
-| Case | Example | Computation | Poison |
-|---|---|---|---|
-| an item has a poison of its own and one in a socket | a Trident of Blight (24 over 75 frames) with Tal | 178 × 100 / 256 | 69, and 70 on the card |
-| an item with several poisons is worn with another poison | the Trident with Tal and a Perfect Emerald, and Wormskull | average (125 + 179 + 200) / 3 = 168, then 399 × 168 / 256 | 261 |
+| Case | Example | Average length | Computation | Poison |
+|---|---|---|---|---|
+| an item has a poison of its own and one in a socket | a Trident of Blight (24 over 75 frames) with Tal | (75 + 125) / 2 = 100 | 178 × 100 / 256 | 69, and 70 on the card |
+| an item with several poisons is worn with another poison | the Trident with Tal and a Perfect Emerald, and Wormskull | (125 + 179 + 200) / 3 = 168 | 399 × 168 / 256 | 261 |
 
 In the second case, each length counts once in the average. The average of the Trident is not computed first. `itemstatcost.txt` has a statistic `poison_count`. Its name suggests that the game counts the poisons, not the items.
 
