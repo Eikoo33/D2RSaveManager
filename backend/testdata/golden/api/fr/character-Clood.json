@@ -6027,8 +6027,13 @@
             3,
             3
           ],
-          "sourceNames": [
-            "Œil GhoulRI"
+          "sources": [],
+          "levelSources": [
+            {
+              "name": "Œil GhoulRI",
+              "itemId": "5ade3386",
+              "slot": 2
+            }
           ]
         },
         {
@@ -6040,8 +6045,13 @@
             8,
             8
           ],
-          "sourceNames": [
-            "Œil GhoulRI"
+          "sources": [],
+          "levelSources": [
+            {
+              "name": "Œil GhoulRI",
+              "itemId": "5ade3386",
+              "slot": 2
+            }
           ]
         },
         {
@@ -6053,8 +6063,13 @@
             3,
             3
           ],
-          "sourceNames": [
-            "Œil GhoulRI"
+          "sources": [],
+          "levelSources": [
+            {
+              "name": "Œil GhoulRI",
+              "itemId": "5ade3386",
+              "slot": 2
+            }
           ]
         },
         {
@@ -6066,8 +6081,13 @@
             3,
             3
           ],
-          "sourceNames": [
-            "Œil GhoulRI"
+          "sources": [],
+          "levelSources": [
+            {
+              "name": "Œil GhoulRI",
+              "itemId": "5ade3386",
+              "slot": 2
+            }
           ]
         },
         {
@@ -6079,8 +6099,13 @@
             3,
             3
           ],
-          "sourceNames": [
-            "Œil GhoulRI"
+          "sources": [],
+          "levelSources": [
+            {
+              "name": "Œil GhoulRI",
+              "itemId": "5ade3386",
+              "slot": 2
+            }
           ]
         },
         {
@@ -6092,8 +6117,13 @@
             8,
             8
           ],
-          "sourceNames": [
-            "Œil GhoulRI"
+          "sources": [],
+          "levelSources": [
+            {
+              "name": "Œil GhoulRI",
+              "itemId": "5ade3386",
+              "slot": 2
+            }
           ]
         },
         {
@@ -6105,8 +6135,13 @@
             3,
             3
           ],
-          "sourceNames": [
-            "Œil GhoulRI"
+          "sources": [],
+          "levelSources": [
+            {
+              "name": "Œil GhoulRI",
+              "itemId": "5ade3386",
+              "slot": 2
+            }
           ]
         },
         {
@@ -6118,8 +6153,13 @@
             4,
             4
           ],
-          "sourceNames": [
-            "Œil GhoulRI"
+          "sources": [],
+          "levelSources": [
+            {
+              "name": "Œil GhoulRI",
+              "itemId": "5ade3386",
+              "slot": 2
+            }
           ]
         },
         {
@@ -6131,8 +6171,13 @@
             22,
             22
           ],
-          "sourceNames": [
-            "Œil GhoulRI"
+          "sources": [],
+          "levelSources": [
+            {
+              "name": "Œil GhoulRI",
+              "itemId": "5ade3386",
+              "slot": 2
+            }
           ]
         },
         {
@@ -6144,7 +6189,8 @@
             16,
             16
           ],
-          "sourceNames": []
+          "sources": [],
+          "levelSources": []
         }
       ]
     }

@@ -2339,7 +2339,7 @@ components:
       description: 'an aura that acts on the character or on its mercenary with one of the two weapon sets at least'
       type: object
       additionalProperties: false
-      required: [key, skillId, name, origin, levels, sourceNames]
+      required: [key, skillId, name, origin, levels, sources, levelSources]
       properties:
         key: { type: string, pattern: '^(own|item|mercenary|mercenaryItem):[0-9]+$', description: 'origin, a colon, then skillId (mercenary:98): it names the aura in the parameter auras' }
         skillId: { type: integer, format: int32, minimum: 0, description: 'identifier of the skill (*Id of skills.txt)' }
@@ -2350,10 +2350,23 @@ components:
           type: array
           minItems: 2
           items: { type: [integer, 'null'], format: int64, minimum: 1 }
-        sourceNames:
-          description: 'names of the items that give the aura (item, mercenaryItem) or that raise its level (own: bonuses to the skill, to its tree, to its class, to its element or to all skills; mercenary: bonuses to all skills, or to the skill for any class), in the item language, each name once; the name of the set for the bonus of a set; empty when no item counts'
+        sources:
+          description: 'the items that give the aura (item, mercenaryItem), each item once; empty for own and mercenary'
           type: array
-          items: { type: string }
+          items: { $ref: '#/components/schemas/AuraSource' }
+        levelSources:
+          description: 'the items that only raise the level of the aura, each item once (own: bonuses to the skill, to its tree, to its class, to its element or to all skills; mercenary: bonuses to all skills, or to the skill for any class); empty for item and mercenaryItem'
+          type: array
+          items: { $ref: '#/components/schemas/AuraSource' }
+    AuraSource:
+      description: 'an item, or the bonuses of a whole set, that gives an aura or raises its level'
+      type: object
+      additionalProperties: false
+      required: [name, itemId, slot]
+      properties:
+        name: { type: string, description: 'name of the item or of the set, in the item language' }
+        itemId: { type: [string, 'null'], description: 'ItemRecord.id of the item, among the items of its wearer; null for a set' }
+        slot: { type: [integer, 'null'], format: int32, minimum: 1, maximum: 12, description: 'number of the slot of the item, as ItemRecord.x of a worn item (1 head to 10 gloves, 11 and 12 the hands of the weapon set II); null for an item that is not worn (a charm) and for a set' }
     CharacterExperience:
       description: 'the experience of a character and the experience that reaches its level and its next level (experience.txt, the same for every class)'
       type: object

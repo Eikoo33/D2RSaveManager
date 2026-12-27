@@ -400,7 +400,8 @@ mod tests {
                 name: "Might".to_owned(),
                 origin: AuraOrigin::Mercenary,
                 levels: [Some(18), None],
-                source_names: Vec::new(),
+                sources: Vec::new(),
+                level_sources: Vec::new(),
             }],
         };
         let character = CharacterView::of(&detail.character, Language::En);
@@ -408,7 +409,7 @@ mod tests {
             serde_json::to_string(&CharacterDetailView::of(&detail, Language::En))
                 .expect("serializable"),
             format!(
-                r#"{{"character":{},"items":[],"hiddenCells":[{{"code":"hp5","location":"inventory","x":1,"y":2,"width":1,"height":3}}],"hiddenItems":{},"inventoryCarryConflicts":[{{"itemIds":["Old/Eikar#0","Old/Eikar#4"]}}],"experience":{{"experience":2494362172,"levelExperience":2492671933,"nextLevelExperience":2717422497}},"stats":{},"mercenaryStats":{},"mercenary":{},"quests":{},"skills":{{"trees":[{{"name":"Demonic","skills":[]}}],"itemSkills":[],"bonuses":[[],[]]}},"auras":[{{"key":"mercenary:98","skillId":98,"name":"Might","origin":"mercenary","levels":[18,null],"sourceNames":[]}}]}}"#,
+                r#"{{"character":{},"items":[],"hiddenCells":[{{"code":"hp5","location":"inventory","x":1,"y":2,"width":1,"height":3}}],"hiddenItems":{},"inventoryCarryConflicts":[{{"itemIds":["Old/Eikar#0","Old/Eikar#4"]}}],"experience":{{"experience":2494362172,"levelExperience":2492671933,"nextLevelExperience":2717422497}},"stats":{},"mercenaryStats":{},"mercenary":{},"quests":{},"skills":{{"trees":[{{"name":"Demonic","skills":[]}}],"itemSkills":[],"bonuses":[[],[]]}},"auras":[{{"key":"mercenary:98","skillId":98,"name":"Might","origin":"mercenary","levels":[18,null],"sources":[],"levelSources":[]}}]}}"#,
                 serde_json::to_string(&character).expect("serializable"),
                 serde_json::to_string(&detail.hidden_items).expect("serializable"),
                 serde_json::to_string(&detail.stats).expect("serializable"),

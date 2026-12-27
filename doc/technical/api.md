@@ -539,21 +539,26 @@ Example of `withSkills`: the mercenary of the reference character Valhara, with 
 
 #### `auras`
 
-The auras that act on the character or on its mercenary ([rule](../functional/business-rules.md#where-the-auras-come-from)). Each one is an `AuraOption { key, skillId, name, origin, levels, sourceNames }`. The list is sorted by origin, then by `skillId`. It is empty without such an aura, and when the save could not be read.
+The auras that act on the character or on its mercenary ([rule](../functional/business-rules.md#where-the-auras-come-from)). Each one is an `AuraOption { key, skillId, name, origin, levels, sources, levelSources }`. The list is sorted by origin, then by `skillId`. It is empty without such an aura, and when the save could not be read.
 
 - `origin` is `own` (a skill of the character), `item` (its items), `mercenary` (the skill of its mercenary) or `mercenaryItem` (the items of its mercenary).
 - `key` is `<origin>:<skillId>`. It names the aura in the parameter `auras`.
 - `levels` holds the level with the weapon set I, then II, of the character. It is null for a weapon set without the aura.
-- `sourceNames` holds the names of the items that give the aura. For `own` and `mercenary`, it holds the names of the items that raise its level. It is empty when no item counts.
+- `sources` holds the items that give the aura. It is empty for `own` and `mercenary`.
+- `levelSources` holds the items that only raise its level. It is empty for `item` and `mercenaryItem`.
+- An item is `{ name, itemId, slot }`. `slot` is the number of its slot. It is null for a charm. `slot` and `itemId` are null for the bonuses of a whole set. See [`AuraOption`](data-model.md#statistics).
 - The list does not depend on the parameter `auras`.
 
 Example: the reference character Valhara.
 
 ```json
 "auras": [
-  { "key": "item:122", "skillId": 122, "name": "Fanaticism", "origin": "item", "levels": [null, 1], "sourceNames": ["Mania"] },
-  { "key": "mercenary:98", "skillId": 98, "name": "Might", "origin": "mercenary", "levels": [18, 18], "sourceNames": [] },
-  { "key": "mercenaryItem:113", "skillId": 113, "name": "Concentration", "origin": "mercenaryItem", "levels": [20, 20], "sourceNames": ["Pride"] }
+  { "key": "item:122", "skillId": 122, "name": "Fanaticism", "origin": "item", "levels": [null, 1],
+    "sources": [{ "name": "Mania", "itemId": "6926f596", "slot": 11 }], "levelSources": [] },
+  { "key": "mercenary:98", "skillId": 98, "name": "Might", "origin": "mercenary", "levels": [18, 18],
+    "sources": [], "levelSources": [] },
+  { "key": "mercenaryItem:113", "skillId": 113, "name": "Concentration", "origin": "mercenaryItem", "levels": [20, 20],
+    "sources": [{ "name": "Pride", "itemId": "2a69cdb4", "slot": 4 }], "levelSources": [] }
 ]
 ```
 

@@ -1397,7 +1397,7 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 - `DamageLine::new` makes a line from a damage of `d2r_core::statistics::damage`. `SourceNames::damages` makes the lines of a list of damages.
 - The sources of `AdvancedStatLine`, `DetailedValue` and `DamageLine` are named like those of `StatBreakdown`.
 - `SourceKind`: `quest` for `Source::Quest`, without name nor pieces. `strength` is in the physical damage only. `dexterity` is in the physical damage, the defense and the attack rating.
-- `SourceNames` holds the names and ids (`ItemRecord.id`, `itemId`) of the items, the names of the sets and the names of the skills. `with_names` of `character_scan` builds it for a character. The statistics and the skill trees share it.
+- `SourceNames` holds the names, the ids (`ItemRecord.id`, `itemId`) and the slots of the items, the names of the sets and the names of the skills. `with_names` of `character_scan` builds it for a character. The statistics and the skill trees share it.
 - `SourceNames::name` gives a `NamedSource`.
 - `character_scan` takes these names from the records it described (those of the mercenary after those of the character) and from `ItemDescriber::set_name`, in the item language.
 
@@ -1405,6 +1405,7 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 
 - `AuraOption`: an aura that acts on the character or on its mercenary, of `CharacterDetail.auras`.
 - Made by `AuraOption::all` from the `AvailableAura`s of the two weapon sets. It names the items of the character or those of its mercenary, by the origin of the aura.
+- `AuraSource`: an item that gives the aura (`sources`) or that only raises its level (`levelSources`), with its slot. The origin of the aura chooses the list. `character_scan::slot_of` gives the slot.
 - `origin_text` writes an `AuraOrigin`: `own`, `item`, `mercenary` or `mercenaryItem`. `SourceNames::name` uses it too.
 - Stored by the scan in `Snapshot.auras`.
 - `choice_of` makes an `AuraChoice` from the keys of a request. `read_queries::character` calls it, then `character_scan::statistics_with_auras`, which computes the statistics of the character again.

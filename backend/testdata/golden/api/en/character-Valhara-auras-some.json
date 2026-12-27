@@ -11590,9 +11590,14 @@
             null,
             1
           ],
-          "sourceNames": [
-            "Mania"
-          ]
+          "sources": [
+            {
+              "name": "Mania",
+              "itemId": "6926f596",
+              "slot": 11
+            }
+          ],
+          "levelSources": []
         },
         {
           "key": "mercenary:98",
@@ -11603,7 +11608,8 @@
             18,
             18
           ],
-          "sourceNames": []
+          "sources": [],
+          "levelSources": []
         },
         {
           "key": "mercenaryItem:113",
@@ -11614,9 +11620,14 @@
             20,
             20
           ],
-          "sourceNames": [
-            "Pride"
-          ]
+          "sources": [
+            {
+              "name": "Pride",
+              "itemId": "2a69cdb4",
+              "slot": 4
+            }
+          ],
+          "levelSources": []
         }
       ]
     }

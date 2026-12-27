@@ -191,6 +191,8 @@ pub struct SourceNames<'a> {
     pub item: &'a dyn Fn(usize) -> String,
     /// Id (`ItemRecord.id`) of the item at an index in the items of the wearer.
     pub item_id: &'a dyn Fn(usize) -> String,
+    /// Slot number of the item at an index in the items of the wearer, `None` for one not worn.
+    pub item_slot: &'a dyn Fn(usize) -> Option<u16>,
     /// Name of a set (index in `sets.txt`).
     pub set: &'a dyn Fn(&str) -> String,
     /// Name of a skill (`*Id` of `skills.txt`).
@@ -859,6 +861,8 @@ pub(crate) mod tests {
     pub(crate) const NAMES: SourceNames<'static> = SourceNames {
         item: &|index| format!("Item {index}"),
         item_id: &|index| format!("/Owner#{index}"),
+        // the item 0 is not worn
+        item_slot: &|index| u16::try_from(index).ok().filter(|slot| *slot > 0),
         set: &|set_key| format!("Set {set_key}"),
         skill: &|skill_id| format!("Skill {skill_id}"),
     };

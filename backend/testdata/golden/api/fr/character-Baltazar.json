@@ -5695,7 +5695,8 @@
             1,
             1
           ],
-          "sourceNames": []
+          "sources": [],
+          "levelSources": []
         },
         {
           "key": "own:104",
@@ -5706,7 +5707,8 @@
             1,
             1
           ],
-          "sourceNames": []
+          "sources": [],
+          "levelSources": []
         },
         {
           "key": "own:108",
@@ -5717,7 +5719,8 @@
             20,
             20
           ],
-          "sourceNames": []
+          "sources": [],
+          "levelSources": []
         },
         {
           "key": "own:113",
@@ -5728,7 +5731,8 @@
             20,
             20
           ],
-          "sourceNames": []
+          "sources": [],
+          "levelSources": []
         },
         {
           "key": "own:115",
@@ -5739,7 +5743,8 @@
             20,
             20
           ],
-          "sourceNames": []
+          "sources": [],
+          "levelSources": []
         },
         {
           "key": "mercenary:114",
@@ -5750,7 +5755,8 @@
             16,
             16
           ],
-          "sourceNames": []
+          "sources": [],
+          "levelSources": []
         }
       ]
     }

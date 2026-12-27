@@ -301,6 +301,12 @@ fn described_items(
         .unzip()
 }
 
+/// Slot number of the item of `record`, `None` when neither the character nor its mercenary wears
+/// it.
+fn slot_of(record: &ItemRecord) -> Option<u16> {
+    matches!(record.location, Location::Equipped(_) | Location::Mercenary).then_some(record.x)
+}
+
 /// What `read` answers, given the names of the sources of the values of a character whose items
 /// have the records `items`, in `language`.
 fn with_names<T>(
@@ -313,6 +319,7 @@ fn with_names<T>(
     read(&SourceNames {
         item: &|index| items[index].item.name.clone(),
         item_id: &|index| items[index].id.clone(),
+        item_slot: &|index| slot_of(&items[index]),
         set: &|set_key| describer.set_name(set_key, language),
         skill: &|id| skill_name(describer, id, language),
     })
@@ -447,9 +454,11 @@ fn wearers(
     let mercenary_records = &records[character.items.len()..];
     let mercenary_item = |index: usize| mercenary_records[index].item.name.clone();
     let mercenary_item_id = |index: usize| mercenary_records[index].id.clone();
+    let mercenary_item_slot = |index: usize| slot_of(&mercenary_records[index]);
     let mercenary_names = SourceNames {
         item: &mercenary_item,
         item_id: &mercenary_item_id,
+        item_slot: &mercenary_item_slot,
         ..*character_names
     };
     let mercenary_stats = mercenary_statistics(kind, character)
@@ -1391,6 +1400,29 @@ mod tests {
         );
     }
 
+    /// Qarom: a charm and, with the weapon set II, the shield of his left hand raise Resist Fire.
+    #[test]
+    fn the_items_that_raise_an_aura_of_the_character_have_the_slot_where_they_are_worn() {
+        let file = "Qarom.d2s";
+        let bytes = include_bytes!("../../../../testdata/saves/Qarom.d2s").to_vec();
+        let store = FakeStore::new(&[], &[""]).with_file(file, Ok(bytes), 1_767_225_600_000);
+        let detail = scan(&store, file, "", FRENCH_ITEMS);
+        let mut auras = detail.auras.iter();
+        let resist_fire = auras.find(|aura| aura.key == "own:100").expect("his aura");
+        assert_eq!(resist_fire.sources, []);
+        let raised_by = resist_fire.level_sources.iter();
+        let raised_by: Vec<_> = raised_by
+            .map(|item| (item.name.as_str(), item.slot))
+            .collect();
+        assert_eq!(
+            raised_by,
+            [
+                ("Torche des flammes infernales", None),
+                ("Esprit", Some(12))
+            ]
+        );
+    }
+
     /// Valhara: her mercenary has Might and wears Pride, she wields Mania, a weapon with
     /// Fanaticism, with the weapon set II.
     #[test]
@@ -1400,19 +1432,28 @@ mod tests {
         let store = FakeStore::new(&[], &[""]).with_file(file, Ok(bytes), 1_767_225_600_000);
         let detail = scan(&store, file, "", FRENCH_ITEMS);
         let options = detail.auras.iter().map(|aura| {
-            let sources: Vec<&str> = aura.source_names.iter().map(String::as_str).collect();
+            assert_eq!(aura.level_sources, []);
+            let sources = aura.sources.iter();
+            let sources: Vec<_> = sources
+                .map(|item| (item.name.as_str(), item.slot))
+                .collect();
             (aura.key.as_str(), aura.name.as_str(), aura.levels, sources)
         });
         assert_eq!(
             options.collect::<Vec<_>>(),
             [
-                ("item:122", "Fanatisme", [None, Some(1)], vec!["Mania"]),
+                (
+                    "item:122",
+                    "Fanatisme",
+                    [None, Some(1)],
+                    vec![("Mania", Some(11))]
+                ),
                 ("mercenary:98", "Puissance", [Some(18), Some(18)], vec![]),
                 (
                     "mercenaryItem:113",
                     "Concentration",
                     [Some(20), Some(20)],
-                    vec!["Fierté"]
+                    vec![("Fierté", Some(4))]
                 ),
             ]
         );

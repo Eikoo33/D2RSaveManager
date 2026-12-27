@@ -7991,13 +7991,48 @@
             10,
             12
           ],
-          "sourceNames": [
-            "Charme majeur du capitaine",
-            "Charme majeur du capitaine d’inertie",
-            "Torche des flammes infernales",
-            "Charme majeur du capitaine de qualité",
-            "Charme majeur du capitaine de force",
-            "Esprit"
+          "sources": [],
+          "levelSources": [
+            {
+              "name": "Charme majeur du capitaine",
+              "itemId": "73acc8b5",
+              "slot": null
+            },
+            {
+              "name": "Charme majeur du capitaine",
+              "itemId": "2861e61d",
+              "slot": null
+            },
+            {
+              "name": "Charme majeur du capitaine",
+              "itemId": "bc051227",
+              "slot": null
+            },
+            {
+              "name": "Charme majeur du capitaine d’inertie",
+              "itemId": "f91d9d79",
+              "slot": null
+            },
+            {
+              "name": "Torche des flammes infernales",
+              "itemId": "52967a42",
+              "slot": null
+            },
+            {
+              "name": "Charme majeur du capitaine de qualité",
+              "itemId": "e578ae1a",
+              "slot": null
+            },
+            {
+              "name": "Charme majeur du capitaine de force",
+              "itemId": "3a7ef23e",
+              "slot": null
+            },
+            {
+              "name": "Esprit",
+              "itemId": "ab4205e8",
+              "slot": 12
+            }
           ]
         },
         {
@@ -8009,9 +8044,18 @@
             23,
             25
           ],
-          "sourceNames": [
-            "Torche des flammes infernales",
-            "Esprit"
+          "sources": [],
+          "levelSources": [
+            {
+              "name": "Torche des flammes infernales",
+              "itemId": "52967a42",
+              "slot": null
+            },
+            {
+              "name": "Esprit",
+              "itemId": "ab4205e8",
+              "slot": 12
+            }
           ]
         },
         {
@@ -8023,13 +8067,48 @@
             29,
             31
           ],
-          "sourceNames": [
-            "Charme majeur du capitaine",
-            "Charme majeur du capitaine d’inertie",
-            "Torche des flammes infernales",
-            "Charme majeur du capitaine de qualité",
-            "Charme majeur du capitaine de force",
-            "Esprit"
+          "sources": [],
+          "levelSources": [
+            {
+              "name": "Charme majeur du capitaine",
+              "itemId": "73acc8b5",
+              "slot": null
+            },
+            {
+              "name": "Charme majeur du capitaine",
+              "itemId": "2861e61d",
+              "slot": null
+            },
+            {
+              "name": "Charme majeur du capitaine",
+              "itemId": "bc051227",
+              "slot": null
+            },
+            {
+              "name": "Charme majeur du capitaine d’inertie",
+              "itemId": "f91d9d79",
+              "slot": null
+            },
+            {
+              "name": "Torche des flammes infernales",
+              "itemId": "52967a42",
+              "slot": null
+            },
+            {
+              "name": "Charme majeur du capitaine de qualité",
+              "itemId": "e578ae1a",
+              "slot": null
+            },
+            {
+              "name": "Charme majeur du capitaine de force",
+              "itemId": "3a7ef23e",
+              "slot": null
+            },
+            {
+              "name": "Esprit",
+              "itemId": "ab4205e8",
+              "slot": 12
+            }
           ]
         },
         {
@@ -8041,9 +8120,18 @@
             23,
             25
           ],
-          "sourceNames": [
-            "Torche des flammes infernales",
-            "Esprit"
+          "sources": [],
+          "levelSources": [
+            {
+              "name": "Torche des flammes infernales",
+              "itemId": "52967a42",
+              "slot": null
+            },
+            {
+              "name": "Esprit",
+              "itemId": "ab4205e8",
+              "slot": 12
+            }
           ]
         },
         {
@@ -8055,7 +8143,8 @@
             16,
             16
           ],
-          "sourceNames": []
+          "sources": [],
+          "levelSources": []
         }
       ]
     }

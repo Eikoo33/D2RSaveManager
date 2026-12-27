@@ -1592,6 +1592,8 @@ Where the values take the auras:
 | `by_default_every_aura_is_active_but_those_of_the_character_itself` | `AuraChoice::by_default` |
 | `by_default_every_aura_counts_in_the_values_with_the_skills` (`character_scan.rs`) | the options and the values of Valhara and of her mercenary with the default choice |
 | `an_option_is_written_once_with_its_level_for_each_weapon_set_and_its_items` (`auras_dto.rs`) | the options of the API |
+| `each_item_that_gives_an_aura_is_a_source_of_its_own` (`auras_dto.rs`) | two items of the same name, the own set bonuses of an item, the bonuses of a whole set |
+| `the_items_that_raise_an_aura_of_the_character_have_the_slot_where_they_are_worn` (`character_scan.rs`) | the charm and the shield that raise Resist Fire of Qarom |
 | `a_choice_holds_the_options_that_its_keys_name` (`auras_dto.rs`) | the choice read from the keys, and the keys ignored |
 | `the_values_with_the_skills_count_the_auras_chosen` (`read_queries.rs`) | the values of Valhara, of her mercenary and of Baltazar for several choices. The keys of the default choice give the default values |
 | the tests of `tests/auras_on_the_sheet.rs` | the values that the auras change on the reference characters and on their mercenaries. With an empty choice, only the passive skills, the masteries and the bonuses of the auras that are not active change a value |

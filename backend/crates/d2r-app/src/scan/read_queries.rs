@@ -432,7 +432,8 @@ mod tests {
             name: "Might".to_owned(),
             origin: AuraOrigin::Mercenary,
             levels: [Some(18), Some(18)],
-            source_names: Vec::new(),
+            sources: Vec::new(),
+            level_sources: Vec::new(),
         }
     }
 

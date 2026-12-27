@@ -8993,9 +8993,14 @@
             12,
             12
           ],
-          "sourceNames": [
-            "Insight"
-          ]
+          "sources": [
+            {
+              "name": "Insight",
+              "itemId": "1742323f",
+              "slot": 4
+            }
+          ],
+          "levelSources": []
         }
       ]
     }

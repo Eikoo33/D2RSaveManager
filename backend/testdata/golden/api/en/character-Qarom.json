@@ -7991,13 +7991,48 @@
             10,
             12
           ],
-          "sourceNames": [
-            "Captain's Grand Charm",
-            "Captain's Grand Charm of Inertia",
-            "Hellfire Torch",
-            "Captain's Grand Charm of Quality",
-            "Captain's Grand Charm of Strength",
-            "Spirit"
+          "sources": [],
+          "levelSources": [
+            {
+              "name": "Captain's Grand Charm",
+              "itemId": "73acc8b5",
+              "slot": null
+            },
+            {
+              "name": "Captain's Grand Charm",
+              "itemId": "2861e61d",
+              "slot": null
+            },
+            {
+              "name": "Captain's Grand Charm",
+              "itemId": "bc051227",
+              "slot": null
+            },
+            {
+              "name": "Captain's Grand Charm of Inertia",
+              "itemId": "f91d9d79",
+              "slot": null
+            },
+            {
+              "name": "Hellfire Torch",
+              "itemId": "52967a42",
+              "slot": null
+            },
+            {
+              "name": "Captain's Grand Charm of Quality",
+              "itemId": "e578ae1a",
+              "slot": null
+            },
+            {
+              "name": "Captain's Grand Charm of Strength",
+              "itemId": "3a7ef23e",
+              "slot": null
+            },
+            {
+              "name": "Spirit",
+              "itemId": "ab4205e8",
+              "slot": 12
+            }
           ]
         },
         {
@@ -8009,9 +8044,18 @@
             23,
             25
           ],
-          "sourceNames": [
-            "Hellfire Torch",
-            "Spirit"
+          "sources": [],
+          "levelSources": [
+            {
+              "name": "Hellfire Torch",
+              "itemId": "52967a42",
+              "slot": null
+            },
+            {
+              "name": "Spirit",
+              "itemId": "ab4205e8",
+              "slot": 12
+            }
           ]
         },
         {
@@ -8023,13 +8067,48 @@
             29,
             31
           ],
-          "sourceNames": [
-            "Captain's Grand Charm",
-            "Captain's Grand Charm of Inertia",
-            "Hellfire Torch",
-            "Captain's Grand Charm of Quality",
-            "Captain's Grand Charm of Strength",
-            "Spirit"
+          "sources": [],
+          "levelSources": [
+            {
+              "name": "Captain's Grand Charm",
+              "itemId": "73acc8b5",
+              "slot": null
+            },
+            {
+              "name": "Captain's Grand Charm",
+              "itemId": "2861e61d",
+              "slot": null
+            },
+            {
+              "name": "Captain's Grand Charm",
+              "itemId": "bc051227",
+              "slot": null
+            },
+            {
+              "name": "Captain's Grand Charm of Inertia",
+              "itemId": "f91d9d79",
+              "slot": null
+            },
+            {
+              "name": "Hellfire Torch",
+              "itemId": "52967a42",
+              "slot": null
+            },
+            {
+              "name": "Captain's Grand Charm of Quality",
+              "itemId": "e578ae1a",
+              "slot": null
+            },
+            {
+              "name": "Captain's Grand Charm of Strength",
+              "itemId": "3a7ef23e",
+              "slot": null
+            },
+            {
+              "name": "Spirit",
+              "itemId": "ab4205e8",
+              "slot": 12
+            }
           ]
         },
         {
@@ -8041,9 +8120,18 @@
             23,
             25
           ],
-          "sourceNames": [
-            "Hellfire Torch",
-            "Spirit"
+          "sources": [],
+          "levelSources": [
+            {
+              "name": "Hellfire Torch",
+              "itemId": "52967a42",
+              "slot": null
+            },
+            {
+              "name": "Spirit",
+              "itemId": "ab4205e8",
+              "slot": 12
+            }
           ]
         },
         {
@@ -8055,7 +8143,8 @@
             16,
             16
           ],
-          "sourceNames": []
+          "sources": [],
+          "levelSources": []
         }
       ]
     }

@@ -3,6 +3,7 @@
 
 use std::collections::BTreeMap;
 
+use d2r_core::statistics::Source;
 use d2r_core::statistics::auras::{AuraChoice, AuraOrigin, AvailableAura};
 use serde::{Serialize, Serializer};
 
@@ -25,9 +26,42 @@ pub struct AuraOption {
     pub origin: AuraOrigin,
     /// Its level with the weapon set I, then II: null for a weapon set without it.
     pub levels: [Option<i64>; 2],
-    /// The names of the items that give it (`item`, `mercenaryItem`) or that raise its level
-    /// (`own`, `mercenary`), in the item language, each name once: a set for the bonus of a set.
-    pub source_names: Vec<String>,
+    /// The items that give it (`item`, `mercenaryItem`), each one once; empty for a skill (`own`,
+    /// `mercenary`).
+    pub sources: Vec<AuraSource>,
+    /// The items that only raise its level (`own`, `mercenary`), each one once; empty for an aura
+    /// that items give.
+    pub level_sources: Vec<AuraSource>,
+}
+
+/// An item, or the bonuses of a whole set, that gives an aura or raises its level.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AuraSource {
+    /// The name of the item or of the set, in the item language.
+    pub name: String,
+    /// Id (`ItemRecord.id`) of the item, null for a set.
+    pub item_id: Option<String>,
+    /// The number of the slot of the item (1 head … 12 left hand of the second weapon set), null
+    /// for an item that is not worn (a charm) and for a set.
+    pub slot: Option<u16>,
+}
+
+impl AuraSource {
+    /// `source` as `names` names it, `None` for the base level of a skill. The own set bonuses of
+    /// an item are that item.
+    fn of(source: &Source, names: &SourceNames<'_>) -> Option<AuraSource> {
+        let slot = match source {
+            Source::Item { index } | Source::OwnSetBonus { index } => (names.item_slot)(*index),
+            _ => None,
+        };
+        let named = names.name(source.clone());
+        Some(AuraSource {
+            name: named.name?,
+            item_id: named.item_id,
+            slot,
+        })
+    }
 }
 
 /// Writes `origin` as its text.
@@ -87,13 +121,18 @@ impl AuraOption {
                         name: (names.skill)(aura.skill_id),
                         origin: aura.origin,
                         levels: [None, None],
-                        source_names: Vec::new(),
+                        sources: Vec::new(),
+                        level_sources: Vec::new(),
                     });
                 option.levels[set] = Some(aura.level.with_items);
-                let sources = aura.level.detail.iter();
-                for name in sources.filter_map(|part| names.name(part.source.clone()).name) {
-                    if !option.source_names.contains(&name) {
-                        option.source_names.push(name);
+                let sources = match aura.origin {
+                    AuraOrigin::Item | AuraOrigin::MercenaryItem => &mut option.sources,
+                    AuraOrigin::Own | AuraOrigin::Mercenary => &mut option.level_sources,
+                };
+                let parts = aura.level.detail.iter();
+                for source in parts.filter_map(|part| AuraSource::of(&part.source, names)) {
+                    if !sources.contains(&source) {
+                        sources.push(source);
                     }
                 }
             }
@@ -160,6 +199,11 @@ mod tests {
         assert_eq!(chosen("own:113,own:98"), (Some(98), vec![]));
     }
 
+    /// The JSON of `options`.
+    fn json_of(options: &[AuraOption]) -> String {
+        serde_json::to_string(options).expect("serializable")
+    }
+
     #[test]
     fn an_option_is_written_once_with_its_level_for_each_weapon_set_and_its_items() {
         let item = |index| Source::Item { index };
@@ -191,27 +235,83 @@ mod tests {
                 aura(AuraOrigin::Item, 122, &[(item(3), 1), (item(5), 2)]),
             ],
         ];
-        let json = |origin, id, levels, sources| {
+        // the items that give the aura, then those that only raise its level
+        let json = |origin, id, levels, sources, level_sources| {
             format!(
-                r#"{{"key":"{origin}:{id}","skillId":{id},"name":"Skill {id}","origin":"{origin}","levels":{levels},"sourceNames":{sources}}}"#
+                r#"{{"key":"{origin}:{id}","skillId":{id},"name":"Skill {id}","origin":"{origin}","levels":{levels},"sources":[{sources}],"levelSources":[{level_sources}]}}"#
             )
         };
+        let source = |name, index: usize| {
+            // the item 0 is not worn, each other one is at the slot of its index
+            let slot = if index == 0 {
+                "null".to_owned()
+            } else {
+                index.to_string()
+            };
+            format!(r#"{{"name":"{name} {index}","itemId":"/Owner#{index}","slot":{slot}}}"#)
+        };
+        let item = |index| source("Item", index);
+        let of_the_mercenary = |index| source("Mercenary item", index);
+        let two = |first: String, second: String| format!("{first},{second}");
         let expected = [
-            json("own", 98, "[3,2]", r#"["Item 4","Item 6"]"#),
-            json("item", 102, "[null,14]", r#"["Item 5"]"#),
-            json("item", 122, "[1,3]", r#"["Item 3","Item 5"]"#),
-            json("mercenary", 98, "[18,null]", r#"["Mercenary item 2"]"#),
+            json("own", 98, "[3,2]", String::new(), two(item(4), item(6))),
+            json("item", 102, "[null,14]", item(5), String::new()),
+            json("item", 122, "[1,3]", two(item(3), item(5)), String::new()),
+            json(
+                "mercenary",
+                98,
+                "[18,null]",
+                String::new(),
+                of_the_mercenary(2),
+            ),
             json(
                 "mercenaryItem",
                 120,
                 "[15,null]",
-                r#"["Mercenary item 0","Mercenary item 1"]"#,
+                two(of_the_mercenary(0), of_the_mercenary(1)),
+                String::new(),
             ),
         ];
         let options = AuraOption::all(&available, &NAMES, &mercenary);
+        assert_eq!(json_of(&options), format!("[{}]", expected.join(",")));
+    }
+
+    /// An item is there once, with its own set bonuses; two items of the same name are two sources.
+    /// The bonus of a whole set is no item.
+    #[test]
+    fn each_item_that_gives_an_aura_is_a_source_of_its_own() {
+        let names = SourceNames {
+            item: &|_| "Dream".to_owned(),
+            ..NAMES
+        };
+        let given = aura(
+            AuraOrigin::Item,
+            118,
+            &[
+                (Source::Item { index: 1 }, 15),
+                (Source::OwnSetBonus { index: 1 }, 1),
+                (Source::Item { index: 5 }, 15),
+                (
+                    Source::SetBonus {
+                        set_key: "Sander's Folly".to_owned(),
+                        pieces: 2,
+                    },
+                    1,
+                ),
+            ],
+        );
+        let options = AuraOption::all(&[vec![given], Vec::new()], &names, &NAMES);
+        let sources = [
+            r#"{"name":"Dream","itemId":"/Owner#1","slot":1}"#,
+            r#"{"name":"Dream","itemId":"/Owner#5","slot":5}"#,
+            r#"{"name":"Set Sander's Folly","itemId":null,"slot":null}"#,
+        ];
         assert_eq!(
-            serde_json::to_string(&options).expect("serializable"),
-            format!("[{}]", expected.join(","))
+            json_of(&options),
+            format!(
+                r#"[{{"key":"item:118","skillId":118,"name":"Skill 118","origin":"item","levels":[32,null],"sources":[{}],"levelSources":[]}}]"#,
+                sources.join(",")
+            )
         );
     }
 }

@@ -509,7 +509,9 @@ The field `twoWeapons` of `MercenaryStats`:
 - `name`, `itemId`, `attackRating` and `damage` have the same meaning as in `WeaponStats`.
 
 ```ts
-AuraOption      { key, skillId, name, origin: AuraOrigin, levels: (number | null)[], sourceNames: string[] }
+AuraOption      { key, skillId, name, origin: AuraOrigin, levels: (number | null)[],
+                  sources: AuraSource[], levelSources: AuraSource[] }
+AuraSource      { name, itemId: string | null, slot: number | null }
 AuraOrigin      = "own" | "item" | "mercenary" | "mercenaryItem"
 ```
 
@@ -522,7 +524,8 @@ An `AuraOption` is an aura that a user can switch on. The list `auras` of `Chara
 | `name` | the name of the skill, in the item language |
 | `origin` | where the aura comes from. See the next table |
 | `levels` | the level with each weapon set of the character (I, then II). Null for a weapon set without the aura. One of the two is always a number |
-| `sourceNames` | names of items, in the item language. `[]` when no item counts. See below |
+| `sources` | the items that give the aura. See below |
+| `levelSources` | the items that only raise its level. See below |
 
 | `origin` | Where the aura comes from |
 |---|---|
@@ -531,16 +534,29 @@ An `AuraOption` is an aura that a user can switch on. The list `auras` of `Chara
 | `mercenary` | the skill of its mercenary, dead or alive |
 | `mercenaryItem` | an item that its mercenary wears. An item whose requirements the mercenary does not meet gives no aura |
 
-The items that `sourceNames` names depend on `origin`:
+The `origin` tells which list is filled. The other one is always `[]`:
 
-| `origin` | Items named |
+| `origin` | `sources` | `levelSources` |
+|---|---|---|
+| `own` | `[]` | the items that raise its level, by a bonus to this skill, to its tree, to its class, to its element (`item_elemskill`) or to all skills |
+| `item` | the active items of the character that give the aura (`item_aura`) | `[]` |
+| `mercenary` | `[]` | the items of the mercenary that raise its level, by one of two bonuses only: to all skills (`item_allskills`), or to this skill for any class (`item_nonclassskill`) |
+| `mercenaryItem` | the items of the mercenary that give the aura (`item_aura`) | `[]` |
+
+- `levelSources` is `[]` too when no item raises the level.
+- A bonus to the skills does not raise an aura that an item gives.
+
+An `AuraSource` is an item or the bonuses of a whole set:
+
+| Field | Meaning |
 |---|---|
-| `item`, `mercenaryItem` | the items that give the aura |
-| `own` | the items that raise its level, by a bonus to this skill, to its tree, to its class, to its element (`item_elemskill`) or to all skills |
-| `mercenary` | the items that raise its level, by one of two bonuses only: to all skills (`item_allskills`), or to this skill for any class (`item_nonclassskill`) |
+| `name` | the name of the item or of the set, in the item language |
+| `itemId` | the `ItemRecord.id` of the item, among the items of its wearer. Null for a set |
+| `slot` | the number of the slot of the item, as the `x` of its `ItemRecord`. Null for an item that is not worn (a charm) and for a set |
 
-- The bonus of a set has the name of the set.
-- Each name is there once.
+- Each item is there once, with its own set bonuses. Two items of the same name are two sources.
+- The slot tells the weapon set of the character: 4 and 5 are the hands of the set I, 11 and 12 those of the set II.
+- The items of the weapon set I come first, then those that only the set II adds.
 
 ```ts
 AdvancedStatLine { stat, layer, text, value, numbered: boolean, sources: SourceLine[] }
