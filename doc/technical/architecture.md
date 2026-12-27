@@ -2526,8 +2526,8 @@ The panel, the cards and the list of the copies start at their height in `Places
 | place not known yet | the first place of the settings (`PlaceChosen`) | take this place, then show the band. The overlay is then folded |
 | place not known yet | the shortcut, or "open the settings" from the notification-area icon | none. `Overlay` logs that it ignores the opening |
 | folded | the shortcut or `toggle` | unfreeze the pinned cards, then show the panel, on the last view it showed. Tell the pages that the panel is open |
-| open | the shortcut, `toggle` or `fold` | close the list of the copies. Close each card that is not pinned and freeze each pinned one. Then hide the panel. Tell the pages that the panel is folded |
-| open | two looks in a row find the game in the foreground, after the overlay had it | close the list of the copies. Close each card that is not pinned and freeze each pinned one. Then hide the panel. Tell the pages that the panel is folded |
+| open | the shortcut, `toggle` or `fold` | close the list of the copies. Freeze each pinned card, then close each other card. Then hide the panel. Tell the pages that the panel is folded |
+| open | two looks in a row find the game in the foreground, after the overlay had it | close the list of the copies. Freeze each pinned card, then close each other card. Then hide the panel. Tell the pages that the panel is folded |
 | open | `openCard`, when this row or this copy already has its card | put this card above the others |
 | open | `openCard`, when a card is not pinned | close the oldest cards beyond the limit. Take the card not pinned that was opened last. Put it above the others, then load the new address in it. Tell the panel which rows have no card any more |
 | open | `openCard`, when every card is pinned or no card is open | close the oldest cards beyond the limit, then show a new card. Tell the panel which rows have no card any more |
@@ -2571,7 +2571,15 @@ The orders of the icon come from the module `channel`. The menu of the icon, the
 
 The shortcut and the place of the settings, the limit of the cards and the loss of the backend come from the module `backend`. A new limit gives no command. It counts at the next `openCard`.
 
-A stopped overlay gives no more commands. A message of a card or of a list already closed gives none either.
+A stopped overlay gives no more commands. A message of a card already closed gives none either.
+
+A message of the list of the copies can arrive after the list has closed. The table supposes that no other list is open:
+
+| Message | Commands |
+|---|---|
+| `closeCopies`, `contentHeight` | none |
+| `openCard`, while the panel is open | those of any `openCard`. The overlay does not check that the list is still open |
+| `openCard`, once the overlay is folded | none |
 
 A frozen card receives neither the mouse nor the keyboard. The clicks on it go to the window under it. This window is the game. `freeze_card` of `OverlayWindows` makes two gestures:
 
@@ -2714,7 +2722,7 @@ window.overlayShell?.receive({"itemId":"unique:7","type":"copiesClosed"})
   - the overlay folds;
   - the list cannot be shown, or cannot load its new address.
 - It also goes when the list takes another row. `itemId` is then the key of the former row.
-- It goes to the hidden panel too, after a fold.
+- At a fold, it goes before the panel is hidden. It never goes while the overlay is folded, because the list no longer exists.
 - It does not go when the overlay stops.
 
 <a id="order-of-the-panel"></a>**Order of the panel.** The overlay tells the pages of the band and of the cards whether the panel is open.

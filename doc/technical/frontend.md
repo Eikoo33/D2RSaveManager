@@ -5340,7 +5340,7 @@ flowchart TD
 | Message | What it asks | Who sends it |
 |---|---|---|
 | `{"type":"toggle"}` | open the panel, or fold it when it is open | a click on the band |
-| `{"type":"fold"}` | fold the overlay | Escape in any view, the command `/fold` |
+| `{"type":"fold"}` | fold the overlay | Escape in the panel while the list of the copies is closed, Escape in a card, the command `/fold`. The shell ignores this message when it comes from the list |
 | `{"type":"openSearch"}` | show the search in the panel | the search button of the settings |
 | `{"type":"openSettings"}` | show the settings in the panel | the settings button of the search, the command `/settings` |
 | `{"type":"openCard","itemId":"…"}` | show the card of an item | the choice of a result in the search |
@@ -5359,7 +5359,7 @@ flowchart TD
 | `{"type":"moveCard","x":-16,"y":41}` | move this card with the pointer | the pointer that moves after this press |
 | `{"type":"contentHeight","height":520}` | give the window this height, in logical pixels | the search, the settings, the card and the list of the copies, when they are shown and when their height changes |
 
-The `itemId` of `openCard` is the key of a row of the search results. The new card takes the place of the last card that is not pinned. When every card is pinned, one more card opens ([`EF-OVL-04`](../functional/functional-specification.md#ef-ovl-04)).
+The `itemId` of `openCard` is the key of a row of the search results. Its `copy` is the identifier of one copy of this row, for example `/Eikar#0`. Without `copy`, the card shows the whole row. The new card takes the place of the last card that is not pinned. When every card is pinned, one more card opens ([`EF-OVL-04`](../functional/functional-specification.md#ef-ovl-04)).
 
 The setting [`maxFloatingCards`](configuration.md#maxfloatingcards) limits the number of open cards. It is 10 by default. When a new card would go beyond this limit, the oldest card closes, even pinned.
 

@@ -487,7 +487,7 @@ The fake lets the front end of the overlay be written, tested and captured witho
 | `{"type":"fold"}` | fold the panel | panel, card |
 | `{"type":"openSearch"}` | show the search in the panel | panel |
 | `{"type":"openSettings"}` | show the settings in the panel | panel |
-| `{"type":"openCard","itemId":"<key>"}` | show the card of the row that has this key. Two examples of keys: `item:/Eikar#0` and `unique:7` | panel |
+| `{"type":"openCard","itemId":"<key>"}` | show the card of the row that has this key. Two examples of keys: `item:/Eikar#0` and `unique:7` | panel, list of the copies |
 | `{"type":"openCard","itemId":"<key>","copy":"<id>"}` | show the card of one copy of this row. An example of `<id>`: `/Eikar#0` | panel, list of the copies |
 | `{"type":"openCopies","itemId":"<key>"}` | show the list of the copies of this row. If the list already shows this row, close it | panel |
 | `{"type":"closeCopies"}` | close the list of the copies | panel, list of the copies |
@@ -636,8 +636,8 @@ flowchart TB
 2. The columns at the left of the panel, from the nearest one.
 3. The place of the first card, moved down by steps of 32. When the bottom of the screen stops it, the same steps start again 32 further towards the panel.
 
-- A column is free when no card covers a part of it.
-- A place of the third kind is taken when the corner of a card is less than 32 away, both across and down. Otherwise, it is free. The head of the card below therefore stays in view.
+- A column is free when neither a card nor the [list of the copies](#list-of-the-copies) covers a part of it.
+- A place of the third kind is taken when the corner of a card or of the list is less than 32 away, both across and down. Otherwise, it is free. The head of the window below therefore stays in view.
 - Without any free place, the card opens at the place of the first one.
 - A column that would pass a side of the screen does not count. An overlay at the right therefore opens its first card at the left of the panel.
 - On a screen of 1920 × 1080, the number of columns depends on the place of the overlay:
@@ -668,7 +668,7 @@ flowchart TB
 - The command that closes the cards leaves the list open. So does the opening of the settings.
 - The list is as wide as a card. Its largest height is that of a card.
 - The list takes the free column nearest to the panel. If two free columns are equally near, the list takes the one at the right.
-- A new card does not take the column of the list, as long as another place is free.
+- A new card does not take the column of the list, as long as another column is free. Without a free column, the new card opens near the place of the first card, by steps of 32. It can then cover a part of the list.
 - On a small screen, there may be no free column. The list then takes the place of the first card, above the cards. It never covers the panel nor the band.
 - With a single column, a new card opened from the list covers almost all of the list. On a screen of 1024 × 800, only 32 pixels of the list stay in view, out of a width of 304. The card also covers 16 pixels of the panel. The player can move this card.
 - An overlay at the left or at the right has a single column on a screen of 1280 × 720. This is a screen of 1920 × 1080 at a Windows scale of 150 %.
