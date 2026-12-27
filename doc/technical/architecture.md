@@ -967,11 +967,11 @@ It is computed from:
 
 An `AdvancedLine` holds the statistic, its layer, its value, its text in the language asked and its `Detail`. The details are in [Advanced statistics](rules-implementation.md#advanced-statistics).
 
-**Submodules `statistics/passives.rs` and `statistics/with_skills.rs`.** They give the values of a character with its passive skills and the active auras, and those of its mercenary with the active auras:
+**Submodules `statistics/passives.rs` and `statistics/with_skills.rs`.** They give the values of a character with its passive skills and the active auras, and those of its mercenary:
 
 - `with_skills::character_with_skills(kind, character, WeaponSet, AuraChoice, language)` gives a `WithSkills`: the maximum stamina, the resistances and their maximums, the defense, the attack rating, the damages and the advanced lines that a skill changes. It gives none when the skills change nothing.
-- `with_skills::mercenary_with_auras(kind, character, WeaponSet, AuraChoice, language)` gives a `WithSkills` for its mercenary, which has no maximum stamina. Only the active auras count, those of the character included. The `WeaponSet` is that of the character. It changes the auras of the character.
-- `passives::passive_bonuses(tables, skills, levels)` gives the statistics of each passive skill that counts. It reads the levels of `skills::character_skills` and the formulas of `SkillEffects`. It is internal to `statistics`.
+- `with_skills::mercenary_with_skills(kind, character, WeaponSet, AuraChoice, language)` gives a `WithSkills` for its mercenary, which has no maximum stamina. Its passive skill counts, and the active auras, those of the character included. The `WeaponSet` is that of the character. It changes the auras of the character.
+- `passives::passive_bonuses(tables, skills, levels)` gives the statistics of each passive skill that counts. It reads the levels of `skills::character_skills`, or the skill given by `skills::mercenary_skill`, and the formulas of `SkillEffects`. It is internal to `statistics`.
 - `passives::weapon_mastery(tables, skills, levels, weapon_type)` gives what the masteries of a weapon add to the attack rating and to the damage. `with_skills` calls it for a single weapon, `two_weapons` for each of two weapons.
 
 `Bonuses` of `statistics` holds the bonuses of a wearer by `Source`. It comes from the `DetailedTotals` of the items. `Bonuses::and_skills` adds the skills to it, as sources of kind `Source::Skill`, then the active auras, of kind `Source::Aura`. The code computes the breakdown, the attack rating and the advanced lines from a `Bonuses`, with or without the skills. The details are in [Passive skills in the statistics](rules-implementation.md#passive-skills-in-the-statistics).
@@ -991,7 +991,7 @@ An `AdvancedLine` holds the statistic, its layer, its value, its text in the lan
 **Submodule `statistics/two_weapons.rs`.** It gives the values of a wearer with each of its two weapons:
 
 - `two_weapons::character_two_weapons(kind, character, WeaponSet, AuraChoice)` for a character;
-- `two_weapons::mercenary_two_weapons(kind, character, WeaponSet, AuraChoice)` for its mercenary. The active auras count, those of the character included. The other skills of the mercenary do not count. The `WeaponSet` is that of the character. It changes the auras of the character.
+- `two_weapons::mercenary_two_weapons(kind, character, WeaponSet, AuraChoice)` for its mercenary. The active auras count, those of the character included. The skill of the mercenary itself does not count, except an aura: no passive skill of a mercenary changes these values. The `WeaponSet` is that of the character. It changes the auras of the character.
 
 Both give a `HeldWeapon` for each weapon. A `HeldWeapon` holds the attack rating and the damages with this weapon, with the items then with the skills. Both return `None` without a usable weapon in each hand. They read:
 

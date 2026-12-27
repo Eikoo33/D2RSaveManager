@@ -752,7 +752,7 @@ pub struct MercenaryStats {
     /// Ids (`ItemRecord.id`) of the items it wears that do not count, their requirements not
     /// met.
     pub unusable_items: Vec<String>,
-    /// The values that the auras that count change, with the weapon set I of its
+    /// The values that its passive skill and the auras that count change, with the weapon set I of its
     /// character, then II: null for a weapon set with which they change none.
     pub with_skills: [Option<StatsWithSkills>; 2],
     /// The attack rating and the damages of the weapon of its right hand, then of its left hand.

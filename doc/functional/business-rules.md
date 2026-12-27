@@ -3954,6 +3954,29 @@ A value that no skill changes has no value with the skills. A resistance that is
 | the auras | they are not passive skills. They have [their own rules](#auras-that-act-on-a-character) |
 | the skills that are cast | they are not passive skills |
 
+#### Passive skill of the mercenary
+
+The mercenary keeps the passive skill of its type active. Its values with the skills count it.
+
+- **Which skill.** Iron Skin is the only passive skill in `hireling.txt`. It is the `Skill2` of the Barbarian with two swords (`1hs`, types 36, 37 and 38). No other column of skill holds a passive skill, in both kinds of game.
+- **Level.** It is the [level of the variant skill](#level-of-the-variant-skill), with the items it wears.
+- **What it gives.** It raises the whole defense in percent, as for a character. The formula is the one of the [table above](#what-each-passive-skill-gives).
+- **With the auras.** It counts whatever the auras that are switched on. Its percent [adds up](#how-an-active-aura-changes-a-value) with the one of Defiance.
+
+Example: a Barbarian of type 38 at level 92, without items.
+
+| Step | Computation | Result |
+|---|---|---|
+| Defense | 1332 + 12 × 35 + 144 / 4 | 1788 |
+| Level of Iron Skin | 12 + 12 × 6 / 32 | 14 |
+| Percent | 30 + 13 × 10 | 160 % |
+| Defense with Iron Skin | 1788 × 260 / 100 | 4648 |
+
+| Rule | Source |
+|---|---|
+| the skill and its level | `hireling.txt`, columns `Skill2`, `Level2` and `LvlPerLvl2` |
+| the percent applies to the whole defense | confirmed by the game for a character. Deduced from it for the mercenary, to check |
+
 #### Examples of values with the skills
 
 A "yes" means that a capture of the game shows the value. The captures show the Character screen and the Advanced Stats screen, in Hell, with weapon set I. The other values follow from the same rules.
@@ -4078,8 +4101,6 @@ Example for Cleansing at level 1: the formula `100-dm34` gives 61. The descripti
 
 So Prayer, Cleansing, Sanctuary, Conviction and Redemption are not in the list of the auras that act on a character.
 
-One more value is left out, for the mercenary. The Barbarian with two swords (type `1hs`) has Iron Skin as `Skill2` in `hireling.txt`. Iron Skin is a passive skill. It gives defense in percent. The application does not count it. So the application shows a lower defense than the game for this mercenary. This is a known limit.
-
 #### Several auras
 
 - A character has one aura of its own active at a time. The auras of its items, of its mercenary and of the items of its mercenary act together with it. Deduced from the game, to check.
@@ -4157,7 +4178,7 @@ The auras that act on the mercenary have the same four [origins](#where-the-aura
   1. An aura that gives nothing to the mercenary is set aside. Example: a Holy Freeze 20 of the character does not replace the Holy Freeze 16 of the mercenary.
   2. The highest level acts. The levels are compared, not the values, as [for the character](#several-auras).
   3. At the same level, the first origin of this list counts: the mercenary, its items, the character, the items of the character.
-- **Other skills.** The other skills of the mercenary do not count, [Iron Skin](#statistics-that-count) included.
+- **Other skills.** The [passive skill](#passive-skill-of-the-mercenary) of the mercenary counts too. The skills that it casts do not count.
 - **Values.** Each statistic of an aura changes the values of the mercenary as [for the character](#how-an-active-aura-changes-a-value). A mercenary has no mastery and no maximum stamina.
 - **Two swords.** An aura counts for each sword of a [mercenary with two swords](#two-weapons-of-a-mercenary).
 - **Dead mercenary.** Its values are computed in the same way.

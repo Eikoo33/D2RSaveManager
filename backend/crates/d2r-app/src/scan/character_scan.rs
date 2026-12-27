@@ -23,7 +23,7 @@ use d2r_core::statistics::damage::{character_damage, mercenary_damage};
 use d2r_core::statistics::defense::{character_defense, mercenary_defense};
 use d2r_core::statistics::skills::{character_skills, mercenary_item_auras};
 use d2r_core::statistics::two_weapons::{character_two_weapons, mercenary_two_weapons};
-use d2r_core::statistics::with_skills::{character_with_skills, mercenary_with_auras};
+use d2r_core::statistics::with_skills::{character_with_skills, mercenary_with_skills};
 use d2r_core::statistics::{
     character_breakdown, character_statistics, mercenary_breakdown, mercenary_statistics,
     mercenary_variant_skill_level,
@@ -465,7 +465,7 @@ fn wearers(
             )
             .expect("a mercenary with statistics has a defense");
             let with_skills = [WeaponSet::First, WeaponSet::Second].map(|weapon_set| {
-                mercenary_with_auras(kind, character, weapon_set, &choice, languages.items)
+                mercenary_with_skills(kind, character, weapon_set, &choice, languages.items)
                     .map(|values| StatsWithSkills::new(values, &mercenary_names))
             });
             // the same two weapons, with the auras of each weapon set of the character
@@ -1047,6 +1047,14 @@ mod tests {
             ]
         );
         assert_eq!(mercenary.attack_rating.with_items, 2745);
+        // its passive skill, with both weapon sets of its character
+        for values in &mercenary.with_skills {
+            let values = values.as_ref().expect("Iron Skin");
+            let defense = values.defense.as_ref().expect("Iron Skin");
+            let line = defense.sources.last().expect("a line");
+            assert_eq!((line.kind, line.origin), (SourceKind::Skill, None));
+            assert_eq!(line.name.as_deref(), Some("Galvanisation"));
+        }
     }
 
     /// The mercenary of the test above, its character wielding a wand of Fanaticism 1 with the

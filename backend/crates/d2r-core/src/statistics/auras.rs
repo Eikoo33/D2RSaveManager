@@ -11,11 +11,10 @@ use std::collections::BTreeSet;
 
 use d2r_save::character::Character;
 
-use super::skills::{CharacterSkills, character_skills, mercenary_item_auras};
-use super::{SkillLevel, Source, mercenary_variant_skill_level};
+use super::skills::{CharacterSkills, character_skills, mercenary_item_auras, mercenary_skill};
+use super::{SkillLevel, Source};
 use crate::codec_tables::CodecTables;
 use crate::game_mode::GameKind;
-use crate::mercenaries::Mercenaries;
 use crate::placement::attributes::{StatTotals, WeaponSet};
 use crate::skill_effects::{SkillEffects, StatFormula};
 use crate::skill_formulas::FormulaLevel;
@@ -167,7 +166,7 @@ fn auras_on(
     let worn = levels.auras.iter();
     let worn = worn.map(|aura| (AuraOrigin::Item, aura.skill_id, aura.level.clone()));
     let hired = mercenary_skill(kind, skills, character)
-        .map(|(skill_id, level)| (AuraOrigin::Mercenary, skill_id, level));
+        .map(|skill| (AuraOrigin::Mercenary, skill.skill_id, skill.level));
     let worn_by_the_mercenary = mercenary_item_auras(kind, character)
         .into_iter()
         .map(|aura| (AuraOrigin::MercenaryItem, aura.skill_id, aura.level));
@@ -354,21 +353,10 @@ fn character_level(
     }))
 }
 
-/// The skill of the mercenary of `character` that can be an aura (`Skill2` of `hireling.txt`)
-/// and its level; `None` without a mercenary, or when its type or its experience is unknown.
-fn mercenary_skill(
-    kind: GameKind,
-    skills: &SkillsAndClasses,
-    character: &Character,
-) -> Option<(i32, SkillLevel)> {
-    let level = mercenary_variant_skill_level(kind, skills, character)?;
-    let mercenary = Mercenaries::game(kind).mercenary(character.mercenary_type?)?;
-    let skill = skills.skill_named(&mercenary.variant_skill)?;
-    Some((skill.id, level))
-}
-
 #[cfg(test)]
 mod tests {
+    use std::collections::BTreeSet;
+
     use d2r_save::character::{Character, read_d2s};
     use d2r_save::item;
     use d2r_save::txt_table::TxtTable;
@@ -543,9 +531,10 @@ mod tests {
         }
     }
 
-    /// The code reads one skill of a mercenary, `Skill2`: no other one is an aura.
+    /// The code reads one skill of a mercenary, `Skill2`: no other one is an aura nor a passive
+    /// skill. Iron Skin is the only passive skill.
     #[test]
-    fn the_aura_of_a_mercenary_is_always_its_second_skill() {
+    fn the_aura_or_the_passive_skill_of_a_mercenary_is_always_its_second_skill() {
         for (kind, table) in [
             (
                 GameKind::Expansion,
@@ -557,11 +546,12 @@ mod tests {
             ),
         ] {
             let skills = SkillsAndClasses::game(kind);
-            let is_aura = |name: &str| {
-                let skill = skills.skill_named(name);
-                let effects = skill.and_then(|skill| skills.skill_effects(skill.id));
-                effects.is_some_and(|effects| effects.aura)
+            let effects_of = |name: &str| {
+                let skill = skills.skill_named(name)?;
+                skills.skill_effects(skill.id)
             };
+            let is_aura = |name: &str| effects_of(name).is_some_and(|effects| effects.aura);
+            let is_passive = |name: &str| effects_of(name).is_some_and(|effects| effects.passive);
             let table = TxtTable::parse(table);
             let with_an_aura: Vec<u8> = (1..=6)
                 .filter(|number| {
@@ -570,6 +560,13 @@ mod tests {
                 })
                 .collect();
             assert_eq!(with_an_aura, [2], "{kind:?}");
+            let passives: BTreeSet<(u8, &str)> = (1..=6)
+                .flat_map(|number| (0..table.size()).map(move |row| (number, row)))
+                .map(|(number, row)| (number, table.get(row, &format!("Skill{number}"))))
+                .filter(|(_, name)| is_passive(name))
+                .collect();
+            let passives: Vec<_> = passives.into_iter().collect();
+            assert_eq!(passives, [(2, "Iron Skin")], "{kind:?}");
         }
     }
 

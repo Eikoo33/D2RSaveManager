@@ -1,7 +1,7 @@
 //! Statistics of a character with its active items, its passive skills and the auras switched on
 //! ([`auras`](super::auras)): the values "with the items" of the sheet that a skill changes,
 //! computed again with the skills as sources of their own, after the items. The values with the
-//! items alone do not change. The same for its mercenary, with the auras alone.
+//! items alone do not change. The same for its mercenary, with its passive skill.
 
 use d2r_save::character::Character;
 
@@ -13,7 +13,7 @@ use super::damage::{
 };
 use super::defense::{character_defense, mercenary_defense};
 use super::passives::{passive_bonuses, weapon_mastery};
-use super::skills::character_skills;
+use super::skills::{CharacterSkills, character_skills, mercenary_skill};
 use super::{Bonuses, Breakdown, Detail, Elements, Source, character_base, closed, mercenary_base};
 use crate::codec_tables::CodecTables;
 use crate::game_mode::GameKind;
@@ -23,8 +23,8 @@ use crate::placement::attributes::{
 };
 use crate::skills_and_classes::SkillsAndClasses;
 
-/// The values of a character that its passive skills and the auras switched on change, with its
-/// items of a weapon set, or those of its mercenary that the auras change. A value that no skill
+/// The values of a character, or of its mercenary, that its passive skills and the auras switched
+/// on change, with its items: for a character, those of a weapon set. A value that no skill
 /// changes is `None`.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct WithSkills {
@@ -132,11 +132,11 @@ fn changed_values(
     (values != WithSkills::default()).then_some(values)
 }
 
-/// The values of the mercenary of `character` that the auras of `choice` change, with the items
-/// it wears, the texts of its advanced statistics in `language`. The auras of the character are
-/// those with its items of `weapon_set`. `None` when they change none, without a mercenary, or
-/// when its type or its experience is unknown.
-pub fn mercenary_with_auras(
+/// The values of the mercenary of `character` that its passive skill and the auras of `choice`
+/// change, with the items it wears, the texts of its advanced statistics in `language`. The auras
+/// of the character are those with its items of `weapon_set`. `None` when they change none, without
+/// a mercenary, or when its type or its experience is unknown.
+pub fn mercenary_with_skills(
     kind: GameKind,
     character: &Character,
     weapon_set: WeaponSet,
@@ -147,8 +147,17 @@ pub fn mercenary_with_auras(
     let (mercenary, base) = mercenary_base(kind, character)?;
     let available = available_mercenary_auras(kind, character, weapon_set);
     let auras = aura_bonuses(&available, choice);
+    let skills = SkillsAndClasses::game(kind);
+    let levels = CharacterSkills {
+        class: mercenary_skill(kind, skills, character)
+            .into_iter()
+            .collect(),
+        ..CharacterSkills::default()
+    };
+    let passives = passive_bonuses(tables, skills, &levels);
+    let skills_and_auras = [&passives[..], &auras].concat();
     let totals = mercenary_items_detailed_totals(kind, character, mercenary);
-    let bonuses = Bonuses::from(totals).and_skills(&auras);
+    let bonuses = Bonuses::from(totals).and_skills(&skills_and_auras);
     let dexterity = base.with(tables, &bonuses.total).dexterity;
     let defense = mercenary_defense(kind, character, base.dexterity, dexterity)?;
     let damage = change_the_damage(kind, &auras)
@@ -156,7 +165,7 @@ pub fn mercenary_with_auras(
         .flatten();
     changed_values(
         base.breakdown(tables, &bonuses),
-        raised_defense(tables, defense.detail, &auras),
+        raised_defense(tables, defense.detail, &skills_and_auras),
         mercenary_rating(kind, mercenary, &bonuses).detail,
         damage,
         advanced_lines(kind, &bonuses, language),

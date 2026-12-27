@@ -2341,7 +2341,7 @@ components:
       additionalProperties: false
       required: [key, skillId, name, origin, levels, sourceNames]
       properties:
-        key: { type: string, pattern: '^(own|item|mercenary|mercenaryItem):[0-9]+$', description: 'origin, a colon, then skillId (mercenary:98): it names the aura in a choice' }
+        key: { type: string, pattern: '^(own|item|mercenary|mercenaryItem):[0-9]+$', description: 'origin, a colon, then skillId (mercenary:98): it names the aura in the parameter auras' }
         skillId: { type: integer, format: int32, minimum: 0, description: 'identifier of the skill (*Id of skills.txt)' }
         name: { type: string, description: 'name of the skill, in the item language' }
         origin: { $ref: '#/components/schemas/AuraOrigin' }
@@ -2488,7 +2488,7 @@ components:
               items: { $ref: '#/components/schemas/DamageLine' }
             - type: 'null'
     StatsWithSkills:
-      description: 'the values of a wearer that the passive skills of the character and the auras change, with the items of a weapon set of the character; for its mercenary, the auras alone; each one replaces the value with the items on the sheet; a value that no skill changes is null'
+      description: 'the values of a wearer that the passive skills of the wearer and the auras change, with the items of a weapon set of the character; each one replaces the value with the items on the sheet; a value that no skill changes is null'
       type: object
       additionalProperties: false
       required: [stamina, resistances, maxResistances, defense, attackRating, damage, advanced]
@@ -2620,7 +2620,7 @@ components:
           type: array
           items: { type: string }
         withSkills:
-          description: 'the values that the auras that count (parameter auras, the default choice without it) change (RG-PERS-03), one element per weapon set of the character (I, then II), whose auras differ; the element is null when the auras change no value'
+          description: 'the values that the passive skill of the mercenary (Iron Skin) and the auras that count (parameter auras, the default choice without it) change (RG-PERS-03), one element per weapon set of the character (I, then II), whose auras differ; the element is null when they change no value'
           type: array
           minItems: 2
           items:

@@ -9,7 +9,7 @@ use d2r_core::statistics::auras::{AuraChoice, AuraOrigin};
 use d2r_core::statistics::damage::{Damage, DamageKind};
 use d2r_core::statistics::two_weapons::{character_two_weapons, mercenary_two_weapons};
 use d2r_core::statistics::with_skills::{
-    ValueWithSkills, WithSkills, character_with_skills, mercenary_with_auras,
+    ValueWithSkills, WithSkills, character_with_skills, mercenary_with_skills,
 };
 use d2r_core::statistics::{Elements, Source};
 use d2r_save::character::{Character, read_d2s};
@@ -544,14 +544,14 @@ fn an_aura_counts_for_each_of_two_weapons() {
     assert_eq!(changed.damage, None);
 }
 
-/// The values of the mercenary of `character` that the auras of `choice` change, those of the
+/// The values of the mercenary of `character` that its skills and the auras of `choice` change, those of the
 /// character with its items of `weapon_set`.
 fn of_the_mercenary(
     character: &Character,
     weapon_set: WeaponSet,
     choice: &AuraChoice,
 ) -> Option<WithSkills> {
-    mercenary_with_auras(
+    mercenary_with_skills(
         GameKind::Warlock,
         character,
         weapon_set,
@@ -572,8 +572,7 @@ fn physical_of_the_mercenary(
     (min, max, auras)
 }
 
-/// Without an active aura, no value changes: the skills of a mercenary other than its aura never
-/// count.
+/// Without an active aura, no value changes: none of these mercenaries has a passive skill.
 #[test]
 fn without_an_active_aura_no_value_of_the_mercenary_changes() {
     let every = choice(None, &[(Mercenary, MIGHT), (Mercenary, HOLY_FREEZE)]);
@@ -773,6 +772,45 @@ fn at_the_same_level_the_aura_of_the_bearer_counts() {
     );
     let of_the_character = hits(values(&valhara, WeaponSet::Second, &both).damage);
     assert_eq!(of_the_character[0].3, [(aura(FANATICISM, 1, Item), 16, 68)]);
+}
+
+/// The barbarian of act 5 in Hell (type 38 of `hireling.txt`) at level 92, without any item. Its
+/// Iron Skin is a passive skill: it counts whatever the auras. Its level is 12 + 12 levels × 6 / 32.
+/// To check in the game.
+#[test]
+fn iron_skin_of_a_barbarian_mercenary_raises_its_whole_defense() {
+    let barbarian = |character: Character| Character {
+        mercenary_type: Some(38),
+        mercenary_experience: Some(110_609_912),
+        merc_items: Vec::new(),
+        ..character
+    };
+    let defense = |character: &Character, choice: &AuraChoice| {
+        let changed = of_the_mercenary(character, WeaponSet::First, choice).expect("Iron Skin");
+        assert_eq!(changed.attack_rating, None);
+        assert_eq!(changed.damage, None);
+        raised(changed.defense)
+    };
+    let iron_skin = Source::Skill {
+        skill_id: IRON_SKIN,
+        level: 14,
+    };
+    // 1332 + 35 × 12 + 144 / 4 = 1788, × (30 + 13 × 10) %
+    assert_eq!(
+        defense(&barbarian(reference!("Eikar")), &AuraChoice::default()),
+        Some((4648, vec![(iron_skin.clone(), 2860)]))
+    );
+    // Defiance 1 of Baltazar: 1788 × (160 + 70) %, rounded down once
+    assert_eq!(
+        defense(
+            &barbarian(reference!("Baltazar")),
+            &choice(Some(DEFIANCE), &[])
+        ),
+        Some((
+            5900,
+            vec![(iron_skin, 2860), (aura(DEFIANCE, 1, Own), 1251)]
+        ))
+    );
 }
 
 /// The barbarian of act 5 in Hell (type 38 of `hireling.txt`) at level 92, hired by Valhara, with

@@ -1436,8 +1436,9 @@ Rules: [Passive skills in the statistics](../functional/business-rules.md#passiv
 |---|---|
 | `with_skills::character_with_skills(kind, character, weapon_set, choice, language)` | the values that the skills and the auras of an `AuraChoice` change with a `WeaponSet`. `None` when they change none |
 | `with_skills::WithSkills` | the result: `stamina`, `resistances`, `max_resistances`, `defense`, `attack_rating`, `damage` and `advanced` |
+| `with_skills::mercenary_with_skills(kind, character, weapon_set, choice, language)` | the same for its mercenary, with its passive skill |
 | `with_skills::ValueWithSkills` | a value and its `detail`. `changed` gives none when no line comes from a skill |
-| `passives::passive_bonuses` | the skills that count, each with its statistics. It reads the levels of `character_skills`: first the skills of the class, then those of the items |
+| `passives::passive_bonuses` | the skills that count, each with its statistics. It reads the levels of `character_skills`: first the skills of the class, then those of the items. For a mercenary, it reads the skill given by `skills::mercenary_skill` |
 | `Bonuses` | the total of the bonuses and what each source gives. `Bonuses::from` takes the items, `and_skills` adds the skills |
 | `Source::Skill` | the source of a line: the identifier of the skill and its level |
 | `with_skills::raised_defense` | the defense with the skills, from the lines of `defense::character_defense` or of `defense::mercenary_defense` |
@@ -1485,9 +1486,9 @@ Rules: [Auras that act on a character](../functional/business-rules.md#auras-tha
 | Where the auras come from | `available_auras(kind, character, weapon_set)` | the `AvailableAura` of the four origins, in the order of `AuraOrigin` |
 | Where the auras come from | `AuraOrigin` | `Own`, `Item`, `Mercenary` or `MercenaryItem` |
 | Where the auras come from | `AvailableAura` | `skill_id`, `origin`, `level` and `totals`, the statistics it gives |
-| Where the auras come from | `mercenary_skill` | the skill of the mercenary and its level, from `mercenary_variant_skill_level` |
+| Where the auras come from | `skills::mercenary_skill` | the skill of the mercenary and its level, from `mercenary_variant_skill_level` |
 | Auras that act on the mercenary | `available_mercenary_auras(kind, character, weapon_set)` | the `AvailableAura` that act on the mercenary. The auras it bears come first |
-| Auras that act on the mercenary | `with_skills::mercenary_with_auras(kind, character, weapon_set, choice, language)` | a `WithSkills`: the values of the mercenary that the auras change |
+| Auras that act on the mercenary | `with_skills::mercenary_with_skills(kind, character, weapon_set, choice, language)` | a `WithSkills`: the values of the mercenary that the auras and its passive skill change |
 | Auras that act on the mercenary | `two_weapons::mercenary_two_weapons(kind, character, weapon_set, choice)` | the values of each sword. `HeldWeapon.with_skills` holds the values with the auras |
 | Auras that act on the mercenary | `AuraOrigin::bearer` | who bears an aura: the character or its mercenary |
 | Auras that help | `helps_allies`, `ALLIES` | tests the bit of `SkillEffects.aura_filter` |
@@ -1518,10 +1519,10 @@ Where the values take the auras:
 
 - `AvailableAura.level` is a `SkillLevel`. Its `detail` names the items that give the level. For `Own` and `Item`, they are items of the character. For the two other origins, they are items of the mercenary.
 - The argument `weapon_set` of `available_mercenary_auras` is that of the character. It changes the auras of the character.
-- `mercenary_with_auras` returns `None` in two cases:
-  - the auras change no value;
+- `mercenary_with_skills` returns `None` in two cases:
+  - neither the auras nor the passive skill change a value;
   - there is no mercenary of known type and experience.
-- With two swords, the `damage` of `mercenary_with_auras` is `None`.
+- With two swords, the `damage` of `mercenary_with_skills` is `None`.
 - At the same level, `active_auras` keeps the first aura of the list. The list starts with the auras that the wearer bears. So these auras win.
 - `available_auras` and `available_mercenary_auras` both call `auras_on`. An `AuraOrigin` has the same meaning in both. `Own` is always the character. So the same `AuraChoice` works for both.
 - `available_auras` and `available_mercenary_auras` may return different auras. Only `available_mercenary_auras` returns the Holy Freeze of a mercenary.
@@ -1542,7 +1543,8 @@ Where the values take the auras:
 |---|---|
 | `the_auras_that_help_the_allies_are_these` | the exact list of the auras that help, in both kinds of game, and that `srvdofunc` gives the same list |
 | `the_statistics_of_the_auras_that_are_left_out_are_these` | the exact list of the statistics left out |
-| `the_aura_of_a_mercenary_is_always_its_second_skill` | no other skill of `hireling.txt` is an aura |
+| `the_aura_or_the_passive_skill_of_a_mercenary_is_always_its_second_skill` | no other skill of `hireling.txt` is an aura nor a passive skill. Iron Skin is the only passive skill |
+| `iron_skin_of_a_barbarian_mercenary_raises_its_whole_defense` (`tests/auras_on_the_sheet.rs`) | the defense of a Barbarian with Iron Skin, without an aura, then with Defiance |
 | `the_points_of_the_character_do_not_count_for_an_aura_of_its_mercenary` | the points of the character in a skill are not those of its mercenary |
 | the tests of the reference characters | the examples of the rule: Baltazar, Qarom, Clood, Valhara, Ilda, Lydia and Picsou. No aura helps Picsou |
 | `some_auras_give_a_statistic_all_the_time_by_the_points_of_the_character` | `permanent_bonuses` for Baltazar, Qarom and Clood |
@@ -1551,7 +1553,7 @@ Where the values take the auras:
 | `an_option_is_written_once_with_its_level_for_each_weapon_set_and_the_items_that_give_it` (`auras_dto.rs`) | the options of the API |
 | `a_choice_holds_the_options_that_its_keys_name` (`auras_dto.rs`) | the choice read from the keys, and the keys ignored |
 | `the_values_with_the_skills_count_the_auras_chosen` (`read_queries.rs`) | the values of Valhara, of her mercenary and of Baltazar for several choices. The keys of the default choice give the default values |
-| the tests of `tests/auras_on_the_sheet.rs` | the values that the auras change on the reference characters and on their mercenaries. An empty choice changes none |
+| the tests of `tests/auras_on_the_sheet.rs` | the values that the auras change on the reference characters and on their mercenaries. An empty choice changes none of them |
 
 ## Collection
 

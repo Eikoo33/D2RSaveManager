@@ -488,9 +488,9 @@ MercenaryWeaponStats { name, itemId, attackRating: DetailedValue, damage: Damage
 The field `withSkills` of `MercenaryStats`:
 
 - It has one element per weapon set of the character (I, then II). The auras of the character depend on its weapon set.
-- An element is null when the auras change no value.
+- An element is null when neither the auras nor the passive skill of the mercenary change a value.
 - The `stamina` of an element is always null.
-- The passive skills of the mercenary do not count.
+- The [passive skill of the mercenary](../functional/business-rules.md#passive-skill-of-the-mercenary) counts, whatever the auras. Its line in `defense` has no `origin`.
 
 The field `twoWeapons` of `MercenaryStats`:
 
