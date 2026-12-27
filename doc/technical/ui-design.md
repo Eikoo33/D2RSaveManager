@@ -928,7 +928,7 @@ The message is centred, and the card shrinks to it. The head then shows the titl
    - A quantity of two or more follows the name, in `--faint`.
    - The owner is in the middle.
    - The number of copies is on the right, when there are at least two. An entry of the Collection with a single result has its answer there instead (see "Do I own it?" below).
-   - The number of copies stays on one line: "×12 copies" / "×12 exemplaires". Its column is 90 px wide at least. A longer text widens it. The name then has less room.
+   - The number of copies stays on one line: "×12 copies" / "×12 exemplaires". Its column is at least 90 px wide. A longer text widens the column. The name then has less room.
    - The row has a second line, smaller and in `--muted`. Under the name, it gives the base and the quality. For a single item, it also gives the place under the owner.
    - While the field is blank, the rows are the recent searches. Each one is a line of plain text, about 35 px high. All 8 show without scrolling.
    - A text that is too long ends with "…".
