@@ -346,7 +346,11 @@ Steps:
    - its roots (`Equiv1` / `Equiv2` chain);
    - `BodyLoc1` / `BodyLoc2`, `Class`;
    - `Shoots` / `Quiver`, `VarInvGfx`, `Throwable`, `Beltable`, `UICategory` (for a weapon or armour type, with its label in `item-names.json`).
-4. For each new base, write down: `code`, `type`, `type2`, `namestr`, `invwidth`, `invheight`, `stackable`, `quest`, `normcode` / `ubercode` / `ultracode`. For an armour, add `minac`, `maxac`. For a weapon, add `minmisdam`, `maxmisdam`. For both, add `durability`, `nodurability`.
+4. For each new base, write down:
+   - for every base: `code`, `type`, `type2`, `namestr`, `invwidth`, `invheight`, `stackable`, `quest`, `normcode` / `ubercode` / `ultracode`;
+   - for an armour, also `minac`, `maxac`;
+   - for a weapon, also `minmisdam`, `maxmisdam`;
+   - for an armour or a weapon, also `durability`, `nodurability`.
 
 Tests to write or update:
 

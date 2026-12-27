@@ -507,7 +507,10 @@ Facts about `nodurability`:
   | `105-expansion` | 18: the separator row `Expansion` and 17 bases |
   | `105` | 1: the separator row `Expansion` |
 
-- The column `durability` of a bow, of a crossbow or of a throwing potion is filled all the same. It is 2 for the six throwing potions. A save holds the number of a bow. The column of Phase Blade is 0.
+- The column `durability` of a bow, of a crossbow or of a throwing potion is filled all the same:
+  - It is 2 for the six throwing potions.
+  - A save holds the number of a bow.
+- The column `durability` of Phase Blade is 0.
 
 ### Description tables (`backend/crates/d2r-core/donnees/excel/<kind of game>/` and `strings/`)
 
@@ -1123,8 +1126,8 @@ A new unique, set item, set, runeword, magic or rare affix, or changed values or
    | a unique item, a set item or a runeword, a changed range of one | `the_rolls_of_the_game_are_read_as_the_item_saves_them` | `describe/rolls.rs` | the number of values with a range saved on a stat, in each kind of game. The sockets are left out. It also checks the rules under this table |
    | a unique or a set item with a range of sockets, a changed `gemsockets` of its base | `every_base_of_the_game_takes_more_than_the_lowest_number_of_sockets` | `describe/rolls.rs` | for every unique and set item with such a range, the minimum is below what the base takes. Then the exact list of the items whose table gives more sockets than the base takes |
    | the same, a changed `lvl` of the row, a changed `MaxSockets…` of the type of the base | `the_type_of_a_base_never_takes_less_than_the_highest_number_of_sockets_shown` | `describe/rolls.rs` | the type of the base takes at least the maximum shown, at the level of the row. It also checks the number of these ranges |
-   | a unique or a set item, a changed base of one | `every_unique_and_set_item_of_the_catalogue_has_a_base_part` | `backend/crates/d2r-core/tests/reference_base.rs` (outside `src/`) | the number of items described from the tables, in each kind of game: with a set, a defense, a damage, a class, a durability |
-   | a property `ease` or `levelreq` of a unique or a set item | `no_unique_nor_set_item_has_a_requirement_percent_in_a_range_nor_a_required_level_property` | same file | the two cases that [Base of an item described from the tables](../functional/business-rules.md#base-of-an-item-described-from-the-tables) says the tables do not have |
+   | a unique or a set item, a changed base of one | `every_unique_and_set_item_of_the_catalogue_has_a_base_part` | `backend/crates/d2r-core/tests/reference_base.rs` (outside `src/`) | in each kind of game, the number of items described from the tables. Then how many have a set, a defense, a damage, a class, a durability |
+   | a property `ease` or `levelreq` of a unique or a set item | `no_unique_nor_set_item_has_a_requirement_percent_in_a_range_nor_a_required_level_property` | same file | no unique nor set item has an `ease` with a range, nor a `levelreq`. See [Base of an item described from the tables](../functional/business-rules.md#base-of-an-item-described-from-the-tables) |
    | a changed row or base of an item of the reference saves | `the_base_part_of_an_owned_item_agrees_with_its_description` | same file | the saved item and its row agree. An item made with the old row becomes an exception of the test |
    | a string | the tests of `string_table.rs` | `string_table.rs` | `StringTable::game().get("<Key>", Language::Fr)` |
    | a name as the describer gives it, when the new row makes a better example | `a_unique_is_named_by_its_row`, `a_set_item_is_named_by_its_row` | `describe/name.rs` | |
