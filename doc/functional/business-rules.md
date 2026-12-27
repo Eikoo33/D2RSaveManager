@@ -2633,7 +2633,7 @@ Source: knowledge of the game, not measured in the game.
 
 ##### Poison damage
 
-The same rule applies to a mercenary, to a character and to the card of an item.
+The same rule applies to a mercenary, to a character and to the card of an item. Only the rounding of the damage differs: the card rounds it half up.
 
 One item can hold several sources. Its own properties are one source. Its runeword is another one. Each rune, gem or jewel in its sockets is one more.
 
@@ -2642,7 +2642,7 @@ One item can hold several sources. Its own properties are one source. Its runewo
 3. Compute the damage: `sum × average length / 256`, rounded down.
 
 - The length shown is the average length in seconds of 25 frames, rounded down.
-- The detail of the damage has one line per item. The part of an item is its own damage per frame over the average length, rounded down. A rounding line closes the difference.
+- The detail of the damage has one line per item, whatever its number of poisons. The set bonuses have their own lines. The part of a line is its own damage per frame over the average length, rounded down. A rounding line closes the difference.
 
 Example: Picsou has two poison charms. One gives 21 over 75 frames. The other gives 86 over 150 frames. The average length is 112 frames. The damage is 107 × 112 / 256 = 46.
 
