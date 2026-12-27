@@ -2729,8 +2729,8 @@ A weapon is an item of category `weap` on a hand of the weapon set. A shield, a 
 | two weapons the character can use, one in each hand | those of each weapon | those of each weapon | one damage per weapon: see [Two weapons in hand](#two-weapons-in-hand) |
 
 - Eikar checks the case of the unusable weapon with weapon set I. He cannot use his staff. He holds a grimoire in the other hand.
-- With one usable weapon and one unusable weapon, only the usable one counts. This is checked in the game on Picsou. He holds Grief and a Blade of Ali Baba. The Blade of Ali Baba asks for 70 strength, and he has 48. The game shows one line: an attack rating of 1742 and a damage of 541–632. These are the values of Grief alone. They are the same with Grief in the right hand and in the left hand.
-- With one unusable weapon and nothing in the other hand, the game shows two identical lines. This was seen on Eikard with Buriza-Do Kyanon. Each line gives an attack rating of 1251 and a damage of 163–298. The application shows one line, as for bare hands. This case is to compare with the application.
+- With one usable weapon and one unusable weapon, only the usable one counts. This is checked in the game on Picsou. He holds Grief and a Blade of Ali Baba. The Blade of Ali Baba asks for 70 strength, and he has 48. The capture shows one line: an attack rating of 1742 and a damage of 541–632. The skill of his right mouse button is not known. These are the values of Grief alone. They are the same with Grief in the right hand and in the left hand.
+- With one unusable weapon and nothing in the other hand, the game shows two identical lines. This was seen on Eikard with Buriza-Do Kyanon. Each line gives an attack rating of 1251 and a damage of 163–298. The application shows one line, as for bare hands. The values of the application were not compared. The equipment of Eikard changed after the capture. This case is to compare.
 - An ethereal weapon has half more base damage, rounded down, as for the mercenary. This is deduced from the game, to check. No table gives this bonus.
 
 ##### What the game confirms for the bare hands
@@ -2777,7 +2777,16 @@ The capture of Picsou shows that the percent of the mastery is added. He has 48 
 
 The elemental damages follow the rules of the mercenary. See [Fire, cold and lightning damage](#fire-cold-and-lightning-damage), [Magic damage of the items](#magic-damage-of-the-items) and [Poison damage](#poison-damage). Captures of the game confirm the sum of the fire, cold, lightning and poison damages for a character. The table below names them.
 
-The Character screen of the game shows two damage lines. With one weapon or bare hands, the application shows one line. With two weapons, it shows one line per weapon. This is a choice of the application ([`RG-PERS-07`](functional-specification.md#rg-pers-07)). The line gives the damage with the items. It also gives the damage with the skills when a mastery or an aura changes it. Each value is the total of every kind. Its detail gives each kind.
+**Lines of the Character screen.** The game shows one line of damage per skill of the two mouse buttons. This was seen on Clood, a Paladin with bare hands, with weapon set I:
+
+| Place | Left skill | Right skill | Damage lines | Attack rating lines |
+|---|---|---|---|---|
+| in town | Attack | Attack | two identical lines "Attack Damage": 2–8 | two identical lines: 570 |
+| out of town | Attack | an aura | one line "Attack Damage". The second damage line has the name of the aura. It gives the damage of the aura itself | one line: 570 |
+
+This rule is deduced from these captures. It is to check on a character with two weapons.
+
+**Lines of the application.** With one weapon or bare hands, the application shows one line. With two weapons, it shows one line per weapon. This is a choice of the application ([`RG-PERS-07`](functional-specification.md#rg-pers-07)). The line gives the damage with the items. It also gives the damage with the skills when a mastery or an aura changes it. Each value is the total of every kind. Its detail gives each kind.
 
 A damage line of the game includes the elemental damages:
 
@@ -4337,7 +4346,7 @@ What supports each line:
 
 - The last line is checked in the game.
 - The first line is checked in the game for the damage of Might, of Concentration and of Fanaticism. See [What the game confirms for the auras](#what-the-game-confirms-for-the-auras). Its other statistics are deduced from the tables. The [examples](#examples-of-auras) name the values that the game confirms.
-- The second line is checked in the game for the damage of Fanaticism. The damage that Holy Fire adds to the attacks is [checked in the game](#what-the-game-confirms-for-holy-fire). The elemental damages of Holy Freeze and Holy Shock are to check.
+- The second line is checked in the game for the damage of Fanaticism. The damage that Holy Fire adds to the attacks is [checked in the game](#what-the-game-confirms-for-holy-fire). So are the damages that Holy Freeze and Holy Shock add. See [the captures of Clood](#what-the-game-confirms-for-the-auras).
 
 - **Holy Fire, Holy Freeze and Holy Shock.** They act on the enemies. They also add elemental damage to the attacks of their bearer. So they count for a character that bears them. Only this damage counts. When a mercenary bears one of them, it gives nothing to the character.
 - **Fanaticism.** Its damage is in both groups. The description of the skill (`skilldesc.txt`) gives a damage for the bearer. The party gets half of it. So the bearer gets its own damage alone, not the sum of both. Checked in the game at level 1: Valhara gets 50 %, and her mercenary gets 25 %.
@@ -4505,7 +4514,7 @@ An active aura changes a value like a passive skill. The passive skills and the 
 | `fireresist`, `coldresist`, `lightresist` | resistances | the points of the items | the same statistics as Natural Resistance |
 | `maxfireresist`, `maxcoldresist`, `maxlightresist` | maximum resistances | 75 and the points of the items | the same statistics as those of the [items](#resistances) |
 | `skill_staminapercent` | maximum stamina | the percent of Increased Stamina | `itemstatcost.txt`: `op` 1 towards `maxstamina`, like `skill_passive_staminapercent`. The sum is to check in the game |
-| `firemindam`, `firemaxdam`, `coldmindam`, `coldmaxdam`, `lightmindam`, `lightmaxdam` | elemental damage | the damage of the same element of the items | the same statistics as those of the items. The sum of the two damages is to check in the game |
+| `firemindam`, `firemaxdam`, `coldmindam`, `coldmaxdam`, `lightmindam`, `lightmaxdam` | elemental damage | the damage of the same element of the items | the same statistics as those of the items. The sum of the two damages is checked in the game for the lightning, with the [Holy Shock of Clood](#what-the-game-confirms-for-the-auras). For the fire and the cold, it is to check |
 | `staminarecoverybonus`, `manarecoverybonus`, `item_attackertakesdamage` | lines of the [advanced statistics](#advanced-statistics) | the sum of the items | the same statistics as those of the items. To check in the game |
 
 How each value is then computed:
@@ -4581,6 +4590,18 @@ The game shows 10K for the 10432 of the computation.
 
 The [mercenary of Lydia](#bare-hands-of-the-mercenary) and the [mercenary of Valhara](#what-the-game-confirms-for-the-mercenary) confirm the same rules for a mercenary.
 
+**Holy Freeze, Holy Shock and Holy Fire, checked in the game on Clood.** He is a Paladin of level 91 with bare hands, with weapon set I. The table compares the line "Attack Damage" of the game with the damage of the application:
+
+| Active aura | Attack Damage in the game | Application |
+|---|---|---|
+| none, in town | 2–8 | 2–8 |
+| Holy Freeze 3 | 22–33 | 22–33 |
+| Holy Shock 22 | 3–1824 | 3–1824 |
+| Holy Fire 3 | 31–82 | 31–82 |
+
+- The attack rating is 570 in the four cases.
+- The game also has a line for the damage of the aura itself: 4–10 for Holy Freeze, 1–604 for Holy Shock and 4–24 for Holy Fire. The application does not show this damage.
+
 #### Examples of auras
 
 | Character | Aura and level | What it gives |
@@ -4598,7 +4619,7 @@ The [mercenary of Lydia](#bare-hands-of-the-mercenary) and the [mercenary of Val
 | Picsou | Holy Freeze of his mercenary | nothing to Picsou: it acts on the enemies, and he is not its bearer |
 | Ilda | Meditation 12 of the Insight of her mercenary | 300 + 11 × 25 = 575 % of mana regeneration |
 
-These values follow from the tables. The game confirms those of Blessed Aim, of Fanaticism, of Might and of Concentration 20 on Valhara. It also confirms the formula of Holy Fire, [at level 29](#what-the-game-confirms-for-holy-fire). The others are to check in the game.
+These values follow from the tables. The game confirms those of Blessed Aim, of Fanaticism, of Might and of Concentration 20 on Valhara. It also confirms the formula of Holy Fire, [at level 29](#what-the-game-confirms-for-holy-fire), and the Holy Shock 22 of Clood. The others are to check in the game.
 
 The next table tells what some of these auras change. Each line names its active auras. It gives the values for these auras. These auras are not always those of the [default choice](#auras-counted-by-default).
 
@@ -4629,9 +4650,10 @@ The game confirms these lines:
 - the resistances of Qarom with Salvation;
 - the damage of 2743–3434 that Holy Fire 29 adds to the attacks of Qarom, on the tooltip of the skill;
 - the damages of Valhara with Might and Concentration;
-- the attack rating of 6632 of Valhara.
+- the attack rating of 6632 of Valhara;
+- the lightning damage of Clood with Holy Shock 22, in his total of 3–1824.
 
-For Valhara, see [What the game confirms for the auras](#what-the-game-confirms-for-the-auras).
+For Valhara and Clood, see [What the game confirms for the auras](#what-the-game-confirms-for-the-auras).
 
 The last table does the same for the mercenaries.
 

@@ -1515,7 +1515,7 @@ What the percent of a maximum applies to:
 | Value | Percent | Applies to |
 |---|---|---|
 | `MaximumPercent::Whole` | the percents of Increased Stamina and of Vigor, added up | the base value and the flat bonus of the items, without the part from the vitality of the items |
-| `MaximumPercent::BaseAndPoints` | the percent of the life, the percent of the mana | the base value and the flat bonus of the items, without the bonus per character level |
+| `MaximumPercent::BaseAndPoints` | the percent of the life, the percent of the mana | the base value and the flat bonus of the items, without the bonus per character level, the life from the vitality of the items nor the mana from their energy |
 
 `StatTotals::without_per_level` leaves out the bonus per character level.
 
