@@ -2,7 +2,7 @@ import { onActivated, onBeforeUnmount, onDeactivated, onMounted, watch, type Ref
 import type { FloatingCard } from './floatingCards'
 
 /** time before a card closes once it is left, in ms */
-const DELAY = 2000
+const DELAY = 1000
 
 /** what the closing of the cards needs from their page */
 export interface AutoClosePage<T> {
@@ -16,10 +16,10 @@ export interface AutoClosePage<T> {
 }
 
 /**
- * Closes by itself each card of a page, 2 seconds after it is left. A card is held while it is pinned, while the
+ * Closes by itself each card of a page, 1 second after it is left. A card is held while it is pinned, while the
  * pointer is on its item (any element with its `data-item-id`) or on the card, and while the keyboard focus is on one
- * of them. A card held again in time stays, and the 2 seconds start again at the next leave. Nothing is counted while
- * the page is taken away by another tab: the 2 seconds start again when it comes back.
+ * of them. A card held again in time stays, and the count starts again at the next leave. Nothing is counted while
+ * the page is taken away by another tab: the count starts again when it comes back.
  */
 export function useCardAutoClose<T extends { id: string }>(page: AutoClosePage<T>) {
   /** element under the pointer, null out of the page */

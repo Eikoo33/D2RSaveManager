@@ -3534,7 +3534,7 @@ The floating card of an item can be moved, so that it never hides what the user 
 
 - a click picks the item. So the hover opens the card, not the click;
 - a card opened by a hover takes the focus only when its tile had it;
-- the card closes by itself once the pointer has been off the item and off the card for 2 seconds;
+- the card closes by itself once the pointer has been off the item and off the card for 1 second;
 - a pinned card does not close by itself. A card also stays while its item or its content has the keyboard focus;
 - when the front card closes by itself, its item keeps the gold mark. The mark stays until another card opens or comes to the front;
 - a card that closes by itself behind another one leaves no mark;

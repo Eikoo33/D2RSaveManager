@@ -14,7 +14,7 @@ import ItemCardColumn from '../../common/item-card/ItemCardColumn.vue'
  * Favourites sub-tab of the Transfer tab, in three windows as high as the tab, each scrolling inside its frame: the
  * lists (`FavouriteLists`), the items of the chosen list (`FavouriteEntries`) and the search "Add items"
  * (`FavouriteAddItems`). They all stay without a list. The hovering of an item (its first copy) or of a result opens
- * its floating card beside its row, as in Move: it closes by itself 2 seconds after the pointer has left the row and
+ * its floating card beside its row, as in Move: it closes by itself 1 second after the pointer has left the row and
  * the card, and the row stays marked. The next one replaces it, and it can be pinned or closed; the scrolling of a
  * list closes it, unless it is pinned. Each window runs its own actions; this view keeps what they share: the chosen
  * list, the filter on an item, the cards.
