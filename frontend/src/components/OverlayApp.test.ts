@@ -601,6 +601,49 @@ describe('card opened from the search', () => {
   })
 })
 
+describe('another row chosen while the list of the copies is open', () => {
+  const group = (key: string, name: string, ...owners: string[]) => ({
+    key,
+    items: owners.map((ownerName) => ({
+      id: `${key}/${ownerName}`,
+      ownerId: `/${ownerName}`,
+      ownerName,
+      item: { name, quality: 'unique', properties: [], setBonuses: [], socketed: [] },
+    })),
+  })
+  const CREST = group('unique:248', 'Harlequin Crest', 'Eikar', 'Ilda')
+  const ROCK = group('unique:7', 'Rockstopper', 'Lydia')
+  const GAZE = group('unique:8', 'Vampire Gaze', 'Totoi', 'Valhara')
+  afterEach(() => Object.assign(overlaySearch, { q: '', results: null, selected: null }))
+
+  it.each([
+    ['a single copy', 1, ['Search', 'Item card', 'Item card'], ['Eikar', 'Lydia'], []],
+    ['several copies', 2, ['Search', 'List of the copies', 'Item card', 'Item card'], ['Eikar', 'Totoi'], ['Totoi']],
+  ])('closes the list and the card, but no pinned card: a row with %s', async (_, row, shown, owners, highlighted) => {
+    vi.spyOn(api, 'items').mockImplementation(({ key }) => {
+      const entries = [CREST, ROCK, GAZE].filter((g) => !key || g.key === key)
+      return Promise.resolve({ entries, entryTotal: entries.length } as unknown as ItemPage)
+    })
+    serve({}, 1, { gameModes: [] })
+    Object.assign(overlaySearch, { q: 'helm', filter: 'all', results: null, selected: null, error: '' })
+    const w = await open('#/panel')
+    const cards = () => w.findAll('.card .overlay-head .owner').map((o) => o.text())
+    const choose = async (i: number) => {
+      await w.findAll('[role="option"]')[i].trigger('click')
+      await flushPromises()
+    }
+    await choose(0)
+    await w.get('.card .pin').trigger('click')
+    await w.findAll('.copies-list li button')[1].trigger('click')
+    await flushPromises()
+    expect(cards()).toEqual(['Eikar', 'Ilda'])
+    await choose(row)
+    expect(surfaces(w)).toEqual(['band', ...shown])
+    expect(cards()).toEqual(owners)
+    expect(w.findAll('.copies-list [aria-current] .owner').map((o) => o.text())).toEqual(highlighted)
+  })
+})
+
 describe('card of an item without a copy, opened from the search', () => {
   beforeEach(() => {
     serve({}, 1, { gameModes: [] })
@@ -625,7 +668,7 @@ describe('card of an item without a copy, opened from the search', () => {
     expect(tooltips(w)).toEqual(['Bloodletter'])
     await w.get('.card .pin').trigger('click')
     expect(w.get('.card .pin').attributes('aria-pressed')).toBe('true')
-    sendToShell({ type: 'openCard', itemId: 'unique:154' })
+    sendToShell({ type: 'openCard', itemId: 'unique:154', copy: '1' })
     await flushPromises()
     sendToShell({ type: 'openCard', itemId: 'reference:set:75' })
     await flushPromises()
