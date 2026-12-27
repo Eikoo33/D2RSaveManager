@@ -774,7 +774,8 @@ A game text holds conversions, such as `%+d` in `%+d to Life`. The function `for
 | `RowLine` | `text`, and `range` when the line has one range |
 | `WithoutLine::NoText` | the game has no text for the property |
 | `WithoutLine::OtherFunction` | a function of `OTHER_FUNCTIONS`: 12, 14, 19, 20, 23, 24 or 36 |
-| `WithoutLine::Unknown` | the tables do not tell what the card shows |
+| `WithoutLine::UnknownCode` | the code has no row in `properties.txt` |
+| `WithoutLine::UnknownValue` | the row does not tell the value that the card shows, or no list of the file holds the function |
 
 The description of a saved item and the one of a row share the same code. A line is built once, from the values that each statistic can take. Nothing describes a row at its minimum, then at its maximum: the two results could have different lines.
 
@@ -814,13 +815,14 @@ flowchart LR
 | Test | File | What it checks |
 |---|---|---|
 | `every_unique_and_set_item_is_described` | `tests/table_rows_of_the_game.rs` | every row of both kinds of game: the number of lines, of ranges and of properties without line, for each reason. Both ends of a range give the same statistics |
+| `every_own_bonus_of_a_set_item_is_described` | the same file | each own set bonus gives one line |
 | `the_items_of_the_reference_saves_have_the_lines_of_their_rows` | `tests/table_rows_reference_saves.rs` | the row of each unique and set item of the reference saves, with the values of the item in place of the ranges, gives the lines of the item |
 
 The second test leaves some items out:
 
 - It reads the statistics of the item alone, without its set bonuses and its sockets.
 - It compares a value per level by its place only.
-- It names the items made with older tables: their fixed values are not those of the row.
+- It names nine items whose fixed values are not those of their row in Reign of the Warlock. Their lines are those of the row of the Expansion.
 - It counts the items whose row has a property that `describe_rows` leaves out.
 
 ### Ligatures in the searched text
