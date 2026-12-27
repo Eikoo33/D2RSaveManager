@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-26T15:19:26Z'
-updated_date: '2026-12-27T23:23:32Z'
+updated_date: '2026-12-27T23:26:08Z'
 labels:
   - game-data
 milestone: m-12
@@ -137,8 +137,10 @@ Attack rating of the mercenary
 | 2026-12-28 | 14. Two-handed sword held by a Barbarian, the other hand empty | Picsou, Shadowfang (Two-Handed Sword) alone | card: One-Hand Damage 4 to 18, Two-Hand Damage 16 to 34; Attack Damage 116-230, Attack Rating 1742, Defense 354 | attack rating and defense confirmed (1742 and 354 in the application, Blade Mastery 6 and Iron Skin 6 included); the damage is WRONG in the application: 92-198, computed from the one-hand damage 4-18. The game takes the two-hand damage: 16-34 x 2.01 = 32-68, plus 84-162 of elements = 116-230. Bug TASK-225 |
 | 2026-12-28 | 7. A line of the game's list that the application leaves out (Light Radius) | Urdyl, Goblin Toe and Lenymo | Advanced Stats: Regenerate Mana 30%, Damage Reduced by 1, Magic Damage Reduced by 1, 19% Better Chance of Getting Magic Items, +5% Faster Hit Recovery, +10% Faster Cast Rate, +25% Chance of Crushing Blow; Attack Damage 2-5, Attack Rating 170, Defense 45 | confirmed: the same seven lines in the same order in the application, no Light Radius line in the game although Goblin Toe gives -1 to Light Radius; 2-5, 170 and 45 in the application too |
 | 2026-12-28 | 14, second case: two-handed sword of a Barbarian with a shield in the other hand | Picsou, Shadowfang and Stormguild | Attack Damage 93-204, Attack Rating 1742, Defense 450 | confirmed: the game takes the one-hand damage 4-18 as soon as the other hand holds an item. The application gives the same three values. This case bounds the fix TASK-225 |
+| 2026-12-28 | 6. Reanimate line, on a mercenary (no character of the user can hold the item) | Durga, mercenary of Urdyl, Tomb Reaver (10% Reanimate as: Returned) and Ormus' Robes | Damage 532-1773, Defense 1,923; Advanced Stats: Regenerate Mana 14%, 68% Better Chance of Getting Magic Items, +11 Life after each Kill, +4 to Light Radius, +60% Increased Attack Speed, +20% Faster Cast Rate, +162% Damage to Undead, +10% to Fire Skill Damage, +15% to Lightning Skill Damage, +11% to Cold Skill Damage | WRONG for the reanimate line: the game lists no 'Reanimate as' line. The application gives the same ten lines in the same order, plus '10% Reanimate as: Returned' after the damage to undead. 532-1773 and 1923 are the values of the application. The game shows '+4 to Light Radius' here, as the application does |
+| 2026-12-28 | Mercenary and the percent to the skill damage of an element (open point of TASK-224) | Durga, Demon's Arch (fire 232-323, lightning 23-333) and Ormus' Robes (+10% fire, +15% lightning) | Damage 808-1526, Defense 1,923 | the mercenary screen does not raise the elements by the percent: 553-870 + 232-323 + 23-333 = 808-1526, the value of the application before TASK-224. The fix of TASK-224 must leave the mercenary out |
 
-Left to check: 6. 34, 35 and 36 cannot be checked.
+All the rules are checked. 34, 35 and 36 cannot be checked.
 
 | Date | Decision | By |
 |---|---|---|

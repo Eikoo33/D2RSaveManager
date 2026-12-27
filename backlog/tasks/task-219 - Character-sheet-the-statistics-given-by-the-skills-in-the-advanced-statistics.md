@@ -4,6 +4,7 @@ title: 'Character sheet: the statistics given by the skills in the advanced stat
 status: To Do
 assignee: []
 created_date: '2026-12-27T19:43:16Z'
+updated_date: '2026-12-27T23:26:10Z'
 labels:
   - backend
   - frontend
@@ -36,3 +37,9 @@ User's request (2026-12-27): the Advanced statistics block of the Character tab 
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-28, game observation on Ilda (Sorceress): Advanced Stats show 'Regenerate Mana 75%'. Her items give 45. Warmth's tooltip: Current Skill Level 10 (Base 1), Mana Recovery Rate +138%. 45 + 30 = 75: the list of the game adds Warmth at its base level 1 (30 %), not at its level with items (138 %). To confirm on another character before coding.
+<!-- SECTION:NOTES:END -->
