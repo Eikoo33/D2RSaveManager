@@ -563,6 +563,7 @@ mod tests {
     use crate::placement::attributes::WeaponSet;
     use crate::skills_and_classes::SkillsAndClasses;
     use crate::statistics::Source;
+    use crate::statistics::attack::character_attack_rating;
 
     /// A desert mercenary of act 2 in Hell (type 34) of level 94, strength 206 and dexterity
     /// 167, damage 67–74 (`hireling.txt`: 48–55 + 8 × 19 / 8 from level 75), wearing `items`.
@@ -586,6 +587,7 @@ mod tests {
     const LEVEL_REQUIREMENT: i32 = 92;
     const ENHANCED_MAX_DAMAGE: i32 = 17;
     const ENHANCED_MIN_DAMAGE: i32 = 18;
+    const ATTACK_RATING: i32 = 19;
     const MAX_DAMAGE: i32 = 22;
     const SECONDARY_MAX_DAMAGE: i32 = 24;
     const NORMAL_DAMAGE: i32 = 111;
@@ -612,6 +614,7 @@ mod tests {
             (LEVEL_REQUIREMENT, "item_levelreq"),
             (ENHANCED_MAX_DAMAGE, "item_maxdamage_percent"),
             (ENHANCED_MIN_DAMAGE, "item_mindamage_percent"),
+            (ATTACK_RATING, "tohit"),
             (MAX_DAMAGE, "maxdamage"),
             (SECONDARY_MAX_DAMAGE, "secondary_maxdamage"),
             (NORMAL_DAMAGE, "item_normaldamage"),
@@ -1392,6 +1395,33 @@ mod tests {
                 ]
             )
         );
+    }
+
+    /// Checked in the game: a druid of level 90, strength 170 and dexterity 56 wears Civerb's
+    /// Cudgel alone (base `gsc`, 8–18). Its bonus `aprop1a`, +1 maximum damage per level,
+    /// counts without any other piece of the set. The test puts it among the ordinary stats,
+    /// where the application reads it on an owned Cudgel; no reference save holds one.
+    #[test]
+    fn civerbs_cudgel_alone_gives_its_maximum_damage_per_level() {
+        let mut stats = enhanced(0, 21).to_vec();
+        stats.extend([(ATTACK_RATING, 75), (MAX_DAMAGE_PER_LEVEL, 8)]);
+        let cudgel = Item {
+            quality: QualityData::Set { row: 2 },
+            ..worn("gsc", 4, &stats)
+        };
+        let druid = Character {
+            class_id: 5,
+            level: 90,
+            strength: 170,
+            dexterity: 56,
+            items: vec![cudgel],
+            ..Character::default()
+        };
+        // 8 × 270 % = 21.6, (18 + 21 + 90) × 270 % = 348.3
+        let (min, max, _) = physical_of(&druid);
+        assert_eq!((min, max), (21, 348));
+        let rating = character_attack_rating(GameKind::Warlock, &druid, WeaponSet::First);
+        assert_eq!((rating.base, rating.with_items), (250, 325));
     }
 
     /// Eikar, a warlock of strength 47 + 7. The game shows "2-10" with the weapon set II, whose

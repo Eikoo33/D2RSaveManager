@@ -2047,20 +2047,66 @@ For the strength and the dexterity of the wearer:
 
 #### Own set bonuses of a set item
 
-A set item has bonuses of its own, which it gives when enough other pieces of its set are worn. Example: Civerb's Ward gives more when the Icon is worn.
+A set item can have bonuses of its own. Most of them count only when other pieces of its set are worn. Example: Civerb's Ward gives more when the Icon is worn. Two items follow another rule: Civerb's Cudgel and Trang-Oul's Claws ([below](#own-set-bonuses-without-a-list)).
 
 - In the tables: the columns `aprop1a` to `aprop5b` of `setitems.txt`, five bonuses of two properties each.
-- In the save: one list of statistics per bonus, announced by a 5-bit mask, one bit per list (save format).
+- In the save: one list of statistics per bonus, announced by a 5-bit mask, one bit per list (save format). An item without `add func` has no list: this is deduced, see [below](#own-set-bonuses-without-a-list).
 
-They count when the active pieces unlock them. The column `add func` of `setitems.txt` gives how (D2R behaviour, as the game data guide describes the column):
+The lists count when the active pieces unlock them. The column `add func` of `setitems.txt` gives the condition (D2R behaviour, as the game data guide describes the column):
 
-| `add func` | The list `n` counts | Rows |
+The last two columns give the number of set items in `setitems.txt`, for each kind of game.
+
+| `add func` | The list `n` counts | Reign of the Warlock | Expansion |
+| --- | --- | --- | --- |
+| 2 | with `n + 1` pieces of its set worn | 95 | 87 |
+| 1 | with the `n`-th other piece of its set worn, in the order of their `*ID`. This is Civerb's Ward only: the Icon, then the Cudgel | 1 | 1 |
+| empty | there is no list | 44 | 52 |
+
+<a id="own-set-bonuses-without-a-list"></a>**The two items without a list.** Two items whose `add func` is empty have own set bonuses: Civerb's Cudgel and Trang-Oul's Claws.
+
+- **In the save**: the bonus is in the list of the ordinary statistics of the item. This is deduced. The application shows the line among the ordinary properties of a Cudgel and of Claws read in real saves. No reference save holds one of these two items.
+- **Cudgel**: its bonus counts even when the Cudgel is worn alone. This is checked in the game.
+- **Claws**: their bonus counts in the same way. This is deduced from the same place in the save, to check.
+
+| Item | Column | Bonus |
 | --- | --- | --- |
-| 2 | with `n + 1` pieces of its set worn | 95 |
-| 1 | with the `n`-th other piece of its set worn, in the order of their `*ID` | Civerb's Ward only: the Icon, then the Cudgel |
-| 0 or empty | never | 45 |
+| Civerb's Cudgel | `aprop1a` | `dmg/lvl` 8: +1 to the maximum damage per level of the wearer |
+| Trang-Oul's Claws | `aprop3a` | `extra-pois` 25: +25% to the damage of the poison skills |
 
-For `add func` 1, this mapping of a list to a piece is a **hypothesis**, consistent with the item's description in the game.
+**Checked in the game on Civerb's Vestments.** Urdyl is a Druid of level 90. He has 170 strength and 56 dexterity. The first table gives the bonuses the game shows with each group of pieces worn:
+
+| Pieces worn | Own set bonuses | Bonuses of the whole set (`sets.txt`) |
+| --- | --- | --- |
+| Cudgel | the maximum damage per level of the Cudgel | none |
+| Cudgel and Icon | the maximum damage per level of the Cudgel, list 1 of the Icon | fire resistance +25% |
+| Ward and Cudgel | the maximum damage per level of the Cudgel, list 2 of the Ward | fire resistance +25% |
+| Ward and Icon | list 1 of the Ward, list 1 of the Icon | fire resistance +25% |
+| Ward, Cudgel and Icon | the maximum damage per level of the Cudgel, both lists of the Ward, both lists of the Icon | fire resistance +25%, strength +15, lightning resistance +25%, attack rating +25%, defense +50 |
+
+The full set also gives +200% damage to undead (`dmg-undead`, column `FCode2` of `sets.txt`). The character screen of the game does not show it, so these captures do not check it.
+
+Each list holds one bonus:
+
+| Item | List 1 | List 2 |
+| --- | --- | --- |
+| Civerb's Ward | mana +22 | poison resistance +25% |
+| Civerb's Icon | cold resistance +25% | defense +25 |
+
+The last table gives the values the game shows with the same groups. A dash marks a value this document does not give.
+
+| Pieces worn | Damage | Attack rating | Defense | Mana |
+| --- | --- | --- | --- | --- |
+| Cudgel | 21–348 | 325 | 14 | 248 |
+| Cudgel and Icon | 21–348 | 325 | 14 | 248 |
+| Ward and Cudgel | – | – | 41 | 248 |
+| Ward and Icon | – | – | 41 | 270 |
+| Ward, Cudgel and Icon | 22–367 | 406 | 116 | 270 |
+
+- For `add func` 1, each list of the Ward follows one piece. The mana comes with the Icon. The poison resistance comes with the Cudgel.
+- For `add func` 2, the lists of the Icon follow the number of pieces. The cold resistance comes with two pieces. The defense comes with three.
+- With the Cudgel alone, the game shows a damage of 21–348. The maximum of the weapon is 18 + 21 + 90 = 129. These numbers are its base, its own bonus and its bonus per level. The 170 strength then gives 129 × 270% = 348.3.
+- With the Icon, the damage stays 21–348. With the three pieces, the strength is 185: 129 × 285% = 367.65, and the game shows 22–367. So the bonus per level of the Cudgel still counts.
+- The damage with the Ward and the Cudgel was not noted. The bonus of the Cudgel in this row is deduced.
 
 The pieces worn are the set items among the active items. A set item is found by the column `*ID` of `setitems.txt`, and its set by the column `set`. Each piece counts once at most: a piece in the other weapon set, in a grid or worn twice counts once or not at all.
 
@@ -3373,7 +3419,7 @@ So the 5 points, the 7 points and the bonus of the class are only confirmed toge
 
 Other rules:
 
-- The bonus of the class is negative for some classes. Valhara is an Amazon. Her total checks the bonus 5 of her class ([with Penetrate](#examples-of-values-with-the-skills)). Picsou is a Barbarian. His total checks the bonus 20 of his class ([with Blade Mastery](#values-of-two-weapons)). No total of the game checks the other classes.
+- The bonus of the class is negative for some classes. Valhara is an Amazon. Her total checks the bonus 5 of her class ([with Penetrate](#examples-of-values-with-the-skills)). Picsou is a Barbarian. His total checks the bonus 20 of his class ([with Blade Mastery](#values-of-two-weapons)). Urdyl is a Druid. He has 56 dexterity. His total without items is 250. It checks the bonus 5 of his class. No total of the game checks the other classes.
 - The percent per level `item_tohitpercent_perlevel` counts in `item_tohit_percent`. Its column `op stat1` of `itemstatcost.txt` names this target. That the game counts it in this line is deduced from the game, to check.
 - The percents of the items are added. This is deduced from the game, to check.
 
