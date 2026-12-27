@@ -21,6 +21,7 @@ use crate::skills_and_classes::SkillsAndClasses;
 
 pub mod advanced;
 pub mod attack;
+pub mod auras;
 pub mod damage;
 pub mod defense;
 mod passives;

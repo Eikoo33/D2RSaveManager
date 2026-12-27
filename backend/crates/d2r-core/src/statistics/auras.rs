@@ -1,0 +1,789 @@
+//! The auras that can act on a character: its own ones, those of its items, that of its
+//! mercenary and those of the items its mercenary wears, with the statistics each one gives
+//! to it (`skills.txt`, read by [`skill_effects`](crate::skill_effects)).
+//!
+//! An aura gives its `aurastat…` to the allies it reaches. To its bearer, it also gives its
+//! `passivestat…` while it is active. Not counted here: the passive statistics that a skill
+//! keeps when its aura is not active (`passivestate` filled: Blessed Aim, the resistance
+//! auras), and the auras that only touch the enemies.
+
+use std::collections::BTreeSet;
+
+use d2r_save::character::Character;
+
+use super::skills::{CharacterSkills, character_skills, mercenary_item_auras};
+use super::{SkillLevel, mercenary_variant_skill_level};
+use crate::codec_tables::CodecTables;
+use crate::game_mode::GameKind;
+use crate::mercenaries::Mercenaries;
+use crate::placement::attributes::{StatTotals, WeaponSet};
+use crate::skill_effects::SkillEffects;
+use crate::skill_formulas::FormulaLevel;
+use crate::skills_and_classes::SkillsAndClasses;
+
+/// The statistics of the auras that the sheet has a value for. The others are left out: the
+/// speeds, the life of each pulse, the damage returned in percent, the chance of an
+/// uninterruptible attack, the undead, and the poison length of Cleansing, whose formula does
+/// not give the number that the game describes.
+const SHEET_STATS: [&str; 20] = [
+    "damagepercent",
+    "item_tohit_percent",
+    "skill_armor_percent",
+    "fireresist",
+    "coldresist",
+    "lightresist",
+    "maxfireresist",
+    "maxcoldresist",
+    "maxlightresist",
+    "item_maxhp_percent",
+    "skill_staminapercent",
+    "staminarecoverybonus",
+    "manarecoverybonus",
+    "item_attackertakesdamage",
+    "firemindam",
+    "firemaxdam",
+    "coldmindam",
+    "coldmaxdam",
+    "lightmindam",
+    "lightmaxdam",
+];
+
+/// The bit of `aurafilter` that only the auras that help have. They are also those of
+/// `srvdofunc` 65. Deduced from the tables.
+const ALLIES: u32 = 0x1_0000;
+
+/// A skill without a point nor a level.
+const NO_LEVEL: FormulaLevel = FormulaLevel {
+    base: 0,
+    with_items: 0,
+};
+
+/// Where an aura that acts on a character comes from.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum AuraOrigin {
+    /// A skill of its class with at least one point.
+    Own,
+    /// Its active items (`item_aura`).
+    Item,
+    /// The skill of its mercenary (`Skill2` of `hireling.txt`).
+    Mercenary,
+    /// The items its mercenary wears.
+    MercenaryItem,
+}
+
+/// An aura that can act on a character.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct AvailableAura {
+    /// Identifier of the skill (`*Id` of `skills.txt`).
+    pub skill_id: i32,
+    /// Where it comes from.
+    pub origin: AuraOrigin,
+    /// Its level. The items its detail names are those of the character for
+    /// [`AuraOrigin::Own`] and [`AuraOrigin::Item`], and those of the mercenary otherwise.
+    pub level: SkillLevel,
+    /// The statistics it gives to the character, at least one.
+    pub totals: StatTotals,
+}
+
+/// The auras that a user switches on.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct AuraChoice {
+    /// The aura of the character itself: it has one active at a time.
+    pub own: Option<i32>,
+    /// The auras of the other origins, by origin and skill.
+    pub others: BTreeSet<(AuraOrigin, i32)>,
+}
+
+/// The auras that can act on `character` with its items of `weapon_set`, those of the items of
+/// the other set left out: first its own ones, then those of its items, of its mercenary and of
+/// the items of its mercenary. An aura that changes no value of the sheet is left out. The aura
+/// of a dead mercenary is among them.
+pub fn available_auras(
+    kind: GameKind,
+    character: &Character,
+    weapon_set: WeaponSet,
+) -> Vec<AvailableAura> {
+    let skills = SkillsAndClasses::game(kind);
+    let tables = CodecTables::game(kind);
+    let levels = character_skills(kind, skills, character, weapon_set);
+    let level_of = |name: &str| character_level(skills, &levels, name);
+    let own = levels.class.iter().filter(|skill| skill.level.base > 0);
+    let own = own.map(|skill| (AuraOrigin::Own, skill.skill_id, skill.level.clone()));
+    let worn = levels.auras.iter();
+    let worn = worn.map(|aura| (AuraOrigin::Item, aura.skill_id, aura.level.clone()));
+    let hired = mercenary_skill(kind, skills, character)
+        .map(|(skill_id, level)| (AuraOrigin::Mercenary, skill_id, level));
+    let worn_by_the_mercenary = mercenary_item_auras(kind, character)
+        .into_iter()
+        .map(|aura| (AuraOrigin::MercenaryItem, aura.skill_id, aura.level));
+    own.chain(worn)
+        .chain(hired)
+        .chain(worn_by_the_mercenary)
+        .filter_map(|(origin, skill_id, level)| {
+            let effects = skills
+                .skill_effects(skill_id)
+                .filter(|effects| effects.aura)?;
+            let totals = match origin {
+                AuraOrigin::Own | AuraOrigin::Item => {
+                    totals_of(tables, effects, &level, true, &level_of)
+                }
+                // a mercenary has no point in another skill
+                AuraOrigin::Mercenary | AuraOrigin::MercenaryItem => {
+                    totals_of(tables, effects, &level, false, &|_| Some(NO_LEVEL))
+                }
+            };
+            (totals != StatTotals::default()).then_some(AvailableAura {
+                skill_id,
+                origin,
+                level,
+                totals,
+            })
+        })
+        .collect()
+}
+
+/// The auras of `available` that `choice` switches on, in their order. The same aura from two
+/// origins acts once, at its highest level; at the same level, the first one is kept.
+pub fn active_auras<'a>(
+    available: &'a [AvailableAura],
+    choice: &AuraChoice,
+) -> Vec<&'a AvailableAura> {
+    let is_chosen = |aura: &AvailableAura| match aura.origin {
+        AuraOrigin::Own => choice.own == Some(aura.skill_id),
+        origin => choice.others.contains(&(origin, aura.skill_id)),
+    };
+    let mut active: Vec<&AvailableAura> = Vec::new();
+    for aura in available.iter().filter(|aura| is_chosen(aura)) {
+        match active
+            .iter_mut()
+            .find(|kept| kept.skill_id == aura.skill_id)
+        {
+            Some(kept) if kept.level.with_items >= aura.level.with_items => {}
+            Some(kept) => *kept = aura,
+            None => active.push(aura),
+        }
+    }
+    active
+}
+
+/// The sum of the statistics that `auras`, different ones ([`active_auras`]), give.
+pub fn sum(auras: &[&AvailableAura]) -> StatTotals {
+    let mut totals = StatTotals::default();
+    for aura in auras {
+        totals.add(&aura.totals);
+    }
+    totals
+}
+
+/// What the aura of effects `effects` gives at `level` to its bearer, or to an ally, the levels
+/// of the other skills given by `skill_level`. A statistic that the bearer gets in its own way
+/// replaces that of the allies (the damage of Fanaticism).
+fn totals_of(
+    tables: &CodecTables,
+    effects: &SkillEffects,
+    level: &SkillLevel,
+    is_bearer: bool,
+    skill_level: &dyn Fn(&str) -> Option<FormulaLevel>,
+) -> StatTotals {
+    let level = FormulaLevel {
+        base: level.base,
+        with_items: level.with_items,
+    };
+    let of_the_bearer = if is_bearer && effects.passive_state.is_empty() {
+        &effects.passive_stats[..]
+    } else {
+        &[]
+    };
+    let of_the_allies = if helps_allies(effects) {
+        &effects.aura_stats[..]
+    } else {
+        &[]
+    };
+    of_the_allies
+        .iter()
+        .filter(|line| of_the_bearer.iter().all(|own| own.stat != line.stat))
+        .chain(of_the_bearer)
+        .filter(|line| SHEET_STATS.contains(&line.stat.as_str()))
+        .filter_map(|line| {
+            let id = tables.stat_id(&line.stat).expect("a stat of the game");
+            Some((id, line.value(&effects.numbers, level, skill_level)?))
+        })
+        .filter(|&(_, value)| value != 0)
+        .collect()
+}
+
+/// Whether the aura of effects `effects` gives its statistics to its bearer and to its allies,
+/// not to the enemies.
+fn helps_allies(effects: &SkillEffects) -> bool {
+    effects.aura_filter & ALLIES != 0
+}
+
+/// The level of the skill named `name` in `levels`, 0 for a skill of `skills` that the character
+/// does not have.
+fn character_level(
+    skills: &SkillsAndClasses,
+    levels: &CharacterSkills,
+    name: &str,
+) -> Option<FormulaLevel> {
+    let id = skills.skill_named(name)?.id;
+    let skill = levels.class.iter().find(|skill| skill.skill_id == id);
+    Some(skill.map_or(NO_LEVEL, |skill| FormulaLevel {
+        base: skill.level.base,
+        with_items: skill.level.with_items,
+    }))
+}
+
+/// The skill of the mercenary of `character` that can be an aura (`Skill2` of `hireling.txt`)
+/// and its level; `None` without a mercenary, or when its type or its experience is unknown.
+fn mercenary_skill(
+    kind: GameKind,
+    skills: &SkillsAndClasses,
+    character: &Character,
+) -> Option<(i32, SkillLevel)> {
+    let level = mercenary_variant_skill_level(kind, skills, character)?;
+    let mercenary = Mercenaries::game(kind).mercenary(character.mercenary_type?)?;
+    let skill = skills.skill_named(&mercenary.variant_skill)?;
+    Some((skill.id, level))
+}
+
+#[cfg(test)]
+mod tests {
+    use d2r_save::character::{Character, read_d2s};
+    use d2r_save::item;
+    use d2r_save::txt_table::TxtTable;
+
+    use super::AuraOrigin::{Item, Mercenary, MercenaryItem, Own};
+    use super::{
+        AuraChoice, AuraOrigin, AvailableAura, SHEET_STATS, active_auras, available_auras,
+        helps_allies, totals_of,
+    };
+    use crate::codec_tables::CodecTables;
+    use crate::game_mode::GameKind;
+    use crate::placement::attributes::{StatTotals, WeaponSet};
+    use crate::skill_effects::SkillEffects;
+    use crate::skills_and_classes::SkillsAndClasses;
+    use crate::statistics::{SkillLevel, Source};
+
+    const MIGHT: i32 = 98;
+    const RESIST_FIRE: i32 = 100;
+    const HOLY_FIRE: i32 = 102;
+    const THORNS: i32 = 103;
+    const DEFIANCE: i32 = 104;
+    const BLESSED_AIM: i32 = 108;
+    const RESIST_LIGHTNING: i32 = 110;
+    const CONCENTRATION: i32 = 113;
+    const HOLY_FREEZE: i32 = 114;
+    const VIGOR: i32 = 115;
+    const HOLY_SHOCK: i32 = 118;
+    const MEDITATION: i32 = 120;
+    const FANATICISM: i32 = 122;
+    const SALVATION: i32 = 125;
+
+    /// Identifier of `item_aura` (`itemstatcost.txt`), the skill in its parameter.
+    const ITEM_AURA: i32 = 151;
+
+    /// The reference saves (`backend/testdata/saves/`).
+    macro_rules! reference {
+        ($name:literal) => {
+            read_d2s(include_bytes!(concat!(
+                "../../../../testdata/saves/",
+                $name,
+                ".d2s"
+            )))
+            .expect("a reference save")
+        };
+    }
+
+    /// The totals of the statistics named in `stats`.
+    fn totals(stats: &[(&str, i64)]) -> StatTotals {
+        let tables = CodecTables::game(GameKind::Warlock);
+        let id = |stat| tables.stat_id(stat).expect("a stat of the game");
+        stats
+            .iter()
+            .map(|&(stat, value)| (id(stat), value))
+            .collect()
+    }
+
+    /// An aura as the tests read it: its skill, its origin, its level and what it gives.
+    type Shown = (i32, AuraOrigin, i64, StatTotals);
+
+    fn shown(auras: &[AvailableAura]) -> Vec<Shown> {
+        auras
+            .iter()
+            .map(|aura| {
+                (
+                    aura.skill_id,
+                    aura.origin,
+                    aura.level.with_items,
+                    aura.totals.clone(),
+                )
+            })
+            .collect()
+    }
+
+    /// The auras that can act on `character` with `weapon_set`, the same in both kinds of
+    /// game.
+    fn available(character: &Character, weapon_set: WeaponSet) -> Vec<Shown> {
+        let auras = shown(&available_auras(GameKind::Warlock, character, weapon_set));
+        assert_eq!(
+            shown(&available_auras(GameKind::Expansion, character, weapon_set)),
+            auras
+        );
+        auras
+    }
+
+    fn aura(skill_id: i32, origin: AuraOrigin, level: i64, stats: &[(&str, i64)]) -> Shown {
+        (skill_id, origin, level, totals(stats))
+    }
+
+    /// Every row of `skills.txt` marked as an aura, by identifier.
+    fn auras_of_the_game(kind: GameKind) -> Vec<(i32, &'static SkillEffects)> {
+        let skills = SkillsAndClasses::game(kind);
+        (0..1000)
+            .filter_map(|id| Some((id, skills.skill_effects(id)?)))
+            .filter(|(_, effects)| effects.aura)
+            .collect()
+    }
+
+    /// A new aura of the game shows here.
+    #[test]
+    fn the_auras_that_help_the_allies_are_these() {
+        // the Paladin's, without Holy Fire, Holy Freeze, Holy Shock, Sanctuary, Conviction and
+        // Redemption, then the spirits of the Druid
+        let expansion = [
+            98, 99, 100, 103, 104, 105, 108, 109, 110, 113, 115, 120, 122, 125, 296, 297, 298,
+        ];
+        // Tainted Resist Fire and HeraldThorns, of monsters
+        let warlock = [&expansion[..], &[420, 428]].concat();
+        for (kind, table, expected) in [
+            (
+                GameKind::Expansion,
+                include_str!("../../donnees/excel/expansion/skills.txt"),
+                &expansion[..],
+            ),
+            (
+                GameKind::Warlock,
+                include_str!("../../donnees/excel/reign-of-the-warlock/skills.txt"),
+                &warlock,
+            ),
+        ] {
+            let helping: Vec<i32> = auras_of_the_game(kind)
+                .into_iter()
+                .filter(|(_, effects)| helps_allies(effects))
+                .map(|(id, _)| id)
+                .collect();
+            assert_eq!(helping, expected, "{kind:?}");
+            // the column `srvdofunc` tells the same auras apart
+            let table = TxtTable::parse(table);
+            let mut by_function: Vec<i32> = (0..table.size())
+                .filter(|&row| table.get(row, "aura") == "1")
+                .filter(|&row| table.get(row, "srvdofunc") == "65")
+                .map(|row| table.get_int(row, "*Id"))
+                .collect();
+            by_function.sort_unstable();
+            assert_eq!(by_function, expected, "{kind:?}");
+        }
+    }
+
+    /// The statistics of the auras that no value of the sheet counts. A new one shows here.
+    #[test]
+    fn the_statistics_of_the_auras_that_are_left_out_are_these() {
+        for (kind, more) in [
+            (GameKind::Expansion, &[][..]),
+            (GameKind::Warlock, &[(428, "missile_thorns_percent")][..]),
+        ] {
+            let mut left_out = Vec::new();
+            for (id, effects) in auras_of_the_game(kind) {
+                let shared = effects.aura_stats.iter().filter(|_| helps_allies(effects));
+                let own = effects
+                    .passive_stats
+                    .iter()
+                    .filter(|_| effects.passive_state.is_empty());
+                for line in shared.chain(own) {
+                    if !SHEET_STATS.contains(&line.stat.as_str()) {
+                        left_out.push((id, line.stat.as_str()));
+                    }
+                }
+            }
+            let expected = [
+                (99, "hitpoints"),
+                (103, "thorns_percent"),
+                (109, "item_poisonlengthresist"),
+                (109, "hitpoints"),
+                (113, "skill_concentration"),
+                (115, "velocitypercent"),
+                (119, "item_undeaddamage_percent"),
+                (119, "item_undead_tohit"),
+                (119, "skill_bypass_undead"),
+                (120, "hitpoints"),
+                (122, "attackrate"),
+            ];
+            assert_eq!(left_out, [&expected[..], more].concat(), "{kind:?}");
+        }
+    }
+
+    /// The code reads one skill of a mercenary, `Skill2`: no other one is an aura.
+    #[test]
+    fn the_aura_of_a_mercenary_is_always_its_second_skill() {
+        for (kind, table) in [
+            (
+                GameKind::Expansion,
+                include_str!("../../donnees/excel/expansion/hireling.txt"),
+            ),
+            (
+                GameKind::Warlock,
+                include_str!("../../donnees/excel/reign-of-the-warlock/hireling.txt"),
+            ),
+        ] {
+            let skills = SkillsAndClasses::game(kind);
+            let is_aura = |name: &str| {
+                let skill = skills.skill_named(name);
+                let effects = skill.and_then(|skill| skills.skill_effects(skill.id));
+                effects.is_some_and(|effects| effects.aura)
+            };
+            let table = TxtTable::parse(table);
+            let with_an_aura: Vec<u8> = (1..=6)
+                .filter(|number| {
+                    let column = format!("Skill{number}");
+                    (0..table.size()).any(|row| is_aura(table.get(row, &column)))
+                })
+                .collect();
+            assert_eq!(with_an_aura, [2], "{kind:?}");
+        }
+    }
+
+    /// Baltazar, a Paladin. His Prayer and his Cleansing of level 1 give nothing that the sheet
+    /// shows, nor does the Holy Freeze of his mercenary.
+    #[test]
+    fn the_auras_of_the_reference_paladin_baltazar() {
+        for weapon_set in [WeaponSet::First, WeaponSet::Second] {
+            assert_eq!(
+                available(&reference!("Baltazar"), weapon_set),
+                [
+                    aura(MIGHT, Own, 1, &[("damagepercent", 40)]),
+                    aura(DEFIANCE, Own, 1, &[("skill_armor_percent", 70)]),
+                    // 75 + 19 × 15, without the 20 × 5 that he keeps under any aura
+                    aura(BLESSED_AIM, Own, 20, &[("item_tohit_percent", 360)]),
+                    // 60 + 19 × 15
+                    aura(CONCENTRATION, Own, 20, &[("damagepercent", 345)]),
+                    // 50 + 19 × 25
+                    aura(
+                        VIGOR,
+                        Own,
+                        20,
+                        &[("staminarecoverybonus", 525), ("skill_staminapercent", 525)]
+                    ),
+                ]
+            );
+        }
+    }
+
+    /// Qarom, a Paladin with 20 points in Resist Fire and in Salvation: the synergies of Holy
+    /// Fire, 20 × 21 + 20 × 10 = 620 %. His weapon set II raises his skills more than the set I.
+    #[test]
+    fn the_auras_of_the_reference_paladin_qarom_with_his_weapon_set() {
+        assert_eq!(
+            available(&reference!("Qarom"), WeaponSet::Second),
+            [
+                // 40 + 11 × 10
+                aura(MIGHT, Own, 12, &[("damagepercent", 150)]),
+                // 35 + 115 × 88 / 100, and 1 per point for the maximum
+                aura(
+                    RESIST_FIRE,
+                    Own,
+                    25,
+                    &[("fireresist", 136), ("maxfireresist", 20)]
+                ),
+                // 143 and 177 halves × 720 % × 6
+                aura(
+                    HOLY_FIRE,
+                    Own,
+                    31,
+                    &[("firemindam", 3088), ("firemaxdam", 3823)]
+                ),
+                // 50 + 70 × 88 / 100
+                aura(
+                    SALVATION,
+                    Own,
+                    25,
+                    &[
+                        ("fireresist", 111),
+                        ("coldresist", 111),
+                        ("lightresist", 111)
+                    ]
+                ),
+                // 40 + 15 × 10
+                aura(MIGHT, Mercenary, 16, &[("damagepercent", 190)]),
+            ]
+        );
+        let first = available(&reference!("Qarom"), WeaponSet::First);
+        let levels: Vec<(i32, i64)> = first.iter().map(|aura| (aura.0, aura.2)).collect();
+        assert_eq!(
+            levels,
+            [
+                (MIGHT, 10),
+                (RESIST_FIRE, 23),
+                (HOLY_FIRE, 29),
+                (SALVATION, 23),
+                (MIGHT, 16)
+            ]
+        );
+    }
+
+    /// Clood, a Paladin with a point in most auras: Prayer, Cleansing, Sanctuary, Conviction
+    /// and Redemption are not among them.
+    #[test]
+    fn the_auras_of_the_reference_paladin_clood() {
+        let auras = available(&reference!("Clood"), WeaponSet::First);
+        let ids: Vec<i32> = auras.iter().map(|aura| aura.0).collect();
+        assert_eq!(
+            ids,
+            [
+                MIGHT,
+                RESIST_FIRE,
+                HOLY_FIRE,
+                THORNS,
+                DEFIANCE,
+                RESIST_LIGHTNING,
+                HOLY_FREEZE,
+                VIGOR,
+                HOLY_SHOCK
+            ]
+        );
+        // level 3: 4 + 2 × 4
+        assert_eq!(auras[3].3, totals(&[("item_attackertakesdamage", 12)]));
+        // its slow of the enemies is not a statistic of the bearer: (2 + 2 × 1) × 5, (3 + 2 × 1)
+        // × 5
+        assert_eq!(
+            auras[6].3,
+            totals(&[("coldmindam", 20), ("coldmaxdam", 25)])
+        );
+        // 6 points in Resist Lightning: 176 × 172 % × 6
+        assert_eq!(
+            auras[8].3,
+            totals(&[("lightmindam", 1), ("lightmaxdam", 1816)])
+        );
+    }
+
+    /// Valhara, an Amazon: Fanaticism 1 on the weapon of her set II, the Might of her
+    /// mercenary and the Concentration of its Pride.
+    #[test]
+    fn the_auras_of_the_items_and_of_the_mercenary_of_the_reference_amazon_valhara() {
+        let of_the_mercenary = [
+            // 40 + 17 × 10
+            aura(MIGHT, Mercenary, 18, &[("damagepercent", 210)]),
+            aura(CONCENTRATION, MercenaryItem, 20, &[("damagepercent", 345)]),
+        ];
+        let valhara = reference!("Valhara");
+        assert_eq!(available(&valhara, WeaponSet::First), of_the_mercenary);
+        // the damage of the bearer, 50, not the one of the allies, 25, nor the sum of both
+        let fanaticism = aura(
+            FANATICISM,
+            Item,
+            1,
+            &[("item_tohit_percent", 40), ("damagepercent", 50)],
+        );
+        assert_eq!(
+            available(&valhara, WeaponSet::Second),
+            [&[fanaticism], &of_the_mercenary[..]].concat()
+        );
+    }
+
+    /// The Prayer of the mercenary of Ilda is not offered, the Meditation of its Insight is.
+    /// Lydia has the Might of her mercenary. Picsou, a Barbarian, has Blade Mastery, marked as
+    /// an aura, and a mercenary with Holy Freeze.
+    #[test]
+    fn the_auras_of_the_reference_characters_without_auras_of_their_own() {
+        // 300 + 11 × 25
+        assert_eq!(
+            available(&reference!("Ilda"), WeaponSet::First),
+            [aura(
+                MEDITATION,
+                MercenaryItem,
+                12,
+                &[("manarecoverybonus", 575)]
+            )]
+        );
+        assert_eq!(
+            available(&reference!("Lydia"), WeaponSet::First),
+            [aura(MIGHT, Mercenary, 19, &[("damagepercent", 220)])]
+        );
+        assert_eq!(available(&reference!("Picsou"), WeaponSet::First), []);
+        assert_eq!(available(&Character::default(), WeaponSet::First), []);
+    }
+
+    #[test]
+    fn the_level_of_an_aura_names_the_items_that_give_it() {
+        let auras = available_auras(GameKind::Warlock, &reference!("Valhara"), WeaponSet::Second);
+        let sources: Vec<Vec<Source>> = auras
+            .iter()
+            .map(|aura| {
+                let detail = aura.level.detail.iter();
+                detail.map(|part| part.source.clone()).collect()
+            })
+            .collect();
+        assert_eq!(
+            sources,
+            [
+                vec![Source::Item { index: 40 }],
+                vec![Source::Base],
+                vec![Source::Item { index: 1 }]
+            ]
+        );
+    }
+
+    /// A bearer gets the damage of its Holy aura and the full damage of its Fanaticism. An ally
+    /// gets nothing of the first and half of the second.
+    #[test]
+    fn an_aura_gives_more_to_its_bearer_than_to_its_allies() {
+        let skills = SkillsAndClasses::game(GameKind::Warlock);
+        let given = |skill_id, is_bearer| {
+            let effects = skills.skill_effects(skill_id).expect("a skill");
+            totals_of(
+                CodecTables::game(GameKind::Warlock),
+                effects,
+                &SkillLevel {
+                    with_items: 1,
+                    ..SkillLevel::default()
+                },
+                is_bearer,
+                &|_| Some(super::NO_LEVEL),
+            )
+        };
+        assert_eq!(
+            given(HOLY_FIRE, true),
+            totals(&[("firemindam", 6), ("firemaxdam", 18)])
+        );
+        assert_eq!(given(HOLY_FIRE, false), StatTotals::default());
+        assert_eq!(
+            given(FANATICISM, true),
+            totals(&[("item_tohit_percent", 40), ("damagepercent", 50)])
+        );
+        assert_eq!(
+            given(FANATICISM, false),
+            totals(&[("item_tohit_percent", 40), ("damagepercent", 25)])
+        );
+        // without a point, the maximum resistance stays the same: no total at 0
+        assert_eq!(given(RESIST_FIRE, true), totals(&[("fireresist", 52)]));
+    }
+
+    /// Qarom has 20 points in Resist Fire: they raise the maximum resistance of his own aura, not
+    /// that of an aura on an item of his mercenary.
+    #[test]
+    fn the_points_of_the_character_do_not_count_for_an_aura_of_its_mercenary() {
+        let mut qarom = reference!("Qarom");
+        qarom.merc_items = vec![item::Item {
+            code: "cap".to_owned(),
+            stats: vec![item::ItemStat {
+                id: ITEM_AURA,
+                layer: RESIST_FIRE,
+                value: 20,
+            }],
+            mode: item::Mode::Equipped,
+            body_location: 1,
+            ..item::Item::new(0)
+        }];
+        // 35 + 115 × 84 / 100
+        assert_eq!(
+            available(&qarom, WeaponSet::First).last(),
+            Some(&aura(
+                RESIST_FIRE,
+                MercenaryItem,
+                20,
+                &[("fireresist", 131)]
+            ))
+        );
+    }
+
+    /// An aura of `skill_id` at `level`, that gives `damage` in percent.
+    fn made(skill_id: i32, origin: AuraOrigin, level: i64, damage: i64) -> AvailableAura {
+        AvailableAura {
+            skill_id,
+            origin,
+            level: SkillLevel {
+                with_items: level,
+                ..SkillLevel::default()
+            },
+            totals: totals(&[("damagepercent", damage)]),
+        }
+    }
+
+    #[test]
+    fn only_the_auras_of_the_choice_are_active() {
+        let auras = [
+            made(MIGHT, Own, 1, 40),
+            made(CONCENTRATION, Own, 1, 60),
+            made(FANATICISM, Item, 1, 50),
+            made(THORNS, MercenaryItem, 1, 1),
+        ];
+        let active = |own, others: &[(AuraOrigin, i32)]| {
+            let choice = AuraChoice {
+                own,
+                others: others.iter().copied().collect(),
+            };
+            active_auras(&auras, &choice)
+                .iter()
+                .map(|aura| (aura.origin, aura.skill_id))
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(active(None, &[]), []);
+        assert_eq!(active(Some(CONCENTRATION), &[]), [(Own, CONCENTRATION)]);
+        assert_eq!(
+            active(Some(MIGHT), &[(MercenaryItem, THORNS), (Item, FANATICISM)]),
+            [(Own, MIGHT), (Item, FANATICISM), (MercenaryItem, THORNS)]
+        );
+        // an own aura is only switched on as such, an aura nobody has does nothing
+        assert_eq!(
+            active(Some(VIGOR), &[(Own, MIGHT), (Mercenary, FANATICISM)]),
+            []
+        );
+    }
+
+    #[test]
+    fn the_same_aura_acts_once_at_its_highest_level() {
+        let kept = |levels: [i64; 3]| {
+            let auras = [
+                made(MIGHT, Own, levels[0], 0),
+                made(MIGHT, Mercenary, levels[1], 0),
+                made(MIGHT, MercenaryItem, levels[2], 0),
+            ];
+            let choice = AuraChoice {
+                own: Some(MIGHT),
+                others: [(Mercenary, MIGHT), (MercenaryItem, MIGHT)].into(),
+            };
+            active_auras(&auras, &choice)
+                .iter()
+                .map(|aura| (aura.origin, aura.level.with_items))
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(kept([1, 16, 3]), [(Mercenary, 16)]);
+        assert_eq!(kept([20, 16, 3]), [(Own, 20)]);
+        assert_eq!(kept([1, 16, 17]), [(MercenaryItem, 17)]);
+        // at the same level, that of the bearer first
+        assert_eq!(kept([16, 16, 16]), [(Own, 16)]);
+    }
+
+    /// Valhara with her weapon set II: the damage of three different auras adds up.
+    #[test]
+    fn the_statistics_of_different_auras_add_up() {
+        let auras = available_auras(GameKind::Warlock, &reference!("Valhara"), WeaponSet::Second);
+        let choice = AuraChoice {
+            own: None,
+            others: [
+                (Item, FANATICISM),
+                (Mercenary, MIGHT),
+                (MercenaryItem, CONCENTRATION),
+            ]
+            .into(),
+        };
+        let active = active_auras(&auras, &choice);
+        assert_eq!(
+            super::sum(&active),
+            totals(&[
+                ("item_tohit_percent", 40),
+                ("damagepercent", 50 + 210 + 345)
+            ])
+        );
+        assert_eq!(super::sum(&[]), StatTotals::default());
+    }
+}
