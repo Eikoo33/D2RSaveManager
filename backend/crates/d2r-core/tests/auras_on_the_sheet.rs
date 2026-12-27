@@ -28,6 +28,7 @@ const POISON_RESISTANCE: i32 = 45;
 const FIRE_RESISTANCE: i32 = 39;
 const LIGHTNING_MIN: i32 = 50;
 const LIGHTNING_MAX: i32 = 51;
+const LIGHTNING_SKILL_DAMAGE: i32 = 330;
 const POISON_MIN: i32 = 57;
 const POISON_MAX: i32 = 58;
 const POISON_LENGTH: i32 = 59;
@@ -496,6 +497,19 @@ fn a_holy_aura_adds_its_elemental_damage_to_the_hits_of_its_bearer() {
             ),
         ]
     );
+}
+
+/// The game confirms the damage of Holy Shock on Clood, without such a charm. To check with one.
+#[test]
+fn the_skill_damage_of_an_element_does_not_raise_the_damage_of_an_aura() {
+    let mut clood = reference!("Clood");
+    add_a_charm(&mut clood, &[(LIGHTNING_SKILL_DAMAGE, 50)]);
+    let changed = values(&clood, WeaponSet::First, &choice(Some(HOLY_SHOCK), &[]));
+    let lightning = hits(changed.damage).swap_remove(1);
+    // 1–6 of his items × 150 %, then the damage of the aura
+    let of_the_aura = (aura(HOLY_SHOCK, 22, Own), 1, 1816);
+    let expected = (DamageKind::Lightning, 2, 1825, vec![of_the_aura]);
+    assert_eq!(lightning, expected);
 }
 
 /// The resistances of Qarom in Hell with his weapon set I: -40, -37 and -41, and 0, 38 and 34

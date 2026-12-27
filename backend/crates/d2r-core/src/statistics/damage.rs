@@ -138,22 +138,9 @@ pub fn character_damage(
     ))
 }
 
-/// Whether one of the `skills` gives a statistic of the damages.
-pub(super) fn change_the_damage(kind: GameKind, skills: &[(Source, StatTotals)]) -> bool {
-    let tables = CodecTables::game(kind);
-    let elemental = ELEMENTS.into_iter().flat_map(|(_, min, max, _)| [min, max]);
-    let stats: Vec<i32> = std::iter::once(SKILL_PERCENT)
-        .chain(elemental)
-        .map(|name| tables.stat_id(name).expect("a stat of the game"))
-        .collect();
-    skills
-        .iter()
-        .any(|(_, totals)| stats.iter().any(|&stat| totals.get(stat) != 0))
-}
-
 /// The damages of `character` with `weapon`, its only weapon or one of the two it holds, `None`
-/// for bare hands, the bonuses that count for its hits being `detailed` and what its masteries
-/// and the auras switched on give `skills`.
+/// for bare hands, the bonuses that count for its hits being `detailed` and what its passive
+/// skills, its masteries and the auras switched on give `skills`.
 pub(super) fn weapon_damage(
     kind: GameKind,
     character: &Character,
@@ -200,8 +187,8 @@ struct Wearer<'a> {
     attribute_bonuses: (u32, u32),
     /// The weapon in its hands: its index in the items of the wearer, and its base damage.
     weapon: Option<(usize, (i64, i64))>,
-    /// What its masteries and the auras switched on give: a percent of the physical damage
-    /// ([`SKILL_PERCENT`]) and elemental damages ([`ELEMENTS`]).
+    /// What its passive skills, its masteries and the auras switched on give: a percent of the
+    /// physical damage ([`SKILL_PERCENT`]), elemental damages and their percents ([`ELEMENTS`]).
     skills: &'a [(Source, StatTotals)],
 }
 
@@ -247,11 +234,13 @@ const ELEMENTS: [(DamageKind, &str, &str, &str); 3] = [
 
 /// The damage of `kind` the sources of `detailed` then the skills of `wearer` give by their
 /// stats `(min, max, percent)`, read in `tables`. The sum of the sources is raised once by the sum
-/// of their percents, each bound rounded down once. The damage that a skill gives is then added:
-/// no percent raises it.
+/// of their percents and of those of the skills (the elemental masteries), each bound rounded down
+/// once. The damage that a skill gives (an aura) is then added: no percent raises it.
 ///
 /// Verified in the game on a character with two weapons: 15–45 of cold and 2–18 of lightning, with
-/// 20 % and 29 % that the two weapons give together, count for 18–54 and 2–23 with each one.
+/// 20 % and 29 % that the two weapons give together, count for 18–54 and 2–23 with each one. Verified
+/// for the masteries on Ilda: 1–6 of fire and 5–67 of lightning, with 100 % and 386 %, count for
+/// 2–12 and 24–325. The two kinds of percent together are to check.
 fn elemental(
     tables: &CodecTables,
     wearer: &Wearer,
@@ -266,12 +255,33 @@ fn elemental(
     let mut lines: Vec<(Source, i64, i64)> = items
         .map(|source| line(Source::from(source.source.clone()), &source.totals))
         .collect();
-    let raise = |bound: i64| enhance(bound, detailed.total.get(id(percent))) - bound;
-    let (min, max) = sums(&lines);
-    lines.push((Source::Percent, raise(min), raise(max)));
-    let skills = wearer.skills.iter();
-    lines.extend(skills.map(|(source, totals)| line(source.clone(), totals)));
-    let (min, max) = sums(&lines);
+    let (sum_min, sum_max) = sums(&lines);
+    let percent_id = id(percent);
+    let share = |percent: i64| {
+        (
+            (sum_min * percent).div_euclid(100),
+            (sum_max * percent).div_euclid(100),
+        )
+    };
+    let mut total_percent = detailed.total.get(percent_id);
+    let (percent_min, percent_max) = share(total_percent);
+    lines.push((Source::Percent, percent_min, percent_max));
+    // what the skills give of their own, that no percent raises
+    let mut own = (0, 0);
+    for (source, totals) in wearer.skills {
+        let (source, own_min, own_max) = line(source.clone(), totals);
+        let percent = totals.get(percent_id);
+        let (share_min, share_max) = share(percent);
+        lines.push((source, own_min + share_min, own_max + share_max));
+        own = (own.0 + own_min, own.1 + own_max);
+        total_percent += percent;
+    }
+    let (min, max) = (
+        enhance(sum_min, total_percent) + own.0,
+        enhance(sum_max, total_percent) + own.1,
+    );
+    let (lines_min, lines_max) = sums(&lines);
+    lines.push((Source::Rounding, min - lines_min, max - lines_max));
     Damage {
         kind,
         min,
@@ -528,7 +538,9 @@ fn parts(lines: Vec<(Source, i64, i64)>) -> Vec<DamagePart> {
 /// The poison damage the sources of `detailed` give, read in `tables`: their damages per frame
 /// (in 256ths) added up, over the average of their lengths in whole frames, rounded down once. An
 /// item with several poisons, its own and those of its sockets, has the length of each one in this
-/// average. The part of a source is its own damage per frame over this average.
+/// average. The part of a source is its own damage per frame over this average. The sum of the
+/// percents of the sources ("+N% to Poison Skill Damage") raises the damage before the rounding:
+/// deduced from the other elements ([`elemental`]), to check in the game.
 ///
 /// Verified in the game on a character with two weapons: two charms of Picsou, 21 over 75
 /// frames and 86 over 150, give 46 to each weapon. Their cards, 6 and 50, would give 56. Verified
@@ -544,18 +556,30 @@ fn poison(tables: &CodecTables, detailed: &DetailedTotals) -> Damage {
         .flat_map(|source| source.poison_lengths.iter().copied())
         .collect();
     let average = mean_length(&lengths);
-    let over_average = |rate: i64| (rate * average.unwrap_or(0)).div_euclid(256);
-    let total = |id: i32| sources().map(|source| source.totals.get(id)).sum();
-    let (min, max) = (over_average(total(min_id)), over_average(total(max_id)));
+    // `percent` % of the damage per frame `rate` over the average length
+    let share =
+        |rate: i64, percent: i64| (rate * average.unwrap_or(0) * percent).div_euclid(256 * 100);
+    let total = |id: i32| -> i64 { sources().map(|source| source.totals.get(id)).sum() };
+    let (total_min, total_max) = (total(min_id), total(max_id));
+    let percent = total(id("passive_pois_mastery"));
+    let (min, max) = (
+        share(total_min, 100 + percent),
+        share(total_max, 100 + percent),
+    );
     let mut lines: Vec<(Source, i64, i64)> = sources()
         .map(|source| {
             (
                 Source::from(source.source.clone()),
-                over_average(source.totals.get(min_id)),
-                over_average(source.totals.get(max_id)),
+                share(source.totals.get(min_id), 100),
+                share(source.totals.get(max_id), 100),
             )
         })
         .collect();
+    lines.push((
+        Source::Percent,
+        share(total_min, percent),
+        share(total_max, percent),
+    ));
     let (lines_min, lines_max) = sums(&lines);
     lines.push((Source::Rounding, min - lines_min, max - lines_max));
     Damage {
@@ -1131,6 +1155,39 @@ mod tests {
                     part(Source::Item { index: 0 }, 100, 200),
                 ],
             },]
+        );
+    }
+
+    /// Deduced from the other elements, to check in the game.
+    #[test]
+    fn the_poison_skill_damage_raises_the_poison_damage() {
+        let ring = |slot, length| {
+            let stats = [
+                (POISON_MIN, 100),
+                (POISON_MAX, 200),
+                (POISON_LENGTH, length),
+                (POISON_SKILL_DAMAGE, 5),
+            ];
+            worn("rin", slot, &stats)
+        };
+        let character = barbarian(vec![ring(6, 50), ring(7, 101)]);
+        let damages =
+            character_damage(GameKind::Warlock, &character, WeaponSet::First).expect("bare hands");
+        assert_eq!(
+            damages[1..],
+            [Damage {
+                kind: DamageKind::Poison,
+                // over 75 frames: 200 and 400 × 75 / 256 × 110 % = 64.45 and 128.9
+                min: 64,
+                max: 128,
+                seconds: Some(3),
+                detail: vec![
+                    part(Source::Item { index: 0 }, 29, 58),
+                    part(Source::Item { index: 1 }, 29, 58),
+                    part(Source::Percent, 5, 11),
+                    part(Source::Rounding, 1, 1),
+                ],
+            }]
         );
     }
 

@@ -19,8 +19,7 @@ use super::auras::{
     AuraChoice, aura_bonuses, available_auras, available_mercenary_auras, permanent_bonuses,
 };
 use super::damage::{
-    Damage, Weapon, change_the_damage, character_weapons, mercenary_weapon_damage,
-    mercenary_weapons, weapon_damage,
+    Damage, Weapon, character_weapons, mercenary_weapon_damage, mercenary_weapons, weapon_damage,
 };
 use super::passives::{passive_bonuses, weapon_mastery};
 use super::skills::character_skills;
@@ -79,7 +78,7 @@ pub fn character_two_weapons(
         let totals = character_hit_totals(kind, character, weapon_set, other);
         let mastery = weapon_mastery(tables, skills, &levels, &weapon.base.type_code);
         let ratings = [&passives[..], &mastery.attack_rating, &auras].concat();
-        let hits = [&mastery.damage[..], &auras].concat();
+        let hits = [&passives[..], &mastery.damage, &auras].concat();
         held_weapon(
             weapon.index,
             |skills| {
@@ -88,7 +87,7 @@ pub fn character_two_weapons(
             },
             |skills| weapon_damage(kind, character, Some(weapon), &totals, skills),
             &ratings,
-            change_the_damage(kind, &hits).then_some(&hits[..]),
+            &hits,
         )
     }))
 }
@@ -117,7 +116,7 @@ pub fn mercenary_two_weapons(
             },
             |auras| mercenary_weapon_damage(kind, mercenary, Some(weapon), &totals, auras),
             &auras,
-            change_the_damage(kind, &auras).then_some(&auras[..]),
+            &auras,
         )
     }))
 }
@@ -132,19 +131,18 @@ fn with_each(
 
 /// The values of a wearer with the weapon at `index` of its items, one of the two it holds:
 /// `rating` and `damage` give its attack rating and its damages with the bonuses of its skills,
-/// `ratings` are those that count for the first and `hits` those that count for the second,
-/// `None` when none does.
+/// `ratings` are those that count for the first and `hits` those that count for the second.
 fn held_weapon(
     index: usize,
     rating: impl Fn(&[(Source, StatTotals)]) -> AttackRating,
     damage: impl Fn(&[(Source, StatTotals)]) -> Vec<Damage>,
     ratings: &[(Source, StatTotals)],
-    hits: Option<&[(Source, StatTotals)]>,
+    hits: &[(Source, StatTotals)],
 ) -> HeldWeapon {
     let without_skills = damage(&[]);
     let with_skills = HeldWeaponWithSkills {
         attack_rating: ValueWithSkills::changed(rating(ratings).detail),
-        damage: hits.map(damage),
+        damage: Some(damage(hits)).filter(|damage| *damage != without_skills),
     };
     HeldWeapon {
         index,
@@ -171,6 +169,7 @@ mod tests {
 
     /// Identifiers of skills (`skills.txt`).
     const PENETRATE: i32 = 23;
+    const LIGHTNING_MASTERY: i32 = 63;
     const BLADE_MASTERY: i32 = 127;
     const AXE_MASTERY: i32 = 128;
     const CLAW_MASTERY: i32 = 252;
@@ -178,6 +177,7 @@ mod tests {
 
     /// Classes (`Character.class_id`).
     const AMAZON: u8 = 0;
+    const SORCERESS: u8 = 1;
     const BARBARIAN: u8 = 4;
     const ASSASSIN: u8 = 6;
 
@@ -647,6 +647,19 @@ mod tests {
         let axe = Some((Some(141), None));
         let amazon = character(AMAZON, &[PENETRATE], axes);
         assert_eq!(with_skills(&amazon), [axe, axe]);
+    }
+
+    /// Checked in the game with one weapon, on Ilda (`with_skills`).
+    #[test]
+    fn an_elemental_mastery_counts_for_both_weapons() {
+        let ring = worn("rin", 6, &[(LIGHTNING_MIN, 5), (LIGHTNING_MAX, 9)]);
+        let items = vec![worn("dgr", 4, &[]), worn("dgr", 5, &[]), ring];
+        for weapon in held(&character(SORCERESS, &[LIGHTNING_MASTERY], items)) {
+            assert_eq!(total(&weapon.damage[1..]), (5, 9));
+            let damage = weapon.with_skills.and_then(|values| values.damage);
+            // + 50 %: 7.5–13.5
+            assert_eq!(total(&damage.expect("a mastery")[1..]), (7, 13));
+        }
     }
 
     #[test]

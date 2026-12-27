@@ -5705,7 +5705,98 @@
             },
             "defense": null,
             "attackRating": null,
-            "damage": null,
+            "damage": [
+              {
+                "kind": "physical",
+                "min": 48,
+                "max": 112,
+                "seconds": null,
+                "sources": [
+                  {
+                    "kind": "item",
+                    "name": "Œil sans paupière de Tal Rasha",
+                    "itemId": "de4abc9e",
+                    "pieces": null,
+                    "min": 18,
+                    "max": 42
+                  },
+                  {
+                    "kind": "strength",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "min": 30,
+                    "max": 70
+                  }
+                ]
+              },
+              {
+                "kind": "fire",
+                "min": 2,
+                "max": 12,
+                "seconds": null,
+                "sources": [
+                  {
+                    "kind": "item",
+                    "name": "Poings du mage",
+                    "itemId": "e47c1053",
+                    "pieces": null,
+                    "min": 1,
+                    "max": 6
+                  },
+                  {
+                    "kind": "skill",
+                    "name": "Maîtrise du Feu",
+                    "itemId": null,
+                    "pieces": null,
+                    "level": 11,
+                    "min": 1,
+                    "max": 6
+                  }
+                ]
+              },
+              {
+                "kind": "lightning",
+                "min": 24,
+                "max": 325,
+                "seconds": null,
+                "sources": [
+                  {
+                    "kind": "item",
+                    "name": "Jugement de Tal Rasha",
+                    "itemId": "0beedcc5",
+                    "pieces": null,
+                    "min": 3,
+                    "max": 32
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme majeur miroitant des tempêtes",
+                    "itemId": "5cee298d",
+                    "pieces": null,
+                    "min": 1,
+                    "max": 27
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur statique de baraka",
+                    "itemId": "9eee47c1",
+                    "pieces": null,
+                    "min": 1,
+                    "max": 8
+                  },
+                  {
+                    "kind": "skill",
+                    "name": "Maîtrise de la Foudre",
+                    "itemId": null,
+                    "pieces": null,
+                    "level": 29,
+                    "min": 19,
+                    "max": 258
+                  }
+                ]
+              }
+            ],
             "advanced": [
               {
                 "stat": "manarecoverybonus",
@@ -5816,7 +5907,89 @@
             },
             "defense": null,
             "attackRating": null,
-            "damage": null,
+            "damage": [
+              {
+                "kind": "physical",
+                "min": 2,
+                "max": 5,
+                "seconds": null,
+                "sources": [
+                  {
+                    "kind": "base",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "min": 1,
+                    "max": 2
+                  },
+                  {
+                    "kind": "strength",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "min": 1,
+                    "max": 3
+                  }
+                ]
+              },
+              {
+                "kind": "fire",
+                "min": 1,
+                "max": 6,
+                "seconds": null,
+                "sources": [
+                  {
+                    "kind": "item",
+                    "name": "Poings du mage",
+                    "itemId": "e47c1053",
+                    "pieces": null,
+                    "min": 1,
+                    "max": 6
+                  }
+                ]
+              },
+              {
+                "kind": "lightning",
+                "min": 20,
+                "max": 269,
+                "seconds": null,
+                "sources": [
+                  {
+                    "kind": "item",
+                    "name": "Jugement de Tal Rasha",
+                    "itemId": "0beedcc5",
+                    "pieces": null,
+                    "min": 3,
+                    "max": 32
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme majeur miroitant des tempêtes",
+                    "itemId": "5cee298d",
+                    "pieces": null,
+                    "min": 1,
+                    "max": 27
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur statique de baraka",
+                    "itemId": "9eee47c1",
+                    "pieces": null,
+                    "min": 1,
+                    "max": 8
+                  },
+                  {
+                    "kind": "skill",
+                    "name": "Maîtrise de la Foudre",
+                    "itemId": null,
+                    "pieces": null,
+                    "level": 22,
+                    "min": 15,
+                    "max": 202
+                  }
+                ]
+              }
+            ],
             "advanced": [
               {
                 "stat": "manarecoverybonus",

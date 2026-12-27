@@ -187,7 +187,8 @@ pub enum Source {
         origin: AuraOrigin,
     },
     /// The percent bonuses of the maximum life or mana or of the attack rating, or the
-    /// enhanced damage of the items other than the weapon.
+    /// enhanced damage of the items other than the weapon, or their percents of the damage of an
+    /// element.
     Percent,
     /// The damage the strength gives with the weapon (`StrBonus` of `weapons.txt`), or with
     /// the bare hands.
