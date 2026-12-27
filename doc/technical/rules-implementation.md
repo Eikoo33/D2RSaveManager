@@ -770,7 +770,7 @@ A game text holds conversions, such as `%+d` in `%+d to Life`. The function `for
 
 ### Lines of an item described from its row
 
-`d2r-core` `describe/table_rows.rs` describes the properties of a row of `uniqueitems.txt` or `setitems.txt`. No route serves this description yet.
+`d2r-core` `describe/table_rows.rs` describes the properties of a row of `uniqueitems.txt` or `setitems.txt`. The route [`GET /reference`](api.md#item-described-from-the-tables) serves these lines through `describe_reference`.
 
 [`describe_reference`](#whole-description-of-an-item-from-the-tables) joins two readings of a row. Two functions give these readings. Neither one calls the other:
 

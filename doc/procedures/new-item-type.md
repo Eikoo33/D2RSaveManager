@@ -231,7 +231,7 @@ flowchart TD
 
 | Element | Today | Changes when |
 |---|---|---|
-| `DescribedItem.category` / `categoryLabel` (`ItemRecord.item`), `SetMember.category`, `FavouriteItem.category`, `ItemPage.categories` (facet), `ItemPage.codes` (base types of the chosen categories), query parameter `category` | `category` is the root type code, serialized by `impl Serialize for Category`. `categoryLabel` is the backend text in the **item language** | C: one more enum value in `openapi.yaml` (`Category`) and `data-model.md` |
+| `DescribedItem.category` / `categoryLabel` (`ItemRecord.item`), `SetMember.category`, `FavouriteItem.category`, `ReferenceItem.category`, `ItemPage.categories` (facet), `ItemPage.codes` (base types of the chosen categories), query parameter `category` | `category` is the root type code, serialized by `impl Serialize for Category`. `categoryLabel` is the backend text in the **item language** | C: one more enum value in `openapi.yaml` (`Category`) and `data-model.md` |
 | `DescribedItem.equipSlots`, `invWidth`, `invHeight`, `requiredClass`, `tier` | from the tables | never (values only) |
 | `hiddenItems`, `hiddenCells` of `CharacterDetail` / `StashDetail` | from `ItemBase.misc_item` | B: values only |
 | Golden files | `backend/testdata/golden/describe/*` and `api/*` hold the category of each item of the reference saves | when a reference item changes category, or a new category appears in a response |
