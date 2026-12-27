@@ -89,6 +89,7 @@ describe('page of a window of the overlay', () => {
     ['#/panel', ['Search']],
     ['#/settings', ['Settings']],
     ['#/card/a', ['Item card']],
+    ['#/copies/a', ['List of the copies']],
   ])('shows one view alone at %s', async (hash, shown) => {
     nativeShell()
     expect(surfaces(await open(hash))).toEqual(shown)
@@ -143,6 +144,15 @@ describe('page of a window of the overlay', () => {
     expect(vi.mocked(api.items).mock.calls).toEqual([[{ key: 'unique:248' }], [{ key: 'unique:7' }]])
   })
 
+  it('shows the copies of another item when its address changes, without a new page', async () => {
+    nativeShell()
+    const w = await open('#/copies/unique%3A248')
+    const list = w.get('.overlay-surface').element
+    location.hash = '#/copies/unique%3A7'
+    await vi.waitFor(() => expect(vi.mocked(api.items).mock.calls).toEqual([[{ key: 'unique:248' }], [{ key: 'unique:7' }]]))
+    expect(w.get('.overlay-surface').element).toBe(list)
+  })
+
   it('follows its address', async () => {
     nativeShell()
     const w = await open('#/panel')
@@ -182,6 +192,7 @@ describe('page of a window of the overlay', () => {
     ['#/band', 1],
     ['#/card/a', 1],
     ['#/card/a/pinned', 1],
+    ['#/copies/a', 0],
     ['#/panel', 0],
     ['#/settings', 0],
   ])('at %s, asks once whether the panel is open, when it can hear the answer: %i time', async (hash, times) => {
@@ -306,6 +317,17 @@ describe('page in an ordinary browser', () => {
     expect(vi.mocked(api.items).mock.calls).toEqual([[{ key: 'a' }], [{ key: 'b' }]])
     await w.findAll('.card .close')[0].trigger('click')
     expect(cards()).toEqual(['b'])
+  })
+
+  it('shows the list of the copies beside the panel and the cards, until Escape, which then folds', async () => {
+    const w = await open('#/copies/a')
+    sendToShell({ type: 'openCard', itemId: 'a', copy: '1' })
+    await flushPromises()
+    expect(surfaces(w)).toEqual(['band', 'Search', 'List of the copies', 'Item card'])
+    await press('Escape')
+    expect(surfaces(w)).toEqual(['band', 'Search', 'Item card'])
+    await press('Escape')
+    expect(surfaces(w)).toEqual(['band'])
   })
 
   it('tells apart the cards of one item: the one of the whole row and the ones of two copies', async () => {

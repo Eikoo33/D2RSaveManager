@@ -9,6 +9,7 @@ import { viewOf } from '../overlayViews'
 import { useStatusPolling } from '../statusPolling'
 import OverlayBand from './OverlayBand.vue'
 import OverlayCard from './OverlayCard.vue'
+import OverlayCopiesList from './OverlayCopiesList.vue'
 import OverlayPanel from './OverlayPanel.vue'
 import OverlaySettings from './OverlaySettings.vue'
 import OverlayStage from './OverlayStage.vue'
@@ -59,5 +60,6 @@ onUnmounted(() => {
     :copy-id="view.copy"
     :pinned="view.pinned"
   />
+  <OverlayCopiesList v-else-if="view.name === 'copies'" :item-id="view.itemId" />
   <OverlayBand v-else />
 </template>

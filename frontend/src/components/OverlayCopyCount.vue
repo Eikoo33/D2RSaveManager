@@ -46,7 +46,7 @@ function askList(itemId: string) {
 .link:focus-visible {
   outline: 1px solid var(--gold);
 }
-/* its list is open: the frame of a pressed button, and the veil of a chosen row */
+/* its list is open: the veil of a chosen row, with room around the text */
 .link[aria-expanded='true'],
 .link[aria-expanded='true']:hover:not(:disabled) {
   background: color-mix(in srgb, var(--gold) 28%, transparent);

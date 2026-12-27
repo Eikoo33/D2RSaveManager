@@ -4,6 +4,7 @@ import { fakeShell, showView } from '../overlayFakeShell'
 import type { OverlayView } from '../overlayViews'
 import OverlayBand from './OverlayBand.vue'
 import OverlayCard from './OverlayCard.vue'
+import OverlayCopiesList from './OverlayCopiesList.vue'
 import OverlayPanel from './OverlayPanel.vue'
 import OverlaySettings from './OverlaySettings.vue'
 
@@ -22,6 +23,7 @@ watch(() => props.view, showView, { immediate: true })
     <template v-if="fakeShell.open">
       <OverlaySettings v-if="fakeShell.content === 'settings'" />
       <OverlayPanel v-else />
+      <div v-if="fakeShell.copies !== null" class="copies-list"><OverlayCopiesList :item-id="fakeShell.copies" /></div>
     </template>
     <!-- a pinned card stays once folded, but nothing reaches it any more -->
     <div class="cards" :inert="!fakeShell.open">
@@ -33,7 +35,8 @@ watch(() => props.view, showView, { immediate: true })
 </template>
 
 <style scoped>
-/* the width of the panel, in the middle of the top edge; the cards are side by side, beside it */
+/* the width of the panel, in the middle of the top edge; the cards are side by side at its right, the list of the
+   copies is at its left, where no card goes */
 .stage {
   position: relative;
   display: grid;
@@ -42,8 +45,14 @@ watch(() => props.view, showView, { immediate: true })
   margin: 0 auto;
 }
 /* the room under its top edge stands for the height of its window */
-.cards .card :deep(.overlay-surface) {
+.cards .card :deep(.overlay-surface),
+.copies-list :deep(.overlay-surface) {
   max-height: calc(var(--screen-height) - 60px);
+}
+.copies-list {
+  position: absolute;
+  top: 60px;
+  right: calc(100% + 16px);
 }
 .cards {
   position: absolute;

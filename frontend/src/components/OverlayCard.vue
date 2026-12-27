@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { computed, ref, shallowRef, useTemplateRef, watch, type Ref } from 'vue'
-import { api, type ItemRecord } from '../api'
+import { computed, useTemplateRef, watch, type Ref } from 'vue'
 import { type CardTab, useCardTabs } from '../cardTabs'
 import { t, tCount } from '../i18n'
 import { usePostedHeight } from '../overlayHeight'
+import { useItemCopies } from '../overlayItemCopies'
 import { moveWindow } from '../overlayMove'
 import { panelOpen } from '../overlayOrders'
 import { sendToShell, type PageMessage } from '../overlayShell'
@@ -33,70 +33,16 @@ import RollsList from './RollsList.vue'
 const props = defineProps<{ itemId: string; copyId?: string; pinned: boolean }>()
 const send = (message: PageMessage) => sendToShell(message, { itemId: props.itemId, copy: props.copyId })
 
-/** copies of the item, null before the first answer, empty when the saves no longer hold any */
-const copies = shallowRef<ItemRecord[] | null>(null)
-/** why the last reading failed, empty when it did not */
-const failure = ref('')
-/** the copy that the card describes, among the ones read */
-const describedAmong = (read: ItemRecord[]) =>
-  props.copyId === undefined ? read[0] : read.find(({ id }) => id === props.copyId)
-const described = computed(() => (failure.value ? undefined : describedAmong(copies.value ?? [])))
-
-/** number of the last reading: the answer of an older one is out of date */
-let lastReading = 0
-/** what the first answer held for this card: undefined before it, null when the item was not there */
-let firstRead: ItemRecord | null | undefined
-
-/**
- * whether the copy to describe is still the item of the card. The id `<owner>#<number>` of a copy, and the key
- * `item:<owner>#<number>`, hold the number of the item in its file, which the next save can give to another item: only
- * the content tells it, or the code of a stack (runes, gems, materials), whose quantity changes. Eight digits are not a
- * number, but the identifier that the game gave to a duplicated item
- */
-function isSameItem(item: ItemRecord | undefined) {
-  if (firstRead === undefined) firstRead = item ?? null
-  if (!item || !/#\d{1,7}$/.test(props.copyId ?? props.itemId)) return true
-  if (!firstRead) return false
-  const isStack = item.compact && item.item.quantity !== null
-  return item.contentHash === firstRead.contentHash || (isStack && item.item.code === firstRead.item.code)
-}
-
-async function read() {
-  const reading = ++lastReading
-  try {
-    // without a key, the search would answer every item
-    const entries = props.itemId.trim() ? (await api.items({ key: props.itemId })).entries : []
-    if (reading !== lastReading) return
-    const found = entries.flatMap((group) => group.items)
-    copies.value = isSameItem(describedAmong(found)) ? found : []
-    failure.value = ''
-  } catch (e) {
-    if (reading === lastReading) failure.value = (e as Error).message
-  }
-}
-
-watch(
-  [() => props.itemId, () => props.copyId],
-  () => {
-    copies.value = null
-    failure.value = ''
-    firstRead = undefined
-    void read()
-  },
-  { immediate: true },
-)
-watch(() => store.revision, read)
+const { copies, described, failure } = useItemCopies(() => props.itemId, () => props.copyId)
 
 /** the same set while its item is read again */
 const setKey = computed(() => described.value?.item.setKey)
 const { info: set, failure: setFailure, load: readSet } = useSetInfo(() => setKey.value)
 
-// a failed reading is tried again at each status that the backend answers: the revision does not change when it comes
-// back with the same saves
+// a failed reading is tried again at each status that the backend answers, like the one of the item (useItemCopies)
 watch(
   () => store.status,
   () => {
-    if (failure.value) void read()
     if (setFailure.value) void readSet()
   },
 )
