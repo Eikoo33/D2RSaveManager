@@ -3528,7 +3528,7 @@ flowchart TD
 
 ### Text of a reference item (`ReferenceItemText`)
 
-A reference item is a unique or a set item described from the game tables. The user may own it or not. It has no value of its own. The text shows the range of each value that varies. No view uses the component yet.
+A reference item is a unique or a set item described from the game tables. The user may own it or not. It has no value of its own. The text shows the range of each value that varies. The [reference card of the overlay](#reference-card-of-the-overlay) uses the component.
 
 The backend does not serve the route `/api/reference` yet. The types below follow the planned contract.
 
@@ -3597,7 +3597,7 @@ The last title is for a group that has neither `full` nor `pieces`.
 
 ### Buttons of a card (`CardTools`)
 
-`CardTools` draws the buttons in the top right corner of a card. `ItemCardColumn`, `CollectionEntryDetail` and `OverlayCard` use it. The band of the card is positioned, so the buttons sit in its corner.
+`CardTools` draws the buttons in the top right corner of a card. `ItemCardColumn`, `CollectionEntryDetail`, `OverlayCard` and `OverlayReferenceCard` use it. The band of the card is positioned, so the buttons sit in its corner.
 
 | Prop | What it does |
 |---|---|
@@ -4854,12 +4854,14 @@ One window shows one view. The hash of the address names the view. `viewOf(hash)
 | `overlay.html#/card/<key>/pinned` | `OverlayCard`: the same card, pinned | 304 px × its content |
 | `overlay.html#/card/<key>/copy/<id>` | `OverlayCard`: the [card of one copy](#card-of-one-copy) | 304 px × its content |
 | `overlay.html#/card/<key>/copy/<id>/pinned` | `OverlayCard`: the same card, pinned | 304 px × its content |
+| `overlay.html#/card/reference%3Aunique%3A<id>`, `overlay.html#/card/reference%3Aset%3A<id>` | `OverlayReferenceCard`: the [reference card](#reference-card-of-the-overlay) of an item without a copy | 304 px × its content |
+| the same address, then `/pinned` | `OverlayReferenceCard`: the same card, pinned | 304 px × its content |
 | `overlay.html#/copies/<key>` | `OverlayCopiesList`: the [list of the copies](#list-of-the-copies-of-a-row) of a row | 304 px × its content |
 | any other address | `OverlayBand` | 148 × 26 px |
 
 - `<key>` is the key of a row of the search results ([`ItemGroup.key`](api.md#item-search)). `<id>` is the [`id`](data-model.md#forms-of-id) of a copy of this row.
 - `encodeURIComponent` encodes both in the address, so they hold no `/`. An address with an empty or badly encoded part names no card and no list. The address of a card can only end with `/pinned` after these parts. Nothing can follow the key of a list.
-- The type `CardId` of `overlayViews.ts` names a card by its content. Its `itemId` is the key. Its `copy` is the `id` of the copy. The card of a row has no `copy`. So the card of a row and the card of one of its copies are two different cards. `d2r-overlay` has another type `CardId`. It is the number that the shell gives to a card.
+- The type `CardId` of `overlayViews.ts` names a card by its content. Its `itemId` is the key. Its `copy` is the `id` of the copy. The card of a row has no `copy`, and a reference card has none either. So the card of a row and the card of one of its copies are two different cards. `d2r-overlay` has another type `CardId`. It is the number that the shell gives to a card.
 - On a screen less than 960 logical pixels wide, the window of the card is narrower than 304 px. `max-width: 100%` in `OverlaySurface` then gives the card the width of its window. So its ✕ is never cut.
 - An unknown address shows the band, never an empty view. An empty view would be an invisible window that takes the clicks of the game.
 - The page follows a change of its address. The shell shows the copies of another row in this way. When only `/pinned` changes, the card stays. It does not read its item again.
@@ -4905,7 +4907,7 @@ The text of the field decides which list the panel shows. `mode` of `OverlayPane
 | starts with "/" (`isCommand`) | `commands` | the [commands](#commands-of-the-overlay) |
 | any other text | `results` | the results of the search |
 
-`overlaySearch` holds the text, the filter, the chosen row, the results, the entries of the catalogue and the reasons of the failures. This state is in a module, not in the component. So it is still there when the panel closes, then opens again.
+`overlaySearch` holds the text, the filter, the chosen line, the results, the entries of the catalogue and the reasons of the failures. This state is in a module, not in the component. So it is still there when the panel closes, then opens again.
 
 **The requests.** `searchOverlay()` sends a request with `api.items`, like the Items tab. It asks for the first page of 100 rows. It also sends one with `api.catalogue`, for the [entries of the catalogue](#entries-of-the-catalogue-in-the-search). It sends this second one only when the filter keeps a kind of entry and the text names something. So "Magic and rare", "Bases" and a text made only of exclusions send one request.
 
@@ -4950,15 +4952,16 @@ The computed `failure` chooses the message, in the order `error`, `catalogueErro
 
 - The field takes the focus when the panel shows and at each `focus` event of the window. The page stays loaded while its window is hidden.
 - A click on a filter or on the ✕ gives the focus back to the field. A press on a row leaves the focus in the field.
-- The field is a `combobox` and the list a `listbox`. `aria-activedescendant` names the chosen row.
+- The field is a `combobox` and the list a `listbox`. `aria-activedescendant` names the chosen line.
 - The three lists share one `listbox`. `shown` holds the name of the list, its lines and the key of the chosen line. Each line has an `id`. A line that can be chosen also has a function `run`.
 - `useListKeys` moves the choice among the lines that have a `run`.
 - `chosenLine` holds the key of the chosen recent search or of the chosen command. A change of the text empties it.
-- `overlaySearch.selected` holds the key of the chosen row.
-  - `searchOverlay()` empties it when the new results do not hold this key.
-  - `searchOverlay()` also empties it when the text is blank or a command.
-  - A failed search keeps it.
-- Enter calls the `run` of the chosen line. For a result, `run` sends the message `openCard` with the key of the row. Without a chosen line, Enter sends nothing.
+- On a search, `shown` takes its lines from `cardLines`. They are the rows, then the lines that open a [reference card](#entries-of-the-catalogue-in-the-search). The arrows go through them in this order.
+- `overlaySearch.selected` holds the key of the chosen line. It is the key of a row, or the `itemId` of a reference card.
+  - The panel empties it when `cardLines` changes and no longer holds this key.
+  - So a blank text or a command empties it too.
+  - A failed search keeps it. When only `api.catalogue` failed, the panel keeps the `itemId` of a reference card.
+- Enter calls the `run` of the chosen line. On a search, `run` sends the message `openCard` with the key of this line. Without a chosen line, Enter sends nothing.
 - On a search, Enter always adds the text to the [recent searches](#recent-searches-of-the-overlay), even without a chosen line.
 - The field has the type `text`, not `search`. Escape folds the overlay. While the [list of the copies](#list-of-the-copies-of-a-row) is open, Escape closes this list first. In a field of type `search`, the browser would also empty the field on Escape.
 
@@ -5006,6 +5009,9 @@ flowchart TD
     L -->|several rows| M["line just above the first row"]
     L -->|"no row, a copy"| N["line above all the rows"]
     L -->|"no row, no copy"| O["line below all the rows, then the number left"]
+    O --> P{"which kind of entry?"}
+    P -->|"unique or set item"| Q["the line opens the reference card"]
+    P -->|"rune or runeword"| R["the line opens nothing"]
 ```
 
 - `CATALOGUE_KINDS` gives the kinds that each quick filter keeps. "Magic and rare" and "Bases" keep none, so the route is not asked.
@@ -5043,10 +5049,20 @@ flowchart TD
   | `answersBelow` | no copy | below the rows, before `moreAnswers` |
 
 - A merged row opens its card on a click or on Enter, like any result.
-- A click on a line opens the card of the first row of the entry. Without a row, the line has no class `opens` and does nothing.
+- A click on a line of `totals` opens the card of the first row of the entry. This line has the class `opens`.
+- `answerLine` gives the attributes of a line of `answersBelow`:
+
+  | Entry (`kind`) | Role | A click, or Enter on the chosen line |
+  |---|---|---|
+  | `unique`, `setItem` | `option` | sends `openCard` with `referenceId(key)`, as for a row. The `itemId` is `reference:unique:<id>` or `reference:set:<id>` |
+  | `rune`, `runeword` | `presentation` | does nothing |
+
+- A line of `answersAbove` does nothing.
+- The `state` of the entry does not count. An entry found once, or without a Collection, has a reference card too.
 - An entry without a copy has its line only. The results hold the items of the saves only.
-- The lines above and below the rows are two lists of their own, outside the `listbox`. A line of `totals` is inside the `listbox`, with the role `presentation`. The arrows go through the rows only. So the lines of the entries have no identifier `overlay-line-<i>`.
-- The scroller `.results` holds the `listbox` and these two lists. It goes back to its top when the text changes.
+- The lines above the rows are a list of their own, outside the `listbox`. The `listbox` holds the rows, then the lines below them in a `group`. A line of `totals` is between the rows, with the role `presentation`.
+- Each option has an identifier `overlay-line-<i>`. `<i>` is its place in `cardLines`. The arrows go through the options only.
+- The scroller `.results` holds the `listbox` and the list above it. It goes back to its top when the text changes.
 
 ### Recent searches of the overlay
 
@@ -5178,6 +5194,8 @@ Only the page of the panel writes `openCopiesList`. So Escape in the window of a
 
 ### Card of an item in the overlay
 
+This section describes the card of an item that the saves hold. An item without a copy has a [reference card](#reference-card-of-the-overlay).
+
 `OverlayCard` receives the key of a row of the search results. It asks for the copies of this row with `api.items({ key })`. This request is `GET /api/items?key=<key>`, without any other parameter. It answers one row at most. The card never sends a blank key, because the search would then answer every item.
 
 What the card shows, from top to bottom:
@@ -5304,7 +5322,7 @@ When the answer is not there, or when the reading failed:
 
 After a failed reading, the card reads the set again at the next `store.status`.
 
-`overlayCardPart.css` holds the style that the tabs share: the title, the list and its scroll. `OverlayCard` and `OverlayCardSet` load it in their scoped style.
+`overlayCardPart.css` holds the style that the parts of a card share: the scroll of the description, the message in place of an item, the title and the list of a tab. `OverlayCard`, `OverlayCardSet`, `OverlayCopiesList` and `OverlayReferenceCard` load it in their scoped style.
 
 #### Card while the panel is folded
 
@@ -5389,6 +5407,35 @@ In a window too low for the search or the settings, the page still scrolls, with
 - The card does not show the unverified references. The buffer keeps them, and the application shows them.
 
 **No move.** No source of the page calls a route of the item move. A test of `overlay.test.ts` follows the imports of `overlay.ts` and checks it.
+
+### Reference card of the overlay
+
+(`OverlayReferenceCard`, [`EF-OVL-04`](../functional/functional-specification.md#ef-ovl-04))
+
+The card describes a unique or a set item without a copy. The [line of this item](#entries-of-the-catalogue-in-the-search) in the search opens it.
+
+**Its key.** The `itemId` of the card is `reference:`, then the key of the entry of the catalogue. The shell reads nothing in this key. So it treats the card like any other. Three functions of `overlayViews.ts` handle the prefix:
+
+| Function | What it does |
+|---|---|
+| `referenceId(catalogueKey)` | gives the `itemId` of the card of an entry |
+| `isReference(itemId)` | says whether an `itemId` names a reference card. `OverlayApp` and `OverlayStage` choose the component with it |
+| `catalogueKeyOf(itemId)` | gives the key of the entry again, without the prefix |
+
+What the card shows, from top to bottom:
+
+| Part | Component | Content |
+|---|---|---|
+| head | [`CardTools`](#buttons-of-a-card-cardtools) | the name of the item in the colour of its quality, then the pin and the ✕ |
+| description (`.text`) | [`ReferenceItemText`](#text-of-a-reference-item-referenceitemtext) | the item described from the game tables, in the item language |
+| last line (`.no-copy`) | none | `overlay.noCopy`, while the saves hold no copy |
+
+- The card has no owner, no tab, no buffer button and no favourite button. All of them need a copy.
+- The pin, the ✕, the move, the folded panel and the height work as on [the card of an item](#card-of-an-item-in-the-overlay).
+
+**When the card reads its item.** The card reads it with `api.reference(key)`, in the [same cases](#when-the-card-reads-its-item) as the card of an item. A scan can change the item language, so each revision counts. The card shows `loading` before the first answer. It shows the message of the error after a failed reading.
+
+**The last line.** `useItemCopies` reads the copies of the key `unique:<id>` or `set:<id>`. The line shows when the answer holds no copy. The user can pin the card, then find the item. The line then leaves, and the description stays. The line does not show when the copies cannot be read.
 
 ### Settings view of the overlay
 
@@ -5490,7 +5537,7 @@ flowchart TD
 | `{"type":"fold"}` | fold the overlay | Escape in the panel while the list of the copies is closed, Escape in a card, the command `/fold`. The shell ignores this message when it comes from the list |
 | `{"type":"openSearch"}` | show the search in the panel | the search button of the settings |
 | `{"type":"openSettings"}` | show the settings in the panel | the settings button of the search, the command `/settings` |
-| `{"type":"openCard","itemId":"…"}` | show the card of an item | the choice of a result in the search |
+| `{"type":"openCard","itemId":"…"}` | show the card of an item | the choice of a result, or of the line of a unique or set item without a copy, in the search |
 | `{"type":"openCard","itemId":"…","copy":"…"}` | show the card of one copy of this item | the choice of a copy in the list of the copies |
 | `{"type":"openCopies","itemId":"…"}` | show the list of the copies of an item, or close it when it shows them already | a click on the number of copies of a row |
 | `{"type":"closeCopies"}` | close the list of the copies | the ✕ of the list, Escape in the list, or Escape in the panel while the list is open |
@@ -5506,7 +5553,7 @@ flowchart TD
 | `{"type":"moveCard","x":-16,"y":41}` | move this card with the pointer | the pointer that moves after this press |
 | `{"type":"contentHeight","height":520}` | give the window this height, in logical pixels | the search, the settings, the card and the list of the copies, when they are shown and when their height changes |
 
-The `itemId` of `openCard` and of `openCopies` is the key of a row of the search results. The `copy` of `openCard` is the [`id`](data-model.md#forms-of-id) of one copy of this row, for example `/Eikar#0`. Without a copy, the message does not hold this field. The card then shows the whole row. The new card takes the place of the last card that is not pinned. When every card is pinned, one more card opens ([`EF-OVL-04`](../functional/functional-specification.md#ef-ovl-04)).
+The `itemId` of `openCard` and of `openCopies` is the key of a row of the search results. The `itemId` of `openCard` can also be the one of a [reference card](#reference-card-of-the-overlay), for example `reference:unique:7`. The `copy` of `openCard` is the [`id`](data-model.md#forms-of-id) of one copy of this row, for example `/Eikar#0`. Without a copy, the message does not hold this field. The card then shows the whole row. The new card takes the place of the last card that is not pinned. When every card is pinned, one more card opens ([`EF-OVL-04`](../functional/functional-specification.md#ef-ovl-04)).
 
 The setting [`maxFloatingCards`](configuration.md#maxfloatingcards) limits the number of open cards. It is 10 by default. When a new card would go beyond this limit, the oldest card closes, even pinned.
 
@@ -5521,7 +5568,7 @@ A view never changes by itself after a message. The shell changes it with a new 
 | Order | What the page does |
 |---|---|
 | `{"type":"shortcut","listened":"Ctrl+Space","refused":null}` | keeps [the shortcut that works](#shortcut-that-works) in `shortcutState` |
-| `{"type":"cardClosed","itemId":"…"}` | empties `overlaySearch.selected` when it holds this key. The row is then no longer chosen. The page of the panel receives this order |
+| `{"type":"cardClosed","itemId":"…"}` | empties `overlaySearch.selected` when it holds this key. The line is then no longer chosen. The page of the panel receives this order |
 | `{"type":"copiesClosed","itemId":"…"}` | empties `openCopiesList` of `overlayOrders.ts` when it holds this key. The count of the row is then no longer marked. The page of the panel receives this order |
 | `{"type":"panel","open":true}` | keeps `open` in `panelOpen`. The [band](#band-of-the-overlay) turns its arrow. The [card](#card-while-the-panel-is-folded) shows or hides its buttons |
 
@@ -5579,6 +5626,7 @@ In an ordinary browser, `window.ipc` does not exist. `overlayFakeShell.ts` then 
 - A card never goes below the bottom of the page. To see a card in a window too low, make the browser window lower.
 - `grabCard` and `moveCard` do nothing here. The cards have no window to move.
 - The number of cards has no limit here.
+- A [reference card](#reference-card-of-the-overlay) follows the same rules as any card. Only `OverlayStage` tells it apart, to draw it with `OverlayReferenceCard`.
 - The views are the same components as in the windows. They only know `sendToShell`.
 
 ### Opacity of the surfaces
