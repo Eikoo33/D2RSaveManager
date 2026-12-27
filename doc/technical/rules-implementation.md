@@ -1432,7 +1432,7 @@ Rules: [Passive skills in the statistics](../functional/business-rules.md#passiv
 | `Source::Skill` | the source of a line: the identifier of the skill and its level |
 | `with_skills::raised_defense` | the defense with the skills, from the lines of `defense::character_defense` |
 | `Maximum`, `MaximumPercent` | the computation of a maximum, and what its percent applies to |
-| `d2r-app` `StatsWithSkills::new` | the values of the API, with the names of their sources. Served as `CharacterStats.withSkills`, one element per weapon set |
+| `d2r-app` `StatsWithSkills::new` | the values of the API, with the names of their sources. It leaves out `max_resistances`: the maximum resistances are computed, but not served. Served as `CharacterStats.withSkills`, one element per weapon set |
 | `d2r-app` `SourceNames.skill` | the name of a skill in the item language. The line holds this name in `name` and the level in `level` |
 
 What `WithSkills` holds when no skill changes a value:
@@ -1504,7 +1504,7 @@ Where the values take the auras:
 - An aura without a statistic to keep is not returned. So `totals` is never empty.
 - `passives::passive_bonuses` reads only the skills with `passive` at 1. Blessed Aim, Resist Fire, Resist Cold and Resist Lightning have an empty `passive`. So no code counts the statistics that these auras keep all the time.
 - Three skills have both `aura` and `passive` at 1: Blade Mastery, Axe Mastery and Mace Mastery (127, 128, 129). `passives` counts them as masteries. Their `passivestate` is filled and their `aurafilter` is empty. So `totals_of` returns nothing for them, and `available_auras` leaves them out.
-- `permanent_bonuses` reads the skills with `aura` at 1 and a filled `passivestate`. Their formulas read the points only (`blvl`). So a skill without a point gives nothing. Its result has the form that `Bonuses::and_skills` takes.
+- `permanent_bonuses` reads the skills with `aura` at 1 and a filled `passivestate`. It also reads Blade Mastery, Axe Mastery and Mace Mastery. `SHEET_STATS` holds none of their statistics, so they give nothing here. The formulas of the four auras read the points only (`blvl`). So an aura without a point gives nothing. Its result has the form that `Bonuses::and_skills` takes.
 - No field of `WithSkills` holds the maximum life. So `item_maxhp_percent` would show nowhere. No origin gives Oak Sage, the only aura with this statistic.
 - `d2r-app` `SourceNames::name` names a `Source::Aura` like a `Source::Skill`. The origin is not in the API.
 - `StatsWithSkills::new` does not read `WithSkills.max_resistances`. No passive skill changes a maximum resistance.

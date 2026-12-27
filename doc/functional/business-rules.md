@@ -3925,9 +3925,11 @@ The lines are those of the value with the items, with one line per skill. This l
 |---|---|
 | maximum stamina | after the items and the sets, before the rounding |
 | resistance | after the items and the sets, before the rounding, the penalty and the cap |
+| maximum resistance | after the items and the sets, before the rounding and the cap |
 | defense | after the dexterity, before the rounding |
 | attack rating | after the percent of the items, before the rounding |
 | physical damage | after the percent of the items, before the rounding |
+| elemental damage | after the items and the sets |
 | advanced statistic | after the items and the sets, before the rounding |
 
 The defense has a rounding only when two percents add up.
@@ -3979,8 +3981,8 @@ An aura is a skill. The one who has it is its **bearer**. The aura acts on those
 
 - Only the items of the chosen weapon set count. An aura on a weapon of the other set is left out.
 - The other skills of a mercenary are `Skill1` and `Skill3` to `Skill6` of `hireling.txt`. None of them is an aura.
-- An aura without a point does not count as an aura of the character, even when an item raises it. This is a choice of the application.
-- The aura of a dead mercenary is in the list. This is a choice of the application.
+- An aura without an invested point is not an aura of the character. This holds even when an item raises it, or gives it as a skill. Only the points and the [auras of the items](#item-auras) count. This is a choice of the application.
+- The aura of a dead mercenary is in the list. It counts like that of a living one. The auras of its items too. This is a choice of the application.
 
 #### Auras that help
 
@@ -4051,7 +4053,6 @@ Some auras help, but no [origin](#where-the-auras-come-from) gives them. A star 
 | `staminarecoverybonus`, the stamina recovery | Vigor |
 | `manarecoverybonus`, the mana regeneration | Meditation |
 | `item_attackertakesdamage`, the damage returned | Thorns, Barbs *, HeraldThorns * |
-| `item_maxhp_percent`, the maximum life in percent | Oak Sage * |
 | `firemindam`, `firemaxdam`, `coldmindam`, `coldmaxdam`, `lightmindam`, `lightmaxdam`, the elemental damage | Holy Fire, Holy Freeze, Holy Shock, for their bearer |
 
 What is left out:
@@ -4065,6 +4066,7 @@ What is left out:
 | `item_poisonlengthresist`, the length of the poison | Cleansing | the formula and the description do not agree |
 | `item_undeaddamage_percent`, `item_undead_tohit`, `skill_bypass_undead`, against the undead | Sanctuary | the sheet has no value for them |
 | `missile_thorns_percent` | HeraldThorns | the sheet has no value for it |
+| `item_maxhp_percent`, the maximum life in percent | Oak Sage | no origin gives this aura |
 
 Example for Cleansing at level 1: the formula `100-dm34` gives 61. The description gives 39 %.
 
@@ -4073,11 +4075,13 @@ So Prayer, Cleansing, Sanctuary, Conviction and Redemption are not in the list o
 #### Several auras
 
 - A character has one aura of its own active at a time. The auras of its items, of its mercenary and of the items of its mercenary act together with it. Deduced from the game, to check.
-- The same aura from two origins acts once, at its highest level. Example: Qarom has Might 12 with his weapon set II. His mercenary has Might 16. Only Might 16 acts. At the same level, the aura of the character counts. Deduced from the game, to check.
+- The same aura from two origins acts once, at its highest level. Example: Qarom has Might 12 with his weapon set II. His mercenary has Might 16. Only Might 16 acts. At the same level, the first origin of this list counts: the character, its items, its mercenary, the items of its mercenary. Deduced from the game, to check.
 - The same aura on several items of one wearer is one aura. Its [levels add up](#item-auras).
 - Different auras add up. Example: Might and Concentration add their percents of damage. Deduced from the game, to check.
 
 #### How an active aura changes a value
+
+The character sheet does not count the auras yet. This passage gives the values computed for a choice of auras.
 
 An active aura changes a value like a passive skill. The passive skills and the masteries keep their part. The table tells what each statistic of the aura is added to.
 
@@ -4105,10 +4109,9 @@ Particular cases:
 
 - **Bare hands.** The auras also count for a character without a usable weapon. The percents of the auras raise its [damage](#damage-of-the-character) of 1–2. The auras also add their elemental damage.
 - **Two weapons.** An aura counts for each of the two weapons, even when one of them gives the aura.
-- **Detail.** An aura has its own line. The line tells the aura, its level and its origin. When two origins give the same aura, only the origin that counts has a line.
+- **Detail.** An aura has its own line, with its name and its level. When two origins give the same aura, only the origin that counts has a line.
 - **Mana regeneration of Meditation.** The computation adds it to the full value of Warmth. The game [does not agree](#warmth-does-not-agree-with-the-game) for Warmth.
 - **Fire, lightning and cold skill damage.** The bonuses of the items to the damage of the skills do not raise the damage of Holy Fire, Holy Shock and Holy Freeze. To check in the game.
-- **Life of Oak Sage.** The statistic `item_maxhp_percent` changes no value with the skills. No origin gives this aura.
 
 #### Examples of auras
 
@@ -4129,7 +4132,7 @@ Particular cases:
 
 These values follow from the tables. They are all to check in the game.
 
-What some of these auras change:
+What some of these auras change. The character sheet does not count them yet: these are the values computed for a choice of auras.
 
 | Character | Active auras | With the items | With the auras |
 |---|---|---|---|
