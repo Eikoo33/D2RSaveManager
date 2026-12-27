@@ -3013,7 +3013,7 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Overlay | `OverlaySettings` | the settings of the overlay: its opacity, its place, its shortcut, its start with the game |
 | Overlay | `OverlayShortcut` | the shortcut in the settings of the overlay, captured from the keys pressed |
 | Overlay | `OverlayCard` | the card of an item in the overlay: its description (`ItemTooltip`), its buttons, its tabs, then its copies, its rolls or the pieces of its set. `CardTools` draws its pin and its ✕ |
-| Overlay | `OverlayReferenceCard` | the card of a unique or of a set item without a copy, described from the game tables (`ReferenceItemText`). `CardTools` draws its pin and its ✕ |
+| Overlay | `OverlayReferenceCard` | the card of a unique or of a set item without a copy to show, described from the game tables (`ReferenceItemText`). `CardTools` draws its pin and its ✕ |
 | Overlay | `OverlayCardActions` | the buttons of the card: the buffer and the menu of the favourite lists, with their refusals |
 | Overlay | `OverlayCardSet` | the tab "Set" of the card: the pieces of the set of the item and their owners |
 | Overlay | `OverlayPlace` | owner and place of a copy, in the head of the card, in its tab "Copies" and in the list of the copies |

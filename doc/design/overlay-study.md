@@ -616,7 +616,7 @@ The first five windows exist. The goals and the alert are to build. One part of 
 
 ```mermaid
 flowchart TB
-    Asked["A copy, or an item without a copy, is chosen"] --> Same{"Is its card already open?"}
+    Asked["A copy, or an item without a copy to show, is chosen"] --> Same{"Is its card already open?"}
     Same -->|"yes"| Raise["Put this card above the others. Close every other card that is not pinned"]
     Same -->|"no"| Unpinned{"Is there a card that is not pinned?"}
     Unpinned -->|"yes"| Take["The one opened last will show the new item. The other cards that are not pinned close"]
@@ -670,7 +670,7 @@ flowchart TB
 - Enter on a row opens the list too. While the list is open, Enter opens the card of the highlighted copy. It never closes the list.
 - The panel keeps the keyboard while the list is open. It sends the arrows and Enter to the list.
 - The list closes with its close button, with Escape, or with a second click on the row.
-- It closes when the player chooses a row with a single copy, or an item without a copy. The arrows then go through the rows again.
+- It closes when the player chooses a row with a single copy, or an item without a copy to show. The arrows then go through the rows again.
 - It closes when the settings open. The panel would no longer give it the keys.
 - It closes when the text of the search or the quick filter changes. Its copies would no longer be those of the row.
 - It also closes each time the overlay folds. The folded overlay never shows it.

@@ -893,7 +893,7 @@ A message can take the place of the item in three cases:
 
 The message is centred, and the card shrinks to it. The head then shows the title "Item card" / "Carte de l'objet" in place of the owner.
 
-**Card of an item without a copy.** It has the look of the card of an item, with three parts:
+**Card of an item without a copy to show.** It has the look of the card of an item, with three parts:
 
 1. The head gives the name of the item, in the colour of its quality. The grip, the pin and the ✕ are the same.
 2. The description is at the same place as the description of a copy. [`ReferenceItemText`](#referenceitemtext) gives its colours. The line of a property whose value varies is in `--gold`. A range of the defense or of the sockets keeps the colour of its line.
@@ -914,8 +914,8 @@ The message is centred, and the card shrinks to it. The head then shows the titl
 
 - The two buttons under the description leave no empty band. The card gets shorter. Without any tab, it ends right after the last line of the item. The buttons come back when the overlay opens.
 - A message under these buttons stays.
-- The pin, the ✕ and the tabs keep their room. So the head and the description do not move.
-- The open tab keeps its content, and the line above it: the gold strip of the tab bar, or the `--gold-deep` line of a single tab.
+- The tab bar leaves no empty band either. The open tab keeps its content, under a `--gold-deep` line, as with a single tab. The bar comes back when the overlay opens.
+- The pin and the ✕ keep their room. So the head and the description do not move.
 - An open menu of the lists closes.
 
 **Opacity.** `--overlay-opacity` sets the opacity of all the surfaces. It goes from 10 % to 100 %. It is 50 % by default. The user chooses it in the settings of the overlay. Below 100 %, the game shows through every surface.
@@ -950,7 +950,7 @@ The message is centred, and the card shrinks to it. The head then shows the titl
 
 **"Do I own it?"** When an entry of the Collection has one result, this result shows its answer. The other entries that the text names have a line. The lines and the results scroll together, in this order:
 
-1. the lines of the entries that have a copy but no result, such as an item in a socket;
+1. the lines of the entries that have a copy but no result, such as an item in a socket or an item whose copies the text leaves out;
 2. the results. When there are more than 100, the ones of the items that the text names come first. An entry with several results has its line just above the first one;
 3. the lines of the entries without a copy;
 4. the number of the entries left out.
@@ -969,7 +969,7 @@ The message is centred, and the card shrinks to it. The head then shows the titl
 - When more than 5 entries need a line, "and 7 more" / "et 7 autres" ends the list. This text is on the right, in `--muted`. The entries with their answer on a result do not count.
 - The lines have the veil of the fields behind them. A `--gold-deep` line separates the results from the lines above and below them. The line of an entry with several results only has the thin `--border` line of a row.
 - A line that opens a card has the light gold veil under the pointer. The other lines have the default cursor.
-- The line of a unique or of a set item without a copy opens a card. Once chosen, it looks like a chosen row. It has a veil of 28 % gold and the gold bar on its left.
+- The line of a unique or of a set item without a result opens a card, above or below the results. Once chosen, it looks like a chosen row. It has a veil of 28 % gold and the gold bar on its left.
 
 **Recent searches and commands.** Each list has a gold title in the display font (`.section-title`). A small `--muted` line under the recent searches says how to list the commands.
 
