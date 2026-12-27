@@ -395,7 +395,7 @@ The interface is a web application, served on the user's machine by the backend,
   |---|---|
   | **Base** | the values of the save, without items |
   | **With its items** | with the items counted by [`RG-PERS-01`](#rg-pers-01) |
-  | **With the skills** ("With skills" / « Avec compétences ») | with its items and its passive skills ([`RG-PERS-03`](#rg-pers-03)) |
+  | **With the skills** ("With skills" / « Avec compétences ») | with its items, its passive skills and the auras counted by default ([`RG-PERS-03`](#rg-pers-03)) |
 
   The column "With the skills" shows only when a skill changes a value of these columns.
 
@@ -435,7 +435,7 @@ The interface is a web application, served on the user's machine by the backend,
     - A damage has the colour of its largest elemental part, with its items and with the skills ([`RG-PERS-07`](#rg-pers-07)). Without an elemental part, it has the colour of the text.
     - A resistance at its maximum is gold, even when it is raised or lowered.
 
-    No passive skill that counts lowers a value. So the legend of the red only names the items.
+    No passive skill nor aura that counts lowers a value. So the legend of the red only names the items.
 
   - **Level and experience**: the bar under the tabs shows the level, an experience bar and the percent reached towards the next level.
   - **Placement**: in the **Character** tab of the sheet ([`EF-PERS-05`](#ef-pers-05)), in this order:
@@ -633,7 +633,7 @@ The interface is a web application, served on the user's machine by the backend,
   - **Caps**: the result is capped at 75 % plus the maximum resistance given by the items for that element, never above 95 %, and never below −100 %.
 
 - <a id="rg-pers-03"></a>**RG-PERS-03** Passive skills, masteries and auras.
-  - **Two values**: the values "with its items" never count the skills. The passive skills of the character give a second value, "with the skills".
+  - **Two values**: the values "with its items" never count the skills. The passive skills of the character and the auras give a second value, "with the skills".
   - **Weapon set**: each weapon set has its own value with the skills. The level of a skill is the one that the Skills tab shows with this set.
   - **When it exists**: a statistic has a value with the skills only when a skill changes it.
   - **Which skills**: a passive skill counts when it asks for no weapon and its level with the items is 1 or more. A skill without a point invested counts too when the items raise it.
@@ -649,18 +649,24 @@ The interface is a web application, served on the user's machine by the backend,
     | damage | the mastery of the weapon |
     | advanced statistics | Warmth, Fire Mastery, Lightning Mastery, Cold Mastery |
 
+  - **Auras counted**: the auras given by the items of the character, the aura of its mercenary and the auras given by the items of its mercenary. A dead mercenary counts like a living one.
+    - They change the attack rating, the damage, the defense, the resistances and their maximums, the maximum stamina and some advanced statistics.
+    - An aura counts only when it helps the character. Example: the Holy Freeze of a mercenary changes nothing for the character.
+    - The detail of a value names the aura and its level.
+    - Rules: [Auras that act on a character](business-rules.md#auras-that-act-on-a-character).
+
   - **Left out** (limits of the application, see § 7):
     - Throwing Mastery: the sheet does not give the values of a thrown weapon;
     - Weapon Block: the sheet does not show the chance to block of a weapon;
     - the lower requirements that Levitation Mastery gives a Warlock. The game may let him use a weapon that the application shows as unusable;
-    - the auras: those of the character, of its items and of its mercenary;
+    - the auras that the character itself casts, such as the Concentration of a Paladin. It has one active at a time, and the application does not know which one;
     - the skills that are cast, such as Battle Orders (Backlog task TASK-205);
     - the chances that the sheet does not show, such as Critical Strike or Dodge (Backlog task TASK-206);
     - Increased Speed: the sheet has no value that it changes;
     - the skills that give a statistic to the summoned creatures, such as Summon Resist;
     - the skills without a passive statistic in the game data, such as Skeleton Mastery or Lycanthropy.
   - **Known difference**: the skill Warmth raises the mana regeneration. For the reference character Ilda, the application gives a higher value than the game. Her items raise her Warmth. No other character was checked. The rule of the game is not known ([details](business-rules.md#warmth-does-not-agree-with-the-game)).
-  - **Mercenary**: its statistics count no skill.
+  - **Mercenary**: the statistics shown count no skill and no aura.
   - **Interface**: the Character tab shows the values with the skills beside or under the values with the items ([`EF-PERS-08`](#ef-pers-08)). The detail of each one names the skill and its level.
   - **Rules**: [Passive skills in the statistics](business-rules.md#passive-skills-in-the-statistics).
 
@@ -726,7 +732,7 @@ The interface is a web application, served on the user's machine by the backend,
   - **Rules**: [Advanced statistics](business-rules.md#advanced-statistics).
 
 - <a id="rg-pers-07"></a>**RG-PERS-07** Defense, attack rating and damage of the character. They are under its main statistics. They follow the weapon set displayed. Each one has one line. With two weapons, each weapon has its own line of attack rating and its own line of damage.
-  - **Skills**: the values with its items count no skill, no mastery and no aura. The defense, the attack rating and the damage have a second value when a passive skill or a mastery changes them ([`RG-PERS-03`](#rg-pers-03)).
+  - **Skills**: the values with its items count no skill, no mastery and no aura. The defense, the attack rating and the damage have a second value when a passive skill, a mastery or an aura changes them ([`RG-PERS-03`](#rg-pers-03)).
   - **Defense and attack rating**: base and with its items. Their detail gives, in this order:
     1. the base;
     2. each item, followed by its own set bonuses;

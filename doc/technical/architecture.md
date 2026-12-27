@@ -979,13 +979,14 @@ An `AdvancedLine` holds the statistic, its layer, its value, its text in the lan
 **Submodule `statistics/auras.rs`.** It tells which auras can act on a character and on its mercenary:
 
 - `auras::available_auras(kind, character, WeaponSet)` gives the auras of the character, of its items, of its mercenary and of the items of its mercenary. Each `AvailableAura` holds its level and the statistics it gives.
+- `AuraChoice::by_default(available)` gives the choice of a user who has not chosen yet: every aura but those of the character itself.
 - `auras::active_auras(available, choice)` keeps the auras that an `AuraChoice` switches on. The same aura counts once.
 - `auras::available_mercenary_auras(kind, character, WeaponSet)` gives the auras that can act on its mercenary, with what each one gives to it. The auras that the mercenary bears come first.
 - `auras::aura_bonuses(available, choice)` gives the active auras as sources. `with_skills` and `two_weapons` call it.
 - `auras::sum(auras)` adds up their statistics. Only the tests call it.
 - `auras::permanent_bonuses(kind, character, WeaponSet)` gives the statistics that some auras keep all the time. Nothing calls it.
 
-`d2r-app` passes an empty `AuraChoice`. So the API shows no aura. The details are in [Auras that act on a character](rules-implementation.md#auras-that-act-on-a-character).
+`character_scan` of `d2r-app` computes the values with the default `AuraChoice`. The details are in [Auras that act on a character](rules-implementation.md#auras-that-act-on-a-character).
 
 **Submodule `statistics/two_weapons.rs`.** It gives the values of a wearer with each of its two weapons:
 
@@ -1356,7 +1357,8 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 | `saves_dto` | the API DTOs of the characters, the shared stashes and the folders: `CharacterInfo`, `StashInfo`, `CharacterDetail`, `StashDetail`, `CharacterExperience`, `MercenaryInfo`, `MercenaryAura`, `CarryConflict`, `OccupiedCells`, `FolderInfo` |
 | `items_dto` | the API DTOs of the items found by the search: `ItemRecord` with its `OwnerKind` and its `ContentHash`, `ItemPage`, `ItemGroup`, `Facet` |
 | `sets_and_uniques_dto` | the API DTOs of the sets, the unique items and the runewords, with the copies owned of each one: `SetInfo`, `SetMember`, `UniqueInfo`, `RunewordInfo`, `SetOwner` |
-| `statistics_dto` | the API DTOs of the statistics: `CharacterStats`, `MercenaryStats`, `DetailedValue`, `StatValues`, `Elements`, `StatBreakdown`, `SourceLine`, `SourceKind`, `StatsWithSkills`, `ValueWithSkills`, `AdvancedStatLine`, `DamageLine`, `DamageKind`, `DamageSourceLine`, `WeaponStats`, `WeaponStatsWithSkills` (below) |
+| `statistics_dto` | the API DTOs of the statistics: `CharacterStats`, `MercenaryStats`, `DetailedValue`, `StatValues`, `Elements`, `StatBreakdown`, `SourceLine`, `SourceKind`, `StatsWithSkills`, `ValueWithSkills`, `AdvancedStatLine`, `DamageLine`, `DamageKind`, `DamageSourceLine`, `WeaponStats`, `MercenaryWeaponStats`, `WeaponStatsWithSkills` (below) |
+| `auras_dto` | the API DTO of the auras to choose from: `AuraOption` (below) |
 | `quests_dto` | the API DTOs of the quests and waypoints: `QuestAct`, `QuestLine`, `WaypointLine` (below) |
 | `skills_dto` | the API DTOs of the skill trees: `SkillTrees`, `SkillTree`, `SkillCell`, `ItemSkillLine`, `SkillBonus`, `SkillBonusKind` (below) |
 
@@ -1388,7 +1390,8 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 | `AdvancedStatLine` | a line of the advanced statistics (`CharacterStats.advanced`, `MercenaryStats.advanced`) |
 | `DetailedValue` | a defense or an attack rating of a wearer |
 | `DamageLine`, `DamageKind`, `DamageSourceLine` | the damages of a wearer (`CharacterStats.damage`, `MercenaryStats.damage`) |
-| `WeaponStats`, `WeaponStatsWithSkills` | the attack rating and the damages of each of two weapons (`CharacterStats.two_weapons`, `MercenaryStats.two_weapons`) |
+| `WeaponStats`, `MercenaryWeaponStats`, `WeaponStatsWithSkills` | the attack rating and the damages of each of two weapons (`CharacterStats.two_weapons`, `MercenaryStats.two_weapons`) |
+| `StatsWithSkills`, `ValueWithSkills` | the values with the passive skills and the auras (`CharacterStats.with_skills`, `MercenaryStats.with_skills`) |
 | `StatBreakdown`, `SourceLine`, `SourceKind` | their detail by source, made from a `Breakdown` by `StatBreakdown::new` with `SourceNames` |
 
 - `AdvancedStatLine::new` makes a line from an `AdvancedLine` of `d2r_core::statistics::advanced`.
@@ -1398,6 +1401,13 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 - `SourceNames` holds the names and ids (`ItemRecord.id`, `itemId`) of the items, the names of the sets and the names of the skills. `character_scan` builds it once for a character. Its statistics and its skill trees share it.
 - `SourceNames::name` gives a `NamedSource`.
 - `character_scan` takes these names from the records it described (those of the mercenary after those of the character) and from `ItemDescriber::set_name`, in the item language.
+
+`auras_dto`:
+
+- `AuraOption`: an aura that acts on the character or on its mercenary, of `CharacterDetail.auras`.
+- Made by `AuraOption::all` from the `AvailableAura`s of the two weapon sets. It names the items of the character or those of its mercenary, by the origin of the aura.
+- `origin_text` writes an `AuraOrigin`: `own`, `item`, `mercenary` or `mercenaryItem`. `SourceNames::name` uses it too.
+- Stored by the scan in `Snapshot.auras`.
 
 `quests_dto`:
 
@@ -2368,7 +2378,8 @@ flowchart LR
      - for each mode not shown, its `ModeEntries` (`other_modes`), for the collection of that mode;
      - the identities of the items of the mode shown (`identities`), for its dated collection;
      - by owner, the hidden items and cells;
-     - by character, the carry conflicts, the statistics, the quests and the skill trees.
+     - by character, the carry conflicts, the statistics, the quests, the skill trees and the auras to choose from;
+     - by character, the character as read (`read_characters`), to compute its values for another choice of auras. It is the `Arc` of the parse cache: only a pointer is added.
    - Its fingerprint is used as `revision`. It is computed from the folder, the languages, `MiscItems` and each save.
    - `SaveLibrary` has two locks. It always takes `scanning` first, and never takes `scanning` while it holds `published`:
 

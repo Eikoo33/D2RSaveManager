@@ -2381,7 +2381,7 @@ The strings of the game hold the words of these texts. The column `descstrneg` o
 
 None of these 12 statistics has a parameter. So Eikar confirms the plain statistics and the order of the rows. He does not confirm the lines of an aura, of a chance to cast or of a reanimation.
 
-The lines of the items leave out the skills. The passive skills give lines of their own: see [Passive skills in the statistics](#passive-skills-in-the-statistics). The auras of the skills are not counted.
+The lines of the items leave out the skills. The passive skills and the auras give lines of their own: see [Passive skills in the statistics](#passive-skills-in-the-statistics) and [How an active aura changes a value](#how-an-active-aura-changes-a-value).
 
 #### Damage of the mercenary
 
@@ -2389,7 +2389,7 @@ The damages of the mercenary with the items it wears.
 
 - One damage per kind that is not 0, in the order: physical, fire, cold, lightning, poison, magic.
 - Each damage has its parts, adding up to its minimum and to its maximum. A part at 0 on both is left out.
-- The auras and the skills are not counted ([`RG-PERS-03`](functional-specification.md#rg-pers-03)).
+- The auras and the skills are not counted ([`RG-PERS-03`](functional-specification.md#rg-pers-03)). The [auras](#auras-that-act-on-the-mercenary) give a second value.
 
 Every rule below is **deduced from the game**, unless a table or a capture is named. The source is the D2 mechanics as the community documents them: Arreat Summit, Amazon Basin. Each rule is to be checked against the mercenary panel of the game.
 
@@ -2519,7 +2519,7 @@ To check in the game.
 The damages of the character with its active items, for each [weapon set](#weapon-sets).
 
 - They have the same kinds, the same order and the same parts as the [damage of the mercenary](#damage-of-the-mercenary).
-- The auras and the skills that are cast are not counted ([`RG-PERS-03`](functional-specification.md#rg-pers-03)).
+- The auras and the skills that are cast are not counted ([`RG-PERS-03`](functional-specification.md#rg-pers-03)). The [auras](#auras-that-act-on-a-character) give a second value.
 - The damage with the items counts no mastery. The damage with the skills counts the [mastery of the weapon](#mastery-of-a-weapon).
 - The throwing damage (`minmisdam` and `maxmisdam` of `weapons.txt`) is not counted.
 
@@ -2650,7 +2650,7 @@ These rules are deduced from those of a character. They are all to check in the 
 - The normal damage of a sword counts for this sword alone. It is added after the percents.
 - The poison damage of a sword counts for this sword alone. The poison damage of the other items counts for both swords. The [rule of the poison damage](#poison-damage) stays the same.
 - The [attack rating](#attack-rating-of-the-mercenary) of a sword starts from the base of the mercenary.
-- The skills of the mercenary do not count, except the [auras](#auras-that-act-on-the-mercenary). The character sheet does not count the auras yet. So it shows no value with the skills for a sword.
+- The skills of the mercenary do not count, except the [auras](#auras-that-act-on-the-mercenary). So a sword has a value with the skills only when an aura changes it.
 
 No reference save has a mercenary with two swords. The example below is made up. It is a Barbarian hired in Hell, at level 92. It holds the two swords of Picsou. It wears nothing else. Its strength is 222.
 
@@ -2745,7 +2745,7 @@ Not done, limits of the application:
 
 - no floor at 0 for the attributes, life, mana and stamina;
 - the damage reduced in percent is not capped at 50;
-- the auras and the skills that are cast are not counted ([`RG-PERS-03`](functional-specification.md#rg-pers-03)). The passive skills and the [masteries of a weapon](#mastery-of-a-weapon) only count in the [values with the skills](#passive-skills-in-the-statistics).
+- the auras and the skills that are cast are not counted ([`RG-PERS-03`](functional-specification.md#rg-pers-03)). The passive skills, the [masteries of a weapon](#mastery-of-a-weapon) and the [auras](#auras-that-act-on-a-character) only count in the [values with the skills](#passive-skills-in-the-statistics).
 
 ### Experience of a character
 
@@ -3676,7 +3676,7 @@ An aura has one line per item, even when another item gives the same aura with a
 
 ### Formulas of a skill
 
-A passive skill or an aura gives statistics to its wearer. `skills.txt` holds the name of each statistic and the formula of its value. The [passive skills in the statistics](#passive-skills-in-the-statistics) use these formulas. The [auras that act on a character](#auras-that-act-on-a-character) use them too. The character sheet does not count the auras yet.
+A passive skill or an aura gives statistics to its wearer. `skills.txt` holds the name of each statistic and the formula of its value. The [passive skills in the statistics](#passive-skills-in-the-statistics) use these formulas. The [auras that act on a character](#auras-that-act-on-a-character) use them too.
 
 #### Columns of a skill
 
@@ -3946,7 +3946,8 @@ A value that no skill changes has no value with the skills. A resistance that is
 | Increased Speed (Barbarian) | it gives `velocitypercent` (speed of movement). This is not the statistic `item_fastermovevelocity` (faster run/walk of the items) |
 | Weapon Block (Assassin) | it asks for a type of weapon. It gives a chance to block. No value of the sheet shows this chance |
 | Throwing Mastery (Barbarian) | it asks for a type of weapon. It gives [statistics of the thrown weapons](#mastery-of-a-weapon) |
-| the auras and the skills that are cast | they are not passive skills |
+| the auras | they are not passive skills. They have [their own rules](#auras-that-act-on-a-character) |
+| the skills that are cast | they are not passive skills |
 
 #### Examples of values with the skills
 
@@ -3968,7 +3969,7 @@ A "yes" means that a capture of the game shows the value. The captures show the 
 
 ### Auras that act on a character
 
-An aura is a skill. The one who has it is its **bearer**. The aura acts on those around its bearer. This rule tells which auras can act on a character and [on its mercenary](#auras-that-act-on-the-mercenary). It also tells what each one gives. The character sheet does not count them yet.
+An aura is a skill. The one who has it is its **bearer**. The aura acts on those around its bearer. This rule tells which auras can act on a character and [on its mercenary](#auras-that-act-on-the-mercenary). It also tells what each one gives. The values with the skills count the auras of the [default choice](#auras-counted-by-default).
 
 #### Where the auras come from
 
@@ -4084,9 +4085,22 @@ So Prayer, Cleansing, Sanctuary, Conviction and Redemption are not in the list o
 - The same aura on several items of one wearer is one aura. Its [levels add up](#item-auras).
 - Different auras add up. Example: Might and Concentration add their percents of damage. Deduced from the game, to check.
 
-#### How an active aura changes a value
+#### Auras counted by default
 
-The character sheet does not count the auras yet. This passage gives the values computed for a choice of auras.
+A choice tells which auras are switched on. The application starts from this one:
+
+| Origin | Counted by default | Why |
+|---|---|---|
+| the character | no | it has one aura active at a time. The user tells which one |
+| the items of the character | yes | an item gives its aura as long as it is worn |
+| the mercenary, dead or alive | yes | the mercenary keeps its aura active |
+| the items of the mercenary | yes | an item gives its aura as long as it is worn |
+
+- The choice is the same for the character and for its mercenary.
+- The choice is the same for both weapon sets. An aura that a weapon set does not give counts for the other one only. Example: Valhara has Fanaticism with her weapon set II only.
+- This default choice is a choice of the application.
+
+#### How an active aura changes a value
 
 An active aura changes a value like a passive skill. The passive skills and the masteries keep their part. The table tells what each statistic of the aura is added to.
 
@@ -4148,8 +4162,7 @@ Where these rules come from:
 | one choice of auras for the character and its mercenary | a choice of the application |
 | the order of the origins at the same level | a choice of the application |
 | the values of a dead mercenary | a choice of the application |
-
-The character sheet does not count these auras yet.
+| the auras [counted by default](#auras-counted-by-default) | a choice of the application |
 
 #### Examples of auras
 
@@ -4170,7 +4183,7 @@ The character sheet does not count these auras yet.
 
 These values follow from the tables. They are all to check in the game.
 
-What some of these auras change. The character sheet does not count them yet: these are the values computed for a choice of auras.
+What some of these auras change. Each line gives the values for the active auras that it names. They are not always those of the [default choice](#auras-counted-by-default).
 
 | Character | Active auras | With the items | With the auras |
 |---|---|---|---|
@@ -4190,7 +4203,7 @@ What some of these auras change. The character sheet does not count them yet: th
 | Lydia | Might 19 of her mercenary | physical damage 1–25 | 1–19 × (100 + 32 + 220) % = 3–66 |
 | Ilda, weapon set I | Meditation 12 of the Insight of her mercenary | mana regeneration 45 % | 45 + 138 of Warmth + 575 = 758 % |
 
-The next table does the same for the mercenaries. The character sheet does not count these auras yet either.
+The next table does the same for the mercenaries.
 
 | Mercenary of | Active auras | With its items | With the auras |
 |---|---|---|---|

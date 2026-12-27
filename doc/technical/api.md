@@ -420,6 +420,7 @@ The check is `d2r-core` `save_files::validate_folder_name`, which applies these 
 | `mercenaryStats` | the statistics of its mercenary, see below | [`EF-PERS-09`](../functional/functional-specification.md#ef-pers-09) |
 | `quests` | its quests and waypoints by act, see below | [`RG-QUE-01`](../functional/functional-specification.md#rg-que-01) |
 | `skills` | its skill trees, see below | |
+| `auras` | the auras that act on it or on its mercenary, see below | [`RG-PERS-03`](../functional/functional-specification.md#rg-pers-03) |
 
 #### `mercenary`
 
@@ -479,7 +480,7 @@ It is null when its save could not be read.
 
 #### `mercenaryStats`
 
-The statistics of its mercenary and its level. It is `null` without a mercenary of known type and experience ([`EF-PERS-09`](../functional/functional-specification.md#ef-pers-09)). It also holds the fields below. The auras and the skills do not count in them.
+The statistics of its mercenary and its level. It is `null` without a mercenary of known type and experience ([`EF-PERS-09`](../functional/functional-specification.md#ef-pers-09)). It also holds the fields below. The auras and the skills count only in `withSkills`.
 
 - **`defense`**: a `DetailedValue { base, withItems, sources }`. `withItems` is the defense that the mercenary panel of the game shows. The `SourceLine`s of `sources` add up to it. They come in this order: base, items and set bonuses, then the dexterity of the items.
 - **`attackRating`**: a `DetailedValue` too. Its `sources` can end with a percent line and a rounding line. The bonuses against demons and undead do not count.
@@ -487,8 +488,9 @@ The statistics of its mercenary and its level. It is `null` without a mercenary 
   - `seconds` is the length of the poison, in seconds. It is the average of the lengths of the sources that have one. It is null for the other kinds.
   - `sources` are the `DamageSourceLine { kind, name, itemId, pieces, min, max }` adding up to `min` and `max`: base, items and set bonuses, then strength, dexterity, percent and rounding for the physical damage. The poison damage can end with a rounding line too. See [data-model.md](data-model.md).
 - **`twoWeapons`**: the attack rating and the damages of each weapon of a mercenary who holds two usable weapons. The field is absent in the other cases.
+- **`withSkills`**: the values that the auras change. It is an array of two elements, one per weapon set of the character. The auras of the character depend on its weapon set. Each element is a `StatsWithSkills`, as in [`withSkills` of `stats`](#withskills-of-stats), or null when the auras change no value. `stamina` is always null. The other skills of the mercenary do not count.
 
-`twoWeapons` is an array of two `WeaponStats`: the weapon of the right hand, then the one of the left hand. The mercenary has one weapon set. So the array is not split by weapon set. Its elements are those of [`twoWeapons` of `stats`](#twoweapons-of-stats). Their `withSkills` is always null.
+`twoWeapons` is an array of two `MercenaryWeaponStats`: the weapon of the right hand, then the one of the left hand. The mercenary has one weapon set. So the array is not split by weapon set. Its elements have the fields of those of [`twoWeapons` of `stats`](#twoweapons-of-stats), except `withSkills`. Here `withSkills` is an array of two elements, one per weapon set of the character. Each one is a `WeaponStatsWithSkills`, or null.
 
 | The mercenary holds | `attackRating` | `damage` | `twoWeapons` |
 |---|---|---|---|
@@ -509,22 +511,55 @@ Example: a made-up mercenary with two swords. The example leaves out the other f
       "itemId": "044c2505",
       "attackRating": { "base": 2745, "withItems": 2745, "sources": [] },
       "damage": [{ "kind": "physical", "min": 734, "max": 760, "seconds": null, "sources": [] }],
-      "withSkills": null
+      "withSkills": [null, null]
     },
     {
       "name": "Phase Blade",
       "itemId": "f6382abc",
       "attackRating": { "base": 2745, "withItems": 2745, "sources": [] },
       "damage": [{ "kind": "physical", "min": 334, "max": 360, "seconds": null, "sources": [] }],
-      "withSkills": null
+      "withSkills": [null, null]
     }
   ]
 }
 ```
 
+Example of `withSkills`: the mercenary of the reference character Valhara, with the auras of her weapon set II. The example only keeps the attack rating and the lines of the auras.
+
+```json
+{
+  "attackRating": {
+    "value": 11001,
+    "sources": [
+      { "kind": "skill", "name": "Fanaticism", "itemId": null, "pieces": null, "level": 1, "origin": "item", "value": 1002 }
+    ]
+  }
+}
+```
+
+#### `auras`
+
+The auras that act on the character or on its mercenary ([rule](../functional/business-rules.md#where-the-auras-come-from)). Each one is an `AuraOption { key, skillId, name, origin, levels, sourceNames }`. The list is sorted by origin, then by `skillId`. It is empty without such an aura, and when the save could not be read.
+
+- `origin` is `own` (a skill of the character), `item` (its items), `mercenary` (the skill of its mercenary) or `mercenaryItem` (the items of its mercenary).
+- `key` is `<origin>:<skillId>`. It names the aura in a choice.
+- `levels` holds the level with the weapon set I, then II, of the character. It is null for a weapon set without the aura.
+- `sourceNames` holds the names of the items that give the aura. It is empty for `own` and `mercenary`.
+- Every `withSkills` counts the [auras counted by default](../functional/business-rules.md#auras-counted-by-default): those of every origin but `own`.
+
+Example: the reference character Valhara.
+
+```json
+"auras": [
+  { "key": "item:122", "skillId": 122, "name": "Fanaticism", "origin": "item", "levels": [null, 1], "sourceNames": ["Mania"] },
+  { "key": "mercenary:98", "skillId": 98, "name": "Might", "origin": "mercenary", "levels": [18, 18], "sourceNames": [] },
+  { "key": "mercenaryItem:113", "skillId": 113, "name": "Concentration", "origin": "mercenaryItem", "levels": [20, 20], "sourceNames": ["Pride"] }
+]
+```
+
 #### `defense`, `attackRating` and `damage` of `stats`
 
-Each field is an array of two elements, one per weapon set, parallel to `equipped`. The auras and the skills do not count. The values that the passive skills change are in [`withSkills`](#withskills-of-stats).
+Each field is an array of two elements, one per weapon set, parallel to `equipped`. The auras and the skills do not count. The values that the passive skills and the auras change are in [`withSkills`](#withskills-of-stats).
 
 - **`defense`** and **`attackRating`**: each element is a `DetailedValue`, as for the mercenary. The bonuses against demons and undead do not count in `attackRating`.
 - **`damage`**: each element is a list of `DamageLine`, as for the mercenary. It can also be null.
@@ -551,10 +586,10 @@ This field gives the attack rating and the damages of each weapon of a character
 - `attackRating` is a `DetailedValue`. `damage` is a list of `DamageLine`. Neither counts the skills.
 - `withSkills` is `WeaponStatsWithSkills { attackRating, damage }`, or null when no skill changes a value.
   - `attackRating` is a `ValueWithSkills`, or null.
-  - `damage` is the full list of the `DamageLine`s, or null. A mastery only changes the physical damage.
-- The line of a mastery has the kind `skill`, its `name` and its `level`. The other lines of a damage have no `level`.
+  - `damage` is the full list of the `DamageLine`s, or null. A mastery only changes the physical damage. An aura changes the physical damage or adds an elemental damage.
+- The line of a mastery or of an aura has the kind `skill`, its `name` and its `level`. The other lines of a damage have no `level`.
 - The game shows the values with the skills. When `withSkills` is null, it shows the values with the items.
-- The `attackRating` of this `withSkills` counts every passive skill, Penetrate included. For this weapon, it replaces the `attackRating` of the [`withSkills` of `stats`](#withskills-of-stats).
+- The `attackRating` of this `withSkills` counts every passive skill, Penetrate included, and the auras. For this weapon, it replaces the `attackRating` of the [`withSkills` of `stats`](#withskills-of-stats).
 
 Example: the reference character Picsou, with weapon set I. The example shows the weapon of the left hand. It leaves out the elemental damages. In both `attackRating` fields, it only keeps the line of the skill.
 
@@ -596,31 +631,34 @@ Example: the reference character Picsou, with weapon set I. The example shows th
 
 #### `withSkills` of `stats`
 
-This field gives the values that the passive skills of the character change ([`RG-PERS-03`](../functional/functional-specification.md#rg-pers-03)). It is an array of two elements, one per weapon set, parallel to `equipped`.
+This field gives the values that the passive skills of the character and the auras change ([`RG-PERS-03`](../functional/functional-specification.md#rg-pers-03)). It is an array of two elements, one per weapon set, parallel to `equipped`.
 
 | Case | Element |
 |---|---|
 | no skill changes a value with this weapon set | null |
 | the save could not be read | null |
-| a skill changes a value | `StatsWithSkills { stamina, resistances, defense, attackRating, damage, advanced }` |
+| a skill changes a value | `StatsWithSkills { stamina, resistances, maxResistances, defense, attackRating, damage, advanced }` |
 
 - `stamina`, `defense` and `attackRating` are each a `ValueWithSkills { value, sources }`. Each one is null when no skill changes it. `stamina` is the maximum stamina.
 - `attackRating` counts the mastery of the weapon when the character can use one weapon only.
-- `damage` is the full list of the `DamageLine`s when the mastery of this weapon changes them. Otherwise it is null.
-- The mastery only changes the physical damage. Its line has the kind `skill`.
-- With a usable weapon in each hand, this field counts no mastery. `damage` is null. The masteries are in [`twoWeapons`](#twoweapons-of-stats).
+- `damage` is the full list of the `DamageLine`s when the mastery of this weapon or an aura changes them. Otherwise it is null.
+- The mastery only changes the physical damage. An aura changes the physical damage or adds an elemental damage. Their lines have the kind `skill`.
+- With a usable weapon in each hand, this field counts no mastery. `damage` is null. The masteries and the damages with the auras are in [`twoWeapons`](#twoweapons-of-stats).
 - `resistances` has four elements: `fire`, `cold`, `lightning` and `poison`. Each one is an array of three `ValueWithSkills` (Normal, Nightmare, Hell), or null.
+- `maxResistances` has the same four elements. Each one is a `ValueWithSkills`, or null. Only an aura raises a maximum resistance.
 - `advanced` holds only the lines that a skill changes or adds.
 - The part of a skill is a `SourceLine` of kind `skill`. Its `name` is the name of the skill in the item language. Its `level` is the level of the skill with the items. The other kinds of line have no `level`.
-- `mercenaryStats` has no such field.
+- The line of an aura also has an `origin`, as in [`auras`](#auras). The line of a passive skill has none.
+- [`mercenaryStats`](#mercenarystats) has the same field, for the auras alone.
 
-Example: the reference character Valhara, an Amazon. Her skill Penetrate is at level 8. The example leaves out the lines of the items. These lines add up to 507 in each element.
+Example: the reference character Valhara, an Amazon. Her skill Penetrate is at level 8. The example leaves out the lines of the items. These lines add up to 507 in each element. It leaves out the line of the rounding too. It also leaves out the damages, which three auras change.
 
 ```json
 "withSkills": [
   {
     "stamina": null,
     "resistances": { "fire": null, "cold": null, "lightning": null, "poison": null },
+    "maxResistances": { "fire": null, "cold": null, "lightning": null, "poison": null },
     "defense": null,
     "attackRating": {
       "value": 5446,
@@ -630,22 +668,22 @@ Example: the reference character Valhara, an Amazon. Her skill Penetrate is at l
         { "kind": "skill", "name": "Penetrate", "itemId": null, "pieces": null, "level": 8, "value": 2789 }
       ]
     },
-    "damage": null,
     "advanced": []
   },
   {
     "stamina": null,
     "resistances": { "fire": null, "cold": null, "lightning": null, "poison": null },
+    "maxResistances": { "fire": null, "cold": null, "lightning": null, "poison": null },
     "defense": null,
     "attackRating": {
-      "value": 5549,
+      "value": 6632,
       "sources": [
         { "kind": "base", "name": null, "itemId": null, "pieces": null, "value": 1905 },
         { "kind": "dexterity", "name": null, "itemId": null, "pieces": null, "value": 295 },
-        { "kind": "skill", "name": "Penetrate", "itemId": null, "pieces": null, "level": 8, "value": 2842 }
+        { "kind": "skill", "name": "Penetrate", "itemId": null, "pieces": null, "level": 8, "value": 2842 },
+        { "kind": "skill", "name": "Fanaticism", "itemId": null, "pieces": null, "level": 1, "origin": "item", "value": 1082 }
       ]
     },
-    "damage": null,
     "advanced": []
   }
 ]
