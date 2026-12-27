@@ -1345,7 +1345,14 @@ Resistances: the four resistances in their own table (`table.resistances`).
 
 This module remembers in the browser which auras count for a character. [`AuraChoice`](#aurachoice) reads and writes the choice.
 
-Each aura has a key. Its form is `<origin>:<skill id>`. Examples: `own:113` (Concentration, an aura of the character) and `mercenary:98` (Might, the aura of the mercenary). The skill id is the column `*Id` of `skills.txt`. The origin is one of these:
+Each aura has a key. Its form is `<origin>:<skill id>`. The skill id is the column `*Id` of `skills.txt`. Examples:
+
+| Key | Aura |
+|---|---|
+| `own:113` | Concentration, an aura of the character |
+| `mercenary:98` | Might, the aura of the mercenary |
+
+The origin is one of these:
 
 | Origin | Where the aura comes from |
 |---|---|
@@ -1383,9 +1390,11 @@ The browser keeps the choice in `localStorage`:
 - The stored value is the `AuraChoice` in JSON.
 - The character id is `CharacterInfo.id`. Its form is `<folder>/<name>`. The folder is empty for an active character. Example: `/Eikar`.
 - The id changes when the character moves to another folder. The choice does not follow the character.
-- The module never erases a choice. So a character moved to another folder takes the choice already stored for its new id, or the default without one. A character put back in its first folder finds its old choice again.
+- The moved character takes the choice already stored for its new id. Without one, it takes the default.
+- The module never erases a choice. So a character put back in its first folder finds its old choice again.
 - A malformed value gives the default. A storage that cannot be read gives the default too.
-- A write is not guarded, as in the other modules that use `localStorage`. When the browser refuses it, `chooseOwnAura` and `switchAura` throw the error of the browser. The stored choice does not change.
+- A write is not guarded, as in the other modules that use `localStorage`.
+- When the browser refuses a write, `chooseOwnAura` and `switchAura` throw the error of the browser. The stored choice does not change.
 
 #### `AuraChoice`
 
@@ -1403,10 +1412,13 @@ The component exports the type `AuraOption`:
 | Field | What it holds |
 |---|---|
 | `key` | the key of the aura |
-| `name` | the name of the skill, in the item language. It is shown as received |
+| `name` | the name of the skill, in the item language |
 | `origin` | `own`, `item`, `mercenary` or `mercenaryItem` |
-| `levels` | the level with each weapon set, I then II. Null for a set without the aura. At least one level is known |
+| `levels` | the level with each weapon set, I then II |
 | `sourceNames` | the names of the items that give the aura |
+
+- The component shows `name` as received.
+- A level is null for a weapon set without the aura. At least one level is known.
 
 The block has two parts. Each one is a `fieldset` with its `legend`:
 
@@ -1416,25 +1428,38 @@ The block has two parts. Each one is a `fieldset` with its `legend`:
 | `auras.others`, "Other auras" / « Autres auras » | one checkbox per aura from elsewhere | ticked |
 
 - A part without an aura is not drawn. Without any option, the component draws nothing.
-- An own aura that is chosen but no longer offered shows as "None".
+- The own aura chosen may no longer be offered. "None" is then selected.
 
-Each line gives the name, the level, then the origin:
+Each line gives the name, the level, then the origin.
+
+The level:
 
 | Case | Text |
 |---|---|
 | same level with every weapon set | "lvl 20" (`chars.level`) |
-| different levels, or a set without the aura | one text per set that has it: "lvl 18 (set I) · lvl 21 (set II)" (`auras.levelInSet`) |
-| own aura | no origin: the title of the part says it |
+| different levels, or a set without the aura | one text per set that has the aura: "lvl 18 (set I) · lvl 21 (set II)" (`auras.levelInSet`) |
+
+The origin:
+
+| Case | Text |
+|---|---|
+| own aura | none |
 | aura of an item | the names of the items |
-| aura of the mercenary | "mercenary" (`auras.mercenary`). `sourceNames` is not shown |
+| aura of the mercenary | "mercenary" (`auras.mercenary`) |
 | aura of an item of the mercenary | the names of the items, then "(mercenary)" (`auras.mercenaryItem`) |
 
-The event `change`:
+- The line of an own aura has no origin, because the title of the part says it.
+- The line of an aura of the mercenary does not show `sourceNames`.
 
-- It is sent once when the component is created, even without an option. The text is then empty.
-- It is then sent each time the text changes. New options that give the same text send nothing.
+The component sends the event `change`:
 
-The component reads the stored choice again after each choice of the user. It also does so when the character, the mode or the options change.
+- once when it is created, even without an option. Without an option, the text is empty;
+- then each time the text changes. New options that give the same text send nothing.
+
+The component reads the stored choice again in these cases:
+
+- the user makes a choice;
+- the character, the mode or the options change.
 
 #### `AdvancedStats`
 

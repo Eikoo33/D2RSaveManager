@@ -697,11 +697,14 @@ How the largest elemental part is chosen:
 
 `AuraChoice`. A compact block for the box of the main statistics. The user chooses there the auras that count in the values with the skills. No view shows it yet.
 
-**Two parts**, 8 px apart, without a frame, because the block goes inside a box that has one:
+**Two parts**, 8 px apart, in this order:
 
-1. "Active aura of the character" / « Aura active du personnage »: radio buttons, because a character has one active aura at a time. The first one is "None" / « Aucune »;
-2. "Other auras" / « Autres auras »: checkboxes, because these auras act together.
+| Part | Its choices | Why |
+|---|---|---|
+| "Active aura of the character" / « Aura active du personnage » | radio buttons, "None" / « Aucune » first | a character has one active aura at a time |
+| "Other auras" / « Autres auras » | checkboxes | these auras act together |
 
+- The parts have no frame, because the block goes inside a box that has one.
 - The title of a part is 11 px, in `--muted`, like the headers of the tables of statistics.
 - A part without an aura is absent. Without any aura, the whole block is absent.
 
@@ -709,8 +712,12 @@ How the largest elemental part is chosen:
 
 - the radio button or the checkbox, 14 px, gold `accent-color`;
 - the name of the aura, in `--text`;
-- its level and its origin, in `--muted`, separated by " · ". Example: "Might · lvl 22 · mercenary". The level is not blue: blue tells a value raised by items or skills;
-- a long line wraps under the name, not under the box.
+- its level and its origin, in `--muted`, separated by " · ".
+
+Example: "Might · lvl 22 · mercenary".
+
+- The level is not blue, because blue tells a value raised by items or skills.
+- A long line wraps under the name, not under the radio button or the checkbox.
 
 The whole line is the label of its choice. So a click on the text works too. The keyboard reaches the choices as in any form.
 
