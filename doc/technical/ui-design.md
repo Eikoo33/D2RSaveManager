@@ -3039,7 +3039,7 @@ The description of an item: the first block of its card. Its frame is the one of
 
 #### `ReferenceItemText`
 
-The text of a unique or of a set item described from the game tables. It has the look of `ItemTooltip`: the same picture, the same sizes and the same colours. It has no frame of its own. Top → bottom:
+The text of a unique or of a set item described from the game tables. It has the look of `ItemTooltip`. The picture, the sizes and the colours are the same. It has no frame of its own. Top → bottom:
 
 1. the picture, the name, the base name and the meta line, as above. The base name always shows. There is no item level;
 2. the lines of the base: defense, damage in one hand and in two hands, durability, requirements, sockets, ethereal. No requirement is red, because nobody wears the item;
@@ -3052,9 +3052,10 @@ The text of a unique or of a set item described from the game tables. It has the
 | its value is fixed, or grows with the level | the blue of the properties, `--q-magic` |
 | its value varies | `--gold`, the gold of the bars of [`RollsList`](#rollslist) |
 
-- The whole line is gold, so the eye finds the ranges. The text holds the range itself: "+(150-180)% Enhanced Defense". So the colour is never the only sign.
-- There is no bar: the item has no value to place in the range.
-- The note is not an error. So it is not red.
+- The whole line is gold, so the eye finds the ranges.
+- The colour is never the only sign. The text holds the range itself: "+(150-180)% Enhanced Defense".
+- There is no bar, because the item has no value to place in the range.
+- The note is not red, because it is not an error.
 
 #### `ItemFavouriteLists`
 

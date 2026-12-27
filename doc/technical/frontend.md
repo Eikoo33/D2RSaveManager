@@ -3528,7 +3528,7 @@ flowchart TD
 
 ### Text of a reference item (`ReferenceItemText`)
 
-A reference item is a unique or a set item described from the game tables. The user may own it or not. It has no value of its own: a value that varies shows its range. No view uses the component yet.
+A reference item is a unique or a set item described from the game tables. The user may own it or not. It has no value of its own. The text shows the range of each value that varies. No view uses the component yet.
 
 | Part | Where | Role |
 |---|---|---|
@@ -3544,12 +3544,15 @@ A reference item is a unique or a set item described from the game tables. The u
 |---|---|
 | `invWidth`, `invHeight` | always a number |
 | `levelReq`, `strengthReq`, `dexterityReq` | always a number, 0 without a requirement |
-| `defense`, `oneHandDamage`, `twoHandDamage`, `sockets` | a `ValueRange` `{ min, max }`, or `null`. The defense and the damage are the ones of the base |
-| `properties` | `ReferenceProperty` `{ text, min?, max? }`. The text already holds the range. `min` and `max` are there only when the value varies |
-| `setBonuses` | `ReferenceSetBonus` `{ pieces?, full, lines }`, one per group of bonuses |
+| `defense`, `oneHandDamage`, `twoHandDamage`, `sockets` | a `ValueRange` `{ min, max }`, or `null` |
+| `properties` | a list of `ReferenceProperty` `{ text, min?, max? }` |
+| `setBonuses` | a list of `ReferenceSetBonus` `{ pieces?, full, lines }`, one per group of bonuses |
 | `undescribed` | the number of properties that the backend could not describe |
 
-What the component writes, from top to bottom. A line without a value is left out:
+- The defense and the damage are the ones of the base.
+- The `text` of a property already holds the range. `min` and `max` are there only when the value varies.
+
+The component writes these parts, from top to bottom. It leaves out a line without a value.
 
 | Part | Content |
 |---|---|
@@ -3565,7 +3568,7 @@ What the component writes, from top to bottom. A line without a value is left ou
 - Every text is in the item language (`tItem()`, `tItemCount()`).
 - The component has no button and shows no owner.
 
-The title of a group of set bonuses:
+The component chooses the title of a group of set bonuses:
 
 ```mermaid
 flowchart TD
