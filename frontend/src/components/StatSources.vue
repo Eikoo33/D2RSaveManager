@@ -45,9 +45,9 @@ const section = (d: DamageLine) => ({ head: d, lines: d.sources })
 const sections = computed(() => props.damage?.map(section) ?? [{ head: null, lines: props.lines }])
 /** title of a damage type: its name, with the duration of the poison */
 const heading = (d: DamageLine) =>
-  d.seconds === null
-    ? tr(`stats.damage.${d.kind}`)
-    : tr('stats.damage.poisonLength', { seconds: formatNumber(d.seconds) })
+  d.kind === 'poison'
+    ? tr('stats.damage.poisonLength', { seconds: formatNumber(d.seconds) })
+    : tr(`stats.damage.${d.kind}`)
 
 /** two columns of shares (minimum, maximum) for damage */
 const ranged = computed(() => totals.value.length > 1)

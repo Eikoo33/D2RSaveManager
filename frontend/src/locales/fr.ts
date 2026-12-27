@@ -971,7 +971,6 @@ const messages: Record<Key, string> = {
   'stats.damage.fire': 'Dégâts de feu',
   'stats.damage.cold': 'Dégâts de froid',
   'stats.damage.lightning': 'Dégâts de foudre',
-  'stats.damage.poison': 'Dégâts de poison',
   'stats.damage.range': '{min}–{max}',
   'stats.damage.poisonLength': 'Dégâts de poison ({seconds} s)',
   'stats.source.base': 'Base',

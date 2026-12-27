@@ -415,12 +415,12 @@ describe('statistics of a wearer', () => {
       expect(w.emitted('pick')).toEqual([['shako']])
     })
 
-    const damage = (kind: DamageKind, min: number, max: number, seconds: number | null = null): DamageLine => ({
-      kind,
+    /** `seconds`: of a poison only */
+    const damage = (kind: DamageKind, min: number, max: number, seconds = 1): DamageLine => ({
       min,
       max,
-      seconds,
       sources: [],
+      ...(kind === 'poison' ? { kind, seconds } : { kind, seconds: null }),
     })
     const part = (
       kind: DamageSourceKind,

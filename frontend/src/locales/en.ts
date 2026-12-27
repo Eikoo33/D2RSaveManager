@@ -964,7 +964,6 @@ const messages = {
   'stats.damage.fire': 'Fire damage',
   'stats.damage.cold': 'Cold damage',
   'stats.damage.lightning': 'Lightning damage',
-  'stats.damage.poison': 'Poison damage',
   'stats.damage.range': '{min}–{max}',
   'stats.damage.poisonLength': 'Poison damage ({seconds} s)',
   'stats.source.base': 'Base',

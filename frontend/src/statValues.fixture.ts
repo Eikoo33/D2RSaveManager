@@ -95,11 +95,10 @@ export const statsWithSkills = (over: Partial<StatsWithSkills> = {}): StatsWithS
 })
 
 const damageLine = (kind: DamageLine['kind'], min: number, max: number): DamageLine => ({
-  kind,
   min,
   max,
-  seconds: kind === 'poison' ? 4 : null,
   sources: [],
+  ...(kind === 'poison' ? { kind, seconds: 4 } : { kind, seconds: null }),
 })
 /** the two weapons of the reference character Picsou, with the weapon set I: the right hand, then the left one */
 export const TWO_WEAPONS: WeaponStats[] = (

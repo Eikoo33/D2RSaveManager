@@ -797,15 +797,19 @@ export interface MercenaryStats {
 export type DamageKind = 'physical' | 'fire' | 'cold' | 'lightning' | 'poison'
 
 /** damage of a type: minimum, maximum and their detail by source */
-export interface DamageLine {
-  kind: DamageKind
+export type DamageLine = {
   min: number
   max: number
-  /** poison only: duration in seconds; null otherwise */
-  seconds: number | null
   /** lines whose `min` and `max` add up to `min` and `max` */
   sources: DamageSourceLine[]
-}
+} & (
+  | {
+      kind: 'poison'
+      /** duration, in seconds */
+      seconds: number
+    }
+  | { kind: Exclude<DamageKind, 'poison'>; seconds: null }
+)
 
 /** kind of a line of the detail of the damage */
 export type DamageSourceKind =
