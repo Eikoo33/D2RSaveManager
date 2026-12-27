@@ -1267,7 +1267,6 @@ pub(crate) mod tests {
     fn an_advanced_line_is_written_with_the_names_of_the_api_and_its_sources_named() {
         let part = |source, value| Contribution { source, value };
         let line = AdvancedLine {
-            stat_id: 80,
             stat: "item_magicbonus",
             layer: 0,
             value: 25,
@@ -1457,7 +1456,6 @@ pub(crate) mod tests {
             detail: base(value),
         };
         let line = AdvancedLine {
-            stat_id: 330,
             stat: "passive_ltng_mastery",
             layer: 0,
             value: 386,

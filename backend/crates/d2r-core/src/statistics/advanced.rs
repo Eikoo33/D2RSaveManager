@@ -19,8 +19,6 @@ use crate::placement::attributes::{
 /// A line of the advanced statistics: the sum of a statistic, never 0.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct AdvancedLine {
-    /// Identifier of the statistic (`*ID` of `itemstatcost.txt`).
-    pub stat_id: i32,
     /// Name of the statistic (`Stat` of `itemstatcost.txt`).
     pub stat: &'static str,
     /// The parameter of the statistic: the skill of an aura, the skill × 64 + the level of a
@@ -87,7 +85,6 @@ pub(super) fn advanced_lines(
                 .map(|(source, totals)| (source.clone(), in_text(on_layer(totals, stat.id, layer))))
                 .collect();
             lines.push(AdvancedLine {
-                stat_id: stat.id,
                 stat: &stat.name,
                 layer,
                 value: shown,
@@ -214,7 +211,6 @@ mod tests {
             lines(&character),
             [
                 AdvancedLine {
-                    stat_id: DAMAGE_REDUCED,
                     stat: "normal_damage_reduction",
                     layer: 0,
                     value: 3,
@@ -223,7 +219,6 @@ mod tests {
                     detail: detail(&[(first.clone(), 3)]),
                 },
                 AdvancedLine {
-                    stat_id: MAGIC_FIND,
                     stat: "item_magicbonus",
                     layer: 0,
                     value: 25,
@@ -244,11 +239,17 @@ mod tests {
         assert_eq!(lines(&character), []);
     }
 
+    /// The identifier of the statistic of `line`.
+    fn stat_id(line: &AdvancedLine) -> i32 {
+        let id = CodecTables::game(GameKind::Warlock).stat_id(line.stat);
+        id.expect("a stat of the game")
+    }
+
     /// The statistic, the parameter, the value and the text of `lines`.
     fn summary(lines: &[AdvancedLine]) -> Vec<(i32, i32, i64, &str)> {
         lines
             .iter()
-            .map(|line| (line.stat_id, line.layer, line.value, line.text.as_str()))
+            .map(|line| (stat_id(line), line.layer, line.value, line.text.as_str()))
             .collect()
     }
 
@@ -501,7 +502,7 @@ mod tests {
         };
         let line = lines(&character)
             .into_iter()
-            .find(|line| line.stat_id == RUN_WALK)
+            .find(|line| stat_id(line) == RUN_WALK)
             .expect("a line");
         assert_eq!(line.value, 47);
         assert_eq!(
@@ -565,7 +566,7 @@ mod tests {
             character_advanced_lines(GameKind::Warlock, &eikar, WeaponSet::Second, Language::En);
         let values: Vec<(i32, i32, i64)> = lines
             .iter()
-            .map(|line| (line.stat_id, line.layer, line.value))
+            .map(|line| (stat_id(line), line.layer, line.value))
             .collect();
         assert_eq!(
             values,

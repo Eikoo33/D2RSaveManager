@@ -221,15 +221,6 @@ pub fn active_auras<'a>(
     active
 }
 
-/// The sum of the statistics that `auras`, different ones ([`active_auras`]), give.
-pub fn sum(auras: &[&AvailableAura]) -> StatTotals {
-    let mut totals = StatTotals::default();
-    for aura in auras {
-        totals.add(&aura.totals);
-    }
-    totals
-}
-
 /// What the auras of `available` that `choice` switches on give, a source per aura.
 pub(super) fn aura_bonuses(
     available: &[AvailableAura],
@@ -948,29 +939,5 @@ mod tests {
         assert_eq!(kept([1, 16, 17]), [(MercenaryItem, 17)]);
         // at the same level, that of the bearer first
         assert_eq!(kept([16, 16, 16]), [(Own, 16)]);
-    }
-
-    /// Valhara with her weapon set II: the damage of three different auras adds up.
-    #[test]
-    fn the_statistics_of_different_auras_add_up() {
-        let auras = available_auras(GameKind::Warlock, &reference!("Valhara"), WeaponSet::Second);
-        let choice = AuraChoice {
-            own: None,
-            others: [
-                (Item, FANATICISM),
-                (Mercenary, MIGHT),
-                (MercenaryItem, CONCENTRATION),
-            ]
-            .into(),
-        };
-        let active = active_auras(&auras, &choice);
-        assert_eq!(
-            super::sum(&active),
-            totals(&[
-                ("item_tohit_percent", 40),
-                ("damagepercent", 50 + 210 + 345)
-            ])
-        );
-        assert_eq!(super::sum(&[]), StatTotals::default());
     }
 }

@@ -1311,7 +1311,7 @@ Rules: [Attack rating of the mercenary](../functional/business-rules.md#attack-r
 |---|---|
 | `statistics::advanced::character_advanced_lines` | the lines of a character, for a weapon set and a language |
 | `statistics::advanced::mercenary_advanced_lines` | the lines of its mercenary. None without a mercenary of known type and experience |
-| `AdvancedLine` | a line: `stat_id`, `stat` (the name in `itemstatcost.txt`), `layer` (the parameter), `value`, `text`, `numbered`, `detail` |
+| `AdvancedLine` | a line: `stat` (the name in `itemstatcost.txt`), `layer` (the parameter), `value`, `text`, `numbered`, `detail` |
 | `CodecTables::advanced_stats` | the statistics with an `advdisplay`, in the order of the rows |
 | `StatTotals::layers` | the sums of a statistic, one per parameter |
 | `ItemDescriber::shown_sign` | the factor, 1 or -1, that gives a value the sign of its text. The total chooses the factor. The line and all its parts share it |
@@ -1501,7 +1501,6 @@ Rules: [Auras that act on a character](../functional/business-rules.md#auras-tha
 | Auras counted by default | `AuraChoice::by_default(available)` | the default choice. `own` is `None`. `others` holds the auras of `available` whose origin is not `Own` |
 | Auras counted by default | `AuraChoice::default()` | the empty choice |
 | Several auras | `active_auras(available, choice)` | the auras switched on, each skill once, at its highest level |
-| Several auras | `sum(auras)` | the sum of their statistics, a `StatTotals`. Only the tests call it |
 | How an active aura changes a value | `aura_bonuses(available, choice)` | the active auras, each one a `Source::Aura` with its `StatTotals` |
 | How an active aura changes a value | `Source::Aura` | the source of a line: the identifier of the skill, its level and its `AuraOrigin` |
 | What an aura gives | `permanent_bonuses(kind, character, weapon_set)` | the statistics that Blessed Aim and the resistance auras keep all the time. Only the tests call it |
