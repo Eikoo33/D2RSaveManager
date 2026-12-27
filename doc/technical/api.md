@@ -80,9 +80,19 @@ The HTTP layer answers in the same format. The message names the method and the 
 | a body that cannot be read (connection cut while it is sent) | 400 | [`MALFORMED_BODY`](#malformed-body) | `Invalid JSON body: Failed to buffer the request body: …` | |
 | a body sent without Content-Type, or with a type other than JSON | 415 | <a id="unsupported-media-type"></a>`UNSUPPORTED_MEDIA_TYPE` | `Unsupported content type: the body must be JSON (application/json)` / `Type de contenu non pris en charge : le corps doit être en JSON (application/json)` | `Accept: application/json, application/*+json` |
 | a body larger than 2 MB | 413 | <a id="payload-too-large"></a>`PAYLOAD_TOO_LARGE` | `Request body too large (limit: 2 MB)` / `Corps de requête trop volumineux (limite : 2 Mo)` | |
-| a required query parameter absent or empty (`/api/unique?id=`) | 400 | <a id="missing-parameter"></a>`MISSING_PARAMETER` | `Missing parameter: id` / `Paramètre manquant : id` | |
+| a required query parameter absent, or a required number empty (`/api/unique?id=`) | 400 | <a id="missing-parameter"></a>`MISSING_PARAMETER` | `Missing parameter: id` / `Paramètre manquant : id` | |
 
 Details of these cases:
+
+- **Required query parameter present but empty.** The answer depends on the parameter:
+
+  | Parameter | Answer to an empty value |
+  |---|---|
+  | a number: `id` of `/unique`, `started` of `/collection?which=trophy` | 400 [`MISSING_PARAMETER`](#missing-parameter) |
+  | `name` of `/character` and of `/backup/copies/{day}/character`, `name` or `category` of `/runeword`, `key` of `/set` and of `/reference` | 404 [`NOT_FOUND`](#not-found): nothing has an empty name or key |
+  | `id` of `/stash` | 200, empty lists, as for an unknown stash |
+  | `q` of `/catalogue` | 200, `[]` |
+  | `format` of `/items/export` | 400 [`BAD_REQUEST`](#bad-request): not a known format |
 
 - **`Allow` header.** It is `GET,HEAD` for a reading route, and `PATCH,DELETE` for `/folders/{name}`.
 - **Detail of a malformed body.** `{detail}` is the English text of serde_json, in both languages: `Invalid JSON body: EOF while parsing an object at line 1 column 1`, `Corps JSON invalide : invalid type: string "15", expected i32 at line 1 column 27`.
@@ -177,6 +187,7 @@ The `page` and `size` of the paginated routes (`GET /items`, `GET /scans`, `GET 
 | GET | `/collection/copies` | `CollectionBackup[]`: the backups of the collection of the mode shown, newest first |
 | POST | `/collection/restore` | `{ day, dated? }` → `CollectionRestored`: replaces the collection of the mode shown by the one kept in a dated backup, and brings back its dated collection and its trophies |
 | GET | `/catalogue?q=` | `CatalogueMatch[]`: the entries of the catalogue whose name matches `q`, owned or not (see [Search of the catalogue](#search-of-the-catalogue)) |
+| GET | `/reference?key=` | `ReferenceItem`: a unique or set item described from the game tables, owned or not (see [Item described from the tables](#item-described-from-the-tables)) |
 | GET | `/data/export` | the zip of the data of the data folder, as a file to download, see [Export of the data](#export-of-the-data) |
 | POST | `/data/import/inspect` | the zip of an export (`application/zip`) → `DataImportInspection`: what it holds, compared with the data folder; nothing is written, see [Import of the data](#import-of-the-data) |
 | POST | `/data/import?dated=` | the zip of an export (`application/zip`) → `DataImportResult`: its files written over those of the data folder, then read again. The logs of the overlay are not written. `dated` (`keep` or `replace`) chooses between two dated collections |
@@ -199,7 +210,7 @@ Each function of the interface goes through these routes (types: [data-model.md]
 | Items | `GET /api/items`, `GET /api/set`, `GET /api/unique`, `GET /api/runeword`, `GET /api/items/export` | [`EF-RECH-01`](../functional/functional-specification.md#ef-rech-01) to [`EF-RECH-05`](../functional/functional-specification.md#ef-rech-05), [`EF-OBJ-02`](../functional/functional-specification.md#ef-obj-02), [`EF-OBJ-06`](../functional/functional-specification.md#ef-obj-06), [`RG-OBJ-06`](../functional/functional-specification.md#rg-obj-06), [`EF-EXP-01`](../functional/functional-specification.md#ef-exp-01) to [`EF-EXP-03`](../functional/functional-specification.md#ef-exp-03) |
 | Item move | `POST /api/items/move/preview`, `POST /api/items/move/preview-series`, `POST /api/items/move`, `GET/POST/DELETE /api/buffer`, `POST /api/buffer/remove`; `GET /api/items?buffered=true` (search of the buffer) | [`EF-DEP-01`](../functional/functional-specification.md#ef-dep-01) to [`EF-DEP-07`](../functional/functional-specification.md#ef-dep-07) |
 | Favourite lists | `GET/POST /api/favourites`, `PATCH/DELETE /api/favourites/{name}`, `POST /api/favourites/{name}/items`, `DELETE /api/favourites/{name}/items/{id}`, `POST /api/favourites/{name}/buffer` | [`EF-FAV-01`](../functional/functional-specification.md#ef-fav-01) to [`EF-FAV-08`](../functional/functional-specification.md#ef-fav-08) |
-| Collection | `GET /api/collection`, `POST /api/collection/seen`, `GET /api/collection/copies`, `POST /api/collection/restore`, `GET/POST/DELETE /api/collection/dated`, `GET /api/catalogue`; the number of novelties through `GET /api/status` | [`EF-COL-01`](../functional/functional-specification.md#ef-col-01) to [`EF-COL-08`](../functional/functional-specification.md#ef-col-08), [`EF-COL-11`](../functional/functional-specification.md#ef-col-11) to [`EF-COL-16`](../functional/functional-specification.md#ef-col-16) |
+| Collection | `GET /api/collection`, `POST /api/collection/seen`, `GET /api/collection/copies`, `POST /api/collection/restore`, `GET/POST/DELETE /api/collection/dated`, `GET /api/catalogue`, `GET /api/reference`; the number of novelties through `GET /api/status` | [`EF-COL-01`](../functional/functional-specification.md#ef-col-01) to [`EF-COL-08`](../functional/functional-specification.md#ef-col-08), [`EF-COL-11`](../functional/functional-specification.md#ef-col-11) to [`EF-COL-16`](../functional/functional-specification.md#ef-col-16) |
 | Backups | `GET/PUT /api/backup`, `POST /api/backup/run`, `GET /api/backup/runs` | [`EF-COP-01`](../functional/functional-specification.md#ef-cop-01) to [`EF-COP-04`](../functional/functional-specification.md#ef-cop-04), [`RG-COP-08`](../functional/functional-specification.md#rg-cop-08), [`EF-GIT-01`](../functional/functional-specification.md#ef-git-01) to [`EF-GIT-03`](../functional/functional-specification.md#ef-git-03) |
 | Restore from a backup | `GET /api/backup/copies`, `GET /api/backup/copies/{day}/characters`, `GET /api/backup/copies/{day}/character`, `POST /api/backup/copies/{day}/restore`, `DELETE /api/backup/copies/{day}`, `POST /api/backup/open-folder`, `POST /api/backup/copies/{day}/open-folder` | [`EF-RST-01`](../functional/functional-specification.md#ef-rst-01) to [`EF-RST-04`](../functional/functional-specification.md#ef-rst-04), [`RG-RST-08`](../functional/functional-specification.md#rg-rst-08) |
 | Logs | `GET /api/logs`, `POST /api/logs/open-folder`; the level through `GET/PUT /api/settings` | [`EF-JRN-02`](../functional/functional-specification.md#ef-jrn-02) to [`EF-JRN-04`](../functional/functional-specification.md#ef-jrn-04) |
@@ -1579,7 +1590,7 @@ The golden files record 5 exchanges of the global collection, just after `collec
 - the list of its backups (`[]`: the backup of the replay holds none);
 - the restores refused for a missing `day` and for a backup without the collection.
 
-The 9 exchanges of the [search of the catalogue](#search-of-the-catalogue) come next (see `backend/testdata/golden/README.md`).
+The 9 exchanges of the [search of the catalogue](#search-of-the-catalogue) come next. The 6 exchanges of the [item described from the tables](#item-described-from-the-tables) follow them (see `backend/testdata/golden/README.md`).
 
 ### Search of the catalogue
 
@@ -1614,5 +1625,46 @@ The parameter `q`:
 - `copyCount` counts the copies of the last scan. It includes the copies in a socket.
 - `socketedCount` tells how many of these copies are in a socket.
 - `state` depends on the last scan and on the collection. An entry the collection never recorded can still have copies (see [data-model.md](data-model.md#collection)).
+- The route records nothing. It is served while D2R runs.
+
+### Item described from the tables
+
+`GET /reference?key=` describes a unique or a set item from the game tables. The saves do not have to hold the item. Type: [`ReferenceItem`](data-model.md#referenceitem). Rule: [business-rules.md](../functional/business-rules.md#whole-description-of-an-item-from-the-tables). Code: [rules-implementation.md](rules-implementation.md#whole-description-of-an-item-from-the-tables).
+
+Answer to `GET /reference?key=unique:359`:
+
+```json
+{
+  "key": "unique:359", "name": "Gheed's Fortune", "baseName": "Grand Charm", "code": "cm3",
+  "category": "char", "categoryLabel": "Charms", "quality": "unique", "qualityLabel": "Unique",
+  "tier": null, "uniqueId": 359, "setItemId": null, "setKey": null, "invWidth": 1, "invHeight": 3,
+  "requiredClass": null, "levelReq": 62, "strengthReq": null, "dexterityReq": null,
+  "defense": null, "oneHandDamage": null, "twoHandDamage": null, "throwDamage": null,
+  "maxDurability": null, "sockets": null, "ethereal": false,
+  "properties": [
+    { "text": "(80-160)% Extra Gold from Monsters", "min": 80, "max": 160 },
+    { "text": "(20-40)% Better Chance of Getting Magic Items", "min": 20, "max": 40 },
+    { "text": "Reduces all Vendor Prices (10-15)%", "min": 10, "max": 15 }
+  ],
+  "setBonuses": [], "undescribed": 0
+}
+```
+
+The [search of the catalogue](#search-of-the-catalogue) gives the `key` of a unique or of a set item. The parameter `key` takes this value:
+
+| `key` | Answer |
+|---|---|
+| `unique:<id>` or `set:<id>` of an item of the tables | the item |
+| an unknown identifier | 404 [`NOT_FOUND`](#not-found) |
+| an identifier that the catalogue writes otherwise (`unique:0359`) | 404 [`NOT_FOUND`](#not-found) |
+| an item without a base in the kind of game shown | 404 [`NOT_FOUND`](#not-found) |
+| the key of a rune or of a runeword | 404 [`NOT_FOUND`](#not-found) |
+| empty, or any other text | 404 [`NOT_FOUND`](#not-found) |
+| absent | 400 [`MISSING_PARAMETER`](#missing-parameter) |
+
+- The 404 always has the same message: `Unique or set item not found: {key}` / `Objet unique ou de set introuvable : {key}`.
+- The route reads the tables of the kind of game shown. Example: Dreadfang (`unique:412`) has no base in the Expansion.
+- The route does not read the catalogue. So it also describes an item that the catalogue leaves out.
+- The texts are in the item language ([`itemLanguage`](configuration.md#itemlanguage)). The message of an error is in the interface language.
 - The route records nothing. It is served while D2R runs.
 

@@ -1,0 +1,88 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/reference",
+    "params": {
+      "key": "unique:281"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "key": "unique:281",
+      "name": "Titan's Revenge",
+      "baseName": "Ceremonial Javelin",
+      "code": "ama",
+      "category": "weap",
+      "categoryLabel": "Weapons",
+      "quality": "unique",
+      "qualityLabel": "Unique",
+      "tier": "exceptional",
+      "uniqueId": 281,
+      "setItemId": null,
+      "setKey": null,
+      "invWidth": 1,
+      "invHeight": 3,
+      "requiredClass": {
+        "id": 0,
+        "name": "Amazon"
+      },
+      "levelReq": 42,
+      "strengthReq": 25,
+      "dexterityReq": 109,
+      "defense": null,
+      "oneHandDamage": {
+        "min": 18,
+        "max": 35
+      },
+      "twoHandDamage": null,
+      "throwDamage": {
+        "min": 18,
+        "max": 54
+      },
+      "maxDurability": 6,
+      "sockets": null,
+      "ethereal": false,
+      "properties": [
+        {
+          "text": "+2 to Javelin and Spear Skills (Amazon Only)"
+        },
+        {
+          "text": "+2 to Amazon Skill Levels"
+        },
+        {
+          "text": "+30% Faster Run/Walk"
+        },
+        {
+          "text": "+(150-200)% Enhanced Damage",
+          "min": 150,
+          "max": 200
+        },
+        {
+          "text": "Adds 25-50 damage"
+        },
+        {
+          "text": "(5-9)% Life stolen per hit",
+          "min": 5,
+          "max": 9
+        },
+        {
+          "text": "+20 to Strength"
+        },
+        {
+          "text": "+20 to Dexterity"
+        },
+        {
+          "text": "Increased Stack Size"
+        },
+        {
+          "text": "Replenishes quantity"
+        }
+      ],
+      "setBonuses": [],
+      "undescribed": 0
+    }
+  }
+}

@@ -12,6 +12,8 @@
 //! - `catalogue_dto`: the API DTOs of this search;
 //! - `collection_dto`: the API DTOs of the Collection tab, of the backup of a collection and of
 //!   its restore;
+//! - `reference_item`: the description of a unique or set item from the game tables alone, whether
+//!   the saves hold it or not;
 //! - `copy_store`: the port to the copies of the collections that the backups make;
 //! - `dated_collection` (Backlog task TASK-86): a collection that counts only what is found
 //!   after its start, and becomes a trophy once complete;
@@ -38,6 +40,7 @@ pub mod dated_restore;
 pub mod dated_service;
 pub mod dated_store;
 pub mod mode_collection;
+pub mod reference_item;
 pub mod rune_counts;
 pub mod start_snapshot;
 pub mod trophy;

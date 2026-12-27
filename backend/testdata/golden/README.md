@@ -44,7 +44,7 @@ Read by: `backend/crates/d2r-save/tests/golden_parse.rs` (`parse/`), `backend/cr
 
 ## API responses (`api/`)
 
-Each file is one exchange with the complete application. The application starts once in `en` and once in `fr` (`--d2r.language` and `--d2r.item-language`). It reads a copy of the reference saves in a temporary folder. The replay sends the requests in the order of the index (`API_REQUESTS` of `d2r-replay`, 239 names per language).
+Each file is one exchange with the complete application. The application starts once in `en` and once in `fr` (`--d2r.language` and `--d2r.item-language`). It reads a copy of the reference saves in a temporary folder. The replay sends the requests in the order of the index (`API_REQUESTS` of `d2r-replay`, 245 names per language).
 
 The inventory export is there for its JSON form and its two parameter errors only. The zip of CSV files and the `.xlsx` are binary, and the replay does not record binary answers. The tests of `d2r-http` and `d2r-server/tests/inventory_export.rs` check these two formats.
 
@@ -94,7 +94,15 @@ The inventory export is there for its JSON form and its two parameter errors onl
   - `error-catalogue-missing-q`: no `q` (`MISSING_PARAMETER`).
 
   No exchange holds a null `state`: the collection of the replay is always started. The tests of the router of `d2r-http` check it against the contract;
-- the import of the data (Backlog task TASK-88), after `error-catalogue-missing-q` and before `logs`: `error-data-import-inspect-missing-zip` (`POST /api/data/import/inspect`) and `error-data-import-missing-zip` (`POST /api/data/import`), both without a body (`MALFORMED_BODY`, 400, "Missing zip body"). An exchange of the replay carries a JSON body only: the inspection and the import of a real zip, like the export of the data, are checked by the tests of `d2r-http` and by `d2r-server/tests/data_zip.rs`. So are the parameter `dated` of the import and the fields `datedCollections` and `trophies` of its answers. The body is checked before `dated`, so an exchange without a zip cannot reach it;
+- the unique and set items described from the game tables (`GET /api/reference`), after `error-catalogue-missing-q` and before the import of the data:
+  - `reference-unique-armour`: Arkaine's Valor (`unique:251`), with a defense range and properties with and without a range;
+  - `reference-set-weapon`: Immortal King's Stone Crusher (`set:75`), with sockets, no durability, its own bonuses, the partial bonuses of its set and those of the full set;
+  - `reference-thrown-weapon`: Titan's Revenge (`unique:281`), with a required class and two damages, in one hand and thrown;
+  - `error-reference-unknown` (`unique:9999`) and `error-reference-other-entry` (`rune:r15`): `NOT_FOUND`, 404;
+  - `error-reference-missing-key`: no `key` (`MISSING_PARAMETER`).
+
+  No exchange asks for an item whose base is unknown. The tests of `d2r-app` check this refusal;
+- the import of the data (Backlog task TASK-88), after `error-reference-missing-key` and before `logs`: `error-data-import-inspect-missing-zip` (`POST /api/data/import/inspect`) and `error-data-import-missing-zip` (`POST /api/data/import`), both without a body (`MALFORMED_BODY`, 400, "Missing zip body"). An exchange of the replay carries a JSON body only: the inspection and the import of a real zip, like the export of the data, are checked by the tests of `d2r-http` and by `d2r-server/tests/data_zip.rs`. So are the parameter `dated` of the import and the fields `datedCollections` and `trophies` of its answers. The body is checked before `dated`, so an exchange without a zip cannot reach it;
 - the logs, after the refusals of the import, in this order:
   1. `logs` and `logs-level-category` read the logs of the application. They hold no entry, because the replay does not write the log of the application;
   2. `logs-overlay` (`level=warn&source=overlay`) reads the log of the overlay. It holds the warning of this log, with its further line. `golden_replay.rs` writes this log, `logs/d2r-overlay.log`, in the data folder before the start of the application;

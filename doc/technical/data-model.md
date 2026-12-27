@@ -18,6 +18,8 @@ The JSON DTOs returned by the API.
 | `backend/crates/d2r-core/src/describe/described_item.rs` | `DescribedItem` |
 | `backend/crates/d2r-core/src/describe/badges.rs` | `Badge` |
 | `backend/crates/d2r-core/src/describe/rolls.rs` | `RolledValue` |
+| `backend/crates/d2r-core/src/describe/reference.rs` | `ReferenceItem`, `ReferenceProperty`, `ReferenceSetBonus` |
+| `backend/crates/d2r-core/src/describe/reference_base.rs` | `ReferenceBase`: the first fields of `ReferenceItem`. `BaseRange`: the type `ValueRange` |
 | `backend/crates/d2r-app/src/scan/saves_dto.rs` | `CharacterInfo`, `StashInfo`, `CharacterDetail`, `StashDetail`, `CharacterExperience`, `MercenaryInfo`, `MercenaryAura`, `CarryConflict`, `OccupiedCells`, `FolderInfo` |
 | `backend/crates/d2r-app/src/scan/quests_dto.rs` | `QuestAct`, `QuestLine`, `WaypointLine`. `QuestStatus` is `d2r_core::quest_status::QuestStatus` |
 | `backend/crates/d2r-app/src/scan/skills_dto.rs` | `SkillTrees`, `SkillTree`, `SkillCell`, `SkillBonus`, `ItemSkillLine`. Made from the skill levels of `d2r_core::statistics::skills` for both weapon sets, with their sources as `SourceLine`s |
@@ -1316,6 +1318,81 @@ The interface computes the duration of a trophy from `startedAt` and `endedAt`.
 |---|---|---|
 | `found` | integer or null | entries of the catalogue it had found, now lost. Null when it could not be read |
 | `setAside` | string or null | the full path of the file set aside, `<data folder>\set-aside\YYYYMMDD\dated-collection-<suffix>-HHMMSS.json`. When that name was taken, the file ends with `-2`, `-3`… before `.json`. Null when it had no file |
+
+### ReferenceItem
+
+A unique or a set item described from the game tables. The saves do not have to hold it. `GET /api/reference` returns it (see [api.md](api.md#item-described-from-the-tables)). The rules are in [Whole description of an item from the tables](../functional/business-rules.md#whole-description-of-an-item-from-the-tables).
+
+```ts
+{
+  key, name, baseName, code, category, categoryLabel, quality, qualityLabel, tier?,
+  uniqueId?: number, setItemId?: number, setKey?: string,
+  invWidth: number, invHeight: number,
+  requiredClass?: { id: number, name: string },
+  levelReq?: number, strengthReq?: number, dexterityReq?: number,
+  defense?: ValueRange, oneHandDamage?: ValueRange, twoHandDamage?: ValueRange, throwDamage?: ValueRange,
+  maxDurability?: number, sockets?: ValueRange, ethereal: boolean,
+  properties: ReferenceProperty[], setBonuses: ReferenceSetBonus[],
+  undescribed: number
+}
+```
+
+A field marked `?` above is always written. It is null when the item has no such value. The texts are in the item language.
+
+| Field | Meaning |
+|---|---|
+| `key` | the key of the item: `unique:<id>` or `set:<id>`, as in [`CatalogueMatch`](#collection) |
+| `name`, `baseName`, `code`, `category`, `categoryLabel`, `tier`, `requiredClass`, `invWidth`, `invHeight` | as in [`DescribedItem`](#describeditem) |
+| `quality`, `qualityLabel` | `unique` or `set`, and its label |
+| `uniqueId` | the identifier of a unique. Null for a set item |
+| `setItemId`, `setKey` | the identifier of a set item, and its set. Null for a unique |
+| `levelReq` | the required level: the higher of the level of the item in its table and the level of its base. The skills that the item gives are not counted |
+| `strengthReq`, `dexterityReq` | the required strength and dexterity |
+| `defense` | the defense of the base, without the properties of the item |
+| `oneHandDamage`, `twoHandDamage` | the damage of a weapon in one hand and in both hands, without the properties of the item |
+| `throwDamage` | the damage of a thrown weapon, without the properties of the item |
+| `maxDurability` | the maximum durability of the base. Null for an indestructible item and for a base without durability |
+| `sockets` | the number of sockets that the properties of the item give. Null when they give none |
+| `ethereal` | whether the item is always ethereal |
+| `properties` | the lines of its properties, in the order of the game |
+| `setBonuses` | the bonuses that come with other pieces of its set. `[]` for a unique |
+| `undescribed` | the number of properties and of set bonuses that cannot be described from the tables |
+
+An item that is always ethereal has the `strengthReq`, the `dexterityReq` and the `maxDurability` of an ethereal item. When it is indestructible, its `maxDurability` stays null.
+
+**`ValueRange`**: the two ends of a value.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `min` | integer | the lowest value |
+| `max` | integer | the highest value. Equal to `min` when the value is fixed |
+
+**`ReferenceProperty`**: a property line.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `text` | string | the line of the game, with its ranges: `+(60-70)% Enhanced Damage` |
+| `min`, `max` | integer | the two ends of its range. Left out unless the line has exactly one range |
+
+**`ReferenceSetBonus`**: bonuses that come together.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `pieces` | integer | the number of worn pieces of the set that the bonuses need, from 2 to 6. Left out in the two cases below |
+| `full` | boolean | whether the bonuses need the full set |
+| `own` | boolean | `true` for the bonuses of the item, `false` for those of its set |
+| `lines` | string[] | the lines of the bonuses, in the order of the game, with their ranges |
+
+`pieces` is left out in two cases:
+
+- the bonuses need the full set;
+- each line names the piece it needs.
+
+The groups come in this order:
+
+1. the bonuses of the item;
+2. the partial bonuses of the set;
+3. the bonuses of the full set.
 
 ### Import of the data
 

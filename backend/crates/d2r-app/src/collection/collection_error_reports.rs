@@ -1,6 +1,7 @@
 //! Messages of the refusals of the collections, each with its code. The technical details
 //! (reason of a failed read or write) stay in the logs.
 
+use d2r_core::describe::reference_base::ReferenceBaseError;
 use d2r_core::language::Language;
 
 use d2r_core::translations::text_with;
@@ -9,7 +10,7 @@ use crate::collection::backup_copies::CollectionCopyError;
 use crate::collection::collection_service::CollectionError;
 use crate::collection::dated_service::DatedCollectionError;
 use crate::error_messages::{
-    ErrorCode, ErrorReport, ToErrorReport, error, io_error, owned, store_message,
+    ErrorCode, ErrorReport, ToErrorReport, error, io_error, not_found, owned, store_message,
 };
 
 impl ToErrorReport for CollectionError {
@@ -19,6 +20,19 @@ impl ToErrorReport for CollectionError {
                 io_error(owned(language, "error.collection.unwritable"))
             }
         }
+    }
+}
+
+impl ToErrorReport for ReferenceBaseError {
+    /// The same message for an unknown item and for an unknown base: neither can be described.
+    fn to_error_report(&self, language: Language) -> ErrorReport {
+        let (ReferenceBaseError::UnknownItem { key } | ReferenceBaseError::UnknownBase { key, .. }) =
+            self;
+        not_found(text_with(
+            language,
+            "error.notFound.reference",
+            &[("key", key)],
+        ))
     }
 }
 
@@ -127,6 +141,7 @@ impl ToErrorReport for CollectionCopyError {
 
 #[cfg(test)]
 mod tests {
+    use d2r_core::describe::reference_base::ReferenceBaseError;
     use d2r_core::language::Language::{En, Fr};
 
     use std::path::PathBuf;
@@ -161,6 +176,29 @@ mod tests {
                 "La collection n'a pas pu être écrite.",
             )
         );
+    }
+
+    #[test]
+    fn an_item_that_the_tables_do_not_describe_is_not_found() {
+        let key = || "unique:412".to_owned();
+        let errors = [
+            ReferenceBaseError::UnknownItem { key: key() },
+            ReferenceBaseError::UnknownBase {
+                key: key(),
+                code: String::new(),
+            },
+        ];
+        for error in errors {
+            assert_eq!(
+                both(&error),
+                expected(
+                    ErrorCode::NotFound,
+                    "Unique or set item not found: unique:412",
+                    "Objet unique ou de set introuvable : unique:412",
+                ),
+                "{error:?}"
+            );
+        }
     }
 
     #[test]

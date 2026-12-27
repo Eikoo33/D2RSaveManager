@@ -770,7 +770,7 @@ A game text holds conversions, such as `%+d` in `%+d to Life`. The function `for
 
 ### Lines of an item described from its row
 
-`d2r-core` `describe/table_rows.rs` describes the properties of a row of `uniqueitems.txt` or `setitems.txt`. No route serves this description yet.
+`d2r-core` `describe/table_rows.rs` describes the properties of a row of `uniqueitems.txt` or `setitems.txt`. The route [`GET /reference`](api.md#item-described-from-the-tables) serves these lines through `describe_reference`.
 
 [`describe_reference`](#whole-description-of-an-item-from-the-tables) joins two readings of a row. Two functions give these readings. Neither one calls the other:
 
@@ -1067,7 +1067,7 @@ The key is the one of the catalogue of the collection: `unique:<id>` or `set:<id
 | `UnknownItem { key }` | the key names no unique nor set item of the tables |
 | `UnknownBase { key, code }` | the tables have the row, not its base |
 
-The key of a rune or of a runeword gives `UnknownItem`. For example, Dreadfang gives `UnknownBase` in the Expansion, because its `code` is empty there.
+The key of a rune or of a runeword gives `UnknownItem`. An identifier with another spelling than in the catalogue, such as `unique:0217`, gives it too. Dreadfang gives `UnknownBase` in the Expansion, because its `code` is empty there.
 
 An owned item and an item described from the tables share these functions:
 
@@ -1102,7 +1102,15 @@ Tests:
 
 The rule: [Whole description of an item from the tables](../functional/business-rules.md#whole-description-of-an-item-from-the-tables).
 
-`ItemDescriber::describe_reference(key, language)` gives the whole description of a unique or set item. It is in `d2r-core` `describe/reference.rs`. It returns the same errors as `reference_base` (`ReferenceBaseError`). No route serves this description yet.
+`ItemDescriber::describe_reference(key, language)` gives the whole description of a unique or set item. It is in `d2r-core` `describe/reference.rs`. It returns the same errors as `reference_base` (`ReferenceBaseError`).
+
+The route [`GET /reference`](api.md#item-described-from-the-tables) serves this description:
+
+| Crate | Function | What it does |
+|---|---|---|
+| `d2r-http` | `router::collection::reference` | reads the parameter `key` and the snapshot |
+| `d2r-app` | `collection::reference_item::reference_item` | calls `describe_reference` with the kind of game and the item language of the snapshot |
+| `d2r-app` | `collection::collection_error_reports` | gives [`NOT_FOUND`](api.md#not-found) to both errors, with the text `error.notFound.reference` |
 
 ```mermaid
 flowchart TD
@@ -1177,8 +1185,12 @@ Tests:
 | `the_items_left_out_by_the_rows_have_the_lines_of_their_reference_description` | `tests/table_rows_reference_saves.rs` | the items of the reference saves that `describe_rows` does not describe whole |
 | `an_item_always_ethereal_has_the_requirements_of_its_copy` | same file | the required strength and dexterity of the saved Ethereal Edge. Its description has no durability. The copy holds the durability that `reference_base` gives |
 | `an_indestructible_item_has_no_durability_and_keeps_its_line` | `describe/reference.rs` | Immortal King's Stone Crusher and Crown of Ages |
-| `the_own_bonuses_of_a_set_item_are_the_lists_its_copy_saves` | same file | the own bonuses of the saved set items |
+| `the_own_bonuses_of_a_set_item_are_the_lists_its_copy_saves` | `tests/table_rows_reference_saves.rs` | the own bonuses of the saved set items |
 | `some_reference_items_match_their_golden_file_in_every_language` | `tests/golden_reference.rs` | the whole description of twelve items |
+| `an_item_that_no_save_holds_is_described_in_the_language_of_the_items` | `d2r-app` `collection/reference_item.rs` | Gheed's Fortune in French, with the interface in English |
+| `the_item_is_read_in_the_tables_of_the_mode_shown` | same file | Dreadfang: described in Reign of the Warlock, refused in the Expansion |
+| `every_unique_and_set_item_described_from_the_tables_respects_the_contract` | `d2r-http` `router/collection/tests.rs` | the answer of the route for every unique and set item of the catalogue of each kind of game, against `openapi.yaml` |
+| golden files `reference-*` and `error-reference-*` | `backend/testdata/golden/api/` | the route, through the assembled application |
 
 ### Tables of each kind of game
 
