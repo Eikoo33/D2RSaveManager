@@ -226,7 +226,7 @@ flowchart LR
    ```
    - **Add the variant at the end.** The scan fingerprint uses the discriminant: `languages.ui as i64` in `d2r-app` `scan/snapshot.rs`, test `the_fingerprint_of_an_empty_folder_comes_from_its_path_languages_misc_items_and_mode`. Inserting a variant before `Fr` changes the fingerprint and the revision of the existing languages. It also breaks that test.
    - The serde name comes from `rename_all = "lowercase"` (`De` → `"de"`). `key()` must return the same string: the JSON round-trip test checks it.
-   - The compiler then points at every place to complete: `key`, `is_singular` and `translations::file` (step B2), `string_table::Entry::text` (step B3).
+   - The compiler then points at every place to complete: `key`, `is_singular` and `translations::file` (step B2), `string_table::Entry::text` and `text_format::decimal_separator` (step B3).
 3. **What `Language::ALL` drives**, with no other change:
    - the codes accepted by the settings and by the API, and named by their error;
    - the loading of the translation files and their tests;
@@ -345,6 +345,7 @@ Needed for the item language, and for the class, mercenary, quest and waypoint n
    - The describer (`backend/crates/d2r-core/src/describe/text_format.rs`) handles the gender tags of the game generically. A gender tag is a `[` followed by two lower-case ASCII letters and `]`: `[ms]`, `[fs]`… The describer also removes the colour codes.
    - Look through the new column for markup the French one does not use: other tag shapes, `%` placeholders in another order. Anything unknown would show raw in a name or property.
    - The golden describe files of step C2 make it visible.
+   - Add the arm of the new language to `decimal_separator` (same file). It gives the sign between the units and the decimals of a number. Add the new language to the test `format_writes_a_fraction_with_the_decimal_separator_of_the_language`.
 6. **Binary size**: each column adds the size of its texts to the embedded tables. Today the twelve files weigh about 840 KB with two columns. Mention the growth to the user.
 7. **Nothing else** reads a language column directly: no access to `entry.en` / `entry.fr` outside `Entry::text` (checked 2026-12-17). The item-move code describes items in `Language::En` on purpose (`item_move/move_log.rs`, `scan/numbered_items.rs`): leave it.
 
@@ -597,7 +598,7 @@ A long name on the wall of the Collection tab is written smaller when a word wou
   - Class, mercenary, quest and waypoint names are game texts in the **interface** language.
   - Do not mix them.
 - **What fails by itself.**
-  - The compiler points at the exhaustive matches (`Language::key`, `Language::is_singular`, `translations::file`, `Entry::text`).
+  - The compiler points at the exhaustive matches (`Language::key`, `Language::is_singular`, `translations::file`, `Entry::text`, `text_format::decimal_separator`).
   - `vue-tsc` points at an incomplete dictionary.
   - The tests point at a missing translation or golden file.
 - **What stays silent**: an empty cell of the game column, shown in English. The golden files make it visible.
@@ -615,7 +616,7 @@ A long name on the wall of the Collection tab is written smaller when a word wou
 - [ ] Decisions asked: code, interface and / or items, golden files, installer wizard, translator.
 - [ ] B1 `Language`: variant at the end, `ALL`, `key`; tests.
 - [ ] B2 `translations/<code>.json` complete (order, sorted, parameters) and registered in `translations::file`. `Language::is_singular` and its two tests. Both keys of each counted text translated.
-- [ ] B3 string tables rebuilt with the new column from the same game version; `Entry` and `Entry::text`; tests.
+- [ ] B3 string tables rebuilt with the new column from the same game version; `Entry` and `Entry::text`; `decimal_separator`; tests.
 - [ ] B4 test of the default git message.
 - [ ] C1 `openapi.yaml` (×2, `cmp`): `Language` and `SettingsUpdate` enums.
 - [ ] C2 golden error macro extended, files generated, `git diff` only adds the new folder, files read.

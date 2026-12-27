@@ -650,7 +650,7 @@ Embedded tables of `donnees/`:
 
 | Submodule | What it does |
 |---|---|
-| `text_format` | formatting of the game texts (printf formats, positional arguments, French agreement rules) |
+| `text_format` | formatting of the game texts (printf formats, positional arguments, French agreement rules). Its arguments are numbers, ranges, fractions or texts: [Values in the game texts](rules-implementation.md#values-in-the-game-texts) |
 | `name` | the name of an item: base, magic, rare, set, unique, runeword and ear names |
 | `stat` | the text of a stat: of one item (`stat_text`) or summed over several items (`summed_stat_text`) |
 | `stats` | the properties of an item: each stat described, the stats of a group paired into one line. Each line keeps the stats it describes |
