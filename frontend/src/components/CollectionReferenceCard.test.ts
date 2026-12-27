@@ -91,6 +91,20 @@ describe('card of a missing entry of the collection', () => {
     expect(w.getComponent(ReferenceItemText).props('item').name).toBe('Saigneur')
   })
 
+  it('replaces the text by the message when a later reading fails', async () => {
+    const answers = pendingAnswers()
+    const w = mountCard()
+    answers[0].resolve(referenceItem())
+    await flushPromises()
+    store.revision = 2
+    await flushPromises()
+    answers[1].reject(new Error('No answer'))
+    await flushPromises()
+    expect(w.findComponent(ReferenceItemText).exists()).toBe(false)
+    expect(w.get('.name').text()).toBe('Bloodletter')
+    expect(w.get('.error-text').text()).toBe('No answer')
+  })
+
   it('shows the item again when a reading succeeds after a failure', async () => {
     const answers = pendingAnswers()
     const w = mountCard()

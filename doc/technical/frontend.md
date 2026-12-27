@@ -1578,7 +1578,7 @@ Its props are those of `CollectionEntryDetail`, without `originLabels`. Its `ent
 
 - The card reads the item with [`api.reference(entry.key)`](#routes-of-the-collection) when it opens. It reads it again when `store.revision` changes: a change of the saves or of the settings, so of the item language too.
 - The request holds no language. The backend answers in the item language of the settings.
-- During a new read, the text shown stays until the answer.
+- During a new read, the text shown stays until the answer. When the new read fails, the name and the message replace the text.
 - Only the last request counts. The card drops the late answer or failure of an older one.
 - The card floats like `CollectionEntryDetail`: the class `floats`, `role="dialog"`, and its head as the grip. The name of the entry is its accessible name (`aria-label`).
 
