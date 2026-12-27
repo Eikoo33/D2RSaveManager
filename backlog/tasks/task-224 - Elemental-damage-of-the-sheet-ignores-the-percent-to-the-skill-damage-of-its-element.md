@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-27T23:02:00Z'
-updated_date: '2026-12-27T23:26:09Z'
+updated_date: '2026-12-27T23:26:43Z'
 labels:
   - backend
   - game-data
@@ -57,4 +57,6 @@ Open points, to ask the user when the task starts: does the percent of a mastery
 2026-12-28, game check of the poison: Urdyl bare-handed (2-5) with Trang-Oul's Claws (+25% to Poison Skill Damage) and a small charm '+175 poison damage over 6 seconds' shows Attack Damage 220-223, Attack Rating 170, Defense 117. 175 x 1.25 = 218.75, rounded down to 218: 2 + 218 and 5 + 218. The percent to the poison skill damage counts, with one rounding down at the end. The application before the fix gives 177-180 (170 and 117 right).
 
 2026-12-28, game check of the mercenary: Durga (desert mercenary 90) with Demon's Arch (fire 232-323, lightning 23-333) and Ormus' Robes (+10% fire, +15% lightning skill damage) shows Damage 808-1526 = 553-870 + 232-323 + 23-333. The mercenary screen does not apply the percent. The fix must not change the damage of a mercenary.
+
+2026-12-28, user decision: the removal of damage::change_the_damage (no caller left after the fix) is accepted.
 <!-- SECTION:NOTES:END -->

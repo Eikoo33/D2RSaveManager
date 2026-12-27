@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-26T15:19:26Z'
-updated_date: '2026-12-27T23:26:08Z'
+updated_date: '2026-12-27T23:26:42Z'
 labels:
   - game-data
 milestone: m-12
@@ -145,4 +145,5 @@ All the rules are checked. 34, 35 and 36 cannot be checked.
 | Date | Decision | By |
 |---|---|---|
 | 2026-12-27 | The lines of the auras and of the chances to cast stay in the advanced statistics of the application, although the game does not list them. The documents say that they are an addition of the application. No bug task for rules 4 and 5 | user |
+| 2026-12-28 | The 'Reanimate as' line stays in the advanced statistics of the application, although the game does not list it. The documents say that it is an addition of the application. No bug task for rule 6 | user |
 <!-- SECTION:NOTES:END -->
