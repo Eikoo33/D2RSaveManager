@@ -75,7 +75,8 @@ impl ItemDescriber<'_> {
     }
 
     /// Text of stat `id` described alone, with its parameter `layer` and its values `value`, a
-    /// value per character level written as `per_level` says; `None` if the stat is unknown or has no description.
+    /// value per character level written as `per_level` says; `None` if the stat is unknown or
+    /// has no description.
     pub(super) fn stat_text(
         &self,
         id: i32,
