@@ -575,6 +575,7 @@ mod tests {
     use crate::placement::Screen;
     use crate::shell::Failure;
     use crate::startup::Launch;
+    use crate::view::CardItem;
     use crate::win32::samples::mouse;
 
     /// The gestures made, in their order.
@@ -915,7 +916,13 @@ mod tests {
     }
 
     fn open_card(id: &str) -> Event {
-        Event::Page(Window::Panel, PageMessage::OpenCard(id.to_owned()))
+        Event::Page(
+            Window::Panel,
+            PageMessage::OpenCard(CardItem {
+                key: id.to_owned(),
+                copy: None,
+            }),
+        )
     }
 
     fn shortcut_chosen(text: &str) -> Event {

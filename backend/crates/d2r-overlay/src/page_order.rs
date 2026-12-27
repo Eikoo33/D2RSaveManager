@@ -1,7 +1,8 @@
 //! What the overlay tells the pages of its windows, in JSON. The order of the shortcut is written
 //! by [`crate::shortcut`].
 
-/// The card of the row `key` has closed. `key` is the one that the page gave to open the card.
+/// The row `key` has no card any more, neither its own nor that of one of its copies. `key` is the
+/// one that the page gave to open them.
 pub(crate) fn card_closed(key: &str) -> String {
     serde_json::json!({ "itemId": key, "type": "cardClosed" }).to_string()
 }

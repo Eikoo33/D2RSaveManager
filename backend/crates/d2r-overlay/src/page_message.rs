@@ -5,6 +5,8 @@ use std::num::NonZeroU32;
 use serde::Deserialize;
 use thiserror::Error;
 
+use crate::view::CardItem;
+
 /// What the page of a window asks for.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum PageMessage {
@@ -12,9 +14,8 @@ pub enum PageMessage {
     Toggle,
     /// Folds the panel (Escape, the arrow).
     Fold,
-    /// Shows the card of a row of the search, whose key is given: one item (`item:/Eikar#0`), or
-    /// the copies that the search groups (`unique:7`).
-    OpenCard(String),
+    /// Shows the card of a row of the search, or of one of its copies.
+    OpenCard(CardItem),
     /// Closes the card that sends it.
     CloseCard,
     /// Closes every card that is not pinned.
@@ -50,19 +51,22 @@ impl PageMessage {
         let WrittenMessage {
             kind,
             item_id,
+            copy,
             height,
             x,
             y,
         } = serde_json::from_str(text).map_err(RefusedMessage::Unknown)?;
-        match (kind, item_id, height, x, y) {
-            (Kind::OpenCard, Some(id), None, None, None) if !id.is_empty() => {
-                Ok(PageMessage::OpenCard(id))
+        match (kind, item_id, copy, height, x, y) {
+            (Kind::OpenCard, Some(key), copy, None, None, None)
+                if !key.is_empty() && copy.as_deref() != Some("") =>
+            {
+                Ok(PageMessage::OpenCard(CardItem { key, copy }))
             }
-            (Kind::ContentHeight, None, Some(height), None, None) => {
+            (Kind::ContentHeight, None, None, Some(height), None, None) => {
                 Ok(PageMessage::ContentHeight(height))
             }
-            (Kind::MoveCard, None, None, Some(x), Some(y)) => Ok(PageMessage::MoveCard(x, y)),
-            (kind, None, None, None, None) => match kind {
+            (Kind::MoveCard, None, None, None, Some(x), Some(y)) => Ok(PageMessage::MoveCard(x, y)),
+            (kind, None, None, None, None, None) => match kind {
                 Kind::Toggle => Ok(PageMessage::Toggle),
                 Kind::Fold => Ok(PageMessage::Fold),
                 Kind::CloseCard => Ok(PageMessage::CloseCard),
@@ -103,6 +107,8 @@ struct WrittenMessage {
     /// The key of the row whose card is to open.
     #[serde(rename = "itemId")]
     item_id: Option<String>,
+    /// The identifier of the copy whose card is to open, instead of that of its row.
+    copy: Option<String>,
     /// The height of the content of the window.
     height: Option<NonZeroU32>,
     /// How far the card is dragged to the right, then down.
@@ -137,6 +143,7 @@ mod tests {
     use std::num::NonZeroU32;
 
     use super::PageMessage;
+    use crate::view::CardItem;
 
     /// The message read, or the text of its refusal.
     fn parsed(text: &str) -> Result<PageMessage, String> {
@@ -150,7 +157,25 @@ mod tests {
             (r#"{"type":"fold"}"#, PageMessage::Fold),
             (
                 r#"{"type":"openCard","itemId":"Archive/Lydia#51"}"#,
-                PageMessage::OpenCard("Archive/Lydia#51".to_owned()),
+                PageMessage::OpenCard(CardItem {
+                    key: "Archive/Lydia#51".to_owned(),
+                    copy: None,
+                }),
+            ),
+            (
+                r#"{"type":"openCard","itemId":"unique:7","copy":"/Eikar#0"}"#,
+                PageMessage::OpenCard(CardItem {
+                    key: "unique:7".to_owned(),
+                    copy: Some("/Eikar#0".to_owned()),
+                }),
+            ),
+            // like any field without a value, it is not there
+            (
+                r#"{"type":"openCard","itemId":"unique:7","copy":null}"#,
+                PageMessage::OpenCard(CardItem {
+                    key: "unique:7".to_owned(),
+                    copy: None,
+                }),
             ),
             (r#"{"type":"closeCard"}"#, PageMessage::CloseCard),
             (r#"{"type":"closeCards"}"#, PageMessage::CloseCards),
@@ -201,6 +226,7 @@ mod tests {
             r#"{"type":"fold","type":"toggle"}"#,
             r#"{"type":"fold","then":"toggle"}"#,
             r#"{"type":"openCard","itemId":51}"#,
+            r#"{"type":"openCard","itemId":"unique:7","copy":0}"#,
             r#"{"type":"contentHeight","height":0}"#,
             r#"{"type":"contentHeight","height":-1}"#,
             r#"{"type":"contentHeight","height":300.5}"#,
@@ -223,6 +249,13 @@ mod tests {
         for text in [
             r#"{"type":"openCard"}"#,
             r#"{"type":"openCard","itemId":""}"#,
+            r#"{"type":"openCard","itemId":"unique:7","copy":""}"#,
+            r#"{"type":"openCard","copy":"/Eikar#0"}"#,
+            r#"{"type":"openCard","itemId":"unique:7","copy":"/Eikar#0","height":300}"#,
+            r#"{"type":"toggle","copy":"/Eikar#0"}"#,
+            r#"{"type":"closeCard","copy":"/Eikar#0"}"#,
+            r#"{"type":"contentHeight","height":300,"copy":"/Eikar#0"}"#,
+            r#"{"type":"moveCard","x":1,"y":1,"copy":"/Eikar#0"}"#,
             r#"{"type":"toggle","itemId":"/Eikar#0"}"#,
             r#"{"type":"fold","itemId":"/Eikar#0"}"#,
             r#"{"type":"closeCard","itemId":"/Eikar#0"}"#,

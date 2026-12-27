@@ -1,5 +1,15 @@
 //! The views of the overlay page: each window of the overlay loads one of them, by its address.
 
+/// What a card shows.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct CardItem {
+    /// The key of a row of the search: one item (`item:/Eikar#0`), or the copies that the search
+    /// groups (`unique:7`).
+    pub key: String,
+    /// The identifier of the copy shown (`/Eikar#0`), none for the whole row.
+    pub copy: Option<String>,
+}
+
 /// What a window of the overlay shows.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum View {
@@ -9,10 +19,10 @@ pub enum View {
     Search,
     /// The settings of the overlay, in the panel.
     Settings,
-    /// The card of a row of the search.
+    /// The card of a row of the search, or of one of its copies.
     Card {
-        /// The key of the row (`item:/Eikar#0`, `unique:7`).
-        key: String,
+        /// The row, with the copy if there is one.
+        item: CardItem,
         /// Whether the card stays when the panel folds, which its page shows.
         pinned: bool,
     },
@@ -26,9 +36,11 @@ impl View {
             View::Band => "band".to_owned(),
             View::Search => "panel".to_owned(),
             View::Settings => "settings".to_owned(),
-            View::Card { key, pinned } => {
+            View::Card { item, pinned } => {
                 let pinned = if *pinned { "/pinned" } else { "" };
-                format!("card/{}{pinned}", encoded(key))
+                let copy = item.copy.iter();
+                let copy: String = copy.map(|id| format!("/copy/{}", encoded(id))).collect();
+                format!("card/{}{copy}{pinned}", encoded(&item.key))
             }
         };
         let interface = interface_url.trim_end_matches('/');
@@ -52,15 +64,20 @@ fn encoded(text: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::View;
+    use super::{CardItem, View};
 
     const INTERFACE: &str = "http://127.0.0.1:8080/";
 
     fn card(key: &str, pinned: bool) -> View {
-        View::Card {
+        card_of(key, None, pinned)
+    }
+
+    fn card_of(key: &str, copy: Option<&str>, pinned: bool) -> View {
+        let item = CardItem {
             key: key.to_owned(),
-            pinned,
-        }
+            copy: copy.map(str::to_owned),
+        };
+        View::Card { item, pinned }
     }
 
     #[test]
@@ -82,6 +99,21 @@ mod tests {
             ),
         ] {
             assert_eq!(view.address(INTERFACE), address);
+        }
+    }
+
+    /// The page splits the address at each `/`, then decodes each part.
+    #[test]
+    fn the_card_of_a_copy_adds_its_identifier_to_the_address_of_the_row() {
+        for (copy, pinned, end) in [
+            ("/Eikar#0", false, "copy/%2FEikar%230"),
+            ("/Eikar#0", true, "copy/%2FEikar%230/pinned"),
+            ("Archive/Été#51", false, "copy/Archive%2F%C3%89t%C3%A9%2351"),
+        ] {
+            assert_eq!(
+                card_of("unique:7", Some(copy), pinned).address(INTERFACE),
+                format!("http://127.0.0.1:8080/overlay.html#/card/unique%3A7/{end}")
+            );
         }
     }
 

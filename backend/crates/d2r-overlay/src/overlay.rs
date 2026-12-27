@@ -8,6 +8,7 @@
 //! A pinned card stays then: it is frozen. The clicks on it go to the game, and none gives it the
 //! keyboard.
 
+use std::collections::BTreeSet;
 use std::num::NonZeroUsize;
 
 use d2r_app::settings::overlay_place::OverlayPlace;
@@ -17,7 +18,7 @@ pub use d2r_server::overlay_link::TrayOrder;
 
 use crate::page_message::PageMessage;
 use crate::placement::{Place, Places};
-use crate::view::View;
+use crate::view::{CardItem, View};
 
 /// What happens to the overlay.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -140,7 +141,7 @@ pub enum Command {
     ShowBand,
     /// Tells the page of the panel which shortcut the overlay listens to.
     TellShortcut,
-    /// Tells the page of the panel that the card of the row of this key has closed.
+    /// Tells the page of the panel that the row of this key has no card any more.
     TellCardClosed(String),
     /// Tells the page of this window, the band or a card, whether the panel is open.
     TellPanel(Window, bool),
@@ -203,8 +204,8 @@ pub struct Overlay {
 #[derive(Debug)]
 struct Card {
     id: CardId,
-    /// The key of the row of the search that it shows.
-    key: String,
+    /// The row of the search that it shows, or one of its copies.
+    item: CardItem,
     /// Whether it stays when the panel folds.
     pinned: bool,
     place: Place,
@@ -218,18 +219,10 @@ impl Card {
     /// The address of its page, on the backend whose interface is at `interface_url`.
     fn address(&self, interface_url: &str) -> String {
         View::Card {
-            key: self.key.clone(),
+            item: self.item.clone(),
             pinned: self.pinned,
         }
         .address(interface_url)
-    }
-
-    /// Closes its window, and tells the page of the panel which row it showed.
-    fn close(self) -> [Command; 2] {
-        [
-            Command::CloseCard(self.id),
-            Command::TellCardClosed(self.key),
-        ]
     }
 
     /// Takes the place `to`: moves the window unless its corner is there already.
@@ -317,8 +310,8 @@ impl Overlay {
                 | Event::Page(Window::Band, PageMessage::Toggle)
                 | Event::Page(Window::Panel | Window::Card(_), PageMessage::Fold),
             ) => self.fold(),
-            (State::Open, Event::Page(Window::Panel, PageMessage::OpenCard(key))) => {
-                self.open_card(key)
+            (State::Open, Event::Page(Window::Panel, PageMessage::OpenCard(item))) => {
+                self.open_card(item)
             }
             (State::Open, Event::Page(Window::Panel, PageMessage::CloseCards)) => {
                 self.close_unpinned()
@@ -416,53 +409,52 @@ impl Overlay {
     fn fold(&mut self) -> Vec<Command> {
         self.state = State::Folded;
         let mut commands = vec![];
-        for mut card in std::mem::take(&mut self.cards) {
-            if card.pinned {
-                card.grabbed = None;
-                // the clicks on it are for the game, and none may give it the keyboard
-                commands.push(Command::FreezeCard(card.id));
-                self.cards.push(card);
-            } else {
-                commands.extend(card.close());
-            }
+        for card in self.cards.iter_mut().filter(|card| card.pinned) {
+            card.grabbed = None;
+            // the clicks on it are for the game, and none may give it the keyboard
+            commands.push(Command::FreezeCard(card.id));
         }
+        commands.extend(self.close_unpinned());
         commands.push(Command::HidePanel);
         commands.extend(self.tell_panel_to_all());
         commands
     }
 
-    /// Opens the card of the row `key`, by the rule of the floating cards of the application. A
-    /// card already open goes above the others. A new one takes the window of the card not
-    /// pinned that was opened last. Beyond the limit, the oldest cards close, even pinned.
-    fn open_card(&mut self, key: String) -> Vec<Command> {
-        if let Some(card) = self.cards.iter().find(|card| card.key == key) {
+    /// Opens the card of `item`, by the rule of the floating cards of the application. A
+    /// card already open goes above the others: a row and each of its copies have their own card.
+    /// A new one takes the window of the card not pinned that was opened last. Beyond the limit,
+    /// the oldest cards close, even pinned.
+    fn open_card(&mut self, item: CardItem) -> Vec<Command> {
+        if let Some(card) = self.cards.iter().find(|card| card.item == item) {
             return vec![Command::RaiseCard(card.id)];
         }
         let not_pinned = self.cards.iter().rposition(|card| !card.pinned);
         let replaced = not_pinned.map(|index| self.cards.remove(index));
         let mut commands = vec![];
+        let mut closed = BTreeSet::new();
         while self.cards.len() >= self.card_limit {
             tracing::info!(
                 "Oldest card closed: at most {} cards are open",
                 self.card_limit
             );
-            commands.extend(self.cards.remove(0).close());
+            let oldest = self.cards.remove(0);
+            commands.push(Command::CloseCard(oldest.id));
+            closed.insert(oldest.item.key);
         }
         let card = if let Some(mut card) = replaced {
-            let closed = std::mem::replace(&mut card.key, key);
+            closed.insert(std::mem::replace(&mut card.item, item).key);
             card.grabbed = None;
             commands.push(Command::RaiseCard(card.id));
             commands.push(Command::NavigateCard(
                 card.id,
                 card.address(&self.interface_url),
             ));
-            commands.push(Command::TellCardClosed(closed));
             card
         } else {
             let open: Vec<Place> = self.cards.iter().map(|card| card.place).collect();
             let card = Card {
                 id: CardId(self.next_card),
-                key,
+                item,
                 pinned: false,
                 place: self.places.next_card(&open),
                 content: None,
@@ -477,13 +469,39 @@ impl Overlay {
             card
         };
         self.cards.push(card);
+        // the new card, or another one, may show the same row
+        commands.extend(closed.into_iter().filter_map(|key| self.told_closed(key)));
         commands
     }
 
     /// Closes the cards that are not pinned, the oldest one first. The panel stays as it is.
     fn close_unpinned(&mut self) -> Vec<Command> {
-        let closed = self.cards.extract_if(.., |card| !card.pinned);
-        closed.flat_map(Card::close).collect()
+        let mut commands = vec![];
+        while let Some(index) = self.cards.iter().position(|card| !card.pinned) {
+            commands.extend(self.close(index));
+        }
+        commands
+    }
+
+    /// Closes the window of the card at `index`.
+    fn close(&mut self, index: usize) -> Vec<Command> {
+        let card = self.cards.remove(index);
+        let told = self.told_closed(card.item.key);
+        [Command::CloseCard(card.id)]
+            .into_iter()
+            .chain(told)
+            .collect()
+    }
+
+    /// Tells the page of the panel that the row `key` has no card any more, unless another card
+    /// still shows this row or one of its copies.
+    fn told_closed(&self, key: String) -> Option<Command> {
+        self.is_without_card(&key)
+            .then_some(Command::TellCardClosed(key))
+    }
+
+    fn is_without_card(&self, key: &str) -> bool {
+        !self.cards.iter().any(|card| card.item.key == key)
     }
 
     /// What the page of the card `id` asks for itself. A card already closed asks for nothing.
@@ -495,7 +513,7 @@ impl Overlay {
         match (self.state, message) {
             // sent before the fold and received after it, "unpin" closes the card like the fold
             (_, PageMessage::CloseCard) | (State::Folded, PageMessage::UnpinCard) => {
-                self.cards.remove(index).close().into()
+                self.close(index)
             }
             (State::Open, PageMessage::PinCard) => self.pin(index, true),
             (State::Open, PageMessage::UnpinCard) => self.pin(index, false),
@@ -547,10 +565,11 @@ impl Overlay {
     }
 
     /// Forgets the card `id`, whose window could not be created or changed: its row can be
-    /// chosen again. Gives the key of this row.
+    /// chosen again. Gives the key of this row if it has no card any more.
     pub(crate) fn forget(&mut self, id: CardId) -> Option<String> {
         let index = self.cards.iter().position(|card| card.id == id)?;
-        Some(self.cards.remove(index).key)
+        let key = self.cards.remove(index).item.key;
+        self.is_without_card(&key).then_some(key)
     }
 
     /// Loads `view` in the panel, unless it is there already.
@@ -576,7 +595,7 @@ mod tests {
     use super::{CardId, Command, Event, Foreground, Overlay, StopCause, TrayOrder, Window};
     use crate::page_message::PageMessage;
     use crate::placement::{Place, Places, Screen};
-    use crate::view::View;
+    use crate::view::{CardItem, View};
 
     const INTERFACE: &str = "http://127.0.0.1:8080/";
     const SEARCH: &str = "http://127.0.0.1:8080/overlay.html#/panel";
@@ -584,6 +603,9 @@ mod tests {
     const CARD_1: &str = "http://127.0.0.1:8080/overlay.html#/card/%2FEikar%231";
     const CARD_2: &str = "http://127.0.0.1:8080/overlay.html#/card/%2FEikar%232";
     const PINNED_1: &str = "http://127.0.0.1:8080/overlay.html#/card/%2FEikar%231/pinned";
+
+    /// The card of the copy `/Toto#3` of the row `/Eikar#1`.
+    const COPY: &str = "http://127.0.0.1:8080/overlay.html#/card/%2FEikar%231/copy/%2FToto%233";
 
     /// The first card opened.
     const CARD: Window = Window::Card(CardId(0));
@@ -626,7 +648,36 @@ mod tests {
     }
 
     fn open_card(id: &str) -> Event {
-        page(Window::Panel, PageMessage::OpenCard(id.to_owned()))
+        page(Window::Panel, PageMessage::OpenCard(row(id)))
+    }
+
+    fn row(key: &str) -> CardItem {
+        CardItem {
+            key: key.to_owned(),
+            copy: None,
+        }
+    }
+
+    /// The first row, narrowed to one of its copies.
+    fn copy() -> CardItem {
+        CardItem {
+            copy: Some("/Toto#3".to_owned()),
+            ..row("/Eikar#1")
+        }
+    }
+
+    fn open_copy() -> Event {
+        page(Window::Panel, PageMessage::OpenCard(copy()))
+    }
+
+    /// The address of the card of `item`, not pinned.
+    fn address_of(item: &CardItem) -> String {
+        let item = item.clone();
+        View::Card {
+            item,
+            pinned: false,
+        }
+        .address(INTERFACE)
     }
 
     fn navigate(address: &str) -> Command {
@@ -812,7 +863,7 @@ mod tests {
             (PageMessage::Toggle, &[Band][..], &fold[..]),
             (PageMessage::Fold, &[Panel, CARD], &fold),
             (
-                PageMessage::OpenCard("/Eikar#2".to_owned()),
+                PageMessage::OpenCard(row("/Eikar#2")),
                 &[Panel],
                 &replace_card(CARD_2),
             ),
@@ -911,6 +962,74 @@ mod tests {
         );
     }
 
+    #[test]
+    fn a_copy_of_a_row_has_a_card_of_its_own_beside_that_of_the_row() {
+        let first = (1296.0, 60.0);
+        let second = (1616.0, 60.0);
+        assert_eq!(
+            last_commands(&[SHORTCUT, open_copy()]),
+            [show_nth_card(0, COPY, first)]
+        );
+        let both = [SHORTCUT, open_card("/Eikar#1"), PIN, open_copy()];
+        assert_eq!(last_commands(&both), [show_nth_card(1, COPY, second)]);
+        // each one is found again
+        for (open, card) in [(open_copy(), 1), (open_card("/Eikar#1"), 0)] {
+            let events = [&both[..], &[open]].concat();
+            assert_eq!(last_commands(&events), [Command::RaiseCard(CardId(card))]);
+        }
+        // and the copy is pinned like any card
+        assert_eq!(
+            last_commands(&[SHORTCUT, open_copy(), PIN]),
+            [navigate_card(&format!("{COPY}/pinned"))]
+        );
+    }
+
+    /// The page of the panel would no longer mark the row, whose card is still in view.
+    #[test]
+    fn a_row_is_told_closed_only_with_the_last_of_its_cards() {
+        let raise = Command::RaiseCard(CardId(0));
+        // the copy takes the card of its row, then the row the card of its copy
+        for (first, next, address) in [
+            (open_card("/Eikar#1"), open_copy(), COPY),
+            (open_copy(), open_card("/Eikar#1"), CARD_1),
+        ] {
+            assert_eq!(
+                last_commands(&[SHORTCUT, first, next]),
+                [raise.clone(), navigate_card(address)]
+            );
+        }
+        // the card of the row is pinned, that of the copy is not
+        let both = [SHORTCUT, open_card("/Eikar#1"), PIN, open_copy()];
+        let close_second = Command::CloseCard(CardId(1));
+        assert_eq!(
+            last_commands(&[&both[..], &[CLOSE_CARDS]].concat()),
+            [close_second]
+        );
+        assert_eq!(
+            last_commands(&[&both[..], &[CLOSE_CARDS, CLOSE_CARD]].concat()),
+            close_card(0)
+        );
+        // the oldest card closes beyond the limit, for another copy of its row
+        let opened = last_commands(&[&both[..3], &[limit(1), open_copy()]].concat());
+        assert_eq!(
+            opened,
+            [
+                Command::CloseCard(CardId(0)),
+                show_nth_card(1, COPY, (1296.0, 60.0))
+            ]
+        );
+    }
+
+    #[test]
+    fn a_card_whose_window_failed_leaves_its_row_to_the_other_card_of_this_row() {
+        let mut overlay = started();
+        for event in [SHORTCUT, open_card("/Eikar#1"), PIN, open_copy()] {
+            overlay.handle(event);
+        }
+        assert_eq!(overlay.forget(CardId(1)), None);
+        assert_eq!(overlay.forget(CardId(0)), Some("/Eikar#1".to_owned()));
+    }
+
     /// Two cards can be unpinned at once: the one opened last leaves its window.
     #[test]
     fn a_result_replaces_the_card_not_pinned_that_was_opened_last() {
@@ -949,9 +1068,9 @@ mod tests {
         // ten cards until the backend says another limit
         let (opened, logs) = captured(|| overlay.handle(open_card("/Eikar#11")));
         assert_eq!(opened.len(), 3, "{opened:?}");
-        assert_eq!(opened[..2], close_card(0));
+        assert_eq!([&opened[..1], &opened[2..]].concat(), close_card(0));
         assert!(matches!(
-            opened[2],
+            opened[1],
             Command::ShowCard {
                 card: CardId(10),
                 ..
@@ -963,9 +1082,10 @@ mod tests {
         // a lower limit counts at the next opening. The card not pinned is replaced first
         assert_eq!(overlay.handle(limit(8)), []);
         let (opened, logs) = captured(|| overlay.handle(open_card("/Eikar#12")));
-        assert_eq!(opened[..4], [close_card(1), close_card(2)].concat());
-        assert!(matches!(opened[5], Command::NavigateCard(CardId(10), _)));
-        assert_eq!(opened[6..], [told("/Eikar#11")]);
+        assert_eq!(opened[..2], [1, 2].map(|id| Command::CloseCard(CardId(id))));
+        assert!(matches!(opened[3], Command::NavigateCard(CardId(10), _)));
+        let rows = ["/Eikar#11", "/Eikar#2", "/Eikar#3"];
+        assert_eq!(opened[4..], rows.map(told));
         assert_eq!(logs.len(), 2, "{logs:?}");
     }
 
@@ -1661,7 +1781,7 @@ mod tests {
         }
     }
 
-    /// Every kind of event, with two rows of the search and the messages of the first card.
+    /// Every kind of event, with two rows of the search, a copy of the first one and the messages of the first card.
     fn every_event() -> Vec<Event> {
         vec![
             SHORTCUT,
@@ -1671,6 +1791,7 @@ mod tests {
             FOLD_FROM_CARD,
             open_card("/Eikar#1"),
             open_card("/Eikar#2"),
+            open_copy(),
             limit(1),
             CLOSE_CARD,
             CLOSE_CARDS,
@@ -1786,6 +1907,18 @@ mod tests {
                 stopped: false,
                 told_open: vec![],
             }
+        }
+
+        /// The addresses of the rows that have a card, in order, each one once.
+        fn rows(&self) -> Vec<String> {
+            let row = |card: &ShownCard| {
+                let row = card.address.split("/copy/").next().unwrap();
+                row.trim_end_matches("/pinned").to_owned()
+            };
+            let mut rows: Vec<_> = self.cards.iter().map(row).collect();
+            rows.sort_unstable();
+            rows.dedup();
+            rows
         }
 
         /// The card `id`, which a command never names once it is closed.
@@ -1937,16 +2070,16 @@ mod tests {
     }
 
     #[test]
-    fn two_cards_never_show_the_same_row() {
+    fn two_cards_never_show_the_same_row_nor_the_same_copy() {
         at_each_event(|event, before, _, after| {
-            let mut rows: Vec<&str> = after
+            let mut items: Vec<&str> = after
                 .cards
                 .iter()
                 .map(|card| card.address.trim_end_matches("/pinned"))
                 .collect();
-            rows.sort_unstable();
-            rows.dedup();
-            assert_eq!(rows.len(), after.cards.len(), "{event:?} from {before:?}");
+            items.sort_unstable();
+            items.dedup();
+            assert_eq!(items.len(), after.cards.len(), "{event:?} from {before:?}");
         });
     }
 
@@ -1990,23 +2123,21 @@ mod tests {
         });
     }
 
-    /// Whatever closes a card, or shows another row in its window, the row is told once.
+    /// Whatever closes a card, or shows another item in its window. A row can have several cards,
+    /// one of them for each of its copies: it is told with the last one.
     #[test]
-    fn every_row_whose_card_closes_is_told_to_the_page_of_the_panel() {
+    fn every_row_left_without_a_card_is_told_once_to_the_page_of_the_panel() {
         at_each_event(|event, before, commands, after| {
-            let row = |card: &ShownCard| card.address.trim_end_matches("/pinned").to_owned();
-            let open: Vec<_> = after.cards.iter().map(row).collect();
-            let mut closed: Vec<_> = before.cards.iter().map(row).collect();
+            let open = after.rows();
+            let mut closed = before.rows();
             closed.retain(|row| !open.contains(row));
             let mut told: Vec<_> = commands
                 .iter()
                 .filter_map(|command| match command {
-                    Command::TellCardClosed(key) => Some(key.clone()),
+                    Command::TellCardClosed(key) => Some(address_of(&row(key))),
                     _ => None,
                 })
-                .map(|key| View::Card { key, pinned: false }.address(INTERFACE))
                 .collect();
-            closed.sort_unstable();
             told.sort_unstable();
             assert_eq!(told, closed, "{event:?} from {before:?}");
         });

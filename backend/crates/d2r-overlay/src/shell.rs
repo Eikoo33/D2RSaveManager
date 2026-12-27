@@ -211,7 +211,7 @@ fn tell_shortcut(windows: &mut impl OverlayWindows) {
     done("tell the shortcut to the settings", windows.tell_shortcut());
 }
 
-/// Tells the page of the panel that the card of the row `key` has closed.
+/// Tells the page of the panel that the row `key` has no card any more.
 fn tell_card_closed(key: &str, windows: &mut impl OverlayWindows) {
     let told = windows.tell(Window::Panel, &page_order::card_closed(key));
     done("tell a closed card to the panel", told);
@@ -238,6 +238,7 @@ mod tests {
     use crate::overlay::{CardId, Event, StopCause, TrayOrder, Window};
     use crate::page_message::PageMessage;
     use crate::placement::{Place, Places, Screen};
+    use crate::view::CardItem;
 
     const INTERFACE: &str = "http://127.0.0.1:8080/";
 
@@ -404,7 +405,13 @@ mod tests {
     const TOLD_OPEN: &str = r#"tell Band: {"open":true,"type":"panel"}"#;
 
     fn open_card(key: &str) -> Event {
-        Event::Page(Window::Panel, PageMessage::OpenCard(key.to_owned()))
+        Event::Page(
+            Window::Panel,
+            PageMessage::OpenCard(CardItem {
+                key: key.to_owned(),
+                copy: None,
+            }),
+        )
     }
 
     fn from_card(message: PageMessage) -> Event {

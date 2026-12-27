@@ -11,7 +11,7 @@ use d2r_app::testing::bounded_wait::received;
 use d2r_app::testing::log_capture::captured;
 use d2r_overlay::native::{Desktop, run};
 use d2r_overlay::startup::Launch;
-use d2r_overlay::{Event, Failure, PageMessage, TrayOrder, Window as PageOf};
+use d2r_overlay::{CardItem, Event, Failure, PageMessage, TrayOrder, Window as PageOf};
 use global_hotkey::hotkey::HotKey;
 use tao::event_loop::EventLoopProxy;
 use tao::window::Window;
@@ -154,7 +154,10 @@ fn the_hidden_windows_follow_the_events_and_the_messages_of_their_pages() {
         let search = received(&openings, "the search");
         send(Event::Page(
             PageOf::Panel,
-            PageMessage::OpenCard("7".to_owned()),
+            PageMessage::OpenCard(CardItem {
+                key: "7".to_owned(),
+                copy: None,
+            }),
         ));
         let card = received(&views, "the card");
         send(Event::Page(PageOf::Panel, PageMessage::OpenSettings));
