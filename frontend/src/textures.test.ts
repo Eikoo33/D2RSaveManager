@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
-import ViewSelector from './components/ViewSelector.vue'
+import ViewSelector from './components/common/ViewSelector.vue'
 import main from './main.ts?raw'
 import base from './style.css?raw'
 import css from './textures.css?raw'
@@ -15,7 +15,7 @@ import css from './textures.css?raw'
 const tiles = Object.keys(import.meta.glob('./assets/textures/*')).map((path) => path.split('/').pop()!)
 
 // App and every component, read as text
-const files = import.meta.glob<string>(['./App.vue', './components/*.vue'], {
+const files = import.meta.glob<string>(['./App.vue', './components/**/*.vue'], {
   eager: true,
   query: '?raw',
   import: 'default',
@@ -48,6 +48,12 @@ const sample = (html: string) => {
 
 afterEach(() => {
   document.body.innerHTML = ''
+})
+
+describe('components read by these tests', () => {
+  it('are App and every component, whatever their folder', () => {
+    expect(Object.keys(files).sort()).toEqual(Object.keys(import.meta.glob('./**/*.vue')).sort())
+  })
 })
 
 describe('tiles of the texture layer', () => {

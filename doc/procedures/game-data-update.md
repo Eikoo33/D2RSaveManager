@@ -95,7 +95,7 @@ What it is:
   - Their cases may need adding by hand.
 - **Front internal**:
   - base image in `assets/bases/` + `index.json` (or `assets/items/` for a rune, gem, material);
-  - a new material: `MATERIALS` of `components/StashStacks.vue` (the sub-groups of the Materials tab) and its `stash.sub.*` i18n key.
+  - a new material: `MATERIALS` of `components/stash/StashStacks.vue` (the sub-groups of the Materials tab) and its `stash.sub.*` i18n key.
 
 ### 3. New item type or category
 
@@ -1156,7 +1156,7 @@ A base whose `type` is an existing code of `itemtypes.txt`, or a new type code w
    - A new **real quest item** (type `ques`, Quest) is hidden only if its code is added to `REAL_QUEST_ITEMS` (`codec_tables.rs`, with the array length).
    - Add a test in the same file, and update `business-rules.md` ("Miscellaneous items").
 5. **A rune, gem or material** (shared stash Runes / Gems / Materials tabs).
-   - The order and the sub-groups of the stacks are in `frontend/src/components/StashStacks.vue`:
+   - The order and the sub-groups of the stacks are in `frontend/src/components/stash/StashStacks.vue`:
 
      | Name | What it does |
      |---|---|

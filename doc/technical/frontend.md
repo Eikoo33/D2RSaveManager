@@ -40,6 +40,7 @@ Behaviour of the web application (`frontend/src/`): its components, its global s
 - [Header](#header)
 - [Buttons](#buttons)
 - [Error messages](#error-messages)
+- [Folders of the components](#folders-of-the-components)
 - [Shared components](#shared-components)
 - [Global styles](#global-styles)
 - [Application icon](#application-icon)
@@ -532,9 +533,9 @@ Outside the Overview, the body has the class `own-scroll`, as on the [character 
 
 | File of `src/` | What it does |
 |---|---|
-| `components/ItemFilters.vue` | the "Search" window: the text, its help, its examples, the filters and the export |
-| `components/ItemResultRow.vue` | a result: its row, then the column of its buttons |
-| `components/itemRow.css` | the columns of a row. `ItemsView` (banner of a group) and `ItemResultRow` both load it in their scoped style |
+| `components/items/ItemFilters.vue` | the "Search" window: the text, its help, its examples, the filters and the export |
+| `components/items/ItemResultRow.vue` | a result: its row, then the column of its buttons |
+| `components/items/itemRow.css` | the columns of a row. `ItemsView` (banner of a group) and `ItemResultRow` both load it in their scoped style |
 | `itemFilters.ts` | the empty filters, and the values that the filters can take |
 | `copyDifferences.ts` | the lines that differ between the copies of a group |
 
@@ -3001,6 +3002,48 @@ It replaces the "HC" / "Hardcore" pills. The "Dead" pill stays.
 - The text of an error takes the global class `.error-text`, which applies the variable `--error` of `style.css`.
 - Do not redefine a local red for an error message.
 - The colours (`--error`, `--red`, the light text on a red background, the yellow of warnings) and where each is used: [ui-design.md, Colours with a meaning](ui-design.md#colours-with-a-meaning) and [Text of the messages](ui-design.md#text-of-the-messages).
+
+## Folders of the components
+
+The components are in `frontend/src/components/`, one folder per screen. The folder `common/` holds what several screens share. No component is at the root of `components/`.
+
+| Folder | What goes there |
+|---|---|
+| `shell/` | the application itself: the choice of the game mode, the About window, the new version banner |
+| `characters/` | the Characters tab: its list, its cards, its left-hand menu |
+| `character-sheet/` | the sheet of a character: its frame and its Overview, Character, Mercenary and Quests tabs |
+| `character-sheet/skills/` | the Skills tab of the sheet |
+| `character-sheet/statistics/` | the statistics of the sheet and the detail of a value |
+| `stash/` | the sheet of a shared stash |
+| `items/` | the Items tab: its search, its results, its export |
+| `collection/` | the Collection tab |
+| `transfer/` | the Transfer tab itself, which holds the two sub-tabs |
+| `transfer/move/` | the Move sub-tab: the owners, the buffer, the panel of the favourites |
+| `transfer/favourites/` | the Favourites sub-tab |
+| `backups/` | the Backups tab |
+| `scans/` | the Scans tab |
+| `settings/` | the Settings window |
+| `common/` | the general parts: a window, a pager, an icon, the text of a view that loads. They know no item and no character |
+| `common/owner/` | the characters and the shared stashes on several screens: their rows, names, folders and badges |
+| `common/item-card/` | the card of an item and its blocks |
+| `common/item-layout/` | the grids, the dolls and the layouts of items |
+| `common/item-list/` | the list of items, and the marks, icons and buttons of an item |
+| `common/item-move/` | the move of the picked items |
+
+To choose the folder of a new component, take the first case that applies:
+
+| Case | Folder |
+|---|---|
+| it is a general part, which knows no item and no character | `common/`, even with one screen today |
+| one screen uses it | the folder of this screen |
+| two screens or more use it | the folder of its topic in `common/` |
+
+- A component used only by another one stays with it. The Backups tab opens the whole character sheet, but the parts of the sheet stay in `character-sheet/`.
+- A component that gets a second screen moves to `common/`.
+- `CollectionPicture` is an exception. Only the Collection tab uses it, but it stays in `common/item-list/`, with the icons of the items.
+- The test `<name>.test.ts` stays beside its component. A style sheet in a file of its own stays beside the components that load it.
+- Two components never have the same name, even in two folders. A test of `localStyles.test.ts` checks it.
+- A new tab goes into `views.ts` too. See [Views loaded on demand](#views-loaded-on-demand).
 
 ## Shared components
 

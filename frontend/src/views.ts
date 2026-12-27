@@ -3,11 +3,11 @@
  * each one in a file of its own. Nothing else imports a tab.
  */
 export const views = {
-  characters: () => import('./components/CharactersView.vue'),
-  items: () => import('./components/ItemsView.vue'),
-  collection: () => import('./components/CollectionView.vue'),
-  transfer: () => import('./components/TransferView.vue'),
-  backup: () => import('./components/BackupView.vue'),
-  scans: () => import('./components/ScansView.vue'),
-  characterSheet: () => import('./components/CharacterDetail.vue'),
+  characters: () => import('./components/characters/CharactersView.vue'),
+  items: () => import('./components/items/ItemsView.vue'),
+  collection: () => import('./components/collection/CollectionView.vue'),
+  transfer: () => import('./components/transfer/TransferView.vue'),
+  backup: () => import('./components/backups/BackupView.vue'),
+  scans: () => import('./components/scans/ScansView.vue'),
+  characterSheet: () => import('./components/character-sheet/CharacterDetail.vue'),
 }

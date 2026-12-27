@@ -61,7 +61,7 @@ The code of the item move lies in three crates, from the use case down to the by
 | `d2r-save` | `item_position` | the change of the position of an item in its bytes, nothing else |
 | `d2r-save` | `graft` | an item cut out of, or inserted into, a character file (`.d2s`): count of the list, size of the file and checksum corrected |
 | `d2r-save` | `stash_graft` | the same for a tab of a shared stash (`.d2i`): count of the list and size of the tab corrected |
-| `frontend/src/components` | `ItemMoveDialog.vue` | the "Move to…" dialog; `inPlacingOrder` sorts a series in its placing order |
+| `frontend/src/components/common/item-move` | `ItemMoveDialog.vue` | the "Move to…" dialog; `inPlacingOrder` sorts a series in its placing order |
 
 ### Item id
 
@@ -156,10 +156,10 @@ The undo has no route of its own. It is a second `POST /items/move`.
 |---|---|
 | `moveUndo.ts`, `offerUndo` | shows the message with its button |
 | `moveUndo.ts`, `withdrawUndo` | takes this message away |
-| `components/MoveView.vue`, `undo` | sends the item back to its place of origin |
-| `components/MoveView.vue`, `currentId` | gives the current id of the item |
-| `components/MoveView.vue`, `originTaken` | tells whether the refusal comes from an item on the place of origin |
-| `components/MoveView.vue`, `isHiddenInStash` | tells whether the item is a hidden one of a shared stash |
+| `components/transfer/move/MoveView.vue`, `undo` | sends the item back to its place of origin |
+| `components/transfer/move/MoveView.vue`, `currentId` | gives the current id of the item |
+| `components/transfer/move/MoveView.vue`, `originTaken` | tells whether the refusal comes from an item on the place of origin |
+| `components/transfer/move/MoveView.vue`, `isHiddenInStash` | tells whether the item is a hidden one of a shared stash |
 
 - **Warnings**: `MoveService::execute`, which runs a move, puts them in its answer and still moves the item. Only the preview lets the interface stop a move. The undo asks for no preview.
 - **Place of origin taken**: `originTaken` reads the code of the refusal.
@@ -818,9 +818,9 @@ The front end sorts some names itself, with `localeCompare`, a function of the b
 
 | Names | File in `frontend/src/components` | Language of the order |
 |---|---|---|
-| the list of the characters | `CharactersView.vue` | the language of the interface |
-| the folders of a backup, in the "Restore" window | `BackupRestore.vue` | the language of the browser |
-| the stacks of the shared stash, in the order of the game, then by name | `StashStacks.vue` | the language of the browser |
+| the list of the characters | `characters/CharactersView.vue` | the language of the interface |
+| the folders of a backup, in the "Restore" window | `backups/BackupRestore.vue` | the language of the browser |
+| the stacks of the shared stash, in the order of the game, then by name | `stash/StashStacks.vue` | the language of the browser |
 
 ### Sockets in the searched text
 

@@ -16,8 +16,8 @@ export default mergeConfig(
       setupFiles: ['src/vitest.setup.ts'],
       restoreMocks: true,
       // Vitest empties the style sheets by default: the guard tests read the text of style.css, of textures.css and of
-      // the ones that components share
-      css: { include: [/[\\/]src[\\/](style|textures|components[\\/]\w+)\.css/] },
+      // the ones that components share, whatever their folder
+      css: { include: [/[\\/]src[\\/](style|textures|components[\\/](?:[\w-]+[\\/])*\w+)\.css/] },
       coverage: {
         provider: 'v8',
         // all the source files, even those that no test imports (they count as 0%)

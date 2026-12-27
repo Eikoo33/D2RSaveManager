@@ -144,7 +144,7 @@ flowchart TD
   right --> raura["Mercenary tab: MercenaryAuras, then SkillDetails of the chosen aura"]
 ```
 
-`SheetMercenary` also uses a file of its own, `components/wearer.css`. It is the scoped style of the doll and of the statistics columns.
+`SheetMercenary` also uses a file of its own, `components/character-sheet/wearer.css`. It is the scoped style of the doll and of the statistics columns.
 
 The sheet stands in a window of its page. The parent gives the frame, with the global class `window` of `style.css`:
 
@@ -1037,7 +1037,7 @@ Hatched cells:
   | Transfer tab (`movable`) | [equipment + mercenary] [inventory + personal stash + cube] |
 
 - For a mule, the full layout has no doll on the sheet. With `movable`, it shows only the mercenary's doll, when it has one.
-- On the Mercenary tab, the `.wearer-doll :deep(.column)` rule of `components/wearer.css` gives the column of the doll its ideal width. On the Character tab, the doll takes its share of the row (see [Character tab](#character-tab)).
+- On the Mercenary tab, the `.wearer-doll :deep(.column)` rule of `components/character-sheet/wearer.css` gives the column of the doll its ideal width. On the Character tab, the doll takes its share of the row (see [Character tab](#character-tab)).
 
 #### Parts
 
@@ -1172,7 +1172,7 @@ The mercenary of a mule has no doll.
 
 When `mercenaryStats` is null, the tab has no statistics, so it has no `AuraChoice` either. The bar under the tabs still offers the weapon set when `auras` is not empty.
 
-The widths come from `components/wearer.css`:
+The widths come from `components/character-sheet/wearer.css`:
 
 | Block | Width |
 |---|---|

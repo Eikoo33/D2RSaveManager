@@ -8,7 +8,7 @@ import {
   type StashInfo,
   type Status,
 } from './api'
-import StashDetail from './components/StashDetail.vue'
+import StashDetail from './components/stash/StashDetail.vue'
 import { favourites } from './favourites'
 import { moveBuffer } from './moveBuffer'
 import { store } from './store'
