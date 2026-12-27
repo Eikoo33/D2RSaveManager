@@ -1566,6 +1566,7 @@ Where the values take the auras:
 | `the_points_of_the_character_do_not_count_for_an_aura_of_its_mercenary` | the points of the character in a skill are not those of its mercenary |
 | the tests of the reference characters | the examples of the rule: Baltazar, Qarom, Clood, Valhara, Ilda, Lydia and Picsou. No aura helps Picsou |
 | `some_auras_give_a_statistic_all_the_time_by_the_points_of_the_character` | `permanent_bonuses` for Baltazar, Qarom and Clood |
+| `holy_fire_adds_the_damage_of_its_tooltip` (`tests/auras_on_the_sheet.rs`) | the fire damage of Holy Fire 29 for Qarom, as read in the game |
 | `the_auras_give_what_the_tooltips_of_the_game_show` | the active part and the other part of Blessed Aim, Resist Fire, Resist Lightning and Salvation, as read in the game |
 | `blessed_aim_raises_the_attack_rating_by_its_points_when_it_is_not_active` (`tests/auras_on_the_sheet.rs`) | 1050 for Baltazar without Blessed Aim |
 | `a_resistance_aura_raises_the_maximum_by_half_its_points_when_it_is_not_active` (`tests/auras_on_the_sheet.rs`) | the maximums of Qarom, with and without the active aura, and those of Clood without it |

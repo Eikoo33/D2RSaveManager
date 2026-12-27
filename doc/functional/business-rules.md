@@ -3843,7 +3843,7 @@ The damage is calculated in three steps. Each division drops its remainder.
 | `EMinLev4`, `EMaxLev4` | 23 to 28 |
 | `EMinLev5`, `EMaxLev5` | 29 and above |
 
-No column gives these levels. They are deduced from the game, to check.
+No column gives these levels. They are deduced from the game. The damage of Holy Fire at level 29 confirms their sum up to this level. See [below](#what-the-game-confirms-for-holy-fire).
 
 **The synergy.** `EDmgSymPerCalc` is a formula like the others. It uses the parameters of the skill and the points invested in other skills. An empty one adds nothing. Example: `skill('Resist Fire'.blvl)*par8+skill('Salvation'.blvl)*par7` of Holy Fire.
 
@@ -3876,7 +3876,7 @@ So the two symbols may differ by the mastery.
 
 These values follow from the table and the symbols. Captures of the game confirm those of Lightning Mastery and of Penetrate. The others are to check in the game.
 
-The next table gives examples of auras. All its values are to check in the game. The level is the one with the items:
+The next table gives examples of auras. Its values are to check in the game. The level is the one with the items:
 
 | Aura | What it gives | Synergy | Level 1 | Level 20 | Level 31 |
 |---|---|---|---|---|---|
@@ -3894,6 +3894,20 @@ Calculation of Holy Fire at level 20, without a synergy:
 1. The minimum is 2 + 7 × 1 + 8 × 4 + 4 × 6 = 65.
 2. `HitShift` is 7: 65 × 128 = 8320.
 3. The formula is `enms*par5/256`, with `Param5` = 6: 8320 × 6 / 256 = 195.
+
+#### What the game confirms for Holy Fire
+
+Qarom has Holy Fire at level 29 with his weapon set I. He has 20 points in Resist Fire and 20 in Salvation. The tooltip of the skill shows two damages:
+
+| Damage | Shown by the game | Computation |
+|---|---|---|
+| added to the attacks | 2743–3434 | 127–159 × 128 × 720 % × 6 / 256 |
+| around him | 457–1144 | 127 × 128 × 720 % / 256 = 457, and 159 × 128 × 720 % / 256 × 2 = 1144 |
+
+- 127 and 159 are the damages of the table at level 29.
+- 720 % is 100 % plus the synergy: 20 × 21 + 20 × 10 = 620 %.
+- The synergy counts the points invested alone. The levels from the items do not count for it.
+- `Param6` is 100. It doubles the maximum of the damage around him, for the closest enemies. The sheet does not show this damage.
 
 #### Formulas left out
 
@@ -4127,7 +4141,7 @@ What supports each line:
 
 - The last line is checked in the game.
 - The first line is checked in the game for the damage of Might, of Concentration and of Fanaticism. See [What the game confirms for the auras](#what-the-game-confirms-for-the-auras). Its other statistics are deduced from the tables. The [examples](#examples-of-auras) name the values that the game confirms.
-- The second line is checked in the game for the damage of Fanaticism. The elemental damages of Holy Fire, Holy Freeze and Holy Shock are to check.
+- The second line is checked in the game for the damage of Fanaticism. The damage that Holy Fire adds to the attacks is [checked in the game](#what-the-game-confirms-for-holy-fire). The elemental damages of Holy Freeze and Holy Shock are to check.
 
 - **Holy Fire, Holy Freeze and Holy Shock.** They act on the enemies. They also add elemental damage to the attacks of their bearer. So they count for a character that bears them. Only this damage counts. When a mercenary bears one of them, it gives nothing to the character.
 - **Fanaticism.** Its damage is in both groups. The description of the skill (`skilldesc.txt`) gives a damage for the bearer. The party gets half of it. So the bearer gets its own damage alone, not the sum of both. Checked in the game at level 1: Valhara gets 50 %, and her mercenary gets 25 %.
@@ -4205,7 +4219,7 @@ The formulas of the tables give all these values.
 |---|---|
 | the statistic and its formula | `skills.txt`, columns `passivestat1`, `passivecalc1` and `Param8`. Checked in the game, on the tooltips |
 | the part counts when no aura is active | checked in the game: Baltazar has an attack rating of 525 without skills, and 1050 on the Character screen |
-| the part counts under another aura, for Resist Fire | checked in the game: Qarom has Salvation active in Hell, and one more charm of +11 % fire resistance. His fire resistance is 81 %, instead of 70 % without the charm. So his maximum is above 75. Its exact value, 85 in the computation, is not seen: 81 stays under it |
+| the part counts under another aura, for Resist Fire | checked in the game: Qarom has Salvation active in Hell, and one more charm of +11 % fire resistance. His fire resistance is 81 %, instead of 70 % without the charm. With a second charm like it, the sum is 92. The game shows 85. So his maximum is 85, as in the computation: 75 + 10 |
 | the active aura replaces this part, for Blessed Aim | checked in the game: Baltazar has 2415 with Blessed Aim active |
 | the active aura replaces this part, for the resistances | deduced from Blessed Aim, to check |
 
@@ -4266,7 +4280,7 @@ An active aura changes a value like a passive skill. The passive skills and the 
 | `fireresist`, `coldresist`, `lightresist` | resistances | the points of the items | the same statistics as Natural Resistance |
 | `maxfireresist`, `maxcoldresist`, `maxlightresist` | maximum resistances | 75 and the points of the items | the same statistics as those of the [items](#resistances) |
 | `skill_staminapercent` | maximum stamina | the percent of Increased Stamina | `itemstatcost.txt`: `op` 1 towards `maxstamina`, like `skill_passive_staminapercent`. The sum is to check in the game |
-| `firemindam`, `firemaxdam`, `coldmindam`, `coldmaxdam`, `lightmindam`, `lightmaxdam` | elemental damage | the damage of the same element of the items | the same statistics as those of the items. To check in the game |
+| `firemindam`, `firemaxdam`, `coldmindam`, `coldmaxdam`, `lightmindam`, `lightmaxdam` | elemental damage | the damage of the same element of the items | the same statistics as those of the items. That the two damages add up is to check in the game |
 | `staminarecoverybonus`, `manarecoverybonus`, `item_attackertakesdamage` | lines of the [advanced statistics](#advanced-statistics) | the sum of the items | the same statistics as those of the items. To check in the game |
 
 How each value is then computed:
@@ -4359,7 +4373,7 @@ The [mercenary of Lydia](#bare-hands-of-the-mercenary) and the [mercenary of Val
 | Picsou | Holy Freeze of his mercenary | nothing to Picsou: it acts on the enemies, and he is not its bearer |
 | Ilda | Meditation 12 of the Insight of her mercenary | 300 + 11 × 25 = 575 % of mana regeneration |
 
-These values follow from the tables. The game confirms those of Blessed Aim, of Fanaticism, of Might and of Concentration 20 on Valhara. The others are to check in the game.
+These values follow from the tables. The game confirms those of Blessed Aim, of Fanaticism, of Might and of Concentration 20 on Valhara. It also confirms the formula of Holy Fire, [at level 29](#what-the-game-confirms-for-holy-fire). The others are to check in the game.
 
 The next table tells what some of these auras change. Each line names its active auras. It gives the values for these auras. These auras are not always those of the [default choice](#auras-counted-by-default).
 
@@ -4370,6 +4384,7 @@ The next table tells what some of these auras change. Each line names its active
 | Baltazar | Defiance 1 | defense 27 | 27 × 170 / 100 = 45 |
 | Baltazar | Vigor 20 | stamina 534 | 534 × 625 / 100 = 3337 |
 | Qarom, both weapon sets | Might 16 of his mercenary, stronger than his own | bare hands 2–10 | 1–4 × (100 + 159 + 190) % = 4–17 |
+| Qarom, weapon set I | Holy Fire 29 | no fire damage | 2743–3434 |
 | Qarom, weapon set II | Holy Fire 31 | no fire damage | 3088–3823 |
 | Qarom, weapon set II | Resist Fire 25: 136, and 20 to the maximum | fire resistance 75, 50 and 0 | 95 in the three difficulties |
 | Qarom, weapon set I | Resist Fire 23: 135, and 20 to the maximum | in Hell: fire resistance −40 | 95 |
@@ -4387,6 +4402,7 @@ The game confirms these lines:
 - 2415 for Baltazar with Blessed Aim;
 - 95 in Hell for Qarom with Resist Fire at level 23 (weapon set I);
 - the resistances of Qarom with Salvation;
+- the damage of 2743–3434 that Holy Fire 29 adds to the attacks of Qarom, on the tooltip of the skill;
 - the damages of Valhara with Might and Concentration;
 - the attack rating of 6632 of Valhara.
 

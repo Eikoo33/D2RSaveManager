@@ -386,6 +386,23 @@ fn the_strongest_might_of_qarom_and_of_his_mercenary_counts() {
     }
 }
 
+/// Checked in the game, on the tooltip of the skill: Qarom has Holy Fire at level 29 with his weapon
+/// set I, 20 points in Resist Fire and 20 in Salvation. It adds 2743–3434 to his attack.
+#[test]
+fn holy_fire_adds_the_damage_of_its_tooltip() {
+    let qarom = reference!("Qarom");
+    let changed = values(&qarom, WeaponSet::First, &choice(Some(HOLY_FIRE), &[]));
+    let fire = hits(changed.damage)
+        .into_iter()
+        .find(|(kind, ..)| *kind == DamageKind::Fire);
+    // 127 and 159 × 128 × 720 % × 6 / 256
+    let of_the_aura = (aura(HOLY_FIRE, 29, Own), 2743, 3434);
+    assert_eq!(
+        fire,
+        Some((DamageKind::Fire, 2743, 3434, vec![of_the_aura]))
+    );
+}
+
 #[test]
 fn a_holy_aura_adds_its_elemental_damage_to_the_hits_of_its_bearer() {
     let changed = values(
