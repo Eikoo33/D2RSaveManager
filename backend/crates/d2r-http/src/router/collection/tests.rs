@@ -17,8 +17,10 @@ use d2r_app::collection::dated_restore::DatedChoice;
 use d2r_app::collection::dated_service::{DatedAction, DatedBlocked, DatedCollectionError};
 use d2r_app::exclusive_work::ExclusiveWork;
 use d2r_app::save_store::SaveStoreError;
+use d2r_app::scan::Languages;
 use d2r_app::time::timestamp::Timestamp;
 use d2r_core::codec_tables::Category;
+use d2r_core::collection_catalogue::Catalogue;
 use d2r_core::game_mode::{GameKind, GameMode};
 use d2r_core::language::Language;
 use serde_json::{Value, json};
@@ -169,6 +171,102 @@ async fn the_name_searched_in_the_catalogue_is_required_but_may_be_blank() {
     assert_eq!(
         received(&app),
         [CollectionCommand::SearchCatalogue(String::new())]
+    );
+}
+
+/// A fake application whose interface is in English and whose items are in French.
+fn app_with_french_items() -> Arc<FakeApp> {
+    let mut app = FakeApp::new();
+    app.settings.language = Language::En;
+    let mut snapshot = crate::fakes::empty_snapshot("C:/saves".into());
+    snapshot.languages = Languages {
+        ui: Language::En,
+        items: Language::Fr,
+    };
+    app.snapshot = Arc::new(snapshot);
+    Arc::new(app)
+}
+
+#[tokio::test]
+async fn a_unique_or_set_item_is_described_from_the_tables_in_the_language_of_the_items() {
+    let app = app_with_french_items();
+    // Gheed's Fortune
+    assert_eq!(
+        send(&app, "GET", "/api/reference?key=unique%3A359", None).await,
+        (
+            200,
+            json!({"key": "unique:359", "name": "Fortune de Gheed", "baseName": "Charme majeur",
+                "code": "cm3", "category": "char", "categoryLabel": "Charmes",
+                "quality": "unique", "qualityLabel": "Unique", "tier": null, "uniqueId": 359,
+                "setItemId": null, "setKey": null, "invWidth": 1, "invHeight": 3,
+                "requiredClass": null, "levelReq": 62, "strengthReq": null,
+                "dexterityReq": null, "defense": null, "oneHandDamage": null,
+                "twoHandDamage": null, "throwDamage": null, "maxDurability": null,
+                "sockets": null, "ethereal": false,
+                "properties": [
+                    {"text": "(80-160)% d’or suppl. sur les monstres", "min": 80, "max": 160},
+                    {"text": "(20-40)% de chances suppl. d’obtenir des objets magiques",
+                        "min": 20, "max": 40},
+                    {"text": "Réduit les prix des marchands de (10-15)%", "min": 10, "max": 15}],
+                "setBonuses": [], "undescribed": 0})
+        )
+    );
+}
+
+#[tokio::test]
+async fn every_unique_and_set_item_described_from_the_tables_respects_the_contract() {
+    let contract = super::super::tests::contract();
+    for kind in [GameKind::Warlock, GameKind::Expansion] {
+        let mut app = FakeApp::new();
+        let mut snapshot = crate::fakes::empty_snapshot("C:/saves".into());
+        snapshot.game_mode = GameMode::new(kind, false);
+        app.snapshot = Arc::new(snapshot);
+        let app = Arc::new(app);
+        let keys = Catalogue::game(kind)
+            .entries()
+            .iter()
+            .map(|entry| &entry.key);
+        for key in keys.filter(|key| key.starts_with("unique:") || key.starts_with("set:")) {
+            let (status, body) =
+                send(&app, "GET", &format!("/api/reference?key={key}"), None).await;
+            let exchange = json!({
+                "request": {"method": "GET", "path": "/api/reference", "params": {"key": key},
+                    "body": null},
+                "response": {"status": status, "contentType": "application/json", "body": body},
+            });
+            assert_eq!(status, 200, "{key}");
+            let errors = contract.check(&exchange).unwrap();
+            assert!(errors.is_empty(), "{key}: {errors:?}");
+        }
+    }
+}
+
+#[tokio::test]
+async fn an_item_that_the_tables_do_not_describe_is_not_found_in_the_interface_language() {
+    let app = app_with_french_items();
+    for (asked, key) in [
+        ("unique%3A9999", "unique:9999"),
+        ("rune%3Ar15", "rune:r15"),
+        ("Lightsabre", "Lightsabre"),
+        ("", ""),
+    ] {
+        let message = format!("Unique or set item not found: {key}");
+        assert_eq!(
+            send(&app, "GET", &format!("/api/reference?key={asked}"), None).await,
+            (404, error_now("NOT_FOUND", &message))
+        );
+    }
+}
+
+#[tokio::test]
+async fn the_key_of_the_item_described_from_the_tables_is_required() {
+    let app = app_with(None, Language::Fr);
+    assert_eq!(
+        send(&app, "GET", "/api/reference", None).await,
+        (
+            400,
+            error_now("MISSING_PARAMETER", "Paramètre manquant : key")
+        )
     );
 }
 

@@ -1457,6 +1457,28 @@ paths:
                 type: array
                 items: { $ref: '#/components/schemas/CatalogueMatch' }
         '400': { $ref: '#/components/responses/BadRequestQuery' }
+  /reference:
+    get:
+      operationId: getReferenceItem
+      tags: [collection]
+      summary: A unique or set item described from the game tables, whether the saves hold it or not
+      description: |
+        Built from the tables of the kind of game of the mode shown, in the language of the items. The values that vary
+        are given with their range. Records nothing; served while the game runs.
+      parameters:
+        - name: key
+          in: query
+          required: true
+          description: key of the item, as `key` of `CatalogueMatch` (`unique:<id>` or `set:<id>`)
+          schema: { type: string }
+      responses:
+        '200':
+          description: The item
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReferenceItem' }
+        '400': { $ref: '#/components/responses/BadRequestQuery' }
+        '404': { $ref: '#/components/responses/NotFound' }
 
   # ---------------------------------------------------------------- data
   /data/export:
@@ -3757,6 +3779,92 @@ components:
           enum: [missing, owned, notOwned, null]
         copyCount: { type: integer, format: int64, minimum: 0, description: 'copies the last scan holds, those in a socket included; a stack of runes counts its quantity' }
         socketedCount: { type: integer, format: int64, minimum: 0, description: 'number of these copies in a socket of another item, part of copyCount' }
+    ReferenceItem:
+      description: a unique or set item described from the game tables, in the language of the items; a field of the name of one of `DescribedItem` has its meaning
+      type: object
+      additionalProperties: false
+      required: [key, name, baseName, code, category, categoryLabel, quality, qualityLabel, tier, uniqueId, setItemId,
+                 setKey, invWidth, invHeight, requiredClass, levelReq, strengthReq, dexterityReq, defense, oneHandDamage,
+                 twoHandDamage, throwDamage, maxDurability, sockets, ethereal, properties, setBonuses, undescribed]
+      properties:
+        key: { type: string, pattern: '^(unique|set):(0|[1-9][0-9]*)$' }
+        name: { type: string }
+        baseName: { type: string }
+        code: { type: string, pattern: '^[a-z0-9]+$', description: 'code of the base' }
+        category: { $ref: '#/components/schemas/Category' }
+        categoryLabel: { type: string }
+        quality: { type: string, enum: [unique, set] }
+        qualityLabel: { type: string }
+        tier: { $ref: '#/components/schemas/Tier' }
+        uniqueId: { type: [integer, 'null'], format: int32, minimum: 0, description: 'null for a set item' }
+        setItemId: { type: [integer, 'null'], format: int32, minimum: 0, description: 'null for a unique' }
+        setKey: { type: [string, 'null'], description: 'set of the item (sets.txt); null for a unique' }
+        invWidth: { type: integer, format: int32, minimum: 1 }
+        invHeight: { type: integer, format: int32, minimum: 1 }
+        requiredClass:
+          description: class the type of the base is restricted to, null for every class
+          oneOf:
+            - $ref: '#/components/schemas/RequiredClass'
+            - type: 'null'
+        levelReq: { type: [integer, 'null'], format: int32, minimum: 1, description: 'null without requirement' }
+        strengthReq: { type: [integer, 'null'], format: int32, minimum: 1, description: 'that of an ethereal item when ethereal is true; null without requirement' }
+        dexterityReq: { type: [integer, 'null'], format: int32, minimum: 1, description: 'same rule as strengthReq' }
+        defense:
+          description: 'defense of the base, without the properties of the item; null for a base without defense'
+          oneOf:
+            - $ref: '#/components/schemas/ValueRange'
+            - type: 'null'
+        oneHandDamage:
+          description: 'damage of a weapon held in one hand, without the properties of the item; null when it has none'
+          oneOf:
+            - $ref: '#/components/schemas/ValueRange'
+            - type: 'null'
+        twoHandDamage:
+          description: 'damage of a weapon held in both hands, same rule'
+          oneOf:
+            - $ref: '#/components/schemas/ValueRange'
+            - type: 'null'
+        throwDamage:
+          description: 'damage of a thrown weapon, same rule'
+          oneOf:
+            - $ref: '#/components/schemas/ValueRange'
+            - type: 'null'
+        maxDurability: { type: [integer, 'null'], format: int32, minimum: 1, description: 'maximum durability of the base, that of an ethereal item when ethereal is true; null for an indestructible item and for a base without durability' }
+        sockets:
+          description: 'number of sockets that its properties give; null when they give none'
+          oneOf:
+            - $ref: '#/components/schemas/ValueRange'
+            - type: 'null'
+        ethereal: { type: boolean, description: 'the item is always ethereal' }
+        properties: { type: array, items: { $ref: '#/components/schemas/ReferenceProperty' }, description: 'its lines, in the order of the game' }
+        setBonuses: { type: array, items: { $ref: '#/components/schemas/ReferenceSetBonus' }, description: 'bonuses that come with other pieces of its set: its own ones, the partial ones of the set, then those of the full set; empty for a unique' }
+        undescribed: { type: integer, format: int32, minimum: 0, description: 'number of properties and of set bonuses that the tables do not let describe' }
+    ValueRange:
+      description: the two ends of a value; equal when the value is fixed
+      type: object
+      additionalProperties: false
+      required: [min, max]
+      properties:
+        min: { type: integer, format: int32, minimum: 0 }
+        max: { type: integer, format: int32, minimum: 0 }
+    ReferenceProperty:
+      type: object
+      additionalProperties: false
+      required: [text]
+      properties:
+        text: { type: string, description: 'line as displayed in the game, with its ranges, such as (60-70)' }
+        min: { type: integer, format: int64, description: 'lowest number of the only range of the line; absent for a line without range or with two' }
+        max: { type: integer, format: int64, description: 'highest number of this range; absent like min' }
+    ReferenceSetBonus:
+      description: set bonuses that come together
+      type: object
+      additionalProperties: false
+      required: [full, own, lines]
+      properties:
+        pieces: { type: integer, format: int32, minimum: 2, maximum: 6, description: 'number of pieces of the set worn that gives them; absent for the full set, and when each line names the piece it needs' }
+        full: { type: boolean, description: 'they need the full set' }
+        own: { type: boolean, description: 'they are bonuses of the item; false for those of the set' }
+        lines: { type: array, items: { type: string }, description: 'their lines, in the order of the game, with their ranges' }
     EntryFind:
       type: object
       additionalProperties: false

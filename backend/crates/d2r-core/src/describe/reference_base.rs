@@ -117,11 +117,14 @@ pub(super) struct Row<'a> {
 }
 
 impl<'a> Row<'a> {
-    /// The row of key `key` (`unique:<id>`, `set:<id>`), none for another key or for an unknown
-    /// identifier.
+    /// The row of key `key` (`unique:<id>`, `set:<id>`), none for another key, for an identifier
+    /// not written as the catalogue writes it (`+7`, `07`) or for an unknown one.
     fn of_key(tables: &'a UniquesAndSets, key: &str) -> Option<Row<'a>> {
         let (kind, id) = key.split_once(':')?;
-        let id = id.parse().ok()?;
+        let id = id
+            .parse()
+            .ok()
+            .filter(|known: &u16| known.to_string() == id)?;
         match kind {
             "unique" => tables.unique(id).map(|unique| Row {
                 name_key: &unique.name_key,
@@ -467,6 +470,8 @@ mod tests {
             "set:9999",
             "unique:70000",
             "unique:",
+            "unique:+217",
+            "unique:0217",
             "rune:r15",
             "runeword:217",
             "Lightsabre",

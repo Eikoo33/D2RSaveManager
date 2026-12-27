@@ -666,6 +666,6 @@ mod rune_tests;
 #[cfg(test)]
 mod scan_tests;
 #[cfg(test)]
-mod tests;
+pub(super) mod tests;
 #[cfg(test)]
 mod view_tests;

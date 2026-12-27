@@ -167,7 +167,7 @@ pub(super) fn chronicle_of(
 }
 
 /// A snapshot of the mode `mode` in English, holding `items` and `chronicles`.
-pub(super) fn snapshot(
+pub(in crate::collection) fn snapshot(
     mode: GameMode,
     items: Vec<IndexedItem>,
     chronicles: Vec<StashChronicle>,

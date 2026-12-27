@@ -1,8 +1,9 @@
 //! The routes of the collection of the mode shown: the collection read (the global one, the
-//! dated one or a trophy), its catalogue searched by name, its novelties cleared once
-//! seen, its copies in the backups listed and one of them restored, its dated collection listed,
-//! started and deleted. They write no save: they are served while the game runs. A failure is logged by the use case, with its technical
-//! detail, which its message does not give.
+//! dated one or a trophy), its catalogue searched by name, a unique or set item described from the
+//! game tables, its novelties cleared once seen, its copies in the backups listed and one of them
+//! restored, its dated collection listed, started and deleted. They write no save: they are served
+//! while the game runs. A failure is logged by the use case, with its technical detail, which its
+//! message does not give.
 
 use d2r_app::collection::catalogue_dto::CatalogueMatch;
 use d2r_app::collection::collection_dto::{CollectionBackup, CollectionRestored, CollectionView};
@@ -10,12 +11,14 @@ use d2r_app::collection::dated_collections_dto::{
     DatedCollectionDeleted, DatedCollectionStarted, DatedCollections,
 };
 use d2r_app::collection::dated_restore::DatedChoice;
+use d2r_app::collection::reference_item::reference_item;
 use d2r_app::error_messages::ToErrorReport;
 use d2r_app::time::timestamp::Timestamp;
+use d2r_core::describe::reference::ReferenceItem;
 use serde::{Deserialize, Serialize};
 
 use super::body::{RequestBody, json_body};
-use super::{Failure, app_error};
+use super::{Failure, app_error, snapshot};
 use crate::api_error::ApiError;
 use crate::params::{InvalidParameter, ParameterType, Query};
 use crate::ports::ApiState;
@@ -122,6 +125,24 @@ pub(super) fn catalogue(
     Query(params): Query<CatalogueParams>,
 ) -> Result<Vec<CatalogueMatch>, Failure> {
     Ok(state.app.search_catalogue(&params.q))
+}
+
+/// Parameters of `GET /api/reference`.
+#[derive(Deserialize)]
+pub(super) struct ReferenceParams {
+    /// Key of the item in the catalogue: `unique:<id>` or `set:<id>`.
+    key: String,
+}
+
+/// `GET /api/reference?key=`: a unique or set item described from the game tables of the mode
+/// shown, whether the saves hold it or not.
+pub(super) fn reference(
+    state: &ApiState,
+    Query(params): Query<ReferenceParams>,
+) -> Result<ReferenceItem, Failure> {
+    let settings = state.app.settings();
+    let snapshot = snapshot(state, &settings);
+    reference_item(&snapshot, &params.key).map_err(|error| app_error(&error, &settings))
 }
 
 /// `GET /api/collection/dated`: the dated collection of the mode shown and its trophies; none

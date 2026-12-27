@@ -1,0 +1,154 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/reference",
+    "params": {
+      "key": "set:75"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "key": "set:75",
+      "name": "Broyeur de pierre du roi immortel",
+      "baseName": "Masse ogre",
+      "code": "7m7",
+      "category": "weap",
+      "categoryLabel": "Armes",
+      "quality": "set",
+      "qualityLabel": "Ensemble",
+      "tier": "elite",
+      "uniqueId": null,
+      "setItemId": 75,
+      "setKey": "Immortal King",
+      "invWidth": 2,
+      "invHeight": 4,
+      "requiredClass": null,
+      "levelReq": 76,
+      "strengthReq": 225,
+      "dexterityReq": null,
+      "defense": null,
+      "oneHandDamage": null,
+      "twoHandDamage": {
+        "min": 77,
+        "max": 106
+      },
+      "throwDamage": null,
+      "maxDurability": null,
+      "sockets": {
+        "min": 2,
+        "max": 2
+      },
+      "ethereal": false,
+      "properties": [
+        {
+          "text": "Indestructible"
+        },
+        {
+          "text": "+40% à la vitesse d’attaque"
+        },
+        {
+          "text": "+200% de dégâts supplémentaires"
+        },
+        {
+          "text": "Dégâts contre les démons : +200%"
+        },
+        {
+          "text": "Dégâts contre les Morts-vivants : +200%"
+        },
+        {
+          "text": "+(35-40)% de chances de coup écrasant",
+          "min": 35,
+          "max": 40
+        }
+      ],
+      "setBonuses": [
+        {
+          "pieces": 2,
+          "full": false,
+          "own": true,
+          "lines": [
+            "Ajoute 211 à 397 pts de dégâts de Feu"
+          ]
+        },
+        {
+          "pieces": 3,
+          "full": false,
+          "own": true,
+          "lines": [
+            "Ajoute 7 à 477 pts de dégâts de Foudre"
+          ]
+        },
+        {
+          "pieces": 4,
+          "full": false,
+          "own": true,
+          "lines": [
+            "Ajoute 127 à 364 pts de dégâts de Froid"
+          ]
+        },
+        {
+          "pieces": 5,
+          "full": false,
+          "own": true,
+          "lines": [
+            "+204 pts de dégâts de Poison en 6 s"
+          ]
+        },
+        {
+          "pieces": 6,
+          "full": false,
+          "own": true,
+          "lines": [
+            "Ajoute 250 à 361 pts de dégâts magiques"
+          ]
+        },
+        {
+          "pieces": 2,
+          "full": false,
+          "own": false,
+          "lines": [
+            "+50 au score d’attaque"
+          ]
+        },
+        {
+          "pieces": 3,
+          "full": false,
+          "own": false,
+          "lines": [
+            "+75 au score d’attaque"
+          ]
+        },
+        {
+          "pieces": 4,
+          "full": false,
+          "own": false,
+          "lines": [
+            "+125 au score d’attaque"
+          ]
+        },
+        {
+          "pieces": 5,
+          "full": false,
+          "own": false,
+          "lines": [
+            "+200 au score d’attaque"
+          ]
+        },
+        {
+          "full": true,
+          "own": false,
+          "lines": [
+            "+3 aux niv. de compétence du Barbare",
+            "+150 aux points de vie",
+            "+50 à toutes les résistances",
+            "Dégâts magiques réduits de 10"
+          ]
+        }
+      ],
+      "undescribed": 0
+    }
+  }
+}
