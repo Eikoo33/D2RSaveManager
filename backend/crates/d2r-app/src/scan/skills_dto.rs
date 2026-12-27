@@ -6,6 +6,7 @@ use std::cmp::Reverse;
 use std::collections::BTreeSet;
 
 use d2r_core::language::Language;
+use d2r_core::search::spell_ligatures;
 use d2r_core::skills_and_classes::{
     SkillElement, SkillsAndClasses, element_skills_name, tree_name,
 };
@@ -276,13 +277,14 @@ impl SkillNames<'_> {
                 }
             })
             .collect();
-        named.sort_by(|a, b| {
-            (a.kind, Reverse(a.value), &a.name, &a.target).cmp(&(
-                b.kind,
-                Reverse(b.value),
-                &b.name,
-                &b.target,
-            ))
+        let spelled = |text: &Option<String>| text.as_deref().map(spell_ligatures);
+        named.sort_by_cached_key(|bonus| {
+            (
+                bonus.kind,
+                Reverse(bonus.value),
+                spelled(&bonus.name),
+                spelled(&bonus.target),
+            )
         });
         named
     }
@@ -765,6 +767,40 @@ mod tests {
                     named(SkillBonusKind::OtherSkill, 1, Some("Teleport"), item(2)),
                 ],
                 vec![named(SkillBonusKind::AllSkills, 3, None, item(6))],
+            ]
+        );
+    }
+
+    #[test]
+    fn the_source_and_the_target_of_a_bonus_are_sorted_a_ligature_as_its_two_letters() {
+        let set = |key: &str| Source::SetBonus {
+            set_key: key.to_owned(),
+            pieces: 2,
+        };
+        let mut first = barbarian(None, Vec::new());
+        first.bonuses = ["Zod", "Ofir", "Œil", "Odin"]
+            .map(|key| core_bonus(CoreKind::AllSkills, 1, set(key)))
+            .into();
+        // Corbeau, Cœur de serval, Tornade
+        first.bonuses.extend(
+            [221, 236, 245]
+                .map(|skill_id| core_bonus(CoreKind::OtherSkill { skill_id }, 1, set("Zod"))),
+        );
+        let trees = trees_of(4, [first, barbarian(None, Vec::new())], Language::Fr);
+        let shown: Vec<&str> = trees.bonuses[0]
+            .iter()
+            .filter_map(|bonus| bonus.target.as_deref().or(bonus.name.as_deref()))
+            .collect();
+        assert_eq!(
+            shown,
+            [
+                "set Odin",
+                "set Œil",
+                "set Ofir",
+                "set Zod",
+                "Cœur de serval",
+                "Corbeau",
+                "Tornade"
             ]
         );
     }

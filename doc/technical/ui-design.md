@@ -1368,9 +1368,11 @@ The new version banner comes after the red and yellow banners.
 
 #### Content
 
-- The six tabs are kept alive (`KeepAlive`): coming back to a tab finds it as it was left.
+- Each tab already loaded is kept alive (`KeepAlive`): coming back to it finds it as it was left.
 - The active tab is remembered (`localStorage`).
 - A click on an owner name anywhere switches to Characters.
+- **A view that loads** (a tab, or the sheet in its window) shows "Loading…" in its place. The text appears only after 200 ms. It is centred at the top, in `--muted` (`.empty`). A shorter load shows nothing. The text has no minimum time: a load just over 200 ms shows it briefly.
+- **A view that could not be loaded** shows its error in the same place, in `.error-text`. The small framed button "Reload the page" is 12 px under the error.
 
 #### Place of the toasts
 
@@ -1519,7 +1521,7 @@ States of a card:
 
 **Closing.**
 
-- ✕ closes the sheet. Escape closes the sheet of a character too. What is above the sheet closes first (section 10, "Keyboard").
+- ✕ closes the sheet. Escape closes the sheet of a character too. What is open in the sheet or above it closes first (section 10, "Keyboard").
 - On closing, the layout leaves its sheet mode at once. So the leaving drawer falls into the third (`auto`) column.
 - While it slides out, the drawer is held at 720 px, or at 55 % of the window width (`--screen-width`) when that is less. Otherwise it would take the max-content width of its content. The layout in it is as wide as the window, so the drawer would crush the list.
 
@@ -2078,7 +2080,7 @@ A click on a character opens its sheet in a window over the tab (`PopWindow`, se
   1. the day of the backup, "Backup of {date}", in a folder badge;
   2. the mark "Read only" / « Lecture seule », a badge in `--gold-pale` on a `--gold-deep` border, like "Archived in…".
 - **Restore** (`primary`) is the main action of the window. It sits right of the title block, before the hardcore banner and ✕. It is not `danger`: the restore removes nothing.
-- ✕, Escape and a press on the veil close the window. The focus returns to the row of the character.
+- ✕, Escape and a press on the veil close the window. Escape first closes what is open in the sheet (section 10, "Keyboard"). The focus returns to the row of the character.
 
 **Result of a restore.** The result shows in a band across the header of the sheet, under everything else. The band is square: padding 8 × 12, `--panel-2` background, 14 px.
 
@@ -2330,7 +2332,7 @@ A card holds:
 
 It has no block of copies.
 
-The sub-tab marks the item of the front card in gold, everywhere it draws this item:
+The sub-tab marks the item of the front card in gold. The mark stays when this card closes by itself. The sub-tab shows it everywhere it draws this item:
 
 | Where | Mark |
 |---|---|
@@ -3324,7 +3326,7 @@ Every dialog opens in the shared window `PopWindow` (section 7.6): a veil, then 
 **Stacked windows.** Two windows can be open at once: a question over "Move to…", the import of the data over the Settings.
 
 - Only the window on top answers the keyboard.
-- Escape closes the window on top only.
+- Escape closes the window on top only. The sheet of a backup character first closes what is open in it.
 - A press on the veil of a window closes that window.
 
 ### Keyboard and screen reader in a window
@@ -3353,7 +3355,7 @@ The element marked to take the focus at opening:
 | question | the confirm button |
 | prompt | its field, whose text is selected |
 
-The Settings window, "Move to…" and the sheet of a backup character take the focus when they open, so Escape works at once. Escape closes "Move to…" and the sheet. It also closes the Settings window. When changes are not saved, a question comes first.
+The Settings window, "Move to…" and the sheet of a backup character take the focus when they open, so Escape works at once. Escape closes "Move to…". It closes the sheet when no item card and no pinned detail is open in it. It also closes the Settings window. When changes are not saved, a question comes first.
 
 ### Toasts
 
@@ -3401,6 +3403,7 @@ A toast is the message of the last action.
 - The class `.error-text` is used by:
   - the failed rows of the histories;
   - the sheet read errors;
+  - the view that could not be loaded;
   - the invalid mule regex;
   - the git repository line in error;
   - the refusal of the start of a collection;
@@ -3423,19 +3426,20 @@ A toast is the message of the last action.
   - no item is chosen;
   - the click closes the place of the chosen item.
 - In the menu of the favourite lists, the arrows do nothing, and the list behind does not move.
-- **Escape closes one thing at a time**, the one on top first:
-  1. one of these:
-     - the window that has the focus;
-     - the pinned detail of the value that has the focus;
-     - the open menu or list, with or without the focus;
-  2. on the sheet of a character or of the shared stash, the floating card focused last;
-  3. the sheet of a character, like its ✕ ([`EF-PERS-05`](../functional/functional-specification.md#ef-pers-05)).
-- A window can hold the pinned detail of a value, as the sheet of a backup character does. The detail then closes first, and the window stays open.
+- **Escape closes what is on top first.** Each press does one step:
+  1. the window that has the focus, or the open menu or list, with or without the focus;
+  2. the text of the search field that has the focus. The field empties. Nothing closes;
+  3. on the sheet of a character, of the shared stash or of a backup, everything open in the sheet at once;
+  4. the sheet of a character, like its ✕ ([`EF-PERS-05`](../functional/functional-specification.md#ef-pers-05)).
+- Step 3 closes every item card, floating or docked, even pinned. It also closes the pinned detail of a value. The item is no longer selected.
+- The sheet of a backup character is in a window. Steps 2 and 3 come before the closing of this window.
+- In the Items tab of the application, Escape closes the docked card, like its ✕. The row of the item takes the focus. When the item has no row, the list takes it.
+- In the Transfer and Collection tabs, Escape closes one floating card at a time, the one focused last.
 - A window that has lost the focus does not close with Escape. While it is open, all that is under it stays open too: menus, lists, floating cards and the sheet.
 - A toast does not listen to Escape. With the focus on a button of a toast, the order stays the same.
-- The mouse alone can open the detail of a value. Escape does not close this detail. The key goes to the next thing to close.
+- The mouse alone can open the detail of a value. Escape does not count this detail as open. The key goes to the next thing to close.
 - Escape never closes the sheet of the shared stash. This sheet has no ✕. The user leaves it by another location of the left column.
-- Escape pressed in a search field that holds a text leaves the sheet open.
+- Step 2 is the same on every tab: Characters, Items, Collection, Transfer and Backups.
 
 ### Multiple selection of characters
 
@@ -3510,9 +3514,10 @@ The floating card of an item can be moved, so that it never hides what the user 
 | click on an item whose card is open | the card comes to the front, where it is |
 | click, or keyboard focus, in a card | the card comes to the front |
 | ✕ of the band | closes the card, even pinned |
-| Escape | closes the card focused last, even pinned. It closes no card while a window is open |
+| Escape | closes every card, even pinned. It closes no card while another window is open |
 | click outside the cards | closes the cards without a pin. A click on a tab of the sheet closes none |
 
+- Escape first empties a search field that has the focus and holds a text.
 - The move of a replaced card is forgotten.
 - On another tab of the sheet, each open card finds a new place, unless the user has moved it:
   - beside the grid or the doll that holds its item;
@@ -3528,6 +3533,11 @@ The floating card of an item can be moved, so that it never hides what the user 
 
 - a click picks the item. So the hover opens the card, not the click;
 - a card opened by a hover takes the focus only when its tile had it;
+- the card closes by itself once the pointer has been off the item and off the card for 2 seconds;
+- a pinned card does not close by itself. A card also stays while its item or its content has the keyboard focus;
+- when the front card closes by itself, its item keeps the gold mark. The mark stays until another card opens or comes to the front;
+- a card that closes by itself behind another one leaves no mark;
+- Escape closes one card at a time, the one focused last. Its item loses the gold mark;
 - a resize, a message above the grids, another stash tab or a change of the buffer can move the grid or the tile. The card then stays beside it, unless the user has moved the card;
 - the card of the item hovered may already be open. It then comes to the front, without the focus;
 - for an item of the buffer or of the favourites panel, the card opens beside its tile;
@@ -3548,6 +3558,7 @@ The floating card of an item can be moved, so that it never hides what the user 
 - it scrolls with its tile;
 - a resize, a fold, the filter or the search can move the tiles. The card then stays beside its tile, unless the user has moved the card;
 - a click on a last find opens a card too;
+- Escape closes one card at a time, the one focused last;
 - the cards of the wall and those of the character sheet are counted apart.
 
 ### Favourite lists

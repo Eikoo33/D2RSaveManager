@@ -740,6 +740,62 @@ Three computations read this list:
 - the description of the item;
 - the statistics of a wearer.
 
+### Ligatures in the searched text
+
+`word_list` of `d2r-core` `search` cuts a text into words, in these steps:
+
+1. It calls `normalize`. This function removes the accents and lowers the capitals. It writes `’` as `'` and a no-break space as a space.
+2. It calls `spell_ligatures`, which writes `œ` as `oe` and `æ` as `ae`.
+3. It cuts the text into words, at every character that is neither a letter nor a number. An apostrophe is such a character.
+
+Both sides of the search go through `word_list`:
+
+- `words` calls it for the searched text of an item;
+- `parse_query` calls it for each part of the query, through `alternative`.
+
+`normalize` itself keeps the ligatures, because it also gives the keys of the runewords. The search must not change them:
+
+| Use of `normalize` | Function | File |
+|---|---|---|
+| key of the group of a runeword | `group_key` | `d2r-app` `scan/item_search.rs` |
+| copies of a runeword, found by its name | `runeword_info` | `d2r-app` `scan/read_queries.rs` |
+| key of a runeword in the catalogue of the collection, from its English name | `build` | `d2r-core` `collection_catalogue.rs` |
+| entry of a runeword in the catalogue, found by its name in the language of the items | `of_entries` (the index), `key_of` (the reading) | `d2r-core` `collection_catalogue.rs` |
+
+The filters of the front end go through `normalizeSearchText` of `frontend/src/searchText.ts`. It makes the replacements of `normalize`, and writes the ligatures as two letters. It does not cut the text into words. No sort uses it.
+
+`nameFilter`, in the same file, serves the filter of the characters and "Find by name". It first cuts the text into parts, at the spaces. It then cuts each part into words, at every character that is neither a letter nor a digit. It looks for each part anywhere in the name. The steps and the callers of both functions are in [frontend.md](frontend.md#shared-helpers).
+
+### Ligatures in the sorted names
+
+Two functions of `d2r-core` `search` give the place of a name:
+
+- `spell_ligatures(s)` writes each ligature as its two letters and changes nothing else. A capital ligature gives a capital, then a small letter: `Œ` gives `Oe`, `Æ` gives `Ae`. The search uses it too, through `word_list`.
+- `sort_text(name)` calls `normalize`, then `spell_ligatures`. So the order ignores accents and capitals.
+
+Some lists do not use `sort_text`. They compare the names as they are written, or in lower case. They only add `spell_ligatures`. The table gives the text that each list compares:
+
+| List | Compared text | Function | File in `d2r-app` |
+|---|---|---|---|
+| results of the item search, by name or by owner | `sort_text` | `sort_key` | `scan/item_search.rs` |
+| copies of a group of results, by owner | `sort_text` | `group` | `scan/item_search.rs` |
+| copies of a unique or of a runeword, by owner | `sort_text` | `sorted_owners` | `scan/read_queries.rs` |
+| copies of an entry of the collection, by owner | `sort_text` | `copies` | `collection/collection_view.rs` |
+| copies of a set item, by owner | the name as it is written | `set_info` | `scan/read_queries.rs` |
+| skill bonuses, by source then by target | the name as it is written | `SkillNames::bonuses` | `scan/skills_dto.rs` |
+| favourite lists | the name in lower case | `FavouritesService::lists` | `favourites/favourites_service.rs` |
+| archive folders, in the order of the scan | the name in lower case | `with_archive_folders` | `scan/snapshot.rs` |
+| archive folders where the buffer looks for an item | the name in lower case | `folders` | `item_move/buffer.rs` |
+| folders named when a restore is refused | the name as it is written | `current` | `backup/restore.rs` |
+
+The front end sorts some names itself, with `localeCompare`, a function of the browser. This function reads `œ` as `oe`, `æ` as `ae` and `ß` as `ss`. This holds in English, French and German. Some languages of a browser sort `æ` or `œ` after `z`, such as Danish, Norwegian and Swedish. The front end sorts these names with it:
+
+| Names | File in `frontend/src/components` | Language of the order |
+|---|---|---|
+| the list of the characters | `CharactersView.vue` | the language of the interface |
+| the folders of a backup, in the "Restore" window | `BackupRestore.vue` | the language of the browser |
+| the stacks of the shared stash, in the order of the game, then by name | `StashStacks.vue` | the language of the browser |
+
 ### Sockets in the searched text
 
 `SOCKET_WORDS` of `d2r-core` `search` is the only list of the words of the sockets. Its words are in lower case, without accents. `search::normalize` puts the searched text and the query in this form. So `châsse` and `chasse` are the same search.
@@ -756,7 +812,7 @@ The words are fixed, like "ethere ethereal" for an ethereal item. The user never
 2. `split_terms` separates the terms.
 3. `join_socket_counts` looks for a term made of digits only. It joins this term and the next one when the next one is in `SOCKET_WORDS`. `2 châsses` becomes the phrase `2 chasses`.
 4. `parse_query` cuts each term at the `|`.
-5. `alternative` reads the `-` at the start of each part.
+5. `alternative` reads the `-` at the start of each part. It then cuts the part into words with `word_list`. This function also writes the ligatures as two letters.
 
 Step 3 compares whole terms. A term with a `|` or a `-` is never joined. The quoted phrases give these searches:
 
@@ -1028,7 +1084,7 @@ The key of the row of a runeword is `runeword:<normalized name>:<category key>`,
 - whose normalized `DescribedItem.name` equals the normalized name asked;
 - whose category key equals the category asked.
 
-It sorts them by `(archived, search::normalize(owner_name))`, as `unique_info` does.
+It sorts them by `(archived, search::sort_text(owner_name))`, as `unique_info` does.
 
 The name asked is in the item language, as `DescribedItem.name` is. The same runeword has another name in another item language.
 
@@ -2002,7 +2058,7 @@ The tests:
 
 - A copy is a `CollectionCopy`. It holds the `SetOwner` fields of the `ItemRecord` that lies in the save, and `socketed_in`.
 - `socketed_in` is the `DescribedItem.name` of that record when the copy is one of its socketed items, at any depth.
-- The copies are sorted by `(archived, search::normalize(owner_name))`, as `unique_info` does.
+- The copies are sorted by `(archived, search::sort_text(owner_name))`, as `unique_info` does.
 - `EntryFind.source` is `chronicle_sources::source_name(source, languages.items)` for `Origin::Chronicle { source: Some(_) }`. It is null for a source the strings do not know, and for the other origins.
 
 ### Percentages of the collection

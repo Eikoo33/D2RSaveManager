@@ -283,6 +283,29 @@ Then open `http://127.0.0.1:18192/` in a Windows browser. Ctrl+C stops it. Confi
 - `BACKEND_URL` is the backend address, `http://127.0.0.1:8080` by default.
 - It must run where it can reach that address: from WSL, Windows' `127.0.0.1` is not reachable.
 
+### Size of the JavaScript files
+
+`npm run build` lists `index.html` and every file of `frontend/dist/assets/`. It gives the size of each file. For the JavaScript files, the style sheets and `index.html`, it also gives the size once compressed (`gzip`). It gives no compressed size for the images and the fonts.
+
+- Each tab and the character sheet have a file of their own (see [Views loaded on demand](../technical/frontend.md#views-loaded-on-demand)).
+- Vite warns when a JavaScript file is over 500 kB: `Some chunks are larger than 500 kB after minification`. The build must not print this warning.
+- Do not raise the limit (`build.chunkSizeWarningLimit`). Load the new view on demand instead. To do so, add it to `frontend/src/views.ts`.
+- When a file loaded at the start imports a view directly, the view is loaded at the start again. Vite then warns that the dynamic import of the view has no effect.
+
+The page loads two JavaScript files at the start: `index-*.js` and `_plugin-vue_export-helper-*.js`. The others are loaded with the views.
+
+A shared file holds the code that several views use. The browser loads it with the first view that needs it. The build names it after one of its modules. So its name does not say all it holds: `dropdown-*.js` mostly holds the addresses of the item images.
+
+The main files, for reference:
+
+| File | Holds | Size |
+|---|---|---|
+| `_plugin-vue_export-helper-*.js` | Vue, the texts of the interface, the code shared by the whole application | 200 kB |
+| `CharacterDetail-*.js` | the character sheet | 63 kB |
+| `index-*.js` | the header, the settings, the dialogs | 51 kB |
+| `dropdown-*.js` | shared code: the addresses of the item images, the icons of the item types, the drop-down menus, the badge of an archive folder | 50 kB |
+| `TransferView-*.js` | the largest tab | 36 kB |
+
 ### The two executables
 
 The crate `d2r-server` builds **two executables**. Both run the same code, `startup::launch`, which runs the backend until it stops.

@@ -10,7 +10,8 @@ import StatsPanel from './StatsPanel.vue'
  * Character tab of the sheet, in three blocks: the doll (none for a mule), the main statistics (with the
  * defence, the attack rating and the damage), then the resistances and the advanced statistics, under the first two or,
  * in a wide window, beside them. Each block also shows the values that the passive skills change. With two weapons in
- * hand, each weapon has its attack rating and its damage. A legend explains the colours of the values.
+ * hand, each weapon has its attack rating and its damage. A legend explains the colours of the values. A save that could
+ * not be read has only the doll.
  */
 defineProps<{
   character: CharacterInfo
@@ -41,7 +42,7 @@ const COLOURS = ['raised', 'lowered', 'capped'] as const
 <template>
   <div class="tab-panel" role="tabpanel">
     <template v-if="stats">
-      <LegendRow>
+      <LegendRow v-if="character.classId >= 0">
         <span v-for="c in COLOURS" :key="c"
           ><span :class="['sample', c]" aria-hidden="true" />{{ t(`stats.legend.${c}`) }}</span
         >
@@ -62,43 +63,46 @@ const COLOURS = ['raised', 'lowered', 'capped'] as const
           :read-only="readOnly"
           @select="emit('select', $event)"
         />
-        <div class="stats-column panel stats-main">
-          <h4 class="panel-title">{{ t('stats.main') }}</h4>
-          <StatsPanel
-            only="main"
-            :base="stats.base"
-            :equipped="stats.equipped[weaponSet]"
-            :sources="stats.equippedSources[weaponSet]"
-            :defense="stats.defense[weaponSet]"
-            :attack-rating="stats.attackRating[weaponSet]"
-            :damage="stats.damage[weaponSet] ?? []"
-            :with-skills="stats.withSkills[weaponSet]"
-            :weapons="stats.twoWeapons?.[weaponSet]"
-            :points="{ stat: stats.unusedStatPoints, skill: stats.unusedSkillPoints }"
-            @pick="emit('pick', $event)"
-          />
-        </div>
-        <div class="stats-side">
-          <div class="stats-column panel stats-resistances">
-            <h4 class="panel-title">{{ t('stats.resistances') }}</h4>
+        <!-- a save that could not be read has no class: its values are unknown, the API gives zeros -->
+        <template v-if="character.classId >= 0">
+          <div class="stats-column panel stats-main">
+            <h4 class="panel-title">{{ t('stats.main') }}</h4>
             <StatsPanel
-              only="resistances"
+              only="main"
               :base="stats.base"
               :equipped="stats.equipped[weaponSet]"
               :sources="stats.equippedSources[weaponSet]"
+              :defense="stats.defense[weaponSet]"
+              :attack-rating="stats.attackRating[weaponSet]"
+              :damage="stats.damage[weaponSet] ?? []"
               :with-skills="stats.withSkills[weaponSet]"
+              :weapons="stats.twoWeapons?.[weaponSet]"
+              :points="{ stat: stats.unusedStatPoints, skill: stats.unusedSkillPoints }"
               @pick="emit('pick', $event)"
             />
           </div>
-          <div class="stats-column panel stats-advanced">
-            <h4 class="panel-title">{{ t('stats.advanced') }}</h4>
-            <AdvancedStats
-              :lines="stats.advanced[weaponSet]"
-              :with-skills="stats.withSkills[weaponSet]?.advanced"
-              @pick="emit('pick', $event)"
-            />
+          <div class="stats-side">
+            <div class="stats-column panel stats-resistances">
+              <h4 class="panel-title">{{ t('stats.resistances') }}</h4>
+              <StatsPanel
+                only="resistances"
+                :base="stats.base"
+                :equipped="stats.equipped[weaponSet]"
+                :sources="stats.equippedSources[weaponSet]"
+                :with-skills="stats.withSkills[weaponSet]"
+                @pick="emit('pick', $event)"
+              />
+            </div>
+            <div class="stats-column panel stats-advanced">
+              <h4 class="panel-title">{{ t('stats.advanced') }}</h4>
+              <AdvancedStats
+                :lines="stats.advanced[weaponSet]"
+                :with-skills="stats.withSkills[weaponSet]?.advanced"
+                @pick="emit('pick', $event)"
+              />
+            </div>
           </div>
-        </div>
+        </template>
       </section>
     </template>
   </div>

@@ -243,6 +243,10 @@ frontend/src/
   store.ts          global state: status, offline, revision, toasts, navigate/openOwner, openFavourites(item?, list?) (opens
                     Transfer › Favourites on the lists of an item, and on the list named. ItemFavourites gives the item,
                     ItemFavouriteLists gives the item and the list), muleRegex()/isMule()
+  views.ts          views: the file of each view loaded on demand, as an import(). These views are the six tabs and the
+                    character sheet
+  onDemand.ts       onDemand(): component of a view loaded on demand. It shows "Loading…" after 200 ms, and an error when
+                    the load fails. Used by App and CharactersView (see frontend.md, Views loaded on demand)
   i18n.ts           LANGUAGES (single list of the languages, Lang type), t(), tCount(), tItem(), tItemCount(),
                     formatNumber, formatDate, formatDay (a calendar day YYYY-MM-DD), formatDayOf and
                     formatTime (local day and time of an instant)…
@@ -278,8 +282,12 @@ frontend/src/
                     revision, late answer dropped, failure shown as an error toast; shared by UniquePanel and RunewordPanel
   dropdown.ts       home-made drop-down (useDropdown): open state, closed by a click outside its root element or by Escape. It leaves Escape alone when a window above the list is open, or when the focus is in the list itself or in another floating element. A toast does not count. The component of the list closes the list that has the focus. Shared by SizeSelect, ExportMenu, FavouriteButtons, MoveSelectionBar and CollectionProgressChart
   escape.ts         what Escape may have to close first: openWindows() (the open windows, with or without the focus) and
-                    floatingAround() (the window or the floating element around the target, a toast excepted). Shared
-                    by dropdown.ts, floatingCards.ts and CharactersView
+                    floatingAround() (the window or the floating element around the target, a toast excepted).
+                    inFilledSearch(): true when the target is a search field that holds a text. This field goes first.
+                    emptiesSearch(): empties this field on Escape, whatever the browser does with the key.
+                    useTabEscape(): Escape on a tab when nothing else uses the key (CharactersView, ItemsView).
+                    provideSheetParts() and useSheetPart(): the parts of a sheet that Escape closes with its cards
+                    (SheetItems, SourcedValue). Also used by dropdown.ts, floatingCards.ts and sheetCards.ts
   dialogs.ts        dialog state read by DialogHost (confirmDialog, alertDialog, promptDialog), folderLabel(), and the
                     character moves and folder creation that go through these dialogs (moveCharacters, createFolderInteractive)
   focusTrap.ts      trapFocus(): keeps the keyboard focus in the window on top. Tab and Shift+Tab stay inside.
@@ -300,6 +308,7 @@ frontend/src/
                     Used by sheetCards.ts, by CollectionWall and by hoverCards.ts
   sheetCards.ts     useSheetCards(): the item cards of a sheet and its chosen item. The tabs of the sheet share them.
                     The cards float over the tabs that draw the items. They are docked on the Items tab.
+                    Escape closes at once all that is open in the sheet.
                     Built on useFloatingCards(). Shared by CharacterDetail and StashDetail
   hoverCards.ts     useHoverCards(): the floating cards of the hovered items, built on useFloatingCards().
                     hover() alone decides whether a card opens. After a new read, refresh() shows
@@ -308,12 +317,15 @@ frontend/src/
                     has been on it and has left it, or has been on another item. A card already open stays open.
                     MoveView and ItemMoveDialog call it.
                     useHoverCards() is used by MoveView and FavouritesView
+  cardAutoClose.ts  useCardAutoClose(): closes a card 2 seconds after the pointer and the keyboard focus have left
+                    its item and the card. A pinned card stays. Used by hoverCards.ts
   wholeRows.ts      useWholeRows(): number of rows that a list shows whole in its height, for a list that does not
                     scroll. Used by CollectionStats for the last finds
   rereadItem.ts     rereadItem(): finds an item again in a new read of its owner. It looks for the game identifier of
                     the item, otherwise for its place and its content. Used by sheetCards.ts and MoveView after a scan
   weaponSets.ts     weaponSetOptions(): the two views (I, II) of the choice of the weapon set, for ViewSelector.
-                    hasSecondWeaponSet(): the second set holds an item. Shared by CharacterLayout and CharacterDetail
+                    hasSecondWeaponSet(): the second set holds an item. Used by CharacterLayout only,
+                    for the Transfer tab. CharacterLayout and CharacterDetail share weaponSetOptions()
   updateCheck.ts    new version (EF-ETAT-04): comparison of versions, latest release read from the GitHub API (null on any
                     error, never for a beta), version ignored kept in localStorage (d2r.dismissedVersion).
                     checkForUpdate() keeps the result for the page. newerRelease and versionState read it. Shared by
@@ -325,7 +337,7 @@ frontend/src/
                     Mercenary tab, loaded by SheetMercenary
   selection.ts      items picked for the item move (ordered, kept across sheets)
   itemDrag.ts       start of the drag of an item (its id as text/plain, effect move); startRecordDrag() for a read item, shared by ItemGrid and EquipmentDoll
-  searchText.ts     normalizeSearchText(): text as the filters compare it (no accents nor other marks, lower case), shared by CharactersView, itemMatch.ts and collectionWall.ts
+  searchText.ts     normalizeSearchText(): text as the filters compare it (no accents nor other marks, lower case, straight apostrophes, no-break spaces as spaces, ligatures as two letters), used by nameFilter() and itemMatch.ts. nameFilter(): tells whether a name holds the text typed, shared by CharactersView and collectionWall.ts
   itemMatch.ts      itemFilter(): tells whether an item matches the text of a filter (name, base, properties), shared by SheetItems and StashStacks. leftOut(): ids of the items that this filter leaves out. CharacterLayout and StashOverview dim them
   itemPlace.ts      itemPlace(): place of an item in its group (slot of a worn item, column and row in a grid), on the rows of SheetItems
   ownerLabel.ts     ownerLabel(): name of an owner in the owner lists (followed by its folder when archived), shared by ItemMoveDialog, OwnerPicker, OwnerTitle, MoveView and BufferPanel
@@ -903,7 +915,7 @@ A skill of `class`:
 
 `dexterity` is the dexterity with the items. `base_dexterity` is the one without them.
 
-Both give a `Defense`. `MercenaryDefense` is another name of the same type. `Defense` holds:
+Both give a `Defense`:
 
 - `base`: the defense without the items. It is a quarter of the dexterity. A mercenary adds the defense of `hireling.txt` at its level;
 - `with_items`;
@@ -2266,6 +2278,8 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Windows and banners | `DataImportDialog` | window "Import data", on PopWindow, inside the Settings window. It shows what the chosen zip holds and what it replaces. It imports the zip after an explicit confirmation |
 | Windows and banners | `AboutDialog` | About, on PopWindow: the version and its state, the links to the guide, the licences and the repository |
 | Windows and banners | `DialogHost` | window of a question, on PopWindow. It shows the confirm / alert / prompt dialogs of dialogs.ts |
+| Shared controls | `ViewLoading` | "Loading…", in place of a view whose file loads |
+| Shared controls | `ViewFailed` | error in place of a view whose file could not be loaded. Its button reloads the page |
 | Shared controls | `ViewSelector` | choice among a few views, as joined buttons with their counts. It serves the choice of the saves in the Items tab, the filter of the collection wall, the period of the pace of the finds, the weapon set, and the quests or the waypoints of a character |
 | Shared controls | `LegendRow` | row of samples that starts with the word "Legend". Shared by CollectionWall, LayoutLegend and SheetCharacter |
 | Shared controls | `SlottedText` | a text of the dictionaries with elements inside it, such as a link. Used by SettingsDialog, LogPanel, DataPanel and ImportRule |
@@ -2290,7 +2304,8 @@ flowchart LR
 ```
 
 1. **Walk.** `scan::snapshot::scan_saves` walks the saves folder through the `SaveStore` port.
-   - It reads the root, then its direct subfolders that are archive folders, sorted by lower-case name (code-point order).
+   - It reads the root, then its direct subfolders that are archive folders.
+   - It sorts these subfolders by lower-case name, in code-point order. The sort reads [a ligature as its two letters](../functional/business-rules.md#ligatures-in-the-sorted-names).
    - An archive folder (`save_files::is_archive_folder`) is a folder, not hidden, not named like a save file (`d2r_core::save_files::may_be_archive_folder`).
    - Only the `.d2s` and `.d2i` are read.
 2. **Read through the cache** ([`EF-SCAN-06`](../functional/functional-specification.md#ef-scan-06)). Each save goes through `scan::cached_read`.

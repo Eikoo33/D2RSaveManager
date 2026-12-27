@@ -8,9 +8,12 @@
 //!
 //! With `D2R_GOLDEN_UPDATE=1`, each golden file is rewritten with the text produced instead of
 //! being compared, as the replay of `d2r-server` does for every exchange.
+//!
+//! The search of the names that hold a ligature is checked on the same saves, without golden file.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 use d2r_app::save_store::{EntryKind, FileMetadata, ListedEntry, SaveStore, SaveStoreError};
 use d2r_app::scan::item_search::search_items;
@@ -18,7 +21,7 @@ use d2r_app::scan::library::{SaveLibrary, ScanSettings};
 use d2r_app::scan::read_queries::{
     character, characters, runeword_info, set_info, stash, unique_info,
 };
-use d2r_app::scan::search_index::{ItemPageSize, ItemQuery, Scope, Sort};
+use d2r_app::scan::search_index::{ItemPageSize, ItemQuery, Scope, Sort, matching};
 use d2r_app::scan::snapshot::Snapshot;
 use d2r_app::scan::{Languages, MiscItems};
 use d2r_app::time::clock::Clock;
@@ -455,12 +458,10 @@ fn first_difference(produced: &str, expected: &str) -> Option<String> {
 /// Rewrites the golden files instead of comparing them when it is `1`.
 const UPDATE_VARIABLE: &str = "D2R_GOLDEN_UPDATE";
 
-/// Compares the answers of the read routes in `language` with its golden files
-/// (`golden/api/<key>/`).
-fn check(language: Language) {
-    let folder = language.key();
+/// The scan of the reference saves, the interface and the items in `language`.
+fn reference_snapshot(language: Language) -> Arc<Snapshot> {
     let library = SaveLibrary::new(MemoryStore::reference_saves(), StoppedClock);
-    let snapshot = library.current(&ScanSettings {
+    library.current(&ScanSettings {
         saves_dir: PathBuf::from("saves"),
         languages: Languages {
             ui: language,
@@ -468,7 +469,14 @@ fn check(language: Language) {
         },
         misc_items: MiscItems::Hidden,
         game_mode: GameMode::default(),
-    });
+    })
+}
+
+/// Compares the answers of the read routes in `language` with its golden files
+/// (`golden/api/<key>/`).
+fn check(language: Language) {
+    let folder = language.key();
+    let snapshot = reference_snapshot(language);
     let describer = ItemDescriber::game(GameKind::Warlock);
     let golden = testdata().join("golden/api").join(folder);
     let update = std::env::var_os(UPDATE_VARIABLE).is_some_and(|value| value == "1");
@@ -493,5 +501,35 @@ fn check(language: Language) {
 fn the_read_routes_answer_as_the_golden_files_of_every_language() {
     for language in Language::ALL {
         check(language);
+    }
+}
+
+#[test]
+fn the_french_names_with_a_ligature_are_found_by_its_two_letters_or_by_itself() {
+    let snapshot = reference_snapshot(Language::Fr);
+    for q in ["oeil", "OEIL", "œil", "Œil"] {
+        let query = ItemQuery {
+            q: Some(q.to_owned()),
+            ..ItemQuery::default()
+        };
+        let names: BTreeSet<&str> = matching(&snapshot.items, &query)
+            .into_iter()
+            .map(|item| item.record.item.name.as_str())
+            .collect();
+        assert_eq!(
+            names,
+            BTreeSet::from([
+                "L’Œil d’Etlich",
+                "Œil GhoulRI",
+                "Œil de l’aigle",
+                "Œil de pierre",
+                "Œil des ténèbres",
+                "Œil du chat",
+                "Œil pestiféré",
+                "Œil sans paupière de Tal Rasha",
+                "Œil vampirique",
+            ]),
+            "{q}"
+        );
     }
 }

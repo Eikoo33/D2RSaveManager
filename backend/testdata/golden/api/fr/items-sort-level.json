@@ -288,6 +288,92 @@
           ]
         },
         {
+          "key": "item:5ade3386",
+          "items": [
+            {
+              "id": "5ade3386",
+              "item": {
+                "name": "Œil GhoulRI",
+                "baseName": "Amulette",
+                "code": "amu",
+                "category": "amul",
+                "categoryLabel": "Amulettes",
+                "quality": "crafted",
+                "qualityLabel": "Artisanal",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 92,
+                "levelReq": 89,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+2 aux niv. de compétence du Paladin",
+                  "Vitesse de sort très rapide : +10%",
+                  "+21 aux points de vie",
+                  "+18 au Mana",
+                  "Rend 10% de mana",
+                  "+20 d’Endurance maximale",
+                  "Résistance à la Foudre : +11%"
+                ],
+                "badges": [
+                  {
+                    "stat": "castRate",
+                    "property": 1,
+                    "value": 10
+                  },
+                  {
+                    "stat": "life",
+                    "property": 2,
+                    "value": 21
+                  },
+                  {
+                    "stat": "mana",
+                    "property": 3,
+                    "value": 18
+                  },
+                  {
+                    "stat": "lightningResist",
+                    "property": 6,
+                    "value": 11
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  2
+                ],
+                "graphic": 1
+              },
+              "ownerType": "character",
+              "ownerId": "/Clood",
+              "ownerName": "Clood",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Équipé — Cou",
+              "x": 2,
+              "y": 0,
+              "contentHash": "f8b9abbcf07c5545",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
           "key": "item:c02b88cb",
           "items": [
             {
@@ -449,92 +535,6 @@
               "x": 5,
               "y": 2,
               "contentHash": "7eb2134e47af72ef",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "item:5ade3386",
-          "items": [
-            {
-              "id": "5ade3386",
-              "item": {
-                "name": "Œil GhoulRI",
-                "baseName": "Amulette",
-                "code": "amu",
-                "category": "amul",
-                "categoryLabel": "Amulettes",
-                "quality": "crafted",
-                "qualityLabel": "Artisanal",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 92,
-                "levelReq": 89,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+2 aux niv. de compétence du Paladin",
-                  "Vitesse de sort très rapide : +10%",
-                  "+21 aux points de vie",
-                  "+18 au Mana",
-                  "Rend 10% de mana",
-                  "+20 d’Endurance maximale",
-                  "Résistance à la Foudre : +11%"
-                ],
-                "badges": [
-                  {
-                    "stat": "castRate",
-                    "property": 1,
-                    "value": 10
-                  },
-                  {
-                    "stat": "life",
-                    "property": 2,
-                    "value": 21
-                  },
-                  {
-                    "stat": "mana",
-                    "property": 3,
-                    "value": 18
-                  },
-                  {
-                    "stat": "lightningResist",
-                    "property": 6,
-                    "value": 11
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [
-                  2
-                ],
-                "graphic": 1
-              },
-              "ownerType": "character",
-              "ownerId": "/Clood",
-              "ownerName": "Clood",
-              "ownerClass": "Paladin",
-              "folder": "",
-              "archived": false,
-              "location": "equipped",
-              "locationLabel": "Équipé — Cou",
-              "x": 2,
-              "y": 0,
-              "contentHash": "f8b9abbcf07c5545",
               "compact": false,
               "duplicateId": false
             }

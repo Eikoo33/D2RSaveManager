@@ -561,7 +561,7 @@ Names and case:
 - names are unique **regardless of case** (Unicode lower case);
 - the names of the list files that cannot be read count too: such a file is never overwritten;
 - a rename may change the case only;
-- lists are sorted by name regardless of case;
+- lists are sorted by name regardless of case. The sort reads a [ligature](#ligatures-in-the-sorted-names) as its two letters;
 - every action finds a list regardless of case (`Runes`, `runes`).
 
 ### Deleting a list, removing an entry
@@ -1229,6 +1229,84 @@ The properties of an item are merged into one list, from four origins:
 - A runeword shows the bonuses of its runes.
 - Each socketed item is still described on its own: a jewel keeps its own properties.
 - The search and the export use these merged properties.
+
+### Ligatures in the searched text
+
+([`EF-RECH-02`](functional-specification.md#ef-rech-02), [`EF-FAV-02`](functional-specification.md#ef-fav-02), [`EF-PERS-02`](functional-specification.md#ef-pers-02), [`EF-PERS-05`](functional-specification.md#ef-pers-05), [`EF-COF-02`](functional-specification.md#ef-cof-02), [`EF-COL-05`](functional-specification.md#ef-col-05))
+
+The French texts of the game write some names with the ligature `œ`, such as "Œil sans paupière de Tal Rasha". Most keyboards have no key for it. In the French names, the apostrophe is nearly always the curly one, `’`, as in "L’Œil d’Etlich". Most keyboards type `'`. The rule is a choice of the application.
+
+- The search reads a ligature as its two letters: `œ` as `oe`, `æ` as `ae`.
+- It reads the curly apostrophe `’` as the straight one `'`.
+- It reads a no-break space as a space.
+- Accents and capitals do not matter.
+- The rule holds for the searched text and for the text typed.
+
+The rule holds for every search. The searches differ in how they read the text typed:
+
+| Search | Is the text typed cut into words? | Where a word or the text is found |
+|---|---|---|
+| the item search, in the Items tab and in "Add items" of the favourite lists | yes, but a text in quotes stays whole | at the start of a word |
+| the filter of the sheet of a character or of the shared stash | yes. Every word must be found | anywhere in the name, the base or the properties |
+| the filter of the characters | yes, as explained below. Every part must be found, in any order | anywhere in the name |
+| "Find by name" of the collection wall | yes, as explained below. Every part must be found, in any order | anywhere in the name |
+
+The filter of the characters and "Find by name" read the text in two steps:
+
+1. The spaces cut the text into parts.
+2. Every character that is neither a letter nor a digit cuts a part into words. An apostrophe is such a character.
+
+The words of one part must follow each other in the name.
+
+| Text typed | What the two filters do |
+|---|---|
+| `l'oeil` | finds "L’Œil d’Etlich": one part of two words |
+| `l oeil` | finds it too: two parts |
+| `etlich oeil` | finds it too: the order of the parts does not matter |
+| `loeil` | does not find it: the name holds "l" and "oeil" as two words |
+
+In the item search:
+
+| Search | What it finds |
+|---|---|
+| `oeil`, `OEIL` or `œil` | the items with a word starting with "Œil" or "Oeil" |
+| `l'oeil` or `l’œil` | the items with "L’Œil" in their texts, such as "L’Œil d’Etlich" |
+| `eil` | not "Œil": a word is found by its start |
+
+In the other searches, `eil` finds "Œil".
+
+The sorted lists read the ligatures in the same way: see [Ligatures in the sorted names](#ligatures-in-the-sorted-names).
+
+### Ligatures in the sorted names
+
+([`EF-RECH-02`](functional-specification.md#ef-rech-02), [`EF-RECH-04`](functional-specification.md#ef-rech-04), [`EF-OBJ-06`](functional-specification.md#ef-obj-06), [`EF-FAV-02`](functional-specification.md#ef-fav-02))
+
+A list sorted by name reads a ligature as its two letters: `œ` as `oe`, `æ` as `ae`. A French dictionary does the same. The capital ligatures follow the same rule. The rule is a choice of the application.
+
+Example: "Maître de la bête", "Œil de l’aigle" and "Paix de la nature" are sorted in this order. "Œil" is among the names in "O", not after "Z".
+
+A ligature inside a name follows the rule too: "Cœur de serval" comes before "Corbeau".
+
+The rule holds for these lists:
+
+| List | Names sorted |
+|---|---|
+| the results of the item search | the items, or their owners when the list is sorted by owner |
+| the copies of a group, in the results of the item search | the owners |
+| the copies of a unique, of a runeword, of a set item or of an entry of the collection | the owners |
+| the favourite lists | the lists |
+| the archive folders, and so the order of the scan | the folders |
+| the folders of a character, in the message of a refused restore | the archive folders |
+| the [skill bonuses](#skill-bonuses-of-the-items) of a character | the sources, then the targets |
+| the list of the characters | the characters |
+
+The German `ß` is not a ligature for this rule. Its reading depends on the place:
+
+| Where | How `ß` is read |
+|---|---|
+| the searches and the filters | as `ß`. `ss` does not find it |
+| the lists sorted by the server | as `ß`, after `z` |
+| the list of the characters, sorted by the browser | as `ss` |
 
 ### Sockets in the searched text
 

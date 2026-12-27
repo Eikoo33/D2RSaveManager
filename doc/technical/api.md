@@ -811,7 +811,7 @@ Refusals:
 
 In the example of `code`, `cm3` is the Grand Charm and `cs2` the Crafted Sunder Charm (column `code` of `misc.txt`).
 
-**Syntax of `q`.** It is normalised without accents or capitals. It searches the name, the base, the properties, the sockets, the socketed items and the owner. Terms are separated by any Unicode whitespace, no-break spaces included, and trimmed of it.
+**Syntax of `q`.** The search normalises `q`, without accents or capitals. It reads the ligatures `œ` and `æ` as `oe` and `ae`. It looks in the name, the base, the properties, the sockets, the socketed items and the owner. Terms are separated by any Unicode whitespace, no-break spaces included, and trimmed of it.
 
 | Example | Meaning |
 |---|---|
@@ -849,7 +849,7 @@ A runeword made in a weapon, `runeword:phoenix:weap`, and the same one made in a
 | `name` or `category` absent | 400 | [`MISSING_PARAMETER`](#missing-parameter) | `Missing parameter: category` / `Paramètre manquant : category` |
 | no copy of that name in a base of that category | 404 | [`NOT_FOUND`](#not-found) | `Runeword not found: Spirit (weap)` / `Mot runique introuvable : Spirit (weap)` |
 
-The copies are sorted like those of `/unique`: active owners first, then by owner name without accents nor capitals. `name` and `categoryLabel` are those of the first copy found.
+The copies are sorted like those of `/unique`: active owners first, then by owner name. The sort ignores accents and capitals. It reads a ligature as its two letters. `name` and `categoryLabel` are those of the first copy found.
 
 ### Restore from a backup
 

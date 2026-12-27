@@ -5,7 +5,7 @@ use std::cmp::Reverse;
 use std::collections::HashMap;
 
 use d2r_core::codec_tables::Category;
-use d2r_core::search::normalize;
+use d2r_core::search::{normalize, sort_text};
 use d2r_core::text::not_blank;
 
 use crate::scan::items_dto::{Facet, ItemGroup, ItemPage, ItemRecord};
@@ -66,7 +66,7 @@ pub fn search_items(items: &[IndexedItem], query: &ItemQuery) -> ItemPage {
 }
 
 /// The copies of `sorted` grouped by [`group_key`], each group where its first copy is; in a
-/// group, the active owners first, then by normalized owner name, then by location label.
+/// group, the active owners first, then by owner name ([`sort_text`]), then by location label.
 fn group(sorted: Vec<&ItemRecord>) -> Vec<(String, Vec<&ItemRecord>)> {
     let mut groups: Vec<(String, Vec<&ItemRecord>)> = Vec::new();
     let mut positions: HashMap<String, usize> = HashMap::new();
@@ -84,7 +84,7 @@ fn group(sorted: Vec<&ItemRecord>) -> Vec<(String, Vec<&ItemRecord>)> {
         copies.sort_by_cached_key(|record| {
             (
                 record.archived,
-                normalize(&record.owner_name),
+                sort_text(&record.owner_name),
                 record.location_label.clone(),
             )
         });
@@ -112,11 +112,11 @@ fn group_key(record: &ItemRecord) -> String {
     }
 }
 
-/// Sort key of `record` in the order `sort`: its first criterion, then its normalized name.
+/// Sort key of `record` in the order `sort`: its first criterion, then its name ([`sort_text`]).
 fn sort_key(sort: Sort, record: &ItemRecord) -> (SortRank, String) {
     let rank = match sort {
         Sort::Name => SortRank::None,
-        Sort::Owner => SortRank::Text(normalize(&record.owner_name)),
+        Sort::Owner => SortRank::Text(sort_text(&record.owner_name)),
         Sort::Quality => SortRank::Number(
             QUALITY_ORDER
                 .iter()
@@ -125,7 +125,7 @@ fn sort_key(sort: Sort, record: &ItemRecord) -> (SortRank, String) {
         ),
         Sort::Level => SortRank::Number(-i64::from(record.item.level_req.unwrap_or(0))),
     };
-    (rank, normalize(&record.item.name))
+    (rank, sort_text(&record.item.name))
 }
 
 /// First criterion of a sort: nothing, a text or a number, of the same kind for every item.
@@ -699,6 +699,57 @@ mod tests {
         assert_eq!(
             entries(&page),
             [vec!["/Azula#0", "/Azula#2"], vec!["/Azula#1"]]
+        );
+    }
+
+    #[test]
+    fn a_name_with_a_ligature_is_sorted_as_its_two_letters() {
+        let items = [
+            named(0, "Zod"),
+            named(1, "Ofir"),
+            named(2, "Œil"),
+            named(3, "Odin"),
+            named(4, "Afro"),
+            named(5, "Æther"),
+        ];
+        let page = search_items(&items, &ItemQuery::default());
+        assert_eq!(
+            entries(&page).concat().join(" "),
+            "/Azula#5 /Azula#4 /Azula#3 /Azula#2 /Azula#1 /Azula#0"
+        );
+    }
+
+    #[test]
+    fn an_owner_with_a_ligature_is_sorted_as_its_two_letters() {
+        let items = [
+            held(0, "Key", "Zed", "", "Stash"),
+            held(1, "Key", "Ofir", "", "Stash"),
+            held(2, "Key", "Œuf", "", "Stash"),
+            held(3, "Key", "Odin", "", "Stash"),
+        ];
+        let page = search_items(
+            &items,
+            &ItemQuery {
+                sort: Sort::Owner,
+                ..ItemQuery::default()
+            },
+        );
+        assert_eq!(
+            entries(&page).concat(),
+            ["/Odin#3", "/Œuf#2", "/Ofir#1", "/Zed#0"]
+        );
+    }
+
+    #[test]
+    fn the_copies_of_an_entry_are_sorted_by_owner_a_ligature_as_its_two_letters() {
+        let items = [(0, "Zed"), (1, "Ofir"), (2, "Œuf"), (3, "Odin")].map(|(n, owner)| {
+            let mut copy = held(n, "Shako", owner, "", "Stash");
+            copy.record.item.unique_id = Some(10);
+            copy
+        });
+        assert_eq!(
+            entries(&search_items(&items, &ItemQuery::default())),
+            [["/Odin#3", "/Œuf#2", "/Ofir#1", "/Zed#0"]]
         );
     }
 
