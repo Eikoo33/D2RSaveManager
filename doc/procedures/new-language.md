@@ -108,7 +108,7 @@ What the files of `d2r-core` do:
 | `src/translations.rs` | loads the translation files (`translations::file`) and looks a text up: `text`, `text_with` for a text with parameters, `text_counted` for a text that agrees with a count |
 | `donnees/strings/*.json` | the game string tables |
 | `src/string_table.rs` | reads the string tables. `Entry` is one string with its text in each language |
-| `tests/golden_describe.rs`, `tests/golden_describe_stats.rs` | compare the descriptions of the reference items and statistics with the golden files |
+| `tests/golden_describe.rs`, `tests/golden_describe_stats.rs`, `tests/golden_reference.rs` | compare the descriptions of the reference items and statistics with the golden files |
 
 ## What happens today with an unknown language code
 
@@ -377,7 +377,7 @@ The contract test (`backend/crates/d2r-http/tests/contract_golden.rs`) validates
 
 ### C2. Golden files of the new language (if the user approved them)
 
-The golden tests loop over `Language::ALL`: `golden_describe`, `golden_describe_stats`, `golden_api`, `golden_replay`, `contract_golden`, and the index of `d2r-replay`. As soon as the variant exists, they ask for the files of the new language.
+The golden tests loop over `Language::ALL`: `golden_describe`, `golden_describe_stats`, `golden_reference`, `golden_api`, `golden_replay`, `contract_golden`, and the index of `d2r-replay`. As soon as the variant exists, they ask for the files of the new language.
 
 Extend the `golden!` macro and the `assert_golden` function by hand. They belong to the tests of `d2r-app`. Each of these files has its own copy of both:
 

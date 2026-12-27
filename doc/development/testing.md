@@ -217,7 +217,7 @@ A justification that starts with **`DEBT`** would mark code written outside this
 | Side | Tests | Coverage (lines and branches) | Ledgers |
 | --- | --- | --- | --- |
 | Front end | 4977, in 185 files | 100% | empty |
-| Rust backend | 4062 passed, 3 ignored (`measure_scan` and `measure_store_queries`, run by hand on a copy of the saves, and `native_windows`, which starts WebView2) | 100%, except four files of `d2r-overlay` that act on the desktop of the user | coverage: these four files. Mutations and layers: empty |
+| Rust backend | 4082 passed, 3 ignored (`measure_scan` and `measure_store_queries`, run by hand on a copy of the saves, and `native_windows`, which starts WebView2) | 100%, except four files of `d2r-overlay` that act on the desktop of the user | coverage: these four files. Mutations and layers: empty |
 
 This table gives the last figures validated by the runners, and nothing else. Whoever adds or removes tests replaces the figures.
 
@@ -245,6 +245,7 @@ The golden tests:
 | `d2r-save` | `golden_parse` | raw reading of the reference saves |
 | `d2r-core` | `golden_describe` | en / fr description of every item |
 | `d2r-core` | `golden_describe_stats` | text of each stat |
+| `d2r-core` | `golden_reference` | en / fr description of twelve unique and set items from the tables |
 | `d2r-app` | `golden_api` | API responses in en / fr, answered by the use cases without HTTP; search of the names with a ligature on the reference saves |
 | `d2r-http` | `contract_golden` | OpenAPI contract, validated by the API golden files |
 | `d2r-server` | `golden_replay` | API responses in en / fr, replayed against the assembled application |

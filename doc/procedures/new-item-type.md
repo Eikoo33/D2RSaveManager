@@ -183,7 +183,7 @@ flowchart TD
 | same | `ItemBase.quest_item` (column `quest` not 0) | whether the base is a quest item. The collection leaves out a unique or a set item on it (`collected_base` of `collection_catalogue.rs`) |
 | same | `inv_width` / `inv_height`, `tier` | the size in cells and the tier of a base |
 | same | `ItemBase.ui_category` (`UICategory` of the type) | the type of a unique weapon or armour in the collection, and the key of its label |
-| `describe/reference_base.rs` | `ItemDescriber::reference_base` | the base part of a unique or set item described from the tables. It shows a damage for the category `Weapon` only |
+| `describe/reference_base.rs` | `ItemDescriber::reference_base` | the base part of a unique or set item described from the tables. It shows a damage for the category `Weapon` only. `describe/reference.rs` builds the whole card on it |
 | [`placement/equipment.rs`](../../backend/crates/d2r-core/src/placement/equipment.rs) | slots (`BodyLoc1` / `BodyLoc2`), class (`Class`) | where a type can be equipped, and by which class |
 | same | `weap` / `h2h` / `grim` families, quiver pairs | two-weapon rules, two-handed weapon with a grimoire, ammunition with its launcher |
 | same | `MERCENARY_FAMILIES` and `mercenary_slots` | what a mercenary can hold |

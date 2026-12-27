@@ -119,7 +119,7 @@ What it is: a new family of weapons, armour or misc items.
 
 - **Backend internal**:
   - `d2r-save` `item.rs`: `Quality` (quality of an item, saved on 4 bits), `QualityData` (the data saved for each quality), `read_quality_data` (reads that data), the field read;
-  - `d2r-core` `describe/`: name, required level, and the base part of an item described from the tables (`reference_base.rs`);
+  - `d2r-core` `describe/`: name, required level, and the base part of an item described from the tables (`reference_base.rs`, `reference.rs`);
   - search.
 - **Front / back interface**:
   - new field or value in `DescribedItem` / `ItemRecord`;
@@ -550,6 +550,7 @@ What the readers do:
 | `properties/effects.rs` | what each property of a unique item or a set item gives, from its row alone. It also tells which properties cannot be described |
 | `describe/rolls.rs` | for a described item, the value and the range of each of these properties |
 | `describe/table_rows.rs` | the lines of a unique item or of a set item from its row, with the ranges |
+| `describe/reference.rs` | the whole card of a unique item or of a set item from its row, with the bonuses of its set |
 | `experience.rs` | the experience that reaches each level |
 | `mercenaries.rs` | the mercenaries |
 | `skills_and_classes.rs` | skills and character classes |
@@ -1128,12 +1129,14 @@ A new unique, set item, set, runeword, magic or rare affix, or changed values or
    | a unique or a set item, a changed `prop…`, `par…`, `min…` or `max…` | `every_unique_and_set_item_is_described` | `backend/crates/d2r-core/tests/table_rows_of_the_game.rs` (outside `src/`) | the number of lines, of ranges and of properties without line, in each kind of game. When the code is known but not the value (`unknown_value`), the property must be a skill cast at the level 0 |
    | an own set bonus of a set item | `every_own_bonus_of_a_set_item_is_described` | the same file | each bonus gives one line. The number of bonuses, in each kind of game |
    | a unique or a set item of the reference saves, a changed `prop…`, `par…`, `min…` or `max…` (not the own set bonuses) | `the_items_of_the_reference_saves_have_the_lines_of_their_rows` | `backend/crates/d2r-core/tests/table_rows_reference_saves.rs` (outside `src/`) | the exact list of the items whose saved fixed values are not those of their row. These values are those of the row of the Expansion. An item made before the patch can enter this list |
-   | a function of `properties.txt` (`func1` to `func7`) that no item used before | the same tests | `describe/table_rows.rs` | `DESCRIBED` or `OTHER_FUNCTIONS` must list the function. Otherwise the property is `WithoutLine::UnknownValue` |
+   | a function of `properties.txt` (`func1` to `func7`) that no item used before | the same tests | `properties.rs`, `describe/table_rows.rs` | `STAT_FUNCTIONS` (first file) or `OTHER_FUNCTIONS` (second file) must list the function. Otherwise the property is `WithoutLine::UnknownValue` |
    | a unique or a set item with a range of sockets, a changed `gemsockets` of its base | `every_base_of_the_game_takes_more_than_the_lowest_number_of_sockets` | `describe/rolls.rs` | for every unique and set item with such a range, the minimum is below what the base takes. Then the exact list of the items whose table gives more sockets than the base takes |
    | the same, a changed `lvl` of the row, a changed `MaxSockets…` of the type of the base | `the_type_of_a_base_never_takes_less_than_the_highest_number_of_sockets_shown` | `describe/rolls.rs` | the type of the base takes at least the maximum shown, at the level of the row. It also checks the number of these ranges |
    | a unique or a set item, a changed base of one | `every_unique_and_set_item_of_the_catalogue_has_a_base_part` | `backend/crates/d2r-core/tests/reference_base.rs` (outside `src/`) | in each kind of game, the number of items described from the tables. Then how many have a set, a defense, a damage, a class, a durability |
    | a property `ease` or `levelreq` of a unique or a set item | `no_unique_nor_set_item_has_a_requirement_percent_in_a_range_nor_a_required_level_property` | same file | no unique nor set item has an `ease` with a range, nor a `levelreq`. See [Base of an item described from the tables](../functional/business-rules.md#base-of-an-item-described-from-the-tables) |
    | a changed row or base of an item of the reference saves | `the_base_part_of_an_owned_item_agrees_with_its_description` | same file | the saved item and its row agree. An item made with the old row becomes an exception of the test |
+   | a unique or a set item, a bonus of a set, a changed `add func` | `every_unique_and_set_item_of_the_catalogue_is_described`, `every_unique_and_set_item_of_the_tables_is_described`, `two_set_items_have_bonuses_that_never_come` | `backend/crates/d2r-core/tests/reference_items.rs` (outside `src/`) | in each kind of game, the numbers of lines, of groups of bonuses and of properties not described. Then the items whose own bonuses have an empty `add func` |
+   | a changed row of an item of the reference saves | `the_items_left_out_by_the_rows_have_the_lines_of_their_reference_description`, `the_own_bonuses_of_a_set_item_are_the_lists_its_copy_saves` | `backend/crates/d2r-core/tests/table_rows_reference_saves.rs` (outside `src/`) | the lines and the own set bonuses of the saved items. An item made with the old row enters the list of the exceptions |
    | a string | the tests of `string_table.rs` | `string_table.rs` | `StringTable::game().get("<Key>", Language::Fr)` |
    | a name as the describer gives it, when the new row makes a better example | `a_unique_is_named_by_its_row`, `a_set_item_is_named_by_its_row` | `describe/name.rs` | |
 
@@ -1160,7 +1163,7 @@ A new unique, set item, set, runeword, magic or rare affix, or changed values or
    A property is not described for one of these reasons:
 
    - its code is not in `properties.txt`. The test `the_codes_of_the_game_that_properties_txt_does_not_have_are_kept` changes too;
-   - its function is not handled. Add it to `Properties::effect`, and to `PLAIN` when `Properties::stats` gives the right statistics. Add it to `DESCRIBED` or to `OTHER_FUNCTIONS` of `describe/table_rows.rs` too;
+   - its function is not handled. Add it to `Properties::effect`, and to `STAT_FUNCTIONS` of `properties.rs` when `Properties::stats` gives the right statistics. Otherwise, add it to `OTHER_FUNCTIONS` of `describe/table_rows.rs`;
    - its monster has no name. See the steps below;
    - its skill is not in `skills.txt`;
    - the level of its skill is not from 1 to 63 (`charged`, and the chances to cast a skill);
@@ -1322,6 +1325,7 @@ How a property line is built (`backend/crates/d2r-core/src/describe/`):
 flowchart LR
   I[describe_stats] --> A[described_lines]
   T[describe_rows] --> A
+  F[describe_reference] --> A
   A -->|special lines first| L[lines]
   A -->|every other stat| B[stat_text]
   B -->|rule per level| P[per_level_rule]
@@ -1332,7 +1336,7 @@ flowchart LR
   L -->|sorted by decreasing descpriority| R[card]
 ```
 
-1. `described_lines` (`stats.rs`), for `describe_stats` (a saved item) and `describe_rows` (a row of the tables, with ranges):
+1. `described_lines` (`stats.rs`), for `describe_stats` (a saved item), `describe_rows` and `describe_reference` (a row of the tables, with ranges):
    1. merges the stats of identical identifier and layer;
    2. builds the special lines first:
       - enhanced damage when minimum and maximum are always equal;
