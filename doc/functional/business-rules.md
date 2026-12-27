@@ -1634,7 +1634,7 @@ A base is one kind of item of the game: a Short Sword, a Ring, a Minor Healing P
 | whether a quantity is saved | `stackable` |
 | quest item | `quest`, `questdiffcheck` |
 
-The column `durability` of a bow or a crossbow is filled, although the base has no durability. The reference saves hold that number too, as the maximum durability of the item.
+A bow or a crossbow has no durability. Its column `durability` is filled all the same. The reference saves hold this number too, as the maximum durability of the item.
 
 ### Item types
 
