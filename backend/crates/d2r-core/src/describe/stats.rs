@@ -125,9 +125,9 @@ impl ItemDescriber<'_> {
             self.pair(&mut lines, &value, damage, language);
         }
         if let (Some(min), Some(max)) = (value(POISON_MIN), value(POISON_MAX)) {
-            let length = value(POISON_LENGTH).unwrap_or(0);
+            let length = mean_length(&poison_lengths(stats)).unwrap_or(0);
             let (min, max) = (poison(min, length), poison(max, length));
-            let seconds = Arg::Int(i64::from(length / 25));
+            let seconds = Arg::Int(length / 25);
             let badge = Badge::new(BadgeStat::PoisonDamage, min);
             let (text, badge) = if min == max {
                 let text = format(
@@ -241,7 +241,26 @@ impl ItemDescriber<'_> {
     }
 }
 
-/// Stats of identical identifier and layer summed, in order of first appearance.
+/// The lengths, in frames, of the poisons of `stats`, one by source: the item itself, its runeword
+/// and each item in its sockets have their own. A length of 0 is left out.
+pub(crate) fn poison_lengths(stats: &[ItemStat]) -> Vec<i64> {
+    stats
+        .iter()
+        .filter(|stat| stat.id == POISON_LENGTH && stat.value > 0)
+        .map(|stat| i64::from(stat.value))
+        .collect()
+}
+
+/// The mean of the poison `lengths`, in whole frames, rounded down; `None` without a length.
+///
+/// Checked in the game between the items of a wearer and between the sockets of one item.
+pub(crate) fn mean_length(lengths: &[i64]) -> Option<i64> {
+    let count = i64::try_from(lengths.len()).expect("a few sources");
+    lengths.iter().sum::<i64>().checked_div(count)
+}
+
+/// Stats of identical identifier and layer summed, in order of first appearance. The sum of the
+/// lengths of a poison means nothing: see [`mean_length`].
 fn merge(stats: &[ItemStat]) -> Vec<ItemStat> {
     let mut merged: Vec<ItemStat> = Vec::new();
     for stat in stats {
@@ -258,8 +277,8 @@ fn merge(stats: &[ItemStat]) -> Vec<ItemStat> {
 
 /// Poison damage over `length` frames: `value * length / 256`, rounded half up (adding half
 /// of 256 before rounding down).
-fn poison(value: i32, length: i32) -> i64 {
-    (i64::from(value) * i64::from(length) + 128).div_euclid(256)
+fn poison(value: i32, length: i64) -> i64 {
+    (i64::from(value) * length + 128).div_euclid(256)
 }
 
 #[cfg(test)]

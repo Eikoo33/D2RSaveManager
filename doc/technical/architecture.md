@@ -755,7 +755,7 @@ Arguments that several of these functions take:
 `DetailedTotals`:
 
 - `total`: the raw stats of every source summed, then the per level stats resolved once;
-- `sources`: a `SourceTotals` per `ItemSource`, its per level stats resolved on its own values.
+- `sources`: a `SourceTotals` per `ItemSource`, its per level stats resolved on its own values. `poison_lengths` holds the length of each poison of the source.
 
 The order of the sources (`ItemSource`):
 

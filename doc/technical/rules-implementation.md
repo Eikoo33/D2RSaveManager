@@ -1209,7 +1209,9 @@ Rules: [Damage of the character](../functional/business-rules.md#damage-of-the-c
 | `Wearer` | what the computation needs besides the items: level, attributes, own damage, attribute bonuses, weapon, statistics of the masteries and of the active auras |
 | `damages` | the damages of a `Wearer`. `mercenary_weapon_damage` calls it too |
 | `physical` | the physical damage. It adds the normal damage (`item_normaldamage`) after the percents. The line of a source includes its normal damage |
-| `poison` | the poison damage |
+| `poison` | the poison damage. It reads the lengths in `SourceTotals.poison_lengths`. It averages them with `mean_length` |
+| `poison_lengths` (`describe::stats`) | the lengths of the poisons of a list of statistics, one per source. It reads them before the statistics are summed |
+| `mean_length` (`describe::stats`) | the average of these lengths, in whole frames. `describe_properties` of the same module uses it for the card of an item |
 | `enhanced_of_the_wearer` | what the enhanced damage of an item other than the weapon gives to a bound (the minimum or the maximum). It gives nothing when the item adds damage to this bound |
 
 `Damage.detail` holds the parts of a damage. It is a list of `DamagePart { source, min, max }`. `source` is the source of the part. `min` and `max` are what this source gives to the minimum and to the maximum.
@@ -1233,6 +1235,14 @@ These tests of `d2r-core` pin the damages that the game shows:
 | `the_damages_of_valhara_and_of_her_mercenary_are_those_of_the_game` | `tests/auras_on_the_sheet.rs` | Valhara and her mercenary, in town and outside |
 | `the_poisons_of_a_character_add_up_over_the_mean_of_their_lengths` | `tests/auras_on_the_sheet.rs` | one, two, then three poisons with bare hands: 15, 82 and 133, as the game shows |
 | `the_poison_of_a_charm_is_in_the_damage_of_the_game` | `tests/auras_on_the_sheet.rs` | Valhara with one more poison charm: 944–6327 |
+| `the_poisons_in_the_sockets_of_a_weapon_add_up_over_the_mean_of_their_lengths` | `tests/auras_on_the_sheet.rs` | a desert mercenary of level 90, without a weapon: 191–215. With a Trident that holds Tal and a Perfect Emerald: 391–430, with a poison of 176 |
+
+Two more tests cover the poisons of one item:
+
+| Test | File | What it pins |
+|---|---|---|
+| `the_poisons_of_one_item_add_up_over_the_mean_of_their_lengths` | `src/describe/described_item.rs` | the poison line on the card of a Trident. The game shows the first case, with Tal and a Perfect Emerald |
+| `every_poison_of_every_item_has_its_length_in_the_mean` | `tests/auras_on_the_sheet.rs` | the two cases to check in the game: a poison of the item itself with one in a socket, and an item with two poisons worn with another poison |
 
 The first test builds its mercenary. The game shows 208–232 for the mercenary of Lydia. Both have the same level and the same strength.
 

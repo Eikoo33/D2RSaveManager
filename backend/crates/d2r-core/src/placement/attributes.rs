@@ -30,6 +30,7 @@ use d2r_save::item::{Item, ItemStat, Mode, QualityData};
 use crate::codec_tables::{Category, CodecTables};
 use crate::describe::item_describer::ItemDescriber;
 use crate::describe::required_attributes::required_attributes;
+use crate::describe::stats::poison_lengths;
 use crate::game_mode::GameKind;
 use crate::gems::Socketed;
 use crate::mercenaries::Mercenaries;
@@ -144,6 +145,8 @@ pub(crate) struct SourceTotals {
     pub(crate) source: ItemSource,
     /// Its bonuses.
     pub(crate) totals: StatTotals,
+    /// The length of each of its poisons, in frames ([`poison_lengths`]).
+    pub(crate) poison_lengths: Vec<i64>,
 }
 
 /// The bonuses of the active items of a wearer, in total and by source.
@@ -469,6 +472,7 @@ fn totals_of(kind: GameKind, raw: &[(ItemSource, Vec<ItemStat>)], level: u8) -> 
             .map(|(source, stats)| SourceTotals {
                 source: source.clone(),
                 totals: resolve(kind, stats.iter(), level),
+                poison_lengths: poison_lengths(stats),
             })
             .collect(),
     }
