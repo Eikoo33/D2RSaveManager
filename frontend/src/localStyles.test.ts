@@ -413,12 +413,23 @@ describe('card of an item, a column of blocks', () => {
     expect(shared('.card-column.floating .chip-list > li')).toContain('border-radius: var(--radius-float);')
   })
 
-  it.each(['CopiesPanel', 'CopyList', 'ItemCardColumn', 'ItemFavouriteLists', 'ItemTooltip', 'SetPanel'])(
-    'leaves the frame of the blocks of %s to the shared rules',
-    (component) => {
-      expect(source(component)).not.toMatch(/border-radius|box-shadow/)
-    },
-  )
+  it.each([
+    'CopiesPanel',
+    'CopyList',
+    'ItemCardColumn',
+    'ItemFavouriteLists',
+    'ItemTooltip',
+    'ReferenceItemText',
+    'SetPanel',
+    'itemText',
+  ])('leaves the frame of the blocks of %s to the shared rules', (component) => {
+    expect(source(component)).not.toMatch(/border-radius|box-shadow/)
+  })
+
+  it('writes a value that varies in the gold of the rolls, among the blue of the other properties', () => {
+    expect(rule('itemText', '.props')).toContain('color: var(--q-magic);')
+    expect(rule('ReferenceItemText', '.variable')).toContain('color: var(--gold);')
+  })
 
   it('shows the favourite lists on three lines at most, then scrolls, never cutting a line', () => {
     const px = (text: string, property: string) => Number(new RegExp(`\\b${property}: (\\d+)px;`).exec(text)?.[1])
@@ -435,7 +446,7 @@ describe('card of an item, a column of blocks', () => {
 
   it('never cuts nor scrolls the description, unless the page limits its height (.card-beside, .in-view)', () => {
     expect(rule('ItemCardColumn', '.description')).toContain('flex: none;')
-    expect(source('ItemCardColumn') + source('ItemTooltip')).not.toContain('overflow')
+    expect(source('ItemCardColumn') + source('ItemTooltip') + source('itemText')).not.toContain('overflow')
   })
 
   it('keeps the images of a block in the same small square, for a runeword like for a unique', () => {
