@@ -158,7 +158,7 @@ pub enum Command {
     /// Listens to this shortcut in place of the former one, if the system gives it.
     TakeShortcut(OverlayShortcut),
     /// Puts the band, its button and the panel at this place of the top edge of the screen. The
-    /// open cards stay where they are.
+    /// cards that follow the panel then get commands of their own.
     TakePlace(OverlayPlace),
     /// Shows the band and its button for the first time, without giving them the keyboard.
     ShowBand,
@@ -306,7 +306,7 @@ impl Overlay {
 
     /// The overlay goes to `places`, on another screen or elsewhere on the same one: the panel and
     /// the next cards never grow higher than there. The cards already open keep their place until
-    /// [`Overlay::bring_cards`]. Gives the height that the panel takes there, none while its page
+    /// [`Overlay::bring_cards`] or [`Overlay::arrange`]. Gives the height that the panel takes there, none while its page
     /// has not given that of its content.
     pub(crate) fn fit(&mut self, places: &Places) -> Option<f64> {
         self.home = *places;
@@ -632,8 +632,8 @@ impl Overlay {
         let moved = places_of(|card| card.moved);
         let pinned = places_of(|card| card.pinned && !card.moved);
         let loose = places_of(Card::is_loose).len() + coming;
-        let places = self.home.with_room(&moved, &pinned, loose);
-        (self.move_panel(places), places.copies(&moved))
+        let (places, list) = self.home.with_room(&moved, &pinned, loose);
+        (self.move_panel(places), list)
     }
 
     /// Puts the panel at its place in `places`. Gives the command that moves it, none when it is
@@ -1485,7 +1485,7 @@ mod tests {
     /// The places of the panel, of the list and of the card. They are the same with or without a card
     /// before the list.
     #[test]
-    fn without_room_for_the_list_and_the_card_the_panel_goes_to_the_left() {
+    fn without_room_for_the_list_and_the_card_the_panel_goes_the_shorter_way() {
         use OverlayPlace::{Centre, Left, Right};
         for (place, width, height, panel, list, card) in [
             // room for both at the right, then a single column at each side of the panel
@@ -1497,8 +1497,11 @@ mod tests {
             (Left, 1280, 800, 0.0, 656.0, 976.0),
             // room for both at the left, where the overlay already opens them
             (Right, 1920, 1080, 1264.0, 944.0, 624.0),
-            // no column at the right of the panel, and a single one at its left
-            (Right, 1280, 800, 0.0, 656.0, 976.0),
+            // a single one at its left: the way to the right is the shorter one
+            (Right, 1280, 800, 640.0, 320.0, 0.0),
+            (Right, 1295, 800, 640.0, 320.0, 0.0),
+            (Right, 1296, 800, 640.0, 320.0, 0.0),
+            (Right, 1300, 800, 644.0, 324.0, 4.0),
             // a single column in all, even with the panel at the side of the screen
             (Centre, 1279, 800, 319.0, 975.0, 943.0),
             (Centre, 1024, 800, 64.0, 720.0, 688.0),
@@ -2130,18 +2133,23 @@ mod tests {
         assert_eq!(overlay.handle(open_card("/Eikar#2")), replace_card(CARD_2));
     }
 
-    /// The setting of the place moves the panel, not the cards.
     #[test]
-    fn a_new_place_on_the_same_screen_leaves_the_cards() {
-        let mut overlay = started();
-        overlay.handle(SHORTCUT);
-        overlay.handle(open_card("/Eikar#1"));
-        overlay.fit(&places_at(OverlayPlace::Right, 1920, 1080));
-        overlay.handle(GRAB);
-        assert_eq!(
-            overlay.handle(drag(1, 0)),
-            [Command::MoveCard(CardId(0), 1297.0, 60.0)]
-        );
+    fn a_card_follows_the_panel_to_its_new_place_unless_the_player_has_pinned_or_moved_it() {
+        let beside = Command::MoveCard(CardId(0), 944.0, 60.0);
+        for (gestures, moves) in [
+            (&[][..], &[beside][..]),
+            (&[PIN], &[]),
+            (&[GRAB, drag(1, 0)], &[]),
+        ] {
+            let mut overlay = started();
+            overlay.handle(SHORTCUT);
+            overlay.handle(open_card("/Eikar#1"));
+            for gesture in gestures {
+                overlay.handle(gesture.clone());
+            }
+            overlay.fit(&places_at(OverlayPlace::Right, 1920, 1080));
+            assert_eq!(overlay.arrange(0), moves, "{gestures:?}");
+        }
     }
 
     /// The window of the card is still the one that the player has moved.
@@ -2933,9 +2941,11 @@ mod tests {
     }
 
     #[test]
-    fn the_panel_leaves_its_place_only_for_a_list_of_the_copies_which_stands_at_its_right() {
+    fn the_panel_leaves_its_place_only_for_a_list_of_the_copies_which_stands_against_it() {
         at_each_event(|event, before, _, after| {
-            let beside_panel = |(_, list): &(String, Place)| list.left - 656.0 == after.panel_left;
+            let beside_panel = |(_, list): &(String, Place)| {
+                [656.0, -320.0].contains(&(list.left - after.panel_left))
+            };
             let for_a_list = after.copies.as_ref().is_some_and(beside_panel);
             let expected = after.panel_left == 640.0 || for_a_list;
             assert!(expected, "{event:?} from {before:?} to {after:?}");

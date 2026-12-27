@@ -669,6 +669,27 @@ mod tests {
     }
 
     #[test]
+    fn an_open_card_that_is_not_pinned_follows_the_panel_to_its_new_place() {
+        let left = OverlayPlace::Left;
+        let events = [
+            Event::ShortcutPressed,
+            open_card("7"),
+            Event::PlaceChosen(left),
+        ];
+        for (placed, moved) in [
+            (Some(places(1080, left)), &["move CardId(0) to 672, 60"][..]),
+            (None, &[]),
+        ] {
+            let windows = FakeWindows {
+                placed,
+                ..FakeWindows::default()
+            };
+            let (asked, _) = after(windows, &events);
+            assert_eq!(asked[3..], [&["take the place left"], moved].concat());
+        }
+    }
+
+    #[test]
     fn the_pinned_cards_come_to_the_new_screen_before_the_panel_is_shown() {
         let mut windows = FakeWindows {
             moved: Some(places(400, OverlayPlace::Centre)),

@@ -3692,7 +3692,8 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   - **Place on the top edge**: the band stands at the left, at the centre or at the right of the top edge of the screen. The place is a setting ([EF-OVL-01](#ef-ovl-01)).
     - At the left and at the right, the band keeps a small margin from the side of the screen. So do the search and the settings.
     - The overlay follows a change as soon as it is saved, without a restart. The search and the settings move too when they are open.
-    - A change of this setting does not move the open cards. The cards opened afterwards take their places around the search or the settings.
+    - A card that is not pinned follows the search or the settings to the new place. A pinned card, or a card that the user has moved, stays where it is. The [open list of the copies](#ef-ovl-04) can still push a pinned card aside.
+    - The cards opened afterwards take their places around the search or the settings.
   - The search and the settings open right under the band. The first card opens beside them. These windows do not cover one another when they open. The next cards have [their own places](#ef-ovl-04).
   - On a narrow screen, the search and the settings move to leave room for the card. If the room is still too small, the search, the settings and the card become narrower.
   - On a low screen, the first card opens higher. It never goes higher than the bottom of the band. If the room is still too small, the card becomes shorter. On an even lower screen, the search and the settings become shorter too.
@@ -3933,29 +3934,40 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     1. at the right of the search or the settings;
     2. at the left of the search or the settings. The first card opens there when the overlay is at the right of the screen;
     3. a little lower than the first card, step by step. The head of the card below stays in view;
-    4. the same steps a little further to the left, when the bottom of the screen stops the previous ones;
+    4. the same steps a little further towards the search or the settings, when the bottom of the screen stops the previous ones;
     5. exactly on the place of the first card, when no place is free.
+
+    When the list of the copies is open at the left of the search, the first two lines change places. The card first looks for a place at the left, then at the right.
 
     A new card does not take the place of the open list of the copies, as long as another place beside the search or the settings is free. Otherwise, it can cover a part of the list.
 
-    A card that shows another item follows the same rule, unless the user has moved it.
-  - **Place of the list of the copies**: the list opens against the search, at its right. The card stands at the right of the list.
+    A card that is already open can go to a new place by the same rule:
+
+    | Card | When the user chooses an item |
+    |---|---|
+    | not pinned, and it takes the item | it goes to the first free place |
+    | not pinned, and it already shows this item | it goes to the first free place |
+    | pinned | it does not move, unless the list of the copies needs its place |
+    | moved by the user | it does not move |
+
+  - **Place of the list of the copies**: the list opens against the search, at its right if there is room. The card stands on the other side of the list.
 
     | Room beside the search | Places, from left to right |
     |---|---|
     | the list and the card both fit at the right | search, list, card |
     | they do not both fit at the right, but both fit at the left | card, list, search |
-    | they fit on neither side, but the screen is wide enough for the three | search, list, card |
+    | they fit on neither side. The screen is wide enough for the three, and the search goes to the left | search, list, card |
+    | they fit on neither side. The screen is wide enough for the three, and the search goes to the right | card, list, search |
     | the screen is too narrow for the three | search, list |
-    | the same, with the overlay at the right | list, search |
+    | the screen is too narrow, and the overlay is at the right | list, search |
 
-    In the third case of the table, the search first makes room for the list and the card. It goes to the left, no further than needed. The band does not move. The search comes back to its place when the list closes. A card alone never moves the search.
+    When they fit on neither side, the search first makes room for the list and the card. It goes the shorter way, no further than needed. It goes to the left when both ways are as long. With the overlay at the centre, it therefore goes to the left. With the overlay at the right, it goes to the right. The band does not move. The search comes back to its place when the list closes. A card alone never moves the search.
 
     On a screen too narrow for the three, the search does not move. The card covers a part of the list.
 
-    A pinned card can take the place that another card needs beside the list. The search then goes further to the left, so that the list and the two cards fit at its right. When the screen is too narrow, the card that is not pinned takes another place.
+    A pinned card can take the place that another card needs beside the list. The search then goes further from the list, so that the list and the two cards fit on the same side. When the screen is too narrow, the card that is not pinned takes another place.
 
-    A card that the user has moved can take the place of the list or of its card. The list and the card can then stand on both sides of the search.
+    Cards that the user has moved can take the places of the list and of its card. The list and the card can then stand on both sides of the search.
 
     An open card can stand where the list opens. The table says what each kind of card does:
 

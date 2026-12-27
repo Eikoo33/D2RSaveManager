@@ -66,6 +66,13 @@ impl Place {
     }
 }
 
+/// A side of the panel.
+#[derive(Clone, Copy)]
+enum Side {
+    Right,
+    Left,
+}
+
 /// `start`, then one `step` further each time.
 fn steps(start: f64, step: f64) -> impl Iterator<Item = f64> {
     std::iter::successors(Some(start), move |place| Some(place + step))
@@ -185,59 +192,100 @@ impl Places {
             .unwrap_or(self.card)
     }
 
-    /// These places, with the panel further to the left when the right side has no room for the list
-    /// of the copies and what goes beside it. The band stays where it is. The cards at `moved`, moved
-    /// by the player, and those at `pinned` stay where they are, except a pinned card under the list,
+    /// These places, with the panel moved when the list of the copies and what goes beside it have no
+    /// room, and the place of the list. The band stays where it is. The cards at `moved`, moved by
+    /// the player, and those at `pinned` stay where they are, except a pinned card under the list,
     /// which goes beside it like the `loose` other cards. One column is kept for the next card.
     ///
-    /// The panel goes no further than needed, and stays where it is when its left side has room for
-    /// the list and a card. When the whole screen is too narrow for every card, only the list and
-    /// one card count. When it is too narrow for these two, the panel stays where it is.
-    pub(crate) fn with_room(&self, moved: &[Place], pinned: &[Place], loose: usize) -> Places {
-        let [right, left] = self.free_columns(moved);
-        if right.len() < 2 && left.len() >= 2 {
-            return *self;
-        }
-        let shifted = (2..)
-            .map_while(|columns| self.with_columns(columns))
-            .filter(|places| places.panel.left < self.panel.left);
-        let mut places = std::iter::once(*self).chain(shifted);
-        let for_all = places
-            .clone()
-            .find(|places| places.has_room(moved, pinned, loose));
-        for_all
-            .or_else(|| places.find(|places| places.has_room(moved, &[], 0)))
-            .unwrap_or(*self)
-    }
-
-    /// These places, with the panel where it leaves just this number of columns at its right. None
-    /// when the panel would leave the screen.
-    fn with_columns(&self, columns: u32) -> Option<Places> {
-        let room = f64::from(columns) * self.column_step();
-        let left = self.screen_width - self.panel.width - room;
-        (left >= 0.0).then(|| Places {
-            panel: Place { left, ..self.panel },
-            card: Place {
-                left: left + self.panel.width + self.gap(),
-                ..self.card
-            },
-            ..*self
-        })
-    }
-
-    /// Whether the right side has room for what [`Places::with_room`] says, the panel covering no
-    /// pinned card.
-    fn has_room(&self, moved: &[Place], pinned: &[Place], loose: usize) -> bool {
-        let [right, _] = self.free_columns(moved);
-        let [list, others @ ..] = &right[..] else {
-            return false;
+    /// The list opens at the right of the panel when this side has room for the list and a card,
+    /// otherwise at the left when that side has. The panel then only moves away from this side. When
+    /// neither side has room, the panel goes the shorter way, to the left if both are as long, and
+    /// the list opens on the side that it leaves.
+    ///
+    /// When the screen is too narrow for every card, only the list and one card count. When it is
+    /// too narrow for these two, the panel stays where it is.
+    pub(crate) fn with_room(
+        &self,
+        moved: &[Place],
+        pinned: &[Place],
+        loose: usize,
+    ) -> (Places, Place) {
+        let has_two = |side| self.free_columns(side, moved).len() >= 2;
+        let sides = if has_two(Side::Right) {
+            &[Side::Right][..]
+        } else if has_two(Side::Left) {
+            &[Side::Left][..]
+        } else {
+            &[Side::Right, Side::Left][..]
         };
+        let with_side = |side: &Side| {
+            let side = *side;
+            self.further_from(side).map(move |places| (side, places))
+        };
+        let mut ways: Vec<(Side, Places)> = sides.iter().flat_map(with_side).collect();
+        let way = |places: &Places| (places.panel.left - self.panel.left).abs();
+        // two ways as long keep their order
+        ways.sort_by(|(_, one), (_, other)| way(one).total_cmp(&way(other)));
+        let shortest = |pinned: &[Place], loose| {
+            ways.iter().find_map(|(side, places)| {
+                let list = places.list_with_room(*side, moved, pinned, loose);
+                list.map(|list| (*places, list))
+            })
+        };
+        shortest(pinned, loose)
+            .or_else(|| shortest(&[], 0))
+            .unwrap_or_else(|| (*self, self.copies(moved)))
+    }
+
+    /// These places, then the same with the panel further and further from `side`, as far as the
+    /// other side of the screen. Each one leaves a whole number of columns on `side`.
+    fn further_from(&self, side: Side) -> impl Iterator<Item = Places> {
+        let here = *self;
+        let step = self.column_step();
+        let last = self.screen_width - self.panel.width;
+        let rooms = steps(2.0 * step, step).take_while(move |room| *room <= last);
+        let further = rooms.map(move |room| {
+            let (panel, card) = match side {
+                Side::Right => (last - room, last - room + here.panel.width + here.gap()),
+                Side::Left => (room, room - step),
+            };
+            Places {
+                panel: Place {
+                    left: panel,
+                    ..here.panel
+                },
+                card: Place {
+                    left: card,
+                    ..here.card
+                },
+                ..here
+            }
+        });
+        let further = further.filter(move |places| match side {
+            Side::Right => places.panel.left < here.panel.left,
+            Side::Left => places.panel.left > here.panel.left,
+        });
+        std::iter::once(here).chain(further)
+    }
+
+    /// The place of the list of the copies on `side`, if this side has room for what
+    /// [`Places::with_room`] says and the panel covers no pinned card.
+    fn list_with_room(
+        &self,
+        side: Side,
+        moved: &[Place],
+        pinned: &[Place],
+        loose: usize,
+    ) -> Option<Place> {
+        let columns = self.free_columns(side, moved);
+        let (list, others) = columns.split_first()?;
         let (under_list, staying): (Vec<Place>, Vec<Place>) =
             pinned.iter().partition(|card| card.overlaps(*list));
         let free = others.iter().filter(|column| column.is_free_of(&staying));
-        !others.is_empty()
+        let has_room = !others.is_empty()
             && free.count() >= under_list.len() + loose
-            && self.panel.is_free_of(pinned)
+            && self.panel.is_free_of(pinned);
+        has_room.then_some(*list)
     }
 
     /// The place of the list of the copies when the cards at `cards` stay where they are. The list
@@ -258,12 +306,17 @@ impl Places {
         column.map_or(self.card, |(_, column)| *column)
     }
 
-    /// The columns of each side ([`Places::columns`]) that no card at `cards` touches.
-    fn free_columns(&self, cards: &[Place]) -> [Vec<Place>; 2] {
-        self.columns().map(|side| {
-            let free = side.into_iter().filter(|column| column.is_free_of(cards));
-            free.collect()
-        })
+    /// The columns of `side` ([`Places::columns`]) that no card at `cards` touches.
+    fn free_columns(&self, side: Side, cards: &[Place]) -> Vec<Place> {
+        let [right, left] = self.columns();
+        let columns = match side {
+            Side::Right => right,
+            Side::Left => left,
+        };
+        let free = columns
+            .into_iter()
+            .filter(|column| column.is_free_of(cards));
+        free.collect()
     }
 
     /// The columns of the cards inside the screen: those at the right of the panel, then those at
@@ -721,15 +774,17 @@ mod tests {
             lefts.iter().map(card).collect()
         };
         let moved = cards(moved);
-        let roomy = places.with_room(&moved, &cards(pinned), loose);
-        (roomy.panel.left, roomy.copies(&moved).left)
+        let (roomy, list) = places.with_room(&moved, &cards(pinned), loose);
+        (roomy.panel.left, list.left)
     }
 
     #[test]
-    fn the_panel_leaves_its_place_by_what_the_list_and_the_cards_need_at_its_right() {
+    fn the_panel_leaves_its_place_by_what_the_list_and_the_cards_need() {
         let wide = places(1920, 1080, 1.0);
         let between = places(2200, 1080, 1.0);
         let narrow = places(1536, 864, 1.0);
+        let at_right = places_at(OverlayPlace::Right, 1920, 1080, 1.0);
+        let narrow_right = places_at(OverlayPlace::Right, 1280, 800, 1.0);
         for (places, moved, pinned, loose, expected) in [
             // there is room, or the pinned card goes beside the list
             (&wide, &[][..], &[][..], 0, (640.0, 1296.0)),
@@ -744,13 +799,38 @@ mod tests {
             (&wide, &[], &[320.0, 1296.0], 1, (640.0, 1296.0)),
             // not even the left side of the screen makes room for the three
             (&narrow, &[], &[1104.0], 1, (256.0, 912.0)),
-            // a card moved by the player takes a column at the right: the list goes to the left, or
-            // stays at the nearest column when no side has room
+            // a card moved by the player takes a column at the right: the list goes to the left, the
+            // panel to the right if needed, or nothing moves when no side can have room
             (&wide, &[1600.0], &[], 1, (640.0, 320.0)),
-            (&narrow, &[1232.0], &[], 1, (448.0, 128.0)),
+            (&narrow, &[1232.0], &[], 1, (640.0, 320.0)),
+            (&narrow, &[200.0, 1232.0], &[], 1, (448.0, 1104.0)),
+            // the list is at the left already: the panel goes to the right
+            (&at_right, &[], &[944.0], 1, (1264.0, 944.0)),
+            (&at_right, &[], &[944.0, 624.0], 1, (1280.0, 960.0)),
+            // the shorter way is to the right
+            (&narrow_right, &[], &[], 1, (640.0, 320.0)),
         ] {
             let is = room(places, moved, pinned, loose);
             assert_eq!(is, expected, "{moved:?}, {pinned:?}, {loose}");
+        }
+    }
+
+    /// The panel has made room for the list and the pinned card only.
+    #[test]
+    fn once_the_panel_has_moved_a_card_without_a_column_opens_over_the_list() {
+        for (place, panel, list, pinned) in [
+            (OverlayPlace::Centre, 0.0, 656.0, 976.0),
+            (OverlayPlace::Right, 640.0, 320.0, 0.0),
+        ] {
+            let places = places_at(place, 1280, 1000, 1.0);
+            let pinned = Place {
+                left: pinned,
+                ..places.card
+            };
+            let (roomy, beside) = places.with_room(&[], &[pinned], 1);
+            assert_eq!((roomy.panel.left, beside.left), (panel, list));
+            let card = roomy.next_card(&[beside, pinned], Some(beside));
+            assert_eq!((card.left, card.top), (list, 92.0), "{place:?}");
         }
     }
 
@@ -760,8 +840,7 @@ mod tests {
         for scale_factor in [1.1, 1.25, 1.3, 1.5, 1.6, 1.7, 1.75, 1.9] {
             for width in 2500..2600 {
                 let places = places(width, 1600, scale_factor);
-                let roomy = places.with_room(&[], &[], 1);
-                let list = roomy.copies(&[]);
+                let (roomy, list) = places.with_room(&[], &[], 1);
                 let card = roomy.next_card(&[list], Some(list));
                 assert_eq!(card.left, list.left + 320.0, "{width} at {scale_factor}");
                 let lefts = 0.0..=places.panel.left;
