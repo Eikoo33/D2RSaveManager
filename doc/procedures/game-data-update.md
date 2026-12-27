@@ -499,7 +499,8 @@ Facts about `nodurability`:
 
 - Among the weapons and the armours, it is non-zero for the bows, the crossbows, the throwing potions and Phase Blade only.
 - In `misc.txt`, nearly every base has a non-zero value. No base of this table has a durability.
-- Its empty cells are in `misc.txt`:
+- In `weapons.txt`, an empty cell is the usual case: the weapon has a durability.
+- `misc.txt` has empty cells too:
 
   | Folder | Empty cells |
   |---|---|

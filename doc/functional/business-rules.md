@@ -1692,7 +1692,7 @@ A requirement of 0 is shown as no requirement.
 |---|---|---|
 | the level of the skills of the item | the card of an owned item can ask a higher level. Two uniques are concerned: Rusthandle (17 here, 18 with its skills) and Stormeye (23 here, 30) | the level the game asks for these two items |
 | the 10 points less of an ethereal item | the requirements are too high for the items that are always ethereal: Ethereal Edge, Ghostflame, Shadowkiller and Wraithflight. An owned Ethereal Edge of the reference saves requires 10 less | the requirements of these four items |
-| the halved durability of an ethereal item | the durability is too high for the same items | the durability of these four items |
+| the lower durability of an ethereal item: half, rounded down, plus 1, on the reference saves | the durability is too high for the same items | the durability of these four items |
 | what lies in the sockets | none: an item never found has nothing in its sockets | |
 
 The property `levelreq` would add levels to the item. No unique nor set item of the tables has it.
