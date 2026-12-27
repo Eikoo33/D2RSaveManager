@@ -1567,7 +1567,8 @@ Rules: [Auras that act on a character](../functional/business-rules.md#auras-tha
 | Several auras | `active_auras(available, choice)` | the auras switched on, each skill once, at its highest level |
 | How an active aura changes a value | `aura_bonuses(available, choice)` | the active auras, each one a `Source::Aura` with its `StatTotals` |
 | How an active aura changes a value | `Source::Aura` | the source of a line: the identifier of the skill, its level and its `AuraOrigin` |
-| What an aura gives when it is not active | `permanent_bonuses(tables, skills, levels, active)` | the statistics of Blessed Aim and of the resistance auras, each one as a `Source::Skill`. An aura of `active` gives nothing here |
+| What an aura gives when it is not active | `permanent_bonuses(tables, skills, levels, active)` | the statistics of Blessed Aim and of the resistance auras, each one as a `Source::PassiveAura`. An aura of `active` gives nothing here |
+| What an aura gives when it is not active | `Source::PassiveAura` | the source of a line: the identifier of the skill, its level with the items and the points invested |
 
 Where the values take the auras:
 
@@ -1596,6 +1597,8 @@ Where the values take the auras:
 - `permanent_bonuses` reads the skills with `aura` at 1 and a filled `passivestate`. It also reads Blade Mastery, Axe Mastery and Mace Mastery. `SHEET_STATS` holds none of their statistics, so they give nothing here. The formulas of the four auras read the points only (`blvl`). So an aura without a point gives nothing. Its result has the form that `Bonuses::and_skills` takes.
 - No field of `WithSkills` holds the maximum life. So `item_maxhp_percent` would show nowhere. No origin gives Oak Sage, the only aura with this statistic.
 - `d2r-app` `SourceNames::name` names a `Source::Aura` like a `Source::Skill`. It adds the origin. `auras_dto::origin_text` writes it.
+- `SourceNames::name` also names a `Source::PassiveAura` like a `Source::Skill`. It adds the points invested. `SourceLine` serves them as `passiveAuraPoints`. A client recognises the bonus of an aura that is not active by this field.
+- `DamageSourceLine` has no such field. `character_with_skills` and `character_two_weapons` compute the damages from the masteries and the active auras only.
 - `character_with_skills` and `character_two_weapons` add the result of `permanent_bonuses` to the passive skills. The mercenary has none.
 - Among the skills, only the auras change a maximum resistance. They change it active or not.
 - `changed_values` compares the parts of each resistance with its parts without the skills. A maximum can hold a resistance back. A skill that raises this maximum then changes the resistance too. When the skill raises only the maximum, the detail of the resistance has no line of this skill.
@@ -1621,6 +1624,7 @@ Where the values take the auras:
 | `the_points_of_the_character_do_not_count_for_an_aura_of_its_mercenary` | the points of the character in a skill are not those of its mercenary |
 | the tests of the reference characters | the examples of the rule: Baltazar, Qarom, Clood, Valhara, Ilda, Lydia and Picsou. No aura helps Picsou |
 | `some_auras_give_a_statistic_all_the_time_by_the_points_of_the_character` | `permanent_bonuses` for Baltazar, Qarom and Clood |
+| `the_passive_bonus_of_an_aura_is_written_like_a_skill_with_the_points_invested` (`statistics_dto.rs`) | the line of the API for a level that differs from the points |
 | `holy_fire_adds_the_damage_of_its_tooltip` (`tests/auras_on_the_sheet.rs`) | the fire damage of Holy Fire 29 for Qarom, as read in the game |
 | `the_auras_give_what_the_tooltips_of_the_game_show` | the active part and the other part of Blessed Aim, Resist Fire, Resist Cold, Resist Lightning and Salvation, as read in the game |
 | `blessed_aim_raises_the_attack_rating_by_its_points_when_it_is_not_active` (`tests/auras_on_the_sheet.rs`) | 1050 for Baltazar without Blessed Aim |

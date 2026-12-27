@@ -101,7 +101,12 @@ fn raised(value: Option<ValueWithSkills>) -> Option<(i64, Vec<(Source, i64)>)> {
     assert_eq!(detail.iter().map(|part| part.value).sum::<i64>(), value);
     let skills = detail
         .into_iter()
-        .filter(|part| matches!(part.source, Source::Skill { .. } | Source::Aura { .. }))
+        .filter(|part| {
+            matches!(
+                part.source,
+                Source::Skill { .. } | Source::PassiveAura { .. } | Source::Aura { .. }
+            )
+        })
         .map(|part| (part.source, part.value))
         .collect();
     Some((value, skills))
@@ -194,9 +199,13 @@ fn blessed_aim_raises_the_attack_rating_alone() {
     assert_eq!(changed, rating_alone);
 }
 
-/// `skill_id` as a passive skill, with its level.
-fn passive(skill_id: i32, level: i64) -> Source {
-    Source::Skill { skill_id, level }
+/// The passive bonus of the aura `skill_id`, with its level and the points invested.
+fn passive(skill_id: i32, level: i64, points: i64) -> Source {
+    Source::PassiveAura {
+        skill_id,
+        level,
+        points,
+    }
 }
 
 /// Checked in the game: Baltazar, with 20 points in Blessed Aim and an attack rating of 525, has
@@ -205,7 +214,7 @@ fn passive(skill_id: i32, level: i64) -> Source {
 fn blessed_aim_raises_the_attack_rating_by_its_points_when_it_is_not_active() {
     let baltazar = reference!("Baltazar");
     // 525 + 20 × 5 %
-    let without = Some((1050, vec![(passive(BLESSED_AIM, 20), 525)]));
+    let without = Some((1050, vec![(passive(BLESSED_AIM, 20, 20), 525)]));
     for own in [None, Some(CONCENTRATION)] {
         for weapon_set in [WeaponSet::First, WeaponSet::Second] {
             let changed = values(&baltazar, weapon_set, &choice(own, &[]));
@@ -243,7 +252,7 @@ fn a_resistance_aura_raises_the_maximum_by_half_its_points_when_it_is_not_active
     for own in [None, Some(SALVATION)] {
         assert_eq!(
             maximums(&qarom, &choice(own, &[])),
-            fire(Some((85, vec![(passive(RESIST_FIRE, 23), 10)])))
+            fire(Some((85, vec![(passive(RESIST_FIRE, 23, 20), 10)])))
         );
     }
     assert_eq!(
@@ -253,8 +262,8 @@ fn a_resistance_aura_raises_the_maximum_by_half_its_points_when_it_is_not_active
     assert_eq!(
         maximums(&reference!("Clood"), &AuraChoice::default()),
         Elements {
-            fire: Some((78, vec![(passive(RESIST_FIRE, 8), 3)])),
-            lightning: Some((78, vec![(passive(RESIST_LIGHTNING, 8), 3)])),
+            fire: Some((78, vec![(passive(RESIST_FIRE, 8, 6), 3)])),
+            lightning: Some((78, vec![(passive(RESIST_LIGHTNING, 8, 6), 3)])),
             ..Elements::default()
         }
     );
@@ -519,7 +528,7 @@ fn salvation_raises_three_resistances_and_no_maximum() {
     let shown = |weapon_set, level| {
         let changed = values(&qarom, weapon_set, &salvation);
         // the points of Resist Fire, not Salvation
-        let own = Some((85, vec![(passive(RESIST_FIRE, level), 10)]));
+        let own = Some((85, vec![(passive(RESIST_FIRE, level, 20), 10)]));
         assert_eq!(
             changed.max_resistances.map(raised),
             Elements {

@@ -2829,6 +2829,7 @@
                   "itemId": null,
                   "pieces": null,
                   "level": 20,
+                  "passiveAuraPoints": 20,
                   "value": 525
                 }
               ]
@@ -2867,6 +2868,7 @@
                   "itemId": null,
                   "pieces": null,
                   "level": 20,
+                  "passiveAuraPoints": 20,
                   "value": 525
                 }
               ]

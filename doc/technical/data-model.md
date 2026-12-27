@@ -438,7 +438,7 @@ The lines of the detail, in `sources` of `ValueWithSkills`:
 - They add up to the value.
 - Each passive skill that counts has its own `skill` line.
 - Each active aura has one too. The same aura from two origins has one line.
-- These auras give a bonus when they are not active: Blessed Aim, Resist Fire, Resist Cold and Resist Lightning. This bonus also has a `skill` line, without `origin`.
+- These auras give a bonus when they are not active: Blessed Aim, Resist Fire, Resist Cold and Resist Lightning. This bonus also has a `skill` line, without `origin`. Its `passiveAuraPoints` holds the points invested in the aura.
 
 The field `damage` of `StatsWithSkills`:
 
@@ -650,7 +650,7 @@ StatBreakdown   { strength, dexterity, vitality, energy, life, mana, stamina: So
 ```ts
 SourceLine      { kind: "base"|"quest"|"item"|"ownSetBonus"|"setBonus"|"skill"|"percent"|"dexterity"|"rounding"|"penalty"|"cap",
                   name: string | null, itemId: string | null, pieces: number | null, level?: number,
-                  origin?: AuraOrigin, value }
+                  origin?: AuraOrigin, passiveAuraPoints?: number, value }
 ```
 
 One part of a value.
@@ -674,6 +674,7 @@ One part of a value.
 | `name` | the item (`item`, `ownSetBonus`) as the describer names it, the set (`setBonus`) or the skill (`skill`), in the item language (`itemLanguage`). Null otherwise |
 | `level` | the level of the skill with the items (`skill`). The field is absent from the other lines |
 | `origin` | where the aura comes from. Only the `skill` line of an active aura has this field. The line of a passive skill does not have it. Neither does the line of an aura that is not active |
+| `passiveAuraPoints` | the points invested in the aura, without the items. Only the `skill` line of an aura that is not active has this field. Its bonus depends on these points, not on `level` ([rule](../functional/business-rules.md#what-an-aura-gives-when-it-is-not-active)) |
 | `itemId` | the `ItemRecord.id` of that item (`item`, `ownSetBonus`) among the items of its wearer: `CharacterDetail.items`, or `hiddenItems` for a hidden one. The Skills tab uses it to open the item. Null otherwise |
 | `pieces` | `setBonus` only: the active pieces of the set |
 
@@ -727,6 +728,7 @@ The lines of a `DamageLine` add up to its `min` and to its `max`. A line at 0 on
 - `pieces`: `setBonus` only.
 - `level`: `skill` only. It is the level of the skill. The other lines have no `level`.
 - `origin`: as in `SourceLine`.
+- There is no `passiveAuraPoints`. The bonus of an aura that is not active never changes a damage.
 
 ### Mercenary
 

@@ -271,9 +271,10 @@ pub(super) fn permanent_bonuses(
                 .filter(|effects| effects.aura && !effects.passive_state.is_empty())?;
             let lines = effects.passive_stats.iter();
             let totals = sheet_totals(tables, effects, lines, &skill.level, &level_of);
-            let source = Source::Skill {
+            let source = Source::PassiveAura {
                 skill_id: skill.skill_id,
                 level: skill.level.with_items,
+                points: skill.level.base,
             };
             (totals != StatTotals::default()).then_some((source, totals))
         })
@@ -827,28 +828,35 @@ mod tests {
             assert_eq!(first, other);
             first
         };
-        let source = |skill_id, level| Source::Skill { skill_id, level };
+        let source = |skill_id, level, points| Source::PassiveAura {
+            skill_id,
+            level,
+            points,
+        };
         assert_eq!(
             given(&reference!("Baltazar")),
             [(
-                source(BLESSED_AIM, 20),
+                source(BLESSED_AIM, 20, 20),
                 totals(&[("item_tohit_percent", 100)])
             )]
         );
         // the items raise the level, not the points
         assert_eq!(
             given(&reference!("Qarom")),
-            [(source(RESIST_FIRE, 23), totals(&[("maxfireresist", 10)]))]
+            [(
+                source(RESIST_FIRE, 23, 20),
+                totals(&[("maxfireresist", 10)])
+            )]
         );
         let mut clood = reference!("Clood");
         let lightning = (
-            source(RESIST_LIGHTNING, 8),
+            source(RESIST_LIGHTNING, 8, 6),
             totals(&[("maxlightresist", 3)]),
         );
         assert_eq!(
             given(&clood),
             [
-                (source(RESIST_FIRE, 8), totals(&[("maxfireresist", 3)])),
+                (source(RESIST_FIRE, 8, 6), totals(&[("maxfireresist", 3)])),
                 lightning.clone()
             ]
         );

@@ -167,6 +167,16 @@ pub enum Source {
         /// Its level with the items.
         level: i64,
     },
+    /// The passive bonus of an aura of the character that is not active
+    /// ([`auras::permanent_bonuses`]).
+    PassiveAura {
+        /// Identifier of the skill (`*Id` of `skills.txt`).
+        skill_id: i32,
+        /// Its level with the items.
+        level: i64,
+        /// The points invested in it, the only ones that the bonus depends on.
+        points: i64,
+    },
     /// An aura that acts on the character ([`auras`]).
     Aura {
         /// Identifier of the skill (`*Id` of `skills.txt`).
@@ -194,9 +204,12 @@ pub enum Source {
 }
 
 impl Source {
-    /// Whether it is a skill: a passive one or an aura.
+    /// Whether it is a skill: a passive one, or an aura, active or not.
     fn is_skill(&self) -> bool {
-        matches!(self, Source::Skill { .. } | Source::Aura { .. })
+        matches!(
+            self,
+            Source::Skill { .. } | Source::PassiveAura { .. } | Source::Aura { .. }
+        )
     }
 }
 

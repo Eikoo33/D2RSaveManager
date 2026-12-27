@@ -674,10 +674,11 @@ This field gives the values that the passive skills of the character and the aur
 - The mastery only changes the physical damage. An aura changes the physical damage or adds an elemental damage. Their lines have the kind `skill`.
 - With a usable weapon in each hand, this field counts no mastery. `damage` is null. The masteries and the damages with the auras are in [`twoWeapons`](#twoweapons-of-stats).
 - `resistances` has four elements: `fire`, `cold`, `lightning` and `poison`. Each one is an array of three `ValueWithSkills` (Normal, Nightmare, Hell), or null. An element can have no line of kind `skill`, when a skill only raises its maximum.
-- `maxResistances` has the same four elements. Each one is a `ValueWithSkills`, or null. Only an aura raises a maximum resistance, [active or not](../functional/business-rules.md#what-an-aura-gives-when-it-is-not-active). The line of an aura that is not active has no `origin`.
+- `maxResistances` has the same four elements. Each one is a `ValueWithSkills`, or null. Only an aura raises a maximum resistance, [active or not](../functional/business-rules.md#what-an-aura-gives-when-it-is-not-active). The line of an aura that is not active has no `origin`. It has `passiveAuraPoints` instead.
 - `advanced` holds only the lines that a skill changes or adds.
 - The part of a skill is a `SourceLine` of kind `skill`. Its `name` is the name of the skill in the item language. Its `level` is the level of the skill with the items. The other kinds of line have no `level`.
 - The line of an aura also has an `origin`, as in [`auras`](#auras). The line of a passive skill has none.
+- Some auras give a bonus when they are not active. The line of this bonus has a `passiveAuraPoints`: the points invested in the aura, without the items. The other lines have none.
 - [`mercenaryStats`](#mercenarystats) has the same field, for the mercenary.
 
 Example: the reference character Valhara, an Amazon. Her skill Penetrate is at level 8. The example leaves out the lines of the items. These lines add up to 507 in each element. It leaves out the line of the rounding too. It also leaves out the damages. Two auras change them with the weapon set I, three with the weapon set II.

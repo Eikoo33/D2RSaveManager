@@ -2837,6 +2837,7 @@ components:
           minimum: 1
         level: { type: integer, format: int64, minimum: 1, description: 'skill only: level of the skill with the items; absent for every other kind' }
         origin: { $ref: '#/components/schemas/AuraOrigin', description: 'skill of an aura only: where the aura comes from; absent for a passive skill, for the bonus of an aura that is not active and for every other kind' }
+        passiveAuraPoints: { type: integer, format: int64, minimum: 1, description: 'the bonus of an aura that is not active only: the points invested in the aura, without the items; the bonus depends on these points alone; absent for a passive skill, for an active aura and for every other kind' }
         value: { type: integer, format: int64, description: 'the part, never 0' }
     SkillTrees:
       description: 'the skills of a character: the three trees of its class, then the skills its items give outside its class'
