@@ -448,6 +448,7 @@ mod tests {
             "unique:70000",
             "unique:",
             "rune:r15",
+            "runeword:217",
             "Lightsabre",
         ] {
             let error = describer.reference_base(key, En).expect_err(key);
