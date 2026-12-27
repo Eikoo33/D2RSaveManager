@@ -1142,11 +1142,15 @@ A new unique, set item, set, runeword, magic or rare affix, or changed values or
 
    - its code is not in `properties.txt`. The test `the_codes_of_the_game_that_properties_txt_does_not_have_are_kept` changes too;
    - its function is not handled. Add it to `Properties::effect`, and to `PLAIN` when `Properties::stats` gives the right statistics;
-   - its monster has no name. Add the name to `monster_name` (`describe/stat.rs`), and the index to `Properties::effect`, which only knows `NAMED_MONSTER`;
+   - its monster has no name. Add the name to `monster_name` (`describe/stat.rs`). Then add the index to `Properties::effect`. Today it only knows `NAMED_MONSTER`;
    - its skill is not in `skills.txt`;
    - the level or the number of charges of its skill is not in the row.
 
-   A message that ends with an identifier and a code, without two counts, has another cause. Either a line names a skill or a monster by its number, or a property gives no statistic, or a number of sockets is not valid.
+   A message that ends with an identifier and a code, without two counts, has one of these other causes:
+
+   - a line names a skill or a monster by its number;
+   - a property gives no statistic;
+   - a number of sockets is not valid.
 
    <a id="unknown-code-of-a-runeword"></a>**Unknown property code of a runeword.** `the_codes_of_the_game_that_properties_txt_does_not_have_are_kept` reads the uniques and the set items only. For a runeword, `every_runeword_is_classified` gives a number, not the code. Today this number is 0 in the Expansion. It is 1 in Reign of the Warlock: `eternity-update`, on the runeword Eternity. When `unknown` changes:
 

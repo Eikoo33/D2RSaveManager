@@ -1133,20 +1133,25 @@ Each function of `properties.txt` has one treatment:
 |---|---|---|
 | 12 | `RandomSkill` | `RANDOM_SKILL` |
 | 14 | `Sockets` | `SOCKETS`, of `properties/ranges.rs` |
-| 19 | `Stats`, on the layer skill × 64 + level. The value is charges × 256 + charges | `CHARGES` |
+| 19 | `Stats`. The layer is skill × 64 + level. The value is charges × 256 + charges | `CHARGES` |
 | 20 | `Stats`, with `item_indesctructible` | `INDESTRUCTIBLE` |
 | 23 | `Ethereal` | `ETHEREAL` |
-| 24 | `Stats`, on the layer of the parameter | `MONSTER_OR_STATE` |
+| 24 | `Stats`. The layer is the parameter | `MONSTER_OR_STATE` |
 | 36 | `RandomClassSkills` | `RANDOM_CLASS` |
 | the functions of the list `PLAIN` | `Stats`, given by `Properties::stats` | `PLAIN` |
 | any other | `None` | |
 
-- `Effect::Stats` holds the minimum of a value the game picks. `Properties::roll` gives its range.
+- When the game picks a value, `Effect::Stats` holds its minimum. `Properties::roll` gives its range.
 - `Properties::stats` gives 0 for an empty parameter of the function 17. `Properties::effect` takes the minimum instead.
 - `NAMED_MONSTER` is the one monster that `describe/stat.rs` can name (`monster_name`). The two change together.
-- The number of `None` of an item is the number of its properties that could not be described.
+- Each `None` of an item is a property that the tables cannot describe. The number of `None` is the number of these properties.
 
-The tests `every_property_of_the_unique_items_is_described_or_counted` and `every_property_of_the_set_items_is_described_or_counted` go through both tables, in both kinds of game. They check the number of properties of each effect.
+Two tests check the number of properties of each effect, in both kinds of game:
+
+| Test | Table |
+|---|---|
+| `every_property_of_the_unique_items_is_described_or_counted` | `uniqueitems.txt` |
+| `every_property_of_the_set_items_is_described_or_counted` | `setitems.txt` |
 
 ### Ranges of the variable values of an item
 
