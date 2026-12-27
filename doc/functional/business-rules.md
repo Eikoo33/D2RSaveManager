@@ -1362,21 +1362,26 @@ Every bonus of a set is described.
 
 - Wraithflight then has a durability of 9, a required strength of 79 and a required dexterity of 127. To check in the game.
 - The damage of the wearer uses the same rule for an ethereal weapon. See [Damage of the character](#damage-of-the-character).
-- Each end of the range is raised on its own. The enhanced damage of the item stays a property line. It does not change the damage shown.
-- No armour of the tables is always ethereal. So no item shows this defense today.
+- The rule raises each end of the range on its own.
+- The enhanced damage of the item stays a property line. It does not change the damage shown.
+- No armour of the tables is always ethereal. So no item described from the tables shows this defense.
 
-| Unique | Damage of the base | Damage shown |
-|---|---|---|
-| Ethereal Edge | 62 to 110 in both hands | 93 to 165 |
-| Ghostflame | 31 to 47 in one hand | 46 to 70 |
-| Shadowkiller | 36 to 42 in one hand | 54 to 63 |
-| Wraithflight | 19 to 60 in one hand | 28 to 90 |
-| Wraithflight | 30 to 85 when thrown | 45 to 127 |
+| Unique | Damage | Of the base | Shown |
+|---|---|---|---|
+| Ethereal Edge | in both hands | 62 to 110 | 93 to 165 |
+| Ghostflame | in one hand | 31 to 47 | 46 to 70 |
+| Shadowkiller | in one hand | 36 to 42 | 54 to 63 |
+| Wraithflight | in one hand | 19 to 60 | 28 to 90 |
+| Wraithflight | when thrown | 30 to 85 | 45 to 127 |
 
 The reference saves hold eight ethereal armours. Their saved defense follows the rule:
 
-- Three have an enhanced defense. They hold the highest defense of the base plus 1, raised by half. Example: ethereal Heavy Gloves, 5 to 6, hold 10. This is 7 raised by half, rounded down.
-- The five others hold a defense between the two raised ends of their base.
+| Ethereal armours | Saved defense |
+|---|---|
+| the three with an enhanced defense | the highest defense of the base plus 1, then raised by half |
+| the five others | between the two raised ends of the base |
+
+Ethereal Heavy Gloves are an example of the first case. Their base has a defense of 5 to 6. They hold 10. This is 7 raised by half, rounded down.
 
 A save does not hold the damage of a weapon. So the saves cannot confirm the rule of the damage.
 
@@ -1832,7 +1837,7 @@ A base is one kind of item of the game: a Short Sword, a Ring, a Minor Healing P
 | whether a quantity is saved | `stackable` |
 | quest item | `quest`, `questdiffcheck` |
 
-The bows, the crossbows, the throwing potions and Phase Blade have no durability in the game: their column `nodurability` is not 0. The application does not read this column. Their column `durability` is filled all the same:
+The bows, the crossbows, the throwing potions and Phase Blade have no durability in the game. Their column `nodurability` is not 0. The application does not read this column. Their column `durability` is filled all the same:
 
 | Weapon | Its column `durability` |
 |---|---|
@@ -1867,7 +1872,7 @@ A unique item or a set item can be described without owning it. The description 
 
 These points are choices of the application:
 
-- The defense and the damage are those of the base. The properties of the item do not change them. The only exception is `ethereal` (see [Whole description of an item from the tables](#whole-description-of-an-item-from-the-tables)).
+- The defense and the damage are those of the base. The properties of the item do not change them. The only exception is `ethereal`, in the whole description (see [Whole description of an item from the tables](#whole-description-of-an-item-from-the-tables)).
 - Only a weapon shows a damage. The tables also give a damage to the shields and to the boots, for example 12 to 34 for a Monarch. The description does not show it.
 - A weapon that can be held both ways shows its two damages. The Grandfather is an example.
 - The durability follows the card of an owned item. A bow shows one, although it has none in the game. A Phase Blade shows none.
@@ -1882,12 +1887,12 @@ These points are choices of the application:
 
 The skills raise the level of two uniques:
 
-| Unique | Level of its row and of its base | Its skill | Level shown |
+| Unique | Highest level of its row and its base | Its skill | Level shown |
 |---|---|---|---|
 | Rusthandle | 17 | Vengeance, 18 | 18 |
 | Stormeye | 23 | Fist of the Heavens, 30 | 30 |
 
-A skill picked at random does not count: the tables do not tell which one the item gets. Only Ormus' Robes has one. Its level is 75. No skill of the game asks more than 30. So the level is right all the same.
+A skill picked at random does not count. The tables do not tell which one the item gets. Only Ormus' Robes has one. Its level is 75. No skill of the game asks more than 30. So the level is right all the same.
 
 The set bonuses do not count, as for an owned item.
 
@@ -1911,7 +1916,7 @@ A requirement of 0 is shown as no requirement.
 |---|---|
 | the 10 points less of an ethereal item | the requirements are too high for the items that are always ethereal |
 | the lower durability of an ethereal item | the durability is too high for an ethereal item that is not indestructible |
-| the higher defense and damage of an ethereal item | they are too low for the items that are always ethereal |
+| the higher defense and damage of an ethereal item | the defense and the damage are too low for the items that are always ethereal |
 | what lies in the sockets | none: an item never found has nothing in its sockets |
 
 The [whole description](#whole-description-of-an-item-from-the-tables) applies the rules of the ethereal items. It gives no durability to an indestructible item.
