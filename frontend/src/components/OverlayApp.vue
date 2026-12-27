@@ -5,12 +5,13 @@ import { lang } from '../i18n'
 import { applyOverlayOpacity } from '../overlayOpacity'
 import { openCopiesList } from '../overlayOrders'
 import { followShell, hasNativeShell, sendToShell } from '../overlayShell'
-import { viewOf } from '../overlayViews'
+import { isReference, viewOf } from '../overlayViews'
 import { useStatusPolling } from '../statusPolling'
 import OverlayBand from './OverlayBand.vue'
 import OverlayCard from './OverlayCard.vue'
 import OverlayCopiesList from './OverlayCopiesList.vue'
 import OverlayPanel from './OverlayPanel.vue'
+import OverlayReferenceCard from './OverlayReferenceCard.vue'
 import OverlaySettings from './OverlaySettings.vue'
 import OverlayStage from './OverlayStage.vue'
 
@@ -54,6 +55,11 @@ onUnmounted(() => {
   <OverlayStage v-if="!native" :view="view" />
   <OverlayPanel v-else-if="view.name === 'panel'" />
   <OverlaySettings v-else-if="view.name === 'settings'" />
+  <OverlayReferenceCard
+    v-else-if="view.name === 'card' && isReference(view.itemId)"
+    :item-id="view.itemId"
+    :pinned="view.pinned"
+  />
   <OverlayCard
     v-else-if="view.name === 'card'"
     :item-id="view.itemId"

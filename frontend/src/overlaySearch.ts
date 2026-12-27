@@ -36,8 +36,8 @@ export const overlaySearch = reactive({
   q: '',
   filter: 'all' as QuickFilter,
   /**
-   * key of the chosen row (`ItemGroup.key`): it stays chosen as long as the results hold it, and through a failed
-   * search
+   * key of the chosen line: the one of a row (`ItemGroup.key`), or the one of an entry without a copy (`referenceId`).
+   * It stays chosen as long as the panel shows it, and through a failed search
    */
   selected: null as string | null,
   /**
@@ -88,5 +88,4 @@ export async function searchOverlay() {
   }
   if (id !== requestId) return
   Object.assign(overlaySearch, { results, error, catalogue, catalogueError })
-  if (!error && !results?.entries.some((g) => g.key === overlaySearch.selected)) overlaySearch.selected = null
 }

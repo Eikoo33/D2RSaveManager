@@ -11,6 +11,8 @@ describe('view of an overlay window, read in the hash of its address', () => {
     ['#/card/%C3%89t%C3%A9%20100%25%2FA-b_c.d~e%231', { name: 'card', itemId: 'Été 100%/A-b_c.d~e#1', pinned: false }],
     ['#/card/unique%3A7/copy/%2FEikar%2312', { name: 'card', itemId: 'unique:7', copy: '/Eikar#12', pinned: false }],
     ['#/card/unique%3A7/copy/1a2b3c4d/pinned', { name: 'card', itemId: 'unique:7', copy: '1a2b3c4d', pinned: true }],
+    ['#/card/reference%3Aunique%3A7', { name: 'card', itemId: 'reference:unique:7', pinned: false }],
+    ['#/card/reference%3Aset%3A75/pinned', { name: 'card', itemId: 'reference:set:75', pinned: true }],
     ['#/copies/item%3A%2FEikar%230', { name: 'copies', itemId: 'item:/Eikar#0' }],
   ])('reads %s', (hash, view) => {
     expect(viewOf(hash)).toEqual(view)

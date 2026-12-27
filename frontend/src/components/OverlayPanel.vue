@@ -16,6 +16,7 @@ import {
 import { usePostedHeight } from '../overlayHeight'
 import { recentSearches, rememberSearch } from '../overlayRecent'
 import { sendToShell } from '../overlayShell'
+import { isReference, referenceId } from '../overlayViews'
 import { store } from '../store'
 import OverlayAnswer from './OverlayAnswer.vue'
 import OverlayButton from './OverlayButton.vue'
@@ -101,7 +102,8 @@ const answers = computed(() => unmerged.value.slice(0, MAX_ANSWERS))
 const moreAnswers = computed(() => unmerged.value.length - answers.value.length)
 /**
  * What the player owns comes first: the lines without a row, then the rows. The line of an entry with several rows is
- * just above the first one. The lines without a copy are under the rows.
+ * just above the first one. The lines without a copy are under the rows: those of a unique or of a set item open its
+ * reference card.
  */
 const answersAbove = computed(() => answers.value.filter(({ entry, keys }) => entry.copyCount && !keys.length))
 const totals = computed(() => new Map(answers.value.map(({ entry, keys }) => [keys[0], entry])))
@@ -120,6 +122,30 @@ function openCard(key: string) {
 function searchAgain(text: string) {
   rememberSearch(text)
   Object.assign(search, { q: text, filter: 'all' })
+}
+/** the lines that open a card, from top to bottom: the rows, then the uniques and the set items without a copy */
+const cardLines = computed<Line[]>(() => {
+  const described = answersBelow.value.filter(({ entry }) => ['unique', 'setItem'].includes(entry.kind))
+  const keys = [...rows.value.map(({ key }) => key), ...described.map(({ entry }) => referenceId(entry.key))]
+  return keys.map((id) => ({ id, run: () => openCard(id) }))
+})
+// a line that leaves the list is no longer chosen, even when it comes back. A failed answer takes no line away
+watch(cardLines, (lines) => {
+  const failed = search.error || (isReference(search.selected ?? '') && search.catalogueError)
+  if (!failed && !lines.some(({ id }) => id === search.selected)) search.selected = null
+})
+/** what the line of an entry without a copy is in the list: an option that opens its reference card, or a mere text */
+function answerLine({ key }: CatalogueMatch) {
+  const id = referenceId(key)
+  const i = cardLines.value.findIndex((line) => line.id === id)
+  if (i === -1) return { role: 'presentation' }
+  return {
+    id: `overlay-line-${i}`,
+    class: 'option',
+    role: 'option',
+    'aria-selected': i === chosenIndex.value,
+    onClick: () => openCard(id),
+  }
 }
 const commands = computed(() => matchingCommands(typed.value))
 function runCommand({ run }: OverlayCommand) {
@@ -151,7 +177,7 @@ const shown = computed<{ title: string; lines: Line[]; chosen: string | null | u
     case 'results':
       return {
         title: t('tab.items'),
-        lines: rows.value.map(({ key }) => ({ id: key, run: () => openCard(key) })),
+        lines: cardLines.value,
         chosen: search.selected,
       }
   }
@@ -300,61 +326,70 @@ usePostedHeight(computed(() => surface.value!.$el as HTMLElement))
       <ul v-if="answersAbove.length" class="answers" :aria-label="t('overlay.answers')">
         <OverlayAnswer v-for="{ entry } in answersAbove" :key="entry.key" :entry="entry" />
       </ul>
-      <ul id="overlay-results" ref="list" role="listbox" :aria-label="shown.title">
-        <template v-if="mode === 'results'">
-          <template v-for="(g, i) in rows" :key="g.key">
-            <OverlayAnswer
-              v-if="totals.has(g.key)"
-              class="total"
-              role="presentation"
-              :entry="totals.get(g.key)!"
-              opens
-              @click="openCard(g.key)"
-            />
-            <OverlayResult
-              :id="`overlay-line-${i}`"
-              class="option"
-              :group="g"
-              :entry="merged.get(g.key)"
-              :selected="i === chosenIndex"
-              @click="openCard(g.key)"
-            />
+      <div id="overlay-results" ref="list" role="listbox" :aria-label="shown.title">
+        <ul role="presentation">
+          <template v-if="mode === 'results'">
+            <template v-for="(g, i) in rows" :key="g.key">
+              <OverlayAnswer
+                v-if="totals.has(g.key)"
+                class="total"
+                role="presentation"
+                :entry="totals.get(g.key)!"
+                opens
+                @click="openCard(g.key)"
+              />
+              <OverlayResult
+                :id="`overlay-line-${i}`"
+                class="option"
+                :group="g"
+                :entry="merged.get(g.key)"
+                :selected="i === chosenIndex"
+                @click="openCard(g.key)"
+              />
+            </template>
           </template>
-        </template>
-        <template v-else-if="mode === 'commands'">
-          <li
-            v-for="(c, i) in commands"
-            :id="`overlay-line-${i}`"
-            :key="c.name"
-            class="option text command-line"
-            role="option"
-            :aria-selected="i === chosenIndex"
-            :aria-disabled="c.run ? undefined : true"
-            @click="runCommand(c)"
-          >
-            <span class="command">{{ c.name }}</span>
-            <span class="what">{{ t(c.label) }}</span>
-            <span class="key">{{ mentionOf(c, i === chosenIndex) }}</span>
+          <template v-else-if="mode === 'commands'">
+            <li
+              v-for="(c, i) in commands"
+              :id="`overlay-line-${i}`"
+              :key="c.name"
+              class="option text command-line"
+              role="option"
+              :aria-selected="i === chosenIndex"
+              :aria-disabled="c.run ? undefined : true"
+              @click="runCommand(c)"
+            >
+              <span class="command">{{ c.name }}</span>
+              <span class="what">{{ t(c.label) }}</span>
+              <span class="key">{{ mentionOf(c, i === chosenIndex) }}</span>
+            </li>
+          </template>
+          <template v-else>
+            <li
+              v-for="(text, i) in recentSearches"
+              :id="`overlay-line-${i}`"
+              :key="text"
+              class="option text"
+              role="option"
+              :aria-selected="i === chosenIndex"
+              @click="searchAgain(text)"
+            >
+              {{ text }}
+            </li>
+          </template>
+        </ul>
+        <ul
+          v-if="answersBelow.length || moreAnswers"
+          class="answers below"
+          role="group"
+          :aria-label="t('overlay.answers')"
+        >
+          <OverlayAnswer v-for="{ entry } in answersBelow" :key="entry.key" :entry="entry" v-bind="answerLine(entry)" />
+          <li v-if="moreAnswers" class="more" role="presentation">
+            {{ tCount('overlay.answers.more', moreAnswers, { n: moreAnswers }) }}
           </li>
-        </template>
-        <template v-else>
-          <li
-            v-for="(text, i) in recentSearches"
-            :id="`overlay-line-${i}`"
-            :key="text"
-            class="option text"
-            role="option"
-            :aria-selected="i === chosenIndex"
-            @click="searchAgain(text)"
-          >
-            {{ text }}
-          </li>
-        </template>
-      </ul>
-      <ul v-if="answersBelow.length || moreAnswers" class="answers below" :aria-label="t('overlay.answers')">
-        <OverlayAnswer v-for="{ entry } in answersBelow" :key="entry.key" :entry="entry" />
-        <li v-if="moreAnswers" class="more">{{ tCount('overlay.answers.more', moreAnswers, { n: moreAnswers }) }}</li>
-      </ul>
+        </ul>
+      </div>
     </div>
     <p v-if="mode === 'recent'" class="hint command-hint">{{ t('overlay.commandHint') }}</p>
     <p v-if="refused" class="hint refused" role="status">{{ t('overlay.commandNotYet') }}</p>
@@ -461,6 +496,10 @@ usePostedHeight(computed(() => surface.value!.$el as HTMLElement))
 }
 .option:hover:not([aria-disabled]) {
   background: color-mix(in srgb, var(--gold) 12%, transparent);
+}
+/* the lines of the entries have their own separation */
+.answers .option {
+  border-bottom: 0;
 }
 /* the same gold bar as every selection, over a light gold veil: the game shows through */
 .option[aria-selected='true'] {

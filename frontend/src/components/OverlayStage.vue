@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { watch } from 'vue'
 import { fakeShell, showView } from '../overlayFakeShell'
-import type { OverlayView } from '../overlayViews'
+import { isReference, type OverlayView } from '../overlayViews'
 import OverlayBand from './OverlayBand.vue'
 import OverlayCard from './OverlayCard.vue'
 import OverlayCopiesList from './OverlayCopiesList.vue'
 import OverlayPanel from './OverlayPanel.vue'
+import OverlayReferenceCard from './OverlayReferenceCard.vue'
 import OverlaySettings from './OverlaySettings.vue'
 
 /**
@@ -28,7 +29,8 @@ watch(() => props.view, showView, { immediate: true })
     <!-- a pinned card stays once folded, but nothing reaches it any more -->
     <div class="cards" :inert="!fakeShell.open">
       <div v-for="card in fakeShell.cards" :key="JSON.stringify([card.itemId, card.copy])" class="card">
-        <OverlayCard :item-id="card.itemId" :copy-id="card.copy" :pinned="card.pinned" />
+        <OverlayReferenceCard v-if="isReference(card.itemId)" :item-id="card.itemId" :pinned="card.pinned" />
+        <OverlayCard v-else :item-id="card.itemId" :copy-id="card.copy" :pinned="card.pinned" />
       </div>
     </div>
   </div>

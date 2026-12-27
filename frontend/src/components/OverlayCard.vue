@@ -135,15 +135,6 @@ usePostedHeight(rootOf(surface), [
   flex: 1;
   padding-right: 56px;
 }
-/* the last part to give its height: the head and the buttons stay in view */
-.text {
-  min-height: 0;
-  overflow: hidden auto;
-}
-/* the width of the card, with or without a scroll bar: the bar is over the padding, and never cuts the lines elsewhere */
-.text > .tooltip {
-  width: 100cqw;
-}
 /* the copy described */
 .copies li[aria-current] :deep(.owner) {
   color: var(--gold-pale);
