@@ -21,8 +21,9 @@ import RollsList from './RollsList.vue'
 /**
  * Card of an item, in its own window beside the panel. `itemId` is the key of a result of the search
  * (`ItemGroup.key`). The card describes the copy `copyId` of this group (`ItemRecord.id`), and never another one in its
- * place. Under it are the buttons of this copy, then the part of the open tab: the copies when there are several, its
- * rolls, the pieces of its set. There is no tab bar for a single part. The card is read again at each revision.
+ * place. Under it are the buttons of this copy, then the part of the open tab: its rolls or the pieces of its set. The
+ * other copies are in the list beside the panel (OverlayCopiesList). There is no tab bar for a single part. The card is
+ * read again at each revision.
  * Its head pins, moves and closes the window. The page only asks: `pinned` comes from its address, which the window
  * changes. The window is made not to take the keyboard: nothing here may need a key. While the panel is folded, the
  * mouse goes through the window to the game: the card then has no button.
@@ -46,10 +47,9 @@ watch(
   },
 )
 
-/** tabs that have something to show: a single copy has no list, the head already tells where it is */
+/** tabs that have something to show */
 const tabs = computed(() => {
   const shown: CardTab[] = []
-  if (copies.value && copies.value.length > 1) shown.push('copies')
   if (described.value?.item.rolls) shown.push('rolls')
   if (described.value?.item.setKey) shown.push('set')
   return shown
@@ -60,7 +60,6 @@ const rollCount = computed(() => described.value!.item.rolls!.length)
 const surface = useTemplateRef('surface')
 const text = useTemplateRef('text')
 const actions = useTemplateRef('actions')
-const list = useTemplateRef<HTMLElement>('list')
 const rolls = useTemplateRef('rolls')
 const setPart = useTemplateRef('setPart')
 /** root element of a component of the card */
@@ -69,7 +68,6 @@ const rootOf = (component: Readonly<Ref<{ $el: HTMLElement } | null>>) =>
 usePostedHeight(rootOf(surface), [
   rootOf(text),
   rootOf(actions),
-  list,
   rootOf(rolls),
   computed(() => setPart.value?.pieces),
 ])
@@ -101,17 +99,7 @@ usePostedHeight(rootOf(surface), [
       <div class="text"><ItemTooltip ref="text" :item="described.item" /></div>
       <OverlayCardActions ref="actions" :key="described.id" :item="described" />
       <CardTabs v-model="tab" :tabs="tabs" />
-      <section v-if="tab === 'copies'" :role="panelRole" class="card-part copies">
-        <h3 class="sub-title">{{ tCount('unique.copies', copies.length, { n: copies.length }) }}</h3>
-        <div class="scroll">
-          <ul ref="list">
-            <li v-for="copy in copies" :key="copy.id" :aria-current="copy === described || undefined">
-              <OverlayPlace :copy="copy" />
-            </li>
-          </ul>
-        </div>
-      </section>
-      <section v-else-if="tab === 'rolls'" :role="panelRole" class="card-part">
+      <section v-if="tab === 'rolls'" :role="panelRole" class="card-part">
         <h3 class="sub-title">{{ tCount('rolls.count', rollCount, { n: rollCount }) }}</h3>
         <div class="scroll"><RollsList ref="rolls" :item="described.item" /></div>
       </section>
@@ -133,9 +121,5 @@ usePostedHeight(rootOf(surface), [
 .described {
   flex: 1;
   padding-right: 56px;
-}
-/* the copy described */
-.copies li[aria-current] :deep(.owner) {
-  color: var(--gold-pale);
 }
 </style>
