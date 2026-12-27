@@ -71,12 +71,22 @@ pub enum WeaponSet {
 /// they change (`item_stamina_perlevel` excepted: the game does not add it to the maximum
 /// stamina).
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct StatTotals(BTreeMap<(i32, i32), i64>);
+pub struct StatTotals {
+    /// The sums, by stat and layer.
+    sums: BTreeMap<(i32, i32), i64>,
+    /// The part of the sum of a stat that a "per character level" stat gives.
+    per_level: BTreeMap<i32, i64>,
+}
 
 impl StatTotals {
     /// Summed value of the stat `id`, all its layers together, 0 when no active item gives it.
     pub fn get(&self, id: i32) -> i64 {
         self.by_layer(id).map(|(_, value)| value).sum()
+    }
+
+    /// The value of the stat `id` without what a "per character level" stat gives to it.
+    pub(crate) fn without_per_level(&self, id: i32) -> i64 {
+        self.get(id) - self.per_level.get(&id).copied().unwrap_or_default()
     }
 
     /// The layers of the stat `id` that the active items give, each with its summed value,
@@ -85,11 +95,32 @@ impl StatTotals {
         self.by_layer(id).collect()
     }
 
+    /// Adds the bonuses `more` to these.
+    pub(crate) fn add(&mut self, more: &StatTotals) {
+        for (&key, value) in &more.sums {
+            *self.sums.entry(key).or_default() += value;
+        }
+        for (&id, value) in &more.per_level {
+            *self.per_level.entry(id).or_default() += value;
+        }
+    }
+
     /// The layers of the stat `id` with their value, in their order.
     fn by_layer(&self, id: i32) -> impl Iterator<Item = (i32, i64)> {
-        self.0
+        self.sums
             .range((id, i32::MIN)..=(id, i32::MAX))
             .map(|(&(_, layer), &value)| (layer, value))
+    }
+}
+
+impl FromIterator<(i32, i64)> for StatTotals {
+    /// The sums of statistics without layer, given by identifier.
+    fn from_iter<T: IntoIterator<Item = (i32, i64)>>(stats: T) -> Self {
+        let mut totals = StatTotals::default();
+        for (id, value) in stats {
+            *totals.sums.entry((id, 0)).or_default() += value;
+        }
+        totals
     }
 }
 
@@ -425,7 +456,12 @@ fn raise((strength, dexterity): (u32, u32), totals: &StatTotals) -> Attributes {
 /// owner) for a wearer of `level`, in total and by source (see [`source_stats`]), their stats
 /// read in the tables of `kind`.
 fn detailed_totals(kind: GameKind, active: Vec<(usize, &Item)>, level: u8) -> DetailedTotals {
-    let raw = source_stats(kind, active.into_iter());
+    totals_of(kind, &source_stats(kind, active.into_iter()), level)
+}
+
+/// The totals and the sources of the stats `raw` by source, for a wearer of `level`, read in
+/// the tables of `kind`.
+fn totals_of(kind: GameKind, raw: &[(ItemSource, Vec<ItemStat>)], level: u8) -> DetailedTotals {
     DetailedTotals {
         total: resolve(kind, raw.iter().flat_map(|(_, stats)| stats), level),
         sources: raw
@@ -436,6 +472,54 @@ fn detailed_totals(kind: GameKind, active: Vec<(usize, &Item)>, level: u8) -> De
             })
             .collect(),
     }
+}
+
+/// The bonuses of the items active on `character` with `weapon_set` that count for it when it
+/// hits with one of its two weapons, the other one being the item `other` ([`hit_totals`]).
+pub(crate) fn character_hit_totals(
+    kind: GameKind,
+    character: &Character,
+    weapon_set: WeaponSet,
+    other: usize,
+) -> DetailedTotals {
+    let raw = character_source_stats(kind, character, weapon_set);
+    hit_totals(kind, raw, other, character.level)
+}
+
+/// The bonuses of the items that count for the mercenary of `character`, of type and level
+/// `mercenary`, when it hits with one of its two weapons, the other one being the item `other`
+/// ([`hit_totals`]).
+pub(crate) fn mercenary_hit_totals(
+    kind: GameKind,
+    character: &Character,
+    mercenary: (u16, u8),
+    other: usize,
+) -> DetailedTotals {
+    let raw = mercenary_source_stats(kind, character, mercenary);
+    hit_totals(kind, raw, other, mercenary.1)
+}
+
+/// The bonuses of the stats `raw` by source that count for the hits of a weapon of a wearer of
+/// `level`, its other weapon being the item `other`: the stats of the other weapon that act on
+/// the hits (`damagerelated`, read in the tables of `kind`) are left out.
+fn hit_totals(
+    kind: GameKind,
+    mut raw: Vec<(ItemSource, Vec<ItemStat>)>,
+    other: usize,
+    level: u8,
+) -> DetailedTotals {
+    let tables = CodecTables::game(kind);
+    for (source, stats) in &mut raw {
+        if matches!(source, ItemSource::Item { index } | ItemSource::OwnSetBonus { index } if *index == other)
+        {
+            stats.retain(|stat| {
+                tables
+                    .stat(stat.id)
+                    .is_none_or(|definition| !definition.damage_related)
+            });
+        }
+    }
+    totals_of(kind, &raw, level)
 }
 
 /// The stats of `active` items (with their index in the items of their owner) by source:
@@ -541,20 +625,22 @@ fn resolve<'a>(kind: GameKind, stats: impl Iterator<Item = &'a ItemStat>, level:
     for stat in stats {
         *sums.entry((stat.id, stat.layer)).or_default() += i64::from(stat.value);
     }
-    let mut totals: BTreeMap<(i32, i32), i64> = BTreeMap::new();
+    let mut totals = StatTotals::default();
     for ((id, layer), value) in sums {
         let (id, value) = match tables.stat(id) {
-            Some(definition) if definition.op == PER_LEVEL_OP && id != STAMINA_PER_LEVEL => (
-                tables
+            Some(definition) if definition.op == PER_LEVEL_OP && id != STAMINA_PER_LEVEL => {
+                let raised = tables
                     .stat_id(&definition.op_stat1)
-                    .expect("the game names the stat of a per level stat"),
-                (value * i64::from(level)).div_euclid(1 << definition.op_param),
-            ),
+                    .expect("the game names the stat of a per level stat");
+                let value = (value * i64::from(level)).div_euclid(1 << definition.op_param);
+                *totals.per_level.entry(raised).or_default() += value;
+                (raised, value)
+            }
             _ => (id, value),
         };
-        *totals.entry((id, layer)).or_default() += value;
+        *totals.sums.entry((id, layer)).or_default() += value;
     }
-    StatTotals(totals)
+    totals
 }
 
 /// The properties the runes and gems in the sockets of `item` give it (`gems.txt` of
@@ -718,9 +804,9 @@ mod tests {
     use d2r_save::item::{Item, ItemStat, Mode, QualityData};
 
     use super::{
-        Attribute, Attributes, ItemSource, WeaponSet, character_attributes,
+        Attribute, Attributes, ItemSource, StatTotals, WeaponSet, character_attributes,
         character_counted_items, character_detailed_totals, character_totals, character_unusable,
-        mercenary_attributes, mercenary_totals, mercenary_unusable, socketed_properties,
+        mercenary_attributes, mercenary_totals, mercenary_unusable, resolve, socketed_properties,
     };
     use crate::describe::item_describer::ItemDescriber;
     use crate::game_mode::GameKind;
@@ -748,6 +834,18 @@ mod tests {
     const REANIMATE: i32 = 155;
     /// `item_skillonhit`: `skill << 6 | level` in the layer, the chance in the value.
     const CAST_ON_HIT: i32 = 198;
+
+    #[test]
+    fn a_total_tells_what_the_stats_per_character_level_give() {
+        // at level 80: 7 points, and 12 / 8 per level
+        let stats = [stat(LIFE, 7), stat(LIFE_PER_LEVEL, 12)];
+        let mut totals = resolve(GameKind::Warlock, stats.iter(), 80);
+        let both = |totals: &StatTotals| (totals.get(LIFE), totals.without_per_level(LIFE));
+        assert_eq!(both(&totals), (127, 7));
+        totals.add(&totals.clone());
+        assert_eq!(both(&totals), (254, 14));
+        assert_eq!(totals.without_per_level(ENERGY), 0);
+    }
 
     /// Stat `id` of `value`.
     fn stat(id: i32, value: i32) -> ItemStat {

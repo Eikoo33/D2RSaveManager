@@ -89,6 +89,7 @@ Screenshots of the [user guide](doc/functional/user-guide.md), taken on the refe
   </tr>
   <tr>
     <td align="center" width="33%"><a href="doc/functional/images/user-guide/data-import.png"><img src="doc/functional/images/user-guide/data-import.png" alt="The window of an import"></a><br><sub>The window of an import</sub></td>
+    <td align="center" width="33%"><a href="doc/functional/images/user-guide/aura-choice.png"><img src="doc/functional/images/user-guide/aura-choice.png" alt="The choice of the auras"></a><br><sub>The choice of the auras</sub></td>
   </tr>
 </table>
 
@@ -115,7 +116,7 @@ See [Getting started](doc/functional/user-guide.md#getting-started) and [Setting
 - Windows only.
 - Reads the `.d2s` saves of versions 97 to 105 and the `.d2i` shared stashes.
 - Expansion and Reign of the Warlock characters only, softcore and hardcore kept apart. Classic characters are not supported, by choice: the game gives them no way to pass items between characters, which is what the application is for.
-- The statistics leave out passive skills and auras.
+- The statistics count the passive skills and the chosen auras that change a value of the sheet. They do not count the skills that are cast.
 
 Full list: [user guide](doc/functional/user-guide.md#known-limitations).
 

@@ -102,7 +102,7 @@ The full, numbered list of requirements is in the [functional specification](fun
   | **Items** | the list of the items, grouped by location: equipment, mercenary, inventory, belt, cube, stash, corpse, golem |
 
 - **Bar of the Overview tab:** the list **Archive to…**, which moves the character to a folder (**Move to…** for an archived character), and a filter. The items that do not match the filter are dimmed.
-- **Weapon set:** a choice **I** / **II** at the right of the Overview, Character and Skills tabs. The three tabs share it. You can choose set **II** even when it is empty. The sheet then shows the values of the character with bare hands. Each character opens on set **I**.
+- **Weapon set:** a choice **I** / **II** at the right of the Overview, Character and Skills tabs. The Mercenary tab has it too when there is an aura to choose. These tabs share the choice. You can choose set **II** even when it is empty. The sheet then shows the values of the character with bare hands. Each character opens on set **I**.
 - **Sheet of a mule:** it draws no equipment, and has no choice of weapon set. The equipment of a mule is only in the list of the **Items** tab.
 - **In-game layout:** the inventory (10 × 4) and the personal stash (10 × 10). The Horadric Cube is right below the inventory, when the character owns one and is not a mule. Each item is shown at its real size and position. A **Legend** line above the layout explains the marks of the items.
   - **Red background:** as in the game, it marks an item its wearer cannot use. The level, the strength or the dexterity of the wearer is too low, or the item is for another class. Such an item gives nothing to the statistics.
@@ -123,7 +123,51 @@ The full, numbered list of requirements is in the [functional specification](fun
   | **Advanced statistics** | the lines of the Advanced Stats screen of the game: the speeds, the magic and gold find, the damage reductions, the auras and the rest. The lines that change with the time of day in the game are left out |
 
   - **Items counted:** those of the weapon set displayed, with their set bonuses, runewords and socketed items.
-  - **Colours:** blue when the items raise a value, red when they lower it, gold when it is at its maximum.
+  - **Values with the skills:** they count the items, the passive skills of the character and the auras you choose (see **Choice of the auras** below). Natural Resistance, Iron Skin and the mastery of the weapon are passive skills. The skills you cast are not counted. A block shows these values only when a passive skill or an aura changes one of them. The words **With skills** mark them:
+
+    | Block | Where the values with the skills are |
+    |---|---|
+    | **Statistics** | in a third column |
+    | **Resistances** | in a row under each resistance that a passive skill or an aura changes |
+    | **Advanced statistics** | in the last lines: those that a passive skill or an aura changes or adds |
+
+    The detail of such a value names each skill that counts, with its level. For example: "Levitation Mastery (level 5)". For an active aura, it also tells where the aura comes from. For example: "Might (level 18, mercenary)".
+  - **Choice of the auras:** it is under the statistics of the **Character** and **Mercenary** tabs. It shows only when an aura can change a value.
+
+    | Part | What you choose |
+    |---|---|
+    | **Active aura of the character** | one of the auras of the character, or **None** |
+    | **Other auras** | the auras of the items, of the mercenary and of the items of the mercenary |
+
+    - At the start, the active aura is **None** and all the other auras are ticked.
+    - Untick the other auras that must not count.
+    - The values change as soon as you change the choice.
+    - The choice is the same in both tabs and for both weapon sets. Your browser remembers it for each character.
+    - Each line tells where the aura comes from and who carries it. For an item, it also gives its place on the equipment. For example: "Fanaticism · lvl 1 · Mania (Valhara, right hand, weapon set II)".
+    - The level of an aura is blue when an item gives it.
+    - A weapon can give an aura with its own weapon set only. This aura is greyed while the sheet shows the other set. Show its set to tick or untick it. Its tick is kept. The aura is not greyed when another item gives it with the set shown.
+    - Four auras of a Paladin give a smaller bonus when they are not active: Blessed Aim, Resist Fire, Resist Cold and Resist Lightning.
+      - The Paladin needs at least one point in the aura.
+      - The bonus counts without any choice. When the aura is active, its full effect replaces the bonus.
+      - The bonus is for the Paladin only, not for his mercenary.
+      - In the detail of a value, its line gives the level alone. For example: "Blessed Aim (level 20)".
+  - **Values in town:** the sheet gives the values outside town. In town, the game leaves out some auras. Untick them to see the values in town:
+
+    | Values in town | Auras to untick |
+    |---|---|
+    | of the character | all the auras of the mercenary, those of its items included |
+    | of the mercenary | its own aura only |
+
+    For the mercenary, the auras of its items still count in town.
+
+  - **Colours of a value:** the damage has its own colours (see **Damage** below). The other values have these:
+
+    | Colour | When |
+    |---|---|
+    | blue | the items, the skills or the auras raise the value |
+    | red | the items lower the value |
+    | gold | a resistance is at its maximum |
+
   - **Detail of a value:** an underlined value has a detail. Hover it to see where it comes from, item by item. Click it to keep the detail open. A click on an item name in it then opens the card of the item.
   - **Colours of the detail**, the same in the Skills tab:
 
@@ -135,11 +179,23 @@ The full, numbered list of requirements is in the [functional specification](fun
     | orange | the Hellfire Torch |
     | yellow | Annihilus |
 
-- **Defense, attack rating and damage:** these lines are at the end of the **Statistics** block. They follow the weapon set displayed. The skills are not counted, nor are the passive skills and the auras. The game shows two lines of attack rating and two of damage. The application shows one of each.
-- **Advanced statistics:** each line is written as in the game. It gives the total of the items counted (see **Items counted** above). Hover a line to see which items give it. Some lines have no number, such as "Monster Fire Immunity is Sundered". Their detail only names the items. A statistic whose total is 0 has no line. The auras given by the items are listed, but their effect is not counted.
-- **Statistics of the mercenary:** the same, without vitality, energy, mana, stamina nor points.
-- **Damage:** the total of every type, for the character and for the mercenary. As in the game, it has the colour of its largest elemental part. A character that holds a weapon in each hand, and can use both, has a dash instead. Its damage is not computed yet.
-  - **Detail of the damage:** the minimum and the maximum of each type, and where the physical damage comes from. Each type has its colour in the game: fire red, cold blue, lightning yellow, poison green, magic orange. The poison also gives its duration. The item names of this detail are not links.
+- **Defense, attack rating and damage:** these lines are at the end of the **Statistics** block. They follow the weapon set displayed. The game shows two lines of attack rating and two of damage. The application shows one of each with one weapon or bare hands.
+  - **Two weapons:** a character can hold a weapon in each hand and use both. Each weapon then has its own attack rating and its own damage, under its name. The right hand comes first. A click on the name opens the card of the weapon.
+- **Advanced statistics:** each line is written as in the game. It gives the total of the items counted (see **Items counted** above). Hover a line to see which items give it. Some lines have no number, such as "Monster Fire Immunity is Sundered". Their detail only names the items. A statistic whose total is 0 has no line. The auras given by the items are listed there. Their effect counts only in the values with the skills.
+- **Statistics of the mercenary:** the same, without vitality, energy, mana, stamina nor points. Its values with the skills count the auras you choose. For a Barbarian with two swords, they also count Iron Skin.
+  - **Two swords:** a Barbarian can hold two swords. When it can use both, each sword has its own attack rating and its own damage, under its name, as for a character with two weapons.
+- **Damage:** the total of every type, for the character and for the mercenary. It has the same colour as in the game. The first line that applies gives the colour, whatever the size of each element:
+
+  | The damage has | Colour |
+  |---|---|
+  | poison | green |
+  | cold | blue |
+  | lightning | yellow |
+  | fire | red |
+  | physical damage only | the usual colour of the text |
+
+  - **Magic damage of the items:** it is not counted. In the game, it only counts for a skill that deals magic damage.
+  - **Detail of the damage:** the minimum and the maximum of each type, in the colour of the type. The poison also gives its duration. Under each type come the items that give it. In a value with the skills, the auras you choose come next. Each aura shows its level and where it comes from. For example: "Holy Freeze (level 16, mercenary)". The item names of this detail are not links.
 - **Mercenary card:** its name, its kind, its act and the difficulty it was hired in (Desert Mercenary · Act 2 · Hell). Under them come the icon and the name of its variant (Holy Freeze, Prayer…), with the level of that skill. This level is blue when its items raise it. Hover it to see the calculation. The card also gives the level of the mercenary, with an experience bar towards the next one. A **Dead** badge shows when the mercenary must be resurrected.
 - **Auras of the mercenary:** the side window lists the auras its items give (Infinity's Conviction, Insight's Meditation…), each with its level and the items that give it. The levels of a same aura from several items add up. A click on an item name shows its card. A click on the icon of an aura shows its detail under the list: type, level and composition. **Close** closes the detail.
 - **Skills:** the **Skills** tab draws the three skill trees of the class as in the game. Each skill is at its place, with its name under its icon and arrows from its prerequisites. An arrow is grey when the skill it leads to has no point invested.
@@ -175,11 +231,15 @@ The full, numbered list of requirements is in the [functional specification](fun
 
 ![The sheet of a character](images/user-guide/character-sheet.png)
 
-*The **Character** tab of a sheet: under the header (class, level, gold) and the tabs, the level and experience of the character. Then come the legend of the colours, its equipment, and its statistics, base and with its items. The statistics end with the defense, the attack rating and the damage. The resistances for the three difficulties and the advanced statistics are below. The card of the clicked amulet floats over the sheet.*
+*The **Character** tab of a sheet: under the header (class, level, gold) and the tabs, the level and experience of the character. Then come the legend of the colours, its equipment, and its statistics: base, with its items and with its skills. The statistics end with the defense, then the attack rating and the damage of each of its two weapons. Under them is the choice of the auras: here, the Holy Freeze of the mercenary. The resistances for the three difficulties and the advanced statistics are below. The skills raise the four resistances of this Barbarian, so each one has a row **With skills**.*
 
 ![The detail of a statistic](images/user-guide/stat-sources.png)
 
-*In the **Character** tab, hovering an underlined value shows where it comes from: the base, then each item.*
+*In the **Character** tab, hovering an underlined value shows where it comes from. Here, the stamina with the skills: the base, each item, then the passive skill Increased Stamina with its level.*
+
+![The choice of the auras](images/user-guide/aura-choice.png)
+
+*The choice of the auras, under the statistics of the **Character** tab. Three auras can count for this Amazon. Her second weapon set gives Fanaticism: it is greyed, because the sheet shows the first set. Might is the aura of her mercenary. Concentration comes from an item of the mercenary. The damage with the skills counts the last two.*
 
 ![The layout of a character](images/user-guide/character-layout.png)
 
@@ -1169,7 +1229,18 @@ The application writes what it does to a log file: the scans, the backups, each 
 - A save that cannot be read is not backed up either. The backup ends with an error.
 - A shared stash file lying in an archive folder is not backed up, without a message.
 - Backups made before the game modes (folders `YYYYMMDD` without a mode in their name) are not offered for a restore. Only the most recent ones are kept, like the other backups (see [How many backups are kept](#how-many-backups-are-kept)).
-- The statistics of a character and of its mercenary leave out passive skills and auras.
+- The statistics of a character leave out some skills and some effects:
+  - the auras that only act on the enemies, such as Conviction;
+  - the speeds that the auras Vigor and Fanaticism give;
+  - the effects of an aura that no value of the sheet shows, such as the life that Prayer gives back;
+  - the skills you cast, even when their effect lasts, such as Battle Orders;
+  - the passive skills whose effect is not a value of the sheet, such as Critical Strike, Dodge or Increased Speed.
+- The statistics of a mercenary leave out:
+  - the skills it casts;
+  - the same effects of the auras as for a character;
+  - the stamina that Vigor gives and the mana regeneration that Meditation gives. The sheet of a mercenary shows neither stamina nor mana.
+- The mana regeneration of a Sorceress can be higher than in the game when her items raise the skill Warmth. The application counts the full level of the skill. The game showed less for the one Sorceress that was checked.
+- The game may let a Warlock with the skill Levitation Mastery use a weapon that the application shows as unusable.
 - A rune made in the Horadric Cube is told from a rune picked up by comparing two scans: in case of doubt, a rune is found late rather than wrongly.
 - A dated collection knows an item by its game identifier. So a runeword made in a base you held at its start does not count, unless the Chronicle dates its first find after the start.
 - A trophy cannot be deleted.

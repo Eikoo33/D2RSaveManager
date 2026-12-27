@@ -186,6 +186,16 @@ fn check(name: &str) {
 }
 
 #[test]
+fn baltazar_matches_its_golden_file_in_every_language() {
+    check("Baltazar.d2s");
+}
+
+#[test]
+fn clood_matches_its_golden_file_in_every_language() {
+    check("Clood.d2s");
+}
+
+#[test]
 fn eikar_matches_its_golden_file_in_every_language() {
     check("Eikar.d2s");
 }
@@ -218,6 +228,16 @@ fn mule_item_v_matches_its_golden_file_in_every_language() {
 #[test]
 fn mule_item_vi_matches_its_golden_file_in_every_language() {
     check("MuleItemVI.d2s");
+}
+
+#[test]
+fn picsou_matches_its_golden_file_in_every_language() {
+    check("Picsou.d2s");
+}
+
+#[test]
+fn qarom_matches_its_golden_file_in_every_language() {
+    check("Qarom.d2s");
 }
 
 #[test]

@@ -1,11 +1,12 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { AdvancedStatLine, Status } from '../api'
-import { advancedLine } from '../statValues.fixture'
+import { advancedLine, skillLine } from '../statValues.fixture'
 import { store } from '../store'
 import AdvancedStats from './AdvancedStats.vue'
 
-const panel = (lines: AdvancedStatLine[]) => mount(AdvancedStats, { props: { lines }, attachTo: document.body })
+const panel = (lines: AdvancedStatLine[], withSkills?: AdvancedStatLine[]) =>
+  mount(AdvancedStats, { props: { lines, withSkills }, attachTo: document.body })
 /** lines of the detail shown: [label, share] */
 const detail = (w: ReturnType<typeof panel>) =>
   w.findAll('.sources tr').map((tr) => tr.findAll('th, td').map((c) => c.text()))
@@ -66,5 +67,51 @@ describe('advanced statistics of a wearer', () => {
     expect(detail(w)).toEqual([['Flame Rift']])
     await w.get('.sources button.link').trigger('click')
     expect(w.emitted('pick')).toEqual([['rift']])
+  })
+
+  describe('with the skills', () => {
+    const warmth = skillLine('Warmth', 10, 138)
+    const REGENERATE = { stat: 'manarecoverybonus', text: 'Regenerate Mana 45%', value: 45 }
+    const SKILLED = [
+      advancedLine({ ...REGENERATE, text: 'Regenerate Mana 183%', value: 183, sources: [warmth] }),
+      advancedLine({ stat: 'passive_fire_mastery', text: '+100% to Fire Skill Damage', value: 100 }),
+    ]
+
+    it('lists the lines that the skills change or add under their title, after those of the items', () => {
+      const w = panel([advancedLine(REGENERATE)], SKILLED)
+      // in the order of the page
+      const shown = [...w.element.parentElement!.querySelectorAll('li, h5')]
+      expect(shown.map((e) => e.textContent)).toEqual([
+        'Regenerate Mana 45%',
+        'With skills',
+        'Regenerate Mana 183%',
+        '+100% to Fire Skill Damage',
+      ])
+    })
+
+    it('keeps the dash of the items when the skills alone give lines', () => {
+      const w = panel([], SKILLED)
+      expect(w.get('.none').text()).toBe('—')
+      expect(w.findAll('li')).toHaveLength(2)
+    })
+
+    it('has no title without a line of the skills', () => {
+      expect(panel([advancedLine()], []).find('h5').exists()).toBe(false)
+      expect(panel([advancedLine()]).find('h5').exists()).toBe(false)
+    })
+
+    it('names the skill in the detail of its line, and asks to show the item clicked in it', async () => {
+      const w = panel([], SKILLED)
+      const [regenerate, fire] = w.findAll('li > *')
+      await regenerate.trigger('mouseenter')
+      expect(detail(w)).toEqual([
+        ['Warmth (level 10)', '+138'],
+        ['Total', '183'],
+      ])
+      await regenerate.trigger('mouseleave')
+      await fire.trigger('click')
+      await w.get('.sources button.link').trigger('click')
+      expect(w.emitted('pick')).toEqual([['Shako']])
+    })
   })
 })

@@ -20,13 +20,12 @@
 
 use d2r_save::character::Character;
 
-use super::{Detail, Source, closed};
+use super::{Bonuses, Detail, Source, closed};
 use crate::codec_tables::CodecTables;
 use crate::game_mode::GameKind;
 use crate::mercenaries::Mercenaries;
 use crate::placement::attributes::{
-    DetailedTotals, WeaponSet, character_detailed_totals, mercenary_items_detailed_totals,
-    mercenary_level,
+    WeaponSet, character_detailed_totals, mercenary_items_detailed_totals, mercenary_level,
 };
 use crate::skills_and_classes::SkillsAndClasses;
 
@@ -49,28 +48,49 @@ pub fn character_attack_rating(
     character: &Character,
     weapon_set: WeaponSet,
 ) -> AttackRating {
+    let bonuses = character_detailed_totals(kind, character, weapon_set).into();
+    character_rating(kind, character, &bonuses)
+}
+
+/// The attack rating of `character` with the bonuses `bonuses` of its sources.
+pub(super) fn character_rating(
+    kind: GameKind,
+    character: &Character,
+    bonuses: &Bonuses,
+) -> AttackRating {
     let points = SkillsAndClasses::game(kind)
         .class_def(i32::from(character.class_id))
         .map_or(0, |class| i64::from(class.to_hit_factor));
     attack_rating(
         CodecTables::game(kind),
         base_attack_rating(points, character.dexterity),
-        &character_detailed_totals(kind, character, weapon_set),
+        bonuses,
     )
 }
 
-/// The attack rating of the mercenary of `character`, without its skills; `None` without a
-/// mercenary, or when its type or its experience is unknown.
+/// The attack rating of the mercenary of `character`, without its skills, both weapons counted
+/// when it holds two; `None` without a mercenary, or when its type or its experience is unknown.
 pub fn mercenary_attack_rating(kind: GameKind, character: &Character) -> Option<AttackRating> {
     let mercenary = mercenary_level(kind, character)?;
+    let totals = mercenary_items_detailed_totals(kind, character, mercenary);
+    Some(mercenary_rating(kind, mercenary, &totals.into()))
+}
+
+/// The attack rating of a mercenary of type and level `mercenary` with the bonuses `bonuses`
+/// of its sources.
+pub(super) fn mercenary_rating(
+    kind: GameKind,
+    (mercenary_type, level): (u16, u8),
+    bonuses: &Bonuses,
+) -> AttackRating {
     let attributes = Mercenaries::game(kind)
-        .attributes(mercenary.0, mercenary.1)
+        .attributes(mercenary_type, level)
         .expect("a type with a level has attributes");
-    Some(attack_rating(
+    attack_rating(
         CodecTables::game(kind),
         base_attack_rating(i64::from(attributes.attack_rating), attributes.dexterity),
-        &mercenary_items_detailed_totals(kind, character, mercenary),
-    ))
+        bonuses,
+    )
 }
 
 /// Attack rating a point of dexterity gives: game knowledge (no table of the game gives it).
@@ -87,23 +107,37 @@ fn base_attack_rating(points: i64, dexterity: u32) -> i64 {
 }
 
 /// The attack rating of a wearer of attack rating `base` without its items, with the bonuses
-/// `detailed` of its items, the stats read in `tables`.
-fn attack_rating(tables: &CodecTables, base: i64, detailed: &DetailedTotals) -> AttackRating {
+/// `bonuses` of its sources, the stats read in `tables`.
+fn attack_rating(tables: &CodecTables, base: i64, bonuses: &Bonuses) -> AttackRating {
     let id = |name: &str| tables.stat_id(name).expect("a stat of the game");
     let flat = id("tohit");
-    let dexterity = PER_DEXTERITY * detailed.total.get(id("dexterity"));
-    let sum = base + detailed.total.get(flat) + dexterity;
-    let percent = (sum * detailed.total.get(id("item_tohit_percent"))).div_euclid(100);
+    let dexterity = PER_DEXTERITY * bonuses.total.get(id("dexterity"));
+    let sum = base + bonuses.total.get(flat) + dexterity;
+    let percent = id("item_tohit_percent");
+    let raised_by = |percent: i64| (sum * percent).div_euclid(100);
+    let skills: Vec<(Source, i64)> = bonuses
+        .sources
+        .iter()
+        .filter(|(source, _)| source.is_skill())
+        .map(|(source, totals)| (source.clone(), totals.get(percent)))
+        .collect();
+    let total_percent = bonuses.total.get(percent);
+    let skills_percent: i64 = skills.iter().map(|(_, percent)| percent).sum();
     let mut lines = vec![(Source::Base, base)];
     lines.extend(
-        detailed
+        bonuses
             .sources
             .iter()
-            .map(|source| (Source::from(source.source.clone()), source.totals.get(flat))),
+            .map(|(source, totals)| (source.clone(), totals.get(flat))),
     );
     lines.push((Source::Dexterity, dexterity));
-    lines.push((Source::Percent, percent));
-    let with_items = sum + percent;
+    lines.push((Source::Percent, raised_by(total_percent - skills_percent)));
+    lines.extend(
+        skills
+            .into_iter()
+            .map(|(source, percent)| (source, raised_by(percent))),
+    );
+    let with_items = sum + raised_by(total_percent);
     AttackRating {
         base,
         with_items,
@@ -306,9 +340,15 @@ mod tests {
     /// `merc_items`: its base, its total and its lines. Its base is 1196 + 36 × 19
     /// (`hireling.txt`, row of level 75) and 5 × (167 − 7) for its dexterity.
     fn desert_mercenary(merc_items: Vec<Item>) -> Option<Shown> {
+        mercenary(34, merc_items)
+    }
+
+    /// The attack rating of a mercenary of type `mercenary_type` wearing `merc_items`: its base,
+    /// its total and its lines.
+    fn mercenary(mercenary_type: u16, merc_items: Vec<Item>) -> Option<Shown> {
         let character = Character {
             has_mercenary: true,
-            mercenary_type: Some(34),
+            mercenary_type: Some(mercenary_type),
             mercenary_experience: Some(110_609_912),
             merc_items,
             ..Character::default()
@@ -339,6 +379,34 @@ mod tests {
                     ("slot 6", 20),
                     ("Dexterity", 15),
                     ("Percent", 271),
+                ])
+            ))
+        );
+    }
+
+    /// The barbarian of act 5 that holds two swords (type 38). The attack rating of each sword
+    /// is in `two_weapons`.
+    #[test]
+    fn the_attack_rating_of_a_mercenary_with_two_weapons_counts_both_as_that_of_a_character() {
+        let sword = |slot, stats: &[(i32, i32)]| Item {
+            code: "ssd".to_owned(),
+            ..ring(slot, stats)
+        };
+        let swords = vec![
+            sword(5, &[(ATTACK_RATING, 1000), (DEXTERITY, 3)]),
+            sword(4, &[(ATTACK_RATING, 7)]),
+        ];
+        // level 92: 1520 + 45 × 12 and 5 × (144 − 7), then 5 × 3
+        assert_eq!(
+            mercenary(38, swords),
+            Some((
+                2745,
+                3767,
+                named(&[
+                    ("Base", 2745),
+                    ("slot 4", 7),
+                    ("slot 5", 1000),
+                    ("Dexterity", 15),
                 ])
             ))
         );

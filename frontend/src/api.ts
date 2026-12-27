@@ -477,6 +477,37 @@ export interface CharacterDetail {
   quests: QuestAct[]
   /** skill trees of the class and skills given by the items: Skills tab of the sheet */
   skills: SkillTrees
+  /** auras that act on the character or on its mercenary, sorted by origin; [] when there is none */
+  auras: AuraOption[]
+}
+
+/** where an aura comes from: a skill of the character, one of its items, its mercenary, an item of its mercenary */
+export type AuraOrigin = 'own' | 'item' | 'mercenary' | 'mercenaryItem'
+
+/** aura that the user can make count in the values with the skills */
+export interface AuraOption {
+  /** `<origin>:<skillId>`, its name in a choice (`auraChoice.ts`) */
+  key: string
+  skillId: number
+  /** name of the skill, in the language of the items */
+  name: string
+  origin: AuraOrigin
+  /** level with each weapon set of the character (I, II), null for a set without the aura; at least one is known */
+  levels: (number | null)[]
+  /** items that give the aura, each one once; [] for `own` and `mercenary` */
+  sources: AuraSource[]
+  /** items that only raise its level, each one once; [] for `item` and `mercenaryItem` */
+  levelSources: AuraSource[]
+}
+
+/** item, or bonuses of a whole set, that gives an aura or raises its level */
+export interface AuraSource {
+  /** name of the item or of the set, in the language of the items */
+  name: string
+  /** `ItemRecord.id` of the item; null for a set */
+  itemId: string | null
+  /** equipment slot of the item, 1 to 12 (`ItemRecord.x` of a worn item); null for a charm and for a set */
+  slot: number | null
 }
 
 /** skills of a character: the three trees of its class, then the skills of the items outside its class */
@@ -696,10 +727,56 @@ export interface CharacterStats {
   /** defence, attack rating and damage of each weapon set, always two: I, II */
   defense: DetailedValue[]
   attackRating: DetailedValue[]
-  /** null: a usable weapon in each hand, whose damage is not computed yet, or a save that could not be read */
+  /** null: a usable weapon in each hand, whose damage is in `twoWeapons`, or a save that could not be read */
   damage: (DamageLine[] | null)[]
   /** advanced statistics, always two lists: weapon set I, weapon set II */
   advanced: AdvancedStatLine[][]
+  /** values that the passive skills and the auras change, parallel to `equipped`; null: none with this weapon set */
+  withSkills: (StatsWithSkills | null)[]
+  /**
+   * weapon of the right hand then of the left one, parallel to `equipped`; null for a weapon set without two usable
+   * weapons, absent when neither weapon set has them
+   */
+  twoWeapons?: (WeaponStats[] | null)[]
+}
+
+/** value with the items, the passive skills and the auras; `sources` add up to `value` */
+export interface ValueWithSkills {
+  value: number
+  sources: SourceLine[]
+}
+
+/**
+ * values of a wearer that its passive skills (character only) and the auras change; null for a value that none changes
+ */
+export interface StatsWithSkills {
+  stamina: ValueWithSkills | null
+  /** [normal, nightmare, hell] */
+  resistances: Record<'fire' | 'cold' | 'lightning' | 'poison', ValueWithSkills[] | null>
+  /** only an aura raises a maximum */
+  maxResistances: Record<'fire' | 'cold' | 'lightning' | 'poison', ValueWithSkills | null>
+  defense: ValueWithSkills | null
+  attackRating: ValueWithSkills | null
+  damage: DamageLine[] | null
+  /** only the lines changed or added, in the order of the game */
+  advanced: AdvancedStatLine[]
+}
+
+/** values of a wearer (character or mercenary) with one of the two weapons it holds */
+export interface WeaponStats {
+  /** name of the weapon, in the language of the items */
+  name: string
+  /** its `ItemRecord.id` */
+  itemId: string
+  attackRating: DetailedValue
+  damage: DamageLine[]
+  /** null: no passive skill nor aura changes a value */
+  withSkills: Pick<StatsWithSkills, 'attackRating' | 'damage'> | null
+}
+
+/** values of a mercenary with one of its two weapons; `withSkills` has one element per weapon set of the character */
+export interface MercenaryWeaponStats extends Omit<WeaponStats, 'withSkills'> {
+  withSkills: WeaponStats['withSkills'][]
 }
 
 /** `level`: for the requirements of its items */
@@ -712,28 +789,39 @@ export interface MercenaryStats {
   attackRating: DetailedValue
   /**
    * damage with items, one type per line and only those that are not zero, in the order physical, fire, cold,
-   * lightning, poison, magic; [] without damage
+   * lightning, poison; [] without damage; null: a usable weapon in each hand, whose damage is in `twoWeapons`
    */
-  damage: DamageLine[]
+  damage: DamageLine[] | null
   /** ids (`ItemRecord.id`) of the items of the mercenary not counted, because their requirements are not met */
   unusableItems: string[]
   /** advanced statistics; [] when its items give none */
   advanced: AdvancedStatLine[]
+  /**
+   * values that its passive skill (Iron Skin of a Barbarian) and the auras change, one element per weapon set of the
+   * character (I, II), whose auras depend on it; null: they change none. The skills that it casts do not count
+   */
+  withSkills: (StatsWithSkills | null)[]
+  /** weapon of the right hand then of the left one (a single weapon set); absent without two usable weapons */
+  twoWeapons?: MercenaryWeaponStats[]
 }
 
-/** damage type, in the order of the screen of the game */
-export type DamageKind = 'physical' | 'fire' | 'cold' | 'lightning' | 'poison' | 'magic'
+/** damage type, in the order of the screen of the game; the magic damage of the items does not count */
+export type DamageKind = 'physical' | 'fire' | 'cold' | 'lightning' | 'poison'
 
 /** damage of a type: minimum, maximum and their detail by source */
-export interface DamageLine {
-  kind: DamageKind
+export type DamageLine = {
   min: number
   max: number
-  /** poison only: duration in seconds; null otherwise */
-  seconds: number | null
   /** lines whose `min` and `max` add up to `min` and `max` */
   sources: DamageSourceLine[]
-}
+} & (
+  | {
+      kind: 'poison'
+      /** duration, in seconds */
+      seconds: number
+    }
+  | { kind: Exclude<DamageKind, 'poison'>; seconds: null }
+)
 
 /** kind of a line of the detail of the damage */
 export type DamageSourceKind =
@@ -744,15 +832,23 @@ export type DamageSourceKind =
   | 'percent'
   | 'strength'
   | 'dexterity'
+  | 'skill'
   | 'rounding'
 
 /** share of a source in the damage of a type: its minimum and its maximum */
 export interface DamageSourceLine {
   kind: DamageSourceKind
-  /** name of the item (item, ownSetBonus) or of the set (setBonus), in the language of the items; null otherwise */
+  /**
+   * name of the item (item, ownSetBonus), of the set (setBonus) or of the skill (skill), in the language of the items;
+   * null otherwise
+   */
   name: string | null
   /** setBonus only: number of pieces worn */
   pieces: number | null
+  /** skill only: level of the skill with the items */
+  level?: number
+  /** aura only: where it comes from */
+  origin?: AuraOrigin
   /** `ItemRecord.id` of the item (item, ownSetBonus); null otherwise */
   itemId: string | null
   min: number
@@ -766,6 +862,7 @@ export type SourceKind =
   | 'item'
   | 'ownSetBonus'
   | 'setBonus'
+  | 'skill'
   | 'percent'
   | 'dexterity'
   | 'rounding'
@@ -775,10 +872,17 @@ export type SourceKind =
 /** share of a source in a value; the lines of a statistic add up to its value with items */
 export interface SourceLine {
   kind: SourceKind
-  /** name of the item (item, ownSetBonus) or of the set (setBonus), in the language of the items; null otherwise */
+  /**
+   * name of the item (item, ownSetBonus), of the set (setBonus) or of the skill (skill), in the language of the items;
+   * null otherwise
+   */
   name: string | null
   /** setBonus only: number of pieces worn */
   pieces: number | null
+  /** skill only: level of the skill with the items */
+  level?: number
+  /** aura only: where it comes from */
+  origin?: AuraOrigin
   /** `ItemRecord.id` of the item (item, ownSetBonus); null otherwise */
   itemId: string | null
   value: number
@@ -1515,6 +1619,13 @@ async function request<T>(method: string, url: string, body?: unknown): Promise<
 
 const enc = encodeURIComponent
 
+/**
+ * character of a sheet, in the address. `auras`: the auras that count (`aurasParameter`), '' for none; absent: every
+ * one but the own auras of the character
+ */
+const sheetQuery = (folder: string, name: string, auras?: string) =>
+  `folder=${enc(folder)}&name=${enc(name)}${auras === undefined ? '' : `&auras=${enc(auras)}`}`
+
 /** parameters of `GET /api/collection`: none for the global collection */
 function collectionQuery(choice: CollectionChoice): string {
   if (choice.which === 'global') return ''
@@ -1546,12 +1657,9 @@ export const api = {
   backupCopies: () => request<BackupCopy[]>('GET', '/api/backup/copies'),
   /** characters of a copy; `folder` / `archived` give their place in the copy */
   backupCharacters: (day: string) => request<CharacterInfo[]>('GET', `/api/backup/copies/${enc(day)}/characters`),
-  /** sheet of a character of a copy, read-only */
-  backupCharacter: (day: string, folder: string, name: string) =>
-    request<CharacterDetail>(
-      'GET',
-      `/api/backup/copies/${enc(day)}/character?folder=${enc(folder)}&name=${enc(name)}`,
-    ),
+  /** sheet of a character of a copy, read-only; `auras` as for `character` */
+  backupCharacter: (day: string, folder: string, name: string, auras?: string) =>
+    request<CharacterDetail>('GET', `/api/backup/copies/${enc(day)}/character?${sheetQuery(folder, name, auras)}`),
   /**
    * restores a character of a copy at its place; the one it replaces is set aside in the `set-aside` folder of the data
    * folder of the application
@@ -1572,8 +1680,9 @@ export const api = {
   deleteFolder: (name: string) => request<FolderInfo[]>('DELETE', `/api/folders/${enc(name)}`),
 
   characters: () => request<CharacterInfo[]>('GET', '/api/characters'),
-  character: (folder: string, name: string) =>
-    request<CharacterDetail>('GET', `/api/character?folder=${enc(folder)}&name=${enc(name)}`),
+  /** sheet of a character of the saves; `auras`: the auras that count (`sheetQuery`) */
+  character: (folder: string, name: string, auras?: string) =>
+    request<CharacterDetail>('GET', `/api/character?${sheetQuery(folder, name, auras)}`),
   move: (characters: CharacterRef[], target: string, opts: { createTarget?: boolean; force?: boolean } = {}) =>
     request<{ moved: MoveResult[] }>('POST', '/api/characters/move', { characters, target, ...opts }),
 

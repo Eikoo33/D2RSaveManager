@@ -2535,6 +2535,10 @@
           [
             "82df6f66"
           ]
+        ],
+        "withSkills": [
+          null,
+          null
         ]
       },
       "mercenaryStats": null,
@@ -4005,7 +4009,8 @@
           [],
           []
         ]
-      }
+      },
+      "auras": []
     }
   }
 }

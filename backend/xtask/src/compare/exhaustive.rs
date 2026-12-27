@@ -95,7 +95,8 @@ const PAGE_SIZE: u64 = 1000;
 
 /// One pass over the data, in the languages the servers are in: the requests are found in the
 /// responses of `reference` and sent to both, their gaps labelled `label`. The folders, the
-/// characters of each folder and every character; the stashes and every stash; every page of
+/// characters of each folder and every character, once more with its first aura alone if it has
+/// one; the stashes and every stash; every page of
 /// items of each scope and of each owner; every unique, every set and every runeword (for each
 /// category of its base) met in the items; and a search per item name, `max_searches` at most.
 fn pass(
@@ -120,7 +121,11 @@ fn pass(
         if let (Some(folder), Some(name)) =
             (character["folder"].as_str(), character["name"].as_str())
         {
-            pass.get("/api/character", &[("folder", folder), ("name", name)]);
+            let of = [("folder", folder), ("name", name)];
+            let detail = pass.get("/api/character", &of);
+            if let Some(aura) = texts(&detail["auras"], "key").first() {
+                pass.get("/api/character", &[of[0], of[1], ("auras", aura)]);
+            }
         }
     }
     let stashes = pass.get("/api/stashes", &[]);
@@ -298,6 +303,9 @@ mod tests {
                 ]
             }),
             "/api/items?scope=active&page=0&size=1000" => json!({ "entryTotal": 1000 }),
+            "/api/character?folder=Archive&name=Lydia" => {
+                json!({ "auras": [{ "key": "own:98" }, { "key": "item:122" }] })
+            }
             _ => json!({ "target": target }),
         };
         json_response(200, &body)
@@ -337,7 +345,7 @@ mod tests {
             server(r"C:\candidate", library),
         );
         let found = one_pass(&reference, &candidate, 500);
-        assert_eq!((found.count, found.gaps), (21, Vec::<String>::new()));
+        assert_eq!((found.count, found.gaps), (22, Vec::<String>::new()));
         assert_eq!(
             targets(&candidate),
             [
@@ -347,6 +355,7 @@ mod tests {
                 "/api/characters?folder=Archive",
                 "/api/character?folder=&name=Eikar",
                 "/api/character?folder=Archive&name=Lydia",
+                "/api/character?folder=Archive&name=Lydia&auras=own%3A98",
                 "/api/stashes",
                 "/api/stash?id=%2FShared.d2i",
                 "/api/items?scope=all&page=0&size=1000",
@@ -377,9 +386,9 @@ mod tests {
             server(r"C:\reference", library),
             server(r"C:\candidate", library),
         );
-        assert_eq!(one_pass(&reference, &candidate, 1).count, 18);
+        assert_eq!(one_pass(&reference, &candidate, 1).count, 19);
         assert_eq!(
-            targets(&candidate)[17],
+            targets(&candidate)[18],
             "/api/items?q=Immortal%20King%27s%20Will"
         );
     }
@@ -414,7 +423,7 @@ mod tests {
             [
                 tally("/api/folders", 1, 0),
                 tally("/api/characters", 3, 0),
-                tally("/api/character", 2, 1),
+                tally("/api/character", 3, 1),
                 tally("/api/stashes", 1, 0),
                 tally("/api/stash", 1, 0),
                 tally("/api/items", 10, 0),

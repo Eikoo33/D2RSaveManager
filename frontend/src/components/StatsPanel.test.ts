@@ -1,7 +1,17 @@
 import { mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it } from 'vitest'
-import type { DamageKind, DamageLine, DamageSourceKind, SourceKind, SourceLine, Status } from '../api'
-import { breakdown, statValues } from '../statValues.fixture'
+import type {
+  AuraOrigin,
+  DamageKind,
+  DamageLine,
+  DamageSourceKind,
+  SourceKind,
+  SourceLine,
+  StatsWithSkills,
+  Status,
+  WeaponStats,
+} from '../api'
+import { breakdown, skillLine, statsWithSkills, statValues, TWO_WEAPONS } from '../statValues.fixture'
 import { store } from '../store'
 import StatsPanel from './StatsPanel.vue'
 
@@ -405,12 +415,12 @@ describe('statistics of a wearer', () => {
       expect(w.emitted('pick')).toEqual([['shako']])
     })
 
-    const damage = (kind: DamageKind, min: number, max: number, seconds: number | null = null): DamageLine => ({
-      kind,
+    /** `seconds`: of a poison only */
+    const damage = (kind: DamageKind, min: number, max: number, seconds = 1): DamageLine => ({
       min,
       max,
-      seconds,
       sources: [],
+      ...(kind === 'poison' ? { kind, seconds } : { kind, seconds: null }),
     })
     const part = (
       kind: DamageSourceKind,
@@ -446,11 +456,10 @@ describe('statistics of a wearer', () => {
       damage('cold', 1, 3),
       damage('lightning', 1, 1530),
       damage('poison', 30, 60, 3),
-      damage('magic', 2, 4),
     ]
     /** row of the damage, under the defence */
     const damageRow = (w: ReturnType<typeof mount>) => w.get('table.combat tbody tr:nth-child(2)')
-    const mountDamage = (damage: DamageLine[] | null) =>
+    const mountDamage = (damage: DamageLine[]) =>
       mount(StatsPanel, { props: { base: BASE, equipped: EQUIPPED, defense: DEFENSE, damage, only: 'main' } })
     /** lines of the detail shown: [label, values…] */
     const tip = (w: ReturnType<typeof mount>) =>
@@ -460,59 +469,34 @@ describe('statistics of a wearer', () => {
       const w = mountDamage(DAMAGE)
       expect(w.findAll('table.combat tbody tr')).toHaveLength(2)
       expect(damageRow(w).get('th').text()).toBe('Damage')
-      // 60 + 5 + 1 + 1 + 30 + 2, 151 + 15 + 3 + 1,530 + 60 + 4; the poison counts for its total over its duration
+      // 60 + 5 + 1 + 1 + 30, 151 + 15 + 3 + 1,530 + 60; the poison counts for its total over its duration
       const cell = damageRow(w).get('td')
-      expect(cell.text()).toBe('99–1,763')
-      // value over the two columns (the damage has no base), in the colour of the lightning, the largest elemental
-      // share
-      expect(cell.classes()).toEqual(['detailed', 'damage', 'lightning'])
+      expect(cell.text()).toBe('97–1,759')
+      // value over the two columns (the damage has no base), in the colour of the poison
+      expect(cell.classes()).toEqual(['detailed', 'damage', 'poison'])
       expect(cell.attributes('colspan')).toBe('2')
     })
 
-    it('shows a dash for the damage of two weapons, with a tip that says why, in English and in French', () => {
-      const cell = () => damageRow(mountDamage(null)).get('td')
-      expect(cell().text()).toBe('—')
-      expect(cell().attributes('title')).toBe('The damage with two weapons is not computed yet.')
-      expect(cell().find('button').exists()).toBe(false)
-      store.status = { language: 'fr' } as Status
-      expect(cell().attributes('title')).toBe('Les dégâts avec deux armes ne sont pas encore calculés.')
-    })
-
-    describe('colour of the row of the damage: the one of its largest elemental share, as in the game', () => {
+    describe('colour of the row of the damage: poison, then cold, lightning and fire, as in the game', () => {
       const color = (lines: DamageLine[]) => damageRow(mountDamage(lines)).get('td').classes()
+      const FIRE_13 = damage('fire', 13, 46)
+      const COLD_3 = damage('cold', 3, 7)
+      const LIGHTNING_1 = damage('lightning', 1, 30)
+      const POISON_25 = damage('poison', 25, 25, 5)
 
-      it('takes the green of the poison when it exceeds the fire (Zanarhi)', () => {
-        const w = mountDamage([damage('physical', 511, 2943), damage('fire', 5, 30), damage('poison', 75, 75, 5)])
-        const cell = damageRow(w).get('td')
-        expect(cell.text()).toBe('591–3,048')
-        expect(cell.classes()).toEqual(['detailed', 'damage', 'poison'])
+      it.each<[string, DamageLine[], DamageKind]>([
+        ['lightning only: yellow', [damage('lightning', 50, 280)], 'lightning'],
+        ['fire only: red', [FIRE_13], 'fire'],
+        ['a stronger fire and lightning: yellow', [FIRE_13, LIGHTNING_1], 'lightning'],
+        ['with cold: blue', [FIRE_13, COLD_3, LIGHTNING_1], 'cold'],
+        ['fire, lightning and poison: green', [FIRE_13, LIGHTNING_1, POISON_25], 'poison'],
+        ['the four elements: green', [FIRE_13, COLD_3, LIGHTNING_1, POISON_25], 'poison'],
+      ])('%s, seen in the game', (_, lines, kind) => {
+        expect(color([damage('physical', 500, 2000), ...lines])).toEqual(['detailed', 'damage', kind])
       })
 
-      it('compares the averages of the minimum and the maximum: the fire wins over a weaker poison', () => {
-        // fire: (10 + 50) / 2 = 30; poison: (29 + 29) / 2 = 29
-        expect(color([damage('poison', 29, 29, 3), damage('fire', 10, 50)])).toEqual(['detailed', 'damage', 'fire'])
-      })
-
-      it('settles a tie in the order fire, cold, lightning, poison', () => {
-        expect(color([damage('poison', 4, 4, 2), damage('lightning', 1, 7), damage('cold', 2, 6)])).toEqual([
-          'detailed',
-          'damage',
-          'cold',
-        ])
-        expect(color([damage('poison', 4, 4, 2), damage('lightning', 1, 7)])).toEqual([
-          'detailed',
-          'damage',
-          'lightning',
-        ])
-        expect(color([damage('cold', 2, 6), damage('fire', 3, 5)])).toEqual(['detailed', 'damage', 'fire'])
-      })
-
-      it('leaves out the magic, which is not elemental', () => {
-        expect(color([damage('magic', 100, 200), damage('cold', 1, 2)])).toEqual(['detailed', 'damage', 'cold'])
-      })
-
-      it('keeps the colour of the text without an elemental share', () => {
-        expect(color([damage('physical', 10, 20), damage('magic', 5, 9)])).toEqual(['detailed'])
+      it('keeps the colour of the text without an elemental damage', () => {
+        expect(color([damage('physical', 10, 20)])).toEqual(['detailed'])
       })
     })
 
@@ -535,7 +519,7 @@ describe('statistics of a wearer', () => {
         return { w, cell }
       }
 
-      it('shows each type under its title, in its colour, the physical sources only, then the total', async () => {
+      it('shows each type under its title, in its colour, with its sources, then the total', async () => {
         const { w, cell } = await hover()
         expect(w.findAll('.sources')).toHaveLength(1)
         expect(tip(w)).toEqual([
@@ -550,27 +534,25 @@ describe('statistics of a wearer', () => {
           ['Dexterity', '+4', '+12'],
           ['Rounding', '0', '+1'],
           ['Fire damage', '5', '15'],
+          ['Hellfire Torch', '+5', '+15'],
           ['Cold damage', '1', '3'],
           ['Lightning damage', '1', '1,530'],
           ['Poison damage (3 s)', '30', '60'],
-          ['Magic damage', '2', '4'],
-          ['Total', '99', '1,763'],
+          ['Total', '97', '1,759'],
         ])
         // title of each type: its minimum and its maximum, each in its column and in the colour of the type
         expect(
           w.findAll('.sources tr.section').map((tr) => tr.findAll('td').map((td) => td.classes().join(' '))),
-        ).toEqual(
-          ['physical', 'fire', 'cold', 'lightning', 'poison', 'magic'].map((k) => [`damage ${k}`, `damage ${k}`]),
-        )
+        ).toEqual(['physical', 'fire', 'cold', 'lightning', 'poison'].map((k) => [`damage ${k}`, `damage ${k}`]))
         expect(w.findAll('.sources tbody tr.q-set')).toHaveLength(1)
         expect(w.findAll('.sources tbody tr.q-set-bonus')).toHaveLength(1)
         expect(w.get('.sources tbody tr:last-child').classes()).toEqual(['total'])
-        // the sources of the physical belong to its section (indented); neither the titles nor the total do
+        // the sources of a type belong to its section (indented); neither the titles nor the total do
         expect(w.findAll('.sources tbody tr').map((tr) => tr.classes())).toEqual([
           ['section'],
           ...[[], [], ['q-set'], ['q-set-bonus'], [], [], [], []].map((c) => [...c, 'sub']),
           ['section'],
-          ['section'],
+          ['sub'],
           ['section'],
           ['section'],
           ['section'],
@@ -580,19 +562,53 @@ describe('statistics of a wearer', () => {
         expect(w.find('.sources').exists()).toBe(false)
       })
 
-      it('details the sources of no elemental nor magic type, its title only', async () => {
+      it('names the items of each element with their range, under its title', async () => {
         const { w } = await hover([
-          FIRE,
-          { ...damage('poison', 30, 60, 3), sources: [part('item', 30, 60, 'Venom')] },
-          { ...damage('magic', 2, 4), sources: [part('item', 2, 4, 'Ribcracker')] },
+          PHYSICAL,
+          { ...damage('fire', 18, 61), sources: [part('item', 13, 46, 'Lava Gout'), part('item', 5, 15, 'Torch')] },
+          { ...damage('poison', 30, 60, 3), sources: [part('item', 29, 60, 'Venom'), part('rounding', 1, 0)] },
         ])
-        expect(tip(w)).toEqual([
-          ['', 'Min', 'Max'],
-          ['Fire damage', '5', '15'],
+        expect(tip(w).slice(10)).toEqual([
+          ['Fire damage', '18', '61'],
+          ['Lava Gout', '+13', '+46'],
+          ['Torch', '+5', '+15'],
           ['Poison damage (3 s)', '30', '60'],
-          ['Magic damage', '2', '4'],
-          ['Total', '37', '79'],
+          ['Venom', '+29', '+60'],
+          ['Rounding', '+1', '0'],
+          ['Total', '108', '272'],
         ])
+        expect(w.findAll('.sources tr.sub')).toHaveLength(12)
+      })
+
+      it('names each aura of an element with its level and its origin, like those of the physical damage', async () => {
+        const aura = (name: string, level: number, origin: AuraOrigin, min: number, max: number) => ({
+          ...part('skill', min, max, name),
+          level,
+          origin,
+        })
+        const lines = [
+          { ...damage('physical', 10, 20), sources: [aura('Might', 18, 'mercenary', 10, 20)] },
+          {
+            ...damage('fire', 19, 58),
+            sources: [part('item', 13, 46, 'Lava Gout'), aura('Holy Fire', 5, 'own', 6, 12)],
+          },
+          { ...damage('lightning', 1, 90), sources: [aura('Holy Shock', 12, 'item', 1, 90)] },
+        ]
+        const { w } = await hover(lines)
+        expect(tip(w).slice(1)).toEqual([
+          ['Physical damage', '10', '20'],
+          ['Might (level 18, mercenary)', '+10', '+20'],
+          ['Fire damage', '19', '58'],
+          ['Lava Gout', '+13', '+46'],
+          ['Holy Fire (level 5, character)', '+6', '+12'],
+          ['Lightning damage', '1', '90'],
+          ['Holy Shock (level 12, item)', '+1', '+90'],
+          ['Total', '30', '168'],
+        ])
+        expect(w.findAll('.sources tr.sub').map((tr) => tr.classes())).toEqual(Array(4).fill(['sub']))
+        store.status = { language: 'fr' } as Status
+        const { w: french } = await hover(lines)
+        expect(tip(french).map((r) => r[0])).toContain('Holy Shock (niveau 12, objet)')
       })
 
       it('also details damage without a source: its title then the total', async () => {
@@ -617,14 +633,13 @@ describe('statistics of a wearer', () => {
         store.status = { language: 'fr' } as Status
         const { w } = await hover()
         expect(damageRow(w).get('th').text()).toBe('Dégâts')
-        expect(damageRow(w).get('td').text()).toMatch(/^99–1 763/)
+        expect(damageRow(w).get('td').text()).toMatch(/^97–1 759/)
         expect(w.findAll('.sources tr.section').map((tr) => tr.findAll('th, td').map((c) => c.text()))).toEqual([
           ['Dégâts physiques', '60', '151'],
           ['Dégâts de feu', '5', '15'],
           ['Dégâts de froid', '1', '3'],
           ['Dégâts de foudre', '1', '1 530'],
           ['Dégâts de poison (3 s)', '30', '60'],
-          ['Dégâts magiques', '2', '4'],
         ])
         expect(tip(w).map((r) => r[0])).toEqual([
           '',
@@ -638,10 +653,10 @@ describe('statistics of a wearer', () => {
           'Dextérité',
           'Arrondi',
           'Dégâts de feu',
+          'Hellfire Torch',
           'Dégâts de froid',
           'Dégâts de foudre',
           'Dégâts de poison (3 s)',
-          'Dégâts magiques',
           'Total',
         ])
       })
@@ -653,6 +668,258 @@ describe('statistics of a wearer', () => {
           'Dégâts de poison (5 s)',
           '75',
           '75',
+        ])
+      })
+    })
+  })
+
+  describe('values with the skills', () => {
+    const DEFENSE = { base: 132, withItems: 197, sources: [] }
+    const ATTACK_RATING = { base: 500, withItems: 968, sources: [] }
+    const physical = (min: number, max: number, sources: DamageLine['sources'] = []): DamageLine[] => [
+      { kind: 'physical', min, max, seconds: null, sources },
+    ]
+    const main = (withSkills: StatsWithSkills | null) =>
+      mount(StatsPanel, {
+        props: {
+          base: BASE,
+          equipped: EQUIPPED,
+          points: { stat: 0, skill: 0 },
+          defense: DEFENSE,
+          attackRating: ATTACK_RATING,
+          damage: physical(10, 20),
+          withSkills,
+          only: 'main',
+        },
+      })
+    /** detail shown: [label, share…] */
+    const tip = (w: ReturnType<typeof mount>) =>
+      w.findAll('.sources tr').map((tr) => tr.findAll('th, td').map((c) => c.text()))
+
+    it('adds a column to the two tables, filled in the rows that a skill changes', () => {
+      const w = main(
+        statsWithSkills({
+          stamina: { value: 1059, sources: [] },
+          defense: { value: 354, sources: [] },
+          attackRating: { value: 1742, sources: [] },
+          damage: physical(1541, 1632),
+        }),
+      )
+      expect(w.findAll('table.stats thead th').map((c) => c.text())).toEqual([
+        '',
+        'Base',
+        'With items',
+        'With skills',
+      ])
+      expect(w.findAll('table').map((t) => t.classes('with-skills'))).toEqual([true, true])
+      expect(rows(w)).toEqual([
+        ['Strength', '30', '45', ''],
+        ['Dexterity', '20', '15', ''],
+        ['Vitality', '25', '25', ''],
+        ['Energy', '10', '10', ''],
+        ['Stat points remaining', '0', ''],
+        ['Skill points remaining', '0', ''],
+        ['Stamina', '84', '84', '1,059'],
+        ['Life', '55', '1,234', ''],
+        ['Mana', '10', '10', ''],
+        ['Defense', '132', '197', '354'],
+        ['Attack rating', '500', '968', '1,742'],
+        // the damage with the items keeps the two columns that it takes, for want of a base
+        ['Damage', '10–20', '1,541–1,632'],
+      ])
+      expect(row(w, 'Damage').get('td').attributes('colspan')).toBe('2')
+    })
+
+    it.each([
+      ['stamina', { stamina: { value: 1059, sources: [] } }],
+      ['defense', { defense: { value: 354, sources: [] } }],
+      ['attack rating', { attackRating: { value: 1742, sources: [] } }],
+      ['damage', { damage: physical(1, 2) }],
+    ] as [string, Partial<StatsWithSkills>][])('shows the column for the %s alone', (_, over) => {
+      const w = main(statsWithSkills(over))
+      expect(w.findAll('table.stats thead th')).toHaveLength(4)
+      expect(rows(w).filter((r) => r.at(-1) !== '')).toHaveLength(1)
+    })
+
+    it('has no more column than before when the skills change none of these values', () => {
+      const none = statsWithSkills()
+      for (const withSkills of [null, { ...none, resistances: { ...none.resistances, fire: [] } }]) {
+        const w = main(withSkills)
+        expect(w.findAll('table.stats thead th')).toHaveLength(3)
+        expect(w.findAll('table').map((t) => t.classes('with-skills'))).toEqual([false, false])
+        expect(rows(w)[9]).toEqual(['Defense', '132', '197'])
+      }
+    })
+
+    it('colours a value raised by the skills over the one with the items, and the damage by its elements', () => {
+      const cold: DamageLine = { kind: 'cold', min: 5, max: 9, seconds: null, sources: [] }
+      const w = main(
+        statsWithSkills({ defense: { value: 354, sources: [] }, damage: [...physical(20, 30), cold] }),
+      )
+      expect(row(w, 'Defense').get('td.skilled').classes()).toContain('raised')
+      expect(row(w, 'Damage').get('td.skilled').classes()).toEqual(['detailed', 'skilled', 'damage', 'cold'])
+    })
+
+    it('details a value with the skills: each skill is named with its level, and an item stays a link', async () => {
+      const shako: SourceLine = { kind: 'item', name: 'Shako', pieces: null, itemId: 'shako', value: 468 }
+      const w = main(
+        statsWithSkills({
+          attackRating: { value: 1355, sources: [shako, skillLine('Levitate', 5, 387)] },
+          damage: physical(141, 182, [
+            { kind: 'skill', name: 'Levitate', pieces: null, itemId: null, level: 5, min: 141, max: 182 },
+          ]),
+        }),
+      )
+      const rating = row(w, 'Attack rating').get('td.skilled button.value')
+      await rating.trigger('focusin')
+      expect(tip(w)).toEqual([
+        ['Shako', '+468'],
+        ['Levitate (level 5)', '+387'],
+        ['Total', '1,355'],
+      ])
+      await w.get('.sources button.link').trigger('click')
+      expect(w.emitted('pick')).toEqual([['shako']])
+      await rating.trigger('focusout')
+      await row(w, 'Damage').get('td.skilled').trigger('mouseenter')
+      expect(tip(w)).toEqual([
+        ['', 'Min', 'Max'],
+        ['Physical damage', '141', '182'],
+        ['Levitate (level 5)', '+141', '+182'],
+        ['Total', '141', '182'],
+      ])
+    })
+
+    it('names the column in French', () => {
+      store.status = { language: 'fr' } as Status
+      const w = main(statsWithSkills({ stamina: { value: 1059, sources: [] } }))
+      expect(w.findAll('table.stats thead th').at(-1)!.text()).toBe('Avec compétences')
+    })
+
+    describe('resistances', () => {
+      const mountResistances = (over: Partial<StatsWithSkills['resistances']>) => {
+        const none = statsWithSkills()
+        const withSkills = { ...none, resistances: { ...none.resistances, ...over } }
+        return mount(StatsPanel, { props: { base: BASE, equipped: EQUIPPED, withSkills, only: 'resistances' } })
+      }
+      const values = (...all: number[]) => all.map((value) => ({ value, sources: [] }))
+      const texts = (w: ReturnType<typeof mount>) =>
+        w.findAll('table.resistances tbody tr').map((tr) => tr.findAll('.label, td').map((c) => c.text()))
+
+      it('adds a row under each resistance that a skill raises, and no row under the others', () => {
+        const w = mountResistances({ cold: values(75, 34, -26) })
+        expect(texts(w)).toEqual([
+          ['Fire resistance', '75 (0)', '75 (-40)', '15 (-100)'],
+          ['Cold resistance', '30 (0)', '-10 (-40)', '-70 (-100)'],
+          ['With skills', '75', '34', '-26'],
+          ['Lightning resistance', '0 (0)', '-40 (-40)', '-100 (-100)'],
+          ['Poison resistance', '-10 (0)', '-50 (-40)', '-110 (-100)'],
+        ])
+      })
+
+      it('has four rows, as before, when no skill raises a resistance', () => {
+        expect(texts(mountResistances({}))).toHaveLength(4)
+      })
+
+      it('colours a value with the skills: raised over the one with the items, at its maximum', () => {
+        const w = mountResistances({ cold: values(75, 34, -70) })
+        expect(w.findAll('tr.skilled td').map((td) => ['raised', 'capped'].filter((c) => td.classes(c)))).toEqual([
+          ['raised', 'capped'],
+          ['raised'],
+          [],
+        ])
+      })
+
+      it('shows the maximum that an aura raises, and judges each value against its own maximum', () => {
+        const none = statsWithSkills()
+        const withSkills = {
+          ...none,
+          resistances: { ...none.resistances, cold: values(75, 80, 34) },
+          maxResistances: { ...none.maxResistances, cold: { value: 80, sources: [] } },
+        }
+        const equipped = statValues({
+          ...EQUIPPED,
+          resistances: { ...EQUIPPED.resistances, cold: [75, 40, -20] },
+        })
+        const w = mount(StatsPanel, { props: { base: BASE, equipped, withSkills, only: 'resistances' } })
+        expect(w.findAll('.max').map((m) => m.text())).toEqual(['max 80%', 'max 80%', 'max 75%', 'max 75%'])
+        expect(resistanceClasses(w, 'Cold')[0]).toContain('capped')
+        expect(w.findAll('tr.skilled td').map((td) => td.classes('capped'))).toEqual([false, true, false])
+      })
+
+      it('details a value with the skills, and asks to show the item clicked in it', async () => {
+        const ring: SourceLine = { kind: 'item', name: 'Ring', pieces: null, itemId: 'ring', value: 30 }
+        const cap: SourceLine = { kind: 'cap', name: null, pieces: null, itemId: null, value: -4 }
+        const sources = [ring, skillLine('Natural Resistance', 6, 49), cap]
+        const w = mountResistances({ cold: [{ value: 75, sources }, ...values(34, -26)] })
+        await w.get('tr.skilled button.value').trigger('focusin')
+        expect(tip(w)).toEqual([
+          ['Ring', '+30'],
+          ['Natural Resistance (level 6)', '+49'],
+          ['Cap', '-4'],
+          ['Total', '75'],
+        ])
+        await w.get('.sources button.link').trigger('click')
+        expect(w.emitted('pick')).toEqual([['ring']])
+      })
+    })
+
+    describe('two weapons in hand', () => {
+      const hold = (weapons: WeaponStats[], withSkills: StatsWithSkills | null = null) =>
+        mount(StatsPanel, {
+          props: { base: BASE, equipped: EQUIPPED, defense: DEFENSE, withSkills, weapons, only: 'main' },
+        })
+      const combat = (w: ReturnType<typeof mount>) =>
+        w.findAll('table.combat tbody tr').map((tr) => tr.findAll('th, td').map((c) => c.text()))
+      const withoutSkills = TWO_WEAPONS.map((weapon) => ({ ...weapon, withSkills: null }))
+
+      it('shows the attack rating and the damage of each weapon under its name, the right hand first', () => {
+        const w = hold(TWO_WEAPONS)
+        expect(combat(w)).toEqual([
+          ['Defense', '132', '197', ''],
+          ['Grief'],
+          ['Attack rating', '500', '968', '1,742'],
+          ['Damage', '524–613', '541–632'],
+          ['Phase Blade'],
+          ['Attack rating', '500', '968', '1,742'],
+          ['Damage', '119–183', '136–202'],
+        ])
+        // the name of the weapon takes the whole row
+        expect(w.findAll('tr.weapon th').map((th) => th.attributes('colspan'))).toEqual(['4', '4'])
+      })
+
+      it('has no column of the skills when they change no value', () => {
+        const w = hold(withoutSkills)
+        expect(combat(w).slice(0, 4)).toEqual([
+          ['Defense', '132', '197'],
+          ['Grief'],
+          ['Attack rating', '500', '968'],
+          ['Damage', '524–613'],
+        ])
+        expect(w.get('tr.weapon th').attributes('colspan')).toBe('3')
+      })
+
+      it('leaves the values of the weapons that no skill changes empty beside a defence that one raises', () => {
+        const w = hold(withoutSkills, statsWithSkills({ defense: { value: 394, sources: [] } }))
+        expect(combat(w).slice(0, 4)).toEqual([
+          ['Defense', '132', '197', '394'],
+          ['Grief'],
+          ['Attack rating', '500', '968', ''],
+          ['Damage', '524–613', ''],
+        ])
+      })
+
+      it('asks to show the weapon whose name is clicked', async () => {
+        const w = hold(TWO_WEAPONS)
+        await w.findAll('tr.weapon button.link')[1].trigger('click')
+        expect(w.emitted('pick')).toEqual([['phase-blade']])
+      })
+
+      it('names the mastery of the weapon in the detail of its attack rating', async () => {
+        const w = hold(TWO_WEAPONS)
+        await w.findAll('table.combat td.skilled')[0].trigger('mouseenter')
+        expect(tip(w)).toEqual([
+          ['Blade Mastery (level 6)', '+774'],
+          ['Total', '1,742'],
         ])
       })
     })

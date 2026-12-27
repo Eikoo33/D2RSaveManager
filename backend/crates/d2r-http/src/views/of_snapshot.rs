@@ -261,6 +261,7 @@ mod tests {
             mercenary: None,
             quests: Vec::new(),
             skills: SkillTrees::default(),
+            auras: Vec::new(),
         };
         let expected = text(&CharacterDetailView::of(&detail, Language::Fr));
         let body = CharacterDetailBody {

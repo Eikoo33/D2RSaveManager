@@ -9,8 +9,8 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 495,
-      "entryTotal": 420,
+      "total": 619,
+      "entryTotal": 514,
       "page": 0,
       "size": 100,
       "entries": [
@@ -814,6 +814,72 @@
           ]
         },
         {
+          "key": "unique:291",
+          "items": [
+            {
+              "id": "42237906",
+              "item": {
+                "name": "Ankou",
+                "baseName": "Fléchette de bataille",
+                "code": "9tk",
+                "category": "weap",
+                "categoryLabel": "Armes",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "exceptional",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 88,
+                "levelReq": 44,
+                "strengthReq": 25,
+                "dexterityReq": 52,
+                "requiredClass": null,
+                "defense": null,
+                "durability": 4,
+                "maxDurability": 6,
+                "quantity": 240,
+                "sockets": 0,
+                "properties": [
+                  "+150% de dégâts supplémentaires",
+                  "+312 au score d’attaque",
+                  "4% de mana volé à chaque coup",
+                  "8% de vie volée à chaque coup",
+                  "+40% de chances de coup mortel",
+                  "Auto-approvisionnement"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 291,
+                "invWidth": 1,
+                "invHeight": 2,
+                "equipSlots": [
+                  4,
+                  5,
+                  11,
+                  12
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Picsou",
+              "ownerName": "Picsou",
+              "ownerClass": "Barbare",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 2,
+              "y": 3,
+              "contentHash": "3f2464519685d2c8",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
           "key": "unique:120",
           "items": [
             {
@@ -1302,6 +1368,86 @@
               "x": 0,
               "y": 0,
               "contentHash": "367ea58580c94ff5",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:b08bb3a6",
+          "items": [
+            {
+              "id": "b08bb3a6",
+              "item": {
+                "name": "Bague du chaos",
+                "baseName": "Anneau",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Anneaux",
+                "quality": "rare",
+                "qualityLabel": "Rare",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 48,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+93 au score d’attaque",
+                  "5% de mana volé à chaque coup",
+                  "+21 au Mana",
+                  "+11 à toutes les résistances",
+                  "Dégâts réduits de 1"
+                ],
+                "badges": [
+                  {
+                    "stat": "mana",
+                    "property": 2,
+                    "value": 21
+                  },
+                  {
+                    "stat": "manaLeech",
+                    "property": 1,
+                    "value": 5
+                  },
+                  {
+                    "stat": "allResist",
+                    "property": 3,
+                    "value": 11
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
+                "graphic": 1
+              },
+              "ownerType": "character",
+              "ownerId": "/Qarom",
+              "ownerName": "Qarom",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Équipé — Anneau droit",
+              "x": 6,
+              "y": 0,
+              "contentHash": "f4bef7031245bb05",
               "compact": false,
               "duplicateId": false
             }
@@ -2063,6 +2209,128 @@
               "contentHash": "262a9ff4db06ff29",
               "compact": false,
               "duplicateId": false
+            },
+            {
+              "id": "cb29c451",
+              "item": {
+                "name": "Branche de suicide",
+                "baseName": "Baguette brûlée",
+                "code": "9wn",
+                "category": "weap",
+                "categoryLabel": "Armes",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "exceptional",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 88,
+                "levelReq": 33,
+                "strengthReq": 25,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": 15,
+                "maxDurability": 15,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 à toutes les compétences",
+                  "Vitesse de sort très rapide : +50%",
+                  "+40 aux points de vie",
+                  "Augmente les points de mana max. de 10%",
+                  "+10 à toutes les résistances",
+                  "L’adversaire subit des dégâts de 25"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 139,
+                "invWidth": 1,
+                "invHeight": 2,
+                "equipSlots": [
+                  4,
+                  5,
+                  11,
+                  12
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Picsou",
+              "ownerName": "Picsou",
+              "ownerClass": "Barbare",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Équipé — Main droite (arme secondaire)",
+              "x": 11,
+              "y": 0,
+              "contentHash": "81c4250b116e3d05",
+              "compact": false,
+              "duplicateId": false
+            },
+            {
+              "id": "c0099671",
+              "item": {
+                "name": "Branche de suicide",
+                "baseName": "Baguette brûlée",
+                "code": "9wn",
+                "category": "weap",
+                "categoryLabel": "Armes",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "exceptional",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 96,
+                "levelReq": 33,
+                "strengthReq": 25,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": 15,
+                "maxDurability": 15,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 à toutes les compétences",
+                  "Vitesse de sort très rapide : +50%",
+                  "+40 aux points de vie",
+                  "Augmente les points de mana max. de 10%",
+                  "+10 à toutes les résistances",
+                  "L’adversaire subit des dégâts de 25"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 139,
+                "invWidth": 1,
+                "invHeight": 2,
+                "equipSlots": [
+                  4,
+                  5,
+                  11,
+                  12
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Picsou",
+              "ownerName": "Picsou",
+              "ownerClass": "Barbare",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Équipé — Main gauche (arme secondaire)",
+              "x": 12,
+              "y": 0,
+              "contentHash": "c6e9909f9cc58fc0",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -2123,6 +2391,68 @@
               "x": 3,
               "y": 1,
               "contentHash": "0c99b1d807992d3b",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:7844ca08",
+          "items": [
+            {
+              "id": "7844ca08",
+              "item": {
+                "name": "Brodequins de la Mort",
+                "baseName": "Bottes en peau de requin",
+                "code": "xvb",
+                "category": "boot",
+                "categoryLabel": "Bottes",
+                "quality": "rare",
+                "qualityLabel": "Rare",
+                "tier": "exceptional",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 86,
+                "levelReq": 38,
+                "strengthReq": 47,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 40,
+                "durability": 7,
+                "maxDurability": 14,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "Défense augmentée de +27%",
+                  "+6 à la Dextérité",
+                  "Résistance à la Foudre : +34%",
+                  "Résistance au Poison : +31%",
+                  "78% d’or suppl. sur les monstres"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 2,
+                "invHeight": 2,
+                "equipSlots": [
+                  9
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Picsou",
+              "ownerName": "Picsou",
+              "ownerClass": "Barbare",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 1,
+              "y": 8,
+              "contentHash": "69a83e2ebfef1fee",
               "compact": false,
               "duplicateId": false
             }
@@ -2686,6 +3016,133 @@
           ]
         },
         {
+          "key": "unique:216",
+          "items": [
+            {
+              "id": "40d4f68d",
+              "item": {
+                "name": "Carapace de Duriel",
+                "baseName": "Cuirasse",
+                "code": "xrs",
+                "category": "tors",
+                "categoryLabel": "Armures de corps",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "exceptional",
+                "runeword": false,
+                "ethereal": true,
+                "identified": true,
+                "itemLevel": 88,
+                "levelReq": 41,
+                "strengthReq": 55,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 304,
+                "durability": 126,
+                "maxDurability": 26,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "Défense augmentée de +171%",
+                  "+107 à la défense (Selon niv. du perso.)",
+                  "+15 à la Force",
+                  "+86 aux points de vie (Selon niv. du perso.)",
+                  "Résistance au Froid : +50%",
+                  "Résistance à la Foudre : +20%",
+                  "Résistance au Feu : +20%",
+                  "Résistance au Poison : +20%",
+                  "Ne peut pas être gelé"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 216,
+                "invWidth": 2,
+                "invHeight": 3,
+                "equipSlots": [
+                  3
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Baltazar",
+              "ownerName": "Baltazar",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "mercenary",
+              "locationLabel": "Mercenaire",
+              "x": 3,
+              "y": 0,
+              "contentHash": "f9b92c16105c4e2f",
+              "compact": false,
+              "duplicateId": false
+            },
+            {
+              "id": "da22f788",
+              "item": {
+                "name": "Carapace de Duriel",
+                "baseName": "Cuirasse",
+                "code": "xrs",
+                "category": "tors",
+                "categoryLabel": "Armures de corps",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "exceptional",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 81,
+                "levelReq": 41,
+                "strengthReq": 65,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 203,
+                "durability": 39,
+                "maxDurability": 50,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "Défense augmentée de +164%",
+                  "+113 à la défense (Selon niv. du perso.)",
+                  "+15 à la Force",
+                  "+91 aux points de vie (Selon niv. du perso.)",
+                  "Résistance au Froid : +50%",
+                  "Résistance à la Foudre : +20%",
+                  "Résistance au Feu : +20%",
+                  "Résistance au Poison : +20%",
+                  "Ne peut pas être gelé"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 216,
+                "invWidth": 2,
+                "invHeight": 3,
+                "equipSlots": [
+                  3
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Clood",
+              "ownerName": "Clood",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 1,
+              "y": 2,
+              "contentHash": "d6a8545431baf2c1",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
           "key": "set:36",
           "items": [
             {
@@ -3023,6 +3480,68 @@
               "x": 7,
               "y": 0,
               "contentHash": "45fad8f096619874",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "unique:242",
+          "items": [
+            {
+              "id": "2fc120a3",
+              "item": {
+                "name": "Chaîne d’oreilles",
+                "baseName": "Écharpe en cuir de démon",
+                "code": "zlb",
+                "category": "belt",
+                "categoryLabel": "Ceintures",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "exceptional",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 84,
+                "levelReq": 29,
+                "strengthReq": 20,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 35,
+                "durability": 16,
+                "maxDurability": 12,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "8% de vie volée à chaque coup",
+                  "Défense augmentée de +171%",
+                  "+15 à la défense",
+                  "Dégâts physiques subis réduits de 13 %",
+                  "Dégâts magiques réduits de 11"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 242,
+                "invWidth": 2,
+                "invHeight": 1,
+                "equipSlots": [
+                  8
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Qarom",
+              "ownerName": "Qarom",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Équipé — Ceinture",
+              "x": 8,
+              "y": 0,
+              "contentHash": "8736f1bf8d940df5",
               "compact": false,
               "duplicateId": false
             }
@@ -3488,6 +4007,195 @@
               "x": 4,
               "y": 1,
               "contentHash": "27d06a3e7d8a75ee",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:be3b9466",
+          "items": [
+            {
+              "id": "be3b9466",
+              "item": {
+                "name": "Charme majeur d’avidité",
+                "baseName": "Charme majeur",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charmes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 85,
+                "levelReq": 14,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "36% d’or suppl. sur les monstres"
+                ],
+                "badges": [
+                  {
+                    "stat": "goldFind",
+                    "property": 0,
+                    "value": 36
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 2
+              },
+              "ownerType": "character",
+              "ownerId": "/Picsou",
+              "ownerName": "Picsou",
+              "ownerClass": "Barbare",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 1,
+              "y": 0,
+              "contentHash": "f12982ec68becc58",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:45735954",
+          "items": [
+            {
+              "id": "45735954",
+              "item": {
+                "name": "Charme majeur d’avidité",
+                "baseName": "Charme majeur",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charmes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 81,
+                "levelReq": 14,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "31% d’or suppl. sur les monstres"
+                ],
+                "badges": [
+                  {
+                    "stat": "goldFind",
+                    "property": 0,
+                    "value": 31
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "/Picsou",
+              "ownerName": "Picsou",
+              "ownerClass": "Barbare",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 0,
+              "y": 0,
+              "contentHash": "31ecfec321a26b2f",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:20f26152",
+          "items": [
+            {
+              "id": "20f26152",
+              "item": {
+                "name": "Charme majeur d’équilibre",
+                "baseName": "Charme majeur",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charmes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 5,
+                "levelReq": 1,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "Récupération très rapide après un coup : +12%"
+                ],
+                "badges": [
+                  {
+                    "stat": "hitRecovery",
+                    "property": 0,
+                    "value": 12
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 1
+              },
+              "ownerType": "character",
+              "ownerId": "/Qarom",
+              "ownerName": "Qarom",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 7,
+              "y": 0,
+              "contentHash": "284dc241b2eaeb9e",
               "compact": false,
               "duplicateId": false
             }
@@ -4026,6 +4734,1207 @@
           ]
         },
         {
+          "key": "item:73acc8b5",
+          "items": [
+            {
+              "id": "73acc8b5",
+              "item": {
+                "name": "Charme majeur du capitaine",
+                "baseName": "Charme majeur",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charmes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 42,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 aux auras offensives (Paladin uniquement)"
+                ],
+                "badges": [
+                  {
+                    "stat": "skillTab",
+                    "property": 0,
+                    "value": 1,
+                    "classId": 3,
+                    "text": "+1 aux auras offensives"
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "/Qarom",
+              "ownerName": "Qarom",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventaire",
+              "x": 4,
+              "y": 1,
+              "contentHash": "d19f3f40104dee5b",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:2861e61d",
+          "items": [
+            {
+              "id": "2861e61d",
+              "item": {
+                "name": "Charme majeur du capitaine",
+                "baseName": "Charme majeur",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charmes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 42,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 aux auras offensives (Paladin uniquement)"
+                ],
+                "badges": [
+                  {
+                    "stat": "skillTab",
+                    "property": 0,
+                    "value": 1,
+                    "classId": 3,
+                    "text": "+1 aux auras offensives"
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 2
+              },
+              "ownerType": "character",
+              "ownerId": "/Qarom",
+              "ownerName": "Qarom",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventaire",
+              "x": 5,
+              "y": 1,
+              "contentHash": "197acee88efedbf2",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:bc051227",
+          "items": [
+            {
+              "id": "bc051227",
+              "item": {
+                "name": "Charme majeur du capitaine",
+                "baseName": "Charme majeur",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charmes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 42,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 aux auras offensives (Paladin uniquement)"
+                ],
+                "badges": [
+                  {
+                    "stat": "skillTab",
+                    "property": 0,
+                    "value": 1,
+                    "classId": 3,
+                    "text": "+1 aux auras offensives"
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 2
+              },
+              "ownerType": "character",
+              "ownerId": "/Qarom",
+              "ownerName": "Qarom",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventaire",
+              "x": 6,
+              "y": 1,
+              "contentHash": "fe40a7433f54ebd9",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:f91d9d79",
+          "items": [
+            {
+              "id": "f91d9d79",
+              "item": {
+                "name": "Charme majeur du capitaine d’inertie",
+                "baseName": "Charme majeur",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charmes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 99,
+                "levelReq": 42,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 aux auras offensives (Paladin uniquement)",
+                  "+7% à la Marche/Course"
+                ],
+                "badges": [
+                  {
+                    "stat": "skillTab",
+                    "property": 0,
+                    "value": 1,
+                    "classId": 3,
+                    "text": "+1 aux auras offensives"
+                  },
+                  {
+                    "stat": "runSpeed",
+                    "property": 1,
+                    "value": 7
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 1
+              },
+              "ownerType": "character",
+              "ownerId": "/Qarom",
+              "ownerName": "Qarom",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventaire",
+              "x": 7,
+              "y": 1,
+              "contentHash": "47d83cde990bf1ee",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:3a7ef23e",
+          "items": [
+            {
+              "id": "3a7ef23e",
+              "item": {
+                "name": "Charme majeur du capitaine de force",
+                "baseName": "Charme majeur",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charmes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 93,
+                "levelReq": 42,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 aux auras offensives (Paladin uniquement)",
+                  "+5 à la Force"
+                ],
+                "badges": [
+                  {
+                    "stat": "skillTab",
+                    "property": 0,
+                    "value": 1,
+                    "classId": 3,
+                    "text": "+1 aux auras offensives"
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 1
+              },
+              "ownerType": "character",
+              "ownerId": "/Qarom",
+              "ownerName": "Qarom",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventaire",
+              "x": 9,
+              "y": 1,
+              "contentHash": "861b7520c655f346",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:e578ae1a",
+          "items": [
+            {
+              "id": "e578ae1a",
+              "item": {
+                "name": "Charme majeur du capitaine de qualité",
+                "baseName": "Charme majeur",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charmes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 99,
+                "levelReq": 42,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 aux auras offensives (Paladin uniquement)",
+                  "+2 aux dégâts max."
+                ],
+                "badges": [
+                  {
+                    "stat": "skillTab",
+                    "property": 0,
+                    "value": 1,
+                    "classId": 3,
+                    "text": "+1 aux auras offensives"
+                  },
+                  {
+                    "stat": "maxDamage",
+                    "property": 1,
+                    "value": 2
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "/Qarom",
+              "ownerName": "Qarom",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventaire",
+              "x": 8,
+              "y": 1,
+              "contentHash": "c052efe262c8c24c",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:d0d84d5c",
+          "items": [
+            {
+              "id": "d0d84d5c",
+              "item": {
+                "name": "Charme majeur exceptionnel",
+                "baseName": "Charme majeur",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charmes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 42,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 aux compétences de combat (Barbare uniquement)"
+                ],
+                "badges": [
+                  {
+                    "stat": "skillTab",
+                    "property": 0,
+                    "value": 1,
+                    "classId": 4,
+                    "text": "+1 aux compétences de combat"
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 1
+              },
+              "ownerType": "character",
+              "ownerId": "/Picsou",
+              "ownerName": "Picsou",
+              "ownerClass": "Barbare",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 3,
+              "y": 7,
+              "contentHash": "cc8984225d9d2db7",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:250479da",
+          "items": [
+            {
+              "id": "250479da",
+              "item": {
+                "name": "Charme majeur exceptionnel",
+                "baseName": "Charme majeur",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charmes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 42,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 aux compétences de combat (Barbare uniquement)"
+                ],
+                "badges": [
+                  {
+                    "stat": "skillTab",
+                    "property": 0,
+                    "value": 1,
+                    "classId": 4,
+                    "text": "+1 aux compétences de combat"
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 1
+              },
+              "ownerType": "character",
+              "ownerId": "/Picsou",
+              "ownerName": "Picsou",
+              "ownerClass": "Barbare",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 4,
+              "y": 7,
+              "contentHash": "60cff2d8c40d681b",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:910aea33",
+          "items": [
+            {
+              "id": "910aea33",
+              "item": {
+                "name": "Charme majeur exceptionnel",
+                "baseName": "Charme majeur",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charmes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 42,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 aux compétences de combat (Barbare uniquement)"
+                ],
+                "badges": [
+                  {
+                    "stat": "skillTab",
+                    "property": 0,
+                    "value": 1,
+                    "classId": 4,
+                    "text": "+1 aux compétences de combat"
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 2
+              },
+              "ownerType": "character",
+              "ownerId": "/Picsou",
+              "ownerName": "Picsou",
+              "ownerClass": "Barbare",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 6,
+              "y": 7,
+              "contentHash": "3bd1f53c6b2c5574",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:b52216b6",
+          "items": [
+            {
+              "id": "b52216b6",
+              "item": {
+                "name": "Charme majeur exceptionnel de Vie",
+                "baseName": "Charme majeur",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charmes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 42,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 aux compétences de combat (Barbare uniquement)",
+                  "+12 aux points de vie"
+                ],
+                "badges": [
+                  {
+                    "stat": "skillTab",
+                    "property": 0,
+                    "value": 1,
+                    "classId": 4,
+                    "text": "+1 aux compétences de combat"
+                  },
+                  {
+                    "stat": "life",
+                    "property": 1,
+                    "value": 12
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 1
+              },
+              "ownerType": "character",
+              "ownerId": "/Picsou",
+              "ownerName": "Picsou",
+              "ownerClass": "Barbare",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 5,
+              "y": 7,
+              "contentHash": "cf50357b6c9bb45f",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:4cb82810",
+          "items": [
+            {
+              "id": "4cb82810",
+              "item": {
+                "name": "Charme majeur fanatique",
+                "baseName": "Charme majeur",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charmes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 42,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 aux maîtrises (Barbare uniquement)"
+                ],
+                "badges": [
+                  {
+                    "stat": "skillTab",
+                    "property": 0,
+                    "value": 1,
+                    "classId": 4,
+                    "text": "+1 aux maîtrises"
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 1
+              },
+              "ownerType": "character",
+              "ownerId": "/Picsou",
+              "ownerName": "Picsou",
+              "ownerClass": "Barbare",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 6,
+              "y": 3,
+              "contentHash": "ce64713a01c5dfd7",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:2853cf08",
+          "items": [
+            {
+              "id": "2853cf08",
+              "item": {
+                "name": "Charme majeur fanatique",
+                "baseName": "Charme majeur",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charmes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 88,
+                "levelReq": 42,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 aux maîtrises (Barbare uniquement)"
+                ],
+                "badges": [
+                  {
+                    "stat": "skillTab",
+                    "property": 0,
+                    "value": 1,
+                    "classId": 4,
+                    "text": "+1 aux maîtrises"
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 2
+              },
+              "ownerType": "character",
+              "ownerId": "/Picsou",
+              "ownerName": "Picsou",
+              "ownerClass": "Barbare",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 5,
+              "y": 3,
+              "contentHash": "0537371153f9f80f",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:a922e1b0",
+          "items": [
+            {
+              "id": "a922e1b0",
+              "item": {
+                "name": "Charme majeur fanatique de Vie",
+                "baseName": "Charme majeur",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charmes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 42,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 aux maîtrises (Barbare uniquement)",
+                  "+19 aux points de vie"
+                ],
+                "badges": [
+                  {
+                    "stat": "skillTab",
+                    "property": 0,
+                    "value": 1,
+                    "classId": 4,
+                    "text": "+1 aux maîtrises"
+                  },
+                  {
+                    "stat": "life",
+                    "property": 1,
+                    "value": 19
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "/Picsou",
+              "ownerName": "Picsou",
+              "ownerClass": "Barbare",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 7,
+              "y": 3,
+              "contentHash": "5ab07a73f2915607",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:86c8a40b",
+          "items": [
+            {
+              "id": "86c8a40b",
+              "item": {
+                "name": "Charme majeur léonin",
+                "baseName": "Charme majeur",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charmes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 42,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 aux compétences de combat (Paladin uniquement)"
+                ],
+                "badges": [
+                  {
+                    "stat": "skillTab",
+                    "property": 0,
+                    "value": 1,
+                    "classId": 3,
+                    "text": "+1 aux compétences de combat"
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "/Baltazar",
+              "ownerName": "Baltazar",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventaire",
+              "x": 6,
+              "y": 1,
+              "contentHash": "eda9c63c1d6e0c31",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:66eac6b1",
+          "items": [
+            {
+              "id": "66eac6b1",
+              "item": {
+                "name": "Charme majeur léonin",
+                "baseName": "Charme majeur",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charmes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 42,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 aux compétences de combat (Paladin uniquement)"
+                ],
+                "badges": [
+                  {
+                    "stat": "skillTab",
+                    "property": 0,
+                    "value": 1,
+                    "classId": 3,
+                    "text": "+1 aux compétences de combat"
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "/Baltazar",
+              "ownerName": "Baltazar",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventaire",
+              "x": 8,
+              "y": 1,
+              "contentHash": "95ed5f1799a23011",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:25812e5a",
+          "items": [
+            {
+              "id": "25812e5a",
+              "item": {
+                "name": "Charme majeur léonin",
+                "baseName": "Charme majeur",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charmes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 42,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 aux compétences de combat (Paladin uniquement)"
+                ],
+                "badges": [
+                  {
+                    "stat": "skillTab",
+                    "property": 0,
+                    "value": 1,
+                    "classId": 3,
+                    "text": "+1 aux compétences de combat"
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 1
+              },
+              "ownerType": "character",
+              "ownerId": "/Baltazar",
+              "ownerName": "Baltazar",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventaire",
+              "x": 7,
+              "y": 1,
+              "contentHash": "6d601e8ef3f30d9e",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:b06022c5",
+          "items": [
+            {
+              "id": "b06022c5",
+              "item": {
+                "name": "Charme majeur léonin",
+                "baseName": "Charme majeur",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charmes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 85,
+                "levelReq": 42,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 aux compétences de combat (Paladin uniquement)"
+                ],
+                "badges": [
+                  {
+                    "stat": "skillTab",
+                    "property": 0,
+                    "value": 1,
+                    "classId": 3,
+                    "text": "+1 aux compétences de combat"
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 2
+              },
+              "ownerType": "character",
+              "ownerId": "/Baltazar",
+              "ownerName": "Baltazar",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventaire",
+              "x": 5,
+              "y": 1,
+              "contentHash": "a669487bd9d9122e",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:3fd8cbb7",
+          "items": [
+            {
+              "id": "3fd8cbb7",
+              "item": {
+                "name": "Charme majeur léonin d’avidité",
+                "baseName": "Charme majeur",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charmes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 42,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 aux compétences de combat (Paladin uniquement)",
+                  "16% d’or suppl. sur les monstres"
+                ],
+                "badges": [
+                  {
+                    "stat": "skillTab",
+                    "property": 0,
+                    "value": 1,
+                    "classId": 3,
+                    "text": "+1 aux compétences de combat"
+                  },
+                  {
+                    "stat": "goldFind",
+                    "property": 1,
+                    "value": 16
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 2
+              },
+              "ownerType": "character",
+              "ownerId": "/Baltazar",
+              "ownerName": "Baltazar",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventaire",
+              "x": 4,
+              "y": 1,
+              "contentHash": "2be39ce2c82ca2ca",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
           "key": "item:094108d4",
           "items": [
             {
@@ -4147,6 +6056,766 @@
               "x": 3,
               "y": 1,
               "contentHash": "7ecedfb0a9618b1d",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:f5786910",
+          "items": [
+            {
+              "id": "f5786910",
+              "item": {
+                "name": "Charme majeur sonore",
+                "baseName": "Charme majeur",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charmes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 42,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 aux cris de guerre (Barbare uniquement)"
+                ],
+                "badges": [
+                  {
+                    "stat": "skillTab",
+                    "property": 0,
+                    "value": 1,
+                    "classId": 4,
+                    "text": "+1 aux cris de guerre"
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 2
+              },
+              "ownerType": "character",
+              "ownerId": "/Picsou",
+              "ownerName": "Picsou",
+              "ownerClass": "Barbare",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 9,
+              "y": 4,
+              "contentHash": "26f97a6eea51004a",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:39b03f77",
+          "items": [
+            {
+              "id": "39b03f77",
+              "item": {
+                "name": "Charme majeur sonore d’anthrax",
+                "baseName": "Charme majeur",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charmes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 99,
+                "levelReq": 42,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 aux cris de guerre (Barbare uniquement)",
+                  "+50 pts de dégâts de Poison en 6 s"
+                ],
+                "badges": [
+                  {
+                    "stat": "skillTab",
+                    "property": 0,
+                    "value": 1,
+                    "classId": 4,
+                    "text": "+1 aux cris de guerre"
+                  },
+                  {
+                    "stat": "poisonDamage",
+                    "property": 1,
+                    "value": 50
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "/Picsou",
+              "ownerName": "Picsou",
+              "ownerClass": "Barbare",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventaire",
+              "x": 9,
+              "y": 0,
+              "contentHash": "3aa26833ceeb6bc5",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:d832fbb4",
+          "items": [
+            {
+              "id": "d832fbb4",
+              "item": {
+                "name": "Charme majeur sonore d’avidité",
+                "baseName": "Charme majeur",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charmes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 88,
+                "levelReq": 42,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 aux cris de guerre (Barbare uniquement)",
+                  "12% d’or suppl. sur les monstres"
+                ],
+                "badges": [
+                  {
+                    "stat": "skillTab",
+                    "property": 0,
+                    "value": 1,
+                    "classId": 4,
+                    "text": "+1 aux cris de guerre"
+                  },
+                  {
+                    "stat": "goldFind",
+                    "property": 1,
+                    "value": 12
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "/Picsou",
+              "ownerName": "Picsou",
+              "ownerClass": "Barbare",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventaire",
+              "x": 7,
+              "y": 0,
+              "contentHash": "bcb76c20d59f9c7b",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:5529c2c8",
+          "items": [
+            {
+              "id": "5529c2c8",
+              "item": {
+                "name": "Charme majeur sonore de dextérité",
+                "baseName": "Charme majeur",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charmes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 88,
+                "levelReq": 42,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 aux cris de guerre (Barbare uniquement)",
+                  "+3 à la Dextérité"
+                ],
+                "badges": [
+                  {
+                    "stat": "skillTab",
+                    "property": 0,
+                    "value": 1,
+                    "classId": 4,
+                    "text": "+1 aux cris de guerre"
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "/Picsou",
+              "ownerName": "Picsou",
+              "ownerClass": "Barbare",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventaire",
+              "x": 8,
+              "y": 0,
+              "contentHash": "b34f607cdbb76796",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:76e91a69",
+          "items": [
+            {
+              "id": "76e91a69",
+              "item": {
+                "name": "Charme majeur sonore de subsistance",
+                "baseName": "Charme majeur",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charmes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 42,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 aux cris de guerre (Barbare uniquement)",
+                  "+29 aux points de vie"
+                ],
+                "badges": [
+                  {
+                    "stat": "skillTab",
+                    "property": 0,
+                    "value": 1,
+                    "classId": 4,
+                    "text": "+1 aux cris de guerre"
+                  },
+                  {
+                    "stat": "life",
+                    "property": 1,
+                    "value": 29
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "/Picsou",
+              "ownerName": "Picsou",
+              "ownerClass": "Barbare",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventaire",
+              "x": 5,
+              "y": 0,
+              "contentHash": "73f2b7e825e3364c",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:952fb0f4",
+          "items": [
+            {
+              "id": "952fb0f4",
+              "item": {
+                "name": "Charme majeur sonore de subsistance",
+                "baseName": "Charme majeur",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charmes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 85,
+                "levelReq": 42,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 aux cris de guerre (Barbare uniquement)",
+                  "+22 aux points de vie"
+                ],
+                "badges": [
+                  {
+                    "stat": "skillTab",
+                    "property": 0,
+                    "value": 1,
+                    "classId": 4,
+                    "text": "+1 aux cris de guerre"
+                  },
+                  {
+                    "stat": "life",
+                    "property": 1,
+                    "value": 22
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 2
+              },
+              "ownerType": "character",
+              "ownerId": "/Picsou",
+              "ownerName": "Picsou",
+              "ownerClass": "Barbare",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventaire",
+              "x": 6,
+              "y": 0,
+              "contentHash": "479286c84e92b386",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:913a7dea",
+          "items": [
+            {
+              "id": "913a7dea",
+              "item": {
+                "name": "Charme majeur sonore de vita",
+                "baseName": "Charme majeur",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charmes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 99,
+                "levelReq": 83,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 aux cris de guerre (Barbare uniquement)",
+                  "+41 aux points de vie"
+                ],
+                "badges": [
+                  {
+                    "stat": "skillTab",
+                    "property": 0,
+                    "value": 1,
+                    "classId": 4,
+                    "text": "+1 aux cris de guerre"
+                  },
+                  {
+                    "stat": "life",
+                    "property": 1,
+                    "value": 41
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "/Picsou",
+              "ownerName": "Picsou",
+              "ownerClass": "Barbare",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 8,
+              "y": 4,
+              "contentHash": "25c1711b08cd0e50",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:5bf765e7",
+          "items": [
+            {
+              "id": "5bf765e7",
+              "item": {
+                "name": "Charme majeur superbe d’avidité",
+                "baseName": "Charme majeur",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charmes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 14,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+2 aux dégâts max.",
+                  "+16 au score d’attaque",
+                  "36% d’or suppl. sur les monstres"
+                ],
+                "badges": [
+                  {
+                    "stat": "maxDamage",
+                    "property": 0,
+                    "value": 2
+                  },
+                  {
+                    "stat": "goldFind",
+                    "property": 2,
+                    "value": 36
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 2
+              },
+              "ownerType": "character",
+              "ownerId": "/Picsou",
+              "ownerName": "Picsou",
+              "ownerClass": "Barbare",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 7,
+              "y": 7,
+              "contentHash": "b756841156142425",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:58e0abf3",
+          "items": [
+            {
+              "id": "58e0abf3",
+              "item": {
+                "name": "Charme majeur superbe d’avidité",
+                "baseName": "Charme majeur",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charmes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 16,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+5 aux dégâts max.",
+                  "+36 au score d’attaque",
+                  "33% d’or suppl. sur les monstres"
+                ],
+                "badges": [
+                  {
+                    "stat": "maxDamage",
+                    "property": 0,
+                    "value": 5
+                  },
+                  {
+                    "stat": "goldFind",
+                    "property": 2,
+                    "value": 33
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 1
+              },
+              "ownerType": "character",
+              "ownerId": "/Picsou",
+              "ownerName": "Picsou",
+              "ownerClass": "Barbare",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 8,
+              "y": 7,
+              "contentHash": "d91d9233767e92ff",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:e3d0a34f",
+          "items": [
+            {
+              "id": "e3d0a34f",
+              "item": {
+                "name": "Charme majeur superbe d’avidité",
+                "baseName": "Charme majeur",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charmes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 16,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+5 aux dégâts max.",
+                  "+39 au score d’attaque",
+                  "36% d’or suppl. sur les monstres"
+                ],
+                "badges": [
+                  {
+                    "stat": "maxDamage",
+                    "property": 0,
+                    "value": 5
+                  },
+                  {
+                    "stat": "goldFind",
+                    "property": 2,
+                    "value": 36
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 1
+              },
+              "ownerType": "character",
+              "ownerId": "/Picsou",
+              "ownerName": "Picsou",
+              "ownerClass": "Barbare",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 9,
+              "y": 7,
+              "contentHash": "3f12ce962bb8cf28",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:1d1a0897",
+          "items": [
+            {
+              "id": "1d1a0897",
+              "item": {
+                "name": "Charme mineur arctique de subsistance",
+                "baseName": "Charme mineur",
+                "code": "cm1",
+                "category": "char",
+                "categoryLabel": "Charmes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 49,
+                "levelReq": 20,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "Ajoute 2 à 4 pts de dégâts de Froid",
+                  "+15 aux points de vie"
+                ],
+                "badges": [
+                  {
+                    "stat": "life",
+                    "property": 1,
+                    "value": 15
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [],
+                "graphic": 2
+              },
+              "ownerType": "character",
+              "ownerId": "/Baltazar",
+              "ownerName": "Baltazar",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventaire",
+              "x": 9,
+              "y": 2,
+              "contentHash": "1f4cb74819a3317b",
               "compact": false,
               "duplicateId": false
             }
@@ -4607,12 +7276,12 @@
           ]
         },
         {
-          "key": "item:6d1d70a1",
+          "key": "item:1c115723",
           "items": [
             {
-              "id": "6d1d70a1",
+              "id": "1c115723",
               "item": {
-                "name": "Charme mineur d’équilibre",
+                "name": "Charme mineur d’avidité",
                 "baseName": "Charme mineur",
                 "code": "cm1",
                 "category": "char",
@@ -4623,8 +7292,8 @@
                 "runeword": false,
                 "ethereal": false,
                 "identified": true,
-                "itemLevel": 80,
-                "levelReq": 29,
+                "itemLevel": 88,
+                "levelReq": 15,
                 "strengthReq": null,
                 "dexterityReq": null,
                 "requiredClass": null,
@@ -4634,1432 +7303,12 @@
                 "quantity": null,
                 "sockets": 0,
                 "properties": [
-                  "Récupération très rapide après un coup : +5%"
+                  "10% d’or suppl. sur les monstres"
                 ],
                 "badges": [
                   {
-                    "stat": "hitRecovery",
+                    "stat": "goldFind",
                     "property": 0,
-                    "value": 5
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": 0
-              },
-              "ownerType": "character",
-              "ownerId": "/Ilda",
-              "ownerName": "Ilda",
-              "ownerClass": "Sorcière",
-              "folder": "",
-              "archived": false,
-              "location": "inventory",
-              "locationLabel": "Inventaire",
-              "x": 2,
-              "y": 3,
-              "contentHash": "79c78b1f0b0aca33",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "item:57c0238b",
-          "items": [
-            {
-              "id": "57c0238b",
-              "item": {
-                "name": "Charme mineur de baraka",
-                "baseName": "Charme mineur",
-                "code": "cm1",
-                "category": "char",
-                "categoryLabel": "Charmes",
-                "quality": "magic",
-                "qualityLabel": "Magique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 96,
-                "levelReq": 33,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "6% de chances suppl. d’obtenir des objets magiques"
-                ],
-                "badges": [
-                  {
-                    "stat": "magicFind",
-                    "property": 0,
-                    "value": 6
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": 2
-              },
-              "ownerType": "character",
-              "ownerId": "/Eikar",
-              "ownerName": "Eikar",
-              "ownerClass": "Démoniste",
-              "folder": "",
-              "archived": false,
-              "location": "inventory",
-              "locationLabel": "Inventaire",
-              "x": 6,
-              "y": 3,
-              "contentHash": "6e89d6a15aaf8f65",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "item:8f1c08c7",
-          "items": [
-            {
-              "id": "8f1c08c7",
-              "item": {
-                "name": "Charme mineur de baraka",
-                "baseName": "Charme mineur",
-                "code": "cm1",
-                "category": "char",
-                "categoryLabel": "Charmes",
-                "quality": "magic",
-                "qualityLabel": "Magique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 83,
-                "levelReq": 33,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "6% de chances suppl. d’obtenir des objets magiques"
-                ],
-                "badges": [
-                  {
-                    "stat": "magicFind",
-                    "property": 0,
-                    "value": 6
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": 2
-              },
-              "ownerType": "character",
-              "ownerId": "/Ilda",
-              "ownerName": "Ilda",
-              "ownerClass": "Sorcière",
-              "folder": "",
-              "archived": false,
-              "location": "inventory",
-              "locationLabel": "Inventaire",
-              "x": 3,
-              "y": 0,
-              "contentHash": "d0d1ac7dfd85fee9",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "item:4edee3bf",
-          "items": [
-            {
-              "id": "4edee3bf",
-              "item": {
-                "name": "Charme mineur de baraka",
-                "baseName": "Charme mineur",
-                "code": "cm1",
-                "category": "char",
-                "categoryLabel": "Charmes",
-                "quality": "magic",
-                "qualityLabel": "Magique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 80,
-                "levelReq": 33,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "6% de chances suppl. d’obtenir des objets magiques"
-                ],
-                "badges": [
-                  {
-                    "stat": "magicFind",
-                    "property": 0,
-                    "value": 6
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": 1
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Coffre partagé SC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-tab-2",
-              "locationLabel": "Onglet 2",
-              "x": 0,
-              "y": 6,
-              "contentHash": "70b1c118ef1a5cc4",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "item:f0b63087",
-          "items": [
-            {
-              "id": "f0b63087",
-              "item": {
-                "name": "Charme mineur de baraka",
-                "baseName": "Charme mineur",
-                "code": "cm1",
-                "category": "char",
-                "categoryLabel": "Charmes",
-                "quality": "magic",
-                "qualityLabel": "Magique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 97,
-                "levelReq": 33,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "6% de chances suppl. d’obtenir des objets magiques"
-                ],
-                "badges": [
-                  {
-                    "stat": "magicFind",
-                    "property": 0,
-                    "value": 6
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": 1
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Coffre partagé SC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-tab-2",
-              "locationLabel": "Onglet 2",
-              "x": 2,
-              "y": 6,
-              "contentHash": "c623cffad0fbb19e",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "item:02bf08b0",
-          "items": [
-            {
-              "id": "02bf08b0",
-              "item": {
-                "name": "Charme mineur de baraka",
-                "baseName": "Charme mineur",
-                "code": "cm1",
-                "category": "char",
-                "categoryLabel": "Charmes",
-                "quality": "magic",
-                "qualityLabel": "Magique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 92,
-                "levelReq": 33,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "6% de chances suppl. d’obtenir des objets magiques"
-                ],
-                "badges": [
-                  {
-                    "stat": "magicFind",
-                    "property": 0,
-                    "value": 6
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": 0
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Coffre partagé SC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-tab-2",
-              "locationLabel": "Onglet 2",
-              "x": 3,
-              "y": 6,
-              "contentHash": "36fcbcaf0e492284",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "item:/Lydia#de502584",
-          "items": [
-            {
-              "id": "/Lydia#de502584",
-              "item": {
-                "name": "Charme mineur de cobalt de dextérité",
-                "baseName": "Charme mineur",
-                "code": "cm1",
-                "category": "char",
-                "categoryLabel": "Charmes",
-                "quality": "magic",
-                "qualityLabel": "Magique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 99,
-                "levelReq": 20,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+2 à la Dextérité",
-                  "Résistance au Froid : +9%"
-                ],
-                "badges": [
-                  {
-                    "stat": "coldResist",
-                    "property": 1,
-                    "value": 9
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": 1
-              },
-              "ownerType": "character",
-              "ownerId": "/Lydia",
-              "ownerName": "Lydia",
-              "ownerClass": "Amazone",
-              "folder": "",
-              "archived": false,
-              "location": "inventory",
-              "locationLabel": "Inventaire",
-              "x": 7,
-              "y": 3,
-              "contentHash": "98b1e2ff8d4d591b",
-              "compact": false,
-              "duplicateId": true
-            }
-          ]
-        },
-        {
-          "key": "item:Archive/Lydia#de502584",
-          "items": [
-            {
-              "id": "Archive/Lydia#de502584",
-              "item": {
-                "name": "Charme mineur de cobalt de dextérité",
-                "baseName": "Charme mineur",
-                "code": "cm1",
-                "category": "char",
-                "categoryLabel": "Charmes",
-                "quality": "magic",
-                "qualityLabel": "Magique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 99,
-                "levelReq": 20,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+2 à la Dextérité",
-                  "Résistance au Froid : +9%"
-                ],
-                "badges": [
-                  {
-                    "stat": "coldResist",
-                    "property": 1,
-                    "value": 9
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": 1
-              },
-              "ownerType": "character",
-              "ownerId": "Archive/Lydia",
-              "ownerName": "Lydia",
-              "ownerClass": "Amazone",
-              "folder": "Archive",
-              "archived": true,
-              "location": "inventory",
-              "locationLabel": "Inventaire",
-              "x": 7,
-              "y": 3,
-              "contentHash": "98b1e2ff8d4d591b",
-              "compact": false,
-              "duplicateId": true
-            }
-          ]
-        },
-        {
-          "key": "item:2630df81",
-          "items": [
-            {
-              "id": "2630df81",
-              "item": {
-                "name": "Charme mineur de jade",
-                "baseName": "Charme mineur",
-                "code": "cm1",
-                "category": "char",
-                "categoryLabel": "Charmes",
-                "quality": "magic",
-                "qualityLabel": "Magique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 92,
-                "levelReq": 20,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "Résistance au Poison : +8%"
-                ],
-                "badges": [
-                  {
-                    "stat": "poisonResist",
-                    "property": 0,
-                    "value": 8
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": 2
-              },
-              "ownerType": "character",
-              "ownerId": "/Eikar",
-              "ownerName": "Eikar",
-              "ownerClass": "Démoniste",
-              "folder": "",
-              "archived": false,
-              "location": "stash",
-              "locationLabel": "Coffre personnel",
-              "x": 7,
-              "y": 6,
-              "contentHash": "346522c7e2b57d89",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "item:a3ce44c9",
-          "items": [
-            {
-              "id": "a3ce44c9",
-              "item": {
-                "name": "Charme mineur de jade d’inertie",
-                "baseName": "Charme mineur",
-                "code": "cm1",
-                "category": "char",
-                "categoryLabel": "Charmes",
-                "quality": "magic",
-                "qualityLabel": "Magique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 80,
-                "levelReq": 27,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+3% à la Marche/Course",
-                  "Résistance au Poison : +9%"
-                ],
-                "badges": [
-                  {
-                    "stat": "runSpeed",
-                    "property": 0,
-                    "value": 3
-                  },
-                  {
-                    "stat": "poisonResist",
-                    "property": 1,
-                    "value": 9
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": 1
-              },
-              "ownerType": "character",
-              "ownerId": "/Valhara",
-              "ownerName": "Valhara",
-              "ownerClass": "Amazone",
-              "folder": "",
-              "archived": false,
-              "location": "inventory",
-              "locationLabel": "Inventaire",
-              "x": 4,
-              "y": 0,
-              "contentHash": "aa37b9ce565361c2",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "item:286ef482",
-          "items": [
-            {
-              "id": "286ef482",
-              "item": {
-                "name": "Charme mineur de lapis d’inertie",
-                "baseName": "Charme mineur",
-                "code": "cm1",
-                "category": "char",
-                "categoryLabel": "Charmes",
-                "quality": "magic",
-                "qualityLabel": "Magique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 96,
-                "levelReq": 27,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+3% à la Marche/Course",
-                  "Résistance au Froid : +6%"
-                ],
-                "badges": [
-                  {
-                    "stat": "runSpeed",
-                    "property": 0,
-                    "value": 3
-                  },
-                  {
-                    "stat": "coldResist",
-                    "property": 1,
-                    "value": 6
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": 2
-              },
-              "ownerType": "character",
-              "ownerId": "/Valhara",
-              "ownerName": "Valhara",
-              "ownerClass": "Amazone",
-              "folder": "",
-              "archived": false,
-              "location": "inventory",
-              "locationLabel": "Inventaire",
-              "x": 6,
-              "y": 0,
-              "contentHash": "fb89e085bd122123",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "item:fcd756ea",
-          "items": [
-            {
-              "id": "fcd756ea",
-              "item": {
-                "name": "Charme mineur de lapis d’inertie",
-                "baseName": "Charme mineur",
-                "code": "cm1",
-                "category": "char",
-                "categoryLabel": "Charmes",
-                "quality": "magic",
-                "qualityLabel": "Magique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 94,
-                "levelReq": 27,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+3% à la Marche/Course",
-                  "Résistance au Froid : +6%"
-                ],
-                "badges": [
-                  {
-                    "stat": "runSpeed",
-                    "property": 0,
-                    "value": 3
-                  },
-                  {
-                    "stat": "coldResist",
-                    "property": 1,
-                    "value": 6
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": 0
-              },
-              "ownerType": "character",
-              "ownerId": "/Valhara",
-              "ownerName": "Valhara",
-              "ownerClass": "Amazone",
-              "folder": "",
-              "archived": false,
-              "location": "inventory",
-              "locationLabel": "Inventaire",
-              "x": 8,
-              "y": 0,
-              "contentHash": "f8eb8c50c6df1752",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "item:e5a95054",
-          "items": [
-            {
-              "id": "e5a95054",
-              "item": {
-                "name": "Charme mineur de pestilence",
-                "baseName": "Charme mineur",
-                "code": "cm1",
-                "category": "char",
-                "categoryLabel": "Charmes",
-                "quality": "magic",
-                "qualityLabel": "Magique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 96,
-                "levelReq": 24,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+25 pts de dégâts de Poison en 5 s"
-                ],
-                "badges": [
-                  {
-                    "stat": "poisonDamage",
-                    "property": 0,
-                    "value": 25
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": 0
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Coffre partagé SC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-tab-2",
-              "locationLabel": "Onglet 2",
-              "x": 0,
-              "y": 9,
-              "contentHash": "26afcc9e459a1048",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "item:7b05d10a",
-          "items": [
-            {
-              "id": "7b05d10a",
-              "item": {
-                "name": "Charme mineur de pestilence",
-                "baseName": "Charme mineur",
-                "code": "cm1",
-                "category": "char",
-                "categoryLabel": "Charmes",
-                "quality": "magic",
-                "qualityLabel": "Magique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 91,
-                "levelReq": 24,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+25 pts de dégâts de Poison en 5 s"
-                ],
-                "badges": [
-                  {
-                    "stat": "poisonDamage",
-                    "property": 0,
-                    "value": 25
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": 0
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Coffre partagé SC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-tab-2",
-              "locationLabel": "Onglet 2",
-              "x": 2,
-              "y": 9,
-              "contentHash": "7e43bf98922fac52",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "item:15829137",
-          "items": [
-            {
-              "id": "15829137",
-              "item": {
-                "name": "Charme mineur de vita",
-                "baseName": "Charme mineur",
-                "code": "cm1",
-                "category": "char",
-                "categoryLabel": "Charmes",
-                "quality": "magic",
-                "qualityLabel": "Magique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 96,
-                "levelReq": 39,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+20 aux points de vie"
-                ],
-                "badges": [
-                  {
-                    "stat": "life",
-                    "property": 0,
-                    "value": 20
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": 1
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Coffre partagé SC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-tab-2",
-              "locationLabel": "Onglet 2",
-              "x": 0,
-              "y": 7,
-              "contentHash": "95fc2c2dffe3782a",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "item:1bd2b0c6",
-          "items": [
-            {
-              "id": "1bd2b0c6",
-              "item": {
-                "name": "Charme mineur en acier de baraka",
-                "baseName": "Charme mineur",
-                "code": "cm1",
-                "category": "char",
-                "categoryLabel": "Charmes",
-                "quality": "magic",
-                "qualityLabel": "Magique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 80,
-                "levelReq": 49,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+34 au score d’attaque",
-                  "6% de chances suppl. d’obtenir des objets magiques"
-                ],
-                "badges": [
-                  {
-                    "stat": "magicFind",
-                    "property": 1,
-                    "value": 6
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": 0
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Coffre partagé SC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-tab-2",
-              "locationLabel": "Onglet 2",
-              "x": 1,
-              "y": 6,
-              "contentHash": "9b8a2c46c58cf939",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "item:00497cf6",
-          "items": [
-            {
-              "id": "00497cf6",
-              "item": {
-                "name": "Charme mineur grenat d’inertie",
-                "baseName": "Charme mineur",
-                "code": "cm1",
-                "category": "char",
-                "categoryLabel": "Charmes",
-                "quality": "magic",
-                "qualityLabel": "Magique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 80,
-                "levelReq": 27,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+3% à la Marche/Course",
-                  "Résistance au Feu : +8%"
-                ],
-                "badges": [
-                  {
-                    "stat": "runSpeed",
-                    "property": 0,
-                    "value": 3
-                  },
-                  {
-                    "stat": "fireResist",
-                    "property": 1,
-                    "value": 8
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": 1
-              },
-              "ownerType": "character",
-              "ownerId": "/Valhara",
-              "ownerName": "Valhara",
-              "ownerClass": "Amazone",
-              "folder": "",
-              "archived": false,
-              "location": "inventory",
-              "locationLabel": "Inventaire",
-              "x": 2,
-              "y": 0,
-              "contentHash": "049be7d65c6e79d8",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "item:2e308f5e",
-          "items": [
-            {
-              "id": "2e308f5e",
-              "item": {
-                "name": "Charme mineur irrégulier de baraka",
-                "baseName": "Charme mineur",
-                "code": "cm1",
-                "category": "char",
-                "categoryLabel": "Charmes",
-                "quality": "magic",
-                "qualityLabel": "Magique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 98,
-                "levelReq": 73,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+1 aux dégâts max.",
-                  "7% de chances suppl. d’obtenir des objets magiques"
-                ],
-                "badges": [
-                  {
-                    "stat": "maxDamage",
-                    "property": 0,
-                    "value": 1
-                  },
-                  {
-                    "stat": "magicFind",
-                    "property": 1,
-                    "value": 7
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": 1
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Coffre partagé SC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-tab-2",
-              "locationLabel": "Onglet 2",
-              "x": 4,
-              "y": 6,
-              "contentHash": "eb2b847f4edcaf50",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "item:0ab1e1cd",
-          "items": [
-            {
-              "id": "0ab1e1cd",
-              "item": {
-                "name": "Charme mineur miroitant",
-                "baseName": "Charme mineur",
-                "code": "cm1",
-                "category": "char",
-                "categoryLabel": "Charmes",
-                "quality": "magic",
-                "qualityLabel": "Magique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 80,
-                "levelReq": 25,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+4 à toutes les résistances"
-                ],
-                "badges": [
-                  {
-                    "stat": "allResist",
-                    "property": 0,
-                    "value": 4
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": 1
-              },
-              "ownerType": "character",
-              "ownerId": "/Eikar",
-              "ownerName": "Eikar",
-              "ownerClass": "Démoniste",
-              "folder": "",
-              "archived": false,
-              "location": "inventory",
-              "locationLabel": "Inventaire",
-              "x": 6,
-              "y": 2,
-              "contentHash": "3b5aaf3430a9aef7",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "item:f4a3bc82",
-          "items": [
-            {
-              "id": "f4a3bc82",
-              "item": {
-                "name": "Charme mineur rubescent",
-                "baseName": "Charme mineur",
-                "code": "cm1",
-                "category": "char",
-                "categoryLabel": "Charmes",
-                "quality": "magic",
-                "qualityLabel": "Magique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 80,
-                "levelReq": 32,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "Résistance au Feu : +11%"
-                ],
-                "badges": [
-                  {
-                    "stat": "fireResist",
-                    "property": 0,
-                    "value": 11
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": 0
-              },
-              "ownerType": "character",
-              "ownerId": "/Eikar",
-              "ownerName": "Eikar",
-              "ownerClass": "Démoniste",
-              "folder": "",
-              "archived": false,
-              "location": "inventory",
-              "locationLabel": "Inventaire",
-              "x": 2,
-              "y": 0,
-              "contentHash": "e83120aeac99aa76",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "item:208680e2",
-          "items": [
-            {
-              "id": "208680e2",
-              "item": {
-                "name": "Charme mineur rubescent",
-                "baseName": "Charme mineur",
-                "code": "cm1",
-                "category": "char",
-                "categoryLabel": "Charmes",
-                "quality": "magic",
-                "qualityLabel": "Magique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 96,
-                "levelReq": 32,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "Résistance au Feu : +11%"
-                ],
-                "badges": [
-                  {
-                    "stat": "fireResist",
-                    "property": 0,
-                    "value": 11
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": 1
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Coffre partagé SC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-tab-2",
-              "locationLabel": "Onglet 2",
-              "x": 0,
-              "y": 8,
-              "contentHash": "0ac897196e547c00",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "item:e2769056",
-          "items": [
-            {
-              "id": "e2769056",
-              "item": {
-                "name": "Charme mineur rubescent",
-                "baseName": "Charme mineur",
-                "code": "cm1",
-                "category": "char",
-                "categoryLabel": "Charmes",
-                "quality": "magic",
-                "qualityLabel": "Magique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 56,
-                "levelReq": 32,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "Résistance au Feu : +11%"
-                ],
-                "badges": [
-                  {
-                    "stat": "fireResist",
-                    "property": 0,
-                    "value": 11
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": 0
-              },
-              "ownerType": "character",
-              "ownerId": "/Valhara",
-              "ownerName": "Valhara",
-              "ownerClass": "Amazone",
-              "folder": "",
-              "archived": false,
-              "location": "inventory",
-              "locationLabel": "Inventaire",
-              "x": 9,
-              "y": 0,
-              "contentHash": "f47b1628fd78f932",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "item:/Lydia#e4569de5",
-          "items": [
-            {
-              "id": "/Lydia#e4569de5",
-              "item": {
-                "name": "Charme mineur rubescent de force",
-                "baseName": "Charme mineur",
-                "code": "cm1",
-                "category": "char",
-                "categoryLabel": "Charmes",
-                "quality": "magic",
-                "qualityLabel": "Magique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 96,
-                "levelReq": 32,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+1 à la Force",
-                  "Résistance au Feu : +10%"
-                ],
-                "badges": [
-                  {
-                    "stat": "fireResist",
-                    "property": 1,
                     "value": 10
                   }
                 ],
@@ -6071,31 +7320,31 @@
                 "invWidth": 1,
                 "invHeight": 1,
                 "equipSlots": [],
-                "graphic": 0
+                "graphic": 1
               },
               "ownerType": "character",
-              "ownerId": "/Lydia",
-              "ownerName": "Lydia",
-              "ownerClass": "Amazone",
+              "ownerId": "/Picsou",
+              "ownerName": "Picsou",
+              "ownerClass": "Barbare",
               "folder": "",
               "archived": false,
               "location": "inventory",
               "locationLabel": "Inventaire",
               "x": 8,
               "y": 3,
-              "contentHash": "053f42f755be9203",
+              "contentHash": "3b2afb085072e916",
               "compact": false,
-              "duplicateId": true
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:Archive/Lydia#e4569de5",
+          "key": "item:c567f8c2",
           "items": [
             {
-              "id": "Archive/Lydia#e4569de5",
+              "id": "c567f8c2",
               "item": {
-                "name": "Charme mineur rubescent de force",
+                "name": "Charme mineur d’avidité",
                 "baseName": "Charme mineur",
                 "code": "cm1",
                 "category": "char",
@@ -6106,8 +7355,8 @@
                 "runeword": false,
                 "ethereal": false,
                 "identified": true,
-                "itemLevel": 96,
-                "levelReq": 32,
+                "itemLevel": 88,
+                "levelReq": 15,
                 "strengthReq": null,
                 "dexterityReq": null,
                 "requiredClass": null,
@@ -6117,81 +7366,11 @@
                 "quantity": null,
                 "sockets": 0,
                 "properties": [
-                  "+1 à la Force",
-                  "Résistance au Feu : +10%"
+                  "10% d’or suppl. sur les monstres"
                 ],
                 "badges": [
                   {
-                    "stat": "fireResist",
-                    "property": 1,
-                    "value": 10
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": 0
-              },
-              "ownerType": "character",
-              "ownerId": "Archive/Lydia",
-              "ownerName": "Lydia",
-              "ownerClass": "Amazone",
-              "folder": "Archive",
-              "archived": true,
-              "location": "inventory",
-              "locationLabel": "Inventaire",
-              "x": 8,
-              "y": 3,
-              "contentHash": "053f42f755be9203",
-              "compact": false,
-              "duplicateId": true
-            }
-          ]
-        },
-        {
-          "key": "item:1d4ed247",
-          "items": [
-            {
-              "id": "1d4ed247",
-              "item": {
-                "name": "Charme mineur rubescent de réussite",
-                "baseName": "Charme mineur",
-                "code": "cm1",
-                "category": "char",
-                "categoryLabel": "Charmes",
-                "quality": "magic",
-                "qualityLabel": "Magique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 80,
-                "levelReq": 32,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "Résistance au Feu : +10%",
-                  "5% de chances suppl. d’obtenir des objets magiques"
-                ],
-                "badges": [
-                  {
-                    "stat": "magicFind",
-                    "property": 1,
-                    "value": 5
-                  },
-                  {
-                    "stat": "fireResist",
+                    "stat": "goldFind",
                     "property": 0,
                     "value": 10
                   }
@@ -6207,932 +7386,18 @@
                 "graphic": 1
               },
               "ownerType": "character",
-              "ownerId": "/Eikar",
-              "ownerName": "Eikar",
-              "ownerClass": "Démoniste",
+              "ownerId": "/Picsou",
+              "ownerName": "Picsou",
+              "ownerClass": "Barbare",
               "folder": "",
               "archived": false,
               "location": "inventory",
               "locationLabel": "Inventaire",
-              "x": 6,
-              "y": 0,
-              "contentHash": "c84b0164df4dc563",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "item:463f46f2",
-          "items": [
-            {
-              "id": "463f46f2",
-              "item": {
-                "name": "Charme mineur rubescent de vita",
-                "baseName": "Charme mineur",
-                "code": "cm1",
-                "category": "char",
-                "categoryLabel": "Charmes",
-                "quality": "magic",
-                "qualityLabel": "Magique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 92,
-                "levelReq": 39,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+18 aux points de vie",
-                  "Résistance au Feu : +11%"
-                ],
-                "badges": [
-                  {
-                    "stat": "life",
-                    "property": 0,
-                    "value": 18
-                  },
-                  {
-                    "stat": "fireResist",
-                    "property": 1,
-                    "value": 11
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": 0
-              },
-              "ownerType": "character",
-              "ownerId": "/Eikar",
-              "ownerName": "Eikar",
-              "ownerClass": "Démoniste",
-              "folder": "",
-              "archived": false,
-              "location": "inventory",
-              "locationLabel": "Inventaire",
-              "x": 4,
-              "y": 0,
-              "contentHash": "2963b2205c101e29",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "item:/Lydia#0d561596",
-          "items": [
-            {
-              "id": "/Lydia#0d561596",
-              "item": {
-                "name": "Charme mineur rubescent de vita",
-                "baseName": "Charme mineur",
-                "code": "cm1",
-                "category": "char",
-                "categoryLabel": "Charmes",
-                "quality": "magic",
-                "qualityLabel": "Magique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 85,
-                "levelReq": 39,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+18 aux points de vie",
-                  "Résistance au Feu : +11%"
-                ],
-                "badges": [
-                  {
-                    "stat": "life",
-                    "property": 0,
-                    "value": 18
-                  },
-                  {
-                    "stat": "fireResist",
-                    "property": 1,
-                    "value": 11
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": 1
-              },
-              "ownerType": "character",
-              "ownerId": "/Lydia",
-              "ownerName": "Lydia",
-              "ownerClass": "Amazone",
-              "folder": "",
-              "archived": false,
-              "location": "inventory",
-              "locationLabel": "Inventaire",
-              "x": 5,
-              "y": 3,
-              "contentHash": "1146ef2f79bc5e1d",
-              "compact": false,
-              "duplicateId": true
-            }
-          ]
-        },
-        {
-          "key": "item:Archive/Lydia#0d561596",
-          "items": [
-            {
-              "id": "Archive/Lydia#0d561596",
-              "item": {
-                "name": "Charme mineur rubescent de vita",
-                "baseName": "Charme mineur",
-                "code": "cm1",
-                "category": "char",
-                "categoryLabel": "Charmes",
-                "quality": "magic",
-                "qualityLabel": "Magique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 85,
-                "levelReq": 39,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+18 aux points de vie",
-                  "Résistance au Feu : +11%"
-                ],
-                "badges": [
-                  {
-                    "stat": "life",
-                    "property": 0,
-                    "value": 18
-                  },
-                  {
-                    "stat": "fireResist",
-                    "property": 1,
-                    "value": 11
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": 1
-              },
-              "ownerType": "character",
-              "ownerId": "Archive/Lydia",
-              "ownerName": "Lydia",
-              "ownerClass": "Amazone",
-              "folder": "Archive",
-              "archived": true,
-              "location": "inventory",
-              "locationLabel": "Inventaire",
-              "x": 5,
-              "y": 3,
-              "contentHash": "1146ef2f79bc5e1d",
-              "compact": false,
-              "duplicateId": true
-            }
-          ]
-        },
-        {
-          "key": "item:41a4b6fc",
-          "items": [
-            {
-              "id": "41a4b6fc",
-              "item": {
-                "name": "Charme mineur safran de réussite",
-                "baseName": "Charme mineur",
-                "code": "cm1",
-                "category": "char",
-                "categoryLabel": "Charmes",
-                "quality": "magic",
-                "qualityLabel": "Magique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 80,
-                "levelReq": 18,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "Résistance à la Foudre : +4%",
-                  "4% de chances suppl. d’obtenir des objets magiques"
-                ],
-                "badges": [
-                  {
-                    "stat": "magicFind",
-                    "property": 1,
-                    "value": 4
-                  },
-                  {
-                    "stat": "lightningResist",
-                    "property": 0,
-                    "value": 4
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": 1
-              },
-              "ownerType": "character",
-              "ownerId": "/Ilda",
-              "ownerName": "Ilda",
-              "ownerClass": "Sorcière",
-              "folder": "",
-              "archived": false,
-              "location": "inventory",
-              "locationLabel": "Inventaire",
-              "x": 2,
-              "y": 1,
-              "contentHash": "47de30f6cfc9375c",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "item:ac284690",
-          "items": [
-            {
-              "id": "ac284690",
-              "item": {
-                "name": "Charme mineur saphir",
-                "baseName": "Charme mineur",
-                "code": "cm1",
-                "category": "char",
-                "categoryLabel": "Charmes",
-                "quality": "magic",
-                "qualityLabel": "Magique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 80,
-                "levelReq": 32,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "Résistance au Froid : +11%"
-                ],
-                "badges": [
-                  {
-                    "stat": "coldResist",
-                    "property": 0,
-                    "value": 11
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": 1
-              },
-              "ownerType": "character",
-              "ownerId": "/Eikar",
-              "ownerName": "Eikar",
-              "ownerClass": "Démoniste",
-              "folder": "",
-              "archived": false,
-              "location": "inventory",
-              "locationLabel": "Inventaire",
-              "x": 5,
-              "y": 0,
-              "contentHash": "d25c3d961dea524c",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "item:f153a8e6",
-          "items": [
-            {
-              "id": "f153a8e6",
-              "item": {
-                "name": "Charme mineur saphir",
-                "baseName": "Charme mineur",
-                "code": "cm1",
-                "category": "char",
-                "categoryLabel": "Charmes",
-                "quality": "magic",
-                "qualityLabel": "Magique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 87,
-                "levelReq": 32,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "Résistance au Froid : +10%"
-                ],
-                "badges": [
-                  {
-                    "stat": "coldResist",
-                    "property": 0,
-                    "value": 10
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": 1
-              },
-              "ownerType": "character",
-              "ownerId": "/Eikar",
-              "ownerName": "Eikar",
-              "ownerClass": "Démoniste",
-              "folder": "",
-              "archived": false,
-              "location": "stash",
-              "locationLabel": "Coffre personnel",
               "x": 7,
               "y": 3,
-              "contentHash": "5eb03a3c71c876f7",
+              "contentHash": "a86433ca246e4103",
               "compact": false,
               "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "item:c06df89e",
-          "items": [
-            {
-              "id": "c06df89e",
-              "item": {
-                "name": "Charme mineur saphir",
-                "baseName": "Charme mineur",
-                "code": "cm1",
-                "category": "char",
-                "categoryLabel": "Charmes",
-                "quality": "magic",
-                "qualityLabel": "Magique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 80,
-                "levelReq": 32,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "Résistance au Froid : +11%"
-                ],
-                "badges": [
-                  {
-                    "stat": "coldResist",
-                    "property": 0,
-                    "value": 11
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": 1
-              },
-              "ownerType": "character",
-              "ownerId": "/Eikar",
-              "ownerName": "Eikar",
-              "ownerClass": "Démoniste",
-              "folder": "",
-              "archived": false,
-              "location": "stash",
-              "locationLabel": "Coffre personnel",
-              "x": 7,
-              "y": 4,
-              "contentHash": "511ffb837c623acc",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "item:/Lydia#9b404464",
-          "items": [
-            {
-              "id": "/Lydia#9b404464",
-              "item": {
-                "name": "Charme mineur saphir",
-                "baseName": "Charme mineur",
-                "code": "cm1",
-                "category": "char",
-                "categoryLabel": "Charmes",
-                "quality": "magic",
-                "qualityLabel": "Magique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 80,
-                "levelReq": 32,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "Résistance au Froid : +11%"
-                ],
-                "badges": [
-                  {
-                    "stat": "coldResist",
-                    "property": 0,
-                    "value": 11
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": 1
-              },
-              "ownerType": "character",
-              "ownerId": "/Lydia",
-              "ownerName": "Lydia",
-              "ownerClass": "Amazone",
-              "folder": "",
-              "archived": false,
-              "location": "inventory",
-              "locationLabel": "Inventaire",
-              "x": 9,
-              "y": 3,
-              "contentHash": "6b7dea85e112f2fb",
-              "compact": false,
-              "duplicateId": true
-            }
-          ]
-        },
-        {
-          "key": "item:6d16d74c",
-          "items": [
-            {
-              "id": "6d16d74c",
-              "item": {
-                "name": "Charme mineur saphir",
-                "baseName": "Charme mineur",
-                "code": "cm1",
-                "category": "char",
-                "categoryLabel": "Charmes",
-                "quality": "magic",
-                "qualityLabel": "Magique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 93,
-                "levelReq": 32,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "Résistance au Froid : +10%"
-                ],
-                "badges": [
-                  {
-                    "stat": "coldResist",
-                    "property": 0,
-                    "value": 10
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": 2
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Coffre partagé SC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-tab-2",
-              "locationLabel": "Onglet 2",
-              "x": 2,
-              "y": 8,
-              "contentHash": "2b1b7205ec4f9f9e",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "item:5579b481",
-          "items": [
-            {
-              "id": "5579b481",
-              "item": {
-                "name": "Charme mineur saphir",
-                "baseName": "Charme mineur",
-                "code": "cm1",
-                "category": "char",
-                "categoryLabel": "Charmes",
-                "quality": "magic",
-                "qualityLabel": "Magique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 96,
-                "levelReq": 32,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "Résistance au Froid : +11%"
-                ],
-                "badges": [
-                  {
-                    "stat": "coldResist",
-                    "property": 0,
-                    "value": 11
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": 1
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Coffre partagé SC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-tab-2",
-              "locationLabel": "Onglet 2",
-              "x": 3,
-              "y": 8,
-              "contentHash": "b78214816fe2191b",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "item:Archive/Lydia#9b404464",
-          "items": [
-            {
-              "id": "Archive/Lydia#9b404464",
-              "item": {
-                "name": "Charme mineur saphir",
-                "baseName": "Charme mineur",
-                "code": "cm1",
-                "category": "char",
-                "categoryLabel": "Charmes",
-                "quality": "magic",
-                "qualityLabel": "Magique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 80,
-                "levelReq": 32,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "Résistance au Froid : +11%"
-                ],
-                "badges": [
-                  {
-                    "stat": "coldResist",
-                    "property": 0,
-                    "value": 11
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": 1
-              },
-              "ownerType": "character",
-              "ownerId": "Archive/Lydia",
-              "ownerName": "Lydia",
-              "ownerClass": "Amazone",
-              "folder": "Archive",
-              "archived": true,
-              "location": "inventory",
-              "locationLabel": "Inventaire",
-              "x": 9,
-              "y": 3,
-              "contentHash": "6b7dea85e112f2fb",
-              "compact": false,
-              "duplicateId": true
-            }
-          ]
-        },
-        {
-          "key": "item:/Lydia#49ebd334",
-          "items": [
-            {
-              "id": "/Lydia#49ebd334",
-              "item": {
-                "name": "Charme mineur saphir de force",
-                "baseName": "Charme mineur",
-                "code": "cm1",
-                "category": "char",
-                "categoryLabel": "Charmes",
-                "quality": "magic",
-                "qualityLabel": "Magique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 96,
-                "levelReq": 32,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+2 à la Force",
-                  "Résistance au Froid : +11%"
-                ],
-                "badges": [
-                  {
-                    "stat": "coldResist",
-                    "property": 1,
-                    "value": 11
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": 1
-              },
-              "ownerType": "character",
-              "ownerId": "/Lydia",
-              "ownerName": "Lydia",
-              "ownerClass": "Amazone",
-              "folder": "",
-              "archived": false,
-              "location": "inventory",
-              "locationLabel": "Inventaire",
-              "x": 6,
-              "y": 3,
-              "contentHash": "52ada48df3eeaf95",
-              "compact": false,
-              "duplicateId": true
-            }
-          ]
-        },
-        {
-          "key": "item:Archive/Lydia#49ebd334",
-          "items": [
-            {
-              "id": "Archive/Lydia#49ebd334",
-              "item": {
-                "name": "Charme mineur saphir de force",
-                "baseName": "Charme mineur",
-                "code": "cm1",
-                "category": "char",
-                "categoryLabel": "Charmes",
-                "quality": "magic",
-                "qualityLabel": "Magique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 96,
-                "levelReq": 32,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+2 à la Force",
-                  "Résistance au Froid : +11%"
-                ],
-                "badges": [
-                  {
-                    "stat": "coldResist",
-                    "property": 1,
-                    "value": 11
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": 1
-              },
-              "ownerType": "character",
-              "ownerId": "Archive/Lydia",
-              "ownerName": "Lydia",
-              "ownerClass": "Amazone",
-              "folder": "Archive",
-              "archived": true,
-              "location": "inventory",
-              "locationLabel": "Inventaire",
-              "x": 6,
-              "y": 3,
-              "contentHash": "52ada48df3eeaf95",
-              "compact": false,
-              "duplicateId": true
-            }
-          ]
-        },
-        {
-          "key": "item:/Lydia#7cd3c2af",
-          "items": [
-            {
-              "id": "/Lydia#7cd3c2af",
-              "item": {
-                "name": "Charme mineur saphir de vita",
-                "baseName": "Charme mineur",
-                "code": "cm1",
-                "category": "char",
-                "categoryLabel": "Charmes",
-                "quality": "magic",
-                "qualityLabel": "Magique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 85,
-                "levelReq": 39,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+17 aux points de vie",
-                  "Résistance au Froid : +10%"
-                ],
-                "badges": [
-                  {
-                    "stat": "life",
-                    "property": 0,
-                    "value": 17
-                  },
-                  {
-                    "stat": "coldResist",
-                    "property": 1,
-                    "value": 10
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": 2
-              },
-              "ownerType": "character",
-              "ownerId": "/Lydia",
-              "ownerName": "Lydia",
-              "ownerClass": "Amazone",
-              "folder": "",
-              "archived": false,
-              "location": "inventory",
-              "locationLabel": "Inventaire",
-              "x": 3,
-              "y": 3,
-              "contentHash": "2d319c4708e57928",
-              "compact": false,
-              "duplicateId": true
             }
           ]
         }
@@ -7146,7 +7411,7 @@
         {
           "key": "gem",
           "label": "Gemmes",
-          "count": 35
+          "count": 36
         },
         {
           "key": "jewl",
@@ -7156,89 +7421,89 @@
         {
           "key": "char",
           "label": "Charmes",
-          "count": 83
+          "count": 142
         },
         {
           "key": "ring",
           "label": "Anneaux",
-          "count": 36
+          "count": 47
         },
         {
           "key": "amul",
           "label": "Amulettes",
-          "count": 25
+          "count": 34
         },
         {
           "key": "helm",
           "label": "Casques",
-          "count": 24
+          "count": 31
         },
         {
           "key": "tors",
           "label": "Armures de corps",
-          "count": 25
+          "count": 28
         },
         {
           "key": "shld",
           "label": "Boucliers",
-          "count": 17
+          "count": 20
         },
         {
           "key": "glov",
           "label": "Gants",
-          "count": 23
+          "count": 29
         },
         {
           "key": "boot",
           "label": "Bottes",
-          "count": 18
+          "count": 22
         },
         {
           "key": "belt",
           "label": "Ceintures",
-          "count": 16
+          "count": 20
         },
         {
           "key": "weap",
           "label": "Armes",
-          "count": 107
+          "count": 120
         },
         {
           "key": "misc",
           "label": "Divers",
-          "count": 22
+          "count": 26
         }
       ],
       "qualities": [
         {
           "key": "unique",
           "label": "Unique",
-          "count": 182
+          "count": 221
         },
         {
           "key": "set",
           "label": "Ensemble",
-          "count": 61
+          "count": 66
         },
         {
           "key": "runeword",
           "label": "Mot runique",
-          "count": 19
+          "count": 24
         },
         {
           "key": "rare",
           "label": "Rare",
-          "count": 29
+          "count": 39
         },
         {
           "key": "crafted",
           "label": "Artisanal",
-          "count": 6
+          "count": 12
         },
         {
           "key": "magic",
           "label": "Magique",
-          "count": 102
+          "count": 155
         },
         {
           "key": "superior",
@@ -7248,7 +7513,7 @@
         {
           "key": "normal",
           "label": "Normal",
-          "count": 95
+          "count": 101
         }
       ],
       "owners": [
@@ -7256,6 +7521,11 @@
           "key": "/ModernSharedStashSoftCoreV2.d2i",
           "label": "Coffre partagé SC",
           "count": 187
+        },
+        {
+          "key": "/Picsou",
+          "label": "Picsou",
+          "count": 61
         },
         {
           "key": "/Valhara",
@@ -7303,9 +7573,24 @@
           "count": 27
         },
         {
+          "key": "/Qarom",
+          "label": "Qarom",
+          "count": 25
+        },
+        {
           "key": "/Mule-OneHand",
           "label": "Mule-OneHand",
           "count": 22
+        },
+        {
+          "key": "/Clood",
+          "label": "Clood",
+          "count": 21
+        },
+        {
+          "key": "/Baltazar",
+          "label": "Baltazar",
+          "count": 17
         }
       ],
       "codes": []

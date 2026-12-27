@@ -7,7 +7,7 @@
 //! [`defense`], [`attack`] and [`damage`], the levels of the skills in [`skills`] and the
 //! lines of the Advanced Stats screen in [`advanced`].
 
-use d2r_save::character::Character;
+use d2r_save::character::{Character, FIXED_POINT};
 
 use crate::codec_tables::CodecTables;
 use crate::game_mode::GameKind;
@@ -18,12 +18,17 @@ use crate::placement::attributes::{
     mercenary_skill_bonuses,
 };
 use crate::skills_and_classes::SkillsAndClasses;
+use auras::AuraOrigin;
 
 pub mod advanced;
 pub mod attack;
+pub mod auras;
 pub mod damage;
 pub mod defense;
+mod passives;
 pub mod skills;
+pub mod two_weapons;
+pub mod with_skills;
 
 /// A value for each element of the resistances.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -155,11 +160,27 @@ pub enum Source {
         /// Number of its pieces that are active.
         pieces: usize,
     },
+    /// A passive skill of the character ([`with_skills`]).
+    Skill {
+        /// Identifier of the skill (`*Id` of `skills.txt`).
+        skill_id: i32,
+        /// Its level with the items.
+        level: i64,
+    },
+    /// An aura that acts on the character ([`auras`]).
+    Aura {
+        /// Identifier of the skill (`*Id` of `skills.txt`).
+        skill_id: i32,
+        /// Its level with the items.
+        level: i64,
+        /// Where the aura comes from.
+        origin: AuraOrigin,
+    },
     /// The percent bonuses of the maximum life or mana or of the attack rating, or the
     /// enhanced damage of the items other than the weapon.
     Percent,
     /// The damage the strength gives with the weapon (`StrBonus` of `weapons.txt`), or with
-    /// the bare hands of a character.
+    /// the bare hands.
     Strength,
     /// The damage the dexterity gives with the weapon (`DexBonus` of `weapons.txt`), or what
     /// the dexterity of the items adds to the defense or to the attack rating.
@@ -170,6 +191,13 @@ pub enum Source {
     Penalty,
     /// The bound of a resistance (its maximum, or −100) or of a maximum resistance (95).
     Cap,
+}
+
+impl Source {
+    /// Whether it is a skill: a passive one or an aura.
+    fn is_skill(&self) -> bool {
+        matches!(self, Source::Skill { .. } | Source::Aura { .. })
+    }
 }
 
 /// A part of a statistic: what `source` gives to it.
@@ -228,6 +256,39 @@ pub struct Breakdown {
     pub magic_damage_reduced: Detail,
 }
 
+/// The bonuses of a wearer: their total, and what each source gives.
+struct Bonuses {
+    /// The sum of what the sources give.
+    total: StatTotals,
+    /// The sources, in the order of the detail.
+    sources: Vec<(Source, StatTotals)>,
+}
+
+impl From<DetailedTotals> for Bonuses {
+    /// The bonuses of the active items `detailed`.
+    fn from(detailed: DetailedTotals) -> Self {
+        Bonuses {
+            total: detailed.total,
+            sources: detailed
+                .sources
+                .into_iter()
+                .map(|source| (source.source.into(), source.totals))
+                .collect(),
+        }
+    }
+}
+
+impl Bonuses {
+    /// These bonuses, then those of the skills `skills`, passive ones and auras.
+    fn and_skills(mut self, skills: &[(Source, StatTotals)]) -> Self {
+        for (_, totals) in skills {
+            self.total.add(totals);
+        }
+        self.sources.extend_from_slice(skills);
+        self
+    }
+}
+
 /// The parts of the statistics of `character` with its items, with the weapon set I then
 /// the weapon set II.
 pub fn character_breakdown(kind: GameKind, character: &Character) -> [Breakdown; 2] {
@@ -236,7 +297,7 @@ pub fn character_breakdown(kind: GameKind, character: &Character) -> [Breakdown;
     [WeaponSet::First, WeaponSet::Second].map(|weapon_set| {
         base.breakdown(
             tables,
-            &character_detailed_totals(kind, character, weapon_set),
+            &character_detailed_totals(kind, character, weapon_set).into(),
         )
     })
 }
@@ -246,7 +307,7 @@ pub fn character_breakdown(kind: GameKind, character: &Character) -> [Breakdown;
 pub fn mercenary_breakdown(kind: GameKind, character: &Character) -> Option<Breakdown> {
     let (mercenary, base) = mercenary_base(kind, character)?;
     let detailed = mercenary_items_detailed_totals(kind, character, mercenary);
-    Some(base.breakdown(CodecTables::game(kind), &detailed))
+    Some(base.breakdown(CodecTables::game(kind), &detailed.into()))
 }
 
 impl From<ItemSource> for Source {
@@ -307,13 +368,10 @@ pub fn mercenary_statistics(kind: GameKind, character: &Character) -> Option<Mer
 }
 
 /// What the scrolls of Anya's quest read (`scrolls`: Normal, Nightmare, Hell) add to every
-/// resistance in each difficulty: the scrolls read in that difficulty and the ones before it.
-fn anya_resistance(scrolls: [bool; 3]) -> [i64; 3] {
-    let mut total = 0;
-    scrolls.map(|read| {
-        total += ANYA_SCROLL_RESISTANCE * i64::from(read);
-        total
-    })
+/// resistance, in every difficulty.
+fn anya_resistance(scrolls: [bool; 3]) -> i64 {
+    let read = scrolls.map(|read| ANYA_SCROLL_RESISTANCE * i64::from(read));
+    read.iter().sum()
 }
 
 /// The type and level of the mercenary of `character` and its base values: those of its type
@@ -329,11 +387,11 @@ fn mercenary_base(kind: GameKind, character: &Character) -> Option<((u16, u8), B
         dexterity: i64::from(attributes.dexterity),
         vitality: None,
         energy: None,
-        life: i64::from(attributes.life),
+        life: i64::from(attributes.life) * POINT,
         mana: None,
         stamina: None,
         resistances: attributes.resistances.map(i64::from),
-        quest_resistance: [0; 3],
+        quest_resistance: 0,
         // the vitality and the energy of its items give it nothing
         rates: Rates::default(),
     };
@@ -346,13 +404,16 @@ struct Base {
     dexterity: i64,
     vitality: Option<i64>,
     energy: Option<i64>,
+    /// Maximum life, in 256ths of a point ([`POINT`]).
     life: i64,
+    /// Maximum mana, in 256ths of a point.
     mana: Option<i64>,
+    /// Maximum stamina, in 256ths of a point.
     stamina: Option<i64>,
     /// Resistances, before the penalty of the difficulty.
     resistances: Elements<i64>,
-    /// What the quests add to every resistance, by difficulty.
-    quest_resistance: [i64; 3],
+    /// What the quests add to every resistance, in every difficulty.
+    quest_resistance: i64,
     /// What a point of vitality and of energy of the items gives.
     rates: Rates,
 }
@@ -370,41 +431,58 @@ struct Rates {
 }
 
 impl Base {
+    /// How the maximum life is computed.
+    fn maximum_life(&self) -> Maximum {
+        Maximum {
+            flat: "maxhp",
+            attribute: "vitality",
+            rate: self.rates.life_per_vitality,
+            percent: MaximumPercent::Base("item_maxhp_percent"),
+        }
+    }
+
+    /// How the maximum mana is computed.
+    fn maximum_mana(&self) -> Maximum {
+        Maximum {
+            flat: "maxmana",
+            attribute: "energy",
+            rate: self.rates.mana_per_energy,
+            percent: MaximumPercent::BaseAndPoints("item_maxmana_percent"),
+        }
+    }
+
+    /// How the maximum stamina is computed.
+    fn maximum_stamina(&self) -> Maximum {
+        Maximum {
+            flat: "maxstamina",
+            attribute: "vitality",
+            rate: self.rates.stamina_per_vitality,
+            percent: MaximumPercent::Whole(&[
+                "skill_passive_staminapercent",
+                "skill_staminapercent",
+            ]),
+        }
+    }
+
     /// The values of the wearer with the bonuses `totals` of its active items.
     fn with(&self, tables: &CodecTables, totals: &StatTotals) -> StatValues {
-        let stat = |name: &str| totals.get(tables.stat_id(name).expect("a stat of the game"));
-        let item_energy = stat("energy");
-        let item_vitality = stat("vitality");
-        let rates = self.rates;
+        let id = |name: &str| tables.stat_id(name).expect("a stat of the game");
+        let stat = |name: &str| totals.get(id(name));
+        let points = |name: &str| totals.without_per_level(id(name));
         let max_resistances =
             MAX_RESISTANCES.map(|name| (BASE_MAX_RESISTANCE + stat(name)).min(HIGHEST_RESISTANCE));
         StatValues {
             strength: self.strength + stat("strength"),
             dexterity: self.dexterity + stat("dexterity"),
-            vitality: self.vitality.map(|vitality| vitality + item_vitality),
-            energy: self.energy.map(|energy| energy + item_energy),
-            life: maximum(
-                self.life,
-                stat("maxhp"),
-                item_vitality * rates.life_per_vitality,
-                stat("item_maxhp_percent"),
-            ),
-            mana: self.mana.map(|mana| {
-                maximum(
-                    mana,
-                    stat("maxmana"),
-                    item_energy * rates.mana_per_energy,
-                    stat("item_maxmana_percent"),
-                )
-            }),
-            stamina: self.stamina.map(|stamina| {
-                maximum(
-                    stamina,
-                    stat("maxstamina"),
-                    item_vitality * rates.stamina_per_vitality,
-                    0,
-                )
-            }),
+            vitality: self.vitality.map(|vitality| vitality + stat("vitality")),
+            energy: self.energy.map(|energy| energy + stat("energy")),
+            life: self.maximum_life().value(self.life, &stat, &points),
+            mana: self
+                .mana
+                .map(|mana| self.maximum_mana().value(mana, &stat, &points)),
+            stamina: self
+                .stamina
+                .map(|stamina| self.maximum_stamina().value(stamina, &stat, &points)),
             resistances: self
                 .resistances
                 .zip(RESISTANCES)
@@ -412,8 +490,7 @@ impl Base {
                 .zip(max_resistances)
                 .map(|(resistance, max)| {
                     std::array::from_fn(|difficulty| {
-                        let value =
-                            resistance + self.quest_resistance[difficulty] - PENALTIES[difficulty];
+                        let value = resistance + self.quest_resistance - PENALTIES[difficulty];
                         let value = value.min(max).max(LOWEST_RESISTANCE);
                         i32::try_from(value).expect("a resistance between -100 and 95")
                     })
@@ -434,16 +511,16 @@ impl Base {
 }
 
 impl Base {
-    /// The parts of the values of the wearer with the bonuses `detailed` of its active items.
-    fn breakdown(&self, tables: &CodecTables, detailed: &DetailedTotals) -> Breakdown {
-        let value = self.with(tables, &detailed.total);
+    /// The parts of the values of the wearer with the bonuses `bonuses` of its sources.
+    fn breakdown(&self, tables: &CodecTables, bonuses: &Bonuses) -> Breakdown {
+        let value = self.with(tables, &bonuses.total);
         let id = |name: &str| tables.stat_id(name).expect("a stat of the game");
         // the base value, then what each source gives by `part`
         let parts = |base: i64, part: &dyn Fn(&StatTotals) -> i64| {
-            let sources = detailed
+            let sources = bonuses
                 .sources
                 .iter()
-                .map(|source| (Source::from(source.source.clone()), part(&source.totals)));
+                .map(|(source, totals)| (source.clone(), part(totals)));
             std::iter::once((Source::Base, base))
                 .chain(sources)
                 .collect::<Vec<_>>()
@@ -454,20 +531,18 @@ impl Base {
             closed(parts(base, &|totals| totals.get(id)), value)
         };
         let bonus = |name: &str, value: i64| simple(0, name, value);
-        // a maximum: the base value, then for each source its flat bonus `flat` and its
-        // `attribute` turned by `rate` quarters, then the percent `percent` of the base value
-        // (rounded down on their own), then the rounding
-        let maximum = |base: i64, flat: &str, attribute: &str, rate: i64, percent: i64, value| {
-            let (flat, attribute) = (id(flat), id(attribute));
-            let part = |totals: &StatTotals| {
-                totals.get(flat) + (totals.get(attribute) * rate).div_euclid(4)
-            };
-            let mut lines = parts(base, &part);
-            lines.push((Source::Percent, (base * percent).div_euclid(100)));
+        let total = |name: &str| bonuses.total.get(id(name));
+        let points = |name: &str| bonuses.total.without_per_level(id(name));
+        // a maximum: the base value, then for each source its flat bonus, its attribute turned
+        // into points and its percent of the whole, then the percent line (each rounded
+        // down on its own), then the rounding
+        let maximum = |maximum: Maximum, base: i64, value| {
+            let part =
+                |totals: &StatTotals| maximum.part(base, &total, &|name| totals.get(id(name)));
+            let mut lines = parts(base.div_euclid(POINT), &part);
+            lines.push((Source::Percent, maximum.percent_line(base, &total, &points)));
             closed(lines, value)
         };
-        let rates = self.rates;
-        let total = |name: &str| detailed.total.get(id(name));
         Breakdown {
             strength: simple(self.strength, "strength", value.strength),
             dexterity: simple(self.dexterity, "dexterity", value.dexterity),
@@ -479,42 +554,23 @@ impl Base {
                 .energy
                 .zip(value.energy)
                 .map(|(base, value)| simple(base, "energy", value)),
-            life: maximum(
-                self.life,
-                "maxhp",
-                "vitality",
-                rates.life_per_vitality,
-                total("item_maxhp_percent"),
-                value.life,
-            ),
-            mana: self.mana.zip(value.mana).map(|(base, value)| {
-                maximum(
-                    base,
-                    "maxmana",
-                    "energy",
-                    rates.mana_per_energy,
-                    total("item_maxmana_percent"),
-                    value,
-                )
-            }),
-            stamina: self.stamina.zip(value.stamina).map(|(base, value)| {
-                maximum(
-                    base,
-                    "maxstamina",
-                    "vitality",
-                    rates.stamina_per_vitality,
-                    0,
-                    value,
-                )
-            }),
+            life: maximum(self.maximum_life(), self.life, value.life),
+            mana: self
+                .mana
+                .zip(value.mana)
+                .map(|(base, value)| maximum(self.maximum_mana(), base, value)),
+            stamina: self
+                .stamina
+                .zip(value.stamina)
+                .map(|(base, value)| maximum(self.maximum_stamina(), base, value)),
             resistances: self
                 .resistances
                 .zip(RESISTANCES)
                 .zip(value.resistances)
                 .map(|((base, name), values)| {
                     let id = id(name);
+                    let quest = self.quest_resistance;
                     std::array::from_fn(|difficulty| {
-                        let quest = self.quest_resistance[difficulty];
                         let mut lines = parts(base, &|totals| totals.get(id));
                         // the quests right after the base value, before the items
                         lines.insert(1, (Source::Quest, quest));
@@ -573,12 +629,99 @@ fn detail(lines: Vec<(Source, i64)>) -> Detail {
         .collect()
 }
 
-/// A maximum life, mana or stamina: the base value `base` raised by the points `flat`, the
-/// quarters `quarters` (of the vitality or the energy of the items) and `percent` % of the
-/// base value alone (`itemstatcost.txt` `op` 11: a percentage of the base stat of the
-/// wearer), rounded down once, as the game keeps the fractions until it shows the value.
-fn maximum(base: i64, flat: i64, quarters: i64, percent: i64) -> i64 {
-    (400 * (base + flat) + 100 * quarters + 4 * base * percent).div_euclid(400)
+/// A point of life, mana or stamina in the unit of the save.
+const POINT: i64 = FIXED_POINT as i64;
+
+/// How a maximum life, mana or stamina is computed: the stats that give it, by their name in
+/// `itemstatcost.txt`.
+struct Maximum {
+    /// The stat that gives points.
+    flat: &'static str,
+    /// The attribute that gives points: the vitality or the energy.
+    attribute: &'static str,
+    /// The points a point of the attribute gives, in quarters.
+    rate: i64,
+    /// The percent.
+    percent: MaximumPercent,
+}
+
+/// The stat of the percent of a maximum, and what it is a percent of: its `op`.
+enum MaximumPercent {
+    /// `op` 11: a percent of the base value of the wearer alone. The life: not checked in the game.
+    Base(&'static str),
+    /// `op` 11 too: a percent of the base value and of the points of the items. Neither what the
+    /// attribute gives nor the points per character level count. The mana, verified in the game:
+    /// Picsou, of mana 84 in his save, with 40 points and 18 of energy, has 154 with 10 % and 166 with
+    /// 20 %. Eikar, with 142 points per level, has 325 with 5 % of the 161 of his save.
+    BaseAndPoints(&'static str),
+    /// `op` 1: percents, added up, of the base value and of the points of the sources, not of
+    /// what the attribute gives. The passive skills have a stat of their own, and the auras
+    /// another. Verified in the game: Picsou, of stamina 468 in his save, with 40
+    /// points and 18 of vitality from his items, has 1059 with Increased Stamina at 105 %.
+    Whole(&'static [&'static str]),
+}
+
+impl Maximum {
+    /// The maximum of base value `base` (in 256ths, like the base of the functions below),
+    /// with the totals `total` of the stats, in points, and `points`, these totals without what the
+    /// stats per character level give: its parts are summed with their
+    /// fractions, that of the base value included, then rounded down once.
+    ///
+    /// Verified in the game: Valhara, of mana 148.5 in her save, with 221 points and 25 of
+    /// energy at 6 / 4 from her items, has 407.
+    fn value(&self, base: i64, total: &dyn Fn(&str) -> i64, points: &dyn Fn(&str) -> i64) -> i64 {
+        let flat = base + total(self.flat) * POINT;
+        let percent = match self.percent {
+            MaximumPercent::Whole(names) => flat * sum(names, total),
+            _ => self.percent_of_the_items(base, total, points),
+        };
+        let attribute = total(self.attribute) * self.rate * POINT / 4;
+        (100 * (flat + attribute) + percent).div_euclid(100 * POINT)
+    }
+
+    /// What a source of stats `given` adds to the maximum of base value `base`, with the
+    /// totals `total` of all the sources.
+    fn part(&self, base: i64, total: &dyn Fn(&str) -> i64, given: &dyn Fn(&str) -> i64) -> i64 {
+        let percent = match self.percent {
+            MaximumPercent::Base(_) | MaximumPercent::BaseAndPoints(_) => 0,
+            MaximumPercent::Whole(names) => (base + total(self.flat) * POINT) * sum(names, given),
+        };
+        given(self.flat)
+            + (given(self.attribute) * self.rate).div_euclid(4)
+            + percent.div_euclid(100 * POINT)
+    }
+
+    /// What the percent of the items gives to a maximum of base value `base`, in hundredths of the
+    /// unit of the save, with `total` and `points` as for [`Maximum::value`]; 0 for a percent that
+    /// each source has in its own line.
+    fn percent_of_the_items(
+        &self,
+        base: i64,
+        total: &dyn Fn(&str) -> i64,
+        points: &dyn Fn(&str) -> i64,
+    ) -> i64 {
+        match self.percent {
+            MaximumPercent::Base(name) => base * total(name),
+            MaximumPercent::BaseAndPoints(name) => (base + points(self.flat) * POINT) * total(name),
+            MaximumPercent::Whole(_) => 0,
+        }
+    }
+
+    /// The line of the percent of the items, in points, rounded down.
+    fn percent_line(
+        &self,
+        base: i64,
+        total: &dyn Fn(&str) -> i64,
+        points: &dyn Fn(&str) -> i64,
+    ) -> i64 {
+        self.percent_of_the_items(base, total, points)
+            .div_euclid(100 * POINT)
+    }
+}
+
+/// The sum of the stats `names`, given by `stat`.
+fn sum(names: &[&str], stat: &dyn Fn(&str) -> i64) -> i64 {
+    names.iter().map(|name| stat(name)).sum()
 }
 
 /// Stats of the resistances (`itemstatcost.txt`).
@@ -600,7 +743,7 @@ const MAX_RESISTANCES: Elements<&str> = Elements {
 /// Penalty of the resistances in Normal, Nightmare and Hell.
 const PENALTIES: [i64; 3] = [0, 40, 100];
 
-/// Resistance each scroll of Anya's quest read gives, in its difficulty and the next ones.
+/// Resistance each scroll of Anya's quest read gives, in every difficulty: checked in the game.
 const ANYA_SCROLL_RESISTANCE: i64 = 10;
 
 /// Maximum resistance without the bonuses of the items.
@@ -662,7 +805,7 @@ pub fn mercenary_variant_skill_level(
 
 #[cfg(test)]
 mod tests {
-    use d2r_save::character::Character;
+    use d2r_save::character::{Character, FIXED_POINT};
     use d2r_save::item::{Item, ItemStat, Mode, QualityData};
 
     use super::{
@@ -792,9 +935,9 @@ mod tests {
             vitality: 60,
             unused_stat_points: 5,
             unused_skill_points: 2,
-            max_life: 500,
-            max_mana: 120,
-            max_stamina: 300,
+            max_life: 500 * FIXED_POINT,
+            max_mana: 120 * FIXED_POINT,
+            max_stamina: 300 * FIXED_POINT,
             items,
             ..Character::default()
         }
@@ -923,8 +1066,8 @@ mod tests {
                 vitality: Some(70),
                 // 500 + 25 + 10 vitality × 12 / 4 + 10 % of the base 500
                 life: 605,
-                // 120 + 20 + 10 % of the base 120
-                mana: Some(152),
+                // 120 + 20 + 10 % of these 140
+                mana: Some(154),
                 // 300 + 15 + 10 vitality × 4 / 4
                 stamina: Some(325),
                 ..naked()
@@ -937,7 +1080,7 @@ mod tests {
         // an Assassin: 5 / 4 stamina per vitality, 7 / 4 mana per energy
         let assassin = Character {
             class_id: 6,
-            max_mana: 125,
+            max_mana: 125 * FIXED_POINT,
             ..amazon(vec![worn(
                 "cap",
                 1,
@@ -1115,19 +1258,19 @@ mod tests {
         }
     }
 
-    /// The base resistances of a character who read the three scrolls of Anya's quest: +10
-    /// in Normal, +20 in Nightmare, +30 in Hell.
+    /// The base resistances of a character who read the three scrolls of Anya's quest: +30
+    /// in every difficulty.
     fn three_scrolls() -> Elements<[i32; 3]> {
         resistances(
-            [10, -20, -70],
-            [10, -20, -70],
-            [10, -20, -70],
-            [10, -20, -70],
+            [30, -10, -70],
+            [30, -10, -70],
+            [30, -10, -70],
+            [30, -10, -70],
         )
     }
 
     #[test]
-    fn each_anya_scroll_read_raises_the_resistances_by_10_in_its_difficulty_and_the_next_ones() {
+    fn each_anya_scroll_read_raises_the_resistances_by_10_in_every_difficulty() {
         let character = Character {
             anya_scrolls: [true, false, true],
             ..amazon(vec![worn(
@@ -1137,12 +1280,12 @@ mod tests {
             )])
         };
         let statistics = of(&character);
-        // +10 in Normal and Nightmare (Normal's scroll), +20 in Hell (Normal's and Hell's)
+        // the scrolls of Normal and of Hell: +20 in every difficulty
         let two_scrolls = resistances(
-            [10, -30, -80],
-            [10, -30, -80],
-            [10, -30, -80],
-            [10, -30, -80],
+            [20, -20, -80],
+            [20, -20, -80],
+            [20, -20, -80],
+            [20, -20, -80],
         );
         assert_eq!(
             statistics.base,
@@ -1157,8 +1300,8 @@ mod tests {
             StatValues {
                 // still capped at 75: the scrolls do not raise the maximum
                 resistances: Elements {
-                    fire: [40, 0, -50],
-                    cold: [75, 70, 20],
+                    fire: [50, 10, -50],
+                    cold: [75, 75, 20],
                     ..two_scrolls
                 },
                 ..naked()
@@ -1202,6 +1345,43 @@ mod tests {
         );
     }
 
+    /// Checked in the game, in the three difficulties: Baltazar, who read the three scrolls of
+    /// resistance, with 15 to the fire and to the lightning from his items. Clood read them too.
+    /// No item gives him cold nor poison resistance.
+    #[test]
+    fn the_resistances_of_the_reference_paladins_are_those_of_the_game() {
+        let baltazar = reference(include_bytes!("../../../testdata/saves/Baltazar.d2s"));
+        let [first, _] = of(&baltazar).equipped;
+        assert_eq!(
+            first.resistances,
+            resistances([45, 5, -55], [30, -10, -70], [45, 5, -55], [30, -10, -70])
+        );
+        let clood = reference(include_bytes!("../../../testdata/saves/Clood.d2s"));
+        let [first, _] = of(&clood).equipped;
+        assert_eq!(first.resistances.lightning[1], 1);
+        assert_eq!(first.resistances.cold[..2], [30, -10]);
+        assert_eq!(first.resistances.poison[..2], [30, -10]);
+    }
+
+    /// Checked in the game: Picsou has 142 of mana with the weapon set I. Each Suicide Branch of the
+    /// set II gives 10 % of his base mana and of the 40 points of his Raven Frost, not of what the
+    /// energy of his items gives: 154 with one, 166 with two.
+    #[test]
+    fn the_percent_of_the_mana_counts_the_points_of_the_items() {
+        let mut picsou = reference(include_bytes!("../../../testdata/saves/Picsou.d2s"));
+        let mana = |character: &Character| of(character).equipped.map(|values| values.mana);
+        assert_eq!(mana(&picsou), [Some(142), Some(166)]);
+        let [_, second] = character_breakdown(GameKind::Warlock, &picsou);
+        let percent = second.mana.expect("a mana").into_iter();
+        let percent: Vec<i64> = percent
+            .filter(|part| part.source == Source::Percent)
+            .map(|part| part.value)
+            .collect();
+        assert_eq!(percent, [24]);
+        picsou.items.retain(|item| item.body_location != 12);
+        assert_eq!(mana(&picsou), [Some(142), Some(154)]);
+    }
+
     /// Eikar, Warlock of level 95 (`charstats.txt`: 3 life, 1 stamina and 2 mana per point).
     #[test]
     fn statistics_of_the_reference_warlock() {
@@ -1240,7 +1420,7 @@ mod tests {
                 mana: Some(325),
                 // 633 + 25 vitality
                 stamina: Some(658),
-                resistances: resistances([62, 32, -18], [75, 75, 46], [75, 75, 32], [75, 60, 10]),
+                resistances: resistances([75, 42, -18], [75, 75, 46], [75, 75, 32], [75, 70, 10]),
                 cast_rate: 85,
                 magic_find: 111,
                 gold_find: 156,
@@ -1259,7 +1439,7 @@ mod tests {
                 life: 1843,
                 mana: Some(325),
                 stamina: Some(640),
-                resistances: resistances([21, -9, -59], [75, 55, 5], [71, 41, -9], [49, 19, -31]),
+                resistances: resistances([41, 1, -59], [75, 65, 5], [75, 51, -9], [69, 29, -31]),
                 cast_rate: 60,
                 magic_find: 111,
                 gold_find: 156,
@@ -1303,7 +1483,7 @@ mod tests {
                 life: 1450,
                 mana: Some(194),
                 stamina: Some(555),
-                resistances: resistances([31, 1, -49], [18, -12, -62], [72, 42, -8], [48, 18, -32]),
+                resistances: resistances([51, 11, -49], [38, -2, -62], [75, 52, -8], [68, 28, -32]),
                 // Ice (strength 87, dexterity 187) and the War Gauntlets (strength 110) are
                 // worn but beyond her: neither their attack speed nor the gold find of Ice
                 attack_speed: 20,
@@ -1437,7 +1617,7 @@ mod tests {
             Some(detail(&[
                 (Source::Base, 120),
                 (Source::Item { index: 1 }, 20),
-                (Source::Percent, 12),
+                (Source::Percent, 14),
             ]))
         );
         assert_eq!(
@@ -1474,7 +1654,7 @@ mod tests {
         // an Assassin: 7 / 4 mana per energy, 5 / 4 stamina per vitality
         let assassin = Character {
             class_id: 6,
-            max_mana: 125,
+            max_mana: 125 * FIXED_POINT,
             ..amazon(vec![worn(
                 "cap",
                 1,
@@ -1625,10 +1805,10 @@ mod tests {
         assert_eq!(
             breakdown.resistances.fire,
             [
-                // no scroll read in Normal
-                detail(&[(cap.clone(), 30)]),
+                // the scrolls of Nightmare and of Hell count in Normal too
+                detail(&[(Source::Quest, 20), (cap.clone(), 30)]),
                 detail(&[
-                    (Source::Quest, 10),
+                    (Source::Quest, 20),
                     (cap.clone(), 30),
                     (Source::Penalty, -40)
                 ]),
@@ -1897,7 +2077,9 @@ mod tests {
 
     #[test]
     fn the_parts_add_up_to_every_statistic_of_the_reference_saves() {
-        let saves: [&[u8]; 8] = [
+        let saves: [&[u8]; 12] = [
+            include_bytes!("../../../testdata/saves/Baltazar.d2s"),
+            include_bytes!("../../../testdata/saves/Clood.d2s"),
             include_bytes!("../../../testdata/saves/Eikar.d2s"),
             include_bytes!("../../../testdata/saves/Ilda.d2s"),
             include_bytes!("../../../testdata/saves/Lydia.d2s"),
@@ -1905,6 +2087,8 @@ mod tests {
             include_bytes!("../../../testdata/saves/MuleItemIII.d2s"),
             include_bytes!("../../../testdata/saves/MuleItemV.d2s"),
             include_bytes!("../../../testdata/saves/MuleItemVI.d2s"),
+            include_bytes!("../../../testdata/saves/Picsou.d2s"),
+            include_bytes!("../../../testdata/saves/Qarom.d2s"),
             include_bytes!("../../../testdata/saves/TotoI.d2s"),
         ];
         let kind = GameKind::Warlock;
@@ -2078,5 +2262,17 @@ mod tests {
                 detail(&[(Source::Base, 18), (Source::Item { index: 0 }, 2)])
             ))
         );
+    }
+
+    /// Valhara, an Amazon of level 90: 148.5 of mana in her save, 221 points of her items and
+    /// 25 of energy at 6 / 4. The game shows 407 (capture of the user).
+    #[test]
+    fn the_mana_of_the_reference_amazon_keeps_the_fraction_of_her_save() {
+        let valhara = reference(include_bytes!("../../../testdata/saves/Valhara.d2s"));
+        // 148.5 and 128 in 256ths
+        assert_eq!(valhara.max_mana, 148 * FIXED_POINT + 128);
+        let statistics = of(&valhara);
+        assert_eq!(statistics.base.mana, Some(148));
+        assert_eq!(statistics.equipped[0].mana, Some(407));
     }
 }

@@ -3,8 +3,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   api,
   ApiError,
+  type AuraOption,
+  type CharacterDetail as Sheet,
   type CharacterInfo,
   type FolderInfo,
+  type GameMode,
   type ItemRecord,
   type MercenaryInfo,
   type MercenaryStats,
@@ -49,7 +52,15 @@ import {
   rows,
   strength,
 } from '../characterSheet.fixture'
-import { breakdown, detailedValue, statValues } from '../statValues.fixture'
+import { auraChoice, chooseOwnAura, switchAura } from '../auraChoice'
+import {
+  advancedLine,
+  breakdown,
+  detailedValue,
+  statsWithSkills,
+  statValues,
+  TWO_WEAPONS,
+} from '../statValues.fixture'
 import { favourites } from '../favourites'
 import { moveBuffer } from '../moveBuffer'
 import { store } from '../store'
@@ -155,6 +166,7 @@ describe('sheet of the character', () => {
     vi.spyOn(api, 'character').mockResolvedValue({
       items: ITEMS,
       hiddenCells: [],
+      auras: [],
       hiddenItems: [],
       inventoryCarryConflicts: [],
       stats: STATS,
@@ -848,6 +860,7 @@ describe('sheet of the character', () => {
         vi.spyOn(api, 'character').mockResolvedValue({
           items: ITEMS,
           hiddenCells: [],
+          auras: [],
           hiddenItems: [],
           inventoryCarryConflicts: [{ itemIds: ['Épée', 'Anneau'] }, { itemIds: ['Jah', 'Shako'] }],
           stats: STATS,
@@ -957,7 +970,7 @@ describe('sheet of the character', () => {
 
     it('reads the items of the character, grouped in the order of the game', async () => {
       const w = await sheet({ ...CHARACTER, folder: 'old' })
-      expect(api.character).toHaveBeenCalledWith('old', 'Azula')
+      expect(api.character).toHaveBeenCalledWith('old', 'Azula', undefined)
       expect(groupTitles(w)).toEqual(['Equipment (1)', 'Inventory (2)', 'Belt (1)', 'Horadric Cube (1)'])
       // belt folded by default
       expect(listed(w)).toEqual(['Shako', 'Épée', 'Anneau', 'Jah'])
@@ -968,6 +981,7 @@ describe('sheet of the character', () => {
       vi.spyOn(api, 'character').mockResolvedValue({
         items: ITEMS,
         hiddenCells: hidden,
+        auras: [],
         hiddenItems: [],
         inventoryCarryConflicts: [],
         stats: STATS,
@@ -1082,6 +1096,7 @@ describe('sheet of the character', () => {
           items: [...ITEMS, SECOND_WEAPON, MERC_ITEM],
           hiddenItems: [full('Arrows', 'equipped')],
           hiddenCells: [{ location: 'belt', x: 0, y: 0, width: 1, height: 1 }],
+          auras: [],
           inventoryCarryConflicts: [{ itemIds: ['Anneau', 'Jah'] }],
           stats: WEARER_STATS,
           mercenaryStats: MERC,
@@ -1238,6 +1253,7 @@ describe('sheet of the character', () => {
       damage: [],
       unusableItems: [],
       advanced: [],
+      withSkills: [null, null],
     }
     const wearer = (w: W) => tooltipItem(w).props('wearer')
     const pick = async (w: W, r: ItemRecord) => {
@@ -1533,7 +1549,7 @@ describe('sheet of the character', () => {
       expect(rows(w)).toEqual([['doll'], ['Statistiques'], ['Résistances', 'Statistiques avancées']])
       expect(w.get('table.resistances thead th').text()).toBe('avec objets (base)')
       expect(w.findAll('.legend-row .sample').map((s) => s.element.parentElement!.textContent)).toEqual([
-        'Augmenté par les objets',
+        'Augmenté par les objets ou les compétences',
         'Diminué par les objets',
         'À son maximum',
       ])
@@ -2323,7 +2339,7 @@ describe('sheet of a character of a backup copy, read-only', () => {
 
   it('reads the sheet in the copy of that day, never the one of the saves', async () => {
     const w = await backupSheet()
-    expect(api.backupCharacter).toHaveBeenCalledWith('20261216-ROTW', 'old', 'Azula')
+    expect(api.backupCharacter).toHaveBeenCalledWith('20261216-ROTW', 'old', 'Azula', undefined)
     expect(api.character).not.toHaveBeenCalled()
     expect(w.findAll('.list .item .item-text > span:first-child').map((s) => s.text())).toEqual(['Shako', 'Épée'])
   })
@@ -2430,5 +2446,217 @@ describe('sheet of a character of a backup copy, read-only', () => {
       expect(w.findComponent({ name }).props('item'), name).toMatchObject({ name: 'Shako' })
       expect(w.findComponent({ name }).props('readOnly'), name).toBe(true)
     }
+  })
+})
+
+describe('auras that count in the values with the skills', () => {
+  const MODE: GameMode = { gameKind: 'expansion', hardcore: false }
+  const aura = (key: string, name: string, levels: (number | null)[], sources: AuraOption['sources'] = []) => {
+    const [origin, id] = key.split(':')
+    return { key, skillId: Number(id), name, origin, levels, sources, levelSources: [] } as AuraOption
+  }
+  const AURAS = [
+    aura('own:113', 'Concentration', [20, 20]),
+    aura('item:122', 'Fanaticism', [null, 1], [{ name: 'Mania', itemId: 'mania', slot: 11 }]),
+    aura('mercenary:98', 'Might', [18, 18]),
+  ]
+  const defense = (value: number) => statsWithSkills({ defense: { value, sources: [] } })
+  /** sheet that the API gives for a choice of auras: the defense with the skills tells the one it counts */
+  const answerOf = (auras?: string) => {
+    const value = { 'item:122,mercenary:98': 1000, 'item:122': 2000, '': 3000, 'item:122,own:113': 4000 }[
+      auras ?? 'item:122,mercenary:98'
+    ]!
+    return {
+      ...EMPTY_SHEET,
+      items: ITEMS,
+      stats: { ...WEARER_STATS, withSkills: [defense(value), defense(value + 1)] },
+      mercenary: INFO,
+      mercenaryStats: { ...MERC, withSkills: [defense(value + 2), defense(value + 3)] },
+      auras: AURAS,
+    } as unknown as Sheet
+  }
+  const asked = () => vi.mocked(api.character).mock.calls.map((call) => call[2])
+  const skilled = (w: W) => tabPanel(w).get('table.combat td.skilled').text()
+  const tick = (w: W, name: string, on: boolean) =>
+    tabPanel(w)
+      .findAll('.aura-choice label')
+      .find((label) => label.text().startsWith(name))!
+      .get('input')
+      .setValue(on)
+
+  beforeEach(() => {
+    localStorage.clear()
+    vi.spyOn(api, 'character').mockImplementation(async (_folder, _name, auras) => answerOf(auras))
+  })
+  afterEach(() => localStorage.clear())
+
+  it('are offered under the statistics; the first reading asks for no choice', async () => {
+    const w = await sheet(WITH_MERC, {}, 'Character')
+    expect(tabPanel(w).get('.stats-main .aura-choice').findAll('input')).toHaveLength(4)
+    expect(asked()).toEqual([undefined])
+    expect(skilled(w)).toBe('1,000')
+  })
+
+  it('name the character or its mercenary, and the place of the item, in both tabs', async () => {
+    const w = await sheet(WITH_MERC, {}, 'Character')
+    const lines = () =>
+      tabPanel(w)
+        .findAll('.aura-choice label')
+        .map((label) => label.text().replace(/\s+/g, ' '))
+    const expected = [
+      'None',
+      'Concentration · lvl 20 · skill (Azula)',
+      'Fanaticism · lvl 1 · Mania (Azula, right hand, weapon set II)',
+      `Might · lvl 18 · mercenary (${INFO.name})`,
+    ]
+    expect(lines()).toEqual(expected)
+    await openTab(w, 'Mercenary')
+    expect(lines()).toEqual(expected)
+  })
+
+  it('are read again when the user changes them; the former values stay until the answer', async () => {
+    const w = await sheet(WITH_MERC, {}, 'Character')
+    let give = () => {}
+    vi.mocked(api.character).mockImplementationOnce(
+      (_folder, _name, auras) => new Promise((resolve) => (give = () => resolve(answerOf(auras)))),
+    )
+    await tick(w, 'Might', false)
+    expect(asked()).toEqual([undefined, 'item:122'])
+    expect(auraChoice(MODE, '/Azula').off).toEqual(['mercenary:98'])
+    expect(skilled(w)).toBe('1,000')
+    give()
+    await flushPromises()
+    expect(skilled(w)).toBe('2,000')
+    expect(asked()).toHaveLength(2)
+  })
+
+  it('keeps the values of the last choice, whatever the order of the answers', async () => {
+    const w = await sheet(WITH_MERC, {}, 'Character')
+    let give = () => {}
+    vi.mocked(api.character).mockImplementationOnce(
+      (_folder, _name, auras) => new Promise((resolve) => (give = () => resolve(answerOf(auras)))),
+    )
+    await tick(w, 'Might', false)
+    await tick(w, 'Might', true)
+    await flushPromises()
+    give()
+    await flushPromises()
+    expect(asked()).toEqual([undefined, 'item:122', 'item:122,mercenary:98'])
+    expect(skilled(w)).toBe('1,000')
+  })
+
+  it('are asked again when their tab opens after a reading that failed', async () => {
+    const w = await sheet(WITH_MERC, {}, 'Character')
+    vi.mocked(api.character).mockRejectedValueOnce(new Error('no answer'))
+    await tick(w, 'Might', false)
+    await flushPromises()
+    expect(skilled(w)).toBe('1,000')
+    await openTab(w, 'Mercenary')
+    await flushPromises()
+    expect(asked()).toEqual([undefined, 'item:122', 'item:122'])
+    expect(skilled(w)).toBe('2,002')
+    // read this time: opening a tab asks for nothing more
+    await openTab(w, 'Character')
+    expect(skilled(w)).toBe('2,000')
+    expect(asked()).toHaveLength(3)
+  })
+
+  it('follow the choice remembered for the character, without showing the values of another one', async () => {
+    chooseOwnAura(MODE, '/Azula', 'own:113')
+    switchAura(MODE, '/Azula', 'mercenary:98', false)
+    let give = () => {}
+    vi.mocked(api.character)
+      .mockImplementationOnce(async () => answerOf())
+      .mockImplementationOnce(
+        (_folder, _name, auras) => new Promise((resolve) => (give = () => resolve(answerOf(auras)))),
+      )
+    const w = await sheet(WITH_MERC, {}, 'Character')
+    expect(asked()).toEqual([undefined, 'item:122,own:113'])
+    expect(tabPanel(w).text()).toBe('Loading…')
+    give()
+    await flushPromises()
+    expect(skilled(w)).toBe('4,000')
+    // the files changed: the same choice is asked again
+    await w.setProps({ character: { ...WITH_MERC } })
+    await flushPromises()
+    expect(skilled(w)).toBe('4,000')
+    expect(asked().at(-1)).toBe('item:122,own:113')
+  })
+
+  it('are the same in the Mercenary tab, which shows its values for the weapon set chosen there', async () => {
+    const w = await sheet(WITH_MERC, {}, 'Mercenary')
+    expect(skilled(w)).toBe('1,002')
+    await chooseWeaponSet(w, 'II')
+    expect(skilled(w)).toBe('1,003')
+    await tabPanel(w).get('.stats-main .aura-choice input[type="checkbox"]').setValue(false)
+    await tick(w, 'Might', false)
+    await flushPromises()
+    expect(asked().at(-1)).toBe('')
+    expect(skilled(w)).toBe('3,003')
+    await openTab(w, 'Character')
+    expect(skilled(w)).toBe('3,001')
+    expect(asked().at(-1)).toBe('')
+  })
+
+  it('grey the aura of the other weapon set, in both tabs', async () => {
+    const w = await sheet(WITH_MERC, {}, 'Character')
+    const greyed = () => tabPanel(w).findAll('.aura-choice label:has(input:disabled)').map((l) => l.text())
+    expect(greyed()).toEqual([expect.stringContaining('Fanaticism')])
+    await openTab(w, 'Mercenary')
+    expect(greyed()).toEqual([expect.stringContaining('Fanaticism')])
+    await chooseWeaponSet(w, 'II')
+    expect(greyed()).toEqual([])
+    await openTab(w, 'Character')
+    expect(greyed()).toEqual([])
+    expect(asked()).toEqual([undefined])
+  })
+
+  it('give the values of each sword, of the resistances and of the advanced statistics of the mercenary', async () => {
+    const [grief, blade] = TWO_WEAPONS
+    const withSkills = {
+      ...statsWithSkills({ advanced: [advancedLine({ text: '+40% Enhanced Damage' })] }),
+      resistances: {
+        ...statsWithSkills().resistances,
+        cold: [75, 60, 20].map((value) => ({ value, sources: [] })),
+      },
+    }
+    const mercenaryStats: MercenaryStats = {
+      ...MERC,
+      damage: null,
+      withSkills: [null, withSkills],
+      twoWeapons: [
+        { ...grief, withSkills: [null, grief.withSkills] },
+        { ...blade, withSkills: [null, null] },
+      ],
+    }
+    vi.mocked(api.character).mockResolvedValue({ ...answerOf(), mercenaryStats })
+    const w = await sheet(WITH_MERC, {}, 'Mercenary')
+    const values = () => tabPanel(w).findAll('td.skilled, tr.skilled td').map((td) => td.text())
+    expect(values()).toEqual([])
+    await chooseWeaponSet(w, 'II')
+    expect(values()).toEqual(['1,742', '541–632', '75', '60', '20'])
+    expect(tabPanel(w).get('.stats-advanced').text()).toContain('+40% Enhanced Damage')
+  })
+
+  it('leave the Mercenary tab without the choice of a weapon set when there is none', async () => {
+    vi.mocked(api.character).mockResolvedValue({ ...answerOf(), auras: [] })
+    const w = await sheet(WITH_MERC, {}, 'Mercenary')
+    expect(weaponSetChoice(w).exists()).toBe(false)
+    expect(tabPanel(w).find('.aura-choice').exists()).toBe(false)
+  })
+
+  it('are chosen on the sheet of a backup copy too, with the same remembered choice', async () => {
+    switchAura(MODE, '/Azula', 'mercenary:98', false)
+    vi.spyOn(api, 'backupCharacter').mockImplementation(async (_day, _folder, _name, auras) => answerOf(auras))
+    const w = await sheet(WITH_MERC, { backupDay: '20261216-ROTW' }, 'Character')
+    expect(skilled(w)).toBe('2,000')
+    await chooseWeaponSet(w, 'II')
+    await tick(w, 'Fanaticism', false)
+    await flushPromises()
+    expect(skilled(w)).toBe('3,001')
+    expect(vi.mocked(api.backupCharacter).mock.calls).toEqual(
+      [undefined, 'item:122', ''].map((auras) => ['20261216-ROTW', '', 'Azula', auras]),
+    )
+    expect(api.character).not.toHaveBeenCalled()
   })
 })

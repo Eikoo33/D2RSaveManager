@@ -1,0 +1,661 @@
+//! Attack rating and damages of a wearer that holds a weapon in each hand, one of each per
+//! weapon: those of a character, as the Character screen of the game shows them, and those of
+//! its mercenary.
+//!
+//! What the active items give counts for both weapons, but the stats of a weapon that act on
+//! the hits (`damagerelated` of `itemstatcost.txt`): they count for this weapon alone. The
+//! mastery of a weapon counts for the weapons of its type. An aura switched on
+//! ([`auras`](super::auras)) counts for both weapons.
+//!
+//! Verified in the game: Picsou and his two swords. The capture shows the rule of the stats of
+//! a weapon for the fire damage and for the normal damage; the others are to check. The
+//! rule of a character is applied to a mercenary, without any skill but the auras. The game
+//! confirms the damage of each sword of a barbarian mercenary; its attack rating is to check.
+
+use d2r_save::character::Character;
+
+use super::attack::{AttackRating, character_rating, mercenary_rating};
+use super::auras::{
+    AuraChoice, aura_bonuses, available_auras, available_mercenary_auras, permanent_bonuses,
+};
+use super::damage::{
+    Damage, Weapon, change_the_damage, character_weapons, mercenary_weapon_damage,
+    mercenary_weapons, weapon_damage,
+};
+use super::passives::{passive_bonuses, weapon_mastery};
+use super::skills::character_skills;
+use super::with_skills::ValueWithSkills;
+use super::{Bonuses, Source};
+use crate::codec_tables::CodecTables;
+use crate::game_mode::GameKind;
+use crate::placement::attributes::{
+    StatTotals, WeaponSet, character_hit_totals, mercenary_hit_totals, mercenary_level,
+};
+use crate::skills_and_classes::SkillsAndClasses;
+
+/// The values of a wearer with one of the two weapons it holds.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct HeldWeapon {
+    /// Index of the weapon in the items of the wearer.
+    pub index: usize,
+    /// The attack rating with this weapon, without the skills.
+    pub attack_rating: AttackRating,
+    /// The damages with this weapon, without the skills: those that are not 0, in the order of
+    /// the game.
+    pub damage: Vec<Damage>,
+    /// The values that the skills change, `None` when they change none. For a mercenary, only the
+    /// auras count.
+    pub with_skills: Option<HeldWeaponWithSkills>,
+}
+
+/// The values of a character with one of the two weapons it holds, with its passive skills and
+/// the auras switched on.
+/// A value that no skill changes is `None`.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct HeldWeaponWithSkills {
+    /// The attack rating.
+    pub attack_rating: Option<ValueWithSkills>,
+    /// The damages, all of them when a skill changes one.
+    pub damage: Option<Vec<Damage>>,
+}
+
+/// The values of `character` with each of the two weapons it holds with `weapon_set`: the one
+/// of the right hand, then the one of the left hand, the auras of `choice` counted among its
+/// skills. `None` unless it holds a weapon it can use in each hand.
+pub fn character_two_weapons(
+    kind: GameKind,
+    character: &Character,
+    weapon_set: WeaponSet,
+    choice: &AuraChoice,
+) -> Option<[HeldWeapon; 2]> {
+    let weapons = character_weapons(kind, character, weapon_set)?;
+    let tables = CodecTables::game(kind);
+    let skills = SkillsAndClasses::game(kind);
+    let levels = character_skills(kind, skills, character, weapon_set);
+    let auras = aura_bonuses(&available_auras(kind, character, weapon_set), choice);
+    let mut passives = passive_bonuses(tables, skills, &levels);
+    passives.extend(permanent_bonuses(tables, skills, &levels, &auras));
+    Some(with_each(&weapons, |weapon, other| {
+        let totals = character_hit_totals(kind, character, weapon_set, other);
+        let mastery = weapon_mastery(tables, skills, &levels, &weapon.base.type_code);
+        let ratings = [&passives[..], &mastery.attack_rating, &auras].concat();
+        let hits = [&mastery.damage[..], &auras].concat();
+        held_weapon(
+            weapon.index,
+            |skills| {
+                let bonuses = Bonuses::from(totals.clone()).and_skills(skills);
+                character_rating(kind, character, &bonuses)
+            },
+            |skills| weapon_damage(kind, character, Some(weapon), &totals, skills),
+            &ratings,
+            change_the_damage(kind, &hits).then_some(&hits[..]),
+        )
+    }))
+}
+
+/// The values of the mercenary of `character` with each of the two weapons it holds: the one of
+/// the right hand, then the one of the left hand. They never count its skills but the auras of
+/// `choice`, those of the character with its items of `weapon_set`. `None` unless it
+/// holds a weapon it can use in each hand.
+pub fn mercenary_two_weapons(
+    kind: GameKind,
+    character: &Character,
+    weapon_set: WeaponSet,
+    choice: &AuraChoice,
+) -> Option<[HeldWeapon; 2]> {
+    let mercenary = mercenary_level(kind, character)?;
+    let weapons = mercenary_weapons(kind, character, mercenary)?;
+    let available = available_mercenary_auras(kind, character, weapon_set);
+    let auras = aura_bonuses(&available, choice);
+    Some(with_each(&weapons, |weapon, other| {
+        let totals = mercenary_hit_totals(kind, character, mercenary, other);
+        held_weapon(
+            weapon.index,
+            |auras| {
+                let bonuses = Bonuses::from(totals.clone()).and_skills(auras);
+                mercenary_rating(kind, mercenary, &bonuses)
+            },
+            |auras| mercenary_weapon_damage(kind, mercenary, Some(weapon), &totals, auras),
+            &auras,
+            change_the_damage(kind, &auras).then_some(&auras[..]),
+        )
+    }))
+}
+
+/// The `values` with each of the two weapons `weapons`, given with the index of the other one.
+fn with_each(
+    [right, left]: &[Weapon; 2],
+    values: impl Fn(&Weapon, usize) -> HeldWeapon,
+) -> [HeldWeapon; 2] {
+    [values(right, left.index), values(left, right.index)]
+}
+
+/// The values of a wearer with the weapon at `index` of its items, one of the two it holds:
+/// `rating` and `damage` give its attack rating and its damages with the bonuses of its skills,
+/// `ratings` are those that count for the first and `hits` those that count for the second,
+/// `None` when none does.
+fn held_weapon(
+    index: usize,
+    rating: impl Fn(&[(Source, StatTotals)]) -> AttackRating,
+    damage: impl Fn(&[(Source, StatTotals)]) -> Vec<Damage>,
+    ratings: &[(Source, StatTotals)],
+    hits: Option<&[(Source, StatTotals)]>,
+) -> HeldWeapon {
+    let without_skills = damage(&[]);
+    let with_skills = HeldWeaponWithSkills {
+        attack_rating: ValueWithSkills::changed(rating(ratings).detail),
+        damage: hits.map(damage),
+    };
+    HeldWeapon {
+        index,
+        attack_rating: rating(&[]),
+        damage: without_skills,
+        with_skills: (with_skills != HeldWeaponWithSkills::default()).then_some(with_skills),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use d2r_save::character::Character;
+    use d2r_save::item::{Item, ItemStat, Mode, QualityData};
+
+    use super::{
+        AuraChoice, HeldWeapon, HeldWeaponWithSkills, character_two_weapons, mercenary_two_weapons,
+    };
+    use crate::codec_tables::CodecTables;
+    use crate::game_mode::GameKind;
+    use crate::placement::attributes::WeaponSet;
+    use crate::skills_and_classes::SkillsAndClasses;
+    use crate::statistics::Source;
+    use crate::statistics::damage::{Damage, DamageKind, DamagePart};
+
+    /// Identifiers of skills (`skills.txt`).
+    const PENETRATE: i32 = 23;
+    const BLADE_MASTERY: i32 = 127;
+    const AXE_MASTERY: i32 = 128;
+    const CLAW_MASTERY: i32 = 252;
+    const WEAPON_BLOCK: i32 = 263;
+
+    /// Classes (`Character.class_id`).
+    const AMAZON: u8 = 0;
+    const BARBARIAN: u8 = 4;
+    const ASSASSIN: u8 = 6;
+
+    /// Identifiers of statistics (`itemstatcost.txt`), checked by their name.
+    const STRENGTH: i32 = 0;
+    const ATTACK_RATING: i32 = 19;
+    const MAX_DAMAGE: i32 = 22;
+    const POISON_MIN: i32 = 57;
+    const POISON_MAX: i32 = 58;
+    const POISON_LENGTH: i32 = 59;
+    const LEVEL_REQUIREMENT: i32 = 92;
+    const NORMAL_DAMAGE: i32 = 111;
+
+    #[test]
+    fn the_stats_of_the_tests_are_those_of_the_game() {
+        let tables = CodecTables::game(GameKind::Warlock);
+        for (id, name) in [
+            (STRENGTH, "strength"),
+            (ATTACK_RATING, "tohit"),
+            (MAX_DAMAGE, "maxdamage"),
+            (POISON_MIN, "poisonmindam"),
+            (POISON_MAX, "poisonmaxdam"),
+            (POISON_LENGTH, "poisonlength"),
+            (LEVEL_REQUIREMENT, "item_levelreq"),
+            (NORMAL_DAMAGE, "item_normaldamage"),
+        ] {
+            assert_eq!(tables.stat_id(name), Some(id), "{name}");
+        }
+    }
+
+    /// The reference barbarian Picsou, of level 75, strength 48 and dexterity 143 with his
+    /// items.
+    fn picsou() -> Character {
+        let bytes = include_bytes!("../../../../testdata/saves/Picsou.d2s");
+        d2r_save::character::read_d2s(bytes).expect("a reference save")
+    }
+
+    /// The two weapons of `character` with `weapon_set`.
+    fn two_weapons(character: &Character, weapon_set: WeaponSet) -> Option<[HeldWeapon; 2]> {
+        character_two_weapons(
+            GameKind::Warlock,
+            character,
+            weapon_set,
+            &AuraChoice::default(),
+        )
+    }
+
+    /// The two weapons of `character` with the weapon set I.
+    fn held(character: &Character) -> [HeldWeapon; 2] {
+        two_weapons(character, WeaponSet::First).expect("a weapon in each hand")
+    }
+
+    /// Item of base `code` with `stats`, worn on the slot `slot`.
+    fn worn(code: &str, slot: u8, stats: &[(i32, i32)]) -> Item {
+        Item {
+            code: code.to_owned(),
+            stats: stats
+                .iter()
+                .map(|&(id, value)| ItemStat {
+                    id,
+                    layer: 0,
+                    value,
+                })
+                .collect(),
+            mode: Mode::Equipped,
+            body_location: slot,
+            ..Item::new(0)
+        }
+    }
+
+    /// A character of class `class_id`, of level 90, strength 200 and dexterity 27, with one
+    /// point in each of the skills `skills` of its class, wearing `items`.
+    fn character(class_id: u8, skills: &[i32], items: Vec<Item>) -> Character {
+        let ids = SkillsAndClasses::game(GameKind::Warlock).class_skill_ids(class_id);
+        Character {
+            class_id,
+            level: 90,
+            strength: 200,
+            dexterity: 27,
+            skills: std::array::from_fn(|index| u8::from(skills.contains(&ids[index]))),
+            items,
+            ..Character::default()
+        }
+    }
+
+    /// The barbarian of act 5 in Hell that holds two swords (type 38, `1hs-Hell` of
+    /// `hireling.txt`), of level 92, wearing `merc_items`. Without them: strength 222, dexterity
+    /// 144, damage 73–77 and attack rating 2060 + 5 × (144 − 7) = 2745.
+    fn hiring_a_barbarian(merc_items: Vec<Item>) -> Character {
+        Character {
+            has_mercenary: true,
+            mercenary_type: Some(38),
+            mercenary_experience: Some(110_609_912),
+            merc_items,
+            ..Character::default()
+        }
+    }
+
+    /// The two weapons of the mercenary of `character`.
+    fn held_by_the_mercenary(character: &Character) -> Option<[HeldWeapon; 2]> {
+        let choice = AuraChoice::default();
+        mercenary_two_weapons(GameKind::Warlock, character, WeaponSet::First, &choice)
+    }
+
+    /// The sum of `damages`, as the Character screen of the game shows it on one line. The
+    /// parts of each damage add up to it.
+    fn total(damages: &[Damage]) -> (i64, i64) {
+        damages.iter().fold((0, 0), |(min, max), damage| {
+            let parts = damage.detail.iter();
+            let parts = parts.fold((0, 0), |(min, max), part| (min + part.min, max + part.max));
+            assert_eq!(parts, (damage.min, damage.max), "{:?}", damage.kind);
+            (min + damage.min, max + damage.max)
+        })
+    }
+
+    /// A part of `source`.
+    fn part(source: Source, min: i64, max: i64) -> DamagePart {
+        DamagePart { source, min, max }
+    }
+
+    /// The part of the item at `index`.
+    fn item(index: usize, min: i64, max: i64) -> DamagePart {
+        part(Source::Item { index }, min, max)
+    }
+
+    /// A damage of `kind` from `min` to `max`, of parts `detail`.
+    fn damage(kind: DamageKind, (min, max): (i64, i64), detail: Vec<DamagePart>) -> Damage {
+        Damage {
+            kind,
+            min,
+            max,
+            seconds: None,
+            detail,
+        }
+    }
+
+    /// The game shows two attack ratings, 1742 and 1742, and two damages, 541-632 and 136-202
+    /// (capture of the user, weapon set I): Grief on the right hand, a Phase Blade with six Lem
+    /// on the left hand. Blade Mastery at level 6 gives 40 + 5 × 8 = 80 % of attack rating.
+    #[test]
+    fn the_attack_rating_of_each_sword_of_the_reference_barbarian_as_the_game_shows_it() {
+        let shown = held(&picsou()).map(|weapon| {
+            let with_skills = weapon.with_skills.expect("a mastery");
+            let rating = with_skills.attack_rating.expect("a mastery");
+            let last = rating.detail.last().expect("a mastery").clone();
+            let ratings = (weapon.attack_rating.with_items, rating.value);
+            (weapon.index, ratings, last.source, last.value)
+        });
+        let mastery = Source::Skill {
+            skill_id: BLADE_MASTERY,
+            level: 6,
+        };
+        assert_eq!(
+            shown,
+            [
+                (69, (968, 1742), mastery.clone(), 774),
+                (70, (968, 1742), mastery, 774)
+            ]
+        );
+    }
+
+    #[test]
+    fn the_damage_of_each_sword_of_the_reference_barbarian_as_the_game_shows_it() {
+        let shown = held(&picsou()).map(|weapon| {
+            let damage = weapon.with_skills.and_then(|values| values.damage);
+            (
+                total(&weapon.damage),
+                total(&damage.expect("a damage with the mastery")),
+            )
+        });
+        assert_eq!(shown, [((524, 613), (541, 632)), ((119, 183), (136, 202))]);
+    }
+
+    /// A Phase Blade does 31–35, raised by 48 % for the strength and by 28 + 5 × 5 = 53 % for
+    /// Blade Mastery: 62.31 and 70.35. The 400 damage of Grief and the 5–30 fire damage of its
+    /// Ral count for it alone, and no percent raises the 400.
+    #[test]
+    fn the_details_of_the_damage_of_each_sword_of_the_reference_barbarian() {
+        let mastery = Source::Skill {
+            skill_id: BLADE_MASTERY,
+            level: 6,
+        };
+        let physical = |index, added: i64| {
+            damage(
+                DamageKind::Physical,
+                (62 + added, 70 + added),
+                vec![
+                    item(index, 31 + added, 35 + added),
+                    part(Source::Strength, 14, 16),
+                    part(mastery.clone(), 16, 18),
+                    part(Source::Rounding, 1, 1),
+                ],
+            )
+        };
+        // Infernostride; Raven Frost; a small charm; two charms, 21 per frame over 75 frames
+        // and 86 over 150: 107 × 112 / 256 = 46.8, the parts 9.2 and 37.6
+        let cold = || damage(DamageKind::Cold, (15, 45), vec![item(48, 15, 45)]);
+        let lightning = || damage(DamageKind::Lightning, (1, 8), vec![item(27, 1, 8)]);
+        let poison = || Damage {
+            seconds: Some(4),
+            ..damage(
+                DamageKind::Poison,
+                (46, 46),
+                vec![item(7, 9, 9), item(30, 37, 37)],
+            )
+        };
+        let [grief, plain] = held(&picsou()).map(|weapon| {
+            weapon
+                .with_skills
+                .and_then(|values| values.damage)
+                .expect("a damage with the mastery")
+        });
+        assert_eq!(
+            grief,
+            [
+                physical(69, 400),
+                damage(
+                    DamageKind::Fire,
+                    (17, 63),
+                    vec![item(69, 5, 30), item(50, 12, 33)]
+                ),
+                cold(),
+                lightning(),
+                poison(),
+            ]
+        );
+        assert_eq!(
+            plain,
+            [
+                physical(70, 0),
+                damage(DamageKind::Fire, (12, 33), vec![item(50, 12, 33)]),
+                cold(),
+                lightning(),
+                poison(),
+            ]
+        );
+    }
+
+    /// The weapon set II of Picsou holds two wands, Suicide Branch (8–18). He has no level in
+    /// Mace Mastery, the mastery of the wands: 11.84 and 26.64 with his strength of 48. The game
+    /// shows 968 and 85–158 for each one.
+    #[test]
+    fn the_two_wands_of_the_reference_barbarian_have_no_mastery() {
+        let weapons = two_weapons(&picsou(), WeaponSet::Second).expect("two weapons");
+        let shown = weapons.map(|weapon| {
+            assert_eq!(weapon.with_skills, None);
+            let physical = (weapon.damage[0].min, weapon.damage[0].max);
+            let rating = weapon.attack_rating.with_items;
+            (weapon.index, rating, physical, total(&weapon.damage))
+        });
+        assert_eq!(
+            shown,
+            [
+                (68, 968, (11, 26), (85, 158)),
+                (67, 968, (11, 26), (85, 158))
+            ]
+        );
+    }
+
+    #[test]
+    fn a_character_without_a_weapon_it_can_use_in_each_hand_has_no_value_per_weapon() {
+        let axe = |slot| worn("hax", slot, &[]);
+        let beyond = |slot| worn("hax", slot, &[(LEVEL_REQUIREMENT, 95)]);
+        for items in [
+            vec![],
+            vec![axe(4)],
+            vec![axe(5)],
+            vec![axe(4), worn("buc", 5, &[])],
+            vec![axe(4), beyond(5)],
+            vec![axe(11), axe(12)],
+        ] {
+            let barbarian = character(BARBARIAN, &[], items.clone());
+            assert_eq!(two_weapons(&barbarian, WeaponSet::First), None, "{items:?}");
+        }
+    }
+
+    #[test]
+    fn a_mercenary_without_a_weapon_it_can_use_in_each_hand_has_no_value_per_weapon() {
+        assert_eq!(held_by_the_mercenary(&Character::default()), None);
+        let sword = |slot| worn("ssd", slot, &[]);
+        // beyond its level 92
+        let beyond = |slot| worn("ssd", slot, &[(LEVEL_REQUIREMENT, 95)]);
+        for items in [
+            vec![],
+            vec![sword(4)],
+            vec![sword(5)],
+            vec![sword(4), worn("buc", 5, &[])],
+            vec![sword(4), beyond(5)],
+        ] {
+            let hiring = hiring_a_barbarian(items.clone());
+            assert_eq!(held_by_the_mercenary(&hiring), None, "{items:?}");
+        }
+    }
+
+    /// The attack rating and the damages of each weapon of `character`, without its skills.
+    fn without_skills(character: &Character) -> [(i64, (i64, i64)); 2] {
+        held(character).map(|weapon| (weapon.attack_rating.with_items, total(&weapon.damage)))
+    }
+
+    /// Deduced from `damagerelated` of `itemstatcost.txt`. The capture of Picsou shows it for
+    /// the normal damage and for the fire damage alone.
+    #[test]
+    fn the_stats_of_a_weapon_that_act_on_the_hits_count_for_it_alone_and_its_others_for_both() {
+        // the left hand comes first in the save
+        let items = vec![
+            worn("ssd", 5, &[(ATTACK_RATING, 50), (STRENGTH, 100)]),
+            worn("hax", 4, &[(ATTACK_RATING, 7), (MAX_DAMAGE, 5)]),
+            worn("rin", 6, &[(ATTACK_RATING, 1000), (MAX_DAMAGE, 1)]),
+        ];
+        // 5 × (27 − 7) + 20 = 120; strength 300: × 400 %; Hand Axe: 3–6, Short Sword: 2–7
+        assert_eq!(
+            without_skills(&character(BARBARIAN, &[], items)),
+            [(1127, (12, 48)), (1170, (8, 32))]
+        );
+    }
+
+    /// The piece of set of base `code`, of identifier `row` in `setitems.txt`, worn on `slot`,
+    /// with `stats` in its own set bonus.
+    fn set_piece(code: &str, row: u16, slot: u8, stats: &[(i32, i32)]) -> Item {
+        Item {
+            quality: QualityData::Set { row },
+            set_bonus_mask: 1,
+            set_bonus_stats: vec![worn(code, slot, stats).stats],
+            ..worn(code, slot, &[])
+        }
+    }
+
+    #[test]
+    fn the_own_set_bonus_of_a_weapon_counts_for_it_alone() {
+        // Cleglaw's Tooth and Cleglaw's Pincers: two pieces of the set make their own bonuses
+        // active
+        let items = vec![
+            set_piece("lsd", 6, 4, &[(ATTACK_RATING, 10)]),
+            worn("ssd", 5, &[]),
+            set_piece("mgl", 8, 10, &[(ATTACK_RATING, 100)]),
+        ];
+        let barbarian = Character {
+            dexterity: 47,
+            ..character(BARBARIAN, &[], items)
+        };
+        let ratings = without_skills(&barbarian).map(|(rating, _)| rating);
+        // 5 × (47 − 7) + 20
+        assert_eq!(ratings, [220 + 110, 220 + 100]);
+    }
+
+    /// Bul-Kathos' Children: its whole set bonuses give +200 attack rating and 200 fire damage.
+    #[test]
+    fn the_bonuses_of_a_whole_set_made_of_the_two_weapons_count_for_both() {
+        let items = vec![set_piece("7gd", 115, 4, &[]), set_piece("7wd", 116, 5, &[])];
+        let barbarian = Character {
+            dexterity: 127,
+            ..character(BARBARIAN, &[], items)
+        };
+        // 5 × (127 − 7) + 20 = 620; 25–65 (a sword of both hands in one) and 40–50, × 300 %
+        assert_eq!(
+            without_skills(&barbarian),
+            [(820, (275, 395)), (820, (320, 350))]
+        );
+    }
+
+    /// The attack rating and the total damage of a weapon with the skills.
+    type WithSkills = (Option<i64>, Option<(i64, i64)>);
+
+    /// The attack rating and the damages of each weapon of `character` that its skills change.
+    fn with_skills(character: &Character) -> [Option<WithSkills>; 2] {
+        held(character).map(|weapon| {
+            weapon.with_skills.map(
+                |HeldWeaponWithSkills {
+                     attack_rating,
+                     damage,
+                 }| {
+                    let rating = attack_rating.map(|rating| rating.value);
+                    (rating, damage.map(|damage| total(&damage)))
+                },
+            )
+        })
+    }
+
+    #[test]
+    fn a_mastery_counts_for_the_weapons_of_its_type() {
+        let axe_and_sword = || vec![worn("hax", 4, &[]), worn("ssd", 5, &[])];
+        // at level 1: +40 % of 120, +28 % of damage: 3–6 and 2–7 × 328 %
+        let (axe, sword) = (
+            Some((Some(168), Some((9, 19)))),
+            Some((Some(168), Some((6, 22)))),
+        );
+        for (skills, expected) in [
+            (&[][..], [None, None]),
+            (&[AXE_MASTERY], [axe, None]),
+            (&[AXE_MASTERY, BLADE_MASTERY], [axe, sword]),
+        ] {
+            let barbarian = character(BARBARIAN, skills, axe_and_sword());
+            assert_eq!(with_skills(&barbarian), expected, "{skills:?}");
+        }
+    }
+
+    /// Not checked in the game.
+    #[test]
+    fn the_mastery_of_the_claws_counts_for_two_claws_and_the_block_gives_none_of_these_values() {
+        let claws = || vec![worn("ktr", 4, &[]), worn("ktr", 5, &[])];
+        let blocking = character(ASSASSIN, &[WEAPON_BLOCK], claws());
+        assert_eq!(with_skills(&blocking), [None, None]);
+        // 5 × (27 − 7) + 15 = 115, + 30 %; 75 % of the strength 200 and of the dexterity 27,
+        // + 35 %: 4–7 × 305 %
+        let claw = Some((Some(149), Some((12, 21))));
+        let skilled = character(ASSASSIN, &[CLAW_MASTERY], claws());
+        assert_eq!(with_skills(&skilled), [claw, claw]);
+    }
+
+    #[test]
+    fn a_passive_skill_that_asks_for_no_weapon_counts_for_both_weapons() {
+        let axes = vec![worn("hax", 4, &[]), worn("hax", 5, &[])];
+        // 5 × (27 − 7) + 5 = 105, + 35 %
+        let axe = Some((Some(141), None));
+        let amazon = character(AMAZON, &[PENETRATE], axes);
+        assert_eq!(with_skills(&amazon), [axe, axe]);
+    }
+
+    #[test]
+    fn the_poison_damages_of_two_weapons_are_their_sum_over_their_average_length() {
+        let poison = |code, slot, (min, max, length)| {
+            let stats = [
+                (POISON_MIN, min),
+                (POISON_MAX, max),
+                (POISON_LENGTH, length),
+            ];
+            worn(code, slot, &stats)
+        };
+        let items = vec![
+            worn("hax", 4, &[]),
+            worn("hax", 5, &[]),
+            poison("rin", 6, (100, 200, 50)),
+            poison("rin", 7, (100, 200, 101)),
+        ];
+        let of_the_mercenary = held_by_the_mercenary(&hiring_a_barbarian(items.clone()));
+        let of_the_character = held(&character(BARBARIAN, &[], items));
+        let [right, left] = of_the_character;
+        assert_eq!(right.damage[1..], left.damage[1..]);
+        for weapon in of_the_mercenary.expect("two weapons") {
+            assert_eq!(weapon.damage[1..], right.damage[1..]);
+        }
+        // the average is 75.5, 75 in whole frames: 200 and 400 × 75 / 256 = 58.6 and 117.2;
+        // the parts are 29.3 and 58.6
+        assert_eq!(
+            right.damage[1..],
+            [Damage {
+                seconds: Some(3),
+                ..damage(
+                    DamageKind::Poison,
+                    (58, 117),
+                    vec![
+                        item(2, 29, 58),
+                        item(3, 29, 58),
+                        part(Source::Rounding, 0, 1)
+                    ]
+                )
+            }]
+        );
+    }
+
+    /// Deduced from the rule of the two weapons of a character, to check in the game.
+    #[test]
+    fn each_sword_of_a_mercenary_has_its_own_attack_rating_and_damage_without_the_skills() {
+        // the left hand comes first in the save: a Colossus Blade held in one hand, 25–65
+        let left = worn("7gd", 5, &[(ATTACK_RATING, 50), (STRENGTH, 8)]);
+        // Cryptic Sword: 5–77
+        let right = worn("7ls", 4, &[(ATTACK_RATING, 7), (NORMAL_DAMAGE, 400)]);
+        let cap = worn("cap", 1, &[(ATTACK_RATING, 1000)]);
+        let swords = held_by_the_mercenary(&hiring_a_barbarian(vec![left, right, cap]));
+        let shown = swords.expect("two swords").map(|weapon| {
+            assert_eq!(weapon.with_skills, None);
+            let rating = (weapon.attack_rating.base, weapon.attack_rating.with_items);
+            (weapon.index, rating, total(&weapon.damage))
+        });
+        // strength 230: (73 + 5) and (77 + 77) × 330 %, then 400; (73 + 25) and (77 + 65) × 330 %
+        assert_eq!(
+            shown,
+            [(1, (2745, 3752), (657, 908)), (0, (2745, 3795), (323, 468))]
+        );
+    }
+}

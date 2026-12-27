@@ -2,6 +2,7 @@ import { DOMWrapper, flushPromises, mount, type VueWrapper } from '@vue/test-uti
 import { vi } from 'vitest'
 import {
   api,
+  type AuraOption,
   type BufferedItem,
   type BufferView,
   type CharacterExperience,
@@ -15,7 +16,7 @@ import {
 import CharacterDetail from './components/CharacterDetail.vue'
 import { favourites } from './favourites'
 import { moveBuffer } from './moveBuffer'
-import { advancedLine, breakdown, characterStats, detailedValue, statValues } from './statValues.fixture'
+import { advancedLine, breakdown, characterStats, detailedValue, statValues, TWO_WEAPONS } from './statValues.fixture'
 import { store } from './store'
 
 // Shared test data of the character sheet: the sheet (CharacterDetail) and its tabs (SheetOverview, SheetCharacter,
@@ -65,6 +66,7 @@ export const EMPTY_SHEET = {
   experience: null,
   quests: [],
   skills: { trees: [], itemSkills: [], bonuses: [[], []] },
+  auras: [],
 }
 
 /** view of the buffer returned by the API */
@@ -197,11 +199,15 @@ export const WEARER_STATS: CharacterStats = {
   unusableItems: [['Shako'], ['Épée']],
   defense: [detailedValue(5, 383), detailedValue(5, 259)],
   attackRating: [detailedValue(70, 209), detailedValue(70, 180)],
-  damage: [[{ kind: 'physical', min: 1, max: 4, seconds: null, sources: [] }], null],
+  damage: [
+    [{ kind: 'physical', min: 1, max: 4, seconds: null, sources: [] }],
+    [{ kind: 'physical', min: 2, max: 6, seconds: null, sources: [] }],
+  ],
   advanced: [
     [advancedLine()],
     [advancedLine({ stat: 'item_fastercastrate', text: '+20% Faster Cast Rate', value: 20 })],
   ],
+  withSkills: [null, null],
 }
 export const MERC: MercenaryStats = {
   level: 72,
@@ -215,6 +221,13 @@ export const MERC: MercenaryStats = {
   advanced: [
     advancedLine({ stat: 'item_aura', layer: 120, text: 'Level 12 Meditation Aura When Equipped', value: 12 }),
   ],
+  withSkills: [null, null],
+}
+/** a Barbarian with two swords, as the API answers: no damage of its own, one attack rating and one damage per sword */
+export const MERC_TWO_SWORDS: MercenaryStats = {
+  ...MERC,
+  damage: null,
+  twoWeapons: TWO_WEAPONS.map((sword) => ({ ...sword, withSkills: [null, null] })),
 }
 export const INFO: MercenaryInfo = {
   name: 'Hazade',
@@ -239,6 +252,7 @@ export type Answer = {
   stats?: CharacterStats
   mercenaryStats?: MercenaryStats | null
   mercenary?: MercenaryInfo | null
+  auras?: AuraOption[]
   items?: ItemRecord[]
   experience?: CharacterExperience | null
 }

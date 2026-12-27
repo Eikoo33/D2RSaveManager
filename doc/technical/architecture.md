@@ -193,7 +193,7 @@ backend/
                   name rules, placement, statistics                                → d2r-core modules
       src/describe/           description of an item
       src/placement/          free space, equipment and attributes of the item move
-      src/statistics/         statistics of a wearer (skills, defense, attack, damage, advanced)
+      src/statistics/         statistics of a wearer (skills, passives, auras, with_skills, two_weapons, defense, attack, damage, advanced)
       donnees/excel/          embedded tables, one folder per kind of game: reign-of-the-warlock/, expansion/
       donnees/strings/        embedded texts of the game
       donnees/collection/     lists kept by hand of what only exists in one kind of game
@@ -272,6 +272,9 @@ frontend/src/
                     stash, and their total (Transfer tab). freeCellsText(): sentence that gives a number of free cells
   shownOwners.ts    owners shown in the Transfer tab, remembered in the browser per game mode and per side:
                     shownOwner(), rememberOwner(). Used by MoveView
+  auraChoice.ts     auras that count for a character, remembered in the browser per game mode and per character:
+                    auraChoice(), chooseOwnAura(), switchAura(). countedAuras() and aurasParameter() give the auras
+                    that count, as a set then as a text. Used by AuraChoice
   collapsedGroups.ts collapsed groups of a sheet (useCollapsedGroups): localStorage key and defaults, groups opened by force, all expanded during a search, all replaced at once (setCollapsed); shared by CharacterDetail, StashDetail and CollectionWall
   listKeys.ts       up / down arrows on a list of items (useListKeys): previous or next item selected, row scrolled into view. Without a selection, the arrows can go on from a position given by the view. Shared by SheetItems and ItemsView
   pagedHistory.ts   paged history read from the API (usePagedHistory): current page, size kept in localStorage, back to the last page when the current one became empty, late answer or failure of an older request dropped; shared by backups.ts (history of the Backups tab) and scans.ts (history of the Scans tab)
@@ -448,7 +451,7 @@ A full writer (re-encoding items) is designed, not implemented. The item move on
 | `Character.mercenary_type`, `mercenary_experience` | the type and the experience of the mercenary | |
 | `Character.strength`, `dexterity` | the base strength and dexterity | the equipment checks of the item move |
 | `energy`, `vitality`, `unused_stat_points`, `unused_skill_points`, `experience` | the other base statistics of the character | its statistics |
-| `max_life`, `max_mana`, `max_stamina` | the whole part of the fixed-point values | its statistics |
+| `max_life`, `max_mana`, `max_stamina` | the values as saved, in 256ths of a point (`FIXED_POINT`) | its statistics |
 | `Character.quests` | the 27 quest words of each difficulty, `[[u16; QUEST_COUNT]; 3]` | quests |
 | `Character.anya_scrolls` | whether Anya's scroll of resistance was read in Normal, Nightmare and Hell, taken from `quests` | resistances |
 | `Character.waypoints` | the active waypoints of each difficulty, `[[bool; WAYPOINT_COUNT]; 3]` | waypoints |
@@ -531,6 +534,8 @@ The pure domain.
 | `collection_catalogue` | the catalogue of the collection, one per kind of game: the uniques, set items, runes and runewords there are to find, their keys, the runes of a runeword, and the key of a described item or of an item as a save holds it ([rules-implementation.md](rules-implementation.md#collection)) |
 | `collection_catalogue/kind_only_list` | a list kept by hand of what only exists in one kind of game (`KindOnlyList`), read from `donnees/collection/` and checked against the catalogue of the game tables |
 | `skills_and_classes` | classes and skills: [functions below](#skills_and_classes) |
+| `skill_effects` | what a skill gives to the statistics: its parameters, its passive statistics and those of its aura: [below](#skill_effects-and-skill_formulas) |
+| `skill_formulas` | the evaluation of a formula of `skills.txt` for a level of the skill: [below](#skill_effects-and-skill_formulas) |
 | `language` | the languages of the game texts. `Language::is_singular` tells whether a count takes the singular in a language |
 | `describe/` | description of an item: [submodules below](#describe) |
 | `search` | normalisation, query syntax, matching, the words of the sockets and their searched text (`socket_text`) |
@@ -578,6 +583,22 @@ Embedded tables of `donnees/`:
 | `element_skills_name` | the game's wording of an element skill bonus, without its value |
 | `SkillElement::elemtypes_row` | the row of an element in `elemtypes.txt`, the parameter of `item_elemskill` |
 | `skill_element` | the damage element of a skill, `SkillElement`, from `EType` (the damage element column of `skills.txt`) |
+| `SkillsAndClasses::skill_effects` | what a skill gives to the statistics, `SkillEffects`. None for an unknown skill |
+
+#### skill_effects and skill_formulas
+
+`skill_effects` reads the columns of a skill. `skill_formulas` calculates a formula. The rule is in [business-rules.md](../functional/business-rules.md#formulas-of-a-skill). `statistics::passives` uses these two modules for the passive skills. `statistics::auras` uses them for the auras.
+
+| Function or type | Module | What it does |
+|---|---|---|
+| `SkillEffects` | `skill_effects` | the numbers of a skill, its passive statistics with the weapon they ask for, and the statistics of its aura. `SkillsAndClasses::parse` builds it with `SkillEffects::read` |
+| `StatFormula` | `skill_effects` | the name of a statistic and its formula, without the double quotes of the table |
+| `StatFormula::value` | `skill_effects` | the value of the statistic for the numbers and the level of a skill |
+| `SkillNumbers` | `skill_formulas` | the numbers that the formulas of a skill use: its parameters, its attack rating and its `ElementalDamage` |
+| `FormulaLevel` | `skill_formulas` | the level of a skill: the points invested (`base`) and the level with the items (`with_items`) |
+| `evaluate` | `skill_formulas` | the value of a formula. None when the formula holds something unknown, or when its calculation has no result. It never panics on a formula of the game |
+
+A formula can use the level of another skill. The caller gives `evaluate` a function for that. This function takes the name of a skill and gives its level.
 
 #### describe
 
@@ -695,6 +716,8 @@ Two values decide which own set bonus lists the active pieces unlock:
 | `mercenary_source_stats(kind, character, mercenary)` | crate-internal | those raw stats of each source of the mercenary. Read by `mercenary_skill_bonuses` and `statistics::defense` |
 | `character_source_stats(kind, character, WeaponSet)` | crate-internal | the same for the character with a weapon set. Read by `statistics::skills` and `statistics::defense` |
 | `character_attributes`, `mercenary_attributes` (set I) | public | the base and effective strength and dexterity of a wearer (`Attributes`): its base values raised by the stats of the active items it can use (`counted`). Read by `check_equip` |
+| `character_hit_totals(kind, character, WeaponSet, other)` | crate-internal | the same as `character_detailed_totals`, for the hits of one of two weapons. `other` is the index of the other weapon. The function leaves out the statistics of this other weapon that act on the hits (`StatDef.damage_related`). Read by `statistics::two_weapons` |
+| `mercenary_hit_totals(kind, character, mercenary, other)` | crate-internal | the same for a mercenary with two weapons. Read by `statistics::two_weapons` |
 | `counted` | private | the single place that decides which active items a wearer can use (below) |
 | `character_counted_items(kind, character, WeaponSet)` | crate-internal | the active items of the character that `counted` keeps. Read by the totals, by the raw stats of the sources and by `statistics::damage` for its weapons |
 | `mercenary_counted` | crate-internal | `counted` for the mercenary; also read by `statistics::damage` for its weapon |
@@ -838,7 +861,7 @@ Values of a wearer:
   - the base value: the one of the save for a character, the one of its type at its level for a mercenary;
   - plus the flat bonus of the items;
   - plus the vitality (life, stamina) or the energy (mana) of the items, times the rate of the class. `charstats.txt` gives this rate in quarters of a point (`LifePerVitality`, `StaminaPerVitality`, `ManaPerMagic`). A mercenary has no rate: this part is 0;
-  - plus the percent bonus of the items (life and mana only), taken of the base value alone;
+  - plus the percent bonus of the items. For the life, it is taken of the base value alone. For the mana, it is taken of the base value and of the flat bonus, without the mana per character level;
   - the sum is rounded down once, at the end;
 - the resistances by difficulty (`Elements<[i32; 3]>`, penalty and cap) and the maximum resistances;
 - the speeds, the magic and gold find, the damage reductions.
@@ -848,8 +871,8 @@ Values of a wearer:
 - `Breakdown` is parallel to `StatValues`: a `Detail` per statistic, `None` where the value is `None`, three per resistance.
 - A `Detail` is a list of `Contribution { source, value }`. The parts add up to the value.
 - It is built from `attributes::character_detailed_totals`.
-- `Source`: `Base`, `Quest`, `Item`, `OwnSetBonus`, `SetBonus`, `Percent`, `Strength`, `Dexterity`, `Rounding`, `Penalty`, `Cap`. A `Breakdown` never holds `Strength` nor `Dexterity`. Only the details of the submodules `defense`, `attack` and `damage` below hold them.
-- `Quest` is the +10 per Anya's scroll read (`Character.anya_scrolls`). It counts in the base resistances of the character, in the difficulty where the scroll was read and in the next ones. In their detail, it comes right after `Base`.
+- `Source`: `Base`, `Quest`, `Item`, `OwnSetBonus`, `SetBonus`, `Skill`, `Percent`, `Strength`, `Dexterity`, `Rounding`, `Penalty`, `Cap`. A `Breakdown` never holds `Strength` nor `Dexterity`. Only the details of the submodules `defense`, `attack` and `damage` below hold them. `Skill` is only in the values of the submodule `with_skills` below.
+- `Quest` is the +10 per Anya's scroll read (`Character.anya_scrolls`). It counts in the base resistances of the character, in every difficulty. In their detail, it comes right after `Base`.
 
 **Variant skill of the mercenary.** `mercenary_variant_skill_level` gives `SkillLevel`: `base`, `with_items`, and `detail` (a `Base` line, then the item and set bonus lines). It gives none without a mercenary of known type and experience, or without a variant skill known to `skills`.
 
@@ -920,23 +943,22 @@ The sources come from `attributes::character_detailed_totals` and `attributes::m
 **Submodule `statistics/damage.rs`.** It gives the damages of a wearer:
 
 - `damage::character_damage(kind, character, WeaponSet)` for a character. It gives none with a usable weapon in each hand;
-- `damage::mercenary_damage(kind, character)` for its mercenary. It gives none without a mercenary of known type and experience.
+- `damage::mercenary_damage(kind, character)` for its mercenary. It gives none with a usable weapon in each hand. It also gives none without a mercenary of known type and experience.
 
 Both give a list of `Damage`:
 
 - `Damage { kind, min, max, seconds, detail }`.
-- `DamageKind`: physical, fire, cold, lightning, poison, magic. The kinds at 0 are left out.
+- `DamageKind`: physical, fire, cold, lightning, poison. The kinds at 0 are left out. The magic damage of the items has no kind: it does not count for a normal attack.
 - `DamagePart { source, min, max }`. Two sources are the bonuses of the attributes:
   - `Source::Strength`: the damage the strength gives, with a weapon or with bare hands;
   - `Source::Dexterity`: the damage the dexterity gives with a weapon. Bare hands have no dexterity bonus.
 
 It is computed from:
 
-- the damage of the wearer without a weapon: `Mercenaries::attributes` for a mercenary, `BARE_HANDS_DAMAGE` for a character without a usable weapon;
-- the attribute bonuses of a character without a usable weapon: `BARE_HANDS_BONUSES`. A mercenary without a weapon has none;
+- the damage of the wearer without a weapon: `Mercenaries::attributes` for a mercenary, plus `BARE_HANDS_DAMAGE` for a character or a mercenary without a usable weapon;
+- the attribute bonuses of a character or a mercenary without a usable weapon: `BARE_HANDS_BONUSES`;
 - the sources of `attributes::character_detailed_totals` or `attributes::mercenary_items_detailed_totals`. Their per level stats are resolved, because the elemental maximums per level need it;
-- the weapon in its hands: `ItemBase` `one_hand_damage`, `two_hand_damage`, `strength_bonus`, `dexterity_bonus` of codec_tables, from `weapons.txt`;
-- the poison rule of the describer (`describe::stats::poison`).
+- the weapon in its hands: `ItemBase` `one_hand_damage`, `two_hand_damage`, `strength_bonus`, `dexterity_bonus` of codec_tables, from `weapons.txt`.
 
 **Submodule `statistics/advanced.rs`.** It gives the lines of the Advanced Stats screen of the game:
 
@@ -944,6 +966,43 @@ It is computed from:
 - `advanced::mercenary_advanced_lines(kind, character, language)` for its mercenary. It gives none without a mercenary of known type and experience.
 
 An `AdvancedLine` holds the statistic, its layer, its value, its text in the language asked and its `Detail`. The details are in [Advanced statistics](rules-implementation.md#advanced-statistics).
+
+**Submodules `statistics/passives.rs` and `statistics/with_skills.rs`.** They give the values of a character with its passive skills and the active auras, and those of its mercenary:
+
+- `with_skills::character_with_skills(kind, character, WeaponSet, AuraChoice, language)` gives a `WithSkills`: the maximum stamina, the resistances and their maximums, the defense, the attack rating, the damages and the advanced lines that a skill changes. It gives none when the skills change nothing.
+- `with_skills::mercenary_with_skills(kind, character, WeaponSet, AuraChoice, language)` gives a `WithSkills` for its mercenary, which has no maximum stamina. Its passive skill counts, and the active auras, those of the character included. The `WeaponSet` is that of the character. It changes the auras of the character.
+- `passives::passive_bonuses(tables, skills, levels)` gives the statistics of each passive skill that counts. It reads the levels of `skills::character_skills`, or the skill given by `skills::mercenary_skill`, and the formulas of `SkillEffects`. It is internal to `statistics`.
+- `passives::weapon_mastery(tables, skills, levels, weapon_type)` gives what the masteries of a weapon add to the attack rating and to the damage. `with_skills` calls it for a single weapon, `two_weapons` for each of two weapons.
+
+`Bonuses` of `statistics` holds the bonuses of a wearer by `Source`. It comes from the `DetailedTotals` of the items. `Bonuses::and_skills` adds the skills to it, as sources of kind `Source::Skill`, then the active auras, of kind `Source::Aura`. The code computes the breakdown, the attack rating and the advanced lines from a `Bonuses`, with or without the skills. The details are in [Passive skills in the statistics](rules-implementation.md#passive-skills-in-the-statistics).
+
+**Submodule `statistics/auras.rs`.** It tells which auras can act on a character and on its mercenary:
+
+- `auras::available_auras(kind, character, WeaponSet)` gives the auras of the character, of its items, of its mercenary and of the items of its mercenary. Each `AvailableAura` holds its level and the statistics it gives.
+- `AuraChoice::by_default(available)` gives the choice of a user who has not chosen yet: every aura but those of the character itself.
+- `auras::active_auras(available, choice)` keeps the auras that an `AuraChoice` switches on. The same aura counts once.
+- `auras::available_mercenary_auras(kind, character, WeaponSet)` gives the auras that can act on its mercenary, with what each one gives to it. The auras that the mercenary bears come first.
+- `auras::aura_bonuses(available, choice)` gives the active auras as sources. `with_skills` and `two_weapons` call it.
+- `auras::permanent_bonuses(tables, skills, levels, active)` gives the statistics that some auras give when they are not active. `with_skills` and `two_weapons` call it.
+
+`character_scan` of `d2r-app` computes the values with the default `AuraChoice`, or with the one of the request. The details are in [Auras that act on a character](rules-implementation.md#auras-that-act-on-a-character).
+
+**Submodule `statistics/two_weapons.rs`.** It gives the values of a wearer with each of its two weapons:
+
+- `two_weapons::character_two_weapons(kind, character, WeaponSet, AuraChoice)` for a character;
+- `two_weapons::mercenary_two_weapons(kind, character, WeaponSet, AuraChoice)` for its mercenary. The active auras count, those of the character included. The skill of the mercenary itself does not count, except an aura: no passive skill of a mercenary changes these values. The `WeaponSet` is that of the character. It changes the auras of the character.
+
+Both give a `HeldWeapon` for each weapon. A `HeldWeapon` holds the attack rating and the damages with this weapon, with the items then with the skills. Both return `None` without a usable weapon in each hand. They read:
+
+| What | For the character | For the mercenary |
+|---|---|---|
+| the statistics that count for the hits of a weapon | `attributes::character_hit_totals` | `attributes::mercenary_hit_totals` |
+| the masteries of the weapon | `passives::weapon_mastery` | none |
+| the auras | `auras::available_auras`, then `auras::aura_bonuses` | `auras::available_mercenary_auras`, then `auras::aura_bonuses` |
+| whether there are damages with the skills | `damage::change_the_damage` | `damage::change_the_damage` |
+| the values | `attack::character_rating` and `damage::weapon_damage` | `attack::mercenary_rating` and `damage::mercenary_weapon_damage` |
+
+The details are in [Two weapons in hand](rules-implementation.md#two-weapons-in-hand) and [Two weapons of a mercenary](rules-implementation.md#two-weapons-of-a-mercenary).
 
 **Where `d2r-app` reads them.** `d2r-app` `character_scan` puts:
 
@@ -953,8 +1012,10 @@ An `AdvancedLine` holds the statistic, its layer, its value, its text in the lan
 | the breakdowns | their `equipped_sources` |
 | the defense | `CharacterStats.defense` / `MercenaryStats.defense` (`d2r-app` `DetailedValue::of_defense`) |
 | the attack rating | `CharacterStats.attack_rating` / `MercenaryStats.attack_rating` (`DetailedValue::of_attack_rating`) |
-| the damages | `CharacterStats.damage` / `MercenaryStats.damage` (`DamageLine::new`) |
+| the damages | `CharacterStats.damage` / `MercenaryStats.damage` (`SourceNames::damages`) |
 | the advanced statistics | `CharacterStats.advanced` / `MercenaryStats.advanced` (`AdvancedStatLine::new`) |
+| the values with the passive skills | `CharacterStats.with_skills` (`StatsWithSkills::new`) |
+| the values of each of two weapons | `CharacterStats.two_weapons` / `MercenaryStats.two_weapons` (`WeaponStats::new`) |
 | the variant skill level and the item auras (`skills::mercenary_item_auras`) | `MercenaryInfo` (`MercenaryInfo::new`, `MercenaryAura::new`), named by the `SkillNames` of the item language, their sources named as those of the statistics |
 
 #### quest_names
@@ -1276,7 +1337,7 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 | `numbered_items` | the items of a save numbered as by the scan (below) |
 | `item_keys` | `ItemKeys`: the game identifiers of the snapshot, the duplicates and the item each `ItemKey` names (TASK-49) |
 | `homonyms` | `mark_homonyms` (below, TASK-50) |
-| `character_scan` | scan of a character: its `.d2s`, its information, its items described and located |
+| `character_scan` | scan of a character: its `.d2s`, its information, its items described and located. `statistics_with_auras`: its statistics for another choice of auras |
 | `stash_scan` | scan of a shared stash: its `.d2i`, its information and counters, its items described and located; `units`, how many items a record holds (the quantity of a stack of the materials tab, otherwise 1), shared by the counters and the numbers of runes of the collection |
 | `mode_entries` | `ModeEntries`: what the scan sees of a mode it does not show, for the collection of that mode: the keys of the collection catalogue its saves hold (`Catalogue::key_of_saved`, the items not described), the Chronicles of its shared stashes and the identities of its items |
 | `item_identities` | `ItemIdentities`: the identities of the complete items of a mode, for its dated collection (below); `SeenItem`, an entry of the catalogue held by a complete item |
@@ -1295,7 +1356,8 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 | `saves_dto` | the API DTOs of the characters, the shared stashes and the folders: `CharacterInfo`, `StashInfo`, `CharacterDetail`, `StashDetail`, `CharacterExperience`, `MercenaryInfo`, `MercenaryAura`, `CarryConflict`, `OccupiedCells`, `FolderInfo` |
 | `items_dto` | the API DTOs of the items found by the search: `ItemRecord` with its `OwnerKind` and its `ContentHash`, `ItemPage`, `ItemGroup`, `Facet` |
 | `sets_and_uniques_dto` | the API DTOs of the sets, the unique items and the runewords, with the copies owned of each one: `SetInfo`, `SetMember`, `UniqueInfo`, `RunewordInfo`, `SetOwner` |
-| `statistics_dto` | the API DTOs of the statistics: `CharacterStats`, `MercenaryStats`, `DetailedValue`, `StatValues`, `Elements`, `StatBreakdown`, `SourceLine`, `SourceKind`, `AdvancedStatLine`, `DamageLine`, `DamageKind`, `DamageSourceLine` (below) |
+| `statistics_dto` | the API DTOs of the statistics: `CharacterStats`, `MercenaryStats`, `DetailedValue`, `StatValues`, `Elements`, `StatBreakdown`, `SourceLine`, `SourceKind`, `StatsWithSkills`, `ValueWithSkills`, `AdvancedStatLine`, `DamageLine`, `DamageKind`, `DamageSourceLine`, `WeaponStats`, `MercenaryWeaponStats`, `WeaponStatsWithSkills` (below) |
+| `auras_dto` | the API DTO of the auras to choose from: `AuraOption` (below) |
 | `quests_dto` | the API DTOs of the quests and waypoints: `QuestAct`, `QuestLine`, `WaypointLine` (below) |
 | `skills_dto` | the API DTOs of the skill trees: `SkillTrees`, `SkillTree`, `SkillCell`, `ItemSkillLine`, `SkillBonus`, `SkillBonusKind` (below) |
 
@@ -1327,14 +1389,26 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 | `AdvancedStatLine` | a line of the advanced statistics (`CharacterStats.advanced`, `MercenaryStats.advanced`) |
 | `DetailedValue` | a defense or an attack rating of a wearer |
 | `DamageLine`, `DamageKind`, `DamageSourceLine` | the damages of a wearer (`CharacterStats.damage`, `MercenaryStats.damage`) |
+| `WeaponStats`, `MercenaryWeaponStats`, `WeaponStatsWithSkills` | the attack rating and the damages of each of two weapons (`CharacterStats.two_weapons`, `MercenaryStats.two_weapons`) |
+| `StatsWithSkills`, `ValueWithSkills` | the values with the passive skills and the auras (`CharacterStats.with_skills`, `MercenaryStats.with_skills`) |
 | `StatBreakdown`, `SourceLine`, `SourceKind` | their detail by source, made from a `Breakdown` by `StatBreakdown::new` with `SourceNames` |
 
 - `AdvancedStatLine::new` makes a line from an `AdvancedLine` of `d2r_core::statistics::advanced`.
-- `DamageLine::new` makes a line from a damage of `d2r_core::statistics::damage`.
+- `DamageLine::new` makes a line from a damage of `d2r_core::statistics::damage`. `SourceNames::damages` makes the lines of a list of damages.
 - The sources of `AdvancedStatLine`, `DetailedValue` and `DamageLine` are named like those of `StatBreakdown`.
 - `SourceKind`: `quest` for `Source::Quest`, without name nor pieces. `strength` is in the physical damage only. `dexterity` is in the physical damage, the defense and the attack rating.
-- `SourceNames` holds the names and ids (`ItemRecord.id`, `itemId`) of the items and the names of the sets. `SourceNames::name` gives a `NamedSource`.
+- `SourceNames` holds the names, the ids (`ItemRecord.id`, `itemId`) and the slots of the items, the names of the sets and the names of the skills. `with_names` of `character_scan` builds it for a character. The statistics and the skill trees share it.
+- `SourceNames::name` gives a `NamedSource`.
 - `character_scan` takes these names from the records it described (those of the mercenary after those of the character) and from `ItemDescriber::set_name`, in the item language.
+
+`auras_dto`:
+
+- `AuraOption`: an aura that acts on the character or on its mercenary, of `CharacterDetail.auras`.
+- Made by `AuraOption::all` from the `AvailableAura`s of the two weapon sets. It names the items of the character or those of its mercenary, by the origin of the aura.
+- `AuraSource`: an item that gives the aura (`sources`) or that only raises its level (`levelSources`), with its slot. The origin of the aura chooses the list. `character_scan::slot_of` gives the slot.
+- `origin_text` writes an `AuraOrigin`: `own`, `item`, `mercenary` or `mercenaryItem`. `SourceNames::name` uses it too.
+- Stored by the scan in `Snapshot.auras`.
+- `choice_of` makes an `AuraChoice` from the keys of a request. `read_queries::character` calls it, then `character_scan::statistics_with_auras`, which computes the statistics of the character again.
 
 `quests_dto`:
 
@@ -2128,7 +2202,7 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Characters tab | `SizeSelect` | "Free space" list of the room search on mules |
 | Sheets | `CharacterDetail` | sheet of a character: header, tab bar, bar under the tabs, side window, floating cards. It keeps the state shared by the tabs |
 | Sheets | `SheetOverview` | Overview tab: free-space strip of a mule, legend of the marks, whole layout |
-| Sheets | `SheetCharacter` | Character tab: legend of the colours, doll, three blocks of statistics: main, resistances, advanced. The main block also shows the defense, the attack rating and the damage |
+| Sheets | `SheetCharacter` | Character tab: legend of the colours, doll, three blocks of statistics: main, resistances, advanced. The main block also shows the defense, the attack rating and the damage. Each block also shows the values with the skills |
 | Sheets | `SheetMercenary` | Mercenary tab: card of the mercenary, doll, the same three blocks of statistics |
 | Sheets | `SheetItems` | Items tab of a character or of a shared stash: filter, list of the items by location, docked card of the chosen item |
 | Sheets | `LayoutLegend` | legend of the marks of a tile, on LegendRow. SheetOverview and StashOverview mount it |
@@ -2174,11 +2248,12 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Badges and marks | `HomonymBadge` | character in several folders |
 | Badges and marks | `DuplicateMark` | mark of a duplicated identifier |
 | Badges and marks | `CarryConflicts` | carry-limit warnings, CharacterDetail and OwnerPanel |
-| Statistics and skills of the wearer tabs | `StatsPanel` | statistics of a wearer (character or mercenary), base and with its items. Each use shows one part: the main statistics or the resistances. The main part also shows the defense, the attack rating and the damage |
-| Statistics and skills of the wearer tabs | `AdvancedStats` | advanced statistics of a wearer: the lines of the Advanced Stats screen of the game, one text per line |
+| Statistics and skills of the wearer tabs | `StatsPanel` | statistics of a wearer (character or mercenary): base, with its items and with its skills. Each use shows one part: the main statistics or the resistances. The main part also shows the defense, the attack rating and the damage. With two weapons in hand, each weapon has its attack rating and its damage |
+| Statistics and skills of the wearer tabs | `AdvancedStats` | advanced statistics of a wearer: the lines of the Advanced Stats screen of the game, one text per line. The lines that the skills change or add come last |
 | Statistics and skills of the wearer tabs | `SourcedValue` | value with its detail by source. The value is underlined when it has a detail. The pointer shows the detail (StatSources), a click pins it. Shared by StatsPanel, AdvancedStats and MercenaryCard |
 | Statistics and skills of the wearer tabs | `StatSources` | detail by source |
 | Statistics and skills of the wearer tabs | `SkillsSummary` | side window of the Skills tab when no skill is chosen. It shows the points invested per tree and the skill bonuses of the items |
+| Statistics and skills of the wearer tabs | `AuraChoice` | choice of the auras that count in the values with the skills: one own aura at most, each other aura on or off. No view mounts it yet |
 | Statistics and skills of the wearer tabs | `MercenaryAuras` | Auras panel, in the side window of the Mercenary tab. It shows the auras that the items of the mercenary give. Each aura names its items |
 | Skills and Quests tabs | `SkillTreesPanel` | Skills tab: the three trees with the name of each skill, the skills from items |
 | Skills and Quests tabs | `SkillArrows` | arrows of a tree, from each prerequisite to its skill. It measures the grid to place them |
@@ -2304,7 +2379,8 @@ flowchart LR
      - for each mode not shown, its `ModeEntries` (`other_modes`), for the collection of that mode;
      - the identities of the items of the mode shown (`identities`), for its dated collection;
      - by owner, the hidden items and cells;
-     - by character, the carry conflicts, the statistics, the quests and the skill trees.
+     - by character, the carry conflicts, the statistics, the quests, the skill trees and the auras to choose from;
+     - by character, the character as read (`read_characters`), to compute its values for another choice of auras. It is the `Arc` of the parse cache. So the snapshot only adds a pointer.
    - Its fingerprint is used as `revision`. It is computed from the folder, the languages, `MiscItems` and each save.
    - `SaveLibrary` has two locks. It always takes `scanning` first, and never takes `scanning` while it holds `published`:
 

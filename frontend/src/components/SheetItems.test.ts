@@ -66,6 +66,7 @@ describe('keyboard navigation in the list of the items', () => {
         record('anneau', 'inventory'),
       ],
       hiddenCells: [],
+      auras: [],
       hiddenItems: [],
       inventoryCarryConflicts: [],
       stats: STATS,
@@ -660,6 +661,7 @@ describe('choice of the items to move, on the character sheet', () => {
     vi.mocked(api.character).mockResolvedValue({
       items: AZULA_ITEMS.filter((r) => r.id !== '/Azula#6'),
       hiddenCells: [],
+      auras: [],
       hiddenItems: [],
       inventoryCarryConflicts: [],
       stats: STATS,

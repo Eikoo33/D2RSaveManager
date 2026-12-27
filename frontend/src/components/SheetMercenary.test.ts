@@ -5,10 +5,12 @@ import {
   layoutPart,
   currentTab,
   tabPanel,
+  full,
   ITEMS,
   sheet,
   tooltipItem,
   MERC,
+  MERC_TWO_SWORDS,
   INFO,
   MERC_ITEM,
   WITH_MERC,
@@ -80,6 +82,23 @@ describe('Mercenary tab', () => {
       })
     expect(column(w, 'mercenary', 'Statistics').text()).not.toContain('points')
     expect(tabPanel(w).find('.group-title').exists()).toBe(false)
+  })
+
+  it('Mercenary: with two swords, the attack rating and the damage of each one under its name', async () => {
+    const swords = [full('grief', 'mercenary'), full('phase-blade', 'mercenary')]
+    answer({ mercenaryStats: MERC_TWO_SWORDS, mercenary: INFO, items: [...ITEMS, ...swords] })
+    const w = await sheet(WITH_MERC, {}, 'Mercenary')
+    expect(combat(w, 'mercenary')).toEqual([
+      ['Defense', '200', '450'],
+      ['Grief'],
+      ['Attack rating', '500', '968'],
+      ['Damage', '524–613'],
+      ['Phase Blade'],
+      ['Attack rating', '500', '968'],
+      ['Damage', '119–183'],
+    ])
+    await wearer(w, 'mercenary').findAll('tr.weapon button.link')[1].trigger('click')
+    expect(tooltipItem(w).props('item')).toMatchObject({ name: 'phase-blade' })
   })
 
   it('Mercenary: no help on the values without its statistics', async () => {

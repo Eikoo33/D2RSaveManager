@@ -2,7 +2,7 @@
 
 /// Names of the golden exchanges of `backend/testdata/golden/api/<language>/`, in the order
 /// they are sent (the order they were recorded in).
-pub const API_REQUESTS: [&str; 226] = [
+pub const API_REQUESTS: [&str; 234] = [
     "status",
     "settings",
     "backup",
@@ -22,6 +22,8 @@ pub const API_REQUESTS: [&str; 226] = [
     "characters-folder-active",
     "characters-folder-Archive",
     "characters-folder-unknown",
+    "character-Baltazar",
+    "character-Clood",
     "character-Eikar",
     "character-Ilda",
     "character-Lydia",
@@ -29,8 +31,13 @@ pub const API_REQUESTS: [&str; 226] = [
     "character-MuleItemIII",
     "character-MuleItemV",
     "character-MuleItemVI",
+    "character-Picsou",
+    "character-Qarom",
     "character-TotoI",
     "character-Valhara",
+    "character-Baltazar-auras-none",
+    "character-Baltazar-auras-own",
+    "character-Valhara-auras-some",
     "character-Archive-Lydia",
     "character-name-lowercase",
     "stashes",
@@ -42,6 +49,7 @@ pub const API_REQUESTS: [&str; 226] = [
     "set-Mavina",
     "set-Aldur",
     "set-Immortal-King",
+    "set-Arctic-Gear",
     "runeword-Fortitude-tors",
     "runeword-Mania-weap",
     "items",

@@ -18,13 +18,17 @@ use d2r_core::scan_labels::Location;
 use d2r_save::character::read_d2s;
 
 /// Reference characters of `backend/testdata/saves/`.
-const CHARACTERS: [&str; 7] = [
+const CHARACTERS: [&str; 11] = [
+    "Baltazar.d2s",
+    "Clood.d2s",
     "Eikar.d2s",
     "Lydia.d2s",
     "Mule-OneHand.d2s",
     "MuleItemIII.d2s",
     "MuleItemV.d2s",
     "MuleItemVI.d2s",
+    "Picsou.d2s",
+    "Qarom.d2s",
     "TotoI.d2s",
 ];
 

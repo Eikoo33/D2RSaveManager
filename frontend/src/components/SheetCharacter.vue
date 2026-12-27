@@ -7,10 +7,11 @@ import LegendRow from './LegendRow.vue'
 import StatsPanel from './StatsPanel.vue'
 
 /**
- * Character tab of the sheet, in three blocks: the doll (none for a mule), the main statistics (with the
- * defence, the attack rating and the damage), then the resistances and the advanced statistics, under the first two or,
- * in a wide window, beside them. A legend explains the colours of the values. A save that could not be read has only the
- * doll.
+ * Character tab of the sheet, in three blocks: the doll (none for a mule), the main statistics (with the defence, the
+ * attack rating and the damage), then the resistances and the advanced statistics, under the first two or, in a wide
+ * window, beside them. Each block also shows the values that the passive skills and the auras change. With two weapons
+ * in hand, each weapon has its attack rating and its damage. A legend explains the colours of the values. A save that
+ * could not be read has only the doll.
  */
 defineProps<{
   character: CharacterInfo
@@ -33,6 +34,9 @@ const emit = defineEmits<{
   /** id of the item clicked in the detail of a value */
   pick: [itemId: string]
 }>()
+
+/** `auras`: the choice of the auras that count, under the main statistics */
+defineSlots<{ auras?(): unknown }>()
 
 /** colours of the values, in the order of the legend */
 const COLOURS = ['raised', 'lowered', 'capped'] as const
@@ -73,10 +77,13 @@ const COLOURS = ['raised', 'lowered', 'capped'] as const
               :sources="stats.equippedSources[weaponSet]"
               :defense="stats.defense[weaponSet]"
               :attack-rating="stats.attackRating[weaponSet]"
-              :damage="stats.damage[weaponSet]"
+              :damage="stats.damage[weaponSet] ?? []"
+              :with-skills="stats.withSkills[weaponSet]"
+              :weapons="stats.twoWeapons?.[weaponSet]"
               :points="{ stat: stats.unusedStatPoints, skill: stats.unusedSkillPoints }"
               @pick="emit('pick', $event)"
             />
+            <slot name="auras" />
           </div>
           <div class="stats-side">
             <div class="stats-column panel stats-resistances">
@@ -86,12 +93,17 @@ const COLOURS = ['raised', 'lowered', 'capped'] as const
                 :base="stats.base"
                 :equipped="stats.equipped[weaponSet]"
                 :sources="stats.equippedSources[weaponSet]"
+                :with-skills="stats.withSkills[weaponSet]"
                 @pick="emit('pick', $event)"
               />
             </div>
             <div class="stats-column panel stats-advanced">
               <h4 class="panel-title">{{ t('stats.advanced') }}</h4>
-              <AdvancedStats :lines="stats.advanced[weaponSet]" @pick="emit('pick', $event)" />
+              <AdvancedStats
+                :lines="stats.advanced[weaponSet]"
+                :with-skills="stats.withSkills[weaponSet]?.advanced"
+                @pick="emit('pick', $event)"
+              />
             </div>
           </div>
         </template>

@@ -12,13 +12,17 @@ use d2r_save::item::{Item, ItemListSpan, Mode};
 use d2r_save::item_position::{Placement, StoragePage};
 
 /// The reference characters.
-const CHARACTERS: [&str; 7] = [
+const CHARACTERS: [&str; 11] = [
+    "Baltazar.d2s",
+    "Clood.d2s",
     "Eikar.d2s",
     "Lydia.d2s",
     "Mule-OneHand.d2s",
     "MuleItemIII.d2s",
     "MuleItemV.d2s",
     "MuleItemVI.d2s",
+    "Picsou.d2s",
+    "Qarom.d2s",
     "TotoI.d2s",
 ];
 

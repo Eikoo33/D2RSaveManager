@@ -207,7 +207,7 @@ Where each one is used:
   - Character sheet only (Overview, Character and Mercenary tabs), never in the Transfer tab.
 - **`--chosen-bg`**: the open view of a view selector, a chosen chip, the bar of the ticked characters, the hovered line of a floating menu.
 - **`--spot-line`, `--spot-bg`**: the free spots of a size in the grids of a character (section 4). The hovered size of the free-space strip takes `--spot-line` too.
-- **`--blue`**: *(character statistics)* a statistic raised by the items: "With items" column of `StatsPanel`, like the blue of the game's character screen. Also the level of a skill or of an aura raised by the items.
+- **`--blue`**: *(character statistics)* a statistic raised by the items: "With items" column of `StatsPanel`, like the blue of the game's character screen. It also marks a value raised by the skills: "With skills" column and rows of `StatsPanel`. It also marks the level of a skill or of an aura raised by the items.
 - **`--q-set-bonus`**: the bonus of a whole set, which depends on the number of pieces worn ("Tal Rasha's Wrappings (3 pieces)").
   - Used in the compositions: detail of a statistic, composition of a skill level, skills summary. Global class `.q-set-bonus`.
   - It is the game's gold, rgb(199, 179, 119): the game writes these lines with it.
@@ -234,11 +234,12 @@ Where each one is used:
 | `--dmg-cold` | `#6f8cff` | cold |
 | `--dmg-lightning` | `#ffef5a` | lightning |
 | `--dmg-poison` | `#3ee63e` | poison |
-| `--dmg-magic` | `#ffa83a` | magic |
+| `--dmg-magic` | `#ffa83a` | magic, for the skills only. The magic damage of the items does not count |
 
 They colour:
 
-- the value of a damage line of the mercenary, in the colour of its type (physical damage stays in `--text`);
+- the damage of the character and of the mercenary, in the colour of one of its elements ([rule](ui-design-character-sheet.md#defense-attack-rating-and-damage)). Physical damage alone stays in `--text`;
+- the title of each type in the detail of a damage;
 - the element of a skill in its detail: "Type" row of `SkillDetails` (the detail of a chosen skill).
 
 They never carry the meaning "raised" of `--blue`.

@@ -12,11 +12,77 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 495,
-      "entryTotal": 420,
+      "total": 619,
+      "entryTotal": 514,
       "page": 0,
       "size": 10,
       "entries": [
+        {
+          "key": "unique:291",
+          "items": [
+            {
+              "id": "42237906",
+              "item": {
+                "name": "Ankou",
+                "baseName": "Fléchette de bataille",
+                "code": "9tk",
+                "category": "weap",
+                "categoryLabel": "Armes",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "exceptional",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 88,
+                "levelReq": 44,
+                "strengthReq": 25,
+                "dexterityReq": 52,
+                "requiredClass": null,
+                "defense": null,
+                "durability": 4,
+                "maxDurability": 6,
+                "quantity": 240,
+                "sockets": 0,
+                "properties": [
+                  "+150% de dégâts supplémentaires",
+                  "+312 au score d’attaque",
+                  "4% de mana volé à chaque coup",
+                  "8% de vie volée à chaque coup",
+                  "+40% de chances de coup mortel",
+                  "Auto-approvisionnement"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 291,
+                "invWidth": 1,
+                "invHeight": 2,
+                "equipSlots": [
+                  4,
+                  5,
+                  11,
+                  12
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Picsou",
+              "ownerName": "Picsou",
+              "ownerClass": "Barbare",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 2,
+              "y": 3,
+              "contentHash": "3f2464519685d2c8",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
         {
           "key": "unique:120",
           "items": [
@@ -662,6 +728,128 @@
               "contentHash": "262a9ff4db06ff29",
               "compact": false,
               "duplicateId": false
+            },
+            {
+              "id": "cb29c451",
+              "item": {
+                "name": "Branche de suicide",
+                "baseName": "Baguette brûlée",
+                "code": "9wn",
+                "category": "weap",
+                "categoryLabel": "Armes",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "exceptional",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 88,
+                "levelReq": 33,
+                "strengthReq": 25,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": 15,
+                "maxDurability": 15,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 à toutes les compétences",
+                  "Vitesse de sort très rapide : +50%",
+                  "+40 aux points de vie",
+                  "Augmente les points de mana max. de 10%",
+                  "+10 à toutes les résistances",
+                  "L’adversaire subit des dégâts de 25"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 139,
+                "invWidth": 1,
+                "invHeight": 2,
+                "equipSlots": [
+                  4,
+                  5,
+                  11,
+                  12
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Picsou",
+              "ownerName": "Picsou",
+              "ownerClass": "Barbare",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Équipé — Main droite (arme secondaire)",
+              "x": 11,
+              "y": 0,
+              "contentHash": "81c4250b116e3d05",
+              "compact": false,
+              "duplicateId": false
+            },
+            {
+              "id": "c0099671",
+              "item": {
+                "name": "Branche de suicide",
+                "baseName": "Baguette brûlée",
+                "code": "9wn",
+                "category": "weap",
+                "categoryLabel": "Armes",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "exceptional",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 96,
+                "levelReq": 33,
+                "strengthReq": 25,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": 15,
+                "maxDurability": 15,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 à toutes les compétences",
+                  "Vitesse de sort très rapide : +50%",
+                  "+40 aux points de vie",
+                  "Augmente les points de mana max. de 10%",
+                  "+10 à toutes les résistances",
+                  "L’adversaire subit des dégâts de 25"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 139,
+                "invWidth": 1,
+                "invHeight": 2,
+                "equipSlots": [
+                  4,
+                  5,
+                  11,
+                  12
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Picsou",
+              "ownerName": "Picsou",
+              "ownerClass": "Barbare",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Équipé — Main gauche (arme secondaire)",
+              "x": 12,
+              "y": 0,
+              "contentHash": "c6e9909f9cc58fc0",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -915,74 +1103,6 @@
               "duplicateId": false
             }
           ]
-        },
-        {
-          "key": "unique:198",
-          "items": [
-            {
-              "id": "0c65f4ff",
-              "item": {
-                "name": "Buriza-do kyanon",
-                "baseName": "Baliste",
-                "code": "8hx",
-                "category": "weap",
-                "categoryLabel": "Armes",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": "exceptional",
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 99,
-                "levelReq": 41,
-                "strengthReq": 110,
-                "dexterityReq": 80,
-                "requiredClass": null,
-                "defense": null,
-                "durability": 26,
-                "maxDurability": 50,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+80% à la vitesse d’attaque",
-                  "+100% de chances d’attaque perforante",
-                  "+173% de dégâts supplémentaires",
-                  "+225 aux dégâts max. (Selon niv. du perso.)",
-                  "Ajoute 32 à 196 pts de dégâts de Froid",
-                  "Immobilise l’adversaire +3",
-                  "+110 à la défense",
-                  "+35 à la Dextérité"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 198,
-                "invWidth": 2,
-                "invHeight": 4,
-                "equipSlots": [
-                  4,
-                  5,
-                  11,
-                  12
-                ],
-                "graphic": null
-              },
-              "ownerType": "character",
-              "ownerId": "/Valhara",
-              "ownerName": "Valhara",
-              "ownerClass": "Amazone",
-              "folder": "",
-              "archived": false,
-              "location": "stash",
-              "locationLabel": "Coffre personnel",
-              "x": 0,
-              "y": 6,
-              "contentHash": "7f4609605eacdc71",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
         }
       ],
       "categories": [
@@ -994,7 +1114,7 @@
         {
           "key": "gem",
           "label": "Gemmes",
-          "count": 35
+          "count": 36
         },
         {
           "key": "jewl",
@@ -1004,89 +1124,89 @@
         {
           "key": "char",
           "label": "Charmes",
-          "count": 83
+          "count": 142
         },
         {
           "key": "ring",
           "label": "Anneaux",
-          "count": 36
+          "count": 47
         },
         {
           "key": "amul",
           "label": "Amulettes",
-          "count": 25
+          "count": 34
         },
         {
           "key": "helm",
           "label": "Casques",
-          "count": 24
+          "count": 31
         },
         {
           "key": "tors",
           "label": "Armures de corps",
-          "count": 25
+          "count": 28
         },
         {
           "key": "shld",
           "label": "Boucliers",
-          "count": 17
+          "count": 20
         },
         {
           "key": "glov",
           "label": "Gants",
-          "count": 23
+          "count": 29
         },
         {
           "key": "boot",
           "label": "Bottes",
-          "count": 18
+          "count": 22
         },
         {
           "key": "belt",
           "label": "Ceintures",
-          "count": 16
+          "count": 20
         },
         {
           "key": "weap",
           "label": "Armes",
-          "count": 107
+          "count": 120
         },
         {
           "key": "misc",
           "label": "Divers",
-          "count": 22
+          "count": 26
         }
       ],
       "qualities": [
         {
           "key": "unique",
           "label": "Unique",
-          "count": 182
+          "count": 221
         },
         {
           "key": "set",
           "label": "Ensemble",
-          "count": 61
+          "count": 66
         },
         {
           "key": "runeword",
           "label": "Mot runique",
-          "count": 19
+          "count": 24
         },
         {
           "key": "rare",
           "label": "Rare",
-          "count": 29
+          "count": 39
         },
         {
           "key": "crafted",
           "label": "Artisanal",
-          "count": 6
+          "count": 12
         },
         {
           "key": "magic",
           "label": "Magique",
-          "count": 102
+          "count": 155
         },
         {
           "key": "superior",
@@ -1096,7 +1216,7 @@
         {
           "key": "normal",
           "label": "Normal",
-          "count": 95
+          "count": 101
         }
       ],
       "owners": [
@@ -1104,6 +1224,11 @@
           "key": "/ModernSharedStashSoftCoreV2.d2i",
           "label": "Coffre partagé SC",
           "count": 187
+        },
+        {
+          "key": "/Picsou",
+          "label": "Picsou",
+          "count": 61
         },
         {
           "key": "/Valhara",
@@ -1151,9 +1276,24 @@
           "count": 27
         },
         {
+          "key": "/Qarom",
+          "label": "Qarom",
+          "count": 25
+        },
+        {
           "key": "/Mule-OneHand",
           "label": "Mule-OneHand",
           "count": 22
+        },
+        {
+          "key": "/Clood",
+          "label": "Clood",
+          "count": 21
+        },
+        {
+          "key": "/Baltazar",
+          "label": "Baltazar",
+          "count": 17
         }
       ],
       "codes": []

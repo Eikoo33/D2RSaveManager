@@ -27,6 +27,28 @@
           "locationLabel": "Equipped — Left ring"
         },
         {
+          "itemId": "5667752c",
+          "ownerType": "character",
+          "ownerId": "/Picsou",
+          "ownerName": "Picsou",
+          "ownerClass": "Barbarian",
+          "folder": "",
+          "archived": false,
+          "location": "equipped",
+          "locationLabel": "Equipped — Left ring"
+        },
+        {
+          "itemId": "1897bff8",
+          "ownerType": "character",
+          "ownerId": "/Qarom",
+          "ownerName": "Qarom",
+          "ownerClass": "Paladin",
+          "folder": "",
+          "archived": false,
+          "location": "equipped",
+          "locationLabel": "Equipped — Left ring"
+        },
+        {
           "itemId": "3cb77848",
           "ownerType": "stash",
           "ownerId": "/ModernSharedStashSoftCoreV2.d2i",

@@ -212,8 +212,8 @@ A justification that starts with **`DEBT`** would mark code written outside this
 
 | Side | Tests | Coverage (lines and branches) | Ledgers |
 | --- | --- | --- | --- |
-| Front end | 4202, in 164 files | 100% | empty |
-| Rust backend | 3508 passed, 2 ignored (`measure_scan` and `measure_store_queries`, run by hand on a copy of the saves) | 100% | empty (coverage, mutations and layers) |
+| Front end | 4284, in 166 files | 100% | empty |
+| Rust backend | 3667 passed, 2 ignored (`measure_scan` and `measure_store_queries`, run by hand on a copy of the saves) | 100% | empty (coverage, mutations and layers) |
 
 This table gives the last figures validated by the runners, and nothing else. Whoever adds or removes tests replaces the figures.
 
@@ -363,6 +363,10 @@ There is no mocking library. The ports of `d2r-app` have fakes in its `testing` 
 | TotoI | 105 | |
 | Ilda | 105 | added with the user's approval: full Tal Rasha set, Anya's scrolls read in the three difficulties, Sandstorm Trek; her statistics checked in the game, in Hell |
 | Valhara | 105 | added with the user's approval: Amazon of level 90, +5 to Revive of Eternity with weapon set I, Level 1 Fanaticism Aura When Equipped of Mania with weapon set II, an act 2 mercenary with Pride |
+| Picsou | 105 | added with the user's approval: Barbarian of level 75, points in Blade Mastery, Increased Stamina, Iron Skin, Increased Speed and Natural Resistance, 20 points in Battle Orders, two weapons with weapon set I, Breath of the Dying worn by the mercenary |
+| Qarom | 105 | added with the user's approval: Paladin of level 83, points in the auras Might, Holy Fire, Resist Fire and Salvation, an act 2 mercenary with Might |
+| Baltazar | 105 | added with the user's approval: Paladin of level 86, points in the auras Blessed Aim, Concentration, Vigor and Defiance, Harlequin Crest and Magefist worn without the strength they need |
+| Clood | 105 | added with the user's approval: Paladin of level 91, points in 14 auras, Resist Fire, Resist Lightning, Holy Shock and Conviction among them, 9 skill points and 10 stat points not spent |
 | MuleItemIII | 99 | |
 | MuleItemVI | 98 | |
 | MuleItemV | 97 | |

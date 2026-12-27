@@ -85,6 +85,17 @@
           "categoryLabel": "Boots",
           "owners": [
             {
+              "itemId": "1f760b4f",
+              "ownerType": "character",
+              "ownerId": "/Clood",
+              "ownerName": "Clood",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Personal stash"
+            },
+            {
               "itemId": "5a5bfa04",
               "ownerType": "character",
               "ownerId": "/MuleItemV",

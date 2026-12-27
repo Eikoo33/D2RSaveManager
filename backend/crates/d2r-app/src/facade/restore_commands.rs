@@ -60,9 +60,10 @@ impl<P: Ports> RestoreCommands for AppFacade<P> {
         day: &str,
         folder: &str,
         name: &str,
+        auras: Option<&str>,
     ) -> Result<CharacterDetail, RestoreError> {
         let snapshot = self.backup_snapshot(day)?;
-        read_queries::character(&snapshot, folder, name).map_err(|_| {
+        read_queries::character(&snapshot, folder, name, auras).map_err(|_| {
             RestoreError::CharacterNotFound {
                 name: name.to_owned(),
                 day: day.to_owned(),

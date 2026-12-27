@@ -49,6 +49,28 @@
           "locationLabel": "Onglet 2"
         },
         {
+          "itemId": "75dc016b",
+          "ownerType": "character",
+          "ownerId": "/Picsou",
+          "ownerName": "Picsou",
+          "ownerClass": "Barbare",
+          "folder": "",
+          "archived": false,
+          "location": "inventory",
+          "locationLabel": "Inventaire"
+        },
+        {
+          "itemId": "52967a42",
+          "ownerType": "character",
+          "ownerId": "/Qarom",
+          "ownerName": "Qarom",
+          "ownerClass": "Paladin",
+          "folder": "",
+          "archived": false,
+          "location": "inventory",
+          "locationLabel": "Inventaire"
+        },
+        {
           "itemId": "d72fe22d",
           "ownerType": "character",
           "ownerId": "/Valhara",

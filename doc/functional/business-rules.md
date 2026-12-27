@@ -2208,17 +2208,47 @@ The base values come from the save for the character, and from [Mercenaries](#me
 
 ([`RG-PERS-04`](functional-specification.md#rg-pers-04))
 
-The maximum is the sum of four parts, summed with their fractions, then rounded down once:
+The maximum is the sum of five parts, summed with their fractions, then rounded down once:
 
 | Part | Source |
 | --- | --- |
-| the base value | the maximum life, mana and stamina saved with the character; for the mercenary, see [Mercenaries](#mercenaries) |
-| + the flat bonus of the items | the statistics `maxhp` (life), `maxmana` (mana), `maxstamina` (stamina). The stamina per level `item_stamina_perlevel` is not counted (see [Per character level stats](#per-character-level-stats)) |
+| the base value | the maximum life, mana and stamina saved with the character, with their fraction. For the mercenary, see [Mercenaries](#mercenaries) |
+| + the flat bonus of the items | the statistics `maxhp` (life), `maxmana` (mana), `maxstamina` (stamina) |
+| + the bonus per character level of the items | the statistics `item_hp_perlevel` (life), `item_mana_perlevel` (mana), resolved as [Per character level stats](#per-character-level-stats). The stamina per level `item_stamina_perlevel` is not counted |
 | + the vitality (life, stamina) or energy (mana) of the items × the rate of the class in quarters | `charstats.txt`, columns `LifePerVitality`, `StaminaPerVitality`, `ManaPerMagic` |
-| + the percent of the items, of the **base value only** | the statistics `item_maxhp_percent` (life), `item_maxmana_percent` (mana); none for the stamina |
+| + the percent of the items | life: the statistic `item_maxhp_percent`, a percent of the **base value only**. Mana: the statistic `item_maxmana_percent`, a percent of the **base value and of the flat bonus of the items**. Stamina: none |
 
-- The percent applies to the base value only. This comes from `op` 11 of `itemstatcost.txt`: a percentage of the base stat of the wearer. Checked in the game on 2026-12-14: with Eikar's Arachnid Mesh, 5 %, the mana is 325, as the game shows.
+- The percent of the life comes from `op` 11 of `itemstatcost.txt`. The application reads it as a percent of the base value. This is not checked in the game.
+- The percent of the mana has the same `op`. But it also counts the flat bonus. It has [its own rule](#percent-of-the-mana).
+- So the percent of the life is to check in the game. The check needs an item that gives a percent of life and an item that gives flat life.
+- The items give no percent of the stamina. The passive skill Increased Stamina gives one ([Passive skills in the statistics](#passive-skills-in-the-statistics)).
+- The fraction of the base value counts. The save counts in 256ths of a point. A capture of the game confirms this rule. Valhara has 148.5 of mana in her save. Her items give 221 points of mana. They also give 25 points of energy, so 25 × 6 / 4 = 37.5 of mana. The game shows 407. Without the fraction, the sum would give 406.
 - The vitality and the energy of its items give the mercenary no life nor mana (its mana, stamina, vitality and energy are not shown).
+
+##### Percent of the mana
+
+The percent applies to these parts:
+
+| Part of the mana | Raised by the percent? |
+|---|---|
+| the base value | yes |
+| the flat bonus of the items (`maxmana`) | yes |
+| what the energy of the items gives | no |
+| the mana per character level (`item_mana_perlevel`) | no |
+
+Source: deduced from the game. The rule is checked on Picsou, with one and with two wands. It is also checked on Eikar.
+
+| Character | Base value | Flat bonus | Not raised | Percent | Computation | Mana shown by the game |
+|---|---|---|---|---|---|---|
+| Picsou, weapon set I | 84 | 40, from Raven Frost | 18, from the energy | none | 84 + 40 + 18 | 142 |
+| Picsou, one Suicide Branch | 84 | 40 | 18 | 10 % | 142 + 124 × 10 / 100 | 154 |
+| Picsou, two Suicide Branch | 84 | 40 | 18 | 20 % | 142 + 124 × 20 / 100 | 166 |
+| Eikar, Arachnid Mesh | 161 | none | 156: 142 per level and 14 from the energy | 5 % | 317 + 161 × 5 / 100 | 325 |
+
+These points are not measured:
+
+- The game can round the percent once, or item by item. Both ways give 24 on Picsou. The application adds the percents, then rounds the whole mana once.
+- Battle Orders gives a percent of the mana. No capture shows it together with the percent of an item. The application counts no mana from a skill: neither in the mana nor in the percent.
 
 #### Resistances
 
@@ -2233,24 +2263,29 @@ A resistance is computed in this order:
 5. capped at the maximum resistance: 75 + the maximum resistance of the items (the statistics `maxfireresist`, `maxcoldresist`, `maxlightresist`, `maxpoisonresist`), at most 95;
 6. and never below −100.
 
-**Anya's scrolls.** Character only. Each scroll of resistance read gives +10 to fire, cold, lightning and poison. The scroll comes from the quest "Prison of Ice" (act 5). The scrolls are counted **by difficulty**. The column of a difficulty counts the scrolls read in that difficulty and in the ones before it, so up to +10 / +20 / +30:
-
-| Column | Scrolls counted |
-| --- | --- |
-| Normal | Normal's scroll |
-| Nightmare | Normal's and Nightmare's |
-| Hell | all three |
+**Anya's scrolls.** Character only. Each scroll of resistance read gives +10 to fire, cold, lightning and poison. The scroll comes from the quest "Prison of Ice" (act 5). A scroll counts in **every difficulty**. The difficulty where it was read does not matter. Three scrolls read give +30 in Normal, in Nightmare and in Hell. With the penalty of the difficulty, the base values are then 30, −10 and −70.
 
 They are counted in the base values, not in the maximum resistances. They never count for the mercenary.
 
-Source: the quest flags of the save (save format).
+Sources:
 
-**How it was checked in the game.**
+- the scrolls read: the quest flags of the save (save format);
+- the count in every difficulty: deduced from the game.
 
-- Established on Ilda, whose game shows the three scrolls.
-- On Eikar, confirmed in the game on 2026-12-14 (his Hell resistances match).
-- Lydia's, set the same way, not checked.
-- The game's rule, checked on Ilda, who read the three scrolls: base Normal 10, Nightmare −20, Hell −70. With weapon set I: Hell fire 64, cold, lightning and poison 75, as the game shows.
+**How it was checked in the game.** Baltazar read the three scrolls. His items give 15 to fire and 15 to lightning. The game shows:
+
+| Difficulty | Fire | Cold | Lightning | Poison |
+|---|---|---|---|---|
+| Normal | 45 | 30 | 45 | 30 |
+| Nightmare | 5 | −10 | 5 | −10 |
+| Hell | −55 | −70 | −55 | −70 |
+
+A character that read one or two scrolls was not checked. Other checks:
+
+- Clood read the three scrolls. For cold and for poison, the game shows 30 in Normal and −10 in Nightmare.
+- Ilda read the three scrolls. With weapon set I, in Hell, the game shows 64 for fire and 75 for cold, lightning and poison.
+- Eikar read the three scrolls. With weapon set I, in Hell, the game shows −18 for fire, 46 for cold, 32 for lightning and 10 for poison.
+- Lydia read the three scrolls. Her resistances were not checked in the game.
 
 #### Speeds, find and reductions
 
@@ -2292,10 +2327,12 @@ The per level stats are resolved on the values of each source alone (rounded dow
 
 - **Life, mana and stamina.**
   1. Each source gives its flat bonus plus its vitality (life, stamina) or energy (mana) × the rate of the class in quarters, rounded down.
-  2. Then a percent part: the percent of the items summed × the base value / 100, rounded down.
+  2. Then comes a percent part, rounded down:
+     - life: the percent of the items summed × the base value / 100;
+     - mana: the same, but the flat bonus of the items is added to the base value first ([Percent of the mana](#percent-of-the-mana)).
 - **Resistances, for each difficulty.** In order:
   1. the base value;
-  2. Anya's scrolls: character only, +10 per scroll read in that difficulty or a previous one, left out at 0;
+  2. Anya's scrolls: character only, +10 per scroll read, the same in every difficulty, left out at 0;
   3. the sources;
   4. the penalty of the difficulty (0, −40, −100);
   5. the cap: down to the maximum resistance, or up to −100.
@@ -2379,38 +2416,46 @@ The strings of the game hold the words of these texts. The column `descstrneg` o
 
 None of these 12 statistics has a parameter. So Eikar confirms the plain statistics and the order of the rows. He does not confirm the lines of an aura, of a chance to cast or of a reanimation.
 
-**Known limit**: the passive skills and the auras of skills are not counted.
+The lines of the items leave out the skills. The passive skills and the auras give lines of their own. See [Passive skills in the statistics](#passive-skills-in-the-statistics) and [How an active aura changes a value](#how-an-active-aura-changes-a-value).
 
 #### Damage of the mercenary
 
 The damages of the mercenary with the items it wears.
 
-- One damage per kind that is not 0, in the order: physical, fire, cold, lightning, poison, magic.
+- There is one damage per kind that is not 0. The order is: physical, fire, cold, lightning, poison.
+- The magic damage of the items [does not count](#magic-damage-of-the-items).
 - Each damage has its parts, adding up to its minimum and to its maximum. A part at 0 on both is left out.
-- The auras and the skills are not counted ([`RG-PERS-03`](functional-specification.md#rg-pers-03)).
+- The skills are not counted ([`RG-PERS-03`](functional-specification.md#rg-pers-03)).
+- The damage with the items counts no aura. The [auras](#auras-that-act-on-the-mercenary) give a second value.
 
-Every rule below is **deduced from the game**, unless a table is named. The source is the D2 mechanics as the community documents them: Arreat Summit, Amazon Basin. Each rule is to be checked against the mercenary panel of the game.
+Every rule below is **deduced from the game**, unless a table or a capture is named. The source is the D2 mechanics as the community documents them: Arreat Summit, Amazon Basin. Each rule is to be checked against the mercenary panel of the game.
 
 ##### Physical damage
 
-The physical damage is computed in three steps.
+The physical damage is computed in four steps.
 
 **Step 1: the sum of the parts.**
 
 | Part | Value |
 |---|---|
-| the base: the damage of its type | `hireling.txt`, `Dmg-Min` and `Dmg-Max` raised by `Dmg/Lvl` eighths per level (see [Mercenaries](#mercenaries)) |
+| the base: the damage of its type | `hireling.txt`, `Dmg-Min` and `Dmg-Max` raised by `Dmg/Lvl` eighths per level (see [Mercenaries](#mercenaries)). Without a weapon, add the 1–2 of the [bare hands](#bare-hands-of-the-mercenary) |
 | each source, in the order of the detail by source | its `mindamage` and `maxdamage`, plus `item_maxdamage_perlevel` (statistic 218, `op` 4) × the level of the mercenary / 2^`op param` (8), rounded down |
 | the weapon, added to its own line | its base damage raised by its own enhanced damage, rounded down |
 
-**Hypothesis** on the base part: it is added to the weapon's, as the game keeps it in the mercenary's own `mindamage` / `maxdamage`.
+With a weapon, the base part is added to the damage of the weapon. The game keeps it in the mercenary's own `mindamage` / `maxdamage`. The damages of the mercenary of Valhara [confirm it](#what-the-game-confirms-for-the-mercenary).
 
 The weapon:
 
 - it is the weapon (category `weap`) the mercenary wears on a hand (slot 4 or 5), if it can use it (see [Active items](#active-items)). Otherwise there is no weapon;
-- without a weapon, there is no attribute bonus;
+- without a weapon, the mercenary has [bare hands](#bare-hands-of-the-mercenary);
 - its own enhanced damage is `item_mindamage_percent` on the minimum and `item_maxdamage_percent` on the maximum, those of its source: its statistics, its runeword, its socketed items and runes;
 - an ethereal weapon has half more base damage, rounded down, before its enhanced damage.
+
+A Barbarian can hold two swords ([What each kind wears](#what-each-kind-wears)):
+
+- The mercenary holds two weapons when it can use the sword of each hand.
+- Each sword then has its own damage. There is no single damage.
+- The rules are in [Two weapons of a mercenary](#two-weapons-of-a-mercenary).
 
 The base damage of the weapon, in `weapons.txt`:
 
@@ -2424,11 +2469,35 @@ The base damage of the weapon, in `weapons.txt`:
 
 | Line | Percent | Values of the game |
 |---|---|---|
-| strength | `weapons.txt` `StrBonus` × the strength of the mercenary with its items / 100, rounded down | 100 for the polearms and the spears: 1 % per point |
+| strength | `weapons.txt` `StrBonus` × the strength of the mercenary with its items / 100, rounded down | 100 for the polearms and the spears: 1 % per point. 100 for the [bare hands](#bare-hands-of-the-mercenary) too |
 | dexterity | `weapons.txt` `DexBonus` × the dexterity / 100 | 75 for the daggers and the javelins, 100 for the bows |
-| percent | the enhanced damage of the sources other than the weapon: their `item_mindamage_percent` on the minimum, `item_maxdamage_percent` on the maximum | for example the runeword Fortitude in an armour |
+| percent | the enhanced damage of the sources other than the weapon: their `item_mindamage_percent` on the minimum, `item_maxdamage_percent` on the maximum. See the exception below | for example the runeword Fortitude in an armour |
 
-**Step 3: the damage.** The sum × (100 + the three percents) / 100, rounded down once. A rounding line closes the difference.
+**Exception: an item that adds damage.** The enhanced damage of an item other than the weapon gives nothing when this item also adds damage:
+
+| The item, its socketed items included, adds | Its enhanced damage gives nothing on |
+|---|---|
+| minimum damage (`mindamage`) | the minimum |
+| maximum damage (`maxdamage`), or maximum damage per level (`item_maxdamage_perlevel`) | the maximum |
+
+- This percent is lost. It does not raise the damage that the item adds either.
+- Deduced from one capture of the game, on Valhara. The jewel in her helm has 49 % enhanced damage and adds 10–30 damage. The 49 % do not count. The 300 % of her armour Fortitude count.
+- A possible reason is in `itemstatcost.txt`. The two enhanced damages have the `op` 13. One is a percent of the `mindamage` of the item that carries it. The other is a percent of its `maxdamage`. Each bound has its own statistic, so the rule takes each bound apart. This is to check.
+
+Other readings give the same damage of Valhara. They are to check in the game:
+
+| Reading | An item that would show it, in an armour or a helm |
+|---|---|
+| the enhanced damage of a jewel never counts outside a weapon | a jewel with enhanced damage alone |
+| the percent is lost on both bounds as soon as the item adds any damage | a jewel with enhanced damage and maximum damage alone |
+| only the damage that the jewel itself adds cancels its percent. The damage that the item adds does not | a jewel with enhanced damage alone, in an item that adds damage |
+
+**Step 3: the raise.** The sum × (100 + the three percents) / 100, rounded down once. A rounding line closes the difference.
+
+**Step 4: the normal damage.** The normal damage (`item_normaldamage`, "+400 Damage" of the runeword Grief) is added after the percents. No percent raises it. It is in the line of the item that gives it.
+
+- A capture of the game confirms this step for Picsou, who holds [two weapons](#values-of-two-weapons). The capture shows what the Character screen displays, not what a hit does.
+- With one weapon, with bare hands and for a mercenary, this step is deduced from that capture. It is to check.
 
 **Not counted.**
 
@@ -2437,7 +2506,28 @@ The base damage of the weapon, in `weapons.txt`:
 - The minimum raised to the maximum + 1 when it exceeds it.
 - The `secondary_*` damages: they hold the same values as the primary ones in the saved items.
 
-##### Fire, cold, lightning and magic damage
+##### Bare hands of the mercenary
+
+A mercenary has bare hands when it has no weapon that it can use. Two rules then differ:
+
+- Its base part is the damage of its type plus 1–2. The 1–2 is the damage of the bare hands of a character.
+- One point of strength gives 1 % of damage. The dexterity gives nothing.
+
+These values are checked in the game on two desert mercenaries of act 2 and on a Barbarian of act 5. They wear no item. No table gives these values.
+
+The damage of their type comes from `hireling.txt`:
+
+- Desert mercenary: 48–55 at level 75, plus 1 per level above 75. It is the same in every difficulty.
+- Barbarian of type 38: 61–65 at level 80, plus 1 per level above 80.
+
+| Mercenary | Damage of its type | Active aura | Damage shown by the game | Computation |
+|---|---|---|---|---|
+| level 86, 192 strength | 59–66 | none, in town | 175–198 | 60–68 × (100 + 192) % |
+| the one of Lydia: level 94, 206 strength | 67–74 | none, in town | 208–232 | 68–76 × (100 + 206) % |
+| the same | 67–74 | its Might 19: 220 % | 357–399 | 68–76 × (100 + 206 + 220) % |
+| the Barbarian: level 91, 220 strength | 72–76 | none, in town | 233–249 | 73–78 × (100 + 220) % |
+
+##### Fire, cold and lightning damage
 
 The sum over the sources, one line per source, with no percent:
 
@@ -2446,35 +2536,95 @@ The sum over the sources, one line per source, with no percent:
 | fire | `firemindam` / `firemaxdam` |
 | cold | `coldmindam` / `coldmaxdam` |
 | lightning | `lightmindam` / `lightmaxdam` |
-| magic | `magicmindam` / `magicmaxdam` |
 
 Their per level maximums (`op` 2) are resolved as for the other statistics.
 
+##### Magic damage of the items
+
+The magic damage of an item (`magicmindam`, `magicmaxdam`) counts only when the skill used deals magic damage. The application shows the damage of a normal attack. So this magic damage is neither in the total nor in the detail. The rule is the same for a mercenary and for a character.
+
+Source: knowledge of the game, not measured in the game.
+
 ##### Poison damage
 
-- Per source: its damage per frame, in 256ths (`poisonmindam`, `poisonmaxdam`), over its length in frames (`poisonlength`). It is computed as its item card shows it: `value × length / 256`, rounded half up. Example: a Tal rune in a weapon gives 75 over 5 seconds.
-- The damage is the sum of the sources.
-- Its length is the average of the lengths of the sources that have one, in seconds of 25 frames, rounded down.
+The same rule applies to a mercenary and to a character.
 
-**Hypothesis**: "the damages add up, the lengths are averaged".
+1. Add the damages per frame of the sources (`poisonmindam`, `poisonmaxdam`). They are in 256ths.
+2. Average the lengths of the sources (`poisonlength`). A source without a length is left out. The average is in whole frames, rounded down.
+3. Compute the damage: `sum × average length / 256`, rounded down.
+
+- The length shown is the average length in seconds of 25 frames, rounded down.
+- The part of a source is its own damage per frame over the average length, rounded down. A rounding line closes the difference.
+
+Example: Picsou has two poison charms. One gives 21 over 75 frames. The other gives 86 over 150 frames. The average length is 112 frames. The damage is 107 × 112 / 256 = 46.
+
+What supports this rule:
+
+- The capture of Picsou, with [two weapons](#values-of-two-weapons), confirms the 46. The cards of the two charms show 6 and 50. Their sum would be 56.
+- A capture of Valhara, with one weapon, confirms the sum. A Small Charm of Pestilence shows "+25 poison damage over 5 seconds". It gives 52 over 125 frames: 52 × 125 / 256 = 25. Her damage goes from 919–6302 to 944–6327. So the total of the poison is added to the minimum and to the maximum, after the percents.
+- Captures of Eikard and of Hoku confirm the sum of several poisons and the place of the rounding. The tables below give the values.
+- A poison can have two different damages per frame. The total of the lower ones goes to the minimum. The total of the higher ones goes to the maximum. This is deduced from the game, to check.
+
+**Several poisons, checked in the game on Eikard and on Hoku.** Eikard is a Warlock with bare hands. Hoku is a Barbarian mercenary with two swords.
+
+| Item | Poison on its card | Damage per frame | Length in frames |
+|---|---|---|---|
+| charm of Venom | 15 over 4 seconds | 39 | 100 |
+| Wormskull | 80 over 8 seconds | 102 | 200 |
+| charm of Anthrax | 50 over 6 seconds | 86 | 150 |
+| War Sword of Blight | 7 over 3 seconds | 24 | 75 |
+
+| Wearer | Items that count | Computation | Poison shown by the game |
+|---|---|---|---|
+| Eikard | charm of Venom | 39 × 100 / 256 | 15 |
+| Eikard | charm of Venom, Wormskull | 141 × 150 / 256 | 82 |
+| Eikard | the two charms, Wormskull | 227 × 150 / 256 | 133 |
+| Hoku, War Sword of Blight | the sword, Wormskull | 126 × 137 / 256 | 67 |
+| Hoku, Dimensional Blade | Wormskull | 102 × 200 / 256 | 79 |
+
+The rounding comes once, after the sum. If each poison were rounded down on its own, the sums would be 81, 131 and 66 instead of 82, 133 and 67.
+
+Sources of the damages per frame: `uniqueitems.txt` for Wormskull, `magicsuffix.txt` for the others.
+
+The card of an item rounds its own poison damage half up. So the damage of a single source can be 1 below its card.
+
+##### What the game confirms for the mercenary
+
+The mercenary of Valhara has level 90, 199 strength and the runeword Pride. The game shows one line of damage. This line is the physical damage plus the elemental damages. Pride gives 50–280 of lightning damage.
+
+| Active auras | Damage shown by the game | Computation |
+|---|---|---|
+| Concentration 20 of Pride, in town | 842–1832 | 123–241 × (100 + 199 + 345) % = 792–1552, plus 50–280 |
+| Concentration 20 and its Might 18 | 1100–2338 | 123–241 × (100 + 199 + 345 + 210) % = 1050–2058, plus 50–280 |
+| the same, and Fanaticism 1 of Valhara | 1131–2398 | 123–241 × (854 + 25) % = 1081–2118, plus 50–280 |
+
+These numbers confirm these rules:
+
+- the damage of the type is added to the damage of the weapon;
+- the percents of the strength and of the auras are added, then applied once;
+- the result is rounded down;
+- the lightning damage is in the line of the game;
+- no percent raises the lightning damage.
 
 ##### Reference values
 
-To check in the game.
+The values of the mercenary of Ilda are to check in the game.
 
 | Mercenary | Kind | Damage |
 |---|---|---|
 | Ilda's: desert mercenary of act 2 in Hell, level 90, ethereal Insight Colossus Voulge | physical | 511–2943: base 63–70, Insight 92–822, strength +356–2051. Without the damage of its type: 303–2712 |
 | | fire | 5–30 |
 | | poison | 75 over 5 seconds |
-| Eikar's: level 94, no item | physical | 67–74 |
+| Eikar's: level 94, no item | physical | 208–232. The game shows these values for the [mercenary of Lydia](#bare-hands-of-the-mercenary). Both have the same level and the same strength |
 
 #### Damage of the character
 
 The damages of the character with its active items, for each [weapon set](#weapon-sets).
 
 - They have the same kinds, the same order and the same parts as the [damage of the mercenary](#damage-of-the-mercenary).
-- The skills, the masteries and the auras are not counted ([`RG-PERS-03`](functional-specification.md#rg-pers-03)).
+- The skills that are cast are not counted ([`RG-PERS-03`](functional-specification.md#rg-pers-03)).
+- The damage with the items counts no aura. The [auras](#auras-that-act-on-a-character) give a second value.
+- The damage with the items counts no mastery. The damage with the skills counts the [mastery of the weapon](#mastery-of-a-weapon).
 - The throwing damage (`minmisdam` and `maxmisdam` of `weapons.txt`) is not counted.
 
 ##### Weapon in hand
@@ -2483,15 +2633,15 @@ A weapon is an item of category `weap` on a hand of the weapon set. A shield, a 
 
 | Case | Base damage | Attribute bonus | Source |
 |---|---|---|---|
-| bare hands: no weapon | 1–2 | strength: 100 | the two values are deduced from the game, to check. No table gives them. See [below](#what-the-game-confirms-for-the-bare-hands) |
+| bare hands: no weapon | 1–2 | strength: 100 | the game confirms the two values for a [mercenary](#bare-hands-of-the-mercenary). No table gives them. See [below](#what-the-game-confirms-for-the-bare-hands) |
 | a weapon the character cannot use (see [Active items](#active-items)) | as bare hands | as bare hands | deduced from the game, to check |
-| a one-handed weapon, with or without a shield | `mindam` / `maxdam` | `StrBonus` and `DexBonus` | `weapons.txt`. The choice of the columns is deduced from the game, to check |
+| a one-handed weapon, with or without a shield | `mindam` / `maxdam` | `StrBonus` and `DexBonus` | `weapons.txt`. The choice of the columns is confirmed by the capture of Picsou, with [two weapons](#two-weapons-in-hand). `DexBonus` is to check |
 | a two-handed weapon (`2handed`) | `2handmindam` / `2handmaxdam` | `StrBonus` and `DexBonus` | `weapons.txt`. The choice of the columns is deduced from the game, to check |
 | a two-handed weapon held by a Warlock with a grimoire in the other hand (see [Two-handed weapon of a Warlock](#two-handed-weapon-of-a-warlock)) | `2handmindam` / `2handmaxdam`, as without the grimoire | `StrBonus` and `DexBonus` | `weapons.txt`. The choice of the columns is deduced from the game, to check |
 | a bow or a crossbow | `2handmindam` / `2handmaxdam` | `DexBonus` | `weapons.txt`: `StrBonus` is empty for these weapons. The choice of the columns is deduced from the game, to check |
 | a two-handed sword (`1or2handed`) held by a Barbarian | `mindam` / `maxdam`, even with the other hand empty | `StrBonus` and `DexBonus` | `weapons.txt`. The choice of the columns is deduced from the game, to check |
 | the same sword held by another class | `2handmindam` / `2handmaxdam` | `StrBonus` and `DexBonus` | `weapons.txt`. The choice of the columns is deduced from the game, to check |
-| two weapons the character can use, one in each hand | no damage shown | none | Backlog task TASK-196 |
+| two weapons the character can use, one in each hand | those of each weapon | those of each weapon | one damage per weapon: see [Two weapons in hand](#two-weapons-in-hand) |
 
 - With one usable weapon and one unusable weapon, only the usable one counts. This is deduced from the game, to check.
 - An ethereal weapon has half more base damage, rounded down, as for the mercenary. This is deduced from the game, to check. No table gives this bonus.
@@ -2503,46 +2653,233 @@ The game shows 2–10 for one character with bare hands, Eikar ([Reference value
 - his physical damage, 1–4. It comes from his bare hands, from the +1 maximum damage of a ring and from his strength;
 - his fire damage, 1–6. It comes from his gloves.
 
-So the game only confirms these rules together:
+So this capture only confirms these rules together:
 
 - the base 1–2;
 - the strength bonus of 100;
 - the rounding down;
 - the fire damage in the line of the game.
 
-It confirms none of them alone. Other values can give the same total. Each rule stays deduced from the game, to check.
+It confirms none of them alone. Other values can give the same total. The mercenary of Lydia confirms the 1–2, the bonus of 100 and the rounding down for a [mercenary](#bare-hands-of-the-mercenary). A character follows the same rules. This is deduced from the mercenary.
 
 ##### Computation
 
-The three steps of the [physical damage](#physical-damage) of the mercenary apply, with these differences:
+The four steps of the [physical damage](#physical-damage) of the mercenary apply, with these differences:
 
-- The base part is the damage of the bare hands. It is absent with a weapon.
+- The base part is the damage of the bare hands alone. It is absent with a weapon.
 - The bonus of an attribute is its percent for 100 points. With a bonus of 100, one point gives 1 % of damage.
 - The strength, the dexterity and the level are those of the character. The strength and the dexterity include its active items.
-- The bare hands have a strength bonus. The mercenary without a weapon has none.
+- In the damage with the skills, the [mastery of the weapon](#mastery-of-a-weapon) gives one more percent. It is added to the percents of step 2.
 
 What supports the rules of this computation:
 
 | Rule | Source |
 |---|---|
-| the damage is rounded down | deduced from the game, to check. The damage of Eikar, where 1.54 gives 1, only confirms it [together with other rules](#what-the-game-confirms-for-the-bare-hands) |
-| the rounding comes once, after the three percents | deduced from the game, to check |
-| the bonus of the strength, on bare hands | deduced from the game, to check. The damage of Eikar only confirms it [together with other rules](#what-the-game-confirms-for-the-bare-hands) |
-| the bonuses of a weapon, by the strength and by the dexterity | deduced from the game, to check |
-| the flat damage of the items is in the sum, so the attribute bonuses raise it too | deduced from the game, to check |
-| the enhanced damage of the weapon raises its base damage alone. The enhanced damage of the other items raises the whole sum | deduced from the game, to check |
-| the maximum damage per level counts as flat damage | deduced from the game, to check |
+| the damage is rounded down | confirmed by the game with the [auras of Valhara](#what-the-game-confirms-for-the-auras) |
+| the rounding comes once, after the percents | confirmed by the same numbers |
+| the bonus of the strength, on bare hands | confirmed by the game for a [mercenary](#bare-hands-of-the-mercenary). The damage of Eikar confirms it for a character [together with other rules](#what-the-game-confirms-for-the-bare-hands) |
+| the bonus of a weapon by the dexterity | confirmed by a capture of the game on Valhara, with a bow |
+| the bonus of a weapon by the strength | confirmed by the capture of Picsou, with [two weapons](#two-weapons-in-hand). The capture confirms it together with his mastery |
+| the flat damage of the items is in the sum, so the attribute bonuses raise it too | confirmed by the capture of Valhara |
+| the enhanced damage of the weapon raises its base damage alone. The enhanced damage of the other items raises the whole sum, except that of an item that [adds damage](#physical-damage) | confirmed by a capture of the game on Valhara, together with the bonus of the dexterity and the flat damage of the items. The exact limits of the exception are to check |
+| the maximum damage per level counts as flat damage | confirmed by the capture of Valhara. Her bow has 270 at level 90 |
+| the percent of the mastery is added to the other percents | confirmed by the capture of Picsou, with [two weapons](#two-weapons-in-hand). To check with one weapon |
+| the normal damage is added after the percents | confirmed by the capture of Picsou, with [two weapons](#two-weapons-in-hand). To check with one weapon and with bare hands |
 
-The elemental damages follow the rules of the mercenary. See [Fire, cold, lightning and magic damage](#fire-cold-lightning-and-magic-damage) and [Poison damage](#poison-damage). As for the mercenary, these rules are deduced from the game, to check.
+The capture of Picsou shows that the percent of the mastery is added. He has 48 % for the strength and 53 % for Blade Mastery. Added, the two percents give 201 %. Multiplied, they would give 226 %.
 
-The Character screen of the game shows two damage lines. The application shows one line, without the skills. This is a choice of the application ([`RG-PERS-07`](functional-specification.md#rg-pers-07)). The line is the total of every kind. Its detail gives each kind.
+The elemental damages follow the rules of the mercenary. See [Fire, cold and lightning damage](#fire-cold-and-lightning-damage), [Magic damage of the items](#magic-damage-of-the-items) and [Poison damage](#poison-damage). Captures of the game confirm the sum of the fire, cold, lightning and poison damages for a character. The table below names them. The poison damage with bare hands is to check.
+
+The Character screen of the game shows two damage lines. With one weapon or bare hands, the application shows one line. With two weapons, it shows one line per weapon. This is a choice of the application ([`RG-PERS-07`](functional-specification.md#rg-pers-07)). The line gives the damage with the items. It also gives the damage with the skills when a mastery or an aura changes it. Each value is the total of every kind. Its detail gives each kind.
 
 A damage line of the game includes the elemental damages:
 
 | Kind | Source |
 |---|---|
-| fire | deduced from the game, to check. The damage of Eikar only confirms it [together with other rules](#what-the-game-confirms-for-the-bare-hands) |
-| cold, lightning, poison, magic | deduced from the game, to check |
+| fire, cold, lightning | confirmed by two captures of the game: the damage of Valhara and the damages of Picsou. The two damages of Picsou with weapon set I differ by the fire damage and by the +400 damage of Grief, one of his weapons |
+| poison | confirmed by captures of Picsou with [two weapons](#two-weapons-in-hand), of Valhara with [one weapon](#poison-damage) and of Eikard with [bare hands](#poison-damage) |
+| magic | not in the line: see [Magic damage of the items](#magic-damage-of-the-items) |
+
+##### Colour of the damage
+
+The colour of a damage value tells which elemental damages it counts. The rule is the same for a character and for a mercenary. The first case that applies gives the colour:
+
+1. a poison damage counts: green;
+2. a cold damage counts: blue;
+3. a lightning damage counts: yellow;
+4. a fire damage counts: red;
+5. the damage is physical only: the usual colour of the text.
+
+The largest element does not decide. Examples:
+
+| Wearer | Elemental damages | Colour in the game |
+|---|---|---|
+| Valhara, with one more poison charm | poison 25, fire 13–46, lightning 1–30, cold 3–7 | green |
+| Valhara | fire 13–46, lightning 1–30, cold 3–7 | blue |
+| the mercenary of Valhara | lightning 50–280 | yellow |
+
+Source: deduced from the game, on six captures of Valhara and of her mercenary.
+
+##### Two weapons in hand
+
+A character holds two weapons when it can use the weapon of each hand. The game lets a Barbarian hold two weapons, and an Assassin two claws ([Hands](#hands)). The game then shows one damage and one attack rating per weapon. In the capture below, the first line is for the right hand. This order is checked in the game for a character, and [for a mercenary](#what-the-game-confirms-for-the-two-swords).
+
+The rules come from two captures of the Character screen. Both show Picsou with the plain Attack:
+
+- **Weapon set I.** He holds the runeword Grief in the right hand. He holds a Phase Blade with six Lem runes in the left hand. In this section, "the capture" is this one.
+- **Weapon set II.** He holds two wands Suicide Branch. The game shows 85–158 and an attack rating of 968, twice.
+
+**What counts for each weapon.**
+
+| Bonus | Counts for | Source |
+|---|---|---|
+| the statistics of a weapon that act on the hits, such as the attack rating, the enhanced damage or the maximum damage | this weapon alone | `itemstatcost.txt`, column `damagerelated` = 1. The capture confirms it for the fire damage and for the normal damage. The others are to check |
+| the other statistics of a weapon, such as the strength | both weapons | deduced from the same column, to check |
+| the other items, the charms and the bonuses of a whole set | both weapons | confirmed by the capture for the attack rating and for the fire, cold, lightning and poison damages. The bonuses of a whole set are to check |
+
+The statistics that act on the hits include those of the runeword of the weapon, of its sockets and of its own set bonuses.
+
+The bonus "+400 Damage" of Grief counts for Grief alone. This is checked in the game.
+
+**Damage.** The [computation](#computation) of the character applies to each weapon. So do the normal damage, the [poison damage](#poison-damage) and the [mastery of the weapon](#mastery-of-a-weapon). The capture confirms these three rules.
+
+The value with the items alone leaves the mastery out. The value with the skills counts it.
+
+###### Values of two weapons
+
+| Character | Weapon | Attack rating with the items | with the skills | Damage with the items | with the skills | Shown by the game |
+|---|---|---|---|---|---|---|
+| Picsou, weapon set I | right hand: Grief | 968 | 1742 | 524–613 | 541–632 | yes: 1742 and 541–632 |
+| | left hand: Phase Blade | 968 | 1742 | 119–183 | 136–202 | yes: 1742 and 136–202 |
+| Picsou, weapon set II | right hand: Suicide Branch | 968 | none | 85–158 | none | yes |
+| | left hand: Suicide Branch | 968 | none | 85–158 | none | yes |
+
+The damages with the skills of weapon set I:
+
+| Kind | Grief | Phase Blade |
+|---|---|---|
+| physical | 31–35 × 201 / 100 = 62–70, + 400 = 462–470 | 31–35 × 201 / 100 = 62–70 |
+| fire | 17–63: 5–30 from its Ral rune, 12–33 from the boots | 12–33: the boots |
+| cold | 15–45 | 15–45 |
+| lightning | 1–8 | 1–8 |
+| poison | 46 | 46 |
+| total | 541–632 | 136–202 |
+
+Suicide Branch is a wand. The mastery of the wands is Mace Mastery. Picsou has no level in it. So no skill changes the values of weapon set II.
+
+###### Two weapons of a mercenary
+
+The Barbarian is the only mercenary that can hold two swords ([What each kind wears](#what-each-kind-wears)). Each sword has its own attack rating and its own damage. The sword of the right hand comes first.
+
+These rules are deduced from those of a character. A capture confirms the [damage of each sword](#what-the-game-confirms-for-the-two-swords). Two points are to check in the game: the attack rating of each sword, and the normal damage of a sword.
+
+- The table "What counts for each weapon" applies to each sword.
+- The [damage](#physical-damage) of a sword follows the steps of the mercenary. The damage of the type of the mercenary counts for each sword.
+- The normal damage of a sword counts for this sword alone. It is added after the percents.
+- The poison damage of a sword counts for this sword alone. The poison damage of the other items counts for both swords. The [rule of the poison damage](#poison-damage) stays the same.
+- The [attack rating](#attack-rating-of-the-mercenary) of a sword starts from the base of the mercenary.
+- The skills of the mercenary do not count, except the [auras](#auras-that-act-on-the-mercenary). So a sword has a value with the skills only when an aura changes it.
+
+No reference save has a mercenary with two swords. The example below is made up. It is a Barbarian hired in Hell, at level 92. It holds the two swords of Picsou. It wears nothing else. Its strength is 222.
+
+| Sword | Attack rating | Physical damage | Fire damage |
+|---|---|---|---|
+| right hand: Grief | 2745 | (73–77 + 31–35) × 322 / 100 = 334–360, + 400 = 734–760 | 5–30 |
+| left hand: Phase Blade | 2745 | (73–77 + 31–35) × 322 / 100 = 334–360 | none |
+
+The attack rating of 2745 has two parts:
+
+- its type: 1520 + 45 × 12 = 2060;
+- its dexterity: 5 × (144 − 7) = 685.
+
+###### What the game confirms for the two swords
+
+The mercenary is a Barbarian of type 38 at level 91. The damage of its type is 72–76. Three captures show it with the same armour and the same two swords. Only its helm changes.
+
+**First capture: a helm that changes no damage, in town.** Its strength is 220. The game shows two damage lines:
+
+| Sword | Physical damage | Elemental damage | Damage shown by the game | Colour |
+|---|---|---|---|---|
+| right hand: War Sword, 8–20 | (72–76 + 8–20) × 320 / 100 = 256–307 | poison 7 | 263–314 | green |
+| left hand: Dimensional Blade, 13–35 | (72–76 + 13–35) × 320 / 100 = 272–355 | lightning 1–94 | 273–449 | yellow |
+
+This capture confirms these points:
+
+- The damage of the type counts for each sword. The 1–2 of the bare hands does not count.
+- The poison damage of a sword counts for this sword alone. So does its lightning damage.
+- Each line has [its own colour](#colour-of-the-damage).
+- The sword of the right hand comes first. The game draws the right hand on the left of the window.
+
+**The two other captures.**
+
+| Helm | Damage of the War Sword | Damage of the Dimensional Blade | What the capture confirms |
+|---|---|---|---|
+| Wormskull, 80 of poison on its card | 323–374, green | 352–528, green | the [poison damage](#poison-damage) of another item counts for both swords. A line with poison is green, even with lightning damage |
+| Harlequin Crest, +2 to the strength | 264–316, green | 274–451, yellow | the strength of the items raises the damage of both swords. The strength is 222 |
+
+##### Mastery of a weapon
+
+A mastery is a passive skill (`passive` = 1 in `skills.txt`) that meets two conditions:
+
+- it asks for a type of weapon (`passiveitype`);
+- it gives an attack rating (`passive_mastery_melee_th`) or a damage (`passive_mastery_melee_dmg`) to the hits of this weapon.
+
+Weapon Block and Throwing Mastery ask for a type of weapon too. They give neither of these two statistics. So they are not masteries here.
+
+A mastery counts in the values with the skills only. It counts the same way with one weapon and with [two weapons](#two-weapons-in-hand).
+
+| Rule | Source |
+|---|---|
+| the mastery counts when the type of the weapon is its `passiveitype`, or descends from it | `skills.txt`, `itemtypes.txt`. Confirmed by the capture of Picsou for Blade Mastery and two swords |
+| its level includes the items of the weapon set. The mastery counts from level 1 | the [level of the skill](#level-of-a-skill-of-the-class). Confirmed by the capture: Blade Mastery counts at level 6, with 1 point invested |
+| it adds `passive_mastery_melee_th` to the percent of the attack rating | `skills.txt`. Confirmed by the capture |
+| it adds `passive_mastery_melee_dmg` to the percents of the damage | `skills.txt`. Confirmed by the capture |
+
+The capture shows a character with two weapons. With one weapon, the four rules are deduced from it. They are to check.
+
+| Mastery | Class | `passiveitype` | Attack rating | Damage |
+|---|---|---|---|---|
+| Blade Mastery, Axe Mastery, Mace Mastery | Barbarian | `blde` (swords, daggers), `axe`, `blun` (maces, clubs, wands…) | `ln12`: 40, 8 | `ln34`: 28, 5 |
+| Pole Arm Mastery, Spear Mastery | Barbarian | `pole`, `spea` | `ln12`: 44, 8 | `ln34`: 28, 5 |
+| Claw Mastery | Assassin | `h2h` | `ln12`: 30, 10 | `ln34`: 35, 4 |
+| Levitate | Warlock | `weap` (every weapon) | `ln56`: 40, 5 | `ln34`: 25, 4 |
+
+The capture shows Blade Mastery only. The other masteries have the same two statistics. They are to check.
+
+**Levitate** is the name of this skill in `skills.txt`. The game and the sheet name it "Levitation Mastery".
+
+Levitate asks for one weapon. Its column `passivereqweaponcount` is 1. A Warlock cannot hold two weapons. A bow or a crossbow is a weapon too. So Levitate counts for it. This is to check.
+
+**Example to check.** With weapon set I and Grief as his only weapon, Picsou would have an attack rating of 1742 and a damage of 541–632. Grief has the same values when he holds his two weapons. A shield can add its own bonuses.
+
+**What a mastery gives and the application does not count:**
+
+- the critical chance (`passive_mastery_melee_crit`), for every mastery of the table. No value of the sheet shows it;
+- the lower requirements of the items (`passive_mastery_item_req_percent`), for Levitate.
+
+The application does not lower these requirements. So it can say that a Warlock cannot use a weapon, while he can use it in the game. This is to check.
+
+**What has no mastery:**
+
+| Case | Mastery | Source |
+|---|---|---|
+| bare hands | none | no mastery of `skills.txt` is for the bare hands |
+| a weapon the character cannot use | none: the character has the values of its bare hands | deduced from the game, to check |
+| a weapon at the moment it is thrown | none: the sheet does not give the throwing damage | a limit of the application. See Throwing Mastery below |
+
+**Weapons that can be thrown.** The sheet gives their values in the hand. Their types descend from those of the other weapons (`itemtypes.txt`). So the masteries of these other weapons count for them. This is to check.
+
+| Weapon | Mastery that counts |
+|---|---|
+| a throwing knife | Blade Mastery |
+| a throwing axe | Axe Mastery |
+| a javelin | Spear Mastery |
+
+**Throwing Mastery** (`passiveitype` `thro`) does not count. No value of the sheet shows what it gives:
+
+- the attack rating, the damage and the critical chance of a thrown weapon (`passive_mastery_throw_th`, `passive_mastery_throw_dmg`, `passive_mastery_throw_crit`);
+- the chance to pierce (`skill_pierce`);
+- two statistics about the number of weapons left (`passive_mastery_noconsume`, `passive_mastery_replenish_oncrit`).
 
 ##### Reference values of the character
 
@@ -2550,7 +2887,10 @@ A damage line of the game includes the elemental damages:
 |---|---|---|---|
 | Eikar: strength 54, no usable weapon in either weapon set | physical | 1–4: base 1–2, +1 maximum damage of a ring, × 154 % | together with the fire damage of the next row |
 | | fire | 1–6: the gloves Magefist | the game shows 2–10 with weapon set II. It is the sum of the two lines |
-| Valhara: weapon set I, the bow Eternity, dexterity 436 | physical | 955–6584: sum 108–744, × 885 % (dexterity 436, enhanced damage of the other items 349) | computed by hand from the cards of her items. To check in the game |
+| Valhara: weapon set I, the bow Eternity, dexterity 436 | physical | 902–6219: sum 108–744, × 836 % (dexterity 436, enhanced damage of Fortitude 300) | together with the next three rows |
+| | fire | 13–46 | the same |
+| | cold | 3–7 | the same |
+| | lightning | 1–30 | the game shows 919–6302 (capture). It is the sum of the four lines |
 
 #### Limits
 
@@ -2558,7 +2898,8 @@ Not done, limits of the application:
 
 - no floor at 0 for the attributes, life, mana and stamina;
 - the damage reduced in percent is not capped at 50;
-- the skills and auras are not counted ([`RG-PERS-03`](functional-specification.md#rg-pers-03)).
+- the skills that are cast are not counted ([`RG-PERS-03`](functional-specification.md#rg-pers-03));
+- the passive skills, the [masteries of a weapon](#mastery-of-a-weapon) and the [auras](#auras-that-act-on-a-character) only count in the [values with the skills](#passive-skills-in-the-statistics).
 
 ### Experience of a character
 
@@ -2681,7 +3022,7 @@ Why the number is counted from 0:
 
 - it follows d2s-rs, where the number 0 is valid;
 - it is the only reading that reaches the last name of a list;
-- the reference saves (act 2, numbers 1, 9, 18) cannot tell it apart from counting from 1;
+- the reference saves (act 2, numbers 1, 9, 14, 16, 17 and 18) cannot tell it apart from counting from 1;
 - checked in the game on 2026-12-14: Ilda's mercenary, shown as Zanarhi, has that name in the game.
 
 #### Kind
@@ -2737,7 +3078,7 @@ The level is 0 when the mercenary has no `Skill2` skill known to `skills.txt`. O
 
 | Bonus of an item | Counts? |
 |---|---|
-| `item_allskills`: +N to all skills | yes |
+| `item_allskills`: +N to all skills | yes. [Checked in the game](#passive-skill-of-the-mercenary) on Iron Skin |
 | `item_nonclassskill` whose parameter is the identifier of that skill (column `*Id` of `skills.txt`): "+N to <skill>" | yes |
 | `item_addclassskills`: the skills of a class | no |
 | `item_addskill_tab`: a skill tree | no |
@@ -2794,7 +3135,8 @@ Checked in the game on 2026-12-14: Ilda's mercenary Zanarhi (level 90, dexterity
 | the enhanced defense of an item without a defense of its own (a weapon, a ring, an amulet) | `op` 13 enhances the item that carries it, not the wearer (`itemstatcost.txt`). The whole sets of `sets.txt` give no enhanced defense |
 | `item_armorpercent_perlevel` (`op` 5) | it is only on a prefix that cannot appear (`magicprefix.txt`, "Paradox") |
 | the defense against melee or missiles (`armorclass_vs_hth`, `armorclass_vs_missile`) | [`RG-PERS-03`](functional-specification.md#rg-pers-03) |
-| the auras (Defiance…) and the skills | [`RG-PERS-03`](functional-specification.md#rg-pers-03) |
+| the auras (Defiance…) and the passive skill | they count in the value with the skills only ([`RG-PERS-03`](functional-specification.md#rg-pers-03)). See [Passive skill of the mercenary](#passive-skill-of-the-mercenary) and [Auras that act on the mercenary](#auras-that-act-on-the-mercenary) |
+| the skills that are cast | [`RG-PERS-03`](functional-specification.md#rg-pers-03) |
 
 #### Detail
 
@@ -2820,13 +3162,13 @@ Example, Ilda's mercenary (level 90), as in the game:
 
 (Backlog task TASK-194)
 
-This rule gives the defense of a character with one weapon set, without its skills. The game shows it on its Character screen.
+This rule gives the defense of a character with one weapon set, without its skills. The game shows it on its Character screen. What its passive skills add is in [Passive skills in the statistics](#passive-skills-in-the-statistics).
 
 The same items count as for the statistics of the character ([Active items](#active-items)). An item whose requirements are not met gives nothing.
 
 #### Base of the character
 
-The base is `floor(dexterity / 4)`. The dexterity is the one of the character without its items. The classes have no other defense of their own. The game confirms it for the Warlock. For the other classes, it is deduced from the game, to check.
+The base is `floor(dexterity / 4)`. The dexterity is the one of the character without its items. The classes have no other defense of their own. The game confirms it for the Warlock, and for the Barbarian [with Iron Skin](#examples-of-values-with-the-skills). For the other classes, it is deduced from the game, to check.
 
 #### What its items add
 
@@ -2873,7 +3215,7 @@ Example: the reference character Eikar, a level 95 warlock. Its dexterity is 20 
 
 (Backlog task TASK-194)
 
-The attack rating decides the chance to hit of an attack. This rule gives the attack rating of a character with one weapon set, without its skills. The game shows it on its Character screen.
+The attack rating decides the chance to hit of an attack. This rule gives the attack rating of a character with one weapon set, without its skills. The game shows it on its Character screen. A character with a weapon in each hand has one attack rating per weapon. See [Two weapons in hand](#two-weapons-in-hand). What its passive skills add is in [Passive skills in the statistics](#passive-skills-in-the-statistics).
 
 The same items count as for the statistics of the character ([Active items](#active-items)). An item whose requirements are not met gives nothing.
 
@@ -2892,7 +3234,7 @@ The same items count as for the statistics of the character ([Active items](#act
 | the attack rating of the items | `itemstatcost.txt`, the statistic `tohit` |
 | the attack rating per level of the items | `itemstatcost.txt`, the statistic `item_tohit_perlevel`. Its column `op stat1` names `tohit`. See [Per character level stats](#per-character-level-stats). That the game counts it in this line is deduced from the game, to check |
 | the percent of the items | `itemstatcost.txt`, the statistic `item_tohit_percent` |
-| the percent applies to the whole, the base included | deduced from the game, to check |
+| the percent applies to the whole, the base included | confirmed by a capture of the game, with the [percent of Penetrate](#examples-of-values-with-the-skills) |
 
 The game confirms three terms together, for one character. It shows 209 for Eikar, a Warlock. This total is 5 × (27 − 7) + 5 + 104:
 
@@ -2904,7 +3246,7 @@ So the 5 points, the 7 points and the bonus of the class are only confirmed toge
 
 Other rules:
 
-- The bonus of the class is negative for some classes. No total of the game checks it for a class other than the Warlock.
+- The bonus of the class is negative for some classes. Valhara is an Amazon. Her total checks the bonus 5 of her class ([with Penetrate](#examples-of-values-with-the-skills)). Picsou is a Barbarian. His total checks the bonus 20 of his class ([with Blade Mastery](#values-of-two-weapons)). No total of the game checks the other classes.
 - The percent per level `item_tohitpercent_perlevel` counts in `item_tohit_percent`. Its column `op stat1` of `itemstatcost.txt` names this target. That the game counts it in this line is deduced from the game, to check.
 - The percents of the items are added. This is deduced from the game, to check.
 
@@ -2913,7 +3255,10 @@ Other rules:
 | Not counted | Why |
 |---|---|
 | the bonuses against demons or undead: `item_demon_tohit`, `item_undead_tohit` and their values per level | they only count against these monsters. The line of the game leaves them out. This is deduced from the game, to check |
-| the skills, the masteries and the auras | [`RG-PERS-03`](functional-specification.md#rg-pers-03) |
+| the skills that are cast | [`RG-PERS-03`](functional-specification.md#rg-pers-03) |
+| the auras | they count in the value with the skills only. See [Auras that act on a character](#auras-that-act-on-a-character) |
+| the masteries of a weapon | they count in the value with the skills only. See [Mastery of a weapon](#mastery-of-a-weapon) |
+| the passive skill Penetrate | it counts in the value with the skills only. See [Passive skills in the statistics](#passive-skills-in-the-statistics) |
 
 #### Lines of the attack rating
 
@@ -2951,6 +3296,8 @@ The computation is the one of the [character](#computation-of-the-attack-rating)
 
 1. **Base**: the attack rating of its type at its level + 5 × (dexterity without items − 7).
 2. **Flat bonus, dexterity and percent**: the same steps as for the character, with the items of the mercenary.
+
+A Barbarian can hold two swords. Each sword then has its own attack rating, as for its [damage](#two-weapons-of-a-mercenary). The mercenary also keeps a single attack rating. It counts all its items, both swords included. The rule is the same for a character.
 
 | Term | Where it comes from |
 |---|---|
@@ -3482,6 +3829,739 @@ An aura has one line per item, even when another item gives the same aura with a
 - Two copies of the same item are two lines.
 
 **Order.** By kind in the order above, then by value from the highest, then by the name of the source, then by the name of the target. Names are in the item language.
+
+### Formulas of a skill
+
+A passive skill or an aura gives statistics to its wearer. `skills.txt` holds the name of each statistic and the formula of its value. The [passive skills in the statistics](#passive-skills-in-the-statistics) use these formulas. The [auras that act on a character](#auras-that-act-on-a-character) use them too.
+
+#### Columns of a skill
+
+Source: `skills.txt`. Each kind of game has its own table. The kinds are the Expansion and Reign of the Warlock. The two tables have the same columns, except `periodicClearAura`. Only Reign of the Warlock has it. The application does not read it. The numbered columns have the same first and last numbers in both. Example: `Param1` to `Param20`.
+
+| Columns | What they hold |
+|---|---|
+| `Param1` to `Param20` | the parameters of the skill, the numbers that its formulas use. An empty one is 0 |
+| `passive` | 1 for a passive skill |
+| `passivestate` | the state of the wearer while the passive statistics are active |
+| `passiveitype` | the type of the weapon that the passive statistics ask for, as a code of `itemtypes.txt`. It is empty for any weapon or none |
+| `passivereqweaponcount` | the number of weapons that the passive statistics ask for |
+| `passivestat1` to `passivestat14` | the names of the passive statistics (`Stat` of `itemstatcost.txt`) |
+| `passivecalc1` to `passivecalc14` | the formula of each passive statistic |
+| `aura` | 1 for an aura |
+| `aurastate` | the state of those the aura reaches |
+| `aurafilter` | a number whose bits tell whom the aura reaches |
+| `aurastat1` to `aurastat6` | the names of the statistics of the aura |
+| `aurastatcalc1` to `aurastatcalc6` | the formula of each statistic of the aura |
+| `ToHit`, `LevToHit` | the attack rating of the skill: at level 1, then what each level adds |
+| `ToHitCalc` | a formula that gives the attack rating instead of `ToHit` and `LevToHit` |
+| `EMin`, `EMinLev1` to `EMinLev5` | the minimum elemental damage of the skill: at level 1, then what each level adds ([brackets](#elemental-damage-of-a-skill)) |
+| `EMax`, `EMaxLev1` to `EMaxLev5` | the maximum elemental damage, in the same way |
+| `HitShift` | the unit of the damage. 8 stands for whole points, 7 for half points |
+| `EDmgSymPerCalc` | the formula of the percentage that other skills add to the elemental damage. It is the synergy of the skill |
+
+- The meaning of `passivestate`, `passiveitype`, `passivereqweaponcount`, `aurastate` and `aurafilter` is deduced from the game, to check.
+- Only four skills have a `passivereqweaponcount`: Levitate, Hex Bane, Hex Siphon and Hex Purge of the Warlock. It is 1 for each of them.
+- Blade Mastery, Axe Mastery and Mace Mastery of the Barbarian have `aura` at 1 too. So do some skills of no class.
+- A formula has the number of its statistic: `passivecalc2` is the formula of `passivestat2`.
+- A formula without a statistic is left out. Example: `aurastatcalc2` of Holy Shield.
+- The table puts some formulas between double quotes. The quotes are not part of the formula. Example: `"-1*min(ln78,50)"` of Levitate.
+- An aura of the Paladin can also have passive statistics. Examples: Blessed Aim, Fanaticism, Resist Fire.
+
+#### Symbols of a formula
+
+A formula is a calculation on whole numbers. The level is the one of the skill whose formula is read.
+
+| Symbol | Value | Source |
+|---|---|---|
+| `+`, `-`, `*`, `/`, parentheses | the four operations. Multiplications and divisions come first, then left to right | the formulas of `skills.txt`. The order is deduced from the game, to check |
+| `/` | the division drops the remainder: 7 / 2 = 3, and −7 / 2 = −3 | deduced from the game, to check |
+| `-` before a value | the opposite of the value. Example: `-dm34` of Holy Freeze | the formulas of `skills.txt` |
+| `min(a,b)`, `max(a,b)` | the lower and the higher of two values | the formulas of `skills.txt` |
+| `par1` to `par9`, `pa10` and above | one parameter, by its number | `skills.txt`, `Param…` |
+| `lvl` | the level of the skill with the items | deduced from the game, to check |
+| `blvl` | the points invested in the skill | confirmed by the game ([examples](#what-an-aura-gives-when-it-is-not-active)) |
+| `lnXY` | X + (level − 1) × Y. X and Y are two parameters | confirmed by captures of the game ([examples](#examples-of-values-with-the-skills)) |
+| `dmXY` | X + (Y − X) × P / 100, with P = 110 × level / (level + 6). Each division drops its remainder | confirmed by a capture of the game at level 6 ([examples](#examples-of-values-with-the-skills)) |
+| `skill('Name'.lvl)`, `skill('Name'.blvl)` | the level of another skill, with the items or as the points invested. The name is the column `skill` | deduced from the game, to check |
+| `toht` | the attack rating of the skill: `ToHit` + (level − 1) × `LevToHit` | `skills.txt`. The calculation is deduced from the game, to check |
+| `enms`, `exms` | the minimum and the maximum [elemental damage of the skill](#elemental-damage-of-a-skill), in 256ths of a point | `skills.txt`. The calculation is deduced from the game, to check |
+| `edmn` | the minimum elemental damage of the skill, in whole points: `enms` / 256 | `skills.txt`. The calculation is deduced from the game, to check |
+
+Two texts of `skills.txt` agree with these readings:
+
+- for `lnXY`, the descriptions of the parameters: a value at level 1, then a value per level;
+- for `dmXY`, the formula `calc2` of Berserk. It writes the same percentage and the same divisions in full.
+
+The two digits after `ln` or `dm` name two parameters that follow each other:
+
+| Digits | X | Y |
+|---|---|---|
+| `12` | `Param1` | `Param2` |
+| `34` | `Param3` | `Param4` |
+| `56` | `Param5` | `Param6` |
+| `78` | `Param7` | `Param8` |
+| `91` | `Param9` | `Param10` |
+| `21` | `Param11` | `Param12` |
+| `43` | `Param13` | `Param14` |
+
+The last three pairs come from the descriptions of the parameters in `skills.txt`:
+
+| Skill | Symbol | Its two parameters |
+|---|---|---|
+| Throwing Mastery | `dm91` | 9 and 10: the minimum and the maximum of one chance |
+| Summon Goatman | `ln21` | 11 and 12: an attack speed and its increase per level |
+| Bind Demon | `ln43` | 13 and 14: a flat damage and its increase per level |
+
+**The percentage of `dmXY`.** P is 15 at level 1, 84 at level 20 and 100 at level 60. It stays at 100 up to level 67. It goes on above 100: 101 at level 68, 103 at level 99. So the value can pass Y from level 68. The dropped remainder can delay it. Natural Resistance (0, 80) still gives 80 at level 76. It gives 81 at level 77. The game may stop at Y. This is to check. The formula of Berserk writes its own stop, with `min`.
+
+#### Elemental damage of a skill
+
+The damage is calculated in three steps. Each division drops its remainder.
+
+1. Take the damage of the table at the level of the skill, with the items.
+2. Multiply it by 2 to the power of `HitShift`. The result is in 256ths of a point.
+3. Add the percentage of the synergy: damage + damage × percentage / 100.
+
+**The brackets of levels.** `EMin` and `EMax` hold the damage at level 1. The table then gives five amounts per level. Each amount counts for the levels of its bracket:
+
+| Columns | Levels that add this amount |
+|---|---|
+| `EMinLev1`, `EMaxLev1` | 2 to 8 |
+| `EMinLev2`, `EMaxLev2` | 9 to 16 |
+| `EMinLev3`, `EMaxLev3` | 17 to 22 |
+| `EMinLev4`, `EMaxLev4` | 23 to 28 |
+| `EMinLev5`, `EMaxLev5` | 29 and above |
+
+No column gives these levels. They are deduced from the game. The damage of Holy Fire at level 29 confirms their sum up to this level. See [below](#what-the-game-confirms-for-holy-fire).
+
+**The synergy.** `EDmgSymPerCalc` is a formula like the others. It uses the parameters of the skill and the points invested in other skills. An empty one adds nothing. Example: `skill('Resist Fire'.blvl)*par8+skill('Salvation'.blvl)*par7` of Holy Fire.
+
+**The unit.** The tables agree with the 256ths of a point:
+
+- Holy Fire and Holy Freeze divide `enms` and `exms` by 256 to give a damage. Holy Shock divides only `exms`. Its minimum is the formula `1` (`passivecalc1`).
+- Prayer gives `edns` to the life. `edns` is the minimum elemental damage of the skill, in 256ths of a point, like `enms`. For Prayer, the columns `EMin…` hold a life, not a damage. The game counts the life in 256ths of a point (`ValShift` 8 of `itemstatcost.txt`). The description of Prayer shows `edmn` for the same number (`skilldesc.txt`).
+
+Two points are to check in the game.
+
+**Where the synergy applies.** The synergy applies to the 256ths, before the last division. On the whole points of the table, it would give other numbers. Example: Holy Fire is at level 1, with one point in Salvation. Its maximum is 19. On the whole points, it would be 18.
+
+**The elemental mastery.** The damage may also count the elemental mastery of the character. "+x% to Fire Skill Damage" is an example of such a mastery. The values here do not count it. Two symbols stand for the damage that Holy Fire adds:
+
+- its formula in `skills.txt` uses `enms`;
+- its description in `skilldesc.txt` uses `edns`.
+
+So the two symbols may differ by the mastery.
+
+#### Examples
+
+| Skill | Formula | Parameters | Level | Value |
+|---|---|---|---|---|
+| Lightning Mastery | `ln12` | 50, 12 | 29 | 50 + 28 × 12 = 386 |
+| Penetrate | `ln12` | 35, 10 | 8 | 35 + 7 × 10 = 105 |
+| Natural Resistance | `dm12` | 0, 80 | 1 | 80 × 15 / 100 = 12 |
+| Natural Resistance | `dm12` | 0, 80 | 20 | 80 × 84 / 100 = 67 |
+| Levitate, requirements of the items | `-1*min(ln78,50)` | 2, 2 | 1 | −2 |
+| Levitate, requirements of the items | `-1*min(ln78,50)` | 2, 2 | 30 | −50, since 2 + 29 × 2 = 60 is over 50 |
+
+These values follow from the table and the symbols. Captures of the game confirm those of Lightning Mastery and of Penetrate. The others are to check in the game.
+
+The next table gives examples of auras. Its values are to check in the game. The level is the one with the items:
+
+| Aura | What it gives | Synergy | Level 1 | Level 20 | Level 31 |
+|---|---|---|---|---|---|
+| Fanaticism | attack rating | none | 40 % | 135 % | 190 % |
+| Thorns | damage returned | none | 4 | 144 | 324 |
+| Holy Fire | fire damage of the attacks | none | 6–18 | 195–264 | 429–531 |
+| Holy Fire | fire damage of the attacks | 520 %: 20 points in Resist Fire, 10 in Salvation | 37–111 | 1209–1636 | 2659–3292 |
+| Holy Freeze | cold damage of the attacks | none | 10–15 | 185–190 | 410–415 |
+| Holy Freeze | cold damage of the attacks | 370 %: 20 points in Resist Cold, 10 in Salvation | 46–70 | 869–892 | 1926–1950 |
+| Holy Shock | lightning damage of the attacks | none | 1–60 | 1–936 | 1–1758 |
+| Holy Shock | lightning damage of the attacks | 280 %: 20 points in Resist Lightning, 10 in Salvation | 1–228 | 1–3556 | 1–6680 |
+
+Calculation of Holy Fire at level 20, without a synergy:
+
+1. The minimum is 2 + 7 × 1 + 8 × 4 + 4 × 6 = 65.
+2. `HitShift` is 7: 65 × 128 = 8320.
+3. The formula is `enms*par5/256`, with `Param5` = 6: 8320 × 6 / 256 = 195.
+
+#### What the game confirms for Holy Fire
+
+Qarom has Holy Fire at level 29 with his weapon set I. He has 20 points in Resist Fire and 20 in Salvation. The tooltip of the skill shows two damages:
+
+| Damage | Shown by the game | Computation |
+|---|---|---|
+| added to the attacks | 2743–3434 | 127–159 × 128 × 720 % × 6 / 256 |
+| around him | 457–1144 | 127 × 128 × 720 % / 256 = 457, and 159 × 128 × 720 % / 256 × 2 = 1144 |
+
+- 127 and 159 are the damages of the table at level 29.
+- 720 % is 100 % plus the synergy: 20 × 21 + 20 × 10 = 620 %.
+- The synergy counts the points invested alone. The levels from the items do not count for it.
+- `Param6` is 100. It doubles the maximum of the damage around him, for the closest enemies. The sheet does not show this damage.
+
+#### Formulas left out
+
+A formula has no value in these cases:
+
+- it has a symbol other than those above;
+- its parentheses do not match;
+- it divides by zero;
+- it asks for the level of a skill that does not exist;
+- it uses the elemental damage, and the synergy of the skill asks for the level of a skill that does not exist;
+- it uses `toht` and the skill has a `ToHitCalc`. Example: Valkyrie.
+
+The passive skills of the classes have no such formula. The auras have three. This count includes the auras of the Paladin and those of no class. The three formulas are the same in both kinds of game:
+
+| Aura | Statistic | Formula |
+|---|---|---|
+| Prayer | `hitpoints` (life) | `edns` |
+| Cleansing, Meditation | `hitpoints` | `skill('Prayer'.edns)` |
+
+For Prayer, `edns` is the life that each pulse of the aura gives back ([unit of `edns`](#elemental-damage-of-a-skill)). This meaning is deduced from the game, to check. This life is not a number of the character sheet. So the application does not calculate `edns`.
+
+### Passive skills in the statistics
+
+A passive skill changes some statistics of the character. This rule gives the value **with the skills** of each of them. What the application shows is in [`RG-PERS-03`](functional-specification.md#rg-pers-03).
+
+#### Passive skills that count
+
+A skill counts when all these conditions are met:
+
+| Condition | Source |
+|---|---|
+| it is a passive skill | `skills.txt`, column `passive` = 1 |
+| it asks for no type of weapon. A skill that asks for a type counts only as a [mastery of a weapon](#mastery-of-a-weapon) | `skills.txt`, column `passiveitype` empty |
+| its level is 1 or more, with the items of the weapon set | the [level of the skill](#level-of-a-skill-of-the-class). Confirmed by a capture of the game (below) |
+| the character has it from its class, or from an item | [skills from items outside the class](#skills-from-items-outside-the-class). Deduced from the game, to check |
+
+- A skill without a point invested counts as soon as the items raise it to level 1. A capture of the game confirms it. Ilda has no point in Fire Mastery nor in Cold Mastery. The game shows what Fire Mastery gives at level 11 and what Cold Mastery gives at level 10.
+- Blade Mastery, Axe Mastery and Mace Mastery also have the column `aura` at 1. They ask for a type of weapon, so they do not count here. See [Mastery of a weapon](#mastery-of-a-weapon).
+- The level can change with the weapon set. So the values with the skills are computed for each weapon set.
+
+#### What each passive skill gives
+
+The [formula](#formulas-of-a-skill) of each statistic gives its value, at the level of the skill with the items. Source: `skills.txt`, columns `passivestat…`, `passivecalc…` and `Param…`. Both kinds of game have the same values.
+
+| Skill | Class | Statistic | Formula and parameters | What it changes |
+|---|---|---|---|---|
+| Increased Stamina | Barbarian | `skill_passive_staminapercent` (maximum stamina, in percent) | `ln12`: 30, 15 | the maximum stamina |
+| Natural Resistance | Barbarian | `fireresist`, `coldresist`, `lightresist`, `poisonresist` | `dm12`: 0, 80 | the four resistances |
+| Iron Skin | Barbarian | `skill_armor_percent` (defense, in percent) | `ln12`: 30, 10 | the defense |
+| Penetrate | Amazon | `item_tohit_percent` (attack rating, in percent) | `ln12`: 35, 10 | the attack rating |
+| Warmth | Sorceress | `manarecoverybonus` (mana regeneration) | `ln12`: 30, 12 | a line of the [advanced statistics](#advanced-statistics) |
+| Fire Mastery | Sorceress | `passive_fire_mastery` (fire skill damage) | `ln12`: 30, 7 | a line of the advanced statistics |
+| Lightning Mastery | Sorceress | `passive_ltng_mastery` (lightning skill damage) | `ln12`: 50, 12 | a line of the advanced statistics |
+| Cold Mastery | Sorceress | `passive_cold_pierce` (cold resistance of the enemy) | `ln12`: 20, 5 | a line of the advanced statistics |
+
+#### How they add up
+
+| Value | What the skill adds | Source |
+|---|---|---|
+| maximum stamina | its percent of the stamina of the save and of the flat bonus of the items | `itemstatcost.txt`, `op` 1 of `skill_passive_staminapercent` towards `maxstamina`. Confirmed by a capture of the game (Picsou) |
+| resistances | its points, to those of the items | confirmed by a capture of the game (Picsou) |
+| defense | its percent of the whole defense with the items | confirmed by a capture of the game (Picsou). No table gives it |
+| attack rating | its percent, to the percent of the items | confirmed by a capture of the game (Valhara). Her items give no percent, so the sum of the two percents is to check |
+| advanced statistics | its value, to the sum of the items, in the same line | confirmed by a capture of the game (Ilda) for the three masteries. For Warmth, the same capture [does not agree](#warmth-does-not-agree-with-the-game). The items of Ilda raise her Warmth |
+
+- **Maximum stamina**: `(stamina of the save + maxstamina of the items) × (100 + percent) / 100`. The vitality of the items also gives stamina. This stamina is added after, without the percent. The whole is rounded down once. The items have no such percent. Their `item_maxhp_percent` and `item_maxmana_percent` have the `op` 11. They have [their own rules](#life-mana-and-stamina).
+- **Resistances**: the penalty of the difficulty and the maximum then apply, as in [Resistances](#resistances).
+- **Defense**: `floor(defense with the items × (100 + percent) / 100)`. The [defense with the items](#defense-of-the-character) includes the flat defense and the dexterity. It is already a whole number.
+- **Attack rating**: the sum of the percents multiplies the whole once. The result is rounded down.
+- **Advanced statistics**: a statistic that no item gives has a line with the skill alone.
+
+#### Warmth does not agree with the game
+
+A capture of the Advanced Stats screen of Ilda, with weapon set I, shows "Regenerate Mana 75%". The rule above gives 183 %: 45 from her items and 138 from Warmth at level 10. The rule of the game is not known. The gap was seen on Ilda only. Her items raise her Warmth. No capture shows a Warmth that the items do not raise.
+
+- 75 is 45 + 30. 30 is what Warmth gives at level 1. Ilda has 1 point in Warmth, and her items add 9 levels.
+- The same screen shows the three masteries at their full level, with the items. The level 6 of the three passive skills of Picsou also counts in full. He has 1 point in each of them.
+- Warmth and the three masteries have the same `passive`, the same formula `ln12` and no `passiveitype`.
+- `skills.txt` has other differences. None is known to change the level that counts:
+  - `InTown` is 1 for Warmth. Of the other passive skills, only Pierce has it. The column seems to say that the skill works in town;
+  - `reqlevel`, the required level, is 1 for Warmth and 30 for the masteries;
+  - `attackrank` is 0 for Warmth and 3 or 5 for the masteries. It is 0 too for the passive skills of Picsou, which count in full.
+
+| Reading | What would show it |
+|---|---|
+| the levels from the items do not count for Warmth | a Sorceress with several points in Warmth: the line follows her points |
+| Warmth always counts as level 1 | the same Sorceress: the line stays at 30 % above her items |
+| the line depends on the place of the character (`InTown`) | the line of Ilda in town, then outside |
+| the game did not update the state of Warmth when the items raised its level | Ilda puts her items on again, or leaves the game and comes back: the line changes |
+
+#### Lines of the detail with the skills
+
+The lines are those of the value with the items, with one line per skill. This line has the name of the skill and its level. Its place depends on the value:
+
+| Value | Place of the line of the skill |
+|---|---|
+| maximum stamina | after the items and the sets, before the rounding |
+| resistance | after the items and the sets, before the rounding, the penalty and the cap |
+| maximum resistance | after the items and the sets, before the rounding and the cap |
+| defense | after the dexterity, before the rounding |
+| attack rating | after the percent of the items, before the rounding |
+| physical damage | after the percent of the items, before the rounding |
+| elemental damage | after the items and the sets |
+| advanced statistic | after the items and the sets, before the rounding |
+
+The defense has a rounding only when two percents add up.
+
+A value that no skill changes has no value with the skills. A resistance that is already at its maximum has one. Its detail shows the points of the skill. The line of the cap then takes more points off.
+
+A skill can raise the maximum resistance alone. The maximum without the skill can hold a resistance back. This resistance then has a value with the skills. Its detail has no line of the skill. The line of the cap takes fewer points off.
+
+A resistance to an element has its values with the skills for the three difficulties together. A change in one difficulty is enough. In the two others, the values can then be the same as with the items.
+
+#### What the passive skills do not change
+
+| Left out | Why |
+|---|---|
+| Critical Strike, Dodge, Avoid, Evade, Pierce (Amazon) | the table gives them a statistic. It is a chance. No value of the sheet shows this chance |
+| Summon Resist (Necromancer), Blood Oath (Warlock) | they give a resistance to the summoned monsters, not to the character |
+| Skeleton Mastery, Golem Mastery (Necromancer), Lycanthropy (Druid, `Shape Shifting` in `skills.txt`), Demonic Mastery, Enhanced Entropy (Warlock) | the table gives no passive statistic for them |
+| Increased Speed (Barbarian) | it gives `velocitypercent` (speed of movement). This is not the statistic `item_fastermovevelocity` (faster run/walk of the items) |
+| Weapon Block (Assassin) | it asks for a type of weapon. It gives a chance to block. No value of the sheet shows this chance |
+| Throwing Mastery (Barbarian) | it asks for a type of weapon. It gives [statistics of the thrown weapons](#mastery-of-a-weapon) |
+| the auras | they are not passive skills. They have [their own rules](#auras-that-act-on-a-character), also when they [are not active](#what-an-aura-gives-when-it-is-not-active) |
+| the skills that are cast | they are not passive skills |
+
+#### Passive skill of the mercenary
+
+The mercenary keeps the passive skill of its type active. Its values with the skills count it.
+
+- **Which skill.** Iron Skin is the only passive skill in `hireling.txt`. It is the `Skill2` of the Barbarian with two swords (`1hs`, types 36, 37 and 38). No other column of skill holds a passive skill. This is true in both kinds of game.
+- **Level.** It is the [level of the variant skill](#level-of-the-variant-skill), with the items of the mercenary.
+- **What it gives.** It raises the whole defense in percent, as for a character. The formula is the one of the [table above](#what-each-passive-skill-gives).
+- **With the auras.** It counts with every choice of auras. Its percent and the one of Defiance [add up](#how-an-active-aura-changes-a-value).
+
+Example: a Barbarian of type 38 at level 92, without items.
+
+| Step | Computation | Result |
+|---|---|---|
+| Defense | 1332 + 12 × 35 + 144 / 4 | 1788 |
+| Level of Iron Skin | 12 + 12 × 6 / 32 | 14 |
+| Percent | 30 + 13 × 10 | 160 % |
+| Defense with Iron Skin | 1788 × 260 / 100 | 4648 |
+
+| Rule | Source |
+|---|---|
+| the skill and its level | `hireling.txt`, columns `Skill2`, `Level2` and `LvlPerLvl2` |
+| a bonus to all skills raises the level | confirmed by the game |
+| the percent applies to the whole defense | confirmed by the game for a character and for the mercenary |
+
+**How it was checked in the game.** The mercenary is a Barbarian of type 38 at level 91. It has 142 dexterity. Its Iron Skin is at level 14. This level gives 160 %.
+
+| Items | Place | Defense with the items | Defense shown by the game | Computation |
+|---|---|---|---|---|
+| none | in town and out of town | 1752 | 4555 | (1332 + 11 × 35 + 142 / 4) × 260 / 100 |
+| one armour of defense 753 | in town | 2505 | 6513 | (1752 + 753) × 260 / 100 |
+| the same armour, a helm of defense 184 and two swords | in town | 2689 | 6991 | (1752 + 753 + 184) × 260 / 100 |
+
+**With a bonus to all skills.** This bonus raises the level of Iron Skin. The game confirms it on the same Barbarian. It wears the same armour, the two swords and one of these helms:
+
+| Helm | Iron Skin | Defense with the items | Defense shown by the game |
+|---|---|---|---|
+| Wormskull, defense 34 | level 14: 160 % | 1752 + 753 + 34 = 2539 | 6601 |
+| Hellwarden's Will, defense 247, +1 to all skills | level 15: 170 % | 1752 + 753 + 247 = 2752 | 7430 |
+| Harlequin Crest, defense 141, +2 to all skills, +2 to the dexterity | level 16: 180 % | 1753 + 753 + 141 = 2647 | 7411 |
+
+So the percent raises the base defense, the part of the dexterity and the defense of the items. The passive skill also counts in town.
+
+#### Examples of values with the skills
+
+A "yes" means that a capture of the game shows the value. The captures show the Character screen and the Advanced Stats screen, in Hell. The other values follow from the same rules.
+
+| Character | Skill and level | With the items | With the skills | Shown by the game |
+|---|---|---|---|---|
+| Lydia, both weapon sets | Penetrate 2: 35 + 10 = 45 % | attack rating 1048 | 1048 × 145 / 100 = 1519 | not checked |
+| Valhara, weapon set I | Penetrate 8: 35 + 7 × 10 = 105 % | attack rating 2657 | 2657 × 205 / 100 = 5446 | yes |
+| Ilda, weapon set I | Warmth 10: 30 + 9 × 12 = 138 | mana regeneration 45 % | 183 % | no: 75 % ([above](#warmth-does-not-agree-with-the-game)) |
+| Ilda, weapon set I | Fire Mastery 11, without a point: 30 + 10 × 7 | no line | +100 % | yes |
+| Ilda, weapon set I | Lightning Mastery 29: 50 + 28 × 12 | no line | +386 % | yes |
+| Ilda, weapon set I | Cold Mastery 10, without a point: 20 + 9 × 5 | no line | −65 % | yes |
+| Picsou, weapon set I | Natural Resistance 6: 80 × 55 / 100 = 44 | cold resistance 75 in Normal, 48 in Nightmare, −12 in Hell | 75, 75 and 32. The maximum is 75 | yes, in Hell |
+| Picsou, weapon set II | Natural Resistance 8: 80 × 62 / 100 = 49 | in Hell: 28 to fire, 8 to cold, −13 to lightning and to poison | 77, 57, 36 and 36. The maximum of fire is 85 | yes |
+| Picsou, weapon set I | Iron Skin 6: 30 + 5 × 10 = 80 % | defense 197 | 197 × 180 / 100 = 354 | yes |
+| Picsou, weapon set II | Iron Skin 8: 30 + 7 × 10 = 100 % | defense 197 | 197 × 200 / 100 = 394 | yes |
+| Picsou, weapon set I | Increased Stamina 6: 30 + 5 × 15 = 105 % | stamina 526: 468 in the save, 40 from the items, 18 from their vitality | 508 × 205 / 100 + 18 = 1059 | yes |
+| Picsou, weapon set II | Increased Stamina 8: 30 + 7 × 15 = 135 % | stamina 526 | 508 × 235 / 100 + 18 = 1211 | yes |
+
+### Auras that act on a character
+
+An aura is a skill. The one who has it is its **bearer**. The aura acts on those around its bearer. This rule tells which auras can act on a character and [on its mercenary](#auras-that-act-on-the-mercenary). It also tells what each one gives. The values with the skills count the auras of the current choice. The application starts from the [default choice](#auras-counted-by-default).
+
+#### Where the auras come from
+
+| Origin | Which auras | Level | Bearer |
+|---|---|---|---|
+| the character | a skill of its class with at least one point | the [level of the skill](#level-of-a-skill-of-the-class) with the items of the weapon set | the character |
+| the items of the character | the [auras of its items](#item-auras) | the level of the statistic | the character |
+| the mercenary | the skill of its type (`Skill2` of `hireling.txt`), when it is an aura | the level of its type at its level (`Level2`, `LvlPerLvl2`), raised by its items | the mercenary |
+| the items of the mercenary | the [auras of its items](#item-auras-of-the-mercenary) | the level of the statistic | the mercenary |
+
+- Only the items of the chosen weapon set count. An aura on a weapon of the other set is left out.
+- The other skills of a mercenary are `Skill1` and `Skill3` to `Skill6` of `hireling.txt`. None of them is an aura.
+- An aura without an invested point is not an aura of the character. This holds even when an item raises it, or gives it as a skill. Only the points and the [auras of the items](#item-auras) count. This is a choice of the application.
+- The aura of a dead mercenary is in the list. It counts like that of a living one. The auras of its items too. This is a choice of the application.
+
+#### Auras that help
+
+There are two kinds of auras. Some help their bearer and its allies. The others act on the enemies. Two columns of `skills.txt` tell the two kinds apart:
+
+| Column | What it holds | For an aura that helps |
+|---|---|---|
+| `srvdofunc` | the function of the game that applies the skill | 65 |
+| `aurafilter` | bits that tell whom the aura reaches | the bit 65536 is present |
+
+The two columns agree for every aura. Their meaning is deduced from the tables, to check in the game.
+
+| Auras | Whom they reach |
+|---|---|
+| Might, Prayer, Resist Fire, Thorns, Defiance, Resist Cold, Blessed Aim, Cleansing, Resist Lightning, Concentration, Vigor, Meditation, Fanaticism, Salvation | the bearer and its allies |
+| the spirits of the Druid: Barbs, Wolverine, Oak Sage | the bearer and its allies |
+| Tainted Resist Fire, HeraldThorns | the bearer and its allies |
+| Holy Fire, Holy Freeze, Holy Shock, Sanctuary, Conviction | the enemies |
+| Redemption | neither the bearer nor its allies |
+
+- In the game, Redemption acts on the corpses. No table says it. To check in the game.
+- No origin above gives the spirits of the Druid, Tainted Resist Fire or HeraldThorns.
+- Tainted Resist Fire and HeraldThorns exist only in Reign of the Warlock.
+
+The table above does not hold every row of `skills.txt` with `aura` at 1. The table below holds the other rows. None of them has the bit 65536. No origin above gives them as an aura.
+
+| Rows | Whom they reach |
+|---|---|
+| MonHolyFreeze, MonHolyFire, MonHolyShock (365, 368, 369), auras of monsters | the enemies of the monster |
+| Talic's Fire Pierce, Madawc's Lightning Pierce, Korlic's Cold Pierce (423, 424, 425), only in Reign of the Warlock | the enemies |
+| Blade Mastery, Axe Mastery, Mace Mastery (127, 128, 129) | the Barbarian alone |
+
+- Talic's Fire Pierce, Madawc's Lightning Pierce and Korlic's Cold Pierce lower a resistance.
+- Blade Mastery, Axe Mastery and Mace Mastery are [passive skills](#passive-skills-in-the-statistics). Their `srvdofunc` and their `aurafilter` are empty.
+
+#### What an aura gives
+
+`skills.txt` holds two groups of statistics for an aura:
+
+| Columns | When they count | Who gets them |
+|---|---|---|
+| `aurastat…`, `aurastatcalc…` | while the aura is active, when the aura helps | the bearer and its allies |
+| `passivestat…`, `passivecalc…`, with an empty `passivestate` | while the aura is active | the bearer alone |
+| `passivestat…`, `passivecalc…`, with a `passivestate` | while the aura [is not active](#what-an-aura-gives-when-it-is-not-active) | the one who has points in the skill |
+
+What supports each line:
+
+- The last line is checked in the game.
+- The first line is checked in the game for the damage of Might, of Concentration and of Fanaticism. See [What the game confirms for the auras](#what-the-game-confirms-for-the-auras). Its other statistics are deduced from the tables. The [examples](#examples-of-auras) name the values that the game confirms.
+- The second line is checked in the game for the damage of Fanaticism. The damage that Holy Fire adds to the attacks is [checked in the game](#what-the-game-confirms-for-holy-fire). The elemental damages of Holy Freeze and Holy Shock are to check.
+
+- **Holy Fire, Holy Freeze and Holy Shock.** They act on the enemies. They also add elemental damage to the attacks of their bearer. So they count for a character that bears them. Only this damage counts. When a mercenary bears one of them, it gives nothing to the character.
+- **Fanaticism.** Its damage is in both groups. The description of the skill (`skilldesc.txt`) gives a damage for the bearer. The party gets half of it. So the bearer gets its own damage alone, not the sum of both. Checked in the game at level 1: Valhara gets 50 %, and her mercenary gets 25 %.
+- **Points in other skills.** A formula can ask for the points of the character in another skill. A skill without a point counts as 0. A mercenary has no points. So every other skill counts as 0 for its auras.
+- **An item that gives an aura to a Paladin.** The points of the Paladin in the synergies count for this aura. To check in the game.
+
+#### Statistics that count
+
+Only the statistics that have a value on the character sheet count. An aura that gives none of them is not in the list. This is a choice of the application.
+
+Some auras help, but no [origin](#where-the-auras-come-from) gives them. A star marks them.
+
+| Statistic | Auras |
+|---|---|
+| `damagepercent`, the damage in percent | Might, Concentration, Fanaticism, Wolverine * |
+| `item_tohit_percent`, the attack rating in percent | Blessed Aim, Fanaticism, Wolverine * |
+| `skill_armor_percent`, the defense in percent | Defiance |
+| `fireresist`, `coldresist`, `lightresist`, the resistances | Resist Fire, Resist Cold, Resist Lightning, Salvation, Tainted Resist Fire * |
+| `maxfireresist`, `maxcoldresist`, `maxlightresist`, the maximum resistances | Resist Fire, Resist Cold, Resist Lightning |
+| `skill_staminapercent`, the maximum stamina in percent | Vigor |
+| `staminarecoverybonus`, the stamina recovery | Vigor |
+| `manarecoverybonus`, the mana regeneration | Meditation |
+| `item_attackertakesdamage`, the damage returned | Thorns, Barbs *, HeraldThorns * |
+| `firemindam`, `firemaxdam`, `coldmindam`, `coldmaxdam`, `lightmindam`, `lightmaxdam`, the elemental damage | Holy Fire, Holy Freeze, Holy Shock, for their bearer |
+
+What is left out:
+
+| Statistic | Auras | Why |
+|---|---|---|
+| `velocitypercent`, `attackrate`, the speeds | Vigor, Fanaticism | the sheet shows the speeds of the items. These are other statistics |
+| `hitpoints`, the life of each pulse | Prayer, Cleansing, Meditation | it is not a number of the sheet |
+| `thorns_percent`, the damage returned in percent | Thorns | the sheet has no value for it |
+| `skill_concentration`, the chance of an attack that cannot be interrupted | Concentration | the sheet has no value for it |
+| `item_poisonlengthresist`, the length of the poison | Cleansing | the formula and the description do not agree |
+| `item_undeaddamage_percent`, `item_undead_tohit`, `skill_bypass_undead`, against the undead | Sanctuary | the sheet has no value for them |
+| `missile_thorns_percent` | HeraldThorns | the sheet has no value for it |
+| `item_maxhp_percent`, the maximum life in percent | Oak Sage | no origin gives this aura |
+
+Example for Cleansing at level 1: the formula `100-dm34` gives 61. The description gives 39 %.
+
+So Prayer, Cleansing, Sanctuary, Conviction and Redemption are not in the list of the auras that act on a character.
+
+#### What an aura gives when it is not active
+
+Four auras give a character a statistic when they are not active. In the game, the tooltip of the skill has two words:
+
+- "Passive" is what the aura gives when it is not active;
+- "Active" is what the active aura gives.
+
+| Aura | Statistic | Formula |
+|---|---|---|
+| Blessed Aim | attack rating in percent | 5 % per point |
+| Resist Fire, Resist Cold, Resist Lightning | maximum resistance to the element | half the points, rounded down |
+
+- **Points.** Only the points invested count. The items raise the level of the skill, not this part. The formulas say so: they read `blvl`.
+- **Without a point.** The aura gives nothing.
+- **When the aura is active.** Only what the active aura gives counts. The two parts do not add up. The origin of the active aura does not matter. This last point is a choice of the application.
+- **Under another aura.** This part counts.
+- **For the mercenary.** This part counts for the character alone, not for its mercenary.
+- **Resistance.** The maximum can hold a resistance back. A higher maximum then raises this resistance too. Example: the items and the quests of Qarom give him 100 to the fire in Normal, with his weapon set II. With his maximum of 85, he has 85 instead of 75.
+- **Salvation.** It has no such part. The tables and the game agree.
+
+What the tooltips of the game show:
+
+| Character | Skill | Points and level | Active | Passive |
+|---|---|---|---|---|
+| Baltazar | Blessed Aim | 20, level 20 | +360 % | +100 % |
+| Qarom | Resist Fire | 20, level 23 | +135 %, maximum +20 | maximum +10 |
+| Qarom | Salvation | 20, level 23 | +110 % | nothing |
+| Clood | Resist Fire, Resist Lightning | 6, level 8 | +106 %, maximum +6 | maximum +3 |
+| Clood | Resist Fire | 6, level 9 | +110 %, maximum +6 | maximum +3 |
+| Clood | Resist Fire | 7, level 9 | +110 %, maximum +7 | maximum +3.5 |
+| Clood | Resist Fire | 7, level 10 | +113 %, maximum +7 | maximum +3.5 |
+| Clood | Resist Cold | 1, level 1 | +52 %, maximum +1 | maximum +0.5 |
+
+The formulas of the tables give all these values, except the half points. Two facts follow from the lines of Resist Fire:
+
+- The active resistance follows the level with the items. The formula is `dm34` (`aurastatcalc1`).
+- The active maximum follows the points invested alone. The formula is `skill('Resist Fire'.blvl)` (`aurastatcalc2`). At level 9, 6 points give 6 and 7 points give 7.
+
+The tooltip writes a half point when the points are odd. The Character screen rounds it down. Checked in the game on Clood, in Normal. He has 7 points in Resist Fire:
+
+| Resist Fire | Fire resistance shown | Maximum |
+|---|---|---|
+| active, level 9 | 82 % | 75 + 7 |
+| not active, under Redemption | 78 %, in gold | 75 + 3 |
+
+In the second line, an amulet gives +26 % and a charm gives +11 %. The gold colour means that the resistance is at its maximum.
+
+| Rule | Source |
+|---|---|
+| the statistic and its formula | `skills.txt`, columns `passivestat1`, `passivecalc1` and `Param8`. Checked in the game, on the tooltips |
+| the part counts when no aura is active | checked in the game: Baltazar has an attack rating of 525 without skills, and 1050 on the Character screen |
+| the part counts under another aura, for Resist Fire | checked in the game on Qarom, see below |
+| the active aura replaces this part, for Blessed Aim | checked in the game: Baltazar has 2415 with Blessed Aim active |
+| the active aura replaces this part, for Resist Fire | checked in the game on Clood, see below |
+| the active aura replaces this part, for Resist Cold and Resist Lightning | deduced from Resist Fire: the formulas are the same |
+
+**Resist Fire under another aura.** Qarom has Salvation active, in Hell. The game shows his fire resistance:
+
+| More charms of +11 % fire resistance | Sum | Shown by the game |
+|---|---|---|
+| none | 70 | 70 % |
+| one | 81 | 81 % |
+| two | 92 | 85 % |
+
+So his maximum is 85, as in the computation: 75 + 10.
+
+**Resist Fire active.** Clood has Resist Fire active, with 6 points. He carries two more charms of +11 % fire resistance. In Nightmare, his maximum holds his fire resistance back at 81 %. This is 75 + 6. With the 3 of the other part, it would be 84.
+
+#### Several auras
+
+- A character has one aura of its own active at a time. The auras of its items, of its mercenary and of the items of its mercenary act together with it. The last three act together: the game [confirms it](#what-the-game-confirms-for-the-auras).
+- The same aura from two origins acts once, at its highest level. Example: Qarom has Might 12 with his weapon set II. His mercenary has Might 16. Only Might 16 acts. Deduced from the game, to check.
+- An aura that gives nothing to the character is set aside before the levels are compared. Example: the Holy Freeze of a mercenary never replaces that of the character.
+- At the same level, the first origin of this list counts: the character, its items, its mercenary, the items of its mercenary. This is a choice of the application.
+- The levels are compared, not the values. Example: a character bears Fanaticism 1. This aura gives it 50 % of damage. An ally bears Fanaticism 2. The character then gets the share of an ally at level 2. This share is lower. To check in the game.
+- The same aura on several items of one wearer is one aura. Its [levels add up](#item-auras).
+- Different auras add up. Example: Might and Concentration add their percents of damage. [Checked in the game](#what-the-game-confirms-for-the-auras).
+
+#### Auras counted by default
+
+A choice of auras tells which auras are switched on. The application starts from the default choice:
+
+| Origin | Counted by default | Why |
+|---|---|---|
+| the character | no | it has one aura active at a time. The user tells which one |
+| the items of the character | yes | an item gives its aura as long as it is worn |
+| the mercenary | yes | the mercenary keeps its aura active. A dead mercenary counts too: this is a choice of the application |
+| the items of the mercenary | yes | an item gives its aura as long as it is worn |
+
+- The choice is the same for the character and for its mercenary.
+- The choice is the same for both weapon sets. An aura can come from one weapon set only. It then counts for this set only. Example: Valhara has Fanaticism with her weapon set II only.
+- This default choice is a choice of the application.
+- The default choice gives the values outside town. [In town](#auras-in-town), the game counts fewer auras.
+- Another choice replaces the default one. Only the auras of this choice then count.
+
+#### Auras in town
+
+In town, the game shows lower values:
+
+| Aura | In town |
+|---|---|
+| the own aura of the mercenary | not active. It starts a moment after the character leaves the town |
+| an aura of the items of the mercenary | it acts on the mercenary. It does not reach the character |
+
+Source: checked in the game on Valhara and her mercenary. The mercenary has Concentration in town, from its runeword Pride. Valhara does not get it. The own aura was also checked on the mercenary of Lydia. What the auras of a character do in town was not checked.
+
+The application always shows the values outside town, with the auras of the choice. This is a choice of the application. Another choice of auras gives the values of the town:
+
+- for the character: neither the own aura of the mercenary nor the auras of the items of the mercenary;
+- for the mercenary: its own aura is off. The auras of its items stay.
+
+The choice is the same for the character and for its mercenary. An item of the mercenary can give an aura that acts on both. The values of the character in town then need this aura off. The values of the mercenary need it on. So one choice cannot always give the values of the town for both.
+
+#### How an active aura changes a value
+
+An active aura changes a value like a passive skill. The passive skills and the masteries keep their part. The table tells what each statistic of the aura is added to.
+
+| Statistic of the aura | Value | Added to | Source |
+|---|---|---|---|
+| `item_tohit_percent` | attack rating | the percents of the items, of Penetrate and of the masteries | the same statistic as Penetrate. To check in the game |
+| `damagepercent` | physical damage | the percents of the strength, of the dexterity, of the items and of the masteries | [checked in the game](#what-the-game-confirms-for-the-auras). With a mastery, to check |
+| `skill_armor_percent` | defense | the percent of Iron Skin | the same statistic as Iron Skin. To check in the game |
+| `fireresist`, `coldresist`, `lightresist` | resistances | the points of the items | the same statistics as Natural Resistance |
+| `maxfireresist`, `maxcoldresist`, `maxlightresist` | maximum resistances | 75 and the points of the items | the same statistics as those of the [items](#resistances) |
+| `skill_staminapercent` | maximum stamina | the percent of Increased Stamina | `itemstatcost.txt`: `op` 1 towards `maxstamina`, like `skill_passive_staminapercent`. The sum is to check in the game |
+| `firemindam`, `firemaxdam`, `coldmindam`, `coldmaxdam`, `lightmindam`, `lightmaxdam` | elemental damage | the damage of the same element of the items | the same statistics as those of the items. The sum of the two damages is to check in the game |
+| `staminarecoverybonus`, `manarecoverybonus`, `item_attackertakesdamage` | lines of the [advanced statistics](#advanced-statistics) | the sum of the items | the same statistics as those of the items. To check in the game |
+
+How each value is then computed:
+
+- **Attack rating.** The sum of the percents multiplies the whole once. The result is rounded down.
+- **Physical damage.** The sum of the percents multiplies the damage once. The result is rounded down. The normal damage comes after.
+- **Defense.** The sum of the percents applies to the whole defense with the items. It is rounded down once. Adding the two percents is a choice. The game may multiply them.
+- **Resistances.** The penalty of the difficulty and the maximum apply after the points.
+- **Maximum resistances.** The maximum stays at most 95.
+- **Maximum stamina.** The sum of the percents applies to the stamina of the save and to the flat bonus of the items. The stamina from the vitality of the items is added after.
+
+Particular cases:
+
+- **Bare hands.** The auras also count for a character without a usable weapon. The percents of the auras raise its [damage](#damage-of-the-character) of 1–2. The auras also add their elemental damage.
+- **Two weapons.** An aura counts for each of the two weapons, even when one of them gives the aura.
+- **Detail.** An aura has its own line, with its name and its level. When two origins give the same aura, only the origin that counts has a line.
+- **Mana regeneration of Meditation.** The computation adds it to the full value of Warmth. The game [does not agree](#warmth-does-not-agree-with-the-game) for Warmth.
+- **Fire, lightning and cold skill damage.** The bonuses of the items to the damage of the skills do not raise the damage of Holy Fire, Holy Shock and Holy Freeze. To check in the game.
+
+#### Auras that act on the mercenary
+
+The auras that act on the mercenary have the same four [origins](#where-the-auras-come-from). A choice of auras is the same for the character and for its mercenary. An active aura acts on both when it helps both.
+
+| Origin | Who bears the aura | What the mercenary gets |
+|---|---|---|
+| the mercenary | the mercenary | what a bearer gets |
+| the items of the mercenary | the mercenary | what a bearer gets |
+| the character | the character | what an ally gets |
+| the items of the character | the character | what an ally gets |
+
+- **Weapon set.** The auras of the character depend on the items of its weapon set. So the values of the mercenary depend on this weapon set too.
+- **Only for its bearer.** Holy Fire, Holy Freeze and Holy Shock give their elemental damage to their bearer alone. The Holy Freeze of a mercenary gives nothing to the character. The Holy Fire or the Holy Shock of a character gives nothing to its mercenary.
+- **Fanaticism of the character.** The mercenary gets the damage that the aura gives to an ally. It does not get the damage of the bearer. [Checked in the game](#what-the-game-confirms-for-the-mercenary).
+- **Points of the character.** They count in the formulas of the auras of the character. This also holds for what the mercenary gets. Example: Qarom has 20 points in Resist Fire. They raise the maximum fire resistance of his mercenary by 20. Resist Cold and Resist Lightning do the same for the cold and for the lightning. To check in the game.
+- **Same aura from two origins.** Only one acts. These steps tell which one:
+  1. An aura that gives nothing to the mercenary is set aside. Example: a Holy Freeze 20 of the character does not replace the Holy Freeze 16 of the mercenary.
+  2. The highest level acts. The levels are compared, not the values, as [for the character](#several-auras).
+  3. At the same level, the first origin of this list counts: the mercenary, its items, the character, the items of the character.
+- **Other skills.** The [passive skill](#passive-skill-of-the-mercenary) of the mercenary counts too. The skills that it casts do not count.
+- **Values.** Each statistic of an aura changes the values of the mercenary as [for the character](#how-an-active-aura-changes-a-value). A mercenary has no mastery.
+- **Mana and stamina.** The sheet of a mercenary has neither. So the maximum stamina, the stamina recovery and the mana regeneration of Vigor and Meditation show nothing for it. This is a choice of the application.
+- **Two swords.** An aura counts for each sword of a [mercenary with two swords](#two-weapons-of-a-mercenary).
+- **Dead mercenary.** Its values are computed in the same way.
+
+Where these rules come from:
+
+| Rule | Source |
+|---|---|
+| what a bearer and an ally get | deduced from the tables. The game [confirms](#what-the-game-confirms-for-the-mercenary) the damage of Might, of Concentration and of Fanaticism |
+| the auras that help only their bearer | deduced from the tables, to check in the game |
+| the auras of the character reach its mercenary | [checked in the game](#what-the-game-confirms-for-the-mercenary) with the Fanaticism of the bow of Valhara |
+| the highest level acts | deduced from the game, to check |
+| one choice of auras for the character and its mercenary | a choice of the application |
+| the order of the origins at the same level | a choice of the application |
+| the values of a dead mercenary | a choice of the application |
+| the weapon set of the character changes the values of its mercenary | follows from the auras of the items of this weapon set. Checked in the game with Valhara |
+| an aura changes the values of the mercenary as those of the character | the same statistics of the tables. Checked in the game for the damage. The other values are to check |
+| an aura counts for each of two swords | deduced from the game, to check |
+| the auras [counted by default](#auras-counted-by-default) | a choice of the application |
+
+#### What the game confirms for the auras
+
+Valhara bears Fanaticism 1 with her weapon set II. Her mercenary has Might 18 and Concentration 20. The line of the game is her physical damage plus her fire, cold and lightning damages. These elemental damages are 17–83 together.
+
+| Weapon set | Active auras | Value shown by the game | Computation |
+|---|---|---|---|
+| I | none, in town | damage 919–6302 | 902–6219, plus 17–83 |
+| I | Might and Concentration | damage 1519–10K | 1502–10349, plus 17–83 |
+| II | Fanaticism, Might and Concentration | damage 495–2056 | 478–1973, plus 17–83 |
+| II | Fanaticism | attack rating 6632 | 2707 × (100 + 105 of Penetrate + 40) % |
+
+The game shows 10K for the 10432 of the computation.
+
+The [mercenary of Lydia](#bare-hands-of-the-mercenary) and the [mercenary of Valhara](#what-the-game-confirms-for-the-mercenary) confirm the same rules for a mercenary.
+
+#### Examples of auras
+
+| Character | Aura and level | What it gives |
+|---|---|---|
+| Baltazar | Concentration 20 | 60 + 19 × 15 = 345 % of damage |
+| Baltazar | Blessed Aim 20 | 75 + 19 × 15 = 360 % of attack rating |
+| Baltazar | Vigor 20 | 50 + 19 × 25 = 525 % of maximum stamina and of stamina recovery |
+| Qarom, weapon set II | Holy Fire 31, with 20 points in Resist Fire and 20 in Salvation | 3088–3823 of fire damage |
+| Qarom, weapon set II | Salvation 25 | 50 + 70 × 88 / 100 = 111 to the three resistances |
+| Clood | Holy Shock 22, with 6 points in Resist Lightning | 1–1816 of lightning damage |
+| Valhara, weapon set II | Fanaticism 1 of her weapon | 40 % of attack rating, 50 % of damage |
+| Valhara | Might 18 of her mercenary | 40 + 17 × 10 = 210 % of damage |
+| Valhara | Concentration 20 of the Pride of her mercenary | 345 % of damage |
+| Lydia | Might 19 of her mercenary | 40 + 18 × 10 = 220 % of damage |
+| Picsou | Holy Freeze of his mercenary | nothing to Picsou: it acts on the enemies, and he is not its bearer |
+| Ilda | Meditation 12 of the Insight of her mercenary | 300 + 11 × 25 = 575 % of mana regeneration |
+
+These values follow from the tables. The game confirms those of Blessed Aim, of Fanaticism, of Might and of Concentration 20 on Valhara. It also confirms the formula of Holy Fire, [at level 29](#what-the-game-confirms-for-holy-fire). The others are to check in the game.
+
+The next table tells what some of these auras change. Each line names its active auras. It gives the values for these auras. These auras are not always those of the [default choice](#auras-counted-by-default).
+
+| Character | Active auras | With the items | With the auras |
+|---|---|---|---|
+| Baltazar | Concentration 20 | bare hands 1–2 | 1–2 × (100 + 25 + 345) % = 4–9 |
+| Baltazar | Blessed Aim 20 | attack rating 525 | 525 × 460 / 100 = 2415 |
+| Baltazar | Defiance 1 | defense 27 | 27 × 170 / 100 = 45 |
+| Baltazar | Vigor 20 | stamina 534 | 534 × 625 / 100 = 3337 |
+| Qarom, both weapon sets | Might 16 of his mercenary, stronger than his own | bare hands 2–10 | 1–4 × (100 + 159 + 190) % = 4–17 |
+| Qarom, weapon set I | Holy Fire 29 | no fire damage | 2743–3434 |
+| Qarom, weapon set II | Holy Fire 31 | no fire damage | 3088–3823 |
+| Qarom, weapon set II | Resist Fire 25: 136, and 20 to the maximum | fire resistance 75, 60 and 0 | 95 in the three difficulties |
+| Qarom, weapon set I | Resist Fire 23: 135, and 20 to the maximum | in Hell: fire resistance −40 | 95 |
+| Qarom, weapon set I | Salvation 23: 110 | in Hell: fire −40, cold −37, lightning −41 | 70, 73 and 69 |
+| Clood | Holy Shock 22 | lightning damage 1–6 | 2–1822 |
+| Valhara, weapon set I | Might 18 and Concentration 20 | physical damage 902–6219 | 108–744 × (100 + 436 + 300 + 210 + 345) % = 1502–10349 |
+| Valhara, weapon set II | Fanaticism 1 | physical damage 279–1150 | 33–136 × (100 + 446 + 300 + 50) % = 295–1218 |
+| Valhara, weapon set II | Fanaticism 1, Might 18 and Concentration 20 | physical damage 279–1150 | 33–136 × (100 + 446 + 300 + 605) % = 478–1973 |
+| Valhara, weapon set II | Fanaticism 1 | attack rating 2707 | 2707 × (100 + 105 of Penetrate + 40) % = 6632 |
+| Lydia | Might 19 of her mercenary | physical damage 1–25 | 1–19 × (100 + 32 + 220) % = 3–66 |
+| Ilda, weapon set I | Meditation 12 of the Insight of her mercenary | mana regeneration 45 % | 45 + 138 of Warmth + 575 = 758 % |
+
+The game confirms these lines:
+
+- 2415 for Baltazar with Blessed Aim;
+- 95 in Hell for Qarom with Resist Fire at level 23 (weapon set I);
+- the resistances of Qarom with Salvation;
+- the damage of 2743–3434 that Holy Fire 29 adds to the attacks of Qarom, on the tooltip of the skill;
+- the damages of Valhara with Might and Concentration;
+- the attack rating of 6632 of Valhara.
+
+For Valhara, see [What the game confirms for the auras](#what-the-game-confirms-for-the-auras).
+
+The last table does the same for the mercenaries.
+
+| Mercenary of | Active auras | With its items | With the auras |
+|---|---|---|---|
+| Lydia | its Might 19 | bare hands 208–232 | 68–76 × (100 + 206 + 220) % = 357–399 |
+| Valhara | its Might 18 and the Concentration 20 of its Pride | physical damage 367–720 | 123–241 × (100 + 199 + 210 + 345) % = 1050–2058 |
+| Valhara, weapon set II | the same, and Fanaticism 1 of Valhara | physical damage 367–720 | 123–241 × (854 + 25) % = 1081–2118 |
+| Valhara, weapon set II | Fanaticism 1 of Valhara | attack rating 9998 | 2506 × (100 + 299 + 40) % = 11001 |
+| Qarom, weapon set II | Might 12 of Qarom | bare hands 159–182 | 56–64 × (100 + 185 + 150) % = 243–278 |
+| Qarom, weapon set II | Might 12 of Qarom and Might 16 of the mercenary | bare hands 159–182 | 56–64 × (100 + 185 + 190) % = 266–304 |
+| Qarom, weapon set II | Resist Fire 25 of Qarom: 136, and 20 to the maximum | in Hell: fire resistance 64 | 95 |
+| Baltazar | Defiance 1 of Baltazar | defense 2303 | 2303 × 170 / 100 = 3915 |
+| Baltazar | Blessed Aim 20 of Baltazar | attack rating 2332 | 2332 × 460 / 100 = 10727 |
+| Baltazar | its Holy Freeze 16 | no cold damage | 125–130 |
+
+The game confirms the damages of the mercenaries of Lydia and of Valhara.
 
 ## Collection
 
