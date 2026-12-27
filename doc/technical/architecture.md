@@ -552,7 +552,7 @@ The pure domain.
 | `quest_status` | the state of a quest and its reward not collected yet, [`RG-QUE-01`](../functional/functional-specification.md#rg-que-01): [below](#quest_status) |
 | `statistics` | the statistics of a wearer, [`EF-PERS-08`](../functional/functional-specification.md#ef-pers-08) / [`EF-PERS-09`](../functional/functional-specification.md#ef-pers-09): [below](#statistics) |
 | `quest_names` | names of the quests and of the waypoints in a language: [below](#quest_names) |
-| `chronicle_sources` | names of the sources of the Chronicle finds in a language, and texts of some words of the rare names: [below](#chronicle_sources) |
+| `chronicle_sources` | names of the sources of the Chronicle finds in a language, and texts of some words of the magic and rare names: [below](#chronicle_sources) |
 | `rune_upgrades` | the rune upgrades of the Horadric Cube: `cube_upgrade(code)` gives the rune of the rank just below and how many of it make one rune `code`: 3 up to Pul, 2 from Um, none for El. Deduced from the game, since `cubemain.txt` is not embedded ([rules-implementation.md](rules-implementation.md#a-rune-made-in-the-horadric-cube-is-not-a-find)) |
 | `translations` | texts the backend writes for the user, looked up by key: `text`, `text_with`, and `text_counted` for a text that agrees with a count |
 | `donnees/excel/reign-of-the-warlock/`, `donnees/excel/expansion/` | embedded tables of each kind of game (below). Each save is described with the tables of its kind ([rules-implementation.md](rules-implementation.md#tables-of-each-kind-of-game)) |
@@ -1043,7 +1043,7 @@ For each unique and set item found, the Chronicle of a shared stash saves a 16-b
 
 - `source_name` looks the `id` up in `monsters.json`, then `npcs.json`, then `objects.json`. The first file that has the `id` wins.
 - It gives None for 0 (no source, as for a runeword) and for an unknown `id`.
-- The `name` module of `describe` calls `source_entry` for the words of a rare name missing from the item texts ([rules-implementation.md](rules-implementation.md#name-of-a-rare-item)).
+- The `name` module of `describe` calls `source_entry` for the words of a magic or rare name missing from the item texts ([rules-implementation.md](rules-implementation.md#name-of-a-rare-item)).
 - The three files have their own `StringTable`, apart from the texts of the item describer. Some of their keys are also keys of the item tables (`Urn`, `Wolf`, `Maggot`, `Fire`, `Corpse`). In the same table, they would change the describer's texts.
 - Examples: 3021 Andariel, 3062 Mephisto, 22447 Baal (`monsters.json`), 22483 Nihlathak (`npcs.json`), 3261 Chest (`objects.json`).
 

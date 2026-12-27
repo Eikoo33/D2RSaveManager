@@ -1257,6 +1257,31 @@ The texts of five keys are only in `monsters.json`:
 - The game text `RareFormat` gives the order of the two words. English writes the first word, then the second. French writes the second word, then the first.
 - The search finds the item by these texts.
 
+### Name of a magic item
+
+([`EF-OBJ-01`](functional-specification.md#ef-obj-01))
+
+The name of a magic item is made of its base, a prefix, a suffix or both. A charm of normal quality is named in the same way, with its one affix. The save gives the number of each affix.
+
+| Part of the name | Table | What its column `name` holds |
+|---|---|---|
+| prefix | `magicprefix.txt`, the row of that number | the key of the text, such as `Sturdy` |
+| suffix | `magicsuffix.txt`, the row of that number | the key of the text, such as `of Health` |
+
+- The number 0 is no affix. A row without `name` is no affix either.
+- The application looks for the text of the key like for a [word of a rare name](#name-of-a-rare-item): the files of the items first, then the files of the names.
+- Every key of the two tables has a text in English and in French, in both kinds of game.
+
+One key has its text in the files of the names only. It is the prefix of number 707, which has another key in each kind of game:
+
+| Kind of game | Key | File | English | French |
+|---|---|---|---|---|
+| Expansion | `Tainted` | `monsters.json` | Tainted | Corrompu |
+| Reign of the Warlock | `TaintedAffix` | `item-nameaffixes.json` | Tainted | corrompu, corrompue, corrompus, corrompues |
+
+- The text of `monsters.json` is the name of a monster. It has one form only, so it does not agree with the base in French: "Coiffe Corrompu" in the Expansion, "Coiffe corrompue" in Reign of the Warlock.
+- The Expansion never makes an item with this prefix: the column `spawnable` of its row is 0.
+
 ### Properties of an item with its socketed items
 
 ([`EF-OBJ-01`](functional-specification.md#ef-obj-01); source: D2R behaviour)

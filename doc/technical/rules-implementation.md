@@ -716,7 +716,9 @@ The lines logged, category `data`:
 | Monster names | `d2r-core` | `describe::stat` | describes a statistic. It knows the monster names |
 | Name of a rare item | `d2r-core` | `rare_name` of `describe::name` | writes the name from its two words, in the order of the game text `RareFormat` |
 | Name of a rare item | `d2r-core` | `Affixes::rare_affix_key` | gives the key of a word from its number in the save: the rows of `raresuffix.txt`, then those of `rareprefix.txt` |
-| Name of a rare item | `d2r-core` | `rare_affix_entry` of `describe::name` | gives the texts of a key (below) |
+| Name of a rare item, name of a magic item | `d2r-core` | `affix_entry` of `describe::name` | gives the texts of a key (below) |
+| Name of a magic item | `d2r-core` | `magic_name` of `describe::name` | writes the name from the base, the prefix and the suffix, in the order of the game text `MagicFormat`. With one affix, the text is `ItemNameMagicFormatPrefixOnly` or `ItemNameMagicFormatSuffixOnly` |
+| Name of a magic item | `d2r-core` | `Affixes::magic_prefix_key`, `Affixes::magic_suffix_key` | give the key of an affix from its number in the save, the row of `magicprefix.txt` or `magicsuffix.txt` |
 | Properties with the socketed items | `d2r-core` | `describe::described_item` | builds the description of an item, its merged properties included |
 | Sockets in the searched text | `d2r-core` | `search::socket_text` | writes the text of the sockets, from the words of `SOCKET_WORDS` (below) |
 | Sockets in the searched text | `d2r-app` | `append_item` of `scan::search_index` | writes the searched text of an item. It adds the text of the sockets when `DescribedItem.sockets` is above 0 |
@@ -745,15 +747,23 @@ Three computations read this list:
 
 ### Name of a rare item
 
-`rare_affix_entry` looks for a key in two tables of strings, in this order:
+`affix_entry` looks for a key in two tables of strings, in this order:
 
 1. `StringTable::game()`, the texts that describe the items;
 2. `chronicle_sources::source_entry`, the names of the monsters, characters and objects (`monsters.json`, `npcs.json`, `objects.json`).
 
 - Each table looks for the exact key first, then for the key without case.
-- `rare_name` writes the key itself when neither table has it.
-- The other texts of an item never read the second table. Some keys are in both tables, with a different text in each. Example: `Urn`.
+- `affix_text` calls `affix_entry` and gives the text in a language. It gives the key itself when neither table has it.
+- `rare_name` and `magic_name` call `affix_text`. The other texts of an item never read the second table. Some keys are in both tables, with a different text in each. Example: `Urn`.
 - `every_rare_affix_of_the_game_has_a_text_in_english_and_in_french` (`describe/name.rs`) checks every word of `raresuffix.txt` and `rareprefix.txt`, in both kinds of game.
+
+### Name of a magic item
+
+`magic_name` finds the text of a prefix or a suffix with `affix_text`, like [the words of a rare name](#name-of-a-rare-item).
+
+- It leaves out an affix whose key is empty.
+- `every_magic_affix_of_the_game_has_a_text_in_english_and_in_french` (`describe/name.rs`) checks every key of `magicprefix.txt` and `magicsuffix.txt`, in both kinds of game.
+- `the_prefix_tainted_of_the_expansion_is_named_by_its_text` (same file) checks the key `Tainted` of the Expansion.
 
 ### Ligatures in the searched text
 

@@ -3,8 +3,8 @@
 //! numeric identifier of that name in the game's string tables `monsters.json`, `npcs.json` and
 //! `objects.json`.
 //!
-//! The name of a rare item reads the same tables by key, for the words that the texts of the
-//! items do not have.
+//! The name of a magic or rare item reads the same tables by key, for the words that the texts
+//! of the items do not have.
 
 use std::sync::LazyLock;
 
