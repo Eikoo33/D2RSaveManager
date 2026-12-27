@@ -3731,8 +3731,8 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 
     | Action | What happens |
     |---|---|
-    | ↑ / ↓ | the choice moves from row to row. The first press chooses the first row |
-    | Enter | the card of the chosen row opens. Without a chosen row, no card opens. In both cases, the text joins the recent searches ([EF-OVL-06](#ef-ovl-06)) |
+    | ↑ / ↓ | the choice moves from row to row, then to the [lines that open a card](#ef-ovl-08). The first press chooses the first row or line |
+    | Enter | the card of the chosen row or line opens. Without a choice, no card opens. In both cases, the text joins the recent searches ([EF-OVL-06](#ef-ovl-06)) |
     | a click on a row | the row is chosen and its card opens. The text joins the recent searches |
     | a click on the number of copies of a row | the [list of these copies](#ef-ovl-04) opens or closes. The row is not chosen. The text joins the recent searches |
 
@@ -3842,6 +3842,21 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 
     The card keeps a stack of runes, of gems or of materials when only its quantity changes.
   - **Failed reading**: the application does not answer, or refuses. The card gives the reason in red. It tries again every few seconds while the application runs.
+  - <a id="card-of-an-item-without-a-copy"></a>**Card of an item without a copy** (reference card): a [line of the search](#ef-ovl-08) opens it. It exists for a unique and for a set item only.
+
+    | Part | Content |
+    |---|---|
+    | head | the name of the item, in the colour of its quality |
+    | description | the same text as on [the card of a missing item](#ef-col-07) of the Collection tab, in the item language |
+    | last line | "No copy in the saves." / "Aucun exemplaire dans les sauvegardes." |
+
+    - In the description, a value that varies shows its minimum and its maximum.
+    - This card has no button for a copy, no tab and no number of copies.
+    - It stays open when the player finds the item. Its last line disappears as soon as the search finds a copy. A copy set in a socket does not count.
+    - "No copy in the saves." shows only once the copies have been read.
+    - The head shows the title "Item card" / "Carte de l'objet" until the item has been read. It keeps this title when the first reading of the item fails.
+    - The card can fail to read its item again. The name then stays in the head. The reason takes the place of the description and of the last line.
+    - It is a card like the others. The rules on failed readings, on the number of cards, on their place, on the pin and on the fold apply to it.
   - **Another item**:
 
     | Case | Result |
@@ -3967,8 +3982,23 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   - **Click on a result with the answer**: its card opens, like the card of any result. A click on its number of copies opens the [list of the copies](#ef-ovl-04), when the search finds at least two copies of the item. This list has no line for a copy set in a socket.
   - **One copy found**: the answer can give a higher number, such as "2 copies, 1 of them socketed" / "2 exemplaires, dont 1 serti". The number is then plain text and opens no list. A click on it opens the card of the result, like the rest of the row.
   - **Number of copies of a line**: a click on it opens no list.
-  - **Click on a line**: when the entry has several results, the card of the first one opens. A line without a result opens nothing.
-  - **Keyboard**: the arrows go through the results only, with or without an answer.
+  - **Click on a line**: it depends on the entry.
+
+    | Line | What a click opens |
+    |---|---|
+    | an entry with several results | the card of the first result |
+    | a unique or a set item without a copy | its [reference card](#card-of-an-item-without-a-copy) |
+    | a rune or a runeword without a copy | nothing |
+    | an entry with a copy but no result | nothing |
+
+    A click that opens a card also chooses a result or a line. The text joins the recent searches ([EF-OVL-06](#ef-ovl-06)).
+
+    | Card opened | What the click chooses |
+    |---|---|
+    | the card of the first result | this result, not the line of the entry |
+    | a reference card | the line of the entry |
+
+  - **Keyboard**: the arrows go through the results, then through the lines that open a reference card. They skip the other lines. Enter opens the card of the chosen line.
   - **Quick filter**: "Unique", "Set" and "Runeword" keep the entries of their kind. "Magic and rare" and "Bases" show no line.
   - **Exclusion**: a text that only excludes words shows no line. Such a text would match nearly every entry.
 
@@ -3981,7 +4011,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   - **Failure**: when these entries cannot be read, the reason shows in red. The results stay. When the search of the items fails too, only the reason of the search of the items shows. The search starts again by itself, like a failed search ([EF-OVL-03](#ef-ovl-03)).
 
 - <a id="ef-ovl-06"></a>**EF-OVL-06** Recent searches of the overlay. While the field is blank, the search shows the last searches under the title "Recent searches" / "Recherches récentes".
-  - **What enters the list**: a search joins the list when the user opens the card of a result, clicks its number of copies or presses Enter in the field. Typing alone keeps nothing.
+  - **What enters the list**: a search joins the list when the user opens a card, clicks the number of copies of a result or presses Enter in the field. Typing alone keeps nothing.
   - **Order**: the newest search is the first one. A search made again goes back to the top. Upper and lower case count as the same search.
   - **Number**: 8 at most. Beyond that, the oldest one leaves.
   - **What is kept**: the text only, without the quick filter.

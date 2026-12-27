@@ -1234,7 +1234,6 @@ describe('rows of the Favourites sub-tab', () => {
 describe('card of the overlay', () => {
   it('is never higher than its window: its head, buttons and tabs stay, its open tab gives its height, then its text', () => {
     const surface = scoped('OverlaySurface')
-    const card = scoped('OverlayCard')
     const height = rule(surface, '.overlay-surface.floats')
     // one more pixel: the window rounds its height down to a pixel of the screen, which would call a scroll bar
     expect(height).toContain('max-height: calc(var(--screen-height) + 1px);')
@@ -1247,15 +1246,16 @@ describe('card of the overlay', () => {
     expect(rule(part, '.card-part')).toContain('flex: 0 1000000 auto;')
     expect(rule(part, '.card-part')).toContain('min-height: 104px;')
     expect(rule(part, '.card-part .scroll')).toContain('max-height: 240px;')
-    for (const name of ['OverlayCard', 'OverlayCardSet'])
+    for (const name of ['OverlayCard', 'OverlayCardSet', 'OverlayReferenceCard'])
       expect(components[`./components/${name}.vue`]).toContain('<style scoped src="./overlayCardPart.css">')
-    expect(rule(card, '.text')).toContain('overflow: hidden auto;')
+    expect(rule(part, '.text')).toContain('overflow: hidden auto;')
+    expect(rule(scoped('OverlayReferenceCard'), '.no-copy')).toContain('flex: none;')
   })
 
   // a bar that took some width would cut the lines elsewhere: the text would need another height, and call it again
   it('keeps the lines of its text whether they scroll or not', () => {
     expect(rule(scoped('OverlaySurface'), '.floats .overlay-content')).toContain('container-type: inline-size;')
-    expect(rule(scoped('OverlayCard'), '.text > .tooltip')).toContain('width: 100cqw;')
+    expect(rule(components['./components/overlayCardPart.css'], '.text > .tooltip')).toContain('width: 100cqw;')
   })
 
   it('never scrolls the page of its window, which the panel still does on a low screen', () => {

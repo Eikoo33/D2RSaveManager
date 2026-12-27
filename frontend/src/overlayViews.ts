@@ -7,6 +7,16 @@ export interface CardId {
   copy?: string
 }
 
+/**
+ * Card of an item without a copy (OverlayReferenceCard): its `itemId` is this prefix, then the key of an entry of the
+ * catalogue (`CatalogueMatch.key`). The shell reads nothing in it: such a card is a card like the others.
+ */
+const REFERENCE = 'reference:'
+export const referenceId = (catalogueKey: string) => REFERENCE + catalogueKey
+export const isReference = (itemId: string) => itemId.startsWith(REFERENCE)
+/** key of the entry that a card without a copy describes */
+export const catalogueKeyOf = (itemId: string) => itemId.slice(REFERENCE.length)
+
 /** What a window of the overlay shows. One window shows one view, named by the hash of its address. */
 export type OverlayView =
   | { name: 'band' }

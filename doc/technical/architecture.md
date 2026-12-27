@@ -240,17 +240,19 @@ frontend/src/
   overlay.ts        entry point of the page of the overlay (overlay.html). It mounts OverlayApp and imports the same two
                     style sheets (see frontend.md, Page of the overlay)
   overlayViews.ts   viewOf(): reads the view of a window of the overlay in the hash of its address. CardId: names a card
-                    by the key of a row, and by a copy when there is one. The CardId of d2r-overlay is a number
+                    by the key of a row, and by a copy when there is one. The CardId of d2r-overlay is a number.
+                    referenceId(), isReference(), catalogueKeyOf(): the key of the card of an item without a copy
   overlayShell.ts   bridge between a page of the overlay and its window. sendToShell() posts a message.
                     followShell() opens window.overlayShell.receive(), the entry point of the shell
   overlayOrders.ts  receiveOrder(): does what an order of the shell asks. panelOpen: whether the panel is open.
                     openCopiesList: the item whose list of copies is open. Used by overlayShell.ts, overlayFakeShell.ts,
-                    OverlayApp, OverlayBand, OverlayCard, OverlayCardActions and OverlayCopyCount
+                    OverlayApp, OverlayBand, OverlayCard, OverlayReferenceCard, OverlayCardActions and
+                    OverlayCopyCount
   overlayFakeShell.ts  stand-in for the windows of the overlay in an ordinary browser. It holds what is open and does
                     what each message asks. Used by overlayShell.ts and OverlayStage
   overlayItemCopies.ts  useItemCopies(): reads the copies of a row, and finds the one that a card describes. Used by
-                    OverlayCard and OverlayCopiesList
-  overlaySearch.ts  search of the overlay: text, filter, chosen row, results, entries of the catalogue, why a search
+                    OverlayCard, OverlayCopiesList and OverlayReferenceCard
+  overlaySearch.ts  search of the overlay: text, filter, chosen line, results, entries of the catalogue, why a search
                     failed. The page keeps them until it closes. searchOverlay() searches. QUICK_FILTERS: what each
                     filter asks
   overlayRecent.ts  recent searches of the overlay, kept in localStorage. rememberSearch() adds one
@@ -260,8 +262,9 @@ frontend/src/
   overlayShortcut.ts  shortcutOf(): writes the shortcut of the overlay from the keys pressed. shortcutState: the
                     shortcut that works and the one refused. The overlay tells both. Used by OverlayShortcut
   overlayHeight.ts  usePostedHeight(): tells the window of the overlay the height of its surface. Used by
-                    OverlayPanel, OverlaySettings and OverlayCard
+                    OverlayPanel, OverlaySettings, OverlayCard, OverlayCopiesList and OverlayReferenceCard
   overlayMove.ts    moveWindow(): tells the window of a card how far the pointer drags its head. Used by OverlayCard
+                    and OverlayReferenceCard
   style.css         global styles: the two fonts (@font-face), the variables, the zoom of the page and the shared classes.
                     The shared classes style the windows, the panels, the blocks of an item card, what floats, the tabs and
                     the marks of the items (see frontend.md, Global styles)
@@ -2614,7 +2617,7 @@ When the window of a card cannot be created or cannot load its page, `Shell` clo
 |---|---|---|
 | `toggle` | none | band |
 | `fold` | none | panel, card |
-| `openCard` | `itemId`, the key of a row of the search results. An optional `copy`, the identifier of one of its copies | panel, list of the copies |
+| `openCard` | `itemId`, the key of a row of the search results or of the card of an item without a copy. An optional `copy`, the identifier of one of its copies | panel, list of the copies |
 | `openCopies` | `itemId`, the key of a row of the search results | panel |
 | `closeCopies` | none | panel, list of the copies |
 | `closeCard` | none | card |
@@ -2650,6 +2653,8 @@ The search and the settings of the panel send `contentHeight`. The card and the 
 | a `copy` outside `openCard` | `Field` |
 | a `height` outside `contentHeight` | `Field` |
 | an `x` or a `y` outside `moveCard` | `Field` |
+
+The card of an item without a copy has a key such as `reference:unique:7`. The overlay reads nothing in an `itemId`. So its tables hold this card as the card of a row. Only the page [tells it apart](frontend.md#reference-card-of-the-overlay).
 
 An `openCard` whose `copy` is `null` opens the card of the row, like an `openCard` without a `copy`.
 
@@ -2832,7 +2837,7 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Items | `CardTools` | the buttons in the corner of a card: the fold button, the pin and the ✕. Shared by ItemCardColumn, CollectionEntryDetail, CollectionReferenceCard and OverlayCard. Only ItemCardColumn has the fold button |
 | Items | `ItemTooltip` | description of an item, first block of its card |
 | Items | `ItemPicture` | picture above the name of an item. Shared by ItemTooltip and ReferenceItemText |
-| Items | `ReferenceItemText` | text of a unique or of a set item described from the game tables, with the range of each value that varies. Used by CollectionReferenceCard |
+| Items | `ReferenceItemText` | text of a unique or of a set item described from the game tables, with the range of each value that varies. Used by CollectionReferenceCard and OverlayReferenceCard |
 | Items | `RollsPanel` | block of the rolls of an item, on its card |
 | Items | `RollsList` | the rolls of an item, one line each: its text, a bar, its value and its range. Shared by RollsPanel and OverlayCard |
 | Items | `SetPanel`, `UniquePanel` and `RunewordPanel` | a set, a unique, a runeword and their owners |
@@ -2936,6 +2941,7 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Overlay | `OverlaySettings` | the settings of the overlay: its opacity, its place, its shortcut, its start with the game |
 | Overlay | `OverlayShortcut` | the shortcut in the settings of the overlay, captured from the keys pressed |
 | Overlay | `OverlayCard` | the card of an item in the overlay: its description (`ItemTooltip`), its buttons, its tabs, then its copies, its rolls or the pieces of its set. `CardTools` draws its pin and its ✕ |
+| Overlay | `OverlayReferenceCard` | the card of a unique or of a set item without a copy, described from the game tables (`ReferenceItemText`). `CardTools` draws its pin and its ✕ |
 | Overlay | `OverlayCardActions` | the buttons of the card: the buffer and the menu of the favourite lists, with their refusals |
 | Overlay | `OverlayCardSet` | the tab "Set" of the card: the pieces of the set of the item and their owners |
 | Overlay | `OverlayPlace` | owner and place of a copy, in the head of the card, in its tab "Copies" and in the list of the copies |

@@ -7,6 +7,7 @@ import { showView } from '../overlayFakeShell'
 import { openCopiesList, panelOpen, type ShellOrder } from '../overlayOrders'
 import { overlaySearch } from '../overlaySearch'
 import { sendToShell } from '../overlayShell'
+import { referenceItem } from '../referenceItem.fixture'
 import { store } from '../store'
 import OverlayApp from './OverlayApp.vue'
 
@@ -576,5 +577,40 @@ describe('card opened from the search', () => {
     expect(w.findAll('[aria-selected="true"]')).toHaveLength(1)
     await w.get('.card .close').trigger('click')
     expect(w.findAll('[aria-selected="true"]')).toHaveLength(0)
+  })
+})
+
+describe('card of an item without a copy, opened from the search', () => {
+  beforeEach(() => {
+    serve({}, 1, { gameModes: [] })
+    vi.spyOn(api, 'items').mockResolvedValue({ entries: [], entryTotal: 0 } as unknown as ItemPage)
+    vi.spyOn(api, 'reference').mockResolvedValue(referenceItem())
+  })
+  const tooltips = (w: VueWrapper) => w.findAll('.tooltip .name').map((n) => n.text())
+
+  it('is the reference card, alone in its window, which asks whether the panel is open', async () => {
+    const posted = nativeShell()
+    const w = await open('#/card/reference%3Aunique%3A7/pinned')
+    expect(tooltips(w)).toEqual(['Bloodletter'])
+    expect(w.get('.pin').attributes('aria-pressed')).toBe('true')
+    expect(posted).toContainEqual({ type: 'askPanel' })
+  })
+
+  it('is a card like the others in the page of a browser: pinned, replaced, then closed', async () => {
+    const w = await open('#/panel')
+    sendToShell({ type: 'openCard', itemId: 'reference:unique:7' })
+    await flushPromises()
+    expect(surfaces(w)).toEqual(['band', 'Search', 'Item card'])
+    expect(tooltips(w)).toEqual(['Bloodletter'])
+    await w.get('.card .pin').trigger('click')
+    expect(w.get('.card .pin').attributes('aria-pressed')).toBe('true')
+    sendToShell({ type: 'openCard', itemId: 'unique:7' })
+    await flushPromises()
+    sendToShell({ type: 'openCard', itemId: 'reference:set:75' })
+    await flushPromises()
+    expect(surfaces(w)).toEqual(['band', 'Search', 'Item card', 'Item card'])
+    expect(tooltips(w)).toHaveLength(2)
+    await w.findAll('.card .close')[0].trigger('click')
+    expect(w.findAll('.card [data-item]').map((c) => c.attributes('data-item'))).toEqual(['reference:set:75'])
   })
 })

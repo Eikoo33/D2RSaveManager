@@ -349,14 +349,16 @@ describe('entries of the catalogue among the results', () => {
   })
 
   it.each([
-    ['never found', JALAL],
-    ['only in a socket', entry('unique:424', "Protector's Stone", { copyCount: 1, socketedCount: 1 })],
-  ])('do nothing at a click without a row: an entry %s', async (_, match) => {
+    ['a rune never found', entry('rune:r33', 'Zod Rune', { kind: 'rune', state: 'missing', copyCount: 0 })],
+    ['a runeword never found', entry('runeword:pride', 'Pride', { kind: 'runeword', state: 'missing', copyCount: 0 })],
+    ['a unique only in a socket', entry('unique:424', "Protector's Stone", { copyCount: 1, socketedCount: 1 })],
+  ])('do nothing at a click without a row: %s', async (_, match) => {
     const posted = nativeShell()
     vi.mocked(api.catalogue).mockResolvedValue([match])
     const w = await open()
     await type(w, 'text')
     expect(answers(w)[0].classes()).not.toContain('opens')
+    expect(answers(w)[0].attributes('role')).not.toBe('option')
     await answers(w)[0].trigger('click')
     expect(posted).toEqual([])
     expect(recentSearches.value).toEqual([])
@@ -503,7 +505,8 @@ describe('entry of the catalogue whose copies make one result', () => {
     const w = await open()
     await type(w, 'a')
     expect(lines(w)).toEqual(["Jalal's Mane"])
-    expect(rows(w).map((r) => r.get('.item-name').text())).toEqual(['Harlequin Crest', 'Ornate Shako', 'Ber Rune ×4'])
+    const results = w.findAll('.result').map((r) => r.get('.item-name').text())
+    expect(results).toEqual(['Harlequin Crest', 'Ornate Shako', 'Ber Rune ×4'])
   })
 
   it('writes on its row the copies, once, with those in a socket, and the state of the Collection', async () => {
@@ -574,6 +577,101 @@ describe('entry of the catalogue whose copies make one result', () => {
     await type(w, 'text')
     expect(lines(w)).toEqual(['Entry 0', 'Entry 1', 'Entry 2', 'Entry 3', 'Entry 4'])
     expect(w.get('.answers .more').text()).toBe('and 1 more')
+  })
+})
+
+describe('line of a unique or set item without a copy', () => {
+  const ZOD = entry('rune:r33', 'Zod Rune', { kind: 'rune', state: 'missing', copyCount: 0 })
+  const CRUSHER = entry('set:75', 'Stone Crusher', { kind: 'setItem', state: 'missing', copyCount: 0 })
+  /** the search names these entries, under the rows `Harlequin Crest` and `Ornate Shako` */
+  async function openOn(...entries: CatalogueMatch[]) {
+    vi.mocked(api.items).mockResolvedValue(page([CREST, LORE]))
+    vi.mocked(api.catalogue).mockResolvedValue(entries)
+    const w = await open()
+    await type(w, 'text')
+    return w
+  }
+  const line = (w: VueWrapper, name: string) => w.findAll('.entry').find((a) => a.get('.item-name').text() === name)!
+  const active = (w: VueWrapper) => {
+    const id = field(w).attributes('aria-activedescendant')
+    return id && w.get(`[role="listbox"] [id="${id}"] .item-name`).text()
+  }
+  beforeEach(() => {
+    vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {})
+  })
+
+  it.each([
+    ['a unique never found', JALAL, 'reference:unique:249'],
+    ['a set item never found', CRUSHER, 'reference:set:75'],
+    ['a unique found once', { ...JALAL, state: 'notOwned' as const }, 'reference:unique:249'],
+    ['a unique, while the Collection is not started', { ...JALAL, state: null }, 'reference:unique:249'],
+  ])('opens its reference card at a click, and becomes the chosen line: %s', async (_, match, itemId) => {
+    const posted = nativeShell()
+    const w = await openOn(match)
+    await line(w, match.name).trigger('click')
+    expect(posted).toEqual([{ type: 'openCard', itemId }])
+    expect(chosen(w)).toEqual([match.name])
+    expect(recentSearches.value).toEqual(['text'])
+  })
+
+  it('is reached by the arrows after the results, in the order shown, without the runes', async () => {
+    const posted = nativeShell()
+    const w = await openOn(JALAL, ZOD, CRUSHER)
+    const reached = []
+    for (let i = 0; i < 5; i++) {
+      await press(w, 'ArrowDown')
+      reached.push(active(w))
+    }
+    expect(reached).toEqual(['Harlequin Crest', 'Ornate Shako', "Jalal's Mane", 'Stone Crusher', 'Stone Crusher'])
+    expect(chosen(w)).toEqual(['Stone Crusher'])
+    await press(w, 'Enter')
+    expect(posted).toEqual([{ type: 'openCard', itemId: 'reference:set:75' }])
+    expect(line(w, 'Zod Rune').attributes('role')).toBe('presentation')
+  })
+
+  it('is reached by the arrows when the search finds no item', async () => {
+    const w = await openOn(JALAL)
+    vi.mocked(api.items).mockResolvedValue(page([]))
+    await type(w, 'jalal')
+    expect(field(w).attributes('aria-expanded')).toBe('true')
+    await press(w, 'ArrowDown')
+    expect(active(w)).toBe("Jalal's Mane")
+  })
+
+  it('stays chosen when the saves change, until its card closes', async () => {
+    const w = await openOn(JALAL)
+    await line(w, "Jalal's Mane").trigger('click')
+    store.revision++
+    await flushPromises()
+    expect(chosen(w)).toEqual(["Jalal's Mane"])
+    receiveOrder({ type: 'cardClosed', itemId: 'reference:unique:249' })
+    await flushPromises()
+    expect(chosen(w)).toEqual([])
+  })
+
+  it('stays chosen through a failed reading of the entries', async () => {
+    const w = await openOn(JALAL)
+    await line(w, "Jalal's Mane").trigger('click')
+    vi.mocked(api.catalogue).mockRejectedValueOnce(new ApiError(500, 'INTERNAL_ERROR', 'Broken catalogue'))
+    store.revision++
+    await flushPromises()
+    expect(w.findAll('.entry')).toHaveLength(0)
+    await answerStatus()
+    expect(chosen(w)).toEqual(["Jalal's Mane"])
+  })
+
+  it('is no longer chosen once it leaves the lines shown, even when it comes back', async () => {
+    const w = await openOn(JALAL)
+    await line(w, "Jalal's Mane").trigger('click')
+    expect(chosen(w)).toEqual(["Jalal's Mane"])
+    // five entries take the five lines before it
+    const others = Array.from({ length: 5 }, (_, i) => entry(`unique:${i}`, `Entry ${i}`, { copyCount: 0 }))
+    vi.mocked(api.catalogue).mockResolvedValue([...others, JALAL])
+    await type(w, 'texts')
+    vi.mocked(api.catalogue).mockResolvedValue([JALAL])
+    await type(w, 'text')
+    expect(line(w, "Jalal's Mane").exists()).toBe(true)
+    expect(chosen(w)).toEqual([])
   })
 })
 
