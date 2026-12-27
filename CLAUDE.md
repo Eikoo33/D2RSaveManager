@@ -132,7 +132,7 @@ Details: [doc/technical/architecture.md](doc/technical/architecture.md).
   - `config.ts`: the settings and the backup settings, read once then replaced by the answer of a save (`ensureConfig`, `saveSettings`, `saveBackup`); never call `api.settings()` from a component;
   - `i18n.ts`: `LANGUAGES` (single list of the languages, `Lang` type), `t()` / `tItem()`, formats; `locales/<code>.ts`: one file per language (name, locale, dictionary, search examples, size units), `en.ts` defines the keys;
   - `dialogs.ts`: confirm / alert / prompt dialogs and the archive actions built on them (move characters, create a folder);
-  - `components/`: the views.
+  - `components/`: the views, one folder per screen, `common/` for what several screens share; two components never have the same name, even in two folders (TASK-212, user decisions 2026-12-27; rule: `doc/technical/frontend.md`, section "Folders of the components").
 
 ## Conventions and pitfalls
 
