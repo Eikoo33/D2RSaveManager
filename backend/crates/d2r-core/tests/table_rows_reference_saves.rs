@@ -250,9 +250,6 @@ fn compare_reference(kind: GameKind, item: &Item) -> Comparison {
     let mut comparison = Comparison::Same;
     for language in Language::ALL {
         let reference = of_one.describe_reference(&key, language).expect("its row");
-        if reference.undescribed > 0 {
-            return Comparison::LeftOut;
-        }
         let picked =
             class.map(|class| describer.describe_stats(std::slice::from_ref(class), 50, language));
         let of_the_item = describer.describe_stats(&stats, 50, language);
@@ -262,7 +259,11 @@ fn compare_reference(kind: GameKind, item: &Item) -> Comparison {
         });
         let of_the_row = reference.properties.into_iter().map(|line| line.text);
         if !of_the_row.map(without_level).eq(of_the_item) {
-            comparison = Comparison::Different;
+            comparison = if reference.undescribed > 0 {
+                Comparison::LeftOut
+            } else {
+                Comparison::Different
+            };
         }
     }
     comparison
@@ -305,14 +306,10 @@ fn the_items_left_out_by_the_rows_have_the_lines_of_their_reference_description(
             "Boneslayer Blade",
             "Crafted Bone Break",
             "Crafted Flame Rift",
-            "Crow Caw",
-            "Ironstone",
-            "Piercerib",
-            "Piercerib",
             "Stormrider",
         ]
     );
-    assert_eq!(comparisons[&Comparison::Same].len(), 30);
+    assert_eq!(comparisons[&Comparison::Same].len(), 34);
     assert_eq!(comparisons.len(), 3);
 }
 

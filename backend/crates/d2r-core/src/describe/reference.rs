@@ -456,6 +456,16 @@ mod tests {
     }
 
     #[test]
+    fn a_reference_item_is_written_in_one_object_after_the_fields_of_its_base() {
+        // Civerb's Ward
+        let text = serde_json::to_string(&described(Warlock, "set:0", En)).expect("serializable");
+        assert_eq!(
+            text,
+            r#"{"key":"set:0","name":"Civerb's Ward","baseName":"Large Shield","code":"lrg","category":"shld","categoryLabel":"Shields","quality":"set","qualityLabel":"Set","tier":"normal","uniqueId":null,"setItemId":0,"setKey":"Civerb's Vestments","invWidth":2,"invHeight":3,"requiredClass":null,"levelReq":9,"strengthReq":34,"dexterityReq":null,"defense":{"min":12,"max":14},"oneHandDamage":null,"twoHandDamage":null,"throwDamage":null,"maxDurability":24,"sockets":null,"ethereal":false,"properties":[{"text":"15% Increased Chance of Blocking"},{"text":"+15 Defense"}],"setBonuses":[{"full":false,"own":true,"lines":["+(21-22) to Mana (with Civerb's Icon)","Poison Resist +(25-26)% (with Civerb's Cudgel)"]},{"pieces":2,"full":false,"own":false,"lines":["Fire Resist +25%"]},{"full":true,"own":false,"lines":["25% Bonus to Attack Rating","+200% Damage to Undead","+50 Defense","+15 to Strength","Lightning Resist +25%"]}],"undescribed":0}"#
+        );
+    }
+
+    #[test]
     fn a_unique_has_no_set_bonus() {
         assert_eq!(described(Warlock, "unique:0", En).set_bonuses, []);
     }
