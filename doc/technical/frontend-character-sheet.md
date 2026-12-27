@@ -1477,8 +1477,9 @@ The origin:
 | aura of an item of the mercenary | "Pride (Ilzan, right hand)" |
 
 - The carrier comes first in the parentheses, then the place of the item.
-- The place comes from `slot`, through `SLOTS` of `dollSlots.ts`. Its text is the one of the equipment doll (`layout.slot.*`), with a lower case first letter.
-- The weapon set is written only for a hand of the character: the slots 4, 5, 11 and 12. Its text is `layout.weaponSet`, with a lower case first letter: "weapon set II" / « jeu d'armes II ». The mercenary has a single set.
+- The place comes from `slot`, through `SLOTS` of `dollSlots.ts`. Its text is the one of the equipment doll (`layout.slot.*`). Its first letter becomes lower case.
+- The weapon set is written only for a hand of the character: the slots 4, 5, 11 and 12. The mercenary has a single set.
+- The text of the weapon set is `layout.weaponSet`. Its first letter becomes lower case too: "weapon set II" / « jeu d'armes II ».
 - An item without a `slot` has no place: "Mania (Valhara)".
 - Several items are separated by ", ". Each one has its own parentheses.
 - The names of the aura and of the items are in the item language, as received. The other words are in the interface language (`t()`), like the rest of the block.
