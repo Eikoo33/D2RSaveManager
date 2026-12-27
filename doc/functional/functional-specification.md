@@ -460,7 +460,7 @@ The interface is a web application, served on the user's machine by the backend,
   - **Advanced statistics**: the lines given by the items it wears ([`RG-PERS-06`](#rg-pers-06)). An aura of its items appears in this panel and in the side window.
   - **Defense**: base and with its items. Its detail gives its composition, source by source ([`RG-PERS-05`](#rg-pers-05)).
   - **Attack rating**: base and with its items. Its detail gives its composition, like the defense.
-  - **Damage**: on one line, the total of every type (physical, fire, cold, lightning, poison over its duration, magic).
+  - **Damage**: on one line, the total of every type (physical, fire, cold, lightning, poison over its duration). The magic damage of the items does not count ([rule](business-rules.md#magic-damage-of-the-items)).
     - It is written in the colour of its largest elemental part (fire, cold, lightning or poison), as in the game.
     - The line is written as one value when its minimum equals its maximum.
     - Its detail gives:
@@ -675,11 +675,11 @@ The interface is a web application, served on the user's machine by the backend,
     | "Active aura of the character" / « Aura active du personnage » | "None" / « Aucune », or one aura. A character has one active aura at a time |
     | "Other auras" / « Autres auras » | each aura is ticked or not |
 
-    - Each line gives the name of the aura, its level and where it comes from. The level is blue when an item gives the aura.
+    - Each line gives the name of the aura and its level. A line of the other auras also tells where the aura comes from. The level is blue when an item gives the aura.
     - The level can depend on the weapon set. The line then gives the level of each set.
     - A part without an aura is not shown. Without any aura, there is no choice.
     - The choice is the same for the character, for its mercenary and for both weapon sets.
-    - The same aura can come from two places. Only one of the two acts, the one with the highest level. So ticking the other one changes nothing.
+    - The same aura can come from two places. When both are chosen, only the one with the highest level acts. When only one is chosen, that one acts.
     - A change of the choice computes the values again. The former values stay until the new ones are there.
     - The browser remembers the choice, per game mode, per folder and per character. A character moved to another folder does not keep its choice.
     - An aura that is chosen can disappear, for example with an item. It is then ignored. It counts again when it comes back.
@@ -743,7 +743,6 @@ The interface is a web application, served on the user's machine by the backend,
        | the aura of the mercenary | "Might (level 18, mercenary)" / « Puissance (niveau 18, mercenaire) » |
        | an aura of an item of the mercenary | "Concentration (level 20, item of the mercenary)" / « Concentration (niveau 20, objet du mercenaire) » |
 
-
     9. a rounding line, when the lines rounded down on their own do not add up to the value;
     10. for a resistance, the penalty of the difficulty and the cap;
     11. a "Total" line closes the detail.
@@ -805,8 +804,8 @@ The interface is a web application, served on the user's machine by the backend,
     | attack rating and damage with one weapon | the mastery of the weapon. The game confirms the rule with two weapons |
     | damage with one weapon or bare hands | the bonus "+400 Damage" of Grief. The game confirms the rule with two weapons |
     | damage of every kind | the limits of the exception for an item that gives enhanced damage and adds damage |
-    | poison damage | with one weapon or bare hands: how the poison of several items adds up. The game confirms the rule with two weapons |
-    | magic damage | its place in the line of the damage |
+    | poison damage | with one weapon or bare hands: how the poison of several items adds up. The game confirms the rule with two weapons. It confirms the poison of one item with one weapon |
+    | magic damage of the items | that it does not count for a normal attack |
     | attack rating and damage | the masteries other than Blade Mastery |
     | damage and attack rating with two weapons | the order of the two weapons |
     | damage and attack rating with two weapons | the bonuses of a whole set. They count for both weapons |

@@ -666,7 +666,7 @@ How the largest elemental part is chosen:
 - each cell reads "with items (base)", `-48 (-100)`, without the percent sign. The base in parentheses is 11 px and muted;
 - padding 2 px on its labels and cells. The narrowest French table is about 227 px, with `-110 (-100)` on a line;
 - under each label, on its own line, the maximum resistance, faint, 11 px (`max 75%`). When an aura raises it, the raised maximum is written;
-- under each resistance that a passive skill or an aura raises, a row "With skills" / « Avec compétences ». Its label is in `--muted`, indented 14 px. Its cells give the value alone, without the base. Without such a skill, the row is absent;
+- under each resistance that a passive skill or an aura raises, a row "With skills" / « Avec compétences ». Its label is in `--muted`, indented 14 px. Its cells give the value alone, without the base. When neither raises the resistance, the row is absent;
 - the label may wrap, the cells never do. So the table stays readable in a narrow column.
 
 **Advanced statistics list:**
@@ -751,7 +751,7 @@ The whole line is the label of its choice. So a click on the text works too. The
 
 The same rows have the same colours in the skill compositions and the skills summary.
 
-The row of a passive skill gives its name and its level: "Levitation Mastery (level 5)". The row of an aura also tells where the aura comes from: "Might (level 18, mercenary)". Such a row is in the normal text colour and is not a link.
+The row of a passive skill gives its name and its level: "Levitation Mastery (level 5)". The row of an aura also tells where the aura comes from: "Might (level 18, mercenary)". Such a row is not a link. It is in the normal text colour. In the detail of a damage, its label is in `--muted`, like the other sources of the physical damage.
 
 Some texts of the advanced statistics have no number, such as "Monster Fire Immunity is Sundered". The block of such a text shows only the names of its sources. It has neither value nor "Total" row.
 

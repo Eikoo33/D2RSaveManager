@@ -285,6 +285,8 @@ The values with the skills depend on the auras chosen for the character ([Auras 
 
 When the user changes the choice, `chooseAuras` calls `load` with the new choice. One reading is then enough. The tab stays drawn with its former values until the answer. The radio button or the checkbox changes at once.
 
+`AuraChoice` also emits `change` when it is created, so each time its tab opens. `chooseAuras` ignores a choice equal to the one of the last reading (`countedAuras`). So opening the tab does not read the sheet again. After a reading that failed, `countedAuras` is null. The next `change` then reads the sheet again, even with the same choice.
+
 - When two readings cross, "Loading…" stays until the end of the last one.
 - A late answer still has one effect. It empties the move selection when a picked item has disappeared (`prunePicks`). The sheet of a backup copy (`readOnly`) never calls `prunePicks`.
 - When another character cannot be read, the sheet is the same as after a first reading that fails. `shownId` is empty. So the next reading shows "Loading…", even for the character shown before.
@@ -1147,7 +1149,7 @@ Each wearer has its own tab (character sheet in tabs).
 | Block | Content | `flex` |
 |---|---|---|
 | `.wearer-doll` | the doll of the character | `0 1 272px` |
-| `.stats-main` | the main statistics, then the [combat table](#defense-attack-rating-and-damage) | `0 1 340px` |
+| `.stats-main` | the main statistics, the [combat table](#defense-attack-rating-and-damage), then [`AuraChoice`](#aurachoice) | `0 1 340px` |
 | `.stats-side` | a wrapping flex too: `.stats-resistances` (`0 1 440px`) and `.stats-advanced` (`0 1 340px`) | `1 1 440px` |
 
 - Beside the two others, `.stats-side` has no room for its two parts on one line. The two parts then stack. Below the two others, they stand side by side. The rows by width are in [ui-design-character-sheet.md, Character tab](ui-design-character-sheet.md#character-tab).
@@ -1163,10 +1165,12 @@ The tab is shown when the character has a mercenary (`mercenary`, `mercenaryStat
 1. `MercenaryCard`, when `mercenary` is not null;
 2. the [help sentence](#help-sentences), when the statistics are known;
 3. `div.merc-body`, with two rows:
-   - `.wearer-body`: the doll, then the main statistics (`.stats-column.panel.stats-main`). Only this `StatsPanel` receives `defense`, `attackRating`, `damage` and `weapons`, for the combat table;
+   - `.wearer-body`: the doll, then the main statistics (`.stats-column.panel.stats-main`). Only this `StatsPanel` receives `defense`, `attackRating`, `damage` and `weapons`, for the combat table. [`AuraChoice`](#aurachoice) comes under it, in the same panel;
    - `div.stats-columns.stats-row`: the resistances (`.stats-resistances`) and the advanced statistics (`.stats-advanced`) side by side.
 
 The mercenary of a mule has no doll.
+
+When `mercenaryStats` is null, the tab has no statistics, so it has no `AuraChoice` either. The bar under the tabs still offers the weapon set when `auras` is not empty.
 
 The widths come from `components/wearer.css`:
 
@@ -1297,7 +1301,7 @@ The statistics are rendered once the sheet is read. The sheet shows none for a c
 | Resistances | `stats.resistances` | `CharacterDetail.stats`: `base`, `equipped[weaponSet]`, `equippedSources[weaponSet]`, `withSkills[weaponSet]` |
 | Advanced statistics | `stats.advanced` | `CharacterDetail.stats`: `advanced[weaponSet]`, `withSkills[weaponSet].advanced` |
 
-The Mercenary tab has the same three columns, under the same keys, when `mercenaryStats` is not null. Their data are these fields of `mercenaryStats`: `base`, `equipped`, `equippedSources`, `defense`, `attackRating`, `damage`, `twoWeapons` and `advanced`. `withSkills[weaponSet]` gives the values with the auras. `twoWeapons[].withSkills[weaponSet]` gives those of each sword. `mercenaryStats` holds no points (see [Wearer blocks](#wearer-blocks)).
+The Mercenary tab has the same three columns, under the same keys, when `mercenaryStats` is not null. Their data are these fields of `mercenaryStats`: `base`, `equipped`, `equippedSources`, `defense`, `attackRating`, `damage`, `twoWeapons` and `advanced`. `withSkills[weaponSet]` gives the values that the auras and the passive skill of the mercenary change. `twoWeapons[].withSkills[weaponSet]` gives those of each sword. `mercenaryStats` holds no points (see [Wearer blocks](#wearer-blocks)).
 
 The weapon set of the character is the `weaponSet` of the sheet, chosen in the [bar under the tabs](#bar-under-the-tabs). The mercenary has a single one. Its values with the skills are those of the weapon set of the character.
 
@@ -1335,7 +1339,7 @@ Resistances: the four resistances in their own table (`table.resistances`).
 
 #### Values with the skills
 
-`StatsWithSkills` of `api.ts` holds the values that the passive skills and the auras change ([`RG-PERS-03`](../functional/functional-specification.md#rg-pers-03)). A value that none of them changes is null. `SheetCharacter` passes `stats.withSkills[weaponSet]`. `SheetMercenary` passes `mercenaryStats.withSkills[weaponSet]`, which counts the auras alone. In this section, "skill" also means an aura.
+`StatsWithSkills` of `api.ts` holds the values that the passive skills and the auras change ([`RG-PERS-03`](../functional/functional-specification.md#rg-pers-03)). A value that none of them changes is null. `SheetCharacter` passes `stats.withSkills[weaponSet]`. `SheetMercenary` passes `mercenaryStats.withSkills[weaponSet]`, which counts the auras and the passive skill of the mercenary (Iron Skin of a Barbarian). In this section, "skill" also means an aura.
 
 | Block | What it shows | When |
 |---|---|---|
@@ -1411,7 +1415,7 @@ The browser keeps the choice in `localStorage`:
 
 #### `AuraChoice`
 
-`AuraChoice` lets the user choose the auras that count. It keeps the choice through [`auraChoice.ts`](#auras-chosen-aurachoicets). `CharacterDetail` gives it to the slot `auras` of `SheetCharacter` and of `SheetMercenary`, under the main statistics. On its event `change`, `CharacterDetail` reads the sheet again ([Tabs of the sheet](#tabs-of-the-sheet)).
+`AuraChoice` lets the user choose the auras that count. It keeps the choice through [`auraChoice.ts`](#auras-chosen-aurachoicets). `CharacterDetail` gives it to the slot `auras` of `SheetCharacter` and of `SheetMercenary`, under the main statistics. On its event `change`, `CharacterDetail` reads the sheet again, unless the last reading already has this choice ([Tabs of the sheet](#tabs-of-the-sheet)).
 
 | Prop or event | What it is |
 |---|---|
@@ -1639,7 +1643,9 @@ How the tone reaches the compositions:
 
 (mercenary information, statistics of the character)
 
-`StatsPanel` takes four optional props for these values. `SheetCharacter` and `SheetMercenary` pass them to their main statistics only. Both also pass `withSkills`.
+`StatsPanel` takes four optional props for these values. `SheetCharacter` and `SheetMercenary` pass them to the `StatsPanel` of the main statistics only.
+
+`withSkills` goes further. Both components pass it to the `StatsPanel` of the main statistics and to the one of the resistances. They pass its list `advanced` to `AdvancedStats`.
 
 | Prop | Type | Character | Mercenary |
 |---|---|---|---|
