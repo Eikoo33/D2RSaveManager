@@ -29,8 +29,8 @@ import RollsList from './RollsList.vue'
  * The card is never higher than its window. The open tab gives its height first, then the text of the item: both scroll
  * inside the card, whose head, buttons and tabs stay.
  */
-const props = defineProps<{ itemId: string; pinned: boolean }>()
-const send = (message: PageMessage) => sendToShell(message, props.itemId)
+const props = defineProps<{ itemId: string; copyId?: string; pinned: boolean }>()
+const send = (message: PageMessage) => sendToShell(message, { itemId: props.itemId, copy: props.copyId })
 
 /** copies of the item, null before the first answer, empty when the saves no longer hold any */
 const copies = shallowRef<ItemRecord[] | null>(null)

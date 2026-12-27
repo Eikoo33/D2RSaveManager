@@ -9,6 +9,9 @@ describe('view of an overlay window, read in the hash of its address', () => {
     ['#/card/%2FEikar%230', { name: 'card', itemId: '/Eikar#0', pinned: false }],
     ['#/card/%2FEikar%230/pinned', { name: 'card', itemId: '/Eikar#0', pinned: true }],
     ['#/card/%C3%89t%C3%A9%20100%25%2FA-b_c.d~e%231', { name: 'card', itemId: 'Été 100%/A-b_c.d~e#1', pinned: false }],
+    ['#/card/unique%3A7/copy/%2FEikar%2312', { name: 'card', itemId: 'unique:7', copy: '/Eikar#12', pinned: false }],
+    ['#/card/unique%3A7/copy/1a2b3c4d/pinned', { name: 'card', itemId: 'unique:7', copy: '1a2b3c4d', pinned: true }],
+    ['#/copies/item%3A%2FEikar%230', { name: 'copies', itemId: 'item:/Eikar#0' }],
   ])('reads %s', (hash, view) => {
     expect(viewOf(hash)).toEqual(view)
   })
@@ -25,6 +28,16 @@ describe('view of an overlay window, read in the hash of its address', () => {
     '#/card//pinned',
     '#/card/a/more',
     '#/card/a/pinned/more',
+    '#/card/a/copy',
+    '#/card/a/copy/',
+    '#/card/a/copy/%E0%A4%A',
+    '#/card/a/copy/b/more',
+    '#/card/a/copy/b/pinned/more',
+    '#/card/a/pinned/copy/b',
+    '#/copies',
+    '#/copies/',
+    '#/copies/%E0%A4%A',
+    '#/copies/a/more',
   ])('shows the band for %j, which is not the address of a view', (hash) => {
     expect(viewOf(hash)).toEqual({ name: 'band' })
   })

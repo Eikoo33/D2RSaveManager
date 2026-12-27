@@ -263,6 +263,22 @@ describe('page in an ordinary browser', () => {
     expect(cards()).toEqual(['b'])
   })
 
+  it('tells apart the cards of one item: the one of the whole row and the ones of two copies', async () => {
+    const w = await open('#/card/a/pinned')
+    const pins = () => w.findAll('.card .pin').map((p) => p.attributes('aria-pressed'))
+    sendToShell({ type: 'openCard', itemId: 'a', copy: '1' })
+    await flushPromises()
+    await w.findAll('.card .pin')[1].trigger('click')
+    sendToShell({ type: 'openCard', itemId: 'a', copy: '2' })
+    await flushPromises()
+    expect(pins()).toEqual(['true', 'true', 'false'])
+    // the card that closes is the one of the button, and the others are not read again
+    vi.mocked(api.items).mockClear()
+    await w.findAll('.card .close')[1].trigger('click')
+    expect(pins()).toEqual(['true', 'false'])
+    expect(api.items).not.toHaveBeenCalled()
+  })
+
   it('marks in the buffer the item of the card whose button is clicked, and shows it on this card alone', async () => {
     const record = (id: string) => ({
       id,

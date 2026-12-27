@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { fakeShell, showView } from './overlayFakeShell'
-import type { ShellOrder } from './overlayOrders'
+import { openCopiesList, type ShellOrder } from './overlayOrders'
 import { overlaySearch } from './overlaySearch'
 import { followShell, hasNativeShell, sendToShell, type PageMessage } from './overlayShell'
 import { shortcutState } from './overlayShortcut'
@@ -26,6 +26,14 @@ describe('messages from the page to its window', () => {
     [{ type: 'openSearch' }, '{"type":"openSearch"}'],
     [{ type: 'openSettings' }, '{"type":"openSettings"}'],
     [{ type: 'openCard', itemId: 'char:Eikar/12' }, '{"type":"openCard","itemId":"char:Eikar/12"}'],
+    [
+      { type: 'openCard', itemId: 'unique:7', copy: '/Eikar#12' },
+      '{"type":"openCard","itemId":"unique:7","copy":"/Eikar#12"}',
+    ],
+    // the window refuses a field that is null
+    [{ type: 'openCard', itemId: 'unique:7', copy: undefined }, '{"type":"openCard","itemId":"unique:7"}'],
+    [{ type: 'openCopies', itemId: 'unique:7' }, '{"type":"openCopies","itemId":"unique:7"}'],
+    [{ type: 'closeCopies' }, '{"type":"closeCopies"}'],
     [{ type: 'closeCard' }, '{"type":"closeCard"}'],
     [{ type: 'pinCard' }, '{"type":"pinCard"}'],
     [{ type: 'unpinCard' }, '{"type":"unpinCard"}'],
@@ -48,7 +56,7 @@ describe('messages from the page to its window', () => {
   // the window refuses a message with a field that it does not know
   it('never holds the card that sends it, which the window knows', () => {
     const posted = nativeShell()
-    sendToShell({ type: 'closeCard' }, 'unique:248')
+    sendToShell({ type: 'closeCard' }, { itemId: 'unique:248', copy: '1a2b3c4d' })
     expect(posted.mock.calls).toEqual([['{"type":"closeCard"}']])
   })
 
@@ -60,7 +68,7 @@ describe('messages from the page to its window', () => {
 
   it('go to the fake shell with the card that sends them, which it cannot know otherwise', () => {
     showView({ name: 'card', itemId: 'a', pinned: false })
-    sendToShell({ type: 'pinCard' }, 'a')
+    sendToShell({ type: 'pinCard' }, { itemId: 'a' })
     expect(fakeShell.cards).toEqual([{ itemId: 'a', pinned: true }])
   })
 })
@@ -86,6 +94,19 @@ describe('orders from the window to its page', () => {
     window.overlayShell!.receive({ itemId: 'unique:248', type: 'cardClosed' })
     expect(overlaySearch.selected).toBe(left)
     overlaySearch.selected = null
+    stop()
+  })
+
+  // the order also comes when the list takes another item, with the former key
+  it.each([
+    ['is that list', 'unique:248', null],
+    ['is another one', 'set:12', 'set:12'],
+  ])('forgets the list of the copies that closed only when it %s', (_, open, left) => {
+    openCopiesList.value = open
+    const stop = followShell()
+    window.overlayShell!.receive({ itemId: 'unique:248', type: 'copiesClosed' })
+    expect(openCopiesList.value).toBe(left)
+    openCopiesList.value = null
     stop()
   })
 
