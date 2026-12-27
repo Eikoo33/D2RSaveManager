@@ -199,7 +199,7 @@ The backend cases come first, by topic, then the front end.
 | Skills of the class | `class_skill_ids` (`skills_and_classes.rs`) filters `skills.txt` on `charclass`. A code missing from `CLASS_CODES` gives the skill class `-1` (`parse_skills`) | an empty list (see below) |
 | Vitality / energy rates | `statistics.rs`, `class.map_or(Rates::default(), …)` | life, mana and stamina with items get nothing from the vitality and energy of the items (test `a_class_unknown_to_the_game_gets_nothing_from_vitality_and_energy`) |
 | Attack rating | `statistics/attack.rs` `character_attack_rating`: `class_def(..)` → `None` | the attack rating has no bonus of the class (test `a_character_of_an_unknown_class_has_the_attack_rating_of_its_dexterity`) |
-| Damage of a `1or2handed` sword | `statistics/damage.rs` `Wearer::armed` compares the class with the constant `BARBARIAN` | the sword gives its two-handed damage |
+| Damage of a `1or2handed` sword | `statistics/damage.rs` `weapon_damage` compares the class with the constant `BARBARIAN` | the sword gives its two-handed damage |
 | Hands rules | `equipment.rs` `class_code` → `None` | two weapons are refused (`TwoWeaponsNotAllowed`). A `1or2handed` sword takes both hands. A two-handed weapon is refused next to a grimoire |
 
 `1or2handed` is a column of `weapons.txt`. It marks a two-handed sword that a barbarian holds in one hand.
@@ -373,9 +373,9 @@ Then update [Passive skills in the statistics](../functional/business-rules.md#p
 |---|---|---|
 | `the_auras_that_help_the_allies_are_these` | the game has a new aura that helps | add the aura to the list of the test |
 | `the_auras_that_help_the_allies_are_these` | `srvdofunc` and `aurafilter` no longer agree | review `helps_allies` |
-| `the_statistics_of_the_auras_that_are_left_out_are_these` | an aura gives a new statistic | add it to `SHEET_STATS` when the sheet has a value for it. Otherwise add it to the list of the test |
+| `the_statistics_of_the_auras_that_are_left_out_are_these` | an aura gives a new statistic | add it to `SHEET_STATS` when the sheet has a value for it. Then check that `with_skills` counts it, and add an example to `tests/auras_on_the_sheet.rs`. Otherwise add it to the list of the test |
 | `the_aura_of_a_mercenary_is_always_its_second_skill` | a mercenary has an aura in another column than `Skill2` | read this column too in `mercenaries.rs` and in `mercenary_skill` |
-| the tests of the reference characters in `auras.rs` | the values of an aura changed | check the new values by hand from the table |
+| the tests of the reference characters in `auras.rs`, and those of `tests/auras_on_the_sheet.rs` | the values of an aura changed | check the new values by hand from the table |
 
 Then update [Auras that act on a character](../functional/business-rules.md#auras-that-act-on-a-character).
 
@@ -502,10 +502,10 @@ Try the new class in the game. If it has such a rule, add:
 - a case in `check_hands`, with its test;
 - a line in `business-rules.md`.
 
-If the new class holds a `1or2handed` sword in one hand, the damage must follow too. `Wearer::armed` (`statistics/damage.rs`) gives the one-handed damage of such a sword to one class. The constant `BARBARIAN` of `statistics/damage.rs` names this class. It is not the constant of `equipment.rs`: it holds the class identifier, not the class code.
+If the new class holds a `1or2handed` sword in one hand, the damage must follow too. `weapon_damage` (`statistics/damage.rs`) gives the one-handed damage of such a sword to one class. The constant `BARBARIAN` of `statistics/damage.rs` names this class. It is not the constant of `equipment.rs`: it holds the class identifier, not the class code.
 
 1. Add the new class to the test `a_two_handed_sword_has_its_damage_in_one_hand_for_a_barbarian_only` (`statistics/damage.rs`).
-2. Add a constant next to `BARBARIAN`, and compare the class with both in `Wearer::armed`.
+2. Add a constant next to `BARBARIAN`, and compare the class with both in `weapon_damage`.
 
 If the refusal needs its own text, also add:
 

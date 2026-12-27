@@ -1168,17 +1168,17 @@ Rules: [Damage of the character](../functional/business-rules.md#damage-of-the-c
 | `hands` | the two hand slots of a weapon set |
 | `in_hands` | the weapon on each of the two slots, among the items that count |
 | `held_weapons` | the usable weapon of each hand of the character |
-| `single_weapon` | the weapon of `held_weapons` when there is only one |
 | `character_weapons` | the weapons of `held_weapons` when there are two |
 | `mercenary_damage(kind, character)` | the damages of the mercenary. It returns `None` with a usable weapon in each hand ([Two weapons of a mercenary](#two-weapons-of-a-mercenary)). It also returns `None` without a mercenary of known type and experience. Served as `MercenaryStats.damage` |
 | `mercenary_held_weapons` | the usable weapon of each hand of the mercenary |
 | `mercenary_weapons` | the weapons of `mercenary_held_weapons` when there are two |
 | `mercenary_weapon_damage` | the damages of the mercenary with a given weapon, or with bare hands |
-| `weapon_damage` | the damages of the character with a given weapon. It takes the percents of the masteries as an argument |
+| `weapon_damage` | the damages of the character with a given weapon, or with bare hands. It takes what the masteries and the active auras give as an argument |
+| `damage_with_skills` | the same damages. `None` when no mastery nor aura gives a statistic of the damages |
 | `Weapon::damage` | the base damage of a weapon: the columns of one or of two hands, then the ethereal bonus |
 | `Weapon::attribute_bonuses` | `StrBonus` and `DexBonus` of a weapon |
 | `BARE_HANDS_DAMAGE`, `BARE_HANDS_BONUSES` | the damage and the attribute bonuses without a weapon. No table of the game gives them |
-| `Wearer` | what the computation needs besides the items: level, attributes, own damage, attribute bonuses, weapon, percents of the skills |
+| `Wearer` | what the computation needs besides the items: level, attributes, own damage, attribute bonuses, weapon, statistics of the masteries and of the active auras |
 | `damages` | the damages of a `Wearer`. `mercenary_weapon_damage` calls it too |
 | `physical` | the physical damage. It adds the normal damage (`item_normaldamage`) after the percents. The line of a source includes its normal damage |
 | `poison` | the poison damage |
@@ -1206,6 +1206,7 @@ Rules: [Mastery of a weapon](../functional/business-rules.md#mastery-of-a-weapon
 | `two_weapons::character_two_weapons` | the attack rating and the damage with the mastery of each of two weapons |
 
 - `weapon_mastery` turns the attack rating of a mastery (`passive_mastery_melee_th`) into one more `item_tohit_percent`. `character_rating` then computes it like Penetrate.
+- `weapon_mastery` turns the damage of a mastery (`passive_mastery_melee_dmg`) into a `damagepercent`, the statistic of the auras. `physical` then adds both to the same sum of percents.
 - `weapon_mastery` reads neither the statistics of the thrown weapons nor `passivereqweaponcount`.
 - The tests of `with_skills.rs` check these cases:
   - one weapon;
@@ -1221,14 +1222,14 @@ Rules: [Two weapons in hand](../functional/business-rules.md#two-weapons-in-hand
 
 | Function or type | What it does |
 |---|---|
-| `two_weapons::character_two_weapons(kind, character, weapon_set)` | the values of the weapon of the right hand, then of the left hand. `None` without a usable weapon in each hand |
+| `two_weapons::character_two_weapons(kind, character, weapon_set, choice)` | the values of the weapon of the right hand, then of the left hand. `None` without a usable weapon in each hand |
 | `two_weapons::HeldWeapon` | the result for a weapon: its index in the items of the wearer, `attack_rating`, `damage` and `with_skills` |
 | `two_weapons::HeldWeaponWithSkills` | `attack_rating` and `damage` with the skills. Each one is `None` when no skill changes it |
 | `damage::character_weapons` | the usable weapon of each hand of the character |
 | `placement::attributes::character_hit_totals` | the statistics of the items that count for the hits of a weapon. It leaves out the statistics of the other weapon that act on the hits |
 | `StatDef.damage_related` of `codec_tables` | whether a statistic acts on the hits: the column `damagerelated` of `itemstatcost.txt` |
 | `passives::weapon_mastery` | the [mastery](#mastery-of-a-weapon) of each weapon |
-| `damage::weapon_damage` | the damages of a weapon |
+| `damage::weapon_damage`, `damage::damage_with_skills` | the damages of a weapon, without then with the skills |
 | `d2r-app` `WeaponStats::new` | the values of the API. Served as `CharacterStats.twoWeapons` |
 
 - `character_hit_totals` first leaves out the statistics of the other weapon that act on the hits. It then computes the values per level.
@@ -1423,13 +1424,13 @@ Rules: [Passive skills in the statistics](../functional/business-rules.md#passiv
 
 | Function or type | What it does |
 |---|---|
-| `with_skills::character_with_skills(kind, character, weapon_set, language)` | the values that the skills change with a `WeaponSet`. `None` when they change none |
-| `with_skills::WithSkills` | the result: `stamina`, `resistances`, `defense`, `attack_rating`, `damage` and `advanced` |
+| `with_skills::character_with_skills(kind, character, weapon_set, choice, language)` | the values that the skills and the auras of an `AuraChoice` change with a `WeaponSet`. `None` when they change none |
+| `with_skills::WithSkills` | the result: `stamina`, `resistances`, `max_resistances`, `defense`, `attack_rating`, `damage` and `advanced` |
 | `with_skills::ValueWithSkills` | a value and its `detail`. `changed` gives none when no line comes from a skill |
 | `passives::passive_bonuses` | the skills that count, each with its statistics. It reads the levels of `character_skills`: first the skills of the class, then those of the items |
 | `Bonuses` | the total of the bonuses and what each source gives. `Bonuses::from` takes the items, `and_skills` adds the skills |
 | `Source::Skill` | the source of a line: the identifier of the skill and its level |
-| `with_skills::raised_defense` | the defense with the skills. It takes the lines of `defense::character_defense`. It adds one line per skill: the percent of the skill, applied to the sum of the lines taken |
+| `with_skills::raised_defense` | the defense with the skills. It takes the lines of `defense::character_defense`. It adds one line per skill: the percent of the skill, applied to the sum of the lines taken. The percents add up. A line of rounding closes the sum |
 | `Maximum`, `MaximumPercent` | the computation of a maximum, and what its percent applies to |
 | `d2r-app` `StatsWithSkills::new` | the values of the API, with the names of their sources. Served as `CharacterStats.withSkills`, one element per weapon set |
 | `d2r-app` `SourceNames.skill` | the name of a skill in the item language. The line holds this name in `name` and the level in `level` |
@@ -1439,21 +1440,21 @@ What `WithSkills` holds when no skill changes a value:
 | Field | Without a change |
 |---|---|
 | `stamina`, `defense`, `attack_rating`, `damage` | the field is `None`. With two weapons, `damage` is always `None` |
-| `resistances` | the field is never `None`. Each of its four elements is `None` when no skill raises it |
+| `resistances`, `max_resistances` | the field is never `None`. Each of its four elements is `None` when no skill raises it |
 | `advanced` | the line is not in the list |
 
 What the percent of a maximum applies to:
 
 | Value | Percent | Applies to |
 |---|---|---|
-| `MaximumPercent::OfTheWhole` | the percent of Increased Stamina | the base value and the flat bonus of the items, without the part from the vitality of the items |
+| `MaximumPercent::OfTheWhole` | the percents of Increased Stamina and of Vigor, added up | the base value and the flat bonus of the items, without the part from the vitality of the items |
 | `MaximumPercent::OfTheBase` | the percent of the life and of the mana | the base value alone |
 
 - The code computes the values again, with the skills among the sources. It uses the functions of the values with the items:
   - `Base::breakdown` for the stamina and the resistances;
   - `character_defense` for the defense, before `raised_defense` adds the skills;
   - `character_rating` for the attack rating;
-  - `weapon_damage` for the damage;
+  - `damage_with_skills` for the damage;
   - `advanced_lines` for the advanced statistics.
 - A statistic that the sheet does not read changes nothing. No list names the skills left out.
 - `passive_bonuses` and `weapon_mastery` leave out a statistic whose formula has no value.
@@ -1466,7 +1467,7 @@ What the percent of a maximum applies to:
 
 ### Auras that act on a character
 
-Rules: [Auras that act on a character](../functional/business-rules.md#auras-that-act-on-a-character). The code is the module `statistics::auras` of `d2r-core`. Nothing calls it yet. No value of the API uses it.
+Rules: [Auras that act on a character](../functional/business-rules.md#auras-that-act-on-a-character). The code is the module `statistics::auras` of `d2r-core`. `with_skills` and `two_weapons` call it with an `AuraChoice`. `d2r-app` gives them an empty choice. So no value of the API holds an aura.
 
 | Rule | Function or type | What it does |
 |---|---|---|
@@ -1482,13 +1483,31 @@ Rules: [Auras that act on a character](../functional/business-rules.md#auras-tha
 | Several auras | `AuraChoice`, field `own` | the aura of the character itself, at most one |
 | Several auras | `AuraChoice`, field `others` | the other auras, a set of pairs of origin and skill |
 | Several auras | `active_auras(available, choice)` | the auras switched on, each skill once, at its highest level |
-| Several auras | `sum(auras)` | the sum of their statistics, a `StatTotals` |
+| Several auras | `sum(auras)` | the sum of their statistics, a `StatTotals`. Only the tests call it |
+| How an active aura changes a value | `aura_bonuses(kind, character, weapon_set, choice)` | the active auras, each one a `Source::Aura` with its `StatTotals` |
+| How an active aura changes a value | `Source::Aura` | the source of a line: the identifier of the skill, its level and its `AuraOrigin` |
+| What an aura gives | `permanent_bonuses(kind, character, weapon_set)` | the statistics that Blessed Aim and the resistance auras keep all the time. Nothing calls it |
+
+Where the values take the auras:
+
+| Value | Code |
+|---|---|
+| attack rating | `attack::character_rating`, through `Bonuses::and_skills` |
+| physical damage, elemental damage | `damage::damage_with_skills`, then `physical` and `elemental` |
+| defense | `with_skills::raised_defense` |
+| resistances, maximum resistances | `Base::breakdown`, through `Bonuses::and_skills` |
+| maximum stamina | `Maximum`: `MaximumPercent::OfTheWhole` holds the names of its two statistics |
+| advanced statistics | `advanced_lines`, through `Bonuses::and_skills` |
 
 - `AvailableAura.level` is a `SkillLevel`. Its `detail` names the items that give the level. For `Own` and `Item`, they are items of the character. For the two other origins, they are items of the mercenary.
 - An aura without a statistic to keep is not returned. So `totals` is never empty.
 - `passives::passive_bonuses` reads only the skills with `passive` at 1. Blessed Aim, Resist Fire, Resist Cold and Resist Lightning have an empty `passive`. So no code counts the statistics that these auras keep all the time.
 - Three skills have both `aura` and `passive` at 1: Blade Mastery, Axe Mastery and Mace Mastery (127, 128, 129). `passives` counts them as masteries. `available_auras` leaves them out: their `passivestate` is filled and their `aurafilter` is empty, so `totals_of` returns nothing.
-- `with_skills` does not read `skill_staminapercent`, the statistic of Vigor. For the stamina, it reads `skill_passive_staminapercent`. It does not read `damagepercent` either. The caller of `sum` must handle `skill_staminapercent` and `damagepercent`.
+- `permanent_bonuses` reads the skills with `aura` at 1 and a filled `passivestate`. Their formulas read the points only (`blvl`). So a skill without a point gives nothing. Its result has the form that `Bonuses::and_skills` takes.
+- No field of `WithSkills` holds the maximum life. So `item_maxhp_percent` would show nowhere. No origin gives Oak Sage, the only aura with this statistic.
+- `d2r-app` `SourceNames::name` names a `Source::Aura` like a `Source::Skill`. The origin is not in the API.
+- `StatsWithSkills::new` does not read `WithSkills.max_resistances`. No passive skill changes a maximum resistance.
+- With two weapons, `WithSkills.attack_rating` holds the auras but not the masteries. The rating of each weapon is in `HeldWeaponWithSkills`.
 
 | Test | What it checks |
 |---|---|
@@ -1497,6 +1516,8 @@ Rules: [Auras that act on a character](../functional/business-rules.md#auras-tha
 | `the_aura_of_a_mercenary_is_always_its_second_skill` | no other skill of `hireling.txt` is an aura |
 | `the_points_of_the_character_do_not_count_for_an_aura_of_its_mercenary` | the points of the character in a skill are not those of its mercenary |
 | the tests of the reference characters | the examples of the rule: Baltazar, Qarom, Clood, Valhara, Ilda and Lydia, and Picsou, who has no aura that helps him |
+| `some_auras_give_a_statistic_all_the_time_by_the_points_of_the_character` | `permanent_bonuses` for Baltazar, Qarom and Clood |
+| the tests of `tests/auras_on_the_sheet.rs` | the values that the auras change on the reference characters, and that an empty choice changes none |
 
 ## Collection
 

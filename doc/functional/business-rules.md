@@ -4071,6 +4071,28 @@ So Prayer, Cleansing, Sanctuary, Conviction and Redemption are not in the list o
 - The same aura on several items of one wearer is one aura. Its [levels add up](#item-auras).
 - Different auras add up. Example: Might and Concentration add their percents of damage. Deduced from the game, to check.
 
+#### How an active aura changes a value
+
+An active aura changes a value like a passive skill. The table tells where each statistic enters. The other passive skills and the masteries keep their part.
+
+| Statistic of the aura | Value | How it enters | Source |
+|---|---|---|---|
+| `item_tohit_percent` | attack rating | added to the percents of the items, of Penetrate and of the masteries. Their sum multiplies the whole once, rounded down | the same statistic as Penetrate. To check in the game |
+| `damagepercent` | physical damage | added to the percents of the strength, of the dexterity, of the items and of the masteries. Their sum multiplies the damage once, rounded down. The normal damage comes after | deduced from the [masteries](#mastery-of-a-weapon). To check in the game |
+| `skill_armor_percent` | defense | a percent of the whole defense with the items. It is added to the percent of Iron Skin. The sum is rounded down once | the same statistic as Iron Skin. The sum is a choice. The game may multiply the two percents. To check in the game |
+| `fireresist`, `coldresist`, `lightresist` | resistances | points added to those of the items. The penalty of the difficulty and the maximum then apply | the same statistics as Natural Resistance |
+| `maxfireresist`, `maxcoldresist`, `maxlightresist` | maximum resistances | points added to 75 and to those of the items. The maximum stays at most 95 | the same statistics as those of the [items](#resistances) |
+| `skill_staminapercent` | maximum stamina | a percent of the stamina of the save and of the flat bonus of the items. It is added to the percent of Increased Stamina. The stamina from the vitality of the items is added after | `itemstatcost.txt`: `op` 1 towards `maxstamina`, like `skill_passive_staminapercent`. The sum is to check in the game |
+| `firemindam`, `firemaxdam`, `coldmindam`, `coldmaxdam`, `lightmindam`, `lightmaxdam` | elemental damage | added to the damage of the same element of the items | the same statistics as those of the items. To check in the game |
+| `staminarecoverybonus`, `manarecoverybonus`, `item_attackertakesdamage` | lines of the [advanced statistics](#advanced-statistics) | added to the sum of the items | the same statistics as those of the items. To check in the game |
+
+- **Bare hands.** The auras also count for a character without a usable weapon. Its [damage](#damage-of-the-character) of 1–2 gets the percents of the auras. The elemental damage is added too.
+- **Two weapons.** An aura counts for each of the two weapons, even when one of them gives the aura.
+- **Detail.** An aura has its own line. The line tells the aura, its level and its origin. When two origins give the same aura, only the origin that counts has a line.
+- **Mana regeneration of Meditation.** The computation adds it to the full value of Warmth. The game [does not agree](#warmth-does-not-agree-with-the-game) for Warmth.
+- **Fire, lightning and cold skill damage.** The bonuses of the items to the damage of the skills do not raise the damage of Holy Fire, Holy Shock and Holy Freeze. To check in the game.
+- **Life of Oak Sage.** The statistic `item_maxhp_percent` changes no value with the skills. No origin gives this aura.
+
 #### Examples of auras
 
 | Character | Aura and level | What it gives |
@@ -4089,6 +4111,26 @@ So Prayer, Cleansing, Sanctuary, Conviction and Redemption are not in the list o
 | Ilda | Meditation 12 of the Insight of her mercenary | 300 + 11 × 25 = 575 % of mana regeneration |
 
 These values follow from the tables. They are all to check in the game.
+
+What some of these auras change:
+
+| Character | Active auras | With the items | With the auras |
+|---|---|---|---|
+| Baltazar | Concentration 20 | bare hands 1–2 | 1–2 × (100 + 25 + 345) % = 4–9 |
+| Baltazar | Blessed Aim 20 | attack rating 525 | 525 × 460 / 100 = 2415 |
+| Baltazar | Defiance 1 | defense 27 | 27 × 170 / 100 = 45 |
+| Baltazar | Vigor 20 | stamina 534 | 534 × 625 / 100 = 3337 |
+| Qarom, both weapon sets | Might 16 of his mercenary, stronger than his own | bare hands 2–10 | 1–4 × (100 + 159 + 190) % = 4–17 |
+| Qarom, weapon set II | Holy Fire 31 | no fire damage | 3088–3823 |
+| Qarom, weapon set II | Resist Fire 25: 136, and 20 to the maximum | fire resistance 75, 50 and 0 | 95 in the three difficulties |
+| Qarom, weapon set I | Salvation 23: 110 | in Hell: fire −40, cold −37, lightning −41 | 70, 73 and 69 |
+| Clood | Holy Shock 22 | lightning damage 1–6 | 2–1822 |
+| Valhara, weapon set I | Might 18 and Concentration 20 | physical damage 902–6219 | 108–744 × (100 + 436 + 300 + 210 + 345) % = 1502–10349 |
+| Valhara, weapon set II | Fanaticism 1 | physical damage 279–1150 | 33–136 × (100 + 446 + 300 + 50) % = 295–1218 |
+| Valhara, weapon set II | Fanaticism 1, Might 18 and Concentration 20 | physical damage 279–1150 | 33–136 × (100 + 446 + 300 + 605) % = 478–1973 |
+| Valhara, weapon set II | Fanaticism 1 | attack rating 2707 | 2707 × (100 + 105 of Penetrate + 40) % = 6632 |
+| Lydia | Might 19 of her mercenary | physical damage 1–25 | 1–19 × (100 + 32 + 220) % = 3–66 |
+| Ilda, weapon set I | Meditation 12 of the Insight of her mercenary | mana regeneration 45 % | 45 + 138 of Warmth + 575 = 758 % |
 
 ## Collection
 

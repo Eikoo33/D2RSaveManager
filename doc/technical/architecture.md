@@ -964,25 +964,27 @@ It is computed from:
 
 An `AdvancedLine` holds the statistic, its layer, its value, its text in the language asked and its `Detail`. The details are in [Advanced statistics](rules-implementation.md#advanced-statistics).
 
-**Submodules `statistics/passives.rs` and `statistics/with_skills.rs`.** They give the values of a character with its passive skills:
+**Submodules `statistics/passives.rs` and `statistics/with_skills.rs`.** They give the values of a character with its passive skills and the active auras:
 
-- `with_skills::character_with_skills(kind, character, WeaponSet, language)` gives a `WithSkills`: the maximum stamina, the resistances, the defense, the attack rating, the damages and the advanced lines that a skill changes. It gives none when the skills change nothing.
+- `with_skills::character_with_skills(kind, character, WeaponSet, AuraChoice, language)` gives a `WithSkills`: the maximum stamina, the resistances and their maximums, the defense, the attack rating, the damages and the advanced lines that a skill changes. It gives none when the skills change nothing.
 - `passives::passive_bonuses(tables, skills, levels)` gives the statistics of each passive skill that counts. It reads the levels of `skills::character_skills` and the formulas of `SkillEffects`. It is internal to `statistics`.
 - `passives::weapon_mastery(tables, skills, levels, weapon_type)` gives what the masteries of a weapon add to the attack rating and to the damage. `with_skills` calls it for a single weapon, `two_weapons` for each of two weapons.
 
-`Bonuses` of `statistics` holds the bonuses of a wearer by `Source`. It comes from the `DetailedTotals` of the items. `Bonuses::and_skills` adds the skills to it, as sources of kind `Source::Skill`. The code computes the breakdown, the attack rating and the advanced lines from a `Bonuses`, with or without the skills. The details are in [Passive skills in the statistics](rules-implementation.md#passive-skills-in-the-statistics).
+`Bonuses` of `statistics` holds the bonuses of a wearer by `Source`. It comes from the `DetailedTotals` of the items. `Bonuses::and_skills` adds the skills to it, as sources of kind `Source::Skill`, then the active auras, of kind `Source::Aura`. The code computes the breakdown, the attack rating and the advanced lines from a `Bonuses`, with or without the skills. The details are in [Passive skills in the statistics](rules-implementation.md#passive-skills-in-the-statistics).
 
 **Submodule `statistics/auras.rs`.** It tells which auras can act on a character:
 
 - `auras::available_auras(kind, character, WeaponSet)` gives the auras of the character, of its items, of its mercenary and of the items of its mercenary. Each `AvailableAura` holds its level and the statistics it gives.
 - `auras::active_auras(available, choice)` keeps the auras that an `AuraChoice` switches on. The same aura counts once.
-- `auras::sum(auras)` adds up their statistics.
+- `auras::aura_bonuses(kind, character, WeaponSet, choice)` gives the active auras as sources. `with_skills` and `two_weapons` call it.
+- `auras::sum(auras)` adds up their statistics. Only the tests call it.
+- `auras::permanent_bonuses(kind, character, WeaponSet)` gives the statistics that some auras keep all the time. Nothing calls it.
 
-Nothing calls this submodule yet. The details are in [Auras that act on a character](rules-implementation.md#auras-that-act-on-a-character).
+`d2r-app` passes an empty `AuraChoice`. So the API shows no aura. The details are in [Auras that act on a character](rules-implementation.md#auras-that-act-on-a-character).
 
 **Submodule `statistics/two_weapons.rs`.** It gives the values of a wearer with each of its two weapons:
 
-- `two_weapons::character_two_weapons(kind, character, WeaponSet)` for a character;
+- `two_weapons::character_two_weapons(kind, character, WeaponSet, AuraChoice)` for a character;
 - `two_weapons::mercenary_two_weapons(kind, character)` for its mercenary, without the skills.
 
 Both give a `HeldWeapon` for each weapon. A `HeldWeapon` holds the attack rating and the damages with this weapon, with the items then with the skills. Both return `None` without a usable weapon in each hand. They read:
@@ -991,7 +993,7 @@ Both give a `HeldWeapon` for each weapon. A `HeldWeapon` holds the attack rating
 |---|---|---|
 | the statistics that count for the hits of a weapon | `attributes::character_hit_totals` | `attributes::mercenary_hit_totals` |
 | the masteries of the weapon | `passives::weapon_mastery` | none |
-| the values | `attack::character_rating` and `damage::weapon_damage` | `attack::mercenary_rating` and `damage::mercenary_weapon_damage` |
+| the values | `attack::character_rating`, `damage::weapon_damage` and `damage::damage_with_skills` | `attack::mercenary_rating` and `damage::mercenary_weapon_damage` |
 
 The details are in [Two weapons in hand](rules-implementation.md#two-weapons-in-hand) and [Two weapons of a mercenary](rules-implementation.md#two-weapons-of-a-mercenary).
 
