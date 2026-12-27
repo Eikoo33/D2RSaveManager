@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-26T15:19:26Z'
-updated_date: '2026-12-27T23:09:57Z'
+updated_date: '2026-12-27T23:17:25Z'
 labels:
   - game-data
 milestone: m-12
@@ -134,8 +134,10 @@ Attack rating of the mercenary
 | 2026-12-28 | 28 for the Sorceress; masteries on the elemental damage of the items | Ilda, Attack on the right button | Attack Rating 175, Attack Damage 74-449 | attack rating confirmed (175 in the application); the damage is 48-112 physical + fire 1-6 x 2.00 (Fire Mastery, +100 %) + lightning 5-67 x 4.86 (Lightning Mastery, +386 %): 74-449. The application gives 54-185: same bug TASK-224, for a mastery skill |
 | 2026-12-28 | 12. Two-handed weapon of a Warlock with a grimoire | Eikrud, Mang Song's Lesson (Archon Staff), with then without his grimoire | Attack Damage 265-365 and Attack Rating 415 in both cases; Defense 1771 then 1425; Life 2188 then 2044 | confirmed: the grimoire changes neither the damage nor the attack rating. The application gives physical 238-274, 415, 1425 and 2044 on the save without the grimoire; its total 264-360 lacks the +8 % to Fire Skill Damage on the fire 22-68 (23-73 in the game): bug TASK-224 |
 | 2026-12-27 | Lot 3 replayed in the application | the six states of Urdyl set on a copy of his save (test server of main) | 288, 341, 240 and defense 110, defense 274, defense 1100 and one line of 131 % | the application gives the same six results |
+| 2026-12-28 | 14. Two-handed sword held by a Barbarian, the other hand empty | Picsou, Shadowfang (Two-Handed Sword) alone | card: One-Hand Damage 4 to 18, Two-Hand Damage 16 to 34; Attack Damage 116-230, Attack Rating 1742, Defense 354 | attack rating and defense confirmed (1742 and 354 in the application, Blade Mastery 6 and Iron Skin 6 included); the damage is WRONG in the application: 92-198, computed from the one-hand damage 4-18. The game takes the two-hand damage: 16-34 x 2.01 = 32-68, plus 84-162 of elements = 116-230. Bug TASK-225 |
+| 2026-12-28 | 7. A line of the game's list that the application leaves out (Light Radius) | Urdyl, Goblin Toe and Lenymo | Advanced Stats: Regenerate Mana 30%, Damage Reduced by 1, Magic Damage Reduced by 1, 19% Better Chance of Getting Magic Items, +5% Faster Hit Recovery, +10% Faster Cast Rate, +25% Chance of Crushing Blow; Attack Damage 2-5, Attack Rating 170, Defense 45 | confirmed: the same seven lines in the same order in the application, no Light Radius line in the game although Goblin Toe gives -1 to Light Radius; 2-5, 170 and 45 in the application too |
 
-Left to check: 6, 7, 14. 34, 35 and 36 cannot be checked.
+Left to check: 6. 34, 35 and 36 cannot be checked.
 
 | Date | Decision | By |
 |---|---|---|
