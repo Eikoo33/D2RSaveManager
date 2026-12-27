@@ -432,8 +432,8 @@ The interface is a web application, served on the user's machine by the backend,
     A value with its items is compared with the base. A value with the skills is compared with the value with its items.
 
     Two values do not follow the blue and the red:
-    - a damage has the colour of its largest elemental part, with its items and with the skills ([`RG-PERS-07`](#rg-pers-07)). It has the colour of the text without an elemental part;
-    - a resistance at its maximum is gold, even when it is raised or lowered.
+    - A damage has the colour of its largest elemental part, with its items and with the skills ([`RG-PERS-07`](#rg-pers-07)). Without an elemental part, it has the colour of the text.
+    - A resistance at its maximum is gold, even when it is raised or lowered.
 
     No passive skill that counts lowers a value. So the legend of the red only names the items.
 
@@ -464,7 +464,12 @@ The interface is a web application, served on the user's machine by the backend,
       - the total.
     - The bonus "+400 Damage" of Grief and the poison of several items follow the rules of the character. These two rules are to check in the game for a mercenary.
     - Rules in [business-rules.md](business-rules.md#damage-of-the-mercenary).
-  - **Two swords**: a Barbarian can hold two swords. When it can use both, each sword has its own attack rating and its own damage. These values replace the single attack rating and the single damage. The sword of the right hand comes first. The name of each sword is above its values. A click on the name opens the card of the sword ([`EF-PERS-12`](#ef-pers-12)). No skill counts, so the details name no skill. What the game shows is to check ([rules](business-rules.md#two-weapons-of-a-mercenary)).
+  - **Two swords**: a Barbarian can hold two swords. When it can use both, each sword has its own attack rating and its own damage.
+    - These values replace the single attack rating and the single damage.
+    - The sword of the right hand comes first.
+    - The name of each sword is above its values. A click on the name opens the card of the sword ([`EF-PERS-12`](#ef-pers-12)).
+    - No skill counts. So the details name no skill.
+    - What the game shows is to check ([rules](business-rules.md#two-weapons-of-a-mercenary)).
   - **Layout**:
     1. its identity card;
     2. a first row: its equipment doll, then a **Statistics** panel, with its defense, its attack rating and its damage;

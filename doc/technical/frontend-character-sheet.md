@@ -1298,9 +1298,12 @@ The weapon set of the character is the `weaponSet` of the sheet, chosen in the [
 | `points` (optional) | the unused stat and skill points |
 | `only: 'main' \| 'resistances'` (required) | renders that part alone |
 | `sources: StatBreakdown` (optional) | the detail by source, see below |
-| `defense: DetailedValue`, `attackRating: DetailedValue`, `damage: DamageLine[]` (optional) | the combat table. `damage` is never null: an absent one is an empty list. See [Defense, attack rating and damage](#defense-attack-rating-and-damage) |
+| `defense: DetailedValue`, `attackRating: DetailedValue`, `damage: DamageLine[]` (optional) | the combat table, see [Defense, attack rating and damage](#defense-attack-rating-and-damage) |
 | `withSkills: StatsWithSkills \| null` (optional) | the values that the passive skills change, see [Values with the skills](#values-with-the-skills) |
-| `weapons: WeaponStats[] \| null` (optional) | the values of each of two weapons in hand. Null or absent without two usable weapons. See [Two weapons in hand](#two-weapons-in-hand) |
+| `weapons: WeaponStats[] \| null` (optional) | the values of each of two weapons in hand, see [Two weapons in hand](#two-weapons-in-hand) |
+
+- `damage` is never null. An absent `damage` is an empty list.
+- `weapons` is null or absent without two usable weapons.
 
 Its event `pick: [itemId]` gives the item that the user clicked. The click is on an item in the detail of a value, or on the name of a weapon.
 
@@ -1368,7 +1371,7 @@ The shares and the total have no percent sign. The API does not give the unit of
 - Numbers go through `formatNumber`.
 - Labels are interface texts (`t()`, keys `stats.*`), French as in the French game: Force, Dextérité, Vitalité, Énergie, Points de stat. restants, Endurance, Vie, Mana, Résistance au feu / au froid / à la foudre / au poison, Cauchemar, Enfer.
 
-A "With items" value is the cell, or the value before the parentheses of a resistance. A "With skills" value is the whole cell. Each one gets a class (colours in `ui-design-character-sheet.md`):
+A "With items" value is the cell, or the value before the parentheses of a resistance. A "With skills" value is the whole cell. This table gives the classes of both. Their colours are in `ui-design-character-sheet.md`.
 
 | Class | "With items" value | "With skills" value |
 |---|---|---|
@@ -1382,7 +1385,7 @@ Exceptions:
 - A resistance at its maximum can have `capped` together with `raised` or `lowered`. The rule of `capped` comes last in the style of `StatsPanel`. So the value is gold.
 - The base in parentheses keeps the class `base` only.
 
-The legend says "Lowered by items" (`stats.legend.lowered`). It does not name the skills, because no passive skill that counts lowers a value of these tables ([What each passive skill gives](../functional/business-rules.md#what-each-passive-skill-gives)). The legend of the raised values names both.
+The legend of the lowered values is "Lowered by items" (`stats.legend.lowered`). No passive skill that counts lowers a value of these tables ([What each passive skill gives](../functional/business-rules.md#what-each-passive-skill-gives)). So this text does not name the skills. The legend of the raised values names the items and the skills.
 
 #### Detail by source
 
@@ -1543,7 +1546,9 @@ The prop `weapons` holds the values of each weapon:
 | Component | Value of `weapons` | Without two usable weapons | Requirement |
 |---|---|---|---|
 | `SheetCharacter` | `stats.twoWeapons[weaponSet]` | absent or null | [`RG-PERS-07`](../functional/functional-specification.md#rg-pers-07) |
-| `SheetMercenary` | `mercenaryStats.twoWeapons`, one list, because the mercenary has one weapon set | absent | [`EF-PERS-09`](../functional/functional-specification.md#ef-pers-09) |
+| `SheetMercenary` | `mercenaryStats.twoWeapons` | absent | [`EF-PERS-09`](../functional/functional-specification.md#ef-pers-09) |
+
+The mercenary has one weapon set. So its `twoWeapons` is a single list.
 
 With two weapons, each weapon has its own rows. They replace the single rows "Attack rating" and "Damage". The weapons are in the order received. The rows of a weapon are:
 
@@ -1553,7 +1558,7 @@ With two weapons, each weapon has its own rows. They replace the single rows "At
 
 The last two rows look like those of a single weapon. Their labels are indented 14 px.
 
-The `withSkills` of a sword of a mercenary is always null, because its skills do not count. So its rows have no column "With skills", and their details name no skill.
+The skills of a mercenary do not count. So the `withSkills` of each of its swords is always null. The rows of its swords have no column "With skills". Their details name no skill.
 
 #### Lines of `StatSources`
 
