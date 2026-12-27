@@ -664,6 +664,7 @@ The interface is a web application, served on the user's machine by the backend,
     | an item of the mercenary | it counts |
 
     - They change the attack rating, the damage, the defense, the resistances and their maximums, the maximum stamina and some advanced statistics.
+    - Blessed Aim, Resist Fire, Resist Cold and Resist Lightning also give the character a smaller bonus when they are not active. It depends on the points invested ([details](business-rules.md#what-an-aura-gives-when-it-is-not-active)). It counts without any choice.
     - An aura can help one of the two only. Example: the Holy Freeze of a mercenary changes nothing for the character.
     - Rules: [Auras that act on a character](business-rules.md#auras-that-act-on-a-character) and [Auras that act on the mercenary](business-rules.md#auras-that-act-on-the-mercenary).
 
