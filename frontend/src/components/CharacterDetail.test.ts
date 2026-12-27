@@ -2528,6 +2528,22 @@ describe('auras that count in the values with the skills', () => {
     expect(skilled(w)).toBe('1,000')
   })
 
+  it('are asked again when their tab opens after a reading that failed', async () => {
+    const w = await sheet(WITH_MERC, {}, 'Character')
+    vi.mocked(api.character).mockRejectedValueOnce(new Error('no answer'))
+    await tick(w, 'Might', false)
+    await flushPromises()
+    expect(skilled(w)).toBe('1,000')
+    await openTab(w, 'Mercenary')
+    await flushPromises()
+    expect(asked()).toEqual([undefined, 'item:122', 'item:122'])
+    expect(skilled(w)).toBe('2,002')
+    // read this time: opening a tab asks for nothing more
+    await openTab(w, 'Character')
+    expect(skilled(w)).toBe('2,000')
+    expect(asked()).toHaveLength(3)
+  })
+
   it('follow the choice remembered for the character, without showing the values of another one', async () => {
     chooseOwnAura(MODE, '/Azula', 'own:113')
     switchAura(MODE, '/Azula', 'mercenary:98', false)

@@ -182,8 +182,8 @@ function fill(sheet: SheetContent) {
 
 /** number of the last reading: the answer and the failure of an older one do not change the sheet */
 let lastReading = 0
-/** auras that count in the last reading (`chosenAuras`) */
-let countedAuras = ''
+/** auras asked by the last reading (`chosenAuras`), null when it failed: the same choice then reads the sheet again */
+let countedAuras: string | null = null
 
 /**
  * reads the sheet with the auras `asked`. The auras of the character are only known once it is read: without `asked`,
@@ -215,6 +215,7 @@ async function load(asked?: string) {
     reread(all)
   } catch (e) {
     if (reading !== lastReading) return
+    countedAuras = null
     toastError(e)
     // the cards held are those of the former character
     if (!shownId) reread([])
