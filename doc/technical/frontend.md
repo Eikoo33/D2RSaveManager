@@ -3569,7 +3569,10 @@ flowchart TD
 
 ### Text of a reference item (`ReferenceItemText`)
 
-A reference item is a unique or a set item described from the game tables. The user may own it or not. It has no value of its own. The text shows the range of each value that varies. Two cards use the component: the [card of a missing entry](#card-of-a-missing-entry) of the Collection tab, and the [reference card of the overlay](#reference-card-of-the-overlay).
+A reference item is a unique or a set item described from the game tables. The user may own it or not. It has no value of its own. The text shows the range of each value that varies. Two cards use the component:
+
+- the [card of a missing entry](#card-of-a-missing-entry) of the Collection tab;
+- the [reference card of the overlay](#reference-card-of-the-overlay).
 
 The backend does not serve the route `/api/reference` yet. The types below follow the planned contract.
 
@@ -5096,7 +5099,7 @@ flowchart TD
   | `answersBelow` | no copy | below the rows, before `moreAnswers` |
 
 - A merged row opens its card on a click or on Enter, like any result.
-- A click on a line of `totals` opens the card of the first row of the entry. It also chooses this row, and adds the text to the recent searches. This line has the class `opens`.
+- A click on a line of `totals` opens the card of the first row of the entry. The click also chooses this row. It adds the text to the recent searches too. The line has the class `opens`.
 - `answerLine` gives the attributes of a line of `answersBelow`:
 
   | Entry (`kind`) | Role | A click, or Enter on the chosen line |
@@ -5486,12 +5489,12 @@ What the card shows, from top to bottom:
 - The card has no owner, no tab, no buffer button and no favourite button. All of them need a copy.
 - The pin, the ✕, the move, the folded panel and the height work as on [the card of an item](#card-of-an-item-in-the-overlay).
 
-**When the card reads its item.** The card reads its item with `api.reference(key)`. It reads it in the [same cases](#when-the-card-reads-its-item) as the card of an item. Each revision counts, because a scan can change the item language. Before the first answer, the card shows `loading`. After a failed reading, it shows the message of the error in place of the description and of the last line. The head depends on the readings before:
+**When the card reads its item.** The card reads its item with `api.reference(key)`. It reads it in the [same cases](#when-the-card-reads-its-item) as the card of an item. Each revision counts, because a scan can change the item language. Before the first answer, the card shows `loading`. After a failed reading, it shows the message of the error. This message takes the place of the description and of the last line. The head then depends on the earlier readings of this item:
 
-| Failed reading | Head |
+| Earlier readings | Head |
 |---|---|
-| no reading has succeeded yet | the title `itemCard.label` |
-| an earlier reading of this item succeeded | the name of the item, as read before |
+| none succeeded | the title `itemCard.label` |
+| one succeeded | the name of the item, as read before |
 
 **The last line.** `useItemCopies` reads the copies of the key `unique:<id>` or `set:<id>`. This answer decides whether the line shows:
 
@@ -5500,8 +5503,10 @@ What the card shows, from top to bottom:
 | the answer holds no copy | shows |
 | the user pins the card, then finds the item | leaves. The description stays |
 | the first reading of the copies failed | does not show |
-| a later reading of the copies failed | stays as it was, according to the last answer. The card reads the copies again at the next status |
+| a later reading of the copies failed | still follows the last answer |
 | the only copy is in a socket | stays, because this copy has no row in the answer |
+
+After a later reading that failed, the card reads the copies again at the next status.
 
 ### Settings view of the overlay
 
