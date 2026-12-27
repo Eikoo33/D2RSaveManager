@@ -24,12 +24,15 @@ export const fakeShell = reactive({
 
 type Card = (typeof fakeShell.cards)[number]
 
-/** closes the cards that the test finds, and tells it to the panel */
-function closeCards(isClosed: (card: Card) => boolean) {
-  const closed = fakeShell.cards.filter(isClosed)
-  fakeShell.cards = fakeShell.cards.filter((c) => !closed.includes(c))
-  for (const { itemId } of closed) receiveOrder({ type: 'cardClosed', itemId })
+/** changes the open cards, and tells the panel each item that none of them shows any more, whole or by a copy */
+function setCards(cards: Card[]) {
+  const before = fakeShell.cards
+  fakeShell.cards = cards
+  for (const { itemId } of before) {
+    if (!cards.some((c) => c.itemId === itemId)) receiveOrder({ type: 'cardClosed', itemId })
+  }
 }
+const closeCards = (isClosed: (card: Card) => boolean) => setCards(fakeShell.cards.filter((c) => !isClosed(c)))
 const isUnpinned = (card: Card) => !card.pinned
 /** closes the list of the copies, and tells it to the panel */
 function closeCopies() {
@@ -56,8 +59,7 @@ const isCard = (id?: CardId) => (card: Card) => card.itemId === id?.itemId && ca
 function openCard({ itemId, copy }: CardId) {
   if (fakeShell.cards.some(isCard({ itemId, copy }))) return
   const replaced = fakeShell.cards.filter(isUnpinned).at(-1)
-  closeCards((c) => c === replaced)
-  fakeShell.cards.push({ itemId, copy, pinned: false })
+  setCards([...fakeShell.cards.filter((c) => c !== replaced), { itemId, copy, pinned: false }])
 }
 
 /** one list at most: another item takes its place, the same one closes it */
@@ -113,8 +115,7 @@ export function receiveMessage(message: PageMessage, sender?: CardId) {
       receiveOrder({ type: 'shortcut', listened: config.settings!.overlayShortcut, refused: null })
       break
     case 'quit':
-      closeCopies()
-      Object.assign(fakeShell, { stopped: true, open: false, cards: [] })
+      Object.assign(fakeShell, { stopped: true, open: false, cards: [], copies: null })
       break
     case 'closeCard':
       closeCards(isCard(sender))

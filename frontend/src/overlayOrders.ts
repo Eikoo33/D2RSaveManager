@@ -6,7 +6,7 @@ import { shortcutState, type ShortcutState } from './overlayShortcut'
 export type ShellOrder =
   /** the shortcut that works, at each change and in answer to `askShortcut` */
   | ({ type: 'shortcut' } & ShortcutState)
-  /** to the panel: a card has closed, or has taken another item. `itemId` is the key of the item that it showed */
+  /** to the panel: no card shows this item any more (its key), neither the one of the whole row nor one of a copy */
   | { type: 'cardClosed'; itemId: string }
   /** to the panel: the list of the copies of this item has closed, or has taken another item */
   | { type: 'copiesClosed'; itemId: string }

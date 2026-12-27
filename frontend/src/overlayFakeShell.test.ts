@@ -221,9 +221,18 @@ describe('list of the copies of the fake shell', () => {
     expect(list()).toEqual([null, null])
   })
 
-  it('closes with the overlay that stops, and tells it to the panel', () => {
+  // the page of the panel is gone too
+  it('closes with the overlay that stops, and tells nothing', () => {
     receiveMessage({ type: 'quit' })
-    expect(list()).toEqual([null, null])
+    expect(list()).toEqual([null, 'a'])
+  })
+
+  it.each<PageMessage>([
+    { type: 'openSettings' },
+    { type: 'closeCards' },
+  ])('stays open on %o', (message) => {
+    receiveMessage(message)
+    expect(list()).toEqual(['a', 'a'])
   })
 
   it('closes at another address, and tells it to the panel', () => {
@@ -292,6 +301,37 @@ describe('chosen row of the search, when a card of the fake shell closes', () =>
     overlaySearch.selected = 'a'
     receiveMessage(message)
     expect(overlaySearch.selected).toBe('a')
+  })
+
+  it.each<[string, string[], PageMessage, CardId | undefined]>([
+    [
+      'the card of a copy takes the place of the one of the item',
+      ['a'],
+      { type: 'openCard', itemId: 'a', copy: '1' },
+      undefined,
+    ],
+    [
+      'the card of the item takes the place of the one of a copy',
+      ['a/1'],
+      { type: 'openCard', itemId: 'a' },
+      undefined,
+    ],
+    ['the card of a copy closes beside the one of the item', ['a!', 'a/1'], { type: 'closeCard' }, cardOf('a/1')],
+    ['the card of the item closes beside the one of a copy', ['a/1!', 'a'], { type: 'closeCard' }, cardOf('a')],
+    ['the panel folds with a pinned card of a copy', ['a/1!', 'a'], { type: 'fold' }, undefined],
+  ])('stays as long as a card shows its item: %s', (_, open, message, sender) => {
+    openCards(...open)
+    overlaySearch.selected = 'a'
+    receiveMessage(message, sender)
+    expect(overlaySearch.selected).toBe('a')
+  })
+
+  it('is left when the last card of its item closes, the one of a copy', () => {
+    openCards('a!', 'a/1')
+    overlaySearch.selected = 'a'
+    receiveMessage({ type: 'closeCard' }, cardOf('a'))
+    receiveMessage({ type: 'closeCard' }, cardOf('a/1'))
+    expect(overlaySearch.selected).toBeNull()
   })
 
   it('is the one of the new card, not the one of the card that it replaces', () => {
