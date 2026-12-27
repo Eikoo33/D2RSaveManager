@@ -5031,7 +5031,7 @@ The computed `failure` chooses the message, in the order `error`, `catalogueErro
   - `overlaySearch.answered` holds the text of the last search answered. The panel watches it.
   - The panel reacts only when this text changes. So it reacts only for a list opened just after a keystroke, before the answer.
   - When the new results do not hold the row, the panel sends `closeCopies`. A failed search gives no results. So the panel also sends `closeCopies` when the search of the new text fails.
-  - After a change of the saves, the text is the same. A row that leaves the results does not close its list. The list then shows `items.none`.
+  - After a change of the saves, the text is the same. A row that leaves the results does not close its list. The list reads its copies apart, with its key and its text. So it still shows them when the row is only beyond the first 100 results. When the search finds no copy any more, the list shows `items.none`.
   - When the new results still hold the row, the panel sends nothing. The list itself [opens the card](#list-of-the-copies-of-a-row) of its first copy. The user may already have chosen another card in the list. This card always stays.
 - The shell puts a new card in place of the last card that is not pinned. It closes the other cards that are not pinned. So the card of the former row leaves. The panel sends no message for that.
 - `openRow` builds the name of the list with `copiesId(key, q)` of `overlayViews.ts`. This name holds the key of the row and the text of the search, without its outer spaces.
