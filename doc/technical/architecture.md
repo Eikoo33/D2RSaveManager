@@ -984,7 +984,7 @@ An `AdvancedLine` holds the statistic, its layer, its value, its text in the lan
 - `auras::available_mercenary_auras(kind, character, WeaponSet)` gives the auras that can act on its mercenary, with what each one gives to it. The auras that the mercenary bears come first.
 - `auras::aura_bonuses(available, choice)` gives the active auras as sources. `with_skills` and `two_weapons` call it.
 - `auras::sum(auras)` adds up their statistics. Only the tests call it.
-- `auras::permanent_bonuses(kind, character, WeaponSet)` gives the statistics that some auras keep all the time. Nothing calls it.
+- `auras::permanent_bonuses(kind, character, WeaponSet)` gives the statistics that some auras keep all the time. Only the tests call it.
 
 `character_scan` of `d2r-app` computes the values with the default `AuraChoice`. The details are in [Auras that act on a character](rules-implementation.md#auras-that-act-on-a-character).
 
@@ -2379,7 +2379,7 @@ flowchart LR
      - the identities of the items of the mode shown (`identities`), for its dated collection;
      - by owner, the hidden items and cells;
      - by character, the carry conflicts, the statistics, the quests, the skill trees and the auras to choose from;
-     - by character, the character as read (`read_characters`), to compute its values for another choice of auras. It is the `Arc` of the parse cache: only a pointer is added.
+     - by character, the character as read (`read_characters`), to compute its values for another choice of auras. It is the `Arc` of the parse cache. So the snapshot only adds a pointer.
    - Its fingerprint is used as `revision`. It is computed from the folder, the languages, `MiscItems` and each save.
    - `SaveLibrary` has two locks. It always takes `scanning` first, and never takes `scanning` while it holds `published`:
 

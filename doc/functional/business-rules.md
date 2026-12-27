@@ -2984,7 +2984,8 @@ Checked in the game on 2026-12-14: Ilda's mercenary Zanarhi (level 90, dexterity
 | the enhanced defense of an item without a defense of its own (a weapon, a ring, an amulet) | `op` 13 enhances the item that carries it, not the wearer (`itemstatcost.txt`). The whole sets of `sets.txt` give no enhanced defense |
 | `item_armorpercent_perlevel` (`op` 5) | it is only on a prefix that cannot appear (`magicprefix.txt`, "Paradox") |
 | the defense against melee or missiles (`armorclass_vs_hth`, `armorclass_vs_missile`) | [`RG-PERS-03`](functional-specification.md#rg-pers-03) |
-| the auras (Defiance…) and the skills | [`RG-PERS-03`](functional-specification.md#rg-pers-03). A character also has a [value with its passive skills](#passive-skills-in-the-statistics) |
+| the auras (Defiance…) and the passive skills | they count in the value with the skills only ([`RG-PERS-03`](functional-specification.md#rg-pers-03)). See [Passive skills in the statistics](#passive-skills-in-the-statistics) and [Auras that act on a character](#auras-that-act-on-a-character) |
+| the skills that are cast | [`RG-PERS-03`](functional-specification.md#rg-pers-03) |
 
 #### Detail
 
@@ -3103,7 +3104,8 @@ Other rules:
 | Not counted | Why |
 |---|---|
 | the bonuses against demons or undead: `item_demon_tohit`, `item_undead_tohit` and their values per level | they only count against these monsters. The line of the game leaves them out. This is deduced from the game, to check |
-| the auras and the skills that are cast | [`RG-PERS-03`](functional-specification.md#rg-pers-03) |
+| the skills that are cast | [`RG-PERS-03`](functional-specification.md#rg-pers-03) |
+| the auras | they count in the value with the skills only. See [Auras that act on a character](#auras-that-act-on-a-character) |
 | the masteries of a weapon | they count in the value with the skills only. See [Mastery of a weapon](#mastery-of-a-weapon) |
 | the passive skill Penetrate | it counts in the value with the skills only. See [Passive skills in the statistics](#passive-skills-in-the-statistics) |
 
@@ -4096,7 +4098,7 @@ A choice of auras tells which auras are switched on. The application starts from
 |---|---|---|
 | the character | no | it has one aura active at a time. The user tells which one |
 | the items of the character | yes | an item gives its aura as long as it is worn |
-| the mercenary, dead or alive | yes | the mercenary keeps its aura active |
+| the mercenary | yes | the mercenary keeps its aura active. That a dead one counts too is a choice of the application |
 | the items of the mercenary | yes | an item gives its aura as long as it is worn |
 
 - The choice is the same for the character and for its mercenary.
@@ -4170,6 +4172,9 @@ Where these rules come from:
 | one choice of auras for the character and its mercenary | a choice of the application |
 | the order of the origins at the same level | a choice of the application |
 | the values of a dead mercenary | a choice of the application |
+| the weapon set of the character changes the values of its mercenary | follows from the auras of the items of this weapon set. To check in the game |
+| an aura changes the values of the mercenary as those of the character | the same statistics of the tables. To check in the game |
+| an aura counts for each of two swords | deduced from the game, to check |
 | the auras [counted by default](#auras-counted-by-default) | a choice of the application |
 
 #### Examples of auras

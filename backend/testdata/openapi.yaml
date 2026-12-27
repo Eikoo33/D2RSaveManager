@@ -2312,7 +2312,7 @@ components:
           type: array
           items: { $ref: '#/components/schemas/AuraOption' }
     AuraOrigin:
-      description: 'where an aura comes from: own: a skill of the character with at least one point; item: an active item of the character; mercenary: the skill of its mercenary, dead or alive; mercenaryItem: an item its mercenary wears'
+      description: 'where an aura comes from: own: a skill of the character with at least one point; item: an active item of the character; mercenary: the skill of its mercenary, dead or alive; mercenaryItem: an item its mercenary wears and whose requirements it meets'
       type: string
       enum: [own, item, mercenary, mercenaryItem]
     AuraOption:
@@ -2778,7 +2778,7 @@ components:
       minItems: 3
       items: { $ref: '#/components/schemas/SourceLines' }
     SourceLines:
-      description: 'the parts of a statistic, in order: the base, the scrolls of Anya''s quest (resistances of a character), the active items (worn by slot, then the charms), each followed by its own set bonuses, the whole sets, the passive skills and the auras (withSkills only), then percent and rounding, or rounding, penalty and cap for a resistance; a part at 0 is left out'
+      description: 'the parts of a statistic, in order: the base, the scrolls of Anya''s quest (resistances of a character), the active items (worn by slot, then the charms), each followed by its own set bonuses, the whole sets, the dexterity, the percent, the passive skills and the auras (withSkills only), the rounding, then the penalty and the cap of a resistance; a part at 0 is left out'
       type: array
       items: { $ref: '#/components/schemas/SourceLine' }
     SourceLine:

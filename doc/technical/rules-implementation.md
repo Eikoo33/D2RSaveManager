@@ -1462,9 +1462,9 @@ What the percent of a maximum applies to:
 
 - The code computes the values again, with the skills among the sources. It uses the functions of the values with the items:
   - `Base::breakdown` for the stamina and the resistances;
-  - `character_defense` for the defense, before `raised_defense` adds the skills;
-  - `character_rating` for the attack rating;
-  - `weapon_damage` for the damage, when `change_the_damage` returns `true`;
+  - `character_defense` or `mercenary_defense` for the defense, before `raised_defense` adds the skills;
+  - `character_rating` or `mercenary_rating` for the attack rating;
+  - `weapon_damage` or `mercenary_damage_with` for the damage, when `change_the_damage` returns `true`;
   - `advanced_lines` for the advanced statistics.
 - `raised_defense` adds one line per skill to the lines of `character_defense`, or of `mercenary_defense`. This new line is the percent of the skill, applied to the sum of the lines of the defense. The percents add up. A line of rounding closes the sum.
 - A statistic that the sheet does not read changes nothing. No list names the skills left out.
@@ -1503,7 +1503,7 @@ Rules: [Auras that act on a character](../functional/business-rules.md#auras-tha
 | Several auras | `sum(auras)` | the sum of their statistics, a `StatTotals`. Only the tests call it |
 | How an active aura changes a value | `aura_bonuses(available, choice)` | the active auras, each one a `Source::Aura` with its `StatTotals` |
 | How an active aura changes a value | `Source::Aura` | the source of a line: the identifier of the skill, its level and its `AuraOrigin` |
-| What an aura gives | `permanent_bonuses(kind, character, weapon_set)` | the statistics that Blessed Aim and the resistance auras keep all the time. Nothing calls it |
+| What an aura gives | `permanent_bonuses(kind, character, weapon_set)` | the statistics that Blessed Aim and the resistance auras keep all the time. Only the tests call it |
 
 Where the values take the auras:
 
@@ -1533,7 +1533,7 @@ Where the values take the auras:
 - `d2r-app` `SourceNames::name` names a `Source::Aura` like a `Source::Skill`. It adds the origin. `auras_dto::origin_text` writes it.
 - No passive skill changes a maximum resistance. Only the auras do.
 - `wearers` joins the lists of `available_auras` and `available_mercenary_auras` for the two weapon sets. It builds one default choice from the joined lists. `AuraOption::all` makes `CharacterDetail.auras` from the same lists.
-- `Snapshot.read_characters` keeps the character as read. So a new computation for another choice does not read the save again.
+- `Snapshot.read_characters` keeps the character as read. It holds only the characters read without error. So a new computation for another choice does not read the save again.
 - With two weapons, `WithSkills.attack_rating` holds the auras but not the masteries. The rating of each weapon is in `HeldWeaponWithSkills`.
 
 | Test | What it checks |

@@ -419,7 +419,7 @@ ValueWithSkills { value, sources: SourceLine[] }
 `withSkills` holds the values that the passive skills and the auras change ([`RG-PERS-03`](../functional/functional-specification.md#rg-pers-03)). It has one element per weapon set, parallel to `equipped`.
 
 - The auras are those [counted by default](../functional/business-rules.md#auras-counted-by-default).
-- The other fields of `CharacterStats` do not count the skills.
+- In `CharacterStats`, only `withSkills` and the `withSkills` of each weapon of `twoWeapons` count the skills.
 - Rules: [Passive skills in the statistics](../functional/business-rules.md#passive-skills-in-the-statistics) and [Auras that act on a character](../functional/business-rules.md#auras-that-act-on-a-character).
 - `statistics::with_skills` of `d2r-core` computes the values.
 
@@ -427,11 +427,11 @@ ValueWithSkills { value, sources: SourceLine[] }
 |---|---|
 | an element of `withSkills` | null when the skills change no value with this weapon set. Both elements are null when the save could not be read |
 | `resistances` | the resistances with the skills, capped. Null for an element that no skill raises |
-| `maxResistances` | the maximum resistances with the skills. Null for an element when no skill raises its maximum. Only an aura raises a maximum |
+| `maxResistances` | the maximum resistances with the skills, capped as in `StatValues`. Null for an element when no skill raises its maximum. Only an aura raises a maximum |
 | `stamina`, `defense`, `attackRating` | the value with the skills. Null when no skill changes it. `stamina` is the maximum stamina. `attackRating` counts the mastery of the only weapon that the character can use |
 | `damage` | every damage that is not 0, with the skills. See below |
-| `advanced` | only the lines that the skills change or add. Each one replaces the line of `CharacterStats.advanced` with the same `stat` and `layer`. When `CharacterStats.advanced` has no such line, the line comes from the skills alone |
-| `value`, `sources` | the value and its detail. The lines of the detail add up to the value. Each skill and each aura has its own `skill` line |
+| `advanced` | only the lines that the skills change or add. Each one replaces the line of the field `advanced` of the wearer (`CharacterStats` or `MercenaryStats`) with the same `stat` and `layer`. When that field has no such line, the line comes from the skills alone |
+| `value`, `sources` | the value and its detail. The lines of the detail add up to the value. Each passive skill that counts has its own `skill` line. Each active aura has one too. The same aura from two origins has one line |
 
 The field `damage` of `StatsWithSkills`:
 
@@ -440,7 +440,7 @@ The field `damage` of `StatsWithSkills`:
 - It is null when no mastery and no aura changes the damages.
 - It is null with a usable weapon in each hand. The damages with the skills are then in `twoWeapons`.
 
-The `damage` of a weapon set of a character is null in two cases:
+In `CharacterStats`, the `damage` of a weapon set is null in two cases:
 
 - The character can use the weapon of each of its two hands. The damages of each weapon are in `twoWeapons`.
 - The save could not be read. The defenses and the attack ratings are then 0, without sources. The interface shows no statistics.
@@ -499,13 +499,14 @@ The field `twoWeapons` of `MercenaryStats`:
 - The `withSkills` of each weapon has one element per weapon set of the character, like `MercenaryStats.withSkills`. An element is null when the auras change neither the attack rating nor the damage.
 - Rules: [Two weapons of a mercenary](../functional/business-rules.md#two-weapons-of-a-mercenary).
 - `statistics::two_weapons` of `d2r-core` computes it.
+- `name`, `itemId`, `attackRating` and `damage` have the same meaning as in `WeaponStats`.
 
 ```ts
 AuraOption      { key, skillId, name, origin: AuraOrigin, levels: (number | null)[], sourceNames: string[] }
 AuraOrigin      = "own" | "item" | "mercenary" | "mercenaryItem"
 ```
 
-An `AuraOption` is an aura that a user can switch on. The list `auras` of `CharacterDetail` has one element per origin and skill. It is sorted by origin, then by `skillId`. `AuraOption::all` makes this list. Rules: [Where the auras come from](../functional/business-rules.md#where-the-auras-come-from).
+An `AuraOption` is an aura that a user can switch on. The list `auras` of `CharacterDetail` has one element per origin and skill. It is sorted by origin, in the order of `AuraOrigin`, then by `skillId`. `AuraOption::all` makes this list. Rules: [Where the auras come from](../functional/business-rules.md#where-the-auras-come-from).
 
 | Field | Meaning |
 |---|---|
@@ -513,7 +514,7 @@ An `AuraOption` is an aura that a user can switch on. The list `auras` of `Chara
 | `skillId` | the skill (`*Id` of `skills.txt`) |
 | `name` | the name of the skill, in the item language |
 | `origin` | where the aura comes from. See the next table |
-| `levels` | the level with each weapon set of the character (I, then II). Null for a weapon set without the aura |
+| `levels` | the level with each weapon set of the character (I, then II). Null for a weapon set without the aura. One of the two is always a number |
 | `sourceNames` | for `item` and `mercenaryItem`, the names of the items that give the aura, in the item language. Each name is there once. `[]` for the other origins |
 
 | `origin` | Where the aura comes from |
@@ -521,7 +522,7 @@ An `AuraOption` is an aura that a user can switch on. The list `auras` of `Chara
 | `own` | a skill of the character with at least one point |
 | `item` | an active item of the character |
 | `mercenary` | the skill of its mercenary, dead or alive |
-| `mercenaryItem` | an item that its mercenary wears |
+| `mercenaryItem` | an item that its mercenary wears. An item whose requirements the mercenary does not meet gives no aura |
 
 ```ts
 AdvancedStatLine { stat, layer, text, value, numbered: boolean, sources: SourceLine[] }
@@ -642,7 +643,12 @@ Order of the lines:
 2. quest;
 3. the items, worn items by slot then the charms, each followed by its own set bonuses;
 4. the whole sets;
-5. percent / rounding, or rounding / penalty / cap.
+5. dexterity;
+6. percent;
+7. the passive skills and the auras (`skill`);
+8. rounding;
+9. penalty;
+10. cap.
 
 A part at 0 is left out.
 
