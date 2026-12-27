@@ -1486,6 +1486,7 @@ All are files of `frontend/src/components/`.
 | `ItemCardColumn` | the card of an item: a column of blocks |
 | `CardTools` | the fold button, the pin and the ✕ in the corner of a card |
 | `ItemTooltip` | the description of an item, the first block of its card |
+| `ReferenceItemText` | the text of a unique or of a set item described from the game tables |
 | `CopiesPanel`, `CopyList` | the block of the copies of a unique, of a runeword or of a piece of a set; the list of the copies, one line each |
 | `ViewSelector` | the choice among a few views |
 | `GoldLine` | the gold of a character or of a shared stash, on one line |
@@ -3034,6 +3035,25 @@ The description of an item: the first block of its card. Its frame is the one of
 8. ethereal / socketed;
 9. the set bonuses (set green, under a small upper-case muted title);
 10. the socketed items.
+
+#### `ReferenceItemText`
+
+The text of a unique or of a set item described from the game tables. It has the look of `ItemTooltip`: the same picture, the same sizes and the same colours. It has no frame of its own. Top → bottom:
+
+1. the picture, the name, the base name and the meta line, as above. The base name always shows. There is no item level;
+2. the lines of the base: defense, damage in one hand and in two hands, durability, requirements, sockets, ethereal. No requirement is red, because nobody wears the item;
+3. the properties, 6 px above;
+4. the set bonuses, in set green. Each group has its small upper-case muted title: "2 pieces" / "2 pièces", or "Full set" / "Ensemble complet". Two groups are 8 px apart;
+5. the note of the properties that could not be described, in `--muted`, 8 px above: "1 property could not be described."
+
+| Property | Colour |
+|---|---|
+| its value is fixed, or grows with the level | the blue of the properties, `--q-magic` |
+| its value varies | `--gold`, the gold of the bars of [`RollsList`](#rollslist) |
+
+- The whole line is gold, so the eye finds the ranges. The text holds the range itself: "+(150-180)% Enhanced Defense". So the colour is never the only sign.
+- There is no bar: the item has no value to place in the range.
+- The note is not an error. So it is not red.
 
 #### `ItemFavouriteLists`
 
