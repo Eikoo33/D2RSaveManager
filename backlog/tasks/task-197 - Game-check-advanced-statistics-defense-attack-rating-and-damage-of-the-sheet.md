@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-26T15:19:26Z'
-updated_date: '2026-12-27T23:07:07Z'
+updated_date: '2026-12-27T23:09:57Z'
 labels:
   - game-data
 milestone: m-12
@@ -132,9 +132,10 @@ Attack rating of the mercenary
 | 2026-12-28 | 29. Attack rating per level | Urdyl, Pus Spitter alone (+5 per level, +150 poison over 8 seconds), dexterity 54 | Attack Rating 690, Attack Damage 239-337 in green | confirmed: the application gives 690, physical 89-187 and poison 150 |
 | 2026-12-28 | 24 and 28 for the Assassin, two weapons in hand | Anjali, two Mosaic claws, Attack on the right button | Attack Rating 1608 and 1608, Defense 308, Life 1764, Mana 249; Attack Damage 198-454 and 201-463 | attack rating, defense, life and mana confirmed (the application gives the same, Claw Mastery 7 included); the damage is WRONG in the application: 195-440 and 198-449. The game raises the cold and the lightning of the items by the "% to Cold / Lightning Skill Damage" of the two Mosaic: bug TASK-224 |
 | 2026-12-28 | 28 for the Sorceress; masteries on the elemental damage of the items | Ilda, Attack on the right button | Attack Rating 175, Attack Damage 74-449 | attack rating confirmed (175 in the application); the damage is 48-112 physical + fire 1-6 x 2.00 (Fire Mastery, +100 %) + lightning 5-67 x 4.86 (Lightning Mastery, +386 %): 74-449. The application gives 54-185: same bug TASK-224, for a mastery skill |
+| 2026-12-28 | 12. Two-handed weapon of a Warlock with a grimoire | Eikrud, Mang Song's Lesson (Archon Staff), with then without his grimoire | Attack Damage 265-365 and Attack Rating 415 in both cases; Defense 1771 then 1425; Life 2188 then 2044 | confirmed: the grimoire changes neither the damage nor the attack rating. The application gives physical 238-274, 415, 1425 and 2044 on the save without the grimoire; its total 264-360 lacks the +8 % to Fire Skill Damage on the fire 22-68 (23-73 in the game): bug TASK-224 |
 | 2026-12-27 | Lot 3 replayed in the application | the six states of Urdyl set on a copy of his save (test server of main) | 288, 341, 240 and defense 110, defense 274, defense 1100 and one line of 131 % | the application gives the same six results |
 
-Left to check: 6, 7, 12, 14. 34, 35 and 36 cannot be checked.
+Left to check: 6, 7, 14. 34, 35 and 36 cannot be checked.
 
 | Date | Decision | By |
 |---|---|---|
