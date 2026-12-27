@@ -236,6 +236,15 @@ describe('page of a window of the overlay', () => {
     expect(posted).toEqual([{ type: 'escape' }])
   })
 
+  // held down, the Escape that closed the list of the copies would then fold the overlay
+  it('tells Escape once while the key is held down', async () => {
+    const posted = nativeShell()
+    await open('#/panel')
+    await press('Escape')
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', repeat: true }))
+    expect(posted).toEqual([{ type: 'escape' }])
+  })
+
   it('reads the item of the card again when the status announces other saves', async () => {
     vi.useFakeTimers()
     nativeShell()

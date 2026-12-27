@@ -301,7 +301,8 @@ usePostedHeight(computed(() => surface.value!.$el as HTMLElement))
           <circle cx="10.5" cy="10.5" r="6.5" />
           <path d="M15.5 15.5L21 21" />
         </svg>
-        <!-- of type "text": the browser empties a field of type "search" on Escape, which only folds the overlay -->
+        <!-- of type "text": the browser empties a field of type "search" on Escape, which closes the list of the copies
+             or folds the overlay here -->
         <input
           ref="field"
           v-model="search.q"

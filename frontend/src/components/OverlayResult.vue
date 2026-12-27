@@ -11,8 +11,8 @@ import OverlayCopyCount from './OverlayCopyCount.vue'
 
 /**
  * Row of a result in the panel of the overlay: an item, or the copies of one, with its owners in short. When the row
- * holds every row of an `entry` of the catalogue, it also says what the line of this entry would. The number of copies
- * opens their list.
+ * holds every row of an `entry` of the catalogue, it also says what the line of this entry would. A click anywhere on a
+ * row with several copies opens their list (OverlayPanel).
  */
 const props = defineProps<{ group: ItemGroup; entry?: CatalogueMatch; selected: boolean }>()
 

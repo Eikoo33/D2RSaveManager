@@ -24,7 +24,8 @@ const view = shallowRef(viewOf(location.hash))
 const readAddress = () => (view.value = viewOf(location.hash))
 /** the shell chooses what Escape closes: this page does not know which other windows are open */
 function onEscape(e: KeyboardEvent) {
-  if (e.key === 'Escape') sendToShell({ type: 'escape' })
+  // held down, the key that closed the list of the copies would then fold the overlay
+  if (e.key === 'Escape' && !e.repeat) sendToShell({ type: 'escape' })
 }
 
 // the status carries the language of the user, and the version of the settings: each window is a page of its own, which
