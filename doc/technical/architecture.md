@@ -2689,9 +2689,9 @@ An `escape` of a card already closed gives no command, even when the list is ope
 | a `height` outside `contentHeight` | `Field` |
 | an `x` or a `y` outside `moveCard` | `Field` |
 
-The card of an item without a copy to show has a key such as `reference:unique:7`. The overlay reads nothing in an `itemId`. So its tables hold this card as the card of a row. Only the page [tells it apart](frontend.md#reference-card-of-the-overlay).
+A reference card is the card of an item without a copy to show. Its key looks like `reference:unique:7`. The overlay reads nothing in an `itemId`. So its tables hold this card as the card of a row. Only the page [tells it apart](frontend.md#reference-card-of-the-overlay).
 
-An `openCard` whose `copy` is `null` opens a card without a copy, like an `openCard` without a `copy`. The page sends this form for a reference card only. For the key of a row, the page would show no card.
+An `openCard` whose `copy` is `null` opens a card without a copy, like an `openCard` without a `copy`. The page opens a card without a copy for a reference card only. For the key of a row, it would show no card.
 
 `quit` stops the overlay. `Shell` logs who asked for it.
 

@@ -5027,10 +5027,10 @@ The computed `failure` chooses the message, in the order `error`, `catalogueErro
 | several, and their list is closed | `openCopies` with the name of their list, then `openCard` for the first copy. The shell opens this list, in place of the one of another row |
 | several, and their list is open | `openCopies` with the same name, then `closeCards`. The shell closes this list |
 
-- The first copy of `group.items` is also the first line of the list. Both requests have the same order. They also have the same text, except just after a keystroke. The rows are then still those of the former text, and the list already reads the copies of the new one.
+- The first copy of `group.items` is also the first line of the list. Both requests have the same order. They also have the same text, except just after a keystroke. The rows are then still those of the former text. The list already reads the copies of the new text.
   - `overlaySearch.answered` holds the text of the last search answered. The panel watches it.
-  - When the row has left the results, the panel sends `closeCopies`.
-  - Otherwise, the panel sends nothing. The list itself [opens the card](#list-of-the-copies-of-a-row) of its first copy. So the card chosen in the list meanwhile always stays.
+  - When the new results no longer hold the row, the panel sends `closeCopies`.
+  - When they still hold it, the panel sends nothing. The list itself [opens the card](#list-of-the-copies-of-a-row) of its first copy. The user may already have chosen another card in the list. This card always stays.
 - The shell puts a new card in place of the last card that is not pinned. It closes the other cards that are not pinned. So the card of the former row leaves. The panel sends no message for that.
 - `openRow` builds the name of the list with `copiesId(key, q)` of `overlayViews.ts`. This name holds the key of the row and the text of the search, without its outer spaces.
 - It writes this name in `openCopiesList` of `overlayOrders.ts` before it sends the message.
@@ -5131,7 +5131,7 @@ The search never finds a copy set in a socket. So `OverlayCopies` removes `socke
 
 - The item language does not change `catalogueKey`. So a runeword finds its rows in every language.
 - A row without an entry has a null `catalogueKey`. It is a plain row, like a magic item.
-- `rowsOf` sees the first page of the results, 100 rows, and the rows added by `rowsNamed`. Beyond 100 rows, an entry can seem to have fewer rows. An owned entry without any row has no line then, unless its copies are all in a socket. `copyCount` stays right, because the backend counts it.
+- `rowsOf` sees the first page of the results, which holds 100 rows. It also sees the rows that `rowsNamed` adds. Beyond 100 rows, an entry can seem to have fewer rows. An owned entry without any row then has no line. An owned entry whose copies are all in a socket keeps its line. `copyCount` stays right, because the backend counts it.
 - `merged` holds the entries that have exactly one row. The key of the row gives its entry. The panel gives this entry to the `OverlayResult` of the row.
 - `unmerged` holds the other entries. They have no row, or several rows. Each one needs a line `OverlayAnswer`. The entries with a copy (`copyCount`) come first.
 - `MAX_ANSWERS` is the largest number of these lines: 5. The entries of `merged` do not count. `answers` holds the entries that get a line. `moreAnswers` is the number of entries left. Three values place the lines:
@@ -5279,8 +5279,8 @@ The list is a window beside the panel. It works like a menu. A [row with several
 
 **The card of the first copy.** At its first answer, the list sends `openCard` for its first copy.
 
-- The panel has already sent the same message, so that the card opens without waiting. The card is then already open, and the shell only puts it above the others.
-- Just after a keystroke, the first copy of the panel can be the one of the former text. The card of the list then takes its place.
+- The panel has already sent the same message. So the card opens without waiting for the list. When the list sends its message, the card is already open. The shell only puts it above the others.
+- Just after a keystroke, the first copy of the panel can still be the one of the former text. The card of the list then takes its place.
 - Before this answer, the list has no line. So the user cannot have chosen another copy, and this message never replaces a chosen card.
 - A later reading of the same list opens no card.
 
@@ -5312,7 +5312,7 @@ The list is a window beside the panel. It works like a menu. A [row with several
 
 - The list sends `api.items({ key, q })`. The backend keeps the copies of this row that the text finds. The number of the row counts the same copies, with two exceptions:
   - The number of an entry can include copies set in a socket. The list never shows them.
-  - After a keystroke, the panel waits 220 ms, then the answer. Until then, the rows are still those of the former text. A click on a row already asks for the list of the new text. The list then [opens the card of its own first copy](#list-of-the-copies-of-a-row).
+  - After a keystroke, the panel waits 220 ms, then it waits for the answer. Until then, the rows are still those of the former text. A click on a row already asks for the list of the new text. The list then [opens the card of its own first copy](#list-of-the-copies-of-a-row).
 - The key of a row with several copies never holds `?q=`. So the first `?q=` always ends the key.
 - The quick filter is not in the name. All the copies of a row have the same quality, so a filter keeps them all or none.
 - A key alone only comes from an address typed by hand. The list then shows every copy.
@@ -5587,16 +5587,16 @@ The head depends on the readings of this item. The same rule applies during a re
 **The last line.** It needs two answers:
 
 - `useItemCopies` reads the copies of the key `unique:<id>` or `set:<id>`. This answer never holds a copy set in a socket. It decides whether the line shows.
-- `api.catalogue` gives the number of copies in a socket (`socketedCount`). The card asks for the name of the item in quotes, after each answer of `api.reference`. It keeps the entry that has its key. `isSocketed` chooses the text of the line. A failure counts as a failed reading of the item.
+- `api.catalogue` gives the number of copies in a socket (`socketedCount`). After each answer of `api.reference`, the card searches the catalogue for the name of the item, in quotes. It keeps the entry that has its own key. `isSocketed` chooses the text of the line. A failure counts as a failed reading of the item.
 
 | Case | The last line |
 |---|---|
-| the answer holds no copy, and no copy is in a socket | shows `overlay.noCopy` |
+| `useItemCopies` finds no copy, and no copy is in a socket | shows `overlay.noCopy` |
 | the text of the search leaves out every copy | does not show. The card reads the copies without this text |
 | the user pins the card, then finds the item | leaves. The description stays |
 | no reading of the copies has succeeded yet | does not show |
 | a reading of the copies failed after one that succeeded | still follows the last answer |
-| the answer holds no copy, and a copy is in a socket | shows `overlay.onlySocketed` |
+| `useItemCopies` finds no copy, and a copy is in a socket | shows `overlay.onlySocketed` |
 | `api.catalogue` has not answered yet for this item | does not show |
 
 After a failed reading of the copies, the card reads them again at the next status.
@@ -5703,9 +5703,9 @@ flowchart TD
 | `{"type":"openSearch"}` | show the search in the panel | the search button of the settings |
 | `{"type":"openSettings"}` | show the settings in the panel | the settings button of the search, the command `/settings` |
 | `{"type":"openCard","itemId":"…"}` | show the card of an item | the choice of the line of a unique or set item without a row |
-| `{"type":"openCard","itemId":"…","copy":"…"}` | show the card of one copy of this item | the choice of a result, for its first copy found. The list of the copies, for its first copy, at its first answer. The choice of a copy in this list |
+| `{"type":"openCard","itemId":"…","copy":"…"}` | show the card of one copy of this item | the choice of a result, for its first copy found. The first answer of the list of the copies, for its first copy. The choice of a copy in this list |
 | `{"type":"openCopies","itemId":"…"}` | show this [list of copies](#the-text-of-the-search-in-the-list), or close it when it is already open | the choice of a result with several copies found |
-| `{"type":"closeCopies"}` | close the list of the copies | the ✕ of the list. While the list is open, a change of the text or of the quick filter, the choice of a line without a list, the opening of the settings, and an answer without the row of the list |
+| `{"type":"closeCopies"}` | close the list of the copies | the ✕ of the list. While the list is open, a change of the text or of the quick filter, the choice of a line without a list, the opening of the settings, and an answer that no longer holds the row of the list |
 | `{"type":"previousCopy"}` | give ↑ to the list of the copies | ↑ in the search, while the list is open |
 | `{"type":"nextCopy"}` | give ↓ to the list of the copies | ↓ in the search, while the list is open |
 | `{"type":"chooseCopy"}` | give Enter to the list of the copies | Enter in the search, while the list is open |

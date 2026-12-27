@@ -3733,15 +3733,17 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     - Several copies ([EF-RECH-05](#ef-rech-05)): the number of copies, the first three owners, then the number of the other owners. Example: "Eikar, Ilda, Lydia +2".
     - An item that the Collection tracks: when it has a single row, this row also answers "Do I own it?" ([EF-OVL-08](#ef-ovl-08)).
   - **Order of the rows**: by name. "Magic and rare" and "Bases" sort by quality first, in the order of the table above. The lines "Do I own it?" have [their own places](#ef-ovl-08).
-  - **Number of rows**: the first 100 rows are shown. When the search finds more, the foot says "100 of 247 rows shown" / "100 lignes affichées sur 247". The number shown can be a little higher than 100. The search adds the missing results of 5 items at most, when the text names these items ([EF-OVL-08](#ef-ovl-08)).
+  - **Number of rows**: the first 100 rows are shown. When the search finds more, the foot says "100 of 247 rows shown" / "100 lignes affichées sur 247". The number shown can be a little higher than 100. When the text names items whose results are missing, the search adds the results of 5 of these items at most ([EF-OVL-08](#ef-ovl-08)).
   - **Scrolling**: only the list of the rows scrolls. The panel has no scroll bar around it.
   - **Choice**:
 
     | Action | What happens |
     |---|---|
-    | ↑ / ↓ | the choice goes through the rows and the [lines that open a card](#ef-ovl-08), from top to bottom. Some of these lines are above the rows. The first press chooses the first row or line |
+    | ↑ / ↓ | the choice goes through the rows and the [lines that open a card](#ef-ovl-08), from top to bottom. The first press chooses the first row or line |
     | Enter | the chosen row or line opens. Without a choice, nothing opens |
     | a click on a row, or on its number of copies | the row is chosen and opens |
+
+    Some of the lines that open a card are above the rows.
 
     The text joins the recent searches after Enter or after a click on a row ([EF-OVL-06](#ef-ovl-06)). After Enter, it joins them even without a choice.
 
@@ -3802,11 +3804,14 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     | a click on a copy of the list | the card of this copy opens. The list highlights this copy and stays open |
     | the ✕ of the list | the list closes |
     | Escape | the list closes. The next Escape folds the overlay. [EF-OVL-02](#ef-ovl-02) gives the cases where Escape does something else |
-    | the user chooses a row just after typing, before its new results | the list already holds the copies of the new text. The card is the one of the first copy of this list. A copy chosen in the list keeps its card when the new results come. If they no longer hold the row, the list closes |
     | the text of the search or the quick filter changes | the list closes. A typed command changes the text too |
     | the settings open | the list closes |
     | the overlay folds | the list closes too |
 
+    - **Row chosen just after typing**: the user can choose a row before the new results come.
+      - The list already holds the copies of the new text. The card describes the first copy of this list.
+      - The new results then come. A copy chosen in the list keeps its card.
+      - When the new results no longer hold the row, the list closes.
     - **Number of copies**: it is marked while its list is open. A click on this number does the same as a click on its row.
     - **Single copy**: when the search finds a single copy, the row has no list. A click on the row, or Enter, opens the card of this copy at once.
       - A second click on the same row closes this card, unless it is pinned. Enter never closes it.
@@ -3819,7 +3824,9 @@ The overlay is a small window above Diablo II: Resurrected. The application star
       - The pointer does not move the highlight. It only puts a lighter mark on the copy under it.
     - **Keyboard**: it stays in the search when the list opens. The user can type another text at any time.
       - When the user holds Enter down, only the list and the card of its first copy open.
-      - Once the list is closed, ↑ and ↓ go through the rows again. They start from the chosen row. After a second click on a row, its card is closed. So this row is no longer chosen. ↓ then takes the first line that opens something. It can be a line above the rows. When the card is pinned, it stays open and its row stays chosen.
+      - Once the list is closed, ↑ and ↓ go through the rows again. They start from the chosen row.
+      - A second click on a row closes its card. This row is then no longer chosen. ↓ takes the first row or line that opens something. It can be a line above the rows.
+      - A pinned card stays open after this second click. Its row stays chosen.
     - Each line gives the owner and the place of a copy, as in the card. The title gives the name of the item.
     - Example: the text `shako -mule` finds three of the five copies of an item. The number says 3, and the list has three lines.
     - Spaces before or after the text do not change the search. The list stays open.
@@ -3856,7 +3863,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     - A click opens a tab. The card opens on the first one.
     - With a single tab, the card has no tab bar. It shows the content of this tab under the buttons.
     - The card can take another item. The chosen tab stays open when the new item has it too.
-  - **Other copies**: the card does not list them. The list beside the search shows those that the text finds. The card of the application keeps its tab "Copies" / "Exemplaires" ([EF-OBJ-02](#ef-obj-02)).
+  - **Other copies**: the card does not list them. The list beside the search shows the copies that the text finds. The card of the application keeps its tab "Copies" / "Exemplaires" ([EF-OBJ-02](#ef-obj-02)).
   - **Set**: the name of the set and the number of pieces owned, then every piece of the set. The names of the set and of its pieces are in the item language.
     - Each piece shows one line per copy: its owner, then its place. A mule has the badge "Mule" after its name. An owner of two copies has two lines. The active owners come first. The archived ones follow, with the name of their folder.
     - A piece that nobody has shows "Not owned" / "Non possédé".
@@ -3891,7 +3898,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     |---|---|
     | head | the name of the item, in the colour of its quality |
     | description | the same text as on [the card of a missing item](#ef-col-07) of the Collection tab, in the item language |
-    | last line | what the saves hold of this item, see the table below |
+    | last line | what the saves hold of this item (table below) |
 
     | Copies in the saves | Last line |
     |---|---|
@@ -3902,7 +3909,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     - In the description, a value that varies shows its minimum and its maximum.
     - This card has no button for a copy and no tab.
     - The last line follows the saves. The card stays open when the player finds the item. The last line then disappears.
-    - The last line shows only once the copies have been read, those in a socket included.
+    - The last line waits until the copies have been read, those in a socket included.
     - The head shows the title "Item card" / "Carte de l'objet" until the item has been read. It keeps this title when the first reading of the item fails.
     - The card can fail to read its item again. The name then stays in the head. The reason takes the place of the description and of the last line.
     - It is a card like the others. The rules on failed readings, on the number of cards, on their place, on the pin and on the fold apply to it.
@@ -4040,7 +4047,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   - **Number of lines**: 5 at most in the whole list. The entries that the user owns take these lines first. When more entries need a line, the list ends with "and 7 more" / "et 7 autres".
   - **More than 100 results**: the place of the answer depends on the results shown only ([EF-OVL-03](#ef-ovl-03)). An entry can then seem to have fewer results.
     - The text can name an item that the user owns, but the first 100 results do not hold this item. This happens with a text of one letter. The search then adds the result of this item above the others. It is a result like the others.
-    - The search does this for 5 entries at most. The other entries are not shown. An item whose copies are all left out by the text is not shown either. The number of rows at the foot says that more results exist.
+    - The search does this for 5 entries at most. The other entries are not shown. When the text leaves out every copy of an item, this item is not shown either. The number of rows at the foot says that more results exist.
   - **Entry without any result**: its line is its only answer. The results hold the items of the saves only.
   - **Click on a result with the answer**: this click does the same as a click on any other result. When the search finds at least two copies of the item, the [list of the copies](#ef-ovl-04) opens, with the card of the first one. This list has no line for a copy set in a socket.
   - **One copy found**: the answer still counts every copy in the saves. Its number can be higher than one, such as "2 copies, 1 of them socketed" / "2 exemplaires, dont 1 serti". The number is plain text. A click on the result opens the card of the copy found. It never opens the card of another copy.

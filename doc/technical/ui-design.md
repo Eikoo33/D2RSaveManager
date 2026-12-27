@@ -897,7 +897,11 @@ The message is centred, and the card shrinks to it. The head then shows the titl
 
 1. The head gives the name of the item, in the colour of its quality. The grip, the pin and the ✕ are the same.
 2. The description is at the same place as the description of a copy. [`ReferenceItemText`](#referenceitemtext) gives its colours. The line of a property whose value varies is in `--gold`. A range of the defense or of the sockets keeps the colour of its line.
-3. A last line can be under the description, at the place of the buttons. It says "No copy in the saves." / "Aucun exemplaire dans les sauvegardes." when the saves hold none. It says "Only socketed in another item." / "Seulement serti dans un autre objet." when every copy is in a socket. Otherwise, the card has no such line. The line is centred, in 13 px and in `--muted`. A `--gold-deep` line separates it from the description. It stays in view when the description scrolls.
+3. A last line can be under the description, at the place of the buttons.
+   - When the saves hold no copy, it says "No copy in the saves." / "Aucun exemplaire dans les sauvegardes.".
+   - When every copy is in a socket, it says "Only socketed in another item." / "Seulement serti dans un autre objet.".
+   - Otherwise, the card has no such line.
+   - The line is centred, in 13 px and in `--muted`. A `--gold-deep` line separates it from the description. It stays in view when the description scrolls.
 
 **List of the copies.** It is a menu in a window of its own, beside the panel. It has the look of a card: its width, its outline and its textures.
 
@@ -951,7 +955,7 @@ The message is centred, and the card shrinks to it. The head then shows the titl
 **"Do I own it?"** When an entry of the Collection has one result, this result shows its answer. The other entries that the text names have a line. The lines and the results scroll together, in this order:
 
 1. the lines of the entries that have a copy but no result, such as an item in a socket or an item whose copies the text leaves out;
-2. the results. When there are more than 100, the first 100 can miss an item that the text names. The results of these missing items then come first, for 5 items at most. An entry with several results has its line just above the first one;
+2. the results. When there are more than 100, the first 100 can miss an item that the text names. The results of these missing items then come first. This holds for 5 items at most. An entry with several results has its line just above the first one;
 3. the lines of the entries without a copy;
 4. the number of the entries left out.
 
