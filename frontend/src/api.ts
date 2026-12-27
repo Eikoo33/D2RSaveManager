@@ -494,8 +494,20 @@ export interface AuraOption {
   origin: AuraOrigin
   /** level with each weapon set of the character (I, II), null for a set without the aura; at least one is known */
   levels: (number | null)[]
-  /** names of the items that give the aura, in the language of the items; [] for `own` and `mercenary` */
-  sourceNames: string[]
+  /** items that give the aura, each one once; [] for `own` and `mercenary` */
+  sources: AuraSource[]
+  /** items that only raise its level, each one once; [] for `item` and `mercenaryItem` */
+  levelSources: AuraSource[]
+}
+
+/** item, or bonuses of a whole set, that gives an aura or raises its level */
+export interface AuraSource {
+  /** name of the item or of the set, in the language of the items */
+  name: string
+  /** `ItemRecord.id` of the item; null for a set */
+  itemId: string | null
+  /** equipment slot of the item, 1 to 12 (`ItemRecord.x` of a worn item); null for a charm and for a set */
+  slot: number | null
 }
 
 /** skills of a character: the three trees of its class, then the skills of the items outside its class */

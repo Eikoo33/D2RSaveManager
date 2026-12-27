@@ -932,7 +932,8 @@ const messages: Record<Key, string> = {
   'auras.none': 'Aucune',
   'auras.others': 'Autres auras',
   'auras.mercenary': 'mercenaire',
-  'auras.mercenaryItem': '{items} (mercenaire)',
+  'auras.skill': 'compétence',
+  'auras.set': 'jeu {set}',
   'auras.levelInSet': 'niv. {n} (jeu {set})',
   'auras.otherSet': "Cette aura vient du jeu d'armes {set}. Affichez ce jeu pour la choisir.",
 

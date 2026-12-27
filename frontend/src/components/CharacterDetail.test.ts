@@ -2451,13 +2451,13 @@ describe('sheet of a character of a backup copy, read-only', () => {
 
 describe('auras that count in the values with the skills', () => {
   const MODE: GameMode = { gameKind: 'expansion', hardcore: false }
-  const aura = (key: string, name: string, levels: (number | null)[], sourceNames: string[] = []) => {
+  const aura = (key: string, name: string, levels: (number | null)[], sources: AuraOption['sources'] = []) => {
     const [origin, id] = key.split(':')
-    return { key, skillId: Number(id), name, origin, levels, sourceNames } as AuraOption
+    return { key, skillId: Number(id), name, origin, levels, sources, levelSources: [] } as AuraOption
   }
   const AURAS = [
     aura('own:113', 'Concentration', [20, 20]),
-    aura('item:122', 'Fanaticism', [null, 1], ['Mania']),
+    aura('item:122', 'Fanaticism', [null, 1], [{ name: 'Mania', itemId: 'mania', slot: 11 }]),
     aura('mercenary:98', 'Might', [18, 18]),
   ]
   const defense = (value: number) => statsWithSkills({ defense: { value, sources: [] } })
@@ -2495,6 +2495,23 @@ describe('auras that count in the values with the skills', () => {
     expect(tabPanel(w).get('.stats-main .aura-choice').findAll('input')).toHaveLength(4)
     expect(asked()).toEqual([undefined])
     expect(skilled(w)).toBe('1,000')
+  })
+
+  it('name the character or its mercenary, and the place of the item, in both tabs', async () => {
+    const w = await sheet(WITH_MERC, {}, 'Character')
+    const lines = () =>
+      tabPanel(w)
+        .findAll('.aura-choice label')
+        .map((label) => label.text().replace(/\s+/g, ' '))
+    const expected = [
+      'None',
+      'Concentration · lvl 20 · skill (Azula)',
+      'Fanaticism · lvl 1 · Mania (Azula, right hand, set II)',
+      `Might · lvl 18 · mercenary (${INFO.name})`,
+    ]
+    expect(lines()).toEqual(expected)
+    await openTab(w, 'Mercenary')
+    expect(lines()).toEqual(expected)
   })
 
   it('are read again when the user changes them; the former values stay until the answer', async () => {

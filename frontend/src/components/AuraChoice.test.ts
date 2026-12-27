@@ -9,13 +9,17 @@ import AuraChoice from './AuraChoice.vue'
 const SOFTCORE: GameMode = { gameKind: 'rotw', hardcore: false }
 const HARDCORE: GameMode = { gameKind: 'rotw', hardcore: true }
 
+/** item that gives an aura, worn in the slot `slot` (null: not worn) */
+const source = (name: string, slot: number | null) => ({ name, itemId: name, slot })
+
 const CONCENTRATION: AuraOption = {
   key: 'own:113',
   skillId: 113,
   name: 'Concentration',
   origin: 'own',
   levels: [20, 20],
-  sourceNames: [],
+  sources: [],
+  levelSources: [],
 }
 const FANATICISM: AuraOption = {
   key: 'own:122',
@@ -23,7 +27,8 @@ const FANATICISM: AuraOption = {
   name: 'Fanaticism',
   origin: 'own',
   levels: [18, 21],
-  sourceNames: [],
+  sources: [],
+  levelSources: [],
 }
 const HOLY_FIRE: AuraOption = {
   key: 'item:102',
@@ -31,7 +36,8 @@ const HOLY_FIRE: AuraOption = {
   name: 'Holy Fire',
   origin: 'item',
   levels: [null, 14],
-  sourceNames: ['Dragon', 'Hand of Justice'],
+  sources: [source('Dragon', 12), source('Hand of Justice', 11)],
+  levelSources: [],
 }
 const MIGHT: AuraOption = {
   key: 'mercenary:98',
@@ -39,7 +45,8 @@ const MIGHT: AuraOption = {
   name: 'Might',
   origin: 'mercenary',
   levels: [22, 22],
-  sourceNames: [],
+  sources: [],
+  levelSources: [],
 }
 const PRIDE: AuraOption = {
   key: 'mercenaryItem:113',
@@ -47,12 +54,15 @@ const PRIDE: AuraOption = {
   name: 'Concentration',
   origin: 'mercenaryItem',
   levels: [17, 17],
-  sourceNames: ['Pride'],
+  sources: [source('Pride', 4)],
+  levelSources: [],
 }
 const ALL = [CONCENTRATION, FANATICISM, HOLY_FIRE, MIGHT, PRIDE]
 
 const block = (options: AuraOption[], mode = SOFTCORE, characterId = '/Eikar', weaponSet = 1) =>
-  mount(AuraChoice, { props: { options, mode, characterId, weaponSet } })
+  mount(AuraChoice, {
+    props: { options, mode, characterId, weaponSet, characterName: 'Valhara', mercenaryName: 'Ilzan' },
+  })
 type W = ReturnType<typeof block>
 /** choices drawn, a box or a radio button each: the text of its label, `[x]` in front when it is ticked */
 const choices = (w: W, type: 'radio' | 'checkbox') =>
@@ -85,14 +95,41 @@ describe('choice of the auras that count', () => {
     expect(w.findAll('legend').map((l) => l.text())).toEqual(['Active aura of the character', 'Other auras'])
     expect(choices(w, 'radio')).toEqual([
       '[x] None',
-      '[ ] Concentration · lvl 20',
-      '[ ] Fanaticism · lvl 18 (set I) · lvl 21 (set II)',
+      '[ ] Concentration · lvl 20 · skill (Valhara)',
+      '[ ] Fanaticism · lvl 18 (set I) · lvl 21 (set II) · skill (Valhara)',
     ])
     expect(choices(w, 'checkbox')).toEqual([
-      '[x] Holy Fire · lvl 14 (set II) · Dragon, Hand of Justice',
-      '[x] Might · lvl 22 · mercenary',
-      '[x] Concentration · lvl 17 · Pride (mercenary)',
+      '[x] Holy Fire · lvl 14 · Dragon (Valhara, left hand, set II), Hand of Justice (Valhara, right hand, set II)',
+      '[x] Might · lvl 22 · mercenary (Ilzan)',
+      '[x] Concentration · lvl 17 · Pride (Ilzan, right hand)',
     ])
+  })
+
+  it('tells the place of each item, and its weapon set only for a weapon or a shield of the character', () => {
+    const from = (option: AuraOption, slot: number | null) =>
+      choices(block([{ ...option, levels: [5, 5], sources: [source('Dream', slot)] }]), 'checkbox')[0]!.split(' · ')[2]
+    expect(from(HOLY_FIRE, 1)).toBe('Dream (Valhara, head)')
+    expect(from(HOLY_FIRE, 3)).toBe('Dream (Valhara, body armor)')
+    expect(from(HOLY_FIRE, 5)).toBe('Dream (Valhara, left hand, set I)')
+    expect(from(HOLY_FIRE, null)).toBe('Dream (Valhara)')
+    expect(from(PRIDE, 1)).toBe('Dream (Ilzan, head)')
+    expect(from(PRIDE, 5)).toBe('Dream (Ilzan, left hand)')
+  })
+
+  it('names two items of the same name apart, and keeps a level per set when they give more in one', () => {
+    const dream = { ...HOLY_FIRE, levels: [15, 30], sources: [source('Dream', 1), source('Dream', 12)] }
+    expect(choices(block([dream]), 'checkbox')).toEqual([
+      '[x] Holy Fire · lvl 15 (set I) · lvl 30 (set II) · Dream (Valhara, head), Dream (Valhara, left hand, set II)',
+    ])
+  })
+
+  it('does not name the items that only raise the level', () => {
+    const levelSources = [source('Harlequin Crest', 1)]
+    const w = block([
+      { ...CONCENTRATION, levelSources },
+      { ...MIGHT, levelSources },
+    ])
+    expect(w.text()).not.toContain('Harlequin Crest')
   })
 
   it('shows in blue the level of an aura given by an item, and only this one', () => {
@@ -100,7 +137,7 @@ describe('choice of the auras that count', () => {
     expect(levels.map((l) => `${l.text()}${l.classes('from-item') ? ' blue' : ''}`)).toEqual([
       'lvl 20',
       'lvl 18 (set I) · lvl 21 (set II)',
-      'lvl 14 (set II) blue',
+      'lvl 14 blue',
       'lvl 22',
       'lvl 17 blue',
     ])
@@ -172,7 +209,11 @@ describe('choice of the auras that count', () => {
     const greyed = (w: W) =>
       w
         .findAll('label.away')
-        .map((label) => [label.get('span').text().split(' ·')[0], label.attributes('title'), label.get('input').element.disabled])
+        .map((label) => [
+          label.get('span').text().split(' ·')[0],
+          label.attributes('title'),
+          label.get('input').element.disabled,
+        ])
     const disabled = (w: W) => w.findAll('input').filter((i) => i.element.disabled)
 
     it('is greyed and cannot be clicked while the sheet shows the other set', async () => {
@@ -218,10 +259,11 @@ describe('choice of the auras that count', () => {
     const w = block(ALL)
     expect(w.findAll('legend').map((l) => l.text())).toEqual(['Aura active du personnage', 'Autres auras'])
     expect(choices(w, 'radio')[0]).toBe('[x] Aucune')
-    expect(choices(w, 'radio')[2]).toBe('[ ] Fanaticism · niv. 18 (jeu I) · niv. 21 (jeu II)')
-    expect(choices(w, 'checkbox').slice(1)).toEqual([
-      '[x] Might · niv. 22 · mercenaire',
-      '[x] Concentration · niv. 17 · Pride (mercenaire)',
+    expect(choices(w, 'radio')[2]).toBe('[ ] Fanaticism · niv. 18 (jeu I) · niv. 21 (jeu II) · compétence (Valhara)')
+    expect(choices(w, 'checkbox')).toEqual([
+      '[x] Holy Fire · niv. 14 · Dragon (Valhara, main gauche, jeu II), Hand of Justice (Valhara, main droite, jeu II)',
+      '[x] Might · niv. 22 · mercenaire (Ilzan)',
+      '[x] Concentration · niv. 17 · Pride (Ilzan, main droite)',
     ])
   })
 })

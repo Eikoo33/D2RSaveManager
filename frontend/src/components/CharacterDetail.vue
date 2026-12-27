@@ -593,6 +593,8 @@ async function restore() {
               :mode="mode"
               :character-id="character.id"
               :weapon-set="weaponSet"
+              :character-name="character.name"
+              :mercenary-name="mercenary?.name"
               @change="chooseAuras"
             />
           </template>
@@ -634,6 +636,8 @@ async function restore() {
               :mode="mode"
               :character-id="character.id"
               :weapon-set="weaponSet"
+              :character-name="character.name"
+              :mercenary-name="mercenary?.name"
               @change="chooseAuras"
             />
           </template>
