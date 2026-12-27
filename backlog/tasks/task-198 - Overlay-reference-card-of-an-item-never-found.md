@@ -4,7 +4,7 @@ title: 'Overlay: reference card of an item never found'
 status: In Progress
 assignee: []
 created_date: '2026-12-26T17:13:27Z'
-updated_date: '2026-12-27T08:57:34Z'
+updated_date: '2026-12-27T09:41:32Z'
 labels:
   - backend
   - frontend
@@ -46,12 +46,12 @@ Worktree branches from feature/overlay, merged back into it.
 | Wave | # | Agent | Content | Waits for | Commits work / merge | Runner | State |
 |---|---|---|---|---|---|---|---|
 | 0 | study | Plan | what the tables give, the API, the front, increments, questions | | | | done |
-| 1 | 1 | rust-developer | range and decimal arguments of the game string formatter | | | | in progress |
-| 1 | 2 | rust-developer | defense range and durability of a base read from the tables | | | | to do |
-| 1 | 3 | rust-developer | properties that the tables give and that are not yet described from a row: charges, fixed sockets, indestructible, ethereal, reanimate, random skills; verdict "not described" | | | | to do |
+| 1 | 1 | rust-developer | range and decimal arguments of the game string formatter | | 2e01219a, 6478fde7, 9e1d2b50 / be8860a8 | GATES OK on the merged result, 3948 passed, 3 ignored | merged |
+| 1 | 2 | rust-developer | defense range, durability and throw damage of a base read from the tables | | add7599e, 5991c03e, 0ac98dda / 2c08a048 | GATES OK on the merged result, 3957 passed, 3 ignored | merged |
+| 1 | 3 | rust-developer | properties that the tables give and that are not yet described from a row: charges, fixed sockets, indestructible, ethereal, reanimate, random skills; verdict "not described" | | | | in progress |
 | 1 | 4 | frontend-developer | type of the answer, client call, text component of a reference item, fixture, labels | | | | in progress |
-| 2 | 5 | rust-developer | lines with ranges: groups, pairs, order of the game, rule per level | 1 | | | to do |
-| 2 | 6 | rust-developer | base part: requirements, defense, damage, durability, sockets, ethereal | 2 | | | to do |
+| 2 | 5 | rust-developer | lines with ranges: groups, pairs, order of the game, rule per level | 1 | | | in progress |
+| 2 | 6 | rust-developer | base part: requirements, defense, damage, durability | 2 | | | in progress |
 | 2 | 7 | frontend-developer | overlay: reference card, never-found lines opened by click and by the keyboard | 4, TASK-201 F1 | | | to do |
 | 2 | 8 | frontend-developer | Collection tab: a missing tile opens the card | 4 | | | to do |
 | 3 | 9 | rust-developer | description of a catalogue entry: lines, own, partial and full set bonuses, note; golden files | 3, 5, 6 | | | to do |
@@ -73,4 +73,8 @@ Worktree branches from feature/overlay, merged back into it.
 | 2026-12-27 | Weapon: the damage of the base is shown (one hand, two hands), without the percents of the item | user |
 | 2026-12-27 | Every kind of property the tables give is described in this task (charges, fixed sockets, indestructible, ethereal, reanimate, random skills) | user |
 | 2026-12-27 | A never-found line opens the card by a click and by the keyboard; a code the tables do not know stays under the note until a check in the game | orchestrator, to show the user |
+
+| 2026-12-27 | A positive range is written with a hyphen, like the game strings; a range that starts below zero is written "(-90 – -70)" without a plus sign | developer, to show the user |
+| 2026-12-27 | The reference card shows the durability of a bow like the card of an owned bow; the damage only for a weapon; a line for the throw damage of a throwing weapon | orchestrator, to show the user |
+| 2026-12-27 | A fixed "Requirements -x%" of the row is applied to the requirements; with a range, the requirement stays unreduced and the line gives the range | orchestrator, to show the user |
 <!-- SECTION:NOTES:END -->
