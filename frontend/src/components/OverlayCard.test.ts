@@ -173,6 +173,105 @@ describe('copies of the item', () => {
   })
 })
 
+describe('card of a chosen copy', () => {
+  const GONE = 'This item is no longer in the saves.'
+  async function openCopy(copyId: string, itemId = 'unique:248') {
+    const w = mount(OverlayCard, { props: { itemId, copyId, pinned: false }, attachTo: document.body })
+    await flushPromises()
+    return w
+  }
+  const head = (w: VueWrapper) => texts(w, '.overlay-head .owner, .overlay-head .place')
+  const marked = (w: VueWrapper) => w.findAll('.copies li').map((li) => li.attributes('aria-current'))
+
+  it('describes this copy, whose owner and place are in the head, and marks it in the list of them all', async () => {
+    const w = await openCopy('2')
+    expect(items.mock.calls).toEqual([[{ key: 'unique:248' }]])
+    expect(w.get('.tooltip').text()).toContain('Better copy')
+    expect(head(w)).toEqual(['MuleStash', 'Tab 2'])
+    expect(texts(w, '.copies .owner')).toEqual(['Eikar', 'MuleStash', 'MuleHelms'])
+    expect(marked(w)).toEqual([undefined, 'true', undefined])
+  })
+
+  it('has the buttons of this copy: the buffer and the favourite lists', async () => {
+    vi.mocked(api.favourites).mockResolvedValue({
+      lists: [{ name: 'Build', entries: [{ copies: [{ id: '2' }] }] }],
+    } as unknown as Awaited<ReturnType<typeof api.favourites>>)
+    const add = vi.spyOn(api, 'addToBuffer').mockReturnValue(new Promise(() => {}))
+    const w = await openCopy('2')
+    expect(w.get('.card-actions .favourite').text()).toBe('★ Favourite')
+    await w.get('.card-actions .buffer').trigger('click')
+    expect(add.mock.calls).toEqual([['2']])
+    await w.setProps({ copyId: '3' })
+    await flushPromises()
+    expect(w.get('.card-actions .favourite').text()).toBe('☆ Favourite')
+  })
+
+  it('keeps this copy when the saves give the copies in another order', async () => {
+    const w = await openCopy('2')
+    items.mockResolvedValue(found(inStash, copy()))
+    await reread()
+    expect(head(w)).toEqual(['MuleStash', 'Tab 2'])
+    expect(marked(w)).toEqual(['true', undefined])
+  })
+
+  it('says that the item is gone when this copy alone has left the saves, and shows no other one', async () => {
+    const w = await openCopy('2')
+    items.mockResolvedValue(found(copy(), onMule))
+    await reread()
+    expect(w.get('.overlay-content').text()).toBe(GONE)
+    expect(w.get('.overlay-head').text()).not.toContain('Eikar')
+  })
+
+  it('says that the item is gone when the first answer does not hold this copy', async () => {
+    const w = await openCopy('/Eikar#12')
+    expect(w.get('.overlay-content').text()).toBe(GONE)
+  })
+
+  const numbered = (contentHash: string, over: Partial<ItemRecord> = {}) =>
+    copy({ id: '/Eikar#12', contentHash, ownerName: 'Eikar', ...over })
+
+  it('says that the item is gone when the number of this copy names another one, until it is back', async () => {
+    items.mockResolvedValue(found(inStash, numbered('aa')))
+    const w = await openCopy('/Eikar#12')
+    expect(head(w)).toEqual(['Eikar', 'Equipped, Head'])
+    items.mockResolvedValue(found(inStash, numbered('bb')))
+    await reread()
+    expect(w.get('.overlay-content').text()).toBe(GONE)
+    items.mockResolvedValue(found(numbered('aa', { locationLabel: 'Inventory' }), inStash))
+    await reread()
+    expect(head(w)).toEqual(['Eikar', 'Inventory'])
+  })
+
+  it('never takes for this copy the item that gets its number after an answer without it', async () => {
+    const w = await openCopy('/Eikar#12')
+    items.mockResolvedValue(found(copy(), numbered('bb')))
+    await reread()
+    expect(w.get('.overlay-content').text()).toBe(GONE)
+  })
+
+  // eight digits are the identifier that the game gave to a duplicated item, not its number in the file
+  it.each(['1a2b3c4d', '/Eikar#1a2b3c4d', '/Eikar#12345678'])('follows the changed copy %s', async (id) => {
+    items.mockResolvedValue(found(inStash, copy({ id })))
+    // the key of the row holds a number: only the one of the copy counts
+    const w = await openCopy(id, 'item:/Eikar#4')
+    items.mockResolvedValue(found(inStash, copy({ id, contentHash: 'bb', item: shako({ name: 'Changed' }) })))
+    await reread()
+    expect(w.get('.tooltip .name').text()).toBe('Changed')
+  })
+
+  it('takes another copy of the same item, which it does not compare with the previous one', async () => {
+    items.mockResolvedValue(found(numbered('aa'), numbered('bb', { id: '/Eikar#13', locationLabel: 'Inventory' })))
+    const w = await openCopy('/Eikar#12')
+    await w.setProps({ copyId: '/Eikar#13' })
+    expect(w.find('.tooltip').exists()).toBe(false)
+    await flushPromises()
+    expect(head(w)).toEqual(['Eikar', 'Inventory'])
+    await w.setProps({ copyId: undefined })
+    await flushPromises()
+    expect(head(w)).toEqual(['Eikar', 'Equipped, Head'])
+  })
+})
+
 describe('tabs of the card', () => {
   it.each([
     ['with several copies', [copy(), onMule]],

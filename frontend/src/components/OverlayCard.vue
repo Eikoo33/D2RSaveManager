@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { computed, ref, shallowRef, useTemplateRef, watch, type Ref } from 'vue'
-import { api, type ItemRecord } from '../api'
+import { computed, useTemplateRef, watch, type Ref } from 'vue'
 import { type CardTab, useCardTabs } from '../cardTabs'
 import { t, tCount } from '../i18n'
 import { usePostedHeight } from '../overlayHeight'
+import { useItemCopies } from '../overlayItemCopies'
 import { moveWindow } from '../overlayMove'
 import { panelOpen } from '../overlayOrders'
 import { sendToShell, type PageMessage } from '../overlayShell'
@@ -20,8 +20,9 @@ import RollsList from './RollsList.vue'
 
 /**
  * Card of an item, in its own window beside the panel. `itemId` is the key of a result of the search
- * (`ItemGroup.key`). The card describes the first copy of this group, like the row of a group in the Items tab, with
- * its buttons, then the part of the open tab: the copies when there are several, its rolls, the pieces of its
+ * (`ItemGroup.key`). The card describes the copy `copyId` of this group (`ItemRecord.id`), and never another one in its
+ * place. Without `copyId`, it describes the first copy, like the row of a group in the Items tab. Under it are the
+ * buttons of this copy, then the part of the open tab: the copies when there are several, its rolls, the pieces of its
  * set. There is no tab bar for a single part. The card is read again at each revision.
  * Its head pins, moves and closes the window. The page only asks: `pinned` comes from its address, which the window
  * changes. The window is made not to take the keyboard: nothing here may need a key. While the panel is folded, the
@@ -29,69 +30,19 @@ import RollsList from './RollsList.vue'
  * The card is never higher than its window. The open tab gives its height first, then the text of the item: both scroll
  * inside the card, whose head, buttons and tabs stay.
  */
-const props = defineProps<{ itemId: string; pinned: boolean }>()
-const send = (message: PageMessage) => sendToShell(message, props.itemId)
+const props = defineProps<{ itemId: string; copyId?: string; pinned: boolean }>()
+const send = (message: PageMessage) => sendToShell(message, { itemId: props.itemId, copy: props.copyId })
 
-/** copies of the item, null before the first answer, empty when the saves no longer hold any */
-const copies = shallowRef<ItemRecord[] | null>(null)
-/** why the last reading failed, empty when it did not */
-const failure = ref('')
-const described = computed(() => (failure.value ? undefined : copies.value?.[0]))
-
-/** number of the last reading: the answer of an older one is out of date */
-let lastReading = 0
-/** item first read under this key */
-let firstRead: ItemRecord | undefined
-
-/**
- * whether the first copy read is still the item of the card. A key `item:<owner>#<number>` holds the number of the item
- * in its file, which the next save can give to another item: only the content tells it, or the code of a stack (runes,
- * gems, materials), whose quantity changes. Eight digits are not a number, but the identifier that the game gave to a
- * duplicated item
- */
-function isSameItem([first]: ItemRecord[]) {
-  firstRead ??= first
-  if (!first || !/#\d{1,7}$/.test(props.itemId)) return true
-  const isStack = first.compact && first.item.quantity !== null
-  return first.contentHash === firstRead.contentHash || (isStack && first.item.code === firstRead.item.code)
-}
-
-async function read() {
-  const reading = ++lastReading
-  try {
-    // without a key, the search would answer every item
-    const entries = props.itemId.trim() ? (await api.items({ key: props.itemId })).entries : []
-    if (reading !== lastReading) return
-    const found = entries.flatMap((group) => group.items)
-    copies.value = isSameItem(found) ? found : []
-    failure.value = ''
-  } catch (e) {
-    if (reading === lastReading) failure.value = (e as Error).message
-  }
-}
-
-watch(
-  () => props.itemId,
-  () => {
-    copies.value = null
-    failure.value = ''
-    firstRead = undefined
-    void read()
-  },
-  { immediate: true },
-)
-watch(() => store.revision, read)
+const { copies, described, failure } = useItemCopies(() => props.itemId, () => props.copyId)
 
 /** the same set while its item is read again */
 const setKey = computed(() => described.value?.item.setKey)
 const { info: set, failure: setFailure, load: readSet } = useSetInfo(() => setKey.value)
 
-// a failed reading is tried again at each status that the backend answers: the revision does not change when it comes
-// back with the same saves
+// a failed reading is tried again at each status that the backend answers, like the one of the item (useItemCopies)
 watch(
   () => store.status,
   () => {
-    if (failure.value) void read()
     if (setFailure.value) void readSet()
   },
 )

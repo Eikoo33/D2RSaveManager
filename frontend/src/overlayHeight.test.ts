@@ -122,6 +122,7 @@ describe('height of a surface of the overlay', () => {
       open: true,
       content: 'panel',
       cards: [{ itemId: 'unique:1', pinned: false }],
+      copies: null,
     })
     w.unmount()
   })

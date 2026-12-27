@@ -5,15 +5,15 @@ import OverlayTexture from './OverlayTexture.vue'
  * Framed surface of the overlay: its head (the title, or the slot `title` in its place, then the buttons of the slot
  * `tools`) and its content. The panel has the gold frame of a window, a card the rounded corners of what floats and a
  * head that moves it (event `press`). Its width is the one of its window. `bare`: nothing reaches the surface, so it
- * draws neither its buttons nor its grip.
+ * draws neither its buttons nor its grip. `fixed`: a card whose window does not move, without a grip.
  */
-defineProps<{ kind: 'panel' | 'card'; title: string; bare?: boolean }>()
+defineProps<{ kind: 'panel' | 'card'; title: string; bare?: boolean; fixed?: boolean }>()
 const emit = defineEmits<{ press: [e: PointerEvent] }>()
 </script>
 
 <template>
   <section class="overlay-surface" :class="[kind === 'panel' ? 'window' : 'floats', { bare }]" :aria-label="title">
-    <header class="overlay-head" :class="{ grip: kind === 'card' && !bare }" @pointerdown="emit('press', $event)">
+    <header class="overlay-head" :class="{ grip: kind === 'card' && !bare && !fixed }" @pointerdown="emit('press', $event)">
       <OverlayTexture :tile="kind === 'panel' ? 'metal' : 'ornament'" />
       <slot name="title"
         ><h2 class="window-title">{{ title }}</h2></slot
