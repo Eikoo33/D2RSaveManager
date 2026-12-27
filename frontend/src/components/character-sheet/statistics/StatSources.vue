@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { DamageLine, DamageSourceLine, SourceLine } from '../../../api'
+import type { DamageKind, DamageLine, DamageSourceLine, SourceLine } from '../../../api'
 import { formatNumber, t, tCount, tItem } from '../../../i18n'
 import { useSourceTone } from '../../../charmTones'
 
@@ -25,7 +25,7 @@ const props = withDefaults(
     /** value, or minimum and maximum of damage; null for a text without a number: neither share nor total is shown */
     total: number | { min: number; max: number } | null
     /** the `percent` line is the enhanced defense or damage, or the bonus of the attack rating, not a percentage of the
-     *  maximum */
+     *  maximum; under an element, it is always the percent of this element */
     enhanced?: 'defense' | 'attackRating' | 'damage'
     /** labels in the language of the items (`tItem`) instead of the one of the interface */
     itemTexts?: boolean
@@ -52,8 +52,12 @@ const heading = (d: DamageLine) =>
 
 /** two columns of shares (minimum, maximum) for damage */
 const ranged = computed(() => totals.value.length > 1)
-const label = (l: SourceLine | DamageSourceLine) => {
-  if (l.kind === 'percent' && props.enhanced) return tr(`stats.source.enhanced.${props.enhanced}`)
+/** what the `percent` line raises: the element of its section, otherwise what the caller says */
+const raised = (type?: DamageKind) => (type && type !== 'physical' ? type : props.enhanced)
+/** text of a source; `type`: damage type of its section, if any */
+const label = (l: SourceLine | DamageSourceLine, type?: DamageKind) => {
+  const percentOf = raised(type)
+  if (l.kind === 'percent' && percentOf) return tr(`stats.source.enhanced.${percentOf}`)
   if ('passiveAuraPoints' in l) {
     const points = l.passiveAuraPoints!
     return tCount('stats.source.passiveAura', points, { name: l.name, points })
@@ -111,9 +115,9 @@ const tone = (l: SourceLine | DamageSourceLine) => sourceTone(l.itemId)
           <tr v-for="(l, i) in s.lines" :key="i" :class="[set(l), tone(l), { sub: s.head }]">
             <th>
               <button v-if="pickId(l)" type="button" class="link" @click="emit('pick', pickId(l)!)">
-                {{ label(l) }}
+                {{ label(l, s.head?.kind) }}
               </button>
-              <template v-else>{{ label(l) }}</template>
+              <template v-else>{{ label(l, s.head?.kind) }}</template>
             </th>
             <td v-for="(n, j) in parts(l)" :key="j">{{ signed(l, n) }}</td>
           </tr>

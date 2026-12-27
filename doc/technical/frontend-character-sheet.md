@@ -1793,7 +1793,18 @@ The prop `enhanced` chooses the label of a `percent` line, among the keys `stats
 |---|---|
 | `defense` | "Enhanced defense" |
 | `attackRating` | "Attack rating bonus" |
-| `damage` | "Enhanced damage" |
+| `damage` | "Enhanced damage", for the physical damage |
+
+Under an element, the `percent` line takes the key of this element, whatever `enhanced` is. The label repeats the text of the items, without its number:
+
+| Section | Key | English | French |
+|---|---|---|---|
+| fire | `stats.source.enhanced.fire` | "% to Fire Skill Damage" | "% aux dégâts de Feu" |
+| cold | `stats.source.enhanced.cold` | "% to Cold Skill Damage" | "% aux dégâts de Froid" |
+| lightning | `stats.source.enhanced.lightning` | "% to Lightning Skill Damage" | "% aux dégâts de Foudre" |
+| poison | `stats.source.enhanced.poison` | "% to Poison Skill Damage" | "% aux dégâts de Poison" |
+
+These labels are in the interface language, like the other `percent` labels.
 
 The labels of the `strength` and `dexterity` lines are `stats.source.strength` / `dexterity`. They are always in the item language, like the rows of these statistics in `StatsPanel`.
 

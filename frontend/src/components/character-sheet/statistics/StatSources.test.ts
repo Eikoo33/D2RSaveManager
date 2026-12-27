@@ -182,6 +182,35 @@ describe('StatSources', () => {
     ])
   })
 
+  it('names the percent of an element as the items do, in the language of the interface', () => {
+    const percent = { kind: 'percent', name: null, pieces: null, itemId: null, min: 1, max: 4 } as const
+    const part = { min: 1, max: 4, sources: [percent] }
+    const damage: DamageLine[] = [
+      { ...part, kind: 'fire', seconds: null },
+      { ...part, kind: 'cold', seconds: null },
+      { ...part, kind: 'lightning', seconds: null },
+      { ...part, kind: 'poison', seconds: 3 },
+    ]
+    const labels = () =>
+      mount(StatSources, { props: { damage, total: { min: 4, max: 16 }, enhanced: 'damage' } })
+        .findAll('tbody tr.sub th')
+        .map((th) => th.text())
+    store.status = { language: 'en', itemLanguage: 'fr' } as Status
+    expect(labels()).toEqual([
+      '% to Fire Skill Damage',
+      '% to Cold Skill Damage',
+      '% to Lightning Skill Damage',
+      '% to Poison Skill Damage',
+    ])
+    store.status = { language: 'fr', itemLanguage: 'en' } as Status
+    expect(labels()).toEqual([
+      '% aux dégâts de Feu',
+      '% aux dégâts de Froid',
+      '% aux dégâts de Foudre',
+      '% aux dégâts de Poison',
+    ])
+  })
+
   it('names the skill that gives a part of a damage, with its level', () => {
     const { value: _, ...skill } = skillLine('Levitate', 5, 0)
     const damage = [

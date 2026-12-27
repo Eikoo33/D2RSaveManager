@@ -644,9 +644,11 @@ The size of each element does not matter. Example: fire 13–46 with lightning 1
 - The minimum and the maximum of a title row are in the colour of their type (`--dmg-*`). Those of the physical damage keep the normal text colour.
 - Each section lists its source lines under its title. Each line has its minimum and its maximum. The sources depend on the type:
   - physical damage: base, items, set bonuses, enhanced damage, strength / dexterity bonus, rounding;
-  - fire, cold and lightning: items, set bonuses and auras;
-  - poison: items, set bonuses and rounding.
+  - fire, cold and lightning: items, set bonuses, percent of the element, auras and rounding;
+  - poison: items, set bonuses, percent of the poison and rounding.
+- The percent of an element has the text of the items as its label: "% to Fire Skill Damage", "% aux dégâts de Feu".
 - In a value with the skills, the physical section also names the mastery and the auras, with their levels. Examples: "Blade Mastery (level 6)", "Might (level 18, mercenary)".
+- In the same value, the fire section names Fire Mastery and the lightning section names Lightning Mastery. Example: "Fire Mastery (level 11)".
 - The line of an aura looks the same under every type. It gives the level and the origin. Example: "Holy Fire (level 5, character)".
 - An item that gives several types has a line under each one.
 - The title rows are semi-bold.
