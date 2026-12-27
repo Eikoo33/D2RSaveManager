@@ -316,6 +316,7 @@
   "mercenary.kind.ironWolf": "Iron Wolf",
   "mercenary.kind.rogueScout": "Rogue Scout",
   "monster.returned": "Returned",
+  "property.randomSkill": "+{levels} to a random skill {class}",
   "quality.crafted": "Crafted",
   "quality.inferior": "Low quality",
   "quality.magic": "Magic",
