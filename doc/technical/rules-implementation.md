@@ -717,8 +717,8 @@ The lines logged, category `data`:
 | Name of a rare item | `d2r-core` | `rare_name` of `describe::name` | writes the name from its two words, in the order of the game text `RareFormat` |
 | Name of a rare item | `d2r-core` | `Affixes::rare_affix_key` | gives the key of a word from its number in the save: the rows of `raresuffix.txt`, then those of `rareprefix.txt` |
 | Name of a rare item, name of a magic item | `d2r-core` | `affix_entry` of `describe::name` | gives the texts of a key (below) |
-| Name of a magic item | `d2r-core` | `magic_name` of `describe::name` | writes the name from the base, the prefix and the suffix, in the order of the game text `MagicFormat`. With one affix, the text is `ItemNameMagicFormatPrefixOnly` or `ItemNameMagicFormatSuffixOnly` |
-| Name of a magic item | `d2r-core` | `Affixes::magic_prefix_key`, `Affixes::magic_suffix_key` | give the key of an affix from its number in the save, the row of `magicprefix.txt` or `magicsuffix.txt` |
+| Name of a magic item | `d2r-core` | `magic_name` of `describe::name` | writes the name from the base, the prefix and the suffix, in the order of the game text `MagicFormat`. With one affix, it uses the game text `ItemNameMagicFormatPrefixOnly` or `ItemNameMagicFormatSuffixOnly` |
+| Name of a magic item | `d2r-core` | `Affixes::magic_prefix_key`, `Affixes::magic_suffix_key` | give the key of an affix from its number in the save. The number is a row of `magicprefix.txt` or `magicsuffix.txt` |
 | Properties with the socketed items | `d2r-core` | `describe::described_item` | builds the description of an item, its merged properties included |
 | Sockets in the searched text | `d2r-core` | `search::socket_text` | writes the text of the sockets, from the words of `SOCKET_WORDS` (below) |
 | Sockets in the searched text | `d2r-app` | `append_item` of `scan::search_index` | writes the searched text of an item. It adds the text of the sockets when `DescribedItem.sockets` is above 0 |
@@ -754,7 +754,8 @@ Three computations read this list:
 
 - Each table looks for the exact key first, then for the key without case.
 - `affix_text` calls `affix_entry` and gives the text in a language. It gives the key itself when neither table has it.
-- `rare_name` and `magic_name` call `affix_text`. The other texts of an item never read the second table. Some keys are in both tables, with a different text in each. Example: `Urn`.
+- `rare_name` and `magic_name` call `affix_text`.
+- The other texts of an item never read the second table. Some keys are in both tables, with a different text in each. Example: `Urn`.
 - `every_rare_affix_of_the_game_has_a_text_in_english_and_in_french` (`describe/name.rs`) checks every word of `raresuffix.txt` and `rareprefix.txt`, in both kinds of game.
 
 ### Name of a magic item

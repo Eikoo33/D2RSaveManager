@@ -1043,7 +1043,7 @@ For each unique and set item found, the Chronicle of a shared stash saves a 16-b
 
 - `source_name` looks the `id` up in `monsters.json`, then `npcs.json`, then `objects.json`. The first file that has the `id` wins.
 - It gives None for 0 (no source, as for a runeword) and for an unknown `id`.
-- The `name` module of `describe` calls `source_entry` for the words of a magic or rare name missing from the item texts ([rules-implementation.md](rules-implementation.md#name-of-a-rare-item)).
+- The `name` module of `describe` calls `source_entry` for a word of a magic or rare name when the item texts do not have it ([rules-implementation.md](rules-implementation.md#name-of-a-rare-item)).
 - The three files have their own `StringTable`, apart from the texts of the item describer. Some of their keys are also keys of the item tables (`Urn`, `Wolf`, `Maggot`, `Fire`, `Corpse`). In the same table, they would change the describer's texts.
 - Examples: 3021 Andariel, 3062 Mephisto, 22447 Baal (`monsters.json`), 22483 Nihlathak (`npcs.json`), 3261 Chest (`objects.json`).
 

@@ -1231,7 +1231,7 @@ The application never shows the key when the game has a text for it. It looks fo
 In each group, the application searches twice:
 
 1. It looks for the exact key in all the files of the group.
-2. If no file has it, it looks for the key without regard to capitals, in all the files of the group.
+2. If no file has the exact key, it looks for the key without regard to capitals, in all the files of the group.
 
 In each search, the first file that has the key wins. Example: the key `barb` of `raresuffix.txt`. `item-names.json` comes first and has `Barb`. `item-nameaffixes.json` has the exact key `barb`, so its text wins.
 
@@ -1261,7 +1261,7 @@ The texts of five keys are only in `monsters.json`:
 
 ([`EF-OBJ-01`](functional-specification.md#ef-obj-01))
 
-The name of a magic item is made of its base, a prefix, a suffix or both. A charm of normal quality is named in the same way, with its one affix. The save gives the number of each affix.
+The name of a magic item holds the name of its base. It also holds a prefix, a suffix or both. A charm of normal quality is named in the same way, with its one affix. The save gives the number of each affix.
 
 | Part of the name | Table | What its column `name` holds |
 |---|---|---|
@@ -1269,17 +1269,17 @@ The name of a magic item is made of its base, a prefix, a suffix or both. A char
 | suffix | `magicsuffix.txt`, the row of that number | the key of the text, such as `of Health` |
 
 - The number 0 is no affix. A row without `name` is no affix either.
-- The application looks for the text of the key like for a [word of a rare name](#name-of-a-rare-item): the files of the items first, then the files of the names.
+- The application looks for the text of the key as it does for a [word of a rare name](#name-of-a-rare-item). It reads the files of the items first, then the files of the names.
 - Every key of the two tables has a text in English and in French, in both kinds of game.
 
-One key has its text in the files of the names only. It is the prefix of number 707, which has another key in each kind of game:
+One key has its text in the files of the names only. It is the key of the prefix number 707 in the Expansion. This prefix has another key in Reign of the Warlock:
 
 | Kind of game | Key | File | English | French |
 |---|---|---|---|---|
 | Expansion | `Tainted` | `monsters.json` | Tainted | Corrompu |
 | Reign of the Warlock | `TaintedAffix` | `item-nameaffixes.json` | Tainted | corrompu, corrompue, corrompus, corrompues |
 
-- The text of `monsters.json` is the name of a monster. It has one form only, so it does not agree with the base in French: "Coiffe Corrompu" in the Expansion, "Coiffe corrompue" in Reign of the Warlock.
+- The text of `monsters.json` is the name of a monster. It has one form only, so it does not agree with the base in French. The name is "Coiffe Corrompu" in the Expansion and "Coiffe corrompue" in Reign of the Warlock.
 - The Expansion never makes an item with this prefix: the column `spawnable` of its row is 0.
 
 ### Properties of an item with its socketed items
@@ -3104,7 +3104,7 @@ Why the number is counted from 0:
 | Rogue Scout | a text of the application: "Rogue Scout" / "Éclaireuse rogue" (the French game's text) |
 | Iron Wolf | a text of the application: "Iron Wolf" / "Loup de fer" |
 
-The game has strings for the Rogue Scout and the Iron Wolf in `monsters.json` only: the keys `RogueScout` and `Iron Wolf`. The application embeds this file, but the kind of a mercenary does not read it. The two texts of the application are the same as those of the game.
+The game has strings for the Rogue Scout and the Iron Wolf in `monsters.json` only: the keys `RogueScout` and `Iron Wolf`. The application embeds this file, but does not read it for the kind of a mercenary. The two texts of the application are the same as those of the game.
 
 #### Variant
 
