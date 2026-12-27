@@ -3836,8 +3836,12 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     - The list does not count in the number of cards.
     - The user cannot move nor pin the list.
     - The card of a copy is a card like the others. The rules below apply to it.
-  - **Head**: the owner and the place of the copy described. A mule has its badge. An archived character shows the name of its folder. The pin and the ✕ are on the right.
-  - **Description**: the item as in the game, in the item language ([EF-OBJ-01](#ef-obj-01)). When an item has several copies, the card describes the copy that the user has opened.
+  - **Head**: its title is the name of the item, in the colour of the item. The pin and the ✕ are on the right.
+    - Under the title are the owner of the copy described, then its place. A mule has its badge. An archived character shows the name of its folder.
+    - A long name goes on the next line. It is never cut, and never goes under the pin and the ✕.
+    - A gold line closes the head. The description is under this line.
+    - Without an item to show, the title is "Item card" / "Carte de l'objet". Nothing is under this title. This happens during the first reading, after a failed reading, or when the item is gone.
+  - **Description**: the item as in the game, in the item language ([EF-OBJ-01](#ef-obj-01)). Its name is there too, under its image. When an item has several copies, the card describes the copy that the user has opened.
   - **Buttons**: they are under the description. They act on the copy described.
 
     | Button | What it does |
@@ -3896,7 +3900,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 
     | Part | Content |
     |---|---|
-    | head | the name of the item, in the colour of its quality |
+    | head | the name of the item, in the colour of its quality. A gold line closes the head |
     | description | the same text as on [the card of a missing item](#ef-col-07) of the Collection tab, in the item language |
     | last line | what the saves hold of this item (table below) |
 

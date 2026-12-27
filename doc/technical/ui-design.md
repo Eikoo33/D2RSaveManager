@@ -845,14 +845,16 @@ The panel shows the search or the settings.
 
 The card has up to five parts, from top to bottom:
 
-1. The head tells where the copy described is.
-   - The owner is semi-bold. The badges of a mule and of an archive folder are beside it.
+1. The head names the item, then tells where the copy described is.
+   - The name of the item is the title, semi-bold, in the [colour of its quality](#item-qualities). A long name wraps. It never goes under the pin.
+   - The owner is under the name, semi-bold. The badges of a mule and of an archive folder are beside it.
    - The place is under the owner, in `--muted`.
    - The ✕ is in the corner. The pin is at its left. These are the buttons of the floating cards of the application.
    - The pin and the ✕ are `--gold-pale`, with a `--black` outline of 1 px. So they show on a light place and on a dark one. A pinned pin is filled and `--gold`, even under the pointer. The ✕ and a pin that is not pinned are `--text` under the pointer.
    - The head is a grip. It has the six dots at its left edge, and the move cursor. The user drags the card by it.
    - The dots are `--gold-pale`, with a `--black` rim. The game shows through the head. The light dots show on a dark place. The rim shows on a light one. The dots are bigger than the ones of the application.
-2. The description is the one of the item card of the application.
+   - A `--gold-deep` line closes the head. It is the line above the content of a single tab.
+2. The description is the one of the item card of the application. It keeps the name of the item under its image.
 3. Two text buttons are under the description.
    - The first one says "Put in the buffer". When the item is in the buffer, the button says "In the buffer". Its text and its border are then in `--buffer`.
    - The second one says "☆ Favourite". When the item is in a list, the button turns gold and its star is filled. The button is also gold while its menu is open.
@@ -891,11 +893,11 @@ A message can take the place of the item in three cases:
 - the item is gone;
 - an error occurred.
 
-The message is centred, and the card shrinks to it. The head then shows the title "Item card" / "Carte de l'objet" in place of the owner.
+The message is centred, and the card shrinks to it. The head then shows the title "Item card" / "Carte de l'objet" in place of the name and of the owner. The gold line under the head stays.
 
 **Card of an item without a copy to show.** It has the look of the card of an item, with three parts:
 
-1. The head gives the name of the item, in the colour of its quality. The grip, the pin and the ✕ are the same.
+1. The head gives the name of the item, in the colour of its quality. The grip, the pin, the ✕ and the gold line under the head are the same. Nothing is between the name and the line.
 2. The description is at the same place as the description of a copy. [`ReferenceItemText`](#referenceitemtext) gives its colours. The line of a property whose value varies is in `--gold`. A range of the defense or of the sockets keeps the colour of its line.
 3. A last line can be under the description, at the place of the buttons.
    - When the saves hold no copy, it says "No copy in the saves." / "Aucun exemplaire dans les sauvegardes.".

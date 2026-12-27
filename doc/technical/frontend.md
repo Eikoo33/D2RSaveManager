@@ -5352,7 +5352,7 @@ What the card shows, from top to bottom:
 
 | Part | Component | Content |
 |---|---|---|
-| head | `OverlayPlace`, [`CardTools`](#buttons-of-a-card-cardtools) | the owner and the place of the copy described, then the pin and the ✕ |
+| head | `OverlayPlace`, [`CardTools`](#buttons-of-a-card-cardtools) | the name of the item (`.item-name`), then the owner and the place of the copy described. The pin and the ✕ are in the corner |
 | description (`.text`) | `ItemTooltip` | the copy described, in the item language. It is [the one of the address](#card-of-one-copy) |
 | buttons | `OverlayCardActions` | the [buffer and the favourite lists](#buttons-of-the-card) of the copy described |
 | tab bar, when there are two tabs or more | `CardTabs` | the [tabs](#tabs-of-the-card) |
@@ -5361,7 +5361,9 @@ What the card shows, from top to bottom:
 
 - `OverlayPlace` shows the badge "Mule" of a mule and the folder of an archived character. It is plain text: the overlay opens no sheet.
 - The card does not list the other copies. The [list beside the panel](#list-of-the-copies-of-a-row) shows them.
-- When there is no copy to describe, the head shows the title `itemCard.label`.
+- `qualityClass` gives the colour of the name, in the head and in the description.
+- The name wraps (`overflow-wrap: anywhere`). The head keeps 56 px at its right for the pin and the ✕.
+- When there is no copy to describe, the head shows the title `itemCard.label` alone. The accessible name of the card is always this text.
 
 <a id="card-of-one-copy"></a>**Card of one copy.** The property `copyId` of `OverlayCard` is the `id` of a copy. It comes from the address. The panel and the list of the copies always give it. An address without a copy only names a [reference card](#reference-card-of-the-overlay).
 
@@ -5459,7 +5461,7 @@ When the answer is not there, or when the reading failed:
 
 After a failed reading, the card reads the set again at the next `store.status`.
 
-`overlayCardPart.css` holds the style that the parts of a card share: the scroll of the description, the message in place of an item, the title and the list of a tab. `OverlayCard`, `OverlayCardSet`, `OverlayCopiesList` and `OverlayReferenceCard` load it in their scoped style.
+`overlayCardPart.css` holds the style that the parts of a card share: the scroll of the description, the message in place of an item, the title and the list of a tab. One rule draws the `--gold-deep` line above the description, above a message in place of the item and above the part of a tab. So the head of a card always has a line under it. `OverlayCopiesList` removes this line. `OverlayCard`, `OverlayCardSet`, `OverlayCopiesList` and `OverlayReferenceCard` load it in their scoped style.
 
 #### Card while the panel is folded
 
