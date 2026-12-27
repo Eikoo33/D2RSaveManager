@@ -1,9 +1,10 @@
 ---
 id: TASK-198
 title: 'Overlay: reference card of an item never found'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-26T17:13:27Z'
+updated_date: '2026-12-27T08:31:00Z'
 labels:
   - backend
   - frontend
@@ -36,3 +37,13 @@ User's decision (2026-12-26, questions of TASK-181): the reference card leaves T
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-27 | Launched with TASK-201, after wave 3 | user |
+| 2026-12-27 | A value per level is written as its rule alone, without a level ("+1.25 to Life per level"): no level is chosen | user |
+| 2026-12-27 | A row with a property code the tables do not know: the card shows the known lines, and a note says that a property could not be described | user |
+<!-- SECTION:NOTES:END -->

@@ -4,7 +4,7 @@ title: 'Overlay wave 3: judge a find (already owned, reference card, rolls, try-
 status: In Progress
 assignee: []
 created_date: '2026-12-23T22:10:41Z'
-updated_date: '2026-12-27T08:22:02Z'
+updated_date: '2026-12-27T08:31:02Z'
 labels:
   - backend
   - frontend
@@ -109,4 +109,6 @@ Decisions of the user (dialogs of 2026-12-26):
 | 2026-12-26 | main is merged into feature/overlay as soon as a task of 1.9 lands in main | user |
 
 Kept for the user: two separate Vite builds kept after the merge of main; "×3 exemplaires" wraps on a plain row; dead-code candidate: the parameter character_level of rolls / rolled_value / roll_text.
+
+| 2026-12-27 | The parameter character_level of rolls / rolled_value / roll_text is removed (dead code approved); "×3 exemplaires" is kept on one line in the overlay search | user |
 <!-- SECTION:NOTES:END -->

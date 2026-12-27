@@ -1,9 +1,10 @@
 ---
 id: TASK-201
 title: 'Overlay: side window for a chosen copy of an item'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-26T17:13:54Z'
+updated_date: '2026-12-27T08:31:01Z'
 labels:
   - frontend
   - backend
@@ -34,3 +35,13 @@ User's request (2026-12-26, first asked during wave 2 of the overlay, confirmed 
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-27 | Launched with TASK-198, after wave 3 | user |
+| 2026-12-27 | The side window only serves to choose a copy: it holds the list of the copies. A click on a copy opens a new card for that copy, beside; the first card stays | user |
+| 2026-12-27 | The card of the chosen copy is a card like the others: it is pinned, moved and closed alone, and counts in the limit of 10 cards | user |
+<!-- SECTION:NOTES:END -->

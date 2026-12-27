@@ -4,7 +4,7 @@ title: Skills and auras in the character statistics
 status: In Progress
 assignee: []
 created_date: '2026-12-16T19:01:45Z'
-updated_date: '2026-12-27T08:22:03Z'
+updated_date: '2026-12-27T08:31:01Z'
 labels:
   - backend
   - game-data
@@ -75,4 +75,8 @@ Decisions of 2026-12-26 (dialog with the user, after the study)
 |---|---|---|
 | 2026-12-26 | Captures of the game (Valhara, Picsou, Ilda) confirm Penetrate, Natural Resistance and the three Sorceress masteries; Iron Skin applies to the whole defense (Picsou 354); Increased Stamina counts (Picsou 1059) | user (captures) |
 | 2026-12-26 | Warmth: the game shows 75 % for Ilda, the application 183 %. The application keeps 183 % for now, the gap stays written as a known difference; no check in the game now | user |
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-27 | Levitate on the requirements changes only the column "with skills"; the column "with items" stays as it is | user |
 <!-- SECTION:NOTES:END -->
