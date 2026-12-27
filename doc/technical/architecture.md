@@ -2624,7 +2624,7 @@ When the window of a card cannot be created or cannot load its page, `Shell` clo
 | Message | Field | Windows that may send it |
 |---|---|---|
 | `toggle` | none | band |
-| `fold` | none | panel, card. The page of a card never sends it |
+| `fold` | none | panel |
 | `escape` | none | panel, card, list of the copies |
 | `openCard` | `itemId`, the key of a row of the search results or of the card of an item without a copy. An optional `copy`, the identifier of one of its copies | panel, list of the copies |
 | `openCopies` | `itemId`, the key of a row of the search results, then `?q=` and the text of the search. The overlay reads nothing in it. So two different texts are two different lists for it, even for the same row | panel |

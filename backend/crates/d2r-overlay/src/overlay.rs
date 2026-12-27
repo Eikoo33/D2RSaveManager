@@ -340,7 +340,7 @@ impl Overlay {
                 State::Open,
                 Event::ShortcutPressed
                 | Event::Page(Window::Band, PageMessage::Toggle)
-                | Event::Page(Window::Panel | Window::Card(_), PageMessage::Fold),
+                | Event::Page(Window::Panel, PageMessage::Fold),
             ) => self.fold(),
             (
                 State::Open,
@@ -731,7 +731,6 @@ mod tests {
     const SHORTCUT: Event = Event::ShortcutPressed;
     const TOGGLE: Event = page(Window::Band, PageMessage::Toggle);
     const FOLD: Event = page(Window::Panel, PageMessage::Fold);
-    const FOLD_FROM_CARD: Event = page(CARD, PageMessage::Fold);
     const ESCAPE: Event = page(Window::Panel, PageMessage::Escape);
     const ESCAPE_FROM_CARD: Event = page(CARD, PageMessage::Escape);
     const ESCAPE_FROM_COPIES: Event = page(Window::Copies, PageMessage::Escape);
@@ -1003,7 +1002,7 @@ mod tests {
         let fold = [&close_copies("/Eikar#1")[..], &close_card(0), &FOLDED].concat();
         for (message, senders, commands) in [
             (PageMessage::Toggle, &[Band][..], &fold[..]),
-            (PageMessage::Fold, &[Panel, CARD], &fold),
+            (PageMessage::Fold, &[Panel], &fold),
             (
                 PageMessage::OpenCard(row("/Eikar#2")),
                 &[Panel, Copies],
@@ -1239,13 +1238,7 @@ mod tests {
     #[test]
     fn folding_the_panel_closes_the_list_of_the_copies_first() {
         let open = [SHORTCUT, open_card("/Eikar#1"), open_copies("/Eikar#1")];
-        for fold in [
-            &[SHORTCUT][..],
-            &[TOGGLE],
-            &[FOLD],
-            &[FOLD_FROM_CARD],
-            &[OURS, GAME, GAME],
-        ] {
+        for fold in [&[SHORTCUT][..], &[TOGGLE], &[FOLD], &[OURS, GAME, GAME]] {
             let folded = [&open[..], fold].concat();
             assert_eq!(
                 last_commands(&folded),
@@ -1507,7 +1500,7 @@ mod tests {
 
     #[test]
     fn a_pinned_card_stays_frozen_while_the_overlay_is_folded() {
-        for gesture in [SHORTCUT, TOGGLE, FOLD, FOLD_FROM_CARD] {
+        for gesture in [SHORTCUT, TOGGLE, FOLD] {
             let events = [&two_cards()[..], &[gesture]].concat();
             assert_eq!(
                 last_commands(&events),
@@ -1548,7 +1541,6 @@ mod tests {
             (PIN, &[]),
             (GRAB, &[]),
             (drag(5, 5), &[]),
-            (FOLD_FROM_CARD, &[]),
         ] {
             let events = [&folded[..], std::slice::from_ref(&message)].concat();
             assert_eq!(last_commands(&events), commands, "{message:?}");
@@ -2207,7 +2199,6 @@ mod tests {
             TOGGLE,
             page(Window::Panel, PageMessage::Toggle),
             FOLD,
-            FOLD_FROM_CARD,
             ESCAPE,
             ESCAPE_FROM_CARD,
             ESCAPE_FROM_COPIES,
@@ -2495,7 +2486,7 @@ mod tests {
     fn folding_always_gives_the_keyboard_back_to_the_game() {
         at_each_event(|event, before, _, after| {
             let open = before.panel_shown && !before.stopped;
-            if open && [SHORTCUT, TOGGLE, FOLD, FOLD_FROM_CARD].contains(event) {
+            if open && [SHORTCUT, TOGGLE, FOLD].contains(event) {
                 let windows = (after.panel_shown, after.keyboard);
                 assert_eq!(windows, (false, None), "{event:?} from {before:?}");
             }
