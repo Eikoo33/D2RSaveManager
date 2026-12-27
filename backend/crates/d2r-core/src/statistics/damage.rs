@@ -9,6 +9,7 @@ use d2r_save::item::Item;
 
 use super::Source;
 use crate::codec_tables::{Category, CodecTables, ItemBase};
+use crate::describe::stats::mean_length;
 use crate::game_mode::GameKind;
 use crate::mercenaries::Mercenaries;
 use crate::placement::attributes::{
@@ -499,26 +500,24 @@ fn parts(lines: Vec<(Source, i64, i64)>) -> Vec<DamagePart> {
 }
 
 /// The poison damage the sources of `detailed` give, read in `tables`: their damages per frame
-/// (in 256ths) added up, over the average of their lengths in whole frames, rounded down once. The
-/// part of a source is its own damage per frame over this average.
+/// (in 256ths) added up, over the average of their lengths in whole frames, rounded down once. An
+/// item with several poisons, its own and those of its sockets, has the length of each one in this
+/// average. The part of a source is its own damage per frame over this average.
 ///
 /// Verified in the game on a character with two weapons: two charms of Picsou, 21 over 75
 /// frames and 86 over 150, give 46 to each weapon. Their cards, 6 and 50, would give 56. Verified
 /// with one weapon too: a charm of 52 over 125 frames gives 25. Verified with bare hands and for
 /// a mercenary: 39 over 100 frames, 102 over 200 and 86 over 150 give 133, 24 over 75 and 102 over
-/// 200 give 67.
+/// 200 give 67. Verified with two poisons in the sockets of one weapon: 154 over 125 frames and 143
+/// over 179 give 176.
 fn poison(tables: &CodecTables, detailed: &DetailedTotals) -> Damage {
     let id = |name: &str| tables.stat_id(name).expect("a stat of the game");
-    let (min_id, max_id, length_id) = (id("poisonmindam"), id("poisonmaxdam"), id("poisonlength"));
+    let (min_id, max_id) = (id("poisonmindam"), id("poisonmaxdam"));
     let sources = || detailed.sources.iter();
     let lengths: Vec<i64> = sources()
-        .map(|source| source.totals.get(length_id))
-        .filter(|&length| length > 0)
+        .flat_map(|source| source.poison_lengths.iter().copied())
         .collect();
-    let average = lengths
-        .iter()
-        .sum::<i64>()
-        .checked_div(i64::try_from(lengths.len()).expect("a few sources"));
+    let average = mean_length(&lengths);
     let over_average = |rate: i64| (rate * average.unwrap_or(0)).div_euclid(256);
     let total = |id: i32| sources().map(|source| source.totals.get(id)).sum();
     let (min, max) = (over_average(total(min_id)), over_average(total(max_id)));
@@ -1026,8 +1025,8 @@ mod tests {
                 (MAGIC_MAX, 2),
             ],
         );
-        // a belt without poison: no length to average
-        let belt = worn("lbl", 8, &[]);
+        // a belt whose length is 0: no length to average
+        let belt = worn("lbl", 8, &[(POISON_LENGTH, 0)]);
         let damages = damages(&hiring(vec![axe, cap, belt]));
         assert_eq!(
             damages[1..],

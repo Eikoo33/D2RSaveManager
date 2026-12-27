@@ -1277,6 +1277,60 @@ fn the_poisons_of_a_character_add_up_over_the_mean_of_their_lengths() {
     assert_eq!(shown(&eikar), (133, 133, Some(6)));
 }
 
+/// A Trident with `stats` of its own and the runes and gems `sockets`, in the hand of a mercenary.
+fn trident(stats: &[(i32, i32)], sockets: &[&str]) -> SavedItem {
+    let socketed = sockets.iter().map(|&code| SavedItem {
+        code: code.to_owned(),
+        ..SavedItem::new(0)
+    });
+    SavedItem {
+        socketed: socketed.collect(),
+        ..worn("tri", 4, None, stats)
+    }
+}
+
+/// The damages of the desert mercenary of level 90 and strength 199 of Valhara, with `items` alone.
+fn of_a_desert_mercenary(items: Vec<SavedItem>) -> Option<Vec<Damage>> {
+    let valhara = Character {
+        merc_items: items,
+        ..reference!("Valhara")
+    };
+    mercenary_damage(GameKind::Warlock, &valhara)
+}
+
+/// The poison damage among `damages`, and its length in seconds.
+fn poison_of(damages: Option<Vec<Damage>>) -> (i64, i64, Option<i64>) {
+    let damages = damages.expect("a damage");
+    let poison = damages.last().expect("a poison damage");
+    assert_eq!(poison.kind, DamageKind::Poison);
+    (poison.min, poison.max, poison.seconds)
+}
+
+/// The game shows 191–215 without a weapon, and 391–430 with a Trident that holds Tal (`gems.txt`:
+/// 154 per frame over 125 frames) and a Perfect Emerald (143 over 179).
+#[test]
+fn the_poisons_in_the_sockets_of_a_weapon_add_up_over_the_mean_of_their_lengths() {
+    let naked = of_a_desert_mercenary(Vec::new());
+    assert_eq!(shown_by_the_game(naked), (191, 215));
+    let damages = of_a_desert_mercenary(vec![trident(&[], &["r07", "gpg"])]);
+    // 297 × 152 / 256
+    assert_eq!(poison_of(damages.clone()), (176, 176, Some(6)));
+    assert_eq!(shown_by_the_game(damages), (391, 430));
+}
+
+/// Deduced from the rule of the sockets, to check in the game: the poison of the item itself is one
+/// more source, and each source of an item has its own length in the mean of the wearer.
+#[test]
+fn every_poison_of_every_item_has_its_length_in_the_mean() {
+    // of Blight: 24 per frame over 75 frames. 178 × 100 / 256 = 69.5
+    let of_blight = trident(&poison(24, 75), &["r07"]);
+    let damages = of_a_desert_mercenary(vec![of_blight]);
+    assert_eq!(poison_of(damages), (69, 69, Some(4)));
+    // 399 × (125 + 179 + 200) / 3 / 256 = 261.8
+    let damages = of_a_desert_mercenary(vec![trident(&[], &["r07", "gpg"]), wormskull()]);
+    assert_eq!(poison_of(damages), (261, 261, Some(6)));
+}
+
 /// The game shows 263–314 for the War Sword and 273–449 for the Dimensional Blade: the poison
 /// damage of the first counts for it alone, like the lightning damage of the second.
 #[test]
