@@ -1523,10 +1523,14 @@ The character and its mercenary share this computation (`Base::with` and `Base::
 
 These tests pin the percent of the life and of the mana:
 
-- `the_percent_of_the_life_counts_the_points_of_the_items`: the life of Eikrud. He is not a reference save. The test builds him in memory;
-- `a_mercenary_has_the_values_of_its_type_and_level_then_those_of_its_items`: the life of a mercenary;
-- `the_percent_of_the_mana_counts_the_points_of_the_items`: the mana of Picsou;
-- `statistics_of_the_reference_warlock`: the mana of Eikar.
+| Test | What it checks |
+|---|---|
+| `the_percent_of_the_life_counts_the_points_of_the_items` | the life of Eikrud |
+| `a_mercenary_has_the_values_of_its_type_and_level_then_those_of_its_items` | the life of a mercenary |
+| `the_percent_of_the_mana_counts_the_points_of_the_items` | the mana of Picsou |
+| `statistics_of_the_reference_warlock` | the mana of Eikar |
+
+Eikrud is not a reference save. The test builds him in memory.
 
 - The code computes the values again, with the skills among the sources. It uses the functions of the values with the items:
   - `Base::breakdown` for the stamina and the resistances;

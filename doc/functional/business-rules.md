@@ -2286,7 +2286,7 @@ The maximum is the sum of five parts, summed with their fractions, then rounded 
 | + the flat bonus of the items | the statistics `maxhp` (life), `maxmana` (mana), `maxstamina` (stamina) |
 | + the bonus per character level of the items | the statistics `item_hp_perlevel` (life), `item_mana_perlevel` (mana), resolved as [Per character level stats](#per-character-level-stats). The stamina per level `item_stamina_perlevel` is not counted |
 | + the vitality (life, stamina) or energy (mana) of the items × the rate of the class in quarters | `charstats.txt`, columns `LifePerVitality`, `StaminaPerVitality`, `ManaPerMagic` |
-| + the percent of the items | the statistics `item_maxhp_percent` (life) and `item_maxmana_percent` (mana). It is a percent of the **base value and of the flat bonus of the items**. Stamina: none |
+| + the percent of the items | the statistics `item_maxhp_percent` (life) and `item_maxmana_percent` (mana). Each is a percent of the **base value and of the flat bonus of the items**. Stamina: none |
 
 - The percents of the life and of the mana have the same `op` in `itemstatcost.txt`: 11. They follow [the same rule](#percent-of-the-life-and-of-the-mana).
 - The items give no percent of the stamina. The passive skill Increased Stamina gives one ([Passive skills in the statistics](#passive-skills-in-the-statistics)).
@@ -2306,7 +2306,7 @@ The rule is the same for the life and for the mana. The percent applies to these
 
 The percents of the items are added. The whole is rounded down once.
 
-Source: deduced from the game. The tables below give the characters that confirm it.
+Source: deduced from the game. The characters of the tables below confirm it.
 
 **Life, checked in the game on Eikrud.** He is a Warlock of level 96. The rune Jah of his runeword Enigma gives the 5 %.
 
@@ -2327,7 +2327,7 @@ Source: deduced from the game. The tables below give the characters that confirm
 | Eikrud, weapon set I | 162 | 49: 20 from a ring and 29 from a charm | 250: 144 per level and 106 from the energy | 30 %: 25 and 5 | 461 + 211 × 30 / 100 | 524 |
 | Eikrud, weapon set II | 162 | 148: the same 49 and 99 from Spirit | 250 | 30 % | 560 + 310 × 30 / 100 | 653 |
 
-The capture of Picsou with 149 checks the rounding. The percents are added, then rounded down once: 149 × 20 / 100 gives 29. If the percent of each item were rounded down on its own, the two items would give 14 each. The mana would be 195.
+The capture of Picsou with 65 of flat mana checks the rounding. The percents are added, then rounded down once: 149 × 20 / 100 gives 29. If the percent of each item were rounded down on its own, the two items would give 14 each. The mana would be 195.
 
 These points are not measured:
 
@@ -2719,7 +2719,7 @@ A weapon is an item of category `weap` on a hand of the weapon set. A shield, a 
 | Case | Base damage | Attribute bonus | Source |
 |---|---|---|---|
 | bare hands: no weapon | 1–2 | strength: 100 | the game confirms the two values for a [mercenary](#bare-hands-of-the-mercenary). No table gives them. See [below](#what-the-game-confirms-for-the-bare-hands) |
-| a weapon the character cannot use (see [Active items](#active-items)) | as bare hands | as bare hands | checked in the game on Eikar, weapon set I. He cannot use his staff. He holds a grimoire in the other hand. The game shows [2–10](#what-the-game-confirms-for-the-bare-hands) |
+| a weapon the character cannot use (see [Active items](#active-items)) | as bare hands | as bare hands | checked in the game on Eikar: [2–10](#what-the-game-confirms-for-the-bare-hands) |
 | a one-handed weapon, with or without a shield | `mindam` / `maxdam` | `StrBonus` and `DexBonus` | `weapons.txt`. The choice of the columns is confirmed by the capture of Picsou, with [two weapons](#two-weapons-in-hand). `DexBonus` is to check |
 | a two-handed weapon (`2handed`) | `2handmindam` / `2handmaxdam` | `StrBonus` and `DexBonus` | `weapons.txt`. The choice of the columns is deduced from the game, to check |
 | a two-handed weapon held by a Warlock with a grimoire in the other hand (see [Two-handed weapon of a Warlock](#two-handed-weapon-of-a-warlock)) | `2handmindam` / `2handmaxdam`, as without the grimoire | `StrBonus` and `DexBonus` | `weapons.txt`. The choice of the columns is deduced from the game, to check |
@@ -2728,8 +2728,9 @@ A weapon is an item of category `weap` on a hand of the weapon set. A shield, a 
 | the same sword held by another class | `2handmindam` / `2handmaxdam` | `StrBonus` and `DexBonus` | `weapons.txt`. The choice of the columns is deduced from the game, to check |
 | two weapons the character can use, one in each hand | those of each weapon | those of each weapon | one damage per weapon: see [Two weapons in hand](#two-weapons-in-hand) |
 
+- Eikar checks the case of the unusable weapon with weapon set I. He cannot use his staff. He holds a grimoire in the other hand.
 - With one usable weapon and one unusable weapon, only the usable one counts. This is checked in the game on Picsou. He holds Grief and a Blade of Ali Baba. The Blade of Ali Baba asks for 70 strength, and he has 48. The game shows one line: an attack rating of 1742 and a damage of 541–632. These are the values of Grief alone. They are the same with Grief in the right hand and in the left hand.
-- With one unusable weapon and nothing in the other hand, the game shows two identical lines. This was seen on Eikard with Buriza-Do Kyanon: an attack rating of 1251 twice and a damage of 163–298 twice. The application shows one line, as for bare hands. This case is to compare with the application.
+- With one unusable weapon and nothing in the other hand, the game shows two identical lines. This was seen on Eikard with Buriza-Do Kyanon. Each line gives an attack rating of 1251 and a damage of 163–298. The application shows one line, as for bare hands. This case is to compare with the application.
 - An ethereal weapon has half more base damage, rounded down, as for the mercenary. This is deduced from the game, to check. No table gives this bonus.
 
 ##### What the game confirms for the bare hands
@@ -2950,8 +2951,10 @@ The application does not lower these requirements. So it can say that a Warlock 
 | Case | Mastery | Source |
 |---|---|---|
 | bare hands | none | no mastery of `skills.txt` is for the bare hands |
-| a weapon the character cannot use | none: the character has the values of its bare hands | the values of the bare hands are checked in the game on [Eikar](#weapon-in-hand). He has no level in a mastery. So the absence of the mastery is to check |
+| a weapon the character cannot use | none: the character has the values of its bare hands | the values are checked in the game on [Eikar](#weapon-in-hand). The absence of the mastery is to check |
 | a weapon at the moment it is thrown | none: the sheet does not give the throwing damage | a limit of the application. See Throwing Mastery below |
+
+Eikar has no level in a mastery. So his values do not show that a mastery is absent.
 
 **Weapons that can be thrown.** The sheet gives their values in the hand. Their types descend from those of the other weapons (`itemtypes.txt`). So the masteries of these other weapons count for them. This is to check.
 
