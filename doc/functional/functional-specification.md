@@ -3847,11 +3847,12 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     | Part | Content |
     |---|---|
     | head | the name of the item, in the colour of its quality |
-    | description | the item as the game defines it, in the item language. A value that varies shows its minimum and its maximum |
+    | description | the same text as on [the card of a missing item](#ef-col-07) of the Collection tab, in the item language. A value that varies shows its minimum and its maximum |
     | last line | "No copy in the saves." / "Aucun exemplaire dans les sauvegardes." |
 
     - This card has no button for a copy, no tab and no number of copies.
     - It stays open when the player finds the item. Its last line disappears as soon as the search finds a copy. A copy set in a socket does not count.
+    - When the item cannot be read again, the name stays in the head. The reason takes the place of the description and of the last line.
     - It is a card like the others. The rules on failed readings, on the number of cards, on their place, on the pin and on the fold apply to it.
   - **Another item**:
 
@@ -3987,7 +3988,12 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     | a rune or a runeword without a copy | nothing |
     | an entry with a copy but no result | nothing |
 
-    A click that opens a reference card also chooses the line. The text joins the recent searches.
+    A click that opens a card also makes a choice. The text joins the recent searches ([EF-OVL-06](#ef-ovl-06)).
+
+    | Card opened | What is chosen |
+    |---|---|
+    | the card of the first result | this result, not the line of the entry |
+    | a reference card | the line |
 
   - **Keyboard**: the arrows go through the results, then through the lines that open a reference card. They skip the other lines. Enter opens the card of the chosen line.
   - **Quick filter**: "Unique", "Set" and "Runeword" keep the entries of their kind. "Magic and rare" and "Bases" show no line.

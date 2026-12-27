@@ -2834,7 +2834,7 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Items | `CardTools` | the buttons in the corner of a card: the fold button, the pin and the ✕. Shared by ItemCardColumn, CollectionEntryDetail, CollectionReferenceCard and OverlayCard. Only ItemCardColumn has the fold button |
 | Items | `ItemTooltip` | description of an item, first block of its card |
 | Items | `ItemPicture` | picture above the name of an item. Shared by ItemTooltip and ReferenceItemText |
-| Items | `ReferenceItemText` | text of a unique or of a set item described from the game tables, with the range of each value that varies. Used by CollectionReferenceCard |
+| Items | `ReferenceItemText` | text of a unique or of a set item described from the game tables, with the range of each value that varies. Used by CollectionReferenceCard and OverlayReferenceCard |
 | Items | `RollsPanel` | block of the rolls of an item, on its card |
 | Items | `RollsList` | the rolls of an item, one line each: its text, a bar, its value and its range. Shared by RollsPanel and OverlayCard |
 | Items | `SetPanel`, `UniquePanel` and `RunewordPanel` | a set, a unique, a runeword and their owners |

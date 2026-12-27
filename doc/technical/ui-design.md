@@ -905,7 +905,7 @@ The message is centred, and the card shrinks to it. The head then shows the titl
 **Card of an item without a copy.** It has the look of the card of an item, with three parts:
 
 1. The head gives the name of the item, in the colour of its quality. The grip, the pin and the ✕ are the same.
-2. The description is at the same place as the description of a copy. A value that varies is in `--gold`.
+2. The description is at the same place as the description of a copy. [`ReferenceItemText`](#referenceitemtext) gives its colours. The line of a property whose value varies is in `--gold`. A range of the defense or of the sockets keeps the colour of its line.
 3. "No copy in the saves." / "Aucun exemplaire dans les sauvegardes." is under the description, at the place of the buttons. It is centred, in 13 px and in `--muted`. A `--gold-deep` line separates it from the description. It stays in view when the description scrolls.
 
 **List of the copies.** It is a menu in a window of its own, beside the panel. It has the look of a card: its width, its outline and its textures.
