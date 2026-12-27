@@ -588,7 +588,13 @@ async function restore() {
           @pick="selectItem"
         >
           <template #auras>
-            <AuraChoice :options="auras" :mode="mode" :character-id="character.id" @change="chooseAuras" />
+            <AuraChoice
+              :options="auras"
+              :mode="mode"
+              :character-id="character.id"
+              :weapon-set="weaponSet"
+              @change="chooseAuras"
+            />
           </template>
         </SheetCharacter>
         <!-- Skills: the three trees of the class and the skills of the items, for the weapon set shown -->
@@ -623,7 +629,13 @@ async function restore() {
           @pick="selectItem"
         >
           <template #auras>
-            <AuraChoice :options="auras" :mode="mode" :character-id="character.id" @change="chooseAuras" />
+            <AuraChoice
+              :options="auras"
+              :mode="mode"
+              :character-id="character.id"
+              :weapon-set="weaponSet"
+              @change="chooseAuras"
+            />
           </template>
         </SheetMercenary>
       </div>

@@ -737,6 +737,13 @@ Example: "Might · lvl 22 · mercenary".
 
 The whole line is the label of its choice. So a click on the text works too. The keyboard reaches the choices as in any form.
 
+**Aura of the other weapon set.** Some auras come from an item of one weapon set only. While the sheet shows the other set:
+
+- the whole line is at 45 % opacity, like a button that cannot be clicked. The cursor is the normal one;
+- a click and the keyboard do nothing on it;
+- the checkbox keeps its tick, so the choice stays visible;
+- a tooltip says why: "This aura comes from weapon set II. Show this set to choose it." The level of the line also names the set.
+
 ### Detail of a value
 
 *(character statistics)* `StatSources`. Some values have a detail by source. They are values with the items or values with the skills. Such a value is underlined with muted dots, 3 px under it. It has the `help` cursor and keeps its colour. When it is hovered or focused, the dots turn `--gold`. Its detail is a small floating block right under the value, aligned on its right edge. Under a line of the advanced statistics, the block is aligned on the left edge of the line.

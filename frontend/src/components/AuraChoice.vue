@@ -7,9 +7,16 @@ import { formatNumber, t } from '../i18n'
 /**
  * Choice of the auras that count in the values with the skills of a character: a radio button per own aura, one active
  * at most, and a box per aura from elsewhere (its items, its mercenary, the items of its mercenary). The browser
- * remembers the choice (`auraChoice.ts`). Nothing drawn without an aura.
+ * remembers the choice (`auraChoice.ts`). An aura that the weapon set shown does not give is greyed and keeps its tick.
+ * Nothing drawn without an aura.
  */
-const props = defineProps<{ options: AuraOption[]; mode: GameMode; characterId: string }>()
+const props = defineProps<{
+  options: AuraOption[]
+  mode: GameMode
+  characterId: string
+  /** weapon set shown by the sheet (0 = I, 1 = II) */
+  weaponSet: number
+}>()
 /** the auras that count, as the backend reads them (`aurasParameter`): once at first, then each time they change */
 const emit = defineEmits<{ change: [auras: string] }>()
 
@@ -56,6 +63,8 @@ const level = (o: AuraOption): string =>
     : o.levels
         .flatMap((n, i) => (n === null ? [] : [t('auras.levelInSet', { n: formatNumber(n), set: SETS[i] })]))
         .join(' · ')
+/** only the other weapon set gives this aura: no value shown counts it */
+const away = (o: AuraOption) => o.levels[props.weaponSet] === null
 /** where an aura from elsewhere comes from */
 const source = (o: AuraOption): string => {
   if (o.origin === 'mercenary') return t('auras.mercenary')
@@ -86,8 +95,18 @@ const source = (o: AuraOption): string => {
     </fieldset>
     <fieldset v-if="others.length">
       <legend>{{ t('auras.others') }}</legend>
-      <label v-for="o in others" :key="o.key">
-        <input type="checkbox" :checked="counted.has(o.key)" @change="switchTo(o.key, $event)" />
+      <label
+        v-for="o in others"
+        :key="o.key"
+        :class="{ away: away(o) }"
+        :title="away(o) ? t('auras.otherSet', { set: SETS[1 - weaponSet] }) : undefined"
+      >
+        <input
+          type="checkbox"
+          :checked="counted.has(o.key)"
+          :disabled="away(o)"
+          @change="switchTo(o.key, $event)"
+        />
         <span
           >{{ o.name
           }}<span class="muted">
@@ -131,6 +150,11 @@ label {
   gap: 6px;
   padding: 2px 4px;
   cursor: pointer;
+}
+/* greyed like a button that cannot be clicked */
+.away {
+  opacity: 0.45;
+  cursor: default;
 }
 input {
   flex: none;

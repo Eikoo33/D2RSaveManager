@@ -926,6 +926,7 @@ const messages = {
   'auras.mercenary': 'mercenary',
   'auras.mercenaryItem': '{items} (mercenary)',
   'auras.levelInSet': 'lvl {n} (set {set})',
+  'auras.otherSet': 'This aura comes from weapon set {set}. Show this set to choose it.',
 
   // statistics of a wearer (character sheet)
   'stats.main': 'Statistics',

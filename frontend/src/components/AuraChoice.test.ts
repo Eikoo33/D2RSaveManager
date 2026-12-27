@@ -51,8 +51,8 @@ const PRIDE: AuraOption = {
 }
 const ALL = [CONCENTRATION, FANATICISM, HOLY_FIRE, MIGHT, PRIDE]
 
-const block = (options: AuraOption[], mode = SOFTCORE, characterId = '/Eikar') =>
-  mount(AuraChoice, { props: { options, mode, characterId } })
+const block = (options: AuraOption[], mode = SOFTCORE, characterId = '/Eikar', weaponSet = 1) =>
+  mount(AuraChoice, { props: { options, mode, characterId, weaponSet } })
 type W = ReturnType<typeof block>
 /** choices drawn, a box or a radio button each: the text of its label, `[x]` in front when it is ticked */
 const choices = (w: W, type: 'radio' | 'checkbox') =>
@@ -164,6 +164,53 @@ describe('choice of the auras that count', () => {
     const app = mount({ render: () => [0, 1].map(() => h(AuraChoice, { ...own.props() })) })
     const names = app.findAll('input[type="radio"]').map((i) => i.attributes('name'))
     expect([names[0] === names[1], names[1] === names[2]]).toEqual([true, false])
+  })
+
+  describe('aura of an item that only one weapon set gives', () => {
+    const shown = (weaponSet: number, options = ALL) => block(options, SOFTCORE, '/Eikar', weaponSet)
+    /** labels greyed: their name, then their tooltip */
+    const greyed = (w: W) =>
+      w
+        .findAll('label.away')
+        .map((label) => [label.get('span').text().split(' ·')[0], label.attributes('title'), label.get('input').element.disabled])
+    const disabled = (w: W) => w.findAll('input').filter((i) => i.element.disabled)
+
+    it('is greyed and cannot be clicked while the sheet shows the other set', async () => {
+      const w = shown(0)
+      expect(greyed(w)).toEqual([
+        ['Holy Fire', 'This aura comes from weapon set II. Show this set to choose it.', true],
+      ])
+      expect(disabled(w)).toHaveLength(1)
+      await w.setProps({ weaponSet: 1 })
+      expect(greyed(w)).toEqual([])
+      expect(disabled(w)).toHaveLength(0)
+      expect(w.findAll('label[title]')).toHaveLength(0)
+      await w.setProps({ options: [{ ...HOLY_FIRE, levels: [14, null] }] })
+      expect(greyed(w)[0]![1]).toBe('This aura comes from weapon set I. Show this set to choose it.')
+    })
+
+    it('stays a normal choice when the set shown gives it too, at another level', () => {
+      expect(greyed(shown(0, [{ ...HOLY_FIRE, levels: [3, 14] }]))).toEqual([])
+    })
+
+    it('keeps its tick, remembered, from one set to the other, without asking for the values again', async () => {
+      const w = shown(1)
+      await tick(w, 'Holy Fire', false)
+      const asked = emitted(w).length
+      await w.setProps({ weaponSet: 0 })
+      expect(choices(w, 'checkbox')[0]).toMatch(/^\[ \] Holy Fire/)
+      await w.setProps({ weaponSet: 1 })
+      expect(choices(w, 'checkbox')[0]).toMatch(/^\[ \] Holy Fire/)
+      expect(emitted(w)).toHaveLength(asked)
+      expect(auraChoice(SOFTCORE, '/Eikar').off).toEqual(['item:102'])
+    })
+
+    it('says why in French', () => {
+      store.status = { language: 'fr' } as Status
+      expect(greyed(shown(0))[0]![1]).toBe(
+        "Cette aura vient du jeu d'armes II. Affichez ce jeu pour la choisir.",
+      )
+    })
   })
 
   it('writes its words in the language of the interface, and the names as received', () => {

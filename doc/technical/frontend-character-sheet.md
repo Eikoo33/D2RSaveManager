@@ -1422,6 +1422,7 @@ The browser keeps the choice in `localStorage`:
 | prop `options: AuraOption[]` | the auras offered, `CharacterDetail.auras`, in the order they are drawn |
 | prop `mode: GameMode` | the game mode of the character |
 | prop `characterId: string` | the `CharacterInfo.id` of the character |
+| prop `weaponSet: number` | the weapon set shown by the sheet: 0 for the set I, 1 for the set II |
 | event `change: [auras: string]` | the keys of the auras that count, as `aurasParameter` writes them |
 
 The type `AuraOption` is in `api.ts`:
@@ -1468,6 +1469,13 @@ The origin:
 
 - The line of an own aura has no origin, because the title of the part says it.
 - The line of an aura of the mercenary does not show `sourceNames`.
+
+An aura from elsewhere is greyed when `levels[weaponSet]` is null. Only the other weapon set gives it then:
+
+- its `label` has the class `away` and a `title`, `auras.otherSet`: "This aura comes from weapon set II. Show this set to choose it.";
+- its checkbox is `disabled` and keeps its tick. The stored choice does not change;
+- its key stays in the text of `change` when it is ticked. The API counts it for its own set only. So a change of the weapon set asks for no new reading;
+- an aura of the mercenary or of its items has the same level with both sets. So it is never greyed.
 
 The component sends the event `change`:
 

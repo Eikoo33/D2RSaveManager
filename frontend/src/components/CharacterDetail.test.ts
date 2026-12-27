@@ -2581,6 +2581,19 @@ describe('auras that count in the values with the skills', () => {
     expect(asked().at(-1)).toBe('')
   })
 
+  it('grey the aura of the other weapon set, in both tabs', async () => {
+    const w = await sheet(WITH_MERC, {}, 'Character')
+    const greyed = () => tabPanel(w).findAll('.aura-choice label:has(input:disabled)').map((l) => l.text())
+    expect(greyed()).toEqual([expect.stringContaining('Fanaticism')])
+    await openTab(w, 'Mercenary')
+    expect(greyed()).toEqual([expect.stringContaining('Fanaticism')])
+    await chooseWeaponSet(w, 'II')
+    expect(greyed()).toEqual([])
+    await openTab(w, 'Character')
+    expect(greyed()).toEqual([])
+    expect(asked()).toEqual([undefined])
+  })
+
   it('give the values of each sword, of the resistances and of the advanced statistics of the mercenary', async () => {
     const [grief, blade] = TWO_WEAPONS
     const withSkills = {
@@ -2620,9 +2633,10 @@ describe('auras that count in the values with the skills', () => {
     vi.spyOn(api, 'backupCharacter').mockImplementation(async (_day, _folder, _name, auras) => answerOf(auras))
     const w = await sheet(WITH_MERC, { backupDay: '20261216-ROTW' }, 'Character')
     expect(skilled(w)).toBe('2,000')
+    await chooseWeaponSet(w, 'II')
     await tick(w, 'Fanaticism', false)
     await flushPromises()
-    expect(skilled(w)).toBe('3,000')
+    expect(skilled(w)).toBe('3,001')
     expect(vi.mocked(api.backupCharacter).mock.calls).toEqual(
       [undefined, 'item:122', ''].map((auras) => ['20261216-ROTW', '', 'Azula', auras]),
     )

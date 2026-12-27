@@ -689,6 +689,11 @@ The interface is a web application, served on the user's machine by the backend,
     - A character has one active aura at a time.
     - Each line gives the name of the aura and its level. A line of the other auras also tells where the aura comes from. The level is blue when an item gives the aura.
     - The level can depend on the weapon set. The line then gives the level of each set. A set without the aura is not in the line.
+    - **Aura of the other weapon set**: an item can give an aura with one weapon set only. While the sheet shows the other set, its line is greyed and cannot be clicked. The tooltip says why: "This aura comes from weapon set II. Show this set to choose it." / « Cette aura vient du jeu d'armes II. Affichez ce jeu pour la choisir. »
+      - The aura then counts in no value shown.
+      - Its box keeps its tick, greyed. The choice can be changed again when the sheet shows the right set.
+      - The line stays normal when the set shown gives the aura too, by another item.
+      - The mercenary has a single set. So its own aura and those of its items are never greyed.
     - A part without an aura is not shown. Without any aura, there is no choice.
     - The values are always those outside town. In town, the game does not count the own aura of a mercenary. It counts the auras of the mercenary's items for the mercenary, but not for the character. A choice of auras gives the values of the town ([details](business-rules.md#auras-in-town)):
 
