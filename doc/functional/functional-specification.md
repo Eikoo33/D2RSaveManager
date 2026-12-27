@@ -3783,7 +3783,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     - When the pieces cannot be read, the tab gives the reason in red. The pieces already read stay under it. The card tries again every few seconds while the application runs.
   - **Fixed parts**: the head, the two buttons and the tab bar never move. The list of the open tab scrolls. When the window is too low for the whole card, the list gets shorter first. If the room is still too small, the description scrolls in its own area.
   - **Changes**: the card follows the saves. With several copies, the first copy can change after a save. The card then describes the new first copy. The card of a chosen copy keeps this copy, whatever its rank.
-  - **Item gone**: the card says "This item is no longer in the saves." / "Cet objet n'est plus dans les sauvegardes." when no copy is left. The card of a chosen copy says it as soon as this copy is gone, even when other copies are left. It never shows another copy in its place.
+  - **Item gone**: the card says "This item is no longer in the saves." / "Cet objet n'est plus dans les sauvegardes." when no copy is left. The card of a chosen copy says it as soon as this copy is gone. It does so even when other copies are left. It never shows another copy in its place.
   - **Item lost by the card**: the card shows the same message when it no longer recognises its item. The item can still be in the saves. A new search then finds it.
 
     | Item of the card | The card loses it when |
