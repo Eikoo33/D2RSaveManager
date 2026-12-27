@@ -811,7 +811,7 @@ What a hover does (`hover` of `useHoverCards`):
 | otherwise | the card opens. It replaces the last one without a pin |
 
 - `drop` and `putDragged` name the item just moved with `justMoved` ([frontend.md, Items just moved](frontend.md#items-just-moved-justmoved)). `ItemMoveDialog` does it for "Move to…".
-- Leaving the tile and its card closes the card after 2 seconds. A pinned card stays open. So does a card while the keyboard focus is on its tile or inside it ([frontend.md, Card that closes by itself](frontend.md#card-that-closes-by-itself-usecardautoclose)).
+- Leaving the tile and its card closes the card after 1 second. A pinned card stays open. So does a card while the keyboard focus is on its tile or inside it ([frontend.md, Card that closes by itself](frontend.md#card-that-closes-by-itself-usecardautoclose)).
 - The click still picks a layout tile, and does nothing special on a tile of the buffer or of the favourites.
 - `startDrag` closes the card without a pin. This card does not come back after the drag. The pinned cards stay.
 
@@ -887,7 +887,7 @@ Each card has a number of its own. `MoveView` uses it as the key of the card, no
 
 #### Visit to another tab
 
-`MoveView` stops drawing its cards while another tab or sub-tab is shown. Neither Escape nor a click closes them meanwhile. The 2 seconds of a card left do not run either. The cards come back open, with their pins. The 2 seconds then start again.
+`MoveView` stops drawing its cards while another tab or sub-tab is shown. Neither Escape nor a click closes them meanwhile. The count of a card left does not run either. The cards come back open, with their pins. The count then starts again.
 
 ## Carry-limit warnings
 
@@ -1597,7 +1597,7 @@ What `FavouritesView` adds:
   | a search result | it keeps the same record |
 
 - The cards follow their rows (`followRows`) when `.layout` changes its size, when the open list changes, and when the refusal above the items shows or goes. A `ResizeObserver` watches `.layout` only, not each window.
-- A card closes by itself 2 seconds after its row and the card are left ([frontend.md, Card that closes by itself](frontend.md#card-that-closes-by-itself-usecardautoclose)). Its row keeps the class `shown` when the card was the front one.
+- A card closes by itself 1 second after its row and the card are left ([frontend.md, Card that closes by itself](frontend.md#card-that-closes-by-itself-usecardautoclose)). Its row keeps the class `shown` when the card was the front one.
 - The cards go when another sub-tab is shown, and come back with this one.
 
 ### Search of items to add

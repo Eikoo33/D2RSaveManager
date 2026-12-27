@@ -2011,15 +2011,15 @@ Moving items between saves, and inside one save.
       | a card behind another one closes by itself | its item gets no mark |
       | ✕ or Escape closes a card | its item keeps no mark |
 
-    - **Closing by itself**: a card closes once the mouse has been off its item and off the card for 2 seconds. This holds for the items of the grids, of the dolls, of the buffer and of the Favourites panel.
-      - The mouse can come back on the item or on the card within the 2 seconds. The card then stays. The 2 seconds start again the next time the mouse leaves.
+    - **Closing by itself**: a card closes once the mouse has been off its item and off the card for 1 second. This holds for the items of the grids, of the dolls, of the buffer and of the Favourites panel.
+      - The mouse can come back on the item or on the card within this second. The card then stays. The count starts again the next time the mouse leaves.
       - A pinned card stays open. Once unpinned, it follows the rule again.
       - The card stays while the keyboard focus is on its item or inside the card. A click of the mouse can also leave the focus there. This focus does not count.
       - The item keeps its gold mark when its card was in front. It always keeps its tick for a move.
       - The card opens again as soon as the mouse comes back on the item. A click there ticks or unticks the item, as usual.
       - When the card closes, a keyboard focus outside it does not move. A focus left inside it by a click is lost.
-      - Escape can empty a search field. This does not change the 2 seconds.
-      - The 2 seconds do not run while another tab or sub-tab is shown. They start again when the user comes back.
+      - Escape can empty a search field. This does not change the count.
+      - The count does not run while another tab or sub-tab is shown. It starts again when the user comes back.
     - **Like the cards of a character sheet** ([EF-PERS-12](#ef-pers-12)): the move by the band, the pin, the fold, the limit of the number of cards, ✕ and the click outside work the same way. Escape closes one card at a time. It closes the one focused last, even pinned. A search field that has the focus and holds a text empties first. A card that grows stays inside the window. Each tab counts its own cards.
 
     What a hover does. The first case that applies wins:
@@ -2045,7 +2045,7 @@ Moving items between saves, and inside one save.
 
     | Event | Result |
     |---|---|
-    | the mouse leaves the item and its card | the card closes 2 seconds later. A pinned card stays open. So does a card whose item or content holds the keyboard focus |
+    | the mouse leaves the item and its card | the card closes 1 second later. A pinned card stays open. So does a card whose item or content holds the keyboard focus |
     | a drag starts | the card without a pin closes and does not come back. The pinned cards stay |
     | the item is no longer there after a move or a scan | its card closes |
     | the side of the item shows another owner | its card closes |
@@ -2656,7 +2656,7 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
     - A compact item cannot be added ([RG-FAV-02](#rg-fav-02)). Its row and its button are disabled. Their tooltip is "Cannot be a favourite" / "Ne peut pas être un favori".
   - **Card of an item**: hovering an item found or a result opens its floating card beside its row. The keyboard focus on a result opens its card too. An item with several copies opens the card of the first one.
     - The card has the same content and the same behaviour as the floating cards of Move ([EF-DEP-04](#ef-dep-04)). The user can move it, pin it, fold it and close it.
-    - It closes by itself once the mouse has been off the row and off the card for 2 seconds, as in Move. The row keeps its gold background when its card was in front.
+    - It closes by itself once the mouse has been off the row and off the card for 1 second, as in Move. The row keeps its gold background when its card was in front.
     - It stays while the keyboard focus is on the row or inside the card.
     - The next card replaces it, unless it is pinned.
     - Scrolling one of the windows closes the card that has no pin.
