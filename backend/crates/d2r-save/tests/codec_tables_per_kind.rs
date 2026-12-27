@@ -102,7 +102,6 @@ const ITEM_COLUMNS: &[&str] = &[
     "minac",
     "maxac",
     "durability",
-    "nodurability",
     "invwidth",
     "invheight",
     "normcode",

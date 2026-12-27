@@ -233,8 +233,8 @@
       "throwDamage": null,
       "tier": "elite",
       "twoHandDamage": {
-        "max": 110,
-        "min": 62
+        "max": 165,
+        "min": 93
       },
       "undescribed": 0,
       "uniqueId": 324
@@ -254,8 +254,8 @@
       "maxDurability": 9,
       "name": "Envol du spectre",
       "oneHandDamage": {
-        "max": 60,
-        "min": 19
+        "max": 90,
+        "min": 28
       },
       "properties": [
         {
@@ -284,8 +284,8 @@
       "sockets": null,
       "strengthReq": 79,
       "throwDamage": {
-        "max": 85,
-        "min": 30
+        "max": 127,
+        "min": 45
       },
       "tier": "elite",
       "twoHandDamage": null,

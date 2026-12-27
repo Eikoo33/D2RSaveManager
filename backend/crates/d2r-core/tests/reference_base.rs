@@ -4,7 +4,7 @@
 
 use std::path::{Path, PathBuf};
 
-use d2r_core::codec_tables::Category;
+use d2r_core::codec_tables::{Category, ethereal_value};
 use d2r_core::collection_catalogue::Catalogue;
 use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::describe::reference_base::ReferenceBase;
@@ -16,6 +16,7 @@ use d2r_save::item::Item;
 use d2r_save::stash::read_d2i;
 
 // itemstatcost.txt
+const ITEM_ARMOR_PERCENT: i32 = 16;
 const ITEM_REQ_PERCENT: i32 = 91;
 const ITEM_LEVELREQ: i32 = 92;
 
@@ -245,4 +246,38 @@ fn the_base_part_of_an_owned_item_agrees_with_its_description() {
         }
     }
     assert_eq!(compared, (163, 55), "uniques and set items compared");
+}
+
+#[test]
+fn the_defense_of_the_owned_ethereal_armours_is_half_more_than_that_of_their_base() {
+    let mut exact = Vec::new();
+    let mut in_range = 0;
+    for file in reference_saves() {
+        let (kind, items) = items_of(&file);
+        let describer = ItemDescriber::game(kind);
+        for item in items.iter().filter(|item| item.flags.is_ethereal()) {
+            let base = describer.codec.item(&item.code).expect("its base");
+            let (Some((min, max)), Some(saved)) = (base.defense, item.defense) else {
+                continue;
+            };
+            let saved = u32::try_from(saved).expect("a defense");
+            if item.stats.iter().any(|stat| stat.id == ITEM_ARMOR_PERCENT) {
+                // an enhanced defense: the highest value of the base, plus 1
+                assert_eq!(saved, ethereal_value(max + 1), "{}", item.code);
+                exact.push((item.code.clone(), saved));
+            } else {
+                let range = ethereal_value(min)..=ethereal_value(max);
+                assert!(range.contains(&saved), "{}: {saved}", item.code);
+                in_range += 1;
+            }
+        }
+    }
+    exact.sort();
+    // the Heavy Gloves (`vgl`, 5 to 6) hold 10: 10.5 rounded down
+    let expected = [("tbt", 18), ("uvb", 99), ("vgl", 10)];
+    assert_eq!(
+        exact,
+        expected.map(|(code, defense)| (code.to_owned(), defense))
+    );
+    assert_eq!(in_range, 5);
 }

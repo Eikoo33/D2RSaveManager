@@ -3607,7 +3607,7 @@ These fields have another form than in `DescribedItem`:
 | `throwDamage` | the damage of a throwing weapon when it is thrown: a `ValueRange`, or `null` |
 | `undescribed` | the number of properties that the backend could not describe |
 
-- The defense and the damage are the ones of the base. The required level is the one of the item itself.
+- The defense and the damage are the ones of the base, half more for an item that is always ethereal. The required level counts the skills that the item gives.
 - The `text` of a property already holds the range. `min` and `max` are there only when the value varies.
 
 The component writes these parts, from top to bottom. It leaves out a line without a value.

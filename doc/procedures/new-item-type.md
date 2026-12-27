@@ -89,7 +89,6 @@ Columns of the game tables read in this procedure:
 | `weapons.txt` / `armor.txt` / `misc.txt` | `quest` | whether it is a quest item (the number of its quest, 0 otherwise) |
 | `armor.txt` | `minac`, `maxac` | the lowest and the highest defense of the base |
 | `weapons.txt` / `armor.txt` | `durability` | the maximum durability of the base |
-| `weapons.txt` / `armor.txt` / `misc.txt` | `nodurability` | non-zero when the base has no durability. Nearly every base of `misc.txt` has it |
 | `weapons.txt` | `minmisdam`, `maxmisdam` | the damage of the base when thrown |
 | `weapons.txt` / `armor.txt` | `normcode` / `ubercode` / `ultracode` | the codes of the normal, exceptional and elite versions (they give the tier) |
 | `gems.txt` | weapon / shield / armour columns | the properties a rune or gem gives in each kind of item |
@@ -178,7 +177,6 @@ flowchart TD
 | same | `ItemBase.max_sockets` (column `gemsockets`) | the highest number of sockets of the base. The range of sockets of a unique or set item never goes above it |
 | same | `ItemBase.defense` (columns `minac`, `maxac`) | the defense range of an armour. None for any other base |
 | same | `ItemBase.durability` (column `durability`) | the maximum durability of a weapon or an armour |
-| same | `ItemBase.no_durability` (column `nodurability` not 0) | whether the game gives no durability to the base |
 | same | `ItemBase.throw_damage` (columns `minmisdam`, `maxmisdam`) | the damage of a thrown weapon. None for any other base |
 | same | `ItemBase.quest_item` (column `quest` not 0) | whether the base is a quest item. The collection leaves out a unique or a set item on it (`collected_base` of `collection_catalogue.rs`) |
 | same | `inv_width` / `inv_height`, `tier` | the size in cells and the tier of a base |
@@ -350,7 +348,7 @@ Steps:
    - for every base: `code`, `type`, `type2`, `namestr`, `invwidth`, `invheight`, `stackable`, `quest`, `normcode` / `ubercode` / `ultracode`;
    - for an armour, also `minac`, `maxac`;
    - for a weapon, also `minmisdam`, `maxmisdam`;
-   - for an armour or a weapon, also `durability`, `nodurability`.
+   - for an armour or a weapon, also `durability`.
 
 Tests to write or update:
 
@@ -359,7 +357,7 @@ Tests to write or update:
 | `d2r-save` | [`codec_tables.rs`](../../backend/crates/d2r-save/src/codec_tables.rs) `reads_the_item_bases_of_the_game_tables` | one new base code and its flags (`armor`, `weapon`, `charm`…). This proves that the new type reaches its root |
 | `d2r-core` | [`codec_tables.rs`](../../backend/crates/d2r-core/src/codec_tables.rs) `reads_the_items_of_the_game_tables` | the `ItemBase` of one new base: category, `type_code`, size, tier, `misc_item` |
 | `d2r-core` | same file, `every_armour_of_the_game_has_a_defense_range_and_no_other_base_has_one` | the new number of armours. A new category of armour goes in `is_armour`, a function of the tests |
-| `d2r-core` | same file, `the_weapons_without_durability_are_the_launchers_the_throwing_potions_and_phase_blade` | a new weapon type without durability |
+| `d2r-core` | same file, `the_weapons_and_the_armours_alone_have_a_durability_0_for_phase_blade` | a new weapon with a durability of 0 |
 | `d2r-core` | same file, `the_javelins_and_the_throwing_knives_and_axes_are_the_bases_with_a_throw_damage` | a new thrown weapon type |
 | `d2r-save` | `d2r-save/tests/reference_saves.rs` | reads a reference save holding the new item, if the user provides one. It is a copy of a real save, added to `backend/testdata/saves/` only with the user's approval; the golden files then cover it (step 6) |
 

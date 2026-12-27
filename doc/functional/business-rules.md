@@ -1357,10 +1357,28 @@ Every bonus of a set is described.
 | required strength and dexterity | 10 less, as in [Required strength and dexterity](#required-strength-and-dexterity) | an owned Ethereal Edge |
 | maximum durability | half that of the base, rounded down, plus 1 | the ethereal items of the reference saves |
 | maximum durability of an indestructible item | none, as for every indestructible item (below) | choice of the application |
-| damage | that of the base, not raised | choice of the application |
+| damage in one hand, in both hands, when thrown | half more than that of the base, rounded down | the rule of the defense, below. Deduced from the game, to check |
+| defense | half more than that of the base, rounded down | the ethereal armours of the reference saves, below |
 
 - Wraithflight then has a durability of 9, a required strength of 79 and a required dexterity of 127. To check in the game.
-- The damage of the wearer counts half more base damage for an ethereal weapon, rounded down. This is deduced from the game, to check. See [Damage of the character](#damage-of-the-character). The description does not add this half.
+- The damage of the wearer uses the same rule for an ethereal weapon. See [Damage of the character](#damage-of-the-character).
+- Each end of the range is raised on its own. The enhanced damage of the item stays a property line. It does not change the damage shown.
+- No armour of the tables is always ethereal. So no item shows this defense today.
+
+| Unique | Damage of the base | Damage shown |
+|---|---|---|
+| Ethereal Edge | 62 to 110 in both hands | 93 to 165 |
+| Ghostflame | 31 to 47 in one hand | 46 to 70 |
+| Shadowkiller | 36 to 42 in one hand | 54 to 63 |
+| Wraithflight | 19 to 60 in one hand | 28 to 90 |
+| Wraithflight | 30 to 85 when thrown | 45 to 127 |
+
+The reference saves hold eight ethereal armours. Their saved defense follows the rule:
+
+- Three have an enhanced defense. They hold the highest defense of the base plus 1, raised by half. Example: ethereal Heavy Gloves, 5 to 6, hold 10. This is 7 raised by half, rounded down.
+- The five others hold a defense between the two raised ends of their base.
+
+A save does not hold the damage of a weapon. So the saves cannot confirm the rule of the damage.
 
 **Indestructible item.** Its row has the property `indestruct`. The description gives it no maximum durability. It keeps the line "Indestructible". This is a choice of the application. Examples: Crown of Ages, Immortal King's Stone Crusher, Ethereal Edge.
 
@@ -1807,7 +1825,6 @@ A base is one kind of item of the game: a Short Sword, a Ring, a Minor Healing P
 | its required strength and dexterity (empty, negative or invalid = 0) | `reqstr`, `reqdex` |
 | its defense, from the lowest to the highest (armours only) | `minac`, `maxac` |
 | its maximum durability (weapons and armours only) | `durability` |
-| whether a weapon or an armour has no durability: bows, crossbows, throwing potions, Phase Blade | `nodurability` |
 | its damage when thrown (javelins, throwing knives, throwing axes) | `minmisdam`, `maxmisdam` |
 | two-handed | `2handed` |
 | held in one hand by a barbarian | `1or2handed` |
@@ -1815,7 +1832,7 @@ A base is one kind of item of the game: a Short Sword, a Ring, a Minor Healing P
 | whether a quantity is saved | `stackable` |
 | quest item | `quest`, `questdiffcheck` |
 
-The column `durability` of a weapon without durability is filled all the same:
+The bows, the crossbows, the throwing potions and Phase Blade have no durability in the game: their column `nodurability` is not 0. The application does not read this column. Their column `durability` is filled all the same:
 
 | Weapon | Its column `durability` |
 |---|---|
@@ -1825,7 +1842,7 @@ The column `durability` of a weapon without durability is filled all the same:
 
 The reference saves hold the number of a bow and of a crossbow, as the maximum durability of the item.
 
-In `misc.txt`, nearly every base has a non-zero `nodurability`. This table has no column `durability`.
+`misc.txt` has no column `durability`.
 
 ### Base of an item described from the tables
 
@@ -1850,17 +1867,29 @@ A unique item or a set item can be described without owning it. The description 
 
 These points are choices of the application:
 
-- The defense and the damage are those of the base. The properties of the item change none of them.
+- The defense and the damage are those of the base. The properties of the item do not change them. The only exception is `ethereal` (see [Whole description of an item from the tables](#whole-description-of-an-item-from-the-tables)).
 - Only a weapon shows a damage. The tables also give a damage to the shields and to the boots, for example 12 to 34 for a Monarch. The description does not show it.
 - A weapon that can be held both ways shows its two damages. The Grandfather is an example.
 - The durability follows the card of an owned item. A bow shows one, although it has none in the game. A Phase Blade shows none.
 - A throwing weapon follows the same rule. Titan's Revenge shows 6. To check in the game: the durability of a throwing weapon.
 - The base part does not tell that an item is indestructible. A property of the item says it.
 
-**Required level.** It is the highest of two levels:
+**Required level.** It is the highest of three levels:
 
 - the level of the row (`lvl req`);
-- the level of the base (`levelreq`).
+- the level of the base (`levelreq`);
+- the level of each skill that the item gives. The rule is the one of an owned item (see [Required level](#required-level)).
+
+The skills raise the level of two uniques:
+
+| Unique | Level of its row and of its base | Its skill | Level shown |
+|---|---|---|---|
+| Rusthandle | 17 | Vengeance, 18 | 18 |
+| Stormeye | 23 | Fist of the Heavens, 30 | 30 |
+
+A skill picked at random does not count: the tables do not tell which one the item gets. Only Ormus' Robes has one. Its level is 75. No skill of the game asks more than 30. So the level is right all the same.
+
+The set bonuses do not count, as for an owned item.
 
 **Required strength and dexterity.** They start from those of the base (`reqstr`, `reqdex`). The property `ease` of the row gives its requirement percent. This percent is the statistic 91, `item_req_percent`.
 
@@ -1876,23 +1905,16 @@ The case of a range is a choice of the application. The line of the property the
 
 A requirement of 0 is shown as no requirement.
 
-**What the requirements leave out.** An owned item counts more things (see [Required level](#required-level)). The base part leaves these out:
+**What the base part leaves out.** An owned item counts more things. The base part leaves these out:
 
 | Left out | Effect |
 |---|---|
-| the level of the skills of the item | the card of an owned item can ask a higher level |
 | the 10 points less of an ethereal item | the requirements are too high for the items that are always ethereal |
 | the lower durability of an ethereal item | the durability is too high for an ethereal item that is not indestructible |
+| the higher defense and damage of an ethereal item | they are too low for the items that are always ethereal |
 | what lies in the sockets | none: an item never found has nothing in its sockets |
 
-The [whole description](#whole-description-of-an-item-from-the-tables) applies the two rules of the ethereal items. It gives no durability to an indestructible item.
-
-The skills raise the level of two uniques:
-
-| Unique | Level here | Level with its skills |
-|---|---|---|
-| Rusthandle | 17 | 18 |
-| Stormeye | 23 | 30 |
+The [whole description](#whole-description-of-an-item-from-the-tables) applies the rules of the ethereal items. It gives no durability to an indestructible item.
 
 Four uniques are always ethereal: Ethereal Edge, Ghostflame, Shadowkiller and Wraithflight.
 
@@ -1915,7 +1937,8 @@ To check in the game:
 
 - the level the game asks for Rusthandle and Stormeye;
 - the requirements of Ghostflame, Shadowkiller and Wraithflight;
-- the durability of these three uniques.
+- the durability of these three uniques;
+- the damage of the four uniques.
 
 The property `levelreq` would add levels to the item. No unique nor set item of the tables has it.
 

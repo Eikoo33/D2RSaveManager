@@ -1346,11 +1346,11 @@ A field marked `?` above is always written. It is null when the item has no such
 | `quality`, `qualityLabel` | `unique` or `set`, and its label |
 | `uniqueId` | the identifier of a unique. Null for a set item |
 | `setItemId`, `setKey` | the identifier of a set item, and its set. Null for a unique |
-| `levelReq` | the required level: the higher of the level of the item in its table and the level of its base. The skills that the item gives are not counted |
+| `levelReq` | the required level: the highest of the level of the item in its table, the level of its base and the levels of the skills it gives. A skill picked at random does not count |
 | `strengthReq`, `dexterityReq` | the required strength and dexterity |
-| `defense` | the defense of the base, without the properties of the item |
-| `oneHandDamage`, `twoHandDamage` | the damage of a weapon in one hand and in both hands, without the properties of the item |
-| `throwDamage` | the damage of a thrown weapon, without the properties of the item |
+| `defense` | the defense of the base, without the other properties of the item |
+| `oneHandDamage`, `twoHandDamage` | the damage of a weapon in one hand and in both hands, without the other properties of the item |
+| `throwDamage` | the damage of a thrown weapon, without the other properties of the item |
 | `maxDurability` | the maximum durability of the base. Null for an indestructible item and for a base without durability |
 | `sockets` | the number of sockets that the properties of the item give. Null when they give none |
 | `ethereal` | whether the item is always ethereal |
@@ -1358,7 +1358,13 @@ A field marked `?` above is always written. It is null when the item has no such
 | `setBonuses` | the bonuses that come with other pieces of its set. `[]` for a unique |
 | `undescribed` | the number of properties and of set bonuses that cannot be described from the tables |
 
-An item that is always ethereal has the `strengthReq`, the `dexterityReq` and the `maxDurability` of an ethereal item. When it is indestructible, its `maxDurability` stays null.
+An item that is always ethereal has the values of an ethereal item:
+
+- `strengthReq` and `dexterityReq` are 10 less;
+- `defense`, `oneHandDamage`, `twoHandDamage` and `throwDamage` are half more than those of the base, rounded down;
+- `maxDurability` is half that of the base, rounded down, plus 1.
+
+When it is indestructible, its `maxDurability` stays null.
 
 **`ValueRange`**: the two ends of a value.
 
