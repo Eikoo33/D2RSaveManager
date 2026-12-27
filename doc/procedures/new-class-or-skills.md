@@ -337,7 +337,7 @@ A missing string shows as its key. When a key is missing, `StringTable::get` (`s
 
 | Test | When it fails | What to do |
 |---|---|---|
-| `every_numbered_column_of_the_tables_is_read` | the table has more `Param…`, `passivestat…`, `passivecalc…`, `aurastat…`, `aurastatcalc…`, `EMinLev…` or `EMaxLev…` columns | raise `PARAM_COUNT`, `PASSIVE_STAT_COUNT` or `AURA_STAT_COUNT`. For the last two, add a bracket of levels to `BRACKETS` and to `DamageByLevel` (`skill_formulas.rs`) |
+| `every_numbered_column_of_the_tables_is_read` | the table has more `Param…`, `passivestat…`, `passivecalc…`, `aurastat…`, `aurastatcalc…`, `EMinLev…` or `EMaxLev…` columns | for `EMinLev…` and `EMaxLev…`, add a bracket of levels to `BRACKETS` and to `DamageByLevel` (`skill_formulas.rs`). For the other columns, raise `PARAM_COUNT`, `PASSIVE_STAT_COUNT` or `AURA_STAT_COUNT` |
 | `every_formula_of_the_passive_skills_and_of_the_auras_is_evaluated_but_these` | a passive skill or an aura of the Paladin has a new formula | calculate its new symbol in `evaluate`, or add the formula to the list of the test. For a new class, raise the range of class identifiers that the test reads (`0..8`). Then set the number of formulas |
 | `every_formula_of_a_row_marked_as_an_aura_is_evaluated_but_these` | an aura of any class, or of no class, has a new formula | the same as for the test above |
 | `the_values_of_skills_of_the_game_at_some_levels`, and the tests of Fanaticism, Thorns, Holy Fire, Holy Freeze and Holy Shock | the parameters, the attack rating or the damage of a skill changed | check the new values by hand from the table |

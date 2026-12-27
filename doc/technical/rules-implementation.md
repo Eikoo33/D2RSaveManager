@@ -1237,18 +1237,21 @@ Rules: [Two weapons in hand](../functional/business-rules.md#two-weapons-in-hand
 
 ### Two weapons of a mercenary
 
-Rules: [Two weapons of a mercenary](../functional/business-rules.md#two-weapons-of-a-mercenary). These functions are in `d2r-core`, `statistics`, unless a module is named. `HeldWeapon` and `character_hit_totals` are described in [Two weapons in hand](#two-weapons-in-hand).
+Rules: [Two weapons of a mercenary](../functional/business-rules.md#two-weapons-of-a-mercenary). These functions are in `d2r-core`, `statistics`, unless a module is named. [Two weapons in hand](#two-weapons-in-hand) describes `HeldWeapon` and `character_hit_totals`.
 
 | Function or type | What it does |
 |---|---|
-| `two_weapons::mercenary_two_weapons(kind, character)` | the values of the sword of the right hand, then of the left hand. `None` without a usable weapon in each hand. The mercenary has one weapon set. The `with_skills` of its swords is always `None` |
+| `two_weapons::mercenary_two_weapons(kind, character)` | the values of the sword of the right hand, then of the left hand. `None` without a usable weapon in each hand |
 | `damage::mercenary_weapons` | the usable weapon of each hand of the mercenary |
 | `placement::attributes::mercenary_hit_totals` | the same as `character_hit_totals`, for each sword of the mercenary |
 | `damage::mercenary_weapon_damage` | the damages of the mercenary with a sword |
 | `attack::mercenary_rating` | the attack rating of a mercenary with given statistics of its items |
 | `d2r-app` `WeaponStats::new` | the values of the API. Served as `MercenaryStats.twoWeapons` |
 
-- With two swords, `damage::mercenary_damage` returns `None`. `attack::mercenary_attack_rating` counts the statistics of both swords.
+- The mercenary has one weapon set.
+- The `with_skills` of its swords is always `None`.
+- With two swords, `damage::mercenary_damage` returns `None`.
+- With two swords, `attack::mercenary_attack_rating` counts the statistics of both.
 - The test `each_of_the_two_swords_of_a_mercenary_has_its_own_values_and_no_single_damage` of `character_scan.rs` checks the example of the mercenary. It changes a copy of Picsou in memory.
 
 ### Defense of the character
@@ -1393,8 +1396,8 @@ The rule is in [business-rules.md](../functional/business-rules.md#formulas-of-a
   - a parameter the skill does not have;
   - a skill the caller does not know.
 - `evaluate` calculates at any level. The caller leaves out a skill of level 0.
-- The formula of a synergy cannot use the damage nor the attack rating of its skill. It gives `None` then. So a damage never depends on itself.
-- The caller gives the levels of the other skills through `skill_level`. `statistics::passives` knows none of them. The damage of a skill with a synergy is `None` for such a caller.
+- The formula of a synergy cannot use the damage nor the attack rating of its skill. In this case, it gives `None`. So a damage never depends on itself.
+- The caller gives the levels of the other skills through `skill_level`. `statistics::passives` knows none of them. For such a caller, the damage of a skill with a synergy is `None`.
 - `aura` is also true for three weapon masteries of the Barbarian, and for some skills of no class. A caller that wants the auras of the Paladin also checks `SkillDef.class_id`.
 
 Tests, in the two modules:
@@ -1402,11 +1405,15 @@ Tests, in the two modules:
 | Test | File | What it checks |
 |---|---|---|
 | `every_formula_of_the_passive_skills_and_of_the_auras_is_evaluated_but_these` | `skill_effects.rs` | the exact list of the formulas left out, and the number of the others, in both kinds of game |
-| `every_formula_of_a_row_marked_as_an_aura_is_evaluated_but_these` | `skill_effects.rs` | the same for every row with `aura` at 1, those of no class included |
+| `every_formula_of_a_row_marked_as_an_aura_is_evaluated_but_these` | `skill_effects.rs` | the same for every row with `aura` at 1. The rows of no class count too |
 | `every_numbered_column_of_the_tables_is_read` | `skill_effects.rs` | the numbers of the columns `Param…`, `passivestat…`, `passivecalc…`, `aurastat…`, `aurastatcalc…`, `EMinLev…` and `EMaxLev…` |
 | `no_formula_of_the_game_stops_the_evaluation` | `skill_effects.rs` | every formula of every `calc` column goes through `evaluate`, at low, high and absurd levels |
 | `the_values_of_skills_of_the_game_at_some_levels` | `skill_effects.rs` | the values of the examples of the rule |
-| `fanaticism_gives_a_percentage_of_attack_rating`, `thorns_returns_a_damage_in_whole_points`, `holy_fire_adds_fire_damage_to_the_attacks`, `holy_freeze_adds_cold_damage_to_the_attacks`, `holy_shock_adds_lightning_damage_to_the_attacks` | `skill_effects.rs` | the examples of auras of the rule |
+| `fanaticism_gives_a_percentage_of_attack_rating` | `skill_effects.rs` | the example of Fanaticism of the rule |
+| `thorns_returns_a_damage_in_whole_points` | `skill_effects.rs` | the example of Thorns of the rule |
+| `holy_fire_adds_fire_damage_to_the_attacks` | `skill_effects.rs` | the examples of Holy Fire of the rule |
+| `holy_freeze_adds_cold_damage_to_the_attacks` | `skill_effects.rs` | the examples of Holy Freeze of the rule |
+| `holy_shock_adds_lightning_damage_to_the_attacks` | `skill_effects.rs` | the examples of Holy Shock of the rule |
 | `the_damage_of_a_skill_grows_by_another_amount_in_each_bracket_of_levels` | `skill_formulas.rs` | the first and the last level of each bracket |
 | `a_pair_of_digits_names_two_parameters_that_follow_each_other` | `skill_formulas.rs` | the seven pairs of digits |
 

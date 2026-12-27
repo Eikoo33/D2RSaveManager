@@ -3766,11 +3766,10 @@ The damage is calculated in three steps. Each division drops its remainder.
 2. Multiply it by 2 to the power of `HitShift`. The result is in 256ths of a point.
 3. Add the percentage of the synergy: damage + damage × percentage / 100.
 
-**The brackets of levels.** The table gives five amounts per level. Each amount counts for the levels of its bracket:
+**The brackets of levels.** `EMin` and `EMax` hold the damage at level 1. The table then gives five amounts per level. Each amount counts for the levels of its bracket:
 
 | Columns | Levels that add this amount |
 |---|---|
-| `EMin`, `EMax` | the damage at level 1 |
 | `EMinLev1`, `EMaxLev1` | 2 to 8 |
 | `EMinLev2`, `EMaxLev2` | 9 to 16 |
 | `EMinLev3`, `EMaxLev3` | 17 to 22 |
@@ -3786,10 +3785,16 @@ No column gives these levels. They are deduced from the game, to check.
 - Holy Fire, Holy Freeze and Holy Shock divide `enms` and `exms` by 256 to give a damage.
 - Prayer gives `edns` to the life. The game counts the life in 256ths of a point (`ValShift` 8 of `itemstatcost.txt`). The description of Prayer shows `edmn` for the same number (`skilldesc.txt`).
 
-To check in the game:
+Two points are to check in the game.
 
-- the synergy applies to the 256ths, before the last division. Applied to the whole points of the table, it would give other numbers. Example: Holy Fire of level 1 with one point in Salvation gives a maximum of 19, not 18;
-- the damage may also count the elemental mastery of the character, such as "+x% to Fire Skill Damage". The values here do not count it. The table uses `enms` for the damage that Holy Fire adds. The description of the skill uses `edns` for the same damage (`skilldesc.txt`). So the two symbols may differ by the mastery.
+**Where the synergy applies.** The synergy applies to the 256ths, before the last division. On the whole points of the table, it would give other numbers. Example: Holy Fire is at level 1, with one point in Salvation. Its maximum is 19. On the whole points, it would be 18.
+
+**The elemental mastery.** The damage may also count the elemental mastery of the character. "+x% to Fire Skill Damage" is an example of such a mastery. The values here do not count it. Two symbols stand for the damage that Holy Fire adds:
+
+- its formula in `skills.txt` uses `enms`;
+- its description in `skilldesc.txt` uses `edns`.
+
+So the two symbols may differ by the mastery.
 
 #### Examples
 
@@ -3804,7 +3809,7 @@ To check in the game:
 
 These values follow from the table and the symbols. Captures of the game confirm those of Lightning Mastery and of Penetrate. The others are to check in the game.
 
-Examples of auras, all to check in the game. The level is the one with the items:
+The next table gives examples of auras. All its values are to check in the game. The level is the one with the items:
 
 | Aura | What it gives | Synergy | Level 1 | Level 20 | Level 31 |
 |---|---|---|---|---|---|
@@ -3830,17 +3835,18 @@ A formula has no value in these cases:
 - it has a symbol other than those above;
 - its parentheses do not match;
 - it divides by zero;
-- it asks for the level of a skill that does not exist, itself or through its synergy;
+- it asks for the level of a skill that does not exist;
+- it uses the elemental damage, and the synergy of the skill asks for the level of a skill that does not exist;
 - it uses `toht` and the skill has a `ToHitCalc`. Example: Valkyrie.
 
-The passive skills of the classes have no such formula. The auras have three, those of the Paladin and those of no class included. They are the same in both kinds of game:
+The passive skills of the classes have no such formula. The auras have three. This count includes the auras of the Paladin and those of no class. The three formulas are the same in both kinds of game:
 
 | Aura | Statistic | Formula |
 |---|---|---|
 | Prayer | `hitpoints` (life) | `edns` |
 | Cleansing, Meditation | `hitpoints` | `skill('Prayer'.edns)` |
 
-`edns` stands for the life that each pulse of the aura gives back. Deduced from the game, to check. It is not a number of the character sheet.
+`edns` stands for the life that each pulse of the aura gives back. This meaning is deduced from the game, to check. This life is not a number of the character sheet.
 
 ### Passive skills in the statistics
 
