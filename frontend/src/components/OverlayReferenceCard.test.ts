@@ -75,6 +75,21 @@ describe('reference card of an item without a copy', () => {
     expect(w.get('.tooltip').text()).toContain('Bloodletter')
   })
 
+  it('has no last line when the first reading of the copies fails, and keeps it when a later one does', async () => {
+    items.mockRejectedValue(new ApiError(0, 'OFFLINE', 'Backend unreachable'))
+    const w = await open()
+    expect(w.find('.no-copy').exists()).toBe(false)
+    items.mockResolvedValue(found(0))
+    await answerStatus()
+    expect(w.find('.no-copy').exists()).toBe(true)
+    items.mockRejectedValue(new ApiError(0, 'OFFLINE', 'Backend unreachable'))
+    await reread()
+    expect(w.find('.no-copy').exists()).toBe(true)
+    items.mockResolvedValue(found(1))
+    await answerStatus()
+    expect(w.find('.no-copy').exists()).toBe(false)
+  })
+
   it('asks its window to pin, to unpin and to close it', async () => {
     const w = await open()
     await button(w, 'pin').trigger('click')
@@ -119,6 +134,14 @@ describe('reading of a reference card', () => {
     expect(w.get('.tooltip').text()).toContain('Bloodletter')
     await answerStatus()
     expect(reference).toHaveBeenCalledTimes(2)
+  })
+
+  it('keeps the name of the item in the head when a later reading fails, and gives the reason under it', async () => {
+    const w = await open()
+    reference.mockRejectedValue(new ApiError(0, 'OFFLINE', 'Backend unreachable'))
+    await reread()
+    expect(w.get('.overlay-head .item-name').text()).toBe('Bloodletter')
+    expect(content(w)).toBe('Backend unreachable')
   })
 
   // the language of the items changes with a scan
