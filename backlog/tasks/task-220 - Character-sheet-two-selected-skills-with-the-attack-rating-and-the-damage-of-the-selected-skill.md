@@ -6,6 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-27T19:45:03Z'
+updated_date: '2026-12-27T20:16:49Z'
 labels:
   - backend
   - frontend
@@ -39,3 +40,9 @@ User's request (2026-12-27): on the character sheet, the user selects two skills
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Game reference for the damage of a selected skill (user's captures, 2026-12-27, Clood, paladin level 91, bare hands, out of town). The character screen of the game shows a second line named after the aura, the damage of the aura itself: Holy Freeze (level 3) 4-10, Holy Shock (level 22) 1-604, Holy Fire (level 3) 4-24. The first line, Attack Damage, was 22-33, 3-1824 and 31-82, equal to the application. The user said this second line belongs to this task.
+<!-- SECTION:NOTES:END -->
