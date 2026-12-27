@@ -4781,7 +4781,7 @@ One window shows one view. The hash of the address names the view. `viewOf(hash)
 | `overlay.html#/card/<key>/pinned` | `OverlayCard`: the same card, pinned | 304 px × its content |
 | `overlay.html#/card/<key>/copy/<id>` | `OverlayCard`: the [card of one copy](#card-of-one-copy) | 304 px × its content |
 | `overlay.html#/card/<key>/copy/<id>/pinned` | `OverlayCard`: the same card, pinned | 304 px × its content |
-| `overlay.html#/copies/<key>` | none yet. The view `copies` stands for the list of the copies of an item. A window shows `OverlayBand` in its place | not set |
+| `overlay.html#/copies/<key>` | none yet. The view `copies` stands for the list of the copies of an item. A window shows `OverlayBand` in its place | 304 px × its content |
 | any other address | `OverlayBand` | 148 × 26 px |
 
 - `<key>` is the key of a row of the search results ([`ItemGroup.key`](api.md#item-search)). `<id>` is the [`id`](data-model.md#forms-of-id) of a copy of this row.
@@ -5219,7 +5219,7 @@ flowchart TD
 - A `ResizeObserver` watches the surface. In a window too low, a content can grow while the card keeps its size. So the card also gives its `contents` to watch: the description, the buttons with their menu, and the list of the open tab.
 - A change of tab puts another list in the card. The observer watches this list at once. So the card posts its new height.
 
-**No scroll bar around a surface.** `:root.overlay` of `style.css` has `scrollbar-width: none`. A window has the size of its surface, so it has no room for a bar. But the height of a window has a limit: 544 for the panel and 728 for the card. The limit is lower on a low screen. Without this rule, a window too low for an instant would keep two bars:
+**No scroll bar around a surface.** `:root.overlay` of `style.css` has `scrollbar-width: none`. A window has the size of its surface, so it has no room for a bar. But the height of a window has a limit: 544 for the panel and 728 for a card and for the list of the copies. The limit is lower on a low screen. Without this rule, a window too low for an instant would keep two bars:
 
 1. A vertical bar shows. It takes some of the width.
 2. So a horizontal bar shows too. It takes some of the height.
@@ -5398,8 +5398,10 @@ A view never changes by itself after a message. The shell changes it with a new 
 | `{"type":"panel","open":true}` | keeps `open` in `panelOpen`. The [band](#band-of-the-overlay) turns its arrow. The [card](#card-while-the-panel-is-folded) shows or hides its buttons |
 
 - [Order of the shortcut](architecture.md#order-of-the-shortcut) gives the meaning of `listened` and `refused`.
+- `cardClosed` comes when no card shows the item any more: neither the card of the row nor the card of one of its copies. So the row stays chosen when the card of a copy takes the place of the card of the row.
 - `cardClosed` also comes when a card takes another item. It then holds the key of the former item. The row just chosen has another key, so it stays chosen.
 - `openCopiesList` holds the key of the item whose list of copies is open. Nothing writes a key there yet.
+- `copiesClosed` does not come when the overlay stops.
 - `copiesClosed` also comes when the list takes another item. It then holds the key of the former item. The page then keeps the key of the new one.
 - `panelOpen` is `null` until the first order `panel`.
 
@@ -5421,9 +5423,10 @@ In an ordinary browser, `window.ipc` does not exist. `overlayFakeShell.ts` then 
 - The fake shell follows the rules of the shell:
   - While the overlay is folded, only `toggle` does something. `askPanel` still gets its answer.
   - Each opening and each fold gives the order `panel`.
-  - Each card that closes or takes another item gives the order `cardClosed`. There are two exceptions: `quit`, and a new address that replaces the cards.
+  - A card that closes or takes another item gives the order `cardClosed`, unless another card shows the same item. There are two exceptions: `quit`, and a new address that replaces the cards.
   - A new item takes the place of the last card that is not pinned. When every card is pinned, one more card opens. When the same card is already open, `openCard` opens nothing. The same card has the same item and the same copy.
-  - `openCopies` opens the list of an item (`fakeShell.copies`), closes it, or gives its place to another item. `closeCopies` closes it. Folding closes it too. `quit` and a new address close it too. Each list that closes gives the order `copiesClosed`. The page does not draw the list yet.
+  - `openCopies` opens the list of an item (`fakeShell.copies`), closes it, or gives its place to another item. `closeCopies` closes it. Folding closes it too. A new address closes it too. Each list that closes gives the order `copiesClosed`. `quit` closes the list without this order.
+  - The list stays open when the panel shows its settings, and after `closeCards`. The page does not draw the list yet.
   - `closeCard`, `pinCard` and `unpinCard` act on the card that sends them. From the panel, they do nothing.
   - `closeCards` closes the cards that are not pinned. The panel stays open.
   - `askShortcut` and `settingsSaved` give the saved shortcut as the one that works. Nothing is ever refused here.
