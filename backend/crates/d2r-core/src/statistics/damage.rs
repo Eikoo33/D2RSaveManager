@@ -141,7 +141,7 @@ pub fn character_damage(
 /// Whether one of the `skills` gives a statistic of the damages.
 pub(super) fn change_the_damage(kind: GameKind, skills: &[(Source, StatTotals)]) -> bool {
     let tables = CodecTables::game(kind);
-    let elemental = ELEMENTS.into_iter().flat_map(|(_, min, max)| [min, max]);
+    let elemental = ELEMENTS.into_iter().flat_map(|(_, min, max, _)| [min, max]);
     let stats: Vec<i32> = std::iter::once(SKILL_PERCENT)
         .chain(elemental)
         .map(|name| tables.stat_id(name).expect("a stat of the game"))
@@ -210,8 +210,9 @@ struct Wearer<'a> {
 /// out: it only counts for a skill that deals magic damage (knowledge of the game, not measured).
 fn damages(tables: &CodecTables, wearer: &Wearer, detailed: &DetailedTotals) -> Vec<Damage> {
     let mut damages = vec![physical(tables, wearer, detailed)];
-    let [fire, cold, lightning] =
-        ELEMENTS.map(|(kind, min, max)| elemental(tables, wearer, detailed, kind, (min, max)));
+    let [fire, cold, lightning] = ELEMENTS.map(|(kind, min, max, percent)| {
+        elemental(tables, wearer, detailed, kind, (min, max, percent))
+    });
     damages.extend([fire, cold, lightning, poison(tables, detailed)]);
     damages.retain(|damage| damage.min != 0 || damage.max != 0);
     damages
@@ -221,30 +222,55 @@ fn damages(tables: &CodecTables, wearer: &Wearer, detailed: &DetailedTotals) -> 
 const SKILL_PERCENT: &str = "damagepercent";
 
 /// The elemental damages without length, in the order of the game (the poison comes after them),
-/// and their minimum and maximum stats (`itemstatcost.txt`).
-const ELEMENTS: [(DamageKind, &str, &str); 3] = [
-    (DamageKind::Fire, "firemindam", "firemaxdam"),
-    (DamageKind::Cold, "coldmindam", "coldmaxdam"),
-    (DamageKind::Lightning, "lightmindam", "lightmaxdam"),
+/// their minimum and maximum stats and their percent ("+N% to Fire Skill Damage"), all of
+/// `itemstatcost.txt`.
+const ELEMENTS: [(DamageKind, &str, &str, &str); 3] = [
+    (
+        DamageKind::Fire,
+        "firemindam",
+        "firemaxdam",
+        "passive_fire_mastery",
+    ),
+    (
+        DamageKind::Cold,
+        "coldmindam",
+        "coldmaxdam",
+        "passive_cold_mastery",
+    ),
+    (
+        DamageKind::Lightning,
+        "lightmindam",
+        "lightmaxdam",
+        "passive_ltng_mastery",
+    ),
 ];
 
 /// The damage of `kind` the sources of `detailed` then the skills of `wearer` give by their
-/// stats `(min, max)`, read in `tables`: their sum.
+/// stats `(min, max, percent)`, read in `tables`. The sum of the sources is raised once by the sum
+/// of their percents, each bound rounded down once. The damage that a skill gives is then added:
+/// no percent raises it.
+///
+/// Verified in the game on a character with two weapons: 15–45 of cold and 2–18 of lightning, with
+/// 20 % and 29 % that the two weapons give together, count for 18–54 and 2–23 with each one.
 fn elemental(
     tables: &CodecTables,
     wearer: &Wearer,
     detailed: &DetailedTotals,
     kind: DamageKind,
-    (min, max): (&str, &str),
+    (min, max, percent): (&str, &str, &str),
 ) -> Damage {
     let id = |name: &str| tables.stat_id(name).expect("a stat of the game");
     let (min_id, max_id) = (id(min), id(max));
     let line = |source, totals: &StatTotals| (source, totals.get(min_id), totals.get(max_id));
     let items = detailed.sources.iter();
-    let items = items.map(|source| line(Source::from(source.source.clone()), &source.totals));
+    let mut lines: Vec<(Source, i64, i64)> = items
+        .map(|source| line(Source::from(source.source.clone()), &source.totals))
+        .collect();
+    let raise = |bound: i64| enhance(bound, detailed.total.get(id(percent))) - bound;
+    let (min, max) = sums(&lines);
+    lines.push((Source::Percent, raise(min), raise(max)));
     let skills = wearer.skills.iter();
-    let skills = skills.map(|(source, totals)| line(source.clone(), totals));
-    let lines: Vec<(Source, i64, i64)> = items.chain(skills).collect();
+    lines.extend(skills.map(|(source, totals)| line(source.clone(), totals)));
     let (min, max) = sums(&lines);
     Damage {
         kind,
@@ -604,6 +630,10 @@ mod tests {
     const POISON_MIN: i32 = 57;
     const POISON_MAX: i32 = 58;
     const POISON_LENGTH: i32 = 59;
+    const FIRE_SKILL_DAMAGE: i32 = 329;
+    const LIGHTNING_SKILL_DAMAGE: i32 = 330;
+    const COLD_SKILL_DAMAGE: i32 = 331;
+    const POISON_SKILL_DAMAGE: i32 = 332;
 
     /// Identifiers of the stats of the tests, checked by their name.
     #[test]
@@ -631,6 +661,10 @@ mod tests {
             (POISON_MIN, "poisonmindam"),
             (POISON_MAX, "poisonmaxdam"),
             (POISON_LENGTH, "poisonlength"),
+            (FIRE_SKILL_DAMAGE, "passive_fire_mastery"),
+            (LIGHTNING_SKILL_DAMAGE, "passive_ltng_mastery"),
+            (COLD_SKILL_DAMAGE, "passive_cold_mastery"),
+            (POISON_SKILL_DAMAGE, "passive_pois_mastery"),
         ] {
             assert_eq!(tables.stat_id(name), Some(id), "{name}");
         }
@@ -986,6 +1020,61 @@ mod tests {
                 ),
                 elemental(DamageKind::Cold, 5, 9, vec![part(axe_source.clone(), 5, 9)]),
                 elemental(DamageKind::Lightning, 1, 40, vec![part(axe_source, 1, 40)]),
+            ]
+        );
+    }
+
+    /// The numbers of Anjali, checked in the game with two weapons (`two_weapons`): a ring gives
+    /// 15–45 cold damage and two small charms give 1–6 and 1–12 lightning damage.
+    #[test]
+    fn the_skill_damage_of_an_element_raises_the_damage_of_this_element_once() {
+        let axe = worn(
+            "hax",
+            4,
+            &[
+                (FIRE_MIN, 10),
+                (FIRE_MAX, 20),
+                (COLD_SKILL_DAMAGE, 12),
+                (LIGHTNING_SKILL_DAMAGE, 15),
+            ],
+        );
+        let cap = worn(
+            "cap",
+            1,
+            &[
+                (COLD_MIN, 15),
+                (COLD_MAX, 45),
+                (COLD_SKILL_DAMAGE, 8),
+                (LIGHTNING_MIN, 1),
+                (LIGHTNING_MAX, 6),
+                (LIGHTNING_SKILL_DAMAGE, 14),
+            ],
+        );
+        let belt = worn("lbl", 8, &[(LIGHTNING_MIN, 1), (LIGHTNING_MAX, 12)]);
+        // it gives nothing with the weapon set I
+        let other_set = worn("hax", 11, &[(COLD_SKILL_DAMAGE, 50)]);
+        let character = barbarian(vec![axe, cap, belt, other_set]);
+        let damages = character_damage(GameKind::Warlock, &character, WeaponSet::First)
+            .expect("a single weapon");
+        let item = |index, min, max| part(Source::Item { index }, min, max);
+        assert_eq!(
+            damages[1..],
+            [
+                elemental(DamageKind::Fire, 10, 20, vec![item(0, 10, 20)]),
+                // 15–45 × 120 %
+                elemental(
+                    DamageKind::Cold,
+                    18,
+                    54,
+                    vec![item(1, 15, 45), part(Source::Percent, 3, 9)]
+                ),
+                // 2–18 × 129 % = 2.58–23.22
+                elemental(
+                    DamageKind::Lightning,
+                    2,
+                    23,
+                    vec![item(1, 1, 6), item(2, 1, 12), part(Source::Percent, 0, 5)]
+                ),
             ]
         );
     }
