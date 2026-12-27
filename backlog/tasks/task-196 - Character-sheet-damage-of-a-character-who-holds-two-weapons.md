@@ -1,10 +1,10 @@
 ---
 id: TASK-196
 title: 'Character sheet: damage of a character who holds two weapons'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-26T14:20:07Z'
-updated_date: '2026-12-27T11:30:55Z'
+updated_date: '2026-12-27T18:08:31Z'
 labels:
   - backend
   - frontend
@@ -23,18 +23,18 @@ User's request (2026-12-26, while planning TASK-194). TASK-194 shows the attack 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The attack damage of a character who holds two weapons is shown in the Character tab
-- [ ] #2 The values agree with a capture of the game for a reference save with two weapons in hand
-- [ ] #3 business-rules.md gives the rule and its source
+- [x] #1 The attack damage of a character who holds two weapons is shown in the Character tab
+- [x] #2 The values agree with a capture of the game for a reference save with two weapons in hand
+- [x] #3 business-rules.md gives the rule and its source
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
-- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
-- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
-- [ ] #4 groma scan and groma lint run after the merge and reported
-- [ ] #5 Final Summary with the merge commit and the release it ships in
+- [x] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [x] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [x] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [x] #4 groma scan and groma lint run after the merge and reported
+- [x] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -73,3 +73,9 @@ Branch feature/skills-in-statistics, shared with TASK-27.
 | 2026-12-26 | Mercenary with two swords, backend: mercenaryStats.twoWeapons is a flat array [right hand, left hand]; with two swords the single damage is null and the single attack rating counts both swords, like the character (e065f56b, runner GATES OK, 3575 tests) | developer, to confirm by the user |
 | 2026-12-26 | Work stopped on the user's request after this increment. Still to do before any merge: the front end of the mercenary lines (api.ts types damage non-null, SheetMercenary passes it to StatsPanel), frontend-character-sheet.md, user guide | user |
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+The Character tab shows the attack rating and the damage of each of two weapons in hand, for a character and for a mercenary with two swords. Checked by the user in the game on 2026-12-27 with Picsou and two wands in weapon set II: 85-158 twice and attack rating 968, as the sheet shows. Closed on the user's request. Runners green on the merged result with TASK-27 (GATES OK, 3667 passed, 2 ignored; front 4284 tests in 166 files, build ok); groma scan and lint run after the merge (0 new, 0 stale). Documents: business-rules.md, rules-implementation.md, frontend-character-sheet.md, user guide. Merge commit e2ddf847 on main, ships in 1.9.
+<!-- SECTION:FINAL_SUMMARY:END -->
