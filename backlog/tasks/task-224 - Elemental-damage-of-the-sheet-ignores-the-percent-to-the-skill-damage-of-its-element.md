@@ -3,10 +3,10 @@ id: TASK-224
 title: >-
   Elemental damage of the sheet ignores the percent to the skill damage of its
   element
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-27T23:02:00Z'
-updated_date: '2026-12-27T23:26:43Z'
+updated_date: '2026-12-27T23:35:06Z'
 labels:
   - backend
   - game-data
@@ -47,16 +47,41 @@ Open points, to ask the user when the task starts: does the percent of a mastery
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+| Wave | # | Agent | Content | Commits work / merge | Runner result | State |
+|---|---|---|---|---|---|---|
+| 1 | 1 | rust-developer | percent to the skill damage of an element of the items, one or two weapons | 8621c702 | GATES OK, 3688 passed | done |
+| 1 | 2 | rust-developer | elemental masteries in the values with skills, percent of the poison, documents | 9ded4d3a, 517f847a, e733d63a | GATES OK, 3688 passed | done |
+| 2 | 3 | rust-developer | mercenary left out of the percent, tests of the poison and of the fire from the game, documents | b723063c, 0898f848 | running | to validate |
+| 2 | 4 | frontend-developer | label of the percent line of an elemental or poison section of the detail | running | - | in progress |
+| 3 | 5 | doc-reviewer | wording of each document changed | - | - | to do |
+| 3 | 6 | orchestrator | merge into main, groma lint and scan | - | - | to do |
+<!-- SECTION:PLAN:END -->
+
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
-2026-12-28, capture of Ilda (Sorceress 91, Attack on the right button): Attack Damage 74-449, Attack Rating 175. Physical 48-112, fire 1-6 x 2.00 (Fire Mastery 11, +100 %), lightning 5-67 x 4.86 (Lightning Mastery 29, +386 %) rounded down: 74-449. So the percent of a mastery skill counts like the percent of the items. Open points left: the mercenary, the poison, the auras.
+Checks in the game (2026-12-28):
 
-2026-12-28, capture of Eikrud (Warlock 96, one weapon): Attack Damage 265-365. Application: physical 238-274, fire 22-68, cold 3-6, lightning 1-12 = 264-360. His helm gives +8 % to Fire Skill Damage: fire 22-68 x 1.08 = 23-73 rounded down, total 265-365. Third case, with one weapon.
+| Case | Capture of the game | Computation | Result |
+|---|---|---|---|
+| Anjali, Assassin 97, two Mosaic | Attack Damage 198-454 and 201-463 | cold 15-45 x 1.20 = 18-54, lightning 2-18 x 1.29 = 2-23, the percents of the two weapons count for each | percent of the items proved for cold and lightning |
+| Ilda, Sorceress 91, Attack | Attack Damage 74-449, Attack Rating 175 | physical 48-112, fire 1-6 x 2.00 (Fire Mastery 11), lightning 5-67 x 4.86 (Lightning Mastery 29), rounded down | the percent of a mastery counts like the percent of the items |
+| Eikrud, Warlock 96, one weapon | Attack Damage 265-365 | fire 22-68 x 1.08 = 23-73 (Harlequin Crest, +8 %) | percent of the items proved for fire |
+| Urdyl bare-handed, Trang-Oul's Claws (+25 % poison), charm 175 poison over 6 seconds | Attack Damage 220-223, Attack Rating 170, Defense 117 | 175 x 1.25 = 218.75, rounded down once to 218 | percent of the poison proved, one rounding at the end |
+| Durga, desert mercenary 90, Demon's Arch and Ormus' Robes (+10 % fire, +15 % lightning) | Damage 808-1526 | 553-870 + 232-323 + 23-333, no percent | the mercenary screen does not apply the percent |
 
-2026-12-28, game check of the poison: Urdyl bare-handed (2-5) with Trang-Oul's Claws (+25% to Poison Skill Damage) and a small charm '+175 poison damage over 6 seconds' shows Attack Damage 220-223, Attack Rating 170, Defense 117. 175 x 1.25 = 218.75, rounded down to 218: 2 + 218 and 5 + 218. The percent to the poison skill damage counts, with one rounding down at the end. The application before the fix gives 177-180 (170 and 117 right).
+Not proved in the game, marked "to check" in business-rules.md: the sum of the items and of a mastery on the same element; an elemental aura together with a percent of an item.
 
-2026-12-28, game check of the mercenary: Durga (desert mercenary 90) with Demon's Arch (fire 232-323, lightning 23-333) and Ormus' Robes (+10% fire, +15% lightning skill damage) shows Damage 808-1526 = 553-870 + 232-323 + 23-333. The mercenary screen does not apply the percent. The fix must not change the damage of a mercenary.
+Decisions:
 
-2026-12-28, user decision: the removal of damage::change_the_damage (no caller left after the fix) is accepted.
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-28 | The percent of a mastery skill counts in the values with skills | user (capture of Ilda) |
+| 2026-12-28 | The removal of damage::change_the_damage, left without caller by the fix, is accepted | user |
+| 2026-12-28 | The mercenary is left out of the percent, for the four elements | user (capture of Durga) for fire and lightning; developer for cold and poison, deduced from the same capture, accepted by the orchestrator |
+| 2026-12-28 | The poison is rounded down once, after the percent | developer, then proved by the capture of Urdyl |
+| 2026-12-28 | withSkills.damage exists only when the damage differs from the damage without skills | developer, accepted by the orchestrator |
 <!-- SECTION:NOTES:END -->

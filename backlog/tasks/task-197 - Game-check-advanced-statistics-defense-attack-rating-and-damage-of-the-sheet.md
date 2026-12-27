@@ -3,10 +3,10 @@ id: TASK-197
 title: >-
   Game check: advanced statistics, defense, attack rating and damage of the
   sheet
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-26T15:19:26Z'
-updated_date: '2026-12-27T23:26:42Z'
+updated_date: '2026-12-27T23:35:06Z'
 labels:
   - game-data
 milestone: m-12
