@@ -441,7 +441,7 @@ The application starts the overlay in a job. A job is a group of processes that 
 | Shell bridge | a module `overlayShell.ts` between the page and its window | exists. See its [messages and its orders](../technical/frontend.md#bridge-to-the-window) |
 | Shared screen state | `BroadcastChannel`, a channel of the browser between pages of one address | not verified. The fallback is a relay by the process |
 
-**The views.** `View` of `d2r-overlay` writes the first five addresses.
+**The views.** `View` of `d2r-overlay` writes every address of this table, except the one of the goals.
 
 | Address | What the view shows | State |
 |---|---|---|
@@ -450,6 +450,9 @@ The application starts the overlay in a job. A job is a group of processes that 
 | `#/settings` | the settings, in the panel | built |
 | `#/card/<key>` | the card of a row of the search results. The address holds the encoded key of the row | built |
 | `#/card/<key>/pinned` | the same card, pinned | built |
+| `#/card/<key>/copy/<id>` | the card of one copy of this row. The address holds the encoded identifier of the copy | the process opens it. The page is to build |
+| `#/card/<key>/copy/<id>/pinned` | the same card, pinned | the process opens it. The page is to build |
+| `#/copies/<key>` | the list of the copies of this row. A click on a copy opens its card | the process opens it. The page is to build |
 | `#/hud` (proposed name) | the goals | to build |
 
 The page can reuse these parts of the front end:
@@ -484,14 +487,17 @@ The fake lets the front end of the overlay be written, tested and captured witho
 | `{"type":"fold"}` | fold the panel | panel, card |
 | `{"type":"openSearch"}` | show the search in the panel | panel |
 | `{"type":"openSettings"}` | show the settings in the panel | panel |
-| `{"type":"openCard","itemId":"<key>"}` | show the card of the row that has this key. Two examples of keys: `item:/Eikar#0` and `unique:7` | panel |
+| `{"type":"openCard","itemId":"<key>"}` | show the card of the row that has this key. Two examples of keys: `item:/Eikar#0` and `unique:7` | panel, list of the copies |
+| `{"type":"openCard","itemId":"<key>","copy":"<id>"}` | show the card of one copy of this row. An example of `<id>`: `/Eikar#0` | panel, list of the copies |
+| `{"type":"openCopies","itemId":"<key>"}` | show the list of the copies of this row. If the list already shows this row, close it | panel |
+| `{"type":"closeCopies"}` | close the list of the copies | panel, list of the copies |
 | `{"type":"closeCard"}` | close the card that sends it | card |
 | `{"type":"closeCards"}` | close every card that is not pinned | panel |
 | `{"type":"pinCard"}` | pin the card that sends it | card |
 | `{"type":"unpinCard"}` | unpin the card that sends it | card |
 | `{"type":"grabCard"}` | start a move of the card that sends it | card |
 | `{"type":"moveCard","x":<integer>,"y":<integer>}` | move the card that sends it | card |
-| `{"type":"contentHeight","height":<integer>}` | the height of the content of the window | panel, card |
+| `{"type":"contentHeight","height":<integer>}` | the height of the content of the window | panel, card, list of the copies |
 | `{"type":"askShortcut"}` | which shortcut the overlay listens to. The process answers with [an order](../technical/architecture.md#order-of-the-shortcut) | panel |
 | `{"type":"askPanel"}` | whether the panel is open. The process answers with [an order](../technical/architecture.md#order-of-the-panel) | band, card |
 | `{"type":"settingsSaved"}` | the settings of the overlay have just been saved. The process reads them at once | panel |
@@ -508,22 +514,23 @@ While the overlay is folded, only these messages have an effect:
 - `settingsSaved` makes the process read the settings. The panel stays hidden.
 - `quit` stops the overlay. The page can send it just before a fold. The process then reads it after the fold.
 
-**The orders.** The process runs a script in a page to tell it something. There are three orders:
+**The orders.** The process runs a script in a page to tell it something. There are four orders:
 
 | Order | What the process says | Page that receives it |
 |---|---|---|
 | [`shortcut`](../technical/architecture.md#order-of-the-shortcut) | which shortcut works, and which one was refused | panel |
-| [`cardClosed`](../technical/architecture.md#order-of-a-closed-card) | which card has just closed. The row of this card is then no longer the chosen one | panel |
+| [`cardClosed`](../technical/architecture.md#order-of-a-closed-card) | which row has just lost its last card. This row is then no longer the chosen one | panel |
+| [`copiesClosed`](../technical/architecture.md#order-of-a-closed-list-of-the-copies) | which row the list of the copies no longer shows. This row is then no longer marked | panel |
 | [`panel`](../technical/architecture.md#order-of-the-panel) | whether the panel is open. The arrow of the band points up or down. The buttons of a pinned card show or not | band, card |
 
 **The pin.** The page of a card learns from its address whether the card is pinned.
 
-1. A new card is not pinned. Its address is `#/card/<key>`.
+1. A new card is not pinned. Its address is `#/card/<key>`. The address of the card of a copy is `#/card/<key>/copy/<id>`.
 2. The page sends `pinCard`. The page changes nothing by itself.
-3. The process loads `#/card/<key>/pinned` in the page. Only the part after `#` changes. The page therefore stays and receives the event `hashchange`. This is deduced: nobody has seen it in a real window.
+3. The process loads the same address with `/pinned` at its end. Only the part after `#` changes. The page therefore stays and receives the event `hashchange`. This is deduced: nobody has seen it in a real window.
 4. The page shows the card as pinned. It does not read the item again. `unpinCard` works in the same way, in the other direction.
 
-The encoded key never holds a `/`. A `/pinned` at the end of the address is therefore never a part of the key.
+The encoded key and the encoded identifier never hold a `/`. A `/copy/` or a `/pinned` of the address is therefore never a part of them.
 
 **The move.** The page follows the mouse. The process moves the window.
 
@@ -536,7 +543,7 @@ The encoded key never holds a `/`. A `/pinned` at the end of the address is ther
 - The page does not send the same distances twice in a row. The window can move under a still pointer. The browser can then report a move.
 - Without `grabCard`, `moveCard` does nothing. A fold ends the move. Another item in the same card ends it too.
 
-**The height of the content.** The empty part of a transparent window takes the clicks meant for the game. The panel and the card therefore take the height of their content. The search and the settings of the panel send `contentHeight`. The card sends it too. These rules apply:
+**The height of the content.** The empty part of a transparent window takes the clicks meant for the game. The panel, the card and the list of the copies therefore take the height of their content. The search and the settings of the panel send `contentHeight`. The card and the list send it too. These rules apply:
 
 - The height is a positive integer, in logical pixels. A logical pixel is a CSS pixel of the page. The page rounds a decimal height up.
 - The page sends the height that its content needs, not the height of the window.
@@ -555,7 +562,7 @@ Windows lets the mouse go through a whole window, or not at all. `tao` sets it w
 
 The small windows are therefore the only choice with this technology.
 
-The first four windows exist. The goals and the alert are to build. One part of the table is only a proposal: the alert never takes the keyboard. Nobody has decided it.
+The first five windows exist. The goals and the alert are to build. One part of the table is only a proposal: the alert never takes the keyboard. Nobody has decided it.
 
 | Window | Content | Takes the keyboard | Mouse |
 |---|---|---|---|
@@ -563,6 +570,7 @@ The first four windows exist. The goals and the alert are to build. One part of 
 | button of the band | nothing. The band draws the arrow under it | never | a click opens the panel, or folds it |
 | panel | search, views, settings | when the player opens it | normal |
 | card | the card of an item. Each card has its window | never by itself. See [The keyboard and the cards](#the-keyboard-and-the-cards) | normal while the panel is open. The mouse goes through a pinned card while the overlay is folded |
+| list of the copies | the copies of a row of the search. It works like a menu. A click in the panel opens it | never by itself. It has the measures of a card | normal. The list closes when the overlay folds |
 | goals | the goals shown while playing | never | the mouse goes through it, according to a setting |
 | alert | a new find | never | undecided. The mockup has a close button on the alert. This button needs a window that receives the mouse |
 
@@ -574,6 +582,7 @@ The first four windows exist. The goals and the alert are to build. One part of 
 | button of the band | 40 × 26 | top centre, over the arrow of the band |
 | panel | 640 × 544 at most | centred, right under the band |
 | first card | 304 × 728 at most | 16 to the right of the panel, 60 below the top of the screen |
+| list of the copies | 304 × 728 at most | the free column nearest to the panel. See [The list of the copies](#list-of-the-copies) |
 
 - The widths come from the mockup. So does the place of the card.
 - The heights of the panel and of the card come from the state `card` of the mockup. These two windows start at these heights. They never grow taller.
@@ -604,7 +613,7 @@ The first four windows exist. The goals and the alert are to build. One part of 
 
 ```mermaid
 flowchart TB
-    Asked["A row of the search is chosen"] --> Same{"Is its card already open?"}
+    Asked["A row of the search, or one of its copies, is chosen"] --> Same{"Is its card already open?"}
     Same -->|"yes"| Raise["Put this card above the others"]
     Same -->|"no"| Unpinned{"Is there a card that is not pinned?"}
     Unpinned -->|"yes"| Take["The one opened last will show the new item"]
@@ -616,6 +625,7 @@ flowchart TB
     Limit -->|"no"| Show["Show the item"]
 ```
 
+- A row and each of its copies have a card of their own. Two of these cards can be open at once.
 - The limit is the setting [`maxFloatingCards`](../technical/configuration.md#maxfloatingcards) of the application, 10 by default.
 - The overlay asks the backend again and again whether it still answers (see [When the overlay runs](#when-the-overlay-runs)). It reads the limit in these answers. It uses 10 until the first answer that holds a valid limit. It sends the first request at its start.
 - A lower limit closes no card at once. It applies at the next opening of a card.
@@ -626,8 +636,8 @@ flowchart TB
 2. The columns at the left of the panel, from the nearest one.
 3. The place of the first card, moved down by steps of 32. When the bottom of the screen stops it, the same steps start again 32 further towards the panel.
 
-- A column is free when no card covers a part of it.
-- A place of the third kind is taken when the corner of a card is less than 32 away, both across and down. Otherwise, it is free. The head of the card below therefore stays in view.
+- A column is free when neither a card nor the [list of the copies](#list-of-the-copies) covers a part of it.
+- A place of the third kind is taken when the corner of a card or of the list is less than 32 away, both across and down. Otherwise, it is free. The head of the window below therefore stays in view.
 - Without any free place, the card opens at the place of the first one.
 - A column that would pass a side of the screen does not count. An overlay at the right therefore opens its first card at the left of the panel.
 - On a screen of 1920 × 1080, the number of columns depends on the place of the overlay:
@@ -637,6 +647,33 @@ flowchart TB
   | left | three, at the right of the panel |
   | centre | four: two at the right of the panel and two at its left |
   | right | three, at the left of the panel |
+
+<a id="list-of-the-copies"></a>**The list of the copies.** A row of the search can stand for several copies. A click on their number opens the list of these copies in a window of its own.
+
+```mermaid
+flowchart TB
+    Count["Click on the number of copies of a row"] --> Open{"Is the list open?"}
+    Open -->|"no"| Show["Open the list beside the panel"]
+    Open -->|"yes"| Same{"Does it show this row?"}
+    Same -->|"yes"| Close["Close the list"]
+    Same -->|"no"| Take["Show the copies of this row in the same window"]
+    Show --> Choose["Click on a copy: its card opens. The list stays open"]
+    Take --> Choose
+```
+
+- Only one list is open at a time. It does not count in the limit of the cards.
+- The card of a copy is a card like the others. It takes the window of the last card that is not pinned.
+- The list closes with its close button, with Escape in the panel, or with a second click on the number.
+- It also closes each time the overlay folds. The folded overlay never shows it.
+- The command that closes the cards leaves the list open. So does the opening of the settings.
+- The list is as wide as a card. Its largest height is that of a card.
+- The list takes the free column nearest to the panel. If two free columns are equally near, the list takes the one at the right.
+- A new card does not take the column of the list, as long as another column is free. Without a free column, the new card opens near the place of the first card, by steps of 32. It can then cover a part of the list.
+- On a small screen, there may be no free column. The list then takes the place of the first card, above the cards. It never covers the panel nor the band.
+- With a single column, a new card opened from the list covers almost all of the list. On a screen of 1024 × 800, only 32 pixels of the list stay in view, out of a width of 304. The card also covers 16 pixels of the panel. The player can move this card.
+- An overlay at the left or at the right has a single column on a screen of 1280 × 720. This is a screen of 1920 × 1080 at a Windows scale of 150 %.
+- When the setting moves the panel to another place of the top edge, the list goes beside the panel again.
+- An open panel stays on its screen. The list therefore never changes screen.
 
 **A moved card.**
 
@@ -675,11 +712,12 @@ flowchart TB
     Shown -->|"no"| First["The band and its button show for the first time, at this place on the screen of the game"]
     Shown -->|"yes"| Same{"Is the overlay already at this place?"}
     Same -->|"yes"| Stay
-    Same -->|"no"| Move["Log the place. The band, its button and the panel go there. The open cards stay where they are"]
+    Same -->|"no"| Move["Log the place. The band, its button and the panel go there. The list of the copies goes beside the panel again. The open cards stay where they are"]
 ```
 
 - An open panel moves too. The player then sees the effect of the setting at once. The panel does not take the keyboard again.
 - A change of the setting does not move the open cards. The panel can therefore overlap an open card. The player can move this card.
+- The [list of the copies](#list-of-the-copies) moves with the panel.
 - The cards opened afterwards follow the rule of a new card (see [One small window per surface](#one-small-window-per-surface)). They take the places around the panel at its new place.
 - A card that is not pinned can take a new item. It then keeps its own place.
 - The overlay asks for the settings as soon as it starts. If the backend does not answer, the overlay asks again about every 5 s. Nothing shows in the meantime.
@@ -785,7 +823,7 @@ The background of a WebView2 page is opaque or fully transparent, with nothing b
 | opening | the shortcut, or a click on the button of the band. The search field receives the keys | the panel is shown, then it takes the keyboard without any simulated key |
 | opening refused by Windows | the panel is shown without the keyboard | the log records the refusal. The overlay simulates no key |
 | choosing a result | the arrows and Enter choose a result, and its card opens | the page of the panel |
-| folding | Escape, the shortcut, the arrow of the band or a [return to the game](#automatic-folding). The cards that are not pinned close too | the panel is hidden. Windows gives the keyboard to another window. In the test, it was the game |
+| folding | Escape, the shortcut, the arrow of the band or a [return to the game](#automatic-folding). When the list of the copies is open, Escape closes the list first. The list of the copies and the cards that are not pinned close too | the panel is hidden. Windows gives the keyboard to another window. In the test, it was the game |
 | pinned card | it stays on the screen. While the overlay is folded, it receives neither the mouse nor the keyboard. The clicks on it go to the game | see [The keyboard and the cards](#the-keyboard-and-the-cards) |
 | goals | they stay on the screen, and the mouse goes through them | window that ignores the mouse |
 | shortcut already taken by another program | the log records the refusal. The overlay keeps its former shortcut. If Windows has granted none since the start of the overlay, it goes on without a shortcut. The page can show the refusal | `register` of `global-hotkey` answers the error `AlreadyRegistered` |
@@ -871,10 +909,11 @@ A pinned card stays above the game. It must never take the keyboard from the gam
 | the styles `WS_EX_TRANSPARENT` and `WS_EX_LAYERED` on the window | while the overlay is folded | the mouse goes through the card, to the game |
 
 - The band has the same measures. Its measures for the mouse never stop (see [The keyboard pitfall](#the-keyboard-pitfall)).
+- The list of the copies has the same measures as a card. It closes at the fold. The last two measures therefore never apply to it.
 - A card has no text field, because the field would receive no key.
 - Only pinned cards stay while the overlay is folded. The mouse goes through all of them. A card cannot be pinned while the overlay is folded.
 - While the overlay is folded, a pinned card can therefore not be moved, unpinned nor closed. The player opens the overlay first. The page of the card then works again at once.
-- While the panel is open, a card can still get the foreground. This happens if its page takes it. The overlay then puts the panel in the foreground before it closes this card or hides the panel. Hiding the panel then gives the keyboard back to the game. Without this step, a pinned card would keep the keyboard.
+- While the panel is open, a card can still get the foreground. This happens if its page takes it. The overlay then puts the panel in the foreground before it closes this card or hides the panel. It does the same for the list of the copies. Hiding the panel then gives the keyboard back to the game. Without this step, a pinned card would keep the keyboard.
 - When Windows refuses this step, the log records it.
 - A pinned card can close just after a fold. The overlay then leaves the hidden panel alone.
 
@@ -882,7 +921,7 @@ A card of `d2r-overlay` was opened in the game, but nobody looked at the keyboar
 
 ### Automatic folding
 
-The open panel takes the clicks meant for the game under it. The character of the player then does not move. The panel therefore folds by itself when the player goes back to the game. It folds as with Escape. The cards that are not pinned close too.
+The open panel takes the clicks meant for the game under it. The character of the player then does not move. The panel therefore folds by itself when the player goes back to the game. It folds as with the shortcut. The list of the copies and the cards that are not pinned close too.
 
 While the panel is open, the overlay asks Windows every 100 ms which window is in the foreground. It folds the panel when two looks in a row find the game. A click in the game therefore folds the panel after 100 to 200 ms.
 

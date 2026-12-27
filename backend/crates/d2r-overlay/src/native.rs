@@ -36,7 +36,8 @@ use crate::win32;
 /// What the windows do to the desktop of the user: being seen, taking the keyboard, taking a
 /// shortcut from the other programs. A test gives a desktop that does none of it.
 pub trait Desktop {
-    /// Whether the band, its button and the card are visible as soon as they are created.
+    /// Whether the band, its button, a card and the list of the copies are visible as soon as they
+    /// are created.
     const VISIBLE: bool;
 
     /// The shortcut, taken until dropped.
