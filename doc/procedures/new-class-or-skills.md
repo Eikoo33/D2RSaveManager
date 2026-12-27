@@ -373,9 +373,16 @@ Then update [Passive skills in the statistics](../functional/business-rules.md#p
 |---|---|---|
 | `the_auras_that_help_the_allies_are_these` | the game has a new aura that helps | add the aura to the list of the test |
 | `the_auras_that_help_the_allies_are_these` | `srvdofunc` and `aurafilter` no longer agree | review `helps_allies` |
-| `the_statistics_of_the_auras_that_are_left_out_are_these` | an aura gives a new statistic | add it to `SHEET_STATS` when the sheet has a value for it. Then check that `with_skills` counts it, and add an example to `tests/auras_on_the_sheet.rs`. Otherwise add it to the list of the test |
+| `the_statistics_of_the_auras_that_are_left_out_are_these` | an aura gives a new statistic, and the sheet has a value for it | follow the steps below |
+| `the_statistics_of_the_auras_that_are_left_out_are_these` | an aura gives a new statistic, and the sheet has no value for it | add it to the list of the test |
 | `the_aura_of_a_mercenary_is_always_its_second_skill` | a mercenary has an aura in another column than `Skill2` | read this column too in `mercenaries.rs` and in `mercenary_skill` |
 | the tests of the reference characters in `auras.rs`, and those of `tests/auras_on_the_sheet.rs` | the values of an aura changed | check the new values by hand from the table |
+
+For a new statistic that has a value on the sheet:
+
+1. Add the statistic to `SHEET_STATS`.
+2. Check that `with_skills` counts it.
+3. Add an example to `tests/auras_on_the_sheet.rs`.
 
 Then update [Auras that act on a character](../functional/business-rules.md#auras-that-act-on-a-character).
 

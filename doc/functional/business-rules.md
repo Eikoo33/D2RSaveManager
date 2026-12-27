@@ -3925,10 +3925,12 @@ The lines are those of the value with the items, with one line per skill. This l
 |---|---|
 | maximum stamina | after the items and the sets, before the rounding |
 | resistance | after the items and the sets, before the rounding, the penalty and the cap |
-| defense | after the dexterity, before the rounding. There is a rounding only when two percents add up |
+| defense | after the dexterity, before the rounding |
 | attack rating | after the percent of the items, before the rounding |
 | physical damage | after the percent of the items, before the rounding |
 | advanced statistic | after the items and the sets, before the rounding |
+
+The defense has a rounding only when two percents add up.
 
 A value that no skill changes has no value with the skills. A resistance that is already at its maximum has one. Its detail shows the points of the skill. The line of the cap then takes more points off.
 
@@ -3997,18 +3999,22 @@ The two columns agree for every aura. Their meaning is deduced from the tables, 
 | the spirits of the Druid: Barbs, Wolverine, Oak Sage | the bearer and its allies |
 | Tainted Resist Fire, HeraldThorns | the bearer and its allies |
 | Holy Fire, Holy Freeze, Holy Shock, Sanctuary, Conviction | the enemies |
-| Redemption | neither the bearer nor its allies. In the game, it acts on the corpses. No table says it: to check in the game |
+| Redemption | neither the bearer nor its allies |
 
+- In the game, Redemption acts on the corpses. No table says it. To check in the game.
 - No origin above gives the spirits of the Druid, Tainted Resist Fire or HeraldThorns.
 - Tainted Resist Fire and HeraldThorns exist only in Reign of the Warlock.
 
-This table is not the full list of the rows with `aura` at 1 in `skills.txt`. The other rows are these. None of them has the bit 65536, and no origin above gives them as an aura:
+The table above does not hold every row of `skills.txt` with `aura` at 1. The table below holds the other rows. None of them has the bit 65536. No origin above gives them as an aura.
 
 | Rows | Whom they reach |
 |---|---|
 | MonHolyFreeze, MonHolyFire, MonHolyShock (365, 368, 369), auras of monsters | the enemies of the monster |
-| Talic's Fire Pierce, Madawc's Lightning Pierce, Korlic's Cold Pierce (423, 424, 425), only in Reign of the Warlock | the enemies: they lower a resistance |
-| Blade Mastery, Axe Mastery, Mace Mastery (127, 128, 129) | the Barbarian alone. They are [passive skills](#passive-skills-in-the-statistics). Their `srvdofunc` and their `aurafilter` are empty |
+| Talic's Fire Pierce, Madawc's Lightning Pierce, Korlic's Cold Pierce (423, 424, 425), only in Reign of the Warlock | the enemies |
+| Blade Mastery, Axe Mastery, Mace Mastery (127, 128, 129) | the Barbarian alone |
+
+- Talic's Fire Pierce, Madawc's Lightning Pierce and Korlic's Cold Pierce lower a resistance.
+- Blade Mastery, Axe Mastery and Mace Mastery are [passive skills](#passive-skills-in-the-statistics). Their `srvdofunc` and their `aurafilter` are empty.
 
 #### What an aura gives
 
@@ -4032,7 +4038,7 @@ All of this is deduced from the tables, to check in the game.
 
 Only the statistics that have a value on the character sheet count. An aura that gives none of them is not in the list. This is a choice of the application.
 
-The auras marked with a star help, but no [origin](#where-the-auras-come-from) gives them.
+Some auras help, but no [origin](#where-the-auras-come-from) gives them. A star marks them.
 
 | Statistic | Auras |
 |---|---|
@@ -4067,26 +4073,37 @@ So Prayer, Cleansing, Sanctuary, Conviction and Redemption are not in the list o
 #### Several auras
 
 - A character has one aura of its own active at a time. The auras of its items, of its mercenary and of the items of its mercenary act together with it. Deduced from the game, to check.
-- The same aura from two origins acts once, at its highest level. Example: with his weapon set II, Qarom has Might 12. His mercenary has Might 16. Together they give Might 16. At the same level, the aura of the character counts. Deduced from the game, to check.
+- The same aura from two origins acts once, at its highest level. Example: Qarom has Might 12 with his weapon set II. His mercenary has Might 16. Only Might 16 acts. At the same level, the aura of the character counts. Deduced from the game, to check.
 - The same aura on several items of one wearer is one aura. Its [levels add up](#item-auras).
 - Different auras add up. Example: Might and Concentration add their percents of damage. Deduced from the game, to check.
 
 #### How an active aura changes a value
 
-An active aura changes a value like a passive skill. The table tells where each statistic enters. The other passive skills and the masteries keep their part.
+An active aura changes a value like a passive skill. The passive skills and the masteries keep their part. The table tells what each statistic of the aura is added to.
 
-| Statistic of the aura | Value | How it enters | Source |
+| Statistic of the aura | Value | Added to | Source |
 |---|---|---|---|
-| `item_tohit_percent` | attack rating | added to the percents of the items, of Penetrate and of the masteries. Their sum multiplies the whole once, rounded down | the same statistic as Penetrate. To check in the game |
-| `damagepercent` | physical damage | added to the percents of the strength, of the dexterity, of the items and of the masteries. Their sum multiplies the damage once, rounded down. The normal damage comes after | deduced from the [masteries](#mastery-of-a-weapon). To check in the game |
-| `skill_armor_percent` | defense | a percent of the whole defense with the items. It is added to the percent of Iron Skin. The sum is rounded down once | the same statistic as Iron Skin. The sum is a choice. The game may multiply the two percents. To check in the game |
-| `fireresist`, `coldresist`, `lightresist` | resistances | points added to those of the items. The penalty of the difficulty and the maximum then apply | the same statistics as Natural Resistance |
-| `maxfireresist`, `maxcoldresist`, `maxlightresist` | maximum resistances | points added to 75 and to those of the items. The maximum stays at most 95 | the same statistics as those of the [items](#resistances) |
-| `skill_staminapercent` | maximum stamina | a percent of the stamina of the save and of the flat bonus of the items. It is added to the percent of Increased Stamina. The stamina from the vitality of the items is added after | `itemstatcost.txt`: `op` 1 towards `maxstamina`, like `skill_passive_staminapercent`. The sum is to check in the game |
-| `firemindam`, `firemaxdam`, `coldmindam`, `coldmaxdam`, `lightmindam`, `lightmaxdam` | elemental damage | added to the damage of the same element of the items | the same statistics as those of the items. To check in the game |
-| `staminarecoverybonus`, `manarecoverybonus`, `item_attackertakesdamage` | lines of the [advanced statistics](#advanced-statistics) | added to the sum of the items | the same statistics as those of the items. To check in the game |
+| `item_tohit_percent` | attack rating | the percents of the items, of Penetrate and of the masteries | the same statistic as Penetrate. To check in the game |
+| `damagepercent` | physical damage | the percents of the strength, of the dexterity, of the items and of the masteries | deduced from the [masteries](#mastery-of-a-weapon). To check in the game |
+| `skill_armor_percent` | defense | the percent of Iron Skin | the same statistic as Iron Skin. To check in the game |
+| `fireresist`, `coldresist`, `lightresist` | resistances | the points of the items | the same statistics as Natural Resistance |
+| `maxfireresist`, `maxcoldresist`, `maxlightresist` | maximum resistances | 75 and the points of the items | the same statistics as those of the [items](#resistances) |
+| `skill_staminapercent` | maximum stamina | the percent of Increased Stamina | `itemstatcost.txt`: `op` 1 towards `maxstamina`, like `skill_passive_staminapercent`. The sum is to check in the game |
+| `firemindam`, `firemaxdam`, `coldmindam`, `coldmaxdam`, `lightmindam`, `lightmaxdam` | elemental damage | the damage of the same element of the items | the same statistics as those of the items. To check in the game |
+| `staminarecoverybonus`, `manarecoverybonus`, `item_attackertakesdamage` | lines of the [advanced statistics](#advanced-statistics) | the sum of the items | the same statistics as those of the items. To check in the game |
 
-- **Bare hands.** The auras also count for a character without a usable weapon. Its [damage](#damage-of-the-character) of 1–2 gets the percents of the auras. The elemental damage is added too.
+How each value is then computed:
+
+- **Attack rating.** The sum of the percents multiplies the whole once. The result is rounded down.
+- **Physical damage.** The sum of the percents multiplies the damage once. The result is rounded down. The normal damage comes after.
+- **Defense.** The sum of the percents applies to the whole defense with the items. It is rounded down once. Adding the two percents is a choice. The game may multiply them.
+- **Resistances.** The penalty of the difficulty and the maximum apply after the points.
+- **Maximum resistances.** The maximum stays at most 95.
+- **Maximum stamina.** The sum of the percents applies to the stamina of the save and to the flat bonus of the items. The stamina from the vitality of the items is added after.
+
+Particular cases:
+
+- **Bare hands.** The auras also count for a character without a usable weapon. The percents of the auras raise its [damage](#damage-of-the-character) of 1–2. The auras also add their elemental damage.
 - **Two weapons.** An aura counts for each of the two weapons, even when one of them gives the aura.
 - **Detail.** An aura has its own line. The line tells the aura, its level and its origin. When two origins give the same aura, only the origin that counts has a line.
 - **Mana regeneration of Meditation.** The computation adds it to the full value of Warmth. The game [does not agree](#warmth-does-not-agree-with-the-game) for Warmth.
