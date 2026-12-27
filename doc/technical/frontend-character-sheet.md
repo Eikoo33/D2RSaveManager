@@ -1679,7 +1679,7 @@ These props draw `table.stats.combat`, under the main table:
   - it is the first element present, in the order poison, cold, lightning, fire (`ELEMENTS`);
   - the values of the elements do not matter;
   - without an element, the row has none of these classes.
-- `magic` is still a `DamageKind`, but the API sends no such line. The magic damage of the items does not count.
+- `DamageKind` has no `magic`. The magic damage of the items does not count.
 - The `.damage.*` colour rules are global in `style.css`, shared with `StatSources`.
 
 #### Two weapons in hand

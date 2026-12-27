@@ -793,8 +793,8 @@ export interface MercenaryStats {
   twoWeapons?: MercenaryWeaponStats[]
 }
 
-/** damage type, in the order of the game; no line has `magic`: that damage of the items does not count */
-export type DamageKind = 'physical' | 'fire' | 'cold' | 'lightning' | 'poison' | 'magic'
+/** damage type, in the order of the screen of the game; the magic damage of the items does not count */
+export type DamageKind = 'physical' | 'fire' | 'cold' | 'lightning' | 'poison'
 
 /** damage of a type: minimum, maximum and their detail by source */
 export interface DamageLine {

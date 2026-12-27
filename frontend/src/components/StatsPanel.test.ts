@@ -456,7 +456,6 @@ describe('statistics of a wearer', () => {
       damage('cold', 1, 3),
       damage('lightning', 1, 1530),
       damage('poison', 30, 60, 3),
-      damage('magic', 2, 4),
     ]
     /** row of the damage, under the defence */
     const damageRow = (w: ReturnType<typeof mount>) => w.get('table.combat tbody tr:nth-child(2)')
@@ -470,9 +469,9 @@ describe('statistics of a wearer', () => {
       const w = mountDamage(DAMAGE)
       expect(w.findAll('table.combat tbody tr')).toHaveLength(2)
       expect(damageRow(w).get('th').text()).toBe('Damage')
-      // 60 + 5 + 1 + 1 + 30 + 2, 151 + 15 + 3 + 1,530 + 60 + 4; the poison counts for its total over its duration
+      // 60 + 5 + 1 + 1 + 30, 151 + 15 + 3 + 1,530 + 60; the poison counts for its total over its duration
       const cell = damageRow(w).get('td')
-      expect(cell.text()).toBe('99–1,763')
+      expect(cell.text()).toBe('97–1,759')
       // value over the two columns (the damage has no base), in the colour of the poison
       expect(cell.classes()).toEqual(['detailed', 'damage', 'poison'])
       expect(cell.attributes('colspan')).toBe('2')
@@ -497,7 +496,7 @@ describe('statistics of a wearer', () => {
       })
 
       it('keeps the colour of the text without an elemental damage', () => {
-        expect(color([damage('physical', 10, 20), damage('magic', 5, 9)])).toEqual(['detailed'])
+        expect(color([damage('physical', 10, 20)])).toEqual(['detailed'])
       })
     })
 
@@ -539,15 +538,12 @@ describe('statistics of a wearer', () => {
           ['Cold damage', '1', '3'],
           ['Lightning damage', '1', '1,530'],
           ['Poison damage (3 s)', '30', '60'],
-          ['Magic damage', '2', '4'],
-          ['Total', '99', '1,763'],
+          ['Total', '97', '1,759'],
         ])
         // title of each type: its minimum and its maximum, each in its column and in the colour of the type
         expect(
           w.findAll('.sources tr.section').map((tr) => tr.findAll('td').map((td) => td.classes().join(' '))),
-        ).toEqual(
-          ['physical', 'fire', 'cold', 'lightning', 'poison', 'magic'].map((k) => [`damage ${k}`, `damage ${k}`]),
-        )
+        ).toEqual(['physical', 'fire', 'cold', 'lightning', 'poison'].map((k) => [`damage ${k}`, `damage ${k}`]))
         expect(w.findAll('.sources tbody tr.q-set')).toHaveLength(1)
         expect(w.findAll('.sources tbody tr.q-set-bonus')).toHaveLength(1)
         expect(w.get('.sources tbody tr:last-child').classes()).toEqual(['total'])
@@ -557,7 +553,6 @@ describe('statistics of a wearer', () => {
           ...[[], [], ['q-set'], ['q-set-bonus'], [], [], [], []].map((c) => [...c, 'sub']),
           ['section'],
           ['sub'],
-          ['section'],
           ['section'],
           ['section'],
           ['section'],
@@ -638,14 +633,13 @@ describe('statistics of a wearer', () => {
         store.status = { language: 'fr' } as Status
         const { w } = await hover()
         expect(damageRow(w).get('th').text()).toBe('Dégâts')
-        expect(damageRow(w).get('td').text()).toMatch(/^99–1 763/)
+        expect(damageRow(w).get('td').text()).toMatch(/^97–1 759/)
         expect(w.findAll('.sources tr.section').map((tr) => tr.findAll('th, td').map((c) => c.text()))).toEqual([
           ['Dégâts physiques', '60', '151'],
           ['Dégâts de feu', '5', '15'],
           ['Dégâts de froid', '1', '3'],
           ['Dégâts de foudre', '1', '1 530'],
           ['Dégâts de poison (3 s)', '30', '60'],
-          ['Dégâts magiques', '2', '4'],
         ])
         expect(tip(w).map((r) => r[0])).toEqual([
           '',
@@ -663,7 +657,6 @@ describe('statistics of a wearer', () => {
           'Dégâts de froid',
           'Dégâts de foudre',
           'Dégâts de poison (3 s)',
-          'Dégâts magiques',
           'Total',
         ])
       })
