@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-26T15:19:26Z'
-updated_date: '2026-12-27T22:33:42Z'
+updated_date: '2026-12-27T22:41:17Z'
 labels:
   - game-data
 milestone: m-12
@@ -110,9 +110,12 @@ Attack rating of the mercenary
 | 2026-12-27 | 24. No own defense of the class | Urdyl (Druid) without items, dexterity 56; Valhara (Amazon) with her items | Defense 14; 2132 and 2134 | confirmed for the Druid; exact total for the Amazon |
 | 2026-12-27 | 28. Class bonus of the attack rating | Urdyl (Druid) without items, dexterity 56; Valhara (Amazon) with her items | Attack Rating 250; 5446 and 6632 | confirmed for the Druid (5 x 49 + 5); exact total for the Amazon |
 | 2026-12-27 | 31. The percent applied to the whole, base included | Urdyl, Civerb's Cudgel then the whole set (+25 %) | Attack Rating 325 then 406 | confirmed: 325 x 1.25 = 406 |
+| 2026-12-27 | 16. Ethereal weapon | Urdyl, a plain ethereal Berserker Axe (base 24-71, requirements 138 / 59); Ethereal Edge | card "One-Hand Damage: 36 to 106", strength 128, dexterity 49; card "Two-Hand Damage: 238 to 422" | confirmed: half more base damage, rounded down (71 x 1.5 = 106.5 gives 106); requirements lowered by 10 |
+| 2026-12-27 | 10. One-handed weapon, with then without a shield | Urdyl, the same axe alone, then with Civerb's Ward; strength 170, dexterity 54 | 97-286 and Attack Rating 240 in both cases; Defense 13 then 40 | confirmed: 36 x 2.7 = 97 and 106 x 2.7 = 286, rounded down; the shield changes no damage; its defense 27 is added (rule of the shield in hand) |
+| 2026-12-27 | 11. Two-handed weapon | Urdyl, Ethereal Edge, strength 170, dexterity 79 | Attack Damage 642-1139, Attack Rating 691, Defense 119 | confirmed: the application gives 642-1139, 691 and 119 on the save |
 | 2026-12-27 | 21. Elemental rules, poison with two sources | Durga, mercenary of Urdyl, Trident with Tal and a Perfect Emerald | 391-430 | confirmed for a mercenary after TASK-223 (physical 215-254, poison 176); not seen on a character |
 
-Left to check: 1, 2, 3, 6, 7, 10, 11, 12, 14, 15, 16, 18, 26, 27, 29, 30, 32, and 24 / 28 for the other classes. 34, 35 and 36 cannot be checked.
+Left to check: 1, 2, 3, 6, 7, 12, 14, 15, 18, 26, 27, 29, 30, 32, and 24 / 28 for the other classes. 34, 35 and 36 cannot be checked.
 
 | Date | Decision | By |
 |---|---|---|
