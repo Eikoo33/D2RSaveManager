@@ -1,10 +1,10 @@
 ---
 id: TASK-27
 title: Skills and auras in the character statistics
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-16T19:01:45Z'
-updated_date: '2026-12-27T13:03:11Z'
+updated_date: '2026-12-27T16:56:35Z'
 labels:
   - backend
   - game-data
@@ -87,4 +87,29 @@ Decisions of 2026-12-26 (dialog with the user, after the study)
 | Date | Decision | By |
 |---|---|---|
 | 2026-12-27 | Levitate on the requirements changes only the column "with skills"; the column "with items" stays as it is | user |
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-27 | Colour of a damage value as in the game; magic damage counted only when the skill used deals magic damage (kind removed) | user |
+| 2026-12-27 | One line per aura in the elemental detail | user |
+| 2026-12-27 | Aura of the other weapon set greyed, not clickable, with a tooltip | user |
+| 2026-12-27 | Line of an aura: name, level, source (carrier, place); carrier always before the place; French and English write the weapon set in full (jeu d'armes II / weapon set II) | user |
+| 2026-12-27 | Level raisers not shown on the line; unequipped item or whole-set bonus has no place; several items separated by a comma | orchestrator and developer, told to the user |
+| 2026-12-27 | Values of town kept as they are; a task for town / out of town values after 1.9 (TASK-213) | user |
+| 2026-12-27 | Feature finished, merged into main | user |
+
+| Game check (2026-12-27) | Result |
+|---|---|
+| Hoku (Barbarian mercenary): defense, Iron Skin with +skills helms, two swords, poison of Wormskull | application exact |
+| Eikard bare hands, poison of one, two and three sources | application exact; poison rounded once after the sum |
+| Picsou, Grief + Phase Blade, then two wands | application exact, except mana (TASK-215) |
+| Baltazar, resistances in three difficulties | defect TASK-214, fixed |
+
+Left to check in game: life percent (Eikrud), Holy Shock / Holy Freeze of Clood, unusable weapon, Grief alone, rounding of the mana percent, two Fanaticism, Iron Skin with Defiance.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Skills and auras count in the statistics of the character sheet: passive skills, auras chosen by the user (own aura, auras of items and of the mercenary), for the character and the mercenary, each weapon set and two weapons; choice of the auras with level, source, carrier and place; damage coloured as in the game. API: parameter auras, AuraOption.sources and levelSources. User guide, three screenshots (aura-choice.png new) and PDF updated; README, functional-specification.md, business-rules.md, rules-implementation.md, api.md, data-model.md, openapi.yaml, architecture.md, frontend-character-sheet.md, ui-design-character-sheet.md, development.md, testing.md. Includes the fixes TASK-209, TASK-214 and TASK-215. Verification: rust-test-runner GATES OK (cargo xtask verify --without-mutants, 3667 passed, 2 ignored) on the merged tree; frontend-test-runner green (4284 tests in 166 files, coverage gate 196 files, build without warning); doc_links 0 problem; both openapi.yaml identical. groma scan and lint run after the merge and reported to the user (6 new findings, 2 stale accepted lines: the user's decisions pending). Merge commit e2ddf847 on main (not pushed), ships in release 1.9.
+<!-- SECTION:FINAL_SUMMARY:END -->

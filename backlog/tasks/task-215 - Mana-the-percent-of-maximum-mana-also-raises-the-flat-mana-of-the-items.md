@@ -1,9 +1,10 @@
 ---
 id: TASK-215
 title: 'Mana: the percent of maximum mana also raises the flat mana of the items'
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-27T15:03:39Z'
+updated_date: '2026-12-27T16:56:33Z'
 labels:
   - backend
 milestone: m-12
@@ -20,17 +21,41 @@ Game check of 2026-12-27 on Picsou (Barbarian 75), weapon set II, two Suicide Br
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Picsou with two Suicide Branch shows mana 166, as in the game; with weapon set I it still shows 142
-- [ ] #2 The detail of the mana names the percent line with the value the game gives (24)
-- [ ] #3 business-rules.md gives the rule with its source 'deduced from the game, checked on Picsou' and what is not measured; rules-implementation.md names the code
-- [ ] #4 The golden files that change are reviewed line by line
+- [x] #1 Picsou with two Suicide Branch shows mana 166, as in the game; with weapon set I it still shows 142
+- [x] #2 The detail of the mana names the percent line with the value the game gives (24)
+- [x] #3 business-rules.md gives the rule with its source 'deduced from the game, checked on Picsou' and what is not measured; rules-implementation.md names the code
+- [x] #4 The golden files that change are reviewed line by line
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
-- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
-- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
-- [ ] #4 groma scan and groma lint run after the merge and reported
-- [ ] #5 Final Summary with the merge commit and the release it ships in
+- [x] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [x] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [x] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [x] #4 groma scan and groma lint run after the merge and reported
+- [x] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-27 | Bug of release 1.9, fixed at once on the aura branch | user |
+| 2026-12-27 | Percent applied to base mana + flat mana of the items; mana from item energy and mana per character level not raised (Eikar 325 checked in game) | developer, accepted by orchestrator |
+| 2026-12-27 | Life percent left unchanged until a game check (Eikrud, Enigma 5 %) | orchestrator |
+
+| Check | Game | Application |
+|---|---|---|
+| Picsou set I | 142 | 142 |
+| Picsou set II, one Suicide Branch | 154 | 154 |
+| Picsou set II, two Suicide Branch | 166 | 166 (was 158) |
+
+Not measured: rounding once or per item; mana of a skill (Battle Orders) with a percent of an item.
+<!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Fix 69b53aec (+ docs c97d9a0a, a4f2db80): the percent of maximum mana applies to the base mana plus the flat mana of the items. Only the golden files of Picsou change (158 -> 166, percent line 16 -> 24). Rule in business-rules.md and rules-implementation.md, checked in the game on Picsou with one and two wands. No user-guide change (no visible text changes). Verification: rust-test-runner GATES OK (cargo xtask verify --without-mutants, 3667 passed, 2 ignored) on the merged tree; frontend-test-runner green (4284 tests in 166 files, coverage gate 196 files, build without warning); doc_links 0 problem; both openapi.yaml identical. groma scan and lint run after the merge and reported to the user (6 new findings, 2 stale accepted lines: the user's decisions pending). Merge commit e2ddf847 on main (not pushed), ships in release 1.9. Follow-up: game check of the life percent.
+<!-- SECTION:FINAL_SUMMARY:END -->
