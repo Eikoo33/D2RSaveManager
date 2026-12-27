@@ -4,7 +4,7 @@
 use d2r_save::item::ItemStat;
 
 use super::ranges::SOCKETS;
-use super::{CHANCE_TO_CAST, PER_LEVEL, Properties, Property, SKILL};
+use super::{CHANCE_TO_CAST, PER_LEVEL, Properties, Property, SKILL, STAT_FUNCTIONS};
 use crate::codec_tables::{CodecTables, ItemBase};
 use crate::skills_and_classes::SkillsAndClasses;
 
@@ -38,25 +38,6 @@ const RANDOM_CLASS: i32 = 36;
 /// The one monster of `monstats.txt` (table not embedded) the describer can name: the
 /// "Returned" of Tomb Reaver.
 const NAMED_MONSTER: i32 = 1;
-
-/// The functions whose stats [`Properties::stats`] gives as an item saves them; a property can
-/// have several of them (15 then 16: the two ends of a damage).
-const PLAIN: [i32; 14] = [
-    1,
-    2,
-    3,
-    5,
-    6,
-    7,
-    8,
-    10,
-    CHANCE_TO_CAST,
-    15,
-    16,
-    PER_LEVEL,
-    21,
-    SKILL,
-];
 
 /// What a property gives to an item, by its row alone.
 #[derive(Clone, Debug, PartialEq)]
@@ -166,7 +147,7 @@ impl Properties {
                     .peekable();
                 functions.peek()?;
                 functions
-                    .all(|function| PLAIN.contains(&function))
+                    .all(|function| STAT_FUNCTIONS.contains(&function))
                     .then(|| Effect::Stats(self.stats(tables, property)))
             }
         }

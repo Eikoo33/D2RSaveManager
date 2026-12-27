@@ -6,14 +6,9 @@ use super::item_describer::ItemDescriber;
 use super::span::Span;
 use super::stats::{PerLevel, SpanStat, StatKey};
 use crate::language::Language;
-use crate::properties::{CHANCE_TO_CAST, PER_LEVEL, Property};
+use crate::properties::{CHANCE_TO_CAST, PER_LEVEL, Property, STAT_FUNCTIONS};
 
-/// The functions of `properties.txt` whose property gives stats with a value or a range: a plain
-/// stat (1, 3), a defense percent (2), a damage (5 to 7, 15, 16), a speed (8), a skill tab (10), a
-/// chance to cast a skill (11), a value per level (17), a class (21), a skill (22).
-const DESCRIBED: [i32; 14] = [1, 2, 3, 5, 6, 7, 8, 10, 11, 15, 16, 17, 21, 22];
-
-/// The functions whose property gives something else: a skill (12) or a class (36) picked at
+/// The functions of `properties.txt` outside [`STAT_FUNCTIONS`] that a property can have: a skill (12) or a class (36) picked at
 /// random, sockets (14), charges (19), indestructible (20), ethereal (23), the monster an item
 /// brings back (24).
 const OTHER_FUNCTIONS: [i32; 7] = [12, 14, 19, 20, 23, 24, 36];
@@ -107,7 +102,7 @@ impl ItemDescriber<'_> {
         }
         if !functions
             .iter()
-            .all(|function| DESCRIBED.contains(function))
+            .all(|function| STAT_FUNCTIONS.contains(function))
         {
             return Err(WithoutLine::UnknownValue);
         }
