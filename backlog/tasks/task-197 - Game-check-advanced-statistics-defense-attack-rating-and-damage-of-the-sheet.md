@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-26T15:19:26Z'
-updated_date: '2026-12-27T22:49:52Z'
+updated_date: '2026-12-27T22:52:08Z'
 labels:
   - game-data
 milestone: m-12
@@ -117,11 +117,12 @@ Attack rating of the mercenary
 | 2026-12-27 | 31. The percent applied to the whole, base included | Urdyl, dexterity 54, Atma's Scarab alone (20 %) | Attack Rating 288 (240 without it) | confirmed: 240 x 1.20 = 288 |
 | 2026-12-27 | 30. Percents added | Urdyl, Atma's Scarab (20 %) and Grim Master (5 %, +33) | Attack Rating 341 | confirmed: (240 + 33) x 1.25 = 341.25; the product 1.20 x 1.05 would give 343 |
 | 2026-12-27 | 32. Bonuses against demons or undead left out | Urdyl, Gravepalm alone (+195 against undead) | Attack Rating 240, Defense 110 | confirmed: the attack rating does not move |
-| 2026-12-27 | 27. Defense per level | Urdyl, Darksight Helm alone, card "Defense: 261" and "+180 Defense (Based on Character Level)" | Defense 274 (13 without it) | the defense per level counts once: 13 + 261, the 180 being inside the 261 of the card; 180 = floor(16 x 90 / 8); to replay in the application |
-| 2026-12-27 | 3. A per level statistic counted in its target | Urdyl, an ethereal Skullder's Ire alone, card "112% Better Chance of Getting Magic Items (Based on Character Level)" | Advanced Stats: one line "131% Better Chance of Getting Magic Items" (112 + 19 of the other items); Defense 1100 | confirmed: one line, the value per level inside it; to replay in the application |
-| 2026-12-27 | 22. Poison counted in the single line of the game | Urdyl, bare hands, Atma's Scarab ("+40 poison damage over 4 seconds") | Attack Damage 41-44, written in green (2-5 without it) | confirmed for the poison: 39 is added to both bounds; the 39 against the 40 of the card is to compare with the application |
+| 2026-12-27 | 27. Defense per level | Urdyl, Darksight Helm alone, card "Defense: 261" and "+180 Defense (Based on Character Level)" | Defense 274 (13 without it) | the defense per level counts once: 13 + 261, the 180 being inside the 261 of the card; 180 = floor(16 x 90 / 8) |
+| 2026-12-27 | 3. A per level statistic counted in its target | Urdyl, an ethereal Skullder's Ire alone, card "112% Better Chance of Getting Magic Items (Based on Character Level)" | Advanced Stats: one line "131% Better Chance of Getting Magic Items" (112 + 19 of the other items); Defense 1100 | confirmed: one line, the value per level inside it |
+| 2026-12-27 | 22. Poison counted in the single line of the game | Urdyl, bare hands, Atma's Scarab ("+40 poison damage over 4 seconds") | Attack Damage 41-44, written in green (2-5 without it) | confirmed for the poison: 39 is added to both bounds; the application gives poison 39-39 over 4 seconds too |
 | 2026-12-27 | 29. Attack rating per level | Urdyl, Angelic Halo alone | Attack Rating unchanged (365) | not tested: the attack rating per level of this ring is a bonus of its set with two pieces; to redo with Sigon's Visor |
 | 2026-12-27 | 21. Elemental rules, poison with two sources | Durga, mercenary of Urdyl, Trident with Tal and a Perfect Emerald | 391-430 | confirmed for a mercenary after TASK-223 (physical 215-254, poison 176); not seen on a character |
+| 2026-12-27 | Lot 3 replayed in the application | the six states of Urdyl set on a copy of his save (test server of main) | 288, 341, 240 and defense 110, defense 274, defense 1100 and one line of 131 % | the application gives the same six results |
 
 Left to check: 1, 2, 6, 7, 12, 14, 18, 26, 27, 29, 30, 32, and 24 / 28 for the other classes. 34, 35 and 36 cannot be checked.
 
