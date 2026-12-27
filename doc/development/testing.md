@@ -216,7 +216,7 @@ A justification that starts with **`DEBT`** would mark code written outside this
 
 | Side | Tests | Coverage (lines and branches) | Ledgers |
 | --- | --- | --- | --- |
-| Front end | 4933, in 184 files | 100% | empty |
+| Front end | 4977, in 185 files | 100% | empty |
 | Rust backend | 4006 passed, 3 ignored (`measure_scan` and `measure_store_queries`, run by hand on a copy of the saves, and `native_windows`, which starts WebView2) | 100%, except four files of `d2r-overlay` that act on the desktop of the user | coverage: these four files. Mutations and layers: empty |
 
 This table gives the last figures validated by the runners, and nothing else. Whoever adds or removes tests replaces the figures.
@@ -425,6 +425,7 @@ There is no mocking library. The ports of `d2r-app` have fakes in its `testing` 
 - `src/stashSheet.fixture.ts` serves the tests of the shared stash sheet: `StashDetail` and its tabs `StashOverview` and `StashStacks`. These tests open the whole sheet.
 - `src/backups.fixture.ts` serves the tests of the windows of the Backups tab. `backupOverview(over)` is a state of the backups.
 - `src/favourites.fixture.ts` serves the tests of the Favourites sub-tab: entries, lists, their view and a page of search results.
+- `src/referenceItem.fixture.ts` serves the tests of the reference items: a unique armour, a set weapon, a unique partly described and a weapon with two damages. `referenceItem(over)` gives a bare one.
 - `src/resizeObserver.fixture.ts` serves the tests of the floating cards and of the height of the overlay. happy-dom has a `ResizeObserver` but never calls it. `stubResizeObserver()` replaces it until `vi.unstubAllGlobals()`:
   - `resized(el)` tells the observers of an element that its size has changed;
   - `isObserved(el)` tells whether the element is still watched.
@@ -471,7 +472,7 @@ Five test files guard the graphic base of the front end. They test no module of 
 
 How they read the styles:
 
-- Vitest empties the style sheets by default. `css.include` of `vitest.config.ts` keeps the text of `src/style.css`, of `src/textures.css` and of the style sheets that components share (`src/components/itemRow.css`, `src/components/wearer.css`, `src/components/overlayCardPart.css`). So `style.test.ts`, `localStyles.test.ts`, `screen.test.ts` and `textures.test.ts` can read them. They use `import css from './style.css?raw'`, or `'./textures.css?raw'`.
+- Vitest empties the style sheets by default. `css.include` of `vitest.config.ts` keeps the text of `src/style.css`, of `src/textures.css` and of the style sheets that components share (`src/components/itemRow.css`, `src/components/wearer.css`, `src/components/overlayCardPart.css`, `src/components/itemText.css`). So `style.test.ts`, `localStyles.test.ts`, `screen.test.ts` and `textures.test.ts` can read them. They use `import css from './style.css?raw'`, or `'./textures.css?raw'`.
 - The tests that read the components find them in their folder with `import.meta.glob`. They cover a new component without any declaration.
 - happy-dom applies neither the media queries nor the zoom. So the tests check the rules as text, not as a rendering.
 

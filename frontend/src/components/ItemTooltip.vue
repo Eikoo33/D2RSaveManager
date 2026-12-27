@@ -3,7 +3,7 @@ import type { DescribedItem } from '../api'
 import { qualityClass } from '../store'
 import { tItem } from '../i18n'
 import { itemIcon } from '../itemIcons'
-import { itemTypeIcon } from '../itemTypeIcons'
+import ItemPicture from './ItemPicture.vue'
 
 /**
  * character that would wear the item: its unmet requirements are in red. Without a class (mercenary), the class
@@ -24,19 +24,6 @@ const req = (met: (w: Wearer) => boolean) => ({ unmet: props.wearer && !met(prop
 /** class requirement: never in red for a wearer without a class */
 const classMet = (id: number) => (w: Wearer) => w.classId == null || w.classId === id
 
-/** size of an inventory cell for the image of the item, above the name */
-const CELL_PX = 28
-
-/** real image (scaled to its size in the inventory) or pictogram of its category */
-function picture(item: DescribedItem) {
-  const icon = itemTypeIcon(item.code, item.category, item)
-  const style =
-    icon.kind === 'image'
-      ? { width: `${(item.invWidth ?? 1) * CELL_PX}px`, height: `${(item.invHeight ?? 1) * CELL_PX}px` }
-      : { width: `${CELL_PX * 1.5}px`, height: `${CELL_PX * 1.5}px` }
-  return { icon, style }
-}
-
 /** runes socketed in a runeword, in the order of the sockets */
 const runes = (item: DescribedItem) => (item.runeword ? item.socketed : [])
 
@@ -50,12 +37,7 @@ function meta(item: DescribedItem): string {
 
 <template>
   <div class="tooltip">
-    <div class="picture" :class="qualityClass(item.quality, item.runeword, item.category)" :style="picture(item).style" aria-hidden="true">
-      <img v-if="picture(item).icon.kind === 'image'" :src="(picture(item).icon as { src: string }).src" alt="" />
-      <svg v-else viewBox="0 0 24 24">
-        <path v-for="(d, i) in (picture(item).icon as { paths: string[] }).paths" :key="i" :d="d" />
-      </svg>
-    </div>
+    <ItemPicture :item="item" :class="qualityClass(item.quality, item.runeword, item.category)" />
     <div class="name" :class="qualityClass(item.quality, item.runeword, item.category)">{{ item.name }}</div>
     <div v-if="runes(item).length" class="runes">
       <span v-for="(s, i) in runes(item)" :key="i" class="rune" :title="s.name">
@@ -112,38 +94,8 @@ function meta(item: DescribedItem): string {
   </div>
 </template>
 
+<style scoped src="./itemText.css"></style>
 <style scoped>
-/* the frame is the one of its block (ItemCardColumn) */
-.tooltip {
-  padding: 10px 14px 12px;
-  text-align: center;
-  font-size: 13.5px;
-  line-height: 1.42;
-}
-.picture {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0 auto 4px;
-}
-.picture img {
-  max-width: 100%;
-  max-height: 100%;
-  object-fit: contain;
-}
-.picture svg {
-  width: 100%;
-  height: 100%;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.3;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.name {
-  font-size: 17px;
-  font-weight: 600;
-}
 .runes {
   display: flex;
   justify-content: center;
@@ -160,40 +112,14 @@ function meta(item: DescribedItem): string {
   font-size: 11.5px;
   color: var(--q-crafted, var(--gold));
 }
-.base {
-  font-size: 14.5px;
-}
-.meta {
-  color: var(--muted);
-  font-size: 12.5px;
-  margin: 1px 0 6px;
-}
-.line {
-  color: var(--text);
-}
 .warn {
   color: var(--red);
 }
 .line.unmet {
   color: var(--game-red);
 }
-.props {
-  color: var(--q-magic);
-  margin-top: 6px;
-}
-.set {
-  color: var(--q-set);
-  margin-top: 8px;
-}
 .sockets {
   margin-top: 8px;
-}
-.set-title {
-  font-size: 11.5px;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--muted);
-  margin-bottom: 2px;
 }
 .socket {
   font-size: 12.5px;

@@ -385,7 +385,8 @@ frontend/src/
   components/       the views, see "Front-end components" below. itemRow.css: the columns of a row of the results,
                     shared by ItemsView and ItemResultRow. wearer.css: the doll and the statistics columns of the
                     Mercenary tab, loaded by SheetMercenary. overlayCardPart.css: the content of a tab of a card of
-                    the overlay, shared by OverlayCard and OverlayCardSet
+                    the overlay, shared by OverlayCard and OverlayCardSet. itemText.css: the text of an item, shared by
+                    ItemTooltip and ReferenceItemText
   selection.ts      items picked for the item move (ordered, kept across sheets)
   itemDrag.ts       start of the drag of an item (its id as text/plain, effect move); startRecordDrag() for a read item, shared by ItemGrid and EquipmentDoll
   searchText.ts     normalizeSearchText(): text as the filters compare it (no accents nor other marks, lower case, straight apostrophes, no-break spaces as spaces, ligatures as two letters), used by nameFilter() and itemMatch.ts. nameFilter(): tells whether a name holds the text typed, shared by CharactersView and collectionWall.ts
@@ -447,6 +448,7 @@ frontend/src/
   resizeObserver.fixture.ts  stubResizeObserver(): the ResizeObserver of the tests, which happy-dom never calls. Not part of the application
   stashSheet.fixture.ts  test data shared by the tests of the shared stash sheet (a stash, its items, the opened sheet), not part of the application
   favourites.fixture.ts  test data shared by the tests of the Favourites sub-tab, of ItemFavourites and of TransferView (entries, lists, their view, a page of results), not part of the application
+  referenceItem.fixture.ts  test data shared by the tests of the reference items (items described from the game tables), not part of the application
   monotonicClock.fixture.ts  monotonic(): a clock that never goes back. Not part of the application
   vitest.setup.ts        run before each test file: puts monotonic() on Date.now (see testing.md). Not part of the application
 frontend/index.html, overlay.html  the two pages: the application, and the overlay above the game
@@ -2820,6 +2822,8 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Items | `CardTabs` | the tab bar of the card: Copies, Rolls, Set. A single tab has no bar. Shared by ItemCardColumn and OverlayCard |
 | Items | `CardTools` | the buttons in the corner of a card: the fold button, the pin and the ✕. Shared by ItemCardColumn, CollectionEntryDetail and OverlayCard. Only ItemCardColumn has the fold button |
 | Items | `ItemTooltip` | description of an item, first block of its card |
+| Items | `ItemPicture` | picture above the name of an item. Shared by ItemTooltip and ReferenceItemText |
+| Items | `ReferenceItemText` | text of a unique or of a set item described from the game tables, with the range of each value that varies. No view uses it yet |
 | Items | `RollsPanel` | block of the rolls of an item, on its card |
 | Items | `RollsList` | the rolls of an item, one line each: its text, a bar, its value and its range. Shared by RollsPanel and OverlayCard |
 | Items | `SetPanel`, `UniquePanel` and `RunewordPanel` | a set, a unique, a runeword and their owners |

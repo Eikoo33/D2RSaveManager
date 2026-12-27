@@ -654,7 +654,8 @@ For **B2 and beyond**, keep the value:
 1. `frontend/src/api.ts`: the field in `interface DescribedItem` (`number | null` for an `Option`), and in `FavouriteItem` if persisted.
 2. Test fixtures that build a whole `DescribedItem` without a helper fail `vue-tsc` (`npm run build` also checks test files). Add the field there:
    - `BufferPanel.test.ts`, `ItemCardColumn.test.ts`, `ItemResultRow.test.ts`, `ItemTooltip.test.ts`, `ItemsView.test.ts` and `favourites.fixture.ts` hold `qualityLabel:` literals;
-   - the helpers `item(over: Partial<DescribedItem>)` in `itemBadges.test.ts`, `ItemTooltip.test.ts`, `ItemTypeIcon.test.ts`, `ItemBadges.test.ts` need one default each.
+   - the helpers `item(over: Partial<DescribedItem>)` in `itemBadges.test.ts`, `ItemTooltip.test.ts`, `ItemTypeIcon.test.ts`, `ItemBadges.test.ts` need one default each;
+   - `referenceItem.fixture.ts` builds a `ReferenceItem`, not a `DescribedItem`. This type takes only chosen fields of `DescribedItem`. The fixture needs the new field only when you also add it to `ReferenceItem` in `api.ts`.
 3. Show it, tests first (`src/**/<module>.test.ts`, API mocked with `vi.spyOn(api, …)`):
 
    | Shown as | Where | Test |

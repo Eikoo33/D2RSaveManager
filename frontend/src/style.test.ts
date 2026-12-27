@@ -233,6 +233,7 @@ describe('fonts', () => {
     ['QuestDetails', 'l.name'],
     ['QuestsPanel', 'q.name'],
     ['QuestsPanel', 'wp.name'],
+    ['ReferenceItemText', 'item.name'],
     ['SetPanel', 'm.name'],
     ['SheetItems', 'r.item.name'],
     ['SkillTreesPanel', 's.name'],
