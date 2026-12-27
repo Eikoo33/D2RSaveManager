@@ -4,7 +4,7 @@ title: 'Overlay: reference card of an item never found'
 status: In Progress
 assignee: []
 created_date: '2026-12-26T17:13:27Z'
-updated_date: '2026-12-27T09:41:32Z'
+updated_date: '2026-12-27T10:28:18Z'
 labels:
   - backend
   - frontend
@@ -48,10 +48,10 @@ Worktree branches from feature/overlay, merged back into it.
 | 0 | study | Plan | what the tables give, the API, the front, increments, questions | | | | done |
 | 1 | 1 | rust-developer | range and decimal arguments of the game string formatter | | 2e01219a, 6478fde7, 9e1d2b50 / be8860a8 | GATES OK on the merged result, 3948 passed, 3 ignored | merged |
 | 1 | 2 | rust-developer | defense range, durability and throw damage of a base read from the tables | | add7599e, 5991c03e, 0ac98dda / 2c08a048 | GATES OK on the merged result, 3957 passed, 3 ignored | merged |
-| 1 | 3 | rust-developer | properties that the tables give and that are not yet described from a row: charges, fixed sockets, indestructible, ethereal, reanimate, random skills; verdict "not described" | | | | in progress |
-| 1 | 4 | frontend-developer | type of the answer, client call, text component of a reference item, fixture, labels | | | | in progress |
-| 2 | 5 | rust-developer | lines with ranges: groups, pairs, order of the game, rule per level | 1 | | | in progress |
-| 2 | 6 | rust-developer | base part: requirements, defense, damage, durability | 2 | | | in progress |
+| 1 | 3 | rust-developer | properties that the tables give and that are not yet described from a row: charges, fixed sockets, indestructible, ethereal, reanimate, random skills; verdict "not described" | | bbf2fefd, c2d6da0b, e7abb187, 397c700b, c03892ed / 3e332123 | GATES OK on the merged result, 3976 passed, 3 ignored | merged |
+| 1 | 4 | frontend-developer | type of the answer, client call, text component of a reference item, fixture, labels | | dc1e6894, 02d8e102, f38129fa, d159f3c0 / 66cf448d | green on the merged result: 4888 tests in 184 files, 100 %, gate 235 files, build without warning | merged |
+| 2 | 5 | rust-developer | lines with ranges: groups, pairs, order of the game, rule per level | 1 | 183217fe, b556acd7, f7d525f2, aa7d44be, 87497f88, 2e2da220, cc346c45, ccb67f93 / 1ee5c2b8 | GATES OK on the merged result, 4045 passed, 3 ignored, no golden file changed | merged |
+| 2 | 6 | rust-developer | base part: requirements, defense, damage, durability | 2 | 606c9f07, 7f7ff804, 3fd594f9, c1534280, 9d49b77b, 5c9d8b5f, 9fa8e26b | developer: GATES OK, 4023 passed; runner to come on the merged result | documents reviewed, waits for the runner |
 | 2 | 7 | frontend-developer | overlay: reference card, never-found lines opened by click and by the keyboard | 4, TASK-201 F1 | | | to do |
 | 2 | 8 | frontend-developer | Collection tab: a missing tile opens the card | 4 | | | to do |
 | 3 | 9 | rust-developer | description of a catalogue entry: lines, own, partial and full set bonuses, note; golden files | 3, 5, 6 | | | to do |
