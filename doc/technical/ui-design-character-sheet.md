@@ -276,6 +276,7 @@ This bar is a line between the tab bar and the body. It takes the whole width of
 |---|---|---|
 | Overview | "Archive to…" or "Move to…" (`MoveMenu`), then the filter: 220 px, 160 px at least | the choice of the weapon set |
 | Character | the level and the experience | the choice of the weapon set |
+| Mercenary | nothing | the choice of the weapon set, when there is an aura to choose |
 | Skills | the help sentence, on two lines when it is too long | the choice of the weapon set |
 
 The other tabs have no bar. The bar is also absent when it has nothing to show.
@@ -637,7 +638,7 @@ How the largest elemental part is chosen:
   - its maximum in the Max column.
 - The minimum and the maximum of a title row are in the colour of their type (`--dmg-*`). Those of the physical damage keep the normal text colour.
 - Only the physical section lists its source lines under it: base, items, set bonuses, enhanced damage, strength / dexterity bonus, rounding.
-- In a value with the skills, the physical section also names the mastery and its level. Example: "Blade Mastery (level 6)".
+- In a value with the skills, the physical section also names the mastery and the auras, with their levels. Examples: "Blade Mastery (level 6)", "Might (level 18, mercenary)".
 - The other types show their title row alone. An item repeated under each type (Insight three times) would be confusing.
 - The title rows are semi-bold.
 - The physical source lines are indented 14 px, so that they read as belonging to it. Their label is in `--muted`, their values in the normal text colour. A set bonus keeps its colour: set green, or the game's gold.
@@ -654,7 +655,7 @@ How the largest elemental part is chosen:
 - labels on the left;
 - "Base" (muted) and "With items" columns, right-aligned;
 - headers 11 px, muted;
-- a third column "With skills" / « Avec compétences », only when a passive skill changes a value of this table or of the table of the defense, the attack rating and the damage. A cell without such a value is empty;
+- a third column "With skills" / « Avec compétences », only when a passive skill or an aura changes a value of this table or of the table of the defense, the attack rating and the damage. A cell without such a value is empty;
 - a fixed layout. Each value column takes 27 % of the width. With the third column, the value columns take 19, 22 and 26 %. So the columns line up with those of the table of the defense, the attack rating and the damage;
 - the points still to spend, stat and skill, are written once, in the "With items" column. They are `--gold` and semi-bold above 0.
 
@@ -664,8 +665,8 @@ How the largest elemental part is chosen:
 - the first header says how to read a cell: "with items (base)" / « avec objets (base) »;
 - each cell reads "with items (base)", `-48 (-100)`, without the percent sign. The base in parentheses is 11 px and muted;
 - padding 2 px on its labels and cells. The narrowest French table is about 227 px, with `-110 (-100)` on a line;
-- under each label, on its own line, the maximum resistance, faint, 11 px (`max 75%`);
-- under each resistance that a passive skill raises, a row "With skills" / « Avec compétences ». Its label is in `--muted`, indented 14 px. Its cells give the value alone, without the base. Without such a skill, the row is absent;
+- under each label, on its own line, the maximum resistance, faint, 11 px (`max 75%`). When an aura raises it, the raised maximum is written;
+- under each resistance that a passive skill or an aura raises, a row "With skills" / « Avec compétences ». Its label is in `--muted`, indented 14 px. Its cells give the value alone, without the base. Without such a skill, the row is absent;
 - the label may wrap, the cells never do. So the table stays readable in a narrow column.
 
 **Advanced statistics list:**
@@ -673,7 +674,7 @@ How the largest elemental part is chosen:
 - one line per statistic and parameter, in one column. So each aura, each skill cast at a level and each reanimated monster has its own line. The text of a line is the text of the game;
 - 2 px above and below the text, 4 px on its sides;
 - the text in `--text`. It is never blue, because a line has no base to compare with;
-- after the lines of the items, the lines that a passive skill changes or adds. Their title is "With skills" / « Avec compétences », 11 px, in `--muted`, 8 px above. Without such a line, there is no title;
+- after the lines of the items, the lines that a passive skill or an aura changes or adds. Their title is "With skills" / « Avec compétences », 11 px, in `--muted`, 8 px above. Without such a line, there is no title;
 - the text underlined with muted dots, like any value that has a detail. The whole line opens the detail;
 - a long text wraps. There is never a horizontal scroll;
 - the box has no scroll of its own. It takes the height of its lines. The whole sheet scrolls;
@@ -695,9 +696,9 @@ How the largest elemental part is chosen:
 
 ### Choice of the auras
 
-`AuraChoice`. A compact block for the box of the main statistics. The user chooses there the auras that count in the values with the skills. No view shows it yet.
+`AuraChoice`. A compact block for the box of the main statistics. It is under the tables, on the Character and Mercenary tabs. The user chooses there the auras that count in the values with the skills. When the choice changes, the former values stay until the new ones are there. So the sheet does not flicker.
 
-**Two parts**, 8 px apart, in this order:
+The block is 10 px under the tables. It has **two parts**, 8 px apart, in this order:
 
 | Part | Its choices | Why |
 |---|---|---|
@@ -712,11 +713,14 @@ How the largest elemental part is chosen:
 
 - the radio button or the checkbox, 14 px, gold `accent-color`;
 - the name of the aura, in `--text`;
-- its level and its origin, in `--muted`, separated by " · ".
+- its level, in `--blue` when an item gives the aura, otherwise in `--muted`;
+- its origin, in `--muted`.
+
+The parts are separated by " · ", in `--muted`.
 
 Example: "Might · lvl 22 · mercenary".
 
-- The level is not blue, because blue tells a value raised by items or skills.
+- The blue of a level has the same meaning as in the panel "Auras" of the mercenary: the level comes from an item.
 - A long line wraps under the name, not under the radio button or the checkbox.
 
 The whole line is the label of its choice. So a click on the text works too. The keyboard reaches the choices as in any form.
@@ -747,7 +751,7 @@ The whole line is the label of its choice. So a click on the text works too. The
 
 The same rows have the same colours in the skill compositions and the skills summary.
 
-The row of a passive skill gives its name and its level: "Levitation Mastery (level 5)". It is in the normal text colour and is not a link.
+The row of a passive skill gives its name and its level: "Levitation Mastery (level 5)". The row of an aura also tells where the aura comes from: "Might (level 18, mercenary)". Such a row is in the normal text colour and is not a link.
 
 Some texts of the advanced statistics have no number, such as "Monster Fire Immunity is Sundered". The block of such a text shows only the names of its sources. It has neither value nor "Total" row.
 

@@ -254,6 +254,7 @@ The interface is a web application, served on the user's machine by the backend,
     |---|---|
     | Overview | the list "Archive to…" or "Move to…", the filter, the weapon set |
     | Character | the level and the experience, the weapon set |
+    | Mercenary | the weapon set, when an aura can count ([`RG-PERS-03`](#rg-pers-03)) |
     | Skills | the help sentence, the weapon set |
 
     The list "Archive to…" or "Move to…" moves the character. The sheet of a backup has no such list.
@@ -270,7 +271,8 @@ The interface is a web application, served on the user's machine by the backend,
     | Items | "Tick items to move them. Click a row to see the item and where it sits." / « Cochez des objets pour les déplacer. Cliquez sur une ligne pour voir l'objet et son emplacement. » | beside the filter |
 
     On the sheet of a backup, the sentence of the Items tab leaves out the ticks: nothing can be moved there.
-  - **Weapon set**: a choice I / II at the right end of this bar. The Overview, Character and Skills tabs share it.
+  - **Weapon set**: a choice I / II at the right end of this bar. The Overview, Character, Mercenary and Skills tabs share it.
+    - On the Mercenary tab, it is the weapon set of the character. The auras of the character act on its mercenary, and they depend on this set. The mercenary itself has a single set.
     - It is shown even when the second set is empty. With the empty set, the equipment doll shows empty hands. The values are then those with bare hands.
     - It is never shown for a mule.
     - It is not shown for a save that cannot be read. It is shown for a save read in part ([`EF-SCAN-03`](#ef-scan-03)).
@@ -395,9 +397,9 @@ The interface is a web application, served on the user's machine by the backend,
   |---|---|
   | **Base** | the values of the save, without items |
   | **With its items** | with the items counted by [`RG-PERS-01`](#rg-pers-01) |
-  | **With the skills** ("With skills" / « Avec compétences ») | with its items, its passive skills and the auras counted by default ([`RG-PERS-03`](#rg-pers-03)) |
+  | **With the skills** ("With skills" / « Avec compétences ») | with its items, its passive skills and the auras that count ([`RG-PERS-03`](#rg-pers-03)) |
 
-  The column "With the skills" shows only when a skill changes a value of these columns.
+  The column "With the skills" shows only when a passive skill or an aura changes a value of these columns.
 
   - **Statistics shown**:
 
@@ -409,9 +411,10 @@ The interface is a web application, served on the user's machine by the backend,
     | Resistances | fire, cold, lightning and poison, for the three difficulties side by side ([`RG-PERS-02`](#rg-pers-02)) |
     | Advanced statistics ("Advanced statistics" / « Statistiques avancées ») | the lines of the Advanced Stats screen of the game: speeds, magic and gold find, reductions, auras, chances to cast… ([`RG-PERS-06`](#rg-pers-06)) |
 
-  - **Resistances**: one column each for Normal, Nightmare and Hell. Each cell gives the value with its items, then the base in parentheses. The header of the table says it: "with items (base)" / « avec objets (base) ». The maximum resistance is shown by each label. A row "With skills" / « Avec compétences » follows each resistance that a skill raises. The other resistances have no such row.
-  - **Advanced statistics**: one line of text per statistic. They have no base column. The lines of the items come first. The lines that a skill changes or adds come next. Their title is "With skills" / « Avec compétences ». The title shows only when there is such a line. A click on a line opens its detail by source.
+  - **Resistances**: one column each for Normal, Nightmare and Hell. Each cell gives the value with its items, then the base in parentheses. The header of the table says it: "with items (base)" / « avec objets (base) ». The maximum resistance is shown by each label. When an aura raises it, the raised maximum is shown. A row "With skills" / « Avec compétences » follows each resistance that a skill or an aura raises. The other resistances have no such row.
+  - **Advanced statistics**: one line of text per statistic. They have no base column. The lines of the items come first. The lines that a skill or an aura changes or adds come next. Their title is "With skills" / « Avec compétences ». The title shows only when there is such a line. A click on a line opens its detail by source.
   - **Two weapons**: each weapon has its own attack rating and its own damage, under its name. A click on the name opens the card of the weapon ([`RG-PERS-07`](#rg-pers-07)).
+  - **Choice of the auras**: it is under the main statistics ([`RG-PERS-03`](#rg-pers-03)).
   - **Weapon set**: it is chosen in the bar under the tabs ([`EF-PERS-05`](#ef-pers-05)). Switching the set switches these values:
     - the values "with its items";
     - the values "with the skills";
@@ -451,10 +454,12 @@ The interface is a web application, served on the user's machine by the backend,
 - <a id="ef-pers-09"></a>**EF-PERS-09** Statistics of the mercenary, when the character has a mercenary whose type and experience are known.
   - **Base**: the values of its type at its level, from the game's table of mercenaries: life, strength, dexterity, resistances ([Base values at level L](business-rules.md#base-values-at-level-l)).
   - **With its items**: the items it wears. It has no second weapon set.
+  - **With the skills**: with its items, its passive skill and the auras that count ([`RG-PERS-03`](#rg-pers-03)). The values have the same places as those of the character. The column, the rows and the lines show only when its passive skill or an aura changes a value.
+  - **Choice of the auras**: it is under the main statistics. It is the same choice as on the Character tab.
   - **Not shown**: it has no vitality, energy, mana, stamina nor unused points.
   - **Advanced statistics**: the lines given by the items it wears ([`RG-PERS-06`](#rg-pers-06)). An aura of its items appears in this panel and in the side window.
   - **Defense**: base and with its items. Its detail gives its composition, source by source ([`RG-PERS-05`](#rg-pers-05)).
-  - **Attack rating**: base and with its items. The skills are not counted. Its detail gives its composition, like the defense.
+  - **Attack rating**: base and with its items. Its detail gives its composition, like the defense.
   - **Damage**: on one line, the total of every type (physical, fire, cold, lightning, poison over its duration, magic).
     - It is written in the colour of its largest elemental part (fire, cold, lightning or poison), as in the game.
     - The line is written as one value when its minimum equals its maximum.
@@ -635,7 +640,7 @@ The interface is a web application, served on the user's machine by the backend,
 - <a id="rg-pers-03"></a>**RG-PERS-03** Passive skills, masteries and auras.
   - **Two values**: the values "with its items" never count the skills. The passive skills of the character and the auras give a second value, "with the skills".
   - **Weapon set**: each weapon set has its own value with the skills. The level of a skill is the one that the Skills tab shows with this set.
-  - **When it exists**: a statistic has a value with the skills only when a skill changes it.
+  - **When it exists**: a statistic has a value with the skills only when a passive skill or an aura changes it.
   - **Which skills**: a passive skill counts when it asks for no weapon and its level with the items is 1 or more. A skill without a point invested counts too when the items raise it.
   - **Masteries of a weapon**: the mastery of a weapon asks for a type of weapon. It counts when the character holds a weapon of this type and can use it. With bare hands, no mastery counts. With two weapons, each weapon has its own mastery ([`RG-PERS-07`](#rg-pers-07)).
   - **What they change**:
@@ -649,25 +654,50 @@ The interface is a web application, served on the user's machine by the backend,
     | damage | the mastery of the weapon |
     | advanced statistics | Warmth, Fire Mastery, Lightning Mastery, Cold Mastery |
 
-  - **Auras counted**: the auras given by the items of the character, the aura of its mercenary and the auras given by the items of its mercenary. A dead mercenary counts like a living one.
+  - **Auras that can count**: those that help the character or its mercenary, and change a value of the sheet.
+
+    | Where the aura comes from | At the start |
+    |---|---|
+    | the character: a skill with at least one point | it does not count |
+    | an item of the character | it counts |
+    | the mercenary, dead or alive | it counts |
+    | an item of the mercenary | it counts |
+
     - They change the attack rating, the damage, the defense, the resistances and their maximums, the maximum stamina and some advanced statistics.
-    - An aura counts only when it helps the character. Example: the Holy Freeze of a mercenary changes nothing for the character.
-    - The detail of a value names the aura and its level.
-    - Rules: [Auras that act on a character](business-rules.md#auras-that-act-on-a-character).
+    - An aura can help one of the two only. Example: the Holy Freeze of a mercenary changes nothing for the character.
+    - Rules: [Auras that act on a character](business-rules.md#auras-that-act-on-a-character) and [Auras that act on the mercenary](business-rules.md#auras-that-act-on-the-mercenary).
+
+  - **Choice of the auras**: the user chooses the auras that count, under the main statistics of the Character and Mercenary tabs.
+
+    | Part (en / fr) | Choice |
+    |---|---|
+    | "Active aura of the character" / « Aura active du personnage » | "None" / « Aucune », or one aura. A character has one active aura at a time |
+    | "Other auras" / « Autres auras » | each aura is ticked or not |
+
+    - Each line gives the name of the aura, its level and where it comes from. The level is blue when an item gives the aura.
+    - The level can depend on the weapon set. The line then gives the level of each set.
+    - A part without an aura is not shown. Without any aura, there is no choice.
+    - The choice is the same for the character, for its mercenary and for both weapon sets.
+    - The same aura can come from two places. Only one of the two acts, the one with the highest level. So ticking the other one changes nothing.
+    - A change of the choice computes the values again. The former values stay until the new ones are there.
+    - The browser remembers the choice, per game mode, per folder and per character. A character moved to another folder does not keep its choice.
+    - An aura that is chosen can disappear, for example with an item. It is then ignored. It counts again when it comes back.
+    - The sheet of a backup offers the same choice. It shares the choice of the character of the same name, in the same folder.
 
   - **Left out** (limits of the application, see § 7):
-    - Throwing Mastery: the sheet does not give the values of a thrown weapon;
-    - Weapon Block: the sheet does not show the chance to block of a weapon;
-    - the lower requirements that Levitation Mastery gives a Warlock. The game may let him use a weapon that the application shows as unusable;
-    - the auras that the character itself casts, such as the Concentration of a Paladin. It has one active at a time, and the application does not know which one;
-    - the skills that are cast, such as Battle Orders (Backlog task TASK-205);
-    - the chances that the sheet does not show, such as Critical Strike or Dodge (Backlog task TASK-206);
-    - Increased Speed: the sheet has no value that it changes;
-    - the skills that give a statistic to the summoned creatures, such as Summon Resist;
-    - the skills without a passive statistic in the game data, such as Skeleton Mastery or Lycanthropy.
+    - Throwing Mastery. The sheet does not give the values of a thrown weapon.
+    - Weapon Block. The sheet does not show the chance to block of a weapon.
+    - The lower requirements that Levitation Mastery gives a Warlock. The game may let him use a weapon that the application shows as unusable.
+    - The auras that only act on the enemies, such as Conviction.
+    - The effects of an aura that the sheet does not show, such as the speeds of Fanaticism.
+    - The skills that are cast, such as Battle Orders (Backlog task TASK-205).
+    - The chances that the sheet does not show, such as Critical Strike or Dodge (Backlog task TASK-206).
+    - Increased Speed. The sheet has no value that it changes.
+    - The skills that give a statistic to the summoned creatures, such as Summon Resist.
+    - The skills without a passive statistic in the game data, such as Skeleton Mastery or Lycanthropy.
   - **Known difference**: the skill Warmth raises the mana regeneration. For the reference character Ilda, the application gives a higher value than the game. Her items raise her Warmth. No other character was checked. The rule of the game is not known ([details](business-rules.md#warmth-does-not-agree-with-the-game)).
-  - **Mercenary**: the statistics shown count no skill and no aura.
-  - **Interface**: the Character tab shows the values with the skills beside or under the values with the items ([`EF-PERS-08`](#ef-pers-08)). The detail of each one names the skill and its level.
+  - **Mercenary**: its values with the skills count the auras and its passive skill. Only a Barbarian with two swords has one: Iron Skin, which raises its defense. The skills that it casts do not count.
+  - **Interface**: the Character and Mercenary tabs show the values with the skills beside or under the values with the items ([`EF-PERS-08`](#ef-pers-08), [`EF-PERS-09`](#ef-pers-09)). The detail of each one names the skill or the aura, with its level. For an aura, it also tells where the aura comes from.
   - **Rules**: [Passive skills in the statistics](business-rules.md#passive-skills-in-the-statistics).
 
 - <a id="rg-pers-04"></a>**RG-PERS-04** Life, mana and stamina.
@@ -676,7 +706,7 @@ The interface is a web application, served on the user's machine by the backend,
     - the life, mana and stamina bonuses of the items are added;
     - not the stamina "based on character level", which the game does not add to the maximum stamina;
     - the vitality and energy given by the items are turned into life, mana and stamina by the rates of the class, as the game does ([Life, mana and stamina](business-rules.md#life-mana-and-stamina)).
-  - **With the skills**: the maximum stamina has a second value when the character has the skill Increased Stamina ([`RG-PERS-03`](#rg-pers-03)). The skill gives a percent of the stamina of the save and of the stamina bonus of the items. It does not raise the stamina that the vitality of the items gives. No passive skill changes the maximum life nor the maximum mana.
+  - **With the skills**: the maximum stamina has a second value with the skill Increased Stamina or the aura Vigor ([`RG-PERS-03`](#rg-pers-03)). They give a percent of the stamina of the save and of the stamina bonus of the items. They do not raise the stamina that the vitality of the items gives. No passive skill and no aura changes the maximum life nor the maximum mana.
   - **For the mercenary**: the base life is that of its type and level ([Mercenaries](business-rules.md#mercenaries)).
   - **Exact formula**: [business-rules.md](business-rules.md) ("Statistics of a wearer").
 
@@ -702,7 +732,17 @@ The interface is a web application, served on the user's machine by the backend,
     5. then each whole set: "<set> (N pieces)", in the game's gold, the colour the game gives to the bonuses of a whole set (colour code `ÿc4` in the game texts);
     6. for the defense and the attack rating, what the dexterity of the items adds;
     7. for life and mana, the percent of the maximum. For the attack rating, the percent bonus of the items;
-    8. in a value with the skills ([`RG-PERS-03`](#rg-pers-03)), each passive skill, with its level. Its name is in the item language: "Levitation Mastery (level 5)" / « Maîtrise de la lévitation (niveau 5) ». For the defense, it comes after the dexterity;
+    8. in a value with the skills ([`RG-PERS-03`](#rg-pers-03)), each passive skill, then each aura that counts. For the defense, they come after the dexterity. The name is in the item language, the other words in the interface language:
+
+       | Line | Example (en / fr) |
+       |---|---|
+       | a passive skill | "Levitation Mastery (level 5)" / « Maîtrise de la lévitation (niveau 5) » |
+       | an aura of the character | "Concentration (level 20, character)" / « Concentration (niveau 20, personnage) » |
+       | an aura of an item | "Fanaticism (level 1, item)" / « Fanatisme (niveau 1, objet) » |
+       | the aura of the mercenary | "Might (level 18, mercenary)" / « Puissance (niveau 18, mercenaire) » |
+       | an aura of an item of the mercenary | "Concentration (level 20, item of the mercenary)" / « Concentration (niveau 20, objet du mercenaire) » |
+
+
     9. a rounding line, when the lines rounded down on their own do not add up to the value;
     10. for a resistance, the penalty of the difficulty and the cap;
     11. a "Total" line closes the detail.
@@ -723,12 +763,12 @@ The interface is a web application, served on the user's machine by the backend,
   - **List**: the same statistics as the game, except those that vary with the time of the game. The application leaves them out. This is a choice of the application. The strength, the life and the resistances are not on this screen of the game.
   - **Order**: the order of the game.
   - **Text**: the text of the game, in the item language. Its value is the sum of the active items ([`RG-PERS-01`](#rg-pers-01)).
-  - **With the skills**: a passive skill can change a line or add one. This gives a second value, apart from the sum of the items ([`RG-PERS-03`](#rg-pers-03)).
+  - **With the skills**: a passive skill or an aura can change a line or add one. This gives a second value, apart from the sum of the items ([`RG-PERS-03`](#rg-pers-03)).
   - **Sum of 0**: a statistic whose sum is 0 has no line. A sum that the text would show as 0 has no line either. A panel without any line shows a dash.
-  - **Auras**: one line per skill. The levels of the same aura are added. The line gives the name and the level of the aura. Its effect is not counted ([`RG-PERS-03`](#rg-pers-03)).
+  - **Auras**: one line per skill. The levels of the same aura are added. The line gives the name and the level of the aura. Its effect is not in the lines of the items. It counts in the values with the skills ([`RG-PERS-03`](#rg-pers-03)).
   - **Chances to cast**: one line per skill and level of the skill. The chances of the same skill at the same level are added.
   - **Reanimation**: one line per monster. The chances to reanimate the same monster are added.
-  - **Weapon set**: the lines of the character follow the weapon set displayed. The mercenary has a single set.
+  - **Weapon set**: the lines of the character follow the weapon set displayed. The mercenary has a single set. Its lines with the skills follow the weapon set of the character, because the auras of the character depend on it.
   - **Rules**: [Advanced statistics](business-rules.md#advanced-statistics).
 
 - <a id="rg-pers-07"></a>**RG-PERS-07** Defense, attack rating and damage of the character. They are under its main statistics. They follow the weapon set displayed. Each one has one line. With two weapons, each weapon has its own line of attack rating and its own line of damage.
@@ -739,11 +779,11 @@ The interface is a web application, served on the user's machine by the backend,
     3. each whole set;
     4. the dexterity;
     5. for the attack rating only, the percent bonus of the items ("Attack rating bonus" / « Bonus au taux d'attaque »);
-    6. in a value with the skills, each passive skill, with its level;
+    6. in a value with the skills, each passive skill, then each aura that counts, with its level;
     7. for the attack rating only, the rounding.
-  - **Damage**: the total of every type, on one line. It has the same look and the same detail as the damage of the mercenary ([`EF-PERS-09`](#ef-pers-09)). In a value with the skills, the detail also has a line for the mastery of the weapon.
+  - **Damage**: the total of every type, on one line. It has the same look and the same detail as the damage of the mercenary ([`EF-PERS-09`](#ef-pers-09)). In a value with the skills, the detail also has a line for the mastery of the weapon and a line for each aura that raises the physical damage. An aura can also add elemental damage. The detail then shows this damage in the total of its type, without the name of the aura.
   - **Difference with the game**: the game shows two lines of attack rating and two lines of damage. With one weapon or bare hands, the application shows one of each. With two weapons, it shows two of each.
-  - **Bare hands**: a character has the damage of its bare hands when it holds no weapon that it can use. No mastery raises it.
+  - **Bare hands**: a character has the damage of its bare hands when it holds no weapon that it can use. No mastery raises it. An aura can raise it, or add elemental damage to it.
   - **Mastery of the weapon**: it counts for the weapons of its type. It gives the attack rating and the damage a second value, "with the skills". The detail of this value names the mastery, with its level. With two weapons, the game shows this value. With one weapon, this is to check.
   - **Two weapons**: this case applies when the character holds a weapon in each hand and can use both. Each weapon then has its own attack rating and its own damage, as in the game. The weapon of the right hand comes first. This order is to check in the game.
     - What a weapon adds to the hits counts for this weapon alone.
@@ -3639,8 +3679,8 @@ API errors are rendered in the interface language.
 
 ## 7. Known limitations
 
-- The statistics of a character leave out some skills and every aura. The list is in [`RG-PERS-03`](#rg-pers-03).
-- The statistics of a mercenary leave out every skill and every aura ([`RG-PERS-03`](#rg-pers-03)).
+- The statistics of a character leave out some skills and some effects of the auras. The list is in [`RG-PERS-03`](#rg-pers-03).
+- The statistics of a mercenary leave out the skills that it casts ([`RG-PERS-03`](#rg-pers-03)).
 - The mana regeneration of a character with the skill Warmth can be higher than in the game. This was seen on one character ([`RG-PERS-03`](#rg-pers-03)).
 - The game may let a Warlock use a weapon that the application shows as unusable. Levitation Mastery lowers the requirements of his items. The application does not count this ([`RG-PERS-03`](#rg-pers-03)).
 - The monster names of properties ("Reanimate as: …") are only known for the monsters carried by game items. Another one would display as `#<index>`.
