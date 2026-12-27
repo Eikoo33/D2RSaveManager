@@ -16,7 +16,7 @@ use crate::placement::attributes::given_stats;
 const ETHEREAL_REDUCTION: i32 = 10;
 
 // itemstatcost.txt
-const ITEM_REQ_PERCENT: i32 = 91;
+pub(super) const ITEM_REQ_PERCENT: i32 = 91;
 
 /// Strength and dexterity an item requires, `None` without requirement.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
