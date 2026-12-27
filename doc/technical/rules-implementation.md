@@ -772,7 +772,7 @@ A game text holds conversions, such as `%+d` in `%+d to Life`. The function `for
 
 `d2r-core` `describe/table_rows.rs` describes the properties of a row of `uniqueitems.txt` or `setitems.txt`. No route serves this description yet.
 
-Two functions read a row. Neither one calls the other. [`describe_reference`](#whole-description-of-an-item-from-the-tables) joins the two readings:
+[`describe_reference`](#whole-description-of-an-item-from-the-tables) joins two readings of a row. Two functions give these readings. Neither one calls the other:
 
 | Function | What it reads | What it gives |
 |---|---|---|
@@ -824,7 +824,7 @@ flowchart LR
 | `only_range` | `stats.rs` | the range of a line, when it writes exactly one |
 | `PerLevel` | `stats.rs` | how a value per level is written: at a level of character, or as its rule |
 | `ItemDescriber::per_level_rule` | `stat.rs` | the text of a rule, with an `Arg::Fraction`, followed by the string `ModStre10c` ("Per Level") |
-| `rows_stats` | `table_rows.rs` | the statistics of each property of a list (`RowStats`), and the reason of the others. `describe_rows` and `described_properties` call it |
+| `rows_stats` | `table_rows.rs` | the statistics of each property of a list (`RowStats`). For a property without statistics, the reason. `describe_rows` and `described_properties` call it |
 | `lines_as_saved` | `table_rows.rs` | the lines of these statistics, in the order of a save |
 | `row_stats` | `table_rows.rs` | the statistics of a property. It calls `Properties::stats` twice: for the lowest value, then for the highest. The highest value is the maximum when `Properties::roll` says that the property is a roll. Otherwise it is the minimum again |
 | `with_known_value` | `table_rows.rs` | refuses a property whose row does not give the value shown. See the cases below |
@@ -1102,7 +1102,7 @@ Tests:
 
 The rule: [Whole description of an item from the tables](../functional/business-rules.md#whole-description-of-an-item-from-the-tables).
 
-`ItemDescriber::describe_reference(key, language)`, in `d2r-core` `describe/reference.rs`, gives the whole card of a unique or set item. Its errors are those of `reference_base`: `ReferenceBaseError`. No route serves this description yet.
+`ItemDescriber::describe_reference(key, language)` gives the whole card of a unique or set item. It is in `d2r-core` `describe/reference.rs`. It returns the same errors as `reference_base` (`ReferenceBaseError`). No route serves this description yet.
 
 ```mermaid
 flowchart TD
@@ -1119,11 +1119,14 @@ flowchart TD
 
 | Type of `describe::reference` | What it is |
 |---|---|
-| `ReferenceItem` | the card. Its field `base` is a `ReferenceBase`, whose fields are written in the JSON at the same level as the others |
-| `ReferenceProperty` | a line: `text`, and `min` and `max` when the line has one range. The JSON leaves them out otherwise |
+| `ReferenceItem` | the card. Its field `base` is a `ReferenceBase` |
+| `ReferenceProperty` | a line: `text`, `min`, `max` |
 | `ReferenceSetBonus` | a group of bonuses: `pieces`, `full`, `own`, `lines` |
 
-The three flags of a group:
+- The JSON writes the fields of `base` at the same level as the other fields of the card.
+- A line has `min` and `max` when it has one range. Otherwise the JSON leaves them out.
+
+Three fields tell the kind of a group:
 
 | Group | `pieces` | `full` | `own` |
 |---|---|---|---|
@@ -1137,14 +1140,20 @@ How `described_properties` reads a list of properties:
 1. `rows_stats` gives the statistics of the properties it can read.
 2. `Properties::effect` reads the others (`WithoutLine::OtherFunction`).
 3. The statistics of these effects join the first ones. So `lines_as_saved` puts the charges, the indestructible line and the monster at the place of a saved item.
-4. `insert_line` (`stats.rs`) adds the text of a random skill or class. It takes the priority of the statistic that a save would hold.
-5. A property counts in `undescribed` when its code or its value is unknown, or when `Properties::effect` gives `None`.
+4. `insert_line` (`stats.rs`) adds the text of a random skill or class. The line takes the priority of the statistic that a save would hold.
+5. `undescribed` counts the properties that cannot be described.
+
+A property counts in `undescribed` in one of these cases:
+
+- its code is unknown;
+- its value is unknown;
+- `Properties::effect` gives `None`.
 
 | Function | File | What it does |
 |---|---|---|
 | `ItemDescriber::row_and_base` | `reference_base.rs` | the row of a key and its base. `reference_base` calls it too |
 | `ItemDescriber::base_part` | `reference_base.rs` | the `ReferenceBase` of a row, with or without the 10 points less of an ethereal item |
-| `UniquesAndSets::own_bonus_condition` | `uniques_and_sets.rs` | what an own bonus list needs: `OwnBonusCondition::Pieces` or `OwnBonusCondition::Piece`. `placement::attributes` reads it too, for the statistics of a wearer |
+| `UniquesAndSets::own_bonus_condition` | `uniques_and_sets.rs` | what an own bonus list needs: `OwnBonusCondition::Pieces` or `OwnBonusCondition::Piece`. `placement::attributes` calls it too, for the statistics of a wearer |
 | the text `setBonus.withPiece` | `translations/en.json`, `fr.json` | the line of a bonus followed by the piece it needs |
 
 Tests:
