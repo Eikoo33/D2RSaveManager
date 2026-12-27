@@ -4068,6 +4068,8 @@ What is left out:
 | `missile_thorns_percent` | HeraldThorns | the sheet has no value for it |
 | `item_maxhp_percent`, the maximum life in percent | Oak Sage | no origin gives this aura |
 
+One more value is left out, for the mercenary. The Barbarian with two swords (type `1hs`) has Iron Skin as `Skill2` in `hireling.txt`. Iron Skin is a passive skill. It gives defense in percent. The application does not count it. This is a known limit: the defense of this mercenary is lower than in the game.
+
 Example for Cleansing at level 1: the formula `100-dm34` gives 61. The description gives 39 %.
 
 So Prayer, Cleansing, Sanctuary, Conviction and Redemption are not in the list of the auras that act on a character.
@@ -4075,7 +4077,10 @@ So Prayer, Cleansing, Sanctuary, Conviction and Redemption are not in the list o
 #### Several auras
 
 - A character has one aura of its own active at a time. The auras of its items, of its mercenary and of the items of its mercenary act together with it. Deduced from the game, to check.
-- The same aura from two origins acts once, at its highest level. Example: Qarom has Might 12 with his weapon set II. His mercenary has Might 16. Only Might 16 acts. At the same level, the first origin of this list counts: the character, its items, its mercenary, the items of its mercenary. Deduced from the game, to check.
+- The same aura from two origins acts once, at its highest level. Example: Qarom has Might 12 with his weapon set II. His mercenary has Might 16. Only Might 16 acts. Deduced from the game, to check.
+- An aura that gives nothing to the character is set aside before the levels are compared. Example: the Holy Fire of a mercenary never replaces that of the character.
+- At the same level, the first origin of this list counts: the character, its items, its mercenary, the items of its mercenary. This is a choice of the application.
+- The levels are compared, not the values. Example: a character bears Fanaticism 1, which gives it 50 % of damage. An ally bears Fanaticism 2. The character then gets the share of an ally at level 2, which is lower. To check in the game.
 - The same aura on several items of one wearer is one aura. Its [levels add up](#item-auras).
 - Different auras add up. Example: Might and Concentration add their percents of damage. Deduced from the game, to check.
 
@@ -4125,16 +4130,26 @@ The auras that act on the mercenary have the same four [origins](#where-the-aura
 | the items of the character | the character | what an ally gets |
 
 - **Weapon set.** The auras of the character depend on the items of its weapon set. So the values of the mercenary depend on this weapon set too.
-- **Only for its bearer.** The Holy Freeze of a mercenary gives its cold damage to the mercenary, not to the character. The Holy Fire of a character gives nothing to its mercenary.
+- **Only for its bearer.** Holy Fire, Holy Freeze and Holy Shock give their elemental damage to their bearer alone. The Holy Freeze of a mercenary gives nothing to the character. The Holy Fire or the Holy Shock of a character gives nothing to its mercenary.
 - **Fanaticism of the character.** The mercenary gets the damage that the aura gives to an ally. It does not get the damage of the bearer.
-- **Points of the character.** They count in the formulas of the auras of the character. This also holds for what the mercenary gets. Example: Qarom has 20 points in Resist Fire. They raise the maximum resistance of his mercenary by 20. To check in the game.
-- **Same aura from two origins.** Only the highest level acts. At the same level, the first origin of this list counts: the mercenary, its items, the character, the items of the character.
-- **Other skills.** The other skills of the mercenary never count.
-- **Values.** Each statistic of an aura changes the values of the mercenary as [for the character](#how-an-active-aura-changes-a-value). A mercenary has no passive skill, no mastery and no maximum stamina.
+- **Points of the character.** They count in the formulas of the auras of the character. This also holds for what the mercenary gets. Example: Qarom has 20 points in Resist Fire. They raise the maximum fire resistance of his mercenary by 20. Resist Cold and Resist Lightning do the same for the cold and for the lightning. To check in the game.
+- **Same aura from two origins.** An aura that gives nothing to the mercenary is set aside first. Example: a Holy Freeze 20 of the character does not replace the Holy Freeze 16 of the mercenary. Then only the highest level acts. The levels are compared, not the values, as [for the character](#several-auras). At the same level, the first origin of this list counts: the mercenary, its items, the character, the items of the character.
+- **Other skills.** The other skills of the mercenary do not count, [Iron Skin](#statistics-that-count) included.
+- **Values.** Each statistic of an aura changes the values of the mercenary as [for the character](#how-an-active-aura-changes-a-value). A mercenary has no mastery and no maximum stamina.
 - **Two swords.** An aura counts for each sword of a [mercenary with two swords](#two-weapons-of-a-mercenary).
 - **Dead mercenary.** Its values are computed in the same way.
 
-All of this is deduced from the tables, to check in the game. The character sheet does not count these auras yet.
+Where these rules come from:
+
+| Rule | Source |
+|---|---|
+| what a bearer and an ally get, the auras that help only their bearer | deduced from the tables, to check in the game |
+| the auras of the character reach its mercenary, the highest level acts | deduced from the game, to check |
+| one choice of auras for the character and its mercenary | a choice of the application |
+| the order of the origins at the same level | a choice of the application |
+| the values of a dead mercenary | a choice of the application |
+
+The character sheet does not count these auras yet.
 
 #### Examples of auras
 

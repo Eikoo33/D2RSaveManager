@@ -1244,14 +1244,17 @@ Rules: [Two weapons of a mercenary](../functional/business-rules.md#two-weapons-
 
 | Function or type | What it does |
 |---|---|
-| `two_weapons::mercenary_two_weapons(kind, character, weapon_set, choice)` | the values of the sword of the right hand, then of the left hand. `None` without a usable weapon in each hand |
+| `two_weapons::mercenary_two_weapons(kind, character, weapon_set, choice)` | the values of the sword of the right hand, then of the left hand. `None` without a usable weapon in each hand, or without a mercenary of known type and experience. `weapon_set` is that of the character |
 | `damage::mercenary_weapons` | the usable weapon of each hand of the mercenary |
 | `placement::attributes::mercenary_hit_totals` | the same as `character_hit_totals`, for each sword of the mercenary |
 | `damage::mercenary_weapon_damage` | the damages of the mercenary with a sword |
+| `damage::change_the_damage` | whether there are damages with the auras |
+| `auras::available_mercenary_auras` | the auras that act on the mercenary |
+| `auras::aura_bonuses` | what the active auras give |
 | `attack::mercenary_rating` | the attack rating of a mercenary for any `Bonuses`: its items alone, or its items and the active auras |
 | `d2r-app` `WeaponStats::new` | the values of the API. Served as `MercenaryStats.twoWeapons` |
 
-- The mercenary has one weapon set.
+- The mercenary has one weapon set. The argument `weapon_set` is that of the character. It changes the auras of the character.
 - The `with_skills` of a sword counts the active auras. It counts no other skill.
 - `d2r-app` gives an empty choice. So `with_skills` is always `None` in the API.
 - With two swords, `damage::mercenary_damage` returns `None`.
@@ -1433,7 +1436,7 @@ Rules: [Passive skills in the statistics](../functional/business-rules.md#passiv
 | `passives::passive_bonuses` | the skills that count, each with its statistics. It reads the levels of `character_skills`: first the skills of the class, then those of the items |
 | `Bonuses` | the total of the bonuses and what each source gives. `Bonuses::from` takes the items, `and_skills` adds the skills |
 | `Source::Skill` | the source of a line: the identifier of the skill and its level |
-| `with_skills::raised_defense` | the defense with the skills, from the lines of `defense::character_defense` |
+| `with_skills::raised_defense` | the defense with the skills, from the lines of `defense::character_defense` or of `defense::mercenary_defense` |
 | `Maximum`, `MaximumPercent` | the computation of a maximum, and what its percent applies to |
 | `d2r-app` `StatsWithSkills::new` | the values of the API, with the names of their sources. It leaves out `max_resistances`: the maximum resistances are computed, but not served. Served as `CharacterStats.withSkills`, one element per weapon set |
 | `d2r-app` `SourceNames.skill` | the name of a skill in the item language. The line holds this name in `name` and the level in `level` |
@@ -1459,7 +1462,7 @@ What the percent of a maximum applies to:
   - `character_rating` for the attack rating;
   - `weapon_damage` for the damage, when `change_the_damage` returns `true`;
   - `advanced_lines` for the advanced statistics.
-- `raised_defense` adds one line per skill to the lines of `character_defense`. The line is the percent of the skill, applied to the sum of the lines of `character_defense`. The percents add up. A line of rounding closes the sum.
+- `raised_defense` adds one line per skill to the lines of `character_defense`, or of `mercenary_defense`. The line is the percent of the skill, applied to the sum of these lines. The percents add up. A line of rounding closes the sum.
 - A statistic that the sheet does not read changes nothing. No list names the skills left out.
 - `passive_bonuses` and `weapon_mastery` leave out a statistic whose formula has no value.
 - For a new value that a skill can change, add a field to `WithSkills`. For a new kind of skill, give one more source to `Bonuses::and_skills`.
@@ -1479,8 +1482,8 @@ Rules: [Auras that act on a character](../functional/business-rules.md#auras-tha
 | Where the auras come from | `AuraOrigin` | `Own`, `Item`, `Mercenary` or `MercenaryItem` |
 | Where the auras come from | `AvailableAura` | `skill_id`, `origin`, `level` and `totals`, the statistics it gives |
 | Where the auras come from | `mercenary_skill` | the skill of the mercenary and its level, from `mercenary_variant_skill_level` |
-| Auras that act on the mercenary | `available_mercenary_auras(kind, character, weapon_set)` | the `AvailableAura` that act on the mercenary. The auras it bears come first |
-| Auras that act on the mercenary | `with_skills::mercenary_with_auras(kind, character, weapon_set, choice, language)` | a `WithSkills`: the values of the mercenary that the auras change. `None` when they change none. Only the tests call it |
+| Auras that act on the mercenary | `available_mercenary_auras(kind, character, weapon_set)` | the `AvailableAura` that act on the mercenary. The auras it bears come first. `weapon_set` is that of the character: it changes the auras of the character |
+| Auras that act on the mercenary | `with_skills::mercenary_with_auras(kind, character, weapon_set, choice, language)` | a `WithSkills`: the values of the mercenary that the auras change. `None` when they change none, or without a mercenary of known type and experience. With two swords, `damage` is `None` |
 | Auras that act on the mercenary | `two_weapons::mercenary_two_weapons(kind, character, weapon_set, choice)` | the values of each sword. `HeldWeapon.with_skills` holds the values with the auras |
 | Auras that act on the mercenary | `AuraOrigin::bearer` | who bears an aura: the character or its mercenary |
 | Auras that help | `helps_allies`, `ALLIES` | tests the bit of `SkillEffects.aura_filter` |
@@ -1490,7 +1493,7 @@ Rules: [Auras that act on a character](../functional/business-rules.md#auras-tha
 | Several auras | `AuraChoice` | the auras switched on |
 | Several auras | `AuraChoice`, field `own` | the aura of the character itself, at most one |
 | Several auras | `AuraChoice`, field `others` | the other auras, a set of pairs of origin and skill |
-| Several auras | `active_auras(available, choice)` | the auras switched on, each skill once, at its highest level |
+| Several auras | `active_auras(available, choice)` | the auras switched on, each skill once, at its highest level. At the same level, it keeps the first aura of the list. The list starts with the auras that the wearer bears, so they win |
 | Several auras | `sum(auras)` | the sum of their statistics, a `StatTotals`. Only the tests call it |
 | How an active aura changes a value | `aura_bonuses(available, choice)` | the active auras, each one a `Source::Aura` with its `StatTotals` |
 | How an active aura changes a value | `Source::Aura` | the source of a line: the identifier of the skill, its level and its `AuraOrigin` |
@@ -1500,9 +1503,9 @@ Where the values take the auras:
 
 | Value | Code |
 |---|---|
-| attack rating | `attack::character_rating`, through `Bonuses::and_skills` |
+| attack rating | `attack::character_rating` or `attack::mercenary_rating`, through `Bonuses::and_skills` |
 | physical damage, elemental damage | `damage::weapon_damage` or `damage::mercenary_weapon_damage`, then `physical` and `elemental` |
-| defense | `with_skills::raised_defense` |
+| defense | `with_skills::raised_defense`, from the lines of `character_defense` or of `mercenary_defense` |
 | resistances, maximum resistances | `Base::breakdown`, through `Bonuses::and_skills` |
 | maximum stamina | `Maximum`: `MaximumPercent::OfTheWhole` holds the names of its two statistics |
 | advanced statistics | `advanced_lines`, through `Bonuses::and_skills` |
