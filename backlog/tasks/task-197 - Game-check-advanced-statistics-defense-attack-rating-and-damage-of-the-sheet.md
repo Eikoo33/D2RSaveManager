@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-26T15:19:26Z'
-updated_date: '2026-12-27T23:17:25Z'
+updated_date: '2026-12-27T23:23:32Z'
 labels:
   - game-data
 milestone: m-12
@@ -136,6 +136,7 @@ Attack rating of the mercenary
 | 2026-12-27 | Lot 3 replayed in the application | the six states of Urdyl set on a copy of his save (test server of main) | 288, 341, 240 and defense 110, defense 274, defense 1100 and one line of 131 % | the application gives the same six results |
 | 2026-12-28 | 14. Two-handed sword held by a Barbarian, the other hand empty | Picsou, Shadowfang (Two-Handed Sword) alone | card: One-Hand Damage 4 to 18, Two-Hand Damage 16 to 34; Attack Damage 116-230, Attack Rating 1742, Defense 354 | attack rating and defense confirmed (1742 and 354 in the application, Blade Mastery 6 and Iron Skin 6 included); the damage is WRONG in the application: 92-198, computed from the one-hand damage 4-18. The game takes the two-hand damage: 16-34 x 2.01 = 32-68, plus 84-162 of elements = 116-230. Bug TASK-225 |
 | 2026-12-28 | 7. A line of the game's list that the application leaves out (Light Radius) | Urdyl, Goblin Toe and Lenymo | Advanced Stats: Regenerate Mana 30%, Damage Reduced by 1, Magic Damage Reduced by 1, 19% Better Chance of Getting Magic Items, +5% Faster Hit Recovery, +10% Faster Cast Rate, +25% Chance of Crushing Blow; Attack Damage 2-5, Attack Rating 170, Defense 45 | confirmed: the same seven lines in the same order in the application, no Light Radius line in the game although Goblin Toe gives -1 to Light Radius; 2-5, 170 and 45 in the application too |
+| 2026-12-28 | 14, second case: two-handed sword of a Barbarian with a shield in the other hand | Picsou, Shadowfang and Stormguild | Attack Damage 93-204, Attack Rating 1742, Defense 450 | confirmed: the game takes the one-hand damage 4-18 as soon as the other hand holds an item. The application gives the same three values. This case bounds the fix TASK-225 |
 
 Left to check: 6. 34, 35 and 36 cannot be checked.
 

@@ -6,6 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-27T23:16:59Z'
+updated_date: '2026-12-27T23:23:33Z'
 labels:
   - backend
   - game-data
@@ -45,3 +46,9 @@ Open points: with a shield or a second weapon in the other hand the one-hand dam
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-28, game check: Picsou with Shadowfang and the shield Stormguild in the other hand shows Attack Damage 93-204, Attack Rating 1742, Defense 450, the values of the application. The one-hand damage stays when the other hand holds an item: only the empty hand changes.
+<!-- SECTION:NOTES:END -->
