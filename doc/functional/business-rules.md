@@ -1309,7 +1309,7 @@ The rule holds for these lists:
 | the characters of a backup, in the "Restore" window | the archive folders |
 | the stacks of the shared stash that have the same place in the order of the game | the stacks |
 
-The browser sorts the last three lists. Its language can change the place of a ligature: [Implementation](../technical/rules-implementation.md#ligatures-in-the-sorted-names).
+The browser sorts the last three lists. The language of the browser can change the place of a ligature: [Implementation](../technical/rules-implementation.md#ligatures-in-the-sorted-names).
 
 The German `ß` is not a ligature for this rule. Its reading depends on the place:
 
@@ -2050,7 +2050,7 @@ The uniques, the sets, the runes and the gems name properties, not statistics. A
 | 16 | its maximum (a maximum damage) | the property `dmg-fire` (fire damage) of the rune Ral, 5 to 30, gives the statistics `firemindam` 5 and `firemaxdam` 30 |
 | 17 | its parameter, 0 when it is empty | the properties `str/lvl` and `dex/lvl` (strength, dexterity per level); the length of `dmg-pois` and `dmg-cold` (poison, cold damage) |
 
-The full set bonus `fade` of Natalya's Odium has the function 17 and an empty parameter. So the application gives it the value 0. Its minimum and its maximum are 1, and the application does not read them here. This property is only a visual effect. The column `*Notes` of `properties.txt` says so ("Visuals Only"). Only the table of the Expansion has this column. The statistics that the application shows do not use `fade`.
+The full set bonus `fade` of Natalya's Odium has the function 17. Its parameter is empty, so the application gives it the value 0. Its minimum and its maximum are 1. The application does not read them here. This property is only a visual effect. The column `*Notes` of `properties.txt` says so ("Visuals Only"). Only the table of the Expansion has this column. The statistics that the application shows do not use `fade`.
 
 **Parameter of each stat** (called the layer of the stat in the save).
 
@@ -3225,14 +3225,14 @@ A base takes a limited number of sockets. The column `gemsockets` of `weapons.tx
 
 The properties per level have the function 17 in `func1`. Examples: `hp/lvl` (life), `str/lvl` (strength). Their code ends with `/lvl`.
 
-Two codes with this ending do not have the function 17 in both kinds of game:
+Two codes with this ending are exceptions. They have no function in at least one kind of game:
 
 | Property | Expansion | Reign of the Warlock |
 |---|---|---|
 | `gems%/lvl` | no function, no statistic | no function, no statistic |
 | `dmg-mag/lvl` | no function, no statistic | the function 17, on the statistic `item_magic_damagemax_perlevel` |
 
-A property without a function gives no statistic, and it is never a roll. No item of the tables names these two codes.
+A property without a function gives no statistic. It is never a roll. No item of the tables names these two codes.
 
 Three other properties have the function 17 in `func1` too. They do not depend on the level:
 

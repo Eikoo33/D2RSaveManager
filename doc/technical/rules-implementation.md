@@ -1118,7 +1118,7 @@ The module `properties::columns` reads the properties of a row. `RunewordDef.pro
   - The bounds are equal.
   - The bounds are not a range of values. Examples: the bounds of a random skill (function 12) and of a random class (function 36) are identifiers.
   - The function is 17. It gives the values per level.
-  - The row has no function, such as `gems%/lvl`.
+  - The row has no function. Example: `gems%/lvl`.
   - The code is unknown.
 - `Property.param` must already be a number. The columns `par1` …, `apar1a` … and `T1Param1` … sometimes hold the name of a skill. Example: `apar2a` of M'avina's Caster holds `Nova`. The function `param` of `properties::columns` replaces this name with the identifier of the skill. It gives 0 for an unknown name.
 
@@ -1152,7 +1152,7 @@ The tests `every_unique_item_is_classified`, `every_set_item_is_classified` and 
 - The save holds only the lists of set bonuses whose bit is set in `Item.set_bonus_mask`. So the rank of a list in `Item.set_bonus_stats` is not its number.
 - The line is an index, like the one of a badge. `describe_properties` (`describe/stats.rs`) keeps the statistics each line describes, in `stats` of `describe::stats::Properties`. This type holds the lines of a card. It is not `properties::Properties`, the table `properties.txt`. The index is the one of the line that describes the statistic read.
 - The text of a line cannot pair a roll with its line. The line adds the sockets. It also merges several statistics.
-- The value needs no conversion. The text of a roll shows the number saved, apart from the sign. Some texts write a minus themselves, such as "-5% to Enemy Magic Resistance" for the value 5. `Properties::roll` leaves out the values per level. Their text would show another number. So the text of a roll does not depend on the level of the character, and `roll_text` does not take this level.
+- The value needs no conversion. The text of a roll shows the number saved, apart from the sign. Some texts write a minus themselves, such as "-5% to Enemy Magic Resistance" for the value 5. `Properties::roll` leaves out the values per level. Their text would show another number. So the text of a roll does not depend on the level of the character. `roll_text` does not take this level.
 
 The test `every_base_of_the_game_takes_more_than_the_lowest_number_of_sockets` checks each roll of sockets of the unique items and of the set items against its base. It checks that the minimum is below what the base takes. It names the two items whose maximum is lowered. No runeword has a property `sock`.
 
