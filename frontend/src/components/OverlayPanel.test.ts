@@ -351,8 +351,11 @@ describe('entries of the catalogue among the results', () => {
 
   it('open the list of the copies of the first of their rows at a click, when it has several ones', async () => {
     const posted = nativeShell()
-    const spirit = (family: string, ...ids: string[]) =>
-      ({ key: `runeword:spirit:${family}`, catalogueKey: 'runeword:spirit', items: ids.map((id) => rec(id)) }) as ItemGroup
+    const spirit = (family: string, ...ids: string[]): ItemGroup => ({
+      key: `runeword:spirit:${family}`,
+      catalogueKey: 'runeword:spirit',
+      items: ids.map((id) => rec(id)),
+    })
     vi.mocked(api.items).mockResolvedValue(page([spirit('shld', 'a', 'b'), spirit('weap', 'c')]))
     vi.mocked(api.catalogue).mockResolvedValue([entry('runeword:spirit', 'Spirit', { kind: 'runeword', runes: [] })])
     const w = await open()

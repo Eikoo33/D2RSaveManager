@@ -2764,6 +2764,7 @@ window.overlayShell?.receive({"itemId":"unique:7?q=shako","type":"copiesClosed"}
 - It goes each time the list closes:
   - the panel sends `openCopies` for the open list;
   - the panel or the list sends `closeCopies`;
+  - the panel, a card or the list sends `escape`;
   - the overlay folds;
   - the list cannot be shown, or cannot load its new address.
 - It also goes when the window takes another list. This list can be the one of the same row with another text. `itemId` is then the one that `openCopies` gave for the former list.

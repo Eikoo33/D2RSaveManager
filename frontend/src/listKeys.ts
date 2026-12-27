@@ -25,7 +25,7 @@ export function useListSteps<T extends { id: string }>(
   }
 }
 
-/** up / down arrows on the list of `useListSteps`, whose parameters it takes. A drop-down list (`SELECT`) keeps its arrows */
+/** up / down arrows on a list, with the parameters of `useListSteps`. A drop-down list (`SELECT`) keeps its arrows */
 export function useListKeys<T extends { id: string }>(...list: Parameters<typeof useListSteps<T>>) {
   const move = useListSteps(...list)
   return function onKey(e: KeyboardEvent) {

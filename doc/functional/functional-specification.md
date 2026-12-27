@@ -4006,7 +4006,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   - **Entry without a copy**: its line is its only answer. The results hold the items of the saves only.
   - **Click on a result with the answer**: it does the same as on any result. When the search finds at least two copies of the item, the [list of the copies](#ef-ovl-04) opens. This list has no line for a copy set in a socket.
   - **One copy found**: the answer still counts every copy in the saves. Its number can be higher than one, such as "2 copies, 1 of them socketed" / "2 exemplaires, dont 1 serti". The number is plain text. A click on the result opens the card of the copy found, not the one of another copy.
-  - **Number of copies of a line**: a click on it opens no list.
+  - **Number of copies of a line**: it is plain text. A click on it does the same as a click on the rest of the line.
   - **Click on a line**: it depends on the entry.
 
     | Line | What a click opens |

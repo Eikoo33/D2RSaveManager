@@ -257,7 +257,7 @@ describe('list of the copies of the fake shell', () => {
     expect(list()).toEqual([null, null])
   })
 
-  // sent just before a fold and received after it: the panel would otherwise give its arrows to a list that is not there
+  // sent just before a fold and received after it: the panel would otherwise give its arrows to a list never opened
   it('does not open once folded, and tells it to the panel', () => {
     receiveMessage({ type: 'fold' })
     askCopies('a')
