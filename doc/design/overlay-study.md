@@ -450,9 +450,9 @@ The application starts the overlay in a job. A job is a group of processes that 
 | `#/settings` | the settings, in the panel | built |
 | `#/card/<key>` | the card of a row of the search results. The address holds the encoded key of the row | built |
 | `#/card/<key>/pinned` | the same card, pinned | built |
-| `#/card/<key>/copy/<id>` | the card of one copy of this row. The address holds the encoded identifier of the copy | the process opens it. The page is to build |
-| `#/card/<key>/copy/<id>/pinned` | the same card, pinned | the process opens it. The page is to build |
-| `#/copies/<key>` | the list of the copies of this row. A click on a copy opens its card | the process opens it. The page is to build |
+| `#/card/<key>/copy/<id>` | the card of one copy of this row. The address holds the encoded identifier of the copy | built |
+| `#/card/<key>/copy/<id>/pinned` | the same card, pinned | built |
+| `#/copies/<key>` | the list of the copies of this row. A click on a copy opens its card | built |
 | `#/hud` (proposed name) | the goals | to build |
 
 The page can reuse these parts of the front end:
