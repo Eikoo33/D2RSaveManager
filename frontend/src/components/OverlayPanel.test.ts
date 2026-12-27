@@ -443,6 +443,93 @@ describe('entries of the catalogue among the results', () => {
 const OPEN_LIST = { type: 'openCopies', itemId: 'unique:248?q=shako' }
 const FIRST_CARD = { type: 'openCard', itemId: 'unique:248', copy: CREST.items[0].id }
 
+// one letter finds hundreds of rows: those of the items that it names may be after the 100 that the answer holds
+describe('search that finds more rows than its answer holds', () => {
+  const GNASHER = entry('unique:1', 'The Gnasher', { baseName: 'Hand Axe', copyCount: 2 })
+  const SPIRIT = entry('runeword:spirit', 'Spirit', { kind: 'runeword', baseName: null, code: null, copyCount: 1 })
+  const row = (key: string, catalogueKey: string, ...ids: string[]) => ({
+    key,
+    catalogueKey,
+    items: ids.map((id) => rec(id, {}, { name: catalogueKey === 'unique:1' ? 'The Gnasher' : 'Spirit' })),
+  })
+  const GNASHER_ROW = row('unique:1', 'unique:1', 'TotoXV', 'MuleItemI')
+  const SPIRIT_ROW = row('runeword:spirit:shld', 'runeword:spirit', 'Azula')
+  /** the answer to the text holds the first of 713 rows, the one to a name the rows of this name */
+  function answerRows(named: Record<string, ItemGroup[] | Error>) {
+    vi.mocked(api.items).mockImplementation(({ q }) => {
+      const answer = Object.entries(named).find(([name]) => String(q).startsWith(`"${name}"`))?.[1]
+      if (answer instanceof Error) return Promise.reject(answer)
+      return Promise.resolve(answer ? page(answer) : page([LORE], 713))
+    })
+  }
+
+  it('shows the rows of the owned items it names first, like any row, with their owners and their list', async () => {
+    const posted = nativeShell()
+    vi.mocked(api.catalogue).mockResolvedValue([GNASHER, SPIRIT])
+    // the text of a name is in other items too
+    answerRows({ 'The Gnasher': [CREST, GNASHER_ROW], Spirit: [SPIRIT_ROW] })
+    const w = await open()
+    await w.findAll('.chip')[1].trigger('click')
+    vi.mocked(api.items).mockClear()
+    vi.mocked(api.catalogue).mockResolvedValue([GNASHER])
+    await type(w, ' g ')
+    expect(vi.mocked(api.items).mock.calls).toEqual([
+      [{ q: 'g', quality: 'unique', page: 0, size: 100 }],
+      [{ q: '"The Gnasher" g', quality: 'unique', page: 0, size: 100 }],
+    ])
+    expect(names(w)).toEqual(['The Gnasher', 'Ornate Shako'])
+    expect(w.findAll('.entry')).toHaveLength(0)
+    expect(rows(w)[0].get('button').text()).toBe('2 copies')
+    expect(rows(w)[0].text()).toContain('TotoXV, MuleItemI')
+    expect(w.get('.rows-shown').text()).toBe('2 of 713 rows shown')
+    await rows(w)[0].trigger('click')
+    expect(posted).toEqual([
+      { type: 'openCopies', itemId: 'unique:1?q=g' },
+      { type: 'openCard', itemId: 'unique:1', copy: 'TotoXV' },
+    ])
+  })
+
+  it('reads the rows of 5 names at most, and never shows a dead line for the other ones', async () => {
+    const others = Array.from({ length: 6 }, (_, i) => entry(`unique:${i + 10}`, `Item ${i}`))
+    vi.mocked(api.catalogue).mockResolvedValue([SPIRIT, ...others, JALAL])
+    answerRows({ Spirit: [SPIRIT_ROW], 'Item 0': new ApiError(500, 'INTERNAL_ERROR', 'Broken'), 'Item 1': [] })
+    const w = await open()
+    await type(w, 'i')
+    expect(api.items).toHaveBeenCalledTimes(6)
+    expect(names(w)).toEqual(['Spirit', 'Ornate Shako', "Jalal's Mane"])
+    expect(w.find('.error-text').exists()).toBe(false)
+  })
+
+  it('forgets the rows of a name that come after a new search', async () => {
+    let answerLate!: (page: ItemPage) => void
+    vi.mocked(api.catalogue).mockResolvedValueOnce([GNASHER])
+    vi.mocked(api.items)
+      .mockResolvedValueOnce(page([LORE], 713))
+      .mockReturnValueOnce(new Promise((resolve) => (answerLate = resolve)))
+      .mockResolvedValue(page([CREST]))
+    const w = await open()
+    await type(w, 'g')
+    await type(w, 'crest')
+    answerLate(page([GNASHER_ROW]))
+    await flushPromises()
+    expect(names(w)).toEqual(['Harlequin Crest'])
+  })
+
+  it.each([
+    ['its row is there', GNASHER, [GNASHER_ROW, LORE], 713, 0],
+    ['its copies are all in a socket', { ...GNASHER, socketedCount: 2 }, [LORE], 713, 1],
+    ['the player has no copy', { ...GNASHER, copyCount: 0 }, [LORE], 713, 1],
+    ['the answer holds every row', GNASHER, [LORE], 1, 1],
+  ])('asks nothing more for an entry when %s', async (_, match, found, total, entryLines) => {
+    vi.mocked(api.catalogue).mockResolvedValue([match])
+    vi.mocked(api.items).mockResolvedValue(page(found, total))
+    const w = await open()
+    await type(w, 'g')
+    expect(api.items).toHaveBeenCalledTimes(1)
+    expect(w.findAll('.entry')).toHaveLength(entryLines)
+  })
+})
+
 describe('number of copies of a row', () => {
   let posted: unknown[]
   beforeEach(() => {
