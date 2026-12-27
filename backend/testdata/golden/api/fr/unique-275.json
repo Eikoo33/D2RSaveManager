@@ -82,6 +82,28 @@
           "locationLabel": "Équipé — Anneau gauche"
         },
         {
+          "itemId": "5667752c",
+          "ownerType": "character",
+          "ownerId": "/Picsou",
+          "ownerName": "Picsou",
+          "ownerClass": "Barbare",
+          "folder": "",
+          "archived": false,
+          "location": "equipped",
+          "locationLabel": "Équipé — Anneau gauche"
+        },
+        {
+          "itemId": "1897bff8",
+          "ownerType": "character",
+          "ownerId": "/Qarom",
+          "ownerName": "Qarom",
+          "ownerClass": "Paladin",
+          "folder": "",
+          "archived": false,
+          "location": "equipped",
+          "locationLabel": "Équipé — Anneau gauche"
+        },
+        {
           "itemId": "Archive/Lydia#3be56f6e",
           "ownerType": "character",
           "ownerId": "Archive/Lydia",

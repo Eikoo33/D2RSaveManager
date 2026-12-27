@@ -10,10 +10,17 @@ const withoutComments = (text: string) => text.replace(/\/\*[\s\S]*?\*\//g, '')
 const sheet = withoutComments(css)
 
 // App, every component and the style sheets that some of them share, read as text
-const components = import.meta.glob<string>(['./**/*.vue', './components/*.css'], {
+const components = import.meta.glob<string>(['./**/*.vue', './components/**/*.css'], {
   eager: true,
   query: '?raw',
   import: 'default',
+})
+
+describe('files read by these tests', () => {
+  it('are App, every component and every shared style sheet, whatever their folder', () => {
+    const all = Object.keys(import.meta.glob(['./**/*.{vue,css}', '!./*.css']))
+    expect(Object.keys(components).sort()).toEqual(all.sort())
+  })
 })
 
 describe('page that grows with the screen', () => {

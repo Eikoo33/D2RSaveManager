@@ -35,8 +35,8 @@ const MOVES = /api\s*\.\s*(move|moveItem|previewMove\w*|previewItemMove\w*)\b/
 // the overlay runs above the game: it never moves an item, it only marks it in the buffer
 it('has no source that calls a route of the move', () => {
   const page = [...importedBy('./overlay.ts')]
-  expect(page).toContain('./components/OverlayCardActions.vue')
+  expect(page).toContain('./components/overlay/OverlayCardActions.vue')
   expect(page.filter((path) => MOVES.test(sources[path]))).toEqual([])
   // the pattern finds these calls in the application
-  expect(MOVES.test(sources['./components/MoveView.vue'])).toBe(true)
+  expect(MOVES.test(sources['./components/transfer/move/MoveView.vue'])).toBe(true)
 })

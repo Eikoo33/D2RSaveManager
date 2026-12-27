@@ -10,14 +10,6 @@ groma:
       file: frontend/src/components/FavouritesView.vue
     - scanner: vue
       file: frontend/src/components/ItemSearchPicker.vue
-    - scanner: vue
-      file: frontend/src/components/FavouriteAddItems.vue
-    - scanner: vue
-      file: frontend/src/components/FavouriteEntries.vue
-    - scanner: vue
-      file: frontend/src/components/FavouriteLists.vue
-    - scanner: vue
-      file: frontend/src/components/ListRename.vue
   technology: Vue
 description: The Favourites sub-tab of the Transfer tab
 ---

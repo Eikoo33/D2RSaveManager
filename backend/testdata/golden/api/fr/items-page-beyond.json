@@ -3,7 +3,7 @@
     "method": "GET",
     "path": "/api/items",
     "params": {
-      "page": "50",
+      "page": "1000",
       "size": "10"
     },
     "body": null
@@ -12,9 +12,9 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 495,
-      "entryTotal": 420,
-      "page": 50,
+      "total": 619,
+      "entryTotal": 514,
+      "page": 1000,
       "size": 10,
       "entries": [],
       "categories": [
@@ -26,7 +26,7 @@
         {
           "key": "gem",
           "label": "Gemmes",
-          "count": 35
+          "count": 36
         },
         {
           "key": "jewl",
@@ -36,89 +36,89 @@
         {
           "key": "char",
           "label": "Charmes",
-          "count": 83
+          "count": 142
         },
         {
           "key": "ring",
           "label": "Anneaux",
-          "count": 36
+          "count": 47
         },
         {
           "key": "amul",
           "label": "Amulettes",
-          "count": 25
+          "count": 34
         },
         {
           "key": "helm",
           "label": "Casques",
-          "count": 24
+          "count": 31
         },
         {
           "key": "tors",
           "label": "Armures de corps",
-          "count": 25
+          "count": 28
         },
         {
           "key": "shld",
           "label": "Boucliers",
-          "count": 17
+          "count": 20
         },
         {
           "key": "glov",
           "label": "Gants",
-          "count": 23
+          "count": 29
         },
         {
           "key": "boot",
           "label": "Bottes",
-          "count": 18
+          "count": 22
         },
         {
           "key": "belt",
           "label": "Ceintures",
-          "count": 16
+          "count": 20
         },
         {
           "key": "weap",
           "label": "Armes",
-          "count": 107
+          "count": 120
         },
         {
           "key": "misc",
           "label": "Divers",
-          "count": 22
+          "count": 26
         }
       ],
       "qualities": [
         {
           "key": "unique",
           "label": "Unique",
-          "count": 182
+          "count": 221
         },
         {
           "key": "set",
           "label": "Ensemble",
-          "count": 61
+          "count": 66
         },
         {
           "key": "runeword",
           "label": "Mot runique",
-          "count": 19
+          "count": 24
         },
         {
           "key": "rare",
           "label": "Rare",
-          "count": 29
+          "count": 39
         },
         {
           "key": "crafted",
           "label": "Artisanal",
-          "count": 6
+          "count": 12
         },
         {
           "key": "magic",
           "label": "Magique",
-          "count": 102
+          "count": 155
         },
         {
           "key": "superior",
@@ -128,7 +128,7 @@
         {
           "key": "normal",
           "label": "Normal",
-          "count": 95
+          "count": 101
         }
       ],
       "owners": [
@@ -136,6 +136,11 @@
           "key": "/ModernSharedStashSoftCoreV2.d2i",
           "label": "Coffre partagé SC",
           "count": 187
+        },
+        {
+          "key": "/Picsou",
+          "label": "Picsou",
+          "count": 61
         },
         {
           "key": "/Valhara",
@@ -183,9 +188,24 @@
           "count": 27
         },
         {
+          "key": "/Qarom",
+          "label": "Qarom",
+          "count": 25
+        },
+        {
           "key": "/Mule-OneHand",
           "label": "Mule-OneHand",
           "count": 22
+        },
+        {
+          "key": "/Clood",
+          "label": "Clood",
+          "count": 21
+        },
+        {
+          "key": "/Baltazar",
+          "label": "Baltazar",
+          "count": 17
         }
       ],
       "codes": []

@@ -1,4 +1,4 @@
-import type { DollSlot } from './components/EquipmentDoll.vue'
+import type { DollSlot } from './components/common/item-layout/EquipmentDoll.vue'
 
 /**
  * Equipment dolls, shared by the layout of a character (CharacterLayout) and the preview of "Move to…"

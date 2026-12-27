@@ -137,6 +137,13 @@ describe('routes', () => {
       undefined,
     ],
     [
+      'backupCharacter (auras chosen)',
+      () => api.backupCharacter('20261216-ROTW', '', 'Azula', 'own:98'),
+      'GET',
+      '/api/backup/copies/20261216-ROTW/character?folder=&name=Azula&auras=own%3A98',
+      undefined,
+    ],
+    [
       'restoreCharacter',
       () => api.restoreCharacter('20261216-ROTW', 'Mules #1', 'Azula'),
       'POST',
@@ -175,6 +182,20 @@ describe('routes', () => {
       () => api.character('Mules #1', 'Azula'),
       'GET',
       '/api/character?folder=Mules%20%231&name=Azula',
+      undefined,
+    ],
+    [
+      'character (auras chosen)',
+      () => api.character('', 'Azula', 'item:122,own:98'),
+      'GET',
+      '/api/character?folder=&name=Azula&auras=item%3A122%2Cown%3A98',
+      undefined,
+    ],
+    [
+      'character (no aura counts)',
+      () => api.character('', 'Azula', ''),
+      'GET',
+      '/api/character?folder=&name=Azula&auras=',
       undefined,
     ],
     [

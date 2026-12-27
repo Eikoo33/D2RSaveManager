@@ -25,6 +25,7 @@ pub(crate) enum RestoreCommand {
         day: String,
         folder: String,
         name: String,
+        auras: Option<String>,
     },
     /// [`RestoreCommands::restore_character`].
     Restore {
@@ -96,15 +97,17 @@ impl RestoreCommands for FakeApp {
         day: &str,
         folder: &str,
         name: &str,
+        auras: Option<&str>,
     ) -> Result<CharacterDetail, RestoreError> {
         let restore = &self.restore;
         let command = RestoreCommand::Character {
             day: day.to_owned(),
             folder: folder.to_owned(),
             name: name.to_owned(),
+            auras: auras.map(str::to_owned),
         };
         restore.command(command, || {
-            read_queries::character(&restore.backup, folder, name).map_err(|_| {
+            read_queries::character(&restore.backup, folder, name, auras).map_err(|_| {
                 RestoreError::CharacterNotFound {
                     name: name.to_owned(),
                     day: day.to_owned(),

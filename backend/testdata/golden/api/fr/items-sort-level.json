@@ -12,8 +12,8 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 495,
-      "entryTotal": 420,
+      "total": 619,
+      "entryTotal": 514,
       "page": 0,
       "size": 10,
       "entries": [
@@ -291,6 +291,262 @@
           ]
         },
         {
+          "key": "item:5ade3386",
+          "catalogueKey": null,
+          "items": [
+            {
+              "id": "5ade3386",
+              "item": {
+                "name": "Œil Goule",
+                "baseName": "Amulette",
+                "code": "amu",
+                "category": "amul",
+                "categoryLabel": "Amulettes",
+                "quality": "crafted",
+                "qualityLabel": "Artisanal",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 92,
+                "levelReq": 89,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+2 aux niv. de compétence du Paladin",
+                  "Vitesse de sort très rapide : +10%",
+                  "+21 aux points de vie",
+                  "+18 au Mana",
+                  "Rend 10% de mana",
+                  "+20 d’Endurance maximale",
+                  "Résistance à la Foudre : +11%"
+                ],
+                "badges": [
+                  {
+                    "stat": "castRate",
+                    "property": 1,
+                    "value": 10
+                  },
+                  {
+                    "stat": "life",
+                    "property": 2,
+                    "value": 21
+                  },
+                  {
+                    "stat": "mana",
+                    "property": 3,
+                    "value": 18
+                  },
+                  {
+                    "stat": "lightningResist",
+                    "property": 6,
+                    "value": 11
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  2
+                ],
+                "graphic": 1
+              },
+              "ownerType": "character",
+              "ownerId": "/Clood",
+              "ownerName": "Clood",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Équipé — Cou",
+              "x": 2,
+              "y": 0,
+              "contentHash": "f8b9abbcf07c5545",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:c02b88cb",
+          "catalogueKey": null,
+          "items": [
+            {
+              "id": "c02b88cb",
+              "item": {
+                "name": "Perles du Corbeau",
+                "baseName": "Amulette",
+                "code": "amu",
+                "category": "amul",
+                "categoryLabel": "Amulettes",
+                "quality": "crafted",
+                "qualityLabel": "Artisanal",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 91,
+                "levelReq": 89,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+2 aux niv. de compétence du Barbare",
+                  "Vitesse de sort très rapide : +7%",
+                  "+13 au Mana",
+                  "Rend 6% de mana",
+                  "Résistance au Froid : +6%",
+                  "Dégâts réduits de 4",
+                  "24% de chances suppl. d’obtenir des objets magiques"
+                ],
+                "badges": [
+                  {
+                    "stat": "castRate",
+                    "property": 1,
+                    "value": 7
+                  },
+                  {
+                    "stat": "mana",
+                    "property": 2,
+                    "value": 13
+                  },
+                  {
+                    "stat": "magicFind",
+                    "property": 6,
+                    "value": 24
+                  },
+                  {
+                    "stat": "coldResist",
+                    "property": 4,
+                    "value": 6
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  2
+                ],
+                "graphic": 2
+              },
+              "ownerType": "character",
+              "ownerId": "/Picsou",
+              "ownerName": "Picsou",
+              "ownerClass": "Barbare",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 6,
+              "y": 2,
+              "contentHash": "a05ff1dfca31f584",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:d7be3459",
+          "catalogueKey": null,
+          "items": [
+            {
+              "id": "d7be3459",
+              "item": {
+                "name": "Torque amer",
+                "baseName": "Amulette",
+                "code": "amu",
+                "category": "amul",
+                "categoryLabel": "Amulettes",
+                "quality": "crafted",
+                "qualityLabel": "Artisanal",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 96,
+                "levelReq": 89,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+2 aux niv. de compétence du Barbare",
+                  "Vitesse de sort très rapide : +8%",
+                  "Rend +5 PV",
+                  "+18 au Mana",
+                  "Rend 5% de mana",
+                  "+16 à toutes les résistances",
+                  "Dégâts réduits de 2"
+                ],
+                "badges": [
+                  {
+                    "stat": "castRate",
+                    "property": 1,
+                    "value": 8
+                  },
+                  {
+                    "stat": "mana",
+                    "property": 3,
+                    "value": 18
+                  },
+                  {
+                    "stat": "allResist",
+                    "property": 5,
+                    "value": 16
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  2
+                ],
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "/Picsou",
+              "ownerName": "Picsou",
+              "ownerClass": "Barbare",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 5,
+              "y": 2,
+              "contentHash": "7eb2134e47af72ef",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
           "key": "unique:301",
           "catalogueKey": "unique:301",
           "items": [
@@ -380,6 +636,78 @@
               "x": 2,
               "y": 7,
               "contentHash": "b9fa60667f9afdf6",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:913a7dea",
+          "catalogueKey": null,
+          "items": [
+            {
+              "id": "913a7dea",
+              "item": {
+                "name": "Charme majeur sonore de vita",
+                "baseName": "Charme majeur",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charmes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 99,
+                "levelReq": 83,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 aux cris de guerre (Barbare uniquement)",
+                  "+41 aux points de vie"
+                ],
+                "badges": [
+                  {
+                    "stat": "skillTab",
+                    "property": 0,
+                    "value": 1,
+                    "classId": 4,
+                    "text": "+1 aux cris de guerre"
+                  },
+                  {
+                    "stat": "life",
+                    "property": 1,
+                    "value": 41
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "/Picsou",
+              "ownerName": "Picsou",
+              "ownerClass": "Barbare",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 8,
+              "y": 4,
+              "contentHash": "25c1711b08cd0e50",
               "compact": false,
               "duplicateId": false
             }
@@ -662,815 +990,6 @@
               "duplicateId": false
             }
           ]
-        },
-        {
-          "key": "unique:373",
-          "catalogueKey": "unique:373",
-          "items": [
-            {
-              "id": "2d51edbf",
-              "item": {
-                "name": "Maillon de l’araignée",
-                "baseName": "Ceinture en toile d’araignée",
-                "code": "ulc",
-                "category": "belt",
-                "categoryLabel": "Ceintures",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": "elite",
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 87,
-                "levelReq": 80,
-                "strengthReq": 50,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": 63,
-                "durability": 11,
-                "maxDurability": 12,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+1 à toutes les compétences",
-                  "Vitesse de sort très rapide : +20%",
-                  "Ralentit l’adversaire de 10%",
-                  "Défense augmentée de +100%",
-                  "Augmente les points de mana max. de 5%",
-                  "Niveau 3 Venin (5/11 charges)"
-                ],
-                "rolls": [
-                  {
-                    "place": "properties",
-                    "line": 3,
-                    "value": 100,
-                    "min": 90,
-                    "max": 120,
-                    "inRange": true
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 373,
-                "invWidth": 2,
-                "invHeight": 1,
-                "equipSlots": [
-                  8
-                ],
-                "graphic": null
-              },
-              "ownerType": "character",
-              "ownerId": "/Eikar",
-              "ownerName": "Eikar",
-              "ownerClass": "Démoniste",
-              "folder": "",
-              "archived": false,
-              "location": "equipped",
-              "locationLabel": "Équipé — Ceinture",
-              "x": 8,
-              "y": 0,
-              "contentHash": "ab2a7c6af4649677",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "unique:319",
-          "catalogueKey": "unique:319",
-          "items": [
-            {
-              "id": "3d837978",
-              "item": {
-                "name": "Feu follet",
-                "baseName": "Anneau",
-                "code": "rin",
-                "category": "ring",
-                "categoryLabel": "Anneaux",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 98,
-                "levelReq": 76,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "10% de chances de lancer Foudre - niv. 16 en touchant",
-                  "Absorption de la Foudre : +11%",
-                  "19% de chances suppl. d’obtenir des objets magiques",
-                  "Niveau 2 Sage du Chêne (14/15 charges)",
-                  "Niveau 5 Cœur de serval (10/13 charges)",
-                  "Niveau 7 Esprit vengeur (6/11 charges)"
-                ],
-                "badges": [
-                  {
-                    "stat": "magicFind",
-                    "property": 2,
-                    "value": 19
-                  }
-                ],
-                "rolls": [
-                  {
-                    "place": "properties",
-                    "line": 1,
-                    "value": 11,
-                    "min": 10,
-                    "max": 20,
-                    "inRange": true
-                  },
-                  {
-                    "place": "properties",
-                    "line": 2,
-                    "value": 19,
-                    "min": 10,
-                    "max": 20,
-                    "inRange": true
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 319,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [
-                  6,
-                  7
-                ],
-                "graphic": 4
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Coffre partagé SC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-tab-1",
-              "locationLabel": "Onglet 1",
-              "x": 0,
-              "y": 9,
-              "contentHash": "3cbd8d376b31c9a8",
-              "compact": false,
-              "duplicateId": false
-            },
-            {
-              "id": "98a9f684",
-              "item": {
-                "name": "Feu follet",
-                "baseName": "Anneau",
-                "code": "rin",
-                "category": "ring",
-                "categoryLabel": "Anneaux",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 87,
-                "levelReq": 76,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "10% de chances de lancer Foudre - niv. 16 en touchant",
-                  "Absorption de la Foudre : +18%",
-                  "10% de chances suppl. d’obtenir des objets magiques",
-                  "Niveau 2 Sage du Chêne (6/15 charges)",
-                  "Niveau 5 Cœur de serval (4/13 charges)",
-                  "Niveau 7 Esprit vengeur (9/11 charges)"
-                ],
-                "badges": [
-                  {
-                    "stat": "magicFind",
-                    "property": 2,
-                    "value": 10
-                  }
-                ],
-                "rolls": [
-                  {
-                    "place": "properties",
-                    "line": 1,
-                    "value": 18,
-                    "min": 10,
-                    "max": 20,
-                    "inRange": true
-                  },
-                  {
-                    "place": "properties",
-                    "line": 2,
-                    "value": 10,
-                    "min": 10,
-                    "max": 20,
-                    "inRange": true
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 319,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [
-                  6,
-                  7
-                ],
-                "graphic": 0
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Coffre partagé SC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-tab-1",
-              "locationLabel": "Onglet 1",
-              "x": 2,
-              "y": 9,
-              "contentHash": "224e729e25dc21ab",
-              "compact": false,
-              "duplicateId": false
-            },
-            {
-              "id": "f555a585",
-              "item": {
-                "name": "Feu follet",
-                "baseName": "Anneau",
-                "code": "rin",
-                "category": "ring",
-                "categoryLabel": "Anneaux",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 99,
-                "levelReq": 76,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "10% de chances de lancer Foudre - niv. 16 en touchant",
-                  "Absorption de la Foudre : +16%",
-                  "17% de chances suppl. d’obtenir des objets magiques",
-                  "Niveau 2 Sage du Chêne (15/15 charges)",
-                  "Niveau 5 Cœur de serval (10/13 charges)",
-                  "Niveau 7 Esprit vengeur (11/11 charges)"
-                ],
-                "badges": [
-                  {
-                    "stat": "magicFind",
-                    "property": 2,
-                    "value": 17
-                  }
-                ],
-                "rolls": [
-                  {
-                    "place": "properties",
-                    "line": 1,
-                    "value": 16,
-                    "min": 10,
-                    "max": 20,
-                    "inRange": true
-                  },
-                  {
-                    "place": "properties",
-                    "line": 2,
-                    "value": 17,
-                    "min": 10,
-                    "max": 20,
-                    "inRange": true
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 319,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [
-                  6,
-                  7
-                ],
-                "graphic": 1
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Coffre partagé SC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-tab-1",
-              "locationLabel": "Onglet 1",
-              "x": 1,
-              "y": 9,
-              "contentHash": "05a5e6995bff1424",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "unique:436",
-          "catalogueKey": "unique:436",
-          "items": [
-            {
-              "id": "1a402153",
-              "item": {
-                "name": "Briseur d’os renouvelé",
-                "baseName": "Charme majeur",
-                "code": "cs2",
-                "category": "char",
-                "categoryLabel": "Charmes",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 69,
-                "levelReq": 75,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "L’immunité physique des monstres est brisée.",
-                  "+5% à la Marche/Course",
-                  "-9% à la résistance aux dégâts physiques de l’ennemi",
-                  "+52 au Mana",
-                  "Dégâts réduits de 6",
-                  "Dégâts physiques subis augmentés de 10 %",
-                  "25% de chances suppl. d’obtenir des objets magiques"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 436,
-                "invWidth": 1,
-                "invHeight": 3,
-                "equipSlots": [],
-                "graphic": 1
-              },
-              "ownerType": "character",
-              "ownerId": "/Valhara",
-              "ownerName": "Valhara",
-              "ownerClass": "Amazone",
-              "folder": "",
-              "archived": false,
-              "location": "inventory",
-              "locationLabel": "Inventaire",
-              "x": 3,
-              "y": 1,
-              "contentHash": "0c99b1d807992d3b",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "unique:248",
-          "catalogueKey": "unique:248",
-          "items": [
-            {
-              "id": "8fb545ff",
-              "item": {
-                "name": "Cimier arlequin",
-                "baseName": "Shako",
-                "code": "uap",
-                "category": "helm",
-                "categoryLabel": "Casques",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": "elite",
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 88,
-                "levelReq": 62,
-                "strengthReq": 50,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": 141,
-                "durability": 9,
-                "maxDurability": 12,
-                "quantity": null,
-                "sockets": 1,
-                "properties": [
-                  "+2 à toutes les compétences",
-                  "+2 à toutes les caractéristiques",
-                  "+148 aux points de vie (Selon niv. du perso.)",
-                  "+148 au Mana (Selon niv. du perso.)",
-                  "+15 à toutes les résistances",
-                  "Dégâts physiques subis réduits de 10 %",
-                  "50% de chances suppl. d’obtenir des objets magiques"
-                ],
-                "setBonuses": [],
-                "socketed": [
-                  {
-                    "name": "Rune Um",
-                    "baseName": "Rune Um",
-                    "code": "r22",
-                    "category": "rune",
-                    "categoryLabel": "Runes",
-                    "quality": "normal",
-                    "qualityLabel": "Normal",
-                    "tier": null,
-                    "runeword": false,
-                    "ethereal": false,
-                    "identified": true,
-                    "itemLevel": 1,
-                    "levelReq": 47,
-                    "strengthReq": null,
-                    "dexterityReq": null,
-                    "requiredClass": null,
-                    "defense": null,
-                    "durability": null,
-                    "maxDurability": null,
-                    "quantity": null,
-                    "sockets": 0,
-                    "properties": [],
-                    "setBonuses": [],
-                    "socketed": [],
-                    "setKey": null,
-                    "setItemId": null,
-                    "uniqueId": null,
-                    "invWidth": 1,
-                    "invHeight": 1,
-                    "equipSlots": [],
-                    "graphic": null
-                  }
-                ],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 248,
-                "invWidth": 2,
-                "invHeight": 2,
-                "equipSlots": [
-                  1
-                ],
-                "graphic": null
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Coffre partagé SC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-tab-1",
-              "locationLabel": "Onglet 1",
-              "x": 4,
-              "y": 0,
-              "contentHash": "b54a13078736f228",
-              "compact": false,
-              "duplicateId": false
-            },
-            {
-              "id": "ba22ab4f",
-              "item": {
-                "name": "Cimier arlequin",
-                "baseName": "Shako",
-                "code": "uap",
-                "category": "helm",
-                "categoryLabel": "Casques",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": "elite",
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 69,
-                "levelReq": 62,
-                "strengthReq": 50,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": 112,
-                "durability": 11,
-                "maxDurability": 12,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+2 à toutes les compétences",
-                  "+2 à toutes les caractéristiques",
-                  "+148 aux points de vie (Selon niv. du perso.)",
-                  "+148 au Mana (Selon niv. du perso.)",
-                  "Dégâts physiques subis réduits de 10 %",
-                  "50% de chances suppl. d’obtenir des objets magiques"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 248,
-                "invWidth": 2,
-                "invHeight": 2,
-                "equipSlots": [
-                  1
-                ],
-                "graphic": null
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Coffre partagé SC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-tab-5",
-              "locationLabel": "Onglet 5",
-              "x": 0,
-              "y": 4,
-              "contentHash": "a177cadc3f849992",
-              "compact": false,
-              "duplicateId": false
-            },
-            {
-              "id": "2f252ade",
-              "item": {
-                "name": "Cimier arlequin",
-                "baseName": "Shako",
-                "code": "uap",
-                "category": "helm",
-                "categoryLabel": "Casques",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": "elite",
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 73,
-                "levelReq": 62,
-                "strengthReq": 50,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": 102,
-                "durability": 8,
-                "maxDurability": 12,
-                "quantity": null,
-                "sockets": 1,
-                "properties": [
-                  "+2 à toutes les compétences",
-                  "+2 à toutes les caractéristiques",
-                  "+142 aux points de vie (Selon niv. du perso.)",
-                  "+142 au Mana (Selon niv. du perso.)",
-                  "Dégâts physiques subis réduits de 10 %",
-                  "74% de chances suppl. d’obtenir des objets magiques"
-                ],
-                "setBonuses": [],
-                "socketed": [
-                  {
-                    "name": "Topaze parfaite",
-                    "baseName": "Topaze parfaite",
-                    "code": "gpy",
-                    "category": "gem",
-                    "categoryLabel": "Gemmes",
-                    "quality": "normal",
-                    "qualityLabel": "Normal",
-                    "tier": null,
-                    "runeword": false,
-                    "ethereal": false,
-                    "identified": true,
-                    "itemLevel": 1,
-                    "levelReq": 18,
-                    "strengthReq": null,
-                    "dexterityReq": null,
-                    "requiredClass": null,
-                    "defense": null,
-                    "durability": null,
-                    "maxDurability": null,
-                    "quantity": null,
-                    "sockets": 0,
-                    "properties": [],
-                    "setBonuses": [],
-                    "socketed": [],
-                    "setKey": null,
-                    "setItemId": null,
-                    "uniqueId": null,
-                    "invWidth": 1,
-                    "invHeight": 1,
-                    "equipSlots": [],
-                    "graphic": null
-                  }
-                ],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 248,
-                "invWidth": 2,
-                "invHeight": 2,
-                "equipSlots": [
-                  1
-                ],
-                "graphic": null
-              },
-              "ownerType": "character",
-              "ownerId": "/Eikar",
-              "ownerName": "Eikar",
-              "ownerClass": "Démoniste",
-              "folder": "",
-              "archived": false,
-              "location": "equipped",
-              "locationLabel": "Équipé — Tête",
-              "x": 1,
-              "y": 0,
-              "contentHash": "b307c91df54e36aa",
-              "compact": false,
-              "duplicateId": false
-            },
-            {
-              "id": "8ad894b5",
-              "item": {
-                "name": "Cimier arlequin",
-                "baseName": "Shako",
-                "code": "uap",
-                "category": "helm",
-                "categoryLabel": "Casques",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": "elite",
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 99,
-                "levelReq": 75,
-                "strengthReq": 50,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": 123,
-                "durability": 5,
-                "maxDurability": 12,
-                "quantity": null,
-                "sockets": 1,
-                "properties": [
-                  "1% de chances de lancer Transparence - niv. 15 quand touché",
-                  "+2 à toutes les compétences",
-                  "+49% de dégâts supplémentaires",
-                  "Ajoute 10 à 30 pts de dégâts",
-                  "-9% à la résistance aux dégâts physiques de l’ennemi",
-                  "+2 à toutes les caractéristiques",
-                  "+135 aux points de vie (Selon niv. du perso.)",
-                  "+135 au Mana (Selon niv. du perso.)",
-                  "Dégâts physiques subis réduits de 10 %",
-                  "+3% au gain d’exp.",
-                  "25% d’or suppl. sur les monstres",
-                  "85% de chances suppl. d’obtenir des objets magiques"
-                ],
-                "setBonuses": [],
-                "socketed": [
-                  {
-                    "name": "Pierre du Protecteur",
-                    "baseName": "Joyau",
-                    "code": "cjw",
-                    "category": "jewl",
-                    "categoryLabel": "Joyaux",
-                    "quality": "unique",
-                    "qualityLabel": "Unique",
-                    "tier": null,
-                    "runeword": false,
-                    "ethereal": false,
-                    "identified": true,
-                    "itemLevel": 99,
-                    "levelReq": 75,
-                    "strengthReq": null,
-                    "dexterityReq": null,
-                    "requiredClass": null,
-                    "defense": null,
-                    "durability": null,
-                    "maxDurability": null,
-                    "quantity": null,
-                    "sockets": 0,
-                    "properties": [
-                      "1% de chances de lancer Transparence - niv. 15 quand touché",
-                      "+49% de dégâts supplémentaires",
-                      "Ajoute 10 à 30 pts de dégâts",
-                      "-9% à la résistance aux dégâts physiques de l’ennemi",
-                      "+3% au gain d’exp.",
-                      "25% d’or suppl. sur les monstres",
-                      "35% de chances suppl. d’obtenir des objets magiques"
-                    ],
-                    "badges": [
-                      {
-                        "stat": "enhancedDamage",
-                        "property": 1,
-                        "value": 49
-                      },
-                      {
-                        "stat": "goldFind",
-                        "property": 5,
-                        "value": 25
-                      },
-                      {
-                        "stat": "magicFind",
-                        "property": 6,
-                        "value": 35
-                      }
-                    ],
-                    "rolls": [
-                      {
-                        "place": "properties",
-                        "line": 1,
-                        "value": 49,
-                        "min": 30,
-                        "max": 50,
-                        "inRange": true
-                      },
-                      {
-                        "place": "properties",
-                        "line": 3,
-                        "value": 9,
-                        "min": 5,
-                        "max": 10,
-                        "inRange": true
-                      },
-                      {
-                        "place": "properties",
-                        "line": 4,
-                        "value": 3,
-                        "min": 3,
-                        "max": 5,
-                        "inRange": true
-                      },
-                      {
-                        "place": "properties",
-                        "line": 6,
-                        "value": 35,
-                        "min": 15,
-                        "max": 35,
-                        "inRange": true
-                      },
-                      {
-                        "place": "properties",
-                        "line": 5,
-                        "value": 25,
-                        "min": 25,
-                        "max": 50,
-                        "inRange": true
-                      }
-                    ],
-                    "setBonuses": [],
-                    "socketed": [],
-                    "setKey": null,
-                    "setItemId": null,
-                    "uniqueId": 424,
-                    "invWidth": 1,
-                    "invHeight": 1,
-                    "equipSlots": [],
-                    "graphic": 4
-                  }
-                ],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 248,
-                "invWidth": 2,
-                "invHeight": 2,
-                "equipSlots": [
-                  1
-                ],
-                "graphic": null
-              },
-              "ownerType": "character",
-              "ownerId": "/Valhara",
-              "ownerName": "Valhara",
-              "ownerClass": "Amazone",
-              "folder": "",
-              "archived": false,
-              "location": "equipped",
-              "locationLabel": "Équipé — Tête",
-              "x": 1,
-              "y": 0,
-              "contentHash": "fa2688a0bf5cce52",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
         }
       ],
       "categories": [
@@ -1482,7 +1001,7 @@
         {
           "key": "gem",
           "label": "Gemmes",
-          "count": 35
+          "count": 36
         },
         {
           "key": "jewl",
@@ -1492,89 +1011,89 @@
         {
           "key": "char",
           "label": "Charmes",
-          "count": 83
+          "count": 142
         },
         {
           "key": "ring",
           "label": "Anneaux",
-          "count": 36
+          "count": 47
         },
         {
           "key": "amul",
           "label": "Amulettes",
-          "count": 25
+          "count": 34
         },
         {
           "key": "helm",
           "label": "Casques",
-          "count": 24
+          "count": 31
         },
         {
           "key": "tors",
           "label": "Armures de corps",
-          "count": 25
+          "count": 28
         },
         {
           "key": "shld",
           "label": "Boucliers",
-          "count": 17
+          "count": 20
         },
         {
           "key": "glov",
           "label": "Gants",
-          "count": 23
+          "count": 29
         },
         {
           "key": "boot",
           "label": "Bottes",
-          "count": 18
+          "count": 22
         },
         {
           "key": "belt",
           "label": "Ceintures",
-          "count": 16
+          "count": 20
         },
         {
           "key": "weap",
           "label": "Armes",
-          "count": 107
+          "count": 120
         },
         {
           "key": "misc",
           "label": "Divers",
-          "count": 22
+          "count": 26
         }
       ],
       "qualities": [
         {
           "key": "unique",
           "label": "Unique",
-          "count": 182
+          "count": 221
         },
         {
           "key": "set",
           "label": "Ensemble",
-          "count": 61
+          "count": 66
         },
         {
           "key": "runeword",
           "label": "Mot runique",
-          "count": 19
+          "count": 24
         },
         {
           "key": "rare",
           "label": "Rare",
-          "count": 29
+          "count": 39
         },
         {
           "key": "crafted",
           "label": "Artisanal",
-          "count": 6
+          "count": 12
         },
         {
           "key": "magic",
           "label": "Magique",
-          "count": 102
+          "count": 155
         },
         {
           "key": "superior",
@@ -1584,7 +1103,7 @@
         {
           "key": "normal",
           "label": "Normal",
-          "count": 95
+          "count": 101
         }
       ],
       "owners": [
@@ -1592,6 +1111,11 @@
           "key": "/ModernSharedStashSoftCoreV2.d2i",
           "label": "Coffre partagé SC",
           "count": 187
+        },
+        {
+          "key": "/Picsou",
+          "label": "Picsou",
+          "count": 61
         },
         {
           "key": "/Valhara",
@@ -1639,9 +1163,24 @@
           "count": 27
         },
         {
+          "key": "/Qarom",
+          "label": "Qarom",
+          "count": 25
+        },
+        {
           "key": "/Mule-OneHand",
           "label": "Mule-OneHand",
           "count": 22
+        },
+        {
+          "key": "/Clood",
+          "label": "Clood",
+          "count": 21
+        },
+        {
+          "key": "/Baltazar",
+          "label": "Baltazar",
+          "count": 17
         }
       ],
       "codes": []

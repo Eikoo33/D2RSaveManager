@@ -11,8 +11,9 @@ use std::collections::{BTreeMap, BTreeSet};
 use d2r_save::character::Character;
 use d2r_save::item::ItemStat;
 
-use super::{SkillLevel, Source, detail};
+use super::{SkillLevel, Source, detail, mercenary_variant_skill_level};
 use crate::game_mode::GameKind;
+use crate::mercenaries::Mercenaries;
 use crate::placement::attributes::{
     ItemSource, WeaponSet, character_source_stats, mercenary_level, mercenary_source_stats,
 };
@@ -312,6 +313,20 @@ fn skill_level(
             detail: detail(lines),
         },
     }
+}
+
+/// The skill of the mercenary of `character` that depends on its type (`Skill2` of
+/// `hireling.txt`), at its level with the items it wears: an aura, a passive skill or a skill that
+/// it casts. `None` without a mercenary, or when its type or its experience is unknown.
+pub(super) fn mercenary_skill(
+    kind: GameKind,
+    skills: &SkillsAndClasses,
+    character: &Character,
+) -> Option<CharacterSkill> {
+    let level = mercenary_variant_skill_level(kind, skills, character)?;
+    let mercenary = Mercenaries::game(kind).mercenary(character.mercenary_type?)?;
+    let skill_id = skills.skill_named(&mercenary.variant_skill)?.id;
+    Some(CharacterSkill { skill_id, level })
 }
 
 #[cfg(test)]

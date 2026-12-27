@@ -204,7 +204,7 @@ backend/
                   name rules, placement, statistics                                → d2r-core modules
       src/describe/           description of an item
       src/placement/          free space, equipment and attributes of the item move
-      src/statistics/         statistics of a wearer (skills, defense, attack, damage, advanced)
+      src/statistics/         statistics of a wearer (skills, passives, auras, with_skills, two_weapons, defense, attack, damage, advanced)
       donnees/excel/          embedded tables, one folder per kind of game: reign-of-the-warlock/, expansion/
       donnees/strings/        embedded texts of the game
       donnees/collection/     lists kept by hand of what only exists in one kind of game
@@ -317,6 +317,9 @@ frontend/src/
                     stash, and their total (Transfer tab). freeCellsText(): sentence that gives a number of free cells
   shownOwners.ts    owners shown in the Transfer tab, remembered in the browser per game mode and per side:
                     shownOwner(), rememberOwner(). Used by MoveView
+  auraChoice.ts     auras that count for a character, remembered in the browser per game mode and per character:
+                    auraChoice(), chooseOwnAura(), switchAura(). countedAuras() and aurasParameter() give the auras
+                    that count, as a set then as a text. Used by AuraChoice
   collapsedGroups.ts collapsed groups of a sheet (useCollapsedGroups): localStorage key and defaults, groups opened by force, all expanded during a search, all replaced at once (setCollapsed); shared by CharacterDetail, StashDetail and CollectionWall
   listKeys.ts       up / down arrows on a list of items or of other lines (useListKeys): previous or next one selected, row scrolled into view. Without a selection, the arrows can go on from a position given by the view. Shared by SheetItems, ItemsView and OverlayPanel. useListSteps: the same moves without a key event, for OverlayCopiesList
   pagedHistory.ts   paged history read from the API (usePagedHistory): current page, size kept in localStorage, back to the last page when the current one became empty, late answer or failure of an older request dropped; shared by backups.ts (history of the Backups tab) and scans.ts (history of the Scans tab)
@@ -389,11 +392,34 @@ frontend/src/
                     UpdateBanner, AboutDialog and App
   links.ts          REPOSITORY: address of the GitHub repository. USER_GUIDE: link that downloads the user guide.
                     Used by AboutDialog and App
-  components/       the views, see "Front-end components" below. itemRow.css: the columns of a row of the results,
-                    shared by ItemsView and ItemResultRow. wearer.css: the doll and the statistics columns of the
-                    Mercenary tab, loaded by SheetMercenary. overlayCardPart.css: the content of a tab of a card of
-                    the overlay, shared by OverlayCard and OverlayCardSet. itemText.css: the text of an item, shared by
-                    ItemTooltip and ReferenceItemText
+  components/       the views, one folder per screen, see "Front-end components" below. The rule that chooses the
+                    folder of a component is in frontend.md, Folders of the components
+    shell/             the application itself: choice of the game mode, About window, new version banner
+    characters/        Characters tab
+    character-sheet/   sheet of a character. wearer.css: the doll and the statistics columns of the Mercenary tab,
+                       loaded by SheetMercenary
+      skills/          Skills tab of the sheet
+      statistics/      statistics of the sheet and detail of a value
+    stash/             sheet of a shared stash
+    items/             Items tab. itemRow.css: the columns of a row of the results, shared by ItemsView and
+                       ItemResultRow
+    collection/        Collection tab
+    transfer/          Transfer tab: the tab itself
+      move/            Move sub-tab
+      favourites/      Favourites sub-tab
+    backups/           Backups tab
+    scans/             Scans tab
+    settings/          Settings window
+    overlay/           overlay above the game, page overlay.html. overlayCardPart.css: the content of a tab of a card
+                       of the overlay, shared by OverlayCard, OverlayCardSet, OverlayCopiesList and
+                       OverlayReferenceCard
+    common/            what several screens share, and the general parts
+      owner/           characters and shared stashes: rows, names, folders, badges
+      item-card/       card of an item and its blocks. itemText.css: the text of an item, shared by ItemTooltip and
+                       ReferenceItemText
+      item-layout/     grids, dolls and layouts of items
+      item-list/       list of items; marks, icons and buttons of an item
+      item-move/       move of the picked items
   selection.ts      items picked for the item move (ordered, kept across sheets)
   itemDrag.ts       start of the drag of an item (its id as text/plain, effect move); startRecordDrag() for a read item, shared by ItemGrid and EquipmentDoll
   searchText.ts     normalizeSearchText(): text as the filters compare it (no accents nor other marks, lower case, straight apostrophes, no-break spaces as spaces, ligatures as two letters), used by nameFilter() and itemMatch.ts. nameFilter(): tells whether a name holds the text typed, shared by CharactersView and collectionWall.ts
@@ -463,7 +489,7 @@ frontend/src/
 frontend/index.html, overlay.html  the two pages: the application, and the overlay above the game
 frontend/vite.config.ts          build of the application, and development server
 frontend/vite.overlay.config.ts  build of the page of the overlay. npm run build runs it after the build of the application
-frontend/vitest.config.ts        Vitest (happy-dom, V8 coverage of all of src/). css.include keeps the text of style.css, textures.css and the style sheets of components/ for the guard tests.
+frontend/vitest.config.ts        Vitest (happy-dom, V8 coverage of all of src/). css.include keeps the text of style.css, textures.css and the style sheets of components/, at any depth, for the guard tests.
                                  server.fs.allow lets api.test.ts read the contract doc/technical/openapi.yaml, outside frontend/ (see testing.md)
 frontend/scripts/coverage-gate.mjs  coverage gate, ledger frontend/coverage-ledger.txt (see testing.md)
 frontend/scripts/user-guide-pdf.mjs  npm run user-guide:pdf: user guide → frontend/public/user-guide.pdf (see development.md)
@@ -513,7 +539,7 @@ A full writer (re-encoding items) is designed, not implemented. The item move on
 | `Character.mercenary_type`, `mercenary_experience` | the type and the experience of the mercenary | |
 | `Character.strength`, `dexterity` | the base strength and dexterity | the equipment checks of the item move |
 | `energy`, `vitality`, `unused_stat_points`, `unused_skill_points`, `experience` | the other base statistics of the character | its statistics |
-| `max_life`, `max_mana`, `max_stamina` | the whole part of the fixed-point values | its statistics |
+| `max_life`, `max_mana`, `max_stamina` | the values as saved, in 256ths of a point (`FIXED_POINT`) | its statistics |
 | `Character.quests` | the 27 quest words of each difficulty, `[[u16; QUEST_COUNT]; 3]` | quests |
 | `Character.anya_scrolls` | whether Anya's scroll of resistance was read in Normal, Nightmare and Hell, taken from `quests` | resistances |
 | `Character.waypoints` | the active waypoints of each difficulty, `[[bool; WAYPOINT_COUNT]; 3]` | waypoints |
@@ -597,6 +623,8 @@ The pure domain.
 | `collection_catalogue/kind_only_list` | a list kept by hand of what only exists in one kind of game (`KindOnlyList`), read from `donnees/collection/` and checked against the catalogue of the game tables |
 | `collection_catalogue/search` | the search of the catalogue by name, `search_names`. Its rules are under the table |
 | `skills_and_classes` | classes and skills: [functions below](#skills_and_classes) |
+| `skill_effects` | what a skill gives to the statistics: its parameters, its passive statistics and those of its aura: [below](#skill_effects-and-skill_formulas) |
+| `skill_formulas` | the evaluation of a formula of `skills.txt` for a level of the skill: [below](#skill_effects-and-skill_formulas) |
 | `language` | the languages of the game texts. `Language::is_singular` tells whether a count takes the singular in a language |
 | `describe/` | description of an item: [submodules below](#describe) |
 | `search` | normalisation, query syntax, matching, the words of the sockets and their searched text (`socket_text`) |
@@ -613,7 +641,7 @@ The pure domain.
 | `quest_status` | the state of a quest and its reward not collected yet, [`RG-QUE-01`](../functional/functional-specification.md#rg-que-01): [below](#quest_status) |
 | `statistics` | the statistics of a wearer, [`EF-PERS-08`](../functional/functional-specification.md#ef-pers-08) / [`EF-PERS-09`](../functional/functional-specification.md#ef-pers-09): [below](#statistics) |
 | `quest_names` | names of the quests and of the waypoints in a language: [below](#quest_names) |
-| `chronicle_sources` | names of the sources of the Chronicle finds in a language: [below](#chronicle_sources) |
+| `chronicle_sources` | names of the sources of the Chronicle finds in a language, and texts of some words of the magic and rare names: [below](#chronicle_sources) |
 | `rune_upgrades` | the rune upgrades of the Horadric Cube: `cube_upgrade(code)` gives the rune of the rank just below and how many of it make one rune `code`: 3 up to Pul, 2 from Um, none for El. Deduced from the game, since `cubemain.txt` is not embedded ([rules-implementation.md](rules-implementation.md#a-rune-made-in-the-horadric-cube-is-not-a-find)) |
 | `translations` | texts the backend writes for the user, looked up by key: `text`, `text_with`, and `text_counted` for a text that agrees with a count |
 | `donnees/excel/reign-of-the-warlock/`, `donnees/excel/expansion/` | embedded tables of each kind of game (below). Each save is described with the tables of its kind ([rules-implementation.md](rules-implementation.md#tables-of-each-kind-of-game)) |
@@ -642,7 +670,7 @@ Embedded tables of `donnees/`:
 
 - `mercenaries.json`: the mercenary names.
 - `quests.json` and `levels.json`: the 27 quest titles and the 39 waypoint area names, reduced from D2ItemToolkit to these entries and to the fields `id`, `Key`, `enUS`, `frFR`. Compact JSON without BOM, like the other string tables.
-- `monsters.json`, `npcs.json` and `objects.json`: the names of the monsters, of the characters and of the objects of the game, every entry kept, reduced to the fields `id`, `Key`, `enUS`, `frFR`. Read by `chronicle_sources` only.
+- `monsters.json`, `npcs.json` and `objects.json`: the names of the monsters, of the characters and of the objects of the game, every entry kept, reduced to the fields `id`, `Key`, `enUS`, `frFR`. Only `chronicle_sources` reads these files.
 - `excel/reign-of-the-warlock/`: the tables of Reign of the Warlock at patch 3.4. The values of blizzhackers/d2data (MIT, `donnees/LICENSE-d2data.txt`) are applied on the game files. `gems.txt`, `properties.txt` and `experience.txt` are converted from d2data.
 - `excel/expansion/`: the tables of the Expansion. They come from D2ItemToolkit `data/d2r/excel/base/`. The six tables that D2ItemToolkit does not have come from d2data `json/base/`.
 - Where each table comes from: [game-data-update.md](../procedures/game-data-update.md#tables-of-each-kind-of-game).
@@ -660,6 +688,22 @@ Embedded tables of `donnees/`:
 | `element_skills_name` | the game's wording of an element skill bonus, without its value |
 | `SkillElement::elemtypes_row` | the row of an element in `elemtypes.txt`, the parameter of `item_elemskill` |
 | `skill_element` | the damage element of a skill, `SkillElement`, from `EType` (the damage element column of `skills.txt`) |
+| `SkillsAndClasses::skill_effects` | what a skill gives to the statistics, `SkillEffects`. None for an unknown skill |
+
+#### skill_effects and skill_formulas
+
+`skill_effects` reads the columns of a skill. `skill_formulas` calculates a formula. The rule is in [business-rules.md](../functional/business-rules.md#formulas-of-a-skill). `statistics::passives` uses these two modules for the passive skills. `statistics::auras` uses them for the auras.
+
+| Function or type | Module | What it does |
+|---|---|---|
+| `SkillEffects` | `skill_effects` | the numbers of a skill, its passive statistics with the weapon they ask for, and the statistics of its aura. `SkillsAndClasses::parse` builds it with `SkillEffects::read` |
+| `StatFormula` | `skill_effects` | the name of a statistic and its formula, without the double quotes of the table |
+| `StatFormula::value` | `skill_effects` | the value of the statistic for the numbers and the level of a skill |
+| `SkillNumbers` | `skill_formulas` | the numbers that the formulas of a skill use: its parameters, its attack rating and its `ElementalDamage` |
+| `FormulaLevel` | `skill_formulas` | the level of a skill: the points invested (`base`) and the level with the items (`with_items`) |
+| `evaluate` | `skill_formulas` | the value of a formula. None when the formula holds something unknown, or when its calculation has no result. It never panics on a formula of the game |
+
+A formula can use the level of another skill. The caller gives `evaluate` a function for that. This function takes the name of a skill and gives its level.
 
 #### describe
 
@@ -785,6 +829,8 @@ Two values decide which own set bonus lists the active pieces unlock:
 | `mercenary_source_stats(kind, character, mercenary)` | crate-internal | those raw stats of each source of the mercenary. Read by `mercenary_skill_bonuses` and `statistics::defense` |
 | `character_source_stats(kind, character, WeaponSet)` | crate-internal | the same for the character with a weapon set. Read by `statistics::skills` and `statistics::defense` |
 | `character_attributes`, `mercenary_attributes` (set I) | public | the base and effective strength and dexterity of a wearer (`Attributes`): its base values raised by the stats of the active items it can use (`counted`). Read by `check_equip` |
+| `character_hit_totals(kind, character, WeaponSet, other)` | crate-internal | the same as `character_detailed_totals`, for the hits of one of two weapons. `other` is the index of the other weapon. The function leaves out the statistics of this other weapon that act on the hits (`StatDef.damage_related`). Read by `statistics::two_weapons` |
+| `mercenary_hit_totals(kind, character, mercenary, other)` | crate-internal | the same for a mercenary with two weapons. Read by `statistics::two_weapons` |
 | `counted` | private | the single place that decides which active items a wearer can use (below) |
 | `character_counted_items(kind, character, WeaponSet)` | crate-internal | the active items of the character that `counted` keeps. Read by the totals, by the raw stats of the sources and by `statistics::damage` for its weapons |
 | `mercenary_counted` | crate-internal | `counted` for the mercenary; also read by `statistics::damage` for its weapon |
@@ -937,7 +983,7 @@ Values of a wearer:
   - the base value: the one of the save for a character, the one of its type at its level for a mercenary;
   - plus the flat bonus of the items;
   - plus the vitality (life, stamina) or the energy (mana) of the items, times the rate of the class. `charstats.txt` gives this rate in quarters of a point (`LifePerVitality`, `StaminaPerVitality`, `ManaPerMagic`). A mercenary has no rate: this part is 0;
-  - plus the percent bonus of the items (life and mana only), taken of the base value alone;
+  - plus the percent bonus of the items. For the life, it is taken of the base value alone. For the mana, it is taken of the base value and of the flat bonus, without the mana per character level;
   - the sum is rounded down once, at the end;
 - the resistances by difficulty (`Elements<[i32; 3]>`, penalty and cap) and the maximum resistances;
 - the speeds, the magic and gold find, the damage reductions.
@@ -947,8 +993,8 @@ Values of a wearer:
 - `Breakdown` is parallel to `StatValues`: a `Detail` per statistic, `None` where the value is `None`, three per resistance.
 - A `Detail` is a list of `Contribution { source, value }`. The parts add up to the value.
 - It is built from `attributes::character_detailed_totals`.
-- `Source`: `Base`, `Quest`, `Item`, `OwnSetBonus`, `SetBonus`, `Percent`, `Strength`, `Dexterity`, `Rounding`, `Penalty`, `Cap`. A `Breakdown` never holds `Strength` nor `Dexterity`. Only the details of the submodules `defense`, `attack` and `damage` below hold them.
-- `Quest` is the +10 per Anya's scroll read (`Character.anya_scrolls`). It counts in the base resistances of the character, in the difficulty where the scroll was read and in the next ones. In their detail, it comes right after `Base`.
+- `Source`: `Base`, `Quest`, `Item`, `OwnSetBonus`, `SetBonus`, `Skill`, `Percent`, `Strength`, `Dexterity`, `Rounding`, `Penalty`, `Cap`. A `Breakdown` never holds `Strength` nor `Dexterity`. Only the details of the submodules `defense`, `attack` and `damage` below hold them. `Skill` is only in the values of the submodule `with_skills` below.
+- `Quest` is the +10 per Anya's scroll read (`Character.anya_scrolls`). It counts in the base resistances of the character, in every difficulty. In their detail, it comes right after `Base`.
 
 **Variant skill of the mercenary.** `mercenary_variant_skill_level` gives `SkillLevel`: `base`, `with_items`, and `detail` (a `Base` line, then the item and set bonus lines). It gives none without a mercenary of known type and experience, or without a variant skill known to `skills`.
 
@@ -1019,23 +1065,22 @@ The sources come from `attributes::character_detailed_totals` and `attributes::m
 **Submodule `statistics/damage.rs`.** It gives the damages of a wearer:
 
 - `damage::character_damage(kind, character, WeaponSet)` for a character. It gives none with a usable weapon in each hand;
-- `damage::mercenary_damage(kind, character)` for its mercenary. It gives none without a mercenary of known type and experience.
+- `damage::mercenary_damage(kind, character)` for its mercenary. It gives none with a usable weapon in each hand. It also gives none without a mercenary of known type and experience.
 
 Both give a list of `Damage`:
 
 - `Damage { kind, min, max, seconds, detail }`.
-- `DamageKind`: physical, fire, cold, lightning, poison, magic. The kinds at 0 are left out.
+- `DamageKind`: physical, fire, cold, lightning, poison. The kinds at 0 are left out. The magic damage of the items has no kind: it does not count for a normal attack.
 - `DamagePart { source, min, max }`. Two sources are the bonuses of the attributes:
   - `Source::Strength`: the damage the strength gives, with a weapon or with bare hands;
   - `Source::Dexterity`: the damage the dexterity gives with a weapon. Bare hands have no dexterity bonus.
 
 It is computed from:
 
-- the damage of the wearer without a weapon: `Mercenaries::attributes` for a mercenary, `BARE_HANDS_DAMAGE` for a character without a usable weapon;
-- the attribute bonuses of a character without a usable weapon: `BARE_HANDS_BONUSES`. A mercenary without a weapon has none;
+- the damage of the wearer without a weapon: `Mercenaries::attributes` for a mercenary, plus `BARE_HANDS_DAMAGE` for a character or a mercenary without a usable weapon;
+- the attribute bonuses of a character or a mercenary without a usable weapon: `BARE_HANDS_BONUSES`;
 - the sources of `attributes::character_detailed_totals` or `attributes::mercenary_items_detailed_totals`. Their per level stats are resolved, because the elemental maximums per level need it;
-- the weapon in its hands: `ItemBase` `one_hand_damage`, `two_hand_damage`, `strength_bonus`, `dexterity_bonus` of codec_tables, from `weapons.txt`;
-- the poison rule of the describer (`describe::stats::poison`).
+- the weapon in its hands: `ItemBase` `one_hand_damage`, `two_hand_damage`, `strength_bonus`, `dexterity_bonus` of codec_tables, from `weapons.txt`.
 
 **Submodule `statistics/advanced.rs`.** It gives the lines of the Advanced Stats screen of the game:
 
@@ -1043,6 +1088,43 @@ It is computed from:
 - `advanced::mercenary_advanced_lines(kind, character, language)` for its mercenary. It gives none without a mercenary of known type and experience.
 
 An `AdvancedLine` holds the statistic, its layer, its value, its text in the language asked and its `Detail`. The details are in [Advanced statistics](rules-implementation.md#advanced-statistics).
+
+**Submodules `statistics/passives.rs` and `statistics/with_skills.rs`.** They give the values of a character with its passive skills and the active auras, and those of its mercenary:
+
+- `with_skills::character_with_skills(kind, character, WeaponSet, AuraChoice, language)` gives a `WithSkills`: the maximum stamina, the resistances and their maximums, the defense, the attack rating, the damages and the advanced lines that a skill changes. It gives none when the skills change nothing.
+- `with_skills::mercenary_with_skills(kind, character, WeaponSet, AuraChoice, language)` gives a `WithSkills` for its mercenary, which has no maximum stamina. Its passive skill counts, and the active auras, those of the character included. The `WeaponSet` is that of the character. It changes the auras of the character.
+- `passives::passive_bonuses(tables, skills, levels)` gives the statistics of each passive skill that counts. It reads the levels of `skills::character_skills`, or the skill given by `skills::mercenary_skill`, and the formulas of `SkillEffects`. It is internal to `statistics`.
+- `passives::weapon_mastery(tables, skills, levels, weapon_type)` gives what the masteries of a weapon add to the attack rating and to the damage. `with_skills` calls it for a single weapon, `two_weapons` for each of two weapons.
+
+`Bonuses` of `statistics` holds the bonuses of a wearer by `Source`. It comes from the `DetailedTotals` of the items. `Bonuses::and_skills` adds the skills to it, as sources of kind `Source::Skill`, then the active auras, of kind `Source::Aura`. The code computes the breakdown, the attack rating and the advanced lines from a `Bonuses`, with or without the skills. The details are in [Passive skills in the statistics](rules-implementation.md#passive-skills-in-the-statistics).
+
+**Submodule `statistics/auras.rs`.** It tells which auras can act on a character and on its mercenary:
+
+- `auras::available_auras(kind, character, WeaponSet)` gives the auras of the character, of its items, of its mercenary and of the items of its mercenary. Each `AvailableAura` holds its level and the statistics it gives.
+- `AuraChoice::by_default(available)` gives the choice of a user who has not chosen yet: every aura but those of the character itself.
+- `auras::active_auras(available, choice)` keeps the auras that an `AuraChoice` switches on. The same aura counts once.
+- `auras::available_mercenary_auras(kind, character, WeaponSet)` gives the auras that can act on its mercenary, with what each one gives to it. The auras that the mercenary bears come first.
+- `auras::aura_bonuses(available, choice)` gives the active auras as sources. `with_skills` and `two_weapons` call it.
+- `auras::permanent_bonuses(tables, skills, levels, active)` gives the statistics that some auras give when they are not active. `with_skills` and `two_weapons` call it.
+
+`character_scan` of `d2r-app` computes the values with the default `AuraChoice`, or with the one of the request. The details are in [Auras that act on a character](rules-implementation.md#auras-that-act-on-a-character).
+
+**Submodule `statistics/two_weapons.rs`.** It gives the values of a wearer with each of its two weapons:
+
+- `two_weapons::character_two_weapons(kind, character, WeaponSet, AuraChoice)` for a character;
+- `two_weapons::mercenary_two_weapons(kind, character, WeaponSet, AuraChoice)` for its mercenary. The active auras count, those of the character included. The skill of the mercenary itself does not count, except an aura: no passive skill of a mercenary changes these values. The `WeaponSet` is that of the character. It changes the auras of the character.
+
+Both give a `HeldWeapon` for each weapon. A `HeldWeapon` holds the attack rating and the damages with this weapon, with the items then with the skills. Both return `None` without a usable weapon in each hand. They read:
+
+| What | For the character | For the mercenary |
+|---|---|---|
+| the statistics that count for the hits of a weapon | `attributes::character_hit_totals` | `attributes::mercenary_hit_totals` |
+| the masteries of the weapon | `passives::weapon_mastery` | none |
+| the auras | `auras::available_auras`, then `auras::aura_bonuses` | `auras::available_mercenary_auras`, then `auras::aura_bonuses` |
+| whether there are damages with the skills | `damage::change_the_damage` | `damage::change_the_damage` |
+| the values | `attack::character_rating` and `damage::weapon_damage` | `attack::mercenary_rating` and `damage::mercenary_weapon_damage` |
+
+The details are in [Two weapons in hand](rules-implementation.md#two-weapons-in-hand) and [Two weapons of a mercenary](rules-implementation.md#two-weapons-of-a-mercenary).
 
 **Where `d2r-app` reads them.** `d2r-app` `character_scan` puts:
 
@@ -1052,8 +1134,10 @@ An `AdvancedLine` holds the statistic, its layer, its value, its text in the lan
 | the breakdowns | their `equipped_sources` |
 | the defense | `CharacterStats.defense` / `MercenaryStats.defense` (`d2r-app` `DetailedValue::of_defense`) |
 | the attack rating | `CharacterStats.attack_rating` / `MercenaryStats.attack_rating` (`DetailedValue::of_attack_rating`) |
-| the damages | `CharacterStats.damage` / `MercenaryStats.damage` (`DamageLine::new`) |
+| the damages | `CharacterStats.damage` / `MercenaryStats.damage` (`SourceNames::damages`) |
 | the advanced statistics | `CharacterStats.advanced` / `MercenaryStats.advanced` (`AdvancedStatLine::new`) |
+| the values with the passive skills | `CharacterStats.with_skills` (`StatsWithSkills::new`) |
+| the values of each of two weapons | `CharacterStats.two_weapons` / `MercenaryStats.two_weapons` (`WeaponStats::new`) |
 | the variant skill level and the item auras (`skills::mercenary_item_auras`) | `MercenaryInfo` (`MercenaryInfo::new`, `MercenaryAura::new`), named by the `SkillNames` of the item language, their sources named as those of the statistics |
 
 #### quest_names
@@ -1077,9 +1161,11 @@ For each unique and set item found, the Chronicle of a shared stash saves a 16-b
 | Function | What it gives |
 |---|---|
 | `source_name(source, language)` | the name of the source in the language (below) |
+| `source_entry(key)` | the texts of a key of the three files (below) |
 
 - `source_name` looks the `id` up in `monsters.json`, then `npcs.json`, then `objects.json`. The first file that has the `id` wins.
 - It gives None for 0 (no source, as for a runeword) and for an unknown `id`.
+- The `name` module of `describe` calls `source_entry` for a word of a magic or rare name when the item texts do not have it ([rules-implementation.md](rules-implementation.md#name-of-a-rare-item)).
 - The three files have their own `StringTable`, apart from the texts of the item describer. Some of their keys are also keys of the item tables (`Urn`, `Wolf`, `Maggot`, `Fire`, `Corpse`). In the same table, they would change the describer's texts.
 - Examples: 3021 Andariel, 3062 Mephisto, 22447 Baal (`monsters.json`), 22483 Nihlathak (`npcs.json`), 3261 Chest (`objects.json`).
 
@@ -1375,7 +1461,7 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 | `numbered_items` | the items of a save numbered as by the scan (below) |
 | `item_keys` | `ItemKeys`: the game identifiers of the snapshot, the duplicates and the item each `ItemKey` names (TASK-49) |
 | `homonyms` | `mark_homonyms` (below, TASK-50) |
-| `character_scan` | scan of a character: its `.d2s`, its information, its items described and located |
+| `character_scan` | scan of a character: its `.d2s`, its information, its items described and located. `statistics_with_auras`: its statistics for another choice of auras |
 | `stash_scan` | scan of a shared stash: its `.d2i`, its information and counters, its items described and located; `units`, how many items a record holds (the quantity of a stack of the materials tab, otherwise 1), shared by the counters and the numbers of runes of the collection |
 | `mode_entries` | `ModeEntries`: what the scan sees of a mode it does not show, for the collection of that mode: the keys of the collection catalogue its saves hold (`Catalogue::key_of_saved`, the items not described), the Chronicles of its shared stashes and the identities of its items |
 | `item_identities` | `ItemIdentities`: the identities of the complete items of a mode, for its dated collection (below); `SeenItem`, an entry of the catalogue held by a complete item |
@@ -1394,7 +1480,8 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 | `saves_dto` | the API DTOs of the characters, the shared stashes and the folders: `CharacterInfo`, `StashInfo`, `CharacterDetail`, `StashDetail`, `CharacterExperience`, `MercenaryInfo`, `MercenaryAura`, `CarryConflict`, `OccupiedCells`, `FolderInfo` |
 | `items_dto` | the API DTOs of the items found by the search: `ItemRecord` with its `OwnerKind` and its `ContentHash`, `ItemPage`, `ItemGroup`, `Facet` |
 | `sets_and_uniques_dto` | the API DTOs of the sets, the unique items and the runewords, with the copies owned of each one: `SetInfo`, `SetMember`, `UniqueInfo`, `RunewordInfo`, `SetOwner` |
-| `statistics_dto` | the API DTOs of the statistics: `CharacterStats`, `MercenaryStats`, `DetailedValue`, `StatValues`, `Elements`, `StatBreakdown`, `SourceLine`, `SourceKind`, `AdvancedStatLine`, `DamageLine`, `DamageKind`, `DamageSourceLine` (below) |
+| `statistics_dto` | the API DTOs of the statistics: `CharacterStats`, `MercenaryStats`, `DetailedValue`, `StatValues`, `Elements`, `StatBreakdown`, `SourceLine`, `SourceKind`, `StatsWithSkills`, `ValueWithSkills`, `AdvancedStatLine`, `DamageLine`, `DamageKind`, `DamageSourceLine`, `WeaponStats`, `MercenaryWeaponStats`, `WeaponStatsWithSkills` (below) |
+| `auras_dto` | the API DTO of the auras to choose from: `AuraOption` (below) |
 | `quests_dto` | the API DTOs of the quests and waypoints: `QuestAct`, `QuestLine`, `WaypointLine` (below) |
 | `skills_dto` | the API DTOs of the skill trees: `SkillTrees`, `SkillTree`, `SkillCell`, `ItemSkillLine`, `SkillBonus`, `SkillBonusKind` (below) |
 
@@ -1426,14 +1513,26 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 | `AdvancedStatLine` | a line of the advanced statistics (`CharacterStats.advanced`, `MercenaryStats.advanced`) |
 | `DetailedValue` | a defense or an attack rating of a wearer |
 | `DamageLine`, `DamageKind`, `DamageSourceLine` | the damages of a wearer (`CharacterStats.damage`, `MercenaryStats.damage`) |
+| `WeaponStats`, `MercenaryWeaponStats`, `WeaponStatsWithSkills` | the attack rating and the damages of each of two weapons (`CharacterStats.two_weapons`, `MercenaryStats.two_weapons`) |
+| `StatsWithSkills`, `ValueWithSkills` | the values with the passive skills and the auras (`CharacterStats.with_skills`, `MercenaryStats.with_skills`) |
 | `StatBreakdown`, `SourceLine`, `SourceKind` | their detail by source, made from a `Breakdown` by `StatBreakdown::new` with `SourceNames` |
 
 - `AdvancedStatLine::new` makes a line from an `AdvancedLine` of `d2r_core::statistics::advanced`.
-- `DamageLine::new` makes a line from a damage of `d2r_core::statistics::damage`.
+- `DamageLine::new` makes a line from a damage of `d2r_core::statistics::damage`. `SourceNames::damages` makes the lines of a list of damages.
 - The sources of `AdvancedStatLine`, `DetailedValue` and `DamageLine` are named like those of `StatBreakdown`.
 - `SourceKind`: `quest` for `Source::Quest`, without name nor pieces. `strength` is in the physical damage only. `dexterity` is in the physical damage, the defense and the attack rating.
-- `SourceNames` holds the names and ids (`ItemRecord.id`, `itemId`) of the items and the names of the sets. `SourceNames::name` gives a `NamedSource`.
+- `SourceNames` holds the names, the ids (`ItemRecord.id`, `itemId`) and the slots of the items, the names of the sets and the names of the skills. `with_names` of `character_scan` builds it for a character. The statistics and the skill trees share it.
+- `SourceNames::name` gives a `NamedSource`.
 - `character_scan` takes these names from the records it described (those of the mercenary after those of the character) and from `ItemDescriber::set_name`, in the item language.
+
+`auras_dto`:
+
+- `AuraOption`: an aura that acts on the character or on its mercenary, of `CharacterDetail.auras`.
+- Made by `AuraOption::all` from the `AvailableAura`s of the two weapon sets. It names the items of the character or those of its mercenary, by the origin of the aura.
+- `AuraSource`: an item that gives the aura (`sources`) or that only raises its level (`levelSources`), with its slot. The origin of the aura chooses the list. `character_scan::slot_of` gives the slot.
+- `origin_text` writes an `AuraOrigin`: `own`, `item`, `mercenary` or `mercenaryItem`. `SourceNames::name` uses it too.
+- Stored by the scan in `Snapshot.auras`.
+- `choice_of` makes an `AuraChoice` from the keys of a request. `read_queries::character` calls it, then `character_scan::statistics_with_auras`, which computes the statistics of the character again.
 
 `quests_dto`:
 
@@ -2912,156 +3011,159 @@ These rules cover the commands. They do not prove what Windows does with them.
 
 ### Front-end components
 
-The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md).
+The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md). The column Folder gives the folder of each component in `components/`. The rule that chooses this folder: [frontend.md, Folders of the components](frontend.md#folders-of-the-components).
 
-| Area | Component | What it is |
-|---|---|---|
-| Characters tab | `CharactersView` | the tab |
-| Characters tab | `CharacterCard` | a character card, while no character sheet is open |
-| Characters tab | `CharacterRow` | a character as one row of a narrow list: small portrait, name, class, alert marks, level. Used by CharactersView beside an open character sheet, and by BackupRestore for the characters of a backup |
-| Characters tab | `FolderSidebar` | the folders: active characters and archive folders |
-| Characters tab | `MoveMenu` | "Move to…" list of the character moves |
-| Characters tab | `SizeSelect` | "Free space" list of the room search on mules |
-| Sheets | `CharacterDetail` | sheet of a character: header, tab bar, bar under the tabs, side window, floating cards. It keeps the state shared by the tabs |
-| Sheets | `SheetOverview` | Overview tab: free-space strip of a mule, legend of the marks, whole layout |
-| Sheets | `SheetCharacter` | Character tab: legend of the colours, doll, three blocks of statistics: main, resistances, advanced. The main block also shows the defense, the attack rating and the damage |
-| Sheets | `SheetMercenary` | Mercenary tab: card of the mercenary, doll, the same three blocks of statistics |
-| Sheets | `SheetItems` | Items tab of a character or of a shared stash: filter, list of the items by location, docked card of the chosen item |
-| Sheets | `LayoutLegend` | legend of the marks of a tile, on LegendRow. SheetOverview and StashOverview mount it |
-| Sheets | `StashDetail` | sheet of a shared stash: header, tab bar, floating cards. It keeps the state shared by the tabs |
-| Sheets | `StashOverview` | Overview tab of a shared stash: filter, legend of the marks, grids of the normal tabs |
-| Sheets | `StashStacks` | Runes, Gems and Materials tabs of a shared stash: filter, stacks by sub-group |
-| Sheets | `CharacterLayout` | layout of a character: grids, doll, mercenary |
-| Sheets | `EquipmentDoll` | equipment doll, weapon sets I / II |
-| Sheets | `ItemGrid` | a grid of items |
-| Sheets | `FreeSpacePanel` | free-space strip of a character: the sheet of a mule, and the owners of the Transfer tab |
-| Sheets | `MercenaryCard` | card of the mercenary |
-| Sheets | `GoldLine` | gold of a character or of a shared stash, on one line: picture of the gold, place, amount |
-| Sheets | `PickMark` | tick of an item picked for a move, on its tile in ItemGrid and EquipmentDoll |
-| Items | `ItemsView` | Items tab: the query, the results with their active filters and their foot, the card of the chosen item |
-| Items | `ItemFilters` | "Search" window of the Items tab: text, help, examples, filters, export. It keeps no value and emits each change |
-| Items | `ItemResultRow` | a result of the Items tab: its row, then the column of its buttons |
-| Items | `ExportMenu` | button and menu of the inventory export, at the bottom of the "Search" window |
-| Items | `ItemCardColumn` | card of an item, wherever one is shown. It is a column of blocks: description, favourite lists, then the open tab. The tabs are its copies, its rolls and its set. A band above the description gives the owner, the place and the size. The card is docked in its page, or it floats and its band moves it. The band can hold a fold button, a pin and a ✕. A folded card keeps its band and its buttons. Under them, it shows only the picture, the name, the runes of a runeword, the base name when it differs from the name, and the meta line (quality, type, tier, item level) |
-| Items | `CardTabs` | the tab bar of the card: Copies, Rolls, Set. The card of the overlay has no tab Copies. A single tab has no bar. Shared by ItemCardColumn and OverlayCard |
-| Items | `CardTools` | the buttons in the corner of a card: the fold button, the pin and the ✕. Shared by ItemCardColumn, CollectionEntryDetail, CollectionReferenceCard and OverlayCard. Only ItemCardColumn has the fold button |
-| Items | `ItemTooltip` | description of an item, first block of its card |
-| Items | `ItemPicture` | picture above the name of an item. Shared by ItemTooltip and ReferenceItemText |
-| Items | `ReferenceItemText` | text of a unique or of a set item described from the game tables, with the range of each value that varies. Used by CollectionReferenceCard and OverlayReferenceCard |
-| Items | `RollsPanel` | block of the rolls of an item, on its card |
-| Items | `RollsList` | the rolls of an item, one line each: its text, a bar, its value and its range. Shared by RollsPanel and OverlayCard |
-| Items | `SetPanel`, `UniquePanel` and `RunewordPanel` | a set, a unique, a runeword and their owners |
-| Items | `CopiesPanel` | block of the copies of a unique, of a runeword or of a piece of a set |
-| Items | `CopyList` | the copies of an item, one line each: owner, place, badge of a mule, folder of an archived owner. Shared by CopiesPanel, SetPanel and OverlayCardSet |
-| Items | `OwnerLink` | name of an owner, link to its sheet |
-| Items | `ItemBadges` | status icons of an item |
-| Items | `ItemTypeIcon` | icon of an item type |
-| Items | `ItemSize` | inventory size of an item |
-| Collection tab | `CollectionView` | Collection tab: three windows, the collections, the wall and the statistics. A click on a category or on a last find leads to the wall |
-| Collection tab | `CollectionSelector` | top of the left window: the list of the collections (global, dated, each trophy), the start and the deletion of the dated collection after a confirmation, the lines of its state, the button of the restore. A line says why a button is disabled |
-| Collection tab | `CollectionSummary` | summary of a started collection, in the left window: the count found, then a row with a bar per category |
-| Collection tab | `CollectionStats` | window "Statistics" of a started collection: progress chart, then the last finds in whole rows |
-| Collection tab | `CollectionBar` | bar of a percentage found, green when complete |
-| Collection tab | `CollectionProgressChart` | SVG step chart of the cumulative finds over time, with its numbers as text. Under it, the pace of the finds over a period chosen by the user |
-| Collection tab | `CollectionWall` | wall of a started collection: filter, search by name, legend, groups at any depth, floating cards of the entries |
-| Collection tab | `CollectionTile` | one entry of the wall: picture (the runes of a runeword), name, state, novelty |
-| Collection tab | `CollectionEntryDetail` | card of a found entry: its picture, its find and where its copies are, each opening its owner on the item |
-| Collection tab | `CollectionReferenceCard` | card of a missing unique or set item: the item described from the game tables, read when the card opens |
-| Collection tab | `CollectionPicture` | picture of an entry, on its tile and in its card; the runes of a runeword side by side |
-| Collection tab | `NotOwnedMark` | crossed circle of an entry no longer owned, on its tile and in the legend |
-| Collection tab | `CollectionRestoreDialog` | window "Restore a backup…", on PopWindow. It lists the backups of the collection, newest first. It restores one of them after a confirmation |
-| Badges and marks | `FolderBadge` and `FolderIcon` | badge of an archive folder, folder pictogram |
-| Badges and marks | `BinIcon` | drawn bin of a button that deletes something. Used by FavouriteLists and BackupRestore |
-| Badges and marks | `ExternalIcon` | arrow after the text of a link that opens another site. Used by AboutDialog and UpdateBanner |
-| Badges and marks | `HomonymBadge` | character in several folders |
-| Badges and marks | `DuplicateMark` | mark of a duplicated identifier |
-| Badges and marks | `CarryConflicts` | carry-limit warnings, CharacterDetail and OwnerPanel |
-| Statistics and skills of the wearer tabs | `StatsPanel` | statistics of a wearer (character or mercenary), base and with its items. Each use shows one part: the main statistics or the resistances. The main part also shows the defense, the attack rating and the damage |
-| Statistics and skills of the wearer tabs | `AdvancedStats` | advanced statistics of a wearer: the lines of the Advanced Stats screen of the game, one text per line |
-| Statistics and skills of the wearer tabs | `SourcedValue` | value with its detail by source. The value is underlined when it has a detail. The pointer shows the detail (StatSources), a click pins it. Shared by StatsPanel, AdvancedStats and MercenaryCard |
-| Statistics and skills of the wearer tabs | `StatSources` | detail by source |
-| Statistics and skills of the wearer tabs | `SkillsSummary` | side window of the Skills tab when no skill is chosen. It shows the points invested per tree and the skill bonuses of the items |
-| Statistics and skills of the wearer tabs | `MercenaryAuras` | Auras panel, in the side window of the Mercenary tab. It shows the auras that the items of the mercenary give. Each aura names its items |
-| Skills and Quests tabs | `SkillTreesPanel` | Skills tab: the three trees with the name of each skill, the skills from items |
-| Skills and Quests tabs | `SkillArrows` | arrows of a tree, from each prerequisite to its skill. It measures the grid to place them |
-| Skills and Quests tabs | `SkillLevel` | level of a skill on the corner of its icon. The pointer on it shows its composition (`StatSources`). A click chooses the skill |
-| Skills and Quests tabs | `SkillDetails` | side window: detail of a chosen skill, or of a chosen aura of the mercenary |
-| Skills and Quests tabs | `QuestDetails` | side window of the Quests tab: summary or chosen quest, then the legend of the view shown |
-| Skills and Quests tabs | `QuestsPanel` | Quests tab: the quests or the waypoints, one block per act |
-| Skills and Quests tabs | `ExperienceBar` | level and experience bar. Shared by MercenaryCard and CharacterDetail (bar under the tabs, on the Character tab) |
-| Item move | `MoveSelectionBar` | bar of the picked items |
-| Item move | `ItemMoveDialog` | "Move to…" window, on PopWindow |
-| Item move | `MoveView` | Move sub-tab: the two owners, the buffer between them, the favourites under them, the drops and their undo, the floating cards |
-| Item move | `OwnerPanel` | window of an owner: its choice, its title, its messages, its free room, its grids |
-| Item move | `OwnerPicker` | choice of the owner of a side: active characters, mules, shared stashes |
-| Item move | `OwnerTitle` | title strip of the owner shown |
-| Item move | `StashTabs` | tabs of a shared stash: the overview, then each normal tab with its free cells |
-| Item move | `StashGrids` | grids of the normal tabs of a shared stash: all of them together (overview), or one alone |
-| Item move | `RefusedDrop` | message of the last drop that moved nothing, with its ✕ |
-| Item move | `RefusedHere` | "refused here", next to the title of the grid, the doll or the tab |
-| Item move | `BufferPanel` | panel of the move buffer |
-| Item move | `BufferToggle` | buffer button of a row |
-| Item move | `BufferMark` | mark of an item in the buffer |
-| Item move | `ItemTile` | content of an item tile, shared by BufferPanel, ItemMoveDialog and FavouritesPanel |
-| Transfer tab | `TransferView` | Transfer tab: its strip (sub-tabs, help, bar of the picked items), then Move (MoveView) or Favourites (FavouritesView) |
-| Favourite lists | `FavouritesView` | Favourites sub-tab: its three windows. It keeps what they share: the chosen list, the filter on an item, the floating cards |
-| Favourite lists | `FavouriteLists` | window of the lists: choose, create, rename, delete |
-| Favourite lists | `ListRename` | renaming of a list, in its row |
-| Favourite lists | `FavouriteEntries` | window of the open list: its items, "Put in the buffer" and its outcome. It removes an item found at once, with "Undo". It removes an item not found after a confirmation, without "Undo" |
-| Favourite lists | `FavouriteAddItems` | window "Add items". It searches items and adds them to the open list |
-| Favourite lists | `FavouritesPanel` | collapsible favourites panel at the bottom of Transfer › Move |
-| Favourite lists | `FavouriteButtons` | star of an item row, pure. It opens the menu of the lists |
-| Favourite lists | `FavouriteListMenu` | menu of the lists, pure. It holds the field of a new list. It opens under the star of a row or under "Add to a list…" of the pick bar. Under a star, it also leads to the Favourites sub-tab |
-| Favourite lists | `ItemFavourites` | FavouriteButtons wired to favourites.ts, on the rows of the sheets and of the Items tab |
-| Favourite lists | `ItemSearchPicker` | search of items to add to lists, with the engine of the Items tab. A click on a row or on its "+ Add" emits `pick`. A row marked ✓ by its parent does nothing |
-| Favourite lists | `ItemFavouriteLists` | block of the lists that hold an item, second block of its card. A click on a name opens that list in the Favourites sub-tab, among the lists of the item |
-| Favourite lists | `FavouriteMark` | gold ★ of an item in a list, next to BufferMark on rows and tiles |
-| Backups and Scans tabs | `BackupView` | Backups tab: one page of four windows. It reads the state and the history for them (backups.ts), and shows BackupSheet |
-| Backups and Scans tabs | `BackupState` | State window: last and next backups, "Back up now" with its result, "Open the backup folder" |
-| Backups and Scans tabs | `BackupRestore` | Restore window: the dated backups, then the characters of a backup as rows (CharacterRow) |
-| Backups and Scans tabs | `BackupHistory` | History window: the runs, every cause of a failure under its row, HistoryPager in the foot |
-| Backups and Scans tabs | `BackupSettings` | Settings window: the backup and git settings, "Save" in the foot |
-| Backups and Scans tabs | `BackupSheet` | read-only sheet of a character of a backup (CharacterDetail), in a window over the tab, on PopWindow. It restores the character after a confirmation |
-| Backups and Scans tabs | `ScansView` | Scans tab: one page of two windows. It reads the history and the owners for its parts (scans.ts) |
-| Backups and Scans tabs | `ScanState` | head of the main window: last and next scans, "Scan now" |
-| Backups and Scans tabs | `ScanHistory` | history of the scans in the main window: the box that hides the unchanged scans, the scans grouped by day, their detail with links to the sheets, HistoryPager in the foot |
-| Backups and Scans tabs | `ScanSettings` | Settings window: the scan interval and the live scan, "Save" in the foot |
-| Backups and Scans tabs | `HistoryPager` | pagination of a history, in the foot of its window |
-| Windows and banners | `PopWindow` | the window that opens over the page: veil, frame, title strip, content that scrolls, foot with the buttons. It keeps the focus and gives it back when it closes. Every dialog is built on it |
-| Windows and banners | `SettingsDialog` | ⚙ settings, in three tabs: General, Log and Data. It keeps the changes not saved. Its foot names them |
-| Windows and banners | `LogPanel` | the Log tab of SettingsDialog: a sub-tab for the log of the application, and one for the log of the overlay |
-| Windows and banners | `LogList` | the last events of one log, by day, with their filters and their counts. LogPanel shows one per sub-tab |
-| Windows and banners | `DataPanel` | the Data tab of SettingsDialog: the export of the data of the application, the choice of a zip to import, and the place of the files. The backend inspects the zip before anything is written |
-| Windows and banners | `ImportRule` | the framed rule of an import: what it replaces and what it keeps. DataPanel and DataImportDialog show it |
-| Windows and banners | `DataImportDialog` | window "Import data", on PopWindow, inside the Settings window. It shows what the chosen zip holds and what it replaces. It imports the zip after an explicit confirmation |
-| Windows and banners | `AboutDialog` | About, on PopWindow: the version and its state, the links to the guide, the licences and the repository |
-| Windows and banners | `DialogHost` | window of a question, on PopWindow. It shows the confirm / alert / prompt dialogs of dialogs.ts |
-| Shared controls | `ViewLoading` | "Loading…", in place of a view whose file loads |
-| Shared controls | `ViewFailed` | error in place of a view whose file could not be loaded. Its button reloads the page |
-| Overlay | `OverlayApp` | root of the page of the overlay: the view of its window, Escape, the language, the opacity |
-| Overlay | `OverlayStage` | the overlay in an ordinary browser, in one page: the band, then only what is open |
-| Overlay | `OverlayBand` | the band: the dot of the game, the arrow that opens or folds, the place of a count |
-| Overlay | `OverlayPanel` | the search of the overlay: field, quick filters, rows, lines "do I own it?", recent searches, commands, messages, time of the data. What the player owns comes first |
-| Overlay | `OverlayResult` | row of a result of the overlay. When it is the only row of an entry of the catalogue, it also says "do I own it?" |
-| Overlay | `OverlayAnswer` | line "do I own it?" of an entry of the catalogue with no row in the results, or with several rows |
-| Overlay | `OverlayCopies` | the answer to "do I own it?": the number of copies of an entry, then "already found" or "never found" for the Collection. An entry without a state shows nothing about the Collection. OverlayAnswer and OverlayResult both use it |
-| Overlay | `OverlayCopyCount` | the number of copies at the end of a line. On a row with several copies, it is a button. A click on it does the same as a click on the row. It opens or closes the list of these copies |
-| Overlay | `OverlayCopiesList` | the list of the copies of a row, in its own window. It opens the card of its first copy once it has read the copies. A click on a copy opens its card. The arrows and Enter of the panel act on its highlighted copy |
-| Overlay | `OverlayEntry` | picture, name and base of an entry of the catalogue, in the line of OverlayAnswer |
-| Overlay | `OverlaySettings` | the settings of the overlay: its opacity, its place, its shortcut, its start with the game |
-| Overlay | `OverlayShortcut` | the shortcut in the settings of the overlay, captured from the keys pressed |
-| Overlay | `OverlayCard` | the card of an item in the overlay: its description (`ItemTooltip`), its buttons, its tabs, then its rolls or the pieces of its set. `CardTools` draws its pin and its ✕ |
-| Overlay | `OverlayReferenceCard` | the card of a unique or of a set item without a copy to show, described from the game tables (`ReferenceItemText`). `CardTools` draws its pin and its ✕ |
-| Overlay | `OverlayCardActions` | the buttons of the card: the buffer and the menu of the favourite lists, with their refusals |
-| Overlay | `OverlayCardSet` | the tab "Set" of the card: the pieces of the set of the item and their owners |
-| Overlay | `OverlayPlace` | owner and place of a copy, in the head of the card and in the list of the copies |
-| Overlay | `OverlaySurface` | frame, head and content of the panel, of the settings, of the card and of the list of the copies |
-| Overlay | `OverlayTexture` | texture of a surface, on the layer that takes the opacity |
-| Overlay | `OverlayButton` | icon button of the head of a surface |
-| Shared controls | `ViewSelector` | choice among a few views, as joined buttons with their counts. It serves the choice of the saves in the Items tab, the filter of the collection wall, the period of the pace of the finds, the weapon set, and the quests or the waypoints of a character |
-| Shared controls | `LegendRow` | row of samples that starts with the word "Legend". Shared by CollectionWall, LayoutLegend and SheetCharacter |
-| Shared controls | `SlottedText` | a text of the dictionaries with elements inside it, such as a link. Used by SettingsDialog, LogList, DataPanel and ImportRule |
-| Windows and banners | `UpdateBanner` | turquoise new version banner, under the red and yellow banners of App. It starts the check of the version |
+| Area | Component | Folder | What it is |
+|---|---|---|---|
+| Characters tab | `CharactersView` | `characters/` | the tab |
+| Characters tab | `CharacterCard` | `characters/` | a character card, while no character sheet is open |
+| Characters tab | `CharacterRow` | `common/owner/` | a character as one row of a narrow list: small portrait, name, class, alert marks, level. Used by CharactersView beside an open character sheet, and by BackupRestore for the characters of a backup |
+| Characters tab | `FolderSidebar` | `characters/` | the folders: active characters and archive folders |
+| Characters tab | `MoveMenu` | `common/owner/` | "Move to…" list of the character moves |
+| Characters tab | `SizeSelect` | `characters/` | "Free space" list of the room search on mules |
+| Sheets | `CharacterDetail` | `character-sheet/` | sheet of a character: header, tab bar, bar under the tabs, side window, floating cards. It keeps the state shared by the tabs |
+| Sheets | `SheetOverview` | `character-sheet/` | Overview tab: free-space strip of a mule, legend of the marks, whole layout |
+| Sheets | `SheetCharacter` | `character-sheet/` | Character tab: legend of the colours, doll, three blocks of statistics: main, resistances, advanced. The main block also shows the defense, the attack rating and the damage. Each block also shows the values with the skills |
+| Sheets | `SheetMercenary` | `character-sheet/` | Mercenary tab: card of the mercenary, doll, the same three blocks of statistics |
+| Sheets | `SheetItems` | `common/item-list/` | Items tab of a character or of a shared stash: filter, list of the items by location, docked card of the chosen item |
+| Sheets | `LayoutLegend` | `common/item-layout/` | legend of the marks of a tile, on LegendRow. SheetOverview and StashOverview mount it |
+| Sheets | `StashDetail` | `stash/` | sheet of a shared stash: header, tab bar, floating cards. It keeps the state shared by the tabs |
+| Sheets | `StashOverview` | `stash/` | Overview tab of a shared stash: filter, legend of the marks, grids of the normal tabs |
+| Sheets | `StashStacks` | `stash/` | Runes, Gems and Materials tabs of a shared stash: filter, stacks by sub-group |
+| Sheets | `CharacterLayout` | `common/item-layout/` | layout of a character: grids, doll, mercenary |
+| Sheets | `EquipmentDoll` | `common/item-layout/` | equipment doll, weapon sets I / II |
+| Sheets | `ItemGrid` | `common/item-layout/` | a grid of items |
+| Sheets | `FreeSpacePanel` | `common/item-layout/` | free-space strip of a character: the sheet of a mule, and the owners of the Transfer tab |
+| Sheets | `MercenaryCard` | `character-sheet/` | card of the mercenary |
+| Sheets | `GoldLine` | `common/owner/` | gold of a character or of a shared stash, on one line: picture of the gold, place, amount |
+| Sheets | `PickMark` | `common/item-layout/` | tick of an item picked for a move, on its tile in ItemGrid and EquipmentDoll |
+| Items | `ItemsView` | `items/` | Items tab: the query, the results with their active filters and their foot, the card of the chosen item |
+| Items | `ItemFilters` | `items/` | "Search" window of the Items tab: text, help, examples, filters, export. It keeps no value and emits each change |
+| Items | `ItemResultRow` | `items/` | a result of the Items tab: its row, then the column of its buttons |
+| Items | `ExportMenu` | `items/` | button and menu of the inventory export, at the bottom of the "Search" window |
+| Items | `ItemCardColumn` | `common/item-card/` | card of an item, wherever one is shown. It is a column of blocks: description, favourite lists, then the open tab. The tabs are its copies, its rolls and its set. A band above the description gives the owner, the place and the size. The card is docked in its page, or it floats and its band moves it. The band can hold a fold button, a pin and a ✕. A folded card keeps its band and its buttons. Under them, it shows only the picture, the name, the runes of a runeword, the base name when it differs from the name, and the meta line (quality, type, tier, item level) |
+| Items | `CardTabs` | `common/item-card/` | the tab bar of the card: Copies, Rolls, Set. The card of the overlay has no tab Copies. A single tab has no bar. Shared by ItemCardColumn and OverlayCard |
+| Items | `CardTools` | `common/item-card/` | the buttons in the corner of a card: the fold button, the pin and the ✕. Shared by ItemCardColumn, CollectionEntryDetail, CollectionReferenceCard and OverlayCard. Only ItemCardColumn has the fold button |
+| Items | `ItemTooltip` | `common/item-card/` | description of an item, first block of its card |
+| Items | `ItemPicture` | `common/item-card/` | picture above the name of an item. Shared by ItemTooltip and ReferenceItemText |
+| Items | `ReferenceItemText` | `common/item-card/` | text of a unique or of a set item described from the game tables, with the range of each value that varies. Used by CollectionReferenceCard and OverlayReferenceCard |
+| Items | `RollsPanel` | `common/item-card/` | block of the rolls of an item, on its card |
+| Items | `RollsList` | `common/item-card/` | the rolls of an item, one line each: its text, a bar, its value and its range. Shared by RollsPanel and OverlayCard |
+| Items | `SetPanel`, `UniquePanel` and `RunewordPanel` | `common/item-card/` | a set, a unique, a runeword and their owners |
+| Items | `CopiesPanel` | `common/item-card/` | block of the copies of a unique, of a runeword or of a piece of a set |
+| Items | `CopyList` | `common/item-card/` | the copies of an item, one line each: owner, place, badge of a mule, folder of an archived owner. Shared by CopiesPanel, SetPanel and OverlayCardSet |
+| Items | `OwnerLink` | `common/owner/` | name of an owner, link to its sheet |
+| Items | `ItemBadges` | `common/item-list/` | status icons of an item |
+| Items | `ItemTypeIcon` | `common/item-list/` | icon of an item type |
+| Items | `ItemSize` | `common/item-card/` | inventory size of an item |
+| Collection tab | `CollectionView` | `collection/` | Collection tab: three windows, the collections, the wall and the statistics. A click on a category or on a last find leads to the wall |
+| Collection tab | `CollectionSelector` | `collection/` | top of the left window: the list of the collections (global, dated, each trophy), the start and the deletion of the dated collection after a confirmation, the lines of its state, the button of the restore. A line says why a button is disabled |
+| Collection tab | `CollectionSummary` | `collection/` | summary of a started collection, in the left window: the count found, then a row with a bar per category |
+| Collection tab | `CollectionStats` | `collection/` | window "Statistics" of a started collection: progress chart, then the last finds in whole rows |
+| Collection tab | `CollectionBar` | `collection/` | bar of a percentage found, green when complete |
+| Collection tab | `CollectionProgressChart` | `collection/` | SVG step chart of the cumulative finds over time, with its numbers as text. Under it, the pace of the finds over a period chosen by the user |
+| Collection tab | `CollectionWall` | `collection/` | wall of a started collection: filter, search by name, legend, groups at any depth, floating cards of the entries |
+| Collection tab | `CollectionTile` | `collection/` | one entry of the wall: picture (the runes of a runeword), name, state, novelty |
+| Collection tab | `CollectionEntryDetail` | `collection/` | card of a found entry: its picture, its find and where its copies are, each opening its owner on the item |
+| Collection tab | `CollectionReferenceCard` | `collection/` | card of a missing unique or set item: the item described from the game tables, read when the card opens |
+| Collection tab | `CollectionPicture` | `common/item-list/` | picture of an entry, on its tile and in its card; the runes of a runeword side by side |
+| Collection tab | `NotOwnedMark` | `collection/` | crossed circle of an entry no longer owned, on its tile and in the legend |
+| Collection tab | `CollectionRestoreDialog` | `collection/` | window "Restore a backup…", on PopWindow. It lists the backups of the collection, newest first. It restores one of them after a confirmation |
+| Badges and marks | `FolderBadge` and `FolderIcon` | `common/owner/` | badge of an archive folder, folder pictogram |
+| Badges and marks | `BinIcon` | `common/` | drawn bin of a button that deletes something. Used by FavouriteLists and BackupRestore |
+| Badges and marks | `ExternalIcon` | `common/` | arrow after the text of a link that opens another site. Used by AboutDialog and UpdateBanner |
+| Badges and marks | `HomonymBadge` | `common/owner/` | character in several folders |
+| Badges and marks | `DuplicateMark` | `common/item-list/` | mark of a duplicated identifier |
+| Badges and marks | `CarryConflicts` | `common/item-move/` | carry-limit warnings, CharacterDetail and OwnerPanel |
+| Statistics and skills of the wearer tabs | `StatsPanel` | `character-sheet/statistics/` | statistics of a wearer (character or mercenary): base, with its items and with its skills. Each use shows one part: the main statistics or the resistances. The main part also shows the defense, the attack rating and the damage. With two weapons in hand, each weapon has its attack rating and its damage |
+| Statistics and skills of the wearer tabs | `AdvancedStats` | `character-sheet/statistics/` | advanced statistics of a wearer: the lines of the Advanced Stats screen of the game, one text per line. The lines that the skills change or add come last |
+| Statistics and skills of the wearer tabs | `SourcedValue` | `character-sheet/statistics/` | value with its detail by source. The value is underlined when it has a detail. The pointer shows the detail (StatSources), a click pins it. Shared by StatsPanel, AdvancedStats and MercenaryCard |
+| Statistics and skills of the wearer tabs | `StatSources` | `character-sheet/statistics/` | detail by source |
+| Statistics and skills of the wearer tabs | `SkillsSummary` | `character-sheet/skills/` | side window of the Skills tab when no skill is chosen. It shows the points invested per tree and the skill bonuses of the items |
+| Statistics and skills of the wearer tabs | `AuraChoice` | `character-sheet/statistics/` | choice of the auras that count in the values with the skills: one own aura at most, each other aura on or off. Used by CharacterDetail |
+| Statistics and skills of the wearer tabs | `MercenaryAuras` | `character-sheet/` | Auras panel, in the side window of the Mercenary tab. It shows the auras that the items of the mercenary give. Each aura names its items |
+| Skills and Quests tabs | `SkillTreesPanel` | `character-sheet/skills/` | Skills tab: the three trees with the name of each skill, the skills from items |
+| Skills and Quests tabs | `SkillArrows` | `character-sheet/skills/` | arrows of a tree, from each prerequisite to its skill. It measures the grid to place them |
+| Skills and Quests tabs | `SkillLevel` | `character-sheet/skills/` | level of a skill on the corner of its icon. The pointer on it shows its composition (`StatSources`). A click chooses the skill |
+| Skills and Quests tabs | `SkillDetails` | `character-sheet/skills/` | side window: detail of a chosen skill, or of a chosen aura of the mercenary |
+| Skills and Quests tabs | `QuestDetails` | `character-sheet/` | side window of the Quests tab: summary or chosen quest, then the legend of the view shown |
+| Skills and Quests tabs | `QuestsPanel` | `character-sheet/` | Quests tab: the quests or the waypoints, one block per act |
+| Skills and Quests tabs | `ExperienceBar` | `character-sheet/` | level and experience bar. Shared by MercenaryCard and CharacterDetail (bar under the tabs, on the Character tab) |
+| Item move | `MoveSelectionBar` | `common/item-move/` | bar of the picked items |
+| Item move | `ItemMoveDialog` | `common/item-move/` | "Move to…" window, on PopWindow |
+| Item move | `MoveView` | `transfer/move/` | Move sub-tab: the two owners, the buffer between them, the favourites under them, the drops and their undo, the floating cards |
+| Item move | `OwnerPanel` | `transfer/move/` | window of an owner: its choice, its title, its messages, its free room, its grids |
+| Item move | `OwnerPicker` | `transfer/move/` | choice of the owner of a side: active characters, mules, shared stashes |
+| Item move | `OwnerTitle` | `transfer/move/` | title strip of the owner shown |
+| Item move | `StashTabs` | `transfer/move/` | tabs of a shared stash: the overview, then each normal tab with its free cells |
+| Item move | `StashGrids` | `common/item-layout/` | grids of the normal tabs of a shared stash: all of them together (overview), or one alone |
+| Item move | `RefusedDrop` | `transfer/move/` | message of the last drop that moved nothing, with its ✕ |
+| Item move | `RefusedHere` | `common/item-layout/` | "refused here", next to the title of the grid, the doll or the tab |
+| Item move | `BufferPanel` | `transfer/move/` | panel of the move buffer |
+| Item move | `BufferToggle` | `common/item-list/` | buffer button of a row |
+| Item move | `BufferMark` | `common/item-list/` | mark of an item in the buffer |
+| Item move | `ItemTile` | `common/item-move/` | content of an item tile, shared by BufferPanel, ItemMoveDialog and FavouritesPanel |
+| Transfer tab | `TransferView` | `transfer/` | Transfer tab: its strip (sub-tabs, help, bar of the picked items), then Move (MoveView) or Favourites (FavouritesView) |
+| Favourite lists | `FavouritesView` | `transfer/favourites/` | Favourites sub-tab: its three windows. It keeps what they share: the chosen list, the filter on an item, the floating cards |
+| Favourite lists | `FavouriteLists` | `transfer/favourites/` | window of the lists: choose, create, rename, delete |
+| Favourite lists | `ListRename` | `transfer/favourites/` | renaming of a list, in its row |
+| Favourite lists | `FavouriteEntries` | `transfer/favourites/` | window of the open list: its items, "Put in the buffer" and its outcome. It removes an item found at once, with "Undo". It removes an item not found after a confirmation, without "Undo" |
+| Favourite lists | `FavouriteAddItems` | `transfer/favourites/` | window "Add items". It searches items and adds them to the open list |
+| Favourite lists | `FavouritesPanel` | `transfer/move/` | collapsible favourites panel at the bottom of Transfer › Move |
+| Favourite lists | `FavouriteButtons` | `common/item-list/` | star of an item row, pure. It opens the menu of the lists |
+| Favourite lists | `FavouriteListMenu` | `common/item-list/` | menu of the lists, pure. It holds the field of a new list. It opens under the star of a row or under "Add to a list…" of the pick bar. Under a star, it also leads to the Favourites sub-tab |
+| Favourite lists | `ItemFavourites` | `common/item-list/` | FavouriteButtons wired to favourites.ts, on the rows of the sheets and of the Items tab |
+| Favourite lists | `ItemSearchPicker` | `transfer/favourites/` | search of items to add to lists, with the engine of the Items tab. A click on a row or on its "+ Add" emits `pick`. A row marked ✓ by its parent does nothing |
+| Favourite lists | `ItemFavouriteLists` | `common/item-card/` | block of the lists that hold an item, second block of its card. A click on a name opens that list in the Favourites sub-tab, among the lists of the item |
+| Favourite lists | `FavouriteMark` | `common/item-list/` | gold ★ of an item in a list, next to BufferMark on rows and tiles |
+| Backups and Scans tabs | `BackupView` | `backups/` | Backups tab: one page of four windows. It reads the state and the history for them (backups.ts), and shows BackupSheet |
+| Backups and Scans tabs | `BackupState` | `backups/` | State window: last and next backups, "Back up now" with its result, "Open the backup folder" |
+| Backups and Scans tabs | `BackupRestore` | `backups/` | Restore window: the dated backups, then the characters of a backup as rows (CharacterRow) |
+| Backups and Scans tabs | `BackupHistory` | `backups/` | History window: the runs, every cause of a failure under its row, HistoryPager in the foot |
+| Backups and Scans tabs | `BackupSettings` | `backups/` | Settings window: the backup and git settings, "Save" in the foot |
+| Backups and Scans tabs | `BackupSheet` | `backups/` | read-only sheet of a character of a backup (CharacterDetail), in a window over the tab, on PopWindow. It restores the character after a confirmation |
+| Backups and Scans tabs | `ScansView` | `scans/` | Scans tab: one page of two windows. It reads the history and the owners for its parts (scans.ts) |
+| Backups and Scans tabs | `ScanState` | `scans/` | head of the main window: last and next scans, "Scan now" |
+| Backups and Scans tabs | `ScanHistory` | `scans/` | history of the scans in the main window: the box that hides the unchanged scans, the scans grouped by day, their detail with links to the sheets, HistoryPager in the foot |
+| Backups and Scans tabs | `ScanSettings` | `scans/` | Settings window: the scan interval and the live scan, "Save" in the foot |
+| Backups and Scans tabs | `HistoryPager` | `common/` | pagination of a history, in the foot of its window |
+| Windows and banners | `PopWindow` | `common/` | the window that opens over the page: veil, frame, title strip, content that scrolls, foot with the buttons. It keeps the focus and gives it back when it closes. Every dialog is built on it |
+| Windows and banners | `SettingsDialog` | `settings/` | ⚙ settings, in three tabs: General, Log and Data. It keeps the changes not saved. Its foot names them |
+| Windows and banners | `LogPanel` | `settings/` | the Log tab of SettingsDialog: a sub-tab for the log of the application, and one for the log of the overlay |
+| Windows and banners | `LogList` | `settings/` | the last events of one log, by day, with their filters and their counts. LogPanel shows one per sub-tab |
+| Windows and banners | `DataPanel` | `settings/` | the Data tab of SettingsDialog: the export of the data of the application, the choice of a zip to import, and the place of the files. The backend inspects the zip before anything is written |
+| Windows and banners | `ImportRule` | `settings/` | the framed rule of an import: what it replaces and what it keeps. DataPanel and DataImportDialog show it |
+| Windows and banners | `DataImportDialog` | `settings/` | window "Import data", on PopWindow, inside the Settings window. It shows what the chosen zip holds and what it replaces. It imports the zip after an explicit confirmation |
+| Windows and banners | `AboutDialog` | `shell/` | About, on PopWindow: the version and its state, the links to the guide, the licences and the repository |
+| Windows and banners | `DialogHost` | `common/` | window of a question, on PopWindow. It shows the confirm / alert / prompt dialogs of dialogs.ts |
+| Shared controls | `ViewLoading` | `common/` | "Loading…", in place of a view whose file loads |
+| Shared controls | `ViewFailed` | `common/` | error in place of a view whose file could not be loaded. Its button reloads the page |
+| Overlay | `OverlayApp` | `overlay/` | root of the page of the overlay: the view of its window, Escape, the language, the opacity |
+| Overlay | `OverlayStage` | `overlay/` | the overlay in an ordinary browser, in one page: the band, then only what is open |
+| Overlay | `OverlayBand` | `overlay/` | the band: the dot of the game, the arrow that opens or folds, the place of a count |
+| Overlay | `OverlayPanel` | `overlay/` | the search of the overlay: field, quick filters, rows, lines "do I own it?", recent searches, commands, messages, time of the data. What the player owns comes first |
+| Overlay | `OverlayResult` | `overlay/` | row of a result of the overlay. When it is the only row of an entry of the catalogue, it also says "do I own it?" |
+| Overlay | `OverlayAnswer` | `overlay/` | line "do I own it?" of an entry of the catalogue with no row in the results, or with several rows |
+| Overlay | `OverlayCopies` | `overlay/` | the answer to "do I own it?": the number of copies of an entry, then "already found" or "never found" for the Collection. An entry without a state shows nothing about the Collection. OverlayAnswer and OverlayResult both use it |
+| Overlay | `OverlayCopyCount` | `overlay/` | the number of copies at the end of a line. On a row with several copies, it is a button. A click on it does the same as a click on the row. It opens or closes the list of these copies |
+| Overlay | `OverlayCopiesList` | `overlay/` | the list of the copies of a row, in its own window. It opens the card of its first copy once it has read the copies. A click on a copy opens its card. The arrows and Enter of the panel act on its highlighted copy |
+| Overlay | `OverlayEntry` | `overlay/` | picture, name and base of an entry of the catalogue, in the line of OverlayAnswer |
+| Overlay | `OverlaySettings` | `overlay/` | the settings of the overlay: its opacity, its place, its shortcut, its start with the game |
+| Overlay | `OverlayShortcut` | `overlay/` | the shortcut in the settings of the overlay, captured from the keys pressed |
+| Overlay | `OverlayCard` | `overlay/` | the card of an item in the overlay: its description (`ItemTooltip`), its buttons, its tabs, then its rolls or the pieces of its set. `CardTools` draws its pin and its ✕ |
+| Overlay | `OverlayReferenceCard` | `overlay/` | the card of a unique or of a set item without a copy to show, described from the game tables (`ReferenceItemText`). `CardTools` draws its pin and its ✕ |
+| Overlay | `OverlayCardActions` | `overlay/` | the buttons of the card: the buffer and the menu of the favourite lists, with their refusals |
+| Overlay | `OverlayCardSet` | `overlay/` | the tab "Set" of the card: the pieces of the set of the item and their owners |
+| Overlay | `OverlayPlace` | `overlay/` | owner and place of a copy, in the head of the card and in the list of the copies |
+| Overlay | `OverlaySurface` | `overlay/` | frame, head and content of the panel, of the settings, of the card and of the list of the copies |
+| Overlay | `OverlayTexture` | `overlay/` | texture of a surface, on the layer that takes the opacity |
+| Overlay | `OverlayButton` | `overlay/` | icon button of the head of a surface |
+| Shared controls | `ViewSelector` | `common/` | choice among a few views, as joined buttons with their counts. It serves the choice of the saves in the Items tab, the filter of the collection wall, the period of the pace of the finds, the weapon set, and the quests or the waypoints of a character |
+| Shared controls | `LegendRow` | `common/` | row of samples that starts with the word "Legend". Shared by CollectionWall, LayoutLegend and SheetCharacter |
+| Shared controls | `SlottedText` | `common/` | a text of the dictionaries with elements inside it, such as a link. Used by SettingsDialog, LogList, DataPanel and ImportRule |
+| Windows and banners | `HardcoreBanner` | `common/owner/` | banner of a hardcore character. Shared by CharacterCard and CharacterDetail |
+| Windows and banners | `GameModePicker` | `shell/` | choice of the game mode, in the header of App |
+| Windows and banners | `UpdateBanner` | `shell/` | turquoise new version banner, under the red and yellow banners of App. It starts the check of the version |
 
 ## Scan cycle
 
@@ -3127,7 +3229,8 @@ flowchart LR
      - for each mode not shown, its `ModeEntries` (`other_modes`), for the collection of that mode;
      - the identities of the items of the mode shown (`identities`), for its dated collection;
      - by owner, the hidden items and cells;
-     - by character, the carry conflicts, the statistics, the quests and the skill trees.
+     - by character, the carry conflicts, the statistics, the quests, the skill trees and the auras to choose from;
+     - by character, the character as read (`read_characters`), to compute its values for another choice of auras. It is the `Arc` of the parse cache. So the snapshot only adds a pointer.
    - Its fingerprint is used as `revision`. It is computed from the folder, the languages, `MiscItems` and each save.
    - `SaveLibrary` has two locks. It always takes `scanning` first, and never takes `scanning` while it holds `published`:
 

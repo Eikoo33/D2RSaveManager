@@ -8,18 +8,6 @@ groma:
   code:
     - scanner: vue
       file: frontend/src/components/CharactersView.vue
-    - scanner: vue
-      file: frontend/src/components/FolderSidebar.vue
-    - scanner: vue
-      file: frontend/src/components/SizeSelect.vue
-    - scanner: vue
-      file: frontend/src/components/CharacterCard.vue
-    - scanner: vue
-      file: frontend/src/components/CharacterRow.vue
-    - scanner: vue
-      file: frontend/src/components/HomonymBadge.vue
-    - scanner: vue
-      file: frontend/src/components/HardcoreBanner.vue
   technology: Vue
 description: Character and stash cards, folders and filters
 ---

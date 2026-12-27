@@ -14,13 +14,17 @@ use d2r_save::item_position::{Placement, StoragePage, place_item};
 use d2r_save::stash::{StashTab, read_d2i};
 
 /// Reference characters of `backend/testdata/saves/`.
-const CHARACTERS: [&str; 7] = [
+const CHARACTERS: [&str; 11] = [
+    "Baltazar.d2s",
+    "Clood.d2s",
     "Eikar.d2s",
     "Lydia.d2s",
     "Mule-OneHand.d2s",
     "MuleItemIII.d2s",
     "MuleItemV.d2s",
     "MuleItemVI.d2s",
+    "Picsou.d2s",
+    "Qarom.d2s",
     "TotoI.d2s",
 ];
 
@@ -114,8 +118,7 @@ fn every_item_of_the_reference_saves_is_found_at_its_place_in_its_unchanged_file
 }
 
 /// The first reference character with a stored item with an identifier in its own list:
-/// its name, bytes and the index of the item. (Their items without identifier are only
-/// potions of the belt.)
+/// its name, bytes and the index of the item.
 fn stored_item() -> (&'static str, Vec<u8>, usize) {
     CHARACTERS
         .iter()

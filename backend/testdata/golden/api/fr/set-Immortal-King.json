@@ -21,7 +21,19 @@
           "code": "ba5",
           "category": "helm",
           "categoryLabel": "Casques",
-          "owners": []
+          "owners": [
+            {
+              "itemId": "ca95e508",
+              "ownerType": "character",
+              "ownerId": "/Picsou",
+              "ownerName": "Picsou",
+              "ownerClass": "Barbare",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Équipé — Tête"
+            }
+          ]
         },
         {
           "id": 71,

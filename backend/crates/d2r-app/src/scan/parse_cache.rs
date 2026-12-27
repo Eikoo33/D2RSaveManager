@@ -27,6 +27,7 @@ pub struct SaveCache {
 }
 
 /// A save file as read: its bytes and their analysis.
+#[derive(Debug, PartialEq)]
 pub struct ReadFile<T> {
     /// Content of the file.
     pub bytes: Vec<u8>,

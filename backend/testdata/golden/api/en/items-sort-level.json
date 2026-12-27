@@ -12,11 +12,180 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 495,
-      "entryTotal": 420,
+      "total": 619,
+      "entryTotal": 514,
       "page": 0,
       "size": 10,
       "entries": [
+        {
+          "key": "item:d7be3459",
+          "catalogueKey": null,
+          "items": [
+            {
+              "id": "d7be3459",
+              "item": {
+                "name": "Bitter Torc",
+                "baseName": "Amulet",
+                "code": "amu",
+                "category": "amul",
+                "categoryLabel": "Amulets",
+                "quality": "crafted",
+                "qualityLabel": "Crafted",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 96,
+                "levelReq": 89,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+2 to Barbarian Skill Levels",
+                  "+8% Faster Cast Rate",
+                  "Replenish Life +5",
+                  "+18 to Mana",
+                  "Regenerate Mana 5%",
+                  "All Resistances +16",
+                  "Damage Reduced by 2"
+                ],
+                "badges": [
+                  {
+                    "stat": "castRate",
+                    "property": 1,
+                    "value": 8
+                  },
+                  {
+                    "stat": "mana",
+                    "property": 3,
+                    "value": 18
+                  },
+                  {
+                    "stat": "allResist",
+                    "property": 5,
+                    "value": 16
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  2
+                ],
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "/Picsou",
+              "ownerName": "Picsou",
+              "ownerClass": "Barbarian",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Personal stash",
+              "x": 5,
+              "y": 2,
+              "contentHash": "7eb2134e47af72ef",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:5ade3386",
+          "catalogueKey": null,
+          "items": [
+            {
+              "id": "5ade3386",
+              "item": {
+                "name": "Ghoul Eye",
+                "baseName": "Amulet",
+                "code": "amu",
+                "category": "amul",
+                "categoryLabel": "Amulets",
+                "quality": "crafted",
+                "qualityLabel": "Crafted",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 92,
+                "levelReq": 89,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+2 to Paladin Skill Levels",
+                  "+10% Faster Cast Rate",
+                  "+21 to Life",
+                  "+18 to Mana",
+                  "Regenerate Mana 10%",
+                  "+20 Maximum Stamina",
+                  "Lightning Resist +11%"
+                ],
+                "badges": [
+                  {
+                    "stat": "castRate",
+                    "property": 1,
+                    "value": 10
+                  },
+                  {
+                    "stat": "life",
+                    "property": 2,
+                    "value": 21
+                  },
+                  {
+                    "stat": "mana",
+                    "property": 3,
+                    "value": 18
+                  },
+                  {
+                    "stat": "lightningResist",
+                    "property": 6,
+                    "value": 11
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  2
+                ],
+                "graphic": 1
+              },
+              "ownerType": "character",
+              "ownerId": "/Clood",
+              "ownerName": "Clood",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Equipped — Neck",
+              "x": 2,
+              "y": 0,
+              "contentHash": "f8b9abbcf07c5545",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
         {
           "key": "item:e65eeacd",
           "catalogueKey": null,
@@ -104,6 +273,93 @@
               "x": 2,
               "y": 6,
               "contentHash": "0aab9c5b72ccdb51",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:c02b88cb",
+          "catalogueKey": null,
+          "items": [
+            {
+              "id": "c02b88cb",
+              "item": {
+                "name": "Raven Beads",
+                "baseName": "Amulet",
+                "code": "amu",
+                "category": "amul",
+                "categoryLabel": "Amulets",
+                "quality": "crafted",
+                "qualityLabel": "Crafted",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 91,
+                "levelReq": 89,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+2 to Barbarian Skill Levels",
+                  "+7% Faster Cast Rate",
+                  "+13 to Mana",
+                  "Regenerate Mana 6%",
+                  "Cold Resist +6%",
+                  "Damage Reduced by 4",
+                  "24% Better Chance of Getting Magic Items"
+                ],
+                "badges": [
+                  {
+                    "stat": "castRate",
+                    "property": 1,
+                    "value": 7
+                  },
+                  {
+                    "stat": "mana",
+                    "property": 2,
+                    "value": 13
+                  },
+                  {
+                    "stat": "magicFind",
+                    "property": 6,
+                    "value": 24
+                  },
+                  {
+                    "stat": "coldResist",
+                    "property": 4,
+                    "value": 6
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  2
+                ],
+                "graphic": 2
+              },
+              "ownerType": "character",
+              "ownerId": "/Picsou",
+              "ownerName": "Picsou",
+              "ownerClass": "Barbarian",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Personal stash",
+              "x": 6,
+              "y": 2,
+              "contentHash": "a05ff1dfca31f584",
               "compact": false,
               "duplicateId": false
             }
@@ -568,6 +824,78 @@
           ]
         },
         {
+          "key": "item:913a7dea",
+          "catalogueKey": null,
+          "items": [
+            {
+              "id": "913a7dea",
+              "item": {
+                "name": "Sounding Grand Charm of Vita",
+                "baseName": "Grand Charm",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "magic",
+                "qualityLabel": "Magic",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 99,
+                "levelReq": 83,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 to Warcries (Barbarian Only)",
+                  "+41 to Life"
+                ],
+                "badges": [
+                  {
+                    "stat": "skillTab",
+                    "property": 0,
+                    "value": 1,
+                    "classId": 4,
+                    "text": "+1 to Warcries"
+                  },
+                  {
+                    "stat": "life",
+                    "property": 1,
+                    "value": 41
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "/Picsou",
+              "ownerName": "Picsou",
+              "ownerClass": "Barbarian",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Personal stash",
+              "x": 8,
+              "y": 4,
+              "contentHash": "25c1711b08cd0e50",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
           "key": "unique:375",
           "catalogueKey": "unique:375",
           "items": [
@@ -662,536 +990,6 @@
               "duplicateId": false
             }
           ]
-        },
-        {
-          "key": "unique:373",
-          "catalogueKey": "unique:373",
-          "items": [
-            {
-              "id": "2d51edbf",
-              "item": {
-                "name": "Arachnid Mesh",
-                "baseName": "Spiderweb Sash",
-                "code": "ulc",
-                "category": "belt",
-                "categoryLabel": "Belts",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": "elite",
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 87,
-                "levelReq": 80,
-                "strengthReq": 50,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": 63,
-                "durability": 11,
-                "maxDurability": 12,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+1 to All Skills",
-                  "+20% Faster Cast Rate",
-                  "Slows Target by 10%",
-                  "+100% Enhanced Defense",
-                  "Increase Maximum Mana 5%",
-                  "Level 3 Venom (5/11 Charges)"
-                ],
-                "rolls": [
-                  {
-                    "place": "properties",
-                    "line": 3,
-                    "value": 100,
-                    "min": 90,
-                    "max": 120,
-                    "inRange": true
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 373,
-                "invWidth": 2,
-                "invHeight": 1,
-                "equipSlots": [
-                  8
-                ],
-                "graphic": null
-              },
-              "ownerType": "character",
-              "ownerId": "/Eikar",
-              "ownerName": "Eikar",
-              "ownerClass": "Warlock",
-              "folder": "",
-              "archived": false,
-              "location": "equipped",
-              "locationLabel": "Equipped — Belt",
-              "x": 8,
-              "y": 0,
-              "contentHash": "ab2a7c6af4649677",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "unique:319",
-          "catalogueKey": "unique:319",
-          "items": [
-            {
-              "id": "3d837978",
-              "item": {
-                "name": "Wisp Projector",
-                "baseName": "Ring",
-                "code": "rin",
-                "category": "ring",
-                "categoryLabel": "Rings",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 98,
-                "levelReq": 76,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "10% Chance to cast level 16 Lightning on striking",
-                  "Lightning Absorb +11%",
-                  "19% Better Chance of Getting Magic Items",
-                  "Level 2 Oak Sage (14/15 Charges)",
-                  "Level 5 Heart of Wolverine (10/13 Charges)",
-                  "Level 7 Spirit of Barbs (6/11 Charges)"
-                ],
-                "badges": [
-                  {
-                    "stat": "magicFind",
-                    "property": 2,
-                    "value": 19
-                  }
-                ],
-                "rolls": [
-                  {
-                    "place": "properties",
-                    "line": 1,
-                    "value": 11,
-                    "min": 10,
-                    "max": 20,
-                    "inRange": true
-                  },
-                  {
-                    "place": "properties",
-                    "line": 2,
-                    "value": 19,
-                    "min": 10,
-                    "max": 20,
-                    "inRange": true
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 319,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [
-                  6,
-                  7
-                ],
-                "graphic": 4
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Shared stash SC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-tab-1",
-              "locationLabel": "Tab 1",
-              "x": 0,
-              "y": 9,
-              "contentHash": "3cbd8d376b31c9a8",
-              "compact": false,
-              "duplicateId": false
-            },
-            {
-              "id": "98a9f684",
-              "item": {
-                "name": "Wisp Projector",
-                "baseName": "Ring",
-                "code": "rin",
-                "category": "ring",
-                "categoryLabel": "Rings",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 87,
-                "levelReq": 76,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "10% Chance to cast level 16 Lightning on striking",
-                  "Lightning Absorb +18%",
-                  "10% Better Chance of Getting Magic Items",
-                  "Level 2 Oak Sage (6/15 Charges)",
-                  "Level 5 Heart of Wolverine (4/13 Charges)",
-                  "Level 7 Spirit of Barbs (9/11 Charges)"
-                ],
-                "badges": [
-                  {
-                    "stat": "magicFind",
-                    "property": 2,
-                    "value": 10
-                  }
-                ],
-                "rolls": [
-                  {
-                    "place": "properties",
-                    "line": 1,
-                    "value": 18,
-                    "min": 10,
-                    "max": 20,
-                    "inRange": true
-                  },
-                  {
-                    "place": "properties",
-                    "line": 2,
-                    "value": 10,
-                    "min": 10,
-                    "max": 20,
-                    "inRange": true
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 319,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [
-                  6,
-                  7
-                ],
-                "graphic": 0
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Shared stash SC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-tab-1",
-              "locationLabel": "Tab 1",
-              "x": 2,
-              "y": 9,
-              "contentHash": "224e729e25dc21ab",
-              "compact": false,
-              "duplicateId": false
-            },
-            {
-              "id": "f555a585",
-              "item": {
-                "name": "Wisp Projector",
-                "baseName": "Ring",
-                "code": "rin",
-                "category": "ring",
-                "categoryLabel": "Rings",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 99,
-                "levelReq": 76,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "10% Chance to cast level 16 Lightning on striking",
-                  "Lightning Absorb +16%",
-                  "17% Better Chance of Getting Magic Items",
-                  "Level 2 Oak Sage (15/15 Charges)",
-                  "Level 5 Heart of Wolverine (10/13 Charges)",
-                  "Level 7 Spirit of Barbs (11/11 Charges)"
-                ],
-                "badges": [
-                  {
-                    "stat": "magicFind",
-                    "property": 2,
-                    "value": 17
-                  }
-                ],
-                "rolls": [
-                  {
-                    "place": "properties",
-                    "line": 1,
-                    "value": 16,
-                    "min": 10,
-                    "max": 20,
-                    "inRange": true
-                  },
-                  {
-                    "place": "properties",
-                    "line": 2,
-                    "value": 17,
-                    "min": 10,
-                    "max": 20,
-                    "inRange": true
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 319,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [
-                  6,
-                  7
-                ],
-                "graphic": 1
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Shared stash SC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-tab-1",
-              "locationLabel": "Tab 1",
-              "x": 1,
-              "y": 9,
-              "contentHash": "05a5e6995bff1424",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "unique:401",
-          "catalogueKey": null,
-          "items": [
-            {
-              "id": "/Lydia#caf0e5f6",
-              "item": {
-                "name": "Cold Rupture",
-                "baseName": "Grand Charm",
-                "code": "cm3",
-                "category": "char",
-                "categoryLabel": "Charms",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 97,
-                "levelReq": 75,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "Monster Cold Immunity is Sundered",
-                  "Cold Resist -70%"
-                ],
-                "rolls": [
-                  {
-                    "place": "properties",
-                    "line": 1,
-                    "value": -70,
-                    "min": -90,
-                    "max": -70,
-                    "inRange": true
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 401,
-                "invWidth": 1,
-                "invHeight": 3,
-                "equipSlots": [],
-                "graphic": 0
-              },
-              "ownerType": "character",
-              "ownerId": "/Lydia",
-              "ownerName": "Lydia",
-              "ownerClass": "Amazon",
-              "folder": "",
-              "archived": false,
-              "location": "inventory",
-              "locationLabel": "Inventory",
-              "x": 3,
-              "y": 0,
-              "contentHash": "65f44f28d117f787",
-              "compact": false,
-              "duplicateId": true
-            },
-            {
-              "id": "Archive/Lydia#caf0e5f6",
-              "item": {
-                "name": "Cold Rupture",
-                "baseName": "Grand Charm",
-                "code": "cm3",
-                "category": "char",
-                "categoryLabel": "Charms",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 97,
-                "levelReq": 75,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "Monster Cold Immunity is Sundered",
-                  "Cold Resist -70%"
-                ],
-                "rolls": [
-                  {
-                    "place": "properties",
-                    "line": 1,
-                    "value": -70,
-                    "min": -90,
-                    "max": -70,
-                    "inRange": true
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 401,
-                "invWidth": 1,
-                "invHeight": 3,
-                "equipSlots": [],
-                "graphic": 0
-              },
-              "ownerType": "character",
-              "ownerId": "Archive/Lydia",
-              "ownerName": "Lydia",
-              "ownerClass": "Amazon",
-              "folder": "Archive",
-              "archived": true,
-              "location": "inventory",
-              "locationLabel": "Inventory",
-              "x": 3,
-              "y": 0,
-              "contentHash": "65f44f28d117f787",
-              "compact": false,
-              "duplicateId": true
-            }
-          ]
-        },
-        {
-          "key": "unique:402",
-          "catalogueKey": null,
-          "items": [
-            {
-              "id": "f976938d",
-              "item": {
-                "name": "Flame Rift",
-                "baseName": "Grand Charm",
-                "code": "cm3",
-                "category": "char",
-                "categoryLabel": "Charms",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 99,
-                "levelReq": 75,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "Monster Fire Immunity is Sundered",
-                  "Fire Resist -70%"
-                ],
-                "rolls": [
-                  {
-                    "place": "properties",
-                    "line": 1,
-                    "value": -70,
-                    "min": -90,
-                    "max": -70,
-                    "inRange": true
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 402,
-                "invWidth": 1,
-                "invHeight": 3,
-                "equipSlots": [],
-                "graphic": 0
-              },
-              "ownerType": "character",
-              "ownerId": "/Eikar",
-              "ownerName": "Eikar",
-              "ownerClass": "Warlock",
-              "folder": "",
-              "archived": false,
-              "location": "inventory",
-              "locationLabel": "Inventory",
-              "x": 3,
-              "y": 1,
-              "contentHash": "c4ba2642a64b0708",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
         }
       ],
       "categories": [
@@ -1203,7 +1001,7 @@
         {
           "key": "gem",
           "label": "Gems",
-          "count": 35
+          "count": 36
         },
         {
           "key": "jewl",
@@ -1213,89 +1011,89 @@
         {
           "key": "char",
           "label": "Charms",
-          "count": 83
+          "count": 142
         },
         {
           "key": "ring",
           "label": "Rings",
-          "count": 36
+          "count": 47
         },
         {
           "key": "amul",
           "label": "Amulets",
-          "count": 25
+          "count": 34
         },
         {
           "key": "helm",
           "label": "Helms",
-          "count": 24
+          "count": 31
         },
         {
           "key": "tors",
           "label": "Body armor",
-          "count": 25
+          "count": 28
         },
         {
           "key": "shld",
           "label": "Shields",
-          "count": 17
+          "count": 20
         },
         {
           "key": "glov",
           "label": "Gloves",
-          "count": 23
+          "count": 29
         },
         {
           "key": "boot",
           "label": "Boots",
-          "count": 18
+          "count": 22
         },
         {
           "key": "belt",
           "label": "Belts",
-          "count": 16
+          "count": 20
         },
         {
           "key": "weap",
           "label": "Weapons",
-          "count": 107
+          "count": 120
         },
         {
           "key": "misc",
           "label": "Misc",
-          "count": 22
+          "count": 26
         }
       ],
       "qualities": [
         {
           "key": "unique",
           "label": "Unique",
-          "count": 182
+          "count": 221
         },
         {
           "key": "set",
           "label": "Set",
-          "count": 61
+          "count": 66
         },
         {
           "key": "runeword",
           "label": "Runeword",
-          "count": 19
+          "count": 24
         },
         {
           "key": "rare",
           "label": "Rare",
-          "count": 29
+          "count": 39
         },
         {
           "key": "crafted",
           "label": "Crafted",
-          "count": 6
+          "count": 12
         },
         {
           "key": "magic",
           "label": "Magic",
-          "count": 102
+          "count": 155
         },
         {
           "key": "superior",
@@ -1305,7 +1103,7 @@
         {
           "key": "normal",
           "label": "Normal",
-          "count": 95
+          "count": 101
         }
       ],
       "owners": [
@@ -1313,6 +1111,11 @@
           "key": "/ModernSharedStashSoftCoreV2.d2i",
           "label": "Shared stash SC",
           "count": 187
+        },
+        {
+          "key": "/Picsou",
+          "label": "Picsou",
+          "count": 61
         },
         {
           "key": "/Valhara",
@@ -1360,9 +1163,24 @@
           "count": 27
         },
         {
+          "key": "/Qarom",
+          "label": "Qarom",
+          "count": 25
+        },
+        {
           "key": "/Mule-OneHand",
           "label": "Mule-OneHand",
           "count": 22
+        },
+        {
+          "key": "/Clood",
+          "label": "Clood",
+          "count": 21
+        },
+        {
+          "key": "/Baltazar",
+          "label": "Baltazar",
+          "count": 17
         }
       ],
       "codes": []

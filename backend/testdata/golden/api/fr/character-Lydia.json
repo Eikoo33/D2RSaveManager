@@ -2954,23 +2954,23 @@
           "stamina": 550,
           "resistances": {
             "fire": [
-              10,
-              -20,
+              30,
+              -10,
               -70
             ],
             "cold": [
-              10,
-              -20,
+              30,
+              -10,
               -70
             ],
             "lightning": [
-              10,
-              -20,
+              30,
+              -10,
               -70
             ],
             "poison": [
-              10,
-              -20,
+              30,
+              -10,
               -70
             ]
           },
@@ -3002,23 +3002,23 @@
             "stamina": 555,
             "resistances": {
               "fire": [
-                31,
-                1,
+                51,
+                11,
                 -49
               ],
               "cold": [
-                18,
-                -12,
+                38,
+                -2,
                 -62
               ],
               "lightning": [
-                72,
-                42,
+                75,
+                52,
                 -8
               ],
               "poison": [
-                48,
-                18,
+                68,
+                28,
                 -32
               ]
             },
@@ -3049,23 +3049,23 @@
             "stamina": 555,
             "resistances": {
               "fire": [
-                31,
-                1,
+                51,
+                11,
                 -49
               ],
               "cold": [
-                18,
-                -12,
+                38,
+                -2,
                 -62
               ],
               "lightning": [
-                72,
-                42,
+                75,
+                52,
                 -8
               ],
               "poison": [
-                48,
-                18,
+                68,
+                28,
                 -32
               ]
             },
@@ -3223,7 +3223,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 10
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -3246,7 +3246,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 20
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -3308,7 +3308,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 10
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -3359,7 +3359,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 20
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -3477,7 +3477,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 10
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -3492,6 +3492,13 @@
                     "itemId": "/Lydia#d4ff5090",
                     "pieces": null,
                     "value": 27
+                  },
+                  {
+                    "kind": "cap",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": -17
                   }
                 ],
                 [
@@ -3500,7 +3507,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 20
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -3562,7 +3569,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 10
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -3585,7 +3592,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 20
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -3819,7 +3826,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 10
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -3842,7 +3849,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 20
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -3904,7 +3911,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 10
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -3955,7 +3962,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 20
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -4073,7 +4080,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 10
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -4088,6 +4095,13 @@
                     "itemId": "/Lydia#d4ff5090",
                     "pieces": null,
                     "value": 27
+                  },
+                  {
+                    "kind": "cap",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": -17
                   }
                 ],
                 [
@@ -4096,7 +4110,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 20
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -4158,7 +4172,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 10
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -4181,7 +4195,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 20
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -5067,6 +5081,324 @@
             "/Lydia#6405a9a2",
             "/Lydia#1f01c66e"
           ]
+        ],
+        "withSkills": [
+          {
+            "stamina": null,
+            "resistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
+            },
+            "maxResistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
+            },
+            "defense": null,
+            "attackRating": {
+              "value": 1519,
+              "sources": [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": 585
+                },
+                {
+                  "kind": "item",
+                  "name": "Prise de la Mort",
+                  "itemId": "/Lydia#d4ff5090",
+                  "pieces": null,
+                  "value": 43
+                },
+                {
+                  "kind": "item",
+                  "name": "Corbeau gelé",
+                  "itemId": "/Lydia#3be56f6e",
+                  "pieces": null,
+                  "value": 240
+                },
+                {
+                  "kind": "dexterity",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": 180
+                },
+                {
+                  "kind": "skill",
+                  "name": "Pénétrer",
+                  "itemId": null,
+                  "pieces": null,
+                  "level": 2,
+                  "value": 471
+                }
+              ]
+            },
+            "damage": [
+              {
+                "kind": "physical",
+                "min": 3,
+                "max": 66,
+                "seconds": null,
+                "sources": [
+                  {
+                    "kind": "base",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "min": 1,
+                    "max": 2
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Prise de la Mort",
+                    "itemId": "/Lydia#d4ff5090",
+                    "pieces": null,
+                    "min": 0,
+                    "max": 4
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Tranchant du rasoir",
+                    "itemId": "/Lydia#7bc0ee5e",
+                    "pieces": null,
+                    "min": 0,
+                    "max": 10
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme majeur de Fletcher d’amputation",
+                    "itemId": "/Lydia#a84e3407",
+                    "pieces": null,
+                    "min": 0,
+                    "max": 3
+                  },
+                  {
+                    "kind": "strength",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "min": 0,
+                    "max": 6
+                  },
+                  {
+                    "kind": "skill",
+                    "name": "Puissance",
+                    "itemId": null,
+                    "pieces": null,
+                    "level": 19,
+                    "origin": "mercenary",
+                    "min": 2,
+                    "max": 41
+                  }
+                ]
+              },
+              {
+                "kind": "cold",
+                "min": 15,
+                "max": 45,
+                "seconds": null,
+                "sources": [
+                  {
+                    "kind": "item",
+                    "name": "Corbeau gelé",
+                    "itemId": "/Lydia#3be56f6e",
+                    "pieces": null,
+                    "min": 15,
+                    "max": 45
+                  }
+                ]
+              },
+              {
+                "kind": "lightning",
+                "min": 2,
+                "max": 51,
+                "seconds": null,
+                "sources": [
+                  {
+                    "kind": "item",
+                    "name": "Courroux du Seigneur",
+                    "itemId": "/Lydia#5004bf43",
+                    "pieces": null,
+                    "min": 1,
+                    "max": 30
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur smaragdin des tempêtes",
+                    "itemId": "/Lydia#173a5bd2",
+                    "pieces": null,
+                    "min": 1,
+                    "max": 21
+                  }
+                ]
+              }
+            ],
+            "advanced": []
+          },
+          {
+            "stamina": null,
+            "resistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
+            },
+            "maxResistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
+            },
+            "defense": null,
+            "attackRating": {
+              "value": 1519,
+              "sources": [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": 585
+                },
+                {
+                  "kind": "item",
+                  "name": "Prise de la Mort",
+                  "itemId": "/Lydia#d4ff5090",
+                  "pieces": null,
+                  "value": 43
+                },
+                {
+                  "kind": "item",
+                  "name": "Corbeau gelé",
+                  "itemId": "/Lydia#3be56f6e",
+                  "pieces": null,
+                  "value": 240
+                },
+                {
+                  "kind": "dexterity",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": 180
+                },
+                {
+                  "kind": "skill",
+                  "name": "Pénétrer",
+                  "itemId": null,
+                  "pieces": null,
+                  "level": 2,
+                  "value": 471
+                }
+              ]
+            },
+            "damage": [
+              {
+                "kind": "physical",
+                "min": 3,
+                "max": 66,
+                "seconds": null,
+                "sources": [
+                  {
+                    "kind": "base",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "min": 1,
+                    "max": 2
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Prise de la Mort",
+                    "itemId": "/Lydia#d4ff5090",
+                    "pieces": null,
+                    "min": 0,
+                    "max": 4
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Tranchant du rasoir",
+                    "itemId": "/Lydia#7bc0ee5e",
+                    "pieces": null,
+                    "min": 0,
+                    "max": 10
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme majeur de Fletcher d’amputation",
+                    "itemId": "/Lydia#a84e3407",
+                    "pieces": null,
+                    "min": 0,
+                    "max": 3
+                  },
+                  {
+                    "kind": "strength",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "min": 0,
+                    "max": 6
+                  },
+                  {
+                    "kind": "skill",
+                    "name": "Puissance",
+                    "itemId": null,
+                    "pieces": null,
+                    "level": 19,
+                    "origin": "mercenary",
+                    "min": 2,
+                    "max": 41
+                  }
+                ]
+              },
+              {
+                "kind": "cold",
+                "min": 15,
+                "max": 45,
+                "seconds": null,
+                "sources": [
+                  {
+                    "kind": "item",
+                    "name": "Corbeau gelé",
+                    "itemId": "/Lydia#3be56f6e",
+                    "pieces": null,
+                    "min": 15,
+                    "max": 45
+                  }
+                ]
+              },
+              {
+                "kind": "lightning",
+                "min": 2,
+                "max": 51,
+                "seconds": null,
+                "sources": [
+                  {
+                    "kind": "item",
+                    "name": "Courroux du Seigneur",
+                    "itemId": "/Lydia#5004bf43",
+                    "pieces": null,
+                    "min": 1,
+                    "max": 30
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Charme mineur smaragdin des tempêtes",
+                    "itemId": "/Lydia#173a5bd2",
+                    "pieces": null,
+                    "min": 1,
+                    "max": 21
+                  }
+                ]
+              }
+            ],
+            "advanced": []
+          }
         ]
       },
       "mercenaryStats": {
@@ -5468,8 +5800,8 @@
         "damage": [
           {
             "kind": "physical",
-            "min": 67,
-            "max": 74,
+            "min": 208,
+            "max": 232,
             "seconds": null,
             "sources": [
               {
@@ -5477,13 +5809,131 @@
                 "name": null,
                 "itemId": null,
                 "pieces": null,
-                "min": 67,
-                "max": 74
+                "min": 68,
+                "max": 76
+              },
+              {
+                "kind": "strength",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "min": 140,
+                "max": 156
               }
             ]
           }
         ],
-        "unusableItems": []
+        "unusableItems": [],
+        "withSkills": [
+          {
+            "stamina": null,
+            "resistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
+            },
+            "maxResistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
+            },
+            "defense": null,
+            "attackRating": null,
+            "damage": [
+              {
+                "kind": "physical",
+                "min": 357,
+                "max": 399,
+                "seconds": null,
+                "sources": [
+                  {
+                    "kind": "base",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "min": 68,
+                    "max": 76
+                  },
+                  {
+                    "kind": "strength",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "min": 140,
+                    "max": 156
+                  },
+                  {
+                    "kind": "skill",
+                    "name": "Puissance",
+                    "itemId": null,
+                    "pieces": null,
+                    "level": 19,
+                    "origin": "mercenary",
+                    "min": 149,
+                    "max": 167
+                  }
+                ]
+              }
+            ],
+            "advanced": []
+          },
+          {
+            "stamina": null,
+            "resistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
+            },
+            "maxResistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
+            },
+            "defense": null,
+            "attackRating": null,
+            "damage": [
+              {
+                "kind": "physical",
+                "min": 357,
+                "max": 399,
+                "seconds": null,
+                "sources": [
+                  {
+                    "kind": "base",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "min": 68,
+                    "max": 76
+                  },
+                  {
+                    "kind": "strength",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "min": 140,
+                    "max": 156
+                  },
+                  {
+                    "kind": "skill",
+                    "name": "Puissance",
+                    "itemId": null,
+                    "pieces": null,
+                    "level": 19,
+                    "origin": "mercenary",
+                    "min": 149,
+                    "max": 167
+                  }
+                ]
+              }
+            ],
+            "advanced": []
+          }
+        ]
       },
       "mercenary": {
         "name": "Fazel",
@@ -7980,7 +8430,21 @@
             }
           ]
         ]
-      }
+      },
+      "auras": [
+        {
+          "key": "mercenary:98",
+          "skillId": 98,
+          "name": "Puissance",
+          "origin": "mercenary",
+          "levels": [
+            19,
+            19
+          ],
+          "sources": [],
+          "levelSources": []
+        }
+      ]
     }
   }
 }

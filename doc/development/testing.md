@@ -194,7 +194,7 @@ Common format: one line per exception, `key | justification`. Blank lines and `#
 
 | Ledger | Key |
 | --- | --- |
-| `frontend/coverage-ledger.txt` | path from `frontend/` (`src/components/ItemGrid.vue`) |
+| `frontend/coverage-ledger.txt` | path from `frontend/` (`src/components/common/item-layout/ItemGrid.vue`) |
 | `backend/quality/coverage-ledger.txt` | path from `backend/` (`xtask/src/main.rs`) |
 | `backend/quality/mutants-survivors.txt` | `<file>: <description>` (`xtask/src/ledger.rs: replace > with >= in compare`) |
 | `backend/quality/app-layers-ledger.txt` | `citing -> cited`, two top-level modules of `d2r-app` (`time -> scan`) |
@@ -216,8 +216,8 @@ A justification that starts with **`DEBT`** would mark code written outside this
 
 | Side | Tests | Coverage (lines and branches) | Ledgers |
 | --- | --- | --- | --- |
-| Front end | 5111, in 187 files | 100% | empty |
-| Rust backend | 4121 passed, 3 ignored (`measure_scan` and `measure_store_queries`, run by hand on a copy of the saves, and `native_windows`, which starts WebView2) | 100%, except four files of `d2r-overlay` that act on the desktop of the user | coverage: these four files. Mutations and layers: empty |
+| Front end | 5199, in 189 files | 100% | empty |
+| Rust backend | 4287 passed, 3 ignored (`measure_scan` and `measure_store_queries`, run by hand on a copy of the saves, and `native_windows`, which starts WebView2) | 100%, except four files of `d2r-overlay` that act on the desktop of the user | coverage: these four files. Mutations and layers: empty |
 
 This table gives the last figures validated by the runners, and nothing else. Whoever adds or removes tests replaces the figures.
 
@@ -246,7 +246,7 @@ The golden tests:
 | `d2r-core` | `golden_describe` | en / fr description of every item |
 | `d2r-core` | `golden_describe_stats` | text of each stat |
 | `d2r-core` | `golden_reference` | en / fr description of twelve unique and set items from the tables |
-| `d2r-app` | `golden_api` | API responses in en / fr, answered by the use cases without HTTP; search of the names with a ligature on the reference saves |
+| `d2r-app` | `golden_api` | API responses in en / fr, answered by the use cases without HTTP; search of the names with a ligature and of a rare name on the reference saves |
 | `d2r-http` | `contract_golden` | OpenAPI contract, validated by the API golden files |
 | `d2r-server` | `golden_replay` | API responses in en / fr, replayed against the assembled application |
 
@@ -369,6 +369,10 @@ There is no mocking library. The ports of `d2r-app` have fakes in its `testing` 
 | TotoI | 105 | |
 | Ilda | 105 | added with the user's approval: full Tal Rasha set, Anya's scrolls read in the three difficulties, Sandstorm Trek; her statistics checked in the game, in Hell |
 | Valhara | 105 | added with the user's approval: Amazon of level 90, +5 to Revive of Eternity with weapon set I, Level 1 Fanaticism Aura When Equipped of Mania with weapon set II, an act 2 mercenary with Pride |
+| Picsou | 105 | added with the user's approval: Barbarian of level 75, points in Blade Mastery, Increased Stamina, Iron Skin, Increased Speed and Natural Resistance, 20 points in Battle Orders, two weapons with weapon set I, Breath of the Dying worn by the mercenary |
+| Qarom | 105 | added with the user's approval: Paladin of level 83, points in the auras Might, Holy Fire, Resist Fire and Salvation, an act 2 mercenary with Might |
+| Baltazar | 105 | added with the user's approval: Paladin of level 86, points in the auras Blessed Aim, Concentration, Vigor and Defiance, Harlequin Crest and Magefist worn without the strength they need |
+| Clood | 105 | added with the user's approval: Paladin of level 91, points in 14 auras, Resist Fire, Resist Lightning, Holy Shock and Conviction among them, 9 skill points and 10 stat points not spent |
 | MuleItemIII | 99 | |
 | MuleItemVI | 98 | |
 | MuleItemV | 97 | |
@@ -433,14 +437,14 @@ There is no mocking library. The ports of `d2r-app` have fakes in its `testing` 
 - `src/resizeObserver.fixture.ts` serves the tests of the floating cards and of the height of the overlay. happy-dom has a `ResizeObserver` but never calls it. `stubResizeObserver()` replaces it until `vi.unstubAllGlobals()`:
   - `resized(el)` tells the observers of an element that its size has changed;
   - `isObserved(el)` tells whether the element is still watched.
-- `src/components/OverlayApp.test.ts` tests **the page of the overlay** through `OverlayApp`, in two ways:
+- `src/components/overlay/OverlayApp.test.ts` tests **the page of the overlay** through `OverlayApp`, in two ways:
   - As in a window of the overlay. The test provides `window.ipc` and reads the messages that the page posts.
   - As in an ordinary browser. There is no `window.ipc`. The fake shell (`src/overlayFakeShell.ts`) replaces the program of the overlay. It opens and closes the surfaces.
-- `src/components/OverlayPanel.test.ts` tests the search of the overlay. It mounts the panel alone. It empties `overlaySearch`, `recentSearches`, `overlayBackup` and `overlayScan` before each test, because these modules outlive the panel.
+- `src/components/overlay/OverlayPanel.test.ts` tests the search of the overlay. It mounts the panel alone. It empties `overlaySearch`, `recentSearches`, `overlayBackup` and `overlayScan` before each test, because these modules outlive the panel.
 - `src/overlayRecent.test.ts` loads its module again for each start of the page (`vi.resetModules`). The module reads the `localStorage` when it loads.
-- `src/components/OverlayCard.test.ts` tests **the card of the overlay** alone, with `api.items` mocked. It changes `store.revision` to have the item read again.
+- `src/components/overlay/OverlayCard.test.ts` tests **the card of the overlay** alone, with `api.items` mocked. It changes `store.revision` to have the item read again.
 - `src/overlayMove.test.ts` tests the move of this card. It gives `screenX` and `screenY` to the pointer events, and reads the messages that the page posts.
-- `src/components/OverlaySettings.test.ts` tests the settings view in the page of the overlay. The mocks of the API keep the settings and their version, like the backend.
+- `src/components/overlay/OverlaySettings.test.ts` tests the settings view in the page of the overlay. The mocks of the API keep the settings and their version, like the backend.
 - `src/overlay.test.ts` and `src/main.test.ts` import a whole page. The import is slow on `/mnt/c`. Each of these tests has a time limit of its own, 90 s.
 - `src/overlayHtml.test.ts` guards the build of the overlay page. This build stays apart from the build of the application.
 - **A test that imports a file outside `frontend/`.** `api.test.ts` reads the contract with `import … from '../../doc/technical/openapi.yaml?raw'`.
@@ -469,15 +473,19 @@ Five test files guard the graphic base of the front end. They test no module of 
 | Test file | What it reads | What it guards |
 |---|---|---|
 | `src/style.test.ts` | `style.css`, `index.html`, `assets/frame.svg` and every component, as text (`?raw` imports) | the shared rules: palette, contrast of the texts, fonts, frame of the windows and of the dialogs, buttons, scroll bars, tabs, recessed grids, marks of the items, the width of the vertical gold bar of a selection, the card of the overlay never wider than its window, the tiles of the buffer and of "Move to…" and the rows of the Favourites sub-tab, a tile dimmed by a filter, the one-column body of the sheets in a narrow window, the bar under the tabs, the widths of the blocks of the Character tab, the Items tab, the blocks of the acts and the rows of the quests of the character sheet, the narrow list of the characters beside an open sheet, the page with a settings column, the page of the Backups tab, the page of the Scans tab and the height of its list, the page of the Collection tab, its wall and the cards over it |
-| `src/localStyles.test.ts` | `style.css`, `App.vue`, every component and every style sheet of `components/`, as text | the local styles of each component: no colour, rounded corner nor font outside the variables, except the allowed literals. In `style.css`: the shared look of what floats and of the item card, docked beside a list or not, or kept inside the sub-tabs of Transfer. The rows of the Items tab in a narrow window. The Skills tab of the character sheet: the width under which its summary goes under the trees, and the trees that fill the free room. The underline of the values and of the item names that open something |
+| `src/localStyles.test.ts` | `style.css`, `App.vue`, every component and every style sheet of `components/`, whatever their folder, as text | the local styles of each component: no colour, rounded corner nor font outside the variables, except the allowed literals. In `style.css`: the shared look of what floats and of the item card, docked beside a list or not, or kept inside the sub-tabs of Transfer. The rows of the Items tab in a narrow window. The Skills tab of the character sheet: the width under which its summary goes under the trees, and the trees that fill the free room. The underline of the values and of the item names that open something |
 | `src/windows.test.ts` | the views of the tabs, mounted while every API call is pending | the windows of each tab: which blocks have the class `window`, the title of each, which ones are side windows (class `side`), and no window inside a window |
 | `src/screen.test.ts` | `style.css` and every component, as text | the zoom of the page: its steps, `zoom` applied once on `#app`, only the frame of a window cancels it, `--screen-width` and `--screen-height`, no `vh` nor `vw` in a component |
 | `src/textures.test.ts` | `textures.css`, `style.css`, `main.ts`, `overlay.ts`, `App.vue` and every component, as text; the names of the files of `assets/textures/` | the texture layer: its tiles and their sizes, the elements with a texture, the surfaces without one, the buttons without a plate, the pressed button, its colours (below) |
 
 How they read the styles:
 
-- Vitest empties the style sheets by default. `css.include` of `vitest.config.ts` keeps the text of `src/style.css`, of `src/textures.css` and of the style sheets that components share (`src/components/itemRow.css`, `src/components/wearer.css`, `src/components/overlayCardPart.css`, `src/components/itemText.css`). So `style.test.ts`, `localStyles.test.ts`, `screen.test.ts` and `textures.test.ts` can read them. They use `import css from './style.css?raw'`, or `'./textures.css?raw'`.
-- The tests that read the components find them in their folder with `import.meta.glob`. They cover a new component without any declaration.
+- Vitest empties the style sheets by default. `css.include` of `vitest.config.ts` keeps the text of `src/style.css`, of `src/textures.css` and of the style sheets of `components/`. There are four of them. `ItemsView` and `ItemResultRow` share `src/components/items/itemRow.css`. Only `SheetMercenary` loads `src/components/character-sheet/wearer.css`. `OverlayCard`, `OverlayCardSet`, `OverlayCopiesList` and `OverlayReferenceCard` share `src/components/overlay/overlayCardPart.css`. `ItemTooltip` and `ReferenceItemText` share `src/components/common/item-card/itemText.css`. So `style.test.ts`, `localStyles.test.ts`, `screen.test.ts` and `textures.test.ts` can read them. They use `import css from './style.css?raw'`, or `'./textures.css?raw'`.
+- The tests that read the components find them with `import.meta.glob`, at any depth of `components/`. They cover a new component without any declaration.
+- `PopWindow.test.ts` reads the components in the same way. It checks that no component styles the veil of `PopWindow`.
+- Each of these test files checks its own list of files. The list must hold every component of `src/`, whatever its folder. A pattern that misses a folder makes this test fail.
+- `localStyles.test.ts` also checks that no file of its list is empty: `App.vue`, the components and the style sheets of `components/`. A style sheet that `css.include` does not name makes this test fail.
+- `localStyles.test.ts` names a component without its folder. Two components never have the same name.
 - happy-dom applies neither the media queries nor the zoom. So the tests check the rules as text, not as a rendering.
 
 The lists of these tests are exact sets, like the ledgers:

@@ -8,6 +8,7 @@ use serde::Serialize;
 use crate::game_mode::GameKind;
 use crate::language::Language;
 use crate::per_kind::{PerKind, excel};
+use crate::skill_effects::SkillEffects;
 use crate::string_table::StringTable;
 
 /// Tables of each kind of game, parsed on first use.
@@ -184,6 +185,8 @@ pub struct SkillsAndClasses {
     ids_by_name: HashMap<String, i32>,
     /// Places of the skills in the trees, by identifier.
     cells: HashMap<i32, SkillTreeCell>,
+    /// Effects of the skills on the statistics, by identifier.
+    effects: HashMap<i32, SkillEffects>,
     /// Classes by identifier.
     classes: Vec<ClassDef>,
 }
@@ -257,14 +260,19 @@ impl SkillsAndClasses {
         self.skill(id)?.element
     }
 
+    /// What skill `id` gives to the statistics, `None` if the skill is unknown.
+    pub fn skill_effects(&self, id: i32) -> Option<&SkillEffects> {
+        self.effects.get(&id)
+    }
+
     /// Class `class_id`, `None` out of bounds.
     pub fn class_def(&self, class_id: i32) -> Option<&ClassDef> {
         self.classes.get(usize::try_from(class_id).ok()?)
     }
 }
 
-/// Skills by identifier, their identifiers by name and their places in the trees, the last
-/// row of a duplicate winning; no class.
+/// Skills by identifier, their identifiers by name, their places in the trees and their
+/// effects, the last row of a duplicate winning; no class.
 fn parse_skills(skills: &str, skilldesc: &str) -> SkillsAndClasses {
     let descriptions = TxtTable::parse(skilldesc);
     let rows: HashMap<&str, usize> = (0..descriptions.size())
@@ -287,6 +295,7 @@ fn parse_skills(skills: &str, skilldesc: &str) -> SkillsAndClasses {
         .collect();
     let mut definitions = HashMap::new();
     let mut cells = HashMap::new();
+    let mut effects = HashMap::new();
     for &row in &rows_with_id {
         let id = table.get_int(row, "*Id");
         let description = rows.get(table.get(row, "skilldesc")).copied();
@@ -325,11 +334,13 @@ fn parse_skills(skills: &str, skilldesc: &str) -> SkillsAndClasses {
         };
         definitions.insert(id, skill);
         cells.insert(id, cell);
+        effects.insert(id, SkillEffects::read(&table, row));
     }
     SkillsAndClasses {
         skills: definitions,
         ids_by_name,
         cells,
+        effects,
         classes: Vec::new(),
     }
 }

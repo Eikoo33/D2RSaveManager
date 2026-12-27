@@ -15,7 +15,7 @@
       },
       "state": "started",
       "startedAt": 1796083200000,
-      "found": 558,
+      "found": 559,
       "total": 676,
       "novelties": 0,
       "originLabels": {
@@ -809,6 +809,30 @@
                               "archived": false,
                               "location": "stash",
                               "locationLabel": "Personal stash",
+                              "socketedIn": null
+                            },
+                            {
+                              "itemId": "c0099671",
+                              "ownerType": "character",
+                              "ownerId": "/Picsou",
+                              "ownerName": "Picsou",
+                              "ownerClass": "Barbarian",
+                              "folder": "",
+                              "archived": false,
+                              "location": "equipped",
+                              "locationLabel": "Equipped — Left hand (swap)",
+                              "socketedIn": null
+                            },
+                            {
+                              "itemId": "cb29c451",
+                              "ownerType": "character",
+                              "ownerId": "/Picsou",
+                              "ownerName": "Picsou",
+                              "ownerClass": "Barbarian",
+                              "folder": "",
+                              "archived": false,
+                              "location": "equipped",
+                              "locationLabel": "Equipped — Right hand (swap)",
                               "socketedIn": null
                             }
                           ]
@@ -2135,14 +2159,39 @@
                           "uniqueId": 157,
                           "setItemId": null,
                           "runes": [],
-                          "state": "notOwned",
+                          "state": "owned",
                           "find": {
                             "foundAt": 1774469580000,
                             "origin": "chronicle",
                             "source": "Andariel",
                             "novelty": false
                           },
-                          "copies": []
+                          "copies": [
+                            {
+                              "itemId": "81795075",
+                              "ownerType": "character",
+                              "ownerId": "/Picsou",
+                              "ownerName": "Picsou",
+                              "ownerClass": "Barbarian",
+                              "folder": "",
+                              "archived": false,
+                              "location": "stash",
+                              "locationLabel": "Personal stash",
+                              "socketedIn": null
+                            },
+                            {
+                              "itemId": "1b2438f3",
+                              "ownerType": "character",
+                              "ownerId": "/Picsou",
+                              "ownerName": "Picsou",
+                              "ownerClass": "Barbarian",
+                              "folder": "",
+                              "archived": false,
+                              "location": "stash",
+                              "locationLabel": "Personal stash",
+                              "socketedIn": null
+                            }
+                          ]
                         },
                         {
                           "key": "unique:158",
@@ -2639,14 +2688,27 @@
                           "uniqueId": 42,
                           "setItemId": null,
                           "runes": [],
-                          "state": "notOwned",
+                          "state": "owned",
                           "find": {
                             "foundAt": 1771883700000,
                             "origin": "chronicle",
                             "source": "Andariel",
                             "novelty": false
                           },
-                          "copies": []
+                          "copies": [
+                            {
+                              "itemId": "2af042df",
+                              "ownerType": "character",
+                              "ownerId": "/Clood",
+                              "ownerName": "Clood",
+                              "ownerClass": "Paladin",
+                              "folder": "",
+                              "archived": false,
+                              "location": "stash",
+                              "locationLabel": "Personal stash",
+                              "socketedIn": null
+                            }
+                          ]
                         }
                       ]
                     },
@@ -2760,6 +2822,30 @@
                               "archived": false,
                               "location": "equipped",
                               "locationLabel": "Equipped — Right hand (swap)",
+                              "socketedIn": null
+                            },
+                            {
+                              "itemId": "9e244112",
+                              "ownerType": "character",
+                              "ownerId": "/Picsou",
+                              "ownerName": "Picsou",
+                              "ownerClass": "Barbarian",
+                              "folder": "",
+                              "archived": false,
+                              "location": "stash",
+                              "locationLabel": "Personal stash",
+                              "socketedIn": null
+                            },
+                            {
+                              "itemId": "bf698870",
+                              "ownerType": "character",
+                              "ownerId": "/Picsou",
+                              "ownerName": "Picsou",
+                              "ownerClass": "Barbarian",
+                              "folder": "",
+                              "archived": false,
+                              "location": "stash",
+                              "locationLabel": "Personal stash",
                               "socketedIn": null
                             },
                             {
@@ -4890,14 +4976,27 @@
                           "uniqueId": 291,
                           "setItemId": null,
                           "runes": [],
-                          "state": "notOwned",
+                          "state": "owned",
                           "find": {
                             "foundAt": 1772222220000,
                             "origin": "chronicle",
                             "source": "Venom Lord",
                             "novelty": false
                           },
-                          "copies": []
+                          "copies": [
+                            {
+                              "itemId": "42237906",
+                              "ownerType": "character",
+                              "ownerId": "/Picsou",
+                              "ownerName": "Picsou",
+                              "ownerClass": "Barbarian",
+                              "folder": "",
+                              "archived": false,
+                              "location": "stash",
+                              "locationLabel": "Personal stash",
+                              "socketedIn": null
+                            }
+                          ]
                         }
                       ]
                     },
@@ -4947,6 +5046,18 @@
                               "ownerId": "/Mule-OneHand",
                               "ownerName": "Mule-OneHand",
                               "ownerClass": "Sorceress",
+                              "folder": "",
+                              "archived": false,
+                              "location": "stash",
+                              "locationLabel": "Personal stash",
+                              "socketedIn": null
+                            },
+                            {
+                              "itemId": "232fc164",
+                              "ownerType": "character",
+                              "ownerId": "/Picsou",
+                              "ownerName": "Picsou",
+                              "ownerClass": "Barbarian",
                               "folder": "",
                               "archived": false,
                               "location": "stash",
@@ -5045,14 +5156,27 @@
                           "uniqueId": 386,
                           "setItemId": null,
                           "runes": [],
-                          "state": "notOwned",
+                          "state": "owned",
                           "find": {
                             "foundAt": 1775963580000,
                             "origin": "chronicle",
                             "source": "Baal",
                             "novelty": false
                           },
-                          "copies": []
+                          "copies": [
+                            {
+                              "itemId": "d4403af2",
+                              "ownerType": "character",
+                              "ownerId": "/Picsou",
+                              "ownerName": "Picsou",
+                              "ownerClass": "Barbarian",
+                              "folder": "",
+                              "archived": false,
+                              "location": "stash",
+                              "locationLabel": "Personal stash",
+                              "socketedIn": null
+                            }
+                          ]
                         }
                       ]
                     }
@@ -5353,14 +5477,27 @@
                           "uniqueId": 206,
                           "setItemId": null,
                           "runes": [],
-                          "state": "notOwned",
+                          "state": "owned",
                           "find": {
                             "foundAt": 1771765440000,
                             "origin": "chronicle",
                             "source": "Mephisto",
                             "novelty": false
                           },
-                          "copies": []
+                          "copies": [
+                            {
+                              "itemId": "4d1f66d4",
+                              "ownerType": "character",
+                              "ownerId": "/Picsou",
+                              "ownerName": "Picsou",
+                              "ownerClass": "Barbarian",
+                              "folder": "",
+                              "archived": false,
+                              "location": "mercenary",
+                              "locationLabel": "Mercenary",
+                              "socketedIn": null
+                            }
+                          ]
                         },
                         {
                           "key": "unique:207",
@@ -5464,6 +5601,18 @@
                             "novelty": false
                           },
                           "copies": [
+                            {
+                              "itemId": "a157f237",
+                              "ownerType": "character",
+                              "ownerId": "/Baltazar",
+                              "ownerName": "Baltazar",
+                              "ownerClass": "Paladin",
+                              "folder": "",
+                              "archived": false,
+                              "location": "equipped",
+                              "locationLabel": "Equipped — Head",
+                              "socketedIn": null
+                            },
                             {
                               "itemId": "2f252ade",
                               "ownerType": "character",
@@ -6164,14 +6313,39 @@
                           "uniqueId": 216,
                           "setItemId": null,
                           "runes": [],
-                          "state": "notOwned",
+                          "state": "owned",
                           "find": {
                             "foundAt": 1772318400000,
                             "origin": "chronicle",
                             "source": "Mephisto",
                             "novelty": false
                           },
-                          "copies": []
+                          "copies": [
+                            {
+                              "itemId": "40d4f68d",
+                              "ownerType": "character",
+                              "ownerId": "/Baltazar",
+                              "ownerName": "Baltazar",
+                              "ownerClass": "Paladin",
+                              "folder": "",
+                              "archived": false,
+                              "location": "mercenary",
+                              "locationLabel": "Mercenary",
+                              "socketedIn": null
+                            },
+                            {
+                              "itemId": "da22f788",
+                              "ownerType": "character",
+                              "ownerId": "/Clood",
+                              "ownerName": "Clood",
+                              "ownerClass": "Paladin",
+                              "folder": "",
+                              "archived": false,
+                              "location": "stash",
+                              "locationLabel": "Personal stash",
+                              "socketedIn": null
+                            }
+                          ]
                         },
                         {
                           "key": "unique:217",
@@ -7002,6 +7176,18 @@
                           },
                           "copies": [
                             {
+                              "itemId": "02dc0f10",
+                              "ownerType": "character",
+                              "ownerId": "/Clood",
+                              "ownerName": "Clood",
+                              "ownerClass": "Paladin",
+                              "folder": "",
+                              "archived": false,
+                              "location": "stash",
+                              "locationLabel": "Personal stash",
+                              "socketedIn": null
+                            },
+                            {
                               "itemId": "099b263f",
                               "ownerType": "character",
                               "ownerId": "/Ilda",
@@ -7011,6 +7197,18 @@
                               "archived": false,
                               "location": "stash",
                               "locationLabel": "Personal stash",
+                              "socketedIn": null
+                            },
+                            {
+                              "itemId": "c2b37ad4",
+                              "ownerType": "character",
+                              "ownerId": "/Picsou",
+                              "ownerName": "Picsou",
+                              "ownerClass": "Barbarian",
+                              "folder": "",
+                              "archived": false,
+                              "location": "equipped",
+                              "locationLabel": "Equipped — Gloves",
                               "socketedIn": null
                             }
                           ]
@@ -7031,6 +7229,18 @@
                             "novelty": false
                           },
                           "copies": [
+                            {
+                              "itemId": "03ede6e7",
+                              "ownerType": "character",
+                              "ownerId": "/Baltazar",
+                              "ownerName": "Baltazar",
+                              "ownerClass": "Paladin",
+                              "folder": "",
+                              "archived": false,
+                              "location": "equipped",
+                              "locationLabel": "Equipped — Gloves",
+                              "socketedIn": null
+                            },
                             {
                               "itemId": "117b8379",
                               "ownerType": "character",
@@ -7105,6 +7315,18 @@
                               "ownerId": "/Lydia",
                               "ownerName": "Lydia",
                               "ownerClass": "Amazon",
+                              "folder": "",
+                              "archived": false,
+                              "location": "stash",
+                              "locationLabel": "Personal stash",
+                              "socketedIn": null
+                            },
+                            {
+                              "itemId": "2c0f5872",
+                              "ownerType": "character",
+                              "ownerId": "/Qarom",
+                              "ownerName": "Qarom",
+                              "ownerClass": "Paladin",
                               "folder": "",
                               "archived": false,
                               "location": "stash",
@@ -7240,14 +7462,27 @@
                           "uniqueId": 364,
                           "setItemId": null,
                           "runes": [],
-                          "state": "notOwned",
+                          "state": "owned",
                           "find": {
                             "foundAt": 1771791780000,
                             "origin": "chronicle",
                             "source": "Andariel",
                             "novelty": false
                           },
-                          "copies": []
+                          "copies": [
+                            {
+                              "itemId": "46186a40",
+                              "ownerType": "character",
+                              "ownerId": "/Qarom",
+                              "ownerName": "Qarom",
+                              "ownerClass": "Paladin",
+                              "folder": "",
+                              "archived": false,
+                              "location": "equipped",
+                              "locationLabel": "Equipped — Gloves",
+                              "socketedIn": null
+                            }
+                          ]
                         },
                         {
                           "key": "unique:391",
@@ -7431,14 +7666,27 @@
                           "uniqueId": 237,
                           "setItemId": null,
                           "runes": [],
-                          "state": "notOwned",
+                          "state": "owned",
                           "find": {
                             "foundAt": 1772144460000,
                             "origin": "chronicle",
                             "source": "Blood Temptress",
                             "novelty": false
                           },
-                          "copies": []
+                          "copies": [
+                            {
+                              "itemId": "53dfe6b0",
+                              "ownerType": "character",
+                              "ownerId": "/Picsou",
+                              "ownerName": "Picsou",
+                              "ownerClass": "Barbarian",
+                              "folder": "",
+                              "archived": false,
+                              "location": "equipped",
+                              "locationLabel": "Equipped — Feet",
+                              "socketedIn": null
+                            }
+                          ]
                         },
                         {
                           "key": "unique:238",
@@ -7545,6 +7793,18 @@
                             "novelty": false
                           },
                           "copies": [
+                            {
+                              "itemId": "90a7ead3",
+                              "ownerType": "character",
+                              "ownerId": "/Qarom",
+                              "ownerName": "Qarom",
+                              "ownerClass": "Paladin",
+                              "folder": "",
+                              "archived": false,
+                              "location": "equipped",
+                              "locationLabel": "Equipped — Feet",
+                              "socketedIn": null
+                            },
                             {
                               "itemId": "94a4370e",
                               "ownerType": "character",
@@ -7758,14 +8018,39 @@
                           "uniqueId": 115,
                           "setItemId": null,
                           "runes": [],
-                          "state": "notOwned",
+                          "state": "owned",
                           "find": {
                             "foundAt": 1771688580000,
                             "origin": "chronicle",
                             "source": "Andariel",
                             "novelty": false
                           },
-                          "copies": []
+                          "copies": [
+                            {
+                              "itemId": "40be3d9d",
+                              "ownerType": "character",
+                              "ownerId": "/Picsou",
+                              "ownerName": "Picsou",
+                              "ownerClass": "Barbarian",
+                              "folder": "",
+                              "archived": false,
+                              "location": "stash",
+                              "locationLabel": "Personal stash",
+                              "socketedIn": null
+                            },
+                            {
+                              "itemId": "715080d7",
+                              "ownerType": "character",
+                              "ownerId": "/Picsou",
+                              "ownerName": "Picsou",
+                              "ownerClass": "Barbarian",
+                              "folder": "",
+                              "archived": false,
+                              "location": "equipped",
+                              "locationLabel": "Equipped — Belt",
+                              "socketedIn": null
+                            }
+                          ]
                         },
                         {
                           "key": "unique:116",
@@ -7814,14 +8099,27 @@
                           "uniqueId": 242,
                           "setItemId": null,
                           "runes": [],
-                          "state": "notOwned",
+                          "state": "owned",
                           "find": {
                             "foundAt": 1772146380000,
                             "origin": "chronicle",
                             "source": "Andariel",
                             "novelty": false
                           },
-                          "copies": []
+                          "copies": [
+                            {
+                              "itemId": "2fc120a3",
+                              "ownerType": "character",
+                              "ownerId": "/Qarom",
+                              "ownerName": "Qarom",
+                              "ownerClass": "Paladin",
+                              "folder": "",
+                              "archived": false,
+                              "location": "equipped",
+                              "locationLabel": "Equipped — Belt",
+                              "socketedIn": null
+                            }
+                          ]
                         },
                         {
                           "key": "unique:243",
@@ -7953,6 +8251,18 @@
                             "novelty": false
                           },
                           "copies": [
+                            {
+                              "itemId": "2410c6f1",
+                              "ownerType": "character",
+                              "ownerId": "/Baltazar",
+                              "ownerName": "Baltazar",
+                              "ownerClass": "Paladin",
+                              "folder": "",
+                              "archived": false,
+                              "location": "inventory",
+                              "locationLabel": "Inventory",
+                              "socketedIn": null
+                            },
                             {
                               "itemId": "2d51edbf",
                               "ownerType": "character",
@@ -8099,14 +8409,27 @@
                           "uniqueId": 361,
                           "setItemId": null,
                           "runes": [],
-                          "state": "notOwned",
+                          "state": "owned",
                           "find": {
                             "foundAt": 1775423400000,
                             "origin": "chronicle",
                             "source": "Mephisto",
                             "novelty": false
                           },
-                          "copies": []
+                          "copies": [
+                            {
+                              "itemId": "462239be",
+                              "ownerType": "character",
+                              "ownerId": "/Picsou",
+                              "ownerName": "Picsou",
+                              "ownerClass": "Barbarian",
+                              "folder": "",
+                              "archived": false,
+                              "location": "stash",
+                              "locationLabel": "Personal stash",
+                              "socketedIn": null
+                            }
+                          ]
                         }
                       ]
                     }
@@ -8237,14 +8560,27 @@
                           "uniqueId": 285,
                           "setItemId": null,
                           "runes": [],
-                          "state": "notOwned",
+                          "state": "owned",
                           "find": {
                             "foundAt": 1771600980000,
                             "origin": "chronicle",
                             "source": "Duriel",
                             "novelty": false
                           },
-                          "copies": []
+                          "copies": [
+                            {
+                              "itemId": "d1221645",
+                              "ownerType": "character",
+                              "ownerId": "/Clood",
+                              "ownerName": "Clood",
+                              "ownerClass": "Paladin",
+                              "folder": "",
+                              "archived": false,
+                              "location": "equipped",
+                              "locationLabel": "Equipped — Left hand (swap)",
+                              "socketedIn": null
+                            }
+                          ]
                         }
                       ]
                     },
@@ -8761,6 +9097,18 @@
                           "location": "equipped",
                           "locationLabel": "Equipped — Neck",
                           "socketedIn": null
+                        },
+                        {
+                          "itemId": "2c4f6fb9",
+                          "ownerType": "character",
+                          "ownerId": "/Picsou",
+                          "ownerName": "Picsou",
+                          "ownerClass": "Barbarian",
+                          "folder": "",
+                          "archived": false,
+                          "location": "equipped",
+                          "locationLabel": "Equipped — Neck",
+                          "socketedIn": null
                         }
                       ]
                     },
@@ -9115,14 +9463,51 @@
                       "uniqueId": 274,
                       "setItemId": null,
                       "runes": [],
-                      "state": "notOwned",
+                      "state": "owned",
                       "find": {
                         "foundAt": 1776634680000,
                         "origin": "chronicle",
                         "source": "Dune Beast",
                         "novelty": false
                       },
-                      "copies": []
+                      "copies": [
+                        {
+                          "itemId": "235c8944",
+                          "ownerType": "character",
+                          "ownerId": "/Clood",
+                          "ownerName": "Clood",
+                          "ownerClass": "Paladin",
+                          "folder": "",
+                          "archived": false,
+                          "location": "stash",
+                          "locationLabel": "Personal stash",
+                          "socketedIn": null
+                        },
+                        {
+                          "itemId": "a8539bfa",
+                          "ownerType": "character",
+                          "ownerId": "/Picsou",
+                          "ownerName": "Picsou",
+                          "ownerClass": "Barbarian",
+                          "folder": "",
+                          "archived": false,
+                          "location": "stash",
+                          "locationLabel": "Personal stash",
+                          "socketedIn": null
+                        },
+                        {
+                          "itemId": "48adf15a",
+                          "ownerType": "character",
+                          "ownerId": "/Picsou",
+                          "ownerName": "Picsou",
+                          "ownerClass": "Barbarian",
+                          "folder": "",
+                          "archived": false,
+                          "location": "equipped",
+                          "locationLabel": "Equipped — Right ring",
+                          "socketedIn": null
+                        }
+                      ]
                     },
                     {
                       "key": "unique:275",
@@ -9146,6 +9531,30 @@
                           "ownerId": "/Lydia",
                           "ownerName": "Lydia",
                           "ownerClass": "Amazon",
+                          "folder": "",
+                          "archived": false,
+                          "location": "equipped",
+                          "locationLabel": "Equipped — Left ring",
+                          "socketedIn": null
+                        },
+                        {
+                          "itemId": "5667752c",
+                          "ownerType": "character",
+                          "ownerId": "/Picsou",
+                          "ownerName": "Picsou",
+                          "ownerClass": "Barbarian",
+                          "folder": "",
+                          "archived": false,
+                          "location": "equipped",
+                          "locationLabel": "Equipped — Left ring",
+                          "socketedIn": null
+                        },
+                        {
+                          "itemId": "1897bff8",
+                          "ownerType": "character",
+                          "ownerId": "/Qarom",
+                          "ownerName": "Qarom",
+                          "ownerClass": "Paladin",
                           "folder": "",
                           "archived": false,
                           "location": "equipped",
@@ -9432,6 +9841,18 @@
                       },
                       "copies": [
                         {
+                          "itemId": "15ca94ae",
+                          "ownerType": "character",
+                          "ownerId": "/Clood",
+                          "ownerName": "Clood",
+                          "ownerClass": "Paladin",
+                          "folder": "",
+                          "archived": false,
+                          "location": "inventory",
+                          "locationLabel": "Inventory",
+                          "socketedIn": null
+                        },
+                        {
                           "itemId": "b855555e",
                           "ownerType": "character",
                           "ownerId": "/Eikar",
@@ -9461,6 +9882,30 @@
                           "ownerId": "/MuleItemV",
                           "ownerName": "MuleItemV",
                           "ownerClass": "Barbarian",
+                          "folder": "",
+                          "archived": false,
+                          "location": "inventory",
+                          "locationLabel": "Inventory",
+                          "socketedIn": null
+                        },
+                        {
+                          "itemId": "179edb34",
+                          "ownerType": "character",
+                          "ownerId": "/Picsou",
+                          "ownerName": "Picsou",
+                          "ownerClass": "Barbarian",
+                          "folder": "",
+                          "archived": false,
+                          "location": "inventory",
+                          "locationLabel": "Inventory",
+                          "socketedIn": null
+                        },
+                        {
+                          "itemId": "0dd2dd41",
+                          "ownerType": "character",
+                          "ownerId": "/Qarom",
+                          "ownerName": "Qarom",
+                          "ownerClass": "Paladin",
                           "folder": "",
                           "archived": false,
                           "location": "inventory",
@@ -9521,6 +9966,30 @@
                         "novelty": false
                       },
                       "copies": [
+                        {
+                          "itemId": "75dc016b",
+                          "ownerType": "character",
+                          "ownerId": "/Picsou",
+                          "ownerName": "Picsou",
+                          "ownerClass": "Barbarian",
+                          "folder": "",
+                          "archived": false,
+                          "location": "inventory",
+                          "locationLabel": "Inventory",
+                          "socketedIn": null
+                        },
+                        {
+                          "itemId": "52967a42",
+                          "ownerType": "character",
+                          "ownerId": "/Qarom",
+                          "ownerName": "Qarom",
+                          "ownerClass": "Paladin",
+                          "folder": "",
+                          "archived": false,
+                          "location": "inventory",
+                          "locationLabel": "Inventory",
+                          "socketedIn": null
+                        },
                         {
                           "itemId": "85d734cb",
                           "ownerType": "stash",
@@ -11761,6 +12230,18 @@
                   },
                   "copies": [
                     {
+                      "itemId": "1f760b4f",
+                      "ownerType": "character",
+                      "ownerId": "/Clood",
+                      "ownerName": "Clood",
+                      "ownerClass": "Paladin",
+                      "folder": "",
+                      "archived": false,
+                      "location": "stash",
+                      "locationLabel": "Personal stash",
+                      "socketedIn": null
+                    },
+                    {
                       "itemId": "5a5bfa04",
                       "ownerType": "character",
                       "ownerId": "/MuleItemV",
@@ -11791,14 +12272,27 @@
                   "uniqueId": null,
                   "setItemId": 70,
                   "runes": [],
-                  "state": "notOwned",
+                  "state": "owned",
                   "find": {
                     "foundAt": 1772318160000,
                     "origin": "chronicle",
                     "source": "Mephisto",
                     "novelty": false
                   },
-                  "copies": []
+                  "copies": [
+                    {
+                      "itemId": "ca95e508",
+                      "ownerType": "character",
+                      "ownerId": "/Picsou",
+                      "ownerName": "Picsou",
+                      "ownerClass": "Barbarian",
+                      "folder": "",
+                      "archived": false,
+                      "location": "equipped",
+                      "locationLabel": "Equipped — Head",
+                      "socketedIn": null
+                    }
+                  ]
                 },
                 {
                   "key": "set:71",
@@ -12052,6 +12546,18 @@
                       "archived": false,
                       "location": "equipped",
                       "locationLabel": "Equipped — Head",
+                      "socketedIn": null
+                    },
+                    {
+                      "itemId": "a56f1c23",
+                      "ownerType": "character",
+                      "ownerId": "/Qarom",
+                      "ownerName": "Qarom",
+                      "ownerClass": "Paladin",
+                      "folder": "",
+                      "archived": false,
+                      "location": "mercenary",
+                      "locationLabel": "Mercenary",
                       "socketedIn": null
                     }
                   ]
@@ -12731,14 +13237,39 @@
                   "uniqueId": null,
                   "setItemId": 104,
                   "runes": [],
-                  "state": "notOwned",
+                  "state": "owned",
                   "find": {
                     "foundAt": 1771429380000,
                     "origin": "chronicle",
                     "source": "Claw Viper",
                     "novelty": false
                   },
-                  "copies": []
+                  "copies": [
+                    {
+                      "itemId": "d8a65f2f",
+                      "ownerType": "character",
+                      "ownerId": "/Clood",
+                      "ownerName": "Clood",
+                      "ownerClass": "Paladin",
+                      "folder": "",
+                      "archived": false,
+                      "location": "stash",
+                      "locationLabel": "Personal stash",
+                      "socketedIn": null
+                    },
+                    {
+                      "itemId": "2d0b0799",
+                      "ownerType": "character",
+                      "ownerId": "/Picsou",
+                      "ownerName": "Picsou",
+                      "ownerClass": "Barbarian",
+                      "folder": "",
+                      "archived": false,
+                      "location": "stash",
+                      "locationLabel": "Personal stash",
+                      "socketedIn": null
+                    }
+                  ]
                 },
                 {
                   "key": "set:105",
@@ -13422,6 +13953,18 @@
               },
               "copies": [
                 {
+                  "itemId": "ec5aaaae",
+                  "ownerType": "character",
+                  "ownerId": "/Picsou",
+                  "ownerName": "Picsou",
+                  "ownerClass": "Barbarian",
+                  "folder": "",
+                  "archived": false,
+                  "location": "mercenary",
+                  "locationLabel": "Mercenary",
+                  "socketedIn": "Breath of the Dying"
+                },
+                {
                   "itemId": "/ModernSharedStashSoftCoreV2.d2i#141",
                   "ownerType": "stash",
                   "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
@@ -13463,6 +14006,18 @@
                 "novelty": false
               },
               "copies": [
+                {
+                  "itemId": "ec5aaaae",
+                  "ownerType": "character",
+                  "ownerId": "/Picsou",
+                  "ownerName": "Picsou",
+                  "ownerClass": "Barbarian",
+                  "folder": "",
+                  "archived": false,
+                  "location": "mercenary",
+                  "locationLabel": "Mercenary",
+                  "socketedIn": "Breath of the Dying"
+                },
                 {
                   "itemId": "/ModernSharedStashSoftCoreV2.d2i#150",
                   "ownerType": "stash",
@@ -13528,6 +14083,30 @@
                   "location": "stash",
                   "locationLabel": "Personal stash",
                   "socketedIn": "Crescent Moon"
+                },
+                {
+                  "itemId": "6fbb58d9",
+                  "ownerType": "character",
+                  "ownerId": "/Picsou",
+                  "ownerName": "Picsou",
+                  "ownerClass": "Barbarian",
+                  "folder": "",
+                  "archived": false,
+                  "location": "stash",
+                  "locationLabel": "Personal stash",
+                  "socketedIn": "Wealth"
+                },
+                {
+                  "itemId": "044c2505",
+                  "ownerType": "character",
+                  "ownerId": "/Picsou",
+                  "ownerName": "Picsou",
+                  "ownerClass": "Barbarian",
+                  "folder": "",
+                  "archived": false,
+                  "location": "equipped",
+                  "locationLabel": "Equipped — Right hand",
+                  "socketedIn": "Grief"
                 },
                 {
                   "itemId": "04d99db1",
@@ -13638,6 +14217,30 @@
               },
               "copies": [
                 {
+                  "itemId": "044c2505",
+                  "ownerType": "character",
+                  "ownerId": "/Picsou",
+                  "ownerName": "Picsou",
+                  "ownerClass": "Barbarian",
+                  "folder": "",
+                  "archived": false,
+                  "location": "equipped",
+                  "locationLabel": "Equipped — Right hand",
+                  "socketedIn": "Grief"
+                },
+                {
+                  "itemId": "ec5aaaae",
+                  "ownerType": "character",
+                  "ownerId": "/Picsou",
+                  "ownerName": "Picsou",
+                  "ownerClass": "Barbarian",
+                  "folder": "",
+                  "archived": false,
+                  "location": "mercenary",
+                  "locationLabel": "Mercenary",
+                  "socketedIn": "Breath of the Dying"
+                },
+                {
                   "itemId": "/ModernSharedStashSoftCoreV2.d2i#139",
                   "ownerType": "stash",
                   "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
@@ -13720,6 +14323,30 @@
                   "location": "mercenary",
                   "locationLabel": "Mercenary",
                   "socketedIn": "Insight"
+                },
+                {
+                  "itemId": "ab4205e8",
+                  "ownerType": "character",
+                  "ownerId": "/Qarom",
+                  "ownerName": "Qarom",
+                  "ownerClass": "Paladin",
+                  "folder": "",
+                  "archived": false,
+                  "location": "equipped",
+                  "locationLabel": "Equipped — Left hand (swap)",
+                  "socketedIn": "Spirit"
+                },
+                {
+                  "itemId": "637b7b81",
+                  "ownerType": "character",
+                  "ownerId": "/Qarom",
+                  "ownerName": "Qarom",
+                  "ownerClass": "Paladin",
+                  "folder": "",
+                  "archived": false,
+                  "location": "stash",
+                  "locationLabel": "Personal stash",
+                  "socketedIn": "Spirit"
                 },
                 {
                   "itemId": "64e8cf73",
@@ -13812,6 +14439,18 @@
                   "socketedIn": "Insight"
                 },
                 {
+                  "itemId": "044c2505",
+                  "ownerType": "character",
+                  "ownerId": "/Picsou",
+                  "ownerName": "Picsou",
+                  "ownerClass": "Barbarian",
+                  "folder": "",
+                  "archived": false,
+                  "location": "equipped",
+                  "locationLabel": "Equipped — Right hand",
+                  "socketedIn": "Grief"
+                },
+                {
                   "itemId": "7ee3b2bd",
                   "ownerType": "stash",
                   "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
@@ -13890,6 +14529,30 @@
                   "socketedIn": "Spirit"
                 },
                 {
+                  "itemId": "ab4205e8",
+                  "ownerType": "character",
+                  "ownerId": "/Qarom",
+                  "ownerName": "Qarom",
+                  "ownerClass": "Paladin",
+                  "folder": "",
+                  "archived": false,
+                  "location": "equipped",
+                  "locationLabel": "Equipped — Left hand (swap)",
+                  "socketedIn": "Spirit"
+                },
+                {
+                  "itemId": "637b7b81",
+                  "ownerType": "character",
+                  "ownerId": "/Qarom",
+                  "ownerName": "Qarom",
+                  "ownerClass": "Paladin",
+                  "folder": "",
+                  "archived": false,
+                  "location": "stash",
+                  "locationLabel": "Personal stash",
+                  "socketedIn": "Spirit"
+                },
+                {
                   "itemId": "64e8cf73",
                   "ownerType": "stash",
                   "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
@@ -13954,6 +14617,30 @@
                   "location": "mercenary",
                   "locationLabel": "Mercenary",
                   "socketedIn": "Treachery"
+                },
+                {
+                  "itemId": "ab4205e8",
+                  "ownerType": "character",
+                  "ownerId": "/Qarom",
+                  "ownerName": "Qarom",
+                  "ownerClass": "Paladin",
+                  "folder": "",
+                  "archived": false,
+                  "location": "equipped",
+                  "locationLabel": "Equipped — Left hand (swap)",
+                  "socketedIn": "Spirit"
+                },
+                {
+                  "itemId": "637b7b81",
+                  "ownerType": "character",
+                  "ownerId": "/Qarom",
+                  "ownerName": "Qarom",
+                  "ownerClass": "Paladin",
+                  "folder": "",
+                  "archived": false,
+                  "location": "stash",
+                  "locationLabel": "Personal stash",
+                  "socketedIn": "Spirit"
                 },
                 {
                   "itemId": "64e8cf73",
@@ -14044,6 +14731,30 @@
                   "location": "stash",
                   "locationLabel": "Personal stash",
                   "socketedIn": "Lawbringer"
+                },
+                {
+                  "itemId": "ab4205e8",
+                  "ownerType": "character",
+                  "ownerId": "/Qarom",
+                  "ownerName": "Qarom",
+                  "ownerClass": "Paladin",
+                  "folder": "",
+                  "archived": false,
+                  "location": "equipped",
+                  "locationLabel": "Equipped — Left hand (swap)",
+                  "socketedIn": "Spirit"
+                },
+                {
+                  "itemId": "637b7b81",
+                  "ownerType": "character",
+                  "ownerId": "/Qarom",
+                  "ownerName": "Qarom",
+                  "ownerClass": "Paladin",
+                  "folder": "",
+                  "archived": false,
+                  "location": "stash",
+                  "locationLabel": "Personal stash",
+                  "socketedIn": "Spirit"
                 },
                 {
                   "itemId": "64e8cf73",
@@ -14406,6 +15117,18 @@
               },
               "copies": [
                 {
+                  "itemId": "ec5aaaae",
+                  "ownerType": "character",
+                  "ownerId": "/Picsou",
+                  "ownerName": "Picsou",
+                  "ownerClass": "Barbarian",
+                  "folder": "",
+                  "archived": false,
+                  "location": "mercenary",
+                  "locationLabel": "Mercenary",
+                  "socketedIn": "Breath of the Dying"
+                },
+                {
                   "itemId": "/ModernSharedStashSoftCoreV2.d2i#136",
                   "ownerType": "stash",
                   "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
@@ -14544,6 +15267,18 @@
                   "socketedIn": "Lawbringer"
                 },
                 {
+                  "itemId": "6fbb58d9",
+                  "ownerType": "character",
+                  "ownerId": "/Picsou",
+                  "ownerName": "Picsou",
+                  "ownerClass": "Barbarian",
+                  "folder": "",
+                  "archived": false,
+                  "location": "stash",
+                  "locationLabel": "Personal stash",
+                  "socketedIn": "Wealth"
+                },
+                {
                   "itemId": "/ModernSharedStashSoftCoreV2.d2i#147",
                   "ownerType": "stash",
                   "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
@@ -14640,6 +15375,126 @@
                   "socketedIn": "Lawbringer"
                 },
                 {
+                  "itemId": "ca95e508",
+                  "ownerType": "character",
+                  "ownerId": "/Picsou",
+                  "ownerName": "Picsou",
+                  "ownerClass": "Barbarian",
+                  "folder": "",
+                  "archived": false,
+                  "location": "equipped",
+                  "locationLabel": "Equipped — Head",
+                  "socketedIn": "Immortal King's Will"
+                },
+                {
+                  "itemId": "ca95e508",
+                  "ownerType": "character",
+                  "ownerId": "/Picsou",
+                  "ownerName": "Picsou",
+                  "ownerClass": "Barbarian",
+                  "folder": "",
+                  "archived": false,
+                  "location": "equipped",
+                  "locationLabel": "Equipped — Head",
+                  "socketedIn": "Immortal King's Will"
+                },
+                {
+                  "itemId": "6fbb58d9",
+                  "ownerType": "character",
+                  "ownerId": "/Picsou",
+                  "ownerName": "Picsou",
+                  "ownerClass": "Barbarian",
+                  "folder": "",
+                  "archived": false,
+                  "location": "stash",
+                  "locationLabel": "Personal stash",
+                  "socketedIn": "Wealth"
+                },
+                {
+                  "itemId": "f6382abc",
+                  "ownerType": "character",
+                  "ownerId": "/Picsou",
+                  "ownerName": "Picsou",
+                  "ownerClass": "Barbarian",
+                  "folder": "",
+                  "archived": false,
+                  "location": "equipped",
+                  "locationLabel": "Equipped — Left hand",
+                  "socketedIn": "Phase Blade"
+                },
+                {
+                  "itemId": "f6382abc",
+                  "ownerType": "character",
+                  "ownerId": "/Picsou",
+                  "ownerName": "Picsou",
+                  "ownerClass": "Barbarian",
+                  "folder": "",
+                  "archived": false,
+                  "location": "equipped",
+                  "locationLabel": "Equipped — Left hand",
+                  "socketedIn": "Phase Blade"
+                },
+                {
+                  "itemId": "f6382abc",
+                  "ownerType": "character",
+                  "ownerId": "/Picsou",
+                  "ownerName": "Picsou",
+                  "ownerClass": "Barbarian",
+                  "folder": "",
+                  "archived": false,
+                  "location": "equipped",
+                  "locationLabel": "Equipped — Left hand",
+                  "socketedIn": "Phase Blade"
+                },
+                {
+                  "itemId": "f6382abc",
+                  "ownerType": "character",
+                  "ownerId": "/Picsou",
+                  "ownerName": "Picsou",
+                  "ownerClass": "Barbarian",
+                  "folder": "",
+                  "archived": false,
+                  "location": "equipped",
+                  "locationLabel": "Equipped — Left hand",
+                  "socketedIn": "Phase Blade"
+                },
+                {
+                  "itemId": "f6382abc",
+                  "ownerType": "character",
+                  "ownerId": "/Picsou",
+                  "ownerName": "Picsou",
+                  "ownerClass": "Barbarian",
+                  "folder": "",
+                  "archived": false,
+                  "location": "equipped",
+                  "locationLabel": "Equipped — Left hand",
+                  "socketedIn": "Phase Blade"
+                },
+                {
+                  "itemId": "f6382abc",
+                  "ownerType": "character",
+                  "ownerId": "/Picsou",
+                  "ownerName": "Picsou",
+                  "ownerClass": "Barbarian",
+                  "folder": "",
+                  "archived": false,
+                  "location": "equipped",
+                  "locationLabel": "Equipped — Left hand",
+                  "socketedIn": "Phase Blade"
+                },
+                {
+                  "itemId": "4d1f66d4",
+                  "ownerType": "character",
+                  "ownerId": "/Picsou",
+                  "ownerName": "Picsou",
+                  "ownerClass": "Barbarian",
+                  "folder": "",
+                  "archived": false,
+                  "location": "mercenary",
+                  "locationLabel": "Mercenary",
+                  "socketedIn": "Crown of Thieves"
+                },
+                {
                   "itemId": "1460e9ff",
                   "ownerType": "stash",
                   "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
@@ -14724,6 +15579,18 @@
               },
               "copies": [
                 {
+                  "itemId": "d1221645",
+                  "ownerType": "character",
+                  "ownerId": "/Clood",
+                  "ownerName": "Clood",
+                  "ownerClass": "Paladin",
+                  "folder": "",
+                  "archived": false,
+                  "location": "equipped",
+                  "locationLabel": "Equipped — Left hand (swap)",
+                  "socketedIn": "Herald of Zakarum"
+                },
+                {
                   "itemId": "9e2c9ad3",
                   "ownerType": "character",
                   "ownerId": "/Mule-OneHand",
@@ -14777,6 +15644,18 @@
                 "novelty": false
               },
               "copies": [
+                {
+                  "itemId": "044c2505",
+                  "ownerType": "character",
+                  "ownerId": "/Picsou",
+                  "ownerName": "Picsou",
+                  "ownerClass": "Barbarian",
+                  "folder": "",
+                  "archived": false,
+                  "location": "equipped",
+                  "locationLabel": "Equipped — Right hand",
+                  "socketedIn": "Grief"
+                },
                 {
                   "itemId": "/ModernSharedStashSoftCoreV2.d2i#110",
                   "ownerType": "stash",
@@ -14904,6 +15783,18 @@
               },
               "copies": [
                 {
+                  "itemId": "ec5aaaae",
+                  "ownerType": "character",
+                  "ownerId": "/Picsou",
+                  "ownerName": "Picsou",
+                  "ownerClass": "Barbarian",
+                  "folder": "",
+                  "archived": false,
+                  "location": "mercenary",
+                  "locationLabel": "Mercenary",
+                  "socketedIn": "Breath of the Dying"
+                },
+                {
                   "itemId": "e1d9a31d",
                   "ownerType": "stash",
                   "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
@@ -14986,6 +15877,18 @@
                   "location": "equipped",
                   "locationLabel": "Equipped — Right hand",
                   "socketedIn": "Ice"
+                },
+                {
+                  "itemId": "044c2505",
+                  "ownerType": "character",
+                  "ownerId": "/Picsou",
+                  "ownerName": "Picsou",
+                  "ownerClass": "Barbarian",
+                  "folder": "",
+                  "archived": false,
+                  "location": "equipped",
+                  "locationLabel": "Equipped — Right hand",
+                  "socketedIn": "Grief"
                 },
                 {
                   "itemId": "201c1f90",
@@ -15198,6 +16101,18 @@
               },
               "copies": [
                 {
+                  "itemId": "ec5aaaae",
+                  "ownerType": "character",
+                  "ownerId": "/Picsou",
+                  "ownerName": "Picsou",
+                  "ownerClass": "Barbarian",
+                  "folder": "",
+                  "archived": false,
+                  "location": "mercenary",
+                  "locationLabel": "Mercenary",
+                  "socketedIn": "Breath of the Dying"
+                },
+                {
                   "itemId": "/ModernSharedStashSoftCoreV2.d2i#109",
                   "ownerType": "stash",
                   "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
@@ -15216,7 +16131,7 @@
         {
           "key": "runewords",
           "label": "Runewords",
-          "found": 26,
+          "found": 27,
           "total": 99,
           "groups": [],
           "entries": [
@@ -15361,14 +16276,27 @@
                 "r33",
                 "r05"
               ],
-              "state": "notOwned",
+              "state": "owned",
               "find": {
                 "foundAt": 1771413780000,
                 "origin": "chronicle",
                 "source": null,
                 "novelty": false
               },
-              "copies": []
+              "copies": [
+                {
+                  "itemId": "ec5aaaae",
+                  "ownerType": "character",
+                  "ownerId": "/Picsou",
+                  "ownerName": "Picsou",
+                  "ownerClass": "Barbarian",
+                  "folder": "",
+                  "archived": false,
+                  "location": "mercenary",
+                  "locationLabel": "Mercenary",
+                  "socketedIn": null
+                }
+              ]
             },
             {
               "key": "runeword:call to arms",
@@ -15856,9 +16784,27 @@
                 "r23",
                 "r08"
               ],
-              "state": "missing",
-              "find": null,
-              "copies": []
+              "state": "owned",
+              "find": {
+                "foundAt": 1796083200000,
+                "origin": "foundBefore",
+                "source": null,
+                "novelty": false
+              },
+              "copies": [
+                {
+                  "itemId": "044c2505",
+                  "ownerType": "character",
+                  "ownerId": "/Picsou",
+                  "ownerName": "Picsou",
+                  "ownerClass": "Barbarian",
+                  "folder": "",
+                  "archived": false,
+                  "location": "equipped",
+                  "locationLabel": "Equipped — Right hand",
+                  "socketedIn": null
+                }
+              ]
             },
             {
               "key": "runeword:hand of justice",
@@ -16681,6 +17627,30 @@
                   "socketedIn": null
                 },
                 {
+                  "itemId": "ab4205e8",
+                  "ownerType": "character",
+                  "ownerId": "/Qarom",
+                  "ownerName": "Qarom",
+                  "ownerClass": "Paladin",
+                  "folder": "",
+                  "archived": false,
+                  "location": "equipped",
+                  "locationLabel": "Equipped — Left hand (swap)",
+                  "socketedIn": null
+                },
+                {
+                  "itemId": "637b7b81",
+                  "ownerType": "character",
+                  "ownerId": "/Qarom",
+                  "ownerName": "Qarom",
+                  "ownerClass": "Paladin",
+                  "folder": "",
+                  "archived": false,
+                  "location": "stash",
+                  "locationLabel": "Personal stash",
+                  "socketedIn": null
+                },
+                {
                   "itemId": "64e8cf73",
                   "ownerType": "stash",
                   "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
@@ -16885,14 +17855,27 @@
                 "r18",
                 "r03"
               ],
-              "state": "notOwned",
+              "state": "owned",
               "find": {
                 "foundAt": 1784743740000,
                 "origin": "chronicle",
                 "source": null,
                 "novelty": false
               },
-              "copies": []
+              "copies": [
+                {
+                  "itemId": "6fbb58d9",
+                  "ownerType": "character",
+                  "ownerId": "/Picsou",
+                  "ownerName": "Picsou",
+                  "ownerClass": "Barbarian",
+                  "folder": "",
+                  "archived": false,
+                  "location": "stash",
+                  "locationLabel": "Personal stash",
+                  "socketedIn": null
+                }
+              ]
             },
             {
               "key": "runeword:white",
@@ -17638,7 +18621,7 @@
         },
         {
           "date": "2026-12-01",
-          "found": 558
+          "found": 559
         }
       ]
     }

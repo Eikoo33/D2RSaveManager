@@ -9,6 +9,8 @@ use d2r_core::game_mode::GameMode;
 use d2r_core::search::{normalize, sort_text, spell_ligatures};
 
 use crate::save_files::eq_ignore_case;
+use crate::scan::auras_dto::choice_of;
+use crate::scan::character_scan::statistics_with_auras;
 use crate::scan::items_dto::ItemRecord;
 use crate::scan::saves_dto::{CharacterDetail, CharacterInfo, StashDetail};
 use crate::scan::sets_and_uniques_dto::{RunewordInfo, SetInfo, SetMember, SetOwner, UniqueInfo};
@@ -53,10 +55,16 @@ pub fn characters<'a>(snapshot: &'a Snapshot, folder: Option<&str>) -> Vec<&'a C
 
 /// The character `name` of `folder` (the root if empty), the identifier compared regardless
 /// of case, with its items, its hidden items and the cells they take, and its carry conflicts.
+///
+/// Its values with the skills count the auras whose keys (`AuraOption::key`) `auras` holds,
+/// separated by commas, or those of the default choice without `auras`. They are computed again
+/// from the character the snapshot keeps: no file is read. A key of no aura of the character is
+/// ignored, and `auras` changes nothing for a save that could not be read.
 pub fn character(
     snapshot: &Snapshot,
     folder: &str,
     name: &str,
+    auras: Option<&str>,
 ) -> Result<CharacterDetail, NotFound> {
     let id = format!("{folder}/{name}");
     let info = snapshot
@@ -66,6 +74,25 @@ pub fn character(
         .ok_or_else(|| NotFound::Character {
             name: name.to_owned(),
         })?;
+    let options = snapshot.auras.get(&info.id).cloned().unwrap_or_default();
+    let read = snapshot.read_characters.get(&info.id);
+    let (stats, mercenary_stats) = match auras.zip(read) {
+        Some((keys, read)) => {
+            let character = read.analysis.as_ref();
+            statistics_with_auras(
+                info,
+                character.expect("only the characters that could be read are kept"),
+                &read.bytes,
+                &snapshot.item_keys,
+                snapshot.languages,
+                &choice_of(&options, keys),
+            )
+        }
+        None => (
+            snapshot.stats.get(&info.id).cloned().unwrap_or_default(),
+            snapshot.mercenary_stats.get(&info.id).cloned(),
+        ),
+    };
     Ok(CharacterDetail {
         character: info.clone(),
         items: owner_items(snapshot, &info.id)
@@ -88,11 +115,12 @@ pub fn character(
             .cloned()
             .unwrap_or_default(),
         experience: snapshot.experiences.get(&info.id).copied(),
-        stats: snapshot.stats.get(&info.id).cloned().unwrap_or_default(),
-        mercenary_stats: snapshot.mercenary_stats.get(&info.id).cloned(),
+        stats,
+        mercenary_stats,
         mercenary: snapshot.mercenaries.get(&info.id).cloned(),
         quests: snapshot.quests.get(&info.id).cloned().unwrap_or_default(),
         skills: snapshot.skills.get(&info.id).cloned().unwrap_or_default(),
+        auras: options,
     })
 }
 
@@ -278,15 +306,19 @@ mod tests {
     use d2r_core::game_mode::{GameKind, GameMode};
     use d2r_core::language::Language;
     use d2r_core::scan_labels::Location;
+    use d2r_core::statistics::auras::AuraOrigin;
     use d2r_save::item::Item;
 
     use super::{
         NotFound, SnapshotStatus, character, characters, owner_items, runeword_info, set_info,
         snapshot_status, stash, unique_info,
     };
+    use crate::scan::auras_dto::AuraOption;
     use crate::scan::item_identities::ItemIdentities;
     use crate::scan::item_keys::ItemKeys;
     use crate::scan::items_dto::{ContentHash, ItemRecord, OwnerKind};
+    use crate::scan::library::ScanSettings;
+    use crate::scan::parse_cache::SaveCache;
     use crate::scan::quests_dto::QuestAct;
     use crate::scan::saves_dto::{
         CarryConflict, CharacterDetail, CharacterExperience, CharacterInfo, MercenaryInfo,
@@ -295,12 +327,14 @@ mod tests {
     use crate::scan::search_index::IndexedItem;
     use crate::scan::sets_and_uniques_dto::SetOwner;
     use crate::scan::skills_dto::{SkillTree, SkillTrees};
-    use crate::scan::snapshot::Snapshot;
+    use crate::scan::snapshot::{Snapshot, scan_saves};
     use crate::scan::statistics_dto::{
         CharacterStats, DetailedValue, MercenaryStats, SourceKind, SourceLine, StatBreakdown,
         StatValues,
     };
     use crate::scan::{Languages, MiscItems};
+    use crate::testing::clock::FakeClock;
+    use crate::testing::save_store::{FakeStore, saves};
     use crate::time::timestamp::Timestamp;
 
     /// The character `name` of `folder`.
@@ -391,6 +425,18 @@ mod tests {
         }
     }
 
+    fn aura() -> AuraOption {
+        AuraOption {
+            key: "mercenary:98".to_owned(),
+            skill_id: 98,
+            name: "Might".to_owned(),
+            origin: AuraOrigin::Mercenary,
+            levels: [Some(18), Some(18)],
+            sources: Vec::new(),
+            level_sources: Vec::new(),
+        }
+    }
+
     fn mercenary_stats() -> MercenaryStats {
         MercenaryStats {
             level: 94,
@@ -400,8 +446,10 @@ mod tests {
             advanced: Vec::new(),
             defense: DetailedValue::default(),
             attack_rating: DetailedValue::default(),
-            damage: Vec::new(),
+            damage: Some(Vec::new()),
             unusable_items: Vec::new(),
+            with_skills: [None, None],
+            two_weapons: None,
         }
     }
 
@@ -421,6 +469,8 @@ mod tests {
                 name: None,
                 item_id: None,
                 pieces: None,
+                level: None,
+                origin: None,
                 value: 16,
             }],
             auras: Vec::new(),
@@ -488,6 +538,8 @@ mod tests {
             mercenaries: HashMap::from([("/Azula".to_owned(), mercenary())]),
             quests: HashMap::from([("/Azula".to_owned(), quests())]),
             skills: HashMap::from([("/Azula".to_owned(), skills())]),
+            auras: HashMap::from([("/Azula".to_owned(), vec![aura()])]),
+            read_characters: HashMap::new(),
             signatures: Vec::new(),
             item_keys: ItemKeys::default(),
             other_modes: Vec::new(),
@@ -628,7 +680,7 @@ mod tests {
     #[test]
     fn a_character_is_found_regardless_of_case_with_its_items_cells_conflicts_and_statistics() {
         let library = library();
-        let azula = character(&library, "", "AZULA").expect("found");
+        let azula = character(&library, "", "AZULA", None).expect("found");
         assert_eq!(
             azula,
             CharacterDetail {
@@ -643,9 +695,10 @@ mod tests {
                 mercenary: Some(mercenary()),
                 quests: quests(),
                 skills: skills(),
+                auras: vec![aura()],
             }
         );
-        let lydia = character(&library, "mULES", "lydia").expect("found");
+        let lydia = character(&library, "mULES", "lydia", None).expect("found");
         assert_eq!(lydia.character.id, "Mules/Lydia");
         assert_eq!(lydia.items.len(), 1);
         assert!(lydia.hidden_cells.is_empty());
@@ -662,20 +715,103 @@ mod tests {
         );
         assert_eq!(lydia.quests, []);
         assert_eq!(lydia.skills, SkillTrees::default());
-        assert_eq!(character(&library, "Old", "Zed").expect("found").items, []);
+        assert_eq!(lydia.auras, []);
+        assert_eq!(
+            character(&library, "Old", "Zed", Some(""))
+                .expect("found")
+                .items,
+            []
+        );
+    }
+
+    /// Valhara (Fanaticism of her weapon set II) and her mercenary (Might, Concentration of its
+    /// Pride), then Baltazar, a Paladin whose mercenary has Holy Freeze.
+    #[test]
+    fn the_values_with_the_skills_count_the_auras_chosen() {
+        let store = FakeStore::new(&[], &[""])
+            .with_file(
+                "Valhara.d2s",
+                Ok(include_bytes!("../../../../testdata/saves/Valhara.d2s").to_vec()),
+                0,
+            )
+            .with_file(
+                "Baltazar.d2s",
+                Ok(include_bytes!("../../../../testdata/saves/Baltazar.d2s").to_vec()),
+                0,
+            );
+        let settings = ScanSettings {
+            saves_dir: saves(""),
+            languages: Languages {
+                ui: Language::En,
+                items: Language::Fr,
+            },
+            misc_items: MiscItems::Hidden,
+            game_mode: GameMode::default(),
+        };
+        let clock = FakeClock::new(0, 0);
+        let snapshot = scan_saves(&store, &clock, &settings, &mut SaveCache::default());
+        let detail = |name, auras| character(&snapshot, "", name, auras).expect("found");
+        // the physical damage with the weapon set `set`, of the character then of its mercenary
+        let physical = |detail: &CharacterDetail, set: usize| {
+            let mercenary = detail.mercenary_stats.as_ref().expect("a known mercenary");
+            [&detail.stats.with_skills, &mercenary.with_skills].map(|values| {
+                let damage = &values[set].as_ref()?.damage.as_ref()?[0];
+                Some((damage.min, damage.max))
+            })
+        };
+        let default = detail("Valhara", None);
+        assert_eq!(
+            physical(&default, 1),
+            [Some((478, 1973)), Some((1081, 2118))]
+        );
+        assert_eq!(
+            detail("Valhara", Some("item:122,mercenary:98,mercenaryItem:113")),
+            default
+        );
+        let chosen = detail("Valhara", Some("item:122"));
+        // 33–136 × (846 + 50) %
+        assert_eq!(physical(&chosen, 1)[0], Some((295, 1218)));
+        let rating = chosen.stats.with_skills[1].as_ref().expect("Fanaticism");
+        let rating = rating.attack_rating.as_ref().expect("Fanaticism");
+        assert!(
+            rating.sources.iter().any(
+                |line| line.name.as_deref() == Some("Fanatisme") && line.origin == Some("item")
+            )
+        );
+        // everything else is that of the default choice, the names of the items included
+        assert_eq!(
+            CharacterDetail {
+                stats: CharacterStats {
+                    with_skills: default.stats.with_skills.clone(),
+                    ..chosen.stats
+                },
+                mercenary_stats: default.mercenary_stats.clone(),
+                ..chosen
+            },
+            default
+        );
+        let none = detail("Valhara", Some(""));
+        assert_eq!(physical(&none, 1), [None, None]);
+        let mercenary = none.mercenary_stats.expect("a known mercenary");
+        assert_eq!(mercenary.with_skills, [None, None]);
+        assert_eq!(none.auras, default.auras);
+        // Concentration 20 of Baltazar: 1–2 × 470 %, the damage of an ally for its mercenary
+        assert_eq!(physical(&detail("Baltazar", None), 0)[0], None);
+        let concentration = detail("Baltazar", Some("own:113"));
+        assert_eq!(physical(&concentration, 0)[0], Some((4, 9)));
     }
 
     #[test]
     fn an_unknown_character_is_not_found_by_its_name() {
         let library = library();
         assert_eq!(
-            character(&library, "Mules", "Azula"),
+            character(&library, "Mules", "Azula", None),
             Err(NotFound::Character {
                 name: "Azula".to_owned()
             })
         );
         assert_eq!(
-            character(&library, "", "Azul"),
+            character(&library, "", "Azul", None),
             Err(NotFound::Character {
                 name: "Azul".to_owned()
             })

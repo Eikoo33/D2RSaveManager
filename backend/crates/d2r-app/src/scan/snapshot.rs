@@ -15,6 +15,7 @@ use d2r_save::stash::StashTab;
 
 use crate::save_files::{eq_ignore_case, file_name, is_archive_folder};
 use crate::save_store::{FileMetadata, SaveError, SaveStore, SaveStoreError};
+use crate::scan::auras_dto::AuraOption;
 use crate::scan::cached_read::Reader;
 use crate::scan::character_scan::{listed_files, scan_character};
 use crate::scan::item_id::OwnerId;
@@ -95,6 +96,11 @@ pub struct Snapshot {
     pub quests: HashMap<String, Vec<QuestAct>>,
     /// Skill trees of each character, by its identifier.
     pub skills: HashMap<String, SkillTrees>,
+    /// The auras that act on each character or on its mercenary, by its identifier.
+    pub auras: HashMap<String, Vec<AuraOption>>,
+    /// Each character as read from its file, by its identifier: what computes its values again
+    /// for another choice of auras. The memory is shared with the cache of the scan.
+    pub read_characters: HashMap<String, Arc<ReadFile<Result<Character, ReadError>>>>,
     /// Signature of each character and shared stash, in the order of the walk, whatever its
     /// mode.
     pub signatures: Vec<Signature>,
@@ -209,6 +215,8 @@ pub(crate) fn scan_saves_and_characters(
             mercenaries: HashMap::new(),
             quests: HashMap::new(),
             skills: HashMap::new(),
+            auras: HashMap::new(),
+            read_characters: HashMap::new(),
             signatures: Vec::new(),
             item_keys: ItemKeys::default(),
             other_modes: Vec::new(),
@@ -628,6 +636,16 @@ impl Walk<'_> {
         snapshot
             .skills
             .insert(detail.character.id.clone(), detail.skills);
+        snapshot
+            .auras
+            .insert(detail.character.id.clone(), detail.auras);
+        if let Ok(read) = analysis
+            && read.analysis.is_ok()
+        {
+            snapshot
+                .read_characters
+                .insert(detail.character.id.clone(), Arc::clone(read));
+        }
         snapshot.characters.push(detail.character);
     }
 
@@ -818,6 +836,7 @@ mod tests {
     use std::collections::HashMap;
     use std::num::NonZeroU32;
     use std::path::Path;
+    use std::sync::Arc;
 
     use d2r_core::collection_catalogue::Catalogue;
     use d2r_core::describe::described_item::DescribedItem;
@@ -842,7 +861,7 @@ mod tests {
     use crate::scan::library::ScanSettings;
     use crate::scan::mode_entries::ModeEntries;
     use crate::scan::numbered_items::{character_items, stash_items};
-    use crate::scan::parse_cache::{CacheStats, SaveCache};
+    use crate::scan::parse_cache::{CacheStats, ReadFile, SaveCache};
     use crate::scan::saves_dto::FolderInfo;
     use crate::scan::search_index::{ItemQuery, search_text};
     use crate::scan::skills_dto::SkillTrees;
@@ -942,6 +961,8 @@ mod tests {
                 mercenaries: HashMap::new(),
                 quests: HashMap::new(),
                 skills: HashMap::new(),
+                auras: HashMap::new(),
+                read_characters: HashMap::new(),
                 signatures: Vec::new(),
                 item_keys: ItemKeys::default(),
                 // no mode not shown is read whole
@@ -1640,6 +1661,19 @@ mod tests {
         assert_eq!(
             snapshot.skills,
             HashMap::from([("Archive/Eikar".to_owned(), eikar.skills)])
+        );
+        assert_ne!(eikar.auras, []);
+        assert_eq!(
+            snapshot.auras,
+            HashMap::from([("Archive/Eikar".to_owned(), eikar.auras)])
+        );
+        let read = ReadFile {
+            bytes: EIKAR.to_vec(),
+            analysis: read_d2s(EIKAR),
+        };
+        assert_eq!(
+            snapshot.read_characters,
+            HashMap::from([("Archive/Eikar".to_owned(), Arc::new(read))])
         );
         assert_eq!(
             (snapshot.characters, snapshot.stashes),

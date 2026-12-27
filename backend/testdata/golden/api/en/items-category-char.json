@@ -12,8 +12,8 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 83,
-      "entryTotal": 75,
+      "total": 142,
+      "entryTotal": 129,
       "page": 0,
       "size": 5,
       "entries": [
@@ -354,7 +354,7 @@
         {
           "key": "gem",
           "label": "Gems",
-          "count": 35
+          "count": 36
         },
         {
           "key": "jewl",
@@ -364,72 +364,77 @@
         {
           "key": "char",
           "label": "Charms",
-          "count": 83
+          "count": 142
         },
         {
           "key": "ring",
           "label": "Rings",
-          "count": 36
+          "count": 47
         },
         {
           "key": "amul",
           "label": "Amulets",
-          "count": 25
+          "count": 34
         },
         {
           "key": "helm",
           "label": "Helms",
-          "count": 24
+          "count": 31
         },
         {
           "key": "tors",
           "label": "Body armor",
-          "count": 25
+          "count": 28
         },
         {
           "key": "shld",
           "label": "Shields",
-          "count": 17
+          "count": 20
         },
         {
           "key": "glov",
           "label": "Gloves",
-          "count": 23
+          "count": 29
         },
         {
           "key": "boot",
           "label": "Boots",
-          "count": 18
+          "count": 22
         },
         {
           "key": "belt",
           "label": "Belts",
-          "count": 16
+          "count": 20
         },
         {
           "key": "weap",
           "label": "Weapons",
-          "count": 107
+          "count": 120
         },
         {
           "key": "misc",
           "label": "Misc",
-          "count": 22
+          "count": 26
         }
       ],
       "qualities": [
         {
           "key": "unique",
           "label": "Unique",
-          "count": 15
+          "count": 21
         },
         {
           "key": "magic",
           "label": "Magic",
-          "count": 68
+          "count": 121
         }
       ],
       "owners": [
+        {
+          "key": "/Picsou",
+          "label": "Picsou",
+          "count": 29
+        },
         {
           "key": "/ModernSharedStashSoftCoreV2.d2i",
           "label": "Shared stash SC",
@@ -451,9 +456,24 @@
           "count": 13
         },
         {
+          "key": "/Qarom",
+          "label": "Qarom",
+          "count": 13
+        },
+        {
           "key": "Archive/Lydia",
           "label": "Lydia (Archive)",
           "count": 13
+        },
+        {
+          "key": "/Baltazar",
+          "label": "Baltazar",
+          "count": 11
+        },
+        {
+          "key": "/Clood",
+          "label": "Clood",
+          "count": 6
         },
         {
           "key": "/Ilda",
@@ -470,17 +490,17 @@
         {
           "key": "cm1",
           "label": "Small Charm",
-          "count": 52
+          "count": 74
         },
         {
           "key": "cm2",
           "label": "Large Charm",
-          "count": 4
+          "count": 6
         },
         {
           "key": "cm3,cs2",
           "label": "Grand Charm",
-          "count": 27
+          "count": 62
         }
       ]
     }

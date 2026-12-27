@@ -10,6 +10,7 @@
 //! - [`skills_dto`]: the skill trees of a character;
 //! - [`statistics_dto`]: the statistics of a character and of its mercenary.
 
+pub mod auras_dto;
 pub(crate) mod cached_read;
 pub mod character_scan;
 mod homonyms;

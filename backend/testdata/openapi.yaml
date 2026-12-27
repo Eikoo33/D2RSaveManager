@@ -304,6 +304,16 @@ paths:
           required: true
           description: name of the character (compared case-insensitively)
           schema: { type: string }
+        - name: auras
+          in: query
+          required: false
+          description: |
+            keys of the auras that count in the values with the skills (`AuraOption.key`), separated
+            by commas: `item:122,mercenaryItem:113`. Empty: no aura counts. Absent: the auras of the
+            default choice count, that is every aura but those of origin `own`. A key that is not in
+            the `auras` of the answer is ignored. With several keys of origin `own`, only the one with
+            the smallest skill identifier counts
+          schema: { type: string }
       responses:
         '200':
           description: Detail of the character
@@ -504,6 +514,16 @@ paths:
           in: query
           required: true
           description: name of the character (compared case-insensitively)
+          schema: { type: string }
+        - name: auras
+          in: query
+          required: false
+          description: |
+            keys of the auras that count in the values with the skills (`AuraOption.key`), separated
+            by commas: `item:122,mercenaryItem:113`. Empty: no aura counts. Absent: the auras of the
+            default choice count, that is every aura but those of origin `own`. A key that is not in
+            the `auras` of the answer is ignored. With several keys of origin `own`, only the one with
+            the smallest skill identifier counts
           schema: { type: string }
       responses:
         '200':
@@ -2346,7 +2366,7 @@ components:
     CharacterDetail:
       type: object
       additionalProperties: false
-      required: [character, items, hiddenCells, hiddenItems, inventoryCarryConflicts, experience, stats, mercenaryStats, mercenary, quests, skills]
+      required: [character, items, hiddenCells, hiddenItems, inventoryCarryConflicts, experience, stats, mercenaryStats, mercenary, quests, skills, auras]
       properties:
         character: { $ref: '#/components/schemas/CharacterInfo' }
         items: { type: array, items: { $ref: '#/components/schemas/ItemRecord' } }
@@ -2387,6 +2407,46 @@ components:
         skills:
           description: 'its skill trees and the skills its items give outside its class; trees and itemSkills empty when its save could not be read'
           $ref: '#/components/schemas/SkillTrees'
+        auras:
+          description: 'the auras that act on the character or on its mercenary, that a user can switch on; one per origin and skill, sorted by origin in the order of AuraOrigin, then by skillId; the parameter auras chooses those that count in the values with the skills (withSkills), without changing this list; without it, every aura but those of origin own counts; empty without such an aura, and when its save could not be read'
+          type: array
+          items: { $ref: '#/components/schemas/AuraOption' }
+    AuraOrigin:
+      description: 'where an aura comes from: own: a skill of the character with at least one point; item: an active item of the character; mercenary: the skill of its mercenary, dead or alive; mercenaryItem: an item its mercenary wears and whose requirements it meets'
+      type: string
+      enum: [own, item, mercenary, mercenaryItem]
+    AuraOption:
+      description: 'an aura that acts on the character or on its mercenary with one of the two weapon sets at least'
+      type: object
+      additionalProperties: false
+      required: [key, skillId, name, origin, levels, sources, levelSources]
+      properties:
+        key: { type: string, pattern: '^(own|item|mercenary|mercenaryItem):[0-9]+$', description: 'origin, a colon, then skillId (mercenary:98): it names the aura in the parameter auras' }
+        skillId: { type: integer, format: int32, minimum: 0, description: 'identifier of the skill (*Id of skills.txt)' }
+        name: { type: string, description: 'name of the skill, in the item language' }
+        origin: { $ref: '#/components/schemas/AuraOrigin' }
+        levels:
+          description: 'level of the aura with the weapon set I, then II, of the character; null for a weapon set without the aura; one of the two is a number'
+          type: array
+          minItems: 2
+          items: { type: [integer, 'null'], format: int64, minimum: 1 }
+        sources:
+          description: 'the items that give the aura (item, mercenaryItem), each item once; empty for own and mercenary'
+          type: array
+          items: { $ref: '#/components/schemas/AuraSource' }
+        levelSources:
+          description: 'the items that only raise the level of the aura, each item once (own: bonuses to the skill, to its tree, to its class, to its element or to all skills; mercenary: bonuses to all skills, or to the skill for any class); empty for item and mercenaryItem'
+          type: array
+          items: { $ref: '#/components/schemas/AuraSource' }
+    AuraSource:
+      description: 'an item, or the bonuses of a whole set, that gives an aura or raises its level'
+      type: object
+      additionalProperties: false
+      required: [name, itemId, slot]
+      properties:
+        name: { type: string, description: 'name of the item or of the set, in the item language' }
+        itemId: { type: [string, 'null'], description: 'ItemRecord.id of the item, among the items of its wearer; null for a set' }
+        slot: { type: [integer, 'null'], format: int32, minimum: 1, maximum: 12, description: 'number of the slot of the item, as ItemRecord.x of a worn item (1 head to 10 gloves, 11 and 12 the hands of the weapon set II); null for an item that is not worn (a charm) and for a set' }
     CharacterExperience:
       description: 'the experience of a character and the experience that reaches its level and its next level (experience.txt, the same for every class)'
       type: object
@@ -2400,7 +2460,7 @@ components:
       description: statistics of a character, without and with its active items (RG-PERS-01)
       type: object
       additionalProperties: false
-      required: [unusedStatPoints, unusedSkillPoints, base, equipped, equippedSources, advanced, defense, attackRating, damage, unusableItems]
+      required: [unusedStatPoints, unusedSkillPoints, base, equipped, equippedSources, advanced, defense, attackRating, damage, unusableItems, withSkills]
       properties:
         unusedStatPoints: { type: integer, format: int32, minimum: 0 }
         unusedSkillPoints: { type: integer, format: int32, minimum: 0 }
@@ -2426,12 +2486,12 @@ components:
           minItems: 2
           items: { $ref: '#/components/schemas/DetailedValue' }
         attackRating:
-          description: 'attack rating, one per weapon set, parallel to equipped (weapon set I, then II); without the auras nor the skills, nor the bonuses against demons or undead; base is 5 x (dexterity without the items - 7) + ToHitFactor of the class (charstats.txt); 0 without sources when the save could not be read'
+          description: 'attack rating, one per weapon set, parallel to equipped (weapon set I, then II); without the auras nor the skills, nor the bonuses against demons or undead; base is 5 x (dexterity without the items - 7) + ToHitFactor of the class (charstats.txt); with a weapon in each hand, the bonuses of both weapons are in it, and twoWeapons gives the attack rating of each one; 0 without sources when the save could not be read'
           type: array
           minItems: 2
           items: { $ref: '#/components/schemas/DetailedValue' }
         damage:
-          description: 'damages, one element per weapon set, parallel to equipped (weapon set I, then II): one line per kind that is not 0, in the order physical, fire, cold, lightning, poison, magic, without the auras nor the skills; the element is null when the character can use the weapon of each of its two hands, whose damages are not computed, and when the save could not be read'
+          description: 'damages, one element per weapon set, parallel to equipped (weapon set I, then II): one line per kind that is not 0, in the order physical, fire, cold, lightning, poison (never the magic damage of the items), without the auras nor the skills; the element is null when the character can use the weapon of each of its two hands, whose damages are in twoWeapons, and when the save could not be read'
           type: array
           minItems: 2
           items:
@@ -2446,6 +2506,148 @@ components:
           items:
             type: array
             items: { type: string }
+        withSkills:
+          description: 'the values that the passive skills of the character and the auras that count (parameter auras, the default choice without it) change (RG-PERS-03), one element per weapon set, parallel to equipped (weapon set I, then II); the element is null when they change no value, and when the save could not be read'
+          type: array
+          minItems: 2
+          items:
+            oneOf:
+              - $ref: '#/components/schemas/StatsWithSkills'
+              - type: 'null'
+        twoWeapons:
+          description: 'the attack ratings and the damages of a character that can use the weapon of each of its two hands, one element per weapon set, parallel to equipped (weapon set I, then II): the weapon of the right hand, then the one of the left hand; the element is null for a weapon set without two such weapons; absent when neither weapon set has them, and when the save could not be read'
+          type: array
+          minItems: 2
+          items:
+            oneOf:
+              - type: array
+                minItems: 2
+                items: { $ref: '#/components/schemas/WeaponStats' }
+              - type: 'null'
+    WeaponStats:
+      description: 'the values of a character with one of the two weapons it holds, as the Character screen of the game shows them; the statistics of the other weapon that act on its hits (damagerelated of itemstatcost.txt) do not count'
+      type: object
+      additionalProperties: false
+      required: [name, itemId, attackRating, damage, withSkills]
+      properties:
+        name: { type: string, description: 'name of the weapon, in the item language' }
+        itemId: { type: string, description: 'id of the weapon, as ItemRecord.id' }
+        attackRating: { $ref: '#/components/schemas/DetailedValue', description: 'the attack rating with this weapon, without the auras nor the skills' }
+        damage:
+          description: 'the damages with this weapon, without the auras nor the skills, in the order of damage of CharacterStats: one line per kind that is not 0'
+          type: array
+          items: { $ref: '#/components/schemas/DamageLine' }
+        withSkills:
+          description: 'the values that the passive skills and the auras change, the mastery of the weapon among them; null when they change none'
+          oneOf:
+            - $ref: '#/components/schemas/WeaponStatsWithSkills'
+            - type: 'null'
+    MercenaryWeaponStats:
+      description: 'the values of a mercenary with one of the two weapons it holds; the statistics of the other weapon that act on its hits (damagerelated of itemstatcost.txt) do not count'
+      type: object
+      additionalProperties: false
+      required: [name, itemId, attackRating, damage, withSkills]
+      properties:
+        name: { type: string, description: 'name of the weapon, in the item language' }
+        itemId: { type: string, description: 'id of the weapon, as ItemRecord.id' }
+        attackRating: { $ref: '#/components/schemas/DetailedValue', description: 'the attack rating with this weapon, without the auras nor the skills' }
+        damage:
+          description: 'the damages with this weapon, without the auras nor the skills, in the order of damage of MercenaryStats: one line per kind that is not 0'
+          type: array
+          items: { $ref: '#/components/schemas/DamageLine' }
+        withSkills:
+          description: 'the values that the auras change, one element per weapon set of the character (I, then II), whose auras differ; the element is null when the auras change no value'
+          type: array
+          minItems: 2
+          items:
+            oneOf:
+              - $ref: '#/components/schemas/WeaponStatsWithSkills'
+              - type: 'null'
+    WeaponStatsWithSkills:
+      description: 'the values of a weapon that the passive skills of the character and the auras change: each one replaces the value without them (WeaponStats, MercenaryWeaponStats); a value that no skill changes is null'
+      type: object
+      additionalProperties: false
+      required: [attackRating, damage]
+      properties:
+        attackRating:
+          description: 'the attack rating; its sources are those of DetailedValue, a skill line per skill between the percent line and the rounding line'
+          oneOf:
+            - $ref: '#/components/schemas/ValueWithSkills'
+            - type: 'null'
+        damage:
+          description: 'the damages, every kind that is not 0; a mastery or the percent of an aura changes the physical damage alone, by a skill line; an aura of fire, cold or lightning adds its skill line to the damage of its kind'
+          oneOf:
+            - type: array
+              items: { $ref: '#/components/schemas/DamageLine' }
+            - type: 'null'
+    StatsWithSkills:
+      description: 'the values of a wearer that the passive skills of the wearer and the auras change, with the items of a weapon set of the character; each one replaces the value with the items on the sheet; a value that no skill changes is null'
+      type: object
+      additionalProperties: false
+      required: [stamina, resistances, maxResistances, defense, attackRating, damage, advanced]
+      properties:
+        stamina:
+          description: 'the maximum stamina, always null for a mercenary; its sources are those of StatBreakdown, then one skill line per skill, before the rounding line'
+          oneOf:
+            - $ref: '#/components/schemas/ValueWithSkills'
+            - type: 'null'
+        resistances:
+          description: 'the resistances, capped as in StatValues; null for an element that no skill changes; a skill that raises the maximum can change one without a skill line in its detail'
+          type: object
+          additionalProperties: false
+          required: [fire, cold, lightning, poison]
+          properties:
+            fire: { $ref: '#/components/schemas/ResistancesWithSkills' }
+            cold: { $ref: '#/components/schemas/ResistancesWithSkills' }
+            lightning: { $ref: '#/components/schemas/ResistancesWithSkills' }
+            poison: { $ref: '#/components/schemas/ResistancesWithSkills' }
+        maxResistances:
+          description: 'the maximum resistances, capped as in StatValues; null for an element whose maximum no skill raises; Resist Fire, Resist Cold and Resist Lightning raise it by the points of the character even when they are not active, their line then has no origin'
+          type: object
+          additionalProperties: false
+          required: [fire, cold, lightning, poison]
+          properties:
+            fire: { $ref: '#/components/schemas/MaxResistanceWithSkills' }
+            cold: { $ref: '#/components/schemas/MaxResistanceWithSkills' }
+            lightning: { $ref: '#/components/schemas/MaxResistanceWithSkills' }
+            poison: { $ref: '#/components/schemas/MaxResistanceWithSkills' }
+        defense:
+          description: 'the defense; its sources are those of DetailedValue, then one skill line per skill (its percent of the whole defense)'
+          oneOf:
+            - $ref: '#/components/schemas/ValueWithSkills'
+            - type: 'null'
+        attackRating:
+          description: 'the attack rating, the mastery of the weapon counted when the character can use one weapon only; with a weapon in each hand, the masteries are in twoWeapons; its sources are those of DetailedValue, a skill line per skill between the percent line and the rounding line'
+          oneOf:
+            - $ref: '#/components/schemas/ValueWithSkills'
+            - type: 'null'
+        damage:
+          description: 'the damages, every kind that is not 0, when the mastery of the only weapon that the character can use, or an aura, changes them; a mastery or the percent of an aura changes the physical damage alone, by a skill line; an aura of fire, cold or lightning adds its skill line to the damage of its kind; null otherwise, and with a weapon in each hand, whose damages are in twoWeapons'
+          oneOf:
+            - type: array
+              items: { $ref: '#/components/schemas/DamageLine' }
+            - type: 'null'
+        advanced: { $ref: '#/components/schemas/AdvancedStatLines', description: 'the advanced statistics that the skills change or add, in the order of the Advanced Stats screen of the game; stat and layer give the line of advanced that each one replaces, if any; the lines that no skill changes are not there' }
+    ResistancesWithSkills:
+      description: 'a resistance with the items and the skills, three values: Normal, Nightmare and Hell; null when no skill changes it, by itself or by its maximum'
+      oneOf:
+        - type: array
+          minItems: 3
+          items: { $ref: '#/components/schemas/ValueWithSkills' }
+        - type: 'null'
+    MaxResistanceWithSkills:
+      description: 'a maximum resistance with the items and the skills; null when no skill raises it'
+      oneOf:
+        - $ref: '#/components/schemas/ValueWithSkills'
+        - type: 'null'
+    ValueWithSkills:
+      description: 'a value with the items and the skills, and its detail'
+      type: object
+      additionalProperties: false
+      required: [value, sources]
+      properties:
+        value: { type: integer, format: int64 }
+        sources: { $ref: '#/components/schemas/SourceLines' }
     MercenaryInfo:
       description: 'the mercenary of a character: name, type (kind, act, difficulty, variant), alive or dead, level and experience (hireling.txt)'
       type: object
@@ -2491,7 +2693,7 @@ components:
       description: statistics of the mercenary of a character, without and with the items it wears
       type: object
       additionalProperties: false
-      required: [level, base, equipped, equippedSources, advanced, defense, attackRating, damage, unusableItems]
+      required: [level, base, equipped, equippedSources, advanced, defense, attackRating, damage, unusableItems, withSkills]
       properties:
         level: { type: integer, format: int32, minimum: 1, description: 'its level, from its experience (hireling.txt)' }
         base: { $ref: '#/components/schemas/StatValues', description: 'values of its type at its level, without the items' }
@@ -2499,15 +2701,30 @@ components:
         equippedSources: { $ref: '#/components/schemas/StatBreakdown', description: 'detail by source of the values with the items it wears' }
         advanced: { $ref: '#/components/schemas/AdvancedStatLines', description: 'its advanced statistics with the items it wears; empty when they give none' }
         defense: { $ref: '#/components/schemas/DetailedValue', description: 'its defense, as the mercenary panel of the game shows it: its type at its level (hireling.txt Defense, Def/Lvl), then each armour with its own enhanced defense, the defense and defense per level of every item, set bonus included, and a quarter of its dexterity, rounded down; neither the auras nor the skills; base is the defense of its type at its level and floor(dexterity without the items / 4)' }
-        attackRating: { $ref: '#/components/schemas/DetailedValue', description: 'its attack rating, without the auras nor the skills, nor the bonuses against demons or undead; base is the attack rating of its type at its level (hireling.txt AR, AR/Lvl) and 5 x (dexterity without the items - 7)' }
+        attackRating: { $ref: '#/components/schemas/DetailedValue', description: 'its attack rating, without the auras nor the skills, nor the bonuses against demons or undead; base is the attack rating of its type at its level (hireling.txt AR, AR/Lvl) and 5 x (dexterity without the items - 7); with a weapon in each hand, the bonuses of both weapons are in it, and twoWeapons gives the attack rating of each one' }
         damage:
-          description: 'its damages with the items it wears, one line per kind that is not 0, in the order physical, fire, cold, lightning, poison, magic (auras and skills not counted); empty without any damage'
-          type: array
-          items: { $ref: '#/components/schemas/DamageLine' }
+          description: 'its damages with the items it wears, one line per kind that is not 0, in the order physical, fire, cold, lightning, poison (never the magic damage of the items) (auras and skills not counted); empty without any damage; null when the mercenary can use the weapon of each of its two hands, whose damages are in twoWeapons'
+          oneOf:
+            - type: array
+              items: { $ref: '#/components/schemas/DamageLine' }
+            - type: 'null'
         unusableItems:
           description: 'ids (ItemRecord.id) of the items it wears that do not count, the mercenary not meeting their requirements (RG-PERS-01); empty when everything counts; an item the scan ignores (RG-OBJ-07) is never there'
           type: array
           items: { type: string }
+        withSkills:
+          description: 'the values that the passive skill of the mercenary (Iron Skin) and the auras that count (parameter auras, the default choice without it) change (RG-PERS-03), one element per weapon set of the character (I, then II), whose auras differ; the element is null when they change no value'
+          type: array
+          minItems: 2
+          items:
+            oneOf:
+              - $ref: '#/components/schemas/StatsWithSkills'
+              - type: 'null'
+        twoWeapons:
+          description: 'the attack ratings and the damages of a mercenary that can use the weapon of each of its two hands: the weapon of the right hand, then the one of the left hand; the mercenary has one weapon set, so there is no list of sets; absent without two such weapons'
+          type: array
+          minItems: 2
+          items: { $ref: '#/components/schemas/MercenaryWeaponStats' }
     AdvancedStatLines:
       type: array
       items: { $ref: '#/components/schemas/AdvancedStatLine' }
@@ -2547,7 +2764,7 @@ components:
         kind:
           description: 'kind of the damage; poison: the total damage over its length'
           type: string
-          enum: [physical, fire, cold, lightning, poison, magic]
+          enum: [physical, fire, cold, lightning, poison]
         min: { type: integer, format: int64 }
         max: { type: integer, format: int64 }
         seconds:
@@ -2555,7 +2772,7 @@ components:
           type: [integer, 'null']
           format: int64
         sources:
-          description: 'the parts of the damage, adding up to its minimum and to its maximum, in order: the base, the active items (by slot), each followed by its own set bonuses, the whole sets, then for the physical damage strength, dexterity, percent and rounding; a part at 0 on both bounds is left out'
+          description: 'the parts of the damage, adding up to its minimum and to its maximum, in order: the base, the active items (by slot), each followed by its own set bonuses, the whole sets, then for the physical damage strength, dexterity, percent, the passive skills and the auras (withSkills only) and rounding; the poison damage can have a rounding too; a part at 0 on both bounds is left out'
           type: array
           items: { $ref: '#/components/schemas/DamageSourceLine' }
     DamageSourceLine:
@@ -2565,11 +2782,11 @@ components:
       required: [kind, name, itemId, pieces, min, max]
       properties:
         kind:
-          description: 'base: the damage of the mercenary without items (hireling.txt Dmg-Min, Dmg-Max, Dmg/Lvl), or that of the bare hands of a character without a weapon it can use; item: an active item (its own stats, its runeword, its socketed items; the weapon with its base damage raised by its own enhanced damage); ownSetBonus: the own set bonuses of an active set item; setBonus: the bonuses of a whole set; strength: the damage the strength gives with the weapon (StrBonus of weapons.txt) or with the bare hands of a character; dexterity: the damage the dexterity gives with the weapon (DexBonus of weapons.txt); percent: the damage the enhanced damage of the items other than the weapon gives; rounding: the difference the rounding makes'
+          description: 'base: the damage of the type of the mercenary (hireling.txt Dmg-Min, Dmg-Max, Dmg/Lvl), plus that of the bare hands (1-2) without a weapon it can use, or that of the bare hands of a character without a weapon it can use; item: an active item (its own stats, its runeword, its socketed items; the weapon with its base damage raised by its own enhanced damage); ownSetBonus: the own set bonuses of an active set item; setBonus: the bonuses of a whole set; strength: the damage the strength gives with the weapon (StrBonus of weapons.txt) or with the bare hands; dexterity: the damage the dexterity gives with the weapon (DexBonus of weapons.txt); percent: the damage the enhanced damage of the items other than the weapon gives; skill: the damage a mastery or an aura gives (withSkills only); rounding: the difference the rounding makes'
           type: string
-          enum: [base, item, ownSetBonus, setBonus, percent, strength, dexterity, rounding]
+          enum: [base, item, ownSetBonus, setBonus, percent, strength, dexterity, skill, rounding]
         name:
-          description: 'name of the item (item, ownSetBonus) or of the set (setBonus), in the item language; null otherwise'
+          description: 'name of the item (item, ownSetBonus), of the set (setBonus) or of the skill (skill), in the item language; null otherwise'
           type: [string, 'null']
         itemId:
           description: 'id of the item (item, ownSetBonus), as ItemRecord.id of the items of its wearer; null otherwise'
@@ -2579,6 +2796,8 @@ components:
           type: [integer, 'null']
           format: int32
           minimum: 1
+        level: { type: integer, format: int64, minimum: 1, description: 'skill only: level of the skill with the items; absent otherwise' }
+        origin: { $ref: '#/components/schemas/AuraOrigin', description: 'skill of an aura only: where the aura comes from; absent for a passive skill and for every other kind' }
         min: { type: integer, format: int64, description: 'the part of the minimum' }
         max: { type: integer, format: int64, description: 'the part of the maximum' }
     StatValues:
@@ -2597,7 +2816,7 @@ components:
         mana: { type: [integer, 'null'], format: int64, description: 'maximum mana' }
         stamina: { type: [integer, 'null'], format: int64, description: 'maximum stamina' }
         resistances:
-          description: resistances in Normal, Nightmare and Hell, with +10 per scroll of Anya's quest the character read in that difficulty or a previous one (never for a mercenary), the penalty of the difficulty applied, between -100 and the maximum resistance
+          description: resistances in Normal, Nightmare and Hell, with +10 per scroll of Anya's quest the character read, the same in every difficulty (never for a mercenary), the penalty of the difficulty applied, between -100 and the maximum resistance
           type: object
           additionalProperties: false
           required: [fire, cold, lightning, poison]
@@ -2672,7 +2891,7 @@ components:
       minItems: 3
       items: { $ref: '#/components/schemas/SourceLines' }
     SourceLines:
-      description: 'the parts of a statistic, in order: the base, the scrolls of Anya''s quest (resistances of a character), the active items (worn by slot, then the charms), each followed by its own set bonuses, the whole sets, then percent and rounding, or rounding, penalty and cap for a resistance; a part at 0 is left out'
+      description: 'the parts of a statistic, in order: the base, the scrolls of Anya''s quest (resistances of a character), the active items (worn by slot, then the charms), each followed by its own set bonuses, the whole sets, the dexterity, the percent, the passive skills, the bonuses of the auras that are not active and the active auras (withSkills only), the rounding, then the penalty and the cap of a resistance; a part at 0 is left out'
       type: array
       items: { $ref: '#/components/schemas/SourceLine' }
     SourceLine:
@@ -2682,11 +2901,11 @@ components:
       required: [kind, name, itemId, pieces, value]
       properties:
         kind:
-          description: 'base: the value without the items; quest: the resistance the scrolls of Anya''s quest read give to the character (+10 per scroll read in that difficulty or a previous one); item: an active item (its own stats, its runeword, its socketed items); ownSetBonus: the own set bonuses of an active set item; setBonus: the bonuses of a whole set; percent: the percent bonuses of the maximum life or mana, or of the attack rating; dexterity: what the dexterity of the items adds to a defense or to an attack rating; rounding: the difference the rounding makes; penalty: the penalty of the difficulty of a resistance; cap: the bound of a resistance (its maximum, or -100)'
+          description: 'base: the value without the items; quest: the resistance the scrolls of Anya''s quest read give to the character (+10 per scroll read, the same in every difficulty); item: an active item (its own stats, its runeword, its socketed items); ownSetBonus: the own set bonuses of an active set item; setBonus: the bonuses of a whole set; skill: a passive skill of the character or of its mercenary (Iron Skin), an active aura, or the bonus of an aura that is not active (withSkills only); percent: the percent bonuses of the maximum life or mana, or the percent of the items for the attack rating; dexterity: what the dexterity of the items adds to a defense or to an attack rating; rounding: the difference the rounding makes; penalty: the penalty of the difficulty of a resistance; cap: the bound of a resistance (its maximum, or -100)'
           type: string
-          enum: [base, quest, item, ownSetBonus, setBonus, percent, dexterity, rounding, penalty, cap]
+          enum: [base, quest, item, ownSetBonus, setBonus, skill, percent, dexterity, rounding, penalty, cap]
         name:
-          description: 'name of the item (item, ownSetBonus) or of the set (setBonus), in the item language; null otherwise'
+          description: 'name of the item (item, ownSetBonus), of the set (setBonus) or of the skill (skill), in the item language; null otherwise'
           type: [string, 'null']
         itemId:
           description: 'id of the item (item, ownSetBonus), as ItemRecord.id of the items of its wearer; null otherwise'
@@ -2696,6 +2915,8 @@ components:
           type: [integer, 'null']
           format: int32
           minimum: 1
+        level: { type: integer, format: int64, minimum: 1, description: 'skill only: level of the skill with the items; absent for every other kind' }
+        origin: { $ref: '#/components/schemas/AuraOrigin', description: 'skill of an aura only: where the aura comes from; absent for a passive skill, for the bonus of an aura that is not active and for every other kind' }
         value: { type: integer, format: int64, description: 'the part, never 0' }
     SkillTrees:
       description: 'the skills of a character: the three trees of its class, then the skills its items give outside its class'

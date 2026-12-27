@@ -12,14 +12,10 @@ groma:
       file: frontend/src/main.ts
     - scanner: vue
       file: frontend/src/main.ts
-    - scanner: vue
-      file: frontend/src/components/DialogHost.vue
     - scanner: typescript
       file: frontend/src/dialogs.ts
     - scanner: vue
       file: frontend/src/dialogs.ts
-    - scanner: vue
-      file: frontend/src/components/AboutDialog.vue
     - scanner: typescript
       file: frontend/src/dropdown.ts
       symbol: useDropdown

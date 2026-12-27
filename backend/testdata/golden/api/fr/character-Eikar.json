@@ -2237,23 +2237,23 @@
           "stamina": 633,
           "resistances": {
             "fire": [
-              10,
-              -20,
+              30,
+              -10,
               -70
             ],
             "cold": [
-              10,
-              -20,
+              30,
+              -10,
               -70
             ],
             "lightning": [
-              10,
-              -20,
+              30,
+              -10,
               -70
             ],
             "poison": [
-              10,
-              -20,
+              30,
+              -10,
               -70
             ]
           },
@@ -2285,8 +2285,8 @@
             "stamina": 658,
             "resistances": {
               "fire": [
-                62,
-                32,
+                75,
+                42,
                 -18
               ],
               "cold": [
@@ -2301,7 +2301,7 @@
               ],
               "poison": [
                 75,
-                60,
+                70,
                 10
               ]
             },
@@ -2332,23 +2332,23 @@
             "stamina": 640,
             "resistances": {
               "fire": [
-                21,
-                -9,
+                41,
+                1,
                 -59
               ],
               "cold": [
                 75,
-                55,
+                65,
                 5
               ],
               "lightning": [
-                71,
-                41,
+                75,
+                51,
                 -9
               ],
               "poison": [
-                49,
-                19,
+                69,
+                29,
                 -31
               ]
             },
@@ -2576,7 +2576,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 10
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -2640,6 +2640,13 @@
                     "itemId": "0ab1e1cd",
                     "pieces": null,
                     "value": 4
+                  },
+                  {
+                    "kind": "cap",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": -7
                   }
                 ],
                 [
@@ -2648,7 +2655,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 20
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -2808,7 +2815,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 10
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -2857,7 +2864,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": -51
+                    "value": -71
                   }
                 ],
                 [
@@ -2866,7 +2873,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 20
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -2922,7 +2929,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": -21
+                    "value": -31
                   }
                 ],
                 [
@@ -2991,7 +2998,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 10
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -3040,7 +3047,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": -37
+                    "value": -57
                   }
                 ],
                 [
@@ -3049,7 +3056,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 20
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -3105,7 +3112,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": -7
+                    "value": -17
                   }
                 ],
                 [
@@ -3174,7 +3181,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 10
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -3209,7 +3216,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": -15
+                    "value": -35
                   }
                 ],
                 [
@@ -3218,7 +3225,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 20
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -3586,7 +3593,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 10
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -3651,7 +3658,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 20
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -3797,7 +3804,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 10
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -3839,7 +3846,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": -10
+                    "value": -30
                   }
                 ],
                 [
@@ -3848,7 +3855,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 20
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -3952,7 +3959,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 10
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -3988,6 +3995,13 @@
                     "itemId": "0ab1e1cd",
                     "pieces": null,
                     "value": 4
+                  },
+                  {
+                    "kind": "cap",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": -16
                   }
                 ],
                 [
@@ -3996,7 +4010,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 20
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -4100,7 +4114,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 10
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -4130,7 +4144,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 20
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -5078,6 +5092,10 @@
           [
             "817adb91"
           ]
+        ],
+        "withSkills": [
+          null,
+          null
         ]
       },
       "mercenaryStats": {
@@ -5479,8 +5497,8 @@
         "damage": [
           {
             "kind": "physical",
-            "min": 67,
-            "max": 74,
+            "min": 208,
+            "max": 232,
             "seconds": null,
             "sources": [
               {
@@ -5488,13 +5506,147 @@
                 "name": null,
                 "itemId": null,
                 "pieces": null,
-                "min": 67,
-                "max": 74
+                "min": 68,
+                "max": 76
+              },
+              {
+                "kind": "strength",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "min": 140,
+                "max": 156
               }
             ]
           }
         ],
-        "unusableItems": []
+        "unusableItems": [],
+        "withSkills": [
+          {
+            "stamina": null,
+            "resistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
+            },
+            "maxResistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
+            },
+            "defense": null,
+            "attackRating": null,
+            "damage": [
+              {
+                "kind": "physical",
+                "min": 208,
+                "max": 232,
+                "seconds": null,
+                "sources": [
+                  {
+                    "kind": "base",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "min": 68,
+                    "max": 76
+                  },
+                  {
+                    "kind": "strength",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "min": 140,
+                    "max": 156
+                  }
+                ]
+              },
+              {
+                "kind": "cold",
+                "min": 125,
+                "max": 130,
+                "seconds": null,
+                "sources": [
+                  {
+                    "kind": "skill",
+                    "name": "Immobilisation sacrée",
+                    "itemId": null,
+                    "pieces": null,
+                    "level": 16,
+                    "origin": "mercenary",
+                    "min": 125,
+                    "max": 130
+                  }
+                ]
+              }
+            ],
+            "advanced": []
+          },
+          {
+            "stamina": null,
+            "resistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
+            },
+            "maxResistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
+            },
+            "defense": null,
+            "attackRating": null,
+            "damage": [
+              {
+                "kind": "physical",
+                "min": 208,
+                "max": 232,
+                "seconds": null,
+                "sources": [
+                  {
+                    "kind": "base",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "min": 68,
+                    "max": 76
+                  },
+                  {
+                    "kind": "strength",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "min": 140,
+                    "max": 156
+                  }
+                ]
+              },
+              {
+                "kind": "cold",
+                "min": 125,
+                "max": 130,
+                "seconds": null,
+                "sources": [
+                  {
+                    "kind": "skill",
+                    "name": "Immobilisation sacrée",
+                    "itemId": null,
+                    "pieces": null,
+                    "level": 16,
+                    "origin": "mercenary",
+                    "min": 125,
+                    "max": 130
+                  }
+                ]
+              }
+            ],
+            "advanced": []
+          }
+        ]
       },
       "mercenary": {
         "name": "Alhizir",
@@ -8155,7 +8307,21 @@
             }
           ]
         ]
-      }
+      },
+      "auras": [
+        {
+          "key": "mercenary:114",
+          "skillId": 114,
+          "name": "Immobilisation sacrée",
+          "origin": "mercenary",
+          "levels": [
+            16,
+            16
+          ],
+          "sources": [],
+          "levelSources": []
+        }
+      ]
     }
   }
 }

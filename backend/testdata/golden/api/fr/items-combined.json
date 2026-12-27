@@ -14,8 +14,8 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 11,
-      "entryTotal": 11,
+      "total": 17,
+      "entryTotal": 17,
       "page": 0,
       "size": 100,
       "entries": [
@@ -361,6 +361,87 @@
           ]
         },
         {
+          "key": "item:b08bb3a6",
+          "catalogueKey": null,
+          "items": [
+            {
+              "id": "b08bb3a6",
+              "item": {
+                "name": "Bague du chaos",
+                "baseName": "Anneau",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Anneaux",
+                "quality": "rare",
+                "qualityLabel": "Rare",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 48,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+93 au score d’attaque",
+                  "5% de mana volé à chaque coup",
+                  "+21 au Mana",
+                  "+11 à toutes les résistances",
+                  "Dégâts réduits de 1"
+                ],
+                "badges": [
+                  {
+                    "stat": "mana",
+                    "property": 2,
+                    "value": 21
+                  },
+                  {
+                    "stat": "manaLeech",
+                    "property": 1,
+                    "value": 5
+                  },
+                  {
+                    "stat": "allResist",
+                    "property": 3,
+                    "value": 11
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
+                "graphic": 1
+              },
+              "ownerType": "character",
+              "ownerId": "/Qarom",
+              "ownerName": "Qarom",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Équipé — Anneau droit",
+              "x": 6,
+              "y": 0,
+              "contentHash": "f4bef7031245bb05",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
           "key": "item:584dcc74",
           "catalogueKey": null,
           "items": [
@@ -687,6 +768,92 @@
           ]
         },
         {
+          "key": "item:7de421f2",
+          "catalogueKey": null,
+          "items": [
+            {
+              "id": "7de421f2",
+              "item": {
+                "name": "Spire redoutable",
+                "baseName": "Anneau",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Anneaux",
+                "quality": "rare",
+                "qualityLabel": "Rare",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 86,
+                "levelReq": 26,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "Vitesse de sort très rapide : +10%",
+                  "+82 au score d’attaque",
+                  "+13 aux points de vie",
+                  "+10 au Mana",
+                  "Résistance au Feu : +5%"
+                ],
+                "badges": [
+                  {
+                    "stat": "castRate",
+                    "property": 0,
+                    "value": 10
+                  },
+                  {
+                    "stat": "life",
+                    "property": 2,
+                    "value": 13
+                  },
+                  {
+                    "stat": "mana",
+                    "property": 3,
+                    "value": 10
+                  },
+                  {
+                    "stat": "fireResist",
+                    "property": 4,
+                    "value": 5
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "/Clood",
+              "ownerName": "Clood",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Équipé — Anneau gauche",
+              "x": 7,
+              "y": 0,
+              "contentHash": "fed577416c0fc2ff",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
           "key": "item:a342669f",
           "catalogueKey": null,
           "items": [
@@ -757,6 +924,87 @@
               "x": 0,
               "y": 5,
               "contentHash": "c2c801cb8665a969",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:d62338c9",
+          "catalogueKey": null,
+          "items": [
+            {
+              "id": "d62338c9",
+              "item": {
+                "name": "Spirale de la Désolation",
+                "baseName": "Anneau",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Anneaux",
+                "quality": "rare",
+                "qualityLabel": "Rare",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 94,
+                "levelReq": 18,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "Vitesse de sort très rapide : +10%",
+                  "+33 au score d’attaque",
+                  "+1 à la Dextérité",
+                  "+31 au Mana",
+                  "Résistance au Feu : +9%"
+                ],
+                "badges": [
+                  {
+                    "stat": "castRate",
+                    "property": 0,
+                    "value": 10
+                  },
+                  {
+                    "stat": "mana",
+                    "property": 3,
+                    "value": 31
+                  },
+                  {
+                    "stat": "fireResist",
+                    "property": 4,
+                    "value": 9
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
+                "graphic": 2
+              },
+              "ownerType": "character",
+              "ownerId": "/Clood",
+              "ownerName": "Clood",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Équipé — Anneau droit",
+              "x": 6,
+              "y": 0,
+              "contentHash": "209dd30ad03f80bd",
               "compact": false,
               "duplicateId": false
             }
@@ -855,6 +1103,180 @@
           ]
         },
         {
+          "key": "item:fc6aea9a",
+          "catalogueKey": null,
+          "items": [
+            {
+              "id": "fc6aea9a",
+              "item": {
+                "name": "Maître des ténèbres",
+                "baseName": "Anneau",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Anneaux",
+                "quality": "rare",
+                "qualityLabel": "Rare",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 45,
+                "levelReq": 13,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "5% de bonus au score d’attaque",
+                  "+33 au score d’attaque",
+                  "3% de vie volée à chaque coup",
+                  "Rend +4 PV",
+                  "Résistance au Feu : +24%",
+                  "+5 à la portée lumineuse"
+                ],
+                "badges": [
+                  {
+                    "stat": "lifeLeech",
+                    "property": 2,
+                    "value": 3
+                  },
+                  {
+                    "stat": "fireResist",
+                    "property": 4,
+                    "value": 24
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
+                "graphic": 3
+              },
+              "ownerType": "character",
+              "ownerId": "/Clood",
+              "ownerName": "Clood",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 0,
+              "y": 8,
+              "contentHash": "412ed0cec2d17c25",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:5de87669",
+          "catalogueKey": null,
+          "items": [
+            {
+              "id": "5de87669",
+              "item": {
+                "name": "Poigne amère",
+                "baseName": "Anneau",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Anneaux",
+                "quality": "rare",
+                "qualityLabel": "Rare",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 13,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "Vitesse de sort très rapide : +10%",
+                  "4% de vie volée à chaque coup",
+                  "+10 aux points de vie",
+                  "Résistance à la Foudre : +15%",
+                  "Résistance au Feu : +15%",
+                  "+1 de mana après chaque victime"
+                ],
+                "badges": [
+                  {
+                    "stat": "castRate",
+                    "property": 0,
+                    "value": 10
+                  },
+                  {
+                    "stat": "life",
+                    "property": 2,
+                    "value": 10
+                  },
+                  {
+                    "stat": "manaPerKill",
+                    "property": 5,
+                    "value": 1
+                  },
+                  {
+                    "stat": "lifeLeech",
+                    "property": 1,
+                    "value": 4
+                  },
+                  {
+                    "stat": "lightningResist",
+                    "property": 3,
+                    "value": 15
+                  },
+                  {
+                    "stat": "fireResist",
+                    "property": 4,
+                    "value": 15
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
+                "graphic": 3
+              },
+              "ownerType": "character",
+              "ownerId": "/Baltazar",
+              "ownerName": "Baltazar",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Équipé — Anneau droit",
+              "x": 6,
+              "y": 0,
+              "contentHash": "eadc0d9c67eab9ec",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
           "key": "item:32013c61",
           "catalogueKey": null,
           "items": [
@@ -934,6 +1356,93 @@
               "duplicateId": false
             }
           ]
+        },
+        {
+          "key": "item:39414e16",
+          "catalogueKey": null,
+          "items": [
+            {
+              "id": "39414e16",
+              "item": {
+                "name": "Prise de pierre",
+                "baseName": "Anneau",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Anneaux",
+                "quality": "rare",
+                "qualityLabel": "Rare",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 30,
+                "levelReq": 9,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "Vitesse de sort très rapide : +10%",
+                  "+66 au score d’attaque",
+                  "+5 au Mana",
+                  "Résistance au Poison : +5%",
+                  "Diminue de moitié la durée d’Immobilisation",
+                  "31% d’or suppl. sur les monstres"
+                ],
+                "badges": [
+                  {
+                    "stat": "castRate",
+                    "property": 0,
+                    "value": 10
+                  },
+                  {
+                    "stat": "mana",
+                    "property": 2,
+                    "value": 5
+                  },
+                  {
+                    "stat": "goldFind",
+                    "property": 5,
+                    "value": 31
+                  },
+                  {
+                    "stat": "poisonResist",
+                    "property": 3,
+                    "value": 5
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
+                "graphic": 2
+              },
+              "ownerType": "character",
+              "ownerId": "/Picsou",
+              "ownerName": "Picsou",
+              "ownerClass": "Barbare",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 7,
+              "y": 2,
+              "contentHash": "7a92bcf72a714dee",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
         }
       ],
       "categories": [
@@ -945,22 +1454,22 @@
         {
           "key": "ring",
           "label": "Anneaux",
-          "count": 11
+          "count": 17
         },
         {
           "key": "amul",
           "label": "Amulettes",
-          "count": 2
+          "count": 4
         },
         {
           "key": "glov",
           "label": "Gants",
-          "count": 1
+          "count": 2
         },
         {
           "key": "boot",
           "label": "Bottes",
-          "count": 2
+          "count": 3
         }
       ],
       "qualities": [
@@ -972,10 +1481,15 @@
         {
           "key": "rare",
           "label": "Rare",
-          "count": 11
+          "count": 17
         }
       ],
       "owners": [
+        {
+          "key": "/Clood",
+          "label": "Clood",
+          "count": 3
+        },
         {
           "key": "/Valhara",
           "label": "Valhara",
@@ -997,6 +1511,11 @@
           "count": 2
         },
         {
+          "key": "/Baltazar",
+          "label": "Baltazar",
+          "count": 1
+        },
+        {
           "key": "/Ilda",
           "label": "Ilda",
           "count": 1
@@ -1005,13 +1524,23 @@
           "key": "/ModernSharedStashSoftCoreV2.d2i",
           "label": "Coffre partagé SC",
           "count": 1
+        },
+        {
+          "key": "/Picsou",
+          "label": "Picsou",
+          "count": 1
+        },
+        {
+          "key": "/Qarom",
+          "label": "Qarom",
+          "count": 1
         }
       ],
       "codes": [
         {
           "key": "rin",
           "label": "Anneau",
-          "count": 11
+          "count": 17
         }
       ]
     }

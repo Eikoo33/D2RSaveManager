@@ -67,6 +67,38 @@ fn property_columns() -> Vec<String> {
     columns
 }
 
+/// The columns of `skills.txt` the skills and what they give to the statistics are read from.
+fn skill_columns() -> Vec<String> {
+    let mut columns: Vec<String> = [
+        "skill",
+        "*Id",
+        "skilldesc",
+        "charclass",
+        "reqlevel",
+        "reqskill1",
+        "reqskill2",
+        "reqskill3",
+        "EType",
+        "passive",
+        "passivestate",
+        "passiveitype",
+        "passivereqweaponcount",
+        "aura",
+        "aurastate",
+        "aurafilter",
+    ]
+    .map(String::from)
+    .into();
+    columns.extend((1..=20).map(|n| format!("Param{n}")));
+    for n in 1..=14 {
+        columns.extend([format!("passivestat{n}"), format!("passivecalc{n}")]);
+    }
+    for n in 1..=6 {
+        columns.extend([format!("aurastat{n}"), format!("aurastatcalc{n}")]);
+    }
+    columns
+}
+
 /// The columns of `hireling.txt` the mercenaries are read from.
 fn hireling_columns() -> Vec<String> {
     let mut columns: Vec<String> = [
@@ -108,17 +140,6 @@ fn tables() -> [Table; 17] {
     let runes = [
         "Name", "complete", "Rune1", "Rune2", "Rune3", "Rune4", "Rune5", "Rune6",
     ];
-    let skills = [
-        "skill",
-        "*Id",
-        "skilldesc",
-        "charclass",
-        "reqlevel",
-        "reqskill1",
-        "reqskill2",
-        "reqskill3",
-        "EType",
-    ];
     let classes = [
         "class",
         "StrAllSkills",
@@ -147,7 +168,7 @@ fn tables() -> [Table; 17] {
         table!("lowqualityitems", read: ["Name"], identity: &["Name"], by_key: false),
         table!("properties", read: property_columns(), identity: &["code"], by_key: true),
         table!("gems", read: gem_columns(), identity: &["code"], by_key: false),
-        table!("skills", read: skills,
+        table!("skills", read: skill_columns(),
             identity: &["skill", "*Id", "skilldesc", "charclass"], by_key: false),
         table!("skilldesc",
             read: ["skilldesc", "str name", "SkillPage", "SkillRow", "SkillColumn"],

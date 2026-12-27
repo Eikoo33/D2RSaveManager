@@ -95,7 +95,7 @@ What it is:
   - Their cases may need adding by hand.
 - **Front internal**:
   - base image in `assets/bases/` + `index.json` (or `assets/items/` for a rune, gem, material);
-  - a new material: `MATERIALS` of `components/StashStacks.vue` (the sub-groups of the Materials tab) and its `stash.sub.*` i18n key.
+  - a new material: `MATERIALS` of `components/stash/StashStacks.vue` (the sub-groups of the Materials tab) and its `stash.sub.*` i18n key.
 
 ### 3. New item type or category
 
@@ -147,6 +147,7 @@ What it is: more stash tabs, a bigger stash, a new equipment slot, a new save se
 
 - **Backend internal**:
   - `d2r-core` `skills_and_classes.rs` (reads `charstats.txt`, `skills.txt`, `skilldesc.txt`);
+  - `d2r-core` `skill_effects.rs` (reads the parameters, the attack rating, the elemental damage and the statistics of `skills.txt`) and `skill_formulas.rs` (calculates their formulas);
   - description functions 13, 14, 27 (they show class names);
   - `d2r-save` class field.
 - **Front / back interface**: `class` values, Skills tab DTOs, golden files.
@@ -272,7 +273,7 @@ What the rows of the two sets do not share:
 | `itemtypes.txt`, `misc.txt` | `csch`, `cs2` |
 
 - In `skills.txt`, the Expansion keeps the rows 373 to 426 with their name but no `*Id`. These rows are the Warlock's skills and monster skills of Reign of the Warlock. `SkillsAndClasses::parse` leaves out a row without `*Id`. So these skills are unknown in the Expansion (test `a_row_without_an_identifier_is_an_unknown_skill`).
-- The prefix at row 707 is named `Tainted` in the Expansion and `TaintedAffix` in Reign of the Warlock. It is an affix of Reign of the Warlock only.
+- The prefix at row 707 is named `Tainted` in the Expansion and `TaintedAffix` in Reign of the Warlock. It is an affix of Reign of the Warlock only. The text of `Tainted` is in `monsters.json`. The text of `TaintedAffix` is in `item-nameaffixes.json`.
 - `uniqueitems.txt` and `setitems.txt` of the Expansion have no `disableChronicle` column. The Chronicle came with Reign of the Warlock.
 - `properties.txt` of the Expansion is the whole game file, with its `Expansion` separator row. The one of Reign of the Warlock is converted from d2data, without it.
 
@@ -330,6 +331,10 @@ What differs between the two sets on the columns read:
    5. A new row of Reign of the Warlock may be missing from the source of the Expansion. The test accepts it only after the last row of the Expansion (like the uniques 426 to 437). Placed before that row, it shifts the rows of the Expansion and the test fails. In that case, report it to the user before going on.
    6. Run `the_tables_read_by_row_position_have_as_many_rows_in_both_kinds_of_game`. The six tables read by position (`magicprefix`, `magicsuffix`, `automagic`, `rareprefix`, `raresuffix`, `lowqualityitems`) must have as many rows in both sets. Update the counts of the test only when the patch notes explain the new rows.
 4. Run the tests of `game_tables_per_kind.rs` and `codec_tables_per_kind.rs`. A new difference between the two sets must be explained by the patch notes.
+5. When `skills.txt` changed, run these tests. What to do when one fails is in [new-class-or-skills.md](new-class-or-skills.md#2-game-tables-d2r-core-d2r-save).
+   - The tests of `skill_effects.rs` show a new column, a new formula and a changed value.
+   - The tests of `statistics/passives.rs` and `statistics/with_skills.rs` show a new passive skill and a changed value of the sheet.
+   - The tests of `statistics/auras.rs` show a new aura and a new statistic of an aura. Run them too when `hireling.txt` changed.
 
 ```mermaid
 flowchart TD
@@ -438,7 +443,7 @@ The codec tables tell the reader how many bits each field of an item takes.
 | File | Read by | Columns read | Key |
 |---|---|---|---|
 | `itemstatcost.txt` | `d2r-save` `parse_stats` (reading) | `*ID` (else `ID`, else the row number: `stat_id`), `Save Bits`, `Save Add`, `Save Param Bits`, `CSvBits` | stat identifier (9 bits in the save, 0 to 511; 511 ends a list) |
-| `itemstatcost.txt` | `d2r-core` `parse_stats` (description) | `Stat`, `descpriority`, `descfunc`, `descstrpos`, `descstrneg`, `descstr2`, `dgrp`, `dgrpfunc`, `dgrpstrpos`, `dgrpstr2`, `op`, `op param`, `op stat1`, `advdisplay` | same identifier; the last row of an identifier wins |
+| `itemstatcost.txt` | `d2r-core` `parse_stats` (description) | `Stat`, `descpriority`, `descfunc`, `descstrpos`, `descstrneg`, `descstr2`, `dgrp`, `dgrpfunc`, `dgrpstrpos`, `dgrpstr2`, `op`, `op param`, `op stat1`, `advdisplay`, `damagerelated` | same identifier; the last row of an identifier wins |
 | `itemtypes.txt` | `ItemTypes::parse` (both crates) | `Code`, `Equiv1`, `Equiv2`; `d2r-core` `placement/equipment.rs` also reads `BodyLoc1`, `BodyLoc2`, `Class` | type code |
 | `weapons.txt`, `armor.txt`, `misc.txt` | `d2r-save` `parse_items` | `code`, `type`, `stackable`, `quest`, `questdiffcheck` | base code; read in the order weapons, armour, misc; the first row of a code wins |
 | same | `d2r-core` `parse_items` | `code`, `namestr`, `type`, `normcode`, `ubercode`, `ultracode`, `levelreq`, `reqstr`, `reqdex`, `2handed`, `1or2handed`, `mindam`, `maxdam`, `2handmindam`, `2handmaxdam`, `minmisdam`, `maxmisdam`, `StrBonus`, `DexBonus`, `minac`, `maxac`, `durability`, `quest`, `invwidth`, `invheight`, `gemsockets` | same |
@@ -474,6 +479,7 @@ What the columns are:
 | `dgrp`, `dgrpfunc`, `dgrpstrpos`, `dgrpstr2` | `itemstatcost.txt` | description group (several stats shown on one line, such as "all resistances"), its function and its strings |
 | `op`, `op param`, `op stat1` | `itemstatcost.txt` | the operation that makes this stat change another one (2: a value per character level), its parameter, the first stat it changes |
 | `advdisplay` | `itemstatcost.txt` | whether the stat is on the Advanced Stats screen of the game. Empty or `0`: it is not. The screen follows the order of the rows |
+| `damagerelated` | `itemstatcost.txt` | whether the stat acts on the hits. When a character or a mercenary holds two weapons, such a stat of a weapon counts for this weapon alone |
 | `Code` | `itemtypes.txt` | type code |
 | `Equiv1`, `Equiv2` | `itemtypes.txt` | parent types (the type tree) |
 | `BodyLoc1`, `BodyLoc2` | `itemtypes.txt` | body slots the type can be worn on |
@@ -511,17 +517,17 @@ The table below gives the format of the files of Reign of the Warlock. The files
 | `sets.txt` | same | `index`, `name`, `PCode2a` … `PCode5b` and `FCode1` … `FCode8` with their `Param`, `Min`, `Max` | `index` (= `set` of `setitems.txt`) | whole game file |
 | `runes.txt` | `runewords.rs` | `Name`, `complete`, `Rune1` … `Rune6`, `T1Code1` … `T1Code7` with their `T1Param`, `T1Min`, `T1Max` | the `id` of that key in `strings/item-runes.json` (D2R saves the string id), else the row position | whole game file |
 | `magicprefix.txt`, `magicsuffix.txt` | `affixes.rs` | `name`, `levelreq` | **row position** (saved id; 0 = none) | whole game file |
-| `rareprefix.txt`, `raresuffix.txt` | `affixes.rs` | `name` | **row position** (from 1: suffixes then prefixes) | whole game file |
+| `rareprefix.txt`, `raresuffix.txt` | `affixes.rs` | `name`, a key of the string files of `string_table.rs`, then of `chronicle_sources.rs` | **row position** (from 1: suffixes then prefixes) | whole game file |
 | `lowqualityitems.txt` | `affixes.rs` | `Name` | **row position** (from 0) | the `Name` column only |
 | `automagic.txt` | `affixes.rs` | `levelreq` | **row position** (from 1) | whole file, from the game's archives |
 | `gems.txt` | `gems.rs` | `code`, `weaponMod1…3Code/Param/Min/Max`, `helmMod…`, `shieldMod…` | `code` | converted from d2data: `name`, `code` and the 36 mod columns |
 | `properties.txt` | `properties.rs` | `code`, `func1…7`, `stat1…7`, `val1…7` (`set1…7` kept, not used) | `code` | converted from d2data, 29 columns |
 | `experience.txt` | `experience.rs` | `Level` / `MaxLvl` rows, `Amazon` | row | converted from d2data, every column |
 | `hireling.txt` | `mercenaries.rs` | see [new-class-or-skills.md](new-class-or-skills.md) | `Id` | whole file, from the game's archives |
-| `skills.txt`, `skilldesc.txt`, `charstats.txt` | `skills_and_classes.rs` | see [new-class-or-skills.md](new-class-or-skills.md) | | whole game files |
+| `skills.txt`, `skilldesc.txt`, `charstats.txt` | `skills_and_classes.rs`, `skill_effects.rs` for the formulas of `skills.txt` | see [new-class-or-skills.md](new-class-or-skills.md) | | whole game files |
 | `strings/item-names.json`, `item-modifiers.json`, `item-nameaffixes.json`, `item-runes.json`, `skills.json`, `ui.json`, `mercenaries.json` | `string_table.rs` (in this order: the first file that has a key wins) | `id`, `Key`, `enUS`, `frFR` | `Key` (exact, or in lower case) | array of `{"id","Key","enUS","frFR"}` objects, compact UTF-8 without BOM, no final line feed |
 | `strings/quests.json`, `levels.json` | `quest_names.rs` | same | reduced to the quest titles and waypoint areas | same |
-| `strings/monsters.json`, `npcs.json`, `objects.json` | `chronicle_sources.rs` (in this order: the first file that has an `id` wins) | same | `id` (the source saved by the Chronicle) | same, every entry kept |
+| `strings/monsters.json`, `npcs.json`, `objects.json` | `chronicle_sources.rs` (in this order: the first file that has an `id` wins) | same | `id` (the source saved by the Chronicle), or `Key` (a word of a magic or rare name, such as `GhoulRI` or `Tainted`) | same, every entry kept |
 
 What the readers do:
 
@@ -542,9 +548,10 @@ What the readers do:
 | `experience.rs` | the experience that reaches each level |
 | `mercenaries.rs` | the mercenaries |
 | `skills_and_classes.rs` | skills and character classes |
+| `skill_effects.rs` | the parameters of a skill, its attack rating, its elemental damage, and the statistics it gives with their formulas |
 | `string_table.rs` | the game texts in English and French, by key |
 | `quest_names.rs` | quest titles and waypoint areas |
-| `chronicle_sources.rs` | names of the monsters, characters and objects that the Chronicle gives as the source of a find |
+| `chronicle_sources.rs` | names of the monsters, characters and objects that the Chronicle gives as the source of a find, and the words of a magic or rare name missing from the item strings |
 
 What the columns are:
 
@@ -707,7 +714,7 @@ How each case shows today (read from the code):
 - Its properties are shown from the save.
 - `uniqueId` / `setItemId` of its `DescribedItem` are `null`.
 
-**String key missing**: `ItemDescriber::text` (the text of a key in a language) returns the key itself when the string table does not have it. Where: `describe/item_describer.rs`, and `string_table.rs`, `StringTable::get`.
+**String key missing**: `ItemDescriber::text` (the text of a key in a language) returns the key itself when the string table does not have it. Where: `describe/item_describer.rs`, and `string_table.rs`, `StringTable::get`. For a word of a magic or rare name, `affix_entry` (`describe/name.rs`) then searches `monsters.json`, `npcs.json` and `objects.json`. The key is shown only when none of these files has it.
 
 **Stat without description**: `stat_text` (`describe/stat.rs`, the text of one stat) gives no line.
 
@@ -1108,6 +1115,8 @@ A new unique, set item, set, runeword, magic or rare affix, or changed values or
    | a unique, a set item, a rune or a runeword, a changed `disableChronicle` or `complete`, a changed `quest` of the base of a unique or a set item | `the_catalogue_of_reign_of_the_warlock_counts_409_uniques_135_set_items_33_runes_and_99_runewords` and `the_catalogue_of_the_expansion_counts_385_uniques_127_set_items_33_runes_and_94_runewords` (rename them with the new counts), `the_catalogue_of_the_tables_leaves_out_the_quest_items_and_what_the_chronicle_leaves_out_but_the_twelve_charms` | `collection_catalogue/tests.rs` | the counts of the catalogues of the collection, and the exact rows left out; then follow [Keeping the lists of what only exists in one kind of game](collection-kind-only-lists.md) |
    | a unique on a weapon or armour base, a changed `type`, `UICategory` or tier of such a base | `the_wall_has_four_categories_and_the_uniques_three_families_split_by_type_then_tier` | `backend/crates/d2r-app/src/collection/collection_service/view_tests.rs` (outside `d2r-core`) | the types of each family of the wall of the collection and the totals of each tier, in both kinds of game; `every_weapon_and_armour_of_the_game_has_a_ui_category_the_strings_name` (`codec_tables.rs`) checks that every weapon and armour type keeps a `UICategory` with a label |
    | an affix | the tests of `affixes.rs` | `affixes.rs` | `magic_prefix_key(<row>)`, `rare_affix_key(<n>)`… |
+   | a magic prefix or suffix (`magicprefix.txt`, `magicsuffix.txt`) | `every_magic_affix_of_the_game_has_a_text_in_english_and_in_french` | `describe/name.rs` | every key has a text in English and in French. Update its two numbers of rows (prefixes, suffixes) when the tables have new rows |
+   | a word of a rare name (`rareprefix.txt`, `raresuffix.txt`) | `every_rare_affix_of_the_game_has_a_text_in_english_and_in_french` | `describe/name.rs` | every word has a text in English and in French. Update its number of words when the tables have new rows |
    | a gem or rune bonus | the tests of `gems.rs` | `gems.rs` | |
    | a property code | the tests of `properties.rs` | `properties.rs` | |
    | a unique or a set item, a changed range of one | `every_unique_item_is_classified`, `every_set_item_is_classified` | `properties/ranges.rs` | the number of items, of values with a range and of unknown property codes, in each kind of game |
@@ -1184,6 +1193,7 @@ A new unique, set item, set, runeword, magic or rare affix, or changed values or
 2. **Replace the tables** of `backend/crates/d2r-core/donnees/excel/` that changed, in the folder of each kind of game the patch changed ([Tables of each kind of game](#tables-of-each-kind-of-game)). Replace the strings of `donnees/strings/` together with them:
    - a new unique or set item needs its **name string** (`index` → `item-names.json`);
    - a new set needs its `name` string;
+   - a new magic affix or a new word of a rare name needs its `name` string. The string can be in any file that `string_table.rs` or `chronicle_sources.rs` reads ([Where each table is read](#where-each-table-is-read)). Example: the text of `strap` is in `ui.json` only. Refresh the file of the game that has the key;
    - a new runeword needs its `Name` key in `item-runes.json`, **with the game's `id`** (D2R saves the runeword as that string id);
    - a new set item or unique on a **new base** needs that base in the codec tables first (Case 2);
    - a new property code used by `sets.txt` or `gems.txt` needs its row in `properties.txt` (converted from d2data);
@@ -1254,7 +1264,7 @@ A base whose `type` is an existing code of `itemtypes.txt`, or a new type code w
    - A new **real quest item** (type `ques`, Quest) is hidden only if its code is added to `REAL_QUEST_ITEMS` (`codec_tables.rs`, with the array length).
    - Add a test in the same file, and update `business-rules.md` ("Miscellaneous items").
 5. **A rune, gem or material** (shared stash Runes / Gems / Materials tabs).
-   - The order and the sub-groups of the stacks are in `frontend/src/components/StashStacks.vue`:
+   - The order and the sub-groups of the stacks are in `frontend/src/components/stash/StashStacks.vue`:
 
      | Name | What it does |
      |---|---|

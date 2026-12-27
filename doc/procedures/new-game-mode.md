@@ -82,7 +82,7 @@ Decisions to ask the user:
 | contract | `doc/technical/openapi.yaml` and its copy `backend/testdata/openapi.yaml` | schema `GameKind`, `gameKind` of the settings change and of `CharacterInfo` | the enum of the kinds |
 | front end | `src/api.ts` | `GAME_KINDS` | the kinds offered by the selector of the header |
 | | `src/locales/<code>.ts` | `gameMode.kind.<kind>` | the name of the kind |
-| | `src/components/CharacterCard.vue` | the "RotW" badge | shown for game version 3 only |
+| | `src/components/characters/CharacterCard.vue` | the "RotW" badge | shown for game version 3 only |
 
 Nothing else names a kind. The scan, the move, the buffer, the favourite lists, the folders and the header work on any `GameMode`. They describe a save with `ItemDescriber::game(kind)`, or a table with `<Table>::game(kind)`, for the kind of that save.
 
@@ -150,7 +150,7 @@ The buffer file and the folder of the favourite lists are named from `GameKind::
 |---|---|---|
 | `src/api.ts` | the key in `GAME_KINDS` | `GameModePicker.test.ts`: the options of the selector |
 | `src/locales/en.ts`, then every other `locales/<code>.ts` | `gameMode.kind.<kind>` | the parity test of `i18n.test.ts` |
-| `src/components/CharacterCard.vue` | a badge of the new game version, if the user wants one, beside "RotW" | `CharacterCard.test.ts` |
+| `src/components/characters/CharacterCard.vue` | a badge of the new game version, if the user wants one, beside "RotW" | `CharacterCard.test.ts` |
 
 ### 8. Installer (`installer/windows/D2RSaveManager.iss`)
 

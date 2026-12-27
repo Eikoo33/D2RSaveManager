@@ -348,6 +348,8 @@ mod tests {
             mercenaries: HashMap::new(),
             quests: HashMap::new(),
             skills: HashMap::new(),
+            auras: HashMap::new(),
+            read_characters: HashMap::new(),
             signatures: Vec::new(),
             item_keys: keys(),
             other_modes: Vec::new(),

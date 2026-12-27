@@ -64,6 +64,13 @@ The columns of the game tables read for a class:
 | `skills.txt` | `reqlevel` | the required character level |
 | `skills.txt` | `reqskill1`–`3` | the prerequisite skills |
 | `skills.txt` | `EType` | the damage element |
+| `skills.txt` | `Param1`–`20` | the parameters of the skill, used by its formulas |
+| `skills.txt` | `ToHit`, `LevToHit`, `ToHitCalc` | the attack rating of the skill, used by the symbol `toht` |
+| `skills.txt` | `EMin`, `EMinLev1`–`5`, `EMax`, `EMaxLev1`–`5`, `HitShift`, `EDmgSymPerCalc` | the elemental damage of the skill, used by the symbols `edmn`, `enms` and `exms` |
+| `skills.txt` | `passive`, `passivestate`, `passiveitype`, `passivereqweaponcount` | whether the skill is passive, its state, the type and the number of the weapons it asks for |
+| `skills.txt` | `passivestat1`–`14`, `passivecalc1`–`14` | the passive statistics and their formulas |
+| `skills.txt` | `aura`, `aurastate`, `aurafilter` | whether the skill is an aura, its state, whom it reaches |
+| `skills.txt` | `aurastat1`–`6`, `aurastatcalc1`–`6` | the statistics of the aura and their formulas |
 | `skilldesc.txt` | `SkillPage` | the tree of the skill, 1 to 3 |
 | `skilldesc.txt` | `SkillRow`, `SkillColumn` | its row and column in the tree |
 | `skilldesc.txt` | `str name` | the key of its name |
@@ -100,6 +107,7 @@ The item statistics of a class:
 | Class name | `ui.json` of the strings (`Amazon` … `Warlock`) | `skills_and_classes.rs`, `CLASS_KEYS`, `class_name` |
 | Tree names | `skills.json` of the strings (`SkillCategoryAm1` …) | `skills_and_classes.rs`, `TREE_KEYS`, `tree_name` |
 | Skills: id, class, required level, prerequisites, element | `backend/crates/d2r-core/donnees/excel/reign-of-the-warlock/skills.txt` (`skill`, `*Id`, `charclass`, `skilldesc`, `reqlevel`, `reqskill1`–`3`, `EType`) | `skills_and_classes.rs`, `parse_skills`. A row without `*Id` is left out: the skill is unknown to that set of tables (the Warlock's skills in `donnees/excel/expansion/skills.txt`) |
+| What a skill gives to the statistics | the same `skills.txt` (`Param1`–`20`, `passive…`, `aura…`, `ToHit…`, `EMin…`, `EMax…`) | `backend/crates/d2r-core/src/skill_effects.rs`, `SkillEffects::read`. The formulas are calculated by `evaluate` of `skill_formulas.rs` |
 | Place of a skill in its tree, its name key | `donnees/excel/reign-of-the-warlock/skilldesc.txt` (`SkillPage`, `SkillRow`, `SkillColumn`, `str name`) | `parse_skills` → `SkillTreeCell` |
 | Class rates and modifier keys | `donnees/excel/reign-of-the-warlock/charstats.txt` (`StrAllSkills`, `StrSkillTab1`–`3`, `StrClassOnly`, `LifePerVitality`, `StaminaPerVitality`, `ManaPerMagic`, `ToHitFactor`) | `parse_classes` → `ClassDef`. It skips the `Expansion` separator row. `ToHitFactor` goes into `ClassDef.to_hit_factor`, a signed number |
 | Class skill properties of items (`ama` … `war` codes) | `donnees/excel/reign-of-the-warlock/properties.txt` (function 21, `val1` = class id, stat `item_addclassskills`) | `backend/crates/d2r-core/src/properties.rs` |
@@ -108,7 +116,7 @@ The item statistics of a class:
 | Mercenary types | `donnees/excel/reign-of-the-warlock/hireling.txt` (`Id`, `Class` = monster class, `equivalentcharclass`, `Version` 100) and names in `mercenaries.json` | `backend/crates/d2r-core/src/mercenaries.rs` |
 | Class portrait, colour | `frontend/src/classIcons.ts`, `frontend/src/assets/classes/<class>.webp` | `CharacterCard.vue`, `CharacterRow.vue`, `CharacterDetail.vue`, `itemBadges.ts` |
 | Skill icons | `frontend/src/assets/skills/<key>.png` | `frontend/src/skillIcons.ts` |
-| Class name in the Skills summary | `frontend/src/components/SkillsSummary.vue` (`CLASSES`) and i18n keys `skills.class.<name>` | `SkillsSummary.vue`, `bonusText` |
+| Class name in the Skills summary | `frontend/src/components/character-sheet/skills/SkillsSummary.vue` (`CLASSES`) and i18n keys `skills.class.<name>` | `SkillsSummary.vue`, `bonusText` |
 
 In `itemtypes.txt`, `amaz` is the Amazon-only type and `grim` the Grimoire, a Warlock-only shield type.
 
@@ -120,7 +128,7 @@ The order of the classes is the same everywhere. The identifier in the save is a
 - the index in `CLASS_KEYS` / `TREE_KEYS`;
 - the row of `charstats.txt` without `Expansion`;
 - the `val1` of the class property of `properties.txt`;
-- the index in the three front-end arrays: `CLASS_COLOR` and `CLASS_FILES` of `frontend/src/classIcons.ts`, and `CLASSES` of `frontend/src/components/SkillsSummary.vue`.
+- the index in the three front-end arrays: `CLASS_COLOR` and `CLASS_FILES` of `frontend/src/classIcons.ts`, and `CLASSES` of `frontend/src/components/character-sheet/skills/SkillsSummary.vue`.
 
 `CLASS_IMAGE` (`classIcons.ts`) is built from `CLASS_FILES`: it follows by itself.
 
@@ -146,10 +154,15 @@ What the files of `d2r-core` do:
 | File | What it does |
 |---|---|
 | `src/skills_and_classes.rs` | class codes, class and tree names, skills of each class |
+| `src/skill_effects.rs` | the parameters of a skill, its attack rating, its elemental damage, and the statistics it gives with their formulas |
+| `src/skill_formulas.rs` | the value of a formula for a level of the skill |
 | `src/describe/stat.rs` | the text of the item statistics, class modifiers included |
 | `src/placement/equipment.rs` | where an item can be equipped, class restrictions, hand rules, mercenary slots |
 | `src/mercenaries.rs` | the mercenary types and identity |
 | `src/statistics/skills.rs` | the skill levels of a character with its items |
+| `src/statistics/passives.rs` | what its passive skills give to its statistics |
+| `src/statistics/with_skills.rs` | the values of the sheet that these skills change |
+| `src/statistics/auras.rs` | the auras that can act on a character, and what each one gives |
 
 ### Front / back interface
 
@@ -165,10 +178,10 @@ What the files of `d2r-core` do:
 |---|---|---|
 | Colour | `classIcons.ts`, `CLASS_COLOR` (also the doc comment listing the tints) | one hex colour, distinct from the eight others |
 | Portrait | `classIcons.ts`, `CLASS_FILES`; image `frontend/src/assets/classes/<name>.webp`; `assets/classes/README.md` | file name and image |
-| Summary of the Skills tab | `frontend/src/components/SkillsSummary.vue`, `CLASSES` | the key suffix |
+| Summary of the Skills tab | `frontend/src/components/character-sheet/skills/SkillsSummary.vue`, `CLASSES` | the key suffix |
 | i18n | `frontend/src/locales/en.ts`, `fr.ts`: `skills.class.<name>` | the class name in both languages |
 | Skill icons | `frontend/src/assets/skills/<key>.png` and its `README.md` | one image per new skill |
-| Skill tree layout (only for a 4th tree or a 7th row / 4th column) | `frontend/src/components/SkillTreesPanel.vue` (`grid-template` of `.grid`) and `SkillArrows.vue` (the 3 and the 6 of `measure`) | the grid size |
+| Skill tree layout (only for a 4th tree or a 7th row / 4th column) | `frontend/src/components/character-sheet/skills/SkillTreesPanel.vue` (`grid-template` of `.grid`) and `SkillArrows.vue` (the 3 and the 6 of `measure`) | the grid size |
 
 ## What happens today with an unknown class, skill or mercenary
 
@@ -186,7 +199,7 @@ The backend cases come first, by topic, then the front end.
 | Skills of the class | `class_skill_ids` (`skills_and_classes.rs`) filters `skills.txt` on `charclass`. A code missing from `CLASS_CODES` gives the skill class `-1` (`parse_skills`) | an empty list (see below) |
 | Vitality / energy rates | `statistics.rs`, `class.map_or(Rates::default(), …)` | life, mana and stamina with items get nothing from the vitality and energy of the items (test `a_class_unknown_to_the_game_gets_nothing_from_vitality_and_energy`) |
 | Attack rating | `statistics/attack.rs` `character_attack_rating`: `class_def(..)` → `None` | the attack rating has no bonus of the class (test `a_character_of_an_unknown_class_has_the_attack_rating_of_its_dexterity`) |
-| Damage of a `1or2handed` sword | `statistics/damage.rs` `character_damage` compares the class with the constant `BARBARIAN` | the sword gives its two-handed damage |
+| Damage of a `1or2handed` sword | `statistics/damage.rs` `weapon_damage` compares the class with the constant `BARBARIAN` | the sword gives its two-handed damage |
 | Hands rules | `equipment.rs` `class_code` → `None` | two weapons are refused (`TwoWeaponsNotAllowed`). A `1or2handed` sword takes both hands. A two-handed weapon is refused next to a grimoire |
 
 `1or2handed` is a column of `weapons.txt`. It marks a two-handed sword that a barbarian holds in one hand.
@@ -321,6 +334,58 @@ A missing string shows as its key. When a key is missing, `StringTable::get` (`s
 - `classes_of_the_game` in `skills_and_classes.rs`: extend `(-1..=8)` to the new bound, and assert the `ClassDef` of the new class (its keys and rates);
 - a test of `properties.rs` for the new class property (layer = its id).
 
+**The formulas of the skills.** The tests of `skill_effects.rs` read the new tables. They fail when a skill brings something new:
+
+| Test | When it fails | What to do |
+|---|---|---|
+| `every_numbered_column_of_the_tables_is_read` | the table has more `Param…`, `passivestat…`, `passivecalc…`, `aurastat…`, `aurastatcalc…`, `EMinLev…` or `EMaxLev…` columns | for `EMinLev…` and `EMaxLev…`, add a bracket of levels to `BRACKETS` and to `DamageByLevel` (`skill_formulas.rs`), and its number to the list `[1, 2, 3, 4, 5]` of the function `damage` (`skill_effects.rs`). For the other columns, raise `PARAM_COUNT`, `PASSIVE_STAT_COUNT` or `AURA_STAT_COUNT` |
+| `every_formula_of_the_passive_skills_and_of_the_auras_is_evaluated_but_these` | a passive skill or an aura of the Paladin has a new formula | calculate its new symbol in `evaluate`, or add the formula to the list of the test. For a new class, raise the range of class identifiers that the test reads (`0..8`). Then set the number of formulas |
+| `every_formula_of_a_row_marked_as_an_aura_is_evaluated_but_these` | an aura of any class, or of no class, has a new formula | calculate its new symbol in `evaluate`, or add the formula to the list of the test. The test reads the skill identifiers `0..1000`, not the classes. Raise this range when an identifier reaches 1000. Then set the number of formulas |
+| `the_values_of_skills_of_the_game_at_some_levels`, and the tests of Fanaticism, Thorns, Holy Fire, Holy Freeze and Holy Shock | the parameters, the attack rating or the damage of a skill changed | check the new values by hand from the table |
+
+Then update [Formulas of a skill](../functional/business-rules.md#formulas-of-a-skill).
+
+**The passive skills of the statistics.** The code counts every passive skill that asks for no weapon in the values with the skills. No list in the code names these skills. The tests of `statistics/passives.rs` and `statistics/with_skills.rs` show what is new:
+
+| Test | When it fails | What to do |
+|---|---|---|
+| `the_passive_skills_of_the_classes_that_count_are_these` | a class has a new passive skill without a weapon, or one of them gives other statistics | add the skill, or its new statistics, to the list of the test. For a new class, raise the range `0..8`. Then look at what the skill changes on the sheet |
+| the tests of the reference characters in `with_skills.rs` | the parameters of a skill changed | check the new values by hand from the table |
+
+A new statistic may change a value of the sheet that no skill changed before, such as the maximum life. That value then needs a field in three places:
+
+- `WithSkills` (`statistics/with_skills.rs`);
+- `StatsWithSkills` (`d2r-app` `scan/statistics_dto.rs`);
+- the contract.
+
+`weapon_mastery` (`statistics/passives.rs`) reads every passive skill with a `passiveitype`, the type of weapon that the skill asks for. A new mastery needs no change of the code when it gives one of these statistics:
+
+- `passive_mastery_melee_th`, the percent of the attack rating;
+- `passive_mastery_melee_dmg`, the percent of the damage.
+
+Add the new mastery to [Mastery of a weapon](../functional/business-rules.md#mastery-of-a-weapon).
+
+Then update [Passive skills in the statistics](../functional/business-rules.md#passive-skills-in-the-statistics).
+
+**The auras.** The code finds the auras in the tables. No list in the code names them. The tests of `statistics/auras.rs` show what is new:
+
+| Test | When it fails | What to do |
+|---|---|---|
+| `the_auras_that_help_the_allies_are_these` | the game has a new aura that helps | add the aura to the list of the test |
+| `the_auras_that_help_the_allies_are_these` | `srvdofunc` and `aurafilter` no longer agree | review `helps_allies` |
+| `the_statistics_of_the_auras_that_are_left_out_are_these` | an aura gives a new statistic, and the sheet has a value for it | follow the steps below |
+| `the_statistics_of_the_auras_that_are_left_out_are_these` | an aura gives a new statistic, and the sheet has no value for it | add it to the list of the test |
+| `the_aura_of_a_mercenary_is_always_its_second_skill` | a mercenary has an aura in another column than `Skill2` | read this column too in `mercenaries.rs` and in `mercenary_skill` |
+| the tests of the reference characters in `auras.rs`, and those of `tests/auras_on_the_sheet.rs` | the values of an aura changed | check the new values by hand from the table |
+
+For a new statistic that has a value on the sheet:
+
+1. Add the statistic to `SHEET_STATS`.
+2. Check that `with_skills` counts it.
+3. Add an example to `tests/auras_on_the_sheet.rs`.
+
+Then update [Auras that act on a character](../functional/business-rules.md#auras-that-act-on-a-character).
+
 ### 3. Class arrays (`d2r-core/src/skills_and_classes.rs`)
 
 Append the class to the three arrays, sizes included:
@@ -444,10 +509,10 @@ Try the new class in the game. If it has such a rule, add:
 - a case in `check_hands`, with its test;
 - a line in `business-rules.md`.
 
-If the new class holds a `1or2handed` sword in one hand, the damage must follow too. `character_damage` (`statistics/damage.rs`) gives the one-handed damage of such a sword to one class. The constant `BARBARIAN` of `statistics/damage.rs` names this class. It is not the constant of `equipment.rs`: it holds the class identifier, not the class code.
+If the new class holds a `1or2handed` sword in one hand, the damage must follow too. `weapon_damage` (`statistics/damage.rs`) gives the one-handed damage of such a sword to one class. The constant `BARBARIAN` of `statistics/damage.rs` names this class. It is not the constant of `equipment.rs`: it holds the class identifier, not the class code.
 
 1. Add the new class to the test `a_two_handed_sword_has_its_damage_in_one_hand_for_a_barbarian_only` (`statistics/damage.rs`).
-2. Add a constant next to `BARBARIAN`, and compare the class with both in `character_damage`.
+2. Add a constant next to `BARBARIAN`, and compare the class with both in `weapon_damage`.
 
 If the refusal needs its own text, also add:
 
@@ -519,7 +584,7 @@ In order, each with its test first (`frontend/src/**/<module>.test.ts`, Vitest):
      - the list of image files.
 2. **Portrait**: `frontend/src/assets/classes/<name>.webp` (100 × 100, the name of `CLASS_FILES`), and its source in `assets/classes/README.md` (the list of names too).
 3. **Skills summary**:
-   - `frontend/src/components/SkillsSummary.vue`, `CLASSES`: append the key;
+   - `frontend/src/components/character-sheet/skills/SkillsSummary.vue`, `CLASSES`: append the key;
    - `locales/en.ts` and `locales/fr.ts`: `skills.class.<name>`. `en` defines the key. `fr` is typed `Record<Key, string>`, so vue-tsc fails without it. The parity test of `i18n.test.ts` checks it again;
    - test in `SkillsSummary.test.ts`: a `classSkills` bonus of the new class is "+N to <Class> Skills".
 4. **Skill icons**: one square image per skill in `frontend/src/assets/skills/`.
@@ -607,6 +672,9 @@ Languages of the names:
 - [ ] Tables replaced and differences reported: `skills.txt`, `skilldesc.txt`, `charstats.txt`, `properties.txt`, `hireling.txt`, codec `itemtypes.txt` / `itemstatcost.txt`, strings `skills.json`, `ui.json`, `item-modifiers.json`, `mercenaries.json`
 - [ ] `CLASS_CODES`, `CLASS_KEYS`, `TREE_KEYS` appended (sizes changed), tree order checked against `StrSkillTab*`
 - [ ] `CLASS_SKILL_COUNT` checked (skills per class)
+- [ ] Formulas of the skills: the tests of `skill_effects.rs` are green, their lists reviewed
+- [ ] Passive skills: the list of `the_passive_skills_of_the_classes_that_count_are_these` reviewed
+- [ ] Auras: the tests of `statistics/auras.rs` are green, their lists reviewed
 - [ ] `describe/stat.rs` function 13 comment / `expect` reviewed; `describe/stats` golden cases for stats 83 and 188 of the new class
 - [ ] Class-only types, hand rules, rates and skill levels tested for the new class
 - [ ] Mercenary kind, slots and texts if a new mercenary type

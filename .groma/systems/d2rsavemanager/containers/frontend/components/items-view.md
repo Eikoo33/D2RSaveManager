@@ -9,41 +9,23 @@ groma:
     - scanner: vue
       file: frontend/src/components/ItemsView.vue
     - scanner: vue
-      file: frontend/src/components/SetPanel.vue
-    - scanner: vue
-      file: frontend/src/components/UniquePanel.vue
-    - scanner: vue
       file: frontend/src/components/OwnerLink.vue
     - scanner: vue
-      file: frontend/src/components/ExportMenu.vue
-    - scanner: vue
       file: frontend/src/components/RunewordPanel.vue
-    - scanner: vue
-      file: frontend/src/components/CopiesPanel.vue
     - scanner: typescript
       file: frontend/src/copiesLoading.ts
       symbol: useCopiesLoading
     - scanner: vue
       file: frontend/src/copiesLoading.ts
-    - scanner: vue
-      file: frontend/src/components/ItemFilters.vue
     - scanner: typescript
       file: frontend/src/itemFilters.ts
     - scanner: vue
       file: frontend/src/itemFilters.ts
-    - scanner: vue
-      file: frontend/src/components/ItemResultRow.vue
-    - scanner: vue
-      file: frontend/src/components/itemRow.css
-    - scanner: vue
-      file: frontend/src/components/CopyList.vue
     - scanner: typescript
       file: frontend/src/copyDifferences.ts
       symbol: copyDifferences
     - scanner: vue
       file: frontend/src/copyDifferences.ts
-    - scanner: vue
-      file: frontend/src/components/DuplicateMark.vue
   technology: Vue
 description: Search across every save, set, unique and runeword panels, export
 ---

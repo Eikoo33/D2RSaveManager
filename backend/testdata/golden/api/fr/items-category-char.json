@@ -12,8 +12,8 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 83,
-      "entryTotal": 75,
+      "total": 142,
+      "entryTotal": 129,
       "page": 0,
       "size": 5,
       "entries": [
@@ -363,7 +363,7 @@
         {
           "key": "gem",
           "label": "Gemmes",
-          "count": 35
+          "count": 36
         },
         {
           "key": "jewl",
@@ -373,72 +373,77 @@
         {
           "key": "char",
           "label": "Charmes",
-          "count": 83
+          "count": 142
         },
         {
           "key": "ring",
           "label": "Anneaux",
-          "count": 36
+          "count": 47
         },
         {
           "key": "amul",
           "label": "Amulettes",
-          "count": 25
+          "count": 34
         },
         {
           "key": "helm",
           "label": "Casques",
-          "count": 24
+          "count": 31
         },
         {
           "key": "tors",
           "label": "Armures de corps",
-          "count": 25
+          "count": 28
         },
         {
           "key": "shld",
           "label": "Boucliers",
-          "count": 17
+          "count": 20
         },
         {
           "key": "glov",
           "label": "Gants",
-          "count": 23
+          "count": 29
         },
         {
           "key": "boot",
           "label": "Bottes",
-          "count": 18
+          "count": 22
         },
         {
           "key": "belt",
           "label": "Ceintures",
-          "count": 16
+          "count": 20
         },
         {
           "key": "weap",
           "label": "Armes",
-          "count": 107
+          "count": 120
         },
         {
           "key": "misc",
           "label": "Divers",
-          "count": 22
+          "count": 26
         }
       ],
       "qualities": [
         {
           "key": "unique",
           "label": "Unique",
-          "count": 15
+          "count": 21
         },
         {
           "key": "magic",
           "label": "Magique",
-          "count": 68
+          "count": 121
         }
       ],
       "owners": [
+        {
+          "key": "/Picsou",
+          "label": "Picsou",
+          "count": 29
+        },
         {
           "key": "/ModernSharedStashSoftCoreV2.d2i",
           "label": "Coffre partagé SC",
@@ -460,9 +465,24 @@
           "count": 13
         },
         {
+          "key": "/Qarom",
+          "label": "Qarom",
+          "count": 13
+        },
+        {
           "key": "Archive/Lydia",
           "label": "Lydia (Archive)",
           "count": 13
+        },
+        {
+          "key": "/Baltazar",
+          "label": "Baltazar",
+          "count": 11
+        },
+        {
+          "key": "/Clood",
+          "label": "Clood",
+          "count": 6
         },
         {
           "key": "/Ilda",
@@ -479,17 +499,17 @@
         {
           "key": "cm1",
           "label": "Charme mineur",
-          "count": 52
+          "count": 74
         },
         {
           "key": "cm2",
           "label": "Grand charme",
-          "count": 4
+          "count": 6
         },
         {
           "key": "cm3,cs2",
           "label": "Charme majeur",
-          "count": 27
+          "count": 62
         }
       ]
     }

@@ -11,7 +11,7 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 4,
+      "total": 5,
       "entryTotal": 1,
       "page": 0,
       "size": 100,
@@ -20,6 +20,98 @@
           "key": "unique:248",
           "catalogueKey": "unique:248",
           "items": [
+            {
+              "id": "a157f237",
+              "item": {
+                "name": "Cimier arlequin",
+                "baseName": "Shako",
+                "code": "uap",
+                "category": "helm",
+                "categoryLabel": "Casques",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "elite",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 88,
+                "levelReq": 62,
+                "strengthReq": 50,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 140,
+                "durability": 5,
+                "maxDurability": 12,
+                "quantity": null,
+                "sockets": 1,
+                "properties": [
+                  "+2 à toutes les compétences",
+                  "+2 à toutes les caractéristiques",
+                  "+129 aux points de vie (Selon niv. du perso.)",
+                  "+129 au Mana (Selon niv. du perso.)",
+                  "Dégâts physiques subis réduits de 10 %",
+                  "74% de chances suppl. d’obtenir des objets magiques"
+                ],
+                "setBonuses": [],
+                "socketed": [
+                  {
+                    "name": "Topaze parfaite",
+                    "baseName": "Topaze parfaite",
+                    "code": "gpy",
+                    "category": "gem",
+                    "categoryLabel": "Gemmes",
+                    "quality": "normal",
+                    "qualityLabel": "Normal",
+                    "tier": null,
+                    "runeword": false,
+                    "ethereal": false,
+                    "identified": true,
+                    "itemLevel": 1,
+                    "levelReq": 18,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
+                    "defense": null,
+                    "durability": null,
+                    "maxDurability": null,
+                    "quantity": null,
+                    "sockets": 0,
+                    "properties": [],
+                    "setBonuses": [],
+                    "socketed": [],
+                    "setKey": null,
+                    "setItemId": null,
+                    "uniqueId": null,
+                    "invWidth": 1,
+                    "invHeight": 1,
+                    "equipSlots": [],
+                    "graphic": null
+                  }
+                ],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 248,
+                "invWidth": 2,
+                "invHeight": 2,
+                "equipSlots": [
+                  1
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Baltazar",
+              "ownerName": "Baltazar",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Équipé — Tête",
+              "x": 1,
+              "y": 0,
+              "contentHash": "1e01c8de2dc30749",
+              "compact": false,
+              "duplicateId": false
+            },
             {
               "id": "8fb545ff",
               "item": {
@@ -435,14 +527,14 @@
         {
           "key": "helm",
           "label": "Casques",
-          "count": 4
+          "count": 5
         }
       ],
       "qualities": [
         {
           "key": "unique",
           "label": "Unique",
-          "count": 4
+          "count": 5
         }
       ],
       "owners": [
@@ -450,6 +542,11 @@
           "key": "/ModernSharedStashSoftCoreV2.d2i",
           "label": "Coffre partagé SC",
           "count": 2
+        },
+        {
+          "key": "/Baltazar",
+          "label": "Baltazar",
+          "count": 1
         },
         {
           "key": "/Eikar",

@@ -12,8 +12,8 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 495,
-      "entryTotal": 420,
+      "total": 619,
+      "entryTotal": 514,
       "page": 0,
       "size": 5,
       "entries": [
@@ -21,6 +21,79 @@
           "key": "set:69",
           "catalogueKey": "set:69",
           "items": [
+            {
+              "id": "1f760b4f",
+              "item": {
+                "name": "Aldur's Advance",
+                "baseName": "Battle Boots",
+                "code": "xtb",
+                "category": "boot",
+                "categoryLabel": "Boots",
+                "quality": "set",
+                "qualityLabel": "Set",
+                "tier": "exceptional",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 87,
+                "levelReq": 45,
+                "strengthReq": 95,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 47,
+                "durability": 17,
+                "maxDurability": 18,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "Indestructible",
+                  "+40% Faster Run/Walk",
+                  "+50 to Life",
+                  "+180 Maximum Stamina",
+                  "Heal Stamina Plus 32%",
+                  "Fire Resist +47%",
+                  "+10% Damage Taken Goes To Mana"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 5,
+                    "value": 47,
+                    "min": 40,
+                    "max": 50,
+                    "inRange": true
+                  }
+                ],
+                "setBonuses": [
+                  "+15 to Dexterity",
+                  "+15 to Dexterity",
+                  "+15 to Dexterity"
+                ],
+                "socketed": [],
+                "setKey": "Aldur's Watchtower",
+                "setItemId": 69,
+                "uniqueId": null,
+                "invWidth": 2,
+                "invHeight": 2,
+                "equipSlots": [
+                  9
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Clood",
+              "ownerName": "Clood",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Personal stash",
+              "x": 0,
+              "y": 0,
+              "contentHash": "8da3cb741f747d0c",
+              "compact": false,
+              "duplicateId": false
+            },
             {
               "id": "5a5bfa04",
               "item": {
@@ -468,7 +541,7 @@
         {
           "key": "gem",
           "label": "Gems",
-          "count": 35
+          "count": 36
         },
         {
           "key": "jewl",
@@ -478,89 +551,89 @@
         {
           "key": "char",
           "label": "Charms",
-          "count": 83
+          "count": 142
         },
         {
           "key": "ring",
           "label": "Rings",
-          "count": 36
+          "count": 47
         },
         {
           "key": "amul",
           "label": "Amulets",
-          "count": 25
+          "count": 34
         },
         {
           "key": "helm",
           "label": "Helms",
-          "count": 24
+          "count": 31
         },
         {
           "key": "tors",
           "label": "Body armor",
-          "count": 25
+          "count": 28
         },
         {
           "key": "shld",
           "label": "Shields",
-          "count": 17
+          "count": 20
         },
         {
           "key": "glov",
           "label": "Gloves",
-          "count": 23
+          "count": 29
         },
         {
           "key": "boot",
           "label": "Boots",
-          "count": 18
+          "count": 22
         },
         {
           "key": "belt",
           "label": "Belts",
-          "count": 16
+          "count": 20
         },
         {
           "key": "weap",
           "label": "Weapons",
-          "count": 107
+          "count": 120
         },
         {
           "key": "misc",
           "label": "Misc",
-          "count": 22
+          "count": 26
         }
       ],
       "qualities": [
         {
           "key": "unique",
           "label": "Unique",
-          "count": 182
+          "count": 221
         },
         {
           "key": "set",
           "label": "Set",
-          "count": 61
+          "count": 66
         },
         {
           "key": "runeword",
           "label": "Runeword",
-          "count": 19
+          "count": 24
         },
         {
           "key": "rare",
           "label": "Rare",
-          "count": 29
+          "count": 39
         },
         {
           "key": "crafted",
           "label": "Crafted",
-          "count": 6
+          "count": 12
         },
         {
           "key": "magic",
           "label": "Magic",
-          "count": 102
+          "count": 155
         },
         {
           "key": "superior",
@@ -570,7 +643,7 @@
         {
           "key": "normal",
           "label": "Normal",
-          "count": 95
+          "count": 101
         }
       ],
       "owners": [
@@ -578,6 +651,11 @@
           "key": "/ModernSharedStashSoftCoreV2.d2i",
           "label": "Shared stash SC",
           "count": 187
+        },
+        {
+          "key": "/Picsou",
+          "label": "Picsou",
+          "count": 61
         },
         {
           "key": "/Valhara",
@@ -625,9 +703,24 @@
           "count": 27
         },
         {
+          "key": "/Qarom",
+          "label": "Qarom",
+          "count": 25
+        },
+        {
           "key": "/Mule-OneHand",
           "label": "Mule-OneHand",
           "count": 22
+        },
+        {
+          "key": "/Clood",
+          "label": "Clood",
+          "count": 21
+        },
+        {
+          "key": "/Baltazar",
+          "label": "Baltazar",
+          "count": 17
         }
       ],
       "codes": []

@@ -64,12 +64,16 @@ The character sheet of the web application: its components, their props and even
   - [Statistics](#statistics)
     - [Columns](#columns)
     - [`StatsPanel`](#statspanel)
+    - [Values with the skills](#values-with-the-skills)
+    - [Auras chosen (`auraChoice.ts`)](#auras-chosen-aurachoicets)
+    - [`AuraChoice`](#aurachoice)
     - [`AdvancedStats`](#advancedstats)
     - [Formats and labels](#formats-and-labels)
     - [Detail by source](#detail-by-source)
     - [`SourcedValue`](#sourcedvalue)
     - [Charm sources](#charm-sources)
   - [Defense, attack rating and damage](#defense-attack-rating-and-damage)
+    - [Two weapons in hand](#two-weapons-in-hand)
     - [Lines of `StatSources`](#lines-of-statsources)
   - [Floating cards of the sheet](#floating-cards-of-the-sheet)
   - [Docked card of the Items tab](#docked-card-of-the-items-tab)
@@ -117,7 +121,7 @@ flowchart TD
   sheet --> header["header: portrait, name, badges and slot marks, two GoldLine, restore button, slot actions, HardcoreBanner, close button"]
   sheet --> lines["partial-read line, CarryConflicts, modification line"]
   sheet --> tabbar["div.subtabs: the tab bar"]
-  sheet --> bar["div.sheet-bar: MoveMenu and filter on the Overview, ExperienceBar on the Character tab, help sentence on the Skills tab, ViewSelector of the weapon set. No ViewSelector for a mule nor for a save that could not be read"]
+  sheet --> bar["div.sheet-bar: MoveMenu and filter on the Overview, ExperienceBar on the Character tab, help sentence on the Skills tab, ViewSelector of the weapon set. The Mercenary tab has the ViewSelector only when there is an aura. No ViewSelector for a mule nor for a save that could not be read"]
   sheet --> body["div.body: one column, or two with a side window; one under 800 px of sheet, 1000 px on the Skills tab"]
   body --> left["div.tabs-column"]
   body -- "Overview, Character, Mercenary" --> floating["div.item-cards: one floating ItemCardColumn per open card"]
@@ -125,8 +129,8 @@ flowchart TD
   left --> pickbar["MoveSelectionBar"]
   left --> panel["the tab shown, role tabpanel"]
   panel --> overview["SheetOverview: FreeSpacePanel of a mule, LayoutLegend, CharacterLayout"]
-  panel --> character["SheetCharacter: LegendRow, CharacterLayout part equipment, StatsPanel main with the combat table, StatsPanel resistances, AdvancedStats. Only CharacterLayout for a save that could not be read"]
-  panel --> mercenary["SheetMercenary: MercenaryCard, CharacterLayout part mercenary, StatsPanel main with the combat table, StatsPanel resistances, AdvancedStats"]
+  panel --> character["SheetCharacter: LegendRow, CharacterLayout part equipment, StatsPanel main with the combat table, AuraChoice, StatsPanel resistances, AdvancedStats. Only CharacterLayout for a save that could not be read"]
+  panel --> mercenary["SheetMercenary: MercenaryCard, CharacterLayout part mercenary, StatsPanel main with the combat table, AuraChoice, StatsPanel resistances, AdvancedStats"]
   panel --> skills["SkillTreesPanel: one SkillArrows per tree, one SkillLevel per level"]
   panel --> quests["QuestsPanel: ViewSelector, one block per act"]
   panel --> items["SheetItems: filter, list, docked ItemCardColumn"]
@@ -140,7 +144,7 @@ flowchart TD
   right --> raura["Mercenary tab: MercenaryAuras, then SkillDetails of the chosen aura"]
 ```
 
-`SheetMercenary` also uses a file of its own, `components/wearer.css`. It is the scoped style of the doll and of the statistics columns.
+`SheetMercenary` also uses a file of its own, `components/character-sheet/wearer.css`. It is the scoped style of the doll and of the statistics columns.
 
 The sheet stands in a window of its page. The parent gives the frame, with the global class `window` of `style.css`:
 
@@ -273,6 +277,16 @@ Two readings can cross, and a reading can fail:
 | the character shown cannot be read again | keeps its data and shows an error toast |
 | another character cannot be read | stays empty, closes the cards and shows an error toast |
 
+The values with the skills depend on the auras chosen for the character ([Auras chosen](#auras-chosen-aurachoicets)). But the sheet must be read first to know its auras. So `load` works in this order:
+
+1. It reads the sheet without a choice. The answer counts the default choice of the backend. `auraChoice.ts` has the same default choice.
+2. It takes the auras of the answer. For these auras, it compares the remembered choice of the character with the default choice (`chosenAuras`).
+3. When the two choices differ, it reads the sheet again with the remembered choice. The sheet shows only this second answer.
+
+When the user changes the choice, `chooseAuras` calls `load` with the new choice. One reading is then enough. The tab stays drawn with its former values until the answer. The radio button or the checkbox changes at once.
+
+`AuraChoice` also emits `change` when it is created, so each time its tab opens. `chooseAuras` ignores a choice equal to the one of the last reading (`countedAuras`). So opening the tab does not read the sheet again. After a reading that failed, `countedAuras` is null. The next `change` then reads the sheet again, even with the same choice.
+
 - When two readings cross, "Loading…" stays until the end of the last one.
 - A late answer still has one effect. It empties the move selection when a picked item has disappeared (`prunePicks`). The sheet of a backup copy (`readOnly`) never calls `prunePicks`.
 - When another character cannot be read, the sheet is the same as after a first reading that fails. `shownId` is empty. So the next reading shows "Loading…", even for the character shown before.
@@ -285,6 +299,7 @@ Two readings can cross, and a reading can fail:
 |---|---|
 | Overview | `MoveMenu`, the filter (`input.filter`), the choice of the weapon set |
 | Character | the level and the experience (`div.character-xp`), the choice of the weapon set |
+| Mercenary | the choice of the weapon set, when `auras` is not empty. Without an aura, no bar |
 | Skills | the help sentence `skills.detail.pick` (`p.help-line`), the choice of the weapon set |
 | the others | no bar |
 
@@ -305,8 +320,8 @@ Two readings can cross, and a reading can fail:
 - A save that could not be read has no choice either. Its character has no class (`classId` -1). The bar of its Skills tab holds the help sentence alone. Its Character tab has no bar.
 - A save read in part keeps the choice.
 - `chosenWeaponSet` keeps the set chosen. It goes back to 0 (the set I) whenever the character id changes. The chosen tab goes back to the Overview at the same time. A reload of the same character keeps the set chosen.
-- `WEAPON_SET_TABS` lists the tabs that offer the choice: Overview, Character, Skills.
-- The mercenary has a single set.
+- `weaponSetTabs` lists the tabs that offer the choice: Overview, Character, Skills, and Mercenary when the character has an aura to choose (`auras`).
+- The mercenary has a single set. But the auras of the character act on the mercenary. These auras depend on the weapon set of the character.
 
 ### Help sentences
 
@@ -784,7 +799,7 @@ From one tab to the next:
 
 **The other shared values:**
 
-- `weaponSet` is the weapon set shown. The Overview, Character and Skills tabs share it (see [Bar under the tabs](#bar-under-the-tabs));
+- `weaponSet` is the weapon set shown. The Overview, Character, Mercenary and Skills tabs share it (see [Bar under the tabs](#bar-under-the-tabs));
 - `filter` is the text of the filter. The Overview and Items tabs share it;
 - `focus` is an item asked for by another screen. It switches to the Items tab.
 
@@ -871,7 +886,7 @@ A read-only sheet of a character of a dated backup. `BackupSheet` shows it in a 
 #### Reading
 
 - The optional prop `backupDay` is the name of the folder of a dated backup (`YYYYMMDD-<mode>`: year, month, day, then the game mode).
-- With it, the sheet is read with `api.backupCharacter(backupDay, character.folder, character.name)` instead of `api.character`.
+- With it, the sheet is read with `api.backupCharacter(backupDay, character.folder, character.name)` instead of `api.character`. Both take the auras chosen.
 - Without `backupDay`, the sheet is unchanged.
 - `BackupSheet` fills the slots `marks` and `actions` of the header (see [Header of the sheet](#header-of-the-sheet)). The sheet itself has no button that restores the character.
 
@@ -884,6 +899,7 @@ The sheet is then read-only. This is decided once, at set-up (`readOnly`).
 | every tab, and the bar under the tabs with its filter | the header button that puts an archived character back in play, and `MoveMenu` |
 | selecting an item: list, dolls, grids (Ctrl+click only selects it) | the selection checkbox, and its empty `.pick` cell |
 | the item cards, floating or docked, with their band (the owner is plain text), and the Skills / mercenary details | `MoveSelectionBar` |
+| the choice of the auras, written only in the browser | |
 | the legend of the marks, with "Requirements not met" and "Duplicate" | `BufferToggle` and `BufferMark`, and the buffer in the legend |
 | | the star of the favourite lists (`ItemFavourites`) and `FavouriteMark`, and the favourite in the legend |
 | | the favourite lists block of the card (`ItemFavouriteLists`) |
@@ -1021,7 +1037,7 @@ Hatched cells:
   | Transfer tab (`movable`) | [equipment + mercenary] [inventory + personal stash + cube] |
 
 - For a mule, the full layout has no doll on the sheet. With `movable`, it shows only the mercenary's doll, when it has one.
-- On the Mercenary tab, the `.wearer-doll :deep(.column)` rule of `components/wearer.css` gives the column of the doll its ideal width. On the Character tab, the doll takes its share of the row (see [Character tab](#character-tab)).
+- On the Mercenary tab, the `.wearer-doll :deep(.column)` rule of `components/character-sheet/wearer.css` gives the column of the doll its ideal width. On the Character tab, the doll takes its share of the row (see [Character tab](#character-tab)).
 
 #### Parts
 
@@ -1133,7 +1149,7 @@ Each wearer has its own tab (character sheet in tabs).
 | Block | Content | `flex` |
 |---|---|---|
 | `.wearer-doll` | the doll of the character | `0 1 272px` |
-| `.stats-main` | the main statistics, then the [combat table](#defense-attack-rating-and-damage) | `0 1 340px` |
+| `.stats-main` | the main statistics, the [combat table](#defense-attack-rating-and-damage), then [`AuraChoice`](#aurachoice) | `0 1 340px` |
 | `.stats-side` | a wrapping flex too: `.stats-resistances` (`0 1 440px`) and `.stats-advanced` (`0 1 340px`) | `1 1 440px` |
 
 - Beside the two others, `.stats-side` has no room for its two parts on one line. The two parts then stack. Below the two others, they stand side by side. The rows by width are in [ui-design-character-sheet.md, Character tab](ui-design-character-sheet.md#character-tab).
@@ -1149,12 +1165,14 @@ The tab is shown when the character has a mercenary (`mercenary`, `mercenaryStat
 1. `MercenaryCard`, when `mercenary` is not null;
 2. the [help sentence](#help-sentences), when the statistics are known;
 3. `div.merc-body`, with two rows:
-   - `.wearer-body`: the doll, then the main statistics (`.stats-column.panel.stats-main`). Only this `StatsPanel` receives `defense`, `attackRating` and `damage`, for the combat table;
+   - `.wearer-body`: the doll, then the main statistics (`.stats-column.panel.stats-main`). Only this `StatsPanel` receives `defense`, `attackRating`, `damage` and `weapons`, for the combat table. [`AuraChoice`](#aurachoice) comes under it, in the same panel;
    - `div.stats-columns.stats-row`: the resistances (`.stats-resistances`) and the advanced statistics (`.stats-advanced`) side by side.
 
 The mercenary of a mule has no doll.
 
-The widths come from `components/wearer.css`:
+When `mercenaryStats` is null, the tab has no statistics, so it has no `AuraChoice` either. The bar under the tabs still offers the weapon set when `auras` is not empty.
+
+The widths come from `components/character-sheet/wearer.css`:
 
 | Block | Width |
 |---|---|
@@ -1279,13 +1297,13 @@ The statistics are rendered once the sheet is read. The sheet shows none for a c
 
 | Column | Key | Data |
 |---|---|---|
-| Statistics | `stats.main` | `CharacterDetail.stats`: `base`, `equipped[weaponSet]`, `equippedSources[weaponSet]`, `defense[weaponSet]`, `attackRating[weaponSet]`, `damage[weaponSet]`, unused stat and skill points |
-| Resistances | `stats.resistances` | `CharacterDetail.stats`: `base`, `equipped[weaponSet]`, `equippedSources[weaponSet]` |
-| Advanced statistics | `stats.advanced` | `CharacterDetail.stats`: `advanced[weaponSet]` |
+| Statistics | `stats.main` | `CharacterDetail.stats`: `base`, `equipped[weaponSet]`, `equippedSources[weaponSet]`, `defense[weaponSet]`, `attackRating[weaponSet]`, `damage[weaponSet]`, `withSkills[weaponSet]`, `twoWeapons[weaponSet]`, unused stat and skill points |
+| Resistances | `stats.resistances` | `CharacterDetail.stats`: `base`, `equipped[weaponSet]`, `equippedSources[weaponSet]`, `withSkills[weaponSet]` |
+| Advanced statistics | `stats.advanced` | `CharacterDetail.stats`: `advanced[weaponSet]`, `withSkills[weaponSet].advanced` |
 
-The Mercenary tab has the same three columns, under the same keys, when `mercenaryStats` is not null. Their data are these fields of `mercenaryStats`: `base`, `equipped`, `equippedSources`, `defense`, `attackRating`, `damage` and `advanced`. They hold no points (see [Wearer blocks](#wearer-blocks)).
+The Mercenary tab has the same three columns, under the same keys, when `mercenaryStats` is not null. Their data are these fields of `mercenaryStats`: `base`, `equipped`, `equippedSources`, `defense`, `attackRating`, `damage`, `twoWeapons` and `advanced`. `withSkills[weaponSet]` gives the values that the auras and the passive skill of the mercenary change. `twoWeapons[].withSkills[weaponSet]` gives those of each sword. `mercenaryStats` holds no points (see [Wearer blocks](#wearer-blocks)).
 
-The weapon set of the character is the `weaponSet` of the sheet, chosen in the [bar under the tabs](#bar-under-the-tabs). The mercenary has a single one.
+The weapon set of the character is the `weaponSet` of the sheet, chosen in the [bar under the tabs](#bar-under-the-tabs). The mercenary has a single one. Its values with the skills are those of the weapon set of the character.
 
 #### `StatsPanel`
 
@@ -1296,14 +1314,19 @@ The weapon set of the character is the `weaponSet` of the sheet, chosen in the [
 | `points` (optional) | the unused stat and skill points |
 | `only: 'main' \| 'resistances'` (required) | renders that part alone |
 | `sources: StatBreakdown` (optional) | the detail by source, see below |
-| `defense`, `attackRating`, `damage` (optional) | the combat table, see [Defense, attack rating and damage](#defense-attack-rating-and-damage) |
+| `defense: DetailedValue`, `attackRating: DetailedValue`, `damage: DamageLine[]` (optional) | the combat table, see [Defense, attack rating and damage](#defense-attack-rating-and-damage) |
+| `withSkills: StatsWithSkills \| null` (optional) | the values that the passive skills and the auras change, see [Values with the skills](#values-with-the-skills) |
+| `weapons: WeaponStats[] \| null` (optional) | the values of each of two weapons in hand, see [Two weapons in hand](#two-weapons-in-hand) |
 
-Its event `pick: [itemId]` tells that an item was clicked in the detail of a value.
+- `damage` is never null. An absent `damage` is an empty list.
+- `weapons` is null or absent without two usable weapons.
 
-Main table: "Base" / "With items" (`stats.base`, `stats.equipped`). Each of these two columns takes 27% of the table. The rows of the main table are in the order of the game's character screen:
+Its event `pick: [itemId]` gives the item that the user clicked. The click is on an item in the detail of a value, or on the name of a weapon.
+
+Main table: "Base" / "With items" (`stats.base`, `stats.equipped`). A third column can follow them ([Values with the skills](#values-with-the-skills)). Without it, each of the two columns takes 27% of the table. The rows of the main table are in the order of the game's character screen:
 
 1. Strength, Dexterity, Vitality, Energy. A row whose value is null is hidden: vitality, energy, mana and stamina of a mercenary;
-2. Stat points remaining, Skill points remaining (only with `points`). The items do not change them, so the number is written once, in the last column. The label takes the two first columns (`colspan`). Above 0, the number has the class `remaining`: gold and semi-bold;
+2. Stat points remaining, Skill points remaining (only with `points`). The items do not change them, so the number is written once, in the column "With items". The label takes the two first columns (`colspan`). Above 0, the number has the class `remaining`: gold and semi-bold;
 3. Stamina, Life, Mana.
 
 Resistances: the four resistances in their own table (`table.resistances`).
@@ -1312,6 +1335,173 @@ Resistances: the four resistances in their own table (`table.resistances`).
 - The header of the labels says how to read a cell: `stats.withItemsBase`, "with items (base)" / « avec objets (base) ».
 - Each cell is "with items (base)", e.g. `52 (0)`, `12 (-40)`, `-48 (-100)`, numbers through `formatNumber`, without the percent sign.
 - Each label has its maximum under it, faint (`stats.max`, "max 75%").
+- A row of values with the skills can follow each resistance ([Values with the skills](#values-with-the-skills)).
+
+#### Values with the skills
+
+`StatsWithSkills` of `api.ts` holds the values that the passive skills and the auras change ([`RG-PERS-03`](../functional/functional-specification.md#rg-pers-03)). A value that none of them changes is null. `SheetCharacter` passes `stats.withSkills[weaponSet]`. `SheetMercenary` passes `mercenaryStats.withSkills[weaponSet]`, which counts the auras and the passive skill of the mercenary (Iron Skin of a Barbarian). In this section, "skill" also means an aura.
+
+| Block | What it shows | When |
+|---|---|---|
+| Statistics, both tables of `StatsPanel` | a column `td.skilled`, headed `stats.withSkills`: "With skills" / « Avec compétences » | a skill changes the stamina, the defense, an attack rating or a damage |
+| Resistances | a row `tr.skilled`, labelled `stats.withSkills`, under the resistance | the API gives values with the skills for this resistance |
+| Advanced statistics | a title `h5` with the same text, then the lines changed or added | the list `advanced` is not empty |
+
+- The API gives values with the skills for a resistance in two cases. A skill changes the resistance in at least one difficulty, or it changes only its detail.
+- A block without any such value looks the same as without skills.
+- `withSkills` can hold advanced lines only. It is then not null, but the two tables of `StatsPanel` have no column of the skills.
+- One value, `skilled`, tells whether both tables of `StatsPanel` have this column. So their columns stay aligned.
+- With this column, each table has the class `with-skills`. Its three columns of values then take 19, 22 and 26% of the width.
+- The cell of a row that no skill changes stays empty.
+- `maxResistances` holds the maximum of each resistance that an aura raises. The label of the resistance then shows this maximum.
+- A value with the items is gold when it reaches the maximum with the items. A value with the skills is gold when it reaches the maximum of the label.
+- The class `raised` or `lowered` compares the value with the skills to the value with the items. The exceptions are in [Formats and labels](#formats-and-labels).
+- Each value is a [`SourcedValue`](#sourcedvalue). In its detail, the line of a skill gives the name of the skill and its level. Example: "Levitation Mastery (level 5)". The line of an aura also tells where it comes from ([Lines of `StatSources`](#lines-of-statsources)).
+
+#### Auras chosen (`auraChoice.ts`)
+
+This module remembers in the browser which auras count for a character. [`AuraChoice`](#aurachoice) reads and writes the choice.
+
+Each aura has a key. Its form is `<origin>:<skill id>`. The skill id is the column `*Id` of `skills.txt`. Examples:
+
+| Key | Aura |
+|---|---|
+| `own:113` | Concentration, an aura of the character |
+| `mercenary:98` | Might, the aura of the mercenary |
+
+The origin is one of these:
+
+| Origin | Where the aura comes from |
+|---|---|
+| `own` | the skills of the character |
+| `item` | an item of the character |
+| `mercenary` | the mercenary |
+| `mercenaryItem` | an item of the mercenary |
+
+At most one own aura counts. The auras of the three other origins are the auras from elsewhere. Each one is switched on or off separately.
+
+The choice is an `AuraChoice`:
+
+| Field | What it holds | Default |
+|---|---|---|
+| `own` | the key of the own aura chosen, or null | null: no own aura counts |
+| `off` | the keys of the auras from elsewhere switched off | empty: they all count |
+
+The functions of the module:
+
+| Function | What it does |
+|---|---|
+| `auraChoice(mode, characterId)` | gives the choice remembered for the character |
+| `chooseOwnAura(mode, characterId, own)` | chooses the own aura, in place of the previous one |
+| `switchAura(mode, characterId, key, on)` | switches an aura from elsewhere on or off |
+| `countedAuras(available, choice)` | gives the available keys that count, as a set |
+| `aurasParameter(counted)` | writes these keys as one text, sorted and separated by commas |
+| `chosenAuras(options, choice)` | gives the text of `aurasParameter` for the auras offered and a choice. Without a choice, it takes the default one |
+
+- `chooseOwnAura` with a null `own` clears the own aura.
+- `aurasParameter` gives an empty text when no aura counts.
+- `countedAuras` ignores a key of the choice that is not available. The key stays in the choice. It applies again when the aura is back.
+
+The browser keeps the choice in `localStorage`:
+
+- The storage key is `d2r.auras.<gameKind>.<softcore or hardcore>.<character id>`.
+- The stored value is the `AuraChoice` in JSON.
+- The character id is `CharacterInfo.id`. Its form is `<folder>/<name>`. The folder is empty for an active character. Example: `/Eikar`.
+- The id changes when the character moves to another folder. The choice does not follow the character.
+- The moved character takes the choice already stored for its new id. Without one, it takes the default.
+- The module never erases a choice. So a character put back in its first folder finds its old choice again.
+- A malformed value gives the default. A storage that cannot be read gives the default too.
+- A write is not guarded, as in most other modules that use `localStorage`.
+- When the browser refuses a write, `chooseOwnAura` and `switchAura` throw the error of the browser. The stored choice does not change.
+
+#### `AuraChoice`
+
+`AuraChoice` lets the user choose the auras that count. It keeps the choice through [`auraChoice.ts`](#auras-chosen-aurachoicets). `CharacterDetail` gives it to the slot `auras` of `SheetCharacter` and of `SheetMercenary`, under the main statistics. On its event `change`, `CharacterDetail` reads the sheet again, unless the last reading already has this choice ([Tabs of the sheet](#tabs-of-the-sheet)).
+
+| Prop or event | What it is |
+|---|---|
+| prop `options: AuraOption[]` | the auras offered, `CharacterDetail.auras`, in the order they are drawn |
+| prop `mode: GameMode` | the game mode of the character |
+| prop `characterId: string` | the `CharacterInfo.id` of the character |
+| prop `weaponSet: number` | the weapon set shown by the sheet: 0 for the set I, 1 for the set II |
+| prop `characterName: string` | the name of the character |
+| prop `mercenaryName: string \| undefined` | the name of its mercenary, undefined when the mercenary is not known |
+| event `change: [auras: string]` | the keys of the auras that count, as `aurasParameter` writes them |
+
+Without a known mercenary, there is no aura of a mercenary.
+
+The type `AuraOption` is in `api.ts`:
+
+| Field | What it holds |
+|---|---|
+| `key` | the key of the aura |
+| `skillId` | the skill. The component does not use it |
+| `name` | the name of the skill, in the item language |
+| `origin` | `own`, `item`, `mercenary` or `mercenaryItem` |
+| `levels` | the level with each weapon set, I then II |
+| `sources` | the items that give the aura, for `item` and `mercenaryItem` |
+| `levelSources` | the items that only raise the level. The component does not use them |
+
+An item of `sources` (`AuraSource`) has a `name`, an `itemId` and a `slot`. The `slot` is the number of its place on the equipment (1 to 12). It is null for a charm and for the bonuses of a set.
+
+- The component shows `name` as received.
+- A level is null for a weapon set without the aura. At least one level is known.
+
+The block has two parts. Each one is a `fieldset` with its `legend`:
+
+| Part | Its choices | Default |
+|---|---|---|
+| `auras.own`, "Active aura of the character" / « Aura active du personnage » | a radio button "None" / « Aucune » (`auras.none`), then one per own aura | "None" |
+| `auras.others`, "Other auras" / « Autres auras » | one checkbox per aura from elsewhere | ticked |
+
+- A part without an aura is not drawn. Without any option, the component draws nothing.
+- The own aura chosen may no longer be offered. If another own aura is still offered, "None" is selected. Otherwise, the part is not drawn.
+
+Each line gives the name, the level, then the origin. The level is a `span.level`. When an item gives the aura (origins `item` and `mercenaryItem`), the level has the class `from-item`. This class colours it in `--blue`.
+
+The level:
+
+| Case | Text |
+|---|---|
+| same level with both weapon sets | "lvl 20" (`chars.level`) |
+| a single set has the aura | its level alone: "lvl 1" |
+| two different levels | one text per set: "lvl 18 (weapon set I) · lvl 21 (weapon set II)" (`chars.level` and `layout.weaponSet`) |
+
+The origin:
+
+| Case | Text |
+|---|---|
+| own aura | "skill (Valhara)" (`auras.skill`) |
+| aura of an item | "Mania (Valhara, right hand, weapon set II)" |
+| aura of the mercenary | "mercenary (Ilzan)" (`auras.mercenary`) |
+| aura of an item of the mercenary | "Pride (Ilzan, right hand)" |
+
+- The carrier comes first in the parentheses, then the place of the item.
+- The place comes from `slot`, through `SLOTS` of `dollSlots.ts`. Its text is the one of the equipment doll (`layout.slot.*`). Its first letter becomes lower case.
+- The weapon set is written only for a hand of the character: the slots 4, 5, 11 and 12. The mercenary has a single set.
+- The text of the weapon set is `layout.weaponSet`. Its first letter becomes lower case too: "weapon set II" / « jeu d'armes II ».
+- An item without a `slot` has no place: "Mania (Valhara)".
+- Several items are separated by ", ". Each one has its own parentheses.
+- The names of the aura and of the items are in the item language, as received. The other words are in the interface language (`t()`), like the rest of the block.
+
+An aura from elsewhere is greyed when `levels[weaponSet]` is null. Only the other weapon set then gives this aura.
+
+- Its `label` has the class `away`.
+- Its `label` also has a `title`, `auras.otherSet`: "This aura comes from weapon set II. Show this set to choose it."
+- Its checkbox is `disabled` and keeps its tick. The stored choice does not change.
+- When it is ticked, its key stays in the text of `change`. The API counts it for its own set only. So a change of the weapon set asks for no new reading.
+
+An aura of the mercenary or of its items has the same level with both sets. So it is never greyed.
+
+The component sends the event `change`:
+
+- once when it is created, even without an option. Without an option, the text is empty;
+- then each time the text changes. New options that give the same text send nothing.
+
+The component reads the stored choice again in these cases:
+
+- the user makes a choice;
+- the character, the mode or the options change.
 
 #### `AdvancedStats`
 
@@ -1319,14 +1509,16 @@ Resistances: the four resistances in their own table (`table.resistances`).
 
 | Prop or event | What it is |
 |---|---|
-| prop `lines: AdvancedStatLine[]` | the lines, in the order of the API |
+| prop `lines: AdvancedStatLine[]` | the lines of the items, in the order of the API |
+| prop `withSkills: AdvancedStatLine[]` (optional) | the lines that the skills change or add, in the order of the API |
 | event `pick: [itemId]` | an item was clicked in the detail of a line |
 
 - The lines are a list (`ul`), one `li` per line. The key of a line is its `stat` and its `layer`, because two auras have the same `stat`.
 - The component shows the `text` of a line as received. It is a complete text of the game, in the item language. No i18n key names a statistic.
 - Each line is a [`SourcedValue`](#sourcedvalue) with `tag="span"`. Its `lines` are the `sources` of the line. The whole row opens the detail.
 - The detail opens on the left, under the start of the text: `li :deep(.sources) { right: auto; left: 0 }`.
-- Without any line, a faint dash `—` replaces the list (`p.none`).
+- Without any line of the items, a faint dash `—` replaces their list (`p.none`).
+- The lines of `withSkills` make a second list, under its title ([Values with the skills](#values-with-the-skills)).
 
 The field `numbered` tells whether the text of the line shows a number. It decides what the detail shows:
 
@@ -1343,15 +1535,21 @@ The shares and the total have no percent sign. The API does not give the unit of
 - Numbers go through `formatNumber`.
 - Labels are interface texts (`t()`, keys `stats.*`), French as in the French game: Force, Dextérité, Vitalité, Énergie, Points de stat. restants, Endurance, Vie, Mana, Résistance au feu / au froid / à la foudre / au poison, Cauchemar, Enfer.
 
-The "With items" value (the cell, or the value before the parentheses of a resistance) gets a class (colours in `ui-design.md`):
+A "With items" value is the cell, or the value before the parentheses of a resistance. A "With skills" value is the whole cell. This table gives the classes of both. Their colours are in `ui-design-character-sheet.md`.
 
-| Class | When |
-|---|---|
-| `raised` | value above the base |
-| `lowered` | value below the base |
-| `capped` | a resistance at its maximum |
+| Class | "With items" value | "With skills" value |
+|---|---|---|
+| `raised` | above the base | above the value with the items |
+| `lowered` | below the base | below the value with the items |
+| `capped` | a resistance at its maximum | a resistance at its maximum |
 
-The base in parentheses keeps the class `base` only.
+Exceptions:
+
+- A damage never has `raised` nor `lowered`. Each value has the classes `damage <kind>` of one of its own elements ([Defense, attack rating and damage](#defense-attack-rating-and-damage)).
+- A resistance at its maximum can have `capped` together with `raised` or `lowered`. The rule of `capped` comes last in the style of `StatsPanel`. So the value is gold.
+- The base in parentheses keeps the class `base` only.
+
+The legend of the lowered values is "Lowered by items" (`stats.legend.lowered`). No passive skill that counts lowers a value of these tables ([What each passive skill gives](../functional/business-rules.md#what-each-passive-skill-gives)). So this text does not name the skills. The legend of the raised values names the items and the skills.
 
 #### Detail by source
 
@@ -1376,13 +1574,15 @@ Labels of the lines are `stats.source.<kind>`, with `{name}` / `{pieces}`:
 | `item` | the name as received | the name as received |
 | `ownSetBonus` | "{name} (set bonus)" | "{name} (bonus de set)" |
 | `setBonus` | "{name} ({pieces} pieces)" | "{name} ({pieces} pièces)" |
+| `skill` | "{name} (level {level})" | "{name} (niveau {level})" |
 | `percent` | "% of the maximum" | "% du maximum" |
 | `rounding` | "Rounding" | "Arrondi" |
 | `penalty` | "Difficulty penalty" | "Pénalité de difficulté" |
 | `cap` | "Cap" | "Plafond" |
 
 - `quest` is for resistances only: +10 per scroll of Anya's quest read, right after the base.
-- Item and set names are shown as received, already in the item language.
+- Item, set and skill names are shown as received, already in the item language.
+- A line of a skill always names the skill. Example: "Blade Mastery (level 6)".
 
 Values:
 
@@ -1458,7 +1658,7 @@ How the tone reaches the compositions:
 1. `CharacterDetail` calls `provideSourceTones(items)`. This Vue `provide` gives a resolver over the items of the sheet, the mercenary's included;
 2. `StatSources` and `SkillsSummary` read it with `useSourceTone()` (`inject`). Without a provider, they add no class;
 3. so every composition under the sheet (statistics, mercenary, skill detail, skills summary) gets it without a prop through its parents;
-4. the row (`tr`) of the line gets the global class `tone-charm` / `tone-torch` / `tone-annihilus` (`style.css`: `--charm`, `--q-crafted`, `--q-rare`), colouring its label and its value.
+4. the row (`tr`) of the line gets the global class `tone-charm` / `tone-torch` / `tone-annihilus` (`style.css`: `--charm`, `--q-crafted`, `--q-rare`). This class colours the label and the value of the line. In the detail of a damage, it colours only the value. `tr.sub` keeps the label in `--muted`.
 
 - A damage part (`DamageSourceLine`) gets the tone of its charm too. The base and a whole-set bonus get no tone.
 - In `SkillsSummary`, the muted source cell takes the colour of the row, as for a set bonus.
@@ -1467,13 +1667,16 @@ How the tone reaches the compositions:
 
 (mercenary information, statistics of the character)
 
-`StatsPanel` takes three optional props. `SheetCharacter` and `SheetMercenary` pass them to their main statistics only.
+`StatsPanel` takes four optional props for these values. `SheetCharacter` and `SheetMercenary` pass them to the `StatsPanel` of the main statistics only.
+
+`withSkills` goes further. Both components pass it to the `StatsPanel` of the main statistics and to the one of the resistances. They pass its list `advanced` to `AdvancedStats`.
 
 | Prop | Type | Character | Mercenary |
 |---|---|---|---|
 | `defense` | `DetailedValue` | `stats.defense[weaponSet]` | `mercenaryStats.defense` |
 | `attackRating` | `DetailedValue` | `stats.attackRating[weaponSet]` | `mercenaryStats.attackRating` |
-| `damage` | `DamageLine[]` or null | `stats.damage[weaponSet]` | `mercenaryStats.damage`, never null |
+| `damage` | `DamageLine[]` | `stats.damage[weaponSet]`, or an empty list when it is null | `mercenaryStats.damage`, or an empty list when it is null |
+| `weapons` | `WeaponStats[] \| null` | `stats.twoWeapons[weaponSet]` | `mercenaryStats.twoWeapons` |
 
 A `DetailedValue` (`api.ts`) holds three fields:
 
@@ -1481,7 +1684,7 @@ A `DetailedValue` (`api.ts`) holds three fields:
 - `withItems`, the value with items;
 - `sources`, the detail by source of `withItems`.
 
-The three props draw `table.stats.combat`, under the main table:
+These props draw `table.stats.combat`, under the main table:
 
 | Row | Content |
 |---|---|
@@ -1492,14 +1695,38 @@ The three props draw `table.stats.combat`, under the main table:
 - The `SourcedValue` of the Defense row has `enhanced="defense"`. The one of the Attack rating row has `enhanced="attackRating"`.
 - The cell of the Damage row is a `SourcedValue` with `colspan="2"`, `damage` and `enhanced="damage"`. Its detail names no item as a link.
 - The Damage row is not drawn when `damage` is empty.
-- When `damage` is null, the row shows a faint dash `—`. Its `title` is the text `stats.damage.twoWeapons`: "The damage with two weapons is not computed yet."
+- With two usable weapons in hand, the API gives a null damage. `SheetCharacter` and `SheetMercenary` then pass an empty `damage`. The rows come from `weapons` ([Two weapons in hand](#two-weapons-in-hand)).
 - The API also gives a null damage for a save that could not be read. `SheetCharacter` draws no statistics for it (see [Character tab](#character-tab)).
+- The value with the skills takes its own column ([Values with the skills](#values-with-the-skills)).
 - The damage range goes through `formatRange` (`i18n.ts`): `stats.damage.range` "{min}–{max}", or a single number when the minimum equals the maximum.
-- The Damage row has the classes `damage <kind>` of its largest elemental part:
-  - the elements are fire, cold, lightning or poison, compared by `(min + max)`;
-  - on a tie, the first of that order;
-  - none without an elemental part.
+- The Damage row can show a value with the items and a value with the skills. Each value has the classes `damage <kind>` of one of its own elements (`damageColor`):
+  - this element is the first one present, in the order poison, cold, lightning, fire (`ELEMENTS`);
+  - the values of the elements do not matter;
+  - without an element, the value has none of these classes.
+- The two values of the Damage row can have different colours. Example: an aura adds cold damage to a physical damage. Only the value with the skills is then blue.
+- The type `DamageKind` (`api.ts`) has no `magic` value. The magic damage of the items does not count.
 - The `.damage.*` colour rules are global in `style.css`, shared with `StatSources`.
+
+#### Two weapons in hand
+
+The prop `weapons` holds the values of each weapon:
+
+| Component | Value of `weapons` | Without two usable weapons | Requirement |
+|---|---|---|---|
+| `SheetCharacter` | `stats.twoWeapons[weaponSet]` | absent or null | [`RG-PERS-07`](../functional/functional-specification.md#rg-pers-07) |
+| `SheetMercenary` | `mercenaryStats.twoWeapons` | absent | [`EF-PERS-09`](../functional/functional-specification.md#ef-pers-09) |
+
+The mercenary has one weapon set. So its `twoWeapons` is a single list. But the `withSkills` of each sword (`MercenaryWeaponStats`) has one element per weapon set of the character. `SheetMercenary` gives `StatsPanel` the element of `weaponSet`.
+
+With two weapons, each weapon has its own rows. They replace the single rows "Attack rating" and "Damage". The weapons are in the order received. The rows of a weapon are:
+
+1. `tr.weapon`: the name of the weapon, a `button.link` in a cell that takes the whole row. A click emits `pick` with the `itemId` of the weapon. `CharacterDetail` then opens its card;
+2. "Attack rating": `attackRating` of the weapon, then its `withSkills.attackRating`;
+3. "Damage": `damage` of the weapon, then its `withSkills.damage`.
+
+The last two rows look like those of a single weapon. Their labels are indented 14 px.
+
+For a mercenary, only the auras count in the `withSkills` of a sword. It is null when no aura changes its values.
 
 #### Lines of `StatSources`
 
@@ -1511,18 +1738,32 @@ The three props draw `table.stats.combat`, under the main table:
   - A `{ min, max }` total switches it to two value columns ("Min" / "Max" headers, `stats.source.min` / `max`).
   - A null total shows no value and no total row.
 
+In the type `DamageLine` (`api.ts`), only a poison has a duration (`seconds`). A poison always has one.
+
 Each damage section:
 
 1. `tr.section`, titled `stats.damage.<kind>` (`physical`: "Physical damage" / "Dégâts physiques"), or for poison `stats.damage.poisonLength` "Poison damage ({seconds} s)";
 2. its minimum and its maximum, in the Min and Max columns, through `formatNumber`. Each is in its own `td.damage.<kind>`, coloured by `--dmg-*`. The physical kind has no such colour and keeps the one of the text. Both are shown even when equal;
-3. its sources, for the physical section only. The elemental and magic sections show their title alone.
+3. its `sources`, each with its minimum and its maximum.
 
 Style of the sections:
 
 - the section titles are semi-bold (600);
-- the physical source rows carry `tr.sub`: their label is indented 14 px and in `--muted`. A set bonus keeps its colour, `q-set` or `q-set-bonus`;
-- values are in the text colour;
+- the source rows carry `tr.sub`: their label is indented 14 px and in `--muted`. A set bonus keeps its colour, `q-set` or `q-set-bonus`;
+- values are in the text colour. The values of a charm and of a set bonus keep their own colour;
 - a tooltip without `damage` has neither.
+
+The label of a `skill` line depends on its `origin`. The name is in the item language. The other words are in the interface language.
+
+| `origin` | Key | Example |
+|---|---|---|
+| none: a passive skill or a mastery | `stats.source.skill` | "Levitation Mastery (level 5)" |
+| `own` | `stats.source.aura.own` | "Concentration (level 20, character)" |
+| `item` | `stats.source.aura.item` | "Fanaticism (level 1, item)" |
+| `mercenary` | `stats.source.aura.mercenary` | "Might (level 18, mercenary)" |
+| `mercenaryItem` | `stats.source.aura.mercenaryItem` | "Concentration (level 20, item of the mercenary)" |
+
+An aura can add elemental damage. Its line is then in the section of this damage, after the items. Example: "Holy Fire (level 5, character)".
 
 The prop `enhanced` chooses the label of a `percent` line, among the keys `stats.source.enhanced.*`:
 
@@ -1712,7 +1953,7 @@ A second prop, `noWearer`, leaves out "Requirements not met". The sheet of a sha
 
 | Sample | Key | Text (en / fr) |
 |---|---|---|
-| blue | `stats.legend.raised` | "Raised by items" / « Augmenté par les objets » |
+| blue | `stats.legend.raised` | "Raised by items or skills" / « Augmenté par les objets ou les compétences » |
 | red | `stats.legend.lowered` | "Lowered by items" / « Diminué par les objets » |
 | gold | `stats.legend.capped` | "At its maximum" / « À son maximum » |
 

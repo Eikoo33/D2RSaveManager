@@ -16,6 +16,28 @@
       "baseName": "Large Charm",
       "owners": [
         {
+          "itemId": "75dc016b",
+          "ownerType": "character",
+          "ownerId": "/Picsou",
+          "ownerName": "Picsou",
+          "ownerClass": "Barbarian",
+          "folder": "",
+          "archived": false,
+          "location": "inventory",
+          "locationLabel": "Inventory"
+        },
+        {
+          "itemId": "52967a42",
+          "ownerType": "character",
+          "ownerId": "/Qarom",
+          "ownerName": "Qarom",
+          "ownerClass": "Paladin",
+          "folder": "",
+          "archived": false,
+          "location": "inventory",
+          "locationLabel": "Inventory"
+        },
+        {
           "itemId": "85d734cb",
           "ownerType": "stash",
           "ownerId": "/ModernSharedStashSoftCoreV2.d2i",

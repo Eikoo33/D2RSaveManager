@@ -11,8 +11,6 @@ groma:
       symbol: useCollapsedGroups
     - scanner: vue
       file: frontend/src/collapsedGroups.ts
-    - scanner: vue
-      file: frontend/src/components/ItemSize.vue
     - scanner: typescript
       file: frontend/src/searchText.ts
       symbol: normalizeSearchText
@@ -23,8 +21,6 @@ groma:
       symbol: useListKeys
     - scanner: vue
       file: frontend/src/listKeys.ts
-    - scanner: vue
-      file: frontend/src/components/SheetItems.vue
     - scanner: typescript
       file: frontend/src/itemMatch.ts
       symbol: itemFilter

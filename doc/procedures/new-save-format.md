@@ -527,7 +527,15 @@ Only if step 4 or 5 adds a `ReadError` variant or a `Section`:
    - expect **no** change in the values of the existing characters;
    - any other difference is a bug.
 
-   Golden JSON written by a test keeps its keys sorted (see `backend/testdata/golden/README.md`). The "Content" and "Server conditions" sections of that README count the reference saves ("9 `.d2s` and 1 `.d2i`", "the 10 reference saves"): update these counts.
+   Golden JSON written by a test keeps its keys sorted (see `backend/testdata/golden/README.md`). That README counts the reference saves in two places. Update these counts:
+
+   | Place in the README | Text | What it counts |
+   |---|---|---|
+   | introduction | "18 `.d2s` and 3 `.d2i`" | all the reference saves |
+   | introduction | "the 13 characters" | the characters of Reign of the Warlock softcore only. The folders `parse/` and `describe/` hold no other character |
+   | section "Server conditions" | "the 21 reference saves" | all the reference saves |
+
+   The README also says "253 names per language" for the requests of the API. This count is the length of the list `API_REQUESTS` of `d2r-replay`. It changes only when you add a request. A new save does not change it.
 4. The contract does not change for a format version alone: `doc/technical/openapi.yaml` and `backend/testdata/openapi.yaml` stay identical. Check with:
 
    ```bash
@@ -544,7 +552,7 @@ Nothing for the format itself. Only if the new version comes with a new `gameVer
    - `backend/crates/d2r-core/src/scan_labels.rs`: `game_version_label`, with a test in the same file;
    - the `gameVersion.*` keys of `translations/en.json` / `fr.json`.
 2. Front end:
-   - `frontend/src/components/CharacterCard.vue`: the badge is shown for `gameVersion === 3` only, with the i18n keys `rotw` / `rotwTitle` of `frontend/src/locales/en.ts` and of every other `locales/<code>.ts`;
+   - `frontend/src/components/characters/CharacterCard.vue`: the badge is shown for `gameVersion === 3` only, with the i18n keys `rotw` / `rotwTitle` of `frontend/src/locales/en.ts` and of every other `locales/<code>.ts`;
    - its test `CharacterCard.test.ts`.
 3. The expansion itself is still derived from `game_version > 1` (`character.rs`): check that it stays true.
 4. A new `gameVersion` is also a new kind of game, with its two game modes: follow [new-game-mode.md](new-game-mode.md).

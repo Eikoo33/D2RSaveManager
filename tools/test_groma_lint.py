@@ -52,6 +52,10 @@ class ParseLedger(unittest.TestCase):
         text = "# comment\n\nsrc/a.rs first + src/b.rs second | other role\n"
         self.assertEqual(parse_ledger(text), [keys("src/a.rs first", "src/b.rs second")])
 
+    def test_two_functions_of_one_name_in_one_file_are_one_key(self):
+        text = "src/a.rs new + src/a.rs new | two types, one constructor each\n"
+        self.assertEqual(parse_ledger(text), [keys("src/a.rs new")])
+
     def test_refuses_a_line_without_reason_or_with_one_function(self):
         for line in ["src/a.rs first + src/b.rs second", "src/a.rs first + src/b.rs second | ", "src/a.rs first | why"]:
             with self.subTest(line), self.assertRaisesRegex(LedgerError, "line 1"):

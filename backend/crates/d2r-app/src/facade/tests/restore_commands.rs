@@ -182,7 +182,7 @@ fn without_a_folder_of_the_copies_the_backups_are_refused() {
         Err(RestoreError::NoBackupFolder)
     );
     assert_eq!(
-        facade.backup_character("20261216-ROTW", "", "Lydia"),
+        facade.backup_character("20261216-ROTW", "", "Lydia", None),
         Err(RestoreError::NoBackupFolder)
     );
     assert_eq!(
@@ -308,7 +308,7 @@ fn the_characters_of_a_backup_are_read_with_their_folders() {
     );
     assert!(
         facade
-            .backup_character("20261216-ROTW", "Mules", "Eikar")
+            .backup_character("20261216-ROTW", "Mules", "Eikar", None)
             .is_ok()
     );
 }
@@ -353,14 +353,14 @@ fn a_character_of_a_backup_is_read_as_in_the_saves_in_the_languages_of_the_setti
         })
         .unwrap();
     let live = facade.snapshot(&scan_settings(&facade));
-    let live_lydia = read_queries::character(&live, "", "Lydia").unwrap();
+    let live_lydia = read_queries::character(&live, "", "Lydia", None).unwrap();
     assert_eq!(
         (live.languages.ui, live.languages.items, live.misc_items),
         (Language::Fr, Language::En, MiscItems::Listed)
     );
 
     let lydia = facade
-        .backup_character("20261215-ROTW", "", "lydia")
+        .backup_character("20261215-ROTW", "", "lydia", None)
         .unwrap();
 
     assert_eq!(lydia, live_lydia);
@@ -385,7 +385,7 @@ fn an_unknown_backup_or_character_of_a_backup_is_not_found() {
     ] {
         assert_eq!(facade.backup_characters(day), Err(not_found(day)));
         assert_eq!(
-            facade.backup_character(day, "", "Lydia"),
+            facade.backup_character(day, "", "Lydia", None),
             Err(not_found(day))
         );
     }
@@ -396,16 +396,16 @@ fn an_unknown_backup_or_character_of_a_backup_is_not_found() {
         })
     };
     assert_eq!(
-        facade.backup_character("20261216-ROTW", "", "Eikar"),
+        facade.backup_character("20261216-ROTW", "", "Eikar", None),
         character_not_found("Eikar")
     );
     assert_eq!(
-        facade.backup_character("20261216-ROTW", "Mules", "Ilda"),
+        facade.backup_character("20261216-ROTW", "Mules", "Ilda", None),
         character_not_found("Ilda")
     );
     assert_eq!(
         facade
-            .backup_character("20261216-ROTW", "Mules", "Eikar")
+            .backup_character("20261216-ROTW", "Mules", "Eikar", None)
             .map(|eikar| eikar.character.id),
         Ok("Mules/Eikar".to_owned())
     );

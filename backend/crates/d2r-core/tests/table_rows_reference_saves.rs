@@ -176,8 +176,8 @@ fn the_items_of_the_reference_saves_have_the_lines_of_their_rows() {
     );
     assert!(!comparisons.contains_key(&Comparison::Different));
     assert_eq!(comparisons[&Comparison::MissingRoll], ["The Atlantian"]);
-    assert_eq!(comparisons[&Comparison::LeftOut].len(), 39);
-    assert_eq!(comparisons[&Comparison::Same].len(), 177);
+    assert_eq!(comparisons[&Comparison::LeftOut].len(), 45);
+    assert_eq!(comparisons[&Comparison::Same].len(), 215);
 }
 
 /// The tables of uniques and of set items that hold one row only, the one of `item`, with
@@ -309,7 +309,7 @@ fn the_items_left_out_by_the_rows_have_the_lines_of_their_reference_description(
             "Stormrider",
         ]
     );
-    assert_eq!(comparisons[&Comparison::Same].len(), 34);
+    assert_eq!(comparisons[&Comparison::Same].len(), 40);
     assert_eq!(comparisons.len(), 3);
 }
 
@@ -337,7 +337,8 @@ fn an_item_always_ethereal_has_the_requirements_of_its_copy() {
                 (base.strength_req, base.dexterity_req),
                 (owned.strength_req, owned.dexterity_req)
             );
-            // the copy is indestructible: it holds the durability of its base, not described
+            // the copy holds the durability of its base. The description gives none for Ethereal
+            // Edge, which is indestructible, and 9 for Wraithflight: to check in the game
             let of_the_base = describer.reference_base(&key, Language::En);
             let of_the_base = of_the_base.expect("its row").max_durability;
             assert_eq!(
@@ -347,7 +348,13 @@ fn an_item_always_ethereal_has_the_requirements_of_its_copy() {
             compared.push((base.name, base.max_durability));
         }
     }
-    assert_eq!(compared, [("Ethereal Edge".to_owned(), None)]);
+    assert_eq!(
+        compared,
+        [
+            ("Ethereal Edge".to_owned(), None),
+            ("Wraith Flight".to_owned(), Some(9)),
+        ]
+    );
 }
 
 #[test]
@@ -385,5 +392,5 @@ fn the_own_bonuses_of_a_set_item_are_the_lists_its_copy_saves() {
         }
     }
     as_the_expansion.sort_unstable();
-    assert_eq!((lists, as_the_expansion), (61, vec![14, 51]));
+    assert_eq!((lists, as_the_expansion), (64, vec![14, 51]));
 }

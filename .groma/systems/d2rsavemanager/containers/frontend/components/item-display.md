@@ -8,8 +8,6 @@ groma:
   code:
     - scanner: vue
       file: frontend/src/components/ItemTooltip.vue
-    - scanner: vue
-      file: frontend/src/components/ItemTypeIcon.vue
     - scanner: typescript
       file: frontend/src/itemTypeIcons.ts
     - scanner: vue
@@ -18,8 +16,6 @@ groma:
       file: frontend/src/itemIcons.ts
     - scanner: vue
       file: frontend/src/itemIcons.ts
-    - scanner: vue
-      file: frontend/src/components/ItemBadges.vue
     - scanner: typescript
       file: frontend/src/itemBadges.ts
     - scanner: vue
@@ -28,8 +24,6 @@ groma:
       file: frontend/src/classIcons.ts
     - scanner: vue
       file: frontend/src/classIcons.ts
-    - scanner: vue
-      file: frontend/src/components/ItemCardColumn.vue
     - scanner: typescript
       file: frontend/src/hoverCards.ts
     - scanner: vue
@@ -64,6 +58,4 @@ The item card in the item language, the image of an item or its category pictogr
 
 | Source | Target | Description | Technology |
 | --- | --- | --- | --- |
-| [frontend/src/components/ItemCardColumn.vue](../../../../../../frontend/src/components/ItemCardColumn.vue) | [frontend/src/components/ItemsView.vue](../../../../../../frontend/src/components/ItemsView.vue) | Invokes supplied callback: close | vue |
-| [frontend/src/components/ItemCardColumn.vue](../../../../../../frontend/src/components/ItemCardColumn.vue) | [frontend/src/components/SheetItems.vue](../../../../../../frontend/src/components/SheetItems.vue) | Invokes supplied callback: close | vue |
 | [frontend/src/floatingCards.ts](../../../../../../frontend/src/floatingCards.ts) | [frontend/src/sheetCards.ts](../../../../../../frontend/src/sheetCards.ts) | Invokes supplied callbacks: anchor, bar, opener, origin | typescript |

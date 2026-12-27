@@ -47,8 +47,10 @@ def parse_ledger(text):
         if not line.strip() or line.startswith("#"):
             continue
         functions, _, reason = line.partition("|")
-        group = frozenset(function.strip() for function in functions.split("+"))
-        if len(group) < 2 or not reason.strip():
+        names = [function.strip() for function in functions.split("+")]
+        group = frozenset(names)
+        # Two functions of one name in one file make one key, like in the findings.
+        if len(names) < 2 or "" in names or not reason.strip():
             raise LedgerError(f"line {number}: expected `<file> <function> + <file> <function> | <reason>`")
         groups.append(group)
     return groups

@@ -61,6 +61,9 @@ pub struct StatDef {
     pub op_stat1: String,
     /// `advdisplay`: 0 if the stat is not on the Advanced Stats screen of the game.
     pub adv_display: i32,
+    /// `damagerelated`: whether the stat acts on the hits. On a weapon, it then acts on the
+    /// hits of this weapon alone.
+    pub damage_related: bool,
     /// Index of its row in the table, from 0. It is not always the identifier.
     pub row: usize,
 }
@@ -264,6 +267,7 @@ pub struct CodecTables {
     stats: Box<[Option<StatDef>]>,
     desc_groups: HashMap<i32, Vec<i32>>,
     items: HashMap<String, ItemBase>,
+    types: ItemTypes,
 }
 
 impl CodecTables {
@@ -279,6 +283,7 @@ impl CodecTables {
             stats,
             desc_groups,
             items: parse_items(sources),
+            types: ItemTypes::parse(sources.itemtypes),
         }
     }
 
@@ -324,6 +329,11 @@ impl CodecTables {
     /// Base item of the code, `None` if unknown.
     pub fn item(&self, code: &str) -> Option<&ItemBase> {
         self.items.get(code)
+    }
+
+    /// Whether the item type `item_type` is `root` or descends from it (`itemtypes.txt`).
+    pub fn is_type(&self, item_type: &str, root: &str) -> bool {
+        self.types.descendants(root).contains(item_type)
     }
 
     /// Base items of the category `category`, by code.
@@ -373,6 +383,7 @@ fn parse_stats(itemstatcost: &str) -> Stats {
             op_param: int("op param"),
             op_stat1: text("op stat1"),
             adv_display: int("advdisplay"),
+            damage_related: int("damagerelated") != 0,
             row,
         });
     }
@@ -522,10 +533,10 @@ mod tests {
     fn reads_every_field_of_a_stat() {
         let tables = stats(
             "Stat\t*ID\tdescpriority\tdescfunc\tdescstrpos\tdescstrneg\tdescstr2\t\
-             dgrp\tdgrpfunc\tdgrpstrpos\tdgrpstr2\top\top param\top stat1\tadvdisplay\n\
+             dgrp\tdgrpfunc\tdgrpstrpos\tdgrpstr2\top\top param\top stat1\tadvdisplay\tdamagerelated\n\
              first\t7\n\
              strength\t3\t67\t19\tModStr1a\tModStr1b\tModStr1c\t\
-             5\t18\tGrpPos\tGrpTwo\t2\t-3\tlevel\t2\n",
+             5\t18\tGrpPos\tGrpTwo\t2\t-3\tlevel\t2\t1\n",
         );
         assert_eq!(
             tables.stat(3),
@@ -545,6 +556,7 @@ mod tests {
                 op_param: -3,
                 op_stat1: "level".to_owned(),
                 adv_display: 2,
+                damage_related: true,
                 row: 1,
             })
         );
@@ -966,6 +978,25 @@ mod tests {
     }
 
     #[test]
+    fn a_type_is_itself_and_the_types_it_descends_from() {
+        let game = CodecTables::game(GameKind::Warlock);
+        // a sword, a wand; the swords and the daggers are blades, the wands are blunt weapons
+        for (item_type, root, expected) in [
+            ("swor", "swor", true),
+            ("swor", "blde", true),
+            ("wand", "blun", true),
+            ("wand", "blde", false),
+            ("blde", "swor", false),
+        ] {
+            assert_eq!(
+                game.is_type(item_type, root),
+                expected,
+                "{item_type} {root}"
+            );
+        }
+    }
+
+    #[test]
     fn the_second_type_does_not_change_the_category() {
         let types = "Code\tEquiv1\tEquiv2\nrune\t\t\naxe\tweap\t\nweap\t\t\n";
         let tables = items(
@@ -1027,6 +1058,7 @@ mod tests {
                 op_param: 0,
                 op_stat1: String::new(),
                 adv_display: 0,
+                damage_related: false,
                 row: 0,
             }
         );

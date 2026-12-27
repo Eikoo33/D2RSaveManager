@@ -1,0 +1,56 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/set",
+    "params": {
+      "key": "Arctic Gear"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "key": "Arctic Gear",
+      "name": "Vêtement arctique",
+      "members": [
+        {
+          "id": 54,
+          "name": "Corne arctique",
+          "baseName": "Arc court de guerre",
+          "code": "swb",
+          "category": "weap",
+          "categoryLabel": "Armes",
+          "owners": []
+        },
+        {
+          "id": 55,
+          "name": "Fourrures arctiques",
+          "baseName": "Armure matelassée",
+          "code": "qui",
+          "category": "tors",
+          "categoryLabel": "Armures de corps",
+          "owners": []
+        },
+        {
+          "id": 56,
+          "name": "Reliure arctique",
+          "baseName": "Fine ceinture",
+          "code": "vbl",
+          "category": "belt",
+          "categoryLabel": "Ceintures",
+          "owners": []
+        },
+        {
+          "id": 57,
+          "name": "Gants arctiques",
+          "baseName": "Gantelets légers",
+          "code": "tgl",
+          "category": "glov",
+          "categoryLabel": "Gants",
+          "owners": []
+        }
+      ]
+    }
+  }
+}

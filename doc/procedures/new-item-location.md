@@ -197,21 +197,21 @@ The body location codes come from the columns `BodyLoc1` and `BodyLoc2` of `item
 | `ownerLabel.ts` | `locationLabel(location, x)` | the label of a location: `stash-tab-<n>` → `stash.tabN`; `stash-*` → `stash.*`; `equipped` → `group.equipped` + slot name; anything else → `group.<location>` |
 | `dollSlots.ts` | `SLOTS` | the character doll: 8 × 7 cells, slot numbers per weapon set |
 | `dollSlots.ts` | `MERC_SLOTS` | the mercenary doll: 6 × 5 |
-| `components/CharacterLayout.vue` | `grid(...)` calls | the character layout: equipment doll, mercenary doll, grids `inventory` 10 × 4, `cube` 3 × 4, `stash` 10 × 10 |
+| `components/common/item-layout/CharacterLayout.vue` | `grid(...)` calls | the character layout: equipment doll, mercenary doll, grids `inventory` 10 × 4, `cube` 3 × 4, `stash` 10 × 10 |
 | `weaponSets.ts` | `hasSecondWeaponSet(items)` | whether slots 11 / 12 hold an item: the Transfer tab then shows the choice of the weapon set. Used by `CharacterLayout.vue` only (`hasSwap`). The sheet of a character does not use it |
 | `ownerLabel.ts` | `slotName(slot)` | the name of an equipment slot, from `SLOTS` |
 | `itemPlace.ts` | `itemPlace(record)`, `GRID` | the place written on a row of the Items tab of a sheet: the slot of a worn item, the column and the row of an item in a grid, nothing elsewhere. `GRID` lists the locations that are grids |
-| `components/SheetItems.vue` | `ORDER` | the groups of the item list of a character: `equipped`, `mercenary`, `inventory`, `belt`, `cube`, `stash`, `corpse`, `golem`, `cursor`, `other` |
-| `components/StashDetail.vue` | `STACK_TABS` | the runes / gems / materials tabs and their locations. The key of a tab is also its i18n key, `stash.<key>` |
-| `components/StashDetail.vue` | `tabs`, `places`, `placeOrder` | the tabs of the sheet, the groups of its Items tab, and the order of these groups |
-| `components/StashStacks.vue` | `stackOrder`, `subgroupOf` | the order of the stacks (runes, gems, materials), and the sub-group of a stack |
-| `components/StashTabs.vue` | `tabs` | Transfer tab: the bar of the tabs of a stash. Overview comes first, then the normal tabs |
-| `components/StashGrids.vue` | `tabs` | Transfer tab and Overview of the stash sheet: the grids of the normal tabs of a stash, all together or one alone. A character goes through `CharacterLayout` |
-| `components/StashGrids.vue` | its style | the sizes of these grids, written for 10 columns |
-| `components/ItemMoveDialog.vue` | `GRID_SIZES` | `inventory` 10 × 4, `stash` 10 × 10, `cube` 3 × 4, anything else 10 × 10 |
-| `components/ItemMoveDialog.vue` | `places` | the destinations offered |
-| `components/ItemGrid.vue` | `cols`, `rows` | draws a grid |
-| `components/EquipmentDoll.vue` | `slots` | draws a doll |
+| `components/common/item-list/SheetItems.vue` | `ORDER` | the groups of the item list of a character: `equipped`, `mercenary`, `inventory`, `belt`, `cube`, `stash`, `corpse`, `golem`, `cursor`, `other` |
+| `components/stash/StashDetail.vue` | `STACK_TABS` | the runes / gems / materials tabs and their locations. The key of a tab is also its i18n key, `stash.<key>` |
+| `components/stash/StashDetail.vue` | `tabs`, `places`, `placeOrder` | the tabs of the sheet, the groups of its Items tab, and the order of these groups |
+| `components/stash/StashStacks.vue` | `stackOrder`, `subgroupOf` | the order of the stacks (runes, gems, materials), and the sub-group of a stack |
+| `components/transfer/move/StashTabs.vue` | `tabs` | Transfer tab: the bar of the tabs of a stash. Overview comes first, then the normal tabs |
+| `components/common/item-layout/StashGrids.vue` | `tabs` | Transfer tab and Overview of the stash sheet: the grids of the normal tabs of a stash, all together or one alone. A character goes through `CharacterLayout` |
+| `components/common/item-layout/StashGrids.vue` | its style | the sizes of these grids, written for 10 columns |
+| `components/common/item-move/ItemMoveDialog.vue` | `GRID_SIZES` | `inventory` 10 × 4, `stash` 10 × 10, `cube` 3 × 4, anything else 10 × 10 |
+| `components/common/item-move/ItemMoveDialog.vue` | `places` | the destinations offered |
+| `components/common/item-layout/ItemGrid.vue` | `cols`, `rows` | draws a grid |
+| `components/common/item-layout/EquipmentDoll.vue` | `slots` | draws a doll |
 | `freeSpace.ts` | `GRIDS` | free room of a character (sheet of a mule, Transfer tab): `inventory` 10 × 4, `stash` 10 × 10 |
 | `freeSpace.ts` | `STASH_COLS` / `STASH_ROWS` | the size of a normal tab of a stash, 10 × 10 |
 | `freeSpace.ts` | `stashSpace` | the normal tabs of a stash, with their free cells. `StashTabs.vue` and `StashGrids.vue` read their tabs from it |

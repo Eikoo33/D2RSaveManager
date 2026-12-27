@@ -1235,7 +1235,7 @@
         {
           "id": "234a10b6",
           "item": {
-            "name": "Aile Wraithra",
+            "name": "Aile Spectre",
             "baseName": "Amulette",
             "code": "amu",
             "category": "amul",
@@ -2755,23 +2755,23 @@
           "stamina": 483,
           "resistances": {
             "fire": [
-              10,
-              -20,
+              30,
+              -10,
               -70
             ],
             "cold": [
-              10,
-              -20,
+              30,
+              -10,
               -70
             ],
             "lightning": [
-              10,
-              -20,
+              30,
+              -10,
               -70
             ],
             "poison": [
-              10,
-              -20,
+              30,
+              -10,
               -70
             ]
           },
@@ -2851,12 +2851,12 @@
             "resistances": {
               "fire": [
                 75,
-                64,
+                74,
                 14
               ],
               "cold": [
                 75,
-                74,
+                75,
                 24
               ],
               "lightning": [
@@ -2866,7 +2866,7 @@
               ],
               "poison": [
                 75,
-                58,
+                68,
                 8
               ]
             },
@@ -3101,7 +3101,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 10
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -3143,7 +3143,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": -69
+                    "value": -89
                   }
                 ],
                 [
@@ -3152,7 +3152,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 20
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -3201,7 +3201,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": -39
+                    "value": -49
                   }
                 ],
                 [
@@ -3263,7 +3263,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 10
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -3312,7 +3312,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": -114
+                    "value": -134
                   }
                 ],
                 [
@@ -3321,7 +3321,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 20
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -3377,7 +3377,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": -84
+                    "value": -94
                   }
                 ],
                 [
@@ -3453,7 +3453,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 10
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -3516,7 +3516,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": -134
+                    "value": -154
                   }
                 ],
                 [
@@ -3525,7 +3525,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 20
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -3595,7 +3595,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": -104
+                    "value": -114
                   }
                 ],
                 [
@@ -3685,7 +3685,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 10
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -3727,7 +3727,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": -98
+                    "value": -118
                   }
                 ],
                 [
@@ -3736,7 +3736,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 20
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -3785,7 +3785,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": -68
+                    "value": -78
                   }
                 ],
                 [
@@ -4167,7 +4167,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 10
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -4202,7 +4202,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": -19
+                    "value": -39
                   }
                 ],
                 [
@@ -4211,7 +4211,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 20
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -4301,7 +4301,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 10
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -4336,7 +4336,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": -29
+                    "value": -49
                   }
                 ],
                 [
@@ -4345,7 +4345,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 20
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -4381,6 +4381,13 @@
                     "itemId": null,
                     "pieces": null,
                     "value": -40
+                  },
+                  {
+                    "kind": "cap",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": -9
                   }
                 ],
                 [
@@ -4435,7 +4442,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 10
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -4484,7 +4491,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": -49
+                    "value": -69
                   }
                 ],
                 [
@@ -4493,7 +4500,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 20
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -4549,7 +4556,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": -19
+                    "value": -29
                   }
                 ],
                 [
@@ -4618,7 +4625,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 10
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -4646,7 +4653,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": -13
+                    "value": -33
                   }
                 ],
                 [
@@ -4655,7 +4662,7 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "value": 20
+                    "value": 30
                   },
                   {
                     "kind": "item",
@@ -5900,6 +5907,196 @@
         "unusableItems": [
           [],
           []
+        ],
+        "withSkills": [
+          {
+            "stamina": null,
+            "resistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
+            },
+            "maxResistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
+            },
+            "defense": null,
+            "attackRating": null,
+            "damage": null,
+            "advanced": [
+              {
+                "stat": "manarecoverybonus",
+                "layer": 0,
+                "text": "Rend 758% de mana",
+                "value": 758,
+                "numbered": true,
+                "sources": [
+                  {
+                    "kind": "item",
+                    "name": "Guérison de Manald",
+                    "itemId": "0a9e3e1a",
+                    "pieces": null,
+                    "value": 20
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Poings du mage",
+                    "itemId": "e47c1053",
+                    "pieces": null,
+                    "value": 25
+                  },
+                  {
+                    "kind": "skill",
+                    "name": "Chaleur",
+                    "itemId": null,
+                    "pieces": null,
+                    "level": 10,
+                    "value": 138
+                  },
+                  {
+                    "kind": "skill",
+                    "name": "Méditation",
+                    "itemId": null,
+                    "pieces": null,
+                    "level": 12,
+                    "origin": "mercenaryItem",
+                    "value": 575
+                  }
+                ]
+              },
+              {
+                "stat": "passive_fire_mastery",
+                "layer": 0,
+                "text": "+100% aux dégâts de Feu",
+                "value": 100,
+                "numbered": true,
+                "sources": [
+                  {
+                    "kind": "skill",
+                    "name": "Maîtrise du Feu",
+                    "itemId": null,
+                    "pieces": null,
+                    "level": 11,
+                    "value": 100
+                  }
+                ]
+              },
+              {
+                "stat": "passive_ltng_mastery",
+                "layer": 0,
+                "text": "+386% aux dégâts de Foudre",
+                "value": 386,
+                "numbered": true,
+                "sources": [
+                  {
+                    "kind": "skill",
+                    "name": "Maîtrise de la Foudre",
+                    "itemId": null,
+                    "pieces": null,
+                    "level": 29,
+                    "value": 386
+                  }
+                ]
+              },
+              {
+                "stat": "passive_cold_pierce",
+                "layer": 0,
+                "text": "-65% à la résistance au Froid de l’ennemi",
+                "value": -65,
+                "numbered": true,
+                "sources": [
+                  {
+                    "kind": "skill",
+                    "name": "Maîtrise du Froid",
+                    "itemId": null,
+                    "pieces": null,
+                    "level": 10,
+                    "value": -65
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "stamina": null,
+            "resistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
+            },
+            "maxResistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
+            },
+            "defense": null,
+            "attackRating": null,
+            "damage": null,
+            "advanced": [
+              {
+                "stat": "manarecoverybonus",
+                "layer": 0,
+                "text": "Rend 686% de mana",
+                "value": 686,
+                "numbered": true,
+                "sources": [
+                  {
+                    "kind": "item",
+                    "name": "Guérison de Manald",
+                    "itemId": "0a9e3e1a",
+                    "pieces": null,
+                    "value": 20
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Poings du mage",
+                    "itemId": "e47c1053",
+                    "pieces": null,
+                    "value": 25
+                  },
+                  {
+                    "kind": "skill",
+                    "name": "Chaleur",
+                    "itemId": null,
+                    "pieces": null,
+                    "level": 4,
+                    "value": 66
+                  },
+                  {
+                    "kind": "skill",
+                    "name": "Méditation",
+                    "itemId": null,
+                    "pieces": null,
+                    "level": 12,
+                    "origin": "mercenaryItem",
+                    "value": 575
+                  }
+                ]
+              },
+              {
+                "stat": "passive_ltng_mastery",
+                "layer": 0,
+                "text": "+302% aux dégâts de Foudre",
+                "value": 302,
+                "numbered": true,
+                "sources": [
+                  {
+                    "kind": "skill",
+                    "name": "Maîtrise de la Foudre",
+                    "itemId": null,
+                    "pieces": null,
+                    "level": 22,
+                    "value": 302
+                  }
+                ]
+              }
+            ]
+          }
         ]
       },
       "mercenaryStats": {
@@ -6728,7 +6925,11 @@
             ]
           }
         ],
-        "unusableItems": []
+        "unusableItems": [],
+        "withSkills": [
+          null,
+          null
+        ]
       },
       "mercenary": {
         "name": "Zanarhi",
@@ -9001,7 +9202,27 @@
             }
           ]
         ]
-      }
+      },
+      "auras": [
+        {
+          "key": "mercenaryItem:120",
+          "skillId": 120,
+          "name": "Méditation",
+          "origin": "mercenaryItem",
+          "levels": [
+            12,
+            12
+          ],
+          "sources": [
+            {
+              "name": "Spiritualité",
+              "itemId": "1742323f",
+              "slot": 4
+            }
+          ],
+          "levelSources": []
+        }
+      ]
     }
   }
 }

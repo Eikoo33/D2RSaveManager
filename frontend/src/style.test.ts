@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import html from '../index.html?raw'
 import frame from './assets/frame.svg?raw'
-import tooltip from './components/ItemTooltip.vue?raw'
+import tooltip from './components/common/item-card/ItemTooltip.vue?raw'
 import css from './style.css?raw'
 import textures from './textures.css?raw'
 
@@ -9,7 +9,7 @@ import textures from './textures.css?raw'
 const fontFiles = Object.keys(import.meta.glob('./assets/fonts/*')).map((path) => path.split('/').pop()!)
 
 // every component, and the style sheets that some of them share, read as text
-const components = import.meta.glob<string>(['./**/*.vue', './components/*.css'], {
+const components = import.meta.glob<string>(['./**/*.vue', './components/**/*.css'], {
   eager: true,
   query: '?raw',
   import: 'default',
@@ -27,12 +27,18 @@ const rule = (source: string, selector: string) => {
 const root = (name: string) =>
   new RegExp(`(?:^|;)\\s*${name}:\\s*([^;]+);`).exec(rule(css, ':root')!)?.[1]
 
+/** name of each component (`App`, `ItemGrid`…) with its text, whatever its folder */
+const byName: Record<string, string> = Object.fromEntries(
+  Object.entries(components)
+    .filter(([path]) => path.endsWith('.vue'))
+    .map(([path, text]) => [path.split('/').pop()!.replace('.vue', ''), text]),
+)
+
 /** scoped style of a component */
-const scoped = (component: string) => components[`./components/${component}.vue`].split('<style scoped>')[1]
+const scoped = (component: string) => byName[component].split('<style scoped>')[1]
 
 /** template of a component */
-const template = (component: string) =>
-  components[`./components/${component}.vue`].split('</script>')[1].split('<style scoped>')[0]
+const template = (component: string) => byName[component].split('</script>')[1].split('<style scoped>')[0]
 
 /** the only selectors in the display font: titles of windows, of grids and of groups, tabs, and the names that open a
  *  sheet or a detail, as in the mockups */
@@ -56,6 +62,13 @@ const TITLES = [
   '.depth-0 > .group-head',
   "button[role='tab']",
 ]
+
+describe('files read by these tests', () => {
+  it('are App, every component and every shared style sheet, whatever their folder', () => {
+    const all = Object.keys(import.meta.glob(['./**/*.{vue,css}', '!./*.css']))
+    expect(Object.keys(components).sort()).toEqual(all.sort())
+  })
+})
 
 describe('palette of the graphic base', () => {
   it.each([
@@ -279,9 +292,8 @@ describe('fonts', () => {
 describe('frame of the windows of the page and of the dialogs', () => {
   /** components whose template matches `pattern` */
   const using = (pattern: RegExp) =>
-    Object.keys(components)
-      .map((path) => path.split('/').pop()!.replace('.vue', ''))
-      .filter((component) => components[`./components/${component}.vue`] && pattern.test(template(component)))
+    Object.keys(byName)
+      .filter((component) => component !== 'App' && pattern.test(template(component)))
       .sort()
 
   it('draws the frame of every window and dialog with a pseudo-element, over a gold border', () => {
@@ -350,7 +362,7 @@ describe('frame of the windows of the page and of the dialogs', () => {
     const styled = Object.keys(components).filter((path) =>
       /\.(backdrop|dialog)\b|var\(--veil\)/.test(components[path]),
     )
-    expect(styled).toEqual(['./components/PopWindow.vue'])
+    expect(styled).toEqual(['./components/common/PopWindow.vue'])
   })
 
   // the frame is drawn in the box of the window: it would scroll away with its content
@@ -719,13 +731,13 @@ describe('tabs of the header and sub-tabs', () => {
   it('knows every tab bar of the application', () => {
     expect(tabBars).toEqual([
       './App.vue',
-      './components/CardTabs.vue',
-      './components/CharacterDetail.vue',
-      './components/LogPanel.vue',
-      './components/SettingsDialog.vue',
-      './components/StashDetail.vue',
-      './components/StashTabs.vue',
-      './components/TransferView.vue',
+      './components/character-sheet/CharacterDetail.vue',
+      './components/common/item-card/CardTabs.vue',
+      './components/settings/LogPanel.vue',
+      './components/settings/SettingsDialog.vue',
+      './components/stash/StashDetail.vue',
+      './components/transfer/TransferView.vue',
+      './components/transfer/move/StashTabs.vue',
     ])
   })
 
@@ -754,10 +766,10 @@ describe('tabs of the header and sub-tabs', () => {
   })
 
   it('holds the sub-tabs of the Transfer tab, its help and its selection on one line that wraps', () => {
-    const strip = rule(styleOf('./components/TransferView.vue'), '.strip')
+    const strip = rule(scoped('TransferView'), '.strip')
     expect(strip).toContain('display: flex;')
     expect(strip).toContain('flex-wrap: wrap;')
-    expect(rule(styleOf('./components/TransferView.vue'), '.help')).toContain('flex: 1 1 320px;')
+    expect(rule(scoped('TransferView'), '.help')).toContain('flex: 1 1 320px;')
   })
 
   it('lets a bar reduce the size of its tabs, unchanged for the other bars', () => {
@@ -769,13 +781,13 @@ describe('tabs of the header and sub-tabs', () => {
 
   // the six French tabs hold on one line from 781 px, their letters at the full size: only their sides give way
   it('keeps the letters of the sheet tabs at the size of the mockup, their sides following the width of the sheet', () => {
-    const sheet = styleOf('./components/CharacterDetail.vue')
+    const sheet = scoped('CharacterDetail')
     expect(rule(sheet, '.subtabs')).toContain('--tab-side: clamp(4px, calc((100cqi - 749px) / 12), 12px);')
     expect(rule(sheet, '.subtabs')).not.toMatch(/--tab-size|--tab-spacing/)
   })
 
   it('gives the tabs of the sheet the small size of the mockup when the sheet is too narrow', () => {
-    const narrow = styleOf('./components/CharacterDetail.vue').split('@container (width < 800px) {')[1]?.split('\n}')[0]
+    const narrow = scoped('CharacterDetail').split('@container (width < 800px) {')[1]?.split('\n}')[0]
     expect(narrow).toContain('--tab-side: 7px;')
     expect(narrow).toContain('--tab-size: 12px;')
     expect(narrow).toContain('--tab-spacing: 0.04em;')
@@ -1242,12 +1254,12 @@ describe('card of the overlay', () => {
     expect(rule(surface, '.floats .overlay-content')).toContain('min-height: 0;')
     expect(rule(scoped('OverlayCardActions'), '.card-actions')).toContain('flex: none;')
     expect(rule(scoped('CardTabs'), '.subtabs')).toContain('flex: none;')
-    const part = components['./components/overlayCardPart.css']
+    const part = components['./components/overlay/overlayCardPart.css']
     expect(rule(part, '.card-part')).toContain('flex: 0 1000000 auto;')
     expect(rule(part, '.card-part')).toContain('min-height: 104px;')
     expect(rule(part, '.card-part .scroll')).toContain('max-height: 240px;')
     for (const name of ['OverlayCard', 'OverlayCardSet', 'OverlayReferenceCard'])
-      expect(components[`./components/${name}.vue`]).toContain('<style scoped src="./overlayCardPart.css">')
+      expect(components[`./components/overlay/${name}.vue`]).toContain('<style scoped src="./overlayCardPart.css">')
     expect(rule(part, '.text')).toContain('overflow: hidden auto;')
     expect(rule(scoped('OverlayReferenceCard'), '.no-copy')).toContain('flex: none;')
   })
@@ -1255,7 +1267,7 @@ describe('card of the overlay', () => {
   // a bar that took some width would cut the lines elsewhere: the text would need another height, and call it again
   it('keeps the lines of its text whether they scroll or not', () => {
     expect(rule(scoped('OverlaySurface'), '.floats .overlay-content')).toContain('container-type: inline-size;')
-    expect(rule(components['./components/overlayCardPart.css'], '.text > .tooltip')).toContain('width: 100cqw;')
+    expect(rule(components['./components/overlay/overlayCardPart.css'], '.text > .tooltip')).toContain('width: 100cqw;')
   })
 
   it('never scrolls the page of its window, which the panel still does on a low screen', () => {
@@ -1266,7 +1278,7 @@ describe('card of the overlay', () => {
   // a message in place of the item is under the head too
   it('has a gold line under its head, the one above the part of a tab; the list of the copies has none', () => {
     const under = '.text,\n.overlay-content > .note,\n.card-part'
-    const part = components['./components/overlayCardPart.css']
+    const part = components['./components/overlay/overlayCardPart.css']
     expect(rule(part, under)).toBe('\n  border-top: 1px solid var(--gold-deep);\n')
     expect(rule(scoped('OverlayCopiesList'), '.overlay-content > .note,\n.card-part')).toContain('border-top: 0;')
   })
@@ -1469,7 +1481,7 @@ describe('line between the rows of a list of items', () => {
 
   it('is drawn by one rule, whose id wins over the transparent border of a row of a sheet', () => {
     expect(rule(css, LINE)?.trim()).toBe('border-bottom: 1px solid var(--border);')
-    expect(rule(components['./components/itemRow.css'], '.result')).not.toContain('border')
+    expect(rule(components['./components/items/itemRow.css'], '.result')).not.toContain('border')
     expect(rule(scoped('SheetItems'), '.row')).not.toContain('border-bottom')
   })
 

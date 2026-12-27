@@ -61,7 +61,7 @@ The code of the item move lies in three crates, from the use case down to the by
 | `d2r-save` | `item_position` | the change of the position of an item in its bytes, nothing else |
 | `d2r-save` | `graft` | an item cut out of, or inserted into, a character file (`.d2s`): count of the list, size of the file and checksum corrected |
 | `d2r-save` | `stash_graft` | the same for a tab of a shared stash (`.d2i`): count of the list and size of the tab corrected |
-| `frontend/src/components` | `ItemMoveDialog.vue` | the "Move to…" dialog; `inPlacingOrder` sorts a series in its placing order |
+| `frontend/src/components/common/item-move` | `ItemMoveDialog.vue` | the "Move to…" dialog; `inPlacingOrder` sorts a series in its placing order |
 
 ### Item id
 
@@ -156,10 +156,10 @@ The undo has no route of its own. It is a second `POST /items/move`.
 |---|---|
 | `moveUndo.ts`, `offerUndo` | shows the message with its button |
 | `moveUndo.ts`, `withdrawUndo` | takes this message away |
-| `components/MoveView.vue`, `undo` | sends the item back to its place of origin |
-| `components/MoveView.vue`, `currentId` | gives the current id of the item |
-| `components/MoveView.vue`, `originTaken` | tells whether the refusal comes from an item on the place of origin |
-| `components/MoveView.vue`, `isHiddenInStash` | tells whether the item is a hidden one of a shared stash |
+| `components/transfer/move/MoveView.vue`, `undo` | sends the item back to its place of origin |
+| `components/transfer/move/MoveView.vue`, `currentId` | gives the current id of the item |
+| `components/transfer/move/MoveView.vue`, `originTaken` | tells whether the refusal comes from an item on the place of origin |
+| `components/transfer/move/MoveView.vue`, `isHiddenInStash` | tells whether the item is a hidden one of a shared stash |
 
 - **Warnings**: `MoveService::execute`, which runs a move, puts them in its answer and still moves the item. Only the preview lets the interface stop a move. The undo asks for no preview.
 - **Place of origin taken**: `originTaken` reads the code of the refusal.
@@ -715,6 +715,11 @@ The lines logged, category `data`:
 | Rule | Crate | Module, function or field | What it does |
 |---|---|---|---|
 | Monster names | `d2r-core` | `describe::stat` | describes a statistic. It knows the monster names |
+| Name of a rare item | `d2r-core` | `rare_name` of `describe::name` | writes the name from its two words, in the order of the game text `RareFormat` |
+| Name of a rare item | `d2r-core` | `Affixes::rare_affix_key` | gives the key of a word from its number in the save: the rows of `raresuffix.txt`, then those of `rareprefix.txt` |
+| Name of a rare item, name of a magic item | `d2r-core` | `affix_entry` of `describe::name` | gives the texts of a key (below) |
+| Name of a magic item | `d2r-core` | `magic_name` of `describe::name` | writes the name from the base, the prefix and the suffix, in the order of the game text `MagicFormat`. With one affix, it uses the game text `ItemNameMagicFormatPrefixOnly` or `ItemNameMagicFormatSuffixOnly` |
+| Name of a magic item | `d2r-core` | `Affixes::magic_prefix_key`, `Affixes::magic_suffix_key` | give the key of an affix from its number in the save. The number is a row of `magicprefix.txt` or `magicsuffix.txt` |
 | Properties with the socketed items | `d2r-core` | `describe::described_item` | builds the description of an item, its merged properties included |
 | Properties of an item read from its row alone | `d2r-core` | `properties::effects` | gives what a saved item would hold for a property of a row. See [Properties of an item read from its row alone](#properties-of-an-item-read-from-its-row-alone) |
 | Lines of an item described from its row | `d2r-core` | `describe::table_rows` | gives the lines of a unique item or of a set item from its row, with the ranges. See [Lines of an item described from its row](#lines-of-an-item-described-from-its-row) |
@@ -743,6 +748,27 @@ Three computations read this list:
 - `required_attributes`, for the requirement percent;
 - the description of the item;
 - the statistics of a wearer.
+
+### Name of a rare item
+
+`affix_entry` looks for a key in two tables of strings, in this order:
+
+1. `StringTable::game()`, the texts that describe the items;
+2. `chronicle_sources::source_entry`, the names of the monsters, characters and objects (`monsters.json`, `npcs.json`, `objects.json`).
+
+- Each table looks for the exact key first, then for the key without case.
+- `affix_text` calls `affix_entry` and gives the text in a language. It gives the key itself when neither table has it.
+- `rare_name` and `magic_name` call `affix_text`.
+- The other texts of an item never read the second table. Some keys are in both tables, with a different text in each. Example: `Urn`.
+- `every_rare_affix_of_the_game_has_a_text_in_english_and_in_french` (`describe/name.rs`) checks every word of `raresuffix.txt` and `rareprefix.txt`, in both kinds of game.
+
+### Name of a magic item
+
+`magic_name` finds the text of a prefix or a suffix with `affix_text`, like [the words of a rare name](#name-of-a-rare-item).
+
+- It leaves out an affix whose key is empty.
+- `every_magic_affix_of_the_game_has_a_text_in_english_and_in_french` (`describe/name.rs`) checks every key of `magicprefix.txt` and `magicsuffix.txt`, in both kinds of game.
+- `the_prefix_tainted_of_the_expansion_is_named_by_its_text` (same file) checks the key `Tainted` of the Expansion.
 
 ### Values in the game texts
 
@@ -914,9 +940,9 @@ The front end sorts some names itself, with `localeCompare`, a function of the b
 
 | Names | File in `frontend/src/components` | Language of the order |
 |---|---|---|
-| the list of the characters | `CharactersView.vue` | the language of the interface |
-| the folders of a backup, in the "Restore" window | `BackupRestore.vue` | the language of the browser |
-| the stacks of the shared stash, in the order of the game, then by name | `StashStacks.vue` | the language of the browser |
+| the list of the characters | `characters/CharactersView.vue` | the language of the interface |
+| the folders of a backup, in the "Restore" window | `backups/BackupRestore.vue` | the language of the browser |
+| the stacks of the shared stash, in the order of the game, then by name | `stash/StashStacks.vue` | the language of the browser |
 
 ### Sockets in the searched text
 
@@ -1103,8 +1129,8 @@ Tests:
 | Test | File | What it checks |
 |---|---|---|
 | `every_unique_and_set_item_of_the_catalogue_has_a_base_part` | `d2r-core` `tests/reference_base.rs` | every unique and set item of the catalogue of each kind of game, with the numbers of items |
-| `the_base_part_of_an_owned_item_agrees_with_its_description` | same file | the owned items of the reference saves that are not ethereal |
-| `the_defense_of_the_owned_ethereal_armours_is_half_more_than_that_of_their_base` | same file | the saved defense of the eight ethereal armours of the reference saves. Three have an Enhanced Defense: theirs is `ethereal_value(max + 1)`, `max` being the highest defense of the base. The defense of the five others is between `ethereal_value(min)` and `ethereal_value(max)` |
+| `the_base_part_of_an_owned_item_agrees_with_its_description` | same file | the owned items of the reference saves that are not ethereal. An item whose base is not the one of its row is only named (Goldwrap) |
+| `the_defense_of_the_owned_ethereal_armours_is_half_more_than_that_of_their_base` | same file | the saved defense of the eleven ethereal armours of the reference saves. Five have an Enhanced Defense: theirs is `ethereal_value(max + 1)`, `max` being the highest defense of the base. The defense of the six others is between `ethereal_value(min)` and `ethereal_value(max)` |
 | `an_ethereal_armour_has_half_more_defense_than_its_base` | `describe/reference_base.rs` | `base_part` with the ethereal state forced on Skullder's Ire, since no armour is always ethereal: 337 to 364 instead of 225 to 243 |
 | the tests of the module | `describe/reference_base.rs` | named items: an armour, weapons, a bow, a thrown weapon, a shield, a class item, a set item, two uniques whose skill raises the required level |
 
@@ -1194,7 +1220,7 @@ Tests:
 | `every_unique_and_set_item_of_the_catalogue_is_described`, `every_unique_and_set_item_of_the_tables_is_described` | `tests/reference_items.rs` | every item of both kinds of game: the numbers of lines, of ranges, of groups of bonuses and of properties not described |
 | `two_set_items_have_bonuses_that_never_come` | same file | the exact list of the items whose own bonuses have an empty `add func` |
 | `the_items_left_out_by_the_rows_have_the_lines_of_their_reference_description` | `tests/table_rows_reference_saves.rs` | the items of the reference saves that `describe_rows` does not describe whole |
-| `an_item_always_ethereal_has_the_requirements_of_its_copy` | same file | the required strength and dexterity of the saved Ethereal Edge. Its description has no durability. The copy holds the durability that `reference_base` gives |
+| `an_item_always_ethereal_has_the_requirements_of_its_copy` | same file | the required strength and dexterity of the saved Ethereal Edge and Wraithflight. The description of Ethereal Edge has no durability, that of Wraithflight has 9. Each copy holds the durability that `reference_base` gives |
 | `an_item_always_ethereal_has_half_more_damage_than_its_base` | `describe/reference.rs` | the damages of the four uniques that are always ethereal |
 | `an_ethereal_item_has_half_more_defense_or_damage_rounded_down` | `codec_tables.rs` | `ethereal_value` on 0, 1, 6 and 7: 0, 1, 9 and 10 |
 | `an_indestructible_item_has_no_durability_and_keeps_its_line` | `describe/reference.rs` | Immortal King's Stone Crusher and Crown of Ages |
@@ -1241,7 +1267,7 @@ Tables kept once, for both kinds:
 | game texts (`donnees/strings/`) | `d2r-core` `StringTable::game` | they are not tables of a kind of game. One set of text files serves both kinds. The tables of each kind give the keys to look up | no: the key comes from the tables of the kind |
 | item types of the equipment | `d2r-core` `EquipmentTypes` of `placement::equipment` | the two kinds differ only for `csch` (the type of `cs2`, Reign of the Warlock only) and the column `Class` of `warl` and `grim` (empty in the Expansion) | no: no base of the Expansion has these types |
 | collection catalogue | `d2r-core` `collection_catalogue` (`TABLES_CATALOGUE`) | only Reign of the Warlock has `disableChronicle`. So the base catalogue is built once, from the tables of Reign of the Warlock. The Expansion leaves out the same items. The lists `WARLOCK_ONLY_LIST` and `EXPANSION_ONLY_LIST` make the difference. Each kind of game removes the list of the other kind from the base catalogue (see [One catalogue per kind of game](#one-catalogue-per-kind-of-game)) | not applicable: each kind leaves out its own list |
-| names of the Chronicle sources | `d2r-core` `chronicle_sources` | game texts. The Chronicle only exists in Reign of the Warlock | no |
+| names of the Chronicle sources | `d2r-core` `chronicle_sources` | game texts. The Chronicle only exists in Reign of the Warlock. The name of a rare item uses these texts too, in both kinds of game | no |
 | quest and level names | `d2r-core` `quest_names` | game texts | no |
 
 The runewords of each kind (`Runewords::game`) are named with the same game texts.
@@ -1550,9 +1576,11 @@ Names in the code and the API:
 | the own set bonuses saved with a set item | `Item.set_bonus_mask` (the 5-bit mask), `Item.set_bonus_stats` (one list per bit) |
 | the totals of every statistic | `StatTotals`: statistic identifier and layer → sum of the active items |
 | the total of a statistic | `StatTotals::get`: the sum of its layers |
+| the same total without the per level statistics | `StatTotals::without_per_level`, for the percent of the mana |
 | the total of an aura or of a chance to cast, skill by skill | `StatTotals::layers`: one value per layer. For an aura (`item_aura`), the layer is the skill. For a chance to cast, it is the skill and its level |
 | the per level statistics | `itemstatcost.txt` `op` 2, read in the codec tables |
-| the base life, mana and stamina of a character | `max_life`, `max_mana`, `max_stamina` of the save |
+| the base life, mana and stamina of a character | `max_life`, `max_mana`, `max_stamina` of the save, in 256ths of a point (`FIXED_POINT` of `d2r-save` `character`) |
+| the computation of a maximum life, mana or stamina | `Maximum` of `statistics`. `value` gives the value. `part` and `percent_line` give the lines of the detail |
 | a part of a detail | `Contribution { source, value }` |
 | the sources of a part | the variants of the source (below) |
 | a statistic without value | `None` |
@@ -1580,18 +1608,125 @@ Rules: [Damage of the character](../functional/business-rules.md#damage-of-the-c
 
 | Function or type | What it does |
 |---|---|
-| `character_damage(kind, character, weapon_set)` | the damages of the character with a `WeaponSet`. It returns `None` with a usable weapon in each hand. Served as `CharacterStats.damage` |
+| `character_damage(kind, character, weapon_set)` | the damages of the character with a `WeaponSet`. It returns `None` with a usable weapon in each hand ([Two weapons in hand](#two-weapons-in-hand)). Served as `CharacterStats.damage` |
 | `placement::attributes::character_counted_items` | the active items the character can use |
 | `placement::attributes::character_detailed_totals` | the statistics of these items, by source |
 | `hands` | the two hand slots of a weapon set |
-| `weapons` | the weapons on these slots, among the items that count |
+| `in_hands` | the weapon on each of the two slots, among the items that count |
+| `held_weapons` | the usable weapon of each hand of the character |
+| `character_weapons` | the weapons of `held_weapons` when there are two |
+| `mercenary_damage(kind, character)` | the damages of the mercenary. It returns `None` with a usable weapon in each hand ([Two weapons of a mercenary](#two-weapons-of-a-mercenary)). It also returns `None` without a mercenary of known type and experience. Served as `MercenaryStats.damage` |
+| `mercenary_held_weapons` | the usable weapon of each hand of the mercenary |
+| `mercenary_weapons` | the weapons of `mercenary_held_weapons` when there are two |
+| `mercenary_weapon_damage` | the damages of the mercenary with a given weapon, or with bare hands. An argument holds what the active auras give |
+| `mercenary_damage_with` | the same computation as `mercenary_damage`, with the active auras |
+| `weapon_damage` | the damages of the character with a given weapon, or with bare hands. An argument holds what the masteries and the active auras give |
+| `change_the_damage` | whether a mastery or an aura gives a statistic of the damages |
 | `Weapon::damage` | the base damage of a weapon: the columns of one or of two hands, then the ethereal bonus (`codec_tables::ethereal_value`) |
 | `Weapon::attribute_bonuses` | `StrBonus` and `DexBonus` of a weapon |
-| `BARE_HANDS_DAMAGE`, `BARE_HANDS_BONUSES` | the damage and the attribute bonuses without a weapon. No table of the game gives them |
-| `Wearer` | what the computation needs besides the items: level, attributes, own damage, attribute bonuses, weapon |
-| `damages` | the damages of a `Wearer`. `mercenary_damage` calls it too |
+| `BARE_HANDS_DAMAGE`, `BARE_HANDS_BONUSES` | the damage and the attribute bonuses of a character or of a mercenary without a usable weapon. A mercenary adds this damage to that of its type. No table of the game gives them |
+| `Wearer` | what the computation needs besides the items: level, attributes, own damage, attribute bonuses, weapon, statistics of the masteries and of the active auras |
+| `damages` | the damages of a `Wearer`. `mercenary_weapon_damage` calls it too |
+| `physical` | the physical damage. It adds the normal damage (`item_normaldamage`) after the percents. The line of a source includes its normal damage |
+| `poison` | the poison damage |
+| `enhanced_of_the_wearer` | what the enhanced damage of an item other than the weapon gives to a bound (the minimum or the maximum). It gives nothing when the item adds damage to this bound |
 
 `Damage.detail` holds the parts of a damage. It is a list of `DamagePart { source, min, max }`. `source` is the source of the part. `min` and `max` are what this source gives to the minimum and to the maximum.
+
+`physical` and `poison` apply the same rules to every wearer:
+
+- a character with bare hands;
+- a character with one weapon or with two;
+- a mercenary with bare hands;
+- a mercenary with one weapon or with two.
+
+`damages` leaves out the magic damage of the items. `DamageKind` has no value for it.
+
+These tests of `d2r-core` pin the damages that the game shows:
+
+| Test | File | What it pins |
+|---|---|---|
+| `a_mercenary_without_a_weapon_adds_its_type_to_the_bare_hands_raised_by_its_strength` | `src/statistics/damage.rs` | a naked desert mercenary (type 34) of level 94, without its aura: 208–232 |
+| `a_mercenary_without_a_weapon_follows_its_level` | `src/statistics/damage.rs` | a naked desert mercenary of level 86: 175–198 |
+| `the_might_of_a_mercenary_raises_its_own_damage_even_dead` | `tests/auras_on_the_sheet.rs` | the mercenary of Lydia with its Might, alive then dead: 357–399 |
+| `the_damages_of_valhara_and_of_her_mercenary_are_those_of_the_game` | `tests/auras_on_the_sheet.rs` | Valhara and her mercenary, in town and outside |
+| `the_poisons_of_a_character_add_up_over_the_mean_of_their_lengths` | `tests/auras_on_the_sheet.rs` | one, two, then three poisons with bare hands: 15, 82 and 133, as the game shows |
+| `the_poison_of_a_charm_is_in_the_damage_of_the_game` | `tests/auras_on_the_sheet.rs` | Valhara with one more poison charm: 944–6327 |
+
+The first test builds its mercenary. The game shows 208–232 for the mercenary of Lydia. Both have the same level and the same strength.
+
+The two tests on Valhara add up the damages of every kind, as the line of the game does.
+
+### Mastery of a weapon
+
+Rules: [Mastery of a weapon](../functional/business-rules.md#mastery-of-a-weapon). These functions are in `d2r-core`, `statistics`, unless a module is named.
+
+| Function or type | What it does |
+|---|---|
+| `passives::weapon_mastery` | what the masteries give to a weapon of a given type. It keeps the passive skills whose `passiveitype` is this type, or a type it descends from |
+| `passives::WeaponMastery` | the result: `attack_rating` and `damage`, one line per skill |
+| `CodecTables::is_type` | whether an item type is a given type or descends from it (`itemtypes.txt`) |
+| `with_skills::character_with_skills` | the attack rating and the damage with the mastery of the only weapon |
+| `two_weapons::character_two_weapons` | the attack rating and the damage with the mastery of each of two weapons |
+
+- `weapon_mastery` turns the attack rating of a mastery (`passive_mastery_melee_th`) into one more `item_tohit_percent`. `character_rating` then computes it like Penetrate.
+- `weapon_mastery` turns the damage of a mastery (`passive_mastery_melee_dmg`) into a `damagepercent`, the statistic of the auras. `physical` then adds both to the same sum of percents.
+- `weapon_mastery` reads neither the statistics of the thrown weapons nor `passivereqweaponcount`.
+- The tests of `with_skills.rs` check these cases:
+  - one weapon;
+  - bare hands;
+  - a weapon that the character cannot use;
+  - a weapon of another type;
+  - a throwing knife;
+  - Levitate.
+
+### Two weapons in hand
+
+Rules: [Two weapons in hand](../functional/business-rules.md#two-weapons-in-hand). These functions are in `d2r-core`, `statistics`, unless a module is named.
+
+| Function or type | What it does |
+|---|---|
+| `two_weapons::character_two_weapons(kind, character, weapon_set, choice)` | the values of the weapon of the right hand, then of the left hand. `None` without a usable weapon in each hand |
+| `two_weapons::HeldWeapon` | the result for a weapon: its index in the items of the wearer, `attack_rating`, `damage` and `with_skills` |
+| `two_weapons::HeldWeaponWithSkills` | `attack_rating` and `damage` with the skills. Each one is `None` when no skill changes it |
+| `damage::character_weapons` | the usable weapon of each hand of the character |
+| `placement::attributes::character_hit_totals` | the statistics of the items that count for the hits of a weapon. It leaves out the statistics of the other weapon that act on the hits |
+| `StatDef.damage_related` of `codec_tables` | whether a statistic acts on the hits: the column `damagerelated` of `itemstatcost.txt` |
+| `passives::weapon_mastery` | the [mastery](#mastery-of-a-weapon) of each weapon |
+| `damage::weapon_damage` | the damages of a weapon: without the skills, then with them |
+| `damage::change_the_damage` | whether a mastery or an aura gives a statistic of the damages |
+| `d2r-app` `WeaponStats::new` | the values of the API. Served as `CharacterStats.twoWeapons` |
+
+- `character_hit_totals` first leaves out the statistics of the other weapon that act on the hits. It then computes the values per level.
+- With two weapons, `attack::character_attack_rating` counts the statistics of both weapons.
+- The tests of `two_weapons.rs` check the capture of Picsou and the examples of the rule.
+
+### Two weapons of a mercenary
+
+Rules: [Two weapons of a mercenary](../functional/business-rules.md#two-weapons-of-a-mercenary). These functions are in `d2r-core`, `statistics`, unless a module is named. [Two weapons in hand](#two-weapons-in-hand) describes `HeldWeapon` and `character_hit_totals`.
+
+| Function or type | What it does |
+|---|---|
+| `two_weapons::mercenary_two_weapons(kind, character, weapon_set, choice)` | the values of the sword of the right hand, then of the left hand |
+| `damage::mercenary_weapons` | the usable weapon of each hand of the mercenary |
+| `placement::attributes::mercenary_hit_totals` | the same as `character_hit_totals`, for each sword of the mercenary |
+| `damage::mercenary_weapon_damage` | the damages of the mercenary with a sword |
+| `damage::change_the_damage` | whether an aura gives a statistic of the damages |
+| `auras::available_mercenary_auras` | the auras that act on the mercenary |
+| `auras::aura_bonuses` | what the active auras give |
+| `attack::mercenary_rating` | the attack rating of a mercenary for any `Bonuses`: its items alone, or its items and the active auras |
+| `d2r-app` `MercenaryWeaponStats::new` | the values of the API for a sword. It takes one `HeldWeapon` per weapon set of the character. Served as `MercenaryStats.twoWeapons` |
+
+- `mercenary_two_weapons` returns `None` in two cases:
+  - the mercenary has no usable weapon in one of its hands;
+  - there is no mercenary of known type and experience.
+- The mercenary has one weapon set. The argument `weapon_set` is that of the character. It changes the auras of the character.
+- The `with_skills` of a sword counts the active auras. It counts no other skill.
+- `d2r-app` calls `mercenary_two_weapons` once per weapon set of the character, with the [same choice of auras](#auras-that-act-on-a-character). Only `with_skills` can differ between the two calls.
+- The test `an_aura_of_a_weapon_set_of_the_character_changes_the_swords_of_its_mercenary` of `character_scan.rs` checks this difference.
+- With two swords, `damage::mercenary_damage` returns `None`.
+- With two swords, `attack::mercenary_attack_rating` counts the statistics of both.
+- The test `each_of_the_two_swords_of_a_mercenary_has_its_own_values_and_no_single_damage` of `character_scan.rs` checks the example of the mercenary. It changes a copy of Picsou in memory.
 
 ### Defense of the character
 
@@ -1618,7 +1753,8 @@ Rules: [Attack rating of the character](../functional/business-rules.md#attack-r
 | `placement::attributes::character_detailed_totals` | the statistics of the items that count, in total and by source. The values per level are already in their statistic |
 | `base_attack_rating` | the base: the own points of the wearer and its dexterity without items |
 | `PER_DEXTERITY`, `DEXTERITY_WITHOUT_RATING` | the 5 and the 7 of the formula. No table of the game gives them |
-| `attack_rating` | the total and the lines. The mercenary shares it. A new source of attack rating is one more line of its list |
+| `attack_rating` | the total and the lines. The mercenary shares it. A new source of attack rating is one more line of its list. A source that is a skill has its percent in a line of its own |
+| `character_rating` | the attack rating of the character for any `Bonuses`: its items alone, or its items and its skills |
 
 ### Attack rating of the mercenary
 
@@ -1638,7 +1774,7 @@ Rules: [Attack rating of the mercenary](../functional/business-rules.md#attack-r
 |---|---|
 | `statistics::advanced::character_advanced_lines` | the lines of a character, for a weapon set and a language |
 | `statistics::advanced::mercenary_advanced_lines` | the lines of its mercenary. None without a mercenary of known type and experience |
-| `AdvancedLine` | a line: `stat_id`, `stat` (the name in `itemstatcost.txt`), `layer` (the parameter), `value`, `text`, `numbered`, `detail` |
+| `AdvancedLine` | a line: `stat` (the name in `itemstatcost.txt`), `layer` (the parameter), `value`, `text`, `numbered`, `detail` |
 | `CodecTables::advanced_stats` | the statistics with an `advdisplay`, in the order of the rows |
 | `StatTotals::layers` | the sums of a statistic, one per parameter |
 | `ItemDescriber::shown_sign` | the factor, 1 or -1, that gives a value the sign of its text. The total chooses the factor. The line and all its parts share it |
@@ -1647,7 +1783,7 @@ Rules: [Attack rating of the mercenary](../functional/business-rules.md#attack-r
 | `statistics::closed` | adds the rounding part (`Source::Rounding`) and leaves out the parts at 0 |
 
 - The texts are in the language of the items. `character_scan` of `d2r-app` passes `Languages.items` to `character_advanced_lines` and to `mercenary_advanced_lines`.
-- The lines are built from the sources of `DetailedTotals`. `detailed_totals` of `placement::attributes` computes the total from the list of these sources. One more source is one more entry of that list.
+- The lines are built from the sources of `Bonuses` of `statistics`. `Bonuses::from` takes them from the `DetailedTotals` of `placement::attributes`. `Bonuses::and_skills` adds the [passive skills](#passive-skills-in-the-statistics).
 - `value` and the parts are in the unit of the text. For `item_howl` (monsters that flee), the save counts in 128ths and the text shows a percentage.
 - `shown_value` of `describe/stat.rs` converts such a value. It does so when the `descfunc` of the statistic is 5 or 10. This column of `itemstatcost.txt` chooses the form of the text. The text and the lines both use it.
 - `shown_sign` of `describe/stat.rs` gives the sign of the lines. The text already has its sign, so it does not use this function. The factor is -1 in two cases:
@@ -1664,6 +1800,11 @@ Rules: [Attack rating of the mercenary](../functional/business-rules.md#attack-r
 - the scroll read is bit 7 of that word (`0x0080`). It is a flag of this quest, not bit 0 "completed";
 - same layout in versions 97 to 105;
 - on Eikar, bits 7 to 10 are all set.
+
+**How they count**: `anya_resistance` (`d2r-core` `statistics`) gives 10 per scroll read, whatever its difficulty. `Base.quest_resistance` holds the total. The values and their details use this total in the three difficulties. The test `the_resistances_of_the_reference_paladins_are_those_of_the_game` pins what the game shows for two characters:
+
+- Baltazar: the four resistances in the three difficulties;
+- Clood: lightning in Nightmare, cold and poison in Normal and in Nightmare.
 
 ## Quests and waypoints
 
@@ -1704,8 +1845,217 @@ Names of the bits in the code:
 | Item auras | | `CharacterSkills.auras`, `ItemSkillLine.aura` | the auras of the items of the character |
 | Item auras of the mercenary | `d2r-core` | `statistics::skills::mercenary_item_auras` | the auras of the items of the mercenary. Served as `MercenaryInfo.auras` |
 | Skill bonuses of the items | | `CharacterSkills.bonuses`, `SkillTrees.bonuses` | the lines of the summary |
+| Formulas of a skill | `d2r-core` | `skills_and_classes::skill_effects`, `skill_effects::SkillEffects` | the parameters of a skill, its attack rating, its elemental damage, its passive statistics and those of its aura ([below](#formulas-of-a-skill)) |
 
 Kinds of the skill bonuses in the API: `allSkills`, `classSkills`, `tree`, `elementSkills`, `skill`, `otherSkill`, `aura`.
+
+### Formulas of a skill
+
+The rule is in [business-rules.md](../functional/business-rules.md#formulas-of-a-skill). The code is in two modules of `d2r-core`. `statistics::passives` reads the formulas of the passive skills (see [below](#passive-skills-in-the-statistics)). `statistics::auras` reads those of the auras (see [below](#auras-that-act-on-a-character)).
+
+| Rule | Function or field | What it does |
+|---|---|---|
+| Columns of a skill | `SkillEffects.numbers` | a `SkillNumbers`, the numbers that the formulas use |
+| Columns of a skill | `SkillNumbers.params` | `Param1` to `Param20` |
+| Columns of a skill | `SkillNumbers.to_hit` | `ToHit` and `LevToHit`. `None` when the skill has a `ToHitCalc` |
+| Columns of a skill | `SkillNumbers.damage` | an `ElementalDamage`: `min` (`EMin…`), `max` (`EMax…`), `hit_shift` (`HitShift`), `synergy` (`EDmgSymPerCalc`) |
+| Columns of a skill | `SkillEffects.passive`, `passive_state`, `passive_item_type`, `passive_weapon_count` | `passive`, `passivestate`, `passiveitype`, `passivereqweaponcount` |
+| Columns of a skill | `SkillEffects.passive_stats` | one `StatFormula` per `passivestat…` that is not empty, with its `passivecalc…` |
+| Columns of a skill | `SkillEffects.aura`, `aura_state`, `aura_filter` | `aura`, `aurastate`, `aurafilter` |
+| Columns of a skill | `SkillEffects.aura_stats` | one `StatFormula` per `aurastat…` that is not empty, with its `aurastatcalc…` |
+| Symbols of a formula | `skill_formulas::evaluate` | reads the formula once, from left to right. It calculates on the way, with 64-bit whole numbers |
+| Symbols of a formula | `FormulaLevel` | `with_items` is `lvl`, `base` is `blvl` |
+| Elemental damage of a skill | `skill_formulas::DamageByLevel`, `BRACKETS` | the damage at level 1 and the five amounts per level. `BRACKETS` holds the levels of each amount |
+| Elemental damage of a skill | `Reader::damage`, `Reader::synergy` | the damage in 256ths of a point, and the percentage of the other skills |
+| Formulas left out | `skill_formulas::evaluate`, `StatFormula::value` | give `None` |
+
+- `evaluate` also gives `None` in these cases:
+  - a division by zero;
+  - a result beyond 64 bits;
+  - a parameter the skill does not have;
+  - a skill the caller does not know.
+- `evaluate` calculates at any level. The caller leaves out a skill of level 0.
+- The formula of a synergy cannot use the damage nor the attack rating of its skill. In this case, it gives `None`. So a damage never depends on itself.
+- The caller gives the levels of the other skills through `skill_level`. `statistics::passives` knows none of them. For such a caller, the damage of a skill with a synergy is `None`.
+- `aura` is also true for three weapon masteries of the Barbarian, and for some skills of no class. A caller that wants the auras of the Paladin also checks `SkillDef.class_id`.
+
+Tests, in the two modules:
+
+| Test | File | What it checks |
+|---|---|---|
+| `every_formula_of_the_passive_skills_and_of_the_auras_is_evaluated_but_these` | `skill_effects.rs` | the exact list of the formulas left out, and the number of the others, in both kinds of game |
+| `every_formula_of_a_row_marked_as_an_aura_is_evaluated_but_these` | `skill_effects.rs` | the same for every row with `aura` at 1. The rows of no class count too |
+| `every_numbered_column_of_the_tables_is_read` | `skill_effects.rs` | the numbers of the columns `Param…`, `passivestat…`, `passivecalc…`, `aurastat…`, `aurastatcalc…`, `EMinLev…` and `EMaxLev…` |
+| `no_formula_of_the_game_stops_the_evaluation` | `skill_effects.rs` | every formula of every `calc` column goes through `evaluate`, at low, high and absurd levels |
+| `the_values_of_skills_of_the_game_at_some_levels` | `skill_effects.rs` | the values of the examples of the rule |
+| `fanaticism_gives_a_percentage_of_attack_rating` | `skill_effects.rs` | the example of Fanaticism of the rule |
+| `thorns_returns_a_damage_in_whole_points` | `skill_effects.rs` | the example of Thorns of the rule |
+| `holy_fire_adds_fire_damage_to_the_attacks` | `skill_effects.rs` | the examples of Holy Fire of the rule |
+| `holy_freeze_adds_cold_damage_to_the_attacks` | `skill_effects.rs` | the examples of Holy Freeze of the rule |
+| `holy_shock_adds_lightning_damage_to_the_attacks` | `skill_effects.rs` | the examples of Holy Shock of the rule |
+| `the_damage_of_a_skill_grows_by_another_amount_in_each_bracket_of_levels` | `skill_formulas.rs` | the first and the last level of each bracket |
+| `a_pair_of_digits_names_two_parameters_that_follow_each_other` | `skill_formulas.rs` | the seven pairs of digits |
+
+### Passive skills in the statistics
+
+Rules: [Passive skills in the statistics](../functional/business-rules.md#passive-skills-in-the-statistics). These functions are in `d2r-core`, `statistics`, unless a module is named.
+
+| Function or type | What it does |
+|---|---|
+| `with_skills::character_with_skills(kind, character, weapon_set, choice, language)` | the values that the skills and the auras of an `AuraChoice` change with a `WeaponSet`. `None` when they change none |
+| `with_skills::WithSkills` | the result: `stamina`, `resistances`, `max_resistances`, `defense`, `attack_rating`, `damage` and `advanced` |
+| `with_skills::mercenary_with_skills(kind, character, weapon_set, choice, language)` | the same for its mercenary, with its passive skill |
+| `with_skills::ValueWithSkills` | a value and its `detail`. `changed` gives none when no line comes from a skill |
+| `passives::passive_bonuses` | the skills that count, each with its statistics. It reads the levels of `character_skills`: first the skills of the class, then those of the items. For a mercenary, it reads the skill given by `skills::mercenary_skill` |
+| `Bonuses` | the total of the bonuses and what each source gives. `Bonuses::from` takes the items, `and_skills` adds the skills |
+| `Source::Skill` | the source of a line: the identifier of the skill and its level |
+| `with_skills::raised_defense` | the defense with the skills, from the lines of `defense::character_defense` or of `defense::mercenary_defense` |
+| `Maximum`, `MaximumPercent` | the computation of a maximum, and what its percent applies to |
+| `d2r-app` `StatsWithSkills::new` | the values of the API, with the names of their sources. Served as `CharacterStats.withSkills` and `MercenaryStats.withSkills`, one element per weapon set of the character |
+| `d2r-app` `SourceNames.skill` | the name of a skill in the item language. The line holds this name in `name` and the level in `level` |
+
+What `WithSkills` holds when no skill changes a value:
+
+| Field | Without a change |
+|---|---|
+| `stamina`, `defense`, `attack_rating`, `damage` | the field is `None`. With two weapons, `damage` is always `None` |
+| `resistances`, `max_resistances` | the field is never `None`. Each of its four elements is `None` without a change |
+| `advanced` | the line is not in the list |
+
+When an element of the resistances is without a change:
+
+- `max_resistances`: no skill raises the maximum.
+- `resistances`: the detail is the same with and without the skills, in the three difficulties.
+
+A skill that raises only a maximum can therefore change a resistance.
+
+What the percent of a maximum applies to:
+
+| Value | Percent | Applies to |
+|---|---|---|
+| `MaximumPercent::Whole` | the percents of Increased Stamina and of Vigor, added up | the base value and the flat bonus of the items, without the part from the vitality of the items |
+| `MaximumPercent::Base` | the percent of the life | the base value alone |
+| `MaximumPercent::BaseAndPoints` | the percent of the mana | the base value and the flat bonus of the items, without the mana per character level |
+
+`StatTotals::without_per_level` leaves out the mana per character level.
+
+Two tests pin the percent of the mana:
+
+- `the_percent_of_the_mana_counts_the_points_of_the_items`: the mana of Picsou;
+- `statistics_of_the_reference_warlock`: the mana of Eikar.
+
+- The code computes the values again, with the skills among the sources. It uses the functions of the values with the items:
+  - `Base::breakdown` for the stamina and the resistances;
+  - `character_defense` or `mercenary_defense` for the defense, before `raised_defense` adds the skills;
+  - `character_rating` or `mercenary_rating` for the attack rating;
+  - `weapon_damage` or `mercenary_damage_with` for the damage, when `change_the_damage` returns `true`;
+  - `advanced_lines` for the advanced statistics.
+- `raised_defense` adds one line per skill to the lines of `character_defense`, or of `mercenary_defense`. This new line is the percent of the skill, applied to the sum of the lines of the defense. The percents add up. A line of rounding closes the sum.
+- A statistic that the sheet does not read changes nothing. No list names the skills left out.
+- `passive_bonuses` and `weapon_mastery` leave out a statistic whose formula has no value.
+- For a new value that a skill can change, add a field to `WithSkills`. For a new kind of skill, give one more source to `Bonuses::and_skills`.
+
+| Test | File | What it checks |
+|---|---|---|
+| `the_passive_skills_of_the_classes_that_count_are_these` | `passives.rs` | the exact list of the passive skills that ask for no weapon, with their statistics, in both kinds of game |
+| the tests of the reference characters | `with_skills.rs` | the examples of the rule: Lydia, Valhara, Ilda and Picsou |
+
+### Auras that act on a character
+
+Rules: [Auras that act on a character](../functional/business-rules.md#auras-that-act-on-a-character). The code is the module `statistics::auras` of `d2r-core`. `with_skills` and `two_weapons` call it with an `AuraChoice`. The function `wearers` of `d2r-app` `character_scan` gives them the choice of the request. Without one, it gives them the default choice.
+
+| Rule | Function or type | What it does |
+|---|---|---|
+| Where the auras come from | `available_auras(kind, character, weapon_set)` | the `AvailableAura` of the four origins, in the order of `AuraOrigin` |
+| Where the auras come from | `AuraOrigin` | `Own`, `Item`, `Mercenary` or `MercenaryItem` |
+| Where the auras come from | `AvailableAura` | `skill_id`, `origin`, `level` and `totals`, the statistics it gives |
+| Where the auras come from | `skills::mercenary_skill` | the skill of the mercenary and its level, from `mercenary_variant_skill_level` |
+| Auras that act on the mercenary | `available_mercenary_auras(kind, character, weapon_set)` | the `AvailableAura` that act on the mercenary. The auras it bears come first |
+| Auras that act on the mercenary | `with_skills::mercenary_with_skills(kind, character, weapon_set, choice, language)` | a `WithSkills`: the values of the mercenary that the auras and its passive skill change |
+| Auras that act on the mercenary | `two_weapons::mercenary_two_weapons(kind, character, weapon_set, choice)` | the values of each sword. `HeldWeapon.with_skills` holds the values with the auras |
+| Auras that act on the mercenary | `AuraOrigin::bearer` | who bears an aura: the character or its mercenary |
+| Auras that help | `helps_allies`, `ALLIES` | tests the bit of `SkillEffects.aura_filter` |
+| What an aura gives | `totals_of` | the statistics for the bearer or for an ally |
+| What an aura gives | `character_level` | the level of another skill of the character, 0 without a point |
+| Statistics that count | `SHEET_STATS` | the names of the statistics kept |
+| Several auras | `AuraChoice` | the auras switched on |
+| Several auras | `AuraChoice`, field `own` | the aura of the character itself, at most one |
+| Several auras | `AuraChoice`, field `others` | the other auras, a set of pairs of origin and skill |
+| Auras counted by default | `AuraChoice::by_default(available)` | the default choice. `own` is `None`. `others` holds the auras of `available` whose origin is not `Own` |
+| Auras counted by default | `AuraChoice::default()` | the empty choice |
+| Several auras | `active_auras(available, choice)` | the auras switched on, each skill once, at its highest level |
+| How an active aura changes a value | `aura_bonuses(available, choice)` | the active auras, each one a `Source::Aura` with its `StatTotals` |
+| How an active aura changes a value | `Source::Aura` | the source of a line: the identifier of the skill, its level and its `AuraOrigin` |
+| What an aura gives when it is not active | `permanent_bonuses(tables, skills, levels, active)` | the statistics of Blessed Aim and of the resistance auras, each one as a `Source::Skill`. An aura of `active` gives nothing here |
+
+Where the values take the auras:
+
+| Value | Code |
+|---|---|
+| attack rating | `attack::character_rating` or `attack::mercenary_rating`, through `Bonuses::and_skills` |
+| physical damage, elemental damage | `damage::weapon_damage` or `damage::mercenary_weapon_damage`, then `physical` and `elemental` |
+| defense | `with_skills::raised_defense`, from the lines of `character_defense` or of `mercenary_defense` |
+| resistances, maximum resistances | `Base::breakdown`, through `Bonuses::and_skills` |
+| maximum stamina | `Maximum`: `MaximumPercent::Whole` holds the names of its two statistics |
+| advanced statistics | `advanced_lines`, through `Bonuses::and_skills` |
+
+- `AvailableAura.level` is a `SkillLevel`. Its `detail` names the items that give the level. For `Own` and `Item`, they are items of the character. For the two other origins, they are items of the mercenary.
+- The argument `weapon_set` of `available_mercenary_auras` is that of the character. It changes the auras of the character.
+- `mercenary_with_skills` returns `None` in two cases:
+  - neither the auras nor the passive skill change a value;
+  - there is no mercenary of known type and experience.
+- With two swords, the `damage` of `mercenary_with_skills` is `None`.
+- `NOT_FOR_A_MERCENARY` holds `staminarecoverybonus` (stamina recovery) and `manarecoverybonus` (mana regeneration). `mercenary_with_skills` leaves out the lines of these two advanced statistics.
+- At the same level, `active_auras` keeps the first aura of the list. The list starts with the auras that the wearer bears. So these auras win.
+- `available_auras` and `available_mercenary_auras` both call `auras_on`. An `AuraOrigin` has the same meaning in both. `Own` is always the character. So the same `AuraChoice` works for both.
+- `available_auras` and `available_mercenary_auras` may return different auras. Only `available_mercenary_auras` returns the Holy Freeze of a mercenary.
+- An aura without a statistic to keep is not returned. So `totals` is never empty.
+- `passives::passive_bonuses` reads only the skills with `passive` at 1. Blessed Aim, Resist Fire, Resist Cold and Resist Lightning have an empty `passive`. `permanent_bonuses` reads them instead.
+- Three skills have both `aura` and `passive` at 1: Blade Mastery, Axe Mastery and Mace Mastery (127, 128, 129). `passives` counts them as masteries. Their `passivestate` is filled and their `aurafilter` is empty. So `totals_of` returns nothing for them, and `available_auras` leaves them out.
+- `permanent_bonuses` reads the skills with `aura` at 1 and a filled `passivestate`. It also reads Blade Mastery, Axe Mastery and Mace Mastery. `SHEET_STATS` holds none of their statistics, so they give nothing here. The formulas of the four auras read the points only (`blvl`). So an aura without a point gives nothing. Its result has the form that `Bonuses::and_skills` takes.
+- No field of `WithSkills` holds the maximum life. So `item_maxhp_percent` would show nowhere. No origin gives Oak Sage, the only aura with this statistic.
+- `d2r-app` `SourceNames::name` names a `Source::Aura` like a `Source::Skill`. It adds the origin. `auras_dto::origin_text` writes it.
+- `character_with_skills` and `character_two_weapons` add the result of `permanent_bonuses` to the passive skills. The mercenary has none.
+- Among the skills, only the auras change a maximum resistance. They change it active or not.
+- `changed_values` compares the parts of each resistance with its parts without the skills. A maximum can hold a resistance back. A skill that raises this maximum then changes the resistance too. When the skill raises only the maximum, the detail of the resistance has no line of this skill.
+- `wearers` joins the lists of `available_auras` and `available_mercenary_auras` for the two weapon sets. Without a choice, it builds the default one from the joined lists. `AuraOption::all` makes `CharacterDetail.auras` from the same lists.
+- `Snapshot.read_characters` keeps each character as read. So a new computation for another choice does not read the save again. A character whose save could not be read is not there.
+- `read_queries::character` takes the text of the parameter `auras`. The function `auras_dto::choice_of` makes the `AuraChoice` from this text:
+  - It keeps the options whose key is in the text. It ignores an unknown key.
+  - It keeps only the first option of origin `Own`. The options of an origin are sorted by skill.
+- `character_scan::statistics_with_auras` then computes the statistics for this choice. It describes the items of the character again. The names of the sources need these items. The scan and this function share `described_items`, `with_names` and `wearers`.
+- With two weapons, `WithSkills.attack_rating` holds the auras but not the masteries. The rating of each weapon is in `HeldWeaponWithSkills`.
+
+| Test | What it checks |
+|---|---|
+| `the_auras_that_help_the_allies_are_these` | the exact list of the auras that help, in both kinds of game, and that `srvdofunc` gives the same list |
+| `the_statistics_of_the_auras_that_are_left_out_are_these` | the exact list of the statistics left out |
+| `the_aura_or_the_passive_skill_of_a_mercenary_is_always_its_second_skill` | no other skill of `hireling.txt` is an aura or a passive skill. Iron Skin is the only passive skill |
+| `iron_skin_of_a_barbarian_mercenary_raises_its_whole_defense` (`tests/auras_on_the_sheet.rs`) | the defense of a Barbarian with Iron Skin, without an aura, then with Defiance |
+| `iron_skin_raises_the_defense_of_a_mercenary_like_the_game` (`tests/auras_on_the_sheet.rs`) | the three defenses that the game shows for a Barbarian of level 91: without an item, with one armour, then with a helm too |
+| `a_barbarian_mercenary_without_a_weapon_hits_like_in_the_game` (`tests/auras_on_the_sheet.rs`) | the damage that the game shows for the same Barbarian with bare hands |
+| `each_sword_of_a_barbarian_mercenary_hits_like_in_the_game` (`tests/auras_on_the_sheet.rs`) | the two damages that the game shows for the same Barbarian with two swords |
+| `the_poison_of_the_helm_of_a_barbarian_mercenary_counts_for_its_two_swords` (`tests/auras_on_the_sheet.rs`) | the damages and the defense that the game shows for the same Barbarian with Wormskull |
+| `a_bonus_to_all_skills_raises_the_iron_skin_of_a_mercenary` (`tests/auras_on_the_sheet.rs`) | the defense of the same Barbarian with +1, then +2 to all skills, and its other values with a Harlequin Crest |
+| `the_points_of_the_character_do_not_count_for_an_aura_of_its_mercenary` | the points of the character in a skill are not those of its mercenary |
+| the tests of the reference characters | the examples of the rule: Baltazar, Qarom, Clood, Valhara, Ilda, Lydia and Picsou. No aura helps Picsou |
+| `some_auras_give_a_statistic_all_the_time_by_the_points_of_the_character` | `permanent_bonuses` for Baltazar, Qarom and Clood |
+| `holy_fire_adds_the_damage_of_its_tooltip` (`tests/auras_on_the_sheet.rs`) | the fire damage of Holy Fire 29 for Qarom, as read in the game |
+| `the_auras_give_what_the_tooltips_of_the_game_show` | the active part and the other part of Blessed Aim, Resist Fire, Resist Cold, Resist Lightning and Salvation, as read in the game |
+| `blessed_aim_raises_the_attack_rating_by_its_points_when_it_is_not_active` (`tests/auras_on_the_sheet.rs`) | 1050 for Baltazar without Blessed Aim |
+| `a_resistance_aura_raises_the_maximum_by_half_its_points_when_it_is_not_active` (`tests/auras_on_the_sheet.rs`) | the maximums of Qarom, with and without the active aura, and those of Clood without it |
+| `an_active_resistance_aura_replaces_what_it_gives_when_it_is_not_active` (`tests/auras_on_the_sheet.rs`) | the fire resistance of Clood with Resist Fire active and two more charms: 81 in Nightmare and 72 in Hell, as in the game |
+| `a_higher_maximum_raises_a_resistance_that_the_maximum_held_back` (`tests/auras_on_the_sheet.rs`) | the fire resistance of Qarom in Normal |
+| `by_default_every_aura_is_active_but_those_of_the_character_itself` | `AuraChoice::by_default` |
+| `by_default_every_aura_counts_in_the_values_with_the_skills` (`character_scan.rs`) | the options and the values of Valhara and of her mercenary with the default choice |
+| `an_option_is_written_once_with_its_level_for_each_weapon_set_and_its_items` (`auras_dto.rs`) | the options of the API |
+| `each_item_that_gives_an_aura_is_a_source_of_its_own` (`auras_dto.rs`) | two items of the same name, the own set bonuses of an item, the bonuses of a whole set |
+| `the_items_that_raise_an_aura_of_the_character_have_the_slot_where_they_are_worn` (`character_scan.rs`) | the charm and the shield that raise Resist Fire of Qarom |
+| `a_choice_holds_the_options_that_its_keys_name` (`auras_dto.rs`) | the choice read from the keys, and the keys ignored |
+| `the_values_with_the_skills_count_the_auras_chosen` (`read_queries.rs`) | the values of Valhara, of her mercenary and of Baltazar for several choices. The keys of the default choice give the default values |
+| the tests of `tests/auras_on_the_sheet.rs` | the values that the auras change on the reference characters and on their mercenaries. With an empty choice, only the passive skills, the masteries and the bonuses of the auras that are not active change a value |
+
+The tooltip of an aura can show a half point, such as 3.5. The sheet of the game rounds it down. The code does the same. The test `the_auras_give_what_the_tooltips_of_the_game_show` covers this case.
 
 ## Collection
 
@@ -2005,10 +2355,18 @@ Tests:
 
 | File | What it checks |
 |---|---|
-| `collection/collection_service/tests.rs` | built snapshots for each rule of the take-over (Chronicle, socketed items, catalogue of the kind of game, logs, an unreadable collection, the lock); the reference saves: Reign of the Warlock softcore gives 509 finds from the Chronicle (its 126 set items, 363 uniques and 20 runewords, all in the catalogue) and 49 found before (33 runes, 6 runewords, 2 set items, 8 uniques), the same with [`showMiscItems`](configuration.md#showmiscitems); the other modes are taken over with none, shown or not |
+| `collection/collection_service/tests.rs` | built snapshots for each rule of the take-over: Chronicle, socketed items, catalogue of the kind of game, logs, an unreadable collection, the lock |
+| `collection/collection_service/tests.rs` | the reference saves (the figures are below the table) |
 | `collection/collection_service/scan_tests.rs`, `other_mode_tests.rs` | the start at the first scan that finds saves of a mode, shown or not, without novelties and with the numbers of runes; no start for a mode without saves; a start that cannot be written, kept and written at the next scan |
 | `collection/collection_error_reports.rs` | the code and the messages of each `CollectionError` |
 | `scan/stash_scan.rs`, `scan/snapshot.rs` | the Chronicle of a stash, read or not, and the Chronicles of the mode shown in the snapshot |
+
+What the reference saves give in `collection/collection_service/tests.rs`:
+
+- Reign of the Warlock softcore gives 509 finds from the Chronicle: its 126 set items, 363 uniques and 20 runewords. They are all in the catalogue.
+- It also gives 50 items found before: 33 runes, 7 runewords, 2 set items and 8 uniques.
+- The finds are the same with [`showMiscItems`](configuration.md#showmiscitems).
+- The other modes are taken over with no find, whether the mode is shown or not.
 
 ### Finds after a scan
 
@@ -2379,7 +2737,7 @@ The comparison with `search_items` has three limits:
 
 - `search_items` lists no item in a socket. In the reference saves, one entry other than the runes has such a copy: `unique:424` (Protector's Stone).
 - The test leaves out the runes, on both sides. A stack of runes is one item of `search_items` and several copies of its entry.
-- The groups `unique:401` and `unique:402` have no `catalogue_key`. They are two sunder charms of the Expansion. The catalogue of Reign of the Warlock leaves them out.
+- The groups `unique:401`, `unique:402` and `unique:406` have no `catalogue_key`. They are three sunder charms of the Expansion. The catalogue of Reign of the Warlock leaves them out.
 
 ### Percentages of the collection
 

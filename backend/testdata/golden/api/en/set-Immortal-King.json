@@ -21,7 +21,19 @@
           "code": "ba5",
           "category": "helm",
           "categoryLabel": "Helms",
-          "owners": []
+          "owners": [
+            {
+              "itemId": "ca95e508",
+              "ownerType": "character",
+              "ownerId": "/Picsou",
+              "ownerName": "Picsou",
+              "ownerClass": "Barbarian",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Equipped — Head"
+            }
+          ]
         },
         {
           "id": 71,

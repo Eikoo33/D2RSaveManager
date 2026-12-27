@@ -12,397 +12,57 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 495,
-      "entryTotal": 420,
+      "total": 619,
+      "entryTotal": 514,
       "page": 0,
       "size": 10,
       "entries": [
         {
-          "key": "item:/ModernSharedStashSoftCoreV2.d2i#171",
-          "catalogueKey": null,
+          "key": "unique:216",
+          "catalogueKey": "unique:216",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#171",
+              "id": "40d4f68d",
               "item": {
-                "name": "Améthyste",
-                "baseName": "Améthyste",
-                "code": "gsv",
-                "category": "gem",
-                "categoryLabel": "Gemmes",
-                "quality": "normal",
-                "qualityLabel": "Normal",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 1,
-                "levelReq": 12,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": 99,
-                "sockets": 0,
-                "properties": [],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": null
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Coffre partagé SC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-gems",
-              "locationLabel": "Gemmes",
-              "x": 0,
-              "y": 0,
-              "contentHash": "5f54eca13173a950",
-              "compact": true,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "item:/ModernSharedStashSoftCoreV2.d2i#167",
-          "catalogueKey": null,
-          "items": [
-            {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#167",
-              "item": {
-                "name": "Améthyste abîmée",
-                "baseName": "Améthyste abîmée",
-                "code": "gcv",
-                "category": "gem",
-                "categoryLabel": "Gemmes",
-                "quality": "normal",
-                "qualityLabel": "Normal",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 1,
-                "levelReq": 1,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": 83,
-                "sockets": 0,
-                "properties": [],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": null
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Coffre partagé SC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-gems",
-              "locationLabel": "Gemmes",
-              "x": 0,
-              "y": 0,
-              "contentHash": "51226c48578cb83f",
-              "compact": true,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "item:/ModernSharedStashSoftCoreV2.d2i#161",
-          "catalogueKey": null,
-          "items": [
-            {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#161",
-              "item": {
-                "name": "Améthyste imparfaite",
-                "baseName": "Améthyste imparfaite",
-                "code": "gfv",
-                "category": "gem",
-                "categoryLabel": "Gemmes",
-                "quality": "normal",
-                "qualityLabel": "Normal",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 1,
-                "levelReq": 5,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": 99,
-                "sockets": 0,
-                "properties": [],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": null
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Coffre partagé SC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-gems",
-              "locationLabel": "Gemmes",
-              "x": 0,
-              "y": 0,
-              "contentHash": "074f1a5d2b1c7085",
-              "compact": true,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "item:/ModernSharedStashSoftCoreV2.d2i#126",
-          "catalogueKey": null,
-          "items": [
-            {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#126",
-              "item": {
-                "name": "Améthyste parfaite",
-                "baseName": "Améthyste parfaite",
-                "code": "gpv",
-                "category": "gem",
-                "categoryLabel": "Gemmes",
-                "quality": "normal",
-                "qualityLabel": "Normal",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 1,
-                "levelReq": 18,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": 40,
-                "sockets": 0,
-                "properties": [],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": null
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Coffre partagé SC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-gems",
-              "locationLabel": "Gemmes",
-              "x": 0,
-              "y": 0,
-              "contentHash": "fe658d7ec6db17bc",
-              "compact": true,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "item:/ModernSharedStashSoftCoreV2.d2i#107",
-          "catalogueKey": null,
-          "items": [
-            {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#107",
-              "item": {
-                "name": "Améthyste sans défaut",
-                "baseName": "Améthyste sans défaut",
-                "code": "gzv",
-                "category": "gem",
-                "categoryLabel": "Gemmes",
-                "quality": "normal",
-                "qualityLabel": "Normal",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 1,
-                "levelReq": 15,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": 25,
-                "sockets": 0,
-                "properties": [],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": null
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Coffre partagé SC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-gems",
-              "locationLabel": "Gemmes",
-              "x": 0,
-              "y": 0,
-              "contentHash": "29e8ce6312c675be",
-              "compact": true,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "item:85adab8c",
-          "catalogueKey": null,
-          "items": [
-            {
-              "id": "85adab8c",
-              "item": {
-                "name": "Angoisse de Talic",
-                "baseName": "Angoisse de Talic",
-                "code": "ua1",
-                "category": "misc",
-                "categoryLabel": "Divers",
-                "quality": "normal",
-                "qualityLabel": "Normal",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 94,
-                "levelReq": null,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": 27,
-                "sockets": 0,
-                "properties": [],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 2,
-                "equipSlots": [],
-                "graphic": null
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Coffre partagé SC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-materials",
-              "locationLabel": "Matériaux",
-              "x": 0,
-              "y": 0,
-              "contentHash": "e6c516a72b6606fd",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "unique:120",
-          "catalogueKey": "unique:120",
-          "items": [
-            {
-              "id": "a234c43e",
-              "item": {
-                "name": "Anneau de Nagel",
-                "baseName": "Anneau",
-                "code": "rin",
-                "category": "ring",
-                "categoryLabel": "Anneaux",
+                "name": "Carapace de Duriel",
+                "baseName": "Cuirasse",
+                "code": "xrs",
+                "category": "tors",
+                "categoryLabel": "Armures de corps",
                 "quality": "unique",
                 "qualityLabel": "Unique",
-                "tier": null,
+                "tier": "exceptional",
                 "runeword": false,
-                "ethereal": false,
+                "ethereal": true,
                 "identified": true,
-                "itemLevel": 87,
-                "levelReq": 7,
-                "strengthReq": null,
+                "itemLevel": 88,
+                "levelReq": 41,
+                "strengthReq": 55,
                 "dexterityReq": null,
                 "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
+                "defense": 304,
+                "durability": 126,
+                "maxDurability": 26,
                 "quantity": null,
                 "sockets": 0,
                 "properties": [
-                  "+59 au score d’attaque",
-                  "Dégâts magiques réduits de 3",
-                  "L’adversaire subit des dégâts de 3",
-                  "30% de chances suppl. d’obtenir des objets magiques"
-                ],
-                "badges": [
-                  {
-                    "stat": "magicFind",
-                    "property": 3,
-                    "value": 30
-                  }
+                  "Défense augmentée de +171%",
+                  "+107 à la défense (Selon niv. du perso.)",
+                  "+15 à la Force",
+                  "+86 aux points de vie (Selon niv. du perso.)",
+                  "Résistance au Froid : +50%",
+                  "Résistance à la Foudre : +20%",
+                  "Résistance au Feu : +20%",
+                  "Résistance au Poison : +20%",
+                  "Ne peut pas être gelé"
                 ],
                 "rolls": [
                   {
                     "place": "properties",
                     "line": 0,
-                    "value": 59,
-                    "min": 50,
-                    "max": 75,
-                    "inRange": true
-                  },
-                  {
-                    "place": "properties",
-                    "line": 3,
-                    "value": 30,
-                    "min": 15,
-                    "max": 30,
+                    "value": 171,
+                    "min": 160,
+                    "max": 200,
                     "inRange": true
                   }
                 ],
@@ -410,414 +70,140 @@
                 "socketed": [],
                 "setKey": null,
                 "setItemId": null,
-                "uniqueId": 120,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [
-                  6,
-                  7
-                ],
-                "graphic": 0
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Coffre partagé SC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-tab-1",
-              "locationLabel": "Onglet 1",
-              "x": 9,
-              "y": 7,
-              "contentHash": "4cfff62a3a96c93b",
-              "compact": false,
-              "duplicateId": false
-            },
-            {
-              "id": "ddfc004d",
-              "item": {
-                "name": "Anneau de Nagel",
-                "baseName": "Anneau",
-                "code": "rin",
-                "category": "ring",
-                "categoryLabel": "Anneaux",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 49,
-                "levelReq": 7,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+58 au score d’attaque",
-                  "Dégâts magiques réduits de 3",
-                  "L’adversaire subit des dégâts de 3",
-                  "30% de chances suppl. d’obtenir des objets magiques"
-                ],
-                "badges": [
-                  {
-                    "stat": "magicFind",
-                    "property": 3,
-                    "value": 30
-                  }
-                ],
-                "rolls": [
-                  {
-                    "place": "properties",
-                    "line": 0,
-                    "value": 58,
-                    "min": 50,
-                    "max": 75,
-                    "inRange": true
-                  },
-                  {
-                    "place": "properties",
-                    "line": 3,
-                    "value": 30,
-                    "min": 15,
-                    "max": 30,
-                    "inRange": true
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 120,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [
-                  6,
-                  7
-                ],
-                "graphic": 1
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Coffre partagé SC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-tab-1",
-              "locationLabel": "Onglet 1",
-              "x": 9,
-              "y": 8,
-              "contentHash": "24ebabc34db82ece",
-              "compact": false,
-              "duplicateId": false
-            },
-            {
-              "id": "2bb6117d",
-              "item": {
-                "name": "Anneau de Nagel",
-                "baseName": "Anneau",
-                "code": "rin",
-                "category": "ring",
-                "categoryLabel": "Anneaux",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 49,
-                "levelReq": 7,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+75 au score d’attaque",
-                  "Dégâts magiques réduits de 3",
-                  "L’adversaire subit des dégâts de 3",
-                  "30% de chances suppl. d’obtenir des objets magiques"
-                ],
-                "badges": [
-                  {
-                    "stat": "magicFind",
-                    "property": 3,
-                    "value": 30
-                  }
-                ],
-                "rolls": [
-                  {
-                    "place": "properties",
-                    "line": 0,
-                    "value": 75,
-                    "min": 50,
-                    "max": 75,
-                    "inRange": true
-                  },
-                  {
-                    "place": "properties",
-                    "line": 3,
-                    "value": 30,
-                    "min": 15,
-                    "max": 30,
-                    "inRange": true
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 120,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [
-                  6,
-                  7
-                ],
-                "graphic": 1
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Coffre partagé SC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-tab-1",
-              "locationLabel": "Onglet 1",
-              "x": 9,
-              "y": 9,
-              "contentHash": "c0a1e99f56212c56",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "runeword:arete:weap",
-          "catalogueKey": "runeword:edge",
-          "items": [
-            {
-              "id": "94900d8b",
-              "item": {
-                "name": "Arête",
-                "baseName": "Arc court de bataille",
-                "code": "sbb",
-                "category": "weap",
-                "categoryLabel": "Armes",
-                "quality": "normal",
-                "qualityLabel": "Mot runique",
-                "tier": "normal",
-                "runeword": true,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 85,
-                "levelReq": 25,
-                "strengthReq": 30,
-                "dexterityReq": 40,
-                "requiredClass": null,
-                "defense": null,
-                "durability": 25,
-                "maxDurability": 40,
-                "quantity": null,
-                "sockets": 3,
-                "properties": [
-                  "Aura de niveau 15 pour Épines quand équipé",
-                  "+35% à la vitesse d’attaque",
-                  "Dégâts contre les démons : +357%",
-                  "Dégâts contre les Morts-vivants : +280%",
-                  "+75 pts de dégâts de Poison en 5 s",
-                  "7% de vie volée à chaque coup",
-                  "Empêche les monstres de guérir",
-                  "+9 à toutes les caractéristiques",
-                  "+2 de mana après chaque victime",
-                  "Réduit les prix des marchands de 15%"
-                ],
-                "rolls": [
-                  {
-                    "place": "properties",
-                    "line": 2,
-                    "value": 357,
-                    "min": 320,
-                    "max": 380,
-                    "inRange": true
-                  },
-                  {
-                    "place": "properties",
-                    "line": 7,
-                    "value": 9,
-                    "min": 5,
-                    "max": 10,
-                    "inRange": true
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [
-                  {
-                    "name": "Rune Tir",
-                    "baseName": "Rune Tir",
-                    "code": "r03",
-                    "category": "rune",
-                    "categoryLabel": "Runes",
-                    "quality": "normal",
-                    "qualityLabel": "Normal",
-                    "tier": null,
-                    "runeword": false,
-                    "ethereal": false,
-                    "identified": true,
-                    "itemLevel": 1,
-                    "levelReq": 13,
-                    "strengthReq": null,
-                    "dexterityReq": null,
-                    "requiredClass": null,
-                    "defense": null,
-                    "durability": null,
-                    "maxDurability": null,
-                    "quantity": null,
-                    "sockets": 0,
-                    "properties": [],
-                    "setBonuses": [],
-                    "socketed": [],
-                    "setKey": null,
-                    "setItemId": null,
-                    "uniqueId": null,
-                    "invWidth": 1,
-                    "invHeight": 1,
-                    "equipSlots": [],
-                    "graphic": null
-                  },
-                  {
-                    "name": "Rune Tal",
-                    "baseName": "Rune Tal",
-                    "code": "r07",
-                    "category": "rune",
-                    "categoryLabel": "Runes",
-                    "quality": "normal",
-                    "qualityLabel": "Normal",
-                    "tier": null,
-                    "runeword": false,
-                    "ethereal": false,
-                    "identified": true,
-                    "itemLevel": 1,
-                    "levelReq": 17,
-                    "strengthReq": null,
-                    "dexterityReq": null,
-                    "requiredClass": null,
-                    "defense": null,
-                    "durability": null,
-                    "maxDurability": null,
-                    "quantity": null,
-                    "sockets": 0,
-                    "properties": [],
-                    "setBonuses": [],
-                    "socketed": [],
-                    "setKey": null,
-                    "setItemId": null,
-                    "uniqueId": null,
-                    "invWidth": 1,
-                    "invHeight": 1,
-                    "equipSlots": [],
-                    "graphic": null
-                  },
-                  {
-                    "name": "Rune Amn",
-                    "baseName": "Rune Amn",
-                    "code": "r11",
-                    "category": "rune",
-                    "categoryLabel": "Runes",
-                    "quality": "normal",
-                    "qualityLabel": "Normal",
-                    "tier": null,
-                    "runeword": false,
-                    "ethereal": false,
-                    "identified": true,
-                    "itemLevel": 1,
-                    "levelReq": 25,
-                    "strengthReq": null,
-                    "dexterityReq": null,
-                    "requiredClass": null,
-                    "defense": null,
-                    "durability": null,
-                    "maxDurability": null,
-                    "quantity": null,
-                    "sockets": 0,
-                    "properties": [],
-                    "setBonuses": [],
-                    "socketed": [],
-                    "setKey": null,
-                    "setItemId": null,
-                    "uniqueId": null,
-                    "invWidth": 1,
-                    "invHeight": 1,
-                    "equipSlots": [],
-                    "graphic": null
-                  }
-                ],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
+                "uniqueId": 216,
                 "invWidth": 2,
                 "invHeight": 3,
                 "equipSlots": [
-                  4,
-                  5,
-                  11,
-                  12
+                  3
                 ],
                 "graphic": null
               },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Coffre partagé SC",
-              "ownerClass": null,
+              "ownerType": "character",
+              "ownerId": "/Baltazar",
+              "ownerName": "Baltazar",
+              "ownerClass": "Paladin",
               "folder": "",
               "archived": false,
-              "location": "stash-tab-2",
-              "locationLabel": "Onglet 2",
-              "x": 0,
+              "location": "mercenary",
+              "locationLabel": "Mercenaire",
+              "x": 3,
               "y": 0,
-              "contentHash": "367ea58580c94ff5",
+              "contentHash": "f9b92c16105c4e2f",
+              "compact": false,
+              "duplicateId": false
+            },
+            {
+              "id": "da22f788",
+              "item": {
+                "name": "Carapace de Duriel",
+                "baseName": "Cuirasse",
+                "code": "xrs",
+                "category": "tors",
+                "categoryLabel": "Armures de corps",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "exceptional",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 81,
+                "levelReq": 41,
+                "strengthReq": 65,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 203,
+                "durability": 39,
+                "maxDurability": 50,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "Défense augmentée de +164%",
+                  "+113 à la défense (Selon niv. du perso.)",
+                  "+15 à la Force",
+                  "+91 aux points de vie (Selon niv. du perso.)",
+                  "Résistance au Froid : +50%",
+                  "Résistance à la Foudre : +20%",
+                  "Résistance au Feu : +20%",
+                  "Résistance au Poison : +20%",
+                  "Ne peut pas être gelé"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 164,
+                    "min": 160,
+                    "max": 200,
+                    "inRange": true
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 216,
+                "invWidth": 2,
+                "invHeight": 3,
+                "equipSlots": [
+                  3
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Clood",
+              "ownerName": "Clood",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 1,
+              "y": 2,
+              "contentHash": "d6a8545431baf2c1",
               "compact": false,
               "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:3d3fd2b5",
+          "key": "item:86c8a40b",
           "catalogueKey": null,
           "items": [
             {
-              "id": "3d3fd2b5",
+              "id": "86c8a40b",
               "item": {
-                "name": "Bâton ancestral",
-                "baseName": "Bâton ancestral",
-                "code": "6cs",
-                "category": "weap",
-                "categoryLabel": "Armes",
-                "quality": "normal",
-                "qualityLabel": "Normal",
-                "tier": "elite",
+                "name": "Charme majeur léonin",
+                "baseName": "Charme majeur",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charmes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
                 "runeword": false,
                 "ethereal": false,
                 "identified": true,
-                "itemLevel": 99,
-                "levelReq": 55,
-                "strengthReq": 44,
-                "dexterityReq": 37,
+                "itemLevel": 80,
+                "levelReq": 42,
+                "strengthReq": null,
+                "dexterityReq": null,
                 "requiredClass": null,
                 "defense": null,
-                "durability": 26,
-                "maxDurability": 35,
+                "durability": null,
+                "maxDurability": null,
                 "quantity": null,
                 "sockets": 0,
                 "properties": [
-                  "+3 à Bouclier d’énergie (Sorcière uniquement)"
+                  "+1 aux compétences de combat (Paladin uniquement)"
+                ],
+                "badges": [
+                  {
+                    "stat": "skillTab",
+                    "property": 0,
+                    "value": 1,
+                    "classId": 3,
+                    "text": "+1 aux compétences de combat"
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -825,64 +211,532 @@
                 "setItemId": null,
                 "uniqueId": null,
                 "invWidth": 1,
-                "invHeight": 4,
-                "equipSlots": [
-                  4,
-                  5,
-                  11,
-                  12
-                ],
-                "graphic": null
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 0
               },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Coffre partagé SC",
-              "ownerClass": null,
+              "ownerType": "character",
+              "ownerId": "/Baltazar",
+              "ownerName": "Baltazar",
+              "ownerClass": "Paladin",
               "folder": "",
               "archived": false,
-              "location": "stash-tab-2",
-              "locationLabel": "Onglet 2",
-              "x": 9,
-              "y": 6,
-              "contentHash": "e008b0d0c2ff6a75",
+              "location": "inventory",
+              "locationLabel": "Inventaire",
+              "x": 6,
+              "y": 1,
+              "contentHash": "eda9c63c1d6e0c31",
               "compact": false,
               "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:5d67b158",
+          "key": "item:66eac6b1",
           "catalogueKey": null,
           "items": [
             {
-              "id": "5d67b158",
+              "id": "66eac6b1",
               "item": {
-                "name": "Bâton de bataille de téléportation",
-                "baseName": "Bâton de bataille",
-                "code": "bst",
-                "category": "weap",
-                "categoryLabel": "Armes",
+                "name": "Charme majeur léonin",
+                "baseName": "Charme majeur",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charmes",
                 "quality": "magic",
                 "qualityLabel": "Magique",
-                "tier": "normal",
+                "tier": null,
                 "runeword": false,
                 "ethereal": false,
                 "identified": true,
-                "itemLevel": 28,
+                "itemLevel": 80,
+                "levelReq": 42,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 aux compétences de combat (Paladin uniquement)"
+                ],
+                "badges": [
+                  {
+                    "stat": "skillTab",
+                    "property": 0,
+                    "value": 1,
+                    "classId": 3,
+                    "text": "+1 aux compétences de combat"
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "/Baltazar",
+              "ownerName": "Baltazar",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventaire",
+              "x": 8,
+              "y": 1,
+              "contentHash": "95ed5f1799a23011",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:25812e5a",
+          "catalogueKey": null,
+          "items": [
+            {
+              "id": "25812e5a",
+              "item": {
+                "name": "Charme majeur léonin",
+                "baseName": "Charme majeur",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charmes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 42,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 aux compétences de combat (Paladin uniquement)"
+                ],
+                "badges": [
+                  {
+                    "stat": "skillTab",
+                    "property": 0,
+                    "value": 1,
+                    "classId": 3,
+                    "text": "+1 aux compétences de combat"
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 1
+              },
+              "ownerType": "character",
+              "ownerId": "/Baltazar",
+              "ownerName": "Baltazar",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventaire",
+              "x": 7,
+              "y": 1,
+              "contentHash": "6d601e8ef3f30d9e",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:b06022c5",
+          "catalogueKey": null,
+          "items": [
+            {
+              "id": "b06022c5",
+              "item": {
+                "name": "Charme majeur léonin",
+                "baseName": "Charme majeur",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charmes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 85,
+                "levelReq": 42,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 aux compétences de combat (Paladin uniquement)"
+                ],
+                "badges": [
+                  {
+                    "stat": "skillTab",
+                    "property": 0,
+                    "value": 1,
+                    "classId": 3,
+                    "text": "+1 aux compétences de combat"
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 2
+              },
+              "ownerType": "character",
+              "ownerId": "/Baltazar",
+              "ownerName": "Baltazar",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventaire",
+              "x": 5,
+              "y": 1,
+              "contentHash": "a669487bd9d9122e",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:3fd8cbb7",
+          "catalogueKey": null,
+          "items": [
+            {
+              "id": "3fd8cbb7",
+              "item": {
+                "name": "Charme majeur léonin d’avidité",
+                "baseName": "Charme majeur",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charmes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 42,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 aux compétences de combat (Paladin uniquement)",
+                  "16% d’or suppl. sur les monstres"
+                ],
+                "badges": [
+                  {
+                    "stat": "skillTab",
+                    "property": 0,
+                    "value": 1,
+                    "classId": 3,
+                    "text": "+1 aux compétences de combat"
+                  },
+                  {
+                    "stat": "goldFind",
+                    "property": 1,
+                    "value": 16
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 2
+              },
+              "ownerType": "character",
+              "ownerId": "/Baltazar",
+              "ownerName": "Baltazar",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventaire",
+              "x": 4,
+              "y": 1,
+              "contentHash": "2be39ce2c82ca2ca",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:1d1a0897",
+          "catalogueKey": null,
+          "items": [
+            {
+              "id": "1d1a0897",
+              "item": {
+                "name": "Charme mineur arctique de subsistance",
+                "baseName": "Charme mineur",
+                "code": "cm1",
+                "category": "char",
+                "categoryLabel": "Charmes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 49,
+                "levelReq": 20,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "Ajoute 2 à 4 pts de dégâts de Froid",
+                  "+15 aux points de vie"
+                ],
+                "badges": [
+                  {
+                    "stat": "life",
+                    "property": 1,
+                    "value": 15
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [],
+                "graphic": 2
+              },
+              "ownerType": "character",
+              "ownerId": "/Baltazar",
+              "ownerName": "Baltazar",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventaire",
+              "x": 9,
+              "y": 2,
+              "contentHash": "1f4cb74819a3317b",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:bfc30084",
+          "catalogueKey": null,
+          "items": [
+            {
+              "id": "bfc30084",
+              "item": {
+                "name": "Charme mineur de baraka",
+                "baseName": "Charme mineur",
+                "code": "cm1",
+                "category": "char",
+                "categoryLabel": "Charmes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 33,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "6% de chances suppl. d’obtenir des objets magiques"
+                ],
+                "badges": [
+                  {
+                    "stat": "magicFind",
+                    "property": 0,
+                    "value": 6
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [],
+                "graphic": 1
+              },
+              "ownerType": "character",
+              "ownerId": "/Baltazar",
+              "ownerName": "Baltazar",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventaire",
+              "x": 7,
+              "y": 0,
+              "contentHash": "ac450fb954258a61",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:133793fe",
+          "catalogueKey": null,
+          "items": [
+            {
+              "id": "133793fe",
+              "item": {
+                "name": "Charme mineur de baraka",
+                "baseName": "Charme mineur",
+                "code": "cm1",
+                "category": "char",
+                "categoryLabel": "Charmes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 85,
+                "levelReq": 33,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "6% de chances suppl. d’obtenir des objets magiques"
+                ],
+                "badges": [
+                  {
+                    "stat": "magicFind",
+                    "property": 0,
+                    "value": 6
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [],
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "/Baltazar",
+              "ownerName": "Baltazar",
+              "ownerClass": "Paladin",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventaire",
+              "x": 9,
+              "y": 1,
+              "contentHash": "9d065b5326289032",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:9be5e025",
+          "catalogueKey": null,
+          "items": [
+            {
+              "id": "9be5e025",
+              "item": {
+                "name": "Charme mineur du Reptile de subsistance",
+                "baseName": "Charme mineur",
+                "code": "cm1",
+                "category": "char",
+                "categoryLabel": "Charmes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 49,
                 "levelReq": 24,
                 "strengthReq": null,
                 "dexterityReq": null,
                 "requiredClass": null,
                 "defense": null,
-                "durability": 40,
-                "maxDurability": 40,
+                "durability": null,
+                "maxDurability": null,
                 "quantity": null,
                 "sockets": 0,
                 "properties": [
-                  "+1 à Mur de Feu (Sorcière uniquement)",
-                  "+2 à Météore (Sorcière uniquement)",
-                  "+1 à Blizzard (Sorcière uniquement)",
-                  "Niveau 1 Téléportation (2/33 charges)"
+                  "+13 aux points de vie",
+                  "+10 au Mana"
+                ],
+                "badges": [
+                  {
+                    "stat": "life",
+                    "property": 0,
+                    "value": 13
+                  },
+                  {
+                    "stat": "mana",
+                    "property": 1,
+                    "value": 10
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -890,26 +744,21 @@
                 "setItemId": null,
                 "uniqueId": null,
                 "invWidth": 1,
-                "invHeight": 4,
-                "equipSlots": [
-                  4,
-                  5,
-                  11,
-                  12
-                ],
-                "graphic": null
+                "invHeight": 1,
+                "equipSlots": [],
+                "graphic": 2
               },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Coffre partagé SC",
-              "ownerClass": null,
+              "ownerType": "character",
+              "ownerId": "/Baltazar",
+              "ownerName": "Baltazar",
+              "ownerClass": "Paladin",
               "folder": "",
               "archived": false,
-              "location": "stash-tab-1",
-              "locationLabel": "Onglet 1",
-              "x": 6,
-              "y": 2,
-              "contentHash": "c59bdf3896861d75",
+              "location": "inventory",
+              "locationLabel": "Inventaire",
+              "x": 3,
+              "y": 0,
+              "contentHash": "e3dd936c547dc444",
               "compact": false,
               "duplicateId": false
             }
@@ -925,7 +774,7 @@
         {
           "key": "gem",
           "label": "Gemmes",
-          "count": 35
+          "count": 36
         },
         {
           "key": "jewl",
@@ -935,89 +784,89 @@
         {
           "key": "char",
           "label": "Charmes",
-          "count": 83
+          "count": 142
         },
         {
           "key": "ring",
           "label": "Anneaux",
-          "count": 36
+          "count": 47
         },
         {
           "key": "amul",
           "label": "Amulettes",
-          "count": 25
+          "count": 34
         },
         {
           "key": "helm",
           "label": "Casques",
-          "count": 24
+          "count": 31
         },
         {
           "key": "tors",
           "label": "Armures de corps",
-          "count": 25
+          "count": 28
         },
         {
           "key": "shld",
           "label": "Boucliers",
-          "count": 17
+          "count": 20
         },
         {
           "key": "glov",
           "label": "Gants",
-          "count": 23
+          "count": 29
         },
         {
           "key": "boot",
           "label": "Bottes",
-          "count": 18
+          "count": 22
         },
         {
           "key": "belt",
           "label": "Ceintures",
-          "count": 16
+          "count": 20
         },
         {
           "key": "weap",
           "label": "Armes",
-          "count": 107
+          "count": 120
         },
         {
           "key": "misc",
           "label": "Divers",
-          "count": 22
+          "count": 26
         }
       ],
       "qualities": [
         {
           "key": "unique",
           "label": "Unique",
-          "count": 182
+          "count": 221
         },
         {
           "key": "set",
           "label": "Ensemble",
-          "count": 61
+          "count": 66
         },
         {
           "key": "runeword",
           "label": "Mot runique",
-          "count": 19
+          "count": 24
         },
         {
           "key": "rare",
           "label": "Rare",
-          "count": 29
+          "count": 39
         },
         {
           "key": "crafted",
           "label": "Artisanal",
-          "count": 6
+          "count": 12
         },
         {
           "key": "magic",
           "label": "Magique",
-          "count": 102
+          "count": 155
         },
         {
           "key": "superior",
@@ -1027,7 +876,7 @@
         {
           "key": "normal",
           "label": "Normal",
-          "count": 95
+          "count": 101
         }
       ],
       "owners": [
@@ -1035,6 +884,11 @@
           "key": "/ModernSharedStashSoftCoreV2.d2i",
           "label": "Coffre partagé SC",
           "count": 187
+        },
+        {
+          "key": "/Picsou",
+          "label": "Picsou",
+          "count": 61
         },
         {
           "key": "/Valhara",
@@ -1082,9 +936,24 @@
           "count": 27
         },
         {
+          "key": "/Qarom",
+          "label": "Qarom",
+          "count": 25
+        },
+        {
           "key": "/Mule-OneHand",
           "label": "Mule-OneHand",
           "count": 22
+        },
+        {
+          "key": "/Clood",
+          "label": "Clood",
+          "count": 21
+        },
+        {
+          "key": "/Baltazar",
+          "label": "Baltazar",
+          "count": 17
         }
       ],
       "codes": []

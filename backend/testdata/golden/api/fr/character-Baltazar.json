@@ -1,0 +1,5794 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/character",
+    "params": {
+      "name": "Baltazar"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "character": {
+        "id": "/Baltazar",
+        "name": "Baltazar",
+        "folder": "",
+        "archived": false,
+        "classId": 3,
+        "className": "Paladin",
+        "level": 86,
+        "hardcore": false,
+        "dead": true,
+        "ladder": false,
+        "gameVersion": 3,
+        "gameVersionLabel": "Reign of the Warlock",
+        "gameKind": "rotw",
+        "saveVersion": 105,
+        "lastModified": 1767225600000,
+        "gold": 0,
+        "stashGold": 49756,
+        "itemCount": 17,
+        "files": [
+          "Baltazar.d2s"
+        ],
+        "error": null,
+        "hasCube": true,
+        "hasMercenary": true,
+        "homonymFolders": []
+      },
+      "items": [
+        {
+          "id": "86c8a40b",
+          "item": {
+            "name": "Charme majeur léonin",
+            "baseName": "Charme majeur",
+            "code": "cm3",
+            "category": "char",
+            "categoryLabel": "Charmes",
+            "quality": "magic",
+            "qualityLabel": "Magique",
+            "tier": null,
+            "runeword": false,
+            "ethereal": false,
+            "identified": true,
+            "itemLevel": 80,
+            "levelReq": 42,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
+            "defense": null,
+            "durability": null,
+            "maxDurability": null,
+            "quantity": null,
+            "sockets": 0,
+            "properties": [
+              "+1 aux compétences de combat (Paladin uniquement)"
+            ],
+            "badges": [
+              {
+                "stat": "skillTab",
+                "property": 0,
+                "value": 1,
+                "classId": 3,
+                "text": "+1 aux compétences de combat"
+              }
+            ],
+            "setBonuses": [],
+            "socketed": [],
+            "setKey": null,
+            "setItemId": null,
+            "uniqueId": null,
+            "invWidth": 1,
+            "invHeight": 3,
+            "equipSlots": [],
+            "graphic": 0
+          },
+          "ownerType": "character",
+          "ownerId": "/Baltazar",
+          "ownerName": "Baltazar",
+          "ownerClass": "Paladin",
+          "folder": "",
+          "archived": false,
+          "location": "inventory",
+          "locationLabel": "Inventaire",
+          "x": 6,
+          "y": 1,
+          "contentHash": "eda9c63c1d6e0c31",
+          "compact": false,
+          "duplicateId": false
+        },
+        {
+          "id": "a157f237",
+          "item": {
+            "name": "Cimier arlequin",
+            "baseName": "Shako",
+            "code": "uap",
+            "category": "helm",
+            "categoryLabel": "Casques",
+            "quality": "unique",
+            "qualityLabel": "Unique",
+            "tier": "elite",
+            "runeword": false,
+            "ethereal": false,
+            "identified": true,
+            "itemLevel": 88,
+            "levelReq": 62,
+            "strengthReq": 50,
+            "dexterityReq": null,
+            "requiredClass": null,
+            "defense": 140,
+            "durability": 5,
+            "maxDurability": 12,
+            "quantity": null,
+            "sockets": 1,
+            "properties": [
+              "+2 à toutes les compétences",
+              "+2 à toutes les caractéristiques",
+              "+129 aux points de vie (Selon niv. du perso.)",
+              "+129 au Mana (Selon niv. du perso.)",
+              "Dégâts physiques subis réduits de 10 %",
+              "74% de chances suppl. d’obtenir des objets magiques"
+            ],
+            "setBonuses": [],
+            "socketed": [
+              {
+                "name": "Topaze parfaite",
+                "baseName": "Topaze parfaite",
+                "code": "gpy",
+                "category": "gem",
+                "categoryLabel": "Gemmes",
+                "quality": "normal",
+                "qualityLabel": "Normal",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 1,
+                "levelReq": 18,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [],
+                "graphic": null
+              }
+            ],
+            "setKey": null,
+            "setItemId": null,
+            "uniqueId": 248,
+            "invWidth": 2,
+            "invHeight": 2,
+            "equipSlots": [
+              1
+            ],
+            "graphic": null
+          },
+          "ownerType": "character",
+          "ownerId": "/Baltazar",
+          "ownerName": "Baltazar",
+          "ownerClass": "Paladin",
+          "folder": "",
+          "archived": false,
+          "location": "equipped",
+          "locationLabel": "Équipé — Tête",
+          "x": 1,
+          "y": 0,
+          "contentHash": "1e01c8de2dc30749",
+          "compact": false,
+          "duplicateId": false
+        },
+        {
+          "id": "5de87669",
+          "item": {
+            "name": "Poigne amère",
+            "baseName": "Anneau",
+            "code": "rin",
+            "category": "ring",
+            "categoryLabel": "Anneaux",
+            "quality": "rare",
+            "qualityLabel": "Rare",
+            "tier": null,
+            "runeword": false,
+            "ethereal": false,
+            "identified": true,
+            "itemLevel": 80,
+            "levelReq": 13,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
+            "defense": null,
+            "durability": null,
+            "maxDurability": null,
+            "quantity": null,
+            "sockets": 0,
+            "properties": [
+              "Vitesse de sort très rapide : +10%",
+              "4% de vie volée à chaque coup",
+              "+10 aux points de vie",
+              "Résistance à la Foudre : +15%",
+              "Résistance au Feu : +15%",
+              "+1 de mana après chaque victime"
+            ],
+            "badges": [
+              {
+                "stat": "castRate",
+                "property": 0,
+                "value": 10
+              },
+              {
+                "stat": "life",
+                "property": 2,
+                "value": 10
+              },
+              {
+                "stat": "manaPerKill",
+                "property": 5,
+                "value": 1
+              },
+              {
+                "stat": "lifeLeech",
+                "property": 1,
+                "value": 4
+              },
+              {
+                "stat": "lightningResist",
+                "property": 3,
+                "value": 15
+              },
+              {
+                "stat": "fireResist",
+                "property": 4,
+                "value": 15
+              }
+            ],
+            "setBonuses": [],
+            "socketed": [],
+            "setKey": null,
+            "setItemId": null,
+            "uniqueId": null,
+            "invWidth": 1,
+            "invHeight": 1,
+            "equipSlots": [
+              6,
+              7
+            ],
+            "graphic": 3
+          },
+          "ownerType": "character",
+          "ownerId": "/Baltazar",
+          "ownerName": "Baltazar",
+          "ownerClass": "Paladin",
+          "folder": "",
+          "archived": false,
+          "location": "equipped",
+          "locationLabel": "Équipé — Anneau droit",
+          "x": 6,
+          "y": 0,
+          "contentHash": "eadc0d9c67eab9ec",
+          "compact": false,
+          "duplicateId": false
+        },
+        {
+          "id": "03ede6e7",
+          "item": {
+            "name": "Poings du mage",
+            "baseName": "Gantelets légers",
+            "code": "tgl",
+            "category": "glov",
+            "categoryLabel": "Gants",
+            "quality": "unique",
+            "qualityLabel": "Unique",
+            "tier": "normal",
+            "runeword": false,
+            "ethereal": false,
+            "identified": true,
+            "itemLevel": 87,
+            "levelReq": 23,
+            "strengthReq": 45,
+            "dexterityReq": null,
+            "requiredClass": null,
+            "defense": 12,
+            "durability": 16,
+            "maxDurability": 18,
+            "quantity": null,
+            "sockets": 0,
+            "properties": [
+              "+1 aux compétences de Feu",
+              "Vitesse de sort très rapide : +20%",
+              "Ajoute 1 à 6 pts de dégâts de Feu",
+              "Défense augmentée de +24%",
+              "+10 à la défense",
+              "Rend 25% de mana"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 24,
+                "min": 20,
+                "max": 30,
+                "inRange": true
+              }
+            ],
+            "setBonuses": [],
+            "socketed": [],
+            "setKey": null,
+            "setItemId": null,
+            "uniqueId": 105,
+            "invWidth": 2,
+            "invHeight": 2,
+            "equipSlots": [
+              10
+            ],
+            "graphic": null
+          },
+          "ownerType": "character",
+          "ownerId": "/Baltazar",
+          "ownerName": "Baltazar",
+          "ownerClass": "Paladin",
+          "folder": "",
+          "archived": false,
+          "location": "equipped",
+          "locationLabel": "Équipé — Mains",
+          "x": 10,
+          "y": 0,
+          "contentHash": "ad7ce3cf63cad1d5",
+          "compact": false,
+          "duplicateId": false
+        },
+        {
+          "id": "39efb03c",
+          "item": {
+            "name": "Charme mineur du Serpent",
+            "baseName": "Charme mineur",
+            "code": "cm1",
+            "category": "char",
+            "categoryLabel": "Charmes",
+            "quality": "magic",
+            "qualityLabel": "Magique",
+            "tier": null,
+            "runeword": false,
+            "ethereal": false,
+            "identified": true,
+            "itemLevel": 85,
+            "levelReq": 40,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
+            "defense": null,
+            "durability": null,
+            "maxDurability": null,
+            "quantity": null,
+            "sockets": 0,
+            "properties": [
+              "+17 au Mana"
+            ],
+            "badges": [
+              {
+                "stat": "mana",
+                "property": 0,
+                "value": 17
+              }
+            ],
+            "setBonuses": [],
+            "socketed": [],
+            "setKey": null,
+            "setItemId": null,
+            "uniqueId": null,
+            "invWidth": 1,
+            "invHeight": 1,
+            "equipSlots": [],
+            "graphic": 1
+          },
+          "ownerType": "character",
+          "ownerId": "/Baltazar",
+          "ownerName": "Baltazar",
+          "ownerClass": "Paladin",
+          "folder": "",
+          "archived": false,
+          "location": "inventory",
+          "locationLabel": "Inventaire",
+          "x": 4,
+          "y": 0,
+          "contentHash": "da66cbb8f4e01400",
+          "compact": false,
+          "duplicateId": false
+        },
+        {
+          "id": "bfc30084",
+          "item": {
+            "name": "Charme mineur de baraka",
+            "baseName": "Charme mineur",
+            "code": "cm1",
+            "category": "char",
+            "categoryLabel": "Charmes",
+            "quality": "magic",
+            "qualityLabel": "Magique",
+            "tier": null,
+            "runeword": false,
+            "ethereal": false,
+            "identified": true,
+            "itemLevel": 80,
+            "levelReq": 33,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
+            "defense": null,
+            "durability": null,
+            "maxDurability": null,
+            "quantity": null,
+            "sockets": 0,
+            "properties": [
+              "6% de chances suppl. d’obtenir des objets magiques"
+            ],
+            "badges": [
+              {
+                "stat": "magicFind",
+                "property": 0,
+                "value": 6
+              }
+            ],
+            "setBonuses": [],
+            "socketed": [],
+            "setKey": null,
+            "setItemId": null,
+            "uniqueId": null,
+            "invWidth": 1,
+            "invHeight": 1,
+            "equipSlots": [],
+            "graphic": 1
+          },
+          "ownerType": "character",
+          "ownerId": "/Baltazar",
+          "ownerName": "Baltazar",
+          "ownerClass": "Paladin",
+          "folder": "",
+          "archived": false,
+          "location": "inventory",
+          "locationLabel": "Inventaire",
+          "x": 7,
+          "y": 0,
+          "contentHash": "ac450fb954258a61",
+          "compact": false,
+          "duplicateId": false
+        },
+        {
+          "id": "133793fe",
+          "item": {
+            "name": "Charme mineur de baraka",
+            "baseName": "Charme mineur",
+            "code": "cm1",
+            "category": "char",
+            "categoryLabel": "Charmes",
+            "quality": "magic",
+            "qualityLabel": "Magique",
+            "tier": null,
+            "runeword": false,
+            "ethereal": false,
+            "identified": true,
+            "itemLevel": 85,
+            "levelReq": 33,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
+            "defense": null,
+            "durability": null,
+            "maxDurability": null,
+            "quantity": null,
+            "sockets": 0,
+            "properties": [
+              "6% de chances suppl. d’obtenir des objets magiques"
+            ],
+            "badges": [
+              {
+                "stat": "magicFind",
+                "property": 0,
+                "value": 6
+              }
+            ],
+            "setBonuses": [],
+            "socketed": [],
+            "setKey": null,
+            "setItemId": null,
+            "uniqueId": null,
+            "invWidth": 1,
+            "invHeight": 1,
+            "equipSlots": [],
+            "graphic": 0
+          },
+          "ownerType": "character",
+          "ownerId": "/Baltazar",
+          "ownerName": "Baltazar",
+          "ownerClass": "Paladin",
+          "folder": "",
+          "archived": false,
+          "location": "inventory",
+          "locationLabel": "Inventaire",
+          "x": 9,
+          "y": 1,
+          "contentHash": "9d065b5326289032",
+          "compact": false,
+          "duplicateId": false
+        },
+        {
+          "id": "9be5e025",
+          "item": {
+            "name": "Charme mineur du Reptile de subsistance",
+            "baseName": "Charme mineur",
+            "code": "cm1",
+            "category": "char",
+            "categoryLabel": "Charmes",
+            "quality": "magic",
+            "qualityLabel": "Magique",
+            "tier": null,
+            "runeword": false,
+            "ethereal": false,
+            "identified": true,
+            "itemLevel": 49,
+            "levelReq": 24,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
+            "defense": null,
+            "durability": null,
+            "maxDurability": null,
+            "quantity": null,
+            "sockets": 0,
+            "properties": [
+              "+13 aux points de vie",
+              "+10 au Mana"
+            ],
+            "badges": [
+              {
+                "stat": "life",
+                "property": 0,
+                "value": 13
+              },
+              {
+                "stat": "mana",
+                "property": 1,
+                "value": 10
+              }
+            ],
+            "setBonuses": [],
+            "socketed": [],
+            "setKey": null,
+            "setItemId": null,
+            "uniqueId": null,
+            "invWidth": 1,
+            "invHeight": 1,
+            "equipSlots": [],
+            "graphic": 2
+          },
+          "ownerType": "character",
+          "ownerId": "/Baltazar",
+          "ownerName": "Baltazar",
+          "ownerClass": "Paladin",
+          "folder": "",
+          "archived": false,
+          "location": "inventory",
+          "locationLabel": "Inventaire",
+          "x": 3,
+          "y": 0,
+          "contentHash": "e3dd936c547dc444",
+          "compact": false,
+          "duplicateId": false
+        },
+        {
+          "id": "8f2ad3ef",
+          "item": {
+            "name": "Charme mineur vigoureux de baraka",
+            "baseName": "Charme mineur",
+            "code": "cm1",
+            "category": "char",
+            "categoryLabel": "Charmes",
+            "quality": "magic",
+            "qualityLabel": "Magique",
+            "tier": null,
+            "runeword": false,
+            "ethereal": false,
+            "identified": true,
+            "itemLevel": 85,
+            "levelReq": 33,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
+            "defense": null,
+            "durability": null,
+            "maxDurability": null,
+            "quantity": null,
+            "sockets": 0,
+            "properties": [
+              "+8 d’Endurance maximale",
+              "6% de chances suppl. d’obtenir des objets magiques"
+            ],
+            "badges": [
+              {
+                "stat": "magicFind",
+                "property": 1,
+                "value": 6
+              }
+            ],
+            "setBonuses": [],
+            "socketed": [],
+            "setKey": null,
+            "setItemId": null,
+            "uniqueId": null,
+            "invWidth": 1,
+            "invHeight": 1,
+            "equipSlots": [],
+            "graphic": 2
+          },
+          "ownerType": "character",
+          "ownerId": "/Baltazar",
+          "ownerName": "Baltazar",
+          "ownerClass": "Paladin",
+          "folder": "",
+          "archived": false,
+          "location": "inventory",
+          "locationLabel": "Inventaire",
+          "x": 8,
+          "y": 0,
+          "contentHash": "21b7b0d47cdeeba5",
+          "compact": false,
+          "duplicateId": false
+        },
+        {
+          "id": "f95c513f",
+          "item": {
+            "name": "Cube horadrique",
+            "baseName": "Cube horadrique",
+            "code": "box",
+            "category": "misc",
+            "categoryLabel": "Divers",
+            "quality": "normal",
+            "qualityLabel": "Normal",
+            "tier": null,
+            "runeword": false,
+            "ethereal": false,
+            "identified": true,
+            "itemLevel": 13,
+            "levelReq": null,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
+            "defense": null,
+            "durability": null,
+            "maxDurability": null,
+            "quantity": null,
+            "sockets": 0,
+            "properties": [],
+            "setBonuses": [],
+            "socketed": [],
+            "setKey": null,
+            "setItemId": null,
+            "uniqueId": null,
+            "invWidth": 2,
+            "invHeight": 2,
+            "equipSlots": [],
+            "graphic": null
+          },
+          "ownerType": "character",
+          "ownerId": "/Baltazar",
+          "ownerName": "Baltazar",
+          "ownerClass": "Paladin",
+          "folder": "",
+          "archived": false,
+          "location": "inventory",
+          "locationLabel": "Inventaire",
+          "x": 0,
+          "y": 0,
+          "contentHash": "4b4c329fb4634e15",
+          "compact": false,
+          "duplicateId": false
+        },
+        {
+          "id": "1d1a0897",
+          "item": {
+            "name": "Charme mineur arctique de subsistance",
+            "baseName": "Charme mineur",
+            "code": "cm1",
+            "category": "char",
+            "categoryLabel": "Charmes",
+            "quality": "magic",
+            "qualityLabel": "Magique",
+            "tier": null,
+            "runeword": false,
+            "ethereal": false,
+            "identified": true,
+            "itemLevel": 49,
+            "levelReq": 20,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
+            "defense": null,
+            "durability": null,
+            "maxDurability": null,
+            "quantity": null,
+            "sockets": 0,
+            "properties": [
+              "Ajoute 2 à 4 pts de dégâts de Froid",
+              "+15 aux points de vie"
+            ],
+            "badges": [
+              {
+                "stat": "life",
+                "property": 1,
+                "value": 15
+              }
+            ],
+            "setBonuses": [],
+            "socketed": [],
+            "setKey": null,
+            "setItemId": null,
+            "uniqueId": null,
+            "invWidth": 1,
+            "invHeight": 1,
+            "equipSlots": [],
+            "graphic": 2
+          },
+          "ownerType": "character",
+          "ownerId": "/Baltazar",
+          "ownerName": "Baltazar",
+          "ownerClass": "Paladin",
+          "folder": "",
+          "archived": false,
+          "location": "inventory",
+          "locationLabel": "Inventaire",
+          "x": 9,
+          "y": 2,
+          "contentHash": "1f4cb74819a3317b",
+          "compact": false,
+          "duplicateId": false
+        },
+        {
+          "id": "66eac6b1",
+          "item": {
+            "name": "Charme majeur léonin",
+            "baseName": "Charme majeur",
+            "code": "cm3",
+            "category": "char",
+            "categoryLabel": "Charmes",
+            "quality": "magic",
+            "qualityLabel": "Magique",
+            "tier": null,
+            "runeword": false,
+            "ethereal": false,
+            "identified": true,
+            "itemLevel": 80,
+            "levelReq": 42,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
+            "defense": null,
+            "durability": null,
+            "maxDurability": null,
+            "quantity": null,
+            "sockets": 0,
+            "properties": [
+              "+1 aux compétences de combat (Paladin uniquement)"
+            ],
+            "badges": [
+              {
+                "stat": "skillTab",
+                "property": 0,
+                "value": 1,
+                "classId": 3,
+                "text": "+1 aux compétences de combat"
+              }
+            ],
+            "setBonuses": [],
+            "socketed": [],
+            "setKey": null,
+            "setItemId": null,
+            "uniqueId": null,
+            "invWidth": 1,
+            "invHeight": 3,
+            "equipSlots": [],
+            "graphic": 0
+          },
+          "ownerType": "character",
+          "ownerId": "/Baltazar",
+          "ownerName": "Baltazar",
+          "ownerClass": "Paladin",
+          "folder": "",
+          "archived": false,
+          "location": "inventory",
+          "locationLabel": "Inventaire",
+          "x": 8,
+          "y": 1,
+          "contentHash": "95ed5f1799a23011",
+          "compact": false,
+          "duplicateId": false
+        },
+        {
+          "id": "25812e5a",
+          "item": {
+            "name": "Charme majeur léonin",
+            "baseName": "Charme majeur",
+            "code": "cm3",
+            "category": "char",
+            "categoryLabel": "Charmes",
+            "quality": "magic",
+            "qualityLabel": "Magique",
+            "tier": null,
+            "runeword": false,
+            "ethereal": false,
+            "identified": true,
+            "itemLevel": 80,
+            "levelReq": 42,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
+            "defense": null,
+            "durability": null,
+            "maxDurability": null,
+            "quantity": null,
+            "sockets": 0,
+            "properties": [
+              "+1 aux compétences de combat (Paladin uniquement)"
+            ],
+            "badges": [
+              {
+                "stat": "skillTab",
+                "property": 0,
+                "value": 1,
+                "classId": 3,
+                "text": "+1 aux compétences de combat"
+              }
+            ],
+            "setBonuses": [],
+            "socketed": [],
+            "setKey": null,
+            "setItemId": null,
+            "uniqueId": null,
+            "invWidth": 1,
+            "invHeight": 3,
+            "equipSlots": [],
+            "graphic": 1
+          },
+          "ownerType": "character",
+          "ownerId": "/Baltazar",
+          "ownerName": "Baltazar",
+          "ownerClass": "Paladin",
+          "folder": "",
+          "archived": false,
+          "location": "inventory",
+          "locationLabel": "Inventaire",
+          "x": 7,
+          "y": 1,
+          "contentHash": "6d601e8ef3f30d9e",
+          "compact": false,
+          "duplicateId": false
+        },
+        {
+          "id": "3fd8cbb7",
+          "item": {
+            "name": "Charme majeur léonin d’avidité",
+            "baseName": "Charme majeur",
+            "code": "cm3",
+            "category": "char",
+            "categoryLabel": "Charmes",
+            "quality": "magic",
+            "qualityLabel": "Magique",
+            "tier": null,
+            "runeword": false,
+            "ethereal": false,
+            "identified": true,
+            "itemLevel": 80,
+            "levelReq": 42,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
+            "defense": null,
+            "durability": null,
+            "maxDurability": null,
+            "quantity": null,
+            "sockets": 0,
+            "properties": [
+              "+1 aux compétences de combat (Paladin uniquement)",
+              "16% d’or suppl. sur les monstres"
+            ],
+            "badges": [
+              {
+                "stat": "skillTab",
+                "property": 0,
+                "value": 1,
+                "classId": 3,
+                "text": "+1 aux compétences de combat"
+              },
+              {
+                "stat": "goldFind",
+                "property": 1,
+                "value": 16
+              }
+            ],
+            "setBonuses": [],
+            "socketed": [],
+            "setKey": null,
+            "setItemId": null,
+            "uniqueId": null,
+            "invWidth": 1,
+            "invHeight": 3,
+            "equipSlots": [],
+            "graphic": 2
+          },
+          "ownerType": "character",
+          "ownerId": "/Baltazar",
+          "ownerName": "Baltazar",
+          "ownerClass": "Paladin",
+          "folder": "",
+          "archived": false,
+          "location": "inventory",
+          "locationLabel": "Inventaire",
+          "x": 4,
+          "y": 1,
+          "contentHash": "2be39ce2c82ca2ca",
+          "compact": false,
+          "duplicateId": false
+        },
+        {
+          "id": "b06022c5",
+          "item": {
+            "name": "Charme majeur léonin",
+            "baseName": "Charme majeur",
+            "code": "cm3",
+            "category": "char",
+            "categoryLabel": "Charmes",
+            "quality": "magic",
+            "qualityLabel": "Magique",
+            "tier": null,
+            "runeword": false,
+            "ethereal": false,
+            "identified": true,
+            "itemLevel": 85,
+            "levelReq": 42,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
+            "defense": null,
+            "durability": null,
+            "maxDurability": null,
+            "quantity": null,
+            "sockets": 0,
+            "properties": [
+              "+1 aux compétences de combat (Paladin uniquement)"
+            ],
+            "badges": [
+              {
+                "stat": "skillTab",
+                "property": 0,
+                "value": 1,
+                "classId": 3,
+                "text": "+1 aux compétences de combat"
+              }
+            ],
+            "setBonuses": [],
+            "socketed": [],
+            "setKey": null,
+            "setItemId": null,
+            "uniqueId": null,
+            "invWidth": 1,
+            "invHeight": 3,
+            "equipSlots": [],
+            "graphic": 2
+          },
+          "ownerType": "character",
+          "ownerId": "/Baltazar",
+          "ownerName": "Baltazar",
+          "ownerClass": "Paladin",
+          "folder": "",
+          "archived": false,
+          "location": "inventory",
+          "locationLabel": "Inventaire",
+          "x": 5,
+          "y": 1,
+          "contentHash": "a669487bd9d9122e",
+          "compact": false,
+          "duplicateId": false
+        },
+        {
+          "id": "2410c6f1",
+          "item": {
+            "name": "Maillon de l’araignée",
+            "baseName": "Ceinture en toile d’araignée",
+            "code": "ulc",
+            "category": "belt",
+            "categoryLabel": "Ceintures",
+            "quality": "unique",
+            "qualityLabel": "Unique",
+            "tier": "elite",
+            "runeword": false,
+            "ethereal": false,
+            "identified": true,
+            "itemLevel": 99,
+            "levelReq": 80,
+            "strengthReq": 50,
+            "dexterityReq": null,
+            "requiredClass": null,
+            "defense": 63,
+            "durability": 9,
+            "maxDurability": 12,
+            "quantity": null,
+            "sockets": 0,
+            "properties": [
+              "+1 à toutes les compétences",
+              "Vitesse de sort très rapide : +20%",
+              "Ralentit l’adversaire de 10%",
+              "Défense augmentée de +101%",
+              "Augmente les points de mana max. de 5%",
+              "Niveau 3 Venin (11/11 charges)"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 101,
+                "min": 90,
+                "max": 120,
+                "inRange": true
+              }
+            ],
+            "setBonuses": [],
+            "socketed": [],
+            "setKey": null,
+            "setItemId": null,
+            "uniqueId": 373,
+            "invWidth": 2,
+            "invHeight": 1,
+            "equipSlots": [
+              8
+            ],
+            "graphic": null
+          },
+          "ownerType": "character",
+          "ownerId": "/Baltazar",
+          "ownerName": "Baltazar",
+          "ownerClass": "Paladin",
+          "folder": "",
+          "archived": false,
+          "location": "inventory",
+          "locationLabel": "Inventaire",
+          "x": 2,
+          "y": 1,
+          "contentHash": "9f37405f74f559da",
+          "compact": false,
+          "duplicateId": false
+        },
+        {
+          "id": "40d4f68d",
+          "item": {
+            "name": "Carapace de Duriel",
+            "baseName": "Cuirasse",
+            "code": "xrs",
+            "category": "tors",
+            "categoryLabel": "Armures de corps",
+            "quality": "unique",
+            "qualityLabel": "Unique",
+            "tier": "exceptional",
+            "runeword": false,
+            "ethereal": true,
+            "identified": true,
+            "itemLevel": 88,
+            "levelReq": 41,
+            "strengthReq": 55,
+            "dexterityReq": null,
+            "requiredClass": null,
+            "defense": 304,
+            "durability": 126,
+            "maxDurability": 26,
+            "quantity": null,
+            "sockets": 0,
+            "properties": [
+              "Défense augmentée de +171%",
+              "+107 à la défense (Selon niv. du perso.)",
+              "+15 à la Force",
+              "+86 aux points de vie (Selon niv. du perso.)",
+              "Résistance au Froid : +50%",
+              "Résistance à la Foudre : +20%",
+              "Résistance au Feu : +20%",
+              "Résistance au Poison : +20%",
+              "Ne peut pas être gelé"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 171,
+                "min": 160,
+                "max": 200,
+                "inRange": true
+              }
+            ],
+            "setBonuses": [],
+            "socketed": [],
+            "setKey": null,
+            "setItemId": null,
+            "uniqueId": 216,
+            "invWidth": 2,
+            "invHeight": 3,
+            "equipSlots": [
+              3
+            ],
+            "graphic": null
+          },
+          "ownerType": "character",
+          "ownerId": "/Baltazar",
+          "ownerName": "Baltazar",
+          "ownerClass": "Paladin",
+          "folder": "",
+          "archived": false,
+          "location": "mercenary",
+          "locationLabel": "Mercenaire",
+          "x": 3,
+          "y": 0,
+          "contentHash": "f9b92c16105c4e2f",
+          "compact": false,
+          "duplicateId": false
+        }
+      ],
+      "hiddenCells": [
+        {
+          "code": "key",
+          "location": "inventory",
+          "x": 2,
+          "y": 0,
+          "width": 1,
+          "height": 1
+        },
+        {
+          "code": "ibk",
+          "location": "inventory",
+          "x": 0,
+          "y": 2,
+          "width": 1,
+          "height": 2
+        },
+        {
+          "code": "tbk",
+          "location": "inventory",
+          "x": 1,
+          "y": 2,
+          "width": 1,
+          "height": 2
+        },
+        {
+          "code": "rvl",
+          "location": "cube",
+          "x": 2,
+          "y": 3,
+          "width": 1,
+          "height": 1
+        },
+        {
+          "code": "rvl",
+          "location": "cube",
+          "x": 2,
+          "y": 2,
+          "width": 1,
+          "height": 1
+        },
+        {
+          "code": "rvl",
+          "location": "cube",
+          "x": 2,
+          "y": 1,
+          "width": 1,
+          "height": 1
+        },
+        {
+          "code": "rvl",
+          "location": "cube",
+          "x": 2,
+          "y": 0,
+          "width": 1,
+          "height": 1
+        },
+        {
+          "code": "rvl",
+          "location": "inventory",
+          "x": 6,
+          "y": 0,
+          "width": 1,
+          "height": 1
+        }
+      ],
+      "hiddenItems": [
+        {
+          "id": "87366214",
+          "item": {
+            "name": "Clé",
+            "baseName": "Clé",
+            "code": "key",
+            "category": "misc",
+            "categoryLabel": "Divers",
+            "quality": "normal",
+            "qualityLabel": "Normal",
+            "tier": null,
+            "runeword": false,
+            "ethereal": false,
+            "identified": true,
+            "itemLevel": 25,
+            "levelReq": null,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
+            "defense": null,
+            "durability": null,
+            "maxDurability": null,
+            "quantity": 12,
+            "sockets": 0,
+            "properties": [],
+            "setBonuses": [],
+            "socketed": [],
+            "setKey": null,
+            "setItemId": null,
+            "uniqueId": null,
+            "invWidth": 1,
+            "invHeight": 1,
+            "equipSlots": [],
+            "graphic": null
+          },
+          "ownerType": "character",
+          "ownerId": "/Baltazar",
+          "ownerName": "Baltazar",
+          "ownerClass": "Paladin",
+          "folder": "",
+          "archived": false,
+          "location": "inventory",
+          "locationLabel": "Inventaire",
+          "x": 2,
+          "y": 0,
+          "contentHash": "966e62da61e05e73",
+          "compact": false,
+          "duplicateId": false
+        },
+        {
+          "id": "6b77c5ef",
+          "item": {
+            "name": "Tome d’identification",
+            "baseName": "Tome d’identification",
+            "code": "ibk",
+            "category": "misc",
+            "categoryLabel": "Divers",
+            "quality": "normal",
+            "qualityLabel": "Normal",
+            "tier": null,
+            "runeword": false,
+            "ethereal": false,
+            "identified": true,
+            "itemLevel": 10,
+            "levelReq": null,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
+            "defense": null,
+            "durability": null,
+            "maxDurability": null,
+            "quantity": 19,
+            "sockets": 0,
+            "properties": [],
+            "setBonuses": [],
+            "socketed": [],
+            "setKey": null,
+            "setItemId": null,
+            "uniqueId": null,
+            "invWidth": 1,
+            "invHeight": 2,
+            "equipSlots": [],
+            "graphic": null
+          },
+          "ownerType": "character",
+          "ownerId": "/Baltazar",
+          "ownerName": "Baltazar",
+          "ownerClass": "Paladin",
+          "folder": "",
+          "archived": false,
+          "location": "inventory",
+          "locationLabel": "Inventaire",
+          "x": 0,
+          "y": 2,
+          "contentHash": "f6af75635b99d776",
+          "compact": false,
+          "duplicateId": false
+        },
+        {
+          "id": "c506c431",
+          "item": {
+            "name": "Tome de portail de retour en ville",
+            "baseName": "Tome de portail de retour en ville",
+            "code": "tbk",
+            "category": "misc",
+            "categoryLabel": "Divers",
+            "quality": "normal",
+            "qualityLabel": "Normal",
+            "tier": null,
+            "runeword": false,
+            "ethereal": false,
+            "identified": true,
+            "itemLevel": 10,
+            "levelReq": null,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
+            "defense": null,
+            "durability": null,
+            "maxDurability": null,
+            "quantity": 15,
+            "sockets": 0,
+            "properties": [],
+            "setBonuses": [],
+            "socketed": [],
+            "setKey": null,
+            "setItemId": null,
+            "uniqueId": null,
+            "invWidth": 1,
+            "invHeight": 2,
+            "equipSlots": [],
+            "graphic": null
+          },
+          "ownerType": "character",
+          "ownerId": "/Baltazar",
+          "ownerName": "Baltazar",
+          "ownerClass": "Paladin",
+          "folder": "",
+          "archived": false,
+          "location": "inventory",
+          "locationLabel": "Inventaire",
+          "x": 1,
+          "y": 2,
+          "contentHash": "df81798396c238fe",
+          "compact": false,
+          "duplicateId": false
+        },
+        {
+          "id": "/Baltazar#16",
+          "item": {
+            "name": "Potion purement rajeunissante",
+            "baseName": "Potion purement rajeunissante",
+            "code": "rvl",
+            "category": "poti",
+            "categoryLabel": "Potions",
+            "quality": "normal",
+            "qualityLabel": "Normal",
+            "tier": null,
+            "runeword": false,
+            "ethereal": false,
+            "identified": true,
+            "itemLevel": 1,
+            "levelReq": null,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
+            "defense": null,
+            "durability": null,
+            "maxDurability": null,
+            "quantity": null,
+            "sockets": 0,
+            "properties": [],
+            "setBonuses": [],
+            "socketed": [],
+            "setKey": null,
+            "setItemId": null,
+            "uniqueId": null,
+            "invWidth": 1,
+            "invHeight": 1,
+            "equipSlots": [],
+            "graphic": null
+          },
+          "ownerType": "character",
+          "ownerId": "/Baltazar",
+          "ownerName": "Baltazar",
+          "ownerClass": "Paladin",
+          "folder": "",
+          "archived": false,
+          "location": "cube",
+          "locationLabel": "Cube horadrique",
+          "x": 2,
+          "y": 3,
+          "contentHash": "62dad8f8cab1f0d0",
+          "compact": true,
+          "duplicateId": false
+        },
+        {
+          "id": "/Baltazar#17",
+          "item": {
+            "name": "Potion purement rajeunissante",
+            "baseName": "Potion purement rajeunissante",
+            "code": "rvl",
+            "category": "poti",
+            "categoryLabel": "Potions",
+            "quality": "normal",
+            "qualityLabel": "Normal",
+            "tier": null,
+            "runeword": false,
+            "ethereal": false,
+            "identified": true,
+            "itemLevel": 1,
+            "levelReq": null,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
+            "defense": null,
+            "durability": null,
+            "maxDurability": null,
+            "quantity": null,
+            "sockets": 0,
+            "properties": [],
+            "setBonuses": [],
+            "socketed": [],
+            "setKey": null,
+            "setItemId": null,
+            "uniqueId": null,
+            "invWidth": 1,
+            "invHeight": 1,
+            "equipSlots": [],
+            "graphic": null
+          },
+          "ownerType": "character",
+          "ownerId": "/Baltazar",
+          "ownerName": "Baltazar",
+          "ownerClass": "Paladin",
+          "folder": "",
+          "archived": false,
+          "location": "cube",
+          "locationLabel": "Cube horadrique",
+          "x": 2,
+          "y": 2,
+          "contentHash": "62dad8f8cab1f0d0",
+          "compact": true,
+          "duplicateId": false
+        },
+        {
+          "id": "/Baltazar#18",
+          "item": {
+            "name": "Potion purement rajeunissante",
+            "baseName": "Potion purement rajeunissante",
+            "code": "rvl",
+            "category": "poti",
+            "categoryLabel": "Potions",
+            "quality": "normal",
+            "qualityLabel": "Normal",
+            "tier": null,
+            "runeword": false,
+            "ethereal": false,
+            "identified": true,
+            "itemLevel": 1,
+            "levelReq": null,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
+            "defense": null,
+            "durability": null,
+            "maxDurability": null,
+            "quantity": null,
+            "sockets": 0,
+            "properties": [],
+            "setBonuses": [],
+            "socketed": [],
+            "setKey": null,
+            "setItemId": null,
+            "uniqueId": null,
+            "invWidth": 1,
+            "invHeight": 1,
+            "equipSlots": [],
+            "graphic": null
+          },
+          "ownerType": "character",
+          "ownerId": "/Baltazar",
+          "ownerName": "Baltazar",
+          "ownerClass": "Paladin",
+          "folder": "",
+          "archived": false,
+          "location": "cube",
+          "locationLabel": "Cube horadrique",
+          "x": 2,
+          "y": 1,
+          "contentHash": "cb26b06d195a98fc",
+          "compact": true,
+          "duplicateId": false
+        },
+        {
+          "id": "/Baltazar#19",
+          "item": {
+            "name": "Potion purement rajeunissante",
+            "baseName": "Potion purement rajeunissante",
+            "code": "rvl",
+            "category": "poti",
+            "categoryLabel": "Potions",
+            "quality": "normal",
+            "qualityLabel": "Normal",
+            "tier": null,
+            "runeword": false,
+            "ethereal": false,
+            "identified": true,
+            "itemLevel": 1,
+            "levelReq": null,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
+            "defense": null,
+            "durability": null,
+            "maxDurability": null,
+            "quantity": null,
+            "sockets": 0,
+            "properties": [],
+            "setBonuses": [],
+            "socketed": [],
+            "setKey": null,
+            "setItemId": null,
+            "uniqueId": null,
+            "invWidth": 1,
+            "invHeight": 1,
+            "equipSlots": [],
+            "graphic": null
+          },
+          "ownerType": "character",
+          "ownerId": "/Baltazar",
+          "ownerName": "Baltazar",
+          "ownerClass": "Paladin",
+          "folder": "",
+          "archived": false,
+          "location": "cube",
+          "locationLabel": "Cube horadrique",
+          "x": 2,
+          "y": 0,
+          "contentHash": "62dad8f8cab1f0d0",
+          "compact": true,
+          "duplicateId": false
+        },
+        {
+          "id": "/Baltazar#26",
+          "item": {
+            "name": "Potion purement rajeunissante",
+            "baseName": "Potion purement rajeunissante",
+            "code": "rvl",
+            "category": "poti",
+            "categoryLabel": "Potions",
+            "quality": "normal",
+            "qualityLabel": "Normal",
+            "tier": null,
+            "runeword": false,
+            "ethereal": false,
+            "identified": true,
+            "itemLevel": 1,
+            "levelReq": null,
+            "strengthReq": null,
+            "dexterityReq": null,
+            "requiredClass": null,
+            "defense": null,
+            "durability": null,
+            "maxDurability": null,
+            "quantity": null,
+            "sockets": 0,
+            "properties": [],
+            "setBonuses": [],
+            "socketed": [],
+            "setKey": null,
+            "setItemId": null,
+            "uniqueId": null,
+            "invWidth": 1,
+            "invHeight": 1,
+            "equipSlots": [],
+            "graphic": null
+          },
+          "ownerType": "character",
+          "ownerId": "/Baltazar",
+          "ownerName": "Baltazar",
+          "ownerClass": "Paladin",
+          "folder": "",
+          "archived": false,
+          "location": "inventory",
+          "locationLabel": "Inventaire",
+          "x": 6,
+          "y": 0,
+          "contentHash": "62dad8f8cab1f0d0",
+          "compact": true,
+          "duplicateId": false
+        }
+      ],
+      "inventoryCarryConflicts": [],
+      "experience": {
+        "experience": 1171537558,
+        "levelExperience": 1145236814,
+        "nextLevelExperience": 1248718217
+      },
+      "stats": {
+        "unusedStatPoints": 0,
+        "unusedSkillPoints": 0,
+        "base": {
+          "strength": 25,
+          "dexterity": 108,
+          "vitality": 377,
+          "energy": 15,
+          "life": 1341,
+          "mana": 142,
+          "stamina": 526,
+          "resistances": {
+            "fire": [
+              30,
+              -10,
+              -70
+            ],
+            "cold": [
+              30,
+              -10,
+              -70
+            ],
+            "lightning": [
+              30,
+              -10,
+              -70
+            ],
+            "poison": [
+              30,
+              -10,
+              -70
+            ]
+          },
+          "maxResistances": {
+            "fire": 75,
+            "cold": 75,
+            "lightning": 75,
+            "poison": 75
+          },
+          "attackSpeed": 0,
+          "castRate": 0,
+          "hitRecovery": 0,
+          "runWalk": 0,
+          "blockRate": 0,
+          "magicFind": 0,
+          "goldFind": 0,
+          "damageReduced": 0,
+          "damageReducedPercent": 0,
+          "magicDamageReduced": 0
+        },
+        "equipped": [
+          {
+            "strength": 25,
+            "dexterity": 108,
+            "vitality": 377,
+            "energy": 15,
+            "life": 1379,
+            "mana": 169,
+            "stamina": 534,
+            "resistances": {
+              "fire": [
+                45,
+                5,
+                -55
+              ],
+              "cold": [
+                30,
+                -10,
+                -70
+              ],
+              "lightning": [
+                45,
+                5,
+                -55
+              ],
+              "poison": [
+                30,
+                -10,
+                -70
+              ]
+            },
+            "maxResistances": {
+              "fire": 75,
+              "cold": 75,
+              "lightning": 75,
+              "poison": 75
+            },
+            "attackSpeed": 0,
+            "castRate": 10,
+            "hitRecovery": 0,
+            "runWalk": 0,
+            "blockRate": 0,
+            "magicFind": 18,
+            "goldFind": 16,
+            "damageReduced": 0,
+            "damageReducedPercent": 0,
+            "magicDamageReduced": 0
+          },
+          {
+            "strength": 25,
+            "dexterity": 108,
+            "vitality": 377,
+            "energy": 15,
+            "life": 1379,
+            "mana": 169,
+            "stamina": 534,
+            "resistances": {
+              "fire": [
+                45,
+                5,
+                -55
+              ],
+              "cold": [
+                30,
+                -10,
+                -70
+              ],
+              "lightning": [
+                45,
+                5,
+                -55
+              ],
+              "poison": [
+                30,
+                -10,
+                -70
+              ]
+            },
+            "maxResistances": {
+              "fire": 75,
+              "cold": 75,
+              "lightning": 75,
+              "poison": 75
+            },
+            "attackSpeed": 0,
+            "castRate": 10,
+            "hitRecovery": 0,
+            "runWalk": 0,
+            "blockRate": 0,
+            "magicFind": 18,
+            "goldFind": 16,
+            "damageReduced": 0,
+            "damageReducedPercent": 0,
+            "magicDamageReduced": 0
+          }
+        ],
+        "equippedSources": [
+          {
+            "strength": [
+              {
+                "kind": "base",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 25
+              }
+            ],
+            "dexterity": [
+              {
+                "kind": "base",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 108
+              }
+            ],
+            "vitality": [
+              {
+                "kind": "base",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 377
+              }
+            ],
+            "energy": [
+              {
+                "kind": "base",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 15
+              }
+            ],
+            "life": [
+              {
+                "kind": "base",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 1341
+              },
+              {
+                "kind": "item",
+                "name": "Poigne amère",
+                "itemId": "5de87669",
+                "pieces": null,
+                "value": 10
+              },
+              {
+                "kind": "item",
+                "name": "Charme mineur du Reptile de subsistance",
+                "itemId": "9be5e025",
+                "pieces": null,
+                "value": 13
+              },
+              {
+                "kind": "item",
+                "name": "Charme mineur arctique de subsistance",
+                "itemId": "1d1a0897",
+                "pieces": null,
+                "value": 15
+              }
+            ],
+            "mana": [
+              {
+                "kind": "base",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 142
+              },
+              {
+                "kind": "item",
+                "name": "Charme mineur du Serpent",
+                "itemId": "39efb03c",
+                "pieces": null,
+                "value": 17
+              },
+              {
+                "kind": "item",
+                "name": "Charme mineur du Reptile de subsistance",
+                "itemId": "9be5e025",
+                "pieces": null,
+                "value": 10
+              }
+            ],
+            "stamina": [
+              {
+                "kind": "base",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 526
+              },
+              {
+                "kind": "item",
+                "name": "Charme mineur vigoureux de baraka",
+                "itemId": "8f2ad3ef",
+                "pieces": null,
+                "value": 8
+              }
+            ],
+            "resistances": {
+              "fire": [
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": 30
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Poigne amère",
+                    "itemId": "5de87669",
+                    "pieces": null,
+                    "value": 15
+                  }
+                ],
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": 30
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Poigne amère",
+                    "itemId": "5de87669",
+                    "pieces": null,
+                    "value": 15
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": 30
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Poigne amère",
+                    "itemId": "5de87669",
+                    "pieces": null,
+                    "value": 15
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ],
+              "cold": [
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": 30
+                  }
+                ],
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": 30
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": 30
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ],
+              "lightning": [
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": 30
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Poigne amère",
+                    "itemId": "5de87669",
+                    "pieces": null,
+                    "value": 15
+                  }
+                ],
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": 30
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Poigne amère",
+                    "itemId": "5de87669",
+                    "pieces": null,
+                    "value": 15
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": 30
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Poigne amère",
+                    "itemId": "5de87669",
+                    "pieces": null,
+                    "value": 15
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ],
+              "poison": [
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": 30
+                  }
+                ],
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": 30
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": 30
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ]
+            },
+            "attackSpeed": [],
+            "castRate": [
+              {
+                "kind": "item",
+                "name": "Poigne amère",
+                "itemId": "5de87669",
+                "pieces": null,
+                "value": 10
+              }
+            ],
+            "hitRecovery": [],
+            "runWalk": [],
+            "blockRate": [],
+            "magicFind": [
+              {
+                "kind": "item",
+                "name": "Charme mineur de baraka",
+                "itemId": "bfc30084",
+                "pieces": null,
+                "value": 6
+              },
+              {
+                "kind": "item",
+                "name": "Charme mineur de baraka",
+                "itemId": "133793fe",
+                "pieces": null,
+                "value": 6
+              },
+              {
+                "kind": "item",
+                "name": "Charme mineur vigoureux de baraka",
+                "itemId": "8f2ad3ef",
+                "pieces": null,
+                "value": 6
+              }
+            ],
+            "goldFind": [
+              {
+                "kind": "item",
+                "name": "Charme majeur léonin d’avidité",
+                "itemId": "3fd8cbb7",
+                "pieces": null,
+                "value": 16
+              }
+            ],
+            "damageReduced": [],
+            "damageReducedPercent": [],
+            "magicDamageReduced": []
+          },
+          {
+            "strength": [
+              {
+                "kind": "base",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 25
+              }
+            ],
+            "dexterity": [
+              {
+                "kind": "base",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 108
+              }
+            ],
+            "vitality": [
+              {
+                "kind": "base",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 377
+              }
+            ],
+            "energy": [
+              {
+                "kind": "base",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 15
+              }
+            ],
+            "life": [
+              {
+                "kind": "base",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 1341
+              },
+              {
+                "kind": "item",
+                "name": "Poigne amère",
+                "itemId": "5de87669",
+                "pieces": null,
+                "value": 10
+              },
+              {
+                "kind": "item",
+                "name": "Charme mineur du Reptile de subsistance",
+                "itemId": "9be5e025",
+                "pieces": null,
+                "value": 13
+              },
+              {
+                "kind": "item",
+                "name": "Charme mineur arctique de subsistance",
+                "itemId": "1d1a0897",
+                "pieces": null,
+                "value": 15
+              }
+            ],
+            "mana": [
+              {
+                "kind": "base",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 142
+              },
+              {
+                "kind": "item",
+                "name": "Charme mineur du Serpent",
+                "itemId": "39efb03c",
+                "pieces": null,
+                "value": 17
+              },
+              {
+                "kind": "item",
+                "name": "Charme mineur du Reptile de subsistance",
+                "itemId": "9be5e025",
+                "pieces": null,
+                "value": 10
+              }
+            ],
+            "stamina": [
+              {
+                "kind": "base",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 526
+              },
+              {
+                "kind": "item",
+                "name": "Charme mineur vigoureux de baraka",
+                "itemId": "8f2ad3ef",
+                "pieces": null,
+                "value": 8
+              }
+            ],
+            "resistances": {
+              "fire": [
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": 30
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Poigne amère",
+                    "itemId": "5de87669",
+                    "pieces": null,
+                    "value": 15
+                  }
+                ],
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": 30
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Poigne amère",
+                    "itemId": "5de87669",
+                    "pieces": null,
+                    "value": 15
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": 30
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Poigne amère",
+                    "itemId": "5de87669",
+                    "pieces": null,
+                    "value": 15
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ],
+              "cold": [
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": 30
+                  }
+                ],
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": 30
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": 30
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ],
+              "lightning": [
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": 30
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Poigne amère",
+                    "itemId": "5de87669",
+                    "pieces": null,
+                    "value": 15
+                  }
+                ],
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": 30
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Poigne amère",
+                    "itemId": "5de87669",
+                    "pieces": null,
+                    "value": 15
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": 30
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Poigne amère",
+                    "itemId": "5de87669",
+                    "pieces": null,
+                    "value": 15
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ],
+              "poison": [
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": 30
+                  }
+                ],
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": 30
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": -40
+                  }
+                ],
+                [
+                  {
+                    "kind": "quest",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": 30
+                  },
+                  {
+                    "kind": "penalty",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "value": -100
+                  }
+                ]
+              ]
+            },
+            "attackSpeed": [],
+            "castRate": [
+              {
+                "kind": "item",
+                "name": "Poigne amère",
+                "itemId": "5de87669",
+                "pieces": null,
+                "value": 10
+              }
+            ],
+            "hitRecovery": [],
+            "runWalk": [],
+            "blockRate": [],
+            "magicFind": [
+              {
+                "kind": "item",
+                "name": "Charme mineur de baraka",
+                "itemId": "bfc30084",
+                "pieces": null,
+                "value": 6
+              },
+              {
+                "kind": "item",
+                "name": "Charme mineur de baraka",
+                "itemId": "133793fe",
+                "pieces": null,
+                "value": 6
+              },
+              {
+                "kind": "item",
+                "name": "Charme mineur vigoureux de baraka",
+                "itemId": "8f2ad3ef",
+                "pieces": null,
+                "value": 6
+              }
+            ],
+            "goldFind": [
+              {
+                "kind": "item",
+                "name": "Charme majeur léonin d’avidité",
+                "itemId": "3fd8cbb7",
+                "pieces": null,
+                "value": 16
+              }
+            ],
+            "damageReduced": [],
+            "damageReducedPercent": [],
+            "magicDamageReduced": []
+          }
+        ],
+        "advanced": [
+          [
+            {
+              "stat": "lifedrainmindam",
+              "layer": 0,
+              "text": "4% de vie volée à chaque coup",
+              "value": 4,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Poigne amère",
+                  "itemId": "5de87669",
+                  "pieces": null,
+                  "value": 4
+                }
+              ]
+            },
+            {
+              "stat": "item_goldbonus",
+              "layer": 0,
+              "text": "16% d’or suppl. sur les monstres",
+              "value": 16,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Charme majeur léonin d’avidité",
+                  "itemId": "3fd8cbb7",
+                  "pieces": null,
+                  "value": 16
+                }
+              ]
+            },
+            {
+              "stat": "item_magicbonus",
+              "layer": 0,
+              "text": "18% de chances suppl. d’obtenir des objets magiques",
+              "value": 18,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Charme mineur de baraka",
+                  "itemId": "bfc30084",
+                  "pieces": null,
+                  "value": 6
+                },
+                {
+                  "kind": "item",
+                  "name": "Charme mineur de baraka",
+                  "itemId": "133793fe",
+                  "pieces": null,
+                  "value": 6
+                },
+                {
+                  "kind": "item",
+                  "name": "Charme mineur vigoureux de baraka",
+                  "itemId": "8f2ad3ef",
+                  "pieces": null,
+                  "value": 6
+                }
+              ]
+            },
+            {
+              "stat": "item_fastercastrate",
+              "layer": 0,
+              "text": "Vitesse de sort très rapide : +10%",
+              "value": 10,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Poigne amère",
+                  "itemId": "5de87669",
+                  "pieces": null,
+                  "value": 10
+                }
+              ]
+            },
+            {
+              "stat": "item_manaafterkill",
+              "layer": 0,
+              "text": "+1 de mana après chaque victime",
+              "value": 1,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Poigne amère",
+                  "itemId": "5de87669",
+                  "pieces": null,
+                  "value": 1
+                }
+              ]
+            }
+          ],
+          [
+            {
+              "stat": "lifedrainmindam",
+              "layer": 0,
+              "text": "4% de vie volée à chaque coup",
+              "value": 4,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Poigne amère",
+                  "itemId": "5de87669",
+                  "pieces": null,
+                  "value": 4
+                }
+              ]
+            },
+            {
+              "stat": "item_goldbonus",
+              "layer": 0,
+              "text": "16% d’or suppl. sur les monstres",
+              "value": 16,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Charme majeur léonin d’avidité",
+                  "itemId": "3fd8cbb7",
+                  "pieces": null,
+                  "value": 16
+                }
+              ]
+            },
+            {
+              "stat": "item_magicbonus",
+              "layer": 0,
+              "text": "18% de chances suppl. d’obtenir des objets magiques",
+              "value": 18,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Charme mineur de baraka",
+                  "itemId": "bfc30084",
+                  "pieces": null,
+                  "value": 6
+                },
+                {
+                  "kind": "item",
+                  "name": "Charme mineur de baraka",
+                  "itemId": "133793fe",
+                  "pieces": null,
+                  "value": 6
+                },
+                {
+                  "kind": "item",
+                  "name": "Charme mineur vigoureux de baraka",
+                  "itemId": "8f2ad3ef",
+                  "pieces": null,
+                  "value": 6
+                }
+              ]
+            },
+            {
+              "stat": "item_fastercastrate",
+              "layer": 0,
+              "text": "Vitesse de sort très rapide : +10%",
+              "value": 10,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Poigne amère",
+                  "itemId": "5de87669",
+                  "pieces": null,
+                  "value": 10
+                }
+              ]
+            },
+            {
+              "stat": "item_manaafterkill",
+              "layer": 0,
+              "text": "+1 de mana après chaque victime",
+              "value": 1,
+              "numbered": true,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Poigne amère",
+                  "itemId": "5de87669",
+                  "pieces": null,
+                  "value": 1
+                }
+              ]
+            }
+          ]
+        ],
+        "defense": [
+          {
+            "base": 27,
+            "withItems": 27,
+            "sources": [
+              {
+                "kind": "base",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 27
+              }
+            ]
+          },
+          {
+            "base": 27,
+            "withItems": 27,
+            "sources": [
+              {
+                "kind": "base",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 27
+              }
+            ]
+          }
+        ],
+        "attackRating": [
+          {
+            "base": 525,
+            "withItems": 525,
+            "sources": [
+              {
+                "kind": "base",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 525
+              }
+            ]
+          },
+          {
+            "base": 525,
+            "withItems": 525,
+            "sources": [
+              {
+                "kind": "base",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "value": 525
+              }
+            ]
+          }
+        ],
+        "damage": [
+          [
+            {
+              "kind": "physical",
+              "min": 1,
+              "max": 2,
+              "seconds": null,
+              "sources": [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "min": 1,
+                  "max": 2
+                }
+              ]
+            },
+            {
+              "kind": "cold",
+              "min": 2,
+              "max": 4,
+              "seconds": null,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Charme mineur arctique de subsistance",
+                  "itemId": "1d1a0897",
+                  "pieces": null,
+                  "min": 2,
+                  "max": 4
+                }
+              ]
+            }
+          ],
+          [
+            {
+              "kind": "physical",
+              "min": 1,
+              "max": 2,
+              "seconds": null,
+              "sources": [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "min": 1,
+                  "max": 2
+                }
+              ]
+            },
+            {
+              "kind": "cold",
+              "min": 2,
+              "max": 4,
+              "seconds": null,
+              "sources": [
+                {
+                  "kind": "item",
+                  "name": "Charme mineur arctique de subsistance",
+                  "itemId": "1d1a0897",
+                  "pieces": null,
+                  "min": 2,
+                  "max": 4
+                }
+              ]
+            }
+          ]
+        ],
+        "unusableItems": [
+          [
+            "a157f237",
+            "03ede6e7"
+          ],
+          [
+            "a157f237",
+            "03ede6e7"
+          ]
+        ],
+        "withSkills": [
+          {
+            "stamina": null,
+            "resistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
+            },
+            "maxResistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
+            },
+            "defense": null,
+            "attackRating": {
+              "value": 1050,
+              "sources": [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": 525
+                },
+                {
+                  "kind": "skill",
+                  "name": "Tir béni",
+                  "itemId": null,
+                  "pieces": null,
+                  "level": 20,
+                  "value": 525
+                }
+              ]
+            },
+            "damage": null,
+            "advanced": []
+          },
+          {
+            "stamina": null,
+            "resistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
+            },
+            "maxResistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
+            },
+            "defense": null,
+            "attackRating": {
+              "value": 1050,
+              "sources": [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": 525
+                },
+                {
+                  "kind": "skill",
+                  "name": "Tir béni",
+                  "itemId": null,
+                  "pieces": null,
+                  "level": 20,
+                  "value": 525
+                }
+              ]
+            },
+            "damage": null,
+            "advanced": []
+          }
+        ]
+      },
+      "mercenaryStats": {
+        "level": 86,
+        "base": {
+          "strength": 192,
+          "dexterity": 155,
+          "vitality": null,
+          "energy": null,
+          "life": 1870,
+          "mana": null,
+          "stamina": null,
+          "resistances": {
+            "fire": [
+              75,
+              75,
+              53
+            ],
+            "cold": [
+              75,
+              75,
+              53
+            ],
+            "lightning": [
+              75,
+              75,
+              53
+            ],
+            "poison": [
+              75,
+              75,
+              53
+            ]
+          },
+          "maxResistances": {
+            "fire": 75,
+            "cold": 75,
+            "lightning": 75,
+            "poison": 75
+          },
+          "attackSpeed": 0,
+          "castRate": 0,
+          "hitRecovery": 0,
+          "runWalk": 0,
+          "blockRate": 0,
+          "magicFind": 0,
+          "goldFind": 0,
+          "damageReduced": 0,
+          "damageReducedPercent": 0,
+          "magicDamageReduced": 0
+        },
+        "equipped": {
+          "strength": 207,
+          "dexterity": 155,
+          "vitality": null,
+          "energy": null,
+          "life": 1956,
+          "mana": null,
+          "stamina": null,
+          "resistances": {
+            "fire": [
+              75,
+              75,
+              73
+            ],
+            "cold": [
+              75,
+              75,
+              75
+            ],
+            "lightning": [
+              75,
+              75,
+              73
+            ],
+            "poison": [
+              75,
+              75,
+              73
+            ]
+          },
+          "maxResistances": {
+            "fire": 75,
+            "cold": 75,
+            "lightning": 75,
+            "poison": 75
+          },
+          "attackSpeed": 0,
+          "castRate": 0,
+          "hitRecovery": 0,
+          "runWalk": 0,
+          "blockRate": 0,
+          "magicFind": 0,
+          "goldFind": 0,
+          "damageReduced": 0,
+          "damageReducedPercent": 0,
+          "magicDamageReduced": 0
+        },
+        "equippedSources": {
+          "strength": [
+            {
+              "kind": "base",
+              "name": null,
+              "itemId": null,
+              "pieces": null,
+              "value": 192
+            },
+            {
+              "kind": "item",
+              "name": "Carapace de Duriel",
+              "itemId": "40d4f68d",
+              "pieces": null,
+              "value": 15
+            }
+          ],
+          "dexterity": [
+            {
+              "kind": "base",
+              "name": null,
+              "itemId": null,
+              "pieces": null,
+              "value": 155
+            }
+          ],
+          "vitality": [],
+          "energy": [],
+          "life": [
+            {
+              "kind": "base",
+              "name": null,
+              "itemId": null,
+              "pieces": null,
+              "value": 1870
+            },
+            {
+              "kind": "item",
+              "name": "Carapace de Duriel",
+              "itemId": "40d4f68d",
+              "pieces": null,
+              "value": 86
+            }
+          ],
+          "mana": [],
+          "stamina": [],
+          "resistances": {
+            "fire": [
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": 153
+                },
+                {
+                  "kind": "item",
+                  "name": "Carapace de Duriel",
+                  "itemId": "40d4f68d",
+                  "pieces": null,
+                  "value": 20
+                },
+                {
+                  "kind": "cap",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": -98
+                }
+              ],
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": 153
+                },
+                {
+                  "kind": "item",
+                  "name": "Carapace de Duriel",
+                  "itemId": "40d4f68d",
+                  "pieces": null,
+                  "value": 20
+                },
+                {
+                  "kind": "penalty",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": -40
+                },
+                {
+                  "kind": "cap",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": -58
+                }
+              ],
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": 153
+                },
+                {
+                  "kind": "item",
+                  "name": "Carapace de Duriel",
+                  "itemId": "40d4f68d",
+                  "pieces": null,
+                  "value": 20
+                },
+                {
+                  "kind": "penalty",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": -100
+                }
+              ]
+            ],
+            "cold": [
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": 153
+                },
+                {
+                  "kind": "item",
+                  "name": "Carapace de Duriel",
+                  "itemId": "40d4f68d",
+                  "pieces": null,
+                  "value": 50
+                },
+                {
+                  "kind": "cap",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": -128
+                }
+              ],
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": 153
+                },
+                {
+                  "kind": "item",
+                  "name": "Carapace de Duriel",
+                  "itemId": "40d4f68d",
+                  "pieces": null,
+                  "value": 50
+                },
+                {
+                  "kind": "penalty",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": -40
+                },
+                {
+                  "kind": "cap",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": -88
+                }
+              ],
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": 153
+                },
+                {
+                  "kind": "item",
+                  "name": "Carapace de Duriel",
+                  "itemId": "40d4f68d",
+                  "pieces": null,
+                  "value": 50
+                },
+                {
+                  "kind": "penalty",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": -100
+                },
+                {
+                  "kind": "cap",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": -28
+                }
+              ]
+            ],
+            "lightning": [
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": 153
+                },
+                {
+                  "kind": "item",
+                  "name": "Carapace de Duriel",
+                  "itemId": "40d4f68d",
+                  "pieces": null,
+                  "value": 20
+                },
+                {
+                  "kind": "cap",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": -98
+                }
+              ],
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": 153
+                },
+                {
+                  "kind": "item",
+                  "name": "Carapace de Duriel",
+                  "itemId": "40d4f68d",
+                  "pieces": null,
+                  "value": 20
+                },
+                {
+                  "kind": "penalty",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": -40
+                },
+                {
+                  "kind": "cap",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": -58
+                }
+              ],
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": 153
+                },
+                {
+                  "kind": "item",
+                  "name": "Carapace de Duriel",
+                  "itemId": "40d4f68d",
+                  "pieces": null,
+                  "value": 20
+                },
+                {
+                  "kind": "penalty",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": -100
+                }
+              ]
+            ],
+            "poison": [
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": 153
+                },
+                {
+                  "kind": "item",
+                  "name": "Carapace de Duriel",
+                  "itemId": "40d4f68d",
+                  "pieces": null,
+                  "value": 20
+                },
+                {
+                  "kind": "cap",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": -98
+                }
+              ],
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": 153
+                },
+                {
+                  "kind": "item",
+                  "name": "Carapace de Duriel",
+                  "itemId": "40d4f68d",
+                  "pieces": null,
+                  "value": 20
+                },
+                {
+                  "kind": "penalty",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": -40
+                },
+                {
+                  "kind": "cap",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": -58
+                }
+              ],
+              [
+                {
+                  "kind": "base",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": 153
+                },
+                {
+                  "kind": "item",
+                  "name": "Carapace de Duriel",
+                  "itemId": "40d4f68d",
+                  "pieces": null,
+                  "value": 20
+                },
+                {
+                  "kind": "penalty",
+                  "name": null,
+                  "itemId": null,
+                  "pieces": null,
+                  "value": -100
+                }
+              ]
+            ]
+          },
+          "attackSpeed": [],
+          "castRate": [],
+          "hitRecovery": [],
+          "runWalk": [],
+          "blockRate": [],
+          "magicFind": [],
+          "goldFind": [],
+          "damageReduced": [],
+          "damageReducedPercent": [],
+          "magicDamageReduced": []
+        },
+        "advanced": [
+          {
+            "stat": "item_cannotbefrozen",
+            "layer": 0,
+            "text": "Ne peut pas être gelé",
+            "value": 1,
+            "numbered": false,
+            "sources": [
+              {
+                "kind": "item",
+                "name": "Carapace de Duriel",
+                "itemId": "40d4f68d",
+                "pieces": null,
+                "value": 1
+              }
+            ]
+          }
+        ],
+        "defense": {
+          "base": 1373,
+          "withItems": 2303,
+          "sources": [
+            {
+              "kind": "base",
+              "name": null,
+              "itemId": null,
+              "pieces": null,
+              "value": 1373
+            },
+            {
+              "kind": "item",
+              "name": "Carapace de Duriel",
+              "itemId": "40d4f68d",
+              "pieces": null,
+              "value": 930
+            }
+          ]
+        },
+        "attackRating": {
+          "base": 2332,
+          "withItems": 2332,
+          "sources": [
+            {
+              "kind": "base",
+              "name": null,
+              "itemId": null,
+              "pieces": null,
+              "value": 2332
+            }
+          ]
+        },
+        "damage": [
+          {
+            "kind": "physical",
+            "min": 184,
+            "max": 208,
+            "seconds": null,
+            "sources": [
+              {
+                "kind": "base",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "min": 60,
+                "max": 68
+              },
+              {
+                "kind": "strength",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "min": 124,
+                "max": 140
+              }
+            ]
+          }
+        ],
+        "unusableItems": [],
+        "withSkills": [
+          {
+            "stamina": null,
+            "resistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
+            },
+            "maxResistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
+            },
+            "defense": null,
+            "attackRating": null,
+            "damage": [
+              {
+                "kind": "physical",
+                "min": 184,
+                "max": 208,
+                "seconds": null,
+                "sources": [
+                  {
+                    "kind": "base",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "min": 60,
+                    "max": 68
+                  },
+                  {
+                    "kind": "strength",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "min": 124,
+                    "max": 140
+                  }
+                ]
+              },
+              {
+                "kind": "cold",
+                "min": 125,
+                "max": 130,
+                "seconds": null,
+                "sources": [
+                  {
+                    "kind": "skill",
+                    "name": "Immobilisation sacrée",
+                    "itemId": null,
+                    "pieces": null,
+                    "level": 16,
+                    "origin": "mercenary",
+                    "min": 125,
+                    "max": 130
+                  }
+                ]
+              }
+            ],
+            "advanced": []
+          },
+          {
+            "stamina": null,
+            "resistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
+            },
+            "maxResistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
+            },
+            "defense": null,
+            "attackRating": null,
+            "damage": [
+              {
+                "kind": "physical",
+                "min": 184,
+                "max": 208,
+                "seconds": null,
+                "sources": [
+                  {
+                    "kind": "base",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "min": 60,
+                    "max": 68
+                  },
+                  {
+                    "kind": "strength",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "min": 124,
+                    "max": 140
+                  }
+                ]
+              },
+              {
+                "kind": "cold",
+                "min": 125,
+                "max": 130,
+                "seconds": null,
+                "sources": [
+                  {
+                    "kind": "skill",
+                    "name": "Immobilisation sacrée",
+                    "itemId": null,
+                    "pieces": null,
+                    "level": 16,
+                    "origin": "mercenary",
+                    "min": 125,
+                    "max": 130
+                  }
+                ]
+              }
+            ],
+            "advanced": []
+          }
+        ]
+      },
+      "mercenary": {
+        "name": "Ilzan",
+        "kind": "Mercenaire du désert",
+        "act": 2,
+        "difficulty": 3,
+        "variant": "Immobilisation sacrée",
+        "variantSkill": "Holy Freeze",
+        "variantSkillLevel": 16,
+        "variantSkillLevelWithItems": 16,
+        "variantSkillLevelSources": [
+          {
+            "kind": "base",
+            "name": null,
+            "itemId": null,
+            "pieces": null,
+            "value": 16
+          }
+        ],
+        "auras": [],
+        "dead": false,
+        "level": 86,
+        "experience": 83669480,
+        "levelExperience": 83648760,
+        "nextLevelExperience": 86589360
+      },
+      "quests": [
+        {
+          "act": 1,
+          "quests": [
+            {
+              "id": "a1q1",
+              "name": "Le repaire du Mal",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a1q2",
+              "name": "Le cimetière des Sœurs",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a1q3",
+              "name": "Outils du métier",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": "imbue"
+                },
+                {
+                  "state": "started",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": "imbue"
+                }
+              ]
+            },
+            {
+              "id": "a1q4",
+              "name": "À la recherche de Cain",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a1q5",
+              "name": "La Tour oubliée",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a1q6",
+              "name": "Le carnage des Sœurs",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            }
+          ],
+          "waypoints": [
+            {
+              "name": "Le Camp des Rogues",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Les Plaines gelées",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Le Champ de pierres",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Le Bois obscur",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Le Marais sombre",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Le Cloître extérieur",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "La Prison niv. 1",
+              "active": [
+                false,
+                false,
+                true
+              ]
+            },
+            {
+              "name": "Le Cloître intérieur",
+              "active": [
+                true,
+                true,
+                false
+              ]
+            },
+            {
+              "name": "Les Catacombes niv. 2",
+              "active": [
+                false,
+                true,
+                true
+              ]
+            }
+          ]
+        },
+        {
+          "act": 2,
+          "quests": [
+            {
+              "id": "a2q1",
+              "name": "Le Repaire de Radament",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a2q2",
+              "name": "Le Bâton horadrique",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a2q3",
+              "name": "Soleil maudit",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a2q4",
+              "name": "Le Sanctuaire des Arcanes",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a2q5",
+              "name": "L’Invocateur",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a2q6",
+              "name": "Les Sept Tombeaux",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            }
+          ],
+          "waypoints": [
+            {
+              "name": "Lut Gholein",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Les Égouts niv. 2",
+              "active": [
+                false,
+                true,
+                false
+              ]
+            },
+            {
+              "name": "Les Collines arides",
+              "active": [
+                true,
+                false,
+                true
+              ]
+            },
+            {
+              "name": "Les Couloirs des morts niv. 2",
+              "active": [
+                false,
+                false,
+                false
+              ]
+            },
+            {
+              "name": "L’Oasis lointaine",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "La Ville oubliée",
+              "active": [
+                true,
+                false,
+                true
+              ]
+            },
+            {
+              "name": "Les Caves du Palais niv. 1",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Le Sanctuaire des Arcanes",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Le Canyon des Mages",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            }
+          ]
+        },
+        {
+          "act": 3,
+          "quests": [
+            {
+              "id": "a3q1",
+              "name": "Livre de Lam Esen",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a3q2",
+              "name": "La Volonté de Khalim",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a3q3",
+              "name": "Anciennes croyances",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a3q4",
+              "name": "L’Oiseau de Feu",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a3q5",
+              "name": "Le Temple noirci",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a3q6",
+              "name": "Le Gardien",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            }
+          ],
+          "waypoints": [
+            {
+              "name": "Les Quais de Kurast",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "La Forêt de l’Araignée",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Le Grand marais",
+              "active": [
+                true,
+                true,
+                false
+              ]
+            },
+            {
+              "name": "La Jungle de l’Écorcheur",
+              "active": [
+                true,
+                true,
+                false
+              ]
+            },
+            {
+              "name": "Kurast - La ville basse",
+              "active": [
+                false,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Le Bazar de Kurast",
+              "active": [
+                false,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Kurast - La ville haute",
+              "active": [
+                false,
+                false,
+                true
+              ]
+            },
+            {
+              "name": "Travincal",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "La Prison de la Haine niv. 2",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            }
+          ]
+        },
+        {
+          "act": 4,
+          "quests": [
+            {
+              "id": "a4q1",
+              "name": "L’ange déchu",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a4q2",
+              "name": "Fin de la terreur",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a4q3",
+              "name": "La forge des Enfers",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            }
+          ],
+          "waypoints": [
+            {
+              "name": "La forteresse de Pandémonium",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "La Ville des damnés",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "La Rivière de feu",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            }
+          ]
+        },
+        {
+          "act": 5,
+          "quests": [
+            {
+              "id": "a5q1",
+              "name": "Le siège d’Harrogath",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a5q2",
+              "name": "Sauvetage au mont Arreat",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a5q3",
+              "name": "Prison de glace",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": "pending"
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a5q4",
+              "name": "Le traître d’Harrogath",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": "personalize"
+                },
+                {
+                  "state": "notStarted",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": "personalize"
+                }
+              ]
+            },
+            {
+              "id": "a5q5",
+              "name": "Rite de passage",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a5q6",
+              "name": "Crépuscule de la Destruction",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            }
+          ],
+          "waypoints": [
+            {
+              "name": "Harrogath",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Les Hautes-Glaces",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Le Mont Arreat",
+              "active": [
+                false,
+                false,
+                true
+              ]
+            },
+            {
+              "name": "Le Passage Cristallin",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Les Corridors de la Souffrance",
+              "active": [
+                false,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "La Piste des Glaces",
+              "active": [
+                true,
+                false,
+                true
+              ]
+            },
+            {
+              "name": "La Toundra Glacée",
+              "active": [
+                true,
+                false,
+                true
+              ]
+            },
+            {
+              "name": "Le Chemin des Anciens",
+              "active": [
+                false,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Donjon de la Pierre-Monde niv. 2",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            }
+          ]
+        }
+      ],
+      "skills": {
+        "trees": [
+          {
+            "name": "Compétences de combat",
+            "skills": [
+              {
+                "id": 96,
+                "name": "Sacrifice",
+                "icon": "sacrifice",
+                "row": 1,
+                "column": 1,
+                "requiredLevel": 1,
+                "requires": [],
+                "element": null,
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 97,
+                "name": "Expiation",
+                "icon": "smite",
+                "row": 1,
+                "column": 3,
+                "requiredLevel": 1,
+                "requires": [],
+                "element": null,
+                "base": 1,
+                "levels": [
+                  6,
+                  6
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur léonin",
+                      "itemId": "86c8a40b",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur léonin",
+                      "itemId": "66eac6b1",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur léonin",
+                      "itemId": "25812e5a",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur léonin d’avidité",
+                      "itemId": "3fd8cbb7",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur léonin",
+                      "itemId": "b06022c5",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur léonin",
+                      "itemId": "86c8a40b",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur léonin",
+                      "itemId": "66eac6b1",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur léonin",
+                      "itemId": "25812e5a",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur léonin d’avidité",
+                      "itemId": "3fd8cbb7",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur léonin",
+                      "itemId": "b06022c5",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 101,
+                "name": "Trait sacré",
+                "icon": "holybolt",
+                "row": 2,
+                "column": 2,
+                "requiredLevel": 6,
+                "requires": [],
+                "element": "magic",
+                "base": 1,
+                "levels": [
+                  6,
+                  6
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur léonin",
+                      "itemId": "86c8a40b",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur léonin",
+                      "itemId": "66eac6b1",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur léonin",
+                      "itemId": "25812e5a",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur léonin d’avidité",
+                      "itemId": "3fd8cbb7",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur léonin",
+                      "itemId": "b06022c5",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur léonin",
+                      "itemId": "86c8a40b",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur léonin",
+                      "itemId": "66eac6b1",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur léonin",
+                      "itemId": "25812e5a",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur léonin d’avidité",
+                      "itemId": "3fd8cbb7",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur léonin",
+                      "itemId": "b06022c5",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 106,
+                "name": "Zèle",
+                "icon": "zeal",
+                "row": 3,
+                "column": 1,
+                "requiredLevel": 12,
+                "requires": [
+                  96
+                ],
+                "element": null,
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 107,
+                "name": "Charge",
+                "icon": "charge",
+                "row": 3,
+                "column": 3,
+                "requiredLevel": 12,
+                "requires": [
+                  97
+                ],
+                "element": null,
+                "base": 1,
+                "levels": [
+                  6,
+                  6
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur léonin",
+                      "itemId": "86c8a40b",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur léonin",
+                      "itemId": "66eac6b1",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur léonin",
+                      "itemId": "25812e5a",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur léonin d’avidité",
+                      "itemId": "3fd8cbb7",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur léonin",
+                      "itemId": "b06022c5",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur léonin",
+                      "itemId": "86c8a40b",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur léonin",
+                      "itemId": "66eac6b1",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur léonin",
+                      "itemId": "25812e5a",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur léonin d’avidité",
+                      "itemId": "3fd8cbb7",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur léonin",
+                      "itemId": "b06022c5",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 111,
+                "name": "Vengeance",
+                "icon": "vengeance",
+                "row": 4,
+                "column": 1,
+                "requiredLevel": 18,
+                "requires": [
+                  106
+                ],
+                "element": "cold",
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 112,
+                "name": "Marteau béni",
+                "icon": "blessedhammer",
+                "row": 4,
+                "column": 2,
+                "requiredLevel": 18,
+                "requires": [
+                  101
+                ],
+                "element": "magic",
+                "base": 20,
+                "levels": [
+                  25,
+                  25
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 20
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur léonin",
+                      "itemId": "86c8a40b",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur léonin",
+                      "itemId": "66eac6b1",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur léonin",
+                      "itemId": "25812e5a",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur léonin d’avidité",
+                      "itemId": "3fd8cbb7",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur léonin",
+                      "itemId": "b06022c5",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 20
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur léonin",
+                      "itemId": "86c8a40b",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur léonin",
+                      "itemId": "66eac6b1",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur léonin",
+                      "itemId": "25812e5a",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur léonin d’avidité",
+                      "itemId": "3fd8cbb7",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur léonin",
+                      "itemId": "b06022c5",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 116,
+                "name": "Conversion",
+                "icon": "conversion",
+                "row": 5,
+                "column": 1,
+                "requiredLevel": 24,
+                "requires": [
+                  111
+                ],
+                "element": null,
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 117,
+                "name": "Bouclier sacré",
+                "icon": "holyshield",
+                "row": 5,
+                "column": 3,
+                "requiredLevel": 24,
+                "requires": [
+                  107,
+                  112
+                ],
+                "element": null,
+                "base": 10,
+                "levels": [
+                  15,
+                  15
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 10
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur léonin",
+                      "itemId": "86c8a40b",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur léonin",
+                      "itemId": "66eac6b1",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur léonin",
+                      "itemId": "25812e5a",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur léonin d’avidité",
+                      "itemId": "3fd8cbb7",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur léonin",
+                      "itemId": "b06022c5",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 10
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur léonin",
+                      "itemId": "86c8a40b",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur léonin",
+                      "itemId": "66eac6b1",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur léonin",
+                      "itemId": "25812e5a",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur léonin d’avidité",
+                      "itemId": "3fd8cbb7",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Charme majeur léonin",
+                      "itemId": "b06022c5",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 121,
+                "name": "Poing des Cieux",
+                "icon": "fistoftheheavens",
+                "row": 6,
+                "column": 2,
+                "requiredLevel": 30,
+                "requires": [
+                  112,
+                  116
+                ],
+                "element": "lightning",
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Auras offensives",
+            "skills": [
+              {
+                "id": 98,
+                "name": "Puissance",
+                "icon": "might",
+                "row": 1,
+                "column": 1,
+                "requiredLevel": 1,
+                "requires": [],
+                "element": null,
+                "base": 1,
+                "levels": [
+                  1,
+                  1
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 102,
+                "name": "Feu sacré",
+                "icon": "holyfire",
+                "row": 2,
+                "column": 2,
+                "requiredLevel": 6,
+                "requires": [
+                  98
+                ],
+                "element": "fire",
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 103,
+                "name": "Épines",
+                "icon": "thorns",
+                "row": 2,
+                "column": 3,
+                "requiredLevel": 6,
+                "requires": [],
+                "element": null,
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 108,
+                "name": "Tir béni",
+                "icon": "blessedaim",
+                "row": 3,
+                "column": 1,
+                "requiredLevel": 12,
+                "requires": [
+                  98
+                ],
+                "element": null,
+                "base": 20,
+                "levels": [
+                  20,
+                  20
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 20
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 20
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 113,
+                "name": "Concentration",
+                "icon": "concentration",
+                "row": 4,
+                "column": 1,
+                "requiredLevel": 18,
+                "requires": [
+                  108
+                ],
+                "element": null,
+                "base": 20,
+                "levels": [
+                  20,
+                  20
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 20
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 20
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 114,
+                "name": "Immobilisation sacrée",
+                "icon": "holyfreeze",
+                "row": 4,
+                "column": 2,
+                "requiredLevel": 18,
+                "requires": [
+                  102
+                ],
+                "element": "cold",
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 118,
+                "name": "Choc sacré",
+                "icon": "holyshock",
+                "row": 5,
+                "column": 2,
+                "requiredLevel": 24,
+                "requires": [
+                  114
+                ],
+                "element": "lightning",
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 119,
+                "name": "Sanctuaire",
+                "icon": "sanctuary",
+                "row": 5,
+                "column": 3,
+                "requiredLevel": 24,
+                "requires": [
+                  103,
+                  114
+                ],
+                "element": "magic",
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 122,
+                "name": "Fanatisme",
+                "icon": "fanaticism",
+                "row": 6,
+                "column": 1,
+                "requiredLevel": 30,
+                "requires": [
+                  113
+                ],
+                "element": null,
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 123,
+                "name": "Conviction",
+                "icon": "conviction",
+                "row": 6,
+                "column": 3,
+                "requiredLevel": 30,
+                "requires": [
+                  119
+                ],
+                "element": null,
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Auras défensives",
+            "skills": [
+              {
+                "id": 99,
+                "name": "Prière",
+                "icon": "prayer",
+                "row": 1,
+                "column": 1,
+                "requiredLevel": 1,
+                "requires": [],
+                "element": null,
+                "base": 1,
+                "levels": [
+                  1,
+                  1
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 100,
+                "name": "Résistance au Feu",
+                "icon": "resistfire",
+                "row": 1,
+                "column": 3,
+                "requiredLevel": 1,
+                "requires": [],
+                "element": null,
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 104,
+                "name": "Défiance",
+                "icon": "defiance",
+                "row": 2,
+                "column": 2,
+                "requiredLevel": 6,
+                "requires": [],
+                "element": null,
+                "base": 1,
+                "levels": [
+                  1,
+                  1
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 105,
+                "name": "Résistance au Froid",
+                "icon": "resistcold",
+                "row": 2,
+                "column": 3,
+                "requiredLevel": 6,
+                "requires": [],
+                "element": null,
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 109,
+                "name": "Purification",
+                "icon": "cleansing",
+                "row": 3,
+                "column": 1,
+                "requiredLevel": 12,
+                "requires": [
+                  99
+                ],
+                "element": null,
+                "base": 1,
+                "levels": [
+                  1,
+                  1
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 110,
+                "name": "Résistance à la Foudre",
+                "icon": "resistlightning",
+                "row": 3,
+                "column": 3,
+                "requiredLevel": 12,
+                "requires": [],
+                "element": null,
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 115,
+                "name": "Vigueur",
+                "icon": "vigor",
+                "row": 4,
+                "column": 2,
+                "requiredLevel": 18,
+                "requires": [
+                  109,
+                  104
+                ],
+                "element": null,
+                "base": 20,
+                "levels": [
+                  20,
+                  20
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 20
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 20
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 120,
+                "name": "Méditation",
+                "icon": "meditation",
+                "row": 5,
+                "column": 1,
+                "requiredLevel": 24,
+                "requires": [
+                  109
+                ],
+                "element": null,
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 124,
+                "name": "Rédemption",
+                "icon": "redemption",
+                "row": 6,
+                "column": 2,
+                "requiredLevel": 30,
+                "requires": [
+                  115
+                ],
+                "element": null,
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 125,
+                "name": "Salut",
+                "icon": "salvation",
+                "row": 6,
+                "column": 3,
+                "requiredLevel": 30,
+                "requires": [],
+                "element": null,
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              }
+            ]
+          }
+        ],
+        "itemSkills": [],
+        "bonuses": [
+          [
+            {
+              "kind": "tree",
+              "value": 1,
+              "target": "Compétences de combat",
+              "source": "item",
+              "name": "Charme majeur léonin",
+              "itemId": "86c8a40b",
+              "pieces": null
+            },
+            {
+              "kind": "tree",
+              "value": 1,
+              "target": "Compétences de combat",
+              "source": "item",
+              "name": "Charme majeur léonin",
+              "itemId": "66eac6b1",
+              "pieces": null
+            },
+            {
+              "kind": "tree",
+              "value": 1,
+              "target": "Compétences de combat",
+              "source": "item",
+              "name": "Charme majeur léonin",
+              "itemId": "25812e5a",
+              "pieces": null
+            },
+            {
+              "kind": "tree",
+              "value": 1,
+              "target": "Compétences de combat",
+              "source": "item",
+              "name": "Charme majeur léonin",
+              "itemId": "b06022c5",
+              "pieces": null
+            },
+            {
+              "kind": "tree",
+              "value": 1,
+              "target": "Compétences de combat",
+              "source": "item",
+              "name": "Charme majeur léonin d’avidité",
+              "itemId": "3fd8cbb7",
+              "pieces": null
+            }
+          ],
+          [
+            {
+              "kind": "tree",
+              "value": 1,
+              "target": "Compétences de combat",
+              "source": "item",
+              "name": "Charme majeur léonin",
+              "itemId": "86c8a40b",
+              "pieces": null
+            },
+            {
+              "kind": "tree",
+              "value": 1,
+              "target": "Compétences de combat",
+              "source": "item",
+              "name": "Charme majeur léonin",
+              "itemId": "66eac6b1",
+              "pieces": null
+            },
+            {
+              "kind": "tree",
+              "value": 1,
+              "target": "Compétences de combat",
+              "source": "item",
+              "name": "Charme majeur léonin",
+              "itemId": "25812e5a",
+              "pieces": null
+            },
+            {
+              "kind": "tree",
+              "value": 1,
+              "target": "Compétences de combat",
+              "source": "item",
+              "name": "Charme majeur léonin",
+              "itemId": "b06022c5",
+              "pieces": null
+            },
+            {
+              "kind": "tree",
+              "value": 1,
+              "target": "Compétences de combat",
+              "source": "item",
+              "name": "Charme majeur léonin d’avidité",
+              "itemId": "3fd8cbb7",
+              "pieces": null
+            }
+          ]
+        ]
+      },
+      "auras": [
+        {
+          "key": "own:98",
+          "skillId": 98,
+          "name": "Puissance",
+          "origin": "own",
+          "levels": [
+            1,
+            1
+          ],
+          "sources": [],
+          "levelSources": []
+        },
+        {
+          "key": "own:104",
+          "skillId": 104,
+          "name": "Défiance",
+          "origin": "own",
+          "levels": [
+            1,
+            1
+          ],
+          "sources": [],
+          "levelSources": []
+        },
+        {
+          "key": "own:108",
+          "skillId": 108,
+          "name": "Tir béni",
+          "origin": "own",
+          "levels": [
+            20,
+            20
+          ],
+          "sources": [],
+          "levelSources": []
+        },
+        {
+          "key": "own:113",
+          "skillId": 113,
+          "name": "Concentration",
+          "origin": "own",
+          "levels": [
+            20,
+            20
+          ],
+          "sources": [],
+          "levelSources": []
+        },
+        {
+          "key": "own:115",
+          "skillId": 115,
+          "name": "Vigueur",
+          "origin": "own",
+          "levels": [
+            20,
+            20
+          ],
+          "sources": [],
+          "levelSources": []
+        },
+        {
+          "key": "mercenary:114",
+          "skillId": 114,
+          "name": "Immobilisation sacrée",
+          "origin": "mercenary",
+          "levels": [
+            16,
+            16
+          ],
+          "sources": [],
+          "levelSources": []
+        }
+      ]
+    }
+  }
+}

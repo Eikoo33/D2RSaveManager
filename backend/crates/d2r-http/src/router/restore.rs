@@ -41,22 +41,28 @@ pub(super) struct CharacterParams {
     folder: Option<String>,
     /// Name of the character.
     name: String,
+    /// Keys of the auras that count, separated by commas; without it, those of the default choice.
+    auras: Option<String>,
 }
 
-/// `GET /api/backup/copies/{day}/character?folder=&name=`: the sheet of a character of the
+/// `GET /api/backup/copies/{day}/character?folder=&name=&auras=`: the sheet of a character of the
 /// backup `day`.
 pub(super) fn backup_character(
     state: &ApiState,
-    (PathParam(day), Query(CharacterParams { folder, name })): (
-        PathParam<String>,
-        Query<CharacterParams>,
-    ),
+    (
+        PathParam(day),
+        Query(CharacterParams {
+            folder,
+            name,
+            auras,
+        }),
+    ): (PathParam<String>, Query<CharacterParams>),
 ) -> Result<CharacterDetailBody, Failure> {
     let settings = state.app.settings();
     let folder = folder.unwrap_or_default();
     let detail = state
         .app
-        .backup_character(&day, &folder, &name)
+        .backup_character(&day, &folder, &name, auras.as_deref())
         .map_err(|error| app_error(&error, &settings))?;
     Ok(CharacterDetailBody {
         detail,

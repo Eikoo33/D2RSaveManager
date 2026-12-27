@@ -8,8 +8,6 @@ groma:
   code:
     - scanner: vue
       file: frontend/src/components/SettingsDialog.vue
-    - scanner: vue
-      file: frontend/src/components/LogPanel.vue
     - scanner: typescript
       file: frontend/src/config.ts
     - scanner: vue

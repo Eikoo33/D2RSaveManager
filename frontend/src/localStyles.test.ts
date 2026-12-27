@@ -9,7 +9,7 @@ import css from './style.css?raw'
  */
 
 // App and every component, read as text, with the style sheets that some of them share
-const files = import.meta.glob<string>(['./App.vue', './components/*.{vue,css}'], {
+const files = import.meta.glob<string>(['./App.vue', './components/**/*.{vue,css}'], {
   eager: true,
   query: '?raw',
   import: 'default',
@@ -138,6 +138,18 @@ describe.each(Object.keys(sources))('local styles of %s', (component) => {
   it('uses the shared fonts, never Georgia', () => {
     expect(localFonts(source(component))).toEqual(allowed(FONTS, component))
     expect(source(component)).not.toContain('Georgia')
+  })
+})
+
+describe('files read by these tests', () => {
+  it('are App, every component and every shared style sheet, whatever their folder, each under a name of its own', () => {
+    const all = Object.keys(import.meta.glob(['./**/*.{vue,css}', '!./*.css']))
+    expect(Object.keys(files).sort()).toEqual(all.sort())
+    expect(Object.keys(sources)).toHaveLength(all.length)
+  })
+
+  it('all have a text: Vitest empties a style sheet that css.include does not name', () => {
+    expect(Object.keys(files).filter((path) => !files[path].trim())).toEqual([])
   })
 })
 

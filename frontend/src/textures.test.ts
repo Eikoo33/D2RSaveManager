@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
-import ViewSelector from './components/ViewSelector.vue'
+import ViewSelector from './components/common/ViewSelector.vue'
 import main from './main.ts?raw'
 import overlay from './overlay.ts?raw'
 import base from './style.css?raw'
@@ -16,7 +16,7 @@ import css from './textures.css?raw'
 const tiles = Object.keys(import.meta.glob('./assets/textures/*')).map((path) => path.split('/').pop()!)
 
 // App and every component, read as text
-const files = import.meta.glob<string>(['./App.vue', './components/*.vue'], {
+const files = import.meta.glob<string>(['./App.vue', './components/**/*.vue'], {
   eager: true,
   query: '?raw',
   import: 'default',
@@ -51,6 +51,12 @@ const sample = (html: string) => {
 
 afterEach(() => {
   document.body.innerHTML = ''
+})
+
+describe('components read by these tests', () => {
+  it('are App and every component, whatever their folder', () => {
+    expect(Object.keys(files).sort()).toEqual(Object.keys(import.meta.glob('./**/*.vue')).sort())
+  })
 })
 
 describe('tiles of the texture layer', () => {
@@ -207,15 +213,15 @@ describe('surfaces of the overlay', () => {
   })
 
   it('leaves every icon button of a head without a plate, hovered too, the cross of a card included', () => {
-    expect(files['./components/OverlaySurface.vue']).toMatch(
+    expect(files['./components/overlay/OverlaySurface.vue']).toMatch(
       /\n\.overlay-head :deep\(button\.ghost:hover:not\(:disabled\)\) \{\s*border-color: transparent;\s*background: none;/,
     )
   })
 
   it('reads one opacity: on the layer of a texture, on the plate of a button and in the veil', () => {
     const uses = Object.entries(files).filter(([, text]) => text.includes('var(--overlay-opacity)'))
-    expect(uses.map(([path]) => path)).toEqual(['./components/OverlayTexture.vue'])
-    expect(files['./components/OverlayTexture.vue']).toContain('\n  opacity: var(--overlay-opacity);')
+    expect(uses.map(([path]) => path)).toEqual(['./components/overlay/OverlayTexture.vue'])
+    expect(files['./components/overlay/OverlayTexture.vue']).toContain('\n  opacity: var(--overlay-opacity);')
     expect(base).not.toContain('--overlay-opacity')
     const reading = rules.filter(({ body }) => body.includes('var(--overlay-opacity)'))
     expect(reading.map(({ selector }) => selector.replace(/:not\((?!\.views).*\)/, ''))).toEqual([

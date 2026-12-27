@@ -8,8 +8,6 @@ groma:
   code:
     - scanner: vue
       file: frontend/src/components/QuestsPanel.vue
-    - scanner: vue
-      file: frontend/src/components/QuestDetails.vue
     - scanner: typescript
       file: frontend/src/questIcons.ts
       symbol: questIcon

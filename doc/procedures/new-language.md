@@ -95,7 +95,7 @@ The game's string files have one column per game locale. The application reads `
 | `d2r-http` | nothing: `language_update` accepts every key of `Language::ALL` | — |
 | `d2r-server` | nothing: properties accept any string; the tray menu reads the translations | — |
 | Front/back interface | the closed value `Language` (`[en, fr]`) and the two `SettingsUpdate` enums; golden files of the new language if the user wants them | `doc/technical/openapi.yaml` and `backend/testdata/openapi.yaml` (identical), `backend/testdata/golden/` |
-| Front end | `locales/<code>.ts`, `LANGUAGES`; tests | `src/locales/`, `src/i18n.ts`, `src/i18n.test.ts`, `src/components/SettingsDialog.test.ts` |
+| Front end | `locales/<code>.ts`, `LANGUAGES`; tests | `src/locales/`, `src/i18n.ts`, `src/i18n.test.ts`, `src/components/settings/SettingsDialog.test.ts` |
 | Installer | one line of `FillLangs` (the lists and the `/LANGUAGE=`, `/ITEMLANGUAGE=` values); optionally the wizard's own language | `installer/windows/D2RSaveManager.iss` |
 | User guide | settings and variables, search examples. The guide and its PDF are always in English ([`EF-ETAT-02`](../functional/functional-specification.md#ef-etat-02)) | `doc/functional/user-guide.md`, `frontend/public/user-guide.pdf` |
 
@@ -304,7 +304,7 @@ Needed for the item language, and for the class, mercenary, quest and waypoint n
    | `mercenaries.json` | mercenary names |
    | `quests.json` | the 27 quest titles (`qstsa<act>q<n>`) |
    | `levels.json` | the 39 waypoint areas |
-   | `monsters.json` | monster names (sources of the Chronicle finds) |
+   | `monsters.json` | monster names (sources of the Chronicle finds, and some words of the magic and rare names) |
    | `npcs.json` | character names (sources of the Chronicle finds) |
    | `objects.json` | object names (sources of the Chronicle finds) |
 
@@ -393,7 +393,7 @@ Then:
 
 1. **Create the folders.**
    - `backend/testdata/golden/describe/de/`, empty.
-   - `backend/testdata/golden/api/de/`, holding one file for each of the 239 names of `API_REQUESTS` (`d2r-replay`).
+   - `backend/testdata/golden/api/de/`, holding one file for each of the 253 names of `API_REQUESTS` (`d2r-replay`).
    - Each of these files holds only its `request`: copy the `request` part of the `en/` file. The update mode writes the `response` (see `backend/testdata/golden/README.md`).
    - The `catalogue-*` requests search a name in the item language. Their text matches in English and in French. Check that each text finds the same entries in the new language. If it does not, change the text.
 2. **Regenerate**: [Golden files](game-data-update.md#golden-files).
@@ -446,7 +446,7 @@ Then:
      - the test of the plurals written in full (`writes each plural in full…`);
      - the test of the `One` texts without digit (`writes the real number in the singular…`);
      - the examples / units test;
-   - `frontend/src/components/SettingsDialog.test.ts`: the two lists offer `['de', 'Deutsch']`.
+   - `frontend/src/components/settings/SettingsDialog.test.ts`: the two lists offer `['de', 'Deutsch']`.
 3. **Code**, in `frontend/src/i18n.ts`: `import de from './locales/de'` and `export const LANGUAGES = { en, fr, de }`.
    - The order of the object is the order of the lists.
    - These derive from it: `Lang`, the types of `api.ts` (`Status.language`, `Settings.itemLanguage`…), the `<option>`s of `SettingsDialog.vue` and the examples of `ItemFilters.vue`.
@@ -518,7 +518,7 @@ The rest of the search is the same for every language.
    |---|---|
    | `writes a ligature as its two letters, whatever its case` | `frontend/src/searchText.test.ts` |
    | `finds a ligature by its two letters, and the two letters by the ligature` | `frontend/src/itemMatch.test.ts` and `frontend/src/collectionWall.test.ts` |
-   | `filters by name, a ligature being the same as its two letters` | `frontend/src/components/CharactersView.test.ts` |
+   | `filters by name, a ligature being the same as its two letters` | `frontend/src/components/characters/CharactersView.test.ts` |
    | `wants the words of one part one after the other` (`nameFilter`) | `frontend/src/searchText.test.ts` |
    | `finds a part in the middle of a word, unlike the item search` (`nameFilter`) | `frontend/src/searchText.test.ts` |
 

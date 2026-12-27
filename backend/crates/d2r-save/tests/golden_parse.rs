@@ -212,6 +212,16 @@ fn check_character(name: &str) {
 }
 
 #[test]
+fn baltazar_matches_its_golden_file() {
+    check_character("Baltazar.d2s");
+}
+
+#[test]
+fn clood_matches_its_golden_file() {
+    check_character("Clood.d2s");
+}
+
+#[test]
 fn eikar_matches_its_golden_file() {
     check_character("Eikar.d2s");
 }
@@ -244,6 +254,16 @@ fn mule_item_v_matches_its_golden_file() {
 #[test]
 fn mule_item_vi_matches_its_golden_file() {
     check_character("MuleItemVI.d2s");
+}
+
+#[test]
+fn picsou_matches_its_golden_file() {
+    check_character("Picsou.d2s");
+}
+
+#[test]
+fn qarom_matches_its_golden_file() {
+    check_character("Qarom.d2s");
 }
 
 #[test]

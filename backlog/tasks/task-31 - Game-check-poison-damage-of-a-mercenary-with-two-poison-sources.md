@@ -4,7 +4,7 @@ title: 'Game check: poison damage of a mercenary with two poison sources'
 status: To Do
 assignee: []
 created_date: '2026-12-16T19:01:55Z'
-updated_date: '2026-12-26T00:04:54Z'
+updated_date: '2026-12-27T18:10:36Z'
 labels:
   - game-data
 milestone: m-12
@@ -23,3 +23,22 @@ Only if the case exists. Hypothesis: the damages add up and the length is the me
 <!-- AC:BEGIN -->
 - [ ] #1 The game's poison line and mercenary damage are noted and compared with the application and the item card
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Check in the game | Poison sources | Game | Result |
+|---|---|---|---|---|
+| 2026-12-27 | Hoku, two swords and Wormskull | War Sword of Blight (+7 over 3 s), Wormskull (+80 over 8 s) | second line 352-528 | confirmed: rates added, lengths averaged |
+| 2026-12-27 | Eikard, bare hands | Amber Grand Charm of Venom (15 over 4 s), Wormskull (80 over 8 s) | 230-365, poison 82 | confirmed: 94 if the damages were added |
+| 2026-12-27 | Eikard, bare hands | the same and a Small Charm of Anthrax (50 over 6 s) | 281-416, poison 133 | confirmed: 144 if the damages were added |
+| 2026-12-27 | Picsou, Grief and Phase Blade | two poison charms (21 over 75 frames, 86 over 150 frames) | 541-632, poison 46 | confirmed |
+
+| Point of the task | State |
+|---|---|
+| Damage with several poison sources: the rates add up and the length is the mean of the lengths | verified by the four checks above, each source on another item |
+| Poison line of the card of one item socketed with two sources (Tal and an emerald), where the application sums the lengths | not verified: no check showed such an item |
+| Damage of a mercenary of act 2 with such a weapon | not verified |
+
+User decision (2026-12-27): the task stays open, with what is verified written in it.
+<!-- SECTION:NOTES:END -->

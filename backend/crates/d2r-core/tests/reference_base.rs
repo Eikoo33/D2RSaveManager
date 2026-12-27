@@ -166,6 +166,7 @@ fn items_of(file: &Path) -> (GameKind, Vec<Item>) {
 #[test]
 fn the_base_part_of_an_owned_item_agrees_with_its_description() {
     let mut compared = (0, 0);
+    let mut upgraded = Vec::new();
     for file in reference_saves() {
         let (kind, items) = items_of(&file);
         let describer = ItemDescriber::game(kind);
@@ -181,18 +182,22 @@ fn the_base_part_of_an_owned_item_agrees_with_its_description() {
             };
             let owned = describer.describe_item(&item, 99, En);
             let key = match (owned.unique_id, owned.set_item_id) {
-                (Some(id), _) => {
-                    compared.0 += 1;
-                    format!("unique:{id}")
-                }
-                (_, Some(id)) => {
-                    compared.1 += 1;
-                    format!("set:{id}")
-                }
+                (Some(id), _) => format!("unique:{id}"),
+                (_, Some(id)) => format!("set:{id}"),
                 _ => continue,
             };
             let context = format!("{} {key} {}", file.display(), owned.name);
             let base = describer.reference_base(&key, En).expect("its row");
+            // the cube upgraded the base of the item: it is no longer the one of its row
+            if base.code != owned.code {
+                upgraded.push((owned.name, base.code, owned.code));
+                continue;
+            }
+            if owned.unique_id.is_some() {
+                compared.0 += 1;
+            } else {
+                compared.1 += 1;
+            }
             assert_eq!(
                 (
                     &base.name,
@@ -245,7 +250,15 @@ fn the_base_part_of_an_owned_item_agrees_with_its_description() {
             }
         }
     }
-    assert_eq!(compared, (163, 55), "uniques and set items compared");
+    assert_eq!(
+        upgraded,
+        [("Goldwrap", "tbl", "utc")].map(|(name, row, owned)| (
+            name.to_owned(),
+            row.to_owned(),
+            owned.to_owned()
+        ))
+    );
+    assert_eq!(compared, (198, 60), "uniques and set items compared");
 }
 
 #[test]
@@ -274,10 +287,16 @@ fn the_defense_of_the_owned_ethereal_armours_is_half_more_than_that_of_their_bas
     }
     exact.sort();
     // the Heavy Gloves (`vgl`, 5 to 6) hold 10: 10.5 rounded down
-    let expected = [("tbt", 18), ("uvb", 99), ("vgl", 10)];
+    let expected = [
+        ("tbt", 18),
+        ("uvb", 99),
+        ("vgl", 10),
+        ("xrn", 171),
+        ("xrs", 304),
+    ];
     assert_eq!(
         exact,
         expected.map(|(code, defense)| (code.to_owned(), defense))
     );
-    assert_eq!(in_range, 5);
+    assert_eq!(in_range, 6);
 }

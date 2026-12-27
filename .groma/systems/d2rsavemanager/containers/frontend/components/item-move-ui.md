@@ -8,14 +8,6 @@ groma:
   code:
     - scanner: vue
       file: frontend/src/components/MoveView.vue
-    - scanner: vue
-      file: frontend/src/components/MoveMenu.vue
-    - scanner: vue
-      file: frontend/src/components/MoveSelectionBar.vue
-    - scanner: vue
-      file: frontend/src/components/ItemMoveDialog.vue
-    - scanner: vue
-      file: frontend/src/components/OwnerPanel.vue
     - scanner: typescript
       file: frontend/src/selection.ts
     - scanner: vue
@@ -31,14 +23,6 @@ groma:
       file: frontend/src/moveUndo.ts
     - scanner: vue
       file: frontend/src/moveUndo.ts
-    - scanner: vue
-      file: frontend/src/components/OwnerPicker.vue
-    - scanner: vue
-      file: frontend/src/components/OwnerTitle.vue
-    - scanner: vue
-      file: frontend/src/components/RefusedDrop.vue
-    - scanner: vue
-      file: frontend/src/components/RefusedHere.vue
     - scanner: typescript
       file: frontend/src/rereadItem.ts
       symbol: rereadItem
@@ -61,10 +45,3 @@ The Transfer tab, with its Move and Favourites sub-tabs (the last one chosen is 
 | [frontend/src/components/MoveView.vue](../../../../../../frontend/src/components/MoveView.vue) | [frontend/src/api.ts](../../../../../../frontend/src/api.ts) | Previews and moves items | TypeScript |
 | [frontend/src/components/TransferView.vue](../../../../../../frontend/src/components/TransferView.vue) | [frontend/src/components/FavouritesView.vue](../../../../../../frontend/src/components/FavouritesView.vue) | Shows the Favourites sub-tab | Vue |
 | [frontend/src/components/MoveView.vue](../../../../../../frontend/src/components/MoveView.vue) | [frontend/src/components/FavouritesPanel.vue](../../../../../../frontend/src/components/FavouritesPanel.vue) | Shows the favourites panel | Vue |
-
-## Derived relationships
-
-| Source | Target | Description | Technology |
-| --- | --- | --- | --- |
-| [frontend/src/components/MoveMenu.vue](../../../../../../frontend/src/components/MoveMenu.vue) | [frontend/src/components/CharactersView.vue](../../../../../../frontend/src/components/CharactersView.vue) | Invokes supplied callback: moved | vue |
-| [frontend/src/components/OwnerPanel.vue](../../../../../../frontend/src/components/OwnerPanel.vue) | [frontend/src/floatingCards.ts](../../../../../../frontend/src/floatingCards.ts) | Invokes supplied callback: moved | vue |

@@ -165,6 +165,8 @@ fn requests() -> Vec<Request> {
         ),
     ];
     for name in [
+        "Baltazar",
+        "Clood",
         "Eikar",
         "Ilda",
         "Lydia",
@@ -172,6 +174,8 @@ fn requests() -> Vec<Request> {
         "MuleItemIII",
         "MuleItemV",
         "MuleItemVI",
+        "Picsou",
+        "Qarom",
         "TotoI",
         "Valhara",
     ] {
@@ -183,6 +187,21 @@ fn requests() -> Vec<Request> {
     }
     let items = "/api/items";
     r.extend([
+        get(
+            "character-Baltazar-auras-none",
+            "/api/character",
+            &[("name", "Baltazar"), ("auras", "")],
+        ),
+        get(
+            "character-Baltazar-auras-own",
+            "/api/character",
+            &[("name", "Baltazar"), ("auras", "own:113")],
+        ),
+        get(
+            "character-Valhara-auras-some",
+            "/api/character",
+            &[("name", "Valhara"), ("auras", "item:122,mercenaryItem:113")],
+        ),
         get(
             "character-Archive-Lydia",
             "/api/character",
@@ -210,6 +229,8 @@ fn requests() -> Vec<Request> {
         ),
         get("set-Aldur", "/api/set", &[("key", "Aldur's Watchtower")]),
         get("set-Immortal-King", "/api/set", &[("key", "Immortal King")]),
+        // a set of which no reference save holds a piece
+        get("set-Arctic-Gear", "/api/set", &[("key", "Arctic Gear")]),
         get(
             "runeword-Fortitude-tors",
             "/api/runeword",
@@ -230,7 +251,7 @@ fn requests() -> Vec<Request> {
         get(
             "items-page-beyond",
             items,
-            &[("page", "50"), ("size", "10")],
+            &[("page", "1000"), ("size", "10")],
         ),
         get("items-q-shako", items, &[("q", "shako")]),
         get("items-q-fire-resist", items, &[("q", "fire resist")]),
@@ -421,6 +442,7 @@ fn answer(snapshot: &Snapshot, _describer: &ItemDescriber<'_>, request: &Request
                 snapshot,
                 &request.param("folder").unwrap_or_default(),
                 &param("name"),
+                request.param("auras").as_deref(),
             )
             .unwrap(),
         ),
@@ -523,7 +545,9 @@ fn the_french_names_with_a_ligature_are_found_by_its_two_letters_or_by_itself() 
             names,
             BTreeSet::from([
                 "L’Œil d’Etlich",
+                "Œil Goule",
                 "Œil de l’aigle",
+                "Œil de pierre",
                 "Œil des ténèbres",
                 "Œil du chat",
                 "Œil pestiféré",
@@ -532,5 +556,26 @@ fn the_french_names_with_a_ligature_are_found_by_its_two_letters_or_by_itself() 
             ]),
             "{q}"
         );
+    }
+}
+
+#[test]
+fn a_rare_item_is_found_by_the_text_of_its_name_and_not_by_its_key() {
+    for (language, q, found) in [
+        (Language::En, "ghoul", vec!["Ghoul Eye"]),
+        (Language::Fr, "goule", vec!["Œil Goule"]),
+        (Language::En, "ghoulri", vec![]),
+        (Language::Fr, "ghoulri", vec![]),
+    ] {
+        let snapshot = reference_snapshot(language);
+        let query = ItemQuery {
+            q: Some(q.to_owned()),
+            ..ItemQuery::default()
+        };
+        let names: Vec<&str> = matching(&snapshot.items, &query)
+            .into_iter()
+            .map(|item| item.record.item.name.as_str())
+            .collect();
+        assert_eq!(names, found, "{language:?} {q}");
     }
 }

@@ -2598,6 +2598,10 @@
         "unusableItems": [
           [],
           []
+        ],
+        "withSkills": [
+          null,
+          null
         ]
       },
       "mercenaryStats": null,
@@ -4068,7 +4072,8 @@
           [],
           []
         ]
-      }
+      },
+      "auras": []
     }
   }
 }

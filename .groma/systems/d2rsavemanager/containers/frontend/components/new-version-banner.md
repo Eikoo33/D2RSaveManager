@@ -6,8 +6,6 @@ groma:
   id: new-version-banner
   parent: frontend
   code:
-    - scanner: vue
-      file: frontend/src/components/UpdateBanner.vue
     - scanner: typescript
       file: frontend/src/updateCheck.ts
     - scanner: vue

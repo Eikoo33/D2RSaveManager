@@ -158,11 +158,11 @@ async fn the_characters_of_an_unknown_backup_are_not_found() {
 // ------------------------------------------------------------------ character of a backup
 
 #[tokio::test]
-async fn a_character_of_a_backup_is_read_by_folder_and_name_the_top_by_default() {
+async fn a_character_of_a_backup_is_read_by_folder_name_and_auras_the_top_by_default() {
     let app = Arc::new(app_in(Language::En));
     let (status, body) = get(
         &app,
-        "/api/backup/copies/20260101-ROTW/character?folder=Archive&name=Lydia",
+        "/api/backup/copies/20260101-ROTW/character?folder=Archive&name=Lydia&auras=item:122,own:98",
     )
     .await;
     assert_eq!(status, 200);
@@ -178,11 +178,13 @@ async fn a_character_of_a_backup_is_read_by_folder_and_name_the_top_by_default()
                 day: day("20260101-ROTW"),
                 folder: "Archive".to_owned(),
                 name: "Lydia".to_owned(),
+                auras: Some("item:122,own:98".to_owned()),
             },
             RestoreCommand::Character {
                 day: day("20260101-ROTW"),
                 folder: String::new(),
                 name: "Bad".to_owned(),
+                auras: None,
             },
         ]
     );

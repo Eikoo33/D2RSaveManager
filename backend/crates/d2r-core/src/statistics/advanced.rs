@@ -5,22 +5,20 @@
 
 use d2r_save::character::Character;
 
-use super::{Detail, Source, closed};
+use super::{Bonuses, Detail, closed};
 use crate::codec_tables::CodecTables;
 use crate::describe::item_describer::ItemDescriber;
 use crate::describe::stat::shown_value;
 use crate::game_mode::GameKind;
 use crate::language::Language;
 use crate::placement::attributes::{
-    DetailedTotals, StatTotals, WeaponSet, character_detailed_totals,
-    mercenary_items_detailed_totals, mercenary_level,
+    StatTotals, WeaponSet, character_detailed_totals, mercenary_items_detailed_totals,
+    mercenary_level,
 };
 
 /// A line of the advanced statistics: the sum of a statistic, never 0.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct AdvancedLine {
-    /// Identifier of the statistic (`*ID` of `itemstatcost.txt`).
-    pub stat_id: i32,
     /// Name of the statistic (`Stat` of `itemstatcost.txt`).
     pub stat: &'static str,
     /// The parameter of the statistic: the skill of an aura, the skill × 64 + the level of a
@@ -46,7 +44,7 @@ pub fn character_advanced_lines(
     language: Language,
 ) -> Vec<AdvancedLine> {
     let detailed = character_detailed_totals(kind, character, weapon_set);
-    advanced_lines(kind, &detailed, language)
+    advanced_lines(kind, &detailed.into(), language)
 }
 
 /// The advanced statistics of the mercenary of `character` with the items it wears, their texts
@@ -58,20 +56,20 @@ pub fn mercenary_advanced_lines(
 ) -> Option<Vec<AdvancedLine>> {
     let mercenary = mercenary_level(kind, character)?;
     let detailed = mercenary_items_detailed_totals(kind, character, mercenary);
-    Some(advanced_lines(kind, &detailed, language))
+    Some(advanced_lines(kind, &detailed.into(), language))
 }
 
-/// The advanced statistics of a wearer whose active items give `detailed`, their texts in
+/// The advanced statistics of a wearer whose sources give `bonuses`, their texts in
 /// `language`.
-fn advanced_lines(
+pub(super) fn advanced_lines(
     kind: GameKind,
-    detailed: &DetailedTotals,
+    bonuses: &Bonuses,
     language: Language,
 ) -> Vec<AdvancedLine> {
     let describer = ItemDescriber::game(kind);
     let mut lines = Vec::new();
     for stat in CodecTables::game(kind).advanced_stats() {
-        for (layer, value) in detailed.total.layers(stat.id) {
+        for (layer, value) in bonuses.total.layers(stat.id) {
             let sign = describer.shown_sign(stat, value);
             let in_text = |value| sign * shown_value(stat.desc_func, value);
             let shown = in_text(value);
@@ -81,18 +79,12 @@ fn advanced_lines(
             let Some(summed) = describer.summed_stat_text(stat.id, layer, value, language) else {
                 continue;
             };
-            let parts = detailed
+            let parts = bonuses
                 .sources
                 .iter()
-                .map(|source| {
-                    (
-                        Source::from(source.source.clone()),
-                        in_text(on_layer(&source.totals, stat.id, layer)),
-                    )
-                })
+                .map(|(source, totals)| (source.clone(), in_text(on_layer(totals, stat.id, layer))))
                 .collect();
             lines.push(AdvancedLine {
-                stat_id: stat.id,
                 stat: &stat.name,
                 layer,
                 value: shown,
@@ -219,7 +211,6 @@ mod tests {
             lines(&character),
             [
                 AdvancedLine {
-                    stat_id: DAMAGE_REDUCED,
                     stat: "normal_damage_reduction",
                     layer: 0,
                     value: 3,
@@ -228,7 +219,6 @@ mod tests {
                     detail: detail(&[(first.clone(), 3)]),
                 },
                 AdvancedLine {
-                    stat_id: MAGIC_FIND,
                     stat: "item_magicbonus",
                     layer: 0,
                     value: 25,
@@ -249,11 +239,17 @@ mod tests {
         assert_eq!(lines(&character), []);
     }
 
+    /// The identifier of the statistic of `line`.
+    fn stat_id(line: &AdvancedLine) -> i32 {
+        let id = CodecTables::game(GameKind::Warlock).stat_id(line.stat);
+        id.expect("a stat of the game")
+    }
+
     /// The statistic, the parameter, the value and the text of `lines`.
     fn summary(lines: &[AdvancedLine]) -> Vec<(i32, i32, i64, &str)> {
         lines
             .iter()
-            .map(|line| (line.stat_id, line.layer, line.value, line.text.as_str()))
+            .map(|line| (stat_id(line), line.layer, line.value, line.text.as_str()))
             .collect()
     }
 
@@ -506,7 +502,7 @@ mod tests {
         };
         let line = lines(&character)
             .into_iter()
-            .find(|line| line.stat_id == RUN_WALK)
+            .find(|line| stat_id(line) == RUN_WALK)
             .expect("a line");
         assert_eq!(line.value, 47);
         assert_eq!(
@@ -570,7 +566,7 @@ mod tests {
             character_advanced_lines(GameKind::Warlock, &eikar, WeaponSet::Second, Language::En);
         let values: Vec<(i32, i32, i64)> = lines
             .iter()
-            .map(|line| (line.stat_id, line.layer, line.value))
+            .map(|line| (stat_id(line), line.layer, line.value))
             .collect();
         assert_eq!(
             values,

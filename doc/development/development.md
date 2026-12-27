@@ -59,7 +59,7 @@ cargo.exe xtask mutants-check <outcomes.json>...  # total of the shares and ledg
 cargo.exe xtask measure --port 18192 --env D2R_SETTINGS_FILE='C:\tmp\settings.json' --env D2R_SAVES_DIR='C:\path\to\copy' -- target/release/d2r-server.exe
                                       # start-up, cold and warm scans, peak memory of a server (copies only, never 8080)
 cargo.exe xtask compare --reference http://127.0.0.1:18191 --candidate http://127.0.0.1:18192
-                                      # the 140 GET of the golden files sent to two servers, first gap per request
+                                      # the 148 GET of the golden files sent to two servers, first gap per request
 cargo.exe xtask compare --reference … --candidate … --writes
                                       # + the golden writes, a real sequence of writes, then the GET again: disposable COPIES only
 
@@ -122,12 +122,12 @@ Not normalised: the `version` of the status and the `build` of the scans. Two se
 
 The run has three parts:
 
-1. **The golden requests**: the 245 of the index (140 GET and 105 writes), in the order of the index.
+1. **The golden requests**: the 253 of the index (148 GET and 105 writes), in the order of the index.
    - Eleven of them are not sent, refusals included:
      - the six that ask to open a folder in the Explorer (`POST /api/backup/open-folder`, `POST /api/backup/copies/{day}/open-folder`, `POST /api/logs/open-folder`). They would open a window on the machine;
      - the four deletions of a backup (`DELETE /api/backup/copies/{day}`). They would send a dated backup of a server to the real Recycle Bin;
      - the import of the data (`POST /api/data/import`). It would replace the files of the data folder of a server.
-   - None of these eleven is a GET. So 234 requests are sent: the 140 GET and 94 writes.
+   - None of these eleven is a GET. So 242 requests are sent: the 148 GET and 94 writes.
    - `<SAVES_DIR>` and `<BACKUP_DIR>` in their bodies are replaced by the folders of each server. With no backup folder, `<BACKUP_DIR>` becomes an empty string.
    - Among the requests sent, `PUT /api/backup` with `{"dir":""}` clears the backup folder of both servers for three errors. Then `{"dir":"<BACKUP_DIR>"}` sets it back.
    - Among the requests sent, the start and the deletion of a dated collection write in the data folder of each server. The deletion sets the file aside there.
@@ -137,7 +137,7 @@ The run has three parts:
    - archive, then restore, the first character active on both sides;
    - `PUT /api/settings` with `|^XtaskCompare$` added to the mule pattern, then restored;
    - `POST /api/backup/run`.
-3. **The 140 GET again**: the same GET as in the first part. Their gaps are prefixed `after the writes: `.
+3. **The 148 GET again**: the same GET as in the first part. Their gaps are prefixed `after the writes: `.
 
 A step without its precondition is skipped and shown. It does not count as a gap.
 
@@ -153,7 +153,7 @@ Guards and effects:
 After the golden requests (and the writes, with `--writes`), `compare` walks the data itself. It discovers the data in the responses of the `--reference` server, and sends the requests to both servers:
 
 - the folders, and the characters of each folder;
-- the detail of every character;
+- the detail of every character, then the same with its first aura alone (`auras`), if it has one;
 - every stash;
 - every page of `/api/items` (size 1000), for each scope (all, active, archived) and for each owner;
 - every unique and set met in the items, and every runeword met in the items for each category of its base (`/api/runeword`);
@@ -516,13 +516,14 @@ Steps:
    - The previous screenshot file is deleted first, so that a failure of Edge does not go unnoticed.
    - The page injects into the iframe a style that turns every CSS transition off (`*{transition:none!important}`). Otherwise headless Edge keeps the highlight of the previous sheet tab after a click on another one.
    - The page waits about 800 ms after a tab change before clicking an item. Otherwise the click hits a tile of the previous tab.
-5. **Store each screenshot as a palette PNG.** It is much smaller than the PNG that Edge writes, so the repository stays light. The 37 screenshots weigh 46.7 MB as Edge writes them, and 10.2 MB as palette PNG.
+5. **Store each screenshot as a palette PNG.** It is much smaller than the PNG that Edge writes, so the repository stays light. The 38 screenshots weigh about 48 MB as Edge writes them, and 11.5 MB as palette PNG.
    - Convert each file with the Node library `sharp`:
      ```js
      await sharp(file).png({ palette: true, quality: 50, effort: 10 }).toFile(output)
      ```
    - `sharp` is not a dependency of the project. Install it in a temporary folder outside the repository.
    - Look at the converted screenshot: the colours must stay those of the interface.
+   - The conversion can change a colour, for example the red of the legend. In that case, convert the screenshot again with `quality: 90`. The file is then about twice as large.
 6. **Check and clean up**:
    - look at every screenshot before copying it into `doc/functional/images/user-guide/`;
    - the README shows them too, as a gallery of thumbnails: a new screenshot is added to its table, a removed one taken out of it;
@@ -567,7 +568,7 @@ What the script `scripts/user-guide-pdf.mjs` does:
 
 - From WSL, the paths given to Edge go through `wslpath -w`.
 - Edge is looked for at `C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe` (`/mnt/c/…` from WSL). The `EDGE` variable gives another path.
-- The script is a build tool outside `src/`: it is not covered by the Vitest coverage gate. Check the PDF by opening it: about 60 pages, 14 MB.
+- The script is a build tool outside `src/`: it is not covered by the Vitest coverage gate. Check the PDF by opening it: about 65 pages, 15 MB.
 
 ## Updating the game data after a D2R patch
 
@@ -595,7 +596,7 @@ python3 tools/groma_lint.py               # exit code 0: nothing new, nothing st
 python3 -m unittest discover tools        # the tests of the script
 ```
 
-- **Accepted findings**: `tools/groma-accepted.txt` holds them, one per line: `<file> <function> + <file> <function> | <reason>`. There is no line number, so that moving code inside a file changes nothing.
+- **Accepted findings**: `tools/groma-accepted.txt` holds them, one per line: `<file> <function> + <file> <function> | <reason>`. There is no line number, so that moving code inside a file changes nothing. Two functions that have the same name in the same file are written twice on their line.
 - **A group that grows**: a new function that joins an accepted group shows the whole finding again.
 - **Stale lines**: a function that Groma no longer reports (renamed, moved to another file, removed) makes its line stale. Remove or trim it.
 - **A new finding**: read both functions. Share the code when it plays the same role, otherwise propose a line to the user. **A new line requires the user's approval.**

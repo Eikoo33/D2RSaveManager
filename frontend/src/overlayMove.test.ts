@@ -1,7 +1,7 @@
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { api } from './api'
-import OverlayCard from './components/OverlayCard.vue'
+import OverlayCard from './components/overlay/OverlayCard.vue'
 
 /** Card of the overlay moved by its head: the page tells the distances, its window moves. */
 

@@ -375,7 +375,7 @@ fn merge(stats: Vec<SpanStat>) -> Vec<SpanStat> {
 
 /// Poison damage over `length` frames: `value * length / 256`, rounded half up (adding half
 /// of 256 before rounding down).
-pub(crate) fn poison(value: i64, length: i64) -> i64 {
+fn poison(value: i64, length: i64) -> i64 {
     (value * length + 128).div_euclid(256)
 }
 

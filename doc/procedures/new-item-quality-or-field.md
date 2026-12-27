@@ -664,7 +664,7 @@ For **B2 and beyond**, keep the value:
    | Shown as | Where | Test |
    |---|---|---|
    | a status icon in the lists | one rule in `frontend/src/itemBadges.ts` (see below) | `itemBadges.test.ts` |
-   | a line of the item card | `components/ItemTooltip.vue`, with **`tItem()`** (item language), not `t()` | `ItemTooltip.test.ts` |
+   | a line of the item card | `components/common/item-card/ItemTooltip.vue`, with **`tItem()`** (item language), not `t()` | `ItemTooltip.test.ts` |
    | a filter | four files (see below) | `ItemFilters.test.ts`, `ItemsView.test.ts` |
 
    A badge rule is a `Rule` added to `RULES`. The order of `RULES` is the display order. The rule gives a colour, paths, and a `title` from `tItem('badge.<name>')`. It can also give `words`, from `tItem('badge.words.<name>')`. The words give the meaning of the badge in short form. The Items tab and the list of a sheet write them after the text of the badge, when the column is wide enough (`ItemBadges.vue`).
@@ -674,8 +674,8 @@ For **B2 and beyond**, keep the value:
    A filter goes through four files:
 
    1. `itemFilters.ts`: its empty value, in `NO_FILTER`;
-   2. `components/ItemFilters.vue`: its `field` and its control;
-   3. `components/ItemsView.vue`: the `watch` of the query fields, and `activeFilters`;
+   2. `components/items/ItemFilters.vue`: its `field` and its control;
+   3. `components/items/ItemsView.vue`: the `watch` of the query fields, and `activeFilters`;
    4. `api.ts`: the query string built by `items()`.
 
 4. i18n: every new key in `locales/en.ts` (which defines the keys) **and** `locales/fr.ts`. `fr.ts` is typed `Record<Key, string>`: a missing key fails `vue-tsc`, and the parity test of `i18n.test.ts` checks it again.
