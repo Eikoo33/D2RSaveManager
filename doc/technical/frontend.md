@@ -4910,7 +4910,7 @@ One window shows one view. The hash of the address names the view. `viewOf(hash)
 | any other address | `OverlayBand` | 148 × 26 px |
 
 - `<key>` is the key of a row of the search results ([`ItemGroup.key`](api.md#item-search)). `<id>` is the [`id`](data-model.md#forms-of-id) of a copy of this row.
-- `<list>` is the key of a row, `?q=`, then the text of the search. Example: `unique:248?q=shako`. See [The text of the search in the list](#the-text-of-the-search-in-the-list).
+- `<list>` is the name of a list. It holds the key of a row, `?q=`, then the text of the search. Example: `unique:248?q=shako`. See [The text of the search in the list](#the-text-of-the-search-in-the-list).
 - `encodeURIComponent` encodes these parts in the address, so they hold no `/`. An address with an empty or badly encoded part names no card and no list. The address of a card can only end with `/pinned` after these parts. Nothing can follow `<list>`.
 - The type `CardId` of `overlayViews.ts` names a card by its content. Its `itemId` is the key. Its `copy` is the `id` of the copy. The card of a row has no `copy`. A reference card has none either. So the card of a row and the card of one of its copies are two different cards. `d2r-overlay` has another type `CardId`. It is the number that the shell gives to a card.
 - On a screen less than 960 logical pixels wide, the window of the card is narrower than 304 px. `max-width: 100%` in `OverlaySurface` then gives the card the width of its window. So its ✕ is never cut.
@@ -5032,10 +5032,11 @@ The copies in the results (`group.items`) decide for the button. The number of a
 A click on this button:
 
 1. adds the text to the recent searches;
-2. builds the name of the list with `copiesId(key, q)` of `overlayViews.ts`. This name holds the key of the row and the text of the search, without its outer spaces;
+2. builds the name of the list with `copiesId(key, q)` of `overlayViews.ts`;
 3. writes this name in `openCopiesList` of `overlayOrders.ts`;
-4. sends `openCopies` with this name. The shell opens the list, or closes it when it shows this list already.
+4. sends `openCopies` with this name. The shell opens this list, or closes it when it is already open.
 
+- The name of the list holds the key of the row and the text of the search, without its outer spaces.
 - The click does not reach the row. So the row is not chosen, and the card of the row does not open.
 - `aria-expanded` is `true` while `openCopiesList` holds the name of this list.
 - The line of an entry with several rows keeps plain text. Its number covers all these rows, and a list shows the copies of one row only.
@@ -5082,7 +5083,7 @@ On a row, `OverlayCopies` also receives `found`, the number of copies in the res
 
 | Copies found | Text |
 |---|---|
-| all those that are not in a socket (`copyCount` − `socketedCount`) | `copyCount`, then `socketedCount` |
+| every copy that is not in a socket (`copyCount` − `socketedCount`) | `copyCount`, then `socketedCount` |
 | fewer | `found` alone, like the list |
 
 - `rowsOf` finds the rows of an entry in the results. A row (`ItemGroup`) carries the key of its entry in [`catalogueKey`](api.md#item-search). `rowsOf` compares it with the `key` of the entry. It never compares the names shown.
@@ -5246,7 +5247,7 @@ The list is a window beside the panel. It works like a menu. The [number of copi
 - The page sends `contentHeight`, like the card. In a window too low, the lines scroll under the head.
 - The list does not ask for the state of the panel (`askPanel`). It never stays open while the panel is folded.
 
-<a id="the-text-of-the-search-in-the-list"></a>**The text of the search in the list.** The window of the list is another page. It does not know the field of the panel. So the `itemId` of `openCopies` holds the text of the search. The shell reads nothing in it. It copies it in the address of the list.
+<a id="the-text-of-the-search-in-the-list"></a>**The text of the search in the list.** The window of the list is another page. It does not know the field of the panel. So the `itemId` of `openCopies` holds the text of the search. The shell reads nothing in this `itemId`. It only copies it into the address of the list.
 
 | Function of `overlayViews.ts` | Role |
 |---|---|
@@ -5262,7 +5263,8 @@ The list is a window beside the panel. It works like a menu. The [number of copi
 
 | What changes while the list is open | What happens |
 |---|---|
-| the text, without its outer spaces, or the quick filter | the panel sends `closeCopies` at once |
+| the text of the search. Its outer spaces do not count | the panel sends `closeCopies` at once |
+| the quick filter | the panel sends `closeCopies` at once |
 | `store.revision` | the panel and the list both read again, with the same text |
 
 **Escape.** `onEscape` of `OverlayApp` chooses the message:
@@ -5641,8 +5643,8 @@ flowchart TD
 | `{"type":"openSettings"}` | show the settings in the panel | the settings button of the search, the command `/settings` |
 | `{"type":"openCard","itemId":"…"}` | show the card of an item | the choice of a result in the search, or of the line of a unique or set item without a copy |
 | `{"type":"openCard","itemId":"…","copy":"…"}` | show the card of one copy of this item | the choice of a copy in the list of the copies |
-| `{"type":"openCopies","itemId":"…"}` | show this [list of copies](#the-text-of-the-search-in-the-list), or close it when it shows already | a click on the number of copies of a row |
-| `{"type":"closeCopies"}` | close the list of the copies | the ✕ of the list, Escape in the list, Escape in the panel while the list is open, or a change of the search while the list is open |
+| `{"type":"openCopies","itemId":"…"}` | show this [list of copies](#the-text-of-the-search-in-the-list), or close it when it is already open | a click on the number of copies of a row |
+| `{"type":"closeCopies"}` | close the list of the copies | the ✕ of the list or Escape in the list. While the list is open: Escape in the panel, a change of the text or of the quick filter |
 | `{"type":"closeCards"}` | close every card that is not pinned | the command `/close` |
 | `{"type":"askShortcut"}` | tell which shortcut works. The answer is the order `shortcut` | the settings, when they show and when the saved shortcut changes |
 | `{"type":"settingsSaved"}` | read the settings of the overlay again at once | the settings, after each successful save |
@@ -5713,10 +5715,10 @@ In an ordinary browser, `window.ipc` does not exist. `overlayFakeShell.ts` then 
     |---|---|
     | `openCopies`, without an open list | opens |
     | `openCopies` for the open list | closes |
-    | `openCopies` for another list | becomes this other list |
+    | `openCopies` for another list | gives its place to this other list |
     | `closeCopies` or a fold | closes |
     | a new address | closes |
-    | the new address `#/copies/<list>` | closes, then this list opens |
+    | the new address `#/copies/<list>` | closes, then the list of this address opens |
     | `quit` | closes, without the order `copiesClosed` |
     | the panel shows its settings, or `closeCards` | stays open |
 
