@@ -35,7 +35,7 @@ use crate::gems::Socketed;
 use crate::mercenaries::Mercenaries;
 use crate::placement::equipment::required_class_id;
 use crate::properties::Property;
-use crate::uniques_and_sets::{SetItemDef, UniquesAndSets};
+use crate::uniques_and_sets::{OwnBonusCondition, SetItemDef, UniquesAndSets};
 
 /// A strength or a dexterity: the base value and the value the active items make.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -632,9 +632,7 @@ fn set_row(item: &Item) -> Option<u16> {
 }
 
 /// The own set bonuses of `item` (the lists of `aprop1a` to `aprop5b` it carries) that the
-/// pieces `worn_pieces` make active: by `add func` 2, the list `n` with `n + 1` pieces of its
-/// set worn; by `add func` 1, the list `n` with the `n`-th other piece of its set worn (in the
-/// order of their identifiers); none otherwise.
+/// pieces `worn_pieces` make active (see [`UniquesAndSets::own_bonus_condition`]).
 fn own_set_bonuses<'a>(
     kind: GameKind,
     item: &'a Item,
@@ -646,18 +644,12 @@ fn own_set_bonuses<'a>(
         .map(|definition| {
             let members = tables.set_members(&definition.set_key);
             let worn = |member: &SetItemDef| worn_pieces.contains(&member.id);
-            let count = members.iter().filter(|member| worn(member)).count();
-            let others: Vec<&SetItemDef> = members
-                .into_iter()
-                .filter(|member| member.id != definition.id)
-                .collect();
+            let count = members.into_iter().filter(|member| worn(member)).count();
             (1..=5)
-                .filter(|&number| match definition.add_func {
-                    1 => others
-                        .get(usize::from(number) - 1)
-                        .is_some_and(|other| worn(other)),
-                    2 => count > usize::from(number),
-                    _ => false,
+                .filter(|&list| match tables.own_bonus_condition(definition, list) {
+                    Some(OwnBonusCondition::Pieces(pieces)) => count >= usize::from(pieces),
+                    Some(OwnBonusCondition::Piece(other)) => worn(other),
+                    None => false,
                 })
                 .collect()
         })
