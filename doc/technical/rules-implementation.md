@@ -744,7 +744,7 @@ Three computations read this list:
 
 ### Values in the game texts
 
-A game text holds conversions, such as `%d` in `%+d to Life`. The function `format` of `d2r-core` `describe/text_format.rs` replaces each conversion with a value. The type `Arg` is this value.
+A game text holds conversions, such as `%d` in `%+d to Life`. The function `format` of `d2r-core` `describe/text_format.rs` replaces each conversion with a value. The type `Arg` holds this value.
 
 | Value | What it is | With `%+d` | With `%d` |
 |---|---|---|---|
@@ -756,10 +756,10 @@ A game text holds conversions, such as `%d` in `%+d to Life`. The function `form
 | `Arg::Text` | a text | the text | the text |
 
 - `%i`, `%u`, `%s` and the positional conversions `%0` to `%9` write a value like `%d`.
-- A range that starts below 0 has a dash between two spaces. The dash stays apart from the minus signs. The component `RollsList` of the front end writes the ends of such a range the same way.
+- When a range starts below 0, its dash has a space on each side. The spaces keep the dash apart from the minus signs. The component `RollsList` of the front end writes the ends of such a range the same way.
 - `format` does not sort the ends of a range. The caller gives the lowest one first.
-- A fraction has all its decimals and no more. `16 / 2^3` gives `2`, and `1 / 2^3` gives `0.125`.
-- `Arg::Fraction` carries the language of the text. The function `decimal_separator` gives the decimal separator of a language: a point in English, a comma in French.
+- `format` never rounds a fraction. It writes no useless zero at the end. `16 / 2^3` gives `2`, and `1 / 2^3` gives `0.125`.
+- `Arg::Fraction` carries the language of the text. The function `decimal_separator` gives the decimal separator of a language. It is a point in English and a comma in French.
 
 ### Ligatures in the searched text
 
