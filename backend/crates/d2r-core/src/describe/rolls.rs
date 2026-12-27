@@ -63,15 +63,13 @@ struct Held<'a> {
 
 impl ItemDescriber<'_> {
     /// The rolls of `item`, of the base `base`, whose card shows `properties`, then the lists of
-    /// bonuses `set_bonuses` one after another, in `language`, for a character of
-    /// `character_level`.
+    /// bonuses `set_bonuses` one after another, in `language`.
     pub(super) fn rolls(
         &self,
         item: &Item,
         base: &ItemBase,
         properties: &Properties,
         set_bonuses: &[Properties],
-        character_level: i32,
         language: Language,
     ) -> Vec<RolledValue> {
         let tables = self.uniques_and_sets;
@@ -107,9 +105,7 @@ impl ItemDescriber<'_> {
             .map(|(list, property)| (property, set_bonus_list(item, set_bonuses, *list)));
         own.chain(runeword)
             .chain(bonuses)
-            .filter_map(|(property, held)| {
-                self.rolled_value(property, item, base, held, character_level, language)
-            })
+            .filter_map(|(property, held)| self.rolled_value(property, item, base, held, language))
             .collect()
     }
 
@@ -121,7 +117,6 @@ impl ItemDescriber<'_> {
         item: &Item,
         base: &ItemBase,
         held: Held,
-        character_level: i32,
         language: Language,
     ) -> Option<RolledValue> {
         let Roll {
@@ -144,8 +139,7 @@ impl ItemDescriber<'_> {
                 });
                 let value = stat.map(|stat| stat.value);
                 // no text: the card never shows this value (the durability)
-                let text =
-                    self.roll_text(property, value.unwrap_or(min), character_level, language)?;
+                let text = self.roll_text(property, value.unwrap_or(min), language)?;
                 let line = stat.and_then(|stat| {
                     held.lines
                         .iter()
@@ -171,24 +165,16 @@ impl ItemDescriber<'_> {
         })
     }
 
-    /// Text of the roll `property` alone, of value `value`, for a character of
-    /// `character_level`.
-    fn roll_text(
-        &self,
-        property: &Property,
-        value: i32,
-        character_level: i32,
-        language: Language,
-    ) -> Option<String> {
+    /// Text of the roll `property` alone, of value `value`: the same for every character, no roll
+    /// being a value per level.
+    fn roll_text(&self, property: &Property, value: i32, language: Language) -> Option<String> {
         let stats: Vec<ItemStat> = self
             .properties
             .stats(self.codec, property)
             .into_iter()
             .map(|stat| ItemStat { value, ..stat })
             .collect();
-        self.describe_stats(&stats, character_level, language)
-            .into_iter()
-            .next()
+        self.describe_stats(&stats, 1, language).into_iter().next()
     }
 }
 
@@ -903,7 +889,7 @@ mod tests {
                     }
                     // the number of the text is the value saved, apart from the sign: a text
                     // such as "-5% to Enemy Fire Resistance" writes a minus itself
-                    let text = describer.roll_text(property, property.max, 1, En);
+                    let text = describer.roll_text(property, property.max, En);
                     without_text += usize::from(text.is_none());
                     let number = property.max.unsigned_abs().to_string();
                     let shown = |text: String| {
