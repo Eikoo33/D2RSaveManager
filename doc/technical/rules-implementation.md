@@ -1194,6 +1194,8 @@ Rules: [Damage of the character](../functional/business-rules.md#damage-of-the-c
 - a mercenary with bare hands;
 - a mercenary with one weapon or with two.
 
+`damages` leaves the magic damage of the items out. No function computes a damage of the kind `DamageKind::Magic`.
+
 These tests of `d2r-core` pin the damages that the game shows:
 
 | Test | File | What it pins |
@@ -1202,6 +1204,7 @@ These tests of `d2r-core` pin the damages that the game shows:
 | `a_mercenary_without_a_weapon_follows_its_level` | `src/statistics/damage.rs` | a naked desert mercenary of level 86: 175–198 |
 | `the_might_of_a_mercenary_raises_its_own_damage_even_dead` | `tests/auras_on_the_sheet.rs` | the same mercenary with its Might: 357–399 |
 | `the_damages_of_valhara_and_of_her_mercenary_are_those_of_the_game` | `tests/auras_on_the_sheet.rs` | Valhara and her mercenary, in town and outside. The test adds the elemental damages to the physical damage, as the line of the game does |
+| `the_poison_of_a_charm_is_in_the_damage_of_the_game` | `tests/auras_on_the_sheet.rs` | Valhara with one more poison charm: 944–6327 |
 
 ### Mastery of a weapon
 

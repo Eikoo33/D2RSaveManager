@@ -948,7 +948,7 @@ The sources come from `attributes::character_detailed_totals` and `attributes::m
 Both give a list of `Damage`:
 
 - `Damage { kind, min, max, seconds, detail }`.
-- `DamageKind`: physical, fire, cold, lightning, poison, magic. The kinds at 0 are left out.
+- `DamageKind`: physical, fire, cold, lightning, poison, magic. The kinds at 0 are left out. No damage of the kind magic is computed: it does not count for a normal attack.
 - `DamagePart { source, min, max }`. Two sources are the bonuses of the attributes:
   - `Source::Strength`: the damage the strength gives, with a weapon or with bare hands;
   - `Source::Dexterity`: the damage the dexterity gives with a weapon. Bare hands have no dexterity bonus.

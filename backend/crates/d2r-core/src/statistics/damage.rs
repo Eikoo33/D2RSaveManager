@@ -207,12 +207,13 @@ struct Wearer<'a> {
 }
 
 /// The damages of `wearer` with the bonuses `detailed` of its items, the stats read in
-/// `tables`: those that are not 0, in the order of the game.
+/// `tables`: those that are not 0, in the order of the game. The magic damage of the items is left
+/// out: it only counts for a skill that deals magic damage (user knowledge of the game).
 fn damages(tables: &CodecTables, wearer: &Wearer, detailed: &DetailedTotals) -> Vec<Damage> {
     let mut damages = vec![physical(tables, wearer, detailed)];
-    let [fire, cold, lightning, magic] =
+    let [fire, cold, lightning] =
         ELEMENTS.map(|(kind, min, max)| elemental(tables, wearer, detailed, kind, (min, max)));
-    damages.extend([fire, cold, lightning, poison(tables, detailed), magic]);
+    damages.extend([fire, cold, lightning, poison(tables, detailed)]);
     damages.retain(|damage| damage.min != 0 || damage.max != 0);
     damages
 }
@@ -220,14 +221,12 @@ fn damages(tables: &CodecTables, wearer: &Wearer, detailed: &DetailedTotals) -> 
 /// The percent of the physical damage that a mastery or an aura gives (`itemstatcost.txt`).
 const SKILL_PERCENT: &str = "damagepercent";
 
-/// The elemental damages without length, in the order of the game (the poison between the
-/// lightning and the magic), and their minimum and
-/// maximum stats (`itemstatcost.txt`).
-const ELEMENTS: [(DamageKind, &str, &str); 4] = [
+/// The elemental damages without length, in the order of the game (the poison comes after them),
+/// and their minimum and maximum stats (`itemstatcost.txt`).
+const ELEMENTS: [(DamageKind, &str, &str); 3] = [
     (DamageKind::Fire, "firemindam", "firemaxdam"),
     (DamageKind::Cold, "coldmindam", "coldmaxdam"),
     (DamageKind::Lightning, "lightmindam", "lightmaxdam"),
-    (DamageKind::Magic, "magicmindam", "magicmaxdam"),
 ];
 
 /// The damage of `kind` the sources of `detailed` then the skills of `wearer` give by their
@@ -506,8 +505,8 @@ fn parts(lines: Vec<(Source, i64, i64)>) -> Vec<DamagePart> {
 /// part of a source is its own damage per frame over this average.
 ///
 /// Verified in the game on a character with two weapons: two charms of Picsou, 21 over 75
-/// frames and 86 over 150, give 46 to each weapon. Their cards, 6 and 50, would give 56. To
-/// check with one weapon and for a mercenary.
+/// frames and 86 over 150, give 46 to each weapon. Their cards, 6 and 50, would give 56. Verified
+/// with one weapon too: a charm of 52 over 125 frames gives 25. To check for a mercenary.
 fn poison(tables: &CodecTables, detailed: &DetailedTotals) -> Damage {
     let id = |name: &str| tables.stat_id(name).expect("a stat of the game");
     let (min_id, max_id, length_id) = (id("poisonmindam"), id("poisonmaxdam"), id("poisonlength"));
@@ -934,6 +933,7 @@ mod tests {
         }
     }
 
+    /// The magic damage of the items is left out: it does not count for a normal attack.
     #[test]
     fn the_elemental_damages_of_every_item_add_up_by_element_in_the_order_of_the_game() {
         let axe = worn(
@@ -984,7 +984,6 @@ mod tests {
                 ),
                 elemental(DamageKind::Cold, 5, 9, vec![part(axe_source.clone(), 5, 9)]),
                 elemental(DamageKind::Lightning, 1, 40, vec![part(axe_source, 1, 40)]),
-                elemental(DamageKind::Magic, 3, 5, vec![part(cap_source, 3, 5)]),
             ]
         );
     }
@@ -1029,26 +1028,18 @@ mod tests {
         let damages = damages(&hiring(vec![axe, cap, belt]));
         assert_eq!(
             damages[1..],
-            [
-                Damage {
-                    kind: DamageKind::Poison,
-                    // over (75 + 125) / 2 = 100 frames, 25 per second: 356 × 100 / 256 =
-                    // 139.1, 612 × 100 / 256 = 239.1
-                    min: 139,
-                    max: 239,
-                    seconds: Some(4),
-                    detail: vec![
-                        part(Source::Item { index: 1 }, 39, 39),
-                        part(Source::Item { index: 0 }, 100, 200),
-                    ],
-                },
-                elemental(
-                    DamageKind::Magic,
-                    1,
-                    2,
-                    vec![part(Source::Item { index: 1 }, 1, 2)]
-                ),
-            ]
+            [Damage {
+                kind: DamageKind::Poison,
+                // over (75 + 125) / 2 = 100 frames, 25 per second: 356 × 100 / 256 =
+                // 139.1, 612 × 100 / 256 = 239.1
+                min: 139,
+                max: 239,
+                seconds: Some(4),
+                detail: vec![
+                    part(Source::Item { index: 1 }, 39, 39),
+                    part(Source::Item { index: 0 }, 100, 200),
+                ],
+            },]
         );
     }
 

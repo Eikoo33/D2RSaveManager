@@ -2387,7 +2387,8 @@ The lines of the items leave out the skills. The passive skills and the auras gi
 
 The damages of the mercenary with the items it wears.
 
-- One damage per kind that is not 0, in the order: physical, fire, cold, lightning, poison, magic.
+- One damage per kind that is not 0, in the order: physical, fire, cold, lightning, poison.
+- The magic damage of the items [does not count](#magic-damage-of-the-items).
 - Each damage has its parts, adding up to its minimum and to its maximum. A part at 0 on both is left out.
 - The skills are not counted ([`RG-PERS-03`](functional-specification.md#rg-pers-03)).
 - The damage with the items counts no aura. The [auras](#auras-that-act-on-the-mercenary) give a second value.
@@ -2485,7 +2486,7 @@ These values are checked in the game on two desert mercenaries of act 2 that wea
 | the one of Lydia: level 94, 206 strength | 67–74 | none, in town | 208–232 | 68–76 × (100 + 206) % |
 | the same | 67–74 | its Might 19: 220 % | 357–399 | 68–76 × (100 + 206 + 220) % |
 
-##### Fire, cold, lightning and magic damage
+##### Fire, cold and lightning damage
 
 The sum over the sources, one line per source, with no percent:
 
@@ -2494,9 +2495,14 @@ The sum over the sources, one line per source, with no percent:
 | fire | `firemindam` / `firemaxdam` |
 | cold | `coldmindam` / `coldmaxdam` |
 | lightning | `lightmindam` / `lightmaxdam` |
-| magic | `magicmindam` / `magicmaxdam` |
 
 Their per level maximums (`op` 2) are resolved as for the other statistics.
+
+##### Magic damage of the items
+
+The magic damage of an item (`magicmindam`, `magicmaxdam`) counts only when the skill used deals magic damage. The application shows the damage of a normal attack. So this magic damage is neither in the total nor in the detail. The rule is the same for a mercenary and for a character.
+
+Source: stated by the user, not measured in the game.
 
 ##### Poison damage
 
@@ -2515,7 +2521,9 @@ What supports this rule:
 
 - The capture of Picsou, with [two weapons](#values-of-two-weapons), confirms the 46. The cards of the two charms show 6 and 50. Their sum would be 56.
 - Each source could also be rounded down on its own, with the average length. This gives 9 + 37 = 46 too. So the place of the rounding is to check.
-- With one weapon, with bare hands and for a mercenary, the rule is deduced from that capture. It is to check.
+- A capture of Valhara, with one weapon, confirms the sum. A Small Charm of Pestilence shows "+25 poison damage over 5 seconds". It gives 52 over 125 frames: 52 × 125 / 256 = 25. Her damage goes from 919–6302 to 944–6327. So the total of the poison is added to the minimum and to the maximum, after the percents.
+- With bare hands and for a mercenary, the rule is deduced from these captures. It is to check.
+- A poison can have two different damages per frame. The total of the lower one goes to the minimum. The total of the higher one goes to the maximum. This is deduced from the game, to check.
 
 The card of an item rounds its own poison damage half up. So the damage of a single source can be 1 below its card.
 
@@ -2618,7 +2626,7 @@ What supports the rules of this computation:
 
 The capture of Picsou shows that the percent of the mastery is added. He has 48 % for the strength and 53 % for Blade Mastery. Added, the two percents give 201 %. Multiplied, they would give 226 %.
 
-The elemental damages follow the rules of the mercenary. See [Fire, cold, lightning and magic damage](#fire-cold-lightning-and-magic-damage) and [Poison damage](#poison-damage). Two captures of the game confirm the sum of the fire, cold and lightning damages for a character. The table below names them. The magic damage is to check. The poison damage of a character with one weapon or bare hands is to check too.
+The elemental damages follow the rules of the mercenary. See [Fire, cold and lightning damage](#fire-cold-and-lightning-damage), [Magic damage of the items](#magic-damage-of-the-items) and [Poison damage](#poison-damage). Captures of the game confirm the sum of the fire, cold, lightning and poison damages for a character. The table below names them. The poison damage with bare hands is to check.
 
 The Character screen of the game shows two damage lines. With one weapon or bare hands, the application shows one line. With two weapons, it shows one line per weapon. This is a choice of the application ([`RG-PERS-07`](functional-specification.md#rg-pers-07)). The line gives the damage with the items. It also gives the damage with the skills when a mastery changes it. Each value is the total of every kind. Its detail gives each kind.
 
@@ -2627,8 +2635,8 @@ A damage line of the game includes the elemental damages:
 | Kind | Source |
 |---|---|
 | fire, cold, lightning | confirmed by two captures of the game: the damage of Valhara and the damages of Picsou. The two damages of Picsou differ by the fire damage and by the +400 damage of Grief, one of his weapons |
-| poison | confirmed by the capture of Picsou, with [two weapons](#two-weapons-in-hand). To check with one weapon and with bare hands |
-| magic | deduced from the game, to check |
+| poison | confirmed by the capture of Picsou, with [two weapons](#two-weapons-in-hand), and by a capture of Valhara, with [one weapon](#poison-damage). To check with bare hands |
+| magic | not in the line: see [Magic damage of the items](#magic-damage-of-the-items) |
 
 ##### Two weapons in hand
 

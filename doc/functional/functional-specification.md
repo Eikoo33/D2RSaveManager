@@ -460,7 +460,7 @@ The interface is a web application, served on the user's machine by the backend,
   - **Advanced statistics**: the lines given by the items it wears ([`RG-PERS-06`](#rg-pers-06)). An aura of its items appears in this panel and in the side window.
   - **Defense**: base and with its items. Its detail gives its composition, source by source ([`RG-PERS-05`](#rg-pers-05)).
   - **Attack rating**: base and with its items. Its detail gives its composition, like the defense.
-  - **Damage**: on one line, the total of every type (physical, fire, cold, lightning, poison over its duration, magic).
+  - **Damage**: on one line, the total of every type (physical, fire, cold, lightning, poison over its duration). The magic damage of the items does not count ([rule](business-rules.md#magic-damage-of-the-items)).
     - It is written in the colour of its largest elemental part (fire, cold, lightning or poison), as in the game.
     - The line is written as one value when its minimum equals its maximum.
     - Its detail gives:
@@ -804,8 +804,8 @@ The interface is a web application, served on the user's machine by the backend,
     | attack rating and damage with one weapon | the mastery of the weapon. The game confirms the rule with two weapons |
     | damage with one weapon or bare hands | the bonus "+400 Damage" of Grief. The game confirms the rule with two weapons |
     | damage of every kind | the limits of the exception for an item that gives enhanced damage and adds damage |
-    | poison damage | with one weapon or bare hands: how the poison of several items adds up. The game confirms the rule with two weapons |
-    | magic damage | its place in the line of the damage |
+    | poison damage | with one weapon or bare hands: how the poison of several items adds up. The game confirms the rule with two weapons. It confirms the poison of one item with one weapon |
+    | magic damage of the items | that it does not count for a normal attack |
     | attack rating and damage | the masteries other than Blade Mastery |
     | damage and attack rating with two weapons | the order of the two weapons |
     | damage and attack rating with two weapons | the bonuses of a whole set. They count for both weapons |

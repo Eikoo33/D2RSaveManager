@@ -2398,7 +2398,7 @@ components:
           minItems: 2
           items: { $ref: '#/components/schemas/DetailedValue' }
         damage:
-          description: 'damages, one element per weapon set, parallel to equipped (weapon set I, then II): one line per kind that is not 0, in the order physical, fire, cold, lightning, poison, magic, without the auras nor the skills; the element is null when the character can use the weapon of each of its two hands, whose damages are in twoWeapons, and when the save could not be read'
+          description: 'damages, one element per weapon set, parallel to equipped (weapon set I, then II): one line per kind that is not 0, in the order physical, fire, cold, lightning, poison (never the magic damage of the items), without the auras nor the skills; the element is null when the character can use the weapon of each of its two hands, whose damages are in twoWeapons, and when the save could not be read'
           type: array
           minItems: 2
           items:
@@ -2610,7 +2610,7 @@ components:
         defense: { $ref: '#/components/schemas/DetailedValue', description: 'its defense, as the mercenary panel of the game shows it: its type at its level (hireling.txt Defense, Def/Lvl), then each armour with its own enhanced defense, the defense and defense per level of every item, set bonus included, and a quarter of its dexterity, rounded down; neither the auras nor the skills; base is the defense of its type at its level and floor(dexterity without the items / 4)' }
         attackRating: { $ref: '#/components/schemas/DetailedValue', description: 'its attack rating, without the auras nor the skills, nor the bonuses against demons or undead; base is the attack rating of its type at its level (hireling.txt AR, AR/Lvl) and 5 x (dexterity without the items - 7); with a weapon in each hand, the bonuses of both weapons are in it, and twoWeapons gives the attack rating of each one' }
         damage:
-          description: 'its damages with the items it wears, one line per kind that is not 0, in the order physical, fire, cold, lightning, poison, magic (auras and skills not counted); empty without any damage; null when the mercenary can use the weapon of each of its two hands, whose damages are in twoWeapons'
+          description: 'its damages with the items it wears, one line per kind that is not 0, in the order physical, fire, cold, lightning, poison (never the magic damage of the items) (auras and skills not counted); empty without any damage; null when the mercenary can use the weapon of each of its two hands, whose damages are in twoWeapons'
           oneOf:
             - type: array
               items: { $ref: '#/components/schemas/DamageLine' }

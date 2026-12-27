@@ -15,6 +15,11 @@ use d2r_core::statistics::{Elements, Source};
 use d2r_save::character::{Character, read_d2s};
 use d2r_save::item::{Item as SavedItem, ItemStat, Mode};
 
+/// Statistics of `itemstatcost.txt`.
+const POISON_MIN: i32 = 57;
+const POISON_MAX: i32 = 58;
+const POISON_LENGTH: i32 = 59;
+
 const MIGHT: i32 = 98;
 const RESIST_FIRE: i32 = 100;
 const HOLY_FIRE: i32 = 102;
@@ -753,6 +758,33 @@ fn the_damages_of_valhara_and_of_her_mercenary_are_those_of_the_game() {
     assert_eq!(of_the_mercenary(WeaponSet::First, &in_town), (842, 1832));
     assert_eq!(of_the_mercenary(WeaponSet::First, &outside), (1100, 2338));
     assert_eq!(of_the_mercenary(WeaponSet::Second, &outside), (1131, 2398));
+}
+
+/// Checked in the game: Valhara in town, with one more charm that gives "+25 poison damage over
+/// 5 seconds" (52 per frame in 256ths over 125 frames), has 944–6327 instead of 919–6302.
+#[test]
+fn the_poison_of_a_charm_is_in_the_damage_of_the_game() {
+    let mut valhara = reference!("Valhara");
+    let is_a_charm = |item: &&SavedItem| item.code == "cm1";
+    let mut charm = valhara
+        .items
+        .iter()
+        .find(is_a_charm)
+        .expect("a charm")
+        .clone();
+    let poison = [(POISON_MIN, 52), (POISON_MAX, 52), (POISON_LENGTH, 125)];
+    charm.stats = Vec::from(poison.map(|(id, value)| ItemStat {
+        id,
+        layer: 0,
+        value,
+    }));
+    valhara.items.push(charm);
+    let damages = character_damage(GameKind::Warlock, &valhara, WeaponSet::First);
+    assert_eq!(
+        hits(damages.clone()).last(),
+        Some(&(DamageKind::Poison, 25, 25, vec![]))
+    );
+    assert_eq!(shown_by_the_game(damages), (944, 6327));
 }
 
 /// The mercenary of Valhara: 123–241 with its Pride, and 199 % for its strength.
