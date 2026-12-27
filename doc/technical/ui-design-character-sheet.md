@@ -742,7 +742,7 @@ Examples: "Might · lvl 22 · mercenary (Ilzan)", "Fanaticism · lvl 1 · Mania 
 
 The whole line is the label of its choice. So a click on the text works too. The keyboard reaches the choices as in any form.
 
-**Aura of the other weapon set.** Some auras come from an item of one weapon set only. While the sheet shows the other set:
+**Aura of the other weapon set.** An item or the bonus of a whole set can give an aura with one weapon set only. While the sheet shows the other set:
 
 - the whole line is at 45 % opacity, like a button that cannot be clicked. The cursor is the normal one;
 - a click and the keyboard do nothing on it;
