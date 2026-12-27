@@ -540,8 +540,9 @@ impl Overlay {
         commands
     }
 
-    /// Lists the copies of the row `key`. A click on the count of the copies calls it: the list
-    /// closes when it shows this row already. Otherwise, it shows this row in its window.
+    /// Lists the copies of the row `key`. A click on the row or on its count of copies calls it, and
+    /// so does Enter on the row. The list closes when it shows this row already. Otherwise, it
+    /// shows this row in its window.
     fn open_copies(&mut self, key: String) -> Vec<Command> {
         let address = View::Copies(key.clone()).address(&self.interface_url);
         match &mut self.copies {

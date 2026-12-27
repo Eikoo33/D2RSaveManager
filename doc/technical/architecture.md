@@ -2624,7 +2624,7 @@ When the window of a card cannot be created or cannot load its page, `Shell` clo
 | Message | Field | Windows that may send it |
 |---|---|---|
 | `toggle` | none | band |
-| `fold` | none | panel |
+| `fold` | none | panel, card. The page of a card never sends it |
 | `escape` | none | panel, card, list of the copies |
 | `openCard` | `itemId`, the key of a row of the search results or of the card of an item without a copy. An optional `copy`, the identifier of one of its copies | panel, list of the copies |
 | `openCopies` | `itemId`, the key of a row of the search results, then `?q=` and the text of the search. The overlay reads nothing in it. So two different texts are two different lists for it, even for the same row | panel |
@@ -2646,7 +2646,14 @@ When the window of a card cannot be created or cannot load its page, `Shell` clo
 
 The search and the settings of the panel send `contentHeight`. The card and the list of the copies send it too. A card only acts for itself. The study gives [the rules for the page](../design/overlay-study.md#the-page).
 
-<a id="message-of-escape"></a>**Message of Escape.** Every page sends `escape` when the user presses Escape. A page does not know which other windows are open. So the overlay chooses what the key closes. It needs no other state than its open list.
+<a id="message-of-escape"></a>**Message of Escape.** Every page sends `escape` when it receives the key Escape. A page does not know which other windows are open. So the overlay chooses what the key closes. It looks at four things:
+
+- whether the panel is open;
+- whether the list of the copies is open;
+- which window sent the message;
+- for a card, whether this card is still open.
+
+The page of the band listens to Escape too. The overlay ignores its `escape`. The diagram shows the other windows.
 
 ```mermaid
 flowchart TD
@@ -2775,7 +2782,9 @@ window.overlayShell?.receive({"itemId":"unique:7?q=shako","type":"copiesClosed"}
 - At a fold, it goes before the panel is hidden.
 - It does not go when the overlay stops.
 
-<a id="order-of-a-key-for-the-list-of-the-copies"></a>**Order of a key for the list of the copies.** The window of the list never has the keyboard. The panel has it. So the panel sends the key to the overlay. The overlay gives it to the page of the list. The order has the same text as the message.
+<a id="order-of-a-key-for-the-list-of-the-copies"></a>**Order of a key for the list of the copies.** The panel keeps the keyboard while the list is open. A click on the list does not take it. So the panel sends the key to the overlay. The overlay gives it to the page of the list. The order has the same text as the message.
+
+The list can still get the foreground, if its page takes it. Its page then receives the keys itself. Escape makes it send [`escape`](#message-of-escape). The arrows no longer move the highlight.
 
 ```js
 window.overlayShell?.receive({"type":"nextCopy"})
@@ -2783,8 +2792,8 @@ window.overlayShell?.receive({"type":"nextCopy"})
 
 | Key typed in the panel | Message of the panel, then order to the list | What the page of the list does |
 |---|---|---|
-| ↑ | `{"type":"previousCopy"}` | highlights the previous copy |
-| ↓ | `{"type":"nextCopy"}` | highlights the next copy |
+| ↑ | `{"type":"previousCopy"}` | highlights the previous copy. On the first copy, nothing changes |
+| ↓ | `{"type":"nextCopy"}` | highlights the next copy. On the last copy, nothing changes |
 | Enter | `{"type":"chooseCopy"}` | sends `openCard` with the highlighted copy, like a click on it |
 
 ```mermaid
@@ -2804,6 +2813,8 @@ sequenceDiagram
 - It goes only while the list is open.
 - The overlay keeps nothing for it. The page of the list knows which copy is highlighted.
 - An order sent before the page of the list is loaded is lost. The key then does nothing.
+- The key does nothing either while the page shows no copy. The page has not read the copies yet, its reading failed, or it found none.
+- Enter held down sends `chooseCopy` once at most. The panel ignores the repeats of Enter while the list is open. The Enter that opens the list therefore does not choose its first copy. An arrow held down sends its message at each repeat.
 
 <a id="order-of-the-panel"></a>**Order of the panel.** The overlay tells the pages of the band and of the cards whether the panel is open.
 
