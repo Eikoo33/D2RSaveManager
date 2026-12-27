@@ -5729,7 +5729,7 @@ The fields of `openCard` and of `openCopies`:
 - **`itemId`** is the key of a row of the search results. In `openCard`, it can also be the one of a [reference card](#reference-card-of-the-overlay), for example `reference:unique:7`. In `openCopies`, the [text of the search](#the-text-of-the-search-in-the-list) follows the key, for example `unique:7?q=shako`.
 - **`copy`**, in `openCard` only, is the [`id`](data-model.md#forms-of-id) of one copy of this row, for example `/Eikar#0`. Every `openCard` has this field, except the one of a reference card.
 
-The new card takes the place of the last card that is not pinned. The shell closes the other cards that are not pinned. It does so even when the card asked for is already open. When every card is pinned, one more card opens ([`EF-OVL-04`](../functional/functional-specification.md#ef-ovl-04)).
+The new card takes the place of the last card that is not pinned. The shell closes the other cards that are not pinned. It does so even when the card asked for is already open. When every card is pinned, one more card opens ([`EF-OVL-04`](../functional/functional-specification.md#ef-ovl-04)). The shell alone chooses the place of the card.
 
 The setting [`maxFloatingCards`](configuration.md#maxfloatingcards) limits the number of open cards. It is 10 by default. When a new card would go beyond this limit, the oldest card closes, even pinned.
 

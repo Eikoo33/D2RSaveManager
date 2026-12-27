@@ -1954,10 +1954,11 @@ mod tests {
         assert_eq!(
             gestures[9..],
             [
-                "create card 1 at 320, 60, 304 x 728, visible",
+                "create card 1 at 1296, 60, 304 x 728, visible",
                 "never activate card 1",
                 "create the page of card 1, Page(Copies, Fold): \
                  http://127.0.0.1:8080/overlay.html#/copies/7",
+                "move card 0 to 1616, 60",
                 "resize card 1 to 304 x 200",
                 "resize card 0 to 304 x 300",
                 "end of the page of card 1",

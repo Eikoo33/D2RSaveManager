@@ -2353,9 +2353,14 @@ The logic, without any window:
 Four functions of `Places` give the place of a window beside the panel:
 
 - `Places::copies`: the list of the copies;
-- `next_card`: a new card;
+- `next_card`: a new card, or an open card that `Overlay::place_again` places again;
 - `moved`: a card that the player moves;
 - `resized`: a card whose height changes.
+
+`Overlay::place_again` moves an open card to the place where a new card would open now. It counts the other open cards and the list of the copies. It leaves a pinned card where it is. It also leaves a card that the player has moved (field `moved` of `Card`). `Overlay` calls it in two cases:
+
+- `openCard` arrives. The card asked for is placed again, whether its window was open for this item or for another one;
+- the list of the copies opens. The list first takes its place, without counting the cards that can move. Each of these cards is then placed again.
 
 `event` makes an `Event` from each of these:
 
@@ -2554,10 +2559,10 @@ The panel, the cards and the list of the copies start at their height in `Places
 | open | the shortcut, `toggle` or `fold` | close the list of the copies. Freeze each pinned card, then close each other card. Then hide the panel. Tell the pages that the panel is folded |
 | open | `escape` of the panel or of a card, when no list of the copies is open | freeze each pinned card, then close each other card. Then hide the panel. Tell the pages that the panel is folded |
 | open | two looks in a row find the game in the foreground, after the overlay had it | close the list of the copies. Freeze each pinned card, then close each other card. Then hide the panel. Tell the pages that the panel is folded |
-| open | `openCard`, when this row or this copy already has its card | put this card above the others. Then close each other card that is not pinned. Tell the panel which rows have no card any more |
-| open | `openCard`, when at least one card is not pinned. The row or the copy has no card yet | keep the card not pinned that was opened last. Close the other cards that are not pinned, then the oldest cards beyond the limit. Put the card kept above the others, then load the new address in it. Tell the panel which rows have no card any more |
+| open | `openCard`, when this row or this copy already has its card | put this card above the others, and place it again. Then close each other card that is not pinned. Tell the panel which rows have no card any more |
+| open | `openCard`, when at least one card is not pinned. The row or the copy has no card yet | keep the card not pinned that was opened last. Close the other cards that are not pinned, then the oldest cards beyond the limit. Put the card kept above the others, load the new address in it, then place it again. Tell the panel which rows have no card any more |
 | open | `openCard`, when every card is pinned or no card is open | close the oldest cards beyond the limit, then show a new card. Tell the panel which rows have no card any more |
-| open | `openCopies`, when no list of the copies is open | show this list |
+| open | `openCopies`, when no list of the copies is open | show this list, then place the open cards again |
 | open | `openCopies`, when another list is open. Its `itemId` is different | put the window of the list above the other windows, then load the new address in it. Tell the panel that the former list has closed |
 | open | `openCopies`, when this list is already open. Its `itemId` is the same | close the list |
 | open | `closeCopies` or `escape`, when the list is open | close the list. The panel and the cards stay as they are |

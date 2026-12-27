@@ -3934,6 +3934,14 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 
     A new card does not take the place of the open list of the copies, as long as another place beside the search or the settings is free. Otherwise, it can cover a part of the list.
 
+    A card that shows another item follows the same rule. It goes to the first free place. So it stands against the search when no list is open. A pinned card does not move. A card that the user has moved stays where it is.
+  - **Place of the list of the copies**: the list opens against the search, at its right. The card stands at the right of the list.
+    - An open card can already stand there. It then leaves this place to the list and goes beside it.
+    - A pinned card does not move. A card that the user has moved does not move either. When such a card holds the place at the right of the search, the list can open at the left.
+    - When the screen has room for only one of the two at the right, the list takes this place. The card goes to the left of the search. Without room there either, it covers a part of the list.
+    - When the overlay is at the right of the screen, the list opens against the left side of the search. The card stands at the left of the list.
+    - When the list closes, the open cards do not move. The next item chosen opens against the search, if this place is free.
+
   - **Pin**: a button of the head. Its tooltip is "Pin this card" / "Épingler cette fiche". On a pinned card, its tooltip is "Unpin this card" / "Détacher cette fiche". A new card is not pinned. A pinned card stays on the screen when the overlay folds. While the overlay is folded:
     - the card keeps its description and the content of its open tab;
     - the card shows no button: no pin, no ✕, no "Put in the buffer", no "☆ Favourite", no tab;
