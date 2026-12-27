@@ -357,7 +357,7 @@ frontend/src/
       owner/           characters and shared stashes: rows, names, folders, badges
       item-card/       card of an item and its blocks
       item-layout/     grids, dolls and layouts of items
-      item-list/       list of items; marks, icons and buttons of a row
+      item-list/       list of items; marks, icons and buttons of an item
       item-move/       move of the picked items
   selection.ts      items picked for the item move (ordered, kept across sheets)
   itemDrag.ts       start of the drag of an item (its id as text/plain, effect move); startRecordDrag() for a read item, shared by ItemGrid and EquipmentDoll

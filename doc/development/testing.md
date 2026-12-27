@@ -460,11 +460,11 @@ Five test files guard the graphic base of the front end. They test no module of 
 
 How they read the styles:
 
-- Vitest empties the style sheets by default. `css.include` of `vitest.config.ts` keeps the text of `src/style.css`, of `src/textures.css` and of the style sheets that components share (`src/components/items/itemRow.css`, `src/components/character-sheet/wearer.css`). So `style.test.ts`, `localStyles.test.ts`, `screen.test.ts` and `textures.test.ts` can read them. They use `import css from './style.css?raw'`, or `'./textures.css?raw'`.
+- Vitest empties the style sheets by default. `css.include` of `vitest.config.ts` keeps the text of `src/style.css`, of `src/textures.css` and of the style sheets of `components/`. There are two of them. `ItemsView` and `ItemResultRow` share `src/components/items/itemRow.css`. Only `SheetMercenary` loads `src/components/character-sheet/wearer.css`. So `style.test.ts`, `localStyles.test.ts`, `screen.test.ts` and `textures.test.ts` can read them. They use `import css from './style.css?raw'`, or `'./textures.css?raw'`.
 - The tests that read the components find them with `import.meta.glob`, at any depth of `components/`. They cover a new component without any declaration.
 - `PopWindow.test.ts` reads the components in the same way. It checks that no component styles the veil of `PopWindow`.
 - Each of these test files checks its own list of files. The list must hold every component of `src/`, whatever its folder. A pattern that misses a folder makes this test fail.
-- `localStyles.test.ts` also checks that no style sheet is empty. A style sheet that `css.include` does not name makes this test fail.
+- `localStyles.test.ts` also checks that no file of its list is empty: `App.vue`, the components and the style sheets of `components/`. A style sheet that `css.include` does not name makes this test fail.
 - `localStyles.test.ts` names a component without its folder. Two components never have the same name.
 - happy-dom applies neither the media queries nor the zoom. So the tests check the rules as text, not as a rendering.
 

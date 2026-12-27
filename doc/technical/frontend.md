@@ -3040,7 +3040,8 @@ To choose the folder of a new component, take the first case that applies:
 
 - A component used only by another one stays with it. The Backups tab opens the whole character sheet, but the parts of the sheet stay in `character-sheet/`.
 - A component that gets a second screen moves to `common/`.
-- The test `<name>.test.ts` stays beside its component. So does a style sheet that components share.
+- `CollectionPicture` is an exception. Only the Collection tab uses it, but it stays in `common/item-list/`, with the icons of the items.
+- The test `<name>.test.ts` stays beside its component. A style sheet in a file of its own stays beside the components that load it.
 - Two components never have the same name, even in two folders. A test of `localStyles.test.ts` checks it.
 - A new tab goes into `views.ts` too. See [Views loaded on demand](#views-loaded-on-demand).
 
