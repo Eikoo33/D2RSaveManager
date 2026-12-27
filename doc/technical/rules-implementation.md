@@ -744,7 +744,7 @@ Three computations read this list:
 
 ### Values in the game texts
 
-A game text holds conversions, such as `%d` in `%+d to Life`. The function `format` of `d2r-core` `describe/text_format.rs` replaces each conversion with a value. The type `Arg` holds this value.
+A game text holds conversions, such as `%+d` in `%+d to Life`. The function `format` of `d2r-core` `describe/text_format.rs` replaces each conversion with a value. The type `Arg` holds this value.
 
 | Value | What it is | With `%+d` | With `%d` |
 |---|---|---|---|
@@ -753,13 +753,75 @@ A game text holds conversions, such as `%d` in `%+d to Life`. The function `form
 | `Arg::Range`, lowest value below 0 | the same | `(-90 – -70)`, `(-10 – 20)` | `(-90 – -70)`, `(-10 – 20)` |
 | `Arg::Range`, two equal ends | the same | `+7`, `-7` | `7`, `-7` |
 | `Arg::Fraction` | the number `numerator / 2^bits` | `+1.25`, `-0.5` | `1.25`, `-0.5` |
-| `Arg::Text` | a text | the text | the text |
+| `Arg::Text` | a text | the text, cleaned by `plain` | the same |
 
 - `%i`, `%u`, `%s` and the positional conversions `%0` to `%9` write a value like `%d`.
+- `%%` writes `%`. It takes no value.
+- `plain` cleans a text in three ways. It keeps the first gender variant (`[ms]`, `[fs]`…). It removes the colour codes. It removes the spaces at both ends.
 - When a range starts below 0, its dash has a space on each side. The spaces keep the dash apart from the minus signs. The component `RollsList` of the front end writes the ends of such a range the same way.
 - `format` does not sort the ends of a range. The caller gives the lowest one first.
 - `format` never rounds a fraction. It writes no useless zero at the end. `16 / 2^3` gives `2`, and `1 / 2^3` gives `0.125`.
 - `Arg::Fraction` carries the language of the text. The function `decimal_separator` gives the decimal separator of a language. It is a point in English and a comma in French.
+
+### Properties of an item from the tables
+
+`d2r-core` `describe/table_rows.rs` describes the properties of a row of `uniqueitems.txt` or `setitems.txt`. No route serves this description yet.
+
+| Function or type | What it does |
+|---|---|
+| `ItemDescriber::describe_rows(rows, language)` | the lines of a list of properties. Each one comes with its index in its row |
+| `RowsDescription` | `lines`, in the order of the game. `without_line` gives the index of each property without line, with the reason |
+| `RowLine` | `text`, and `range` when the line has one range |
+| `WithoutLine::NoText` | the game has no text for the property |
+| `WithoutLine::OtherFunction` | a function of `OTHER_FUNCTIONS`: 12, 14, 19, 20, 23, 24 or 36 |
+| `WithoutLine::Unknown` | the tables do not tell what the card shows |
+
+The description of a saved item and the one of a row share the same code. A line is built once, from the values that each statistic can take. Nothing describes a row at its minimum, then at its maximum: the two results could have different lines.
+
+```mermaid
+flowchart LR
+  I[saved item] --> P[describe_properties]
+  T[row of a table] --> R[describe_rows]
+  P -->|"one value, PerLevel::At(level)"| L[described_lines]
+  R -->|"a range, PerLevel::Rule"| L
+  L --> C[lines, with their range and their stats]
+```
+
+| Function or type | File in `describe/` | What it does |
+|---|---|---|
+| `Span` | `span.rs` | the values of a statistic, from `min` to `max`. They are equal for a saved item |
+| `SpanStat` | `stats.rs` | a statistic with its `Span`. `rolls` lists the properties whose rolls give its values. It is empty for a fixed value |
+| `SpanStat::always_equals` | `stats.rs` | whether two statistics have the same value in every copy: equal spans and the same `rolls`. The groups and the pairs read it |
+| `ItemDescriber::described_lines` | `stats.rs` | merges the statistics, joins the pairs and the groups, then sorts the lines |
+| `only_range` | `stats.rs` | the range of a line, when it writes exactly one |
+| `PerLevel` | `stats.rs` | how a value per level is written: at a level of character, or as its rule |
+| `ItemDescriber::per_level_rule` | `stat.rs` | the text of a rule, with an `Arg::Fraction`, followed by the string `ModStre10c` ("Per Level") |
+| `row_stats` | `table_rows.rs` | the statistics of a property. It calls `Properties::stats` at the minimum. It calls it again at the maximum when `Properties::roll` says that the property is a roll |
+| `with_known_value` | `table_rows.rs` | the cases where the row does not give the value: level 0 of a skill cast, value per level without parameter, range on both sides of 0 |
+
+`RowLine.range` holds the numbers that the text writes:
+
+| Line | `range` |
+|---|---|
+| fixed, or per level | `None` |
+| one roll, even for several statistics | the range of the roll |
+| a damage with one end rolled, `Adds 1-(12-15) lightning damage` | the range of this end |
+| a damage with both ends rolled, `Adds (5-10)-(20-30) damage` | `None`: one range cannot express both |
+| a text that shows another number than the saved one | the range after the conversion of `shown` (`stat.rs`): 10 to 20 for a reduction from -20 to -10 |
+
+`describe_rows` sorts the statistics by identifier and layer first, the order of a save.
+
+| Test | File | What it checks |
+|---|---|---|
+| `every_unique_and_set_item_is_described` | `tests/table_rows_of_the_game.rs` | every row of both kinds of game: the number of lines, of ranges and of properties without line, for each reason. Both ends of a range give the same statistics |
+| `the_items_of_the_reference_saves_have_the_lines_of_their_rows` | `tests/table_rows_reference_saves.rs` | the row of each unique and set item of the reference saves, with the values of the item in place of the ranges, gives the lines of the item |
+
+The second test leaves some items out:
+
+- It reads the statistics of the item alone, without its set bonuses and its sockets.
+- It compares a value per level by its place only.
+- It names the items made with older tables: their fixed values are not those of the row.
+- It counts the items whose row has a property that `describe_rows` leaves out.
 
 ### Ligatures in the searched text
 

@@ -527,6 +527,7 @@ What the readers do:
 | `properties/columns.rs` | the properties of a row. Each one has a code, a parameter (a number or the name of a skill), a minimum and a maximum |
 | `properties/ranges.rs` | which properties of a unique item, a set item or a runeword have a range of values. It also tells where the item saves the value: in a stat, or in its number of sockets |
 | `describe/rolls.rs` | for a described item, the value and the range of each of these properties |
+| `describe/table_rows.rs` | the lines of a unique item or of a set item from its row, with the ranges |
 | `experience.rs` | the experience that reaches each level |
 | `mercenaries.rs` | the mercenaries |
 | `skills_and_classes.rs` | skills and character classes |
@@ -1101,6 +1102,9 @@ A new unique, set item, set, runeword, magic or rare affix, or changed values or
    | a unique or a set item, a changed range of one | `every_unique_item_is_classified`, `every_set_item_is_classified` | `properties/ranges.rs` | the number of items, of values with a range and of unknown property codes, in each kind of game |
    | a runeword, a changed range of one | `every_runeword_is_classified` | `properties/ranges.rs` | the same numbers, for the rows of `runes.txt` |
    | a unique item, a set item or a runeword, a changed range of one | `the_rolls_of_the_game_are_read_as_the_item_saves_them` | `describe/rolls.rs` | the number of values with a range saved on a stat, in each kind of game. The sockets are left out. It also checks the rules under this table |
+   | a unique or a set item, a changed `prop…`, `par…`, `min…` or `max…` | `every_unique_and_set_item_is_described` | `backend/crates/d2r-core/tests/table_rows_of_the_game.rs` (outside `src/`) | the number of lines, of ranges and of properties without line, in each kind of game. A known code without a known value must be a skill cast at the level 0 |
+   | the same, on an item of the reference saves | `the_items_of_the_reference_saves_have_the_lines_of_their_rows` | `backend/crates/d2r-core/tests/table_rows_reference_saves.rs` (outside `src/`) | the exact list of the items whose saved fixed values are not those of the row. An item made before the patch goes into this list |
+   | a function of `properties.txt` (`func1` to `func7`) that no item used before | the same tests | `describe/table_rows.rs` | `DESCRIBED` or `OTHER_FUNCTIONS` must list the function. Otherwise the property is `WithoutLine::Unknown` |
    | a unique or a set item with a range of sockets, a changed `gemsockets` of its base | `every_base_of_the_game_takes_more_than_the_lowest_number_of_sockets` | `describe/rolls.rs` | for every unique and set item with such a range, the minimum is below what the base takes. Then the exact list of the items whose table gives more sockets than the base takes |
    | the same, a changed `lvl` of the row, a changed `MaxSockets…` of the type of the base | `the_type_of_a_base_never_takes_less_than_the_highest_number_of_sockets_shown` | `describe/rolls.rs` | the type of the base takes at least the maximum shown, at the level of the row. It also checks the number of these ranges |
    | a string | the tests of `string_table.rs` | `string_table.rs` | `StringTable::game().get("<Key>", Language::Fr)` |
@@ -1228,7 +1232,7 @@ A stat read like the existing ones (an identifier, a layer, a value), and descri
    | is in a **description group** (`dgrp`) | check the group's function (see below) | `describe/stats.rs` |
    | changes the **character's statistics** (strength, dexterity, defense, resistances…) | check `d2r-core` `placement::attributes` and `statistics`, which read stats by identifier; see `business-rules.md` ("Active items", "Statistics of a wearer") | `d2r-core` `placement` |
 
-   - **Per level**: a stat per character level is recognised by its **name**. `stat_text` applies `per_level` only if `Stat` contains `perlevel` (`describe/stat.rs`), with `op param` as the shift.
+   - **Per level**: a stat per character level is recognised by its **name**. `stat_text` applies `per_level` only if `Stat` contains `perlevel` (`describe/stat.rs`), with `op param` as the shift. The rule of `per_level_rule` supposes the function 19 and the second text `increaseswithplaylevelX`. The test `every_stat_per_level_of_the_game_adds_its_value_over_a_power_of_two_at_each_level` checks both.
    - **Description group**: `groups` (`describe/stats.rs`) builds the lines of the description groups. It assumes that the group's function always gives a text (`.expect("text of a group")`). A group whose function can return `None` (13, 14) would panic.
 4. **Golden files**:
    - `describe/stats/en.json` and `fr.json` hold every identifier from 0 to 519 (`STAT_COUNT`, `backend/crates/d2r-core/tests/golden_describe_stats.rs`).
@@ -1244,7 +1248,9 @@ How a property line is built (`backend/crates/d2r-core/src/describe/`):
 
 ```mermaid
 flowchart LR
-  A[describe_stats] -->|special lines first| L[lines]
+  I[describe_stats] --> A[described_lines]
+  T[describe_rows] --> A
+  A -->|special lines first| L[lines]
   A -->|every other stat| B[stat_text]
   B --> D[resolved_stat_text]
   D --> C[describe]
@@ -1252,10 +1258,10 @@ flowchart LR
   L -->|sorted by decreasing descpriority| R[card]
 ```
 
-1. `describe_stats` (`stats.rs`):
+1. `described_lines` (`stats.rs`), for `describe_stats` (a saved item) and `describe_rows` (a row of the tables, with ranges):
    1. merges the stats of identical identifier and layer;
    2. builds the special lines first:
-      - enhanced damage when minimum and maximum are equal;
+      - enhanced damage when minimum and maximum are always equal;
       - primary / secondary damage ranges;
       - the four elemental pairs;
       - poison spread over its length;
@@ -1264,7 +1270,7 @@ flowchart LR
    4. sorts the lines by decreasing `descpriority` (stable sort). The priorities are those of the kind of game of the save.
 2. `stat_text` (`stat.rs`):
    1. drops a stat without row or with `descfunc` 0;
-   2. applies the per-level value;
+   2. applies the per-level value, or writes its rule for a row of the tables;
    3. calls `resolved_stat_text`.
 3. `resolved_stat_text` (`stat.rs`):
    1. chooses `descstrneg` for a negative value and `descstrpos` otherwise;

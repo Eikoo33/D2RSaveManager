@@ -1236,6 +1236,59 @@ The properties of an item are merged into one list, from four origins:
 - Each socketed item is still described on its own: a jewel keeps its own properties.
 - The search and the export use these merged properties.
 
+### Properties of an item from the tables
+
+([`EF-OBJ-01`](functional-specification.md#ef-obj-01))
+
+Sources: `uniqueitems.txt` and `setitems.txt` (the columns of each property), `properties.txt` (`func1` to `func7`), `itemstatcost.txt` (`descpriority`, `descfunc`, `dgrp`, `op param`), the texts of the game.
+
+A unique item or a set item can be described without a copy of it. Its row in the tables gives its properties. The card of a copy shows one value. The description from the tables shows every value that the game can pick, its [range](#ranges-of-the-variable-values-of-an-item).
+
+**How a value is written.**
+
+| Value | What the line shows | Example in English | Example in French |
+|---|---|---|---|
+| fixed | the text of the card | `+8 to Strength` | `+8 à la Force` |
+| picked in a range | the same text, with the range in place of the number | `+(150-200)% Enhanced Damage` | `+(150-200)% de dégâts supplémentaires` |
+| negative range | the two numbers with their signs | `Fire Resist (-90 – -70)%` | `Résistance au Feu : (-90 – -70)%` |
+| reduction below 0 | "Increased", without the signs, as on a card | `Physical Damage Received Increased by (10-20)%` | `Dégâts physiques subis augmentés de (10-20) %` |
+| per level | the rule: what each level adds | `+1.25 to Life Per Level` | `+1,25 aux points de vie par niveau` |
+
+**Lines made of several statistics.** The card of a copy joins some statistics into one line. The description from the tables joins them only when it is true for every copy.
+
+| Line | When the statistics join | Otherwise |
+|---|---|---|
+| "All Resistances", "all Attributes" | their values are equal, and they are all fixed or all from the same roll | one line per statistic |
+| "Enhanced Damage" (minimum and maximum) | the same | one line per statistic |
+| one number for a minimum and a maximum damage, such as `+3 damage` | the same | a line with the two values |
+
+- Example: the property `res-all` from 30 to 50 is one roll. It gives one line, `All Resistances +(30-50)`.
+- Four properties, one per resistance, are four rolls. They give four lines, even with equal ranges. A copy has the four values equal only by chance.
+- A minimum and a maximum damage always share a line, as on a card. Each value has its own range. Example: `Adds (5-10)-(20-30) damage` on Cliffkiller.
+- The two ends of a fixed damage are not a range. Example: `Adds 1-30 lightning damage` on Highlord's Wrath.
+
+**Value per level.** The rule is the value of the row divided by 2^`op param`. It is a number of points or a percentage.
+
+| `op param` | Unit of the row | Statistics |
+|---|---|---|
+| 1 | halves | the attack ratings, in points and in percent, those against demons and undead included |
+| 3 | eighths | every other statistic per level that has a text |
+
+- The game rounds the total down, not the rule. Example: 1.25 per level gives 2 at level 2.
+- The rule ends with "Per Level", a text of the game. The card says "(Based on Character Level)" instead.
+- When the parameter is empty, the value is in the minimum and the maximum. They must be equal. Example: `+0.25 Absorbs Cold Damage Per Level` on Griswold's Valor. See [Values per level](#values-per-level).
+
+**Order of the lines.** The lines follow `descpriority`, from the highest. The range does not count. Two equal priorities follow the identifier of the statistic. An item saves its statistics in this order, as the reference saves show.
+
+**Properties without line.**
+
+| Case | Examples | What it means |
+|---|---|---|
+| the game has no text for the statistic | `dur` (durability), `cold-len` (length of the cold damage), `bloody` | a card shows nothing either |
+| the property gives no value and no range | the functions 12, 14, 19, 20, 23, 24 and 36: a random skill or class, sockets, charges, indestructible, ethereal, reanimation | the description of the values does not cover it |
+| the code has no row in `properties.txt` | `*hp`, `Gelid-Affix1` | the tables do not say what it does |
+| a chance to cast a skill has the level 0 | `hit-skill` of Stormrider | the game sets the level on each copy. The Stormrider of a reference save holds the level 20. How the game picks it is to check |
+
 ### Ligatures in the searched text
 
 ([`EF-RECH-02`](functional-specification.md#ef-rech-02), [`EF-FAV-02`](functional-specification.md#ef-fav-02), [`EF-PERS-02`](functional-specification.md#ef-pers-02), [`EF-PERS-05`](functional-specification.md#ef-pers-05), [`EF-COF-02`](functional-specification.md#ef-cof-02), [`EF-COL-05`](functional-specification.md#ef-col-05), [`EF-OVL-03`](functional-specification.md#ef-ovl-03), [`EF-OVL-08`](functional-specification.md#ef-ovl-08))

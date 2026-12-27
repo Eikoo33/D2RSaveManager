@@ -653,7 +653,9 @@ Embedded tables of `donnees/`:
 | `text_format` | formatting of the game texts (printf formats, positional arguments, French agreement rules). Its arguments are numbers, ranges, fractions or texts. See [Values in the game texts](rules-implementation.md#values-in-the-game-texts) |
 | `name` | the name of an item: base, magic, rare, set, unique, runeword and ear names |
 | `stat` | the text of a stat: of one item (`stat_text`) or summed over several items (`summed_stat_text`) |
-| `stats` | the properties of an item: each stat described, the stats of a group paired into one line. Each line keeps the stats it describes |
+| `stats` | the properties of an item: each stat described, the stats of a group paired into one line. Each line keeps the stats it describes. Shared by the saved items and by the rows of the tables |
+| `span` | `Span`: the values a stat can take, from the lowest to the highest. A saved item has a single one |
+| `table_rows` | `describe_rows`: the lines of a unique item or of a set item from its row in the tables, with the ranges. See [Properties of an item from the tables](rules-implementation.md#properties-of-an-item-from-the-tables) |
 | `rolls` | `RolledValue`, `RollPlace`: the values that the game picked in a range, for a unique item, a set item or a runeword. Each value has its range and its line. Reads `properties::ranges` |
 | `described_item` | `DescribedItem` (with `RequiredClass`) |
 | `item_describer` | the describer of the items: `ItemDescriber::game(kind)` gathers the tables of a kind of game |
