@@ -316,6 +316,7 @@
   "mercenary.kind.ironWolf": "Loup de fer",
   "mercenary.kind.rogueScout": "Éclaireuse rogue",
   "monster.returned": "Ranimé",
+  "property.randomSkill": "+{levels} à une compétence aléatoire {class}",
   "quality.crafted": "Artisanal",
   "quality.inferior": "Inférieur",
   "quality.magic": "Magique",
