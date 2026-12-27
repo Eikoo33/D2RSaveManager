@@ -1,0 +1,828 @@
+{
+  "expansion": [
+    {
+      "baseName": "Marteau de guerre",
+      "category": "weap",
+      "categoryLabel": "Armes",
+      "code": "whm",
+      "defense": null,
+      "dexterityReq": null,
+      "ethereal": false,
+      "invHeight": 3,
+      "invWidth": 2,
+      "key": "unique:22",
+      "levelReq": 27,
+      "maxDurability": 55,
+      "name": "Roc de fer",
+      "oneHandDamage": {
+        "max": 29,
+        "min": 19
+      },
+      "properties": [
+        {
+          "max": 150,
+          "min": 100,
+          "text": "+(100-150)% de dégâts supplémentaires"
+        },
+        {
+          "max": 150,
+          "min": 100,
+          "text": "+(100-150) au score d’attaque"
+        },
+        {
+          "text": "Ajoute 1 à 10 pts de dégâts de Foudre"
+        },
+        {
+          "text": "+10 à la Force"
+        }
+      ],
+      "quality": "unique",
+      "qualityLabel": "Unique",
+      "requiredClass": null,
+      "setBonuses": [],
+      "setItemId": null,
+      "setKey": null,
+      "sockets": null,
+      "strengthReq": 53,
+      "throwDamage": null,
+      "tier": "normal",
+      "twoHandDamage": null,
+      "undescribed": 1,
+      "uniqueId": 22
+    }
+  ],
+  "warlock": [
+    {
+      "baseName": "Peau de Balrog",
+      "category": "tors",
+      "categoryLabel": "Armures de corps",
+      "code": "upl",
+      "defense": {
+        "max": 517,
+        "min": 410
+      },
+      "dexterityReq": null,
+      "ethereal": false,
+      "invHeight": 3,
+      "invWidth": 2,
+      "key": "unique:251",
+      "levelReq": 85,
+      "maxDurability": 30,
+      "name": "Bravoure d’Arkaine",
+      "oneHandDamage": null,
+      "properties": [
+        {
+          "max": 2,
+          "min": 1,
+          "text": "+(1-2) à toutes les compétences"
+        },
+        {
+          "text": "Récupération très rapide après un coup : +30%"
+        },
+        {
+          "max": 180,
+          "min": 150,
+          "text": "Défense augmentée de +(150-180)%"
+        },
+        {
+          "text": "+0,5 à la Vitalité par niveau"
+        },
+        {
+          "max": 15,
+          "min": 10,
+          "text": "Dégâts réduits de (10-15)"
+        }
+      ],
+      "quality": "unique",
+      "qualityLabel": "Unique",
+      "requiredClass": null,
+      "setBonuses": [],
+      "setItemId": null,
+      "setKey": null,
+      "sockets": null,
+      "strengthReq": 165,
+      "throwDamage": null,
+      "tier": "elite",
+      "twoHandDamage": null,
+      "undescribed": 0,
+      "uniqueId": 251
+    },
+    {
+      "baseName": "Fronteau",
+      "category": "helm",
+      "categoryLabel": "Casques",
+      "code": "urn",
+      "defense": {
+        "max": 165,
+        "min": 111
+      },
+      "dexterityReq": null,
+      "ethereal": false,
+      "invHeight": 2,
+      "invWidth": 2,
+      "key": "unique:344",
+      "levelReq": 82,
+      "maxDurability": 50,
+      "name": "Couronne des âges",
+      "oneHandDamage": null,
+      "properties": [
+        {
+          "text": "Indestructible"
+        },
+        {
+          "text": "+1 à toutes les compétences"
+        },
+        {
+          "text": "Récupération très rapide après un coup : +30%"
+        },
+        {
+          "text": "Défense augmentée de +50%"
+        },
+        {
+          "max": 150,
+          "min": 100,
+          "text": "+(100-150) à la défense"
+        },
+        {
+          "max": 30,
+          "min": 20,
+          "text": "+(20-30) à toutes les résistances"
+        },
+        {
+          "max": 15,
+          "min": 10,
+          "text": "Dégâts physiques subis réduits de (10-15) %"
+        }
+      ],
+      "quality": "unique",
+      "qualityLabel": "Unique",
+      "requiredClass": null,
+      "setBonuses": [],
+      "setItemId": null,
+      "setKey": null,
+      "sockets": {
+        "max": 2,
+        "min": 1
+      },
+      "strengthReq": 174,
+      "throwDamage": null,
+      "tier": "elite",
+      "twoHandDamage": null,
+      "undescribed": 0,
+      "uniqueId": 344
+    },
+    {
+      "baseName": "Hache d’argent",
+      "category": "weap",
+      "categoryLabel": "Armes",
+      "code": "7ba",
+      "defense": null,
+      "dexterityReq": 55,
+      "ethereal": true,
+      "invHeight": 3,
+      "invWidth": 2,
+      "key": "unique:324",
+      "levelReq": 74,
+      "maxDurability": 35,
+      "name": "Tranchant éthérien",
+      "oneHandDamage": null,
+      "properties": [
+        {
+          "text": "Indestructible"
+        },
+        {
+          "text": "+40% à la vitesse d’attaque"
+        },
+        {
+          "max": 260,
+          "min": 220,
+          "text": "+(220-260)% de dégâts supplémentaires"
+        },
+        {
+          "text": "+2 aux dégâts max. par niveau"
+        },
+        {
+          "max": 350,
+          "min": 270,
+          "text": "+(270-350) au score d’attaque"
+        },
+        {
+          "max": 200,
+          "min": 150,
+          "text": "Dégâts contre les démons : +(150-200)%"
+        },
+        {
+          "max": 12,
+          "min": 10,
+          "text": "+(10-12) à l’absorption du Feu"
+        },
+        {
+          "max": 10,
+          "min": 5,
+          "text": "+(5-10) points de vie après chaque démon tué"
+        }
+      ],
+      "quality": "unique",
+      "qualityLabel": "Unique",
+      "requiredClass": null,
+      "setBonuses": [],
+      "setItemId": null,
+      "setKey": null,
+      "sockets": null,
+      "strengthReq": 156,
+      "throwDamage": null,
+      "tier": "elite",
+      "twoHandDamage": {
+        "max": 110,
+        "min": 62
+      },
+      "undescribed": 0,
+      "uniqueId": 324
+    },
+    {
+      "baseName": "Glaive fantôme",
+      "category": "weap",
+      "categoryLabel": "Armes",
+      "code": "7gl",
+      "defense": null,
+      "dexterityReq": 127,
+      "ethereal": true,
+      "invHeight": 4,
+      "invWidth": 1,
+      "key": "unique:386",
+      "levelReq": 76,
+      "maxDurability": 9,
+      "name": "Envol du spectre",
+      "oneHandDamage": {
+        "max": 60,
+        "min": 19
+      },
+      "properties": [
+        {
+          "max": 190,
+          "min": 150,
+          "text": "+(150-190)% de dégâts supplémentaires"
+        },
+        {
+          "max": 13,
+          "min": 9,
+          "text": "(9-13)% de vie volée à chaque coup"
+        },
+        {
+          "text": "+15 de mana après chaque victime"
+        },
+        {
+          "text": "Auto-approvisionnement"
+        }
+      ],
+      "quality": "unique",
+      "qualityLabel": "Unique",
+      "requiredClass": null,
+      "setBonuses": [],
+      "setItemId": null,
+      "setKey": null,
+      "sockets": null,
+      "strengthReq": 79,
+      "throwDamage": {
+        "max": 85,
+        "min": 30
+      },
+      "tier": "elite",
+      "twoHandDamage": null,
+      "undescribed": 0,
+      "uniqueId": 386
+    },
+    {
+      "baseName": "Javelot de cérémonie",
+      "category": "weap",
+      "categoryLabel": "Armes",
+      "code": "ama",
+      "defense": null,
+      "dexterityReq": 109,
+      "ethereal": false,
+      "invHeight": 3,
+      "invWidth": 1,
+      "key": "unique:281",
+      "levelReq": 42,
+      "maxDurability": 6,
+      "name": "Revanche du Titan",
+      "oneHandDamage": {
+        "max": 35,
+        "min": 18
+      },
+      "properties": [
+        {
+          "text": "+2 au javelot et à la lance (Amazone uniquement)"
+        },
+        {
+          "text": "+2 aux niv. de compétence de l’Amazone"
+        },
+        {
+          "text": "+30% à la Marche/Course"
+        },
+        {
+          "max": 200,
+          "min": 150,
+          "text": "+(150-200)% de dégâts supplémentaires"
+        },
+        {
+          "text": "Ajoute 25 à 50 pts de dégâts"
+        },
+        {
+          "max": 9,
+          "min": 5,
+          "text": "(5-9)% de vie volée à chaque coup"
+        },
+        {
+          "text": "+20 à la Force"
+        },
+        {
+          "text": "+20 à la Dextérité"
+        },
+        {
+          "text": "Quantité maximale augmentée"
+        },
+        {
+          "text": "Auto-approvisionnement"
+        }
+      ],
+      "quality": "unique",
+      "qualityLabel": "Unique",
+      "requiredClass": {
+        "id": 0,
+        "name": "Amazone"
+      },
+      "setBonuses": [],
+      "setItemId": null,
+      "setKey": null,
+      "sockets": null,
+      "strengthReq": 25,
+      "throwDamage": {
+        "max": 54,
+        "min": 18
+      },
+      "tier": "exceptional",
+      "twoHandDamage": null,
+      "undescribed": 0,
+      "uniqueId": 281
+    },
+    {
+      "baseName": "Grand charme",
+      "category": "char",
+      "categoryLabel": "Charmes",
+      "code": "cm2",
+      "defense": null,
+      "dexterityReq": null,
+      "ethereal": false,
+      "invHeight": 2,
+      "invWidth": 1,
+      "key": "unique:400",
+      "levelReq": 75,
+      "maxDurability": null,
+      "name": "Torche des flammes infernales",
+      "oneHandDamage": null,
+      "properties": [
+        {
+          "text": "5% de chances de lancer Tempête de feu - niv. 10 en touchant"
+        },
+        {
+          "text": "+3 au niv. de compétence d’une classe aléatoire"
+        },
+        {
+          "max": 20,
+          "min": 10,
+          "text": "+(10-20) à toutes les caractéristiques"
+        },
+        {
+          "max": 20,
+          "min": 10,
+          "text": "+(10-20) à toutes les résistances"
+        },
+        {
+          "text": "+8 à la portée lumineuse"
+        },
+        {
+          "text": "Niveau 30 Hydre (10/10 charges)"
+        }
+      ],
+      "quality": "unique",
+      "qualityLabel": "Unique",
+      "requiredClass": null,
+      "setBonuses": [],
+      "setItemId": null,
+      "setKey": null,
+      "sockets": null,
+      "strengthReq": null,
+      "throwDamage": null,
+      "tier": null,
+      "twoHandDamage": null,
+      "undescribed": 0,
+      "uniqueId": 400
+    },
+    {
+      "baseName": "Linceul crépusculaire",
+      "category": "tors",
+      "categoryLabel": "Armures de corps",
+      "code": "uui",
+      "defense": {
+        "max": 467,
+        "min": 361
+      },
+      "dexterityReq": null,
+      "ethereal": false,
+      "invHeight": 3,
+      "invWidth": 2,
+      "key": "unique:358",
+      "levelReq": 75,
+      "maxDurability": 20,
+      "name": "Robe d’Ormus",
+      "oneHandDamage": null,
+      "properties": [
+        {
+          "text": "Vitesse de sort très rapide : +20%"
+        },
+        {
+          "max": 15,
+          "min": 10,
+          "text": "+(10-15)% aux dégâts de Feu"
+        },
+        {
+          "max": 15,
+          "min": 10,
+          "text": "+(10-15)% aux dégâts de Foudre"
+        },
+        {
+          "max": 15,
+          "min": 10,
+          "text": "+(10-15)% aux dégâts de Froid"
+        },
+        {
+          "text": "+3 à une compétence aléatoire (Sorcière uniquement)"
+        },
+        {
+          "max": 20,
+          "min": 10,
+          "text": "+(10-20) à la défense"
+        },
+        {
+          "max": 15,
+          "min": 10,
+          "text": "Rend (10-15)% de mana"
+        }
+      ],
+      "quality": "unique",
+      "qualityLabel": "Unique",
+      "requiredClass": null,
+      "setBonuses": [],
+      "setItemId": null,
+      "setKey": null,
+      "sockets": null,
+      "strengthReq": 77,
+      "throwDamage": null,
+      "tier": "elite",
+      "twoHandDamage": null,
+      "undescribed": 0,
+      "uniqueId": 358
+    },
+    {
+      "baseName": "Faux macabre",
+      "category": "weap",
+      "categoryLabel": "Armes",
+      "code": "9wc",
+      "defense": null,
+      "dexterityReq": 70,
+      "ethereal": false,
+      "invHeight": 4,
+      "invWidth": 2,
+      "key": "unique:182",
+      "levelReq": 45,
+      "maxDurability": 55,
+      "name": "Faucheuse de Grim",
+      "oneHandDamage": null,
+      "properties": [
+        {
+          "text": "+4 aux niv. de compétence du Nécromancien"
+        },
+        {
+          "max": 180,
+          "min": 140,
+          "text": "+(140-180)% de dégâts supplémentaires"
+        },
+        {
+          "text": "Défense de la cible : -50%"
+        },
+        {
+          "max": 250,
+          "min": 200,
+          "text": "+(200-250) au score d’attaque"
+        },
+        {
+          "text": "Ajoute 131 à 232 pts de dégâts de Feu"
+        },
+        {
+          "max": 5,
+          "min": 3,
+          "text": "+(3-5) à Golem de Feu (Nécromancien uniquement)"
+        },
+        {
+          "text": "Défense augmentée de +20%"
+        },
+        {
+          "text": "Résistance au Feu : +45%"
+        },
+        {
+          "text": "L’adversaire subit des dégâts de 8"
+        },
+        {
+          "text": "Conditions requises : -50%"
+        }
+      ],
+      "quality": "unique",
+      "qualityLabel": "Unique",
+      "requiredClass": null,
+      "setBonuses": [],
+      "setItemId": null,
+      "setKey": null,
+      "sockets": null,
+      "strengthReq": 70,
+      "throwDamage": null,
+      "tier": "exceptional",
+      "twoHandDamage": {
+        "max": 70,
+        "min": 30
+      },
+      "undescribed": 1,
+      "uniqueId": 182
+    },
+    {
+      "baseName": "Masse ogre",
+      "category": "weap",
+      "categoryLabel": "Armes",
+      "code": "7m7",
+      "defense": null,
+      "dexterityReq": null,
+      "ethereal": false,
+      "invHeight": 4,
+      "invWidth": 2,
+      "key": "set:75",
+      "levelReq": 76,
+      "maxDurability": 60,
+      "name": "Broyeur de pierre du roi immortel",
+      "oneHandDamage": null,
+      "properties": [
+        {
+          "text": "Indestructible"
+        },
+        {
+          "text": "+40% à la vitesse d’attaque"
+        },
+        {
+          "text": "+200% de dégâts supplémentaires"
+        },
+        {
+          "text": "Dégâts contre les démons : +200%"
+        },
+        {
+          "text": "Dégâts contre les Morts-vivants : +200%"
+        },
+        {
+          "max": 40,
+          "min": 35,
+          "text": "+(35-40)% de chances de coup écrasant"
+        }
+      ],
+      "quality": "set",
+      "qualityLabel": "Ensemble",
+      "requiredClass": null,
+      "setBonuses": [
+        {
+          "full": false,
+          "lines": [
+            "Ajoute 211 à 397 pts de dégâts de Feu"
+          ],
+          "own": true,
+          "pieces": 2
+        },
+        {
+          "full": false,
+          "lines": [
+            "Ajoute 7 à 477 pts de dégâts de Foudre"
+          ],
+          "own": true,
+          "pieces": 3
+        },
+        {
+          "full": false,
+          "lines": [
+            "Ajoute 127 à 364 pts de dégâts de Froid"
+          ],
+          "own": true,
+          "pieces": 4
+        },
+        {
+          "full": false,
+          "lines": [
+            "+204 pts de dégâts de Poison en 6 s"
+          ],
+          "own": true,
+          "pieces": 5
+        },
+        {
+          "full": false,
+          "lines": [
+            "Ajoute 250 à 361 pts de dégâts magiques"
+          ],
+          "own": true,
+          "pieces": 6
+        },
+        {
+          "full": false,
+          "lines": [
+            "+50 au score d’attaque"
+          ],
+          "own": false,
+          "pieces": 2
+        },
+        {
+          "full": false,
+          "lines": [
+            "+75 au score d’attaque"
+          ],
+          "own": false,
+          "pieces": 3
+        },
+        {
+          "full": false,
+          "lines": [
+            "+125 au score d’attaque"
+          ],
+          "own": false,
+          "pieces": 4
+        },
+        {
+          "full": false,
+          "lines": [
+            "+200 au score d’attaque"
+          ],
+          "own": false,
+          "pieces": 5
+        },
+        {
+          "full": true,
+          "lines": [
+            "+3 aux niv. de compétence du Barbare",
+            "+150 aux points de vie",
+            "+50 à toutes les résistances",
+            "Dégâts magiques réduits de 10"
+          ],
+          "own": false
+        }
+      ],
+      "setItemId": 75,
+      "setKey": "Immortal King",
+      "sockets": {
+        "max": 2,
+        "min": 2
+      },
+      "strengthReq": 225,
+      "throwDamage": null,
+      "tier": "elite",
+      "twoHandDamage": {
+        "max": 106,
+        "min": 77
+      },
+      "undescribed": 0,
+      "uniqueId": null
+    },
+    {
+      "baseName": "Grand bouclier",
+      "category": "shld",
+      "categoryLabel": "Boucliers",
+      "code": "lrg",
+      "defense": {
+        "max": 14,
+        "min": 12
+      },
+      "dexterityReq": null,
+      "ethereal": false,
+      "invHeight": 3,
+      "invWidth": 2,
+      "key": "set:0",
+      "levelReq": 9,
+      "maxDurability": 24,
+      "name": "Garde de Civerb",
+      "oneHandDamage": null,
+      "properties": [
+        {
+          "text": "15% de chances suppl. de bloquer"
+        },
+        {
+          "text": "+15 à la défense"
+        }
+      ],
+      "quality": "set",
+      "qualityLabel": "Ensemble",
+      "requiredClass": null,
+      "setBonuses": [
+        {
+          "full": false,
+          "lines": [
+            "+(21-22) au Mana (avec Icône de Civerb)",
+            "Résistance au Poison : +(25-26)% (avec Gourdin de Civerb)"
+          ],
+          "own": true
+        },
+        {
+          "full": false,
+          "lines": [
+            "Résistance au Feu : +25%"
+          ],
+          "own": false,
+          "pieces": 2
+        },
+        {
+          "full": true,
+          "lines": [
+            "25% de bonus au score d’attaque",
+            "Dégâts contre les Morts-vivants : +200%",
+            "+50 à la défense",
+            "+15 à la Force",
+            "Résistance à la Foudre : +25%"
+          ],
+          "own": false
+        }
+      ],
+      "setItemId": 0,
+      "setKey": "Civerb's Vestments",
+      "sockets": null,
+      "strengthReq": 34,
+      "throwDamage": null,
+      "tier": "normal",
+      "twoHandDamage": null,
+      "undescribed": 0,
+      "uniqueId": null
+    },
+    {
+      "baseName": "Grand sceptre",
+      "category": "weap",
+      "categoryLabel": "Armes",
+      "code": "gsc",
+      "defense": null,
+      "dexterityReq": null,
+      "ethereal": false,
+      "invHeight": 3,
+      "invWidth": 1,
+      "key": "set:2",
+      "levelReq": 9,
+      "maxDurability": 60,
+      "name": "Gourdin de Civerb",
+      "oneHandDamage": {
+        "max": 18,
+        "min": 8
+      },
+      "properties": [
+        {
+          "max": 23,
+          "min": 17,
+          "text": "+(17-23) aux dégâts max."
+        },
+        {
+          "text": "+75 au score d’attaque"
+        }
+      ],
+      "quality": "set",
+      "qualityLabel": "Ensemble",
+      "requiredClass": null,
+      "setBonuses": [
+        {
+          "full": false,
+          "lines": [
+            "Résistance au Feu : +25%"
+          ],
+          "own": false,
+          "pieces": 2
+        },
+        {
+          "full": true,
+          "lines": [
+            "25% de bonus au score d’attaque",
+            "Dégâts contre les Morts-vivants : +200%",
+            "+50 à la défense",
+            "+15 à la Force",
+            "Résistance à la Foudre : +25%"
+          ],
+          "own": false
+        }
+      ],
+      "setItemId": 2,
+      "setKey": "Civerb's Vestments",
+      "sockets": null,
+      "strengthReq": 37,
+      "throwDamage": null,
+      "tier": "normal",
+      "twoHandDamage": null,
+      "undescribed": 0,
+      "uniqueId": null
+    }
+  ]
+}
