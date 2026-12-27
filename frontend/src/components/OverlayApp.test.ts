@@ -597,7 +597,7 @@ describe('card of an item without a copy, opened from the search', () => {
 
   it('is the reference card, alone in its window, which asks whether the panel is open', async () => {
     const posted = nativeShell()
-    const w = await open('#/card/reference%3Aunique%3A7/pinned')
+    const w = await open('#/card/reference%3Aunique%3A154/pinned')
     expect(tooltips(w)).toEqual(['Bloodletter'])
     expect(w.get('.pin').attributes('aria-pressed')).toBe('true')
     expect(posted).toContainEqual({ type: 'askPanel' })
@@ -605,13 +605,13 @@ describe('card of an item without a copy, opened from the search', () => {
 
   it('is a card like the others in the page of a browser: pinned, replaced, then closed', async () => {
     const w = await open('#/panel')
-    sendToShell({ type: 'openCard', itemId: 'reference:unique:7' })
+    sendToShell({ type: 'openCard', itemId: 'reference:unique:154' })
     await flushPromises()
     expect(surfaces(w)).toEqual(['band', 'Search', 'Item card'])
     expect(tooltips(w)).toEqual(['Bloodletter'])
     await w.get('.card .pin').trigger('click')
     expect(w.get('.card .pin').attributes('aria-pressed')).toBe('true')
-    sendToShell({ type: 'openCard', itemId: 'unique:7' })
+    sendToShell({ type: 'openCard', itemId: 'unique:154' })
     await flushPromises()
     sendToShell({ type: 'openCard', itemId: 'reference:set:75' })
     await flushPromises()

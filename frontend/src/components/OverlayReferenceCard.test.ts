@@ -2,14 +2,14 @@ import { enableAutoUnmount, flushPromises, mount, type VueWrapper } from '@vue/t
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest'
 import { api, ApiError, type ItemPage, type ReferenceItem, type Status } from '../api'
 import { panelOpen } from '../overlayOrders'
-import { referenceItem } from '../referenceItem.fixture'
+import { referenceItem, REFUSALS } from '../referenceItem.fixture'
 import { stubResizeObserver } from '../resizeObserver.fixture'
 import { store } from '../store'
 import OverlayReferenceCard from './OverlayReferenceCard.vue'
 
 enableAutoUnmount(afterEach)
 
-const BLOODLETTER = 'reference:unique:7'
+const BLOODLETTER = 'reference:unique:154'
 /** answer of the search for one key: the row of its copies, or nothing without a copy */
 const found = (count: number) =>
   ({ entries: count ? [{ key: 'k', items: Array(count).fill({ id: '1' }) }] : [] }) as unknown as ItemPage
@@ -49,7 +49,7 @@ afterEach(() => {
 describe('reference card of an item without a copy', () => {
   it('describes the item asked by the key of its entry, with its name in the head', async () => {
     const w = await open()
-    expect(reference.mock.calls).toEqual([['unique:7']])
+    expect(reference.mock.calls).toEqual([['unique:154']])
     expect(w.get('.overlay-surface').attributes('aria-label')).toBe('Item card')
     expect(w.get('.overlay-head .item-name').text()).toBe('Bloodletter')
     expect(w.get('.overlay-head .item-name').classes()).toContain('q-unique')
@@ -62,7 +62,7 @@ describe('reference card of an item without a copy', () => {
   ])('says that the saves hold no copy, without a number, a tab nor a button for a copy (%s)', async (lang, text) => {
     store.status = { ...store.status!, language: lang } as Status
     const w = await open()
-    expect(items.mock.calls).toEqual([[{ key: 'unique:7' }]])
+    expect(items.mock.calls).toEqual([[{ key: 'unique:154' }]])
     expect(w.get('.no-copy').text()).toBe(text)
     expect(w.findAll('.overlay-content button')).toHaveLength(0)
   })
@@ -134,6 +134,16 @@ describe('reading of a reference card', () => {
     expect(w.get('.tooltip').text()).toContain('Bloodletter')
     await answerStatus()
     expect(reference).toHaveBeenCalledTimes(2)
+  })
+
+  it.each(REFUSALS)('shows the message of the backend when it refuses the key (%i %s: %s)', async (...refusal) => {
+    const [status, code, message] = refusal
+    reference.mockRestore()
+    vi.stubGlobal('fetch', async () => Response.json({ code, message, timestamp: 0 }, { status }))
+    const w = await open('reference:unique:9999')
+    expect(w.get('h2').text()).toBe('Item card')
+    expect(w.get('.overlay-content .error-text').text()).toBe(message)
+    expect(content(w)).toBe(message)
   })
 
   it('keeps the name of the item in the head when a later reading fails, and gives the reason under it', async () => {

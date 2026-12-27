@@ -1207,7 +1207,6 @@ export interface ReferenceItem
     | 'code'
     | 'category'
     | 'categoryLabel'
-    | 'quality'
     | 'qualityLabel'
     | 'tier'
     | 'uniqueId'
@@ -1222,10 +1221,14 @@ export interface ReferenceItem
   > {
   /** key of the entry of the catalogue: `unique:<id>` or `set:<id>` */
   key: string
+  quality: 'unique' | 'set'
   /** size in the inventory, in cells */
   invWidth: number
   invHeight: number
-  /** defense and damage of the base, without the properties of the item; null when the base has none */
+  /**
+   * defense and damage of the base, without the properties of the item: only an item that is always ethereal has half
+   * more; null when the base has none
+   */
   defense: ValueRange | null
   oneHandDamage: ValueRange | null
   twoHandDamage: ValueRange | null
@@ -1235,11 +1238,11 @@ export interface ReferenceItem
   properties: ReferenceProperty[]
   /** the own bonuses of the item, then the partial and the full bonuses of its set */
   setBonuses: ReferenceSetBonus[]
-  /** number of properties that could not be described */
+  /** number of properties and of set bonuses that could not be described */
   undescribed: number
 }
 
-/** property of a `ReferenceItem`: its text holds the range already; `min` and `max` only when the value varies */
+/** property of a `ReferenceItem`: its text holds its ranges already; `min` and `max` only when it has exactly one */
 export interface ReferenceProperty extends Partial<ValueRange> {
   text: string
 }
@@ -1248,7 +1251,7 @@ export interface ReferenceProperty extends Partial<ValueRange> {
 export interface ReferenceSetBonus {
   /** bonuses of the item itself; false for the ones of its set */
   own: boolean
-  /** number of pieces worn that gives them; missing for the full set, or when no number is given */
+  /** number of pieces worn that gives them, 2 to 6; missing for the full set, or when each line names its piece */
   pieces?: number
   /** the whole set must be worn */
   full: boolean

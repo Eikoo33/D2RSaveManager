@@ -2,7 +2,16 @@ import { mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it } from 'vitest'
 import type { ReferenceItem, Status } from '../api'
 import { itemTypeIcon } from '../itemTypeIcons'
-import { PARTLY_DESCRIBED, referenceItem, SET_WEAPON, TWO_DAMAGES, UNIQUE_ARMOUR } from '../referenceItem.fixture'
+import {
+  ETHEREAL,
+  NAMED_PIECES,
+  PARTLY_DESCRIBED,
+  referenceItem,
+  SET_WEAPON,
+  THROWN_WEAPON,
+  TWO_DAMAGES,
+  UNIQUE_ARMOUR,
+} from '../referenceItem.fixture'
 import { store } from '../store'
 import ReferenceItemText from './ReferenceItemText.vue'
 
@@ -86,13 +95,24 @@ describe('text of a reference item', () => {
   })
 
   it('gives the damage when thrown after the damage in hand', () => {
-    const damage = { min: 1, max: 2 }
-    const item = referenceItem({ oneHandDamage: damage, twoHandDamage: damage, throwDamage: damage, maxDurability: 9 })
-    expect(lines(item).map((line) => line.split(':')[0])).toEqual([
-      'One-Hand Damage',
-      'Two-Hand Damage',
-      'Throw Damage',
-      'Durability',
+    expect(lines(THROWN_WEAPON)).toEqual([
+      'One-Hand Damage: 18 to 35',
+      'Throw Damage: 18 to 54',
+      'Durability: 6 of 6',
+      '(Amazon Only)',
+      'Required Dexterity: 109',
+      'Required Strength: 25',
+      'Required Level: 42',
+    ])
+  })
+
+  it('writes the values of an ethereal item as served, without the durability of an indestructible one', () => {
+    expect(lines(ETHEREAL)).toEqual([
+      'Two-Hand Damage: 93 to 165',
+      'Required Dexterity: 55',
+      'Required Strength: 156',
+      'Required Level: 74',
+      'Ethereal (Cannot be Repaired)',
     ])
   })
 
@@ -102,8 +122,8 @@ describe('text of a reference item', () => {
       ['+(1-2) to All Skills', true],
       ['+30% Faster Hit Recovery', false],
       ['+(150-180)% Enhanced Defense', true],
-      ['+0.5 to Vitality per level', false],
-      ['Physical Damage Received Reduced by (10-15)', true],
+      ['+0.5 to Vitality Per Level', false],
+      ['Damage Reduced by (10-15)', true],
     ])
     expect(show(referenceItem()).find('.props').exists()).toBe(false)
   })
@@ -118,14 +138,21 @@ describe('text of a reference item', () => {
     expect(bonuses(SET_WEAPON)).toEqual([
       [
         ['set'],
-        ['Set bonuses', '2 pieces', 'Adds 211-397 Fire Damage', '3 pieces', 'Adds 7-477 Lightning Damage'],
+        [
+          'Set bonuses',
+          ...['2 pieces', 'Adds 211-397 fire damage', '3 pieces', 'Adds 7-477 lightning damage'],
+          ...['4 pieces', 'Adds 127-364 cold damage', '5 pieces', '+204 poison damage over 6 seconds'],
+          ...['6 pieces', 'Adds 250-361 magic damage'],
+        ],
       ],
       [
         ['set', 'q-set-bonus'],
         [
           'Bonuses of the whole set',
           ...['2 pieces', '+50 to Attack Rating', '3 pieces', '+75 to Attack Rating'],
+          ...['4 pieces', '+125 to Attack Rating', '5 pieces', '+200 to Attack Rating'],
           ...['Full set', '+3 to Barbarian Skill Levels', '+150 to Life', 'All Resistances +50'],
+          'Magic Damage Reduced by 10',
         ],
       ],
     ])
@@ -136,17 +163,17 @@ describe('text of a reference item', () => {
   })
 
   it('leaves out the block of bonuses that has none', () => {
-    const [own, , whole] = SET_WEAPON.setBonuses
-    expect(bonuses(referenceItem({ setBonuses: [own] })).map(([classes]) => classes)).toEqual([['set']])
-    expect(bonuses(referenceItem({ setBonuses: [whole] })).map(([classes]) => classes)).toEqual([
-      ['set', 'q-set-bonus'],
-    ])
+    const only = (own: boolean) => ({ setBonuses: SET_WEAPON.setBonuses.filter((bonus) => bonus.own === own) })
+    expect(bonuses(referenceItem(only(true))).map(([classes]) => classes)).toEqual([['set']])
+    expect(bonuses(referenceItem(only(false))).map(([classes]) => classes)).toEqual([['set', 'q-set-bonus']])
     expect(bonuses(referenceItem())).toEqual([])
   })
 
   it('writes a bonus that comes without a number of pieces right under the title of its block', () => {
-    const item = referenceItem({ setBonuses: [{ own: true, full: false, lines: ['+22 to Mana'] }] })
-    expect(bonuses(item)).toEqual([[['set'], ['Set bonuses', '+22 to Mana']]])
+    expect(bonuses(NAMED_PIECES)[0]).toEqual([
+      ['set'],
+      ['Set bonuses', "+(21-22) to Mana (with Civerb's Icon)", "Poison Resist +(25-26)% (with Civerb's Cudgel)"],
+    ])
   })
 
   it.each([
@@ -177,11 +204,9 @@ describe('text of a reference item', () => {
     ])
     expect(show(SET_WEAPON).findAll('.set-title, .pieces').map((title) => title.text())).toEqual([
       "Bonus d'ensemble",
-      '2 pièces',
-      '3 pièces',
+      ...['2 pièces', '3 pièces', '4 pièces', '5 pièces', '6 pièces'],
       "Bonus de tout l'ensemble",
-      '2 pièces',
-      '3 pièces',
+      ...['2 pièces', '3 pièces', '4 pièces', '5 pièces'],
       'Ensemble complet',
     ])
   })
