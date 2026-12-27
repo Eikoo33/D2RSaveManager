@@ -304,6 +304,16 @@ paths:
           required: true
           description: name of the character (compared case-insensitively)
           schema: { type: string }
+        - name: auras
+          in: query
+          required: false
+          description: |
+            keys of the auras that count in the values with the skills (`AuraOption.key`), separated
+            by commas: `item:122,mercenaryItem:113`. Empty: no aura counts. Absent: the auras of the
+            default choice count, that is every aura but those of origin `own`. A key that is not in
+            the `auras` of the answer is ignored. With several keys of origin `own`, only the one with
+            the smallest skill identifier counts
+          schema: { type: string }
       responses:
         '200':
           description: Detail of the character
@@ -504,6 +514,16 @@ paths:
           in: query
           required: true
           description: name of the character (compared case-insensitively)
+          schema: { type: string }
+        - name: auras
+          in: query
+          required: false
+          description: |
+            keys of the auras that count in the values with the skills (`AuraOption.key`), separated
+            by commas: `item:122,mercenaryItem:113`. Empty: no aura counts. Absent: the auras of the
+            default choice count, that is every aura but those of origin `own`. A key that is not in
+            the `auras` of the answer is ignored. With several keys of origin `own`, only the one with
+            the smallest skill identifier counts
           schema: { type: string }
       responses:
         '200':
@@ -2308,7 +2328,7 @@ components:
           description: 'its skill trees and the skills its items give outside its class; trees and itemSkills empty when its save could not be read'
           $ref: '#/components/schemas/SkillTrees'
         auras:
-          description: 'the auras that act on the character or on its mercenary, that a user can switch on; one per origin and skill, sorted by origin in the order of AuraOrigin, then by skillId; the values with the skills (withSkills) count the default choice: every aura but those of origin own; empty without such an aura, and when its save could not be read'
+          description: 'the auras that act on the character or on its mercenary, that a user can switch on; one per origin and skill, sorted by origin in the order of AuraOrigin, then by skillId; the parameter auras chooses those that count in the values with the skills (withSkills), without changing this list; without it, every aura but those of origin own counts; empty without such an aura, and when its save could not be read'
           type: array
           items: { $ref: '#/components/schemas/AuraOption' }
     AuraOrigin:
@@ -2394,7 +2414,7 @@ components:
             type: array
             items: { type: string }
         withSkills:
-          description: 'the values that the passive skills of the character and the auras of the default choice change (RG-PERS-03), one element per weapon set, parallel to equipped (weapon set I, then II); the element is null when they change no value, and when the save could not be read'
+          description: 'the values that the passive skills of the character and the auras that count (parameter auras, the default choice without it) change (RG-PERS-03), one element per weapon set, parallel to equipped (weapon set I, then II); the element is null when they change no value, and when the save could not be read'
           type: array
           minItems: 2
           items:
@@ -2600,7 +2620,7 @@ components:
           type: array
           items: { type: string }
         withSkills:
-          description: 'the values that the auras of the default choice change (RG-PERS-03), one element per weapon set of the character (I, then II), whose auras differ; the element is null when the auras change no value'
+          description: 'the values that the auras that count (parameter auras, the default choice without it) change (RG-PERS-03), one element per weapon set of the character (I, then II), whose auras differ; the element is null when the auras change no value'
           type: array
           minItems: 2
           items:

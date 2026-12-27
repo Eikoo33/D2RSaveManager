@@ -254,7 +254,7 @@ pub(super) fn aura_bonuses(
 /// (Blessed Aim, the resistance auras), at least one per source. The formulas of these auras only
 /// read the points, so an aura without a point gives none. The three masteries that the table
 /// marks as auras have a `passivestate` too: [`SHEET_STATS`] holds none of their statistics.
-/// Nothing calls this function: these statistics are to check in the game first.
+/// Only the tests call this function: these statistics are to check in the game first.
 pub fn permanent_bonuses(
     kind: GameKind,
     character: &Character,

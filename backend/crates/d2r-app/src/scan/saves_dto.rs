@@ -123,8 +123,8 @@ pub struct StashInfo {
 /// `stats` and `mercenary_stats`: its statistics and those of its mercenary (EF-PERS-08,
 /// EF-PERS-09). `quests`: its quests and waypoints by act (RG-QUE-01). `skills`: its skill
 /// trees and the skills its items give outside its class. `auras`: the auras that a user can
-/// switch on; the values with the skills count those of the default choice
-/// (`AuraChoice::by_default`).
+/// switch on; the values with the skills count those of the choice asked for, or
+/// those of the default choice (`AuraChoice::by_default`).
 #[derive(Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CharacterDetail {

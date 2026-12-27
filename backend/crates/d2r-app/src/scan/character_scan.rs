@@ -34,6 +34,7 @@ use d2r_save::item::Item;
 use crate::save_files::{eq_ignore_case, file_name};
 use crate::save_store::{FileMetadata, SaveError};
 use crate::scan::auras_dto::AuraOption;
+use crate::scan::item_keys::ItemKeys;
 use crate::scan::items_dto::{ItemRecord, OwnerKind};
 use crate::scan::quests_dto::QuestAct;
 use crate::scan::saves_dto::{
@@ -178,44 +179,19 @@ fn readable(
         keys,
         ui: languages.ui,
     };
-    let level = description_level(character);
-    let located = character
-        .items
-        .iter()
-        .map(|item| (item, character_location(item)))
-        .chain(fixed(&character.merc_items, Location::Mercenary))
-        .chain(fixed(&character.corpse_items, Location::Corpse))
-        .chain(fixed(&character.golem_items, Location::Golem));
-    // every item has its record, the ignored ones included: the statistics name their sources
-    // by their index among all the items
-    let (items, ignored): (Vec<ItemRecord>, Vec<bool>) = located
-        .enumerate()
-        .map(|(number, (item, location))| {
-            let described = describer_of(kind, item).describe_item(item, level, languages.items);
-            let record = owner.record(
-                (number, item.identifier),
-                described,
-                location,
-                position(item),
-                item_hash(bytes, item),
-            );
-            (record, is_ignored(kind, item))
-        })
-        .unzip();
-    let describer = ItemDescriber::game(kind);
-    let names = SourceNames {
-        item: &|index| items[index].item.name.clone(),
-        item_id: &|index| items[index].id.clone(),
-        set: &|set_key| describer.set_name(set_key, languages.items),
-        skill: &|id| skill_name(describer, id, languages.items),
-    };
+    let (items, ignored) = described_items(kind, character, bytes, &owner, languages.items);
+    let (values, skills) = with_names(kind, &items, languages.items, |names| {
+        (
+            wearers(kind, character, &items, names, languages, None),
+            skill_trees(kind, character, names, languages),
+        )
+    });
     let Wearers {
         stats,
         mercenary_stats,
         mercenary,
         auras,
-    } = wearers(kind, character, &items, &names, languages);
-    let skills = skill_trees(kind, character, &names, languages);
+    } = values;
     // the items of the character are numbered first: their indexes are their numbers
     let inventory_carry_conflicts = inventory_conflicts(kind, character)
         .into_iter()
@@ -290,6 +266,87 @@ fn readable(
     }
 }
 
+/// The records of all the items of `character`, read from its save `bytes`, described in `language`
+/// with the tables of the kind of game `kind`, and whether the scan ignores each of them
+/// ([`is_ignored`]). The ignored items have their record too: the statistics name their sources by
+/// their index among all the items.
+fn described_items(
+    kind: GameKind,
+    character: &Character,
+    bytes: &[u8],
+    owner: &Owner<'_>,
+    language: Language,
+) -> (Vec<ItemRecord>, Vec<bool>) {
+    let level = description_level(character);
+    let located = character
+        .items
+        .iter()
+        .map(|item| (item, character_location(item)))
+        .chain(fixed(&character.merc_items, Location::Mercenary))
+        .chain(fixed(&character.corpse_items, Location::Corpse))
+        .chain(fixed(&character.golem_items, Location::Golem));
+    located
+        .enumerate()
+        .map(|(number, (item, location))| {
+            let described = describer_of(kind, item).describe_item(item, level, language);
+            let record = owner.record(
+                (number, item.identifier),
+                described,
+                location,
+                position(item),
+                item_hash(bytes, item),
+            );
+            (record, is_ignored(kind, item))
+        })
+        .unzip()
+}
+
+/// What `read` answers, given the names of the sources of the values of a character whose items
+/// have the records `items`, in `language`.
+fn with_names<T>(
+    kind: GameKind,
+    items: &[ItemRecord],
+    language: Language,
+    read: impl FnOnce(&SourceNames<'_>) -> T,
+) -> T {
+    let describer = ItemDescriber::game(kind);
+    read(&SourceNames {
+        item: &|index| items[index].item.name.clone(),
+        item_id: &|index| items[index].id.clone(),
+        set: &|set_key| describer.set_name(set_key, language),
+        skill: &|id| skill_name(describer, id, language),
+    })
+}
+
+/// The statistics of `character` and of its mercenary, if known, their values with the skills
+/// counting the auras of `choice`. `info` is the information of that character, read from its save
+/// `bytes` by a scan whose item keys were `keys`.
+pub(crate) fn statistics_with_auras(
+    info: &CharacterInfo,
+    character: &Character,
+    bytes: &[u8],
+    keys: &ItemKeys,
+    languages: Languages,
+    choice: &AuraChoice,
+) -> (CharacterStats, Option<MercenaryStats>) {
+    let kind = GameKind::describing(character.game_version);
+    let owner = Owner {
+        kind: OwnerKind::Character,
+        id: &info.id,
+        name: &info.name,
+        class_name: Some(&info.class_name),
+        folder: &info.folder,
+        key_name: &info.name,
+        keys,
+        ui: languages.ui,
+    };
+    let (items, _) = described_items(kind, character, bytes, &owner, languages.items);
+    let values = with_names(kind, &items, languages.items, |names| {
+        wearers(kind, character, &items, names, languages, Some(choice))
+    });
+    (values.stats, values.mercenary_stats)
+}
+
 /// The experience of `character` and the experience that reaches its level and the next one,
 /// in the tables of the kind of game `kind`; none if `experience.txt` does not hold its level.
 fn experience(kind: GameKind, character: &Character) -> Option<CharacterExperience> {
@@ -315,14 +372,15 @@ struct Wearers {
 
 /// The statistics of `character` and of its mercenary, its mercenary and the auras that act on
 /// them, with the tables of the kind of game `kind`; the values with the skills count the
-/// auras of the default choice. `records` are the records of all its items: those of the character,
-/// then those of the mercenary. `character_names` names the sources of the character.
+/// auras of `choice`, those of the default choice without it. `records` are the records of all
+/// its items: those of the character, then those of the mercenary. `character_names` names the sources of the character.
 fn wearers(
     kind: GameKind,
     character: &Character,
     records: &[ItemRecord],
     character_names: &SourceNames<'_>,
     languages: Languages,
+    choice: Option<&AuraChoice>,
 ) -> Wearers {
     let describer = ItemDescriber::game(kind);
     let character_records = &records[..character.items.len()];
@@ -344,7 +402,10 @@ fn wearers(
         auras.extend(available_mercenary_auras(kind, character, weapon_set));
         auras
     });
-    let choice = AuraChoice::by_default(&available.concat());
+    let choice = choice.map_or_else(
+        || AuraChoice::by_default(&available.concat()),
+        AuraChoice::clone,
+    );
     let with_skills = [WeaponSet::First, WeaponSet::Second].map(|weapon_set| {
         character_with_skills(kind, character, weapon_set, &choice, languages.items)
             .map(|values| StatsWithSkills::new(values, character_names))

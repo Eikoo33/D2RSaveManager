@@ -660,17 +660,23 @@ struct CharacterParams {
     folder: Option<String>,
     /// Name of the character.
     name: String,
+    /// Keys of the auras that count, separated by commas; without it, those of the default choice.
+    auras: Option<String>,
 }
 
-/// `GET /api/character?folder=&name=`.
+/// `GET /api/character?folder=&name=&auras=`.
 fn character(
     state: &ApiState,
-    Query(CharacterParams { folder, name }): Query<CharacterParams>,
+    Query(CharacterParams {
+        folder,
+        name,
+        auras,
+    }): Query<CharacterParams>,
 ) -> Result<CharacterDetailBody, Failure> {
     let folder = folder.unwrap_or_default();
     let settings = state.app.settings();
     let snapshot = snapshot(state, &settings);
-    let detail = read_queries::character(&snapshot, &folder, &name)
+    let detail = read_queries::character(&snapshot, &folder, &name, auras.as_deref())
         .map_err(|error| app_error(&error, &settings))?;
     let language = snapshot.languages.ui;
     Ok(CharacterDetailBody { detail, language })

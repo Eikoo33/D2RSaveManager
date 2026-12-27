@@ -146,14 +146,14 @@ The `page` and `size` of the paginated routes (`GET /items`, `GET /scans`, `GET 
 | POST | `/backup/open-folder` | opens the backup folder in the Explorer, response **204** without a body, see [Opening a backup folder](#opening-a-backup-folder) |
 | GET | `/backup/copies` | `BackupCopy[]`: the dated backups of the backup folder, newest first (see [Restore from a backup](#restore-from-a-backup)) |
 | GET | `/backup/copies/{day}/characters` | `CharacterInfo[]`: the characters of the backup `day`. `folder` and `archived` give their place in it |
-| GET | `/backup/copies/{day}/character?folder=&name=` | `CharacterDetail` of a character of the backup `day`, as `/character` gives a character of the saves. `name` is required. An empty or absent `folder` is the top of the backup |
+| GET | `/backup/copies/{day}/character?folder=&name=&auras=` | `CharacterDetail` of a character of the backup `day`, as `/character` gives a character of the saves. `name` is required. An empty or absent `folder` is the top of the backup. `auras` [chooses the auras that count](#auras-that-count) |
 | POST | `/backup/copies/{day}/restore` | `{ folder?, name }` → `RestoreResult`: restores a character of the backup `day` in its place (see below) |
 | DELETE | `/backup/copies/{day}` | sends the backup `day` to the Windows Recycle Bin, response **204** without a body (see [Restore from a backup](#restore-from-a-backup)) |
 | POST | `/backup/copies/{day}/open-folder` | opens the folder of the backup `day` in the Explorer, response **204** without a body, see [Opening a backup folder](#opening-a-backup-folder) |
 | GET / POST | `/folders` | list / creation of the archive folders. POST takes `{ name }` and answers **201**. See [Folder names](#folder-names) |
 | PATCH / DELETE | `/folders/{name}` | rename / delete (empty folder only) |
 | GET | `/characters` | `CharacterInfo[]`. `homonymFolders` names the other folders holding a character of the same name ([`RG-ARC-06`](../functional/functional-specification.md#rg-arc-06)) |
-| GET | `/character?folder=&name=` | `CharacterDetail`, see [Character detail](#character-detail) |
+| GET | `/character?folder=&name=&auras=` | `CharacterDetail`, see [Character detail](#character-detail) |
 | POST | `/characters/move` | moves characters between folders, see [Move of characters](#move-of-characters) |
 | GET | `/stashes`, `/stash?id=` | `StashInfo[]`, `StashDetail`, see [Shared stashes](#shared-stashes) |
 | GET | `/set?key=` | `SetInfo` |
@@ -407,7 +407,7 @@ The check is `d2r-core` `save_files::validate_folder_name`, which applies these 
 
 ### Character detail
 
-`GET /character?folder=&name=` answers `CharacterDetail`. Its fields are detailed in [data-model.md](data-model.md). What each one gives:
+`GET /character?folder=&name=&auras=` answers `CharacterDetail`. The optional parameter `auras` [chooses the auras that count](#auras-that-count). The fields are detailed in [data-model.md](data-model.md). What each one gives:
 
 | Field | What it gives | Requirement |
 |---|---|---|
@@ -542,10 +542,10 @@ Example of `withSkills`: the mercenary of the reference character Valhara, with 
 The auras that act on the character or on its mercenary ([rule](../functional/business-rules.md#where-the-auras-come-from)). Each one is an `AuraOption { key, skillId, name, origin, levels, sourceNames }`. The list is sorted by origin, then by `skillId`. It is empty without such an aura, and when the save could not be read.
 
 - `origin` is `own` (a skill of the character), `item` (its items), `mercenary` (the skill of its mercenary) or `mercenaryItem` (the items of its mercenary).
-- `key` is `<origin>:<skillId>`. It names the aura in a choice.
+- `key` is `<origin>:<skillId>`. It names the aura in the parameter `auras`.
 - `levels` holds the level with the weapon set I, then II, of the character. It is null for a weapon set without the aura.
 - `sourceNames` holds the names of the items that give the aura. It is empty for `own` and `mercenary`.
-- Every `withSkills` counts the [auras counted by default](../functional/business-rules.md#auras-counted-by-default): those of every origin but `own`.
+- The list does not depend on the parameter `auras`.
 
 Example: the reference character Valhara.
 
@@ -556,6 +556,30 @@ Example: the reference character Valhara.
   { "key": "mercenaryItem:113", "skillId": 113, "name": "Concentration", "origin": "mercenaryItem", "levels": [20, 20], "sourceNames": ["Pride"] }
 ]
 ```
+
+#### Auras that count
+
+The parameter `auras` tells which auras count in every `withSkills`: those of `stats`, of `mercenaryStats` and of each weapon of `twoWeapons`. The rest of the answer does not depend on it.
+
+Its value is a list of keys of `AuraOption`, separated by commas.
+
+| `auras` | Auras that count |
+|---|---|
+| absent | the [auras counted by default](../functional/business-rules.md#auras-counted-by-default): those of every origin but `own` |
+| empty (`auras=`) | none |
+| `auras=item:122,mercenaryItem:113` | those of the list |
+
+- A key that is not in the list `auras` of the answer is ignored, without an error. A text that is not a key is ignored too.
+- Only one aura of origin `own` counts. With several keys of this origin, the one with the smallest `skillId` counts.
+- The server computes the values again from its last scan. It reads no file.
+- The parameter changes nothing for a save that could not be read.
+
+Example: the reference character Baltazar with `auras=own:113`, its own aura Concentration. The Holy Freeze of its mercenary is not in the list, so it does not count.
+
+| Physical damage, weapon set I | Without `auras` | `auras=own:113` | `auras=` |
+|---|---|---|---|
+| the character | `withSkills` is null | 4–9 | `withSkills` is null |
+| its mercenary | 59–66, plus cold damage 125–130 | 262–293, without cold damage | `withSkills` is null |
 
 #### `defense`, `attackRating` and `damage` of `stats`
 

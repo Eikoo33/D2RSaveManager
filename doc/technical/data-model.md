@@ -418,7 +418,7 @@ ValueWithSkills { value, sources: SourceLine[] }
 
 `withSkills` holds the values that the passive skills and the auras change ([`RG-PERS-03`](../functional/functional-specification.md#rg-pers-03)). It has one element per weapon set, parallel to `equipped`.
 
-- The auras are those [counted by default](../functional/business-rules.md#auras-counted-by-default).
+- The auras are those that the parameter `auras` of the request [chooses](api.md#auras-that-count). Without it, they are those [counted by default](../functional/business-rules.md#auras-counted-by-default).
 - In `CharacterStats`, only `withSkills` and the `withSkills` of each weapon of `twoWeapons` count the skills.
 - Rules: [Passive skills in the statistics](../functional/business-rules.md#passive-skills-in-the-statistics) and [Auras that act on a character](../functional/business-rules.md#auras-that-act-on-a-character).
 - `statistics::with_skills` of `d2r-core` computes the values.
@@ -510,7 +510,7 @@ An `AuraOption` is an aura that a user can switch on. The list `auras` of `Chara
 
 | Field | Meaning |
 |---|---|
-| `key` | `<origin>:<skillId>`, for example `mercenary:98`. It names the aura in a choice |
+| `key` | `<origin>:<skillId>`, for example `mercenary:98`. It names the aura in the parameter `auras` of the [character detail](api.md#auras-that-count) |
 | `skillId` | the skill (`*Id` of `skills.txt`) |
 | `name` | the name of the skill, in the item language |
 | `origin` | where the aura comes from. See the next table |

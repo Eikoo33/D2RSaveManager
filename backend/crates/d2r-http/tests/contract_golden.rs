@@ -41,8 +41,8 @@ fn golden_exchanges() -> Vec<(String, Value)> {
 fn golden_exchanges_respect_the_contract() {
     let contract = contract();
     let exchanges = golden_exchanges();
-    // 231 exchanges in each language
-    assert_eq!(exchanges.len(), 231 * Language::ALL.len());
+    // 234 exchanges in each language
+    assert_eq!(exchanges.len(), 234 * Language::ALL.len());
     let failures: Vec<String> = exchanges
         .iter()
         .filter_map(|(name, exchange)| {

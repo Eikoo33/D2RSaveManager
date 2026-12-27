@@ -248,6 +248,7 @@ mod tests {
     use d2r_core::game_mode::GameKind;
     use d2r_core::language::Language;
     use d2r_core::scan_labels::Location;
+    use d2r_core::statistics::auras::AuraOrigin;
     use d2r_save::error::ReadError;
     use d2r_save::item::Item;
 
@@ -397,7 +398,7 @@ mod tests {
                 key: "mercenary:98".to_owned(),
                 skill_id: 98,
                 name: "Might".to_owned(),
-                origin: "mercenary",
+                origin: AuraOrigin::Mercenary,
                 levels: [Some(18), None],
                 source_names: Vec::new(),
             }],

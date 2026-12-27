@@ -1259,7 +1259,7 @@ Rules: [Two weapons of a mercenary](../functional/business-rules.md#two-weapons-
   - there is no mercenary of known type and experience.
 - The mercenary has one weapon set. The argument `weapon_set` is that of the character. It changes the auras of the character.
 - The `with_skills` of a sword counts the active auras. It counts no other skill.
-- `d2r-app` calls `mercenary_two_weapons` once per weapon set of the character, with the [default choice](#auras-that-act-on-a-character). Only `with_skills` can differ between the two calls.
+- `d2r-app` calls `mercenary_two_weapons` once per weapon set of the character, with the [same choice of auras](#auras-that-act-on-a-character). Only `with_skills` can differ between the two calls.
 - The test `an_aura_of_a_weapon_set_of_the_character_changes_the_swords_of_its_mercenary` of `character_scan.rs` checks this difference.
 - With two swords, `damage::mercenary_damage` returns `None`.
 - With two swords, `attack::mercenary_attack_rating` counts the statistics of both.
@@ -1478,7 +1478,7 @@ What the percent of a maximum applies to:
 
 ### Auras that act on a character
 
-Rules: [Auras that act on a character](../functional/business-rules.md#auras-that-act-on-a-character). The code is the module `statistics::auras` of `d2r-core`. `with_skills` and `two_weapons` call it with an `AuraChoice`. The function `wearers` of `d2r-app` `character_scan` gives them the default choice.
+Rules: [Auras that act on a character](../functional/business-rules.md#auras-that-act-on-a-character). The code is the module `statistics::auras` of `d2r-core`. `with_skills` and `two_weapons` call it with an `AuraChoice`. The function `wearers` of `d2r-app` `character_scan` gives them the choice: the one of the request, or the default one.
 
 | Rule | Function or type | What it does |
 |---|---|---|
@@ -1532,8 +1532,10 @@ Where the values take the auras:
 - No field of `WithSkills` holds the maximum life. So `item_maxhp_percent` would show nowhere. No origin gives Oak Sage, the only aura with this statistic.
 - `d2r-app` `SourceNames::name` names a `Source::Aura` like a `Source::Skill`. It adds the origin. `auras_dto::origin_text` writes it.
 - No passive skill changes a maximum resistance. Only the auras do.
-- `wearers` joins the lists of `available_auras` and `available_mercenary_auras` for the two weapon sets. It builds one default choice from the joined lists. `AuraOption::all` makes `CharacterDetail.auras` from the same lists.
+- `wearers` joins the lists of `available_auras` and `available_mercenary_auras` for the two weapon sets. Without a choice, it builds the default one from the joined lists. `AuraOption::all` makes `CharacterDetail.auras` from the same lists.
 - `Snapshot.read_characters` keeps the character as read. It holds only the characters read without error. So a new computation for another choice does not read the save again.
+- `read_queries::character` takes the text of the parameter `auras`. The function `auras_dto::choice_of` makes the `AuraChoice`. It keeps the options whose key is in the text, so an unknown key is ignored. It keeps the first option of origin `Own`, and the options are sorted by skill.
+- `character_scan::statistics_with_auras` then computes the statistics for this choice. It describes the items of the character again, for the names of the sources. The scan and this function share `described_items`, `with_names` and `wearers`.
 - With two weapons, `WithSkills.attack_rating` holds the auras but not the masteries. The rating of each weapon is in `HeldWeaponWithSkills`.
 
 | Test | What it checks |
@@ -1547,6 +1549,8 @@ Where the values take the auras:
 | `by_default_every_aura_is_active_but_those_of_the_character_itself` | `AuraChoice::by_default` |
 | `by_default_every_aura_counts_in_the_values_with_the_skills` (`character_scan.rs`) | the options and the values of Valhara and of her mercenary with the default choice |
 | `an_option_is_written_once_with_its_level_for_each_weapon_set_and_the_items_that_give_it` (`auras_dto.rs`) | the options of the API |
+| `a_choice_holds_the_options_that_its_keys_name` (`auras_dto.rs`) | the choice read from the keys, and the keys ignored |
+| `the_values_with_the_skills_count_the_auras_chosen` (`read_queries.rs`) | the values of Valhara, of her mercenary and of Baltazar for several choices. The keys of the default choice give the default values |
 | the tests of `tests/auras_on_the_sheet.rs` | the values that the auras change on the reference characters and on their mercenaries. An empty choice changes none |
 
 ## Collection

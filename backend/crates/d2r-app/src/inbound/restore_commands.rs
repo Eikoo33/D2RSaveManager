@@ -20,12 +20,14 @@ pub trait RestoreCommands {
     fn backup_characters(&self, day: &str) -> Result<Vec<CharacterInfo>, RestoreError>;
 
     /// The character `name` of the folder `folder` (empty for the top) of the backup `day`,
-    /// as the sheet of a character of the saves.
+    /// as the sheet of a character of the saves. Its values with the skills count the auras whose
+    /// keys `auras` holds, as `read_queries::character` does.
     fn backup_character(
         &self,
         day: &str,
         folder: &str,
         name: &str,
+        auras: Option<&str>,
     ) -> Result<CharacterDetail, RestoreError>;
 
     /// Restores the character `request` into the saves folder of the settings; refused while

@@ -683,7 +683,7 @@ pub struct CharacterStats {
     /// Ids (`ItemRecord.id`) of the active items that do not count, their requirements not
     /// met, parallel to `equipped`.
     pub unusable_items: [Vec<String>; 2],
-    /// The values that the passive skills and the auras of the default choice change, parallel to
+    /// The values that the passive skills and the auras that count change, parallel to
     /// `equipped`: null for a weapon set with which they change none, and when the save could not
     /// be read.
     pub with_skills: [Option<StatsWithSkills>; 2],
@@ -752,7 +752,7 @@ pub struct MercenaryStats {
     /// Ids (`ItemRecord.id`) of the items it wears that do not count, their requirements not
     /// met.
     pub unusable_items: Vec<String>,
-    /// The values that the auras of the default choice change, with the weapon set I of its
+    /// The values that the auras that count change, with the weapon set I of its
     /// character, then II: null for a weapon set with which they change none.
     pub with_skills: [Option<StatsWithSkills>; 2],
     /// The attack rating and the damages of the weapon of its right hand, then of its left hand.

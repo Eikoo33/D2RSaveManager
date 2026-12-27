@@ -188,6 +188,21 @@ fn requests() -> Vec<Request> {
     let items = "/api/items";
     r.extend([
         get(
+            "character-Baltazar-auras-none",
+            "/api/character",
+            &[("name", "Baltazar"), ("auras", "")],
+        ),
+        get(
+            "character-Baltazar-auras-own",
+            "/api/character",
+            &[("name", "Baltazar"), ("auras", "own:113")],
+        ),
+        get(
+            "character-Valhara-auras-some",
+            "/api/character",
+            &[("name", "Valhara"), ("auras", "item:122,mercenaryItem:113")],
+        ),
+        get(
             "character-Archive-Lydia",
             "/api/character",
             &[("folder", "Archive"), ("name", "Lydia")],
@@ -415,6 +430,7 @@ fn answer(snapshot: &Snapshot, _describer: &ItemDescriber<'_>, request: &Request
                 snapshot,
                 &request.param("folder").unwrap_or_default(),
                 &param("name"),
+                request.param("auras").as_deref(),
             )
             .unwrap(),
         ),

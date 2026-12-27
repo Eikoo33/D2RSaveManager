@@ -986,7 +986,7 @@ An `AdvancedLine` holds the statistic, its layer, its value, its text in the lan
 - `auras::sum(auras)` adds up their statistics. Only the tests call it.
 - `auras::permanent_bonuses(kind, character, WeaponSet)` gives the statistics that some auras keep all the time. Only the tests call it.
 
-`character_scan` of `d2r-app` computes the values with the default `AuraChoice`. The details are in [Auras that act on a character](rules-implementation.md#auras-that-act-on-a-character).
+`character_scan` of `d2r-app` computes the values with the default `AuraChoice`, or with the one of the request. The details are in [Auras that act on a character](rules-implementation.md#auras-that-act-on-a-character).
 
 **Submodule `statistics/two_weapons.rs`.** It gives the values of a wearer with each of its two weapons:
 
@@ -1338,7 +1338,7 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 | `numbered_items` | the items of a save numbered as by the scan (below) |
 | `item_keys` | `ItemKeys`: the game identifiers of the snapshot, the duplicates and the item each `ItemKey` names (TASK-49) |
 | `homonyms` | `mark_homonyms` (below, TASK-50) |
-| `character_scan` | scan of a character: its `.d2s`, its information, its items described and located |
+| `character_scan` | scan of a character: its `.d2s`, its information, its items described and located. `statistics_with_auras`: its statistics for another choice of auras |
 | `stash_scan` | scan of a shared stash: its `.d2i`, its information and counters, its items described and located; `units`, how many items a record holds (the quantity of a stack of the materials tab, otherwise 1), shared by the counters and the numbers of runes of the collection |
 | `mode_entries` | `ModeEntries`: what the scan sees of a mode it does not show, for the collection of that mode: the keys of the collection catalogue its saves hold (`Catalogue::key_of_saved`, the items not described), the Chronicles of its shared stashes and the identities of its items |
 | `item_identities` | `ItemIdentities`: the identities of the complete items of a mode, for its dated collection (below); `SeenItem`, an entry of the catalogue held by a complete item |
@@ -1398,7 +1398,7 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 - `DamageLine::new` makes a line from a damage of `d2r_core::statistics::damage`. `SourceNames::damages` makes the lines of a list of damages.
 - The sources of `AdvancedStatLine`, `DetailedValue` and `DamageLine` are named like those of `StatBreakdown`.
 - `SourceKind`: `quest` for `Source::Quest`, without name nor pieces. `strength` is in the physical damage only. `dexterity` is in the physical damage, the defense and the attack rating.
-- `SourceNames` holds the names and ids (`ItemRecord.id`, `itemId`) of the items, the names of the sets and the names of the skills. `character_scan` builds it once for a character. Its statistics and its skill trees share it.
+- `SourceNames` holds the names and ids (`ItemRecord.id`, `itemId`) of the items, the names of the sets and the names of the skills. `with_names` of `character_scan` builds it for a character. The statistics and the skill trees share it.
 - `SourceNames::name` gives a `NamedSource`.
 - `character_scan` takes these names from the records it described (those of the mercenary after those of the character) and from `ItemDescriber::set_name`, in the item language.
 
@@ -1408,6 +1408,7 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 - Made by `AuraOption::all` from the `AvailableAura`s of the two weapon sets. It names the items of the character or those of its mercenary, by the origin of the aura.
 - `origin_text` writes an `AuraOrigin`: `own`, `item`, `mercenary` or `mercenaryItem`. `SourceNames::name` uses it too.
 - Stored by the scan in `Snapshot.auras`.
+- `choice_of` makes an `AuraChoice` from the keys of a request. `read_queries::character` calls it, then `character_scan::statistics_with_auras`, which computes the statistics of the character again.
 
 `quests_dto`:
 

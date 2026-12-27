@@ -4104,6 +4104,7 @@ A choice of auras tells which auras are switched on. The application starts from
 - The choice is the same for the character and for its mercenary.
 - The choice is the same for both weapon sets. An aura can come from one weapon set only. It then counts for this set only. Example: Valhara has Fanaticism with her weapon set II only.
 - This default choice is a choice of the application.
+- Another choice replaces the default one. Only the auras it holds count.
 
 #### How an active aura changes a value
 

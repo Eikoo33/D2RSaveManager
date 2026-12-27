@@ -120,7 +120,7 @@ Not normalised: the `version` of the status and the `build` of the scans. Two se
 
 The run has three parts:
 
-1. **The golden requests**: the 231 of the index (126 GET and 105 writes), in the order of the index.
+1. **The golden requests**: the 234 of the index (129 GET and 105 writes), in the order of the index.
    - Eleven of them are not sent, refusals included:
      - the six that ask to open a folder in the Explorer (`POST /api/backup/open-folder`, `POST /api/backup/copies/{day}/open-folder`, `POST /api/logs/open-folder`). They would open a window on the machine;
      - the four deletions of a backup (`DELETE /api/backup/copies/{day}`). They would send a dated backup of a server to the real Recycle Bin;
@@ -151,7 +151,7 @@ Guards and effects:
 After the golden requests (and the writes, with `--writes`), `compare` walks the data itself. It discovers the data in the responses of the `--reference` server, and sends the requests to both servers:
 
 - the folders, and the characters of each folder;
-- the detail of every character;
+- the detail of every character, then the same with its first aura alone (`auras`), if it has one;
 - every stash;
 - every page of `/api/items` (size 1000), for each scope (all, active, archived) and for each owner;
 - every unique and set met in the items, and every runeword met in the items for each category of its base (`/api/runeword`);

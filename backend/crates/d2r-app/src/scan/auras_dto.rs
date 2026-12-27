@@ -3,8 +3,8 @@
 
 use std::collections::BTreeMap;
 
-use d2r_core::statistics::auras::{AuraOrigin, AvailableAura};
-use serde::Serialize;
+use d2r_core::statistics::auras::{AuraChoice, AuraOrigin, AvailableAura};
+use serde::{Serialize, Serializer};
 
 use crate::scan::statistics_dto::SourceNames;
 
@@ -21,12 +21,18 @@ pub struct AuraOption {
     pub name: String,
     /// Where it comes from: `own` (a skill of the character), `item` (its items), `mercenary`
     /// (the skill of its mercenary) or `mercenaryItem` (the items its mercenary wears).
-    pub origin: &'static str,
+    #[serde(serialize_with = "serialize_origin")]
+    pub origin: AuraOrigin,
     /// Its level with the weapon set I, then II: null for a weapon set without it.
     pub levels: [Option<i64>; 2],
     /// The names of the items that give it (`item`, `mercenaryItem`), in the item language;
     /// empty for the other origins.
     pub source_names: Vec<String>,
+}
+
+/// Writes `origin` as its text.
+fn serialize_origin<S: Serializer>(origin: &AuraOrigin, serializer: S) -> Result<S::Ok, S::Error> {
+    serializer.serialize_str(origin_text(*origin))
 }
 
 /// The text of `origin` in the API: `own`, `item`, `mercenary` or `mercenaryItem`.
@@ -37,6 +43,24 @@ pub(crate) fn origin_text(origin: AuraOrigin) -> &'static str {
         AuraOrigin::Mercenary => "mercenary",
         AuraOrigin::MercenaryItem => "mercenaryItem",
     }
+}
+
+/// The choice of the auras of `options` that `keys` names, their [`AuraOption::key`]s separated by
+/// commas: no aura for an empty text. A key that names no option is ignored. The character has one
+/// aura of its own active at a time: the first of the options is kept.
+pub(crate) fn choice_of(options: &[AuraOption], keys: &str) -> AuraChoice {
+    let mut choice = AuraChoice::default();
+    for option in options {
+        if !keys.split(',').any(|key| key == option.key) {
+            continue;
+        }
+        if option.origin == AuraOrigin::Own {
+            choice.own.get_or_insert(option.skill_id);
+        } else {
+            choice.others.insert((option.origin, option.skill_id));
+        }
+    }
+    choice
 }
 
 impl AuraOption {
@@ -51,7 +75,6 @@ impl AuraOption {
         let mut options = BTreeMap::new();
         for (set, auras) in available.iter().enumerate() {
             for aura in auras {
-                let origin = origin_text(aura.origin);
                 let names = match aura.origin {
                     AuraOrigin::Own | AuraOrigin::Item => character,
                     AuraOrigin::Mercenary | AuraOrigin::MercenaryItem => mercenary,
@@ -59,10 +82,10 @@ impl AuraOption {
                 let option = options
                     .entry((aura.origin, aura.skill_id))
                     .or_insert_with(|| AuraOption {
-                        key: format!("{origin}:{}", aura.skill_id),
+                        key: format!("{}:{}", origin_text(aura.origin), aura.skill_id),
                         skill_id: aura.skill_id,
                         name: (names.skill)(aura.skill_id),
-                        origin,
+                        origin: aura.origin,
                         levels: [None, None],
                         source_names: Vec::new(),
                     });
@@ -83,10 +106,10 @@ impl AuraOption {
 
 #[cfg(test)]
 mod tests {
-    use d2r_core::statistics::auras::{AuraOrigin, AvailableAura};
+    use d2r_core::statistics::auras::{AuraChoice, AuraOrigin, AvailableAura};
     use d2r_core::statistics::{Contribution, SkillLevel, Source};
 
-    use super::AuraOption;
+    use super::{AuraOption, choice_of};
     use crate::scan::statistics_dto::SourceNames;
     use crate::scan::statistics_dto::tests::NAMES;
 
@@ -108,6 +131,35 @@ mod tests {
             },
             totals: Default::default(),
         }
+    }
+
+    #[test]
+    fn a_choice_holds_the_options_that_its_keys_name() {
+        let options = [
+            (AuraOrigin::Own, 98),
+            (AuraOrigin::Own, 113),
+            (AuraOrigin::Item, 122),
+            (AuraOrigin::Mercenary, 98),
+            (AuraOrigin::MercenaryItem, 120),
+        ]
+        .map(|(origin, skill_id)| aura(origin, skill_id, &[(Source::Base, 1)]));
+        let options = AuraOption::all(&[options.into(), Vec::new()], &NAMES, &NAMES);
+        let chosen = |keys| {
+            let AuraChoice { own, others } = choice_of(&options, keys);
+            (own, others.into_iter().collect::<Vec<_>>())
+        };
+        assert_eq!(chosen(""), (None, vec![]));
+        assert_eq!(
+            chosen("item:122,mercenaryItem:120,own:113"),
+            (
+                Some(113),
+                vec![(AuraOrigin::Item, 122), (AuraOrigin::MercenaryItem, 120)]
+            )
+        );
+        // an aura it does not have, a wrong origin, a text that is not a key
+        let ignored = "own:122,item:98,mercenary:98,mercenary,:98,item:+122, item:122";
+        assert_eq!(chosen(ignored), (None, vec![(AuraOrigin::Mercenary, 98)]));
+        assert_eq!(chosen("own:113,own:98"), (Some(98), vec![]));
     }
 
     #[test]
