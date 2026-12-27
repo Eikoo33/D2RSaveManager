@@ -1486,7 +1486,8 @@ Rules: [Auras that act on a character](../functional/business-rules.md#auras-tha
 
 - `AvailableAura.level` is a `SkillLevel`. Its `detail` names the items that give the level. For `Own` and `Item`, they are items of the character. For the two other origins, they are items of the mercenary.
 - An aura without a statistic to keep is not returned. So `totals` is never empty.
-- `passives::passive_bonuses` reads only the skills with `passive` at 1. An aura has none. So no code counts the statistics that Blessed Aim and the resistance auras keep all the time.
+- `passives::passive_bonuses` reads only the skills with `passive` at 1. Blessed Aim, Resist Fire, Resist Cold and Resist Lightning have an empty `passive`. So no code counts the statistics that these auras keep all the time.
+- Three skills have both `aura` and `passive` at 1: Blade Mastery, Axe Mastery and Mace Mastery (127, 128, 129). `passives` counts them as masteries. `available_auras` leaves them out: their `passivestate` is filled and their `aurafilter` is empty, so `totals_of` returns nothing.
 - `with_skills` does not read `skill_staminapercent`, the statistic of Vigor. For the stamina, it reads `skill_passive_staminapercent`. It does not read `damagepercent` either. The caller of `sum` must handle `skill_staminapercent` and `damagepercent`.
 
 | Test | What it checks |
@@ -1495,7 +1496,7 @@ Rules: [Auras that act on a character](../functional/business-rules.md#auras-tha
 | `the_statistics_of_the_auras_that_are_left_out_are_these` | the exact list of the statistics left out |
 | `the_aura_of_a_mercenary_is_always_its_second_skill` | no other skill of `hireling.txt` is an aura |
 | `the_points_of_the_character_do_not_count_for_an_aura_of_its_mercenary` | the points of the character in a skill are not those of its mercenary |
-| the tests of the reference characters | the examples of the rule: Baltazar, Qarom, Clood, Valhara, Ilda, Lydia and Picsou |
+| the tests of the reference characters | the examples of the rule: Baltazar, Qarom, Clood, Valhara, Ilda and Lydia, and Picsou, who has no aura that helps him |
 
 ## Collection
 

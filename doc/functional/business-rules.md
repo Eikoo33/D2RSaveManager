@@ -3997,10 +3997,18 @@ The two columns agree for every aura. Their meaning is deduced from the tables, 
 | the spirits of the Druid: Barbs, Wolverine, Oak Sage | the bearer and its allies |
 | Tainted Resist Fire, HeraldThorns | the bearer and its allies |
 | Holy Fire, Holy Freeze, Holy Shock, Sanctuary, Conviction | the enemies |
-| Redemption | the corpses |
+| Redemption | neither the bearer nor its allies. In the game, it acts on the corpses. No table says it: to check in the game |
 
 - No origin above gives the spirits of the Druid, Tainted Resist Fire or HeraldThorns.
 - Tainted Resist Fire and HeraldThorns exist only in Reign of the Warlock.
+
+This table is not the full list of the rows with `aura` at 1 in `skills.txt`. The other rows are these. None of them has the bit 65536, and no origin above gives them as an aura:
+
+| Rows | Whom they reach |
+|---|---|
+| MonHolyFreeze, MonHolyFire, MonHolyShock (365, 368, 369), auras of monsters | the enemies of the monster |
+| Talic's Fire Pierce, Madawc's Lightning Pierce, Korlic's Cold Pierce (423, 424, 425), only in Reign of the Warlock | the enemies: they lower a resistance |
+| Blade Mastery, Axe Mastery, Mace Mastery (127, 128, 129) | the Barbarian alone. They are [passive skills](#passive-skills-in-the-statistics). Their `srvdofunc` and their `aurafilter` are empty |
 
 #### What an aura gives
 
@@ -4024,18 +4032,20 @@ All of this is deduced from the tables, to check in the game.
 
 Only the statistics that have a value on the character sheet count. An aura that gives none of them is not in the list. This is a choice of the application.
 
+The auras marked with a star help, but no [origin](#where-the-auras-come-from) gives them.
+
 | Statistic | Auras |
 |---|---|
-| `damagepercent`, the damage in percent | Might, Concentration, Fanaticism |
-| `item_tohit_percent`, the attack rating in percent | Blessed Aim, Fanaticism |
+| `damagepercent`, the damage in percent | Might, Concentration, Fanaticism, Wolverine * |
+| `item_tohit_percent`, the attack rating in percent | Blessed Aim, Fanaticism, Wolverine * |
 | `skill_armor_percent`, the defense in percent | Defiance |
-| `fireresist`, `coldresist`, `lightresist`, the resistances | Resist Fire, Resist Cold, Resist Lightning, Salvation |
+| `fireresist`, `coldresist`, `lightresist`, the resistances | Resist Fire, Resist Cold, Resist Lightning, Salvation, Tainted Resist Fire * |
 | `maxfireresist`, `maxcoldresist`, `maxlightresist`, the maximum resistances | Resist Fire, Resist Cold, Resist Lightning |
 | `skill_staminapercent`, the maximum stamina in percent | Vigor |
 | `staminarecoverybonus`, the stamina recovery | Vigor |
 | `manarecoverybonus`, the mana regeneration | Meditation |
-| `item_attackertakesdamage`, the damage returned | Thorns |
-| `item_maxhp_percent`, the maximum life in percent | Oak Sage |
+| `item_attackertakesdamage`, the damage returned | Thorns, Barbs *, HeraldThorns * |
+| `item_maxhp_percent`, the maximum life in percent | Oak Sage * |
 | `firemindam`, `firemaxdam`, `coldmindam`, `coldmaxdam`, `lightmindam`, `lightmaxdam`, the elemental damage | Holy Fire, Holy Freeze, Holy Shock, for their bearer |
 
 What is left out:
@@ -4047,7 +4057,7 @@ What is left out:
 | `thorns_percent`, the damage returned in percent | Thorns | the sheet has no value for it |
 | `skill_concentration`, the chance of an attack that cannot be interrupted | Concentration | the sheet has no value for it |
 | `item_poisonlengthresist`, the length of the poison | Cleansing | the formula and the description do not agree |
-| `item_undeaddamage_percent`, `item_undead_tohit`, `skill_bypass_undead`, against the undead | Sanctuary | Sanctuary is an aura against the enemies |
+| `item_undeaddamage_percent`, `item_undead_tohit`, `skill_bypass_undead`, against the undead | Sanctuary | the sheet has no value for them |
 | `missile_thorns_percent` | HeraldThorns | the sheet has no value for it |
 
 Example for Cleansing at level 1: the formula `100-dm34` gives 61. The description gives 39 %.
@@ -4057,7 +4067,7 @@ So Prayer, Cleansing, Sanctuary, Conviction and Redemption are not in the list o
 #### Several auras
 
 - A character has one aura of its own active at a time. The auras of its items, of its mercenary and of the items of its mercenary act together with it. Deduced from the game, to check.
-- The same aura from two origins acts once, at its highest level. Example: Might 12 of Qarom and Might 16 of his mercenary give Might 16. At the same level, the aura of the character counts. Deduced from the game, to check.
+- The same aura from two origins acts once, at its highest level. Example: with his weapon set II, Qarom has Might 12. His mercenary has Might 16. Together they give Might 16. At the same level, the aura of the character counts. Deduced from the game, to check.
 - The same aura on several items of one wearer is one aura. Its [levels add up](#item-auras).
 - Different auras add up. Example: Might and Concentration add their percents of damage. Deduced from the game, to check.
 
@@ -4074,6 +4084,8 @@ So Prayer, Cleansing, Sanctuary, Conviction and Redemption are not in the list o
 | Valhara, weapon set II | Fanaticism 1 of her weapon | 40 % of attack rating, 50 % of damage |
 | Valhara | Might 18 of her mercenary | 40 + 17 × 10 = 210 % of damage |
 | Valhara | Concentration 20 of the Pride of her mercenary | 345 % of damage |
+| Lydia | Might 19 of her mercenary | 40 + 18 × 10 = 220 % of damage |
+| Picsou | Holy Freeze of his mercenary | nothing: it acts on the enemies, and he is not its bearer |
 | Ilda | Meditation 12 of the Insight of her mercenary | 300 + 11 × 25 = 575 % of mana regeneration |
 
 These values follow from the tables. They are all to check in the game.
