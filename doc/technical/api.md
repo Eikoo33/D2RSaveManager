@@ -544,7 +544,7 @@ The auras that act on the character or on its mercenary ([rule](../functional/bu
 - `origin` is `own` (a skill of the character), `item` (its items), `mercenary` (the skill of its mercenary) or `mercenaryItem` (the items of its mercenary).
 - `key` is `<origin>:<skillId>`. It names the aura in the parameter `auras`.
 - `levels` holds the level with the weapon set I, then II, of the character. It is null for a weapon set without the aura.
-- `sourceNames` holds the names of the items that give the aura. It is empty for `own` and `mercenary`.
+- `sourceNames` holds the names of the items that give the aura. For `own` and `mercenary`, it holds the names of the items that raise its level. It is empty when no item counts.
 - The list does not depend on the parameter `auras`.
 
 Example: the reference character Valhara.

@@ -7944,7 +7944,14 @@
             10,
             12
           ],
-          "sourceNames": []
+          "sourceNames": [
+            "Charme majeur du capitaine",
+            "Charme majeur du capitaine d’inertie",
+            "Torche des flammes infernales",
+            "Charme majeur du capitaine de qualité",
+            "Charme majeur du capitaine de force",
+            "Esprit"
+          ]
         },
         {
           "key": "own:100",
@@ -7955,7 +7962,10 @@
             23,
             25
           ],
-          "sourceNames": []
+          "sourceNames": [
+            "Torche des flammes infernales",
+            "Esprit"
+          ]
         },
         {
           "key": "own:102",
@@ -7966,7 +7976,14 @@
             29,
             31
           ],
-          "sourceNames": []
+          "sourceNames": [
+            "Charme majeur du capitaine",
+            "Charme majeur du capitaine d’inertie",
+            "Torche des flammes infernales",
+            "Charme majeur du capitaine de qualité",
+            "Charme majeur du capitaine de force",
+            "Esprit"
+          ]
         },
         {
           "key": "own:125",
@@ -7977,7 +7994,10 @@
             23,
             25
           ],
-          "sourceNames": []
+          "sourceNames": [
+            "Torche des flammes infernales",
+            "Esprit"
+          ]
         },
         {
           "key": "mercenary:98",

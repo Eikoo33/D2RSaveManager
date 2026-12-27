@@ -515,7 +515,7 @@ An `AuraOption` is an aura that a user can switch on. The list `auras` of `Chara
 | `name` | the name of the skill, in the item language |
 | `origin` | where the aura comes from. See the next table |
 | `levels` | the level with each weapon set of the character (I, then II). Null for a weapon set without the aura. One of the two is always a number |
-| `sourceNames` | for `item` and `mercenaryItem`, the names of the items that give the aura, in the item language. Each name is there once. `[]` for the other origins |
+| `sourceNames` | names of items, in the item language. For `item` and `mercenaryItem`, the items that give the aura. For `own` and `mercenary`, the items that raise its level: a bonus to this skill, to its tree, to its class or to all skills. The bonus of a set has the name of the set. Each name is there once. `[]` when no item counts |
 
 | `origin` | Where the aura comes from |
 |---|---|

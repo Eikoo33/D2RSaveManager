@@ -2351,7 +2351,7 @@ components:
           minItems: 2
           items: { type: [integer, 'null'], format: int64, minimum: 1 }
         sourceNames:
-          description: 'item and mercenaryItem: names of the items that give the aura, in the item language, each name once; empty for the other origins'
+          description: 'names of the items that give the aura (item, mercenaryItem) or that raise its level (own, mercenary: bonuses to the skill, to its tree, to its class or to all skills), in the item language, each name once; the name of the set for the bonus of a set; empty when no item counts'
           type: array
           items: { type: string }
     CharacterExperience:

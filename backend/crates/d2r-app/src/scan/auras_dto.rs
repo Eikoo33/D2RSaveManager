@@ -25,8 +25,8 @@ pub struct AuraOption {
     pub origin: AuraOrigin,
     /// Its level with the weapon set I, then II: null for a weapon set without it.
     pub levels: [Option<i64>; 2],
-    /// The names of the items that give it (`item`, `mercenaryItem`), in the item language;
-    /// empty for the other origins.
+    /// The names of the items that give it (`item`, `mercenaryItem`) or that raise its level
+    /// (`own`, `mercenary`), in the item language, each name once: a set for the bonus of a set.
     pub source_names: Vec<String>,
 }
 
@@ -90,12 +90,10 @@ impl AuraOption {
                         source_names: Vec::new(),
                     });
                 option.levels[set] = Some(aura.level.with_items);
-                if matches!(aura.origin, AuraOrigin::Item | AuraOrigin::MercenaryItem) {
-                    let sources = aura.level.detail.iter();
-                    for name in sources.filter_map(|part| names.name(part.source.clone()).name) {
-                        if !option.source_names.contains(&name) {
-                            option.source_names.push(name);
-                        }
+                let sources = aura.level.detail.iter();
+                for name in sources.filter_map(|part| names.name(part.source.clone()).name) {
+                    if !option.source_names.contains(&name) {
+                        option.source_names.push(name);
                     }
                 }
             }
@@ -163,7 +161,7 @@ mod tests {
     }
 
     #[test]
-    fn an_option_is_written_once_with_its_level_for_each_weapon_set_and_the_items_that_give_it() {
+    fn an_option_is_written_once_with_its_level_for_each_weapon_set_and_its_items() {
         let item = |index| Source::Item { index };
         let own = |parts: &[_]| aura(AuraOrigin::Own, 98, parts);
         let mercenary = SourceNames {
@@ -178,13 +176,17 @@ mod tests {
                     &[(item(0), 12), (item(1), 3)],
                 ),
                 own(&[(Source::Base, 1), (item(4), 2)]),
-                aura(AuraOrigin::Mercenary, 98, &[(Source::Base, 18)]),
+                aura(
+                    AuraOrigin::Mercenary,
+                    98,
+                    &[(Source::Base, 16), (item(2), 2)],
+                ),
                 // the same aura acts on the mercenary too
                 own(&[(Source::Base, 1), (item(4), 2)]),
                 aura(AuraOrigin::Item, 122, &[(item(3), 1)]),
             ],
             vec![
-                own(&[(Source::Base, 1)]),
+                own(&[(Source::Base, 1), (item(6), 1)]),
                 aura(AuraOrigin::Item, 102, &[(item(5), 14)]),
                 aura(AuraOrigin::Item, 122, &[(item(3), 1), (item(5), 2)]),
             ],
@@ -195,10 +197,10 @@ mod tests {
             )
         };
         let expected = [
-            json("own", 98, "[3,1]", "[]"),
+            json("own", 98, "[3,2]", r#"["Item 4","Item 6"]"#),
             json("item", 102, "[null,14]", r#"["Item 5"]"#),
             json("item", 122, "[1,3]", r#"["Item 3","Item 5"]"#),
-            json("mercenary", 98, "[18,null]", "[]"),
+            json("mercenary", 98, "[18,null]", r#"["Mercenary item 2"]"#),
             json(
                 "mercenaryItem",
                 120,

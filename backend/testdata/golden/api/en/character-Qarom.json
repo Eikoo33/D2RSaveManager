@@ -7944,7 +7944,14 @@
             10,
             12
           ],
-          "sourceNames": []
+          "sourceNames": [
+            "Captain's Grand Charm",
+            "Captain's Grand Charm of Inertia",
+            "Hellfire Torch",
+            "Captain's Grand Charm of Quality",
+            "Captain's Grand Charm of Strength",
+            "Spirit"
+          ]
         },
         {
           "key": "own:100",
@@ -7955,7 +7962,10 @@
             23,
             25
           ],
-          "sourceNames": []
+          "sourceNames": [
+            "Hellfire Torch",
+            "Spirit"
+          ]
         },
         {
           "key": "own:102",
@@ -7966,7 +7976,14 @@
             29,
             31
           ],
-          "sourceNames": []
+          "sourceNames": [
+            "Captain's Grand Charm",
+            "Captain's Grand Charm of Inertia",
+            "Hellfire Torch",
+            "Captain's Grand Charm of Quality",
+            "Captain's Grand Charm of Strength",
+            "Spirit"
+          ]
         },
         {
           "key": "own:125",
@@ -7977,7 +7994,10 @@
             23,
             25
           ],
-          "sourceNames": []
+          "sourceNames": [
+            "Hellfire Torch",
+            "Spirit"
+          ]
         },
         {
           "key": "mercenary:98",

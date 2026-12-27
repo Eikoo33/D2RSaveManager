@@ -1556,7 +1556,7 @@ Where the values take the auras:
 | `a_higher_maximum_raises_a_resistance_that_the_maximum_held_back` (`tests/auras_on_the_sheet.rs`) | the fire resistance of Qarom in Normal |
 | `by_default_every_aura_is_active_but_those_of_the_character_itself` | `AuraChoice::by_default` |
 | `by_default_every_aura_counts_in_the_values_with_the_skills` (`character_scan.rs`) | the options and the values of Valhara and of her mercenary with the default choice |
-| `an_option_is_written_once_with_its_level_for_each_weapon_set_and_the_items_that_give_it` (`auras_dto.rs`) | the options of the API |
+| `an_option_is_written_once_with_its_level_for_each_weapon_set_and_its_items` (`auras_dto.rs`) | the options of the API |
 | `a_choice_holds_the_options_that_its_keys_name` (`auras_dto.rs`) | the choice read from the keys, and the keys ignored |
 | `the_values_with_the_skills_count_the_auras_chosen` (`read_queries.rs`) | the values of Valhara, of her mercenary and of Baltazar for several choices. The keys of the default choice give the default values |
 | the tests of `tests/auras_on_the_sheet.rs` | the values that the auras change on the reference characters and on their mercenaries. An empty choice changes none of them |
