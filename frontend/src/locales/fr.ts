@@ -927,6 +927,14 @@ const messages: Record<Key, string> = {
   'group.cursor': 'Curseur',
   'group.other': 'Autre',
 
+  // auras that count in the values with the skills of a character
+  'auras.own': 'Aura active du personnage',
+  'auras.none': 'Aucune',
+  'auras.others': 'Autres auras',
+  'auras.mercenary': 'mercenaire',
+  'auras.mercenaryItem': '{items} (mercenaire)',
+  'auras.levelInSet': 'niv. {n} (jeu {set})',
+
   'stats.main': 'Statistiques',
   'stats.resistances': 'Résistances',
   'stats.advanced': 'Statistiques avancées',

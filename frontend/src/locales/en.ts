@@ -919,6 +919,14 @@ const messages = {
   'group.cursor': 'Cursor',
   'group.other': 'Other',
 
+  // auras that count in the values with the skills of a character
+  'auras.own': 'Active aura of the character',
+  'auras.none': 'None',
+  'auras.others': 'Other auras',
+  'auras.mercenary': 'mercenary',
+  'auras.mercenaryItem': '{items} (mercenary)',
+  'auras.levelInSet': 'lvl {n} (set {set})',
+
   // statistics of a wearer (character sheet)
   'stats.main': 'Statistics',
   'stats.resistances': 'Resistances',
