@@ -1391,9 +1391,9 @@ Two set items have own bonuses in the tables but an empty `add func`: Civerb's C
 
 | Items | Result |
 |---|---|
-| 30 | the same lines, in the same order. The class of a Hellfire Torch counts as "a random class" |
+| 34 | the same lines, in the same order. The class of a Hellfire Torch counts as "a random class" |
 | Ethereal Edge | the lines of the row of the Expansion: the copy is older than the change of the row |
-| 8 items with a property that cannot be described | not compared |
+| Boneslayer Blade, Stormrider, Crafted Bone Break, Crafted Flame Rift | the copy has more lines: those of the properties that the tables do not explain |
 
 The saved own bonuses agree too. Two items are older than the change of their row: Angelic Mantle and Isenhart's Parry have the bonuses of the Expansion.
 

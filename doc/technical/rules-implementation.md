@@ -807,8 +807,11 @@ The description of a saved item and the one of a row share the same code. A line
 flowchart LR
   I[saved item] --> P[describe_properties]
   T[row of a table] --> R[describe_rows]
+  T --> W[describe_reference]
   P -->|"one value, PerLevel::At(level)"| L[described_lines]
-  R -->|"a range, PerLevel::Rule"| L
+  R --> S[lines_as_saved]
+  W --> S
+  S -->|"a range, PerLevel::Rule"| L
   L --> C[lines, with their range and their stats]
 ```
 

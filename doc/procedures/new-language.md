@@ -89,7 +89,7 @@ The game's string files have one column per game locale. The application reads `
 | Layer | What changes | Where |
 |---|---|---|
 | `d2r-save` | nothing: a save holds no text in a language; a character's name is kept as is | — |
-| `d2r-core` | the `Language` enum (variant, `ALL`, `key`); the translation file and its registration; the game string tables (one more column) and `string_table::Entry`; the golden describe tests | `src/language.rs`, `translations/<code>.json`, `src/translations.rs`, `donnees/strings/*.json`, `src/string_table.rs`, `tests/golden_describe.rs`, `tests/golden_describe_stats.rs` |
+| `d2r-core` | the `Language` enum (variant, `ALL`, `key`); the translation file and its registration; the game string tables (one more column) and `string_table::Entry`; the golden describe tests | `src/language.rs`, `translations/<code>.json`, `src/translations.rs`, `donnees/strings/*.json`, `src/string_table.rs`, `tests/golden_describe.rs`, `tests/golden_describe_stats.rs`, `tests/golden_reference.rs` |
 | `d2r-app` | no production code: the language is an argument everywhere, parsed in one place. Only the golden error macro of the tests | `src/error_messages.rs`, `src/scan/scan_error_reports.rs`, `src/settings/settings_error_reports.rs`, `src/backup/backup_error_reports.rs`, `src/archive/archive_error_reports.rs` (tests) |
 | `d2r-infra` | nothing: `settings.json` and `history/scans.json` write `Language::key()` / serde | — |
 | `d2r-http` | nothing: `language_update` accepts every key of `Language::ALL` | — |
