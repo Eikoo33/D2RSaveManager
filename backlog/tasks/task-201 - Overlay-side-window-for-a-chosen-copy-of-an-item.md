@@ -4,7 +4,7 @@ title: 'Overlay: side window for a chosen copy of an item'
 status: In Progress
 assignee: []
 created_date: '2026-12-26T17:13:54Z'
-updated_date: '2026-12-27T08:38:34Z'
+updated_date: '2026-12-27T08:57:36Z'
 labels:
   - frontend
   - backend
@@ -35,6 +35,22 @@ User's request (2026-12-26, first asked during wave 2 of the overlay, confirmed 
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Worktree branches from feature/overlay, merged back into it.
+
+| Wave | # | Agent | Content | Waits for | Commits work / merge | Runner | State |
+|---|---|---|---|---|---|---|---|
+| 0 | study | Plan | how a card lives, where the number of copies shows, designs of the list, increments, questions | | | | done |
+| 1 | R1a | rust-developer | a card for one copy: the copy in the opening message, in the address and in the identity of a card | | | | in progress |
+| 1 | R1b | rust-developer | the window of the list of the copies: opened and closed by the panel, beside it, never takes the keyboard; its closing told to the panel; log of a failed creation | R1a | | | in progress |
+| 1 | F1 | frontend-developer | grammar of the pages: messages, order, views, fake shell | | | | in progress |
+| 1 | F2 | frontend-developer | the card describes the chosen copy; a copy that is gone is said so | F1 | | | in progress |
+| 2 | F3 | frontend-developer | the number of copies of a row opens the list; page of the list; Escape closes the list first | R1b, F1, the copies column fix of TASK-181 | | | to do |
+| 3 | 4 | developers, doc-reviewer | functional documents, user guide at the end of the feature; trial with the real windows by the user | F3 | | | to do |
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 

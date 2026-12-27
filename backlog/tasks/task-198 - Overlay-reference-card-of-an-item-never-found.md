@@ -4,7 +4,7 @@ title: 'Overlay: reference card of an item never found'
 status: In Progress
 assignee: []
 created_date: '2026-12-26T17:13:27Z'
-updated_date: '2026-12-27T08:31:00Z'
+updated_date: '2026-12-27T08:57:34Z'
 labels:
   - backend
   - frontend
@@ -38,6 +38,27 @@ User's decision (2026-12-26, questions of TASK-181): the reference card leaves T
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Worktree branches from feature/overlay, merged back into it.
+
+| Wave | # | Agent | Content | Waits for | Commits work / merge | Runner | State |
+|---|---|---|---|---|---|---|---|
+| 0 | study | Plan | what the tables give, the API, the front, increments, questions | | | | done |
+| 1 | 1 | rust-developer | range and decimal arguments of the game string formatter | | | | in progress |
+| 1 | 2 | rust-developer | defense range and durability of a base read from the tables | | | | to do |
+| 1 | 3 | rust-developer | properties that the tables give and that are not yet described from a row: charges, fixed sockets, indestructible, ethereal, reanimate, random skills; verdict "not described" | | | | to do |
+| 1 | 4 | frontend-developer | type of the answer, client call, text component of a reference item, fixture, labels | | | | in progress |
+| 2 | 5 | rust-developer | lines with ranges: groups, pairs, order of the game, rule per level | 1 | | | to do |
+| 2 | 6 | rust-developer | base part: requirements, defense, damage, durability, sockets, ethereal | 2 | | | to do |
+| 2 | 7 | frontend-developer | overlay: reference card, never-found lines opened by click and by the keyboard | 4, TASK-201 F1 | | | to do |
+| 2 | 8 | frontend-developer | Collection tab: a missing tile opens the card | 4 | | | to do |
+| 3 | 9 | rust-developer | description of a catalogue entry: lines, own, partial and full set bonuses, note; golden files | 3, 5, 6 | | | to do |
+| 4 | 10 | rust-developer | use case, route GET /api/reference, contract, golden files of the API | 9 | | | to do |
+| 5 | 11 | developers, doc-reviewer | check on the real answer; functional documents, user guide, screenshots, PDF | 7, 8, 10 | | | to do |
+<!-- SECTION:PLAN:END -->
+
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
@@ -46,4 +67,10 @@ User's decision (2026-12-26, questions of TASK-181): the reference card leaves T
 | 2026-12-27 | Launched with TASK-201, after wave 3 | user |
 | 2026-12-27 | A value per level is written as its rule alone, without a level ("+1.25 to Life per level"): no level is chosen | user |
 | 2026-12-27 | A row with a property code the tables do not know: the card shows the known lines, and a note says that a property could not be described | user |
+
+| 2026-12-27 | Runes have no reference card: unique and set items only | user |
+| 2026-12-27 | Defense: the range of the base, and the percent line apart; nothing computed | user |
+| 2026-12-27 | Weapon: the damage of the base is shown (one hand, two hands), without the percents of the item | user |
+| 2026-12-27 | Every kind of property the tables give is described in this task (charges, fixed sockets, indestructible, ethereal, reanimate, random skills) | user |
+| 2026-12-27 | A never-found line opens the card by a click and by the keyboard; a code the tables do not know stays under the note until a check in the game | orchestrator, to show the user |
 <!-- SECTION:NOTES:END -->
