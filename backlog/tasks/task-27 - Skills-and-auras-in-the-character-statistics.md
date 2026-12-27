@@ -4,7 +4,7 @@ title: Skills and auras in the character statistics
 status: In Progress
 assignee: []
 created_date: '2026-12-16T19:01:45Z'
-updated_date: '2026-12-27T11:30:54Z'
+updated_date: '2026-12-27T13:03:11Z'
 labels:
   - backend
   - game-data
@@ -42,9 +42,9 @@ Branch feature/skills-in-statistics, shared with TASK-196 and TASK-209.
 | 6 | A-R4 | rust-developer | values of a mercenary with the auras | ef60c09d, 89e05145, 164ea8c1, 0c80632c | GATES OK at 164ea8c1 (3641, 2 ignored), no golden file changed | done |
 | 6 | A-F1 | frontend-developer | choice of the auras kept per character in the browser | 44de0da5, 9308aae1, f26f37f2, 5609ec4a | front green (4244 tests, 165 files, gate 195) | done |
 | 6 | A-F2 | frontend-developer | block of the choice of the auras | 10542254, 45c6cd9f, f33c20d9 | runner running (4257 tests in 166 files announced) | in progress |
-| 7 | A-R5 | rust-developer | the scan serves the options and the values of the default choice; golden files | | | in progress |
-| 7 | A-R6 | rust-developer | route parameter of the chosen auras | | | to do |
-| 8 | A-F3 | frontend-developer | the sheet reads the values with the choice; block mounted in both panels | A-R5, A-R6 | | to do |
+| 7 | A-R5 | rust-developer | the scan serves the options and the values of the default choice; golden files | 8a17dd46, e72bc72a, 95358589, de255168, 060851d8, 0fe02a48 | GATES OK, 3645 passed, 2 ignored; 34 goldens and openapi.yaml modified | done |
+| 7 | A-R6 | rust-developer | route parameter of the chosen auras; then Iron Skin of the Barbarian mercenary, permanent bonuses, mercenary damage formula from the game checks of 2026-12-27 | | | in progress |
+| 8 | A-F3 | frontend-developer | the sheet reads the values with the choice; block mounted in both panels | A-R5, A-R6 | 1740d114, 348a221c, cd0266a9 | GREEN, 4271 tests in 166 files, gate 196 files, build ok; doc facts and one possible defect sent back to the developer | in progress |
 | 8 | A-F4 | frontend-developer, doc-reviewer | user guide, screenshots, PDF | | | to do |
 | 8 | P6 | rust-developer | Levitate on the requirements | | | waits for two answers of the user |
 <!-- SECTION:PLAN:END -->

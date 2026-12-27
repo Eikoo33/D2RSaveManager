@@ -4,7 +4,7 @@ title: 'Overlay: reference card of an item never found'
 status: In Progress
 assignee: []
 created_date: '2026-12-26T17:13:27Z'
-updated_date: '2026-12-27T11:30:53Z'
+updated_date: '2026-12-27T13:03:09Z'
 labels:
   - backend
   - frontend
@@ -52,11 +52,12 @@ Worktree branches from feature/overlay, merged back into it.
 | 1 | 4 | frontend-developer | type of the answer, client call, text component of a reference item, fixture, labels | | dc1e6894, 02d8e102, f38129fa, d159f3c0 / 66cf448d | green on the merged result: 4888 tests in 184 files, 100 %, gate 235 files, build without warning | merged |
 | 2 | 5 | rust-developer | lines with ranges: groups, pairs, order of the game, rule per level | 1 | 183217fe, b556acd7, f7d525f2, aa7d44be, 87497f88, 2e2da220, cc346c45, ccb67f93 / 1ee5c2b8 | GATES OK on the merged result, 4045 passed, 3 ignored, no golden file changed | merged |
 | 2 | 6 | rust-developer | base part: requirements, defense, damage, durability | 2 | 606c9f07, 7f7ff804, 3fd594f9, c1534280, 9d49b77b, 5c9d8b5f, 9fa8e26b / 6625cb6c | GATES OK on the merged result, 4062 passed, 3 ignored, no golden file changed | merged |
-| 2 | 7 | frontend-developer | overlay: reference card, never-found lines opened by click and by the keyboard | 4, TASK-201 F1 | d81b5069, bb13d9e2, d65aed3a, 63a9b2dc, 87a250c4, 3babd629, 9fe09ebe, 422aeefb | runner running (5039 tests in 187 files announced) | in progress |
+| 2 | 7 | frontend-developer | overlay: reference card, never-found lines opened by click and by the keyboard | 4, TASK-201 F1 | d81b5069, bb13d9e2, d65aed3a, 63a9b2dc, 87a250c4, 3babd629, 9fe09ebe, 422aeefb / eb547124 | GREEN, 5039 tests in 187 files, gate 240 files, build ok | merged |
 | 2 | 8 | frontend-developer | Collection tab: a missing tile opens the card | 4 | 946256d2, 8b8a1837, 8aaa27e6, 4fe7ad53, 565f1508 / ac1335bb | green: 5007 tests in 186 files, 100 %, gate 239 files, build without warning | merged |
 | 3 | 9 | rust-developer | description of a catalogue entry: lines, own, partial and full set bonuses, note; golden files | 3, 5, 6 | 7a9bd2e2, 1abb979b, 97faaace, 1d483ccc, 2fd85bc9, a1e24d72, 5754f951, 86ff0ffd, 19bd1fef, 92e3d125, 494d0ad7 / cdb3295b | GATES OK, 4084 passed, 3 ignored; golden files describe/reference added, no other changed | merged |
-| 4 | 10 | rust-developer | use case, route GET /api/reference, contract, golden files of the API | 9 | | | in progress (wt/t198-r10) |
-| 5 | 11 | developers, doc-reviewer | check on the real answer; functional documents, user guide, screenshots, PDF | 7, 8, 10 | | | to do |
+| 4 | 10 | rust-developer | use case, route GET /api/reference, contract, golden files of the API | 9 | 31a376ba (last) / 0a34c492 | GATES OK, 4091 passed, 3 ignored; 12 API goldens added, none modified | merged |
+| 5 | 11 | frontend-developer, doc-reviewer | check on the real answer: fixture made of real answers of the route, type, refusals; technical and functional documents. User guide, screenshots and PDF wait for the end of the overlay feature | 7, 8, 10, 12 | 673a46e7, 14f7b797, 8e712886, 57323efb / b6fcfe0e | GREEN, 5061 tests in 187 files, 100 %, gate 240 files, build ok | merged |
+| 5 | 12 | rust-developer | always-ethereal reference items (+50 % damage and defense, requirements, durability), required level counting the skills given; `ItemBase.no_durability` removed (approved by the user) | 9 | c0a943d7, 91482180, 657d6986 / b526f130 | GATES OK, 4096 passed, 3 ignored; only describe/reference goldens and openapi.yaml changed | merged |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
