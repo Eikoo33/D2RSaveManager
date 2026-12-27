@@ -148,8 +148,27 @@ describe('copies of the item', () => {
     expect(texts(w, '.owner')).toEqual(['Eikar'])
   })
 
+  it.each([
+    ['a unique', {}, 'q-unique'],
+    ['a runeword', { quality: 'superior', runeword: true }, 'q-runeword'],
+    ['a rune', { quality: 'normal', category: 'rune' }, 'q-rune'],
+  ])('has its name as the title of the head, in the colour of the item: %s', async (_, over, tone) => {
+    items.mockResolvedValue(found(copy({ item: shako(over) })))
+    const w = await open()
+    const title = w.get('.overlay-head .item-name')
+    expect(title.text()).toBe('Harlequin Crest')
+    expect(title.classes()).toContain(tone)
+    // the description keeps it under the image
+    expect(w.get('.tooltip .name').text()).toBe('Harlequin Crest')
+  })
+
   it('has its own place in the head, with the badge of a mule and the folder of an archive', async () => {
     const w = await open('unique:248', false, '3')
+    expect(texts(w, '.overlay-head :is(.item-name, .who, .place)')).toEqual([
+      'Harlequin Crest',
+      'MuleHelmsMuleOld',
+      'Inventory',
+    ])
     expect(texts(w, '.overlay-head .place')).toEqual(['Inventory'])
     expect(w.get('.overlay-head').text()).toContain('MuleHelms')
     expect(texts(w, '.overlay-head .badge')).toEqual(['Mule', 'Old'])
@@ -582,13 +601,14 @@ describe('backend that does not answer', () => {
     expect(w.get('h2').text()).toBe('Item card')
   })
 
-  it('gives the reason in place of the item already shown, whose owner leaves the head', async () => {
+  it('gives the reason in place of the item already shown, whose name and owner leave the head', async () => {
     items.mockResolvedValueOnce(found(copy()))
     const w = await open()
     expect(w.find('.tooltip').exists()).toBe(true)
     await reread()
     expect(w.get('.overlay-content').text()).toBe('Backend unreachable')
-    expect(w.get('.overlay-head').text()).not.toContain('Eikar')
+    expect(w.get('.overlay-head h2').text()).toBe('Item card')
+    expect(w.find('.overlay-head :is(.item-name, .owner)').exists()).toBe(false)
   })
 
   it('leaves the reason as soon as the key changes', async () => {
@@ -704,6 +724,11 @@ describe('card while the panel is folded', () => {
     panelOpen.value = false
     await flushPromises()
     expect(w.get('.tooltip .name').text()).toBe('Harlequin Crest')
+    expect(texts(w, '.overlay-head :is(.item-name, .owner, .place)')).toEqual([
+      'Harlequin Crest',
+      'Eikar',
+      'Equipped, Head',
+    ])
     expect(w.get('.card-actions .error-text').text()).toBe('Harlequin Crest: The save has changed.')
     expect(w.get('.card-actions').isVisible()).toBe(true)
   })

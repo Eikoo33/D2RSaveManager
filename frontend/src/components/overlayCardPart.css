@@ -1,6 +1,12 @@
 /* part of the card of the overlay that a tab shows (the rolls, the pieces of the set), or list of the copies: its
    title, then a list that scrolls. OverlayCard, OverlayCardSet, OverlayCopiesList and OverlayReferenceCard load this
    file in their scope */
+/* gold line between two parts: under the head, then above the part of a tab */
+.text,
+.overlay-content > .note,
+.card-part {
+  border-top: 1px solid var(--gold-deep);
+}
 /* description of the item, the last part to give its height: the head, and what is under it, stay in view */
 .text {
   min-height: 0;
@@ -22,7 +28,6 @@
   flex-direction: column;
   flex: 0 1000000 auto;
   min-height: 104px;
-  border-top: 1px solid var(--gold-deep);
   padding: 8px 0 6px;
 }
 /* under the tabs, whose strip is the line already */

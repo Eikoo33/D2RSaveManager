@@ -3692,7 +3692,8 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   - **Place on the top edge**: the band stands at the left, at the centre or at the right of the top edge of the screen. The place is a setting ([EF-OVL-01](#ef-ovl-01)).
     - At the left and at the right, the band keeps a small margin from the side of the screen. So do the search and the settings.
     - The overlay follows a change as soon as it is saved, without a restart. The search and the settings move too when they are open.
-    - A change of this setting does not move the open cards. The cards opened afterwards take their places around the search or the settings.
+    - A card that is not pinned follows the search or the settings to the new place. A card that the user has moved stays where it is, pinned or not. Any other pinned card stays too, unless the [open list of the copies](#ef-ovl-04) needs its place.
+    - The cards opened afterwards take their places around the search or the settings.
   - The search and the settings open right under the band. The first card opens beside them. These windows do not cover one another when they open. The next cards have [their own places](#ef-ovl-04).
   - On a narrow screen, the search and the settings move to leave room for the card. If the room is still too small, the search, the settings and the card become narrower.
   - On a low screen, the first card opens higher. It never goes higher than the bottom of the band. If the room is still too small, the card becomes shorter. On an even lower screen, the search and the settings become shorter too.
@@ -3836,8 +3837,12 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     - The list does not count in the number of cards.
     - The user cannot move nor pin the list.
     - The card of a copy is a card like the others. The rules below apply to it.
-  - **Head**: the owner and the place of the copy described. A mule has its badge. An archived character shows the name of its folder. The pin and the ✕ are on the right.
-  - **Description**: the item as in the game, in the item language ([EF-OBJ-01](#ef-obj-01)). When an item has several copies, the card describes the copy that the user has opened.
+  - **Head**: its title is the name of the item, in the colour of its quality. A runeword is gold, like a unique. A rune is orange. The pin and the ✕ are on the right.
+    - The owner of the copy described is under the title. The place of the copy is under its owner. A mule has its badge. An archived character shows the name of its folder.
+    - A long name goes on the next line. It is never cut, and never goes under the pin and the ✕.
+    - A gold line closes the head. The description is under this line.
+    - The card has no item to show during the first reading, after a failed reading, or when the item is gone. The title is then "Item card" / "Carte de l'objet". Nothing is under this title.
+  - **Description**: the item as in the game, in the item language ([EF-OBJ-01](#ef-obj-01)). Its name is there too, under its image. When an item has several copies, the card describes the copy that the user has opened.
   - **Buttons**: they are under the description. They act on the copy described.
 
     | Button | What it does |
@@ -3896,7 +3901,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 
     | Part | Content |
     |---|---|
-    | head | the name of the item, in the colour of its quality |
+    | head | the name of the item, in the colour of its quality. A gold line closes the head |
     | description | the same text as on [the card of a missing item](#ef-col-07) of the Collection tab, in the item language |
     | last line | what the saves hold of this item (table below) |
 
@@ -3929,10 +3934,57 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     1. at the right of the search or the settings;
     2. at the left of the search or the settings. The first card opens there when the overlay is at the right of the screen;
     3. a little lower than the first card, step by step. The head of the card below stays in view;
-    4. the same steps a little further to the left, when the bottom of the screen stops the previous ones;
+    4. the same steps a little further towards the search or the settings, when the bottom of the screen stops the previous ones;
     5. exactly on the place of the first card, when no place is free.
 
+    When the list of the copies is open at the left of the search, the first two lines change places. The card first looks for a place at the left, then at the right.
+
     A new card does not take the place of the open list of the copies, as long as another place beside the search or the settings is free. Otherwise, it can cover a part of the list.
+
+    A card that is already open can go to a new place by the same rule:
+
+    | Card | When the user chooses an item |
+    |---|---|
+    | not pinned, and it takes the item | it goes to the first free place |
+    | not pinned, and it already shows this item | it goes to the first free place |
+    | pinned | it does not move, unless the list of the copies needs its place |
+    | moved by the user | it does not move |
+
+  - **Place of the list of the copies**: the list opens against the search, at its right if there is room. The card stands on the other side of the list.
+
+    | Room beside the search | Places, from left to right |
+    |---|---|
+    | the list and the card both fit at the right | search, list, card |
+    | they do not both fit at the right, but both fit at the left | card, list, search |
+    | they fit on neither side, and the search goes to the left | search, list, card |
+    | they fit on neither side, and the search goes to the right | card, list, search |
+    | the screen is too narrow for the three | search, list |
+    | the screen is too narrow, and the overlay is at the right | list, search |
+
+    The list and the card can fit on neither side. If the screen is wide enough for the three, the search first makes room for them:
+
+    - The search goes the shorter way. It goes no further than needed.
+    - When both ways have the same length, it goes to the left. This is the case with the overlay at the centre.
+    - With the overlay at the right, it goes to the right.
+    - A card that the user has moved can take the room on one side. The search can then go the other way. With the overlay at the centre, it goes to the right when this card takes the room at the right.
+    - The band does not move.
+    - The search comes back to its place when the list closes.
+    - A card alone never moves the search.
+
+    On a screen too narrow for the three, the search does not move. The card covers a part of the list.
+
+    A pinned card can take the place that another card needs beside the list. The search then goes further away, in the direction opposite to the list. The list and the two cards then fit on the same side. When the screen is too narrow, the card that is not pinned takes another place.
+
+    Cards that the user has moved can take the places of the list and of its card. The list and the card can then stand on both sides of the search.
+
+    An open card can stand where the list opens. The table says what each kind of card does:
+
+    | Card | When the list opens | When only the list closes |
+    |---|---|---|
+    | not pinned | it goes beside the list | it comes back against the search, if this place is free |
+    | pinned, on the place of the list | it goes beside the list | it does not move |
+    | pinned, elsewhere | it does not move | it does not move |
+    | moved by the user, pinned or not | it does not move. The list takes another place | it does not move |
 
   - **Pin**: a button of the head. Its tooltip is "Pin this card" / "Épingler cette fiche". On a pinned card, its tooltip is "Unpin this card" / "Détacher cette fiche". A new card is not pinned. A pinned card stays on the screen when the overlay folds. While the overlay is folded:
     - the card keeps its description and the content of its open tab;

@@ -5352,7 +5352,7 @@ What the card shows, from top to bottom:
 
 | Part | Component | Content |
 |---|---|---|
-| head | `OverlayPlace`, [`CardTools`](#buttons-of-a-card-cardtools) | the owner and the place of the copy described, then the pin and the ✕ |
+| head | `OverlayPlace`, [`CardTools`](#buttons-of-a-card-cardtools) | the name of the item (`.item-name`), then the owner and the place of the copy described. The pin and the ✕ are in the corner |
 | description (`.text`) | `ItemTooltip` | the copy described, in the item language. It is [the one of the address](#card-of-one-copy) |
 | buttons | `OverlayCardActions` | the [buffer and the favourite lists](#buttons-of-the-card) of the copy described |
 | tab bar, when there are two tabs or more | `CardTabs` | the [tabs](#tabs-of-the-card) |
@@ -5361,7 +5361,9 @@ What the card shows, from top to bottom:
 
 - `OverlayPlace` shows the badge "Mule" of a mule and the folder of an archived character. It is plain text: the overlay opens no sheet.
 - The card does not list the other copies. The [list beside the panel](#list-of-the-copies-of-a-row) shows them.
-- When there is no copy to describe, the head shows the title `itemCard.label`.
+- `qualityClass` gives the colour of the name, in the head and in the description.
+- The name wraps (`overflow-wrap: anywhere`). The head keeps 56 px at its right for the pin and the ✕.
+- When there is no copy to describe, the head shows the title `itemCard.label` alone. The accessible name of the card is always this text.
 
 <a id="card-of-one-copy"></a>**Card of one copy.** The property `copyId` of `OverlayCard` is the `id` of a copy. It comes from the address. The panel and the list of the copies always give it. An address without a copy only names a [reference card](#reference-card-of-the-overlay).
 
@@ -5460,6 +5462,14 @@ When the answer is not there, or when the reading failed:
 After a failed reading, the card reads the set again at the next `store.status`.
 
 `overlayCardPart.css` holds the style that the parts of a card share: the scroll of the description, the message in place of an item, the title and the list of a tab. `OverlayCard`, `OverlayCardSet`, `OverlayCopiesList` and `OverlayReferenceCard` load it in their scoped style.
+
+One rule of this file draws a `--gold-deep` line above each of these parts:
+
+- the description;
+- a message in place of the item;
+- the part of a tab, when the card has no tab bar. Under a tab bar, `.subtabs + .card-part` removes this line. The bar has its own gold strip.
+
+So the head of a card always has a line under it. `OverlayCopiesList` removes this line.
 
 #### Card while the panel is folded
 
@@ -5729,7 +5739,7 @@ The fields of `openCard` and of `openCopies`:
 - **`itemId`** is the key of a row of the search results. In `openCard`, it can also be the one of a [reference card](#reference-card-of-the-overlay), for example `reference:unique:7`. In `openCopies`, the [text of the search](#the-text-of-the-search-in-the-list) follows the key, for example `unique:7?q=shako`.
 - **`copy`**, in `openCard` only, is the [`id`](data-model.md#forms-of-id) of one copy of this row, for example `/Eikar#0`. Every `openCard` has this field, except the one of a reference card.
 
-The new card takes the place of the last card that is not pinned. The shell closes the other cards that are not pinned. It does so even when the card asked for is already open. When every card is pinned, one more card opens ([`EF-OVL-04`](../functional/functional-specification.md#ef-ovl-04)).
+The new card takes the place of the last card that is not pinned. The shell closes the other cards that are not pinned. It does so even when the card asked for is already open. When every card is pinned, one more card opens ([`EF-OVL-04`](../functional/functional-specification.md#ef-ovl-04)). The shell alone chooses the place of the card.
 
 The setting [`maxFloatingCards`](configuration.md#maxfloatingcards) limits the number of open cards. It is 10 by default. When a new card would go beyond this limit, the oldest card closes, even pinned.
 

@@ -498,6 +498,16 @@ impl<S: System> OverlayWindows for OnTarget<'_, S> {
         self.windows.raise_band();
     }
 
+    fn move_panel(&mut self, left: f64, top: f64) {
+        let Windows {
+            panel,
+            monitor,
+            system,
+            ..
+        } = &*self.windows;
+        system.move_to(&panel.window, look::corner(left, top, monitor));
+    }
+
     fn load_in_panel(&mut self, address: &str) -> Result<(), Failure> {
         self.windows.system.load(&self.windows.panel.page, address)
     }
@@ -1921,6 +1931,29 @@ mod tests {
         assert_eq!(logs.len(), 1, "the new place: {logs:?}");
     }
 
+    /// Neither the band nor the keyboard moves with it, and the panel is neither hidden nor shown.
+    #[test]
+    fn the_panel_only_moves_to_make_room_for_the_list_of_the_copies() {
+        let (session, gestures) = started_beside(GAME_ON_SECOND, Some(SCREEN), true, "");
+        let mut session = session.unwrap();
+        follow(&mut session, &[CENTRE, Event::ShortcutPressed]);
+        gestures.taken();
+        follow(&mut session, &[open_copies("7"), open_copies("7")]);
+        assert_eq!(
+            gestures.taken(),
+            [
+                "move the panel to 1920, 152",
+                "create card 0 at 3232, 152, 304 x 474, visible",
+                NEVER_ACTIVATE_CARD,
+                CREATE_LIST_PAGE,
+                "end of the page of card 0",
+                "end of card 0",
+                &told_copies_closed("7"),
+                "move the panel to 2560, 152",
+            ]
+        );
+    }
+
     #[test]
     fn a_key_of_the_panel_runs_in_the_page_of_the_list_of_the_copies() {
         let key = Event::Page(Window::Panel, PageMessage::CopyKey(CopyKey::Choose));
@@ -1954,15 +1987,17 @@ mod tests {
         assert_eq!(
             gestures[9..],
             [
-                "create card 1 at 320, 60, 304 x 728, visible",
+                "create card 1 at 1296, 60, 304 x 728, visible",
                 "never activate card 1",
                 "create the page of card 1, Page(Copies, Fold): \
                  http://127.0.0.1:8080/overlay.html#/copies/7",
+                "move card 0 to 1616, 60",
                 "resize card 1 to 304 x 200",
                 "resize card 0 to 304 x 300",
                 "end of the page of card 1",
                 "end of card 1",
                 &told_copies_closed("7"),
+                "move card 0 to 1296, 60",
                 "end of the page of card 0",
                 "end of card 0",
                 &told_closed("7"),

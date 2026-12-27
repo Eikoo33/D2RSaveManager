@@ -2350,12 +2350,47 @@ The logic, without any window:
 | `session` | `Session`, `Happened`, trait `System` | creates the hidden panel, then does what each event of the loop asks. It looks at the foreground while the panel is open (below). It implements `OverlayWindows`. It acts on the windows through the trait `System` |
 | `startup` | `run`, `Launch`, functions `arguments`, `variable` | starts the overlay (steps below) |
 
-Four functions of `Places` give the place of a window beside the panel:
+Five functions of `Places` give the place of the panel and of the windows beside it:
 
-- `Places::copies`: the list of the copies;
-- `next_card`: a new card;
+- `with_room`: the same places, with the panel moved when the list of the copies needs room. It gives the place of this list too;
+- `Places::copies`: the list of the copies, when even a move of the panel gives no room. `with_room` calls it;
+- `next_card`: a new card, or an open card that `Overlay::place_again` places again;
 - `moved`: a card that the player moves;
 - `resized`: a card whose height changes.
+
+`with_room` chooses among the places of `further_from`:
+
+1. It takes the side that has room for the list and a card: the right first, then the left. When neither side has room, it tries both.
+2. `further_from` gives the present place of the panel, then the places further and further from this side.
+3. `list_with_room` says whether the side has room there for the list and every card.
+4. `with_room` keeps the shortest move with this room. When no place gives this room, it asks again for the list and one card only.
+
+`with_room`, `copies` and `next_card` give the side of the panel too. The study gives [the rules](../design/overlay-study.md#side-of-the-list).
+
+`Overlay` keeps two `Places`:
+
+| Field | What it holds |
+|---|---|
+| `home` | the places given by the setting and the screen. `Overlay::fit` sets it |
+| `places` | the same places, with the panel where it is now. It differs from `home` only while the list of the copies is open |
+
+`Overlay::arrange` puts the windows where they go. Without an open list, it only calls `place_again` for the cards that are not pinned. While the list is open, it goes through these steps:
+
+1. `make_room` calls `with_room` on `home`. It gives the place of the list. When the panel moves, it also gives the command `MovePanel`.
+2. `arrange` gives the command `MoveCopies` when the list moves.
+3. `place_beside` calls `place_again` for the cards.
+
+The opening of the list goes through `make_room` and `place_beside` too. Its command is `ShowCopies` instead of `MoveCopies`. `close_copies_alone` and the fold bring the panel back to `home`.
+
+`Overlay::place_again` moves open cards to the place where a new card would open now. It counts the other open cards and the list of the copies. The caller chooses the cards that move. It never moves a card that the player has moved. The field `moved` of `Card` marks such a card. `Overlay` calls it in five cases:
+
+| Case | Cards that move |
+|---|---|
+| `openCard` arrives | the card asked for, unless it is pinned. While the list of the copies is open, also a pinned card that the list would cover |
+| the list of the copies opens | the pinned cards that stand on the place of the list, then the cards that are not pinned |
+| the setting moves the overlay while the list of the copies is open | the same cards as at the opening of the list |
+| the setting moves the overlay without an open list | the cards that are not pinned |
+| the list of the copies closes, and the panel stays open | the cards that are not pinned |
 
 `event` makes an `Event` from each of these:
 
@@ -2398,7 +2433,7 @@ Each function of the trait `System` makes a single gesture or asks a single ques
 5. `Overlay::bring_cards` gives the place of each open card on the new screen. It keeps the distances from the left side and from the top. It limits them with `Places::moved`, like a move of the player.
 6. `Shell` moves each card, then resizes it. It then shows the band or the panel.
 
-All the windows are on one screen. `Session` keeps one `Monitor` for all of them. `Overlay` keeps one `Places`. `Overlay` also keeps the height of the content of each card. A card shortened on a low screen therefore takes its full height again on a higher one.
+All the windows are on one screen. `Session` keeps one `Monitor` for all of them. `Overlay` keeps the places on this screen. `Overlay` also keeps the height of the content of each card. A card shortened on a low screen therefore takes its full height again on a higher one.
 
 `Monitor` holds the place of a screen on the desktop. `Monitor::places` gives the places of the windows on this screen, for one `OverlayPlace`. `look::corner` adds this place to the place of a window. The study gives [the rules](../design/overlay-study.md#screen-of-the-overlay).
 
@@ -2409,8 +2444,8 @@ All the windows are on one screen. `Session` keeps one `Monitor` for all of them
 3. `Overlay` answers with the command `TakePlace`. For the first place, it adds the command `ShowBand` (below).
 4. `Shell` calls `take_place` of `OverlayWindows`.
 5. `Session` compares the place with the present one. If they are the same, it does nothing. Otherwise, it logs the new place. It moves the panel. It also moves the band and its button when they exist. It then returns their new places.
-6. `Overlay::fit` takes these places for the next cards. The open cards keep theirs.
-7. When the list of the copies is open, `Overlay::place_copies` gives its place beside the panel. `Shell` moves the list there.
+6. `Overlay::fit` takes these places for the next cards.
+7. `Overlay::arrange` gives the commands that put the open cards at their places. A card that is pinned or moved by the player stays where it is. When the list of the copies is open, `arrange` also puts the panel and the list at their places. It then moves a pinned card that the list would cover. `Shell` applies these commands after those that still wait.
 
 `Session` holds the present place. It starts at `OverlayPlace::default()`, the centre. Only the hidden panel exists then. `follow_game` uses the present place on the new screen. `follow_game` and `take_place` both move the windows with `Windows::go_to`. This function resizes the windows only when the screen changes. The study gives [the rules](../design/overlay-study.md#place-on-the-top-edge).
 
@@ -2551,16 +2586,16 @@ The panel, the cards and the list of the copies start at their height in `Places
 | place not known yet | the first place of the settings (`PlaceChosen`) | take this place, then show the band. The overlay is then folded |
 | place not known yet | the shortcut, or "open the settings" from the notification-area icon | none. `Overlay` logs that it ignores the opening |
 | folded | the shortcut or `toggle` | unfreeze the pinned cards, then show the panel, on the last view it showed. Tell the pages that the panel is open |
-| open | the shortcut, `toggle` or `fold` | close the list of the copies. Freeze each pinned card, then close each other card. Then hide the panel. Tell the pages that the panel is folded |
+| open | the shortcut, `toggle` or `fold` | close the list of the copies. Freeze each pinned card, then close each other card. Then hide the panel, and bring it back to its place. Tell the pages that the panel is folded |
 | open | `escape` of the panel or of a card, when no list of the copies is open | freeze each pinned card, then close each other card. Then hide the panel. Tell the pages that the panel is folded |
-| open | two looks in a row find the game in the foreground, after the overlay had it | close the list of the copies. Freeze each pinned card, then close each other card. Then hide the panel. Tell the pages that the panel is folded |
-| open | `openCard`, when this row or this copy already has its card | put this card above the others. Then close each other card that is not pinned. Tell the panel which rows have no card any more |
-| open | `openCard`, when at least one card is not pinned. The row or the copy has no card yet | keep the card not pinned that was opened last. Close the other cards that are not pinned, then the oldest cards beyond the limit. Put the card kept above the others, then load the new address in it. Tell the panel which rows have no card any more |
-| open | `openCard`, when every card is pinned or no card is open | close the oldest cards beyond the limit, then show a new card. Tell the panel which rows have no card any more |
-| open | `openCopies`, when no list of the copies is open | show this list |
+| open | two looks in a row find the game in the foreground, after the overlay had it | close the list of the copies. Freeze each pinned card, then close each other card. Then hide the panel, and bring it back to its place. Tell the pages that the panel is folded |
+| open | `openCard`, when this row or this copy already has its card | put this card above the others, and place it again. Then close each other card that is not pinned. Tell the panel which rows have no card any more |
+| open | `openCard`, when at least one card is not pinned. The row or the copy has no card yet | keep the card not pinned that was opened last. Close the other cards that are not pinned, then the oldest cards beyond the limit. Put the card kept above the others, load the new address in it, then place it again. Tell the panel which rows have no card any more |
+| open | `openCard`, when every card is pinned or no card is open | close the oldest cards beyond the limit. When the list of the copies is open and has no room for one more card, move the panel and the list. Then show a new card. Tell the panel which rows have no card any more |
+| open | `openCopies`, when no list of the copies is open | move the panel if the list needs it. Then show this list. Then place again the pinned cards in its way and the cards that are not pinned |
 | open | `openCopies`, when another list is open. Its `itemId` is different | put the window of the list above the other windows, then load the new address in it. Tell the panel that the former list has closed |
-| open | `openCopies`, when this list is already open. Its `itemId` is the same | close the list |
-| open | `closeCopies` or `escape`, when the list is open | close the list. The panel and the cards stay as they are |
+| open | `openCopies`, when this list is already open. Its `itemId` is the same | close the list and bring the panel back to its place. Then place again the cards that are not pinned |
+| open | `closeCopies` or `escape`, when the list is open | close the list and bring the panel back to its place. Then place again the cards that are not pinned. The panel stays open |
 | open | `previousCopy`, `nextCopy` or `chooseCopy`, when the list is open | give this key to the page of the list, as an [order](#order-of-a-key-for-the-list-of-the-copies) |
 | folded | `openCopies` | tell the panel that this list has closed. No list opens |
 | open | `pinCard`, `unpinCard` | load the new address of the card, unless nothing changes |
@@ -2576,7 +2611,7 @@ The panel, the cards and the list of the copies start at their height in `Places
 | folded | "open the settings" from the notification-area icon | load the settings in the panel, unless the panel already shows them. Unfreeze the pinned cards, then show the panel. Tell the pages that the panel is open |
 | open | "open the settings" from the notification-area icon | load the settings in the panel, unless the panel already shows them. Then show the panel |
 | folded or open | the shortcut of the settings (`ShortcutChosen`) | take this shortcut |
-| folded or open | the place of the settings (`PlaceChosen`) | take this place |
+| folded or open | the place of the settings (`PlaceChosen`) | take this place. When it is a new place, `Shell` then asks `Overlay::arrange` for the commands that place the list of the copies and the cards again. When the list is open, these commands can move the panel too |
 | folded or open | `askShortcut` | tell the shortcut to the page of the panel |
 | folded or open | `quit` | stop, asked in the panel |
 | open | the panel is asked to close (`PanelClosed`) | stop, asked in the panel |
@@ -2620,7 +2655,7 @@ A frozen card receives neither the mouse nor the keyboard. The clicks on it go t
 | `System::enable` | the page | disable it | enable it |
 | `System::pass_clicks` | the window | let the mouse go through it | give it the mouse back |
 
-When the window of a card cannot be created or cannot load its page, `Shell` closes this card. It then calls `Overlay::forget`. The same row can open the card again. The list of the copies has the same rule, with `Overlay::forget_copies`.
+When the window of a card cannot be created or cannot load its page, `Shell` closes this card. It then calls `Overlay::forget`. The same row can open the card again. The list of the copies has the same rule. `Shell` then applies the commands of `Overlay::close_copies_alone`. The panel therefore also comes back to its place.
 
 **Messages of the page.** `Event::Page` carries the window that sent the message. The table gives the closed list of `PageMessage`. It also gives the windows that may send each message. A message from another window gives no command.
 
@@ -2663,7 +2698,7 @@ flowchart TD
   key["escape"] --> open{"is the panel open?"}
   open -->|no| none["no command"]
   open -->|yes| list{"is the list of the copies open?"}
-  list -->|yes| close["close the list"]
+  list -->|yes| close["close the list, bring the panel back to its place, place the cards that are not pinned again"]
   list -->|no| from{"which window sent it?"}
   from -->|"the list, which has just closed"| none
   from -->|"the panel or an open card"| fold["fold the overlay"]

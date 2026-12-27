@@ -1263,6 +1263,25 @@ describe('card of the overlay', () => {
     expect(rule(css, ':root.overlay')).not.toContain('overflow')
   })
 
+  // a message in place of the item is under the head too
+  it('has a gold line under its head, the one above the part of a tab; the list of the copies has none', () => {
+    const under = '.text,\n.overlay-content > .note,\n.card-part'
+    const part = components['./components/overlayCardPart.css']
+    expect(rule(part, under)).toBe('\n  border-top: 1px solid var(--gold-deep);\n')
+    expect(rule(scoped('OverlayCopiesList'), '.overlay-content > .note,\n.card-part')).toContain('border-top: 0;')
+  })
+
+  it('writes the whole name of the item in its head, and never under the pin and the ✕', () => {
+    for (const [name, title] of [
+      ['OverlayCard', '.described'],
+      ['OverlayReferenceCard', '.name'],
+    ]) {
+      const body = rule(scoped(name), title)
+      for (const line of ['flex: 1;', 'min-width: 0;', 'padding-right: 56px;', 'overflow-wrap: anywhere;'])
+        expect(body).toContain(line)
+    }
+  })
+
   // hidden, the buttons of its head keep their room
   it('draws none of its buttons while the panel is folded, and does not move its head', () => {
     const source = scoped('OverlaySurface')
