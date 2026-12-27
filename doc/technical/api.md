@@ -1640,19 +1640,21 @@ Answer to `GET /reference?key=unique:359`:
 }
 ```
 
-`key` is the `key` that the [search of the catalogue](#search-of-the-catalogue) gives to a unique or to a set item:
+The [search of the catalogue](#search-of-the-catalogue) gives the `key` of a unique or of a set item. The parameter `key` takes this value:
 
 | `key` | Answer |
 |---|---|
-| `unique:<id>` or `set:<id>`, an item of the tables | the item |
-| an unknown identifier, or one written otherwise (`unique:0359`) | 404 [`NOT_FOUND`](#not-found) |
+| `unique:<id>` or `set:<id>` of an item of the tables | the item |
+| an unknown identifier | 404 [`NOT_FOUND`](#not-found) |
+| an identifier that the catalogue writes otherwise (`unique:0359`) | 404 [`NOT_FOUND`](#not-found) |
 | an item without a base in the kind of game shown | 404 [`NOT_FOUND`](#not-found) |
-| the key of a rune or of a runeword, any other text, or empty | 404 [`NOT_FOUND`](#not-found) |
+| the key of a rune or of a runeword | 404 [`NOT_FOUND`](#not-found) |
+| empty, or any other text | 404 [`NOT_FOUND`](#not-found) |
 | absent | 400 [`MISSING_PARAMETER`](#missing-parameter) |
 
 - The 404 always has the same message: `Unique or set item not found: {key}` / `Objet unique ou de set introuvable : {key}`.
 - The route reads the tables of the kind of game shown. Example: Dreadfang (`unique:412`) has no base in the Expansion.
-- The route does not ask the catalogue. So it also describes an item that the catalogue leaves out.
+- The route does not read the catalogue. So it also describes an item that the catalogue leaves out.
 - The texts are in the item language ([`itemLanguage`](configuration.md#itemlanguage)). The message of an error is in the interface language.
 - The route records nothing. It is served while D2R runs.
 
