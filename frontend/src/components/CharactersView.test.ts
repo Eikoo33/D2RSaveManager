@@ -827,6 +827,7 @@ describe('Characters tab', () => {
         experience: null,
         quests: [],
         skills: { trees: [], itemSkills: [], bonuses: [[], []] },
+        auras: [],
       }))
     })
     const size = async (w: P, value: string) => {

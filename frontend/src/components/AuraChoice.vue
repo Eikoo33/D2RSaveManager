@@ -1,21 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, useId, watch } from 'vue'
-import type { GameMode } from '../api'
-import { auraChoice, aurasParameter, chooseOwnAura, countedAuras, switchAura } from '../auraChoice'
+import type { AuraOption, GameMode } from '../api'
+import { auraChoice, chooseOwnAura, chosenAuras, countedAuras, switchAura } from '../auraChoice'
 import { formatNumber, t } from '../i18n'
-
-/** aura that can count, as the backend offers it */
-export interface AuraOption {
-  /** `<origin>:<skill id>` (`auraChoice.ts`) */
-  key: string
-  /** name of the skill, in the language of the items */
-  name: string
-  origin: 'own' | 'item' | 'mercenary' | 'mercenaryItem'
-  /** level with each weapon set, null for a set without the aura; at least one is known */
-  levels: (number | null)[]
-  /** names of the items that give the aura */
-  sourceNames: string[]
-}
 
 /**
  * Choice of the auras that count in the values with the skills of a character: a radio button per own aura, one active
@@ -42,7 +29,7 @@ const counted = computed(() =>
 )
 
 watch(
-  () => aurasParameter(counted.value),
+  () => chosenAuras(props.options, choice.value),
   (auras) => emit('change', auras),
   { immediate: true },
 )
@@ -63,21 +50,18 @@ const others = computed(() => props.options.filter((o) => o.origin !== 'own'))
 
 const SETS = ['I', 'II']
 /** level of an aura: a single one when every weapon set gives the same, otherwise one per set that has the aura */
-const levels = (o: AuraOption): string[] =>
+const level = (o: AuraOption): string =>
   o.levels.every((n) => n === o.levels[0])
-    ? [t('chars.level', { n: formatNumber(o.levels[0]!) })]
-    : o.levels.flatMap((n, i) => (n === null ? [] : [t('auras.levelInSet', { n: formatNumber(n), set: SETS[i] })]))
-/** where an aura comes from; the title of the own auras already says it */
-const source = (o: AuraOption): string[] => {
+    ? t('chars.level', { n: formatNumber(o.levels[0]!) })
+    : o.levels
+        .flatMap((n, i) => (n === null ? [] : [t('auras.levelInSet', { n: formatNumber(n), set: SETS[i] })]))
+        .join(' · ')
+/** where an aura from elsewhere comes from */
+const source = (o: AuraOption): string => {
+  if (o.origin === 'mercenary') return t('auras.mercenary')
   const items = o.sourceNames.join(', ')
-  return {
-    own: [],
-    item: [items],
-    mercenary: [t('auras.mercenary')],
-    mercenaryItem: [t('auras.mercenaryItem', { items })],
-  }[o.origin]
+  return o.origin === 'item' ? items : t('auras.mercenaryItem', { items })
 }
-const details = (o: AuraOption) => [...levels(o), ...source(o)].map((text) => ` · ${text}`).join('')
 </script>
 
 <template>
@@ -96,7 +80,7 @@ const details = (o: AuraOption) => [...levels(o), ...source(o)].map((text) => ` 
       <label v-for="o in own" :key="o.key">
         <input type="radio" :name="group" :checked="counted.has(o.key)" @change="choose(o.key)" />
         <span
-          >{{ o.name }}<span class="muted">{{ details(o) }}</span></span
+          >{{ o.name }}<span class="muted"> · <span class="level">{{ level(o) }}</span></span></span
         >
       </label>
     </fieldset>
@@ -105,7 +89,11 @@ const details = (o: AuraOption) => [...levels(o), ...source(o)].map((text) => ` 
       <label v-for="o in others" :key="o.key">
         <input type="checkbox" :checked="counted.has(o.key)" @change="switchTo(o.key, $event)" />
         <span
-          >{{ o.name }}<span class="muted">{{ details(o) }}</span></span
+          >{{ o.name
+          }}<span class="muted">
+            · <span class="level" :class="{ 'from-item': o.origin !== 'mercenary' }">{{ level(o) }}</span> ·
+            {{ source(o) }}</span
+          ></span
         >
       </label>
     </fieldset>
@@ -117,6 +105,7 @@ const details = (o: AuraOption) => [...levels(o), ...source(o)].map((text) => ` 
   display: flex;
   flex-direction: column;
   gap: 8px;
+  margin-top: 10px;
   font-size: 12.5px;
 }
 fieldset {
@@ -130,6 +119,10 @@ legend {
   padding: 0 4px 2px;
   font-size: 11px;
   color: var(--muted);
+}
+/* level given by an item: blue, like a level that the items raise */
+.from-item {
+  color: var(--blue);
 }
 /* a long line goes on under its name, not under its box */
 label {

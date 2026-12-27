@@ -16,10 +16,10 @@ import SourcedValue from './SourcedValue.vue'
 
 /**
  * Statistics of a wearer (character or mercenary), in the order of the screen of the game: base (save, without items)
- * and with its items, then with its passive skills when they change one of the values shown. A raised value is blue, a
- * lowered one red, as in the game: the value with the items against the base, the value with the skills against the
- * value with the items. A resistance at its maximum is gold. The resistances, in their own table, show the three
- * difficulties side by side: "with items (base)", words written over their labels.
+ * and with its items, then with its passive skills and the auras when they change one of the values shown. A raised
+ * value is blue, a lowered one red, as in the game: the value with the items against the base, the value with the
+ * skills against the value with the items. A resistance at its maximum is gold. The resistances, in their own table,
+ * show the three difficulties side by side: "with items (base)", words written over their labels.
  * `only` chooses the part shown, one column of the statistics block of the sheet (character or mercenary).
  */
 const props = withDefaults(
@@ -37,7 +37,7 @@ const props = withDefaults(
     attackRating?: DetailedValue
     /** damage, under them; no row without damage */
     damage?: DamageLine[]
-    /** values that the passive skills change; null when they change none, absent for a mercenary */
+    /** values that the passive skills and the auras change; null when they change none */
     withSkills?: StatsWithSkills | null
     /** each of the two weapons in hand, whose values replace `attackRating` and `damage`; null or absent without
      *  two weapons */
@@ -75,9 +75,16 @@ type Row = {
 }
 /** row of the name of a weapon, above its attack rating and its damage */
 type WeaponRow = { key: string; label: string; itemId: string }
-/** resistance: its maximum, shown under the label, and its values by difficulty (normal, nightmare, hell), then those
- *  with the skills, null when no skill raises it */
-type Resistance = { key: string; label: string; max: number; cells: Cell[]; skilled: ValueWithSkills[] | null }
+/** resistance: its maximum, shown under the label (with the auras that raise it) and the one with the items alone, its
+ *  values by difficulty (normal, nightmare, hell), then those with the skills, null when no skill raises it */
+type Resistance = {
+  key: string
+  label: string
+  max: number
+  maxWithItems: number
+  cells: Cell[]
+  skilled: ValueWithSkills[] | null
+}
 type Simple = 'strength' | 'dexterity' | 'vitality' | 'energy' | 'stamina' | 'life' | 'mana'
 type Element = 'fire' | 'cold' | 'lightning' | 'poison'
 
@@ -193,7 +200,8 @@ const skilled = computed(() => tables.value.some((table) => table.rows.some((r) 
 const resistance = (key: Element): Resistance => ({
   key,
   label: t(`stats.${key}`),
-  max: props.equipped.maxResistances[key],
+  max: props.withSkills?.maxResistances[key]?.value ?? props.equipped.maxResistances[key],
+  maxWithItems: props.equipped.maxResistances[key],
   cells: DIFFICULTIES.map((_, i) => ({
     base: props.base.resistances[key][i],
     equipped: props.equipped.resistances[key][i],
@@ -202,8 +210,8 @@ const resistance = (key: Element): Resistance => ({
   skilled: props.withSkills?.resistances[key] ?? null,
 })
 const resistances = computed(() => (['fire', 'cold', 'lightning', 'poison'] as const).map(resistance))
-/** resistance at its maximum (the values received are already capped) */
-const capped = (r: Resistance, n: number) => ({ capped: n >= r.max })
+/** resistance at its maximum, `max` (the values received are already capped) */
+const capped = (value: number, max: number) => ({ capped: value >= max })
 const maxLabel = (r: Resistance) => t('stats.max', { n: t('stats.percent', { n: formatNumber(r.max) }) })
 </script>
 
@@ -278,7 +286,7 @@ const maxLabel = (r: Resistance) => t('stats.max', { n: t('stats.percent', { n: 
             :total="c.equipped"
             @pick="emit('pick', $event)"
           >
-            <span class="equipped" :class="[change(c.equipped, c.base), capped(r, c.equipped)]">{{
+            <span class="equipped" :class="[change(c.equipped, c.base), capped(c.equipped, r.maxWithItems)]">{{
               formatNumber(c.equipped)
             }}</span>
             <template #after
@@ -291,7 +299,7 @@ const maxLabel = (r: Resistance) => t('stats.max', { n: t('stats.percent', { n: 
           <SourcedValue
             v-for="(v, i) in r.skilled"
             :key="i"
-            :class="[change(v.value, r.cells[i].equipped), capped(r, v.value)]"
+            :class="[change(v.value, r.cells[i].equipped), capped(v.value, r.max)]"
             :lines="v.sources"
             :total="v.value"
             @pick="emit('pick', $event)"

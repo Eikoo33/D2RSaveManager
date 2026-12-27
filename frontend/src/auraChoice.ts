@@ -1,4 +1,4 @@
-import type { GameMode } from './api'
+import type { AuraOption, GameMode } from './api'
 
 /**
  * Auras that count in the values "With skills" of a character, chosen by the user and remembered in the browser, per
@@ -26,8 +26,10 @@ export function auraChoice(mode: GameMode, characterId: string): AuraChoice {
   } catch {
     // unreadable value: default
   }
-  return { own: null, off: [] }
+  return defaultChoice()
 }
+
+const defaultChoice = (): AuraChoice => ({ own: null, off: [] })
 
 function isAuraChoice(saved: Partial<AuraChoice> | null): saved is AuraChoice {
   const isKey = (key: unknown) => typeof key === 'string'
@@ -59,6 +61,15 @@ function remember(mode: GameMode, characterId: string, choice: AuraChoice) {
 export function countedAuras(available: string[], choice: AuraChoice): Set<string> {
   return new Set(available.filter((key) => (key.startsWith('own:') ? key === choice.own : !choice.off.includes(key))))
 }
+
+/** the auras of `options` that count, as the backend reads them; without a `choice`, those that it counts by default */
+export const chosenAuras = (options: AuraOption[], choice = defaultChoice()) =>
+  aurasParameter(
+    countedAuras(
+      options.map((o) => o.key),
+      choice,
+    ),
+  )
 
 /** the auras that count, as the backend reads them: keys sorted and separated by commas, '' when there is none */
 export function aurasParameter(counted: Set<string>): string {

@@ -2,6 +2,7 @@ import { DOMWrapper, flushPromises, mount, type VueWrapper } from '@vue/test-uti
 import { vi } from 'vitest'
 import {
   api,
+  type AuraOption,
   type BufferedItem,
   type BufferView,
   type CharacterExperience,
@@ -65,6 +66,7 @@ export const EMPTY_SHEET = {
   experience: null,
   quests: [],
   skills: { trees: [], itemSkills: [], bonuses: [[], []] },
+  auras: [],
 }
 
 /** view of the buffer returned by the API */
@@ -219,13 +221,13 @@ export const MERC: MercenaryStats = {
   advanced: [
     advancedLine({ stat: 'item_aura', layer: 120, text: 'Level 12 Meditation Aura When Equipped', value: 12 }),
   ],
+  withSkills: [null, null],
 }
-/** a Barbarian with two swords, as the API answers: no damage of its own, one attack rating and one damage per sword,
- *  and never a value with the skills */
+/** a Barbarian with two swords, as the API answers: no damage of its own, one attack rating and one damage per sword */
 export const MERC_TWO_SWORDS: MercenaryStats = {
   ...MERC,
   damage: null,
-  twoWeapons: TWO_WEAPONS.map((sword) => ({ ...sword, withSkills: null })),
+  twoWeapons: TWO_WEAPONS.map((sword) => ({ ...sword, withSkills: [null, null] })),
 }
 export const INFO: MercenaryInfo = {
   name: 'Hazade',
@@ -250,6 +252,7 @@ export type Answer = {
   stats?: CharacterStats
   mercenaryStats?: MercenaryStats | null
   mercenary?: MercenaryInfo | null
+  auras?: AuraOption[]
   items?: ItemRecord[]
   experience?: CharacterExperience | null
 }

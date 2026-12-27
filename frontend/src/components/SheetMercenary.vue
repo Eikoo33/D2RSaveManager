@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import type { CharacterInfo, ItemRecord, MercenaryInfo, MercenaryStats } from '../api'
 import { t } from '../i18n'
 import AdvancedStats from './AdvancedStats.vue'
@@ -8,13 +9,16 @@ import StatsPanel from './StatsPanel.vue'
 
 /**
  * Mercenary tab of the sheet: its card, its doll (none for a mule) and its main statistics (with its defence, its
- * attack rating and its damage), below its resistances and its advanced statistics. With two swords, each sword has its
- * attack rating and its damage. The auras of its items are in the side window of the sheet.
+ * attack rating and its damage), below its resistances and its advanced statistics. Each block also shows the values
+ * that its passive skill and the auras change. With two swords, each sword has its attack rating and its damage. The
+ * auras of its items are in the side window of the sheet.
  */
-defineProps<{
+const props = defineProps<{
   character: CharacterInfo
   /** character whose name matches the mule pattern */
   mule: boolean
+  /** weapon set of the character (0 = I, 1 = II), chosen in the sheet: the auras of the character depend on it */
+  weaponSet: number
   /** identity of the mercenary (name, type, experience), null when it is not known */
   mercenary: MercenaryInfo | null
   /** statistics of the mercenary */
@@ -30,6 +34,14 @@ const emit = defineEmits<{
   /** id of the item clicked in the detail of a value or of the level of its skill */
   pick: [itemId: string]
 }>()
+/** `auras`: the choice of the auras that count, under the main statistics */
+defineSlots<{ auras?(): unknown }>()
+
+/** values that its passive skill and the auras change, with the weapon set shown */
+const withSkills = computed(() => props.stats?.withSkills[props.weaponSet])
+const weapons = computed(() =>
+  props.stats?.twoWeapons?.map((w) => ({ ...w, withSkills: w.withSkills[props.weaponSet] })),
+)
 </script>
 
 <template>
@@ -62,9 +74,11 @@ const emit = defineEmits<{
                 :defense="stats.defense"
                 :attack-rating="stats.attackRating"
                 :damage="stats.damage ?? []"
-                :weapons="stats.twoWeapons"
+                :with-skills="withSkills"
+                :weapons="weapons"
                 @pick="emit('pick', $event)"
               />
+              <slot name="auras" />
             </div>
           </div>
         </div>
@@ -76,12 +90,17 @@ const emit = defineEmits<{
               :base="stats.base"
               :equipped="stats.equipped"
               :sources="stats.equippedSources"
+              :with-skills="withSkills"
               @pick="emit('pick', $event)"
             />
           </div>
           <div class="stats-column panel stats-advanced">
             <h4 class="panel-title">{{ t('stats.advanced') }}</h4>
-            <AdvancedStats :lines="stats.advanced" @pick="emit('pick', $event)" />
+            <AdvancedStats
+              :lines="stats.advanced"
+              :with-skills="withSkills?.advanced"
+              @pick="emit('pick', $event)"
+            />
           </div>
         </div>
       </div>

@@ -814,6 +814,23 @@ describe('statistics of a wearer', () => {
         ])
       })
 
+      it('shows the maximum that an aura raises, and judges each value against its own maximum', () => {
+        const none = statsWithSkills()
+        const withSkills = {
+          ...none,
+          resistances: { ...none.resistances, cold: values(75, 80, 34) },
+          maxResistances: { ...none.maxResistances, cold: { value: 80, sources: [] } },
+        }
+        const equipped = statValues({
+          ...EQUIPPED,
+          resistances: { ...EQUIPPED.resistances, cold: [75, 40, -20] },
+        })
+        const w = mount(StatsPanel, { props: { base: BASE, equipped, withSkills, only: 'resistances' } })
+        expect(w.findAll('.max').map((m) => m.text())).toEqual(['max 80%', 'max 80%', 'max 75%', 'max 75%'])
+        expect(resistanceClasses(w, 'Cold')[0]).toContain('capped')
+        expect(w.findAll('tr.skilled td').map((td) => td.classes('capped'))).toEqual([false, true, false])
+      })
+
       it('details a value with the skills, and asks to show the item clicked in it', async () => {
         const ring: SourceLine = { kind: 'item', name: 'Ring', pieces: null, itemId: 'ring', value: 30 }
         const cap: SourceLine = { kind: 'cap', name: null, pieces: null, itemId: null, value: -4 }

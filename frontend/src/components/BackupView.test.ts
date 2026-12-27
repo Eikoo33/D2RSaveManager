@@ -223,7 +223,7 @@ describe('sheet of a character of a backup', () => {
 
   it('opens in a window over the four windows of the tab, outside the page they share', async () => {
     const { w } = await sheetOpen()
-    expect(api.backupCharacter).toHaveBeenCalledWith('20261217-ROTW', '', 'Azula')
+    expect(api.backupCharacter).toHaveBeenCalledWith('20261217-ROTW', '', 'Azula', undefined)
     const sheet = w.get('[role="dialog"]')
     expect(sheet.get('.sheet-name').text()).toBe('Azula')
     expect(sheet.element.contains(document.activeElement)).toBe(true)

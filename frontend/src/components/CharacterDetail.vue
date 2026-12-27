@@ -2,12 +2,14 @@
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import {
   api,
+  type AuraOption,
   type CarryConflict,
   type CharacterDetail as CharacterSheet,
   type CharacterExperience,
   type CharacterInfo,
   type CharacterStats,
   type FolderInfo,
+  type GameMode,
   type ItemRecord,
   type MercenaryInfo,
   type MercenaryStats,
@@ -18,6 +20,8 @@ import {
 import { isMule, toastError } from '../store'
 import { formatDate, t } from '../i18n'
 import { moveCharacters } from '../dialogs'
+import { auraChoice, chosenAuras } from '../auraChoice'
+import AuraChoice from './AuraChoice.vue'
 import ItemCardColumn from './ItemCardColumn.vue'
 import type { Wearer } from './ItemTooltip.vue'
 import GoldLine from './GoldLine.vue'
@@ -97,6 +101,8 @@ const experience = ref<CharacterExperience | null>(null)
 const quests = ref<QuestAct[]>([])
 /** skill trees and skills of the items: the Skills tab */
 const skills = ref<SkillTrees>({ trees: [], itemSkills: [], bonuses: [[], []] })
+/** auras that can count in the values with the skills, chosen under the main statistics */
+const auras = ref<AuraOption[]>([])
 /** a character is read for the first time: a new read of the one shown keeps the sheet drawn until its answer */
 const loading = ref(false)
 /** id of the character that the sheet holds, '' when it holds none */
@@ -134,9 +140,14 @@ if (!readOnly) {
   followFavourites()
 }
 
-/** sheet of the character: the one of the backup copy, or the one of the saves */
-const read = (folder: string, name: string) =>
-  readOnly ? api.backupCharacter(props.backupDay!, folder, name) : api.character(folder, name)
+/** game mode of the character, for its choice of auras; no kind only for an unreadable save, which has no aura */
+const mode = computed<GameMode>(() => ({
+  gameKind: props.character.gameKind!,
+  hardcore: props.character.hardcore,
+}))
+/** sheet of the character, with the values that the auras `asked` give: the one of the backup copy or of the saves */
+const read = (folder: string, name: string, asked?: string) =>
+  readOnly ? api.backupCharacter(props.backupDay!, folder, name, asked) : api.character(folder, name, asked)
 
 /** what the tabs show of a character; no statistics as long as it has not been read */
 type SheetContent = Omit<CharacterSheet, 'character' | 'stats'> & { stats: CharacterStats | null }
@@ -152,6 +163,7 @@ const NOTHING_READ: SheetContent = {
   experience: null,
   quests: [],
   skills: { trees: [], itemSkills: [], bonuses: [[], []] },
+  auras: [],
 }
 
 function fill(sheet: SheetContent) {
@@ -165,12 +177,20 @@ function fill(sheet: SheetContent) {
   experience.value = sheet.experience
   quests.value = sheet.quests
   skills.value = sheet.skills
+  auras.value = sheet.auras
 }
 
 /** number of the last reading: the answer and the failure of an older one do not change the sheet */
 let lastReading = 0
+/** auras that count in the last reading (`chosenAuras`) */
+let countedAuras = ''
 
-async function load() {
+/**
+ * reads the sheet with the auras `asked`. The auras of the character are only known once it is read: without `asked`,
+ * the answer counts the default choice, and another choice remembered for the character asks for a second answer, the
+ * only one shown
+ */
+async function load(asked?: string) {
   const reading = ++lastReading
   const { id, folder, name } = props.character
   if (id !== shownId) {
@@ -181,12 +201,16 @@ async function load() {
     loading.value = true
   }
   try {
-    const res = await read(folder, name)
+    const first = await read(folder, name, asked)
+    const wanted = chosenAuras(first.auras, auraChoice(mode.value, id))
+    const again = reading === lastReading && wanted !== (asked ?? chosenAuras(first.auras))
+    const res = again ? await read(folder, name, wanted) : first
     const all = [...res.items, ...res.hiddenItems]
     // even a late answer tells that a picked item has disappeared
     if (!readOnly) prunePicks(id, all)
     if (reading !== lastReading) return
     shownId = id
+    countedAuras = wanted
     fill(res)
     reread(all)
   } catch (e) {
@@ -200,7 +224,19 @@ async function load() {
 }
 
 // the parent replaces the character object on each reload (or closes the panel if it was moved)
-watch(() => props.character, load, { immediate: true })
+watch(
+  () => props.character,
+  () => load(),
+  { immediate: true },
+)
+
+/** the auras chosen changed: the sheet is read again, its former values shown until the answer */
+function chooseAuras(chosen: string) {
+  // the choice says it too when its tab opens
+  if (chosen === countedAuras) return
+  countedAuras = chosen
+  void load(chosen)
+}
 
 /** block of the mercenary: the character has one (identity, statistics, doll) or has mercenary items */
 const showMercenary = computed(
@@ -213,7 +249,13 @@ const showMercenary = computed(
 
 type Tab = 'overview' | 'character' | 'mercenary' | 'skills' | 'quests' | 'items'
 /** tabs that depend on the weapon set shown */
-const WEAPON_SET_TABS: Tab[] = ['overview', 'character', 'skills']
+const weaponSetTabs = computed<Tab[]>(() => [
+  'overview',
+  'character',
+  'skills',
+  // the auras of the character depend on its weapons, and act on its mercenary
+  ...(auras.value.length ? ['mercenary' as const] : []),
+])
 /** chosen tab: the overview when the sheet opens and on each change of character (not remembered) */
 const tab = ref<Tab>('overview')
 /**
@@ -233,7 +275,7 @@ const shownTab = computed(() => (tabs.value.includes(tab.value) ? tab.value : 'o
 const shownExperience = computed(() => (shownTab.value === 'character' ? experience.value : null))
 /** choice of the weapon set: none for a mule, nor for a save that could not be read (no class) */
 const offersWeaponSets = computed(
-  () => !mule.value && props.character.classId >= 0 && WEAPON_SET_TABS.includes(shownTab.value),
+  () => !mule.value && props.character.classId >= 0 && weaponSetTabs.value.includes(shownTab.value),
 )
 /**
  * quest chosen in the Quests and waypoints tab, detailed in the right column (the summary if none); forgotten when
@@ -543,7 +585,11 @@ async function restore() {
           :read-only="readOnly"
           @select="selected = $event"
           @pick="selectItem"
-        />
+        >
+          <template #auras>
+            <AuraChoice :options="auras" :mode="mode" :character-id="character.id" @change="chooseAuras" />
+          </template>
+        </SheetCharacter>
         <!-- Skills: the three trees of the class and the skills of the items, for the weapon set shown -->
         <div v-else-if="shownTab === 'skills'" class="tab-panel" role="tabpanel">
           <SkillTreesPanel
@@ -564,6 +610,7 @@ async function restore() {
         </div>
         <SheetMercenary
           v-else
+          :weapon-set="weaponSet"
           :character="character"
           :mule="mule"
           :mercenary="mercenary"
@@ -573,7 +620,11 @@ async function restore() {
           :read-only="readOnly"
           @select="selected = $event"
           @pick="selectItem"
-        />
+        >
+          <template #auras>
+            <AuraChoice :options="auras" :mode="mode" :character-id="character.id" @change="chooseAuras" />
+          </template>
+        </SheetMercenary>
       </div>
       <!-- not while another character is read: the layout beside which they float is not there. Another tab draws them
            again: each one finds its place beside the layout of that tab -->

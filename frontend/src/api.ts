@@ -477,6 +477,25 @@ export interface CharacterDetail {
   quests: QuestAct[]
   /** skill trees of the class and skills given by the items: Skills tab of the sheet */
   skills: SkillTrees
+  /** auras that act on the character or on its mercenary, sorted by origin; [] when there is none */
+  auras: AuraOption[]
+}
+
+/** where an aura comes from: a skill of the character, one of its items, its mercenary, an item of its mercenary */
+export type AuraOrigin = 'own' | 'item' | 'mercenary' | 'mercenaryItem'
+
+/** aura that the user can make count in the values with the skills */
+export interface AuraOption {
+  /** `<origin>:<skillId>`, its name in a choice (`auraChoice.ts`) */
+  key: string
+  skillId: number
+  /** name of the skill, in the language of the items */
+  name: string
+  origin: AuraOrigin
+  /** level with each weapon set of the character (I, II), null for a set without the aura; at least one is known */
+  levels: (number | null)[]
+  /** names of the items that give the aura, in the language of the items; [] for `own` and `mercenary` */
+  sourceNames: string[]
 }
 
 /** skills of a character: the three trees of its class, then the skills of the items outside its class */
@@ -700,7 +719,7 @@ export interface CharacterStats {
   damage: (DamageLine[] | null)[]
   /** advanced statistics, always two lists: weapon set I, weapon set II */
   advanced: AdvancedStatLine[][]
-  /** values that the passive skills change, parallel to `equipped`; null: they change none with this weapon set */
+  /** values that the passive skills and the auras change, parallel to `equipped`; null: none with this weapon set */
   withSkills: (StatsWithSkills | null)[]
   /**
    * weapon of the right hand then of the left one, parallel to `equipped`; null for a weapon set without two usable
@@ -709,17 +728,21 @@ export interface CharacterStats {
   twoWeapons?: (WeaponStats[] | null)[]
 }
 
-/** value with the items and the passive skills; `sources` add up to `value` */
+/** value with the items, the passive skills and the auras; `sources` add up to `value` */
 export interface ValueWithSkills {
   value: number
   sources: SourceLine[]
 }
 
-/** values of a character that its passive skills change; null for a value that no skill changes */
+/**
+ * values of a wearer that its passive skills (character only) and the auras change; null for a value that none changes
+ */
 export interface StatsWithSkills {
   stamina: ValueWithSkills | null
   /** [normal, nightmare, hell] */
   resistances: Record<'fire' | 'cold' | 'lightning' | 'poison', ValueWithSkills[] | null>
+  /** only an aura raises a maximum */
+  maxResistances: Record<'fire' | 'cold' | 'lightning' | 'poison', ValueWithSkills | null>
   defense: ValueWithSkills | null
   attackRating: ValueWithSkills | null
   damage: DamageLine[] | null
@@ -735,8 +758,13 @@ export interface WeaponStats {
   itemId: string
   attackRating: DetailedValue
   damage: DamageLine[]
-  /** null: no passive skill changes a value; always null for a mercenary, whose skills do not count */
+  /** null: no passive skill nor aura changes a value */
   withSkills: Pick<StatsWithSkills, 'attackRating' | 'damage'> | null
+}
+
+/** values of a mercenary with one of its two weapons; `withSkills` has one element per weapon set of the character */
+export interface MercenaryWeaponStats extends Omit<WeaponStats, 'withSkills'> {
+  withSkills: WeaponStats['withSkills'][]
 }
 
 /** `level`: for the requirements of its items */
@@ -756,8 +784,13 @@ export interface MercenaryStats {
   unusableItems: string[]
   /** advanced statistics; [] when its items give none */
   advanced: AdvancedStatLine[]
+  /**
+   * values that its passive skill (Iron Skin of a Barbarian) and the auras change, one element per weapon set of the
+   * character (I, II), whose auras depend on it; null: they change none. The skills that it casts do not count
+   */
+  withSkills: (StatsWithSkills | null)[]
   /** weapon of the right hand then of the left one (a single weapon set); absent without two usable weapons */
-  twoWeapons?: WeaponStats[]
+  twoWeapons?: MercenaryWeaponStats[]
 }
 
 /** damage type, in the order of the screen of the game */
@@ -798,6 +831,8 @@ export interface DamageSourceLine {
   pieces: number | null
   /** skill only: level of the skill with the items */
   level?: number
+  /** aura only: where it comes from */
+  origin?: AuraOrigin
   /** `ItemRecord.id` of the item (item, ownSetBonus); null otherwise */
   itemId: string | null
   min: number
@@ -830,6 +865,8 @@ export interface SourceLine {
   pieces: number | null
   /** skill only: level of the skill with the items */
   level?: number
+  /** aura only: where it comes from */
+  origin?: AuraOrigin
   /** `ItemRecord.id` of the item (item, ownSetBonus); null otherwise */
   itemId: string | null
   value: number
@@ -1566,6 +1603,13 @@ async function request<T>(method: string, url: string, body?: unknown): Promise<
 
 const enc = encodeURIComponent
 
+/**
+ * character of a sheet, in the address. `auras`: the auras that count (`aurasParameter`), '' for none; absent: every
+ * one but the own auras of the character
+ */
+const sheetQuery = (folder: string, name: string, auras?: string) =>
+  `folder=${enc(folder)}&name=${enc(name)}${auras === undefined ? '' : `&auras=${enc(auras)}`}`
+
 /** parameters of `GET /api/collection`: none for the global collection */
 function collectionQuery(choice: CollectionChoice): string {
   if (choice.which === 'global') return ''
@@ -1597,12 +1641,9 @@ export const api = {
   backupCopies: () => request<BackupCopy[]>('GET', '/api/backup/copies'),
   /** characters of a copy; `folder` / `archived` give their place in the copy */
   backupCharacters: (day: string) => request<CharacterInfo[]>('GET', `/api/backup/copies/${enc(day)}/characters`),
-  /** sheet of a character of a copy, read-only */
-  backupCharacter: (day: string, folder: string, name: string) =>
-    request<CharacterDetail>(
-      'GET',
-      `/api/backup/copies/${enc(day)}/character?folder=${enc(folder)}&name=${enc(name)}`,
-    ),
+  /** sheet of a character of a copy, read-only; `auras` as for `character` */
+  backupCharacter: (day: string, folder: string, name: string, auras?: string) =>
+    request<CharacterDetail>('GET', `/api/backup/copies/${enc(day)}/character?${sheetQuery(folder, name, auras)}`),
   /**
    * restores a character of a copy at its place; the one it replaces is set aside in the `set-aside` folder of the data
    * folder of the application
@@ -1623,8 +1664,9 @@ export const api = {
   deleteFolder: (name: string) => request<FolderInfo[]>('DELETE', `/api/folders/${enc(name)}`),
 
   characters: () => request<CharacterInfo[]>('GET', '/api/characters'),
-  character: (folder: string, name: string) =>
-    request<CharacterDetail>('GET', `/api/character?folder=${enc(folder)}&name=${enc(name)}`),
+  /** sheet of a character of the saves; `auras`: the auras that count (`sheetQuery`) */
+  character: (folder: string, name: string, auras?: string) =>
+    request<CharacterDetail>('GET', `/api/character?${sheetQuery(folder, name, auras)}`),
   move: (characters: CharacterRef[], target: string, opts: { createTarget?: boolean; force?: boolean } = {}) =>
     request<{ moved: MoveResult[] }>('POST', '/api/characters/move', { characters, target, ...opts }),
 

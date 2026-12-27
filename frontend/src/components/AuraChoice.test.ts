@@ -1,32 +1,49 @@
 import { mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { h } from 'vue'
-import type { GameMode, Status } from '../api'
+import type { AuraOption, GameMode, Status } from '../api'
 import { auraChoice, chooseOwnAura, switchAura } from '../auraChoice'
 import { store } from '../store'
-import AuraChoice, { type AuraOption } from './AuraChoice.vue'
+import AuraChoice from './AuraChoice.vue'
 
 const SOFTCORE: GameMode = { gameKind: 'rotw', hardcore: false }
 const HARDCORE: GameMode = { gameKind: 'rotw', hardcore: true }
 
 const CONCENTRATION: AuraOption = {
   key: 'own:113',
+  skillId: 113,
   name: 'Concentration',
   origin: 'own',
   levels: [20, 20],
   sourceNames: [],
 }
-const FANATICISM: AuraOption = { key: 'own:122', name: 'Fanaticism', origin: 'own', levels: [18, 21], sourceNames: [] }
+const FANATICISM: AuraOption = {
+  key: 'own:122',
+  skillId: 122,
+  name: 'Fanaticism',
+  origin: 'own',
+  levels: [18, 21],
+  sourceNames: [],
+}
 const HOLY_FIRE: AuraOption = {
   key: 'item:102',
+  skillId: 102,
   name: 'Holy Fire',
   origin: 'item',
   levels: [null, 14],
   sourceNames: ['Dragon', 'Hand of Justice'],
 }
-const MIGHT: AuraOption = { key: 'mercenary:98', name: 'Might', origin: 'mercenary', levels: [22, 22], sourceNames: [] }
+const MIGHT: AuraOption = {
+  key: 'mercenary:98',
+  skillId: 98,
+  name: 'Might',
+  origin: 'mercenary',
+  levels: [22, 22],
+  sourceNames: [],
+}
 const PRIDE: AuraOption = {
   key: 'mercenaryItem:113',
+  skillId: 113,
   name: 'Concentration',
   origin: 'mercenaryItem',
   levels: [17, 17],
@@ -75,6 +92,17 @@ describe('choice of the auras that count', () => {
       '[x] Holy Fire · lvl 14 (set II) · Dragon, Hand of Justice',
       '[x] Might · lvl 22 · mercenary',
       '[x] Concentration · lvl 17 · Pride (mercenary)',
+    ])
+  })
+
+  it('shows in blue the level of an aura given by an item, and only this one', () => {
+    const levels = block(ALL).findAll('.level')
+    expect(levels.map((l) => `${l.text()}${l.classes('from-item') ? ' blue' : ''}`)).toEqual([
+      'lvl 20',
+      'lvl 18 (set I) · lvl 21 (set II)',
+      'lvl 14 (set II) blue',
+      'lvl 22',
+      'lvl 17 blue',
     ])
   })
 

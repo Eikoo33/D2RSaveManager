@@ -7,11 +7,11 @@ import LegendRow from './LegendRow.vue'
 import StatsPanel from './StatsPanel.vue'
 
 /**
- * Character tab of the sheet, in three blocks: the doll (none for a mule), the main statistics (with the
- * defence, the attack rating and the damage), then the resistances and the advanced statistics, under the first two or,
- * in a wide window, beside them. Each block also shows the values that the passive skills change. With two weapons in
- * hand, each weapon has its attack rating and its damage. A legend explains the colours of the values. A save that could
- * not be read has only the doll.
+ * Character tab of the sheet, in three blocks: the doll (none for a mule), the main statistics (with the defence, the
+ * attack rating and the damage), then the resistances and the advanced statistics, under the first two or, in a wide
+ * window, beside them. Each block also shows the values that the passive skills and the auras change. With two weapons
+ * in hand, each weapon has its attack rating and its damage. A legend explains the colours of the values. A save that
+ * could not be read has only the doll.
  */
 defineProps<{
   character: CharacterInfo
@@ -34,6 +34,9 @@ const emit = defineEmits<{
   /** id of the item clicked in the detail of a value */
   pick: [itemId: string]
 }>()
+
+/** `auras`: the choice of the auras that count, under the main statistics */
+defineSlots<{ auras?(): unknown }>()
 
 /** colours of the values, in the order of the legend */
 const COLOURS = ['raised', 'lowered', 'capped'] as const
@@ -80,6 +83,7 @@ const COLOURS = ['raised', 'lowered', 'capped'] as const
               :points="{ stat: stats.unusedStatPoints, skill: stats.unusedSkillPoints }"
               @pick="emit('pick', $event)"
             />
+            <slot name="auras" />
           </div>
           <div class="stats-side">
             <div class="stats-column panel stats-resistances">

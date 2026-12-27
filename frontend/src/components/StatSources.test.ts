@@ -61,6 +61,30 @@ describe('StatSources', () => {
     expect(labels()[1]).toEqual(['Levitate (niveau 5)', '+60'])
   })
 
+  it('names an aura with its level and where it comes from, in the language of the interface', () => {
+    const lines = (['own', 'item', 'mercenary', 'mercenaryItem'] as const).map((origin) => ({
+      ...skillLine('Might', 18, 40),
+      origin,
+    }))
+    const labels = () =>
+      mount(StatSources, { props: { lines, total: 160 } })
+        .findAll('tbody tr:not(.total) th')
+        .map((th) => th.text())
+    expect(labels()).toEqual([
+      'Might (level 18, character)',
+      'Might (level 18, item)',
+      'Might (level 18, mercenary)',
+      'Might (level 18, item of the mercenary)',
+    ])
+    store.status = { language: 'fr', itemLanguage: 'en' } as Status
+    expect(labels()).toEqual([
+      'Might (niveau 18, personnage)',
+      'Might (niveau 18, objet)',
+      'Might (niveau 18, mercenaire)',
+      'Might (niveau 18, objet du mercenaire)',
+    ])
+  })
+
   it('names the skill that gives a part of a damage, with its level', () => {
     const { value: _, ...skill } = skillLine('Levitate', 5, 0)
     const damage = [

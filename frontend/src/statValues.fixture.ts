@@ -82,10 +82,11 @@ export const skillLine = (name: string, level: number, value: number): SourceLin
   value,
 })
 
-/** values that the passive skills change, none here; `over` replaces the given fields */
+/** values that the passive skills and the auras change, none here; `over` replaces the given fields */
 export const statsWithSkills = (over: Partial<StatsWithSkills> = {}): StatsWithSkills => ({
   stamina: null,
   resistances: { fire: null, cold: null, lightning: null, poison: null },
+  maxResistances: { fire: null, cold: null, lightning: null, poison: null },
   defense: null,
   attackRating: null,
   damage: null,
