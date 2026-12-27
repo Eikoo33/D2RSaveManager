@@ -16,6 +16,10 @@ pub enum PageMessage {
     Fold,
     /// Shows the card of a row of the search, or of one of its copies.
     OpenCard(CardItem),
+    /// Shows the list of the copies of the row of this key, or closes it when it shows them already.
+    OpenCopies(String),
+    /// Closes the list of the copies.
+    CloseCopies,
     /// Closes the card that sends it.
     CloseCard,
     /// Closes every card that is not pinned.
@@ -62,6 +66,9 @@ impl PageMessage {
             {
                 Ok(PageMessage::OpenCard(CardItem { key, copy }))
             }
+            (Kind::OpenCopies, Some(key), None, None, None, None) if !key.is_empty() => {
+                Ok(PageMessage::OpenCopies(key))
+            }
             (Kind::ContentHeight, None, None, Some(height), None, None) => {
                 Ok(PageMessage::ContentHeight(height))
             }
@@ -69,6 +76,7 @@ impl PageMessage {
             (kind, None, None, None, None, None) => match kind {
                 Kind::Toggle => Ok(PageMessage::Toggle),
                 Kind::Fold => Ok(PageMessage::Fold),
+                Kind::CloseCopies => Ok(PageMessage::CloseCopies),
                 Kind::CloseCard => Ok(PageMessage::CloseCard),
                 Kind::CloseCards => Ok(PageMessage::CloseCards),
                 Kind::PinCard => Ok(PageMessage::PinCard),
@@ -80,7 +88,9 @@ impl PageMessage {
                 Kind::AskPanel => Ok(PageMessage::AskPanel),
                 Kind::SettingsSaved => Ok(PageMessage::SettingsSaved),
                 Kind::Quit => Ok(PageMessage::Quit),
-                Kind::OpenCard | Kind::ContentHeight | Kind::MoveCard => Err(RefusedMessage::Field),
+                Kind::OpenCard | Kind::OpenCopies | Kind::ContentHeight | Kind::MoveCard => {
+                    Err(RefusedMessage::Field)
+                }
             },
             _ => Err(RefusedMessage::Field),
         }
@@ -104,7 +114,7 @@ pub enum RefusedMessage {
 struct WrittenMessage {
     #[serde(rename = "type")]
     kind: Kind,
-    /// The key of the row whose card is to open.
+    /// The key of the row whose card, or the list of whose copies, is to open.
     #[serde(rename = "itemId")]
     item_id: Option<String>,
     /// The identifier of the copy whose card is to open, instead of that of its row.
@@ -123,6 +133,8 @@ enum Kind {
     Toggle,
     Fold,
     OpenCard,
+    OpenCopies,
+    CloseCopies,
     CloseCard,
     CloseCards,
     PinCard,
@@ -177,6 +189,11 @@ mod tests {
                     copy: None,
                 }),
             ),
+            (
+                r#"{"type":"openCopies","itemId":"unique:7"}"#,
+                PageMessage::OpenCopies("unique:7".to_owned()),
+            ),
+            (r#"{"type":"closeCopies"}"#, PageMessage::CloseCopies),
             (r#"{"type":"closeCard"}"#, PageMessage::CloseCard),
             (r#"{"type":"closeCards"}"#, PageMessage::CloseCards),
             (r#"{"type":"pinCard"}"#, PageMessage::PinCard),
@@ -251,6 +268,11 @@ mod tests {
             r#"{"type":"openCard","itemId":""}"#,
             r#"{"type":"openCard","itemId":"unique:7","copy":""}"#,
             r#"{"type":"openCard","copy":"/Eikar#0"}"#,
+            r#"{"type":"openCopies"}"#,
+            r#"{"type":"openCopies","itemId":""}"#,
+            r#"{"type":"openCopies","itemId":"unique:7","copy":"/Eikar#0"}"#,
+            r#"{"type":"openCopies","itemId":"unique:7","height":300}"#,
+            r#"{"type":"closeCopies","itemId":"unique:7"}"#,
             r#"{"type":"openCard","itemId":"unique:7","copy":"/Eikar#0","height":300}"#,
             r#"{"type":"toggle","copy":"/Eikar#0"}"#,
             r#"{"type":"closeCard","copy":"/Eikar#0"}"#,

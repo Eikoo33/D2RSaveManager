@@ -15,8 +15,8 @@ use crate::placement::{Place, Places};
 /// Why a window could not be created or changed (English text for the logs).
 pub type Failure = Box<dyn std::error::Error>;
 
-/// The windows of the overlay. The panel starts hidden, on the search; there is neither a band nor
-/// a card at first.
+/// The windows of the overlay. The panel starts hidden, on the search; there is neither a band, nor
+/// a list of copies, nor a card at first.
 pub(crate) trait OverlayWindows {
     /// Moves the band, its button and the panel to the screen of the game before the band or the
     /// panel is shown.
@@ -58,6 +58,26 @@ pub(crate) trait OverlayWindows {
 
     /// Removes `card`, if its window exists.
     fn close_card(&mut self, card: CardId);
+
+    /// Creates the window of the list of the copies at `place`, on the page `address`, without
+    /// giving it the keyboard.
+    fn show_copies(&mut self, address: &str, place: Place) -> Result<(), Failure>;
+
+    /// Loads `address` in the list of the copies.
+    fn load_in_copies(&mut self, address: &str) -> Result<(), Failure>;
+
+    /// Puts the list of the copies above the other windows, without giving it the keyboard.
+    fn raise_copies(&mut self);
+
+    /// Moves the list of the copies to this place from the left side and the top of the screen,
+    /// in logical pixels.
+    fn move_copies(&mut self, left: f64, top: f64);
+
+    /// Removes the list of the copies, if its window exists.
+    fn close_copies(&mut self);
+
+    /// Gives the list of the copies this height, in logical pixels.
+    fn resize_copies(&mut self, height: f64);
 
     /// Gives the panel this height, in logical pixels.
     fn resize_panel(&mut self, height: f64);
@@ -137,6 +157,17 @@ impl Shell {
                 Command::FreezeCard(card) => windows.freeze_card(card, true),
                 Command::UnfreezeCard(card) => windows.freeze_card(card, false),
                 Command::CloseCard(card) => windows.close_card(card),
+                Command::ShowCopies { address, place } => {
+                    let shown = windows.show_copies(&address, place);
+                    self.keep_copies_if_done("show the list of the copies", shown, windows);
+                }
+                Command::NavigateCopies(address) => {
+                    let loaded = windows.load_in_copies(&address);
+                    self.keep_copies_if_done("change the list of the copies", loaded, windows);
+                }
+                Command::RaiseCopies => windows.raise_copies(),
+                Command::CloseCopies => windows.close_copies(),
+                Command::ResizeCopies(height) => windows.resize_copies(height),
                 Command::ResizePanel(height) => windows.resize_panel(height),
                 Command::ResizeCard(card, height) => windows.resize_card(card, height),
                 Command::TakeShortcut(wanted) => {
@@ -147,6 +178,10 @@ impl Shell {
                 Command::TakePlace(place) => {
                     if let Some(places) = windows.take_place(place) {
                         self.overlay.fit(&places);
+                        // the panel would go under the list
+                        if let Some(place) = self.overlay.place_copies() {
+                            windows.move_copies(place.left, place.top);
+                        }
                     }
                 }
                 Command::ShowBand => {
@@ -158,6 +193,7 @@ impl Shell {
                 }
                 Command::TellShortcut => tell_shortcut(windows),
                 Command::TellCardClosed(key) => tell_card_closed(&key, windows),
+                Command::TellCopiesClosed(key) => tell_copies_closed(&key, windows),
                 Command::TellPanel(window, open) => {
                     let told = windows.tell(window, &page_order::panel(open));
                     done("tell the state of the panel to a page", told);
@@ -204,6 +240,21 @@ impl Shell {
             forgotten.for_each(|key| tell_card_closed(&key, windows));
         }
     }
+
+    /// Closes and forgets the list of the copies when `result` is a failure, so that it can be
+    /// opened again.
+    fn keep_copies_if_done(
+        &mut self,
+        action: &str,
+        result: Result<(), Failure>,
+        windows: &mut impl OverlayWindows,
+    ) {
+        if done(action, result).is_none() {
+            windows.close_copies();
+            let forgotten = self.overlay.forget_copies().into_iter();
+            forgotten.for_each(|key| tell_copies_closed(&key, windows));
+        }
+    }
 }
 
 /// Tells the page of the panel the shortcut of the overlay.
@@ -215,6 +266,12 @@ fn tell_shortcut(windows: &mut impl OverlayWindows) {
 fn tell_card_closed(key: &str, windows: &mut impl OverlayWindows) {
     let told = windows.tell(Window::Panel, &page_order::card_closed(key));
     done("tell a closed card to the panel", told);
+}
+
+/// Tells the page of the panel that the list of the copies no longer shows the row `key`.
+fn tell_copies_closed(key: &str, windows: &mut impl OverlayWindows) {
+    let told = windows.tell(Window::Panel, &page_order::copies_closed(key));
+    done("tell a closed list of the copies to the panel", told);
 }
 
 /// What `result` gives; its failure is logged, `action` naming what was asked.
@@ -318,6 +375,31 @@ mod tests {
             self.asked.push(format!("close {card:?}"));
         }
 
+        fn show_copies(&mut self, address: &str, place: Place) -> Result<(), Failure> {
+            let Place { left, top, .. } = place;
+            self.note(format!("copies at {left}, {top}: {address}"), ())
+        }
+
+        fn load_in_copies(&mut self, address: &str) -> Result<(), Failure> {
+            self.note(format!("copies: {address}"), ())
+        }
+
+        fn raise_copies(&mut self) {
+            self.asked.push("raise the copies".to_owned());
+        }
+
+        fn move_copies(&mut self, left: f64, top: f64) {
+            self.asked.push(format!("move the copies to {left}, {top}"));
+        }
+
+        fn close_copies(&mut self) {
+            self.asked.push("close the copies".to_owned());
+        }
+
+        fn resize_copies(&mut self, height: f64) {
+            self.asked.push(format!("copies height: {height}"));
+        }
+
         fn resize_panel(&mut self, height: f64) {
             self.asked.push(format!("panel height: {height}"));
         }
@@ -412,6 +494,10 @@ mod tests {
                 copy: None,
             }),
         )
+    }
+
+    fn open_copies(key: &str) -> Event {
+        Event::Page(Window::Panel, PageMessage::OpenCopies(key.to_owned()))
     }
 
     fn from_card(message: PageMessage) -> Event {
@@ -709,6 +795,108 @@ mod tests {
         assert_eq!(logs, [(Level::ERROR, failure.to_owned())]);
     }
 
+    /// The panel tells its row that the list is closed, whatever closed it.
+    const COPIES_CLOSED: &str = r#"tell Panel: {"itemId":"7","type":"copiesClosed"}"#;
+
+    #[test]
+    fn each_command_of_the_list_of_the_copies_is_applied_to_its_window_in_order() {
+        let events = [
+            Event::ShortcutPressed,
+            open_copies("7"),
+            height(Window::Copies, 200),
+            open_copies("8"),
+            Event::Page(Window::Copies, PageMessage::CloseCopies),
+        ];
+        let (asked, logs) = after(FakeWindows::default(), &events);
+        assert_eq!(
+            asked[2..],
+            [
+                "copies at 1296, 60: http://127.0.0.1:8080/overlay.html#/copies/7",
+                "copies height: 200",
+                "raise the copies",
+                "copies: http://127.0.0.1:8080/overlay.html#/copies/8",
+                COPIES_CLOSED,
+                "close the copies",
+                r#"tell Panel: {"itemId":"8","type":"copiesClosed"}"#,
+            ]
+        );
+        assert_eq!(logs, []);
+    }
+
+    #[test]
+    fn the_list_of_the_copies_follows_the_panel_to_its_new_place() {
+        let left = OverlayPlace::Left;
+        let open = [
+            Event::ShortcutPressed,
+            open_copies("7"),
+            Event::PlaceChosen(left),
+        ];
+        for (placed, moved) in [
+            (
+                Some(places(1080, left)),
+                &["move the copies to 672, 60"][..],
+            ),
+            (None, &[]),
+        ] {
+            let windows = FakeWindows {
+                placed,
+                ..FakeWindows::default()
+            };
+            let (asked, _) = after(windows, &open);
+            assert_eq!(asked[3..], [&["take the place left"], moved].concat());
+        }
+    }
+
+    #[test]
+    fn a_list_of_the_copies_that_cannot_be_shown_is_logged_and_opens_again() {
+        let show = "copies at 1296, 60: http://127.0.0.1:8080/overlay.html#/copies/7";
+        let windows = FakeWindows {
+            refused: show,
+            ..FakeWindows::default()
+        };
+        let events = [Event::ShortcutPressed, open_copies("7"), open_copies("7")];
+        let (asked, logs) = after(windows, &events);
+        let failed = [show, "close the copies", COPIES_CLOSED];
+        assert_eq!(asked[2..], [failed, failed].concat());
+        let failure = "Cannot show the list of the copies of the overlay: broken";
+        assert_eq!(logs, vec![(Level::ERROR, failure.to_owned()); 2]);
+    }
+
+    #[test]
+    fn a_list_of_the_copies_that_cannot_change_its_page_is_logged_and_closed() {
+        let load = "copies: http://127.0.0.1:8080/overlay.html#/copies/8";
+        let windows = FakeWindows {
+            refused: load,
+            ..FakeWindows::default()
+        };
+        let events = [Event::ShortcutPressed, open_copies("7"), open_copies("8")];
+        let (asked, logs) = after(windows, &events);
+        assert_eq!(
+            asked[3..],
+            [
+                "raise the copies",
+                load,
+                "close the copies",
+                r#"tell Panel: {"itemId":"8","type":"copiesClosed"}"#,
+                COPIES_CLOSED,
+            ]
+        );
+        let failure = "Cannot change the list of the copies of the overlay: broken";
+        assert_eq!(logs, [(Level::ERROR, failure.to_owned())]);
+    }
+
+    #[test]
+    fn a_closed_list_of_the_copies_that_cannot_be_told_is_logged() {
+        let windows = FakeWindows {
+            refused: COPIES_CLOSED,
+            ..FakeWindows::default()
+        };
+        let events = [Event::ShortcutPressed, open_copies("7"), open_copies("7")];
+        let (_, logs) = after(windows, &events);
+        let failure = "Cannot tell a closed list of the copies to the panel of the overlay: broken";
+        assert_eq!(logs, [(Level::ERROR, failure.to_owned())]);
+    }
+
     #[test]
     fn the_order_to_stop_ends_the_overlay_without_touching_its_windows() {
         for event in [Event::Tray(TrayOrder::Stop), Event::BackendLost] {
@@ -736,7 +924,7 @@ mod tests {
                 vec![(Level::INFO, asked)]
             )
         );
-        for from in [Window::Band, Window::Card(CardId(0))] {
+        for from in [Window::Band, Window::Copies, Window::Card(CardId(0))] {
             assert_eq!(quit(from), (ControlFlow::Continue(()), vec![]));
         }
     }

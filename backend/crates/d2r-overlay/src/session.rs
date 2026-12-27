@@ -159,7 +159,7 @@ impl<S: System> Session<S> {
         Ok(Session {
             shell,
             windows: Windows {
-                cards: vec![],
+                beside: vec![],
                 panel,
                 band: None,
                 interface_url: interface_url.clone(),
@@ -229,16 +229,26 @@ struct Band<S: System> {
     button: S::Window,
 }
 
-/// A card shown.
-struct Card<S: System> {
-    id: CardId,
+/// A small window shown beside the panel: a card, or the list of the copies.
+struct Beside<S: System> {
+    /// Which one it is.
+    window: Window,
     surface: Surface<S>,
+}
+
+/// The name in the logs of `window`, a card or the list of the copies.
+fn name_beside(window: Window) -> &'static str {
+    if window == Window::Copies {
+        "the list of the copies"
+    } else {
+        "a card"
+    }
 }
 
 /// The windows, then the system that they come from, closed after them.
 struct Windows<S: System> {
-    /// The cards, the oldest window first.
-    cards: Vec<Card<S>>,
+    /// The cards and the list of the copies, the oldest window first.
+    beside: Vec<Beside<S>>,
     panel: Surface<S>,
     /// None until its place is known. It then only moves.
     band: Option<Band<S>>,
@@ -248,7 +258,8 @@ struct Windows<S: System> {
     place: OverlayPlace,
     /// The screen of every window.
     monitor: Monitor,
-    /// Whether the band, its button and a card are visible at their creation.
+    /// Whether the band, its button, a card and the list of the copies are visible at their
+    /// creation.
     visible: bool,
     /// When to look at the foreground, only while the panel is shown.
     next_look: Option<Instant>,
@@ -268,12 +279,12 @@ impl<S: System> Windows<S> {
         let Some(foreground) = self.system.foreground() else {
             return Some(Foreground::None);
         };
-        let cards = self.cards.iter().map(|card| &card.surface.window);
+        let beside = self.beside.iter().map(|beside| &beside.surface.window);
         let band = self.band.iter();
         let mut ours = band
             .flat_map(|band| [&band.surface.window, &band.button])
             .chain([&self.panel.window])
-            .chain(cards);
+            .chain(beside);
         if ours.any(|window| self.system.handle(window) == foreground) {
             Some(Foreground::Overlay)
         } else if self.is_of_game(foreground) {
@@ -320,15 +331,16 @@ impl<S: System> Windows<S> {
         of_game
     }
 
-    /// Puts the open panel in the foreground when `card` has it. Closing the card would give the
-    /// keyboard to any window, and hiding the panel would leave it to a pinned card. A hidden
+    /// Puts the open panel in the foreground when `beside` has it. Closing this window would give
+    /// the keyboard to any window, and hiding the panel would leave it to a pinned card. A hidden
     /// panel is left alone: it would keep the keyboard from the game.
-    fn take_keyboard_back(&self, card: &Card<S>) {
+    fn take_keyboard_back(&self, beside: &Beside<S>) {
         let system = &self.system;
         let panel_shown = self.next_look.is_some();
-        let held = system.foreground() == Some(system.handle(&card.surface.window));
+        let held = system.foreground() == Some(system.handle(&beside.surface.window));
         if panel_shown && held && !system.bring_to_front(&self.panel.window) {
-            tracing::warn!("Windows left the keyboard to a card of the overlay");
+            let name = name_beside(beside.window);
+            tracing::warn!("Windows left the keyboard to {name} of the overlay");
         }
     }
 
@@ -341,11 +353,45 @@ impl<S: System> Windows<S> {
         }
     }
 
-    /// Does `gesture` on the window of `card`, unless it could not be created.
-    fn on_card(&self, id: CardId, gesture: impl Fn(&Self, &Card<S>)) {
-        for card in self.cards.iter().filter(|card| card.id == id) {
-            gesture(self, card);
+    /// Does `gesture` on `window`, a card or the list of the copies, unless it could not be
+    /// created.
+    fn on(&self, window: Window, gesture: impl Fn(&Self, &Beside<S>)) {
+        for beside in self.beside.iter().filter(|beside| beside.window == window) {
+            gesture(self, beside);
         }
+    }
+
+    fn load_beside(&self, window: Window, address: &str) -> Result<(), Failure> {
+        self.beside
+            .iter()
+            .filter(|beside| beside.window == window)
+            .try_for_each(|beside| self.system.load(&beside.surface.page, address))
+    }
+
+    fn raise_beside(&self, window: Window) {
+        self.on(window, |windows, beside| {
+            windows.system.raise(&beside.surface.window);
+        });
+    }
+
+    fn move_beside(&self, window: Window, left: f64, top: f64) {
+        self.on(window, |windows, beside| {
+            let corner = look::corner(left, top, &windows.monitor);
+            windows.system.move_to(&beside.surface.window, corner);
+        });
+    }
+
+    /// A card and the list of the copies have the same width.
+    fn resize_beside(&self, window: Window, height: f64) {
+        self.on(window, |windows, beside| {
+            let size = LogicalSize::new(windows.places.card.width, height);
+            windows.system.resize(&beside.surface.window, size);
+        });
+    }
+
+    fn close_beside(&mut self, window: Window) {
+        self.on(window, Windows::take_keyboard_back);
+        self.beside.retain(|beside| beside.window != window);
     }
 }
 
@@ -354,6 +400,39 @@ impl<S: System> Windows<S> {
 struct OnTarget<'a, S: System> {
     windows: &'a mut Windows<S>,
     target: &'a S::Target,
+}
+
+impl<S: System> OnTarget<'_, S> {
+    /// Creates `window`, a card or the list of the copies, at `place` on the page `address`.
+    ///
+    /// The window is created when it opens and removed when it closes: `tao` shows a new window
+    /// without activating it, but activates one that it shows again, which would take the
+    /// keyboard from the search.
+    fn show_beside(&mut self, window: Window, address: &str, place: Place) -> Result<(), Failure> {
+        let Windows {
+            beside,
+            interface_url,
+            monitor,
+            visible,
+            system,
+            ..
+        } = &mut *self.windows;
+        let look = WindowLook::at(place, monitor, *visible, false);
+        let created = system.window(self.target, look)?;
+        system
+            .never_activate(&created)
+            .then_some(())
+            .ok_or_else(|| format!("{} can take the keyboard", name_beside(window)))?;
+        let page = system.page(&created, PageLook::of(window, address, interface_url))?;
+        beside.push(Beside {
+            window,
+            surface: Surface {
+                page,
+                window: created,
+            },
+        });
+        Ok(())
+    }
 }
 
 impl<S: System> OverlayWindows for OnTarget<'_, S> {
@@ -369,7 +448,7 @@ impl<S: System> OverlayWindows for OnTarget<'_, S> {
         Some(windows.go_to(chosen.monitor, windows.place))
     }
 
-    /// Created visible, like a card (see [`OnTarget::show_card`]).
+    /// Created visible, like a card (see [`OnTarget::show_beside`]).
     fn show_band(&mut self) -> Result<(), Failure> {
         let Windows {
             interface_url,
@@ -411,8 +490,8 @@ impl<S: System> OverlayWindows for OnTarget<'_, S> {
     }
 
     fn hide_panel(&mut self) {
-        for card in &self.windows.cards {
-            self.windows.take_keyboard_back(card);
+        for beside in &self.windows.beside {
+            self.windows.take_keyboard_back(beside);
         }
         self.windows.next_look = None;
         self.windows.system.hide(&self.windows.panel.window);
@@ -423,64 +502,55 @@ impl<S: System> OverlayWindows for OnTarget<'_, S> {
         self.windows.system.load(&self.windows.panel.page, address)
     }
 
-    /// The window is created with its card and removed with it: `tao` shows a new window
-    /// without activating it, but activates one that it shows again, which would take the
-    /// keyboard from the search.
     fn show_card(&mut self, card: CardId, address: &str, place: Place) -> Result<(), Failure> {
-        let Windows {
-            cards,
-            interface_url,
-            monitor,
-            visible,
-            system,
-            ..
-        } = &mut *self.windows;
-        let look = WindowLook::at(place, monitor, *visible, false);
-        let window = system.window(self.target, look)?;
-        system
-            .never_activate(&window)
-            .then_some(())
-            .ok_or("a card can take the keyboard")?;
-        let look = PageLook::of(Window::Card(card), address, interface_url);
-        let page = system.page(&window, look)?;
-        cards.push(Card {
-            id: card,
-            surface: Surface { page, window },
-        });
-        Ok(())
+        self.show_beside(Window::Card(card), address, place)
     }
 
     fn load_in_card(&mut self, card: CardId, address: &str) -> Result<(), Failure> {
-        let Windows { cards, system, .. } = &*self.windows;
-        cards
-            .iter()
-            .filter(|shown| shown.id == card)
-            .try_for_each(|shown| system.load(&shown.surface.page, address))
+        self.windows.load_beside(Window::Card(card), address)
     }
 
     fn raise_card(&mut self, card: CardId) {
-        self.windows.on_card(card, |windows, card| {
-            windows.system.raise(&card.surface.window);
-        });
+        self.windows.raise_beside(Window::Card(card));
     }
 
     fn move_card(&mut self, card: CardId, left: f64, top: f64) {
-        self.windows.on_card(card, |windows, card| {
-            let corner = look::corner(left, top, &windows.monitor);
-            windows.system.move_to(&card.surface.window, corner);
-        });
+        self.windows.move_beside(Window::Card(card), left, top);
     }
 
     fn freeze_card(&mut self, card: CardId, frozen: bool) {
-        self.windows.on_card(card, |windows, card| {
+        self.windows.on(Window::Card(card), |windows, card| {
             windows.system.enable(&card.surface.page, !frozen);
             windows.system.pass_clicks(&card.surface.window, frozen);
         });
     }
 
     fn close_card(&mut self, card: CardId) {
-        self.windows.on_card(card, Windows::take_keyboard_back);
-        self.windows.cards.retain(|shown| shown.id != card);
+        self.windows.close_beside(Window::Card(card));
+    }
+
+    fn show_copies(&mut self, address: &str, place: Place) -> Result<(), Failure> {
+        self.show_beside(Window::Copies, address, place)
+    }
+
+    fn load_in_copies(&mut self, address: &str) -> Result<(), Failure> {
+        self.windows.load_beside(Window::Copies, address)
+    }
+
+    fn raise_copies(&mut self) {
+        self.windows.raise_beside(Window::Copies);
+    }
+
+    fn move_copies(&mut self, left: f64, top: f64) {
+        self.windows.move_beside(Window::Copies, left, top);
+    }
+
+    fn close_copies(&mut self) {
+        self.windows.close_beside(Window::Copies);
+    }
+
+    fn resize_copies(&mut self, height: f64) {
+        self.windows.resize_beside(Window::Copies, height);
     }
 
     fn resize_panel(&mut self, height: f64) {
@@ -495,10 +565,7 @@ impl<S: System> OverlayWindows for OnTarget<'_, S> {
     }
 
     fn resize_card(&mut self, card: CardId, height: f64) {
-        self.windows.on_card(card, |windows, card| {
-            let size = LogicalSize::new(windows.places.card.width, height);
-            windows.system.resize(&card.surface.window, size);
-        });
+        self.windows.resize_beside(Window::Card(card), height);
     }
 
     fn take_shortcut(&mut self, wanted: OverlayShortcut) -> bool {
@@ -526,7 +593,7 @@ impl<S: System> OverlayWindows for OnTarget<'_, S> {
     /// An order is lost when the page is not loaded yet: the page asks for it once it is.
     fn tell(&mut self, window: Window, order: &str) -> Result<(), Failure> {
         let Windows {
-            cards,
+            beside,
             panel,
             band,
             system,
@@ -535,9 +602,10 @@ impl<S: System> OverlayWindows for OnTarget<'_, S> {
         let page = match window {
             Window::Band => band.as_ref().map(|band| &band.surface.page),
             Window::Panel => Some(&panel.page),
-            Window::Card(id) => {
-                let card = cards.iter().find(|card| card.id == id);
-                card.map(|card| &card.surface.page)
+            Window::Copies | Window::Card(_) => {
+                let mut beside = beside.iter();
+                let beside = beside.find(|beside| beside.window == window);
+                beside.map(|beside| &beside.surface.page)
             }
         };
         let script = format!("window.overlayShell?.receive({order})");
@@ -606,7 +674,8 @@ mod tests {
     }
 
     /// The windows of the overlay, in the order of their creation.
-    /// Each card then has a name of its own, `card 0` for the first one.
+    /// Each card then has a name of its own, `card 0` for the first one. So does the list of the
+    /// copies: nothing tells the system which one is created. Its page says it.
     const NAMES: [&str; 3] = ["the panel", "the band", "the button"];
 
     /// The handle of the first card: see [`FakeSystem::handle`].
@@ -1800,6 +1869,166 @@ mod tests {
         assert_eq!(logs, [(Level::ERROR, failure.to_owned())]);
     }
 
+    /// The gesture that creates the list of the copies, when no card is open.
+    const CREATE_LIST: &str = CREATE_CARD;
+    const CREATE_LIST_PAGE: &str = "create the page of card 0, Page(Copies, Fold): \
+                                    http://127.0.0.1:8080/overlay.html#/copies/7";
+
+    fn open_copies(key: &str) -> Event {
+        Event::Page(Window::Panel, PageMessage::OpenCopies(key.to_owned()))
+    }
+
+    /// The gesture that tells the page of the panel that the list no longer shows the row `key`.
+    fn told_copies_closed(key: &str) -> String {
+        format!(
+            "run in the page of the panel: window.overlayShell?.receive(\
+             {{\"itemId\":\"{key}\",\"type\":\"copiesClosed\"}})"
+        )
+    }
+
+    /// Like a card: visible without being shown, never activated, and destroyed at its end.
+    #[test]
+    fn the_list_of_the_copies_is_created_at_its_opening_and_ends_with_its_page_first() {
+        let close = Event::Page(Window::Copies, PageMessage::CloseCopies);
+        let events = [
+            Event::ShortcutPressed,
+            open_copies("7"),
+            height(Window::Copies, 200),
+            open_copies("8"),
+            Event::PlaceChosen(OverlayPlace::Left),
+            close,
+        ];
+        let (gestures, logs) = after("", &events);
+        assert_eq!(
+            gestures[6..],
+            [
+                CREATE_LIST,
+                NEVER_ACTIVATE_CARD,
+                CREATE_LIST_PAGE,
+                "resize card 0 to 304 x 200",
+                "raise card 0",
+                "load in the page of card 0: http://127.0.0.1:8080/overlay.html#/copies/8",
+                &told_copies_closed("7"),
+                "move the band to 16, 0",
+                "move the button to 70, 0",
+                "move the panel to 16, 26",
+                "move card 0 to 672, 60",
+                "end of the page of card 0",
+                "end of card 0",
+                &told_copies_closed("8"),
+            ]
+        );
+        assert_eq!(logs.len(), 1, "the new place: {logs:?}");
+    }
+
+    #[test]
+    fn a_gesture_on_the_list_of_the_copies_leaves_the_card_alone_and_the_reverse() {
+        let events = [
+            Event::ShortcutPressed,
+            open_card("7"),
+            open_copies("7"),
+            height(Window::Copies, 200),
+            height(CARD, 300),
+            open_copies("7"),
+            from_card(PageMessage::CloseCard),
+        ];
+        let (gestures, _) = after("", &events);
+        assert_eq!(
+            gestures[9..],
+            [
+                "create card 1 at 320, 60, 304 x 728, visible",
+                "never activate card 1",
+                "create the page of card 1, Page(Copies, Fold): \
+                 http://127.0.0.1:8080/overlay.html#/copies/7",
+                "resize card 1 to 304 x 200",
+                "resize card 0 to 304 x 300",
+                "end of the page of card 1",
+                "end of card 1",
+                &told_copies_closed("7"),
+                "end of the page of card 0",
+                "end of card 0",
+                &told_closed("7"),
+            ]
+        );
+    }
+
+    #[test]
+    fn a_list_of_the_copies_that_cannot_be_created_is_logged_and_nothing_is_left_of_it() {
+        let end = "end of card 0";
+        for (refused, tried, reason) in [
+            (CREATE_LIST, &[CREATE_LIST][..], "refused"),
+            (
+                NEVER_ACTIVATE_CARD,
+                &[CREATE_LIST, NEVER_ACTIVATE_CARD, end],
+                "the list of the copies can take the keyboard",
+            ),
+            (
+                CREATE_LIST_PAGE,
+                &[CREATE_LIST, NEVER_ACTIVATE_CARD, CREATE_LIST_PAGE, end],
+                "refused",
+            ),
+        ] {
+            let (gestures, logs) = after(refused, &[Event::ShortcutPressed, open_copies("7")]);
+            let told = &*told_copies_closed("7");
+            assert_eq!(gestures[6..], [tried, &[told]].concat());
+            let failure = format!("Cannot show the list of the copies of the overlay: {reason}");
+            assert_eq!(logs, [(Level::ERROR, failure)]);
+        }
+    }
+
+    /// Its page may take the foreground, like that of a card.
+    #[test]
+    fn the_keyboard_held_by_the_list_of_the_copies_goes_back_to_the_panel_first() {
+        let front = "bring the panel to the front";
+        let end = ["end of the page of card 0", "end of card 0"];
+        for (event, made) in [
+            (open_copies("7"), &[][..]),
+            (
+                Event::ShortcutPressed,
+                &[
+                    "hide the panel",
+                    "raise the band",
+                    "raise the button",
+                    BAND_TOLD_FOLDED,
+                ],
+            ),
+        ] {
+            for (refused, line) in [
+                ("", None),
+                (
+                    front,
+                    Some("Windows left the keyboard to the list of the copies of the overlay"),
+                ),
+            ] {
+                let (mut session, gestures) = started(refused);
+                captured(|| follow(&mut session, &[Event::ShortcutPressed, open_copies("7")]));
+                gestures.taken();
+                session.windows.system.foreground.set(Some(FIRST_CARD));
+                let ((), logs) = captured(|| follow(&mut session, std::slice::from_ref(&event)));
+                let told = &*told_copies_closed("7");
+                assert_eq!(
+                    gestures.taken(),
+                    [&[front][..], &end, &[told], made].concat()
+                );
+                let line = line.map(|line| (Level::WARN, line.to_owned()));
+                assert_eq!(logs, Vec::from_iter(line));
+            }
+        }
+    }
+
+    #[test]
+    fn the_list_of_the_copies_in_the_foreground_is_a_window_of_the_overlay() {
+        let (mut session, gestures) = started("");
+        follow(&mut session, &[Event::ShortcutPressed, open_copies("7")]);
+        wake(&mut session, LOOK_PAUSE, PANEL);
+        gestures.taken();
+        for _ in 0..3 {
+            wake(&mut session, LOOK_PAUSE, Some(FIRST_CARD));
+        }
+        assert_eq!(gestures.taken(), Vec::<String>::new());
+        assert_eq!(session.windows.system.asked.take(), Vec::<isize>::new());
+    }
+
     #[test]
     fn a_left_click_opens_the_panel_on_the_button_of_the_band_only() {
         for (window, gestures_made) in [("the button", &SHOW_PANEL[..]), ("the panel", &[])] {
@@ -1987,7 +2216,12 @@ mod tests {
         let shortcut = shortcut_chosen("Ctrl+Space");
         follow(
             &mut session,
-            &[shortcut, Event::ShortcutPressed, open_card("7")],
+            &[
+                shortcut,
+                Event::ShortcutPressed,
+                open_card("7"),
+                open_copies("7"),
+            ],
         );
         gestures.taken();
         drop(session);
@@ -1996,6 +2230,8 @@ mod tests {
             [
                 "end of the page of card 0",
                 "end of card 0",
+                "end of the page of card 1",
+                "end of card 1",
                 "end of the page of the panel",
                 "end of the panel",
                 "end of the page of the band",

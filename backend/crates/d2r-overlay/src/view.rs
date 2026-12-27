@@ -26,6 +26,8 @@ pub enum View {
         /// Whether the card stays when the panel folds, which its page shows.
         pinned: bool,
     },
+    /// The list of the copies of the row of this key.
+    Copies(String),
 }
 
 impl View {
@@ -36,6 +38,7 @@ impl View {
             View::Band => "band".to_owned(),
             View::Search => "panel".to_owned(),
             View::Settings => "settings".to_owned(),
+            View::Copies(key) => format!("copies/{}", encoded(key)),
             View::Card { item, pinned } => {
                 let pinned = if *pinned { "/pinned" } else { "" };
                 let copy = item.copy.iter();
@@ -96,6 +99,10 @@ mod tests {
             (
                 card("unique:7", true),
                 "http://127.0.0.1:8080/overlay.html#/card/unique%3A7/pinned",
+            ),
+            (
+                View::Copies("set:Été/3".to_owned()),
+                "http://127.0.0.1:8080/overlay.html#/copies/set%3A%C3%89t%C3%A9%2F3",
             ),
         ] {
             assert_eq!(view.address(INTERFACE), address);
