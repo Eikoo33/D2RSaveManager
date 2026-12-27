@@ -628,7 +628,7 @@ flowchart TB
     Limit -->|"no"| Show["Show the item"]
 ```
 
-A pinned card, or a card that the player has moved, does not change its place.
+A card already open and pinned does not change its place then. Neither does a card that the player has moved.
 
 - Each copy of a row has a card of its own. Two of these cards can be open at once.
 - The limit is the setting [`maxFloatingCards`](../technical/configuration.md#maxfloatingcards) of the application, 10 by default.
@@ -641,6 +641,7 @@ A pinned card, or a card that the player has moved, does not change its place.
 2. The columns at the left of the panel, from the nearest one.
 3. The place of the first card, moved down by steps of 32. When the bottom of the screen stops it, the same steps start again 32 further towards the panel.
 
+- While the list of the copies stands at the left of the panel, the columns at the left come first.
 - A column is free when neither a card nor the [list of the copies](#list-of-the-copies) covers a part of it.
 - A place of the third kind is taken when the corner of a card or of the list is less than 32 away, both across and down. Otherwise, it is free. The head of the window below therefore stays in view.
 - Without any free place, the card opens at the place of the first one.
@@ -658,7 +659,7 @@ A pinned card, or a card that the player has moved, does not change its place.
 ```mermaid
 flowchart TB
     Row["Click on a row with several copies"] --> Open{"Is the list open?"}
-    Open -->|"no"| Show["Open the list against the panel. The cards that are neither pinned nor moved by the player go beside it"]
+    Open -->|"no"| Show["Open the list against the panel. The cards in its way go beside it, except those that the player has moved"]
     Open -->|"yes"| Same{"Does it show this row, for the same text?"}
     Same -->|"yes"| Close["Close the list and the cards that are not pinned"]
     Same -->|"no"| Take["Show the copies of this row in the same window"]
@@ -678,13 +679,7 @@ flowchart TB
 - It also closes each time the overlay folds. The folded overlay never shows it.
 - The message that closes the cards leaves the list open.
 - The list is as wide as a card. Its largest height is that of a card.
-- From left to right, the player sees the panel, the list, then the card. This order needs two free columns at the right of the panel.
-- The list takes the free column nearest to the panel. If two free columns are equally near, the list takes the one at the right.
-- A card that is neither pinned nor moved by the player does not count here. It gives its column to the list, then takes the place of a new card.
-- A pinned card keeps its column. So does a card that the player has moved. The list can then open at the left of the panel.
-- When only one column is free at the right of the panel, the list takes it. The card goes to the left of the panel, if a column is free there.
-- When the overlay is at the right of the screen, the list stands against the left side of the panel. The card is at the left of the list.
-- When the list closes, the open cards do not move. The next item chosen gets the place of a new card, against the panel if this column is free.
+- The [side of the list](#side-of-the-list) depends on the free columns.
 - A new card does not take the column of the list, as long as another column is free. Without a free column, the new card opens near the place of the first card, by steps of 32. It can then cover a part of the list.
 - On a small screen, there may be no free column. The list then takes the place of the first card, above the cards. It never covers the panel nor the band.
 - With a single column, a new card opened from the list covers almost all of the list. The card of the first copy does so as soon as the list opens. On a screen of 1024 × 800, only 32 pixels of the list stay in view, out of a width of 304. The card also covers 16 pixels of the panel. The player can move this card.
@@ -692,12 +687,36 @@ flowchart TB
 - When the setting moves the panel to another place of the top edge, the list goes beside the panel again.
 - An open panel stays on its screen. The list therefore never changes screen.
 
+<a id="side-of-the-list"></a>**Side of the list and of its card.** The list stands against the panel. The card stands on the other side of the list. The two are on the same side of the panel when one side has room for both.
+
+```mermaid
+flowchart TB
+    Opens["The list opens"] --> Right{"Are two columns free at the right of the panel?"}
+    Right -->|"yes"| AtRight["Panel, list, card, from left to right"]
+    Right -->|"no"| Left{"Are two columns free at the left of the panel?"}
+    Left -->|"yes"| AtLeft["Card, list, panel, from left to right"]
+    Left -->|"no"| Nearest["The list takes the free column nearest to the panel, at the right if both sides are as near. The card takes the next free place"]
+```
+
+- Only a card that the player has moved makes a column not free here. The other cards leave their place to the list.
+- When neither side has two columns, each side can have one. The list is then at the right of the panel, and the card at its left. This is the case of an overlay at the centre of a screen from 1280 to 1919 wide. A screen of 1920 × 1080 at a Windows scale of 125 % is 1536 wide.
+- With a single column in all, the card covers a part of the list.
+
+| Open card | When the list opens | When the list closes and the panel stays open |
+|---|---|---|
+| not pinned | it goes beside the list | it comes back against the panel, if this place is free |
+| pinned, on the place of the list | it goes beside the list, before the cards that are not pinned | it stays where it is |
+| pinned, elsewhere | it stays where it is | it stays where it is |
+| moved by the player, pinned or not | it stays where it is | it stays where it is |
+
+A pinned card can take the last free column on the side of the list. The card that is not pinned then goes to the other side of the panel.
+
 **A moved card.**
 
 - The whole card stays inside its screen.
 - It keeps its place until it closes. If the overlay goes to another screen, the card keeps [the same place there](#screen-of-the-overlay). Once the card is closed, the overlay does not remember its place.
 - When a growing card would pass the bottom of the screen, it goes up.
-- The card can take the item of another row. It then stays where the player has put it. The opening of the list does not move it either.
+- The card can take the item of another row. It then stays where the player has put it. Neither the opening nor the end of the list moves it.
 - When the player grabs a card, it goes above the others. It also goes above the band, until the next opening or fold.
 
 The cards can use the whole screen of the overlay. `tao` does not say which part the taskbar leaves free. The game covers the taskbar.

@@ -1964,6 +1964,7 @@ mod tests {
                 "end of the page of card 1",
                 "end of card 1",
                 &told_copies_closed("7"),
+                "move card 0 to 1296, 60",
                 "end of the page of card 0",
                 "end of card 0",
                 &told_closed("7"),

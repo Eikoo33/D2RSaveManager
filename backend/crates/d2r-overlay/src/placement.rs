@@ -48,7 +48,7 @@ pub struct Place {
 
 impl Place {
     /// Whether the two windows share a part of the screen. Two windows side by side do not.
-    fn overlaps(self, other: Place) -> bool {
+    pub(crate) fn overlaps(self, other: Place) -> bool {
         self.left < other.left + other.width
             && other.left < self.left + self.width
             && self.top < other.top + other.height
@@ -150,12 +150,20 @@ impl Places {
         }
     }
 
-    /// The place of a new card when the windows at `open`, cards or list of copies, are shown: the first free column among
-    /// those at the right of the panel, then those at its left. Without one, the place of the
-    /// first card, or a few steps lower then further towards the panel, so that the head of the
-    /// card below stays in view.
-    pub(crate) fn next_card(&self, open: &[Place]) -> Place {
-        let mut columns = self.columns().map(|(_, column)| column);
+    /// The place of a new card when the windows at `open`, cards or list of copies, are shown: the
+    /// first free column among those at the right of the panel, then those at its left. The side of
+    /// `list`, the list of the copies, comes first. Without a free column, the place of the first
+    /// card, or a few steps lower then further towards the panel, so that the head of the card
+    /// below stays in view.
+    pub(crate) fn next_card(&self, open: &[Place], list: Option<Place>) -> Place {
+        let [right, left] = self.columns();
+        let at_left = list.is_some_and(|list| list.left < self.panel.left);
+        let columns = if at_left {
+            [left, right]
+        } else {
+            [right, left]
+        };
+        let mut columns = columns.into_iter().flatten();
         let free_column = columns.find(|column| column.is_free_of(open));
         let lower = |left: f64| {
             steps(self.card.top, CASCADE)
@@ -177,30 +185,36 @@ impl Places {
             .unwrap_or(self.card)
     }
 
-    /// The place of the list of the copies when the cards at `cards` are shown: the free column
-    /// that is the nearest to the panel, at its right if both sides are as near. Without one, the
-    /// place of the first card. The list is as wide as a card, and never over the panel.
+    /// The place of the list of the copies when the cards at `cards` stay where they are. The list
+    /// takes the free column nearest to the panel on the side that has room for the list and a card:
+    /// at the right first, otherwise at the left. When neither side has room for both, it takes the
+    /// nearest free column of the two sides. Without one, the place of the first card. The list is
+    /// as wide as a card, and never over the panel.
     pub(crate) fn copies(&self, cards: &[Place]) -> Place {
-        self.columns()
-            .filter(|(_, column)| column.is_free_of(cards))
-            .min_by_key(|(rank, _)| *rank)
-            .map_or(self.card, |(_, column)| column)
+        let free = |side: Vec<Place>| {
+            let ranked = side.into_iter().enumerate();
+            let free = ranked.filter(|(_, column)| column.is_free_of(cards));
+            free.collect::<Vec<_>>()
+        };
+        let sides = self.columns().map(free);
+        let nearest = || sides.iter().flatten().min_by_key(|(rank, _)| *rank);
+        let with_room = sides.iter().find(|side| side.len() >= 2);
+        let column = with_room.map_or_else(nearest, |side| side.first());
+        column.map_or(self.card, |(_, column)| *column)
     }
 
     /// The columns of the cards inside the screen: those at the right of the panel, then those at
-    /// its left. Each one comes with its rank from the panel on its side.
-    fn columns(&self) -> impl Iterator<Item = (usize, Place)> {
+    /// its left. On each side, the nearest one to the panel comes first.
+    fn columns(&self) -> [Vec<Place>; 2] {
         let lefts = self.lefts();
-        let inside = move |left: &f64| lefts.contains(left);
         // the gap is as narrowed as the card
         let gap = CARD_GAP * self.card.width / CARD.0;
         let step = self.card.width + gap;
-        let at_right = steps(self.panel.left + self.panel.width + gap, step);
-        let at_left = steps(self.panel.left, -step).skip(1);
-        let at_right = at_right.take_while(inside.clone()).enumerate();
-        let at_left = at_left.take_while(inside).enumerate();
-        let column = |(rank, left)| (rank, Place { left, ..self.card });
-        at_right.chain(at_left).map(column)
+        let right = self.panel.left + self.panel.width + gap;
+        [(right, step), (self.panel.left - step, -step)].map(|(start, step)| {
+            let inside = steps(start, step).take_while(|left| lefts.contains(left));
+            inside.map(|left| Place { left, ..self.card }).collect()
+        })
     }
 
     /// Where the left side of a card inside the screen can be.
@@ -410,7 +424,7 @@ mod tests {
                         assert!(panel.left <= band.left, "{places:?}");
                     }
                     assert!(panel.left + panel.width > button.left, "{places:?}");
-                    let first = places.next_card(&[]);
+                    let first = places.next_card(&[], None);
                     assert!((first.left - card.left).abs() < NOTHING, "{places:?}");
                     assert_eq!(
                         Place {
@@ -428,7 +442,7 @@ mod tests {
     fn opened(places: &Places, count: usize) -> Vec<(f64, f64)> {
         let mut open = vec![];
         for _ in 0..count {
-            open.push(places.next_card(&open));
+            open.push(places.next_card(&open, None));
         }
         open.iter().map(|card| (card.left, card.top)).collect()
     }
@@ -436,7 +450,7 @@ mod tests {
     #[test]
     fn the_next_cards_open_at_the_right_then_at_the_left_of_the_panel() {
         let places = places(1920, 1080, 1.0);
-        assert_eq!(places.next_card(&[]), places.card);
+        assert_eq!(places.next_card(&[], None), places.card);
         assert_eq!(
             opened(&places, 4),
             [(1296.0, 60.0), (1616.0, 60.0), (320.0, 60.0), (0.0, 60.0)]
@@ -491,15 +505,15 @@ mod tests {
         let places = places(1920, 1080, 1.0);
         let card = |left: f64, top: f64| place(left, top, 304.0, 728.0);
         let (first, second) = (card(1296.0, 60.0), card(1616.0, 60.0));
-        assert_eq!(places.next_card(&[second]), first);
+        assert_eq!(places.next_card(&[second], None), first);
         // moved over the second column: the third card goes to the left of the panel
         let moved = card(1500.0, 300.0);
-        assert_eq!(places.next_card(&[moved]), card(320.0, 60.0));
+        assert_eq!(places.next_card(&[moved], None), card(320.0, 60.0));
         // under the first card once it takes the height of its content
         let low = place(1296.0, 788.0, 304.0, 100.0);
-        assert_eq!(places.next_card(&[low]), first);
+        assert_eq!(places.next_card(&[low], None), first);
         assert_eq!(
-            places.next_card(&[Place { top: 787.0, ..low }]),
+            places.next_card(&[Place { top: 787.0, ..low }], None),
             second,
             "one pixel shared"
         );
@@ -523,7 +537,7 @@ mod tests {
                     ..first
                 },
             ];
-            assert_eq!(places.next_card(&open).left, next, "{left}");
+            assert_eq!(places.next_card(&open, None).left, next, "{left}");
         }
         // moved to the top of the screen, right above the column or over its first pixel
         for (height, next) in [(60.0, 1296.0), (61.0, 1616.0)] {
@@ -532,7 +546,7 @@ mod tests {
                 height,
                 ..first
             }];
-            assert_eq!(places.next_card(&open).left, next, "{height}");
+            assert_eq!(places.next_card(&open, None).left, next, "{height}");
         }
     }
 
@@ -546,7 +560,7 @@ mod tests {
             (card(935.0, 60.0), (966.0, 92.0)),
             (card(934.0, 60.0), (966.0, 60.0)),
         ] {
-            let next = places.next_card(&[open]);
+            let next = places.next_card(&[open], None);
             assert_eq!((next.left, next.top), corner, "{open:?}");
         }
     }
@@ -571,7 +585,7 @@ mod tests {
                 let places = places_at(place, width, height, scale_factor);
                 let mut open: Vec<Place> = vec![];
                 for _ in 0..10 {
-                    let next = places.next_card(&open);
+                    let next = places.next_card(&open, None);
                     assert!(next.left >= 0.0, "{next:?}");
                     assert!(next.top >= places.band.height, "{next:?}");
                     assert!(next.left + next.width <= places.screen_width + NOTHING);
@@ -604,7 +618,7 @@ mod tests {
                 (places.card.width, places.card.height)
             );
             lists.push((list.left, list.top));
-            open.push(places.next_card(&open));
+            open.push(places.next_card(&open, None));
         }
         lists
     }
@@ -654,7 +668,7 @@ mod tests {
                     assert!(list.left >= -NOTHING, "{list:?}");
                     assert!(list.left + list.width <= places.screen_width + NOTHING);
                     assert!(list.top + list.height <= places.screen_height + NOTHING);
-                    open.push(places.next_card(&open));
+                    open.push(places.next_card(&open, None));
                 }
             }
         }

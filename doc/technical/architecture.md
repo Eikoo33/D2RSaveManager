@@ -2357,10 +2357,15 @@ Four functions of `Places` give the place of a window beside the panel:
 - `moved`: a card that the player moves;
 - `resized`: a card whose height changes.
 
-`Overlay::place_again` moves an open card to the place where a new card would open now. It counts the other open cards and the list of the copies. It leaves a pinned card where it is. It also leaves a card that the player has moved (field `moved` of `Card`). `Overlay` calls it in two cases:
+`Places::copies` and `next_card` give the side of the panel too. The study gives [the rules](../design/overlay-study.md#side-of-the-list).
 
-- `openCard` arrives. The card asked for is placed again, whether its window was open for this item or for another one;
-- the list of the copies opens. The list first takes its place, without counting the cards that can move. Each of these cards is then placed again.
+`Overlay::place_again` moves open cards to the place where a new card would open now. It counts the other open cards and the list of the copies. The caller chooses the cards that move. A card that the player has moved (field `moved` of `Card`) never does. `Overlay` calls it in three cases:
+
+| Case | Cards that move |
+|---|---|
+| `openCard` arrives | the card asked for, unless it is pinned |
+| the list of the copies opens | the pinned cards that stand on the place of the list, then the cards that are not pinned |
+| the list of the copies closes, and the panel stays open | the cards that are not pinned |
 
 `event` makes an `Event` from each of these:
 
@@ -2562,10 +2567,10 @@ The panel, the cards and the list of the copies start at their height in `Places
 | open | `openCard`, when this row or this copy already has its card | put this card above the others, and place it again. Then close each other card that is not pinned. Tell the panel which rows have no card any more |
 | open | `openCard`, when at least one card is not pinned. The row or the copy has no card yet | keep the card not pinned that was opened last. Close the other cards that are not pinned, then the oldest cards beyond the limit. Put the card kept above the others, load the new address in it, then place it again. Tell the panel which rows have no card any more |
 | open | `openCard`, when every card is pinned or no card is open | close the oldest cards beyond the limit, then show a new card. Tell the panel which rows have no card any more |
-| open | `openCopies`, when no list of the copies is open | show this list, then place the open cards again |
+| open | `openCopies`, when no list of the copies is open | show this list, then place the pinned cards in its way and the cards that are not pinned again |
 | open | `openCopies`, when another list is open. Its `itemId` is different | put the window of the list above the other windows, then load the new address in it. Tell the panel that the former list has closed |
-| open | `openCopies`, when this list is already open. Its `itemId` is the same | close the list |
-| open | `closeCopies` or `escape`, when the list is open | close the list. The panel and the cards stay as they are |
+| open | `openCopies`, when this list is already open. Its `itemId` is the same | close the list, then place the cards that are not pinned again |
+| open | `closeCopies` or `escape`, when the list is open | close the list, then place the cards that are not pinned again. The panel stays as it is |
 | open | `previousCopy`, `nextCopy` or `chooseCopy`, when the list is open | give this key to the page of the list, as an [order](#order-of-a-key-for-the-list-of-the-copies) |
 | folded | `openCopies` | tell the panel that this list has closed. No list opens |
 | open | `pinCard`, `unpinCard` | load the new address of the card, unless nothing changes |
@@ -2668,7 +2673,7 @@ flowchart TD
   key["escape"] --> open{"is the panel open?"}
   open -->|no| none["no command"]
   open -->|yes| list{"is the list of the copies open?"}
-  list -->|yes| close["close the list"]
+  list -->|yes| close["close the list, place the cards that are not pinned again"]
   list -->|no| from{"which window sent it?"}
   from -->|"the list, which has just closed"| none
   from -->|"the panel or an open card"| fold["fold the overlay"]

@@ -3938,13 +3938,23 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 
     A new card does not take the place of the open list of the copies, as long as another place beside the search or the settings is free. Otherwise, it can cover a part of the list.
 
-    A card that shows another item follows the same rule. It goes to the first free place. So it stands against the search when no list is open. A pinned card does not move. A card that the user has moved stays where it is.
+    A card that shows another item follows the same rule, unless the user has moved it.
   - **Place of the list of the copies**: the list opens against the search, at its right. The card stands at the right of the list.
-    - An open card can already stand there. It then leaves this place to the list and goes beside it.
-    - A pinned card does not move. A card that the user has moved does not move either. When such a card holds the place at the right of the search, the list can open at the left.
-    - When the screen has room for only one of the two at the right, the list takes this place. The card goes to the left of the search. Without room there either, it covers a part of the list.
-    - When the overlay is at the right of the screen, the list opens against the left side of the search. The card stands at the left of the list.
-    - When the list closes, the open cards do not move. The next item chosen opens against the search, if this place is free.
+
+    | Room beside the search | Places, from left to right |
+    |---|---|
+    | the list and the card both fit at the right | search, list, card |
+    | they do not both fit at the right, but both fit at the left | card, list, search |
+    | neither side has room for both, but each side has room for one | card, search, list |
+    | there is room for only one in all | search and list. The card covers a part of the list. With the overlay at the right, the list is at the left of the search |
+
+    An open card can stand where the list opens. What happens to an open card depends on its kind:
+
+    | Card | When the list opens | When the list closes alone |
+    |---|---|---|
+    | not pinned | it goes beside the list | it comes back against the search, if this place is free |
+    | pinned | it goes beside the list if it stands on the place of the list. Otherwise it does not move | it does not move |
+    | moved by the user, pinned or not | it does not move. The list takes another place | it does not move |
 
   - **Pin**: a button of the head. Its tooltip is "Pin this card" / "Épingler cette fiche". On a pinned card, its tooltip is "Unpin this card" / "Détacher cette fiche". A new card is not pinned. A pinned card stays on the screen when the overlay folds. While the overlay is folded:
     - the card keeps its description and the content of its open tab;

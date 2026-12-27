@@ -258,9 +258,10 @@ impl Card {
         .address(interface_url)
     }
 
-    /// Whether the player wants it where it is: pinned, or moved.
-    fn stays(&self) -> bool {
-        self.pinned || self.moved
+    /// Whether it goes where a new card would open when the windows around it change: neither
+    /// pinned, nor moved by the player.
+    fn is_loose(&self) -> bool {
+        !self.pinned && !self.moved
     }
 
     /// Takes the place `to`: moves the window unless its corner is there already.
@@ -362,7 +363,7 @@ impl Overlay {
             }
             // the list never folds the overlay: its "escape" may come once it is closed
             (_, Event::Page(Window::Panel | Window::Copies, PageMessage::CloseCopies))
-            | (_, Event::Page(Window::Copies, PageMessage::Escape)) => self.close_copies(),
+            | (_, Event::Page(Window::Copies, PageMessage::Escape)) => self.close_copies_alone(),
             (State::Open, Event::Page(Window::Panel, PageMessage::Escape)) => self.escape(),
             (_, Event::Page(Window::Panel, PageMessage::CopyKey(key))) => {
                 // a list already closed takes no key
@@ -486,7 +487,7 @@ impl Overlay {
     /// overlay without one.
     fn escape(&mut self) -> Vec<Command> {
         if self.copies.is_some() {
-            self.close_copies()
+            self.close_copies_alone()
         } else {
             self.fold()
         }
@@ -500,9 +501,9 @@ impl Overlay {
     fn open_card(&mut self, item: CardItem) -> Vec<Command> {
         let others = |card: &mut Card| !card.pinned && card.item != item;
         let mut others: Vec<Card> = self.cards.extract_if(.., others).collect();
-        if let Some(index) = self.cards.iter().position(|card| card.item == item) {
-            let mut commands = vec![Command::RaiseCard(self.cards[index].id)];
-            commands.extend(self.place_again(index));
+        if let Some(card) = self.cards.iter().find(|card| card.item == item) {
+            let mut commands = vec![Command::RaiseCard(card.id)];
+            commands.extend(self.place_again(Card::is_loose));
             commands.extend(self.close(others));
             return commands;
         }
@@ -528,14 +529,16 @@ impl Overlay {
                 card.address(&self.interface_url),
             ));
             self.cards.push(card);
-            commands.extend(self.place_again(self.cards.len() - 1));
+            commands.extend(self.place_again(Card::is_loose));
         } else {
-            let id = CardId(self.next_card);
+            let list = self.copies.as_ref().map(|copies| copies.place);
+            let mut open = self.places_of_cards();
+            open.extend(list);
             let card = Card {
-                id,
+                id: CardId(self.next_card),
                 item,
                 pinned: false,
-                place: self.free_place(id),
+                place: self.places.next_card(&open, list),
                 content: None,
                 grabbed: None,
                 moved: false,
@@ -553,37 +556,37 @@ impl Overlay {
         commands
     }
 
-    /// Where the card `id` would open now, beside the other cards and the list of the copies.
-    fn free_place(&self, id: CardId) -> Place {
-        let others = self.cards.iter().filter(|card| card.id != id);
-        let list = self.copies.iter().map(|copies| copies.place);
-        let open: Vec<Place> = others.map(|card| card.place).chain(list).collect();
-        self.places.next_card(&open)
-    }
-
-    /// Moves the card at `index` to where it would open now, unless it stays where the player wants
-    /// it.
-    fn place_again(&mut self, index: usize) -> Vec<Command> {
-        let Place { left, top, .. } = self.free_place(self.cards[index].id);
-        let card = &mut self.cards[index];
-        if card.stays() {
-            return vec![];
+    /// Moves each card that `leaves` its place to where a new one would open now, beside the other
+    /// cards and the list of the copies. The pinned ones choose first.
+    fn place_again(&mut self, leaves: impl Fn(&Card) -> bool) -> Vec<Command> {
+        let list = self.copies.as_ref().map(|copies| copies.place);
+        let cards = self.cards.iter_mut();
+        let (mut leaving, staying): (Vec<_>, Vec<_>) = cards.partition(|card| leaves(card));
+        leaving.sort_by_key(|card| !card.pinned);
+        let mut open: Vec<Place> = staying.iter().map(|card| card.place).collect();
+        open.extend(list);
+        let mut commands = vec![];
+        for card in leaving {
+            let Place { left, top, .. } = self.places.next_card(&open, list);
+            commands.extend(card.go_to(Place {
+                left,
+                top,
+                ..card.place
+            }));
+            open.push(card.place);
         }
-        card.go_to(Place {
-            left,
-            top,
-            ..card.place
-        })
+        commands
     }
 
     /// Lists the copies of the row `key`. A click on the row or on its count of copies calls it, and
     /// so does Enter on the row. The list closes when it shows this row already. Otherwise, it
-    /// shows this row in its window. The cards that are neither pinned nor moved leave it the place
-    /// against the panel, and go beside it.
+    /// shows this row in its window. The list opens against the panel: only a card moved by the player
+    /// keeps its place there. A pinned card in the way goes beside the list, and so does any card
+    /// that is not pinned.
     fn open_copies(&mut self, key: String) -> Vec<Command> {
         let address = View::Copies(key.clone()).address(&self.interface_url);
         match &mut self.copies {
-            Some(copies) if copies.key == key => self.close_copies(),
+            Some(copies) if copies.key == key => self.close_copies_alone(),
             Some(copies) => {
                 let left = std::mem::replace(&mut copies.key, key);
                 vec![
@@ -593,17 +596,25 @@ impl Overlay {
                 ]
             }
             None => {
-                let staying = self.cards.iter().filter(|card| card.stays());
-                let staying: Vec<Place> = staying.map(|card| card.place).collect();
-                let place = self.places.copies(&staying);
+                let moved = self.cards.iter().filter(|card| card.moved);
+                let moved: Vec<Place> = moved.map(|card| card.place).collect();
+                let place = self.places.copies(&moved);
                 self.copies = Some(Copies { key, place });
                 let mut commands = vec![Command::ShowCopies { address, place }];
-                for index in 0..self.cards.len() {
-                    commands.extend(self.place_again(index));
-                }
+                commands.extend(self.place_again(|card| {
+                    card.is_loose() || !card.moved && card.place.overlaps(place)
+                }));
                 commands
             }
         }
+    }
+
+    /// Closes the list of the copies while the panel stays open: the card that is neither pinned nor
+    /// moved by the player comes back against the panel.
+    fn close_copies_alone(&mut self) -> Vec<Command> {
+        let mut commands = self.close_copies();
+        commands.extend(self.place_again(Card::is_loose));
+        commands
     }
 
     /// Closes the list of the copies, if it is open.
@@ -856,6 +867,13 @@ mod tests {
         [Command::CloseCopies, told]
     }
 
+    /// The end of the list of the copies of `/Eikar#1`, with the first card, not pinned, that comes back
+    /// against the panel.
+    fn close_copies_beside_a_card() -> Vec<Command> {
+        let back = Command::MoveCard(CardId(0), 1296.0, 60.0);
+        [&close_copies("/Eikar#1")[..], &[back]].concat()
+    }
+
     /// The address of the card of `item`, not pinned.
     fn address_of(item: &CardItem) -> String {
         let item = item.clone();
@@ -1065,12 +1083,12 @@ mod tests {
             (
                 PageMessage::CloseCopies,
                 &[Panel, Copies],
-                &close_copies("/Eikar#1"),
+                &close_copies_beside_a_card(),
             ),
             (
                 PageMessage::Escape,
                 &[Panel, Copies, CARD],
-                &close_copies("/Eikar#1"),
+                &close_copies_beside_a_card(),
             ),
             (
                 PageMessage::CopyKey(CopyKey::Choose),
@@ -1280,22 +1298,102 @@ mod tests {
         );
         assert_eq!(
             last_commands(&[&events[..], &[CLOSE_COPIES]].concat()),
-            close_copies("/Eikar#1")
+            close_copies_beside_a_card()
+        );
+    }
+
+    /// The place of a card that the player has moved is his, even pinned.
+    #[test]
+    fn the_list_of_the_copies_leaves_a_card_moved_by_the_player_where_it_is() {
+        let first = [SHORTCUT, open_card("/Eikar#1"), GRAB, drag(0, 50)];
+        for before in [&first[..], &[&first[..], &[PIN]].concat()] {
+            let events = [before, &[open_copies("/Eikar#1")]].concat();
+            assert_eq!(last_commands(&events), [show_copies(320.0)], "{before:?}");
+        }
+    }
+
+    /// The list and the card never stand on both sides of the panel while one side has room for both.
+    #[test]
+    fn without_room_for_both_at_the_right_the_list_and_the_card_open_at_the_left() {
+        // the player has put the pinned card in one of the two columns at the right
+        for x in [10, 320] {
+            let moved = [SHORTCUT, open_card("/Eikar#1"), GRAB, drag(x, 0), PIN];
+            let list = [&moved[..], &[open_copies("/Eikar#1")]].concat();
+            assert_eq!(last_commands(&list), [show_copies(320.0)], "{x}");
+            assert_eq!(
+                last_commands(&[&list[..], &[open_card("/Eikar#2")]].concat()),
+                [show_nth_card(1, CARD_2, (0.0, 60.0))],
+                "{x}"
+            );
+        }
+    }
+
+    #[test]
+    fn at_the_right_of_the_screen_the_list_and_the_cards_follow_the_same_rules_to_the_left() {
+        let places = places_at(OverlayPlace::Right, 1920, 1080);
+        let mut overlay = Overlay::new(INTERFACE, &places);
+        let to = |left| Command::MoveCard(CardId(0), left, 60.0);
+        for event in [CENTRE, SHORTCUT, open_card("/Eikar#1")] {
+            overlay.handle(event);
+        }
+        // from the panel to the left: the list, then the card
+        let opened = [show_copies(944.0), to(624.0)];
+        assert_eq!(overlay.handle(open_copies("/Eikar#1")), opened);
+        let back = [&close_copies("/Eikar#1")[..], &[to(944.0)]].concat();
+        assert_eq!(overlay.handle(CLOSE_COPIES), back);
+        overlay.handle(PIN);
+        assert_eq!(overlay.handle(open_copies("/Eikar#1")), opened);
+        assert_eq!(overlay.handle(CLOSE_COPIES), close_copies("/Eikar#1"));
+    }
+
+    #[test]
+    fn a_pinned_card_leaves_its_place_against_the_panel_to_the_list_of_the_copies() {
+        let open = open_copies("/Eikar#1");
+        let to = |id, left| Command::MoveCard(CardId(id), left, 60.0);
+        let pinned = [SHORTCUT, open_card("/Eikar#1"), PIN];
+        assert_eq!(
+            last_commands(&[&pinned[..], std::slice::from_ref(&open)].concat()),
+            [show_copies(1296.0), to(0, 1616.0)]
+        );
+        // the pinned card goes first beside the list, then the other one
+        assert_eq!(
+            last_commands(&[&two_cards()[..], std::slice::from_ref(&open)].concat()),
+            [show_copies(1296.0), to(0, 1616.0), to(1, 320.0)]
+        );
+        // it stays there once the list is closed, and is no longer in the way of the next one
+        let closed = [&pinned[..], &[open.clone(), CLOSE_COPIES]].concat();
+        assert_eq!(last_commands(&closed), close_copies("/Eikar#1"));
+        assert_eq!(
+            last_commands(&[&closed[..], &[open]].concat()),
+            [show_copies(1296.0)]
         );
     }
 
     #[test]
-    fn the_list_of_the_copies_leaves_the_open_cards_in_view() {
+    fn the_card_beside_the_list_of_the_copies_comes_back_against_the_panel_with_its_end() {
         let open = open_copies("/Eikar#1");
-        // a card pinned, or moved by the player, stays where it is
-        let first = [SHORTCUT, open_card("/Eikar#1")];
-        for before in [
-            &two_cards()[..],
-            &[&first[..], &[PIN]].concat(),
-            &[&first[..], &[GRAB, drag(0, 50)]].concat(),
+        let shown = [SHORTCUT, open.clone(), open_copy()];
+        let closed = close_copies("/Eikar#1");
+        let close_from_list = page(Window::Copies, PageMessage::CloseCopies);
+        for close in [
+            CLOSE_COPIES,
+            close_from_list,
+            ESCAPE,
+            ESCAPE_FROM_CARD,
+            ESCAPE_FROM_COPIES,
+            open,
         ] {
-            let events = [before, std::slice::from_ref(&open)].concat();
-            assert_eq!(last_commands(&events), [show_copies(320.0)], "{before:?}");
+            let events = [&shown[..], std::slice::from_ref(&close)].concat();
+            assert_eq!(
+                last_commands(&events),
+                close_copies_beside_a_card(),
+                "{close:?}"
+            );
+        }
+        // pinned, or moved by the player, it stays
+        for gestures in [&[PIN][..], &[GRAB, drag(0, 50)]] {
+            let events = [&shown[..], gestures, &[CLOSE_COPIES]].concat();
+            assert_eq!(last_commands(&events), closed, "{gestures:?}");
         }
     }
 
@@ -1319,38 +1417,23 @@ mod tests {
 
     #[test]
     fn once_the_list_of_the_copies_is_closed_the_next_card_stands_against_the_panel() {
-        let open = [SHORTCUT, open_copies("/Eikar#1"), open_copy(), CLOSE_COPIES];
-        let against = |id| Command::MoveCard(CardId(id), 1296.0, 60.0);
-        let raise = Command::RaiseCard(CardId(0));
+        let shown = [SHORTCUT, open_copies("/Eikar#1"), open_copy()];
+        let next = open_card("/Eikar#2");
+        let take = [
+            Command::RaiseCard(CardId(0)),
+            navigate_card(CARD_2),
+            told("/Eikar#1"),
+        ];
+        // the card is there since the end of the list, or stays where the player has moved it
+        for gestures in [&[][..], &[GRAB, drag(0, 50)]] {
+            let events = [&shown[..], gestures, &[CLOSE_COPIES, next.clone()]].concat();
+            assert_eq!(last_commands(&events), take, "{gestures:?}");
+        }
+        // a pinned card has stayed beside the place of the list
+        let events = [&shown[..], &[PIN, CLOSE_COPIES, next]].concat();
         assert_eq!(
-            last_commands(&[&open[..], &[open_card("/Eikar#2")]].concat()),
-            [
-                raise.clone(),
-                navigate_card(CARD_2),
-                against(0),
-                told("/Eikar#1")
-            ]
-        );
-        // the same card asked for again
-        assert_eq!(
-            last_commands(&[&open[..], &[open_copy()]].concat()),
-            [raise.clone(), against(0)]
-        );
-        // a pinned card stays where the list was beside it, and leaves the place free
-        let pinned = [&open[..], &[PIN]].concat();
-        assert_eq!(
-            last_commands(&[&pinned[..], &[open_copy()]].concat()),
-            std::slice::from_ref(&raise)
-        );
-        assert_eq!(
-            last_commands(&[&pinned[..], &[open_card("/Eikar#2")]].concat()),
+            last_commands(&events),
             [show_nth_card(1, CARD_2, (1296.0, 60.0))]
-        );
-        // so does a card that the player has moved
-        let moved = [&open[..], &[GRAB, drag(0, 50), open_card("/Eikar#2")]].concat();
-        assert_eq!(
-            last_commands(&moved),
-            [raise, navigate_card(CARD_2), told("/Eikar#1")]
         );
     }
 
@@ -1435,7 +1518,7 @@ mod tests {
             let closed = [&open[..], std::slice::from_ref(&first)].concat();
             assert_eq!(
                 last_commands(&closed),
-                close_copies("/Eikar#1"),
+                close_copies_beside_a_card(),
                 "{first:?}"
             );
             for (second, commands) in [
