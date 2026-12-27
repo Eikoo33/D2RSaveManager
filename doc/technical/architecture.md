@@ -970,6 +970,7 @@ An `AdvancedLine` holds the statistic, its layer, its value, its text in the lan
 **Submodules `statistics/passives.rs` and `statistics/with_skills.rs`.** They give the values of a character with its passive skills and the active auras:
 
 - `with_skills::character_with_skills(kind, character, WeaponSet, AuraChoice, language)` gives a `WithSkills`: the maximum stamina, the resistances and their maximums, the defense, the attack rating, the damages and the advanced lines that a skill changes. It gives none when the skills change nothing.
+- `with_skills::mercenary_with_auras(kind, character, WeaponSet, AuraChoice, language)` gives the same for its mercenary, with the auras alone. Only the tests call it.
 - `passives::passive_bonuses(tables, skills, levels)` gives the statistics of each passive skill that counts. It reads the levels of `skills::character_skills` and the formulas of `SkillEffects`. It is internal to `statistics`.
 - `passives::weapon_mastery(tables, skills, levels, weapon_type)` gives what the masteries of a weapon add to the attack rating and to the damage. `with_skills` calls it for a single weapon, `two_weapons` for each of two weapons.
 
@@ -979,7 +980,8 @@ An `AdvancedLine` holds the statistic, its layer, its value, its text in the lan
 
 - `auras::available_auras(kind, character, WeaponSet)` gives the auras of the character, of its items, of its mercenary and of the items of its mercenary. Each `AvailableAura` holds its level and the statistics it gives.
 - `auras::active_auras(available, choice)` keeps the auras that an `AuraChoice` switches on. The same aura counts once.
-- `auras::aura_bonuses(kind, character, WeaponSet, choice)` gives the active auras as sources. `with_skills` and `two_weapons` call it.
+- `auras::available_mercenary_auras(kind, character, WeaponSet)` gives the auras that can act on its mercenary, with what each one gives to it.
+- `auras::aura_bonuses(available, choice)` gives the active auras as sources. `with_skills` and `two_weapons` call it.
 - `auras::sum(auras)` adds up their statistics. Only the tests call it.
 - `auras::permanent_bonuses(kind, character, WeaponSet)` gives the statistics that some auras keep all the time. Nothing calls it.
 
@@ -988,7 +990,7 @@ An `AdvancedLine` holds the statistic, its layer, its value, its text in the lan
 **Submodule `statistics/two_weapons.rs`.** It gives the values of a wearer with each of its two weapons:
 
 - `two_weapons::character_two_weapons(kind, character, WeaponSet, AuraChoice)` for a character;
-- `two_weapons::mercenary_two_weapons(kind, character)` for its mercenary, without the skills.
+- `two_weapons::mercenary_two_weapons(kind, character, WeaponSet, AuraChoice)` for its mercenary. Only the auras count, not its other skills.
 
 Both give a `HeldWeapon` for each weapon. A `HeldWeapon` holds the attack rating and the damages with this weapon, with the items then with the skills. Both return `None` without a usable weapon in each hand. They read:
 
@@ -996,7 +998,7 @@ Both give a `HeldWeapon` for each weapon. A `HeldWeapon` holds the attack rating
 |---|---|---|
 | the statistics that count for the hits of a weapon | `attributes::character_hit_totals` | `attributes::mercenary_hit_totals` |
 | the masteries of the weapon | `passives::weapon_mastery` | none |
-| the values | `attack::character_rating`, `damage::weapon_damage` and `damage::damage_with_skills` | `attack::mercenary_rating` and `damage::mercenary_weapon_damage` |
+| the values | `attack::character_rating` and `damage::weapon_damage` | `attack::mercenary_rating` and `damage::mercenary_weapon_damage` |
 
 The details are in [Two weapons in hand](rules-implementation.md#two-weapons-in-hand) and [Two weapons of a mercenary](rules-implementation.md#two-weapons-of-a-mercenary).
 

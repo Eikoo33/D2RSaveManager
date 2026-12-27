@@ -1172,9 +1172,10 @@ Rules: [Damage of the character](../functional/business-rules.md#damage-of-the-c
 | `mercenary_damage(kind, character)` | the damages of the mercenary. It returns `None` with a usable weapon in each hand ([Two weapons of a mercenary](#two-weapons-of-a-mercenary)). It also returns `None` without a mercenary of known type and experience. Served as `MercenaryStats.damage` |
 | `mercenary_held_weapons` | the usable weapon of each hand of the mercenary |
 | `mercenary_weapons` | the weapons of `mercenary_held_weapons` when there are two |
-| `mercenary_weapon_damage` | the damages of the mercenary with a given weapon, or with bare hands |
+| `mercenary_weapon_damage` | the damages of the mercenary with a given weapon, or with bare hands. It takes what the active auras give as an argument |
+| `mercenary_damage_with` | the same computation as `mercenary_damage`, with the active auras |
 | `weapon_damage` | the damages of the character with a given weapon, or with bare hands. An argument holds what the masteries and the active auras give |
-| `damage_with_skills` | the same damages as `weapon_damage`. `None` when no mastery and no aura gives a statistic of the damages |
+| `change_the_damage` | whether a mastery or an aura gives a statistic of the damages |
 | `Weapon::damage` | the base damage of a weapon: the columns of one or of two hands, then the ethereal bonus |
 | `Weapon::attribute_bonuses` | `StrBonus` and `DexBonus` of a weapon |
 | `BARE_HANDS_DAMAGE`, `BARE_HANDS_BONUSES` | the damage and the attribute bonuses without a weapon. No table of the game gives them |
@@ -1229,7 +1230,8 @@ Rules: [Two weapons in hand](../functional/business-rules.md#two-weapons-in-hand
 | `placement::attributes::character_hit_totals` | the statistics of the items that count for the hits of a weapon. It leaves out the statistics of the other weapon that act on the hits |
 | `StatDef.damage_related` of `codec_tables` | whether a statistic acts on the hits: the column `damagerelated` of `itemstatcost.txt` |
 | `passives::weapon_mastery` | the [mastery](#mastery-of-a-weapon) of each weapon |
-| `damage::weapon_damage`, `damage::damage_with_skills` | the damages of a weapon, without then with the skills |
+| `damage::weapon_damage` | the damages of a weapon, without then with the skills |
+| `damage::change_the_damage` | whether there are damages with the skills |
 | `d2r-app` `WeaponStats::new` | the values of the API. Served as `CharacterStats.twoWeapons` |
 
 - `character_hit_totals` first leaves out the statistics of the other weapon that act on the hits. It then computes the values per level.
@@ -1242,15 +1244,15 @@ Rules: [Two weapons of a mercenary](../functional/business-rules.md#two-weapons-
 
 | Function or type | What it does |
 |---|---|
-| `two_weapons::mercenary_two_weapons(kind, character)` | the values of the sword of the right hand, then of the left hand. `None` without a usable weapon in each hand |
+| `two_weapons::mercenary_two_weapons(kind, character, weapon_set, choice)` | the values of the sword of the right hand, then of the left hand. `None` without a usable weapon in each hand |
 | `damage::mercenary_weapons` | the usable weapon of each hand of the mercenary |
 | `placement::attributes::mercenary_hit_totals` | the same as `character_hit_totals`, for each sword of the mercenary |
 | `damage::mercenary_weapon_damage` | the damages of the mercenary with a sword |
-| `attack::mercenary_rating` | the attack rating of a mercenary with given statistics of its items |
+| `attack::mercenary_rating` | the attack rating of a mercenary with given `Bonuses` |
 | `d2r-app` `WeaponStats::new` | the values of the API. Served as `MercenaryStats.twoWeapons` |
 
 - The mercenary has one weapon set.
-- The `with_skills` of its swords is always `None`.
+- The `with_skills` of its swords holds the active auras alone. `d2r-app` gives an empty choice, so it is always `None` in the API.
 - With two swords, `damage::mercenary_damage` returns `None`.
 - With two swords, `attack::mercenary_attack_rating` counts the statistics of both.
 - The test `each_of_the_two_swords_of_a_mercenary_has_its_own_values_and_no_single_damage` of `character_scan.rs` checks the example of the mercenary. It changes a copy of Picsou in memory.
@@ -1454,7 +1456,7 @@ What the percent of a maximum applies to:
   - `Base::breakdown` for the stamina and the resistances;
   - `character_defense` for the defense, before `raised_defense` adds the skills;
   - `character_rating` for the attack rating;
-  - `damage_with_skills` for the damage;
+  - `weapon_damage` for the damage, when `change_the_damage` says so;
   - `advanced_lines` for the advanced statistics.
 - `raised_defense` adds one line per skill to the lines of `character_defense`. The line is the percent of the skill, applied to the sum of the lines of `character_defense`. The percents add up. A line of rounding closes the sum.
 - A statistic that the sheet does not read changes nothing. No list names the skills left out.
@@ -1476,6 +1478,10 @@ Rules: [Auras that act on a character](../functional/business-rules.md#auras-tha
 | Where the auras come from | `AuraOrigin` | `Own`, `Item`, `Mercenary` or `MercenaryItem` |
 | Where the auras come from | `AvailableAura` | `skill_id`, `origin`, `level` and `totals`, the statistics it gives |
 | Where the auras come from | `mercenary_skill` | the skill of the mercenary and its level, from `mercenary_variant_skill_level` |
+| Auras that act on the mercenary | `available_mercenary_auras(kind, character, weapon_set)` | the `AvailableAura` that help the mercenary. Those it bears come first |
+| Auras that act on the mercenary | `with_skills::mercenary_with_auras(kind, character, weapon_set, choice, language)` | the values of the mercenary that the auras change, a `WithSkills`. `None` when they change none. Only the tests call it |
+| Auras that act on the mercenary | `two_weapons::mercenary_two_weapons(kind, character, weapon_set, choice)` | the values of each sword, with the auras in `HeldWeapon.with_skills` |
+| Auras that act on the mercenary | `AuraOrigin::bearer` | who bears an aura: the character or its mercenary |
 | Auras that help | `helps_allies`, `ALLIES` | tests the bit of `SkillEffects.aura_filter` |
 | What an aura gives | `totals_of` | the statistics for the bearer or for an ally |
 | What an aura gives | `character_level` | the level of another skill of the character, 0 without a point |
@@ -1485,7 +1491,7 @@ Rules: [Auras that act on a character](../functional/business-rules.md#auras-tha
 | Several auras | `AuraChoice`, field `others` | the other auras, a set of pairs of origin and skill |
 | Several auras | `active_auras(available, choice)` | the auras switched on, each skill once, at its highest level |
 | Several auras | `sum(auras)` | the sum of their statistics, a `StatTotals`. Only the tests call it |
-| How an active aura changes a value | `aura_bonuses(kind, character, weapon_set, choice)` | the active auras, each one a `Source::Aura` with its `StatTotals` |
+| How an active aura changes a value | `aura_bonuses(available, choice)` | the active auras, each one a `Source::Aura` with its `StatTotals` |
 | How an active aura changes a value | `Source::Aura` | the source of a line: the identifier of the skill, its level and its `AuraOrigin` |
 | What an aura gives | `permanent_bonuses(kind, character, weapon_set)` | the statistics that Blessed Aim and the resistance auras keep all the time. Nothing calls it |
 
@@ -1494,13 +1500,15 @@ Where the values take the auras:
 | Value | Code |
 |---|---|
 | attack rating | `attack::character_rating`, through `Bonuses::and_skills` |
-| physical damage, elemental damage | `damage::damage_with_skills`, then `physical` and `elemental` |
+| physical damage, elemental damage | `damage::weapon_damage` or `damage::mercenary_weapon_damage`, then `physical` and `elemental` |
 | defense | `with_skills::raised_defense` |
 | resistances, maximum resistances | `Base::breakdown`, through `Bonuses::and_skills` |
 | maximum stamina | `Maximum`: `MaximumPercent::OfTheWhole` holds the names of its two statistics |
 | advanced statistics | `advanced_lines`, through `Bonuses::and_skills` |
 
 - `AvailableAura.level` is a `SkillLevel`. Its `detail` names the items that give the level. For `Own` and `Item`, they are items of the character. For the two other origins, they are items of the mercenary.
+- `auras_on` holds the code that `available_auras` and `available_mercenary_auras` share. An `AuraOrigin` has the same meaning in both: `Own` is always the character. So one `AuraChoice` serves for both.
+- `available_auras` and `available_mercenary_auras` may return different auras. The Holy Freeze of a mercenary is only in the second list.
 - An aura without a statistic to keep is not returned. So `totals` is never empty.
 - `passives::passive_bonuses` reads only the skills with `passive` at 1. Blessed Aim, Resist Fire, Resist Cold and Resist Lightning have an empty `passive`. So no code counts the statistics that these auras keep all the time.
 - Three skills have both `aura` and `passive` at 1: Blade Mastery, Axe Mastery and Mace Mastery (127, 128, 129). `passives` counts them as masteries. Their `passivestate` is filled and their `aurafilter` is empty. So `totals_of` returns nothing for them, and `available_auras` leaves them out.
@@ -1518,7 +1526,7 @@ Where the values take the auras:
 | `the_points_of_the_character_do_not_count_for_an_aura_of_its_mercenary` | the points of the character in a skill are not those of its mercenary |
 | the tests of the reference characters | the examples of the rule: Baltazar, Qarom, Clood, Valhara, Ilda, Lydia and Picsou. No aura helps Picsou |
 | `some_auras_give_a_statistic_all_the_time_by_the_points_of_the_character` | `permanent_bonuses` for Baltazar, Qarom and Clood |
-| the tests of `tests/auras_on_the_sheet.rs` | the values that the auras change on the reference characters. An empty choice changes none |
+| the tests of `tests/auras_on_the_sheet.rs` | the values that the auras change on the reference characters and on their mercenaries. An empty choice changes none |
 
 ## Collection
 
