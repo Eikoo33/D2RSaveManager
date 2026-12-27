@@ -2215,11 +2215,12 @@ The maximum is the sum of four parts, summed with their fractions, then rounded 
 | the base value | the maximum life, mana and stamina saved with the character, with their fraction. For the mercenary, see [Mercenaries](#mercenaries) |
 | + the flat bonus of the items | the statistics `maxhp` (life), `maxmana` (mana), `maxstamina` (stamina). The stamina per level `item_stamina_perlevel` is not counted (see [Per character level stats](#per-character-level-stats)) |
 | + the vitality (life, stamina) or energy (mana) of the items × the rate of the class in quarters | `charstats.txt`, columns `LifePerVitality`, `StaminaPerVitality`, `ManaPerMagic` |
-| + the percent of the items (life) | the statistic `item_maxhp_percent`. It is a percent of the **base value only** |
-| + the percent of the items (mana) | the statistic `item_maxmana_percent`. It is a percent of the **base value and of the flat bonus of the items** |
+| + the percent of the items (life) | the statistic `item_maxhp_percent`, a percent of the **base value only** |
+| + the percent of the items (mana) | the statistic `item_maxmana_percent`, a percent of the **base value and of the flat bonus of the items** |
 
-- The percent of the life comes from `op` 11 of `itemstatcost.txt`. The application reads it as a percent of the base value. This is not checked in the game. The percent of the mana has the same `op`, and it also counts the flat bonus. So the life is to check with an item that gives a percent and an item that gives flat life.
-- The percent of the mana has [its own rule](#percent-of-the-mana).
+- The percent of the life comes from `op` 11 of `itemstatcost.txt`. The application reads it as a percent of the base value. This is not checked in the game.
+- The percent of the mana has the same `op`. But it also counts the flat bonus. It has [its own rule](#percent-of-the-mana).
+- So the percent of the life is to check in the game. The check needs an item that gives a percent of life and an item that gives flat life.
 - The items give no percent of the stamina. The passive skill Increased Stamina gives one ([Passive skills in the statistics](#passive-skills-in-the-statistics)).
 - The fraction of the base value counts. The save counts in 256ths of a point. A capture of the game confirms this rule. Valhara has 148.5 of mana in her save. Her items give 221 points of mana. They also give 25 points of energy, so 25 × 6 / 4 = 37.5 of mana. The game shows 407. Without the fraction, the sum would give 406.
 - The vitality and the energy of its items give the mercenary no life nor mana (its mana, stamina, vitality and energy are not shown).
@@ -2235,7 +2236,7 @@ The percent applies to these parts:
 | what the energy of the items gives | no |
 | the mana per character level (`item_mana_perlevel`) | no |
 
-Source: deduced from the game, checked on Picsou with one and with two wands, and on Eikar.
+Source: deduced from the game. The rule is checked on Picsou, with one and with two wands. It is also checked on Eikar.
 
 | Character | Base value | Flat bonus | Not raised | Percent | Computation | Mana shown by the game |
 |---|---|---|---|---|---|---|
@@ -2246,7 +2247,7 @@ Source: deduced from the game, checked on Picsou with one and with two wands, an
 
 These points are not measured:
 
-- The game can round the percent once, or item by item. Both give 24 on Picsou. The application adds the percents, then rounds the whole mana once.
+- The game can round the percent once, or item by item. Both ways give 24 on Picsou. The application adds the percents, then rounds the whole mana once.
 - The mana of a skill was not seen with a percent of the mana. The application counts no such mana.
 
 #### Resistances
@@ -2326,7 +2327,9 @@ The per level stats are resolved on the values of each source alone (rounded dow
 
 - **Life, mana and stamina.**
   1. Each source gives its flat bonus plus its vitality (life, stamina) or energy (mana) × the rate of the class in quarters, rounded down.
-  2. Then a percent part, rounded down. For the life, it is the percent of the items summed × the base value / 100. For the mana, the flat bonus of the items is added to the base value first ([Percent of the mana](#percent-of-the-mana)).
+  2. Then comes a percent part, rounded down:
+     - life: the percent of the items summed × the base value / 100;
+     - mana: the same, but the flat bonus of the items is added to the base value first ([Percent of the mana](#percent-of-the-mana)).
 - **Resistances, for each difficulty.** In order:
   1. the base value;
   2. Anya's scrolls: character only, +10 per scroll read, the same in every difficulty, left out at 0;
@@ -2559,7 +2562,7 @@ What supports this rule:
 
 - The capture of Picsou, with [two weapons](#values-of-two-weapons), confirms the 46. The cards of the two charms show 6 and 50. Their sum would be 56.
 - A capture of Valhara, with one weapon, confirms the sum. A Small Charm of Pestilence shows "+25 poison damage over 5 seconds". It gives 52 over 125 frames: 52 × 125 / 256 = 25. Her damage goes from 919–6302 to 944–6327. So the total of the poison is added to the minimum and to the maximum, after the percents.
-- Captures of Eikard and of Hoku confirm the sum of several poisons and the place of the rounding. See the table below.
+- Captures of Eikard and of Hoku confirm the sum of several poisons and the place of the rounding. The tables below give the values.
 - A poison can have two different damages per frame. The total of the lower ones goes to the minimum. The total of the higher ones goes to the maximum. This is deduced from the game, to check.
 
 **Several poisons, checked in the game on Eikard and on Hoku.** Eikard is a Warlock with bare hands. Hoku is a Barbarian mercenary with two swords.
@@ -2579,7 +2582,7 @@ What supports this rule:
 | Hoku, War Sword of Blight | the sword, Wormskull | 126 × 137 / 256 | 67 |
 | Hoku, Dimensional Blade | Wormskull | 102 × 200 / 256 | 79 |
 
-The rounding comes once, after the sum. Rounded down one by one, the poisons would give 81, 131 and 66 instead of 82, 133 and 67.
+The rounding comes once, after the sum. If each poison were rounded down on its own, the sums would be 81, 131 and 66 instead of 82, 133 and 67.
 
 Sources of the damages per frame: `uniqueitems.txt` for Wormskull, `magicsuffix.txt` for the others.
 
@@ -2694,7 +2697,7 @@ A damage line of the game includes the elemental damages:
 | Kind | Source |
 |---|---|
 | fire, cold, lightning | confirmed by two captures of the game: the damage of Valhara and the damages of Picsou. The two damages of Picsou with weapon set I differ by the fire damage and by the +400 damage of Grief, one of his weapons |
-| poison | confirmed by the capture of Picsou, with [two weapons](#two-weapons-in-hand), and by a capture of Valhara, with [one weapon](#poison-damage). Captures of Eikard confirm it with [bare hands](#poison-damage) |
+| poison | confirmed by captures of Picsou with [two weapons](#two-weapons-in-hand), of Valhara with [one weapon](#poison-damage) and of Eikard with [bare hands](#poison-damage) |
 | magic | not in the line: see [Magic damage of the items](#magic-damage-of-the-items) |
 
 ##### Colour of the damage
@@ -4391,7 +4394,7 @@ The application always shows the values outside town, with the auras of the choi
 - for the character: neither the own aura of the mercenary nor the auras of the items of the mercenary;
 - for the mercenary: its own aura is off. The auras of its items stay.
 
-The choice is the same for the character and for its mercenary. So one choice cannot always give both values of the town. This happens when an item of the mercenary gives an aura that acts on both. The values of the character then need this aura off. The values of the mercenary need it on.
+The choice is the same for the character and for its mercenary. An item of the mercenary can give an aura that acts on both. The values of the character in town then need this aura off. The values of the mercenary need it on. So one choice cannot always give the values of the town for both.
 
 #### How an active aura changes a value
 

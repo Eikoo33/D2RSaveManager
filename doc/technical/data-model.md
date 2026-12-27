@@ -538,13 +538,18 @@ The `origin` tells which list is filled. The other one is always `[]`:
 
 | `origin` | `sources` | `levelSources` |
 |---|---|---|
-| `own` | `[]` | the items that raise its level, by a bonus to this skill, to its tree, to its class, to its element (`item_elemskill`) or to all skills |
+| `own` | `[]` | the items of the character that raise its level |
 | `item` | the active items of the character that give the aura (`item_aura`) | `[]` |
-| `mercenary` | `[]` | the items of the mercenary that raise its level, by one of two bonuses only: to all skills (`item_allskills`), or to this skill for any class (`item_nonclassskill`) |
+| `mercenary` | `[]` | the items of the mercenary that raise its level |
 | `mercenaryItem` | the items of the mercenary that give the aura (`item_aura`) | `[]` |
 
 - `levelSources` is `[]` too when no item raises the level.
 - A bonus to the skills does not raise an aura that an item gives.
+
+The bonuses that raise the level depend on `origin`:
+
+- `own`: a bonus to this skill, to its tree, to its class, to its element (`item_elemskill`) or to all skills;
+- `mercenary`: only a bonus to all skills (`item_allskills`), or to this skill for any class (`item_nonclassskill`).
 
 An `AuraSource` is an item or the bonuses of a whole set:
 
@@ -552,11 +557,12 @@ An `AuraSource` is an item or the bonuses of a whole set:
 |---|---|
 | `name` | the name of the item or of the set, in the item language |
 | `itemId` | the `ItemRecord.id` of the item, among the items of its wearer. Null for a set |
-| `slot` | the number of the slot of the item, as the `x` of its `ItemRecord`. Null for an item that is not worn (a charm) and for a set |
+| `slot` | the slot number of the item, as in the `x` of its `ItemRecord`. Null for a charm, which is not worn, and for a set |
 
-- Each item is there once, with its own set bonuses. Two items of the same name are two sources.
-- The slot tells the weapon set of the character: 4 and 5 are the hands of the set I, 11 and 12 those of the set II.
-- The items of the weapon set I come first, then those that only the set II adds.
+- Each item is there once. Its own set bonuses are not a separate source.
+- Two items of the same name are two sources.
+- The slot of an item held in a hand tells the weapon set of the character. Slots 4 and 5 are the hands of the weapon set I. Slots 11 and 12 are the hands of the weapon set II.
+- The items of the weapon set I come first, then those that only the weapon set II adds.
 
 ```ts
 AdvancedStatLine { stat, layer, text, value, numbered: boolean, sources: SourceLine[] }

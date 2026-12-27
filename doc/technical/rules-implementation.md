@@ -1490,9 +1490,14 @@ What the percent of a maximum applies to:
 |---|---|---|
 | `MaximumPercent::Whole` | the percents of Increased Stamina and of Vigor, added up | the base value and the flat bonus of the items, without the part from the vitality of the items |
 | `MaximumPercent::Base` | the percent of the life | the base value alone |
-| `MaximumPercent::BaseAndPoints` | the percent of the mana | the base value and the flat bonus of the items. `StatTotals::without_per_level` leaves out the mana per character level |
+| `MaximumPercent::BaseAndPoints` | the percent of the mana | the base value and the flat bonus of the items, without the mana per character level |
 
-The test `the_percent_of_the_mana_counts_the_points_of_the_items` pins the mana of Picsou. The test `statistics_of_the_reference_warlock` pins the one of Eikar.
+`StatTotals::without_per_level` leaves out the mana per character level.
+
+Two tests pin the percent of the mana:
+
+- `the_percent_of_the_mana_counts_the_points_of_the_items`: the mana of Picsou;
+- `statistics_of_the_reference_warlock`: the mana of Eikar.
 
 - The code computes the values again, with the skills among the sources. It uses the functions of the values with the items:
   - `Base::breakdown` for the stamina and the resistances;
@@ -1591,7 +1596,7 @@ Where the values take the auras:
 | the tests of the reference characters | the examples of the rule: Baltazar, Qarom, Clood, Valhara, Ilda, Lydia and Picsou. No aura helps Picsou |
 | `some_auras_give_a_statistic_all_the_time_by_the_points_of_the_character` | `permanent_bonuses` for Baltazar, Qarom and Clood |
 | `holy_fire_adds_the_damage_of_its_tooltip` (`tests/auras_on_the_sheet.rs`) | the fire damage of Holy Fire 29 for Qarom, as read in the game |
-| `the_auras_give_what_the_tooltips_of_the_game_show` | the active part and the other part of Blessed Aim, Resist Fire, Resist Cold, Resist Lightning and Salvation, as read in the game. A tooltip can show a half point, such as 3.5. The sheet of the game rounds it down, and so does the code |
+| `the_auras_give_what_the_tooltips_of_the_game_show` | the active part and the other part of Blessed Aim, Resist Fire, Resist Cold, Resist Lightning and Salvation, as read in the game |
 | `blessed_aim_raises_the_attack_rating_by_its_points_when_it_is_not_active` (`tests/auras_on_the_sheet.rs`) | 1050 for Baltazar without Blessed Aim |
 | `a_resistance_aura_raises_the_maximum_by_half_its_points_when_it_is_not_active` (`tests/auras_on_the_sheet.rs`) | the maximums of Qarom, with and without the active aura, and those of Clood without it |
 | `an_active_resistance_aura_replaces_what_it_gives_when_it_is_not_active` (`tests/auras_on_the_sheet.rs`) | the fire resistance of Clood with Resist Fire active and two more charms: 81 in Nightmare and 72 in Hell, as in the game |
@@ -1604,6 +1609,8 @@ Where the values take the auras:
 | `a_choice_holds_the_options_that_its_keys_name` (`auras_dto.rs`) | the choice read from the keys, and the keys ignored |
 | `the_values_with_the_skills_count_the_auras_chosen` (`read_queries.rs`) | the values of Valhara, of her mercenary and of Baltazar for several choices. The keys of the default choice give the default values |
 | the tests of `tests/auras_on_the_sheet.rs` | the values that the auras change on the reference characters and on their mercenaries. With an empty choice, only the passive skills, the masteries and the bonuses of the auras that are not active change a value |
+
+The tooltip of an aura can show a half point, such as 3.5. The sheet of the game rounds it down. The code does the same. The test `the_auras_give_what_the_tooltips_of_the_game_show` covers this case.
 
 ## Collection
 
