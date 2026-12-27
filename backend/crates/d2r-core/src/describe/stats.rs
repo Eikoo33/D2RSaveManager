@@ -10,7 +10,8 @@ use d2r_save::item::ItemStat;
 
 use super::badges::{Badge, BadgeStat};
 use super::item_describer::ItemDescriber;
-use super::text_format::{Arg, format};
+use super::span::Span;
+use super::text_format::format;
 use crate::language::Language;
 
 /// Stats described together: minimum, maximum, text of a single value, text of a range.
@@ -40,6 +41,13 @@ const FIRE_RESIST: i32 = 39;
 
 /// Identifier and layer of a stat.
 pub(super) type StatKey = (i32, i32);
+
+/// A stat to describe, with the values it can take.
+struct SpanStat {
+    id: i32,
+    layer: i32,
+    value: Span,
+}
 
 /// A property, its priority, the badge of its stat, if any, and the stats it describes.
 struct Line {
@@ -99,9 +107,37 @@ impl ItemDescriber<'_> {
         character_level: i32,
         language: Language,
     ) -> Properties {
+        let stats = stats.iter().map(|stat| SpanStat {
+            id: stat.id,
+            layer: stat.layer,
+            value: Span::fixed(stat.value),
+        });
+        let lines = self.described_lines(stats, character_level, language);
+        let mut properties = Properties {
+            lines: Vec::with_capacity(lines.len()),
+            badges: Vec::new(),
+            stats: Vec::with_capacity(lines.len()),
+        };
+        for (property, line) in lines.into_iter().enumerate() {
+            if let Some(badge) = line.badge {
+                properties.badges.push(Badge { property, ..badge });
+            }
+            properties.lines.push(line.text);
+            properties.stats.push(line.stats);
+        }
+        properties
+    }
+
+    /// Lines describing `stats` for a character of `character_level`, by decreasing priority.
+    fn described_lines(
+        &self,
+        stats: impl Iterator<Item = SpanStat>,
+        character_level: i32,
+        language: Language,
+    ) -> Vec<Line> {
         let merged = merge(stats);
         // stats without parameter, each identifier once after the merge
-        let simple: Vec<(i32, i32)> = merged
+        let simple: Vec<(i32, Span)> = merged
             .iter()
             .filter(|stat| stat.layer == 0)
             .map(|stat| (stat.id, stat.value))
@@ -112,12 +148,9 @@ impl ItemDescriber<'_> {
         if let (Some(max), Some(min)) = (value(ENHANCED_MAX_DAMAGE), value(ENHANCED_MIN_DAMAGE))
             && max == min
         {
-            let text = format(
-                self.text("strModEnhancedDamage", language),
-                &[Arg::Int(i64::from(max))],
-            );
+            let text = format(self.text("strModEnhancedDamage", language), &[max.arg()]);
             let priority = self.priority(ENHANCED_MAX_DAMAGE);
-            let badge = Badge::new(BadgeStat::EnhancedDamage, i64::from(max));
+            let badge = Badge::new(BadgeStat::EnhancedDamage, max.min);
             let ids = [ENHANCED_MAX_DAMAGE, ENHANCED_MIN_DAMAGE];
             lines.add(text, priority, &ids, Some(badge));
         }
@@ -133,22 +166,26 @@ impl ItemDescriber<'_> {
             self.pair(&mut lines, &value, damage, language);
         }
         if let (Some(min), Some(max)) = (value(POISON_MIN), value(POISON_MAX)) {
-            let length = value(POISON_LENGTH).unwrap_or(0);
-            let (min, max) = (poison(min, length), poison(max, length));
-            let seconds = Arg::Int(i64::from(length / 25));
-            let badge = Badge::new(BadgeStat::PoisonDamage, min);
+            let length = value(POISON_LENGTH).unwrap_or(Span::fixed(0));
+            let over_length = |damage: Span| Span {
+                min: poison(damage.min, length.min),
+                max: poison(damage.max, length.max),
+            };
+            let (min, max) = (over_length(min), over_length(max));
+            let seconds = length.map(|frames| frames / 25).arg();
+            let badge = Badge::new(BadgeStat::PoisonDamage, min.min);
             let (text, badge) = if min == max {
                 let text = format(
                     self.text("strModPoisonDamage", language),
-                    &[Arg::Int(min), seconds],
+                    &[min.arg(), seconds],
                 );
                 (text, badge)
             } else {
                 let text = format(
                     self.text("strModPoisonDamageRange", language),
-                    &[Arg::Int(min), Arg::Int(max), seconds],
+                    &[min.arg(), max.arg(), seconds],
                 );
-                let max = Some(max);
+                let max = Some(max.max);
                 (text, Badge { max, ..badge })
             };
             let priority = self.priority(POISON_MIN);
@@ -177,24 +214,12 @@ impl ItemDescriber<'_> {
         // stable sort: lines of equal priority keep their order
         let mut lines = lines.lines;
         lines.sort_by_key(|line| Reverse(line.priority));
-        let mut properties = Properties {
-            lines: Vec::with_capacity(lines.len()),
-            badges: Vec::new(),
-            stats: Vec::with_capacity(lines.len()),
-        };
-        for (property, line) in lines.into_iter().enumerate() {
-            if let Some(badge) = line.badge {
-                properties.badges.push(Badge { property, ..badge });
-            }
-            properties.lines.push(line.text);
-            properties.stats.push(line.stats);
-        }
-        properties
+        lines
     }
 
     /// Line of the description groups (all resistances, all attributes): the first member met
     /// in `simple` gives the priority, if all the members have its value.
-    fn groups(&self, lines: &mut Lines, simple: &[(i32, i32)], language: Language) {
+    fn groups(&self, lines: &mut Lines, simple: &[(i32, Span)], language: Language) {
         let mut done = Vec::new();
         for &(id, value) in simple {
             let Some(def) = self.codec.stat(id).filter(|def| def.dgrp > 0) else {
@@ -217,14 +242,14 @@ impl ItemDescriber<'_> {
                         &def.dgrp_str_pos,
                         &def.dgrp_str2,
                         0,
-                        i64::from(value),
+                        value,
                         language,
                     )
                     .expect("text of a group");
                 // the group of the resistances is the one holding the fire resistance
                 let badge = members
                     .contains(&FIRE_RESIST)
-                    .then(|| Badge::new(BadgeStat::AllResist, i64::from(value)));
+                    .then(|| Badge::new(BadgeStat::AllResist, value.min));
                 lines.add(text, def.desc_priority, members, badge);
             }
         }
@@ -234,18 +259,17 @@ impl ItemDescriber<'_> {
     fn pair(
         &self,
         lines: &mut Lines,
-        value: &impl Fn(i32) -> Option<i32>,
+        value: &impl Fn(i32) -> Option<Span>,
         (min_id, max_id, single, range): Pair,
         language: Language,
     ) {
         let (Some(min), Some(max)) = (value(min_id), value(max_id)) else {
             return;
         };
-        let number = |value: i32| Arg::Int(i64::from(value));
         let text = if min == max {
-            format(self.text(single, language), &[number(min)])
+            format(self.text(single, language), &[min.arg()])
         } else {
-            format(self.text(range, language), &[number(min), number(max)])
+            format(self.text(range, language), &[min.arg(), max.arg()])
         };
         lines.add(text, self.priority(min_id), &[min_id, max_id], None);
     }
@@ -257,15 +281,15 @@ impl ItemDescriber<'_> {
 }
 
 /// Stats of identical identifier and layer summed, in order of first appearance.
-fn merge(stats: &[ItemStat]) -> Vec<ItemStat> {
-    let mut merged: Vec<ItemStat> = Vec::new();
+fn merge(stats: impl Iterator<Item = SpanStat>) -> Vec<SpanStat> {
+    let mut merged: Vec<SpanStat> = Vec::new();
     for stat in stats {
         match merged
             .iter_mut()
             .find(|m| m.id == stat.id && m.layer == stat.layer)
         {
-            Some(m) => m.value += stat.value,
-            None => merged.push(stat.clone()),
+            Some(m) => m.value = m.value.plus(stat.value),
+            None => merged.push(stat),
         }
     }
     merged
@@ -273,8 +297,8 @@ fn merge(stats: &[ItemStat]) -> Vec<ItemStat> {
 
 /// Poison damage over `length` frames: `value * length / 256`, rounded half up (adding half
 /// of 256 before rounding down).
-pub(crate) fn poison(value: i32, length: i32) -> i64 {
-    (i64::from(value) * i64::from(length) + 128).div_euclid(256)
+pub(crate) fn poison(value: i64, length: i64) -> i64 {
+    (value * length + 128).div_euclid(256)
 }
 
 #[cfg(test)]
