@@ -105,6 +105,9 @@ pub enum Command {
     ShowPanel,
     /// Hides the panel, which gives the keyboard back to the game.
     HidePanel,
+    /// Moves the panel alone, without giving it the keyboard: the distances from the left side and
+    /// from the top of the screen, in logical pixels.
+    MovePanel(f64, f64),
     /// Loads this address in the panel, without giving it the keyboard.
     NavigatePanel(String),
     /// Creates the window of a card, without giving it the keyboard.
@@ -141,6 +144,9 @@ pub enum Command {
     NavigateCopies(String),
     /// Puts the list of the copies above the other windows, without giving it the keyboard.
     RaiseCopies,
+    /// Moves the window of the list of the copies: the distances from the left side and from the
+    /// top of the screen, in logical pixels.
+    MoveCopies(f64, f64),
     /// Closes the window of the list of the copies.
     CloseCopies,
     /// Gives the list of the copies this height, in logical pixels.
@@ -220,6 +226,10 @@ pub struct Overlay {
     card_limit: usize,
     /// The number of the next card.
     next_card: u32,
+    /// Where the setting and the screen put the windows.
+    home: Places,
+    /// The same, with the panel where it is now: further to the left while the list of the copies
+    /// needs it.
     places: Places,
 }
 
@@ -289,6 +299,7 @@ impl Overlay {
             copies: None,
             card_limit: CARD_LIMIT,
             next_card: 0,
+            home: *places,
             places: *places,
         }
     }
@@ -298,6 +309,7 @@ impl Overlay {
     /// [`Overlay::bring_cards`]. Gives the height that the panel takes there, none while its page
     /// has not given that of its content.
     pub(crate) fn fit(&mut self, places: &Places) -> Option<f64> {
+        self.home = *places;
         self.places = *places;
         self.panel_content
             .map(|height| height.min(places.panel.height))
@@ -479,6 +491,8 @@ impl Overlay {
         }
         commands.extend(self.close_unpinned());
         commands.push(Command::HidePanel);
+        // once it is hidden: the player does not see it move
+        commands.extend(self.move_panel(self.home));
         commands.extend(self.tell_panel_to_all());
         commands
     }
@@ -503,7 +517,7 @@ impl Overlay {
         let mut others: Vec<Card> = self.cards.extract_if(.., others).collect();
         if let Some(card) = self.cards.iter().find(|card| card.item == item) {
             let mut commands = vec![Command::RaiseCard(card.id)];
-            commands.extend(self.place_again(Card::is_loose));
+            commands.extend(self.arrange(0));
             commands.extend(self.close(others));
             return commands;
         }
@@ -529,8 +543,9 @@ impl Overlay {
                 card.address(&self.interface_url),
             ));
             self.cards.push(card);
-            commands.extend(self.place_again(Card::is_loose));
+            commands.extend(self.arrange(0));
         } else {
+            commands.extend(self.arrange(1));
             let list = self.copies.as_ref().map(|copies| copies.place);
             let mut open = self.places_of_cards();
             open.extend(list);
@@ -596,23 +611,68 @@ impl Overlay {
                 ]
             }
             None => {
-                let moved = self.cards.iter().filter(|card| card.moved);
-                let moved: Vec<Place> = moved.map(|card| card.place).collect();
-                let place = self.places.copies(&moved);
+                let (moved, place) = self.make_room(0);
                 self.copies = Some(Copies { key, place });
-                let mut commands = vec![Command::ShowCopies { address, place }];
-                commands.extend(self.place_again(|card| {
-                    card.is_loose() || !card.moved && card.place.overlaps(place)
-                }));
+                let mut commands = Vec::from_iter(moved);
+                commands.push(Command::ShowCopies { address, place });
+                commands.extend(self.place_beside(place));
                 commands
             }
         }
     }
 
-    /// Closes the list of the copies while the panel stays open: the card that is neither pinned nor
-    /// moved by the player comes back against the panel.
-    fn close_copies_alone(&mut self) -> Vec<Command> {
+    /// Puts the panel where the list of the copies has room for itself and the cards, `coming`
+    /// cards more included ([`Places::with_room`]). Gives the command that moves the panel, if it
+    /// moves, and the place of the list.
+    fn make_room(&mut self, coming: usize) -> (Option<Command>, Place) {
+        let places_of = |wanted: fn(&Card) -> bool| -> Vec<Place> {
+            let cards = self.cards.iter().filter(|card| wanted(card));
+            cards.map(|card| card.place).collect()
+        };
+        let moved = places_of(|card| card.moved);
+        let pinned = places_of(|card| card.pinned && !card.moved);
+        let loose = places_of(Card::is_loose).len() + coming;
+        let places = self.home.with_room(&moved, &pinned, loose);
+        (self.move_panel(places), places.copies(&moved))
+    }
+
+    /// Puts the panel at its place in `places`. Gives the command that moves it, none when it is
+    /// there already. The cards stay where they are.
+    fn move_panel(&mut self, places: Places) -> Option<Command> {
+        let from = std::mem::replace(&mut self.places, places).panel;
+        let Place { left, top, .. } = places.panel;
+        (from.left != left).then_some(Command::MovePanel(left, top))
+    }
+
+    /// Puts each card where it goes beside the list of the copies, which is at `list`: those that are
+    /// neither pinned nor moved by the player, and a pinned one that the list would cover.
+    fn place_beside(&mut self, list: Place) -> Vec<Command> {
+        self.place_again(|card| card.is_loose() || !card.moved && card.place.overlaps(list))
+    }
+
+    /// Puts the panel, the list of the copies and the cards where they go now, before the opening
+    /// of `coming` cards more. Without a list, only the card that is neither pinned nor moved by the
+    /// player goes to its place, against the panel.
+    pub(crate) fn arrange(&mut self, coming: usize) -> Vec<Command> {
+        let Some(mut copies) = self.copies.take() else {
+            return self.place_again(Card::is_loose);
+        };
+        let (moved, place) = self.make_room(coming);
+        let mut commands = Vec::from_iter(moved);
+        if copies.place != place {
+            commands.push(Command::MoveCopies(place.left, place.top));
+        }
+        copies.place = place;
+        self.copies = Some(copies);
+        commands.extend(self.place_beside(place));
+        commands
+    }
+
+    /// Closes the list of the copies while the panel stays open: the panel comes back to its place,
+    /// and the card that is neither pinned nor moved by the player comes back against it.
+    pub(crate) fn close_copies_alone(&mut self) -> Vec<Command> {
         let mut commands = self.close_copies();
+        commands.extend(self.move_panel(self.home));
         commands.extend(self.place_again(Card::is_loose));
         commands
     }
@@ -718,21 +778,6 @@ impl Overlay {
     pub(crate) fn band_failed(&mut self) -> StopCause {
         self.state = State::Stopped;
         StopCause::BandFailed
-    }
-
-    /// Places the list of the copies again beside the panel, which has just gone to the places of
-    /// [`Overlay::fit`]. Gives its place, none without a list.
-    pub(crate) fn place_copies(&mut self) -> Option<Place> {
-        let place = self.places.copies(&self.places_of_cards());
-        let copies = self.copies.as_mut()?;
-        copies.place = place;
-        Some(place)
-    }
-
-    /// Forgets the list of the copies, whose window could not be created or changed: the count of
-    /// its row can be clicked again. Gives the key of this row.
-    pub(crate) fn forget_copies(&mut self) -> Option<String> {
-        self.copies.take().map(|copies| copies.key)
     }
 
     /// Forgets the card `id`, whose window could not be created or changed: its row can be
@@ -1355,10 +1400,10 @@ mod tests {
             last_commands(&[&pinned[..], std::slice::from_ref(&open)].concat()),
             [show_copies(1296.0), to(0, 1616.0)]
         );
-        // the pinned card goes first beside the list, then the other one
+        // with another card, there is no room for the three: the panel leaves it instead
         assert_eq!(
             last_commands(&[&two_cards()[..], std::slice::from_ref(&open)].concat()),
-            [show_copies(1296.0), to(0, 1616.0), to(1, 320.0)]
+            [Command::MovePanel(320.0, 26.0), show_copies(976.0)]
         );
         // it stays there once the list is closed, and is no longer in the way of the next one
         let closed = [&pinned[..], &[open.clone(), CLOSE_COPIES]].concat();
@@ -1437,30 +1482,126 @@ mod tests {
         );
     }
 
-    /// The places are the same with or without a card before the list.
+    /// The places of the panel, of the list and of the card. They are the same with or without a card
+    /// before the list.
     #[test]
-    fn without_room_at_the_right_the_card_of_a_copy_goes_to_the_left_or_partly_over_the_list() {
-        use OverlayPlace::{Centre, Right};
-        for (place, width, height, list, card) in [
-            // a single column at each side of the panel
-            (Centre, 1600, 1080, 1136.0, 160.0),
-            // no column at the right of the panel
-            (Right, 1920, 1080, 944.0, 624.0),
-            // a single column in all
-            (Centre, 1024, 800, 720.0, 688.0),
+    fn without_room_for_the_list_and_the_card_the_panel_goes_to_the_left() {
+        use OverlayPlace::{Centre, Left, Right};
+        for (place, width, height, panel, list, card) in [
+            // room for both at the right, then a single column at each side of the panel
+            (Centre, 1920, 1080, 640.0, 1296.0, 1616.0),
+            (Centre, 1600, 1080, 320.0, 976.0, 1296.0),
+            (Centre, 1536, 864, 256.0, 912.0, 1232.0),
+            // the narrowest screen that has room for the three
+            (Centre, 1280, 800, 0.0, 656.0, 976.0),
+            (Left, 1280, 800, 0.0, 656.0, 976.0),
+            // room for both at the left, where the overlay already opens them
+            (Right, 1920, 1080, 1264.0, 944.0, 624.0),
+            // no column at the right of the panel, and a single one at its left
+            (Right, 1280, 800, 0.0, 656.0, 976.0),
+            // a single column in all, even with the panel at the side of the screen
+            (Centre, 1279, 800, 319.0, 975.0, 943.0),
+            (Centre, 1024, 800, 64.0, 720.0, 688.0),
         ] {
             for before in [&[][..], &[open_card("/Eikar#2")]] {
                 let mut overlay = Overlay::new(INTERFACE, &places_at(place, width, height));
                 let mut windows = Windows::at_start();
+                windows.panel_left = places_at(place, width, height).panel.left;
                 let open = [open_copies("/Eikar#1"), open_copy()];
                 for event in [&[CENTRE, SHORTCUT], before, &open].concat() {
                     let commands = overlay.handle(event);
                     commands.iter().for_each(|command| windows.apply(command));
                 }
-                let lefts = (windows.copies.unwrap().1.left, windows.cards[0].place.left);
-                assert_eq!(lefts, (list, card), "{place:?} {width}, {before:?}");
+                let lefts = (
+                    windows.panel_left,
+                    windows.copies.unwrap().1.left,
+                    windows.cards[0].place.left,
+                );
+                assert_eq!(lefts, (panel, list, card), "{place:?} {width}, {before:?}");
             }
         }
+    }
+
+    /// On a screen with a single column at each side of the panel.
+    #[test]
+    fn the_panel_comes_back_to_its_place_with_the_end_of_the_list_of_the_copies() {
+        let panel = |left| Command::MovePanel(left, 26.0);
+        let card = |left| Command::MoveCard(CardId(0), left, 60.0);
+        let narrow = || {
+            let mut overlay = started_on(1536, 864);
+            overlay.handle(SHORTCUT);
+            overlay.handle(open_card("/Eikar#1"));
+            overlay
+        };
+        let list = Command::ShowCopies {
+            address: COPIES_1.to_owned(),
+            place: card_at(912.0, 60.0, 304.0, 728.0),
+        };
+        let mut overlay = narrow();
+        // the panel first: the list never opens over it
+        assert_eq!(
+            overlay.handle(open_copies("/Eikar#1")),
+            [panel(256.0), list.clone(), card(1232.0)]
+        );
+        let closed = close_copies("/Eikar#1");
+        assert_eq!(
+            overlay.handle(CLOSE_COPIES),
+            [&closed[..], &[panel(448.0), card(1104.0)]].concat()
+        );
+        // a pinned card, or one moved by the player, does not move with the panel
+        for gestures in [&[PIN][..], &[GRAB, drag(-10, 0)]] {
+            let mut overlay = narrow();
+            overlay.handle(open_copies("/Eikar#1"));
+            for gesture in gestures {
+                overlay.handle(gesture.clone());
+            }
+            assert_eq!(
+                overlay.handle(CLOSE_COPIES),
+                [&closed[..], &[panel(448.0)]].concat(),
+                "{gestures:?}"
+            );
+        }
+        // folded, the panel is hidden before it moves
+        overlay.handle(open_copies("/Eikar#1"));
+        assert_eq!(
+            overlay.handle(FOLD),
+            [
+                &closed[..],
+                &close_card(0),
+                &[
+                    Command::HidePanel,
+                    panel(448.0),
+                    Command::TellPanel(Window::Band, false)
+                ]
+            ]
+            .concat()
+        );
+    }
+
+    /// The card opened in the meantime takes the last column at the right.
+    #[test]
+    fn a_card_that_has_no_room_beside_the_list_and_a_pinned_card_makes_the_panel_leave_its_own() {
+        let shown = [SHORTCUT, open_copies("/Eikar#1"), open_copy(), PIN];
+        let next = [&shown[..], &[open_card("/Eikar#2")]].concat();
+        assert_eq!(
+            last_commands(&next),
+            [
+                Command::MovePanel(320.0, 26.0),
+                Command::MoveCopies(976.0, 60.0),
+                show_nth_card(1, CARD_2, (1296.0, 60.0))
+            ]
+        );
+        // the next one takes its window, and nothing moves any more
+        let again = [&next[..], &[open_card("/Eikar#3")]].concat();
+        assert_eq!(last_commands(&again).len(), 3);
+        assert_eq!(
+            last_commands(&[&next[..], &[CLOSE_COPIES]].concat()),
+            [
+                &close_copies("/Eikar#1")[..],
+                &[Command::MovePanel(640.0, 26.0)]
+            ]
+            .concat()
+        );
     }
 
     #[test]
@@ -1587,22 +1728,36 @@ mod tests {
         let mut overlay = started();
         let right = places_at(OverlayPlace::Right, 1920, 1080);
         overlay.fit(&right);
-        assert_eq!(overlay.place_copies(), None);
+        assert_eq!(overlay.arrange(0), []);
         for event in [SHORTCUT, open_copies("/Eikar#1")] {
             overlay.handle(event);
         }
         overlay.fit(&places_at(OverlayPlace::Left, 1920, 1080));
-        let place = card_at(672.0, 60.0, 304.0, 728.0);
-        assert_eq!(overlay.place_copies(), Some(place));
+        assert_eq!(overlay.arrange(0), [Command::MoveCopies(672.0, 60.0)]);
         // the next card opens beside it there
         assert_eq!(
             overlay.handle(open_card("/Eikar#1")),
             [show_nth_card(0, CARD_1, (992.0, 60.0))]
         );
-        // which the list leaves in view
+        // and follows it
         overlay.fit(&right);
-        let place = card_at(624.0, 60.0, 304.0, 728.0);
-        assert_eq!(overlay.place_copies(), Some(place));
+        assert_eq!(
+            overlay.arrange(0),
+            [
+                Command::MoveCopies(944.0, 60.0),
+                Command::MoveCard(CardId(0), 624.0, 60.0)
+            ]
+        );
+        // the new place has just undone the move of the panel
+        overlay.fit(&places_at(OverlayPlace::Centre, 1536, 864));
+        assert_eq!(
+            overlay.arrange(0),
+            [
+                Command::MovePanel(256.0, 26.0),
+                Command::MoveCopies(912.0, 60.0),
+                Command::MoveCard(CardId(0), 1232.0, 60.0)
+            ]
+        );
     }
 
     #[test]
@@ -1610,8 +1765,7 @@ mod tests {
         let mut overlay = started();
         overlay.handle(SHORTCUT);
         overlay.handle(open_copies("/Eikar#1"));
-        assert_eq!(overlay.forget_copies(), Some("/Eikar#1".to_owned()));
-        assert_eq!(overlay.forget_copies(), None);
+        assert_eq!(overlay.close_copies_alone(), close_copies("/Eikar#1"));
         assert_eq!(
             overlay.handle(open_copies("/Eikar#1")),
             [show_copies(1296.0)]
@@ -2520,6 +2674,7 @@ mod tests {
         match command {
             Command::ShowPanel => Some(Window::Panel),
             Command::HidePanel
+            | Command::MovePanel(..)
             | Command::NavigatePanel(_)
             | Command::ShowCard { .. }
             | Command::NavigateCard(..)
@@ -2531,6 +2686,7 @@ mod tests {
             | Command::ShowCopies { .. }
             | Command::NavigateCopies(_)
             | Command::RaiseCopies
+            | Command::MoveCopies(..)
             | Command::CloseCopies
             | Command::ResizeCopies(_)
             | Command::ResizePanel(_)
@@ -2574,6 +2730,7 @@ mod tests {
         /// The address of the list of the copies and its place, none when it is closed.
         copies: Option<(String, Place)>,
         panel_height: f64,
+        panel_left: f64,
         /// The window that has the keyboard, the game when there is none.
         keyboard: Option<Window>,
         stopped: bool,
@@ -2590,6 +2747,7 @@ mod tests {
                 cards: vec![],
                 copies: None,
                 panel_height: 544.0,
+                panel_left: 640.0,
                 keyboard: None,
                 stopped: false,
                 told_open: vec![],
@@ -2621,6 +2779,7 @@ mod tests {
                     self.panel_shown = false;
                     self.keyboard = None;
                 }
+                Command::MovePanel(left, _) => self.panel_left = *left,
                 Command::NavigatePanel(address) => self.panel_address.clone_from(address),
                 Command::ShowCard {
                     card,
@@ -2658,6 +2817,10 @@ mod tests {
                     self.copies.as_mut().unwrap().0.clone_from(address);
                 }
                 Command::RaiseCopies => assert!(self.copies.is_some()),
+                Command::MoveCopies(left, top) => {
+                    let place = &mut self.copies.as_mut().unwrap().1;
+                    (place.left, place.top) = (*left, *top);
+                }
                 Command::CloseCopies => assert!(self.copies.take().is_some()),
                 Command::ResizeCopies(height) => {
                     self.copies.as_mut().unwrap().1.height = *height;
@@ -2766,6 +2929,16 @@ mod tests {
         at_each_event(|event, before, _, after| {
             let open = after.copies.is_some();
             assert!(open <= after.panel_shown, "{event:?} from {before:?}");
+        });
+    }
+
+    #[test]
+    fn the_panel_leaves_its_place_only_for_a_list_of_the_copies_which_stands_at_its_right() {
+        at_each_event(|event, before, _, after| {
+            let beside_panel = |(_, list): &(String, Place)| list.left - 656.0 == after.panel_left;
+            let for_a_list = after.copies.as_ref().is_some_and(beside_panel);
+            let expected = after.panel_left == 640.0 || for_a_list;
+            assert!(expected, "{event:?} from {before:?} to {after:?}");
         });
     }
 

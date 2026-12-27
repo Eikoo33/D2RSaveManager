@@ -2,6 +2,7 @@
 //! gives are applied to the windows ([`OverlayWindows`]). What Windows refuses is logged and the
 //! overlay goes on, except without its band.
 
+use std::collections::VecDeque;
 use std::ops::ControlFlow;
 
 use d2r_app::settings::overlay_place::OverlayPlace;
@@ -34,6 +35,11 @@ pub(crate) trait OverlayWindows {
 
     /// Hides the panel: Windows gives the keyboard back to the game.
     fn hide_panel(&mut self);
+
+    /// Moves the panel alone to this place from the left side and the top of the screen, in logical
+    /// pixels, without giving it the keyboard. The places that [`OverlayWindows::follow_game`] and
+    /// [`OverlayWindows::take_place`] give do not count this move.
+    fn move_panel(&mut self, left: f64, top: f64);
 
     /// Loads `address` in the panel.
     fn load_in_panel(&mut self, address: &str) -> Result<(), Failure>;
@@ -126,7 +132,8 @@ impl Shell {
         windows: &mut impl OverlayWindows,
     ) -> ControlFlow<StopCause> {
         let quit = event == Event::Page(Window::Panel, PageMessage::Quit);
-        for command in self.overlay.handle(event) {
+        let mut commands = VecDeque::from(self.overlay.handle(event));
+        while let Some(command) = commands.pop_front() {
             match command {
                 Command::ShowPanel => {
                     self.follow_game(windows);
@@ -136,6 +143,7 @@ impl Shell {
                     }
                 }
                 Command::HidePanel => windows.hide_panel(),
+                Command::MovePanel(left, top) => windows.move_panel(left, top),
                 Command::NavigatePanel(address) => {
                     let loaded = windows.load_in_panel(&address);
                     done("change the view of the panel", loaded);
@@ -159,13 +167,15 @@ impl Shell {
                 Command::CloseCard(card) => windows.close_card(card),
                 Command::ShowCopies { address, place } => {
                     let shown = windows.show_copies(&address, place);
-                    self.keep_copies_if_done("show the list of the copies", shown, windows);
+                    commands.extend(self.end_copies_unless("show the list of the copies", shown));
                 }
                 Command::NavigateCopies(address) => {
                     let loaded = windows.load_in_copies(&address);
-                    self.keep_copies_if_done("change the list of the copies", loaded, windows);
+                    commands
+                        .extend(self.end_copies_unless("change the list of the copies", loaded));
                 }
                 Command::RaiseCopies => windows.raise_copies(),
+                Command::MoveCopies(left, top) => windows.move_copies(left, top),
                 Command::CloseCopies => windows.close_copies(),
                 Command::ResizeCopies(height) => windows.resize_copies(height),
                 Command::ResizePanel(height) => windows.resize_panel(height),
@@ -178,10 +188,7 @@ impl Shell {
                 Command::TakePlace(place) => {
                     if let Some(places) = windows.take_place(place) {
                         self.overlay.fit(&places);
-                        // the panel would go under the list
-                        if let Some(place) = self.overlay.place_copies() {
-                            windows.move_copies(place.left, place.top);
-                        }
+                        commands.extend(self.overlay.arrange(0));
                     }
                 }
                 Command::ShowBand => {
@@ -245,18 +252,12 @@ impl Shell {
         }
     }
 
-    /// Closes and forgets the list of the copies when `result` is a failure, so that it can be
-    /// opened again.
-    fn keep_copies_if_done(
-        &mut self,
-        action: &str,
-        result: Result<(), Failure>,
-        windows: &mut impl OverlayWindows,
-    ) {
-        if done(action, result).is_none() {
-            windows.close_copies();
-            let forgotten = self.overlay.forget_copies().into_iter();
-            forgotten.for_each(|key| tell_copies_closed(&key, windows));
+    /// The commands that close the list of the copies when `result` is a failure, so that it can be
+    /// opened again. None after a success.
+    fn end_copies_unless(&mut self, action: &str, result: Result<(), Failure>) -> Vec<Command> {
+        match done(action, result) {
+            Some(()) => vec![],
+            None => self.overlay.close_copies_alone(),
         }
     }
 }
@@ -348,6 +349,10 @@ mod tests {
 
         fn hide_panel(&mut self) {
             self.asked.push("hide the panel".to_owned());
+        }
+
+        fn move_panel(&mut self, left: f64, top: f64) {
+            self.asked.push(format!("move the panel to {left}, {top}"));
         }
 
         fn load_in_panel(&mut self, address: &str) -> Result<(), Failure> {
@@ -866,6 +871,42 @@ mod tests {
         assert_eq!(logs, vec![(Level::ERROR, failure.to_owned()); 2]);
     }
 
+    /// On a screen where the panel has to make room for the list and the card.
+    #[test]
+    fn the_panel_moves_for_the_list_of_the_copies_and_comes_back_even_when_it_cannot_be_shown() {
+        let screen = Screen {
+            width: 1536,
+            height: 864,
+            scale_factor: 1.0,
+        };
+        let show = "copies at 912, 60: http://127.0.0.1:8080/overlay.html#/copies/7";
+        for refused in ["", show] {
+            let windows = FakeWindows {
+                refused,
+                placed: Some(Places::on(screen, OverlayPlace::Centre)),
+                ..FakeWindows::default()
+            };
+            let events = [
+                Event::PlaceChosen(OverlayPlace::Centre),
+                Event::ShortcutPressed,
+                open_copies("7"),
+                Event::Page(Window::Panel, PageMessage::CloseCopies),
+            ];
+            let (asked, _) = after(windows, &events);
+            assert_eq!(
+                asked[3..],
+                [
+                    "move the panel to 256, 26",
+                    show,
+                    "close the copies",
+                    COPIES_CLOSED,
+                    "move the panel to 448, 26",
+                ],
+                "{refused}"
+            );
+        }
+    }
+
     #[test]
     fn a_list_of_the_copies_that_cannot_change_its_page_is_logged_and_closed() {
         let load = "copies: http://127.0.0.1:8080/overlay.html#/copies/8";
@@ -880,9 +921,9 @@ mod tests {
             [
                 "raise the copies",
                 load,
+                COPIES_CLOSED,
                 "close the copies",
                 r#"tell Panel: {"itemId":"8","type":"copiesClosed"}"#,
-                COPIES_CLOSED,
             ]
         );
         let failure = "Cannot change the list of the copies of the overlay: broken";

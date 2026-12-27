@@ -3945,8 +3945,14 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     |---|---|
     | the list and the card both fit at the right | search, list, card |
     | they do not both fit at the right, but both fit at the left | card, list, search |
-    | neither side has room for both, but each side has room for one | card, search, list |
-    | there is room for only one in all | search and list. The card covers a part of the list. With the overlay at the right, the list is at the left of the search |
+    | they fit on neither side, but the screen is wide enough for the three | search, list, card. The search first goes to the left, by what is needed |
+    | the screen is too narrow for the three | search and list. The card covers a part of the list. With the overlay at the right, the list is at the left of the search |
+
+    The search comes back to its place when the list closes. The band does not move. A card alone never moves the search.
+
+    A pinned card can take the place that another card needs beside the list. The search then goes further to the left, so that the list and the two cards fit at its right. When the screen is too narrow, the card that is not pinned takes another place.
+
+    A card that the user has moved can take the place of the list or of its card. The list and the card can then stand on both sides of the search.
 
     An open card can stand where the list opens. What happens to an open card depends on its kind:
 
