@@ -3834,7 +3834,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     | last line | "No copy in the saves." / "Aucun exemplaire dans les sauvegardes." |
 
     - This card has no button for a copy, no tab and no number of copies.
-    - It stays open when the item enters the saves. Its last line then disappears.
+    - It stays open when the player finds the item. Its last line disappears as soon as the search finds a copy. A copy set in a socket does not count.
     - It is a card like the others. The rules on failed readings, on the number of cards, on their place, on the pin and on the fold apply to it.
   - **Another item**:
 

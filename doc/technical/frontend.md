@@ -5354,7 +5354,7 @@ flowchart TD
 ```
 
 - Each of the two areas has its own scroll bar.
-- The bar of the description is over its padding (`100cqw` in `OverlayCard`). So the lines of the text break at the same places with or without the bar. Otherwise, the bar would change the height of the text. The text would then change the bar.
+- The bar of the description is over its padding (`100cqw` in `overlayCardPart.css`). So the lines of the text break at the same places with or without the bar. Otherwise, the bar would change the height of the text. The text would then change the bar.
 - A card without any tab only shrinks its description.
 - The list of a tab is never higher than 240 px. So the number of copies, of rolls or of owners never makes the card too high.
 - An open menu of the lists keeps its height. On a very low screen, a long menu can cut the content of the open tab below it. This content comes back when the menu closes.
@@ -5435,7 +5435,7 @@ What the card shows, from top to bottom:
 
 **When the card reads its item.** The card reads it with `api.reference(key)`, in the [same cases](#when-the-card-reads-its-item) as the card of an item. A scan can change the item language, so each revision counts. The card shows `loading` before the first answer. It shows the message of the error after a failed reading.
 
-**The last line.** `useItemCopies` reads the copies of the key `unique:<id>` or `set:<id>`. The line shows when the answer holds no copy. The user can pin the card, then find the item. The line then leaves, and the description stays. The line does not show when the copies cannot be read.
+**The last line.** `useItemCopies` reads the copies of the key `unique:<id>` or `set:<id>`. The line shows when the answer holds no copy. The user can pin the card, then find the item. The line then leaves, and the description stays. The line does not show when the copies cannot be read. A copy that is only in a socket has no row in this answer. The line then stays.
 
 ### Settings view of the overlay
 
