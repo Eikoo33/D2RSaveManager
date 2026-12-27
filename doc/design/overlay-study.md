@@ -670,7 +670,8 @@ flowchart TB
 - The list takes the free column nearest to the panel. If a column is as near at the right as at the left, the list takes the one at the right.
 - A new card does not take the column of the list, as long as another place is free.
 - On a small screen, no column may be free. The list then takes the place of the first card, above the cards. It never covers the panel nor the band.
-- With a single column, a card opened from the list can cover a part of the list. The player can move this card.
+- With a single column, a new card opened from the list covers almost all of it. On a screen of 1024 × 800, only 32 of its 304 pixels stay in view. The card also covers 16 pixels of the panel. The player can move this card.
+- An overlay at the left or at the right has a single column on a screen of 1280 × 720. This is a screen of 1920 × 1080 at a Windows scale of 150 %.
 - When the setting moves the panel to another place of the top edge, the list goes beside the panel again.
 - An open panel stays on its screen. The list therefore never changes screen.
 
