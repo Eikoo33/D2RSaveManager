@@ -747,7 +747,17 @@ The whole line is the label of its choice. So a click on the text works too. The
 - the whole line is at 45 % opacity, like a button that cannot be clicked. The cursor is the normal one;
 - a click and the keyboard do nothing on it;
 - the checkbox keeps its tick, so the choice stays visible;
-- a tooltip says why: "This aura comes from weapon set II. Show this set to choose it." The origin of the line also names the set.
+- a tooltip says why: "This aura comes from weapon set II. Show this set to choose it."
+
+What the origin of a greyed line shows:
+
+| What gives the aura | Origin | Weapon set in the origin |
+|---|---|---|
+| a weapon or a shield | "Mania (Valhara, right hand, set II)" | yes |
+| another item. Example: a helm that only the strength of the weapon of set II makes usable | "Dream (Valhara, head)" | no |
+| the bonus of a whole set. Example: a set that is complete only with the weapon of set II | "Warlord's Glory (Valhara)" | no |
+
+In the last two cases, only the tooltip names the weapon set.
 
 ### Detail of a value
 

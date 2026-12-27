@@ -1425,7 +1425,7 @@ The browser keeps the choice in `localStorage`:
 | prop `characterId: string` | the `CharacterInfo.id` of the character |
 | prop `weaponSet: number` | the weapon set shown by the sheet: 0 for the set I, 1 for the set II |
 | prop `characterName: string` | the name of the character |
-| prop `mercenaryName: string` | the name of its mercenary, or undefined when the mercenary is not known |
+| prop `mercenaryName: string \| undefined` | the name of its mercenary, undefined when the mercenary is not known |
 | event `change: [auras: string]` | the keys of the auras that count, as `aurasParameter` writes them |
 
 Without a known mercenary, there is no aura of a mercenary.

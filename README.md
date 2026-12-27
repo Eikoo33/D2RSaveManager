@@ -115,7 +115,7 @@ See [Getting started](doc/functional/user-guide.md#getting-started) and [Setting
 - Windows only.
 - Reads the `.d2s` saves of versions 97 to 105 and the `.d2i` shared stashes.
 - Expansion and Reign of the Warlock characters only, softcore and hardcore kept apart. Classic characters are not supported, by choice: the game gives them no way to pass items between characters, which is what the application is for.
-- The statistics count the passive skills, and the auras that you choose. They do not count the skills that are cast.
+- The statistics count the passive skills and the chosen auras that change a value of the sheet. They do not count the skills that are cast.
 
 Full list: [user guide](doc/functional/user-guide.md#known-limitations).
 

@@ -844,7 +844,7 @@ The interface is a web application, served on the user's machine by the backend,
     | damage with bare hands | the base and the bonus of the strength. The game confirms them for a mercenary. For a character, it only confirms them together |
     | damage with one weapon | the weapons other than a bow |
     | attack rating and damage with one weapon | the mastery of the weapon. The game confirms the rule with two weapons |
-    | damage with one weapon or bare hands | the bonus "+400 Damage" of Grief. The game confirms the rule with two weapons |
+    | damage with one weapon | the bonus "+400 Damage" of Grief. The game confirms with two weapons that it counts for Grief alone |
     | damage of every kind | the limits of the exception for an item that gives enhanced damage and adds damage |
     | poison damage | with one weapon: how the poison of several items adds up. The game confirms the rule with two weapons and with bare hands |
     | magic damage of the items | that it does not count for a normal attack |

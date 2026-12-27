@@ -131,7 +131,7 @@ The full, numbered list of requirements is in the [functional specification](fun
     | **Resistances** | in a row under each resistance that a passive skill or an aura changes |
     | **Advanced statistics** | in the last lines: those that a passive skill or an aura changes or adds |
 
-    The detail of such a value names each skill that counts, with its level. For example: "Levitation Mastery (level 5)". For an aura, it also tells where the aura comes from. For example: "Might (level 18, mercenary)".
+    The detail of such a value names each skill that counts, with its level. For example: "Levitation Mastery (level 5)". For an active aura, it also tells where the aura comes from. For example: "Might (level 18, mercenary)".
   - **Choice of the auras:** it is under the statistics of the **Character** and **Mercenary** tabs. It shows only when an aura can change a value.
 
     | Part | What you choose |
@@ -145,8 +145,12 @@ The full, numbered list of requirements is in the [functional specification](fun
     - The choice is the same in both tabs and for both weapon sets. Your browser remembers it for each character.
     - Each line tells where the aura comes from and who carries it. For an item, it also gives its place on the equipment. For example: "Fanaticism · lvl 1 · Mania (Valhara, right hand, set II)".
     - The level of an aura is blue when an item gives it.
-    - A weapon can give an aura with its own weapon set only. This aura is greyed while the sheet shows the other set. Show its set to tick or untick it. Its tick is kept.
-    - Some auras of a Paladin give a smaller bonus even when they are not active. Resist Fire is one of them. This bonus always counts.
+    - A weapon can give an aura with its own weapon set only. This aura is greyed while the sheet shows the other set. Show its set to tick or untick it. Its tick is kept. The aura is not greyed when another item gives it with the set shown.
+    - Four auras of a Paladin give a smaller bonus when they are not active: Blessed Aim, Resist Fire, Resist Cold and Resist Lightning.
+      - The Paladin needs at least one point in the aura.
+      - The bonus counts without any choice. When the aura is active, its full effect replaces the bonus.
+      - The bonus is for the Paladin only, not for his mercenary.
+      - In the detail of a value, its line gives the level alone. For example: "Blessed Aim (level 20)".
   - **Values in town:** the sheet gives the values outside town. In town, the game leaves out some auras. Untick them to see the values in town:
 
     | Values in town | Auras to untick |
@@ -1227,7 +1231,10 @@ The application writes what it does to a log file: the scans, the backups, each 
   - the effects of an aura that no value of the sheet shows, such as the life that Prayer gives back;
   - the skills you cast, even when their effect lasts, such as Battle Orders;
   - the passive skills whose effect is not a value of the sheet, such as Critical Strike, Dodge or Increased Speed.
-- The statistics of a mercenary leave out the skills it casts.
+- The statistics of a mercenary leave out:
+  - the skills it casts;
+  - the same effects of the auras as for a character;
+  - the stamina that Vigor gives and the mana regeneration that Meditation gives. The sheet of a mercenary shows neither stamina nor mana.
 - The mana regeneration of a Sorceress can be higher than in the game when her items raise the skill Warmth. The application counts the full level of the skill. The game showed less for the one Sorceress that was checked.
 - The game may let a Warlock with the skill Levitation Mastery use a weapon that the application shows as unusable.
 - A rune made in the Horadric Cube is told from a rune picked up by comparing two scans: in case of doubt, a rune is found late rather than wrongly.
