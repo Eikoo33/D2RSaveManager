@@ -693,6 +693,24 @@ mod tests {
         );
     }
 
+    /// Checked in the game: a naked desert mercenary of level 86, with 192 strength, has 175–198.
+    #[test]
+    fn a_mercenary_without_a_weapon_follows_its_level() {
+        let naked = Character {
+            mercenary_experience: Some(83_669_480),
+            ..hiring(Vec::new())
+        };
+        // (59 + 1) × 292 % = 175.2, (66 + 2) × 292 % = 198.56
+        assert_eq!(
+            physical(&naked),
+            (
+                175,
+                198,
+                vec![part(Source::Base, 60, 68), part(Source::Strength, 115, 130)]
+            )
+        );
+    }
+
     #[test]
     fn a_weapon_the_mercenary_cannot_use_gives_no_damage() {
         // a spear that requires the level 95, beyond the mercenary of level 94

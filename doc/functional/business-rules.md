@@ -2477,12 +2477,13 @@ A mercenary has bare hands when it has no weapon that it can use. Two rules then
 - Its base part is the damage of its type plus 1–2. The 1–2 is the damage of the bare hands of a character.
 - One point of strength gives 1 % of damage. The dexterity gives nothing.
 
-These values are checked in the game on the mercenary of Lydia. No table gives them. This mercenary wears no item. It has level 94 and 206 strength. Its type gives it 67–74.
+These values are checked in the game on two desert mercenaries of act 2 that wear no item. No table gives them. From level 75, the type of both gives 48–55, plus 1 per level above 75. This holds in every difficulty (`hireling.txt`).
 
-| Its Might 19 | Damage shown by the game | Computation |
-|---|---|---|
-| not active, in town | 208–232 | 68–76 × (100 + 206) % |
-| active, 220 % | 357–399 | 68–76 × (100 + 206 + 220) % |
+| Mercenary | Damage of its type | Active aura | Damage shown by the game | Computation |
+|---|---|---|---|---|
+| level 86, 192 strength | 59–66 | none, in town | 175–198 | 60–68 × (100 + 192) % |
+| the one of Lydia: level 94, 206 strength | 67–74 | none, in town | 208–232 | 68–76 × (100 + 206) % |
+| the same | 67–74 | its Might 19: 220 % | 357–399 | 68–76 × (100 + 206 + 220) % |
 
 ##### Fire, cold, lightning and magic damage
 

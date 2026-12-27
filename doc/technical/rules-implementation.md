@@ -1199,6 +1199,7 @@ These tests of `d2r-core` pin the damages that the game shows:
 | Test | File | What it pins |
 |---|---|---|
 | `a_mercenary_without_a_weapon_adds_its_type_to_the_bare_hands_raised_by_its_strength` | `src/statistics/damage.rs` | the mercenary of Lydia without its Might: 208–232 |
+| `a_mercenary_without_a_weapon_follows_its_level` | `src/statistics/damage.rs` | a naked desert mercenary of level 86: 175–198 |
 | `the_might_of_a_mercenary_raises_its_own_damage_even_dead` | `tests/auras_on_the_sheet.rs` | the same mercenary with its Might: 357–399 |
 | `the_damages_of_valhara_and_of_her_mercenary_are_those_of_the_game` | `tests/auras_on_the_sheet.rs` | Valhara and her mercenary, in town and outside. The test adds the elemental damages to the physical damage, as the line of the game does |
 
