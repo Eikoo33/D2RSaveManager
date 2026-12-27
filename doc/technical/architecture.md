@@ -723,7 +723,7 @@ Two values decide which own set bonus lists the active pieces unlock:
   |---|---|
   | 1 | by the other items of the set worn |
   | 2 | by their number |
-  | 0 | never |
+  | 0 | never: the item has no list, its `aprop` bonuses are saved in `Item.stats` |
 
 - `Item.set_bonus_mask`: one bit per bonus list of the set item.
 

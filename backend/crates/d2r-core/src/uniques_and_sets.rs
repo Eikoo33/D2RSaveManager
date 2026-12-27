@@ -62,7 +62,7 @@ pub struct SetItemDef {
     /// Required level (`lvl req`).
     pub level_req: i32,
     /// How its own set bonuses (`aprop1a` to `aprop5b`) come (`add func`): 1 by the other
-    /// items of the set worn, 2 by their number, 0 never.
+    /// items of the set worn, 2 by their number, 0 always, saved with its ordinary stats.
     pub add_func: u8,
     /// Left out of the game's Chronicle (`disableChronicle`).
     pub chronicle_disabled: bool,
