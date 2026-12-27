@@ -687,7 +687,7 @@ The interface is a web application, served on the user's machine by the backend,
     | "Other auras" / « Autres auras » | each aura is ticked or not |
 
     - A character has one active aura at a time.
-    - Each line gives the name of the aura, its level and where it comes from. The one who carries the aura is in parentheses. For an item, its place on the equipment follows:
+    - Each line gives the name of the aura, its level and where it comes from. The name in parentheses is the one who carries the aura. For an item, the parentheses also give its place on the equipment.
 
       | Where the aura comes from | Example (en / fr) |
       |---|---|
@@ -696,15 +696,15 @@ The interface is a web application, served on the user's machine by the backend,
       | the mercenary | "Might · lvl 18 · mercenary (Ilzan)" / « Puissance · niv. 18 · mercenaire (Ilzan) » |
       | an item of the mercenary | "Concentration · lvl 20 · Pride (Ilzan, right hand)" / « Concentration · niv. 20 · Fierté (Ilzan, main droite) » |
 
-    - The weapon set is written for a weapon or a shield of the character only.
+    - The line gives the weapon set only for a weapon or a shield of the character.
     - When several items give the same aura, the line names each one with its place.
-    - The items that only raise the level of an aura are not named.
+    - The line does not name the items that only raise the level of an aura.
     - The level is blue when an item gives the aura.
     - The level can be different with each weapon set. The line then gives both: "lvl 29 (set I) · lvl 31 (set II)".
-    - **Aura of the other weapon set**: an item can give an aura with one weapon set only. While the sheet shows the other set, its line is greyed and cannot be clicked. The tooltip says why: "This aura comes from weapon set II. Show this set to choose it." / « Cette aura vient du jeu d'armes II. Affichez ce jeu pour la choisir. »
-      - The aura then counts in no value shown.
-      - Its box keeps its tick, greyed. The choice can be changed again when the sheet shows the right set.
-      - The line stays normal when the set shown gives the aura too, by another item.
+    - **Aura of the other weapon set**: an item can give an aura with one weapon set only. While the sheet shows the other set, the line of this aura is greyed and cannot be clicked. The tooltip says why: "This aura comes from weapon set II. Show this set to choose it." / « Cette aura vient du jeu d'armes II. Affichez ce jeu pour la choisir. »
+      - No value shown counts this aura.
+      - Its box is greyed and keeps its tick. The choice can be changed again when the sheet shows the right set.
+      - Another item can give the same aura with the set shown. The line then stays normal.
       - The mercenary has a single set. So its own aura and those of its items are never greyed.
     - A part without an aura is not shown. Without any aura, there is no choice.
     - The values are always those outside town. In town, the game does not count the own aura of a mercenary. It counts the auras of the mercenary's items for the mercenary, but not for the character. A choice of auras gives the values of the town ([details](business-rules.md#auras-in-town)):
@@ -818,7 +818,10 @@ The interface is a web application, served on the user's machine by the backend,
     3. each whole set;
     4. the dexterity;
     5. for the attack rating only, the percent bonus of the items ("Attack rating bonus" / « Bonus au taux d'attaque »);
-    6. in a value with the skills, each passive skill, then each bonus of an aura that is not active, then each active aura, with their levels;
+    6. in a value with the skills, these lines with their levels:
+       - each passive skill;
+       - then each bonus of an aura that is not active;
+       - then each active aura;
     7. for the attack rating only, the rounding.
   - **Damage**: the total of every type, on one line. It has the same look and the same detail as the damage of the mercenary ([`EF-PERS-09`](#ef-pers-09)). In a value with the skills, the detail has more lines. The mastery of the weapon has a line. Each aura that raises the physical damage has a line too. An aura can also add elemental damage, such as the fire damage of Holy Fire. It then has a line under this type, after the items.
   - **Difference with the game**: the game shows two lines of attack rating and two lines of damage. With one weapon or bare hands, the application shows one of each. With two weapons, it shows two of each.

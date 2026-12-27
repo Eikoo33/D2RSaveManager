@@ -136,23 +136,34 @@ The full, numbered list of requirements is in the [functional specification](fun
 
     | Part | What you choose |
     |---|---|
-    | **Active aura of the character** | one of the auras of the character, or **None**. It starts on **None** |
-    | **Other auras** | the auras of the items, of the mercenary and of the items of the mercenary. Untick those that must not count. They all start ticked |
+    | **Active aura of the character** | one of the auras of the character, or **None** |
+    | **Other auras** | the auras of the items, of the mercenary and of the items of the mercenary |
 
+    - At the start, the active aura is **None** and all the other auras are ticked.
+    - Untick the other auras that must not count.
     - The values change as soon as you change the choice.
     - The choice is the same in both tabs and for both weapon sets. Your browser remembers it for each character.
-    - Each line tells where the aura comes from, and who carries it. For an item, it also gives its place on the equipment. For example: "Fanaticism · lvl 1 · Mania (Valhara, right hand, set II)".
+    - Each line tells where the aura comes from and who carries it. For an item, it also gives its place on the equipment. For example: "Fanaticism · lvl 1 · Mania (Valhara, right hand, set II)".
     - The level of an aura is blue when an item gives it.
     - A weapon can give an aura with its own weapon set only. This aura is greyed while the sheet shows the other set. Show its set to tick or untick it. Its tick is kept.
-    - Some auras of a Paladin give a smaller bonus even when they are not active, such as Resist Fire. This bonus always counts.
-  - **Values in town:** the sheet gives the values outside town. In town, the game leaves out some auras. Untick them to see the values of the town:
+    - Some auras of a Paladin give a smaller bonus even when they are not active. Resist Fire is one of them. This bonus always counts.
+  - **Values in town:** the sheet gives the values outside town. In town, the game leaves out some auras. Untick them to see the values in town:
 
     | Values in town | Auras to untick |
     |---|---|
     | of the character | all the auras of the mercenary, those of its items included |
-    | of the mercenary | its own aura only. The auras of its items still count |
+    | of the mercenary | its own aura only |
 
-  - **Colours:** blue when the items, the skills or the auras raise a value, red when the items lower it, gold when a resistance is at its maximum. The damage has its own colours (see **Damage** below).
+    For the mercenary, the auras of its items still count in town.
+
+  - **Colours of a value:** the damage has its own colours (see **Damage** below). The other values have these:
+
+    | Colour | When |
+    |---|---|
+    | blue | the items, the skills or the auras raise the value |
+    | red | the items lower the value |
+    | gold | a resistance is at its maximum |
+
   - **Detail of a value:** an underlined value has a detail. Hover it to see where it comes from, item by item. Click it to keep the detail open. A click on an item name in it then opens the card of the item.
   - **Colours of the detail**, the same in the Skills tab:
 
@@ -180,7 +191,7 @@ The full, numbered list of requirements is in the [functional specification](fun
   | physical damage only | the usual colour of the text |
 
   - **Magic damage of the items:** it is not counted. In the game, it only counts for a skill that deals magic damage.
-  - **Detail of the damage:** the minimum and the maximum of each type, in the colour of the type. Under each type come the items that give it. The auras you choose come next, in a value with the skills, with their level and where they come from. For example: "Holy Freeze (level 16, mercenary)". The poison also gives its duration. The item names of this detail are not links.
+  - **Detail of the damage:** the minimum and the maximum of each type, in the colour of the type. The poison also gives its duration. Under each type come the items that give it. In a value with the skills, the auras you choose come next. Each aura shows its level and where it comes from. For example: "Holy Freeze (level 16, mercenary)". The item names of this detail are not links.
 - **Mercenary card:** its name, its kind, its act and the difficulty it was hired in (Desert Mercenary · Act 2 · Hell). Under them come the icon and the name of its variant (Holy Freeze, Prayer…), with the level of that skill. This level is blue when its items raise it. Hover it to see the calculation. The card also gives the level of the mercenary, with an experience bar towards the next one. A **Dead** badge shows when the mercenary must be resurrected.
 - **Auras of the mercenary:** the side window lists the auras its items give (Infinity's Conviction, Insight's Meditation…), each with its level and the items that give it. The levels of a same aura from several items add up. A click on an item name shows its card. A click on the icon of an aura shows its detail under the list: type, level and composition. **Close** closes the detail.
 - **Skills:** the **Skills** tab draws the three skill trees of the class as in the game. Each skill is at its place, with its name under its icon and arrows from its prerequisites. An arrow is grey when the skill it leads to has no point invested.

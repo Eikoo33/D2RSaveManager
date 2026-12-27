@@ -678,7 +678,12 @@ The size of each element does not matter. Example: fire 13–46 with lightning 1
 - each cell reads "with items (base)", `-48 (-100)`, without the percent sign. The base in parentheses is 11 px and muted;
 - padding 2 px on its labels and cells. The narrowest French table is about 227 px, with `-110 (-100)` on a line;
 - under each label, on its own line, the maximum resistance, faint, 11 px (`max 75%`). When an aura raises it, the raised maximum is written;
-- under a resistance, a row "With skills" / « Avec compétences ». It shows when a passive skill or an aura changes the resistance in at least one difficulty. It also shows when only the detail changes, for example when the resistance was already at its maximum. Its label is in `--muted`, indented 14 px. Its cells give the value alone, without the base. The other resistances have no such row;
+- under a resistance, a row "With skills" / « Avec compétences »:
+  - it shows when a passive skill or an aura changes the resistance in at least one difficulty;
+  - it also shows when only the detail changes. Example: the resistance was already at its maximum;
+  - the other resistances have no such row;
+  - its label is in `--muted`, indented 14 px;
+  - its cells give the value alone, without the base;
 - the label may wrap, the cells never do. So the table stays readable in a narrow column.
 
 **Advanced statistics list:**
@@ -726,7 +731,7 @@ The block is 10 px under the tables. It has **two parts**, 8 px apart, in this o
 - the radio button or the checkbox, 14 px, gold `accent-color`;
 - the name of the aura, in `--text`;
 - its level, in `--blue` when an item gives the aura, otherwise in `--muted`;
-- its origin, in `--muted`: what gives the aura, then in parentheses who carries it and the place of the item.
+- its origin, in `--muted`. It names what gives the aura. The parentheses then give who carries it and the place of the item.
 
 The parts are separated by " · ", in `--muted`.
 
@@ -763,10 +768,12 @@ The whole line is the label of its choice. So a click on the text works too. The
 |---|---|
 | own set bonus | set green (`q-set`) |
 | whole set | the game's gold (`q-set-bonus`, `--q-set-bonus`, the game's `ÿc4`) |
-| a charm source (whole row, except in the detail of a damage) | dark blue (`--charm`) |
-| the Hellfire Torch (same) | orange (`--q-crafted`) |
-| Annihilus (same) | yellow (`--q-rare`) |
+| a charm source | dark blue (`--charm`) |
+| the Hellfire Torch | orange (`--q-crafted`) |
+| Annihilus | yellow (`--q-rare`) |
 | last row "Total" | semi-bold, under a 1 px `--border` rule |
+
+The colour of a charm, of the Hellfire Torch or of Annihilus covers the whole row. In the detail of a damage, it covers only the values.
 
 The same rows have the same colours in the skill compositions and the skills summary.
 

@@ -1344,9 +1344,10 @@ Resistances: the four resistances in their own table (`table.resistances`).
 | Block | What it shows | When |
 |---|---|---|
 | Statistics, both tables of `StatsPanel` | a column `td.skilled`, headed `stats.withSkills`: "With skills" / « Avec compétences » | a skill changes the stamina, the defense, an attack rating or a damage |
-| Resistances | a row `tr.skilled`, labelled `stats.withSkills`, under the resistance | the API gives values with the skills for this resistance: a skill changes it in one difficulty at least, or changes its detail alone |
+| Resistances | a row `tr.skilled`, labelled `stats.withSkills`, under the resistance | the API gives values with the skills for this resistance |
 | Advanced statistics | a title `h5` with the same text, then the lines changed or added | the list `advanced` is not empty |
 
+- The API gives values with the skills for a resistance in two cases. A skill changes the resistance in at least one difficulty, or it changes only its detail.
 - A block without any such value looks the same as without skills.
 - `withSkills` can hold advanced lines only. It is then not null, but the two tables of `StatsPanel` have no column of the skills.
 - One value, `skilled`, tells whether both tables of `StatsPanel` have this column. So their columns stay aligned.
@@ -1424,8 +1425,10 @@ The browser keeps the choice in `localStorage`:
 | prop `characterId: string` | the `CharacterInfo.id` of the character |
 | prop `weaponSet: number` | the weapon set shown by the sheet: 0 for the set I, 1 for the set II |
 | prop `characterName: string` | the name of the character |
-| prop `mercenaryName: string` | the name of its mercenary. It is undefined when the mercenary is not known. There is then no aura of a mercenary |
+| prop `mercenaryName: string` | the name of its mercenary, or undefined when the mercenary is not known |
 | event `change: [auras: string]` | the keys of the auras that count, as `aurasParameter` writes them |
+
+Without a known mercenary, there is no aura of a mercenary.
 
 The type `AuraOption` is in `api.ts`:
 
@@ -1480,12 +1483,14 @@ The origin:
 - Several items are separated by ", ". Each one has its own parentheses.
 - The names of the aura and of the items are in the item language, as received. The other words are in the interface language (`t()`), like the rest of the block.
 
-An aura from elsewhere is greyed when `levels[weaponSet]` is null. Only the other weapon set gives it then:
+An aura from elsewhere is greyed when `levels[weaponSet]` is null. Only the other weapon set then gives this aura.
 
-- its `label` has the class `away` and a `title`, `auras.otherSet`: "This aura comes from weapon set II. Show this set to choose it.";
-- its checkbox is `disabled` and keeps its tick. The stored choice does not change;
-- its key stays in the text of `change` when it is ticked. The API counts it for its own set only. So a change of the weapon set asks for no new reading;
-- an aura of the mercenary or of its items has the same level with both sets. So it is never greyed.
+- Its `label` has the class `away`.
+- Its `label` also has a `title`, `auras.otherSet`: "This aura comes from weapon set II. Show this set to choose it."
+- Its checkbox is `disabled` and keeps its tick. The stored choice does not change.
+- When it is ticked, its key stays in the text of `change`. The API counts it for its own set only. So a change of the weapon set asks for no new reading.
+
+An aura of the mercenary or of its items has the same level with both sets. So it is never greyed.
 
 The component sends the event `change`:
 
@@ -1652,7 +1657,7 @@ How the tone reaches the compositions:
 1. `CharacterDetail` calls `provideSourceTones(items)`. This Vue `provide` gives a resolver over the items of the sheet, the mercenary's included;
 2. `StatSources` and `SkillsSummary` read it with `useSourceTone()` (`inject`). Without a provider, they add no class;
 3. so every composition under the sheet (statistics, mercenary, skill detail, skills summary) gets it without a prop through its parents;
-4. the row (`tr`) of the line gets the global class `tone-charm` / `tone-torch` / `tone-annihilus` (`style.css`: `--charm`, `--q-crafted`, `--q-rare`), colouring its label and its value. In the detail of a damage, only the value takes this colour: `tr.sub` keeps the label in `--muted`.
+4. the row (`tr`) of the line gets the global class `tone-charm` / `tone-torch` / `tone-annihilus` (`style.css`: `--charm`, `--q-crafted`, `--q-rare`). This class colours the label and the value of the line. In the detail of a damage, it colours only the value. `tr.sub` keeps the label in `--muted`.
 
 - A damage part (`DamageSourceLine`) gets the tone of its charm too. The base and a whole-set bonus get no tone.
 - In `SkillsSummary`, the muted source cell takes the colour of the row, as for a set bonus.
@@ -1693,11 +1698,11 @@ These props draw `table.stats.combat`, under the main table:
 - The API also gives a null damage for a save that could not be read. `SheetCharacter` draws no statistics for it (see [Character tab](#character-tab)).
 - The value with the skills takes its own column ([Values with the skills](#values-with-the-skills)).
 - The damage range goes through `formatRange` (`i18n.ts`): `stats.damage.range` "{min}–{max}", or a single number when the minimum equals the maximum.
-- Each value of the Damage row, with items or with the skills, has the classes `damage <kind>` of one of its own elements (`damageColor`):
+- The Damage row can show a value with the items and a value with the skills. Each value has the classes `damage <kind>` of one of its own elements (`damageColor`):
   - this element is the first one present, in the order poison, cold, lightning, fire (`ELEMENTS`);
   - the values of the elements do not matter;
-  - without an element, the value has none of these classes;
-  - the two values can have different colours. Example: an aura adds cold damage to a physical damage. Only the value with the skills is then blue.
+  - without an element, the value has none of these classes.
+- The two values of the Damage row can have different colours. Example: an aura adds cold damage to a physical damage. Only the value with the skills is then blue.
 - The type `DamageKind` (`api.ts`) has no `magic` value. The magic damage of the items does not count.
 - The `.damage.*` colour rules are global in `style.css`, shared with `StatSources`.
 
@@ -1732,7 +1737,7 @@ For a mercenary, only the auras count in the `withSkills` of a sword. It is null
   - A `{ min, max }` total switches it to two value columns ("Min" / "Max" headers, `stats.source.min` / `max`).
   - A null total shows no value and no total row.
 
-The type `DamageLine` (`api.ts`) says that only a poison has a duration (`seconds`), and that it always has one.
+In the type `DamageLine` (`api.ts`), only a poison has a duration (`seconds`). A poison always has one.
 
 Each damage section:
 
@@ -1744,7 +1749,7 @@ Style of the sections:
 
 - the section titles are semi-bold (600);
 - the source rows carry `tr.sub`: their label is indented 14 px and in `--muted`. A set bonus keeps its colour, `q-set` or `q-set-bonus`;
-- values are in the text colour, except those of a charm and of a set bonus, which keep their colour;
+- values are in the text colour. The values of a charm and of a set bonus keep their own colour;
 - a tooltip without `damage` has neither.
 
 The label of a `skill` line depends on its `origin`. The name is in the item language. The other words are in the interface language.
