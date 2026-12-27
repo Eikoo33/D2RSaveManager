@@ -1585,7 +1585,7 @@ Its props are those of `CollectionEntryDetail`, without `originLabels`. Its `ent
 | `ReferenceItemText` | the item read, see [Text of a reference item](#text-of-a-reference-item-referenceitemtext) | `tip.*` |
 | `.name` | the name of the entry, in the class of `entryTone`, when the text of the item does not show. That text already has the name | none |
 | `.loading` | "Loading…" under the name, until the first answer | `loading` |
-| `.error-text` | under the name, the message of a failed read. When the backend refuses the key, it is the message of the backend | none |
+| `.error-text` | under the name, the message of a failed read. For a refused key, this message comes from the backend | none |
 
 - The card reads the item with [`api.reference(entry.key)`](#routes-of-the-collection) when it opens. It reads the item again when `store.revision` changes. A change of the saves or of the settings changes it. The item language is one of these settings.
 - The request holds no language. The backend answers in the item language of the settings.
@@ -3609,7 +3609,7 @@ These fields have another form than in `DescribedItem`:
 | `undescribed` | the number of properties and of set bonuses that the backend could not describe |
 
 - The defense and the damage are the ones of the base. An item that is always ethereal has half more, rounded down. The required level counts the skills that the item gives.
-- The `text` of a property already holds its ranges. `min` and `max` are there only when the text has exactly one range. The line "Adds (10-12)-(15-25) fire damage" of Griswold's Edge has two ranges, so it has neither field.
+- The `text` of a property already holds its ranges. `min` and `max` are there only when the text has exactly one range. Example: the line "Adds (10-12)-(15-25) fire damage" of Griswold's Edge has two ranges. It has neither field.
 
 The component writes these parts, from top to bottom. It leaves out a line without a value.
 
@@ -4657,7 +4657,7 @@ They can hold full paths.
 | `deleteDatedCollection()` | DELETE `/api/collection/dated`; `DatedCollectionDeleted` `{ found, setAside }` (`found` null for an unreadable dated collection, `setAside` null without a file) |
 | `markCollectionSeen()` | POST `/api/collection/seen`; `{ seen }` |
 | `collectionCopies()` | GET `/api/collection/copies`; `CollectionBackup[]` `{ day, date, readable, startedAt, found, datedStartedAt, datedUnreadable, trophies, currentWonAsTrophy }`, newest first (`startedAt` and `found` null for an unreadable backup of the collection; `datedStartedAt` null without a readable dated collection; `trophies` null when they cannot be read) |
-| `reference(key)` | GET `/api/reference?key=<key>`. `key` is the key of an entry of the catalogue, `unique:<id>` or `set:<id>`. The backend refuses any other key with [`NOT_FOUND`](api.md#not-found). Its message is in the interface language. Answer: `ReferenceItem` (see [Text of a reference item](#text-of-a-reference-item-referenceitemtext)) |
+| `reference(key)` | GET `/api/reference?key=<key>`. `key` is the key of an entry of the catalogue, `unique:<id>` or `set:<id>`. Answer: `ReferenceItem` (see [Text of a reference item](#text-of-a-reference-item-referenceitemtext)). The backend refuses any other key with [`NOT_FOUND`](api.md#not-found). The message of this error is in the interface language |
 | `restoreCollection(day, dated?)` | POST `/api/collection/restore` `{ day, dated }` (`dated`: `DatedChoice`, `keep` or `replace`, absent without a choice); `CollectionRestored` `{ day, startedAt, found, setAside, dated, datedSetAside, datedWonAsTrophy, trophiesAdded }` (`setAside` null when the mode had no collection file; `dated`: `DatedOutcome`) |
 
 ### Routes of the data
@@ -5525,7 +5525,7 @@ What the card shows, from top to bottom:
 - The card has no owner, no tab, no buffer button and no favourite button. All of them need a copy.
 - The pin, the ✕, the move, the folded panel and the height work as on [the card of an item](#card-of-an-item-in-the-overlay).
 
-**When the card reads its item.** The card reads its item with `api.reference(key)`. It reads it in the [same cases](#when-the-card-reads-its-item) as the card of an item. Each revision counts, because a scan can change the item language. Before the first answer, the card shows `loading`. After a failed reading, it shows the message of the error. When the backend refuses the key, it is the message of the backend. This message takes the place of the description and of the last line.
+**When the card reads its item.** The card reads its item with `api.reference(key)`. It reads it in the [same cases](#when-the-card-reads-its-item) as the card of an item. Each revision counts, because a scan can change the item language. Before the first answer, the card shows `loading`. After a failed reading, it shows the message of the error. This message takes the place of the description and of the last line. For a refused key, it comes from the backend.
 
 The head depends on the readings of this item. The same rule applies during a reading and after a failure:
 
