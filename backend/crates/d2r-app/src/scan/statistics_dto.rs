@@ -6,13 +6,15 @@ use d2r_core::statistics::advanced::AdvancedLine;
 use d2r_core::statistics::attack::AttackRating;
 use d2r_core::statistics::damage::{Damage, DamageKind as CoreDamageKind, DamagePart};
 use d2r_core::statistics::defense::Defense as CoreDefense;
-use d2r_core::statistics::two_weapons::HeldWeapon;
+use d2r_core::statistics::two_weapons::{HeldWeapon, HeldWeaponWithSkills};
 use d2r_core::statistics::with_skills::{ValueWithSkills as CoreValue, WithSkills};
 use d2r_core::statistics::{
     Breakdown, CharacterStatistics, Contribution, Detail, Elements as CoreElements,
     MercenaryStatistics, Source, StatValues as CoreValues,
 };
 use serde::Serialize;
+
+use crate::scan::auras_dto::origin_text;
 
 /// A value for each element of the resistances.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Serialize)]
@@ -123,7 +125,7 @@ pub enum SourceKind {
     OwnSetBonus,
     /// The bonuses of a whole set.
     SetBonus,
-    /// A passive skill, at its level with the items.
+    /// A passive skill or an aura, at its level with the items.
     Skill,
     /// The percent bonuses of the maximum life or mana or of the attack rating, or the
     /// enhanced damage of the items other than the weapon.
@@ -157,12 +159,16 @@ pub struct SourceLine {
     /// The level of the skill with the items (`skill` only); absent otherwise.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub level: Option<i64>,
+    /// The origin of the aura (`skill` of an aura only): `own`, `item`, `mercenary` or
+    /// `mercenaryItem`; absent otherwise.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub origin: Option<&'static str>,
     /// The part, the lines of a statistic adding up to its value.
     pub value: i64,
 }
 
 /// A source named: its kind, the name of its item, of its set or of its skill, the id of its
-/// item, the number of active pieces of its set and the level of its skill.
+/// item, the number of active pieces of its set, the level of its skill and the origin of its aura.
 pub(crate) struct NamedSource {
     /// The kind of the source.
     pub(crate) kind: SourceKind,
@@ -175,6 +181,8 @@ pub(crate) struct NamedSource {
     pub(crate) pieces: Option<usize>,
     /// The level of its skill (`skill`).
     pub(crate) level: Option<i64>,
+    /// The origin of its aura ([`origin_text`]), none for a skill that is not one.
+    pub(crate) origin: Option<&'static str>,
 }
 
 /// The names of the sources of a breakdown, in the item language.
@@ -276,6 +284,7 @@ impl SourceNames<'_> {
                     item_id,
                     pieces,
                     level,
+                    origin,
                 } = self.name(source);
                 SourceLine {
                     kind,
@@ -283,6 +292,7 @@ impl SourceNames<'_> {
                     item_id,
                     pieces,
                     level,
+                    origin,
                     value,
                 }
             })
@@ -298,7 +308,8 @@ impl SourceNames<'_> {
     }
 
     /// `source` named: its kind, the name and the id of its item, the name of its set and the
-    /// number of its active pieces, or the name and the level of its skill.
+    /// number of its active pieces, or the name and the level of its skill and the origin of its
+    /// aura.
     pub(crate) fn name(&self, source: Source) -> NamedSource {
         let item = |kind, index| NamedSource {
             kind,
@@ -306,6 +317,7 @@ impl SourceNames<'_> {
             item_id: Some((self.item_id)(index)),
             pieces: None,
             level: None,
+            origin: None,
         };
         let unnamed = |kind| NamedSource {
             kind,
@@ -313,6 +325,12 @@ impl SourceNames<'_> {
             item_id: None,
             pieces: None,
             level: None,
+            origin: None,
+        };
+        let skill = |skill_id, level| NamedSource {
+            name: Some((self.skill)(skill_id)),
+            level: Some(level),
+            ..unnamed(SourceKind::Skill)
         };
         match source {
             Source::Base => unnamed(SourceKind::Base),
@@ -325,14 +343,16 @@ impl SourceNames<'_> {
                 item_id: None,
                 pieces: Some(pieces),
                 level: None,
+                origin: None,
             },
-            Source::Skill { skill_id, level }
-            | Source::Aura {
-                skill_id, level, ..
+            Source::Skill { skill_id, level } => skill(skill_id, level),
+            Source::Aura {
+                skill_id,
+                level,
+                origin,
             } => NamedSource {
-                name: Some((self.skill)(skill_id)),
-                level: Some(level),
-                ..unnamed(SourceKind::Skill)
+                origin: Some(origin_text(origin)),
+                ..skill(skill_id, level)
             },
             Source::Percent => unnamed(SourceKind::Percent),
             Source::Strength => unnamed(SourceKind::Strength),
@@ -393,6 +413,10 @@ pub struct DamageSourceLine {
     /// The level of the skill with the items (`skill` only); absent otherwise.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub level: Option<i64>,
+    /// The origin of the aura (`skill` of an aura only): `own`, `item`, `mercenary` or
+    /// `mercenaryItem`; absent otherwise.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub origin: Option<&'static str>,
     /// The part of the minimum.
     pub min: i64,
     /// The part of the maximum.
@@ -424,6 +448,7 @@ impl DamageLine {
                         item_id,
                         pieces,
                         level,
+                        origin,
                     } = names.name(source);
                     DamageSourceLine {
                         kind,
@@ -431,6 +456,7 @@ impl DamageLine {
                         item_id,
                         pieces,
                         level,
+                        origin,
                         min,
                         max,
                     }
@@ -474,22 +500,25 @@ impl AdvancedStatLine {
     }
 }
 
-/// The values of a character that its passive skills change, with its items of a weapon set:
-/// each one replaces the value with the items. A value that no skill changes is null.
+/// The values of a wearer that the passive skills of the character and the auras change, with the
+/// items of a weapon set of the character: each one replaces the value with the items. A value
+/// that no skill changes is null. For its mercenary, the auras alone count.
 #[derive(Clone, Debug, Default, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct StatsWithSkills {
-    /// The maximum stamina.
+    /// The maximum stamina, null for a mercenary.
     pub stamina: Option<ValueWithSkills>,
     /// Resistances in Normal, Nightmare and Hell, capped; null for an element that no skill
     /// raises.
     pub resistances: Elements<Option<[ValueWithSkills; 3]>>,
+    /// Maximum resistances; null for an element whose maximum no skill raises.
+    pub max_resistances: Elements<Option<ValueWithSkills>>,
     /// The defense.
     pub defense: Option<ValueWithSkills>,
     /// The attack rating.
     pub attack_rating: Option<ValueWithSkills>,
-    /// The damages, every kind that is not 0, that the mastery of the only weapon of the
-    /// character changes; null with a weapon it can use in each hand, whose damages are in
+    /// The damages, every kind that is not 0, that the mastery of the only weapon of the wearer
+    /// or an aura changes; null with a weapon it can use in each hand, whose damages are in
     /// `two_weapons`.
     pub damage: Option<Vec<DamageLine>>,
     /// The advanced statistics that the skills change or add, in the order of the game; the
@@ -526,6 +555,7 @@ impl StatsWithSkills {
                 .resistances
                 .map(|difficulties| difficulties.map(|values| values.map(named)))
                 .into(),
+            max_resistances: values.max_resistances.map(|value| value.map(named)).into(),
             defense: values.defense.map(named),
             attack_rating: values.attack_rating.map(named),
             damage: values.damage.map(|damages| names.damages(damages)),
@@ -538,7 +568,7 @@ impl StatsWithSkills {
     }
 }
 
-/// The values of a wearer, a character or its mercenary, with one of the two weapons it holds.
+/// The values of a character with one of the two weapons it holds.
 #[derive(Clone, Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct WeaponStats {
@@ -551,13 +581,12 @@ pub struct WeaponStats {
     /// The damages with this weapon, without the skills: the kinds that are not 0, in the
     /// order of [`CharacterStats::damage`].
     pub damage: Vec<DamageLine>,
-    /// The values that the passive skills change: null when they change none, and always null for
-    /// a mercenary, whose skills are not counted.
+    /// The values that the passive skills and the auras change: null when they change none.
     pub with_skills: Option<WeaponStatsWithSkills>,
 }
 
-/// The values of a character with one of the two weapons it holds that its passive skills
-/// change, its masteries among them. A value that no skill changes is null.
+/// The values of a wearer with one of the two weapons it holds that the passive skills of the
+/// character, its masteries among them, and the auras change. A value that no skill changes is null.
 #[derive(Clone, Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct WeaponStatsWithSkills {
@@ -575,12 +604,54 @@ impl WeaponStats {
             item_id: (names.item_id)(weapon.index),
             attack_rating: DetailedValue::of_attack_rating(weapon.attack_rating, names),
             damage: names.damages(weapon.damage),
-            with_skills: weapon.with_skills.map(|values| WeaponStatsWithSkills {
-                attack_rating: values
-                    .attack_rating
-                    .map(|rating| ValueWithSkills::new(rating, names)),
-                damage: values.damage.map(|damages| names.damages(damages)),
-            }),
+            with_skills: weapon
+                .with_skills
+                .map(|values| WeaponStatsWithSkills::new(values, names)),
+        }
+    }
+}
+
+impl WeaponStatsWithSkills {
+    /// The values of the API, their sources named by `names`.
+    fn new(values: HeldWeaponWithSkills, names: &SourceNames<'_>) -> Self {
+        WeaponStatsWithSkills {
+            attack_rating: values
+                .attack_rating
+                .map(|rating| ValueWithSkills::new(rating, names)),
+            damage: values.damage.map(|damages| names.damages(damages)),
+        }
+    }
+}
+
+/// The values of a mercenary with one of the two weapons it holds.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MercenaryWeaponStats {
+    /// The name of the weapon, in the item language.
+    pub name: String,
+    /// The id (`ItemRecord.id`) of the weapon.
+    pub item_id: String,
+    /// The attack rating with this weapon, without the auras.
+    pub attack_rating: DetailedValue,
+    /// The damages with this weapon, without the auras: the kinds that are not 0, in the order
+    /// of [`MercenaryStats::damage`].
+    pub damage: Vec<DamageLine>,
+    /// The values that the auras change, with the weapon set I of its character, then II: null
+    /// for a weapon set with which they change none.
+    pub with_skills: [Option<WeaponStatsWithSkills>; 2],
+}
+
+impl MercenaryWeaponStats {
+    /// The values of the API, their sources and the weapon named by `names`; `weapons` is the
+    /// same weapon with the auras of the weapon set I of its character, then II.
+    pub fn new(weapons: [HeldWeapon; 2], names: &SourceNames<'_>) -> Self {
+        let [first, second] = weapons.map(|weapon| WeaponStats::new(weapon, names));
+        MercenaryWeaponStats {
+            name: first.name,
+            item_id: first.item_id,
+            attack_rating: first.attack_rating,
+            damage: first.damage,
+            with_skills: [first.with_skills, second.with_skills],
         }
     }
 }
@@ -612,8 +683,9 @@ pub struct CharacterStats {
     /// Ids (`ItemRecord.id`) of the active items that do not count, their requirements not
     /// met, parallel to `equipped`.
     pub unusable_items: [Vec<String>; 2],
-    /// The values that the passive skills change, parallel to `equipped`: null for a weapon set
-    /// with which they change none, and when the save could not be read.
+    /// The values that the passive skills and the auras of the default choice change, parallel to
+    /// `equipped`: null for a weapon set with which they change none, and when the save could not
+    /// be read.
     pub with_skills: [Option<StatsWithSkills>; 2],
     /// The attack ratings and the damages of the weapon of the right hand, then of the left
     /// hand, parallel to `equipped`: null for a weapon set without a weapon it can use in each
@@ -680,17 +752,20 @@ pub struct MercenaryStats {
     /// Ids (`ItemRecord.id`) of the items it wears that do not count, their requirements not
     /// met.
     pub unusable_items: Vec<String>,
+    /// The values that the auras of the default choice change, with the weapon set I of its
+    /// character, then II: null for a weapon set with which they change none.
+    pub with_skills: [Option<StatsWithSkills>; 2],
     /// The attack rating and the damages of the weapon of its right hand, then of its left hand.
     /// Absent without a weapon it can use in each hand.
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub two_weapons: Option<[WeaponStats; 2]>,
+    pub two_weapons: Option<[MercenaryWeaponStats; 2]>,
 }
 
 impl MercenaryStats {
     /// The statistics of the API, `equipped_sources` being the parts of the values with the
     /// items, `advanced` its advanced statistics, `defense` its defense, `attack_rating` its attack
     /// rating, `damage` its damages and `unusable_items` the ids of the items it wears that do
-    /// not count. It does not hold two weapons.
+    /// not count. No value is changed by the auras, and it does not hold two weapons.
     pub fn new(
         statistics: MercenaryStatistics,
         equipped_sources: StatBreakdown,
@@ -710,6 +785,7 @@ impl MercenaryStats {
             attack_rating,
             damage,
             unusable_items,
+            with_skills: [None, None],
             two_weapons: None,
         }
     }
@@ -765,8 +841,8 @@ pub(crate) mod tests {
 
     use super::{
         AdvancedStatLine, CharacterStats, DamageKind as LineKind, DamageLine, DetailedValue,
-        MercenaryStats, SourceKind, SourceLine, SourceNames, StatBreakdown, StatsWithSkills,
-        WeaponStats,
+        MercenaryStats, MercenaryWeaponStats, SourceKind, SourceLine, SourceNames, StatBreakdown,
+        StatsWithSkills, WeaponStats,
     };
 
     /// A single part of `value`, from the base.
@@ -951,6 +1027,7 @@ pub(crate) mod tests {
                 item_id: None,
                 pieces: None,
                 level: None,
+                origin: None,
                 value: strength,
             }],
             ..StatBreakdown::default()
@@ -1262,7 +1339,7 @@ pub(crate) mod tests {
         assert_eq!(
             serde_json::to_string(&stats).expect("serializable"),
             format!(
-                r#"{{"level":94,"base":{},"equipped":{},"equippedSources":{},"advanced":[{}],"defense":{{"base":1559,"withItems":1659,"sources":[{{"kind":"base","name":null,"itemId":null,"pieces":null,"value":1559}},{{"kind":"item","name":"Item 2","itemId":"/Owner#2","pieces":null,"value":100}}]}},"attackRating":{},"damage":[{{"kind":"physical","min":67,"max":74,"seconds":null,"sources":[]}}],"unusableItems":["/Azula#40"]}}"#,
+                r#"{{"level":94,"base":{},"equipped":{},"equippedSources":{},"advanced":[{}],"defense":{{"base":1559,"withItems":1659,"sources":[{{"kind":"base","name":null,"itemId":null,"pieces":null,"value":1559}},{{"kind":"item","name":"Item 2","itemId":"/Owner#2","pieces":null,"value":100}}]}},"attackRating":{},"damage":[{{"kind":"physical","min":67,"max":74,"seconds":null,"sources":[]}}],"unusableItems":["/Azula#40"],"withSkills":[null,null]}}"#,
                 json(206),
                 json(211),
                 sources_json(3),
@@ -1270,8 +1347,9 @@ pub(crate) mod tests {
                 detailed_json(2986)
             )
         );
-        let sword = |index| {
-            let weapon = HeldWeapon {
+        // the values with the auras of the weapon set I, then II, of the character
+        let sword = |index, with_auras: [Option<i64>; 2]| {
+            let weapons = with_auras.map(|rating| HeldWeapon {
                 index,
                 attack_rating: AttackRating {
                     base: 5,
@@ -1279,26 +1357,36 @@ pub(crate) mod tests {
                     detail: Vec::new(),
                 },
                 damage: Vec::new(),
-                with_skills: None,
-            };
-            WeaponStats::new(weapon, &NAMES)
+                with_skills: rating.map(|value| HeldWeaponWithSkills {
+                    attack_rating: Some(CoreValue {
+                        value,
+                        detail: Vec::new(),
+                    }),
+                    damage: None,
+                }),
+            });
+            MercenaryWeaponStats::new(weapons, &NAMES)
         };
         let with_two_swords = MercenaryStats {
             damage: None,
-            two_weapons: Some([sword(2), sword(1)]),
+            with_skills: [None, Some(StatsWithSkills::default())],
+            two_weapons: Some([sword(2, [Some(20), Some(30)]), sword(1, [None, None])]),
             ..stats
         };
         let json = serde_json::to_string(&with_two_swords).expect("serializable");
-        let sword_json = |index| {
+        let rating =
+            |value| format!(r#"{{"attackRating":{{"value":{value},"sources":[]}},"damage":null}}"#);
+        let sword_json = |index, with_skills: &str| {
             format!(
-                r#"{{"name":"Item {index}","itemId":"/Owner#{index}","attackRating":{},"damage":[],"withSkills":null}}"#,
+                r#"{{"name":"Item {index}","itemId":"/Owner#{index}","attackRating":{},"damage":[],"withSkills":{with_skills}}}"#,
                 detailed_json(11)
             )
         };
         let end = format!(
-            r#""damage":null,"unusableItems":["/Azula#40"],"twoWeapons":[{},{}]}}"#,
-            sword_json(2),
-            sword_json(1)
+            r#""damage":null,"unusableItems":["/Azula#40"],"withSkills":[null,{}],"twoWeapons":[{},{}]}}"#,
+            serde_json::to_string(&StatsWithSkills::default()).expect("serializable"),
+            sword_json(2, &format!("[{},{}]", rating(20), rating(30))),
+            sword_json(1, "[null,null]")
         );
         assert!(json.ends_with(&end), "{json}");
     }
@@ -1318,20 +1406,47 @@ pub(crate) mod tests {
         );
     }
 
-    /// The API does not tell the origin of an aura yet.
     #[test]
-    fn an_aura_is_written_like_a_skill() {
-        let of = |source| NAMES.lines(vec![Contribution { source, value: 210 }]);
+    fn an_aura_is_written_like_a_skill_with_its_origin() {
+        let aura = |origin| Source::Aura {
+            skill_id: 98,
+            level: 18,
+            origin,
+        };
+        let line = NAMES.lines(vec![Contribution {
+            source: aura(AuraOrigin::Mercenary),
+            value: 210,
+        }]);
         assert_eq!(
-            of(Source::Aura {
-                skill_id: 98,
-                level: 18,
-                origin: AuraOrigin::Mercenary,
-            }),
-            of(Source::Skill {
-                skill_id: 98,
-                level: 18,
-            })
+            serde_json::to_string(&line).expect("serializable"),
+            r#"[{"kind":"skill","name":"Skill 98","itemId":null,"pieces":null,"level":18,"origin":"mercenary","value":210}]"#
+        );
+        let damage = Damage {
+            kind: DamageKind::Physical,
+            min: 5,
+            max: 9,
+            seconds: None,
+            detail: [AuraOrigin::Own, AuraOrigin::Item, AuraOrigin::MercenaryItem]
+                .map(|origin| DamagePart {
+                    source: aura(origin),
+                    min: 1,
+                    max: 3,
+                })
+                .into(),
+        };
+        let part = |origin: &str| {
+            format!(
+                r#"{{"kind":"skill","name":"Skill 98","itemId":null,"pieces":null,"level":18,"origin":"{origin}","min":1,"max":3}}"#
+            )
+        };
+        assert_eq!(
+            serde_json::to_string(&DamageLine::new(damage, &NAMES).sources).expect("serializable"),
+            format!(
+                "[{},{},{}]",
+                part("own"),
+                part("item"),
+                part("mercenaryItem")
+            )
         );
     }
 
@@ -1351,7 +1466,10 @@ pub(crate) mod tests {
             detail: Vec::new(),
         };
         let values = WithSkills {
-            max_resistances: Elements::default(),
+            max_resistances: Elements {
+                cold: Some(value(83)),
+                ..Elements::default()
+            },
             stamina: Some(value(1059)),
             resistances: Elements {
                 fire: Some([value(85), value(84), value(52)]),
@@ -1372,11 +1490,12 @@ pub(crate) mod tests {
         assert_eq!(
             serde_json::to_string(&StatsWithSkills::new(values, &NAMES)).expect("serializable"),
             format!(
-                r#"{{"stamina":{},"resistances":{{"fire":[{},{},{}],"cold":null,"lightning":null,"poison":null}},"defense":{},"attackRating":null,"damage":[{}],"advanced":[{}]}}"#,
+                r#"{{"stamina":{},"resistances":{{"fire":[{},{},{}],"cold":null,"lightning":null,"poison":null}},"maxResistances":{{"fire":null,"cold":{},"lightning":null,"poison":null}},"defense":{},"attackRating":null,"damage":[{}],"advanced":[{}]}}"#,
                 json(1059),
                 json(85),
                 json(84),
                 json(52),
+                json(83),
                 json(354),
                 serde_json::to_string(&physical(9, 19)).expect("serializable"),
                 serde_json::to_string(&AdvancedStatLine::new(line, &NAMES)).expect("serializable"),

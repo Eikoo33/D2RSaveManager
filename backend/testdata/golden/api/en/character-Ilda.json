@@ -5690,6 +5690,12 @@
               "lightning": null,
               "poison": null
             },
+            "maxResistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
+            },
             "defense": null,
             "attackRating": null,
             "damage": null,
@@ -5697,8 +5703,8 @@
               {
                 "stat": "manarecoverybonus",
                 "layer": 0,
-                "text": "Regenerate Mana 183%",
-                "value": 183,
+                "text": "Regenerate Mana 758%",
+                "value": 758,
                 "numbered": true,
                 "sources": [
                   {
@@ -5722,6 +5728,15 @@
                     "pieces": null,
                     "level": 10,
                     "value": 138
+                  },
+                  {
+                    "kind": "skill",
+                    "name": "Meditation",
+                    "itemId": null,
+                    "pieces": null,
+                    "level": 12,
+                    "origin": "mercenaryItem",
+                    "value": 575
                   }
                 ]
               },
@@ -5786,6 +5801,12 @@
               "lightning": null,
               "poison": null
             },
+            "maxResistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
+            },
             "defense": null,
             "attackRating": null,
             "damage": null,
@@ -5793,8 +5814,8 @@
               {
                 "stat": "manarecoverybonus",
                 "layer": 0,
-                "text": "Regenerate Mana 111%",
-                "value": 111,
+                "text": "Regenerate Mana 686%",
+                "value": 686,
                 "numbered": true,
                 "sources": [
                   {
@@ -5818,6 +5839,15 @@
                     "pieces": null,
                     "level": 4,
                     "value": 66
+                  },
+                  {
+                    "kind": "skill",
+                    "name": "Meditation",
+                    "itemId": null,
+                    "pieces": null,
+                    "level": 12,
+                    "origin": "mercenaryItem",
+                    "value": 575
                   }
                 ]
               },
@@ -6668,7 +6698,85 @@
             ]
           }
         ],
-        "unusableItems": []
+        "unusableItems": [],
+        "withSkills": [
+          {
+            "stamina": null,
+            "resistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
+            },
+            "maxResistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
+            },
+            "defense": null,
+            "attackRating": null,
+            "damage": null,
+            "advanced": [
+              {
+                "stat": "manarecoverybonus",
+                "layer": 0,
+                "text": "Regenerate Mana 575%",
+                "value": 575,
+                "numbered": true,
+                "sources": [
+                  {
+                    "kind": "skill",
+                    "name": "Meditation",
+                    "itemId": null,
+                    "pieces": null,
+                    "level": 12,
+                    "origin": "mercenaryItem",
+                    "value": 575
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "stamina": null,
+            "resistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
+            },
+            "maxResistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
+            },
+            "defense": null,
+            "attackRating": null,
+            "damage": null,
+            "advanced": [
+              {
+                "stat": "manarecoverybonus",
+                "layer": 0,
+                "text": "Regenerate Mana 575%",
+                "value": 575,
+                "numbered": true,
+                "sources": [
+                  {
+                    "kind": "skill",
+                    "name": "Meditation",
+                    "itemId": null,
+                    "pieces": null,
+                    "level": 12,
+                    "origin": "mercenaryItem",
+                    "value": 575
+                  }
+                ]
+              }
+            ]
+          }
+        ]
       },
       "mercenary": {
         "name": "Zanarhi",
@@ -8941,7 +9049,22 @@
             }
           ]
         ]
-      }
+      },
+      "auras": [
+        {
+          "key": "mercenaryItem:120",
+          "skillId": 120,
+          "name": "Meditation",
+          "origin": "mercenaryItem",
+          "levels": [
+            12,
+            12
+          ],
+          "sourceNames": [
+            "Insight"
+          ]
+        }
+      ]
     }
   }
 }

@@ -105,6 +105,20 @@ pub struct AuraChoice {
     pub others: BTreeSet<(AuraOrigin, i32)>,
 }
 
+impl AuraChoice {
+    /// The choice of a user who has not chosen yet: no aura of the character itself is switched
+    /// on, every aura of the other origins in `available` is.
+    pub fn by_default(available: &[AvailableAura]) -> Self {
+        let others = available
+            .iter()
+            .filter(|aura| aura.origin != AuraOrigin::Own);
+        AuraChoice {
+            own: None,
+            others: others.map(|aura| (aura.origin, aura.skill_id)).collect(),
+        }
+    }
+}
+
 /// Who the auras act on.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Wearer {
@@ -892,6 +906,27 @@ mod tests {
             active(Some(VIGOR), &[(Own, MIGHT), (Mercenary, FANATICISM)]),
             []
         );
+    }
+
+    #[test]
+    fn by_default_every_aura_is_active_but_those_of_the_character_itself() {
+        let auras = [
+            made(MIGHT, Own, 1, 40),
+            made(FANATICISM, Item, 1, 50),
+            made(MIGHT, Mercenary, 16, 190),
+            made(THORNS, MercenaryItem, 1, 1),
+        ];
+        let choice = AuraChoice {
+            own: None,
+            others: [
+                (Item, FANATICISM),
+                (Mercenary, MIGHT),
+                (MercenaryItem, THORNS),
+            ]
+            .into(),
+        };
+        assert_eq!(AuraChoice::by_default(&auras), choice);
+        assert_eq!(AuraChoice::by_default(&auras[..1]), AuraChoice::default());
     }
 
     #[test]

@@ -9,6 +9,7 @@ use d2r_core::statistics::skills::CharacterSkill;
 use serde::Serialize;
 
 use crate::save_store::SaveError;
+use crate::scan::auras_dto::AuraOption;
 use crate::scan::items_dto::ItemRecord;
 use crate::scan::quests_dto::QuestAct;
 use crate::scan::skills_dto::{SkillNames, SkillTrees};
@@ -121,7 +122,9 @@ pub struct StashInfo {
 /// `experience`: its experience and the experience of its level and of the next one.
 /// `stats` and `mercenary_stats`: its statistics and those of its mercenary (EF-PERS-08,
 /// EF-PERS-09). `quests`: its quests and waypoints by act (RG-QUE-01). `skills`: its skill
-/// trees and the skills its items give outside its class.
+/// trees and the skills its items give outside its class. `auras`: the auras that a user can
+/// switch on; the values with the skills count those of the default choice
+/// (`AuraChoice::by_default`).
 #[derive(Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CharacterDetail {
@@ -151,6 +154,8 @@ pub struct CharacterDetail {
     /// Its skill trees and the skills its items give outside its class; both empty when its
     /// save could not be read.
     pub skills: SkillTrees,
+    /// The auras that act on it or on its mercenary; empty when its save could not be read.
+    pub auras: Vec<AuraOption>,
 }
 
 /// The experience of a character, with the experience that reaches its level and the next one
@@ -435,11 +440,12 @@ mod tests {
             mercenary: None,
             quests: Vec::new(),
             skills: SkillTrees::default(),
+            auras: Vec::new(),
         };
         assert_eq!(
             serde_json::to_string(&detail).expect("serializable"),
             format!(
-                r#"{{"character":{INFO},"items":[{item}],"hiddenCells":[],"hiddenItems":[{item}],"inventoryCarryConflicts":[{{"itemIds":["Mules/Azula#2","Mules/Azula#5"]}}],"experience":{{"experience":2494362172,"levelExperience":2492671933,"nextLevelExperience":null}},"stats":{stats},"mercenaryStats":null,"mercenary":null,"quests":[],"skills":{{"trees":[],"itemSkills":[],"bonuses":[[],[]]}}}}"#
+                r#"{{"character":{INFO},"items":[{item}],"hiddenCells":[],"hiddenItems":[{item}],"inventoryCarryConflicts":[{{"itemIds":["Mules/Azula#2","Mules/Azula#5"]}}],"experience":{{"experience":2494362172,"levelExperience":2492671933,"nextLevelExperience":null}},"stats":{stats},"mercenaryStats":null,"mercenary":null,"quests":[],"skills":{{"trees":[],"itemSkills":[],"bonuses":[[],[]]}},"auras":[]}}"#
             )
         );
     }
@@ -461,6 +467,7 @@ mod tests {
                 item_id: None,
                 pieces: None,
                 level: None,
+                origin: None,
                 value: 16,
             }],
             auras: vec![MercenaryAura {
@@ -474,6 +481,7 @@ mod tests {
                     item_id: Some("/Valhara#45".to_owned()),
                     pieces: None,
                     level: None,
+                    origin: None,
                     value: 20,
                 }],
             }],
@@ -535,6 +543,7 @@ mod tests {
                     item_id: Some("#3".to_owned()),
                     pieces: None,
                     level: None,
+                    origin: None,
                     value: 5,
                 }],
             }

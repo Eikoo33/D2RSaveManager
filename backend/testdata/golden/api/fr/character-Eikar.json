@@ -5280,7 +5280,117 @@
             ]
           }
         ],
-        "unusableItems": []
+        "unusableItems": [],
+        "withSkills": [
+          {
+            "stamina": null,
+            "resistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
+            },
+            "maxResistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
+            },
+            "defense": null,
+            "attackRating": null,
+            "damage": [
+              {
+                "kind": "physical",
+                "min": 67,
+                "max": 74,
+                "seconds": null,
+                "sources": [
+                  {
+                    "kind": "base",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "min": 67,
+                    "max": 74
+                  }
+                ]
+              },
+              {
+                "kind": "cold",
+                "min": 125,
+                "max": 130,
+                "seconds": null,
+                "sources": [
+                  {
+                    "kind": "skill",
+                    "name": "Immobilisation sacrée",
+                    "itemId": null,
+                    "pieces": null,
+                    "level": 16,
+                    "origin": "mercenary",
+                    "min": 125,
+                    "max": 130
+                  }
+                ]
+              }
+            ],
+            "advanced": []
+          },
+          {
+            "stamina": null,
+            "resistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
+            },
+            "maxResistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
+            },
+            "defense": null,
+            "attackRating": null,
+            "damage": [
+              {
+                "kind": "physical",
+                "min": 67,
+                "max": 74,
+                "seconds": null,
+                "sources": [
+                  {
+                    "kind": "base",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "min": 67,
+                    "max": 74
+                  }
+                ]
+              },
+              {
+                "kind": "cold",
+                "min": 125,
+                "max": 130,
+                "seconds": null,
+                "sources": [
+                  {
+                    "kind": "skill",
+                    "name": "Immobilisation sacrée",
+                    "itemId": null,
+                    "pieces": null,
+                    "level": 16,
+                    "origin": "mercenary",
+                    "min": 125,
+                    "max": 130
+                  }
+                ]
+              }
+            ],
+            "advanced": []
+          }
+        ]
       },
       "mercenary": {
         "name": "Alhizir",
@@ -7941,7 +8051,20 @@
             }
           ]
         ]
-      }
+      },
+      "auras": [
+        {
+          "key": "mercenary:114",
+          "skillId": 114,
+          "name": "Immobilisation sacrée",
+          "origin": "mercenary",
+          "levels": [
+            16,
+            16
+          ],
+          "sourceNames": []
+        }
+      ]
     }
   }
 }

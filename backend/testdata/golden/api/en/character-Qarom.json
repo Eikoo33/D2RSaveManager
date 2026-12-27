@@ -4690,8 +4690,226 @@
           []
         ],
         "withSkills": [
-          null,
-          null
+          {
+            "stamina": null,
+            "resistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
+            },
+            "maxResistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
+            },
+            "defense": null,
+            "attackRating": null,
+            "damage": [
+              {
+                "kind": "physical",
+                "min": 4,
+                "max": 17,
+                "seconds": null,
+                "sources": [
+                  {
+                    "kind": "base",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "min": 1,
+                    "max": 2
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Captain's Grand Charm of Quality",
+                    "itemId": "e578ae1a",
+                    "pieces": null,
+                    "min": 0,
+                    "max": 2
+                  },
+                  {
+                    "kind": "strength",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "min": 1,
+                    "max": 6
+                  },
+                  {
+                    "kind": "skill",
+                    "name": "Might",
+                    "itemId": null,
+                    "pieces": null,
+                    "level": 16,
+                    "origin": "mercenary",
+                    "min": 1,
+                    "max": 7
+                  },
+                  {
+                    "kind": "rounding",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "min": 1,
+                    "max": 0
+                  }
+                ]
+              },
+              {
+                "kind": "cold",
+                "min": 15,
+                "max": 45,
+                "seconds": null,
+                "sources": [
+                  {
+                    "kind": "item",
+                    "name": "Raven Frost",
+                    "itemId": "1897bff8",
+                    "pieces": null,
+                    "min": 15,
+                    "max": 45
+                  }
+                ]
+              },
+              {
+                "kind": "lightning",
+                "min": 2,
+                "max": 10,
+                "seconds": null,
+                "sources": [
+                  {
+                    "kind": "item",
+                    "name": "Crimson Small Charm of Shock",
+                    "itemId": "043070d2",
+                    "pieces": null,
+                    "min": 1,
+                    "max": 6
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Tangerine Small Charm of Shock",
+                    "itemId": "b5a1df4d",
+                    "pieces": null,
+                    "min": 1,
+                    "max": 4
+                  }
+                ]
+              }
+            ],
+            "advanced": []
+          },
+          {
+            "stamina": null,
+            "resistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
+            },
+            "maxResistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
+            },
+            "defense": null,
+            "attackRating": null,
+            "damage": [
+              {
+                "kind": "physical",
+                "min": 4,
+                "max": 17,
+                "seconds": null,
+                "sources": [
+                  {
+                    "kind": "base",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "min": 1,
+                    "max": 2
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Captain's Grand Charm of Quality",
+                    "itemId": "e578ae1a",
+                    "pieces": null,
+                    "min": 0,
+                    "max": 2
+                  },
+                  {
+                    "kind": "strength",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "min": 1,
+                    "max": 6
+                  },
+                  {
+                    "kind": "skill",
+                    "name": "Might",
+                    "itemId": null,
+                    "pieces": null,
+                    "level": 16,
+                    "origin": "mercenary",
+                    "min": 1,
+                    "max": 7
+                  },
+                  {
+                    "kind": "rounding",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "min": 1,
+                    "max": 0
+                  }
+                ]
+              },
+              {
+                "kind": "cold",
+                "min": 15,
+                "max": 45,
+                "seconds": null,
+                "sources": [
+                  {
+                    "kind": "item",
+                    "name": "Raven Frost",
+                    "itemId": "1897bff8",
+                    "pieces": null,
+                    "min": 15,
+                    "max": 45
+                  }
+                ]
+              },
+              {
+                "kind": "lightning",
+                "min": 2,
+                "max": 10,
+                "seconds": null,
+                "sources": [
+                  {
+                    "kind": "item",
+                    "name": "Crimson Small Charm of Shock",
+                    "itemId": "043070d2",
+                    "pieces": null,
+                    "min": 1,
+                    "max": 6
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Tangerine Small Charm of Shock",
+                    "itemId": "b5a1df4d",
+                    "pieces": null,
+                    "min": 1,
+                    "max": 4
+                  }
+                ]
+              }
+            ],
+            "advanced": []
+          }
         ]
       },
       "mercenaryStats": {
@@ -5239,7 +5457,101 @@
             ]
           }
         ],
-        "unusableItems": []
+        "unusableItems": [],
+        "withSkills": [
+          {
+            "stamina": null,
+            "resistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
+            },
+            "maxResistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
+            },
+            "defense": null,
+            "attackRating": null,
+            "damage": [
+              {
+                "kind": "physical",
+                "min": 159,
+                "max": 179,
+                "seconds": null,
+                "sources": [
+                  {
+                    "kind": "base",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "min": 55,
+                    "max": 62
+                  },
+                  {
+                    "kind": "skill",
+                    "name": "Might",
+                    "itemId": null,
+                    "pieces": null,
+                    "level": 16,
+                    "origin": "mercenary",
+                    "min": 104,
+                    "max": 117
+                  }
+                ]
+              }
+            ],
+            "advanced": []
+          },
+          {
+            "stamina": null,
+            "resistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
+            },
+            "maxResistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
+            },
+            "defense": null,
+            "attackRating": null,
+            "damage": [
+              {
+                "kind": "physical",
+                "min": 159,
+                "max": 179,
+                "seconds": null,
+                "sources": [
+                  {
+                    "kind": "base",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "min": 55,
+                    "max": 62
+                  },
+                  {
+                    "kind": "skill",
+                    "name": "Might",
+                    "itemId": null,
+                    "pieces": null,
+                    "level": 16,
+                    "origin": "mercenary",
+                    "min": 104,
+                    "max": 117
+                  }
+                ]
+              }
+            ],
+            "advanced": []
+          }
+        ]
       },
       "mercenary": {
         "name": "Alhizeer",
@@ -7448,7 +7760,64 @@
             }
           ]
         ]
-      }
+      },
+      "auras": [
+        {
+          "key": "own:98",
+          "skillId": 98,
+          "name": "Might",
+          "origin": "own",
+          "levels": [
+            10,
+            12
+          ],
+          "sourceNames": []
+        },
+        {
+          "key": "own:100",
+          "skillId": 100,
+          "name": "Resist Fire",
+          "origin": "own",
+          "levels": [
+            23,
+            25
+          ],
+          "sourceNames": []
+        },
+        {
+          "key": "own:102",
+          "skillId": 102,
+          "name": "Holy Fire",
+          "origin": "own",
+          "levels": [
+            29,
+            31
+          ],
+          "sourceNames": []
+        },
+        {
+          "key": "own:125",
+          "skillId": 125,
+          "name": "Salvation",
+          "origin": "own",
+          "levels": [
+            23,
+            25
+          ],
+          "sourceNames": []
+        },
+        {
+          "key": "mercenary:98",
+          "skillId": 98,
+          "name": "Might",
+          "origin": "mercenary",
+          "levels": [
+            16,
+            16
+          ],
+          "sourceNames": []
+        }
+      ]
     }
   }
 }

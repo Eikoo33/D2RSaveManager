@@ -8343,6 +8343,12 @@
                 }
               ]
             },
+            "maxResistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
+            },
             "defense": {
               "value": 354,
               "sources": [
@@ -9218,6 +9224,12 @@
                   ]
                 }
               ]
+            },
+            "maxResistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
             },
             "defense": {
               "value": 394,
@@ -10832,7 +10844,149 @@
             ]
           }
         ],
-        "unusableItems": []
+        "unusableItems": [],
+        "withSkills": [
+          {
+            "stamina": null,
+            "resistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
+            },
+            "maxResistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
+            },
+            "defense": null,
+            "attackRating": null,
+            "damage": [
+              {
+                "kind": "physical",
+                "min": 860,
+                "max": 4063,
+                "seconds": null,
+                "sources": [
+                  {
+                    "kind": "base",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "min": 48,
+                    "max": 55
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Souffle des mourants",
+                    "itemId": "ec5aaaae",
+                    "pieces": null,
+                    "min": 236,
+                    "max": 1286
+                  },
+                  {
+                    "kind": "strength",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "min": 576,
+                    "max": 2722
+                  }
+                ]
+              },
+              {
+                "kind": "cold",
+                "min": 125,
+                "max": 130,
+                "seconds": null,
+                "sources": [
+                  {
+                    "kind": "skill",
+                    "name": "Immobilisation sacrée",
+                    "itemId": null,
+                    "pieces": null,
+                    "level": 16,
+                    "origin": "mercenary",
+                    "min": 125,
+                    "max": 130
+                  }
+                ]
+              }
+            ],
+            "advanced": []
+          },
+          {
+            "stamina": null,
+            "resistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
+            },
+            "maxResistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
+            },
+            "defense": null,
+            "attackRating": null,
+            "damage": [
+              {
+                "kind": "physical",
+                "min": 860,
+                "max": 4063,
+                "seconds": null,
+                "sources": [
+                  {
+                    "kind": "base",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "min": 48,
+                    "max": 55
+                  },
+                  {
+                    "kind": "item",
+                    "name": "Souffle des mourants",
+                    "itemId": "ec5aaaae",
+                    "pieces": null,
+                    "min": 236,
+                    "max": 1286
+                  },
+                  {
+                    "kind": "strength",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "min": 576,
+                    "max": 2722
+                  }
+                ]
+              },
+              {
+                "kind": "cold",
+                "min": 125,
+                "max": 130,
+                "seconds": null,
+                "sources": [
+                  {
+                    "kind": "skill",
+                    "name": "Immobilisation sacrée",
+                    "itemId": null,
+                    "pieces": null,
+                    "level": 16,
+                    "origin": "mercenary",
+                    "min": 125,
+                    "max": 130
+                  }
+                ]
+              }
+            ],
+            "advanced": []
+          }
+        ]
       },
       "mercenary": {
         "name": "Niraj",
@@ -13761,7 +13915,20 @@
             }
           ]
         ]
-      }
+      },
+      "auras": [
+        {
+          "key": "mercenary:114",
+          "skillId": 114,
+          "name": "Immobilisation sacrée",
+          "origin": "mercenary",
+          "levels": [
+            16,
+            16
+          ],
+          "sourceNames": []
+        }
+      ]
     }
   }
 }

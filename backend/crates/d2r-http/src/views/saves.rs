@@ -4,6 +4,7 @@
 
 use d2r_app::error_messages::save_error_message;
 use d2r_app::save_store::SaveError;
+use d2r_app::scan::auras_dto::AuraOption;
 use d2r_app::scan::items_dto::ItemRecord;
 use d2r_app::scan::quests_dto::QuestAct;
 use d2r_app::scan::saves_dto::{
@@ -128,6 +129,8 @@ pub(super) struct CharacterDetailView<'a> {
     /// Its skill trees and the skills its items give outside its class, empty if its save
     /// could not be read.
     pub skills: &'a SkillTrees,
+    /// The auras that act on it or on its mercenary, empty if its save could not be read.
+    pub auras: &'a [AuraOption],
 }
 
 impl<'a> CharacterDetailView<'a> {
@@ -145,6 +148,7 @@ impl<'a> CharacterDetailView<'a> {
             mercenary: detail.mercenary.as_ref(),
             quests: &detail.quests,
             skills: &detail.skills,
+            auras: &detail.auras,
         }
     }
 }
@@ -228,6 +232,7 @@ mod tests {
     use std::path::PathBuf;
 
     use d2r_app::save_store::{SaveError, SaveStoreError};
+    use d2r_app::scan::auras_dto::AuraOption;
     use d2r_app::scan::items_dto::{ContentHash, ItemRecord, OwnerKind};
     use d2r_app::scan::quests_dto::QuestAct;
     use d2r_app::scan::saves_dto::{
@@ -359,6 +364,7 @@ mod tests {
                 attack_rating: DetailedValue::default(),
                 damage: Some(Vec::new()),
                 unusable_items: Vec::new(),
+                with_skills: [None, None],
                 two_weapons: None,
             }),
             mercenary: Some(MercenaryInfo {
@@ -387,13 +393,21 @@ mod tests {
                 item_skills: Vec::new(),
                 bonuses: Default::default(),
             },
+            auras: vec![AuraOption {
+                key: "mercenary:98".to_owned(),
+                skill_id: 98,
+                name: "Might".to_owned(),
+                origin: "mercenary",
+                levels: [Some(18), None],
+                source_names: Vec::new(),
+            }],
         };
         let character = CharacterView::of(&detail.character, Language::En);
         assert_eq!(
             serde_json::to_string(&CharacterDetailView::of(&detail, Language::En))
                 .expect("serializable"),
             format!(
-                r#"{{"character":{},"items":[],"hiddenCells":[{{"code":"hp5","location":"inventory","x":1,"y":2,"width":1,"height":3}}],"hiddenItems":{},"inventoryCarryConflicts":[{{"itemIds":["Old/Eikar#0","Old/Eikar#4"]}}],"experience":{{"experience":2494362172,"levelExperience":2492671933,"nextLevelExperience":2717422497}},"stats":{},"mercenaryStats":{},"mercenary":{},"quests":{},"skills":{{"trees":[{{"name":"Demonic","skills":[]}}],"itemSkills":[],"bonuses":[[],[]]}}}}"#,
+                r#"{{"character":{},"items":[],"hiddenCells":[{{"code":"hp5","location":"inventory","x":1,"y":2,"width":1,"height":3}}],"hiddenItems":{},"inventoryCarryConflicts":[{{"itemIds":["Old/Eikar#0","Old/Eikar#4"]}}],"experience":{{"experience":2494362172,"levelExperience":2492671933,"nextLevelExperience":2717422497}},"stats":{},"mercenaryStats":{},"mercenary":{},"quests":{},"skills":{{"trees":[{{"name":"Demonic","skills":[]}}],"itemSkills":[],"bonuses":[[],[]]}},"auras":[{{"key":"mercenary:98","skillId":98,"name":"Might","origin":"mercenary","levels":[18,null],"sourceNames":[]}}]}}"#,
                 serde_json::to_string(&character).expect("serializable"),
                 serde_json::to_string(&detail.hidden_items).expect("serializable"),
                 serde_json::to_string(&detail.stats).expect("serializable"),

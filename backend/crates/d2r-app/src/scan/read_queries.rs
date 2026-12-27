@@ -93,6 +93,7 @@ pub fn character(
         mercenary: snapshot.mercenaries.get(&info.id).cloned(),
         quests: snapshot.quests.get(&info.id).cloned().unwrap_or_default(),
         skills: snapshot.skills.get(&info.id).cloned().unwrap_or_default(),
+        auras: snapshot.auras.get(&info.id).cloned().unwrap_or_default(),
     })
 }
 
@@ -284,6 +285,7 @@ mod tests {
         NotFound, SnapshotStatus, character, characters, owner_items, runeword_info, set_info,
         snapshot_status, stash, unique_info,
     };
+    use crate::scan::auras_dto::AuraOption;
     use crate::scan::item_identities::ItemIdentities;
     use crate::scan::item_keys::ItemKeys;
     use crate::scan::items_dto::{ContentHash, ItemRecord, OwnerKind};
@@ -391,6 +393,17 @@ mod tests {
         }
     }
 
+    fn aura() -> AuraOption {
+        AuraOption {
+            key: "mercenary:98".to_owned(),
+            skill_id: 98,
+            name: "Might".to_owned(),
+            origin: "mercenary",
+            levels: [Some(18), Some(18)],
+            source_names: Vec::new(),
+        }
+    }
+
     fn mercenary_stats() -> MercenaryStats {
         MercenaryStats {
             level: 94,
@@ -402,6 +415,7 @@ mod tests {
             attack_rating: DetailedValue::default(),
             damage: Some(Vec::new()),
             unusable_items: Vec::new(),
+            with_skills: [None, None],
             two_weapons: None,
         }
     }
@@ -423,6 +437,7 @@ mod tests {
                 item_id: None,
                 pieces: None,
                 level: None,
+                origin: None,
                 value: 16,
             }],
             auras: Vec::new(),
@@ -490,6 +505,8 @@ mod tests {
             mercenaries: HashMap::from([("/Azula".to_owned(), mercenary())]),
             quests: HashMap::from([("/Azula".to_owned(), quests())]),
             skills: HashMap::from([("/Azula".to_owned(), skills())]),
+            auras: HashMap::from([("/Azula".to_owned(), vec![aura()])]),
+            read_characters: HashMap::new(),
             signatures: Vec::new(),
             item_keys: ItemKeys::default(),
             other_modes: Vec::new(),
@@ -645,6 +662,7 @@ mod tests {
                 mercenary: Some(mercenary()),
                 quests: quests(),
                 skills: skills(),
+                auras: vec![aura()],
             }
         );
         let lydia = character(&library, "mULES", "lydia").expect("found");
@@ -664,6 +682,7 @@ mod tests {
         );
         assert_eq!(lydia.quests, []);
         assert_eq!(lydia.skills, SkillTrees::default());
+        assert_eq!(lydia.auras, []);
         assert_eq!(character(&library, "Old", "Zed").expect("found").items, []);
     }
 

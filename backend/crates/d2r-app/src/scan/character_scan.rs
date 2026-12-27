@@ -18,12 +18,12 @@ use d2r_core::statistics::advanced::{
     AdvancedLine, character_advanced_lines, mercenary_advanced_lines,
 };
 use d2r_core::statistics::attack::{character_attack_rating, mercenary_attack_rating};
-use d2r_core::statistics::auras::AuraChoice;
+use d2r_core::statistics::auras::{AuraChoice, available_auras, available_mercenary_auras};
 use d2r_core::statistics::damage::{character_damage, mercenary_damage};
 use d2r_core::statistics::defense::{character_defense, mercenary_defense};
 use d2r_core::statistics::skills::{character_skills, mercenary_item_auras};
 use d2r_core::statistics::two_weapons::{character_two_weapons, mercenary_two_weapons};
-use d2r_core::statistics::with_skills::character_with_skills;
+use d2r_core::statistics::with_skills::{character_with_skills, mercenary_with_auras};
 use d2r_core::statistics::{
     character_breakdown, character_statistics, mercenary_breakdown, mercenary_statistics,
     mercenary_variant_skill_level,
@@ -33,6 +33,7 @@ use d2r_save::item::Item;
 
 use crate::save_files::{eq_ignore_case, file_name};
 use crate::save_store::{FileMetadata, SaveError};
+use crate::scan::auras_dto::AuraOption;
 use crate::scan::items_dto::{ItemRecord, OwnerKind};
 use crate::scan::quests_dto::QuestAct;
 use crate::scan::saves_dto::{
@@ -40,8 +41,8 @@ use crate::scan::saves_dto::{
 };
 use crate::scan::skills_dto::{SkillNames, SkillTrees};
 use crate::scan::statistics_dto::{
-    AdvancedStatLine, CharacterStats, DetailedValue, MercenaryStats, SourceNames, StatBreakdown,
-    StatsWithSkills, WeaponStats,
+    AdvancedStatLine, CharacterStats, DetailedValue, MercenaryStats, MercenaryWeaponStats,
+    SourceNames, StatBreakdown, StatsWithSkills, WeaponStats,
 };
 use crate::scan::{
     Languages, Owner, ScanView, describer_of, is_hidden, is_ignored, item_hash, occupied_cells,
@@ -146,6 +147,7 @@ fn unreadable(source: Source, error: SaveError) -> CharacterDetail {
         mercenary: None,
         quests: Vec::new(),
         skills: SkillTrees::default(),
+        auras: Vec::new(),
     }
 }
 
@@ -207,7 +209,12 @@ fn readable(
         set: &|set_key| describer.set_name(set_key, languages.items),
         skill: &|id| skill_name(describer, id, languages.items),
     };
-    let (stats, mercenary_stats, mercenary) = wearers(kind, character, &items, &names, languages);
+    let Wearers {
+        stats,
+        mercenary_stats,
+        mercenary,
+        auras,
+    } = wearers(kind, character, &items, &names, languages);
     let skills = skill_trees(kind, character, &names, languages);
     // the items of the character are numbered first: their indexes are their numbers
     let inventory_carry_conflicts = inventory_conflicts(kind, character)
@@ -279,6 +286,7 @@ fn readable(
         mercenary,
         quests: QuestAct::all(&character.quests, &character.waypoints, languages.ui),
         skills,
+        auras,
     }
 }
 
@@ -293,8 +301,21 @@ fn experience(kind: GameKind, character: &Character) -> Option<CharacterExperien
     })
 }
 
-/// The statistics of `character` and of its mercenary, and its mercenary, with the tables of
-/// the kind of game `kind`. `records` are the records of all its items: those of the character,
+/// A character and its mercenary, as their items and the auras change them.
+struct Wearers {
+    /// The statistics of the character.
+    stats: CharacterStats,
+    /// The statistics of its mercenary, if known.
+    mercenary_stats: Option<MercenaryStats>,
+    /// Its mercenary, if known.
+    mercenary: Option<MercenaryInfo>,
+    /// The auras that act on one or the other.
+    auras: Vec<AuraOption>,
+}
+
+/// The statistics of `character` and of its mercenary, its mercenary and the auras that act on
+/// them, with the tables of the kind of game `kind`; the values with the skills count the
+/// auras of the default choice. `records` are the records of all its items: those of the character,
 /// then those of the mercenary. `character_names` names the sources of the character.
 fn wearers(
     kind: GameKind,
@@ -302,11 +323,7 @@ fn wearers(
     records: &[ItemRecord],
     character_names: &SourceNames<'_>,
     languages: Languages,
-) -> (
-    CharacterStats,
-    Option<MercenaryStats>,
-    Option<MercenaryInfo>,
-) {
+) -> Wearers {
     let describer = ItemDescriber::game(kind);
     let character_records = &records[..character.items.len()];
     let statistics = character_statistics(kind, character);
@@ -322,13 +339,18 @@ fn wearers(
         let defense = character_defense(kind, character, weapon_set, dexterity);
         DetailedValue::of_defense(defense, character_names)
     });
-    let no_aura = AuraChoice::default();
+    let available = [WeaponSet::First, WeaponSet::Second].map(|weapon_set| {
+        let mut auras = available_auras(kind, character, weapon_set);
+        auras.extend(available_mercenary_auras(kind, character, weapon_set));
+        auras
+    });
+    let choice = AuraChoice::by_default(&available.concat());
     let with_skills = [WeaponSet::First, WeaponSet::Second].map(|weapon_set| {
-        character_with_skills(kind, character, weapon_set, &no_aura, languages.items)
+        character_with_skills(kind, character, weapon_set, &choice, languages.items)
             .map(|values| StatsWithSkills::new(values, character_names))
     });
     let two_weapons = [WeaponSet::First, WeaponSet::Second].map(|weapon_set| {
-        character_two_weapons(kind, character, weapon_set, &no_aura)
+        character_two_weapons(kind, character, weapon_set, &choice)
             .map(|weapons| weapons.map(|weapon| WeaponStats::new(weapon, character_names)))
     });
     let stats = CharacterStats {
@@ -381,9 +403,22 @@ fn wearers(
                 statistics.equipped.dexterity,
             )
             .expect("a mercenary with statistics has a defense");
-            let two_weapons = mercenary_two_weapons(kind, character, WeaponSet::First, &no_aura)
-                .map(|weapons| weapons.map(|weapon| WeaponStats::new(weapon, &mercenary_names)));
+            let with_skills = [WeaponSet::First, WeaponSet::Second].map(|weapon_set| {
+                mercenary_with_auras(kind, character, weapon_set, &choice, languages.items)
+                    .map(|values| StatsWithSkills::new(values, &mercenary_names))
+            });
+            // the same two weapons, with the auras of each weapon set of the character
+            let [first, second] = [WeaponSet::First, WeaponSet::Second]
+                .map(|weapon_set| mercenary_two_weapons(kind, character, weapon_set, &choice));
+            let two_weapons =
+                first
+                    .zip(second)
+                    .map(|([right, left], [other_right, other_left])| {
+                        [[right, other_right], [left, other_left]]
+                            .map(|weapon| MercenaryWeaponStats::new(weapon, &mercenary_names))
+                    });
             MercenaryStats {
+                with_skills,
                 two_weapons,
                 ..MercenaryStats::new(
                     statistics,
@@ -419,7 +454,12 @@ fn wearers(
                 },
             )
         });
-    (stats, mercenary_stats, mercenary)
+    Wearers {
+        stats,
+        mercenary_stats,
+        mercenary,
+        auras: AuraOption::all(&available, character_names, &mercenary_names),
+    }
 }
 
 /// The advanced statistics `lines` of a wearer, their sources named by `names`.
@@ -511,7 +551,7 @@ mod tests {
     use crate::scan::skills_dto::{SkillBonus, SkillBonusKind, SkillTrees};
     use crate::scan::statistics_dto::{
         AdvancedStatLine, CharacterStats, DamageKind, DamageLine, DamageSourceLine, DetailedValue,
-        MercenaryStats, SourceKind, SourceLine,
+        MercenaryStats, SourceKind, SourceLine, StatsWithSkills,
     };
     use crate::scan::{Languages, MiscItems, ScanView};
     use crate::testing::save_store::{FakeStore, saves};
@@ -519,6 +559,10 @@ mod tests {
 
     /// Defense per character level, in eighths.
     const ITEM_ARMOR_PERLEVEL: i32 = 214;
+    /// `item_aura` (`itemstatcost.txt`), the skill in its layer.
+    const ITEM_AURA: i32 = 151;
+    /// `*Id` of Fanaticism (`skills.txt`).
+    const FANATICISM: i32 = 122;
     /// `*ID` of the Hellfire Torch in `uniqueitems.txt`.
     const TORCH: u16 = 400;
 
@@ -612,6 +656,7 @@ mod tests {
                 mercenary: None,
                 quests: Vec::new(),
                 skills: SkillTrees::default(),
+                auras: Vec::new(),
             }
         );
     }
@@ -743,6 +788,7 @@ mod tests {
             item_id: Some(id_of(&detail, name)),
             pieces: None,
             level: None,
+            origin: None,
             value,
         };
         assert_eq!(
@@ -763,6 +809,7 @@ mod tests {
                         item_id: None,
                         pieces: None,
                         level: None,
+                        origin: None,
                         value: 20,
                     },
                     item("Harlequin Crest", 2),
@@ -837,6 +884,7 @@ mod tests {
                     item_id: None,
                     pieces: None,
                     level: None,
+                    origin: None,
                     value: 16,
                 }],
                 auras: Vec::new(),
@@ -862,6 +910,7 @@ mod tests {
             item_id: None,
             pieces: None,
             level: Some(2),
+            origin: None,
             value: 471,
         };
         for values in french_items {
@@ -921,7 +970,7 @@ mod tests {
         assert_eq!(mercenary.damage, None);
         let shown = mercenary.two_weapons.as_ref().expect("two swords");
         let shown = shown.each_ref().map(|weapon| {
-            assert_eq!(weapon.with_skills, None);
+            assert_eq!(weapon.with_skills, [None, None]);
             assert_eq!(weapon.item_id, id_of(&detail, &weapon.name));
             let damage = weapon.damage.iter().map(|line| (line.min, line.max));
             let rating = weapon.attack_rating.with_items;
@@ -939,6 +988,41 @@ mod tests {
         assert_eq!(mercenary.attack_rating.with_items, 2745);
     }
 
+    /// The mercenary of the test above, its character wielding a wand of Fanaticism 1 with the
+    /// weapon set II: an ally gets 40 % of attack rating.
+    #[test]
+    fn an_aura_of_a_weapon_set_of_the_character_changes_the_swords_of_its_mercenary() {
+        let bytes = include_bytes!("../../../../testdata/saves/Picsou.d2s");
+        let mut character = read_d2s(bytes).expect("reference save");
+        let swords = character.items.drain(69..=70).collect();
+        let wand = character
+            .items
+            .iter_mut()
+            .find(|item| item.body_location == 11);
+        wand.expect("a wand of the weapon set II")
+            .stats
+            .push(ItemStat {
+                id: ITEM_AURA,
+                layer: FANATICISM,
+                value: 1,
+            });
+        let character = Character {
+            mercenary_type: Some(38),
+            mercenary_experience: Some(110_609_912),
+            merc_items: swords,
+            ..character
+        };
+        let detail = azula_of(character, bytes, FRENCH_ITEMS, MiscItems::Hidden);
+        let mercenary = detail.mercenary_stats.expect("a known mercenary");
+        for sword in mercenary.two_weapons.expect("two swords") {
+            let ratings = sword.with_skills.map(|values| {
+                let rating = values.and_then(|values| values.attack_rating);
+                rating.map(|rating| rating.value)
+            });
+            assert_eq!(ratings, [None, Some(2745 + 1098)]);
+        }
+    }
+
     /// The line of `detail` of kind `kind`, of the item `name` when it has one, of value `value`.
     fn source_line(
         detail: &CharacterDetail,
@@ -952,6 +1036,7 @@ mod tests {
             item_id: name.map(|name| id_of(detail, name)),
             pieces: None,
             level: None,
+            origin: None,
             value,
         }
     }
@@ -1081,6 +1166,7 @@ mod tests {
             item_id: name.map(|name| id_of(&detail, name)),
             pieces: None,
             level: None,
+            origin: None,
             value,
         };
         // its type in Hell at level 90 and a quarter of its dexterity, its Andariel's Visage,
@@ -1152,6 +1238,7 @@ mod tests {
                 item_id: Some(id_of(&detail, "Spiritualité")),
                 pieces: None,
                 level: None,
+                origin: None,
                 min: 5,
                 max: 30,
             }]
@@ -1186,6 +1273,7 @@ mod tests {
                         item_id: None,
                         pieces: None,
                         level: None,
+                        origin: None,
                         value: 18,
                     },
                     SourceLine {
@@ -1194,6 +1282,7 @@ mod tests {
                         item_id: Some(id_of(&detail, "Visage d’Andarielle")),
                         pieces: None,
                         level: None,
+                        origin: None,
                         value: 2,
                     },
                 ]
@@ -1226,10 +1315,66 @@ mod tests {
                     item_id: Some(id_of(&detail, "Fierté")),
                     pieces: None,
                     level: None,
+                    origin: None,
                     value: 20,
                 }],
             }]
         );
+    }
+
+    /// Valhara: her mercenary has Might and wears Pride, she wields Mania, a weapon with
+    /// Fanaticism, with the weapon set II.
+    #[test]
+    fn by_default_every_aura_counts_in_the_values_with_the_skills() {
+        let file = "Valhara.d2s";
+        let bytes = include_bytes!("../../../../testdata/saves/Valhara.d2s").to_vec();
+        let store = FakeStore::new(&[], &[""]).with_file(file, Ok(bytes), 1_767_225_600_000);
+        let detail = scan(&store, file, "", FRENCH_ITEMS);
+        let options = detail.auras.iter().map(|aura| {
+            let sources: Vec<&str> = aura.source_names.iter().map(String::as_str).collect();
+            (aura.key.as_str(), aura.name.as_str(), aura.levels, sources)
+        });
+        assert_eq!(
+            options.collect::<Vec<_>>(),
+            [
+                ("item:122", "Fanatisme", [None, Some(1)], vec!["Mania"]),
+                ("mercenary:98", "Puissance", [Some(18), Some(18)], vec![]),
+                (
+                    "mercenaryItem:113",
+                    "Concentration",
+                    [Some(20), Some(20)],
+                    vec!["Fierté"]
+                ),
+            ]
+        );
+        let shown = |values: &Option<StatsWithSkills>| {
+            let values = values.as_ref().expect("values with the auras");
+            let damage = &values.damage.as_ref().expect("damage")[0];
+            let rating = values.attack_rating.as_ref().map(|rating| rating.value);
+            let auras = damage.sources.iter().filter_map(|line| {
+                let name = line.name.as_deref()?;
+                Some((name.to_owned(), line.level?, line.origin?))
+            });
+            (damage.min, damage.max, rating, auras.collect::<Vec<_>>())
+        };
+        let aura = |name: &str, level, origin| (name.to_owned(), level, origin);
+        let might = aura("Puissance", 18, "mercenary");
+        let concentration = aura("Concentration", 20, "mercenaryItem");
+        let fanaticism = aura("Fanatisme", 1, "item");
+        let [first, second] = detail.stats.with_skills.each_ref().map(shown);
+        assert_eq!((first.0, first.1), (1502, 10_349));
+        assert_eq!(first.3, [might.clone(), concentration.clone()]);
+        assert_eq!((second.0, second.1, second.2), (478, 1973, Some(6632)));
+        assert_eq!(
+            second.3,
+            [fanaticism.clone(), might.clone(), concentration.clone()]
+        );
+        let mercenary = detail.mercenary_stats.as_ref().expect("a known mercenary");
+        let [first, second] = mercenary.with_skills.each_ref().map(shown);
+        assert_eq!((first.0, first.1), (1050, 2058));
+        assert_eq!(first.3, [might.clone(), concentration.clone()]);
+        assert_eq!((second.0, second.1, second.2), (1081, 2118, Some(11_001)));
+        assert_eq!(second.3, [might, concentration, fanaticism]);
     }
 
     #[test]
@@ -1285,15 +1430,18 @@ mod tests {
         assert_eq!(
             Some(&mercenary),
             mercenary_statistics(GameKind::Warlock, &character)
-                .map(|statistics| MercenaryStats::new(
-                    statistics,
-                    mercenary.equipped_sources.clone(),
-                    mercenary.advanced.clone(),
-                    mercenary.defense.clone(),
-                    mercenary.attack_rating.clone(),
-                    mercenary.damage.clone(),
-                    mercenary.unusable_items.clone()
-                ))
+                .map(|statistics| MercenaryStats {
+                    with_skills: mercenary.with_skills.clone(),
+                    ..MercenaryStats::new(
+                        statistics,
+                        mercenary.equipped_sources.clone(),
+                        mercenary.advanced.clone(),
+                        mercenary.defense.clone(),
+                        mercenary.attack_rating.clone(),
+                        mercenary.damage.clone(),
+                        mercenary.unusable_items.clone()
+                    )
+                })
                 .as_ref()
         );
     }
@@ -1328,6 +1476,7 @@ mod tests {
             item_id: name.map(|name| id_of(&detail, name)),
             pieces: None,
             level: None,
+            origin: None,
             value,
         };
         let [first, second] = &detail.stats.equipped_sources;
@@ -1828,6 +1977,7 @@ mod tests {
                     item_id: None,
                     pieces: None,
                     level: None,
+                    origin: None,
                     value: 50,
                 },
                 SourceLine {
@@ -1836,6 +1986,7 @@ mod tests {
                     item_id: None,
                     pieces: Some(2),
                     level: None,
+                    origin: None,
                     value: 10,
                 },
             ]
@@ -1880,6 +2031,7 @@ mod tests {
                 item_id: None,
                 pieces: Some(2),
                 level: None,
+                origin: None,
                 value: 2,
             })
         );
@@ -1915,6 +2067,7 @@ mod tests {
             item_id: Some(id.to_owned()),
             pieces: None,
             level: None,
+            origin: None,
             value,
         };
         assert_eq!(
@@ -1968,6 +2121,7 @@ mod tests {
                 item_id: Some(id.to_owned()),
                 pieces: None,
                 level: None,
+                origin: None,
                 value,
             })
             .collect()

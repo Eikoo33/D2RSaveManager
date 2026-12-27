@@ -265,6 +265,7 @@ impl SkillNames<'_> {
                     item_id,
                     pieces,
                     level: _,
+                    origin: _,
                 } = self.sources.name(bonus.source.clone());
                 SkillBonus {
                     kind,
@@ -334,6 +335,7 @@ mod tests {
             item_id: item.map(|(_, id)| id.to_owned()),
             pieces: None,
             level: None,
+            origin: None,
             value,
         }
     }
@@ -604,6 +606,7 @@ mod tests {
                 item_id: None,
                 pieces: Some(2),
                 level: None,
+                origin: None,
                 value: 2,
             })
         );

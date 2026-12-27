@@ -211,6 +211,8 @@ mod tests {
             mercenaries: HashMap::new(),
             quests: HashMap::new(),
             skills: HashMap::new(),
+            auras: HashMap::new(),
+            read_characters: HashMap::new(),
             signatures: Vec::new(),
             item_keys: ItemKeys::default(),
             other_modes: Vec::new(),

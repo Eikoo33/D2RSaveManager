@@ -3345,7 +3345,117 @@
             ]
           }
         ],
-        "unusableItems": []
+        "unusableItems": [],
+        "withSkills": [
+          {
+            "stamina": null,
+            "resistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
+            },
+            "maxResistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
+            },
+            "defense": null,
+            "attackRating": null,
+            "damage": [
+              {
+                "kind": "physical",
+                "min": 59,
+                "max": 66,
+                "seconds": null,
+                "sources": [
+                  {
+                    "kind": "base",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "min": 59,
+                    "max": 66
+                  }
+                ]
+              },
+              {
+                "kind": "cold",
+                "min": 125,
+                "max": 130,
+                "seconds": null,
+                "sources": [
+                  {
+                    "kind": "skill",
+                    "name": "Immobilisation sacrée",
+                    "itemId": null,
+                    "pieces": null,
+                    "level": 16,
+                    "origin": "mercenary",
+                    "min": 125,
+                    "max": 130
+                  }
+                ]
+              }
+            ],
+            "advanced": []
+          },
+          {
+            "stamina": null,
+            "resistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
+            },
+            "maxResistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
+            },
+            "defense": null,
+            "attackRating": null,
+            "damage": [
+              {
+                "kind": "physical",
+                "min": 59,
+                "max": 66,
+                "seconds": null,
+                "sources": [
+                  {
+                    "kind": "base",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "min": 59,
+                    "max": 66
+                  }
+                ]
+              },
+              {
+                "kind": "cold",
+                "min": 125,
+                "max": 130,
+                "seconds": null,
+                "sources": [
+                  {
+                    "kind": "skill",
+                    "name": "Immobilisation sacrée",
+                    "itemId": null,
+                    "pieces": null,
+                    "level": 16,
+                    "origin": "mercenary",
+                    "min": 125,
+                    "max": 130
+                  }
+                ]
+              }
+            ],
+            "advanced": []
+          }
+        ]
       },
       "mercenary": {
         "name": "Ilzan",
@@ -5476,7 +5586,75 @@
             }
           ]
         ]
-      }
+      },
+      "auras": [
+        {
+          "key": "own:98",
+          "skillId": 98,
+          "name": "Puissance",
+          "origin": "own",
+          "levels": [
+            1,
+            1
+          ],
+          "sourceNames": []
+        },
+        {
+          "key": "own:104",
+          "skillId": 104,
+          "name": "Défiance",
+          "origin": "own",
+          "levels": [
+            1,
+            1
+          ],
+          "sourceNames": []
+        },
+        {
+          "key": "own:108",
+          "skillId": 108,
+          "name": "Tir béni",
+          "origin": "own",
+          "levels": [
+            20,
+            20
+          ],
+          "sourceNames": []
+        },
+        {
+          "key": "own:113",
+          "skillId": 113,
+          "name": "Concentration",
+          "origin": "own",
+          "levels": [
+            20,
+            20
+          ],
+          "sourceNames": []
+        },
+        {
+          "key": "own:115",
+          "skillId": 115,
+          "name": "Vigueur",
+          "origin": "own",
+          "levels": [
+            20,
+            20
+          ],
+          "sourceNames": []
+        },
+        {
+          "key": "mercenary:114",
+          "skillId": 114,
+          "name": "Immobilisation sacrée",
+          "origin": "mercenary",
+          "levels": [
+            16,
+            16
+          ],
+          "sourceNames": []
+        }
+      ]
     }
   }
 }
