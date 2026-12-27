@@ -1217,12 +1217,6 @@ Rules: [Damage of the character](../functional/business-rules.md#damage-of-the-c
 
 `Damage.detail` holds the parts of a damage. It is a list of `DamagePart { source, min, max }`. `source` is the source of the part. `min` and `max` are what this source gives to the minimum and to the maximum.
 
-The [percent of an element](../functional/business-rules.md#percent-of-an-element) comes from these places:
-
-- `DetailedTotals.total` holds the percents of the items. Their line is a `Source::Percent`. The API serves it with the kind `percent`, like the enhanced damage of the physical damage. The kind of the `DamageLine` tells them apart.
-- `Wearer.skills` holds the percents of the masteries. Their lines are `Source::Skill`.
-- No skill of `skills.txt` gives `passive_pois_mastery`. So `poison` reads the items only.
-
 `physical`, `elemental` and `poison` apply the same rules to every wearer:
 
 - a character with bare hands;
@@ -1256,6 +1250,14 @@ Two more tests cover the poisons of one item:
 The first test of the first table builds its mercenary. The game shows 208–232 for the mercenary of Lydia. Both have the same level and the same strength.
 
 The two tests on Valhara add up the damages of every kind, as the line of the game does.
+
+### Percent of an element
+
+Rules: [Percent of an element](../functional/business-rules.md#percent-of-an-element). The functions `elemental` and `poison` of `d2r-core` `statistics::damage` compute it. The percents come from these places:
+
+- `DetailedTotals.total` holds the percents of the items. Their line is a `Source::Percent`. The API serves it with the kind `percent`, like the enhanced damage of the physical damage. The kind of the `DamageLine` tells them apart.
+- `Wearer.skills` holds the percents of the masteries. Their lines are `Source::Skill`.
+- No skill of `skills.txt` gives `passive_pois_mastery`. So `poison` reads the items only.
 
 ### Mastery of a weapon
 
