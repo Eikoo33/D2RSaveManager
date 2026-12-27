@@ -4,7 +4,7 @@ import { h, nextTick, ref } from 'vue'
 import PopWindow from './PopWindow.vue'
 
 // the application and every component, read as text
-const sources = import.meta.glob<string>(['../App.vue', './*.vue'], { eager: true, query: '?raw', import: 'default' })
+const sources = import.meta.glob<string>(['../App.vue', './**/*.vue'], { eager: true, query: '?raw', import: 'default' })
 
 /** opens a window 500 px wide with one button in its foot */
 const open = (props: object = {}, slots: object = {}, attrs: Record<string, unknown> = {}) =>
@@ -195,6 +195,10 @@ describe('window that opens over a page', () => {
     const warning = open({ role: 'alertdialog' }).get('.dialog')
     expect(warning.attributes('role')).toBe('alertdialog')
     expect(warning.attributes('aria-modal')).toBe('true')
+  })
+
+  it('is checked against the application and every component, whatever their folder', () => {
+    expect(Object.keys(sources).sort()).toEqual(Object.keys(import.meta.glob('../**/*.vue')).sort())
   })
 
   it('has a veil that no scoped style of a component around it reaches: they apply to the root of a child', () => {

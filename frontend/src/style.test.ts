@@ -9,7 +9,7 @@ import textures from './textures.css?raw'
 const fontFiles = Object.keys(import.meta.glob('./assets/fonts/*')).map((path) => path.split('/').pop()!)
 
 // every component, and the style sheets that some of them share, read as text
-const components = import.meta.glob<string>(['./**/*.vue', './components/*.css'], {
+const components = import.meta.glob<string>(['./**/*.vue', './components/**/*.css'], {
   eager: true,
   query: '?raw',
   import: 'default',
@@ -27,12 +27,18 @@ const rule = (source: string, selector: string) => {
 const root = (name: string) =>
   new RegExp(`(?:^|;)\\s*${name}:\\s*([^;]+);`).exec(rule(css, ':root')!)?.[1]
 
+/** name of each component (`App`, `ItemGrid`…) with its text, whatever its folder */
+const byName: Record<string, string> = Object.fromEntries(
+  Object.entries(components)
+    .filter(([path]) => path.endsWith('.vue'))
+    .map(([path, text]) => [path.split('/').pop()!.replace('.vue', ''), text]),
+)
+
 /** scoped style of a component */
-const scoped = (component: string) => components[`./components/${component}.vue`].split('<style scoped>')[1]
+const scoped = (component: string) => byName[component].split('<style scoped>')[1]
 
 /** template of a component */
-const template = (component: string) =>
-  components[`./components/${component}.vue`].split('</script>')[1].split('<style scoped>')[0]
+const template = (component: string) => byName[component].split('</script>')[1].split('<style scoped>')[0]
 
 /** the only selectors in the display font: titles of windows, of grids and of groups, tabs, and the names that open a
  *  sheet or a detail, as in the mockups */
@@ -56,6 +62,13 @@ const TITLES = [
   '.depth-0 > .group-head',
   "button[role='tab']",
 ]
+
+describe('files read by these tests', () => {
+  it('are App, every component and every shared style sheet, whatever their folder', () => {
+    const all = Object.keys(import.meta.glob(['./**/*.{vue,css}', '!./*.css']))
+    expect(Object.keys(components).sort()).toEqual(all.sort())
+  })
+})
 
 describe('palette of the graphic base', () => {
   it.each([
@@ -277,9 +290,8 @@ describe('fonts', () => {
 describe('frame of the windows of the page and of the dialogs', () => {
   /** components whose template matches `pattern` */
   const using = (pattern: RegExp) =>
-    Object.keys(components)
-      .map((path) => path.split('/').pop()!.replace('.vue', ''))
-      .filter((component) => components[`./components/${component}.vue`] && pattern.test(template(component)))
+    Object.keys(byName)
+      .filter((component) => component !== 'App' && pattern.test(template(component)))
       .sort()
 
   it('draws the frame of every window and dialog with a pseudo-element, over a gold border', () => {
