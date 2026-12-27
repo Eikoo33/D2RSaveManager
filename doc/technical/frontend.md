@@ -5029,8 +5029,8 @@ The computed `failure` chooses the message, in the order `error`, `catalogueErro
 
 - The first copy of `group.items` is also the first line of the list. Both requests have the same order. They also have the same text, except just after a keystroke. The rows are then still those of the former text, and the list already reads the copies of the new one.
   - `overlaySearch.answered` holds the text of the last search answered. The panel watches it.
-  - `firstListed` holds the copy whose card `openRow` has opened with the list. When the new rows give another first copy, the panel sends `openCard` for this copy.
   - When the row has left the results, the panel sends `closeCopies`.
+  - Otherwise, the panel sends nothing. The list itself [opens the card](#list-of-the-copies-of-a-row) of its first copy. So the card chosen in the list meanwhile always stays.
 - The shell puts a new card in place of the last card that is not pinned. It closes the other cards that are not pinned. So the card of the former row leaves. The panel sends no message for that.
 - `openRow` builds the name of the list with `copiesId(key, q)` of `overlayViews.ts`. This name holds the key of the row and the text of the search, without its outer spaces.
 - It writes this name in `openCopiesList` of `overlayOrders.ts` before it sends the message.
@@ -5277,7 +5277,14 @@ The list is a window beside the panel. It works like a menu. A [row with several
 - The page sends `contentHeight`, like the card. In a window too low, the lines scroll under the head.
 - The list does not ask for the state of the panel (`askPanel`). It never stays open while the panel is folded.
 
-**The highlighted copy.** One line is highlighted as soon as the list shows a copy. It has `aria-current`. `chosen` holds the `id` of this copy. The first answer writes the `id` of the first copy in it, because the panel has opened the card of this copy. An arrow or a click then writes the `id` of another copy.
+**The card of the first copy.** At its first answer, the list sends `openCard` for its first copy.
+
+- The panel has already sent the same message, so that the card opens without waiting. The card is then already open, and the shell only puts it above the others.
+- Just after a keystroke, the first copy of the panel can be the one of the former text. The card of the list then takes its place.
+- Before this answer, the list has no line. So the user cannot have chosen another copy, and this message never replaces a chosen card.
+- A later reading of the same list opens no card.
+
+**The highlighted copy.** One line is highlighted as soon as the list shows a copy. It has `aria-current`. `chosen` holds the `id` of this copy. The first answer writes the `id` of the first copy in it. An arrow or a click then writes the `id` of another copy.
 
 | Event | Highlighted copy |
 |---|---|
@@ -5305,7 +5312,7 @@ The list is a window beside the panel. It works like a menu. A [row with several
 
 - The list sends `api.items({ key, q })`. The backend keeps the copies of this row that the text finds. The number of the row counts the same copies, with two exceptions:
   - The number of an entry can include copies set in a socket. The list never shows them.
-  - After a keystroke, the panel waits 220 ms, then the answer. Until then, the rows are still those of the former text. A click on a row already asks for the list of the new text. The panel [corrects the card](#search-of-the-overlay) once the answer is there.
+  - After a keystroke, the panel waits 220 ms, then the answer. Until then, the rows are still those of the former text. A click on a row already asks for the list of the new text. The list then [opens the card of its own first copy](#list-of-the-copies-of-a-row).
 - The key of a row with several copies never holds `?q=`. So the first `?q=` always ends the key.
 - The quick filter is not in the name. All the copies of a row have the same quality, so a filter keeps them all or none.
 - A key alone only comes from an address typed by hand. The list then shows every copy.
@@ -5696,7 +5703,7 @@ flowchart TD
 | `{"type":"openSearch"}` | show the search in the panel | the search button of the settings |
 | `{"type":"openSettings"}` | show the settings in the panel | the settings button of the search, the command `/settings` |
 | `{"type":"openCard","itemId":"…"}` | show the card of an item | the choice of the line of a unique or set item without a row |
-| `{"type":"openCard","itemId":"…","copy":"…"}` | show the card of one copy of this item | the choice of a result, for its first copy found. The answer to a new text, when the first copy of the open list is another one. The choice of a copy in the list of the copies |
+| `{"type":"openCard","itemId":"…","copy":"…"}` | show the card of one copy of this item | the choice of a result, for its first copy found. The list of the copies, for its first copy, at its first answer. The choice of a copy in this list |
 | `{"type":"openCopies","itemId":"…"}` | show this [list of copies](#the-text-of-the-search-in-the-list), or close it when it is already open | the choice of a result with several copies found |
 | `{"type":"closeCopies"}` | close the list of the copies | the ✕ of the list. While the list is open, a change of the text or of the quick filter, the choice of a line without a list, the opening of the settings, and an answer without the row of the list |
 | `{"type":"previousCopy"}` | give ↑ to the list of the copies | ↑ in the search, while the list is open |

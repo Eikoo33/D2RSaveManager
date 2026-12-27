@@ -1,5 +1,5 @@
 import { enableAutoUnmount, flushPromises, mount, type VueWrapper } from '@vue/test-utils'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { api, ApiError, type BackupOverview, type BufferedItem, type ItemPage, type Settings, type Status } from '../api'
 import { config } from '../config'
 import type { Lang } from '../i18n'
@@ -645,6 +645,25 @@ describe('list and card of the rows chosen one after the other', () => {
     await choose(row)
     expect(surfaces(w)).toEqual(['band', ...shown])
     expect(cards()).toEqual(owners)
+  })
+
+  // the list already holds the copies of the new text, whose rows are not there yet
+  it.each([
+    ['of the first copy of the list', false, 'Ilda'],
+    ['of the copy chosen in the list meanwhile', true, 'Eikar'],
+  ])('the answer to a text typed just before the click leaves the card %s', async (_, chooses, owner) => {
+    const { w, cards, choose } = await openRows()
+    const ILDA_FIRST = { ...CREST, items: [...CREST.items].reverse() }
+    vi.mocked(api.items).mockResolvedValue({ entries: [ILDA_FIRST], entryTotal: 1 } as unknown as ItemPage)
+    vi.useFakeTimers()
+    onTestFinished(() => void vi.useRealTimers())
+    await w.get('input').setValue('helm -mule')
+    await choose(0)
+    if (chooses) await w.findAll('.copies-list li button')[1].trigger('click')
+    await vi.advanceTimersByTimeAsync(220)
+    await flushPromises()
+    expect(cards()).toEqual([owner])
+    expect(w.findAll('.copies-list [aria-current] .owner').map((o) => o.text())).toEqual([owner])
   })
 
   it('a pinned card stays at a second click on its row', async () => {

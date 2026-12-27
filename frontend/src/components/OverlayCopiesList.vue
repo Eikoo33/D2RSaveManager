@@ -44,15 +44,17 @@ const highlighted = computed({
   get: () => lines.value.find(({ id }) => id === chosen.value) ?? lines.value[0] ?? null,
   set: (copy) => (chosen.value = copy!.id),
 })
-// the panel has opened the card of the first copy: it stays the highlighted one when another copy comes before it
-watch(lines, ([first]) => {
-  if (first) chosen.value ??= first.id
-})
-const move = useListSteps(() => lines.value, highlighted, list, '[aria-current="true"]')
 function openCard(copy: ItemRecord) {
   highlighted.value = copy
   sendToShell({ type: 'openCard', itemId: row.value.key, copy: copy.id })
 }
+// The panel has opened a card at once, but just after a keystroke its first copy is the one of the former text: the
+// first copies read give the right one, before the user can choose another. It stays the highlighted one when another
+// copy comes before it
+watch(lines, ([first]) => {
+  if (first && chosen.value === null) openCard(first)
+})
+const move = useListSteps(() => lines.value, highlighted, list, '[aria-current="true"]')
 watch(
   copyKey,
   (key) => {

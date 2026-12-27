@@ -3009,7 +3009,7 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Overlay | `OverlayAnswer` | line "do I own it?" of an entry of the catalogue with no row in the results, or with several rows |
 | Overlay | `OverlayCopies` | the answer to "do I own it?": the number of copies of an entry, then "already found" or "never found" for the Collection. An entry without a state shows nothing about the Collection. OverlayAnswer and OverlayResult both use it |
 | Overlay | `OverlayCopyCount` | the number of copies at the end of a line. On a row with several copies, it is a button. A click on it does the same as a click on the row. It opens or closes the list of these copies |
-| Overlay | `OverlayCopiesList` | the list of the copies of a row, in its own window. A click on a copy opens its card. The arrows and Enter of the panel act on its highlighted copy |
+| Overlay | `OverlayCopiesList` | the list of the copies of a row, in its own window. It opens the card of its first copy once it has read the copies. A click on a copy opens its card. The arrows and Enter of the panel act on its highlighted copy |
 | Overlay | `OverlayEntry` | picture, name and base of an entry of the catalogue, in the line of OverlayAnswer |
 | Overlay | `OverlaySettings` | the settings of the overlay: its opacity, its place, its shortcut, its start with the game |
 | Overlay | `OverlayShortcut` | the shortcut in the settings of the overlay, captured from the keys pressed |

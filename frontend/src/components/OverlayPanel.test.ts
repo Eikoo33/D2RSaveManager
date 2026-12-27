@@ -632,13 +632,7 @@ describe('number of copies of a row', () => {
 
   // the rows stay those of the former text until the answer, but the list already reads the copies of the new one
   it.each<[string, ItemRecord[], object[], string | null]>([
-    ['the same first copy', CREST.items.slice(0, 2), [], 'unique:248?q=shako -mule'],
-    [
-      'another first copy, whose card opens',
-      CREST.items.slice(1),
-      [{ ...FIRST_CARD, copy: 'Ilda' }],
-      'unique:248?q=shako -mule',
-    ],
+    ['another first copy, whose card the list opens', CREST.items.slice(1), [], 'unique:248?q=shako -mule'],
     ['no copy any more', [], [{ type: 'closeCopies' }], null],
   ])('follows the text typed just before the row was chosen, when the search finds %s', async (_, items, ...after) => {
     const [sent, list] = after

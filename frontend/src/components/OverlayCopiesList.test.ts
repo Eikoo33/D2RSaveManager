@@ -36,9 +36,11 @@ let items: MockInstance<typeof api.items>
 let posted: unknown[]
 let scroll: MockInstance<Element['scrollIntoView']>
 
+/** `posted` then holds what the list sends after its first reading, which opens a card */
 async function open(itemId = 'unique:248') {
   const w = mount(OverlayCopiesList, { props: { itemId }, attachTo: document.body })
   await flushPromises()
+  posted.splice(0)
   return w
 }
 const lines = (w: VueWrapper) => w.findAll('li button')
@@ -73,6 +75,22 @@ describe('list of the copies of an item', () => {
       ['MuleStash', 'Tab 2'],
       ['MuleHelms', 'Mule', 'Old', 'Inventory'],
     ])
+  })
+
+  // the panel may have opened the one of the former text, just after a keystroke
+  it('opens the card of its first copy, once for each list', async () => {
+    const card = (itemId: string, id: string) => ({ type: 'openCard', itemId, copy: id })
+    const w = mount(OverlayCopiesList, { props: { itemId: 'unique:248?q=shako' }, attachTo: document.body })
+    expect(posted).toEqual([])
+    await flushPromises()
+    expect(posted).toEqual([card('unique:248', '1a2b3c4d')])
+    items.mockResolvedValue(found(inStash, onMule))
+    store.revision++
+    await flushPromises()
+    expect(posted).toHaveLength(1)
+    await w.setProps({ itemId: 'unique:7?q=shako' })
+    await flushPromises()
+    expect(posted.slice(1)).toEqual([card('unique:7', '2')])
   })
 
   it('opens the card of the copy clicked, and keeps its lines', async () => {
@@ -136,7 +154,7 @@ describe('list of the copies of an item', () => {
     expect(down.defaultPrevented).toBe(true)
   })
 
-  it('keeps its highlighted copy when the saves change, until this copy leaves', async () => {
+  it('keeps its highlighted copy when the saves change, but while this copy is gone', async () => {
     const w = await open()
     await press('nextCopy', 'nextCopy')
     items.mockResolvedValue(found(inStash, onMule))
@@ -147,6 +165,11 @@ describe('list of the copies of an item', () => {
     store.revision++
     await flushPromises()
     expect(highlighted(w)).toEqual(['Eikar'])
+    // it comes back before any arrow or click
+    items.mockResolvedValue(found(copy('1a2b3c4d'), inStash, onMule))
+    store.revision++
+    await flushPromises()
+    expect(highlighted(w)).toEqual(['MuleHelms'])
   })
 
   // the card of this copy opened with the list

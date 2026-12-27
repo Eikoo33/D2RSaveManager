@@ -3802,7 +3802,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     | a click on a copy of the list | the card of this copy opens. The list highlights this copy and stays open |
     | the ✕ of the list | the list closes |
     | Escape | the list closes. The next Escape folds the overlay. [EF-OVL-02](#ef-ovl-02) gives the cases where Escape does something else |
-    | the user chooses a row just after typing, before its new results | the list already holds the copies of the new text. Once the new results are there, the card of the first copy of the list opens. Without a copy, the list closes |
+    | the user chooses a row just after typing, before its new results | the list already holds the copies of the new text. The card is the one of the first copy of this list. A copy chosen in the list keeps its card when the new results come. If they no longer hold the row, the list closes |
     | the text of the search or the quick filter changes | the list closes. A typed command changes the text too |
     | the settings open | the list closes |
     | the overlay folds | the list closes too |
