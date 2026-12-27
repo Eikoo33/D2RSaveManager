@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-26T15:19:26Z'
-updated_date: '2026-12-27T18:16:02Z'
+updated_date: '2026-12-27T19:55:16Z'
 labels:
   - game-data
 milestone: m-12
@@ -94,4 +94,10 @@ Attack rating of the mercenary
 | 2026-12-27 | 25. Shield or grimoire in hand; the defense of the staff does not count | Eikar, weapon set I | Defense 383 | confirmed |
 | 2026-12-27 | 33. Total of the weapon set I of Eikar | Eikar, weapon set I | Attack Rating 209 | confirmed |
 | 2026-12-27 | 34 and 35. Base attack rating of a mercenary without items | none | the game does not show the attack rating of a mercenary | cannot be checked in the game (user) |
+
+| Date | Rule | Check in the game | Game | Result |
+|---|---|---|---|---|
+| 2026-12-27 | 9. One usable weapon and one unusable in hand | Picsou, Grief and a Blade of Ali Baba made unusable (strength 48 for 70), in each hand in turn | one line, Attack Damage 541-632, Attack Rating 1742, in both cases | confirmed: the unusable weapon is ignored, the sheet is the one of Grief alone; the application gives the same on the save (one line, 541-632, 1742) |
+| 2026-12-27 | Normal damage and mastery with one weapon | Picsou, Grief alone | 541-632, 1742 | confirmed |
+| 2026-12-27 | Percent of maximum mana: the percents are added, one rounding down | Picsou, two Suicide Branch and a charm of +25 mana | Mana 196 | confirmed (195 per item, 197 to the nearest) |
 <!-- SECTION:NOTES:END -->
