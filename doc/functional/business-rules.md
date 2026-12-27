@@ -1244,7 +1244,7 @@ The properties of an item are merged into one list, from four origins:
 
 Sources: `uniqueitems.txt` and `setitems.txt` (the columns of each property), `properties.txt` (`func1` to `func7`), `itemstatcost.txt` (`descpriority`, `descfunc`, `dgrp`, `op param`), the texts of the game.
 
-A unique item or a set item can be described without a copy of it. Its row in the tables gives its properties. The card of a copy shows one value. The description from the tables shows every value that the game can pick, its [range](#ranges-of-the-variable-values-of-an-item).
+A unique item or a set item can be described without a copy of it. Its row in the tables gives its properties. The card of a copy shows one value. The description from the tables shows its [range](#ranges-of-the-variable-values-of-an-item) instead. The range holds every value that the game can pick.
 
 The row of an item has two readings:
 
@@ -1265,7 +1265,7 @@ The two readings agree on the statistics of a fixed value.
 | reduction below 0 | "Increased", without the signs, as on a card | `Physical Damage Received Increased by (10-20)%` | `Dégâts physiques subis augmentés de (10-20) %` |
 | per level | the rule: what each level adds | `+1.25 to Life Per Level` | `+1,25 aux points de vie par niveau` |
 
-**Lines made of several statistics.** The card of a copy joins some statistics into one line. The description from the tables joins them only when it is true for every copy.
+**Lines made of several statistics.** The card of a copy joins some statistics into one line. The description from the tables joins them only when the card of every copy joins them.
 
 | Line | When the statistics join | Otherwise |
 |---|---|---|
@@ -1282,14 +1282,19 @@ The two readings agree on the statistics of a fixed value.
 
 | `op param` | Unit of the row | Statistics |
 |---|---|---|
-| 1 | halves | the attack ratings, in points and in percent, those against demons and undead included |
+| 1 | halves | the attack ratings: in points, in percent, against demons, against undead |
 | 3 | eighths | every other statistic per level that has a text |
 
 - The game rounds the total down, not the rule. Example: 1.25 per level gives 2 at level 2.
 - The rule ends with "Per Level", a text of the game. The card says "(Based on Character Level)" instead.
-- When the parameter is empty, the value is in the minimum and the maximum. They must be equal. Otherwise the rule is not known, and the property has no line. No unique nor set item is in this case. Example: `+0.25 Absorbs Cold Damage Per Level` on Griswold's Valor. See [Values per level](#values-per-level).
+- When the parameter is empty, the value is in the minimum and the maximum. See [Values per level](#values-per-level).
 
-**Order of the lines.** The lines follow `descpriority`, from the highest. The range does not count. Two equal priorities follow the identifier of the statistic. An item saves its statistics in this order, as the reference saves show.
+| Minimum and maximum, when the parameter is empty | What the description shows | Example |
+|---|---|---|
+| equal | the rule | `+0.25 Absorbs Cold Damage Per Level` on Griswold's Valor |
+| different | no line: the rule is not known | no unique nor set item |
+
+**Order of the lines.** The lines follow `descpriority`, from the highest. The range does not count. Lines of equal priority follow the identifier of their statistic. An item saves its statistics in the order of the identifiers, as the reference saves show.
 
 **Properties without line.**
 

@@ -759,7 +759,10 @@ A game text holds conversions, such as `%+d` in `%+d to Life`. The function `for
 
 - `%i`, `%u`, `%s` and the positional conversions `%0` to `%9` write a value like `%d`.
 - `%%` writes `%`. It takes no value.
-- `plain` cleans a text in three ways. It keeps the first gender variant (`[ms]`, `[fs]`…). It removes the colour codes. It removes the spaces at both ends.
+- `plain` cleans a text in three ways:
+  - it keeps the first gender variant (`[ms]`, `[fs]`…);
+  - it removes the colour codes;
+  - it removes the spaces at both ends.
 - When a range starts below 0, its dash has a space on each side. The spaces keep the dash apart from the minus signs. The component `RollsList` of the front end writes the ends of such a range the same way.
 - `format` does not sort the ends of a range. The caller gives the lowest one first.
 - `format` never rounds a fraction. It writes no useless zero at the end. `16 / 2^3` gives `2`, and `1 / 2^3` gives `0.125`.
@@ -778,8 +781,8 @@ Two functions read a row. Neither one calls the other:
 
 | Function or type | What it does |
 |---|---|
-| `ItemDescriber::describe_rows(rows, language)` | the lines of a list of properties. Each one comes with its index in its row |
-| `RowsDescription` | `lines`, in the order of the game. `without_line` gives the index of each property without line, with the reason |
+| `ItemDescriber::describe_rows(rows, language)` | the lines of a list of properties. Each property comes with its index in its row |
+| `RowsDescription` | `lines`, in the order of the game. `without_line` gives the index of each property without line, and the reason |
 | `RowLine` | `text`, and `range` when the line has one range |
 | `WithoutLine::NoText` | the game has no text for the property |
 | `WithoutLine::OtherFunction` | a function of `OTHER_FUNCTIONS`: 12, 14, 19, 20, 23, 24 or 36. `Properties::effect` handles it |
@@ -796,7 +799,7 @@ The two functions leave out the same properties of the tables, except one:
 
 So `Properties::effect` gives 11 `None` in the Expansion and 52 in Reign of the Warlock.
 
-The description of a saved item and the one of a row share the same code. A line is built once, from the values that each statistic can take. Nothing describes a row at its minimum, then at its maximum: the two results could have different lines.
+The description of a saved item and the one of a row share the same code. A line is built once, from the values that each statistic can take. Nothing describes a row at its minimum, then at its maximum. The two results could have different lines.
 
 ```mermaid
 flowchart LR
@@ -829,13 +832,13 @@ flowchart LR
 | a damage with both ends rolled, `Adds (5-10)-(20-30) damage` | `None`: one range cannot express both |
 | a text that shows another number than the saved one | the range after the conversion of `shown` (`stat.rs`): 10 to 20 for a reduction from -20 to -10 |
 
-`describe_rows` sorts the statistics by identifier and layer first, the order of a save.
+Before it builds the lines, `describe_rows` sorts the statistics by identifier, then by layer. A save holds them in this order.
 
 | Test | File | What it checks |
 |---|---|---|
 | `every_unique_and_set_item_is_described` | `tests/table_rows_of_the_game.rs` | every row of both kinds of game: the number of lines, of ranges and of properties without line, for each reason. Both ends of a range give the same statistics |
 | `every_own_bonus_of_a_set_item_is_described` | the same file | each own set bonus gives one line |
-| `the_items_of_the_reference_saves_have_the_lines_of_their_rows` | `tests/table_rows_reference_saves.rs` | the row of each unique and set item of the reference saves, with the values of the item in place of the ranges, gives the lines of the item |
+| `the_items_of_the_reference_saves_have_the_lines_of_their_rows` | `tests/table_rows_reference_saves.rs` | for each unique and set item of the reference saves, the row gives the lines of the item. The values of the item replace the ranges |
 
 The last test has limits:
 
@@ -1225,9 +1228,18 @@ Each function of `properties.txt` has one treatment:
 
 - When the game picks a value, `Effect::Stats` holds its minimum. `Properties::roll` gives its range.
 - `PLAIN` holds the same functions as `DESCRIBED` of `describe/table_rows.rs`. The two lists change together.
-- `Properties::stats` gives 0 for an empty parameter of the function 17. `Properties::effect` takes the minimum instead, only when the function 17 is the first function of the code. `describe_rows` does the same, but only when the minimum equals the maximum. The function 17 of `dmg-cold` comes last: its value stays 0.
 - `NAMED_MONSTER` is the one monster that `describe/stat.rs` can name (`monster_name`). The two change together.
 - Each `None` of an item is a property that the tables cannot describe. The number of `None` is the number of these properties.
+
+The parameter of the function 17 can be empty. Each function of the code then takes its own value:
+
+| Function of the code | Value for an empty parameter |
+|---|---|
+| `Properties::stats` | 0 |
+| `Properties::effect` | the minimum, only when the function 17 is the first function of the property code |
+| `describe_rows` | the same, but only when the minimum equals the maximum |
+
+The function 17 of `dmg-cold` comes last: its value stays 0.
 
 Two tests check the number of properties of each effect, in both kinds of game:
 
