@@ -1286,7 +1286,7 @@ The sorted lists read the ligatures in the same way: see [Ligatures in the sorte
 
 ### Ligatures in the sorted names
 
-([`EF-RECH-02`](functional-specification.md#ef-rech-02), [`EF-RECH-04`](functional-specification.md#ef-rech-04), [`EF-OBJ-06`](functional-specification.md#ef-obj-06), [`EF-FAV-02`](functional-specification.md#ef-fav-02))
+([`EF-RECH-02`](functional-specification.md#ef-rech-02), [`EF-RECH-04`](functional-specification.md#ef-rech-04), [`EF-OBJ-06`](functional-specification.md#ef-obj-06), [`EF-FAV-02`](functional-specification.md#ef-fav-02), [`EF-COF-03`](functional-specification.md#ef-cof-03), [`EF-RST-02`](functional-specification.md#ef-rst-02))
 
 A list sorted by name reads a ligature as its two letters: `œ` as `oe`, `æ` as `ae`. A French dictionary does the same. The capital ligatures follow the same rule. The rule is a choice of the application.
 
@@ -1309,7 +1309,7 @@ The rule holds for these lists:
 | the characters of a backup, in the "Restore" window | the archive folders |
 | the stacks of the shared stash that have the same place in the order of the game | the stacks |
 
-The browser sorts the last three lists. The language of the browser can change the place of a ligature: [Implementation](../technical/rules-implementation.md#ligatures-in-the-sorted-names).
+The browser sorts the last three lists. It sorts the characters in the language of the interface. It sorts the folders of a backup and the stacks in its own language. In these two lists, the language of the browser can change the place of a ligature: [Implementation](../technical/rules-implementation.md#ligatures-in-the-sorted-names).
 
 The German `ß` is not a ligature for this rule. Its reading depends on the place:
 
@@ -2048,7 +2048,7 @@ The uniques, the sets, the runes and the gems name properties, not statistics. A
 | --- | --- | --- |
 | in general | the value of the property: its minimum. The tables read give a fixed value, except for a range of damage | |
 | 16 | its maximum (a maximum damage) | the property `dmg-fire` (fire damage) of the rune Ral, 5 to 30, gives the statistics `firemindam` 5 and `firemaxdam` 30 |
-| 17 | its parameter, 0 when it is empty | the properties `str/lvl` and `dex/lvl` (strength, dexterity per level); the length of `dmg-pois` and `dmg-cold` (poison, cold damage) |
+| 17 | its parameter. The application reads an empty parameter as 0, but the value is then in the minimum and the maximum (see [Values per level](#values-per-level)) | the properties `str/lvl` and `dex/lvl` (strength, dexterity per level); the length of `dmg-pois` and `dmg-cold` (poison, cold damage) |
 
 The full set bonus `fade` of Natalya's Odium has the function 17. Its parameter is empty, so the application gives it the value 0. Its minimum and its maximum are 1. The application does not read them here. This property is only a visual effect. The column `*Notes` of `properties.txt` says so ("Visuals Only"). Only the table of the Expansion has this column. The statistics that the application shows do not use `fade`.
 
