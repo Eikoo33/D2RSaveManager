@@ -663,6 +663,7 @@ describe('line of a unique or set item without a copy', () => {
   it('is no longer chosen once it leaves the lines shown, even when it comes back', async () => {
     const w = await openOn(JALAL)
     await line(w, "Jalal's Mane").trigger('click')
+    expect(chosen(w)).toEqual(["Jalal's Mane"])
     // five entries take the five lines before it
     const others = Array.from({ length: 5 }, (_, i) => entry(`unique:${i}`, `Entry ${i}`, { copyCount: 0 }))
     vi.mocked(api.catalogue).mockResolvedValue([...others, JALAL])
