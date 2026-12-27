@@ -716,7 +716,7 @@ The lines of a `DamageLine` add up to its `min` and to its `max`. A line at 0 on
 | `item`, `ownSetBonus`, `setBonus` | as in `SourceLine`. The line of the weapon also holds the damage of the weapon itself |
 | `strength` | physical only: the damage the strength gives, with the weapon or with the bare hands |
 | `dexterity` | physical only: the damage the dexterity gives with the weapon |
-| `percent` | for the physical damage: what the enhanced damage of the other items gives. For an element: what the percents of the items give, such as "+x% to Cold Skill Damage" |
+| `percent` | for the physical damage: what the enhanced damage of the other items gives. For an element, on a character only: what the percents of the items give, such as "+x% to Cold Skill Damage" |
 | `skill` | only in a `withSkills`: the physical damage that the mastery of a weapon or an aura gives, or the elemental damage that an elemental mastery or an aura gives |
 | `rounding` | the rounding of the damage |
 

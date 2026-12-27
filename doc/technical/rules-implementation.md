@@ -1210,7 +1210,7 @@ Rules: [Damage of the character](../functional/business-rules.md#damage-of-the-c
 | `physical` | the physical damage. It adds the normal damage (`item_normaldamage`) after the percents. The line of a source includes its normal damage |
 | `ELEMENTS` | the fire, the cold and the lightning, with the names of their statistics: minimum, maximum and percent |
 | `elemental` | the fire, cold or lightning damage. It raises the sum of the items once by the percents of the items and of the skills. It then adds the damage of the auras |
-| `poison` | the poison damage. It raises the sum of the items by `passive_pois_mastery`. It reads the lengths in `SourceTotals.poison_lengths`. It averages them with `mean_length` |
+| `poison` | the poison damage. For a character, it raises the sum of the items by `passive_pois_mastery`. It reads the lengths in `SourceTotals.poison_lengths`. It averages them with `mean_length` |
 | `poison_lengths` (`describe::stats`) | the lengths of the poisons in a list of statistics, one per source. The list is not summed yet |
 | `mean_length` (`describe::stats`) | the average of these lengths, in whole frames. `describe_properties` of the same module uses it for the card of an item |
 | `enhanced_of_the_wearer` | what the enhanced damage of an item other than the weapon gives to a bound (the minimum or the maximum). It gives nothing when the item adds damage to this bound |
@@ -1223,6 +1223,8 @@ Rules: [Damage of the character](../functional/business-rules.md#damage-of-the-c
 - a character with one weapon or with two;
 - a mercenary with bare hands;
 - a mercenary with one weapon or with two.
+
+One rule differs: the [percent of an element](#percent-of-an-element) of the items counts for a character only.
 
 `damages` leaves out the magic damage of the items. `DamageKind` has no value for it.
 
@@ -1255,9 +1257,18 @@ The two tests on Valhara add up the damages of every kind, as the line of the ga
 
 Rules: [Percent of an element](../functional/business-rules.md#percent-of-an-element). The functions `elemental` and `poison` of `d2r-core` `statistics::damage` compute it. The percents come from these places:
 
-- `DetailedTotals.total` holds the percents of the items. Their line is a `Source::Percent`. The API serves it with the kind `percent`, like the enhanced damage of the physical damage. The kind of the `DamageLine` tells them apart.
+- `Wearer.skill_damage` tells whether the percents of the items count. `weapon_damage` sets it to `true` for a character. `mercenary_weapon_damage` sets it to `false` ([Elements of a mercenary](../functional/business-rules.md#elements-of-a-mercenary)).
+- `Wearer::percent_of_items` reads the percent of the items in `DetailedTotals.total`. It returns 0 for a mercenary. The line of this percent is a `Source::Percent`. The API serves it with the kind `percent`, like the enhanced damage of the physical damage. The kind of the `DamageLine` tells them apart.
 - `Wearer.skills` holds the percents of the masteries. Their lines are `Source::Skill`.
 - No skill of `skills.txt` gives `passive_pois_mastery`. So `poison` reads the items only.
+
+These tests of `src/statistics/damage.rs` pin what the game shows:
+
+| Test | What it pins |
+|---|---|
+| `the_fire_skill_damage_of_an_item_raises_the_fire_damage_as_the_game_shows_it` | the fire damage of Eikrud: 23–73 |
+| `the_poison_skill_damage_raises_the_poison_damage_as_the_game_shows_it` | the poison damage of Urdyl: 218 |
+| `the_skill_damage_of_an_element_does_not_raise_the_damage_of_a_mercenary` | the fire and lightning damages of Durga, without the percents |
 
 ### Mastery of a weapon
 

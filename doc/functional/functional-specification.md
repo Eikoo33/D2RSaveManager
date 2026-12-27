@@ -474,7 +474,7 @@ The interface is a web application, served on the user's machine by the backend,
   - **Advanced statistics**: the lines given by the items it wears ([`RG-PERS-06`](#rg-pers-06)). An aura of its items appears in this panel and in the side window.
   - **Defense**: base and with its items. Its detail gives its composition, source by source ([`RG-PERS-05`](#rg-pers-05)).
   - **Attack rating**: base and with its items. Its detail gives its composition, like the defense.
-  - **Damage**: on one line, the total of every type (physical, fire, cold, lightning, poison over its duration). The magic damage of the items does not count ([rule](business-rules.md#magic-damage-of-the-items)).
+  - **Damage**: on one line, the total of every type (physical, fire, cold, lightning, poison over its duration). The magic damage of the items does not count ([rule](business-rules.md#magic-damage-of-the-items)). The bonuses such as "+x% to Fire Skill Damage" do not raise the damage of a mercenary, as in the game ([rule](business-rules.md#elements-of-a-mercenary)).
     - It has the same colour as in the game. The first case that applies gives the colour:
 
       | Damage that counts | Colour |
@@ -869,7 +869,7 @@ The interface is a web application, served on the user's machine by the backend,
     | damage with bare hands | that the bonus "+400 Damage" is added after the percents |
     | lines of attack rating and of damage | with two weapons: one line per skill of the two mouse buttons |
     | damage of every kind | the limits of the exception for an item that gives enhanced damage and adds damage |
-    | damage of an element | the bonus "+x% to Fire Skill Damage" of the items, the same bonus for the poison, and the bonus of the items together with a mastery |
+    | damage of an element | the bonus "+x% to Fire Skill Damage" of the items together with a mastery. The same bonus together with an elemental aura |
     | magic damage of the items | that it does not count for a normal attack |
     | attack rating and damage | the masteries other than Blade Mastery |
     | damage and attack rating with two weapons | the bonuses of a whole set. They count for both weapons |
