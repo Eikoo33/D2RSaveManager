@@ -221,6 +221,16 @@ describe('list of the copies of the fake shell', () => {
     expect(list()).toEqual([null, null])
   })
 
+  it('closes with the overlay that stops, and tells it to the panel', () => {
+    receiveMessage({ type: 'quit' })
+    expect(list()).toEqual([null, null])
+  })
+
+  it('closes at another address, and tells it to the panel', () => {
+    showView({ name: 'settings' })
+    expect(list()).toEqual([null, null])
+  })
+
   it('tells nothing when no list is open', () => {
     receiveMessage({ type: 'closeCopies' })
     openCopiesList.value = 'a'

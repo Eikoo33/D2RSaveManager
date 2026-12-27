@@ -72,7 +72,8 @@ export function showView(view: OverlayView) {
   fakeShell.stopped = false
   setOpen(view.name !== 'band')
   fakeShell.cards = view.name === 'card' ? [{ itemId: view.itemId, copy: view.copy, pinned: view.pinned }] : []
-  fakeShell.copies = view.name === 'copies' ? view.itemId : null
+  closeCopies()
+  if (view.name === 'copies') fakeShell.copies = view.itemId
   if (fakeShell.open) fakeShell.content = view.name === 'settings' ? 'settings' : 'panel'
 }
 
@@ -112,7 +113,8 @@ export function receiveMessage(message: PageMessage, sender?: CardId) {
       receiveOrder({ type: 'shortcut', listened: config.settings!.overlayShortcut, refused: null })
       break
     case 'quit':
-      Object.assign(fakeShell, { stopped: true, open: false, cards: [], copies: null })
+      closeCopies()
+      Object.assign(fakeShell, { stopped: true, open: false, cards: [] })
       break
     case 'closeCard':
       closeCards(isCard(sender))
