@@ -2286,27 +2286,36 @@ The maximum is the sum of five parts, summed with their fractions, then rounded 
 | + the flat bonus of the items | the statistics `maxhp` (life), `maxmana` (mana), `maxstamina` (stamina) |
 | + the bonus per character level of the items | the statistics `item_hp_perlevel` (life), `item_mana_perlevel` (mana), resolved as [Per character level stats](#per-character-level-stats). The stamina per level `item_stamina_perlevel` is not counted |
 | + the vitality (life, stamina) or energy (mana) of the items × the rate of the class in quarters | `charstats.txt`, columns `LifePerVitality`, `StaminaPerVitality`, `ManaPerMagic` |
-| + the percent of the items | life: the statistic `item_maxhp_percent`, a percent of the **base value only**. Mana: the statistic `item_maxmana_percent`, a percent of the **base value and of the flat bonus of the items**. Stamina: none |
+| + the percent of the items | the statistics `item_maxhp_percent` (life) and `item_maxmana_percent` (mana). It is a percent of the **base value and of the flat bonus of the items**. Stamina: none |
 
-- The percent of the life comes from `op` 11 of `itemstatcost.txt`. The application reads it as a percent of the base value. This is not checked in the game.
-- The percent of the mana has the same `op`. But it also counts the flat bonus. It has [its own rule](#percent-of-the-mana).
-- So the percent of the life is to check in the game. The check needs an item that gives a percent of life and an item that gives flat life.
+- The percents of the life and of the mana have the same `op` in `itemstatcost.txt`: 11. They follow [the same rule](#percent-of-the-life-and-of-the-mana).
 - The items give no percent of the stamina. The passive skill Increased Stamina gives one ([Passive skills in the statistics](#passive-skills-in-the-statistics)).
 - The fraction of the base value counts. The save counts in 256ths of a point. A capture of the game confirms this rule. Valhara has 148.5 of mana in her save. Her items give 221 points of mana. They also give 25 points of energy, so 25 × 6 / 4 = 37.5 of mana. The game shows 407. Without the fraction, the sum would give 406.
 - The vitality and the energy of its items give the mercenary no life nor mana (its mana, stamina, vitality and energy are not shown).
 
-##### Percent of the mana
+##### Percent of the life and of the mana
 
-The percent applies to these parts:
+The rule is the same for the life and for the mana. The percent applies to these parts:
 
-| Part of the mana | Raised by the percent? |
+| Part | Raised by the percent? |
 |---|---|
 | the base value | yes |
-| the flat bonus of the items (`maxmana`) | yes |
-| what the energy of the items gives | no |
-| the mana per character level (`item_mana_perlevel`) | no |
+| the flat bonus of the items (`maxhp`, `maxmana`) | yes |
+| what the vitality (life) or the energy (mana) of the items gives | no |
+| the bonus per character level (`item_hp_perlevel`, `item_mana_perlevel`) | no |
 
-Source: deduced from the game. The rule is checked on Picsou, with one and with two wands. It is also checked on Eikar.
+The percents of the items are added. The whole is rounded down once.
+
+Source: deduced from the game. The tables below give the characters that confirm it.
+
+**Life, checked in the game on Eikrud.** He is a Warlock of level 96. The rune Jah of his runeword Enigma gives the 5 %.
+
+| Character | Base value | Flat bonus | Not raised | Percent | Computation | Life shown by the game |
+|---|---|---|---|---|---|---|
+| Eikrud, weapon set I | 1649 | 47: 5 from a ring and 42 from a charm | 408: 288 per level and 120 from the vitality | 5 % | 2104 + 1696 × 5 / 100 | 2188 |
+| Eikrud, weapon set II | 1649 | 47 | 330: 144 per level and 186 from the vitality | 5 % | 2026 + 1696 × 5 / 100 | 2110 |
+
+**Mana, checked in the game on Picsou and on Eikar.**
 
 | Character | Base value | Flat bonus | Not raised | Percent | Computation | Mana shown by the game |
 |---|---|---|---|---|---|---|
@@ -2314,10 +2323,13 @@ Source: deduced from the game. The rule is checked on Picsou, with one and with 
 | Picsou, one Suicide Branch | 84 | 40 | 18 | 10 % | 142 + 124 × 10 / 100 | 154 |
 | Picsou, two Suicide Branch | 84 | 40 | 18 | 20 % | 142 + 124 × 20 / 100 | 166 |
 | Eikar, Arachnid Mesh | 161 | none | 156: 142 per level and 14 from the energy | 5 % | 317 + 161 × 5 / 100 | 325 |
+| Picsou, two items of 10 % and more flat mana | 84 | 65 | 18 | 20 % | 167 + 149 × 20 / 100 | 196 |
+
+The last capture checks the rounding. The percents are added, then rounded down once: 149 × 20 / 100 gives 29. If the percent of each item were rounded down on its own, the two items would give 14 each. The mana would be 195.
 
 These points are not measured:
 
-- The game can round the percent once, or item by item. Both ways give 24 on Picsou. The application adds the percents, then rounds the whole mana once.
+- The percent of the life for a mercenary. It follows the same rule. This is deduced from the game, to check. The vitality of its items gives it no life.
 - Battle Orders gives a percent of the mana. No capture shows it together with the percent of an item. The application counts no mana from a skill: neither in the mana nor in the percent.
 
 #### Resistances
@@ -2398,8 +2410,8 @@ The per level stats are resolved on the values of each source alone (rounded dow
 - **Life, mana and stamina.**
   1. Each source gives its flat bonus plus its vitality (life, stamina) or energy (mana) × the rate of the class in quarters, rounded down.
   2. Then comes a percent part, rounded down:
-     - life: the percent of the items summed × the base value / 100;
-     - mana: the same, but the flat bonus of the items is added to the base value first ([Percent of the mana](#percent-of-the-mana)).
+     - life and mana: the percent of the items summed × (the base value + the flat bonus of the items) / 100 ([Percent of the life and of the mana](#percent-of-the-life-and-of-the-mana));
+     - stamina: none.
 - **Resistances, for each difficulty.** In order:
   1. the base value;
   2. Anya's scrolls: character only, +10 per scroll read, the same in every difficulty, left out at 0;
@@ -2567,7 +2579,8 @@ Other readings give the same damage of Valhara. They are to check in the game:
 **Step 4: the normal damage.** The normal damage (`item_normaldamage`, "+400 Damage" of the runeword Grief) is added after the percents. No percent raises it. It is in the line of the item that gives it.
 
 - A capture of the game confirms this step for Picsou, who holds [two weapons](#values-of-two-weapons). The capture shows what the Character screen displays, not what a hit does.
-- With one weapon, with bare hands and for a mercenary, this step is deduced from that capture. It is to check.
+- With one weapon, the game confirms it too: [Picsou with Grief alone](#mastery-of-a-weapon).
+- With bare hands and for a mercenary, this step is deduced from these captures. It is to check.
 
 **Not counted.**
 
@@ -2753,8 +2766,8 @@ What supports the rules of this computation:
 | the flat damage of the items is in the sum, so the attribute bonuses raise it too | confirmed by the capture of Valhara |
 | the enhanced damage of the weapon raises its base damage alone. The enhanced damage of the other items raises the whole sum, except that of an item that [adds damage](#physical-damage) | confirmed by a capture of the game on Valhara, together with the bonus of the dexterity and the flat damage of the items. The exact limits of the exception are to check |
 | the maximum damage per level counts as flat damage | confirmed by the capture of Valhara. Her bow has 270 at level 90 |
-| the percent of the mastery is added to the other percents | confirmed by the capture of Picsou, with [two weapons](#two-weapons-in-hand). To check with one weapon |
-| the normal damage is added after the percents | confirmed by the capture of Picsou, with [two weapons](#two-weapons-in-hand). To check with one weapon and with bare hands |
+| the percent of the mastery is added to the other percents | confirmed by the captures of Picsou, with [two weapons](#two-weapons-in-hand) and with [one weapon](#mastery-of-a-weapon) |
+| the normal damage is added after the percents | confirmed by the captures of Picsou, with [two weapons](#two-weapons-in-hand) and with [one weapon](#mastery-of-a-weapon). To check with bare hands |
 
 The capture of Picsou shows that the percent of the mastery is added. He has 48 % for the strength and 53 % for Blade Mastery. Added, the two percents give 201 %. Multiplied, they would give 226 %.
 
@@ -2905,7 +2918,7 @@ A mastery counts in the values with the skills only. It counts the same way with
 | it adds `passive_mastery_melee_th` to the percent of the attack rating | `skills.txt`. Confirmed by the capture |
 | it adds `passive_mastery_melee_dmg` to the percents of the damage | `skills.txt`. Confirmed by the capture |
 
-The capture shows a character with two weapons. With one weapon, the four rules are deduced from it. They are to check.
+The capture shows a character with two weapons. The game confirms the four rules with one weapon too, in the example below.
 
 | Mastery | Class | `passiveitype` | Attack rating | Damage |
 |---|---|---|---|---|
@@ -2920,7 +2933,7 @@ The capture shows Blade Mastery only. The other masteries have the same two stat
 
 Levitate asks for one weapon. Its column `passivereqweaponcount` is 1. A Warlock cannot hold two weapons. A bow or a crossbow is a weapon too. So Levitate counts for it. This is to check.
 
-**Example to check.** With weapon set I and Grief as his only weapon, Picsou would have an attack rating of 1742 and a damage of 541–632. Grief has the same values when he holds his two weapons. A shield can add its own bonuses.
+**Example with one weapon, checked in the game.** Picsou holds Grief as his only weapon. The game shows an attack rating of 1742 and a damage of 541–632. Grief has the same values when he holds his two weapons. A shield can add its own bonuses.
 
 **What a mastery gives and the application does not count:**
 

@@ -1157,7 +1157,7 @@ Names in the code and the API:
 | the own set bonuses saved with a set item | `Item.set_bonus_mask` (the 5-bit mask), `Item.set_bonus_stats` (one list per bit) |
 | the totals of every statistic | `StatTotals`: statistic identifier and layer → sum of the active items |
 | the total of a statistic | `StatTotals::get`: the sum of its layers |
-| the same total without the per level statistics | `StatTotals::without_per_level`, for the percent of the mana |
+| the same total without the per level statistics | `StatTotals::without_per_level`, for the percent of the life and of the mana |
 | the total of an aura or of a chance to cast, skill by skill | `StatTotals::layers`: one value per layer. For an aura (`item_aura`), the layer is the skill. For a chance to cast, it is the skill and its level |
 | the per level statistics | `itemstatcost.txt` `op` 2, read in the codec tables |
 | the base life, mana and stamina of a character | `max_life`, `max_mana`, `max_stamina` of the save, in 256ths of a point (`FIXED_POINT` of `d2r-save` `character`) |
@@ -1515,13 +1515,16 @@ What the percent of a maximum applies to:
 | Value | Percent | Applies to |
 |---|---|---|
 | `MaximumPercent::Whole` | the percents of Increased Stamina and of Vigor, added up | the base value and the flat bonus of the items, without the part from the vitality of the items |
-| `MaximumPercent::Base` | the percent of the life | the base value alone |
-| `MaximumPercent::BaseAndPoints` | the percent of the mana | the base value and the flat bonus of the items, without the mana per character level |
+| `MaximumPercent::BaseAndPoints` | the percent of the life, the percent of the mana | the base value and the flat bonus of the items, without the bonus per character level |
 
-`StatTotals::without_per_level` leaves out the mana per character level.
+`StatTotals::without_per_level` leaves out the bonus per character level.
 
-Two tests pin the percent of the mana:
+The character and its mercenary share this computation (`Base::with` and `Base::breakdown`).
 
+These tests pin the percent of the life and of the mana:
+
+- `the_percent_of_the_life_counts_the_points_of_the_items`: the life of Eikrud. He is not a reference save. The test builds him in memory;
+- `a_mercenary_has_the_values_of_its_type_and_level_then_those_of_its_items`: the life of a mercenary;
 - `the_percent_of_the_mana_counts_the_points_of_the_items`: the mana of Picsou;
 - `statistics_of_the_reference_warlock`: the mana of Eikar.
 

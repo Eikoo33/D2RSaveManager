@@ -882,7 +882,7 @@ Values of a wearer:
   - the base value: the one of the save for a character, the one of its type at its level for a mercenary;
   - plus the flat bonus of the items;
   - plus the vitality (life, stamina) or the energy (mana) of the items, times the rate of the class. `charstats.txt` gives this rate in quarters of a point (`LifePerVitality`, `StaminaPerVitality`, `ManaPerMagic`). A mercenary has no rate: this part is 0;
-  - plus the percent bonus of the items. For the life, it is taken of the base value alone. For the mana, it is taken of the base value and of the flat bonus, without the mana per character level;
+  - plus the percent bonus of the items. It is taken of the base value and of the flat bonus, without the bonus per character level;
   - the sum is rounded down once, at the end;
 - the resistances by difficulty (`Elements<[i32; 3]>`, penalty and cap) and the maximum resistances;
 - the speeds, the magic and gold find, the damage reductions.
