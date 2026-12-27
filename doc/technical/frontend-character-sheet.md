@@ -1344,7 +1344,7 @@ Resistances: the four resistances in their own table (`table.resistances`).
 
 This module remembers in the browser which auras count for a character. No component uses it yet.
 
-An aura has a key, `<origin>:<skill id>`. Examples: `own:113`, `mercenary:98`. The origin is one of these:
+Each aura has a key. Its form is `<origin>:<skill id>`. Examples: `own:113`, `mercenary:98`. The origin is one of these:
 
 | Origin | Where the aura comes from |
 |---|---|
@@ -1353,29 +1353,36 @@ An aura has a key, `<origin>:<skill id>`. Examples: `own:113`, `mercenary:98`. T
 | `mercenary` | the mercenary |
 | `mercenaryItem` | an item of the mercenary |
 
-At most one own aura counts. The auras from elsewhere are switched on or off one by one.
+At most one own aura counts. The auras of the three other origins are the auras from elsewhere. Each one is switched on or off separately.
 
 The choice is an `AuraChoice`:
 
 | Field | What it holds | Default |
 |---|---|---|
 | `own` | the key of the own aura chosen, or null | null: no own aura counts |
-| `off` | the keys of the auras from elsewhere that are switched off | empty: they all count |
+| `off` | the keys of the auras from elsewhere switched off | empty: they all count |
+
+The functions of the module:
 
 | Function | What it does |
 |---|---|
 | `auraChoice(mode, characterId)` | gives the choice remembered for the character |
-| `chooseOwnAura(mode, characterId, own)` | chooses the own aura, in place of the previous one. Null clears it |
+| `chooseOwnAura(mode, characterId, own)` | chooses the own aura, in place of the previous one |
 | `switchAura(mode, characterId, key, on)` | switches an aura from elsewhere on or off |
-| `countedAuras(available, choice)` | gives the set of the available keys that count |
-| `aurasParameter(counted)` | writes these keys as one text, sorted and separated by commas. The text is empty when no aura counts |
+| `countedAuras(available, choice)` | gives the available keys that count, as a set |
+| `aurasParameter(counted)` | writes these keys as one text, sorted and separated by commas |
 
-- The key in `localStorage` is `d2r.auras.<gameKind>.<softcore or hardcore>.<character id>`.
-- The character id is `CharacterInfo.id`, `<folder>/<name>`. The folder is empty for an active character: `/Eikar`.
-- So a character moved to another folder starts again from the default.
-- The value is the `AuraChoice` in JSON.
-- A malformed value gives the default. So does a storage that cannot be read.
-- `countedAuras` ignores a key of the choice that is not available. The key stays in the choice, and applies again when the aura is back.
+- `chooseOwnAura` with a null `own` clears the own aura.
+- `aurasParameter` gives an empty text when no aura counts.
+- `countedAuras` ignores a key of the choice that is not available. The key stays in the choice. It applies again when the aura is back.
+
+The browser keeps the choice in `localStorage`:
+
+- The storage key is `d2r.auras.<gameKind>.<softcore or hardcore>.<character id>`.
+- The stored value is the `AuraChoice` in JSON.
+- The character id is `CharacterInfo.id`. Its form is `<folder>/<name>`. The folder is empty for an active character. Example: `/Eikar`.
+- The id changes when the character moves to another folder. The character then starts again from the default.
+- A malformed value gives the default. A storage that cannot be read gives the default too.
 
 #### `AdvancedStats`
 
