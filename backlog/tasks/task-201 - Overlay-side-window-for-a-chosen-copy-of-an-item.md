@@ -4,7 +4,7 @@ title: 'Overlay: side window for a chosen copy of an item'
 status: In Progress
 assignee: []
 created_date: '2026-12-26T17:13:54Z'
-updated_date: '2026-12-27T17:41:10Z'
+updated_date: '2026-12-27T17:41:22Z'
 labels:
   - frontend
   - backend
@@ -72,7 +72,6 @@ Worktree branches from feature/overlay, merged back into it.
 | 2026-12-27 | The card of a chosen copy replaces the last card that is not pinned, like any result | user |
 | 2026-12-27 | The list stays open after a choice; Escape closes the list first, then folds the panel | user |
 | 2026-12-27 | No list on an answer line that has no row; the copies of a card are not clickable in this task | orchestrator, to show the user |
-
 | 2026-12-27 | The card always opens against the panel, even after a list and a card were open | user |
 | 2026-12-27 | The list opens at the right of the panel and the card at the right of the list | user |
 | 2026-12-27 | Head of the card: the name of the item as title in place of the red line, then the owner, the badges and the location, then a horizontal gold line, then the rest; the name stays under the image too | user |
