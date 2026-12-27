@@ -1,7 +1,8 @@
 //! Properties of an item: each stat described, the stats of a group paired into one line.
 //!
-//! Stats 56, 59, 159 and 160 (lengths and throw damages) have no description function, so they
-//! are never marked as consumed; the secondary damages are paired without checking first that
+//! Stats 56, 159 and 160 (length of the cold, throw damages) have no description function, so they
+//! are never marked as consumed. Stat 59, the length of the poison, has none either: the line of
+//! the poison damage consumes it. The secondary damages are paired without checking first that
 //! one of them is present, which `pair` already does.
 
 use std::cmp::Reverse;

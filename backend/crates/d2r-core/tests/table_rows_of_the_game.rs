@@ -242,7 +242,8 @@ struct Count {
     two_ranges: usize,
     no_text: usize,
     other_function: usize,
-    unknown: usize,
+    unknown_code: usize,
+    unknown_value: usize,
 }
 
 fn count(kind: GameKind) -> Count {
@@ -274,11 +275,11 @@ fn count(kind: GameKind) -> Count {
             match reason {
                 WithoutLine::NoText => count.no_text += 1,
                 WithoutLine::OtherFunction => count.other_function += 1,
-                WithoutLine::Unknown => count.unknown += 1,
+                WithoutLine::UnknownCode => count.unknown_code += 1,
+                WithoutLine::UnknownValue => count.unknown_value += 1,
             }
-            // known codes: only the skills cast at the level 0
-            let known = !properties.stats(codec, property).is_empty();
-            if reason == WithoutLine::Unknown && known {
+            // only the skills cast at the level 0
+            if reason == WithoutLine::UnknownValue {
                 assert!(property.code.ends_with("-skill"), "{name}: {property:?}");
                 assert_eq!(property.max, 0, "{name}: {property:?}");
             }
@@ -310,8 +311,8 @@ fn every_unique_and_set_item_is_described() {
             two_ranges: 3,
             no_text: 42,
             other_function: 92,
-            // 4 unknown codes, 7 skills cast at the level 0
-            unknown: 11,
+            unknown_code: 4,
+            unknown_value: 7,
         }
     );
     assert_eq!(
@@ -323,8 +324,8 @@ fn every_unique_and_set_item_is_described() {
             two_ranges: 3,
             no_text: 42,
             other_function: 94,
-            // 44 unknown codes, 7 skills cast at the level 0
-            unknown: 51,
+            unknown_code: 44,
+            unknown_value: 7,
         }
     );
 }
@@ -343,4 +344,22 @@ fn the_properties_without_text_are_the_durability_the_length_of_the_cold_and_the
         }
     }
     assert_eq!(codes, BTreeSet::from(["bloody", "cold-len", "dur"]));
+}
+
+#[test]
+fn every_own_bonus_of_a_set_item_is_described() {
+    for (kind, expected) in [(GameKind::Expansion, 154), (GameKind::Warlock, 174)] {
+        let mut bonuses = 0;
+        for set_item in ItemDescriber::game(kind).uniques_and_sets.set_items() {
+            for (_, bonus) in &set_item.own_bonuses {
+                bonuses += 1;
+                for language in Language::ALL {
+                    let description = describe(kind, std::slice::from_ref(bonus), language);
+                    assert_eq!(description.without_line, [], "{bonus:?}");
+                    assert_eq!(description.lines.len(), 1, "{bonus:?}");
+                }
+            }
+        }
+        assert_eq!(bonuses, expected, "{kind:?}");
+    }
 }

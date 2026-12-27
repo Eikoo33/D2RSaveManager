@@ -36,9 +36,11 @@ pub enum WithoutLine {
     /// Its function gives no stat with a value or a range: charges, sockets, indestructible,
     /// ethereal, a skill or a class picked at random.
     OtherFunction,
-    /// The tables do not tell what the card shows: a code without row in `properties.txt`, the
-    /// level 0 of a skill cast, whose real level the game sets on the item.
-    Unknown,
+    /// Its code has no row in `properties.txt`: the tables do not tell what it does.
+    UnknownCode,
+    /// Its row does not tell the value the card shows: the level 0 of a skill cast, whose real
+    /// level the game sets on the item, or a function that no item uses.
+    UnknownValue,
 }
 
 /// Description of a list of properties.
@@ -98,7 +100,7 @@ impl ItemDescriber<'_> {
     /// the reason why it has no line when they are not known.
     fn row_stats(&self, row: usize, property: &Property) -> Result<Vec<SpanStat>, WithoutLine> {
         let functions = self.properties.functions(&property.code);
-        let functions = functions.ok_or(WithoutLine::Unknown)?;
+        let functions = functions.ok_or(WithoutLine::UnknownCode)?;
         let other = |function| OTHER_FUNCTIONS.contains(function);
         if functions.iter().any(other) {
             return Err(WithoutLine::OtherFunction);
@@ -107,10 +109,10 @@ impl ItemDescriber<'_> {
             .iter()
             .all(|function| DESCRIBED.contains(function))
         {
-            return Err(WithoutLine::Unknown);
+            return Err(WithoutLine::UnknownValue);
         }
-        let property =
-            with_known_value(functions.first().copied(), property).ok_or(WithoutLine::Unknown)?;
+        let property = with_known_value(functions.first().copied(), property)
+            .ok_or(WithoutLine::UnknownValue)?;
         let rolled = self.properties.roll(self.codec, &property).is_some();
         let highest = Property {
             value: if rolled { property.max } else { property.value },
@@ -482,7 +484,7 @@ mod tests {
         );
         assert_eq!(
             without_line(&[("hit-skill", 44, 5, 0)]),
-            [(0, WithoutLine::Unknown)]
+            [(0, WithoutLine::UnknownValue)]
         );
     }
 
@@ -526,7 +528,7 @@ mod tests {
         // Fortitude, a runeword: the value picked is in eighths
         assert_eq!(
             without_line(&[("hp/lvl", 0, 8, 12)]),
-            [(0, WithoutLine::Unknown)]
+            [(0, WithoutLine::UnknownValue)]
         );
     }
 
@@ -573,15 +575,15 @@ mod tests {
             [
                 (0, WithoutLine::OtherFunction),
                 (1, WithoutLine::NoText),
-                (3, WithoutLine::Unknown),
+                (3, WithoutLine::UnknownCode),
                 (4, WithoutLine::OtherFunction),
-                (5, WithoutLine::Unknown),
+                (5, WithoutLine::UnknownValue),
                 (6, WithoutLine::OtherFunction),
                 (7, WithoutLine::OtherFunction),
                 (8, WithoutLine::OtherFunction),
                 (9, WithoutLine::OtherFunction),
                 (10, WithoutLine::OtherFunction),
-                (11, WithoutLine::Unknown),
+                (11, WithoutLine::UnknownValue),
             ]
         );
     }

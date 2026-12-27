@@ -69,11 +69,28 @@ fn without_level(text: String) -> String {
     }
 }
 
+/// The key of the name and the properties of the row of `item`, a unique item or a set item, in
+/// the tables of the kind of game `kind`.
+fn row(kind: GameKind, item: &Item) -> Option<(&'static String, &'static [Property])> {
+    let tables = ItemDescriber::game(kind).uniques_and_sets;
+    match item.quality {
+        QualityData::Unique { row } => tables
+            .unique(row)
+            .map(|unique| (&unique.name_key, unique.properties.as_slice())),
+        QualityData::Set { row } => tables
+            .set_item(row)
+            .map(|set_item| (&set_item.name_key, set_item.properties.as_slice())),
+        _ => None,
+    }
+}
+
 /// How the lines of a saved item compare with those of its row.
 #[derive(Debug, PartialEq, Eq, PartialOrd, Ord)]
 enum Comparison {
     /// The same lines, in the same order, in every language.
     Same,
+    /// Other lines, which are those of its row in the Expansion.
+    SameAsExpansion,
     /// Other lines.
     Different,
     /// The item misses a value that its row rolls.
@@ -117,22 +134,21 @@ fn the_items_of_the_reference_saves_have_the_lines_of_their_rows() {
     for entry in std::fs::read_dir(folder).expect("the reference saves") {
         let (kind, items) = saved_items(&entry.expect("a reference save").path());
         let describer = ItemDescriber::game(kind);
-        let tables = describer.uniques_and_sets;
         for item in items {
-            let (name, properties) = match item.quality {
-                QualityData::Unique { row } => {
-                    let unique = tables.unique(row).expect("a row of `uniqueitems.txt`");
-                    (&unique.name_key, &unique.properties)
-                }
-                QualityData::Set { row } => {
-                    let set_item = tables.set_item(row).expect("a row of `setitems.txt`");
-                    (&set_item.name_key, &set_item.properties)
-                }
-                _ => continue,
+            let Some((name, properties)) = row(kind, &item) else {
+                continue;
             };
             // the stats of the item alone: neither its set bonuses nor what its sockets add
+            let mut comparison = compare(describer, &item, properties);
+            if comparison == Comparison::Different {
+                let expansion = GameKind::Expansion;
+                let (_, properties) = row(expansion, &item).expect("a row of the Expansion");
+                if compare(ItemDescriber::game(expansion), &item, properties) == Comparison::Same {
+                    comparison = Comparison::SameAsExpansion;
+                }
+            }
             comparisons
-                .entry(compare(describer, &item, properties))
+                .entry(comparison)
                 .or_default()
                 .push(name.clone());
         }
@@ -140,9 +156,9 @@ fn the_items_of_the_reference_saves_have_the_lines_of_their_rows() {
     for names in comparisons.values_mut() {
         names.sort();
     }
-    // made with the older tables of the game, whose fixed values were others
+    // every other item is the one of the row of the Expansion: it was made before the row changed
     assert_eq!(
-        comparisons[&Comparison::Different],
+        comparisons[&Comparison::SameAsExpansion],
         [
             "Coldkill",
             "Dimoaks Hew",
@@ -155,6 +171,7 @@ fn the_items_of_the_reference_saves_have_the_lines_of_their_rows() {
             "Manald Heal",
         ]
     );
+    assert!(!comparisons.contains_key(&Comparison::Different));
     assert_eq!(comparisons[&Comparison::MissingRoll], ["The Atlantian"]);
     assert_eq!(comparisons[&Comparison::LeftOut].len(), 39);
     assert_eq!(comparisons[&Comparison::Same].len(), 177);
