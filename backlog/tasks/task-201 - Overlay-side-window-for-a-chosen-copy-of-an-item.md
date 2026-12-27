@@ -4,7 +4,7 @@ title: 'Overlay: side window for a chosen copy of an item'
 status: In Progress
 assignee: []
 created_date: '2026-12-26T17:13:54Z'
-updated_date: '2026-12-27T10:28:19Z'
+updated_date: '2026-12-27T10:39:46Z'
 labels:
   - frontend
   - backend
@@ -46,9 +46,9 @@ Worktree branches from feature/overlay, merged back into it.
 | 0 | study | Plan | how a card lives, where the number of copies shows, designs of the list, increments, questions | | | | done |
 | 1 | R1a | rust-developer | a card for one copy: the copy in the opening message, in the address and in the identity of a card | | 9060fbe7, ce37fba0 / 3406e94d | GATES OK on the merged result, 3987 passed, 3 ignored | merged |
 | 1 | R1b | rust-developer | the window of the list of the copies: opened and closed by the panel, beside it, never takes the keyboard; its closing told to the panel; log of a failed creation | R1a | aafa9f45, 303d7717, f7abaa0a, 3447beae, f4929fcb / 3406e94d | GATES OK on the merged result, 3987 passed, 3 ignored | merged |
-| 1 | F1 | frontend-developer | grammar of the pages: messages, order, views, fake shell | | in wt/t201-f1 with F2 and F3 | with F3 | done, merged with F3 |
-| 1 | F2 | frontend-developer | the card describes the chosen copy; a copy that is gone is said so | F1 | in wt/t201-f1 with F1 and F3, wording 43ddd7e4 | with F3 | done, merged with F3 |
-| 2 | F3 | frontend-developer | the number of copies of a row opens the list; page of the list; Escape closes the list first | R1b, F1, the copies column fix of TASK-181 | b9545c40, 8b116513, 77e8f34e, d8f623f9, 01f9adb0, 2a1c2dde, 497f414a, ef095387 | green before the last merge: 4933 tests in 184 files, 100 %, gate 235 files, build without warning; runner running on the merged result | documents reviewed, waits for the runner |
+| 1 | F1 | frontend-developer | grammar of the pages: messages, order, views, fake shell | | in wt/t201-f1 with F2 and F3 / a823dfd6 | with F3 | merged |
+| 1 | F2 | frontend-developer | the card describes the chosen copy; a copy that is gone is said so | F1 | in wt/t201-f1 with F1 and F3, wording 43ddd7e4 / a823dfd6 | with F3 | merged |
+| 2 | F3 | frontend-developer | the number of copies of a row opens the list; page of the list; Escape closes the list first | R1b, F1, the copies column fix of TASK-181 | b9545c40, 8b116513, 77e8f34e, d8f623f9, 01f9adb0, 2a1c2dde, 497f414a, ef095387 / a823dfd6 | green on the merged result: 4977 tests in 185 files, 100 %, gate 238 files, build without warning | merged |
 | 3 | 4 | developers, doc-reviewer | functional documents, user guide at the end of the feature; trial with the real windows by the user | F3 | | | to do |
 <!-- SECTION:PLAN:END -->
 
