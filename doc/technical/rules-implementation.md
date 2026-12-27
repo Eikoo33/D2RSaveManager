@@ -1178,7 +1178,7 @@ Rules: [Damage of the character](../functional/business-rules.md#damage-of-the-c
 | `change_the_damage` | whether a mastery or an aura gives a statistic of the damages |
 | `Weapon::damage` | the base damage of a weapon: the columns of one or of two hands, then the ethereal bonus |
 | `Weapon::attribute_bonuses` | `StrBonus` and `DexBonus` of a weapon |
-| `BARE_HANDS_DAMAGE`, `BARE_HANDS_BONUSES` | the damage and the attribute bonuses without a usable weapon, for a character and for a mercenary. A mercenary adds this damage to that of its type. No table of the game gives them |
+| `BARE_HANDS_DAMAGE`, `BARE_HANDS_BONUSES` | the damage and the attribute bonuses of a character or of a mercenary without a usable weapon. A mercenary adds this damage to that of its type. No table of the game gives them |
 | `Wearer` | what the computation needs besides the items: level, attributes, own damage, attribute bonuses, weapon, statistics of the masteries and of the active auras |
 | `damages` | the damages of a `Wearer`. `mercenary_weapon_damage` calls it too |
 | `physical` | the physical damage. It adds the normal damage (`item_normaldamage`) after the percents. The line of a source includes its normal damage |
@@ -1194,7 +1194,7 @@ Rules: [Damage of the character](../functional/business-rules.md#damage-of-the-c
 - a mercenary with bare hands;
 - a mercenary with one weapon or with two.
 
-`damages` leaves the magic damage of the items out. No function computes a damage of the kind `DamageKind::Magic`.
+`damages` leaves out the magic damage of the items. No function computes a damage of the kind `DamageKind::Magic`.
 
 These tests of `d2r-core` pin the damages that the game shows:
 
@@ -1202,9 +1202,11 @@ These tests of `d2r-core` pin the damages that the game shows:
 |---|---|---|
 | `a_mercenary_without_a_weapon_adds_its_type_to_the_bare_hands_raised_by_its_strength` | `src/statistics/damage.rs` | the mercenary of Lydia without its Might: 208–232 |
 | `a_mercenary_without_a_weapon_follows_its_level` | `src/statistics/damage.rs` | a naked desert mercenary of level 86: 175–198 |
-| `the_might_of_a_mercenary_raises_its_own_damage_even_dead` | `tests/auras_on_the_sheet.rs` | the same mercenary with its Might: 357–399 |
-| `the_damages_of_valhara_and_of_her_mercenary_are_those_of_the_game` | `tests/auras_on_the_sheet.rs` | Valhara and her mercenary, in town and outside. The test adds the elemental damages to the physical damage, as the line of the game does |
+| `the_might_of_a_mercenary_raises_its_own_damage_even_dead` | `tests/auras_on_the_sheet.rs` | the mercenary of Lydia with its Might, alive then dead: 357–399 |
+| `the_damages_of_valhara_and_of_her_mercenary_are_those_of_the_game` | `tests/auras_on_the_sheet.rs` | Valhara and her mercenary, in town and outside |
 | `the_poison_of_a_charm_is_in_the_damage_of_the_game` | `tests/auras_on_the_sheet.rs` | Valhara with one more poison charm: 944–6327 |
+
+The two tests on Valhara add up the damages of every kind, as the line of the game does.
 
 ### Mastery of a weapon
 
@@ -1491,7 +1493,7 @@ What the percent of a maximum applies to:
 
 ### Auras that act on a character
 
-Rules: [Auras that act on a character](../functional/business-rules.md#auras-that-act-on-a-character). The code is the module `statistics::auras` of `d2r-core`. `with_skills` and `two_weapons` call it with an `AuraChoice`. The function `wearers` of `d2r-app` `character_scan` gives them the choice: the one of the request, or the default one.
+Rules: [Auras that act on a character](../functional/business-rules.md#auras-that-act-on-a-character). The code is the module `statistics::auras` of `d2r-core`. `with_skills` and `two_weapons` call it with an `AuraChoice`. The function `wearers` of `d2r-app` `character_scan` gives them the choice of the request. Without one, it gives them the default choice.
 
 | Rule | Function or type | What it does |
 |---|---|---|
@@ -1515,7 +1517,7 @@ Rules: [Auras that act on a character](../functional/business-rules.md#auras-tha
 | Several auras | `active_auras(available, choice)` | the auras switched on, each skill once, at its highest level |
 | How an active aura changes a value | `aura_bonuses(available, choice)` | the active auras, each one a `Source::Aura` with its `StatTotals` |
 | How an active aura changes a value | `Source::Aura` | the source of a line: the identifier of the skill, its level and its `AuraOrigin` |
-| What an aura gives when it is not active | `permanent_bonuses(tables, skills, levels, active)` | the statistics of Blessed Aim and of the resistance auras, each one as a `Source::Skill`. It leaves out the skills whose aura is among the `active` ones |
+| What an aura gives when it is not active | `permanent_bonuses(tables, skills, levels, active)` | the statistics of Blessed Aim and of the resistance auras, each one as a `Source::Skill`. An aura of `active` gives nothing here |
 
 Where the values take the auras:
 
@@ -1534,7 +1536,7 @@ Where the values take the auras:
   - neither the auras nor the passive skill change a value;
   - there is no mercenary of known type and experience.
 - With two swords, the `damage` of `mercenary_with_skills` is `None`.
-- `NOT_FOR_A_MERCENARY` holds `staminarecoverybonus` and `manarecoverybonus`. `mercenary_with_skills` leaves out the lines of these advanced statistics.
+- `NOT_FOR_A_MERCENARY` holds `staminarecoverybonus` (stamina recovery) and `manarecoverybonus` (mana regeneration). `mercenary_with_skills` leaves out the lines of these two advanced statistics.
 - At the same level, `active_auras` keeps the first aura of the list. The list starts with the auras that the wearer bears. So these auras win.
 - `available_auras` and `available_mercenary_auras` both call `auras_on`. An `AuraOrigin` has the same meaning in both. `Own` is always the character. So the same `AuraChoice` works for both.
 - `available_auras` and `available_mercenary_auras` may return different auras. Only `available_mercenary_auras` returns the Holy Freeze of a mercenary.
@@ -1545,19 +1547,21 @@ Where the values take the auras:
 - No field of `WithSkills` holds the maximum life. So `item_maxhp_percent` would show nowhere. No origin gives Oak Sage, the only aura with this statistic.
 - `d2r-app` `SourceNames::name` names a `Source::Aura` like a `Source::Skill`. It adds the origin. `auras_dto::origin_text` writes it.
 - `character_with_skills` and `character_two_weapons` add the result of `permanent_bonuses` to the passive skills. The mercenary has none.
-- Only the auras change a maximum resistance, active or not.
-- `changed_values` compares the parts of each resistance with those without the skills. So a resistance held back by its maximum changes when a skill raises this maximum. Its detail then has no line of a skill.
+- Among the skills, only the auras change a maximum resistance. They change it active or not.
+- `changed_values` compares the parts of each resistance with its parts without the skills. A maximum can hold a resistance back. A skill that raises this maximum then changes the resistance too. When the skill raises only the maximum, the detail of the resistance has no line of this skill.
 - `wearers` joins the lists of `available_auras` and `available_mercenary_auras` for the two weapon sets. Without a choice, it builds the default one from the joined lists. `AuraOption::all` makes `CharacterDetail.auras` from the same lists.
-- `Snapshot.read_characters` keeps the character as read. It holds only the characters read without error. So a new computation for another choice does not read the save again.
-- `read_queries::character` takes the text of the parameter `auras`. The function `auras_dto::choice_of` makes the `AuraChoice`. It keeps the options whose key is in the text, so an unknown key is ignored. It keeps the first option of origin `Own`, and the options are sorted by skill.
-- `character_scan::statistics_with_auras` then computes the statistics for this choice. It describes the items of the character again, for the names of the sources. The scan and this function share `described_items`, `with_names` and `wearers`.
+- `Snapshot.read_characters` keeps each character as read. So a new computation for another choice does not read the save again. A character whose save could not be read is not there.
+- `read_queries::character` takes the text of the parameter `auras`. The function `auras_dto::choice_of` makes the `AuraChoice` from this text:
+  - It keeps the options whose key is in the text. It ignores an unknown key.
+  - It keeps only the first option of origin `Own`. The options of an origin are sorted by skill.
+- `character_scan::statistics_with_auras` then computes the statistics for this choice. It describes the items of the character again. The names of the sources need these items. The scan and this function share `described_items`, `with_names` and `wearers`.
 - With two weapons, `WithSkills.attack_rating` holds the auras but not the masteries. The rating of each weapon is in `HeldWeaponWithSkills`.
 
 | Test | What it checks |
 |---|---|
 | `the_auras_that_help_the_allies_are_these` | the exact list of the auras that help, in both kinds of game, and that `srvdofunc` gives the same list |
 | `the_statistics_of_the_auras_that_are_left_out_are_these` | the exact list of the statistics left out |
-| `the_aura_or_the_passive_skill_of_a_mercenary_is_always_its_second_skill` | no other skill of `hireling.txt` is an aura nor a passive skill. Iron Skin is the only passive skill |
+| `the_aura_or_the_passive_skill_of_a_mercenary_is_always_its_second_skill` | no other skill of `hireling.txt` is an aura or a passive skill. Iron Skin is the only passive skill |
 | `iron_skin_of_a_barbarian_mercenary_raises_its_whole_defense` (`tests/auras_on_the_sheet.rs`) | the defense of a Barbarian with Iron Skin, without an aura, then with Defiance |
 | `the_points_of_the_character_do_not_count_for_an_aura_of_its_mercenary` | the points of the character in a skill are not those of its mercenary |
 | the tests of the reference characters | the examples of the rule: Baltazar, Qarom, Clood, Valhara, Ilda, Lydia and Picsou. No aura helps Picsou |

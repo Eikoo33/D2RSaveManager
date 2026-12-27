@@ -272,7 +272,7 @@ The interface is a web application, served on the user's machine by the backend,
 
     On the sheet of a backup, the sentence of the Items tab leaves out the ticks: nothing can be moved there.
   - **Weapon set**: a choice I / II at the right end of this bar. The Overview, Character, Mercenary and Skills tabs share it.
-    - On the Mercenary tab, it is the weapon set of the character. The auras of the character act on its mercenary, and they depend on this set. The mercenary itself has a single set.
+    - On the Mercenary tab, it is the weapon set of the character. The auras of the character depend on this set. They also act on its mercenary. The mercenary itself has a single set.
     - It is shown even when the second set is empty. With the empty set, the equipment doll shows empty hands. The values are then those with bare hands.
     - It is never shown for a mule.
     - It is not shown for a save that cannot be read. It is shown for a save read in part ([`EF-SCAN-03`](#ef-scan-03)).
@@ -654,9 +654,9 @@ The interface is a web application, served on the user's machine by the backend,
     | damage | the mastery of the weapon |
     | advanced statistics | Warmth, Fire Mastery, Lightning Mastery, Cold Mastery |
 
-  - **Auras that can count**: those that help the character or its mercenary, and change a value of the sheet.
+  - **Auras that can count**: an aura can count when it helps the character or its mercenary. It must also change a value of the sheet.
 
-    | Where the aura comes from | At the start |
+    | Where the aura comes from | Before any choice |
     |---|---|
     | the character: a skill with at least one point | it does not count |
     | an item of the character | it counts |
@@ -664,17 +664,18 @@ The interface is a web application, served on the user's machine by the backend,
     | an item of the mercenary | it counts |
 
     - They change the attack rating, the damage, the defense, the resistances and their maximums, the maximum stamina and some advanced statistics.
-    - Blessed Aim, Resist Fire, Resist Cold and Resist Lightning also give the character a smaller bonus when they are not active. It depends on the points invested ([details](business-rules.md#what-an-aura-gives-when-it-is-not-active)). It counts without any choice.
-    - An aura can help one of the two only. Example: the Holy Freeze of a mercenary changes nothing for the character.
+    - Blessed Aim, Resist Fire, Resist Cold and Resist Lightning also give the character a smaller bonus when they are not active. This bonus depends on the points invested ([details](business-rules.md#what-an-aura-gives-when-it-is-not-active)). It counts without any choice.
+    - An aura can help only the character, or only its mercenary. Example: the Holy Freeze of a mercenary changes nothing for the character.
     - Rules: [Auras that act on a character](business-rules.md#auras-that-act-on-a-character) and [Auras that act on the mercenary](business-rules.md#auras-that-act-on-the-mercenary).
 
   - **Choice of the auras**: the user chooses the auras that count, under the main statistics of the Character and Mercenary tabs.
 
     | Part (en / fr) | Choice |
     |---|---|
-    | "Active aura of the character" / « Aura active du personnage » | "None" / « Aucune », or one aura. A character has one active aura at a time |
+    | "Active aura of the character" / « Aura active du personnage » | "None" / « Aucune », or one aura |
     | "Other auras" / « Autres auras » | each aura is ticked or not |
 
+    - A character has one active aura at a time.
     - Each line gives the name of the aura and its level. A line of the other auras also tells where the aura comes from. The level is blue when an item gives the aura.
     - The level can depend on the weapon set. The line then gives the level of each set.
     - A part without an aura is not shown. Without any aura, there is no choice.
@@ -682,7 +683,7 @@ The interface is a web application, served on the user's machine by the backend,
     - The same aura can come from two places. When both are chosen, only the one with the highest level acts. When only one is chosen, that one acts.
     - A change of the choice computes the values again. The former values stay until the new ones are there.
     - The browser remembers the choice, per game mode, per folder and per character. A character moved to another folder does not keep its choice.
-    - An aura that is chosen can disappear, for example with an item. It is then ignored. It counts again when it comes back.
+    - A chosen aura can disappear, for example with an item. It is then ignored. It counts again when it comes back.
     - The sheet of a backup offers the same choice. It shares the choice of the character of the same name, in the same folder.
 
   - **Left out** (limits of the application, see § 7):
@@ -697,7 +698,7 @@ The interface is a web application, served on the user's machine by the backend,
     - The skills that give a statistic to the summoned creatures, such as Summon Resist.
     - The skills without a passive statistic in the game data, such as Skeleton Mastery or Lycanthropy.
   - **Known difference**: the skill Warmth raises the mana regeneration. For the reference character Ilda, the application gives a higher value than the game. Her items raise her Warmth. No other character was checked. The rule of the game is not known ([details](business-rules.md#warmth-does-not-agree-with-the-game)).
-  - **Mercenary**: its values with the skills count the auras and its passive skill. Only a Barbarian with two swords has one: Iron Skin, which raises its defense. The skills that it casts do not count.
+  - **Mercenary**: its values with the skills count the auras and its passive skill. Only a Barbarian with two swords has a passive skill. This skill is Iron Skin. It raises the defense of the mercenary. The skills that it casts do not count.
   - **Interface**: the Character and Mercenary tabs show the values with the skills beside or under the values with the items ([`EF-PERS-08`](#ef-pers-08), [`EF-PERS-09`](#ef-pers-09)). The detail of each one names the skill or the aura, with its level. For an aura, it also tells where the aura comes from.
   - **Rules**: [Passive skills in the statistics](business-rules.md#passive-skills-in-the-statistics).
 
@@ -768,7 +769,7 @@ The interface is a web application, served on the user's machine by the backend,
   - **Auras**: one line per skill. The levels of the same aura are added. The line gives the name and the level of the aura. Its effect is not in the lines of the items. It counts in the values with the skills ([`RG-PERS-03`](#rg-pers-03)).
   - **Chances to cast**: one line per skill and level of the skill. The chances of the same skill at the same level are added.
   - **Reanimation**: one line per monster. The chances to reanimate the same monster are added.
-  - **Weapon set**: the lines of the character follow the weapon set displayed. The mercenary has a single set. Its lines with the skills follow the weapon set of the character, because the auras of the character depend on it.
+  - **Weapon set**: the lines of the character follow the weapon set displayed. The mercenary has a single set. The auras of the character depend on the weapon set of the character. So the lines of the mercenary with the skills follow this set.
   - **Rules**: [Advanced statistics](business-rules.md#advanced-statistics).
 
 - <a id="rg-pers-07"></a>**RG-PERS-07** Defense, attack rating and damage of the character. They are under its main statistics. They follow the weapon set displayed. Each one has one line. With two weapons, each weapon has its own line of attack rating and its own line of damage.
@@ -781,7 +782,7 @@ The interface is a web application, served on the user's machine by the backend,
     5. for the attack rating only, the percent bonus of the items ("Attack rating bonus" / « Bonus au taux d'attaque »);
     6. in a value with the skills, each passive skill, then each aura that counts, with its level;
     7. for the attack rating only, the rounding.
-  - **Damage**: the total of every type, on one line. It has the same look and the same detail as the damage of the mercenary ([`EF-PERS-09`](#ef-pers-09)). In a value with the skills, the detail also has a line for the mastery of the weapon and a line for each aura that raises the physical damage. An aura can also add elemental damage. The detail then shows this damage in the total of its type, without the name of the aura.
+  - **Damage**: the total of every type, on one line. It has the same look and the same detail as the damage of the mercenary ([`EF-PERS-09`](#ef-pers-09)). In a value with the skills, the detail has more lines. The mastery of the weapon has a line. Each aura that raises the physical damage has a line too. An aura can also add elemental damage. The detail then shows this damage in the total of its type, without the name of the aura.
   - **Difference with the game**: the game shows two lines of attack rating and two lines of damage. With one weapon or bare hands, the application shows one of each. With two weapons, it shows two of each.
   - **Bare hands**: a character has the damage of its bare hands when it holds no weapon that it can use. No mastery raises it. An aura can raise it, or add elemental damage to it.
   - **Mastery of the weapon**: it counts for the weapons of its type. It gives the attack rating and the damage a second value, "with the skills". The detail of this value names the mastery, with its level. With two weapons, the game shows this value. With one weapon, this is to check.

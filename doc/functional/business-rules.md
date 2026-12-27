@@ -2387,7 +2387,7 @@ The lines of the items leave out the skills. The passive skills and the auras gi
 
 The damages of the mercenary with the items it wears.
 
-- One damage per kind that is not 0, in the order: physical, fire, cold, lightning, poison.
+- There is one damage per kind that is not 0. The order is: physical, fire, cold, lightning, poison.
 - The magic damage of the items [does not count](#magic-damage-of-the-items).
 - Each damage has its parts, adding up to its minimum and to its maximum. A part at 0 on both is left out.
 - The skills are not counted ([`RG-PERS-03`](functional-specification.md#rg-pers-03)).
@@ -2403,7 +2403,7 @@ The physical damage is computed in four steps.
 
 | Part | Value |
 |---|---|
-| the base: the damage of its type | `hireling.txt`, `Dmg-Min` and `Dmg-Max` raised by `Dmg/Lvl` eighths per level (see [Mercenaries](#mercenaries)). Without a weapon, the 1–2 of the [bare hands](#bare-hands-of-the-mercenary) is added to it |
+| the base: the damage of its type | `hireling.txt`, `Dmg-Min` and `Dmg-Max` raised by `Dmg/Lvl` eighths per level (see [Mercenaries](#mercenaries)). Without a weapon, add the 1–2 of the [bare hands](#bare-hands-of-the-mercenary) |
 | each source, in the order of the detail by source | its `mindamage` and `maxdamage`, plus `item_maxdamage_perlevel` (statistic 218, `op` 4) × the level of the mercenary / 2^`op param` (8), rounded down |
 | the weapon, added to its own line | its base damage raised by its own enhanced damage, rounded down |
 
@@ -2478,7 +2478,9 @@ A mercenary has bare hands when it has no weapon that it can use. Two rules then
 - Its base part is the damage of its type plus 1–2. The 1–2 is the damage of the bare hands of a character.
 - One point of strength gives 1 % of damage. The dexterity gives nothing.
 
-These values are checked in the game on two desert mercenaries of act 2 that wear no item. No table gives them. From level 75, the type of both gives 48–55, plus 1 per level above 75. This holds in every difficulty (`hireling.txt`).
+These values are checked in the game on two desert mercenaries of act 2. They wear no item. No table gives these values.
+
+The damage of their type comes from `hireling.txt`. It is 48–55 at level 75, plus 1 per level above 75. It is the same in every difficulty.
 
 | Mercenary | Damage of its type | Active aura | Damage shown by the game | Computation |
 |---|---|---|---|---|
@@ -2523,7 +2525,7 @@ What supports this rule:
 - Each source could also be rounded down on its own, with the average length. This gives 9 + 37 = 46 too. So the place of the rounding is to check.
 - A capture of Valhara, with one weapon, confirms the sum. A Small Charm of Pestilence shows "+25 poison damage over 5 seconds". It gives 52 over 125 frames: 52 × 125 / 256 = 25. Her damage goes from 919–6302 to 944–6327. So the total of the poison is added to the minimum and to the maximum, after the percents.
 - With bare hands and for a mercenary, the rule is deduced from these captures. It is to check.
-- A poison can have two different damages per frame. The total of the lower one goes to the minimum. The total of the higher one goes to the maximum. This is deduced from the game, to check.
+- A poison can have two different damages per frame. The total of the lower ones goes to the minimum. The total of the higher ones goes to the maximum. This is deduced from the game, to check.
 
 The card of an item rounds its own poison damage half up. So the damage of a single source can be 1 below its card.
 
@@ -2542,18 +2544,19 @@ These numbers confirm these rules:
 - the damage of the type is added to the damage of the weapon;
 - the percents of the strength and of the auras are added, then applied once;
 - the result is rounded down;
-- the lightning damage is in the line of the game, and no percent raises it.
+- the lightning damage is in the line of the game;
+- no percent raises the lightning damage.
 
 ##### Reference values
 
-Those of the mercenary of Ilda are to check in the game.
+The values of the mercenary of Ilda are to check in the game.
 
 | Mercenary | Kind | Damage |
 |---|---|---|
 | Ilda's: desert mercenary of act 2 in Hell, level 90, ethereal Insight Colossus Voulge | physical | 511–2943: base 63–70, Insight 92–822, strength +356–2051. Without the damage of its type: 303–2712 |
 | | fire | 5–30 |
 | | poison | 75 over 5 seconds |
-| Eikar's: level 94, no item | physical | 208–232: the values that the game shows for the [mercenary of Lydia](#bare-hands-of-the-mercenary), which has the same level and the same strength |
+| Eikar's: level 94, no item | physical | 208–232. The game shows these values for the [mercenary of Lydia](#bare-hands-of-the-mercenary). Both have the same level and the same strength |
 
 #### Damage of the character
 
@@ -3980,7 +3983,7 @@ The defense has a rounding only when two percents add up.
 
 A value that no skill changes has no value with the skills. A resistance that is already at its maximum has one. Its detail shows the points of the skill. The line of the cap then takes more points off.
 
-A skill can raise the maximum alone. A resistance that the old maximum held back then has a value with the skills. Its detail has no line of the skill. The line of the cap takes fewer points off.
+A skill can raise the maximum resistance alone. The maximum without the skill can hold a resistance back. This resistance then has a value with the skills. Its detail has no line of the skill. The line of the cap takes fewer points off.
 
 #### What the passive skills do not change
 
@@ -3999,10 +4002,10 @@ A skill can raise the maximum alone. A resistance that the old maximum held back
 
 The mercenary keeps the passive skill of its type active. Its values with the skills count it.
 
-- **Which skill.** Iron Skin is the only passive skill in `hireling.txt`. It is the `Skill2` of the Barbarian with two swords (`1hs`, types 36, 37 and 38). No other column of skill holds a passive skill, in both kinds of game.
-- **Level.** It is the [level of the variant skill](#level-of-the-variant-skill), with the items it wears.
+- **Which skill.** Iron Skin is the only passive skill in `hireling.txt`. It is the `Skill2` of the Barbarian with two swords (`1hs`, types 36, 37 and 38). No other column of skill holds a passive skill. This is true in both kinds of game.
+- **Level.** It is the [level of the variant skill](#level-of-the-variant-skill), with the items of the mercenary.
 - **What it gives.** It raises the whole defense in percent, as for a character. The formula is the one of the [table above](#what-each-passive-skill-gives).
-- **With the auras.** It counts whatever the auras that are switched on. Its percent [adds up](#how-an-active-aura-changes-a-value) with the one of Defiance.
+- **With the auras.** It counts with every choice of auras. Its percent and the one of Defiance [add up](#how-an-active-aura-changes-a-value).
 
 Example: a Barbarian of type 38 at level 92, without items.
 
@@ -4143,7 +4146,10 @@ So Prayer, Cleansing, Sanctuary, Conviction and Redemption are not in the list o
 
 #### What an aura gives when it is not active
 
-Four auras give a character a statistic when they are not active. The tooltip of the skill in the game shows it with the word "Passive". It shows what the active aura gives with the word "Active".
+Four auras give a character a statistic when they are not active. In the game, the tooltip of the skill has two words:
+
+- "Passive" is what the aura gives when it is not active;
+- "Active" is what the active aura gives.
 
 | Aura | Statistic | Formula |
 |---|---|---|
@@ -4152,11 +4158,11 @@ Four auras give a character a statistic when they are not active. The tooltip of
 
 - **Points.** Only the points invested count. The items raise the level of the skill, not this part. The formulas say so: they read `blvl`.
 - **Without a point.** The aura gives nothing.
-- **When the aura is active.** Only what the active aura gives counts. The two parts do not add up. The aura can be active from any origin. That any origin counts is a choice of the application.
+- **When the aura is active.** Only what the active aura gives counts. The two parts do not add up. The origin of the active aura does not matter. This last point is a choice of the application.
 - **Under another aura.** This part counts.
-- **For the mercenary.** This part of the character does not count for its mercenary.
-- **Resistance.** A higher maximum also raises a resistance that the maximum held back. Example: the items and the quests of Qarom give him 80 to the fire in Normal, with his weapon set II. With his maximum of 85, he has 80 instead of 75.
-- **Salvation.** It has no such part, in the tables nor in the game.
+- **For the mercenary.** This part counts for the character alone, not for its mercenary.
+- **Resistance.** The maximum can hold a resistance back. A higher maximum then raises this resistance too. Example: the items and the quests of Qarom give him 80 to the fire in Normal, with his weapon set II. With his maximum of 85, he has 80 instead of 75.
+- **Salvation.** It has no such part. The tables and the game agree.
 
 What the tooltips of the game show:
 
@@ -4178,7 +4184,7 @@ The formulas of the tables give all these values.
 
 #### Several auras
 
-- A character has one aura of its own active at a time. The auras of its items, of its mercenary and of the items of its mercenary act together with it. The game [confirms](#what-the-game-confirms-for-the-auras) that the last three act together.
+- A character has one aura of its own active at a time. The auras of its items, of its mercenary and of the items of its mercenary act together with it. The last three act together: the game [confirms it](#what-the-game-confirms-for-the-auras).
 - The same aura from two origins acts once, at its highest level. Example: Qarom has Might 12 with his weapon set II. His mercenary has Might 16. Only Might 16 acts. Deduced from the game, to check.
 - An aura that gives nothing to the character is set aside before the levels are compared. Example: the Holy Freeze of a mercenary never replaces that of the character.
 - At the same level, the first origin of this list counts: the character, its items, its mercenary, the items of its mercenary. This is a choice of the application.
@@ -4194,14 +4200,14 @@ A choice of auras tells which auras are switched on. The application starts from
 |---|---|---|
 | the character | no | it has one aura active at a time. The user tells which one |
 | the items of the character | yes | an item gives its aura as long as it is worn |
-| the mercenary | yes | the mercenary keeps its aura active. That a dead one counts too is a choice of the application |
+| the mercenary | yes | the mercenary keeps its aura active. A dead mercenary counts too: this is a choice of the application |
 | the items of the mercenary | yes | an item gives its aura as long as it is worn |
 
 - The choice is the same for the character and for its mercenary.
 - The choice is the same for both weapon sets. An aura can come from one weapon set only. It then counts for this set only. Example: Valhara has Fanaticism with her weapon set II only.
 - This default choice is a choice of the application.
 - The default choice gives the values outside town. In town, the own aura of the mercenary is not active. It starts a moment after the character leaves the town. So the game shows lower values in town.
-- Another choice replaces the default one. Only the auras it holds count.
+- Another choice replaces the default one. Only the auras of this choice then count.
 
 #### How an active aura changes a value
 
@@ -4256,7 +4262,7 @@ The auras that act on the mercenary have the same four [origins](#where-the-aura
   3. At the same level, the first origin of this list counts: the mercenary, its items, the character, the items of the character.
 - **Other skills.** The [passive skill](#passive-skill-of-the-mercenary) of the mercenary counts too. The skills that it casts do not count.
 - **Values.** Each statistic of an aura changes the values of the mercenary as [for the character](#how-an-active-aura-changes-a-value). A mercenary has no mastery.
-- **Mana and stamina.** The sheet of a mercenary has neither. So the maximum stamina, the stamina recovery and the mana regeneration of Vigor and Meditation show nothing for it. A choice of the user.
+- **Mana and stamina.** The sheet of a mercenary has neither. So the maximum stamina, the stamina recovery and the mana regeneration of Vigor and Meditation show nothing for it. This is a choice of the application.
 - **Two swords.** An aura counts for each sword of a [mercenary with two swords](#two-weapons-of-a-mercenary).
 - **Dead mercenary.** Its values are computed in the same way.
 
@@ -4278,7 +4284,7 @@ Where these rules come from:
 
 #### What the game confirms for the auras
 
-Valhara bears Fanaticism 1 with her weapon set II. Her mercenary has Might 18 and Concentration 20. The line of the game is her physical damage plus her fire, cold and lightning damages: 17–83.
+Valhara bears Fanaticism 1 with her weapon set II. Her mercenary has Might 18 and Concentration 20. The line of the game is her physical damage plus her fire, cold and lightning damages. These elemental damages are 17–83 together.
 
 | Weapon set | Active auras | Value shown by the game | Computation |
 |---|---|---|---|
@@ -4333,8 +4339,12 @@ The next table tells what some of these auras change. Each line names its active
 The game confirms these lines:
 
 - 2415 for Baltazar with Blessed Aim;
-- 95 in Hell for Qarom with Resist Fire at level 23 (weapon set I), and his resistances with Salvation;
-- the damages of Valhara with Might and Concentration, and her attack rating of 6632. See [What the game confirms for the auras](#what-the-game-confirms-for-the-auras).
+- 95 in Hell for Qarom with Resist Fire at level 23 (weapon set I);
+- the resistances of Qarom with Salvation;
+- the damages of Valhara with Might and Concentration;
+- the attack rating of 6632 of Valhara.
+
+For Valhara, see [What the game confirms for the auras](#what-the-game-confirms-for-the-auras).
 
 The last table does the same for the mercenaries.
 
