@@ -1,5 +1,6 @@
 import { receiveMessage } from './overlayFakeShell'
 import { receiveOrder, type ShellOrder } from './overlayOrders'
+import type { CardId } from './overlayViews'
 
 /**
  * Bridge between a page of the overlay and its window (the native shell, `d2r-overlay.exe`). It is the only module that
@@ -13,7 +14,12 @@ export type PageMessage =
   | { type: 'fold' }
   | { type: 'openSearch' }
   | { type: 'openSettings' }
-  | { type: 'openCard'; itemId: string }
+  /** with `copy`, the card of this copy (`ItemRecord.id`), otherwise the one of the whole row of the search */
+  | ({ type: 'openCard' } & CardId)
+  /** sent by the panel: opens the list of the copies of an item, or closes it when it shows this item already */
+  | { type: 'openCopies'; itemId: string }
+  /** sent by the panel or by the list itself */
+  | { type: 'closeCopies' }
   /** the five below are sent by a card, for itself: the window knows which card sends them */
   | { type: 'closeCard' }
   /** the pin of the card changes with its address, never by the page itself */
@@ -48,8 +54,8 @@ declare global {
 /** true in a window of the overlay, false in an ordinary browser */
 export const hasNativeShell = () => window.ipc !== undefined
 
-/** `sender`: item of the card that sends a message for itself, for the fake shell alone: one page has all its cards */
-export function sendToShell(message: PageMessage, sender?: string) {
+/** `sender`: the card that sends a message for itself, for the fake shell alone: one page has all its cards */
+export function sendToShell(message: PageMessage, sender?: CardId) {
   if (window.ipc) window.ipc.postMessage(JSON.stringify(message))
   else receiveMessage(message, sender)
 }

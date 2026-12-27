@@ -24,6 +24,21 @@ const ITEM_LEVELREQ: i32 = 92;
 const ITEM_NONCLASSSKILL: i32 = 97;
 const ITEM_SINGLESKILL: i32 = 107;
 
+/// Level required to use an item, `None` without requirement: the highest of the level of its
+/// quality (its affixes, its unique or set row), of its base and of what it carries (its
+/// socketed items and its skills), then `added` (its required level stat).
+pub(super) fn complete_level(
+    quality_level: i32,
+    base_level: i32,
+    carried_level: Option<i32>,
+    added: i32,
+) -> Option<i32> {
+    Some(quality_level.max(base_level))
+        .max(carried_level)
+        .map(|level| level + added)
+        .filter(|&level| level > 0)
+}
+
 impl ItemDescriber<'_> {
     /// Complete level required to use `item` (`DescribedItem.level_req`), `None` without
     /// requirement.
@@ -101,17 +116,12 @@ impl ItemDescriber<'_> {
             let skill = self.skills_and_classes.skill(stat.layer)?;
             Some(skill.level_req + bonus)
         });
-        let level = [quality_level, base_level]
-            .into_iter()
-            .chain(socketed_levels)
-            .chain(skill_levels)
-            .max()
-            .unwrap_or(0);
+        let carried_level = socketed_levels.into_iter().chain(skill_levels).max();
         let added: i32 = stats()
             .filter(|stat| stat.id == ITEM_LEVELREQ)
             .map(|stat| stat.value)
             .sum();
-        Some(level + added).filter(|&level| level > 0)
+        complete_level(quality_level, base_level, carried_level, added)
     }
 
     /// Required levels of the known prefixes and suffixes of a rare or crafted item.

@@ -5,6 +5,7 @@ pub mod described_item;
 pub mod item_describer;
 mod name;
 pub mod random_skills;
+pub mod reference_base;
 pub(crate) mod required_attributes;
 mod required_level;
 pub mod rolls;

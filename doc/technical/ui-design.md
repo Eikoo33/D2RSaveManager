@@ -818,15 +818,15 @@ The panel shows the search or the settings.
 |---|---|
 | the folded band | a `--gold-dim` line, without a top side |
 | the panel | the gold frame of a window, square corners |
-| the card of an item | a `--gold-dim` line, corners of `--radius-float` |
+| the card of an item, the list of the copies | a `--gold-dim` line, corners of `--radius-float` |
 
 | Part of a surface | Texture |
 |---|---|
 | the folded band | worn metal, closed by the gold strip |
 | the head of the panel | worn metal, closed by the gold strip |
 | the content of the panel | the stone of a window |
-| the head of the card | the ornament band |
-| the content of the card | very dark stone |
+| the head of the card and of the list of the copies | the ornament band |
+| the content of the card and of the list of the copies | very dark stone |
 
 **Band.** A dot is on its left, an arrow in the middle and the place of a count on its right.
 
@@ -902,6 +902,14 @@ A message can take the place of the item in three cases:
 
 The message is centred, and the card shrinks to it. The head then shows the title "Item card" / "Carte de l'objet" in place of the owner.
 
+**List of the copies.** It is a menu in a window of its own, beside the panel. It has the look of a card: its width, its outline and its textures.
+
+- The head gives the name of the item, in the colour of its quality. The ✕ is in the corner. The head has no dots, because the window does not move.
+- The number of copies follows, like in the tab "Copies".
+- Each copy has two lines. The first one gives the owner, with the badge of a mule and the folder of an archived character. The second one gives the place, in `--muted`. A hairline separates two copies.
+- The whole line is a button, without a frame nor a plate. Under the pointer, it has a veil of 12 % gold.
+- The head stays in view. The lines scroll when the window is too low.
+
 **Pinned card.** Its pin is filled and `--gold`. The pin of the other cards is only an outline, in the colour of the ✕. The pin has no background, because a background would hide the game. Like every icon of the overlay, it stays opaque.
 
 **Card without buttons.** While the overlay is folded, a card shows no button at all: no pin, no ✕, no text button, no tab. Its head has no dots. The clicks go through the card to the game, so a button would be a false promise. The hidden buttons keep their room. The open tab keeps its content, and the line above it: the gold strip of the tab bar, or the `--gold-deep` line of a single tab. So nothing moves in the card when the overlay folds or opens. There is one exception. An open menu of the lists closes, and the card gets shorter.
@@ -929,6 +937,7 @@ The message is centred, and the card shrinks to it. The head then shows the titl
    - A quantity of two or more follows the name, in `--faint`.
    - The owner is in the middle.
    - The number of copies is on the right, when there are at least two. An entry of the Collection with a single result has its answer there instead (see "Do I own it?" below).
+   - On a result with at least two copies, the number is a [button presented as a link](#5-buttons-and-controls). Dots underline it. It has a veil of 28 % gold while the list of these copies is open. The number on the line of an entry stays plain text.
    - The number of copies stays on one line: "×12 copies" / "×12 exemplaires". Its column is at least 90 px wide. A longer text widens the column. The name then has less room.
    - The row has a second line, smaller and in `--muted`. Under the name, it gives the base and the quality. For a single item, it also gives the place under the owner.
    - While the field is blank, the rows are the recent searches. Each one is a line of plain text, about 35 px high. All 8 show without scrolling.
@@ -981,12 +990,13 @@ The row of a command has three parts:
 
 The head, the filters and the foot never scroll. The whole panel fits in its window of 640 × 544 px.
 
-**Scroll bars.** No surface of the overlay has a scroll bar around it. Five parts scroll with a bar:
+**Scroll bars.** No surface of the overlay has a scroll bar around it. Six parts scroll with a bar:
 
 - the list of the panel, with the results and the lines of the entries;
 - a long result of a command;
 - the open tab of a card: the copies, the rolls, or the pieces of a set;
 - the description of a card, when the window is too low;
+- the lines of the list of the copies, when the window is too low;
 - the menu of the favourite lists of a card.
 
 **Readable texts.** A dark shadow surrounds the texts. They stay readable above a bright scene of the game.
@@ -1259,16 +1269,18 @@ A tab is a button too, with its own look (below). The rule of the text buttons l
   - the item names in the pinned detail of a value;
   - a value that has a detail. This one is underlined with dots (section 7.3).
 
+  In the search of the overlay, it is used for the number of copies of a row. This one is underlined with dots.
+
   With the favourite lists, it is used for:
   - the names of the lists under an item card;
   - "Manage the lists" in the menu of the star.
 
   Its look:
   - A real button: keyboard reachable, Enter and Space.
-  - Neither frame nor background nor padding.
+  - Neither frame nor background nor padding. There is one exception for the background: the number of copies of a row of the overlay has a veil of 28 % gold while its list is open.
   - The font and colour of its text: muted, or the colour of a set line (set green, or the game's gold for a whole set).
   - On hover and keyboard focus, it is underlined in gold and its text turns `--gold`. An owner name (`OwnerLink`) looks the same on hover.
-  - No focus outline: the gold text and underline mark it.
+  - No focus outline: the gold text and underline mark it. There is one exception: the number of copies has a `--gold` outline of 1 px at keyboard focus.
 - **Decorative icon.** A text button may start with a decorative SVG icon (`aria-hidden`), at the height of the neighbouring lists: "Select all" / "Unselect all" have a ticked and an empty box.
 - **Titles of the item move buttons** *(item move)*. Every button of the item move interface has a native `title`: Transfer tab, buffer window, selection bar, "Move to…" window.
   - It is a short sentence saying what happens: "Untick every selected item", "Remove every item from the buffer; the items stay in their saves"…

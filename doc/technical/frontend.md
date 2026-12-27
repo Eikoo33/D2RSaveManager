@@ -4892,14 +4892,19 @@ One window shows one view. The hash of the address names the view. `viewOf(hash)
 | `overlay.html#/settings` | `OverlaySettings`: the settings of the overlay | 640 px × its content |
 | `overlay.html#/card/<key>` | `OverlayCard`: the [card of an item](#card-of-an-item-in-the-overlay) | 304 px × its content |
 | `overlay.html#/card/<key>/pinned` | `OverlayCard`: the same card, pinned | 304 px × its content |
+| `overlay.html#/card/<key>/copy/<id>` | `OverlayCard`: the [card of one copy](#card-of-one-copy) | 304 px × its content |
+| `overlay.html#/card/<key>/copy/<id>/pinned` | `OverlayCard`: the same card, pinned | 304 px × its content |
+| `overlay.html#/copies/<key>` | `OverlayCopiesList`: the [list of the copies](#list-of-the-copies-of-a-row) of a row | 304 px × its content |
 | any other address | `OverlayBand` | 148 × 26 px |
 
-- `<key>` is the key of a row of the search results ([`ItemGroup.key`](api.md#item-search)). `encodeURIComponent` encodes it in the address, so it holds no `/`. An empty or badly encoded key is not the address of a card. An address with anything other than `/pinned` after the key is not one either.
+- `<key>` is the key of a row of the search results ([`ItemGroup.key`](api.md#item-search)). `<id>` is the [`id`](data-model.md#forms-of-id) of a copy of this row.
+- `encodeURIComponent` encodes both in the address, so they hold no `/`. An address with an empty or badly encoded part names no card and no list. The address of a card can only end with `/pinned` after these parts. Nothing can follow the key of a list.
+- The type `CardId` of `overlayViews.ts` names a card by its content. Its `itemId` is the key. Its `copy` is the `id` of the copy. The card of a row has no `copy`. So the card of a row and the card of one of its copies are two different cards. `d2r-overlay` has another type `CardId`. It is the number that the shell gives to a card.
 - On a screen less than 960 logical pixels wide, the window of the card is narrower than 304 px. `max-width: 100%` in `OverlaySurface` then gives the card the width of its window. So its ✕ is never cut.
 - An unknown address shows the band, never an empty view. An empty view would be an invisible window that takes the clicks of the game.
-- The page follows a change of its address. When only `/pinned` changes, the card stays. It does not read its item again.
+- The page follows a change of its address. The shell shows the copies of another row in this way. When only `/pinned` changes, the card stays. It does not read its item again.
 
-`OverlaySurface` draws the frame of the panel, of the settings and of the card. The frame has a head, then the content. The head holds the title and the buttons. The slot `title` replaces the written title. The search puts its field there. Each press on the head gives the event `press`. Only the card listens to it. Only the head of a card has the class `grip`. The property `bare` hides every button of the surface and removes the class `grip`. The card gives it [while the panel is folded](#card-while-the-panel-is-folded).
+`OverlaySurface` draws the frame of the panel, of the settings, of the card and of the list of the copies. The frame has a head, then the content. The head holds the title and the buttons. The slot `title` replaces the written title. The search puts its field there. Each press on the head gives the event `press`. Only the card listens to it. Only the head of a card has the class `grip`. The property `bare` hides every button of the surface and removes the class `grip`. The card gives it [while the panel is folded](#card-while-the-panel-is-folded). The property `fixed` only removes the class `grip`. The list of the copies gives it, because its window does not move.
 
 ### Band of the overlay
 
@@ -4930,7 +4935,7 @@ The band is one button, with three parts: a dot, an arrow and the place of a cou
 
 ### Search of the overlay
 
-(`OverlayPanel`, `OverlayResult`, `OverlayAnswer`, `OverlayEntry`, `OverlayCopies`, `overlaySearch.ts`, `overlayRecent.ts`, `overlayCommands.ts`, [`EF-OVL-03`](../functional/functional-specification.md#ef-ovl-03), [`EF-OVL-06`](../functional/functional-specification.md#ef-ovl-06), [`EF-OVL-07`](../functional/functional-specification.md#ef-ovl-07), [`EF-OVL-08`](../functional/functional-specification.md#ef-ovl-08))
+(`OverlayPanel`, `OverlayResult`, `OverlayAnswer`, `OverlayEntry`, `OverlayCopies`, `OverlayCopyCount`, `overlaySearch.ts`, `overlayRecent.ts`, `overlayCommands.ts`, [`EF-OVL-03`](../functional/functional-specification.md#ef-ovl-03), [`EF-OVL-06`](../functional/functional-specification.md#ef-ovl-06), [`EF-OVL-07`](../functional/functional-specification.md#ef-ovl-07), [`EF-OVL-08`](../functional/functional-specification.md#ef-ovl-08))
 
 The text of the field decides which list the panel shows. `mode` of `OverlayPanel` names this list:
 
@@ -4995,9 +5000,30 @@ The computed `failure` chooses the message, in the order `error`, `catalogueErro
   - A failed search keeps it.
 - Enter calls the `run` of the chosen line. For a result, `run` sends the message `openCard` with the key of the row. Without a chosen line, Enter sends nothing.
 - On a search, Enter always adds the text to the [recent searches](#recent-searches-of-the-overlay), even without a chosen line.
-- The field has the type `text`, not `search`. Escape folds the overlay. In a field of type `search`, the browser would also empty the field on Escape.
+- The field has the type `text`, not `search`. Escape folds the overlay. While the [list of the copies](#list-of-the-copies-of-a-row) is open, Escape closes this list first. In a field of type `search`, the browser would also empty the field on Escape.
 
 **The row.** `OverlayResult` writes the owners as plain text. It does not use `OwnerLink`, because `OwnerLink` opens a sheet of the application. `itemGroups.ts` gives the base and the owners in short. The Items tab uses this module too. The column of the number of copies is `minmax(90px, max-content)`. Its text never wraps. The French "×12 exemplaires" is 90 px wide. So the owners start at the same place in every plain row, as long as the number has one or two digits.
+
+**The number of copies.** `OverlayCopyCount` writes it at the end of a line. With the property `listOf`, the key of a row, it draws a `button.link`. Without it, it draws plain text.
+
+| Line | What it shows |
+|---|---|
+| a row with two copies or more in the results | the button |
+| a row with one copy, with the answer of its entry | plain text |
+| a row with one copy, without an entry | no number: the row does not draw `OverlayCopyCount` |
+| the line of an entry (`OverlayAnswer`) | plain text |
+
+The copies in the results (`group.items`) decide for the button. The number of an entry (`copyCount`) does not.
+
+A click on this button:
+
+1. adds the text to the recent searches;
+2. writes the key of the row in `openCopiesList` of `overlayOrders.ts`;
+3. sends `openCopies`. The shell opens the list, or closes it when it shows this row already.
+
+- The click does not reach the row. So the row is not chosen, and the card of the row does not open.
+- `aria-expanded` is `true` while `openCopiesList` holds the key of the row.
+- The line of an entry with several rows keeps plain text. Its number covers all these rows, and a list shows the copies of one row only.
 
 #### Entries of the catalogue in the search
 
@@ -5071,10 +5097,15 @@ flowchart TD
 | `recentSearches` | the texts of the last searches, the newest first |
 | `rememberSearch(text)` | puts a text at the top, without its outer spaces. It removes the same text in another case, then keeps the first 8 |
 
-- `OverlayPanel` calls `rememberSearch` in three cases:
-  - the user presses Enter on a search;
-  - the user opens a card;
-  - the user chooses a recent search.
+- `rememberSearch` runs in four cases:
+
+  | What the user does | Who calls `rememberSearch` |
+  |---|---|
+  | presses Enter on a search | `OverlayPanel` |
+  | opens a card | `OverlayPanel` |
+  | clicks the number of copies of a row | `OverlayCopyCount` |
+  | chooses a recent search | `OverlayPanel` |
+
 - When the user chooses a recent search, the panel writes its text in the field and sets the filter `all`. One watcher follows both. So the page sends one request only.
 - The page keeps the list in its `localStorage`, under the key `d2r.overlay.recentSearches`. The value is a JSON list of texts. No route and no file of the application hold it. [Files of WebView2](storage.md#files-of-webview2) says where this storage is.
 - A value that is not a list of texts gives an empty list.
@@ -5156,6 +5187,35 @@ flowchart TD
 
 `forgetAnswers()` removes the answers and the refusals. The panel calls it as soon as the field holds a new text. A new `/backup` or `/scan` calls it too.
 
+### List of the copies of a row
+
+(`OverlayCopiesList`, [`EF-OVL-04`](../functional/functional-specification.md#ef-ovl-04))
+
+The list is a window beside the panel. It works like a menu. The [number of copies](#search-of-the-overlay) of a row opens it.
+
+| Part | Content |
+|---|---|
+| head | the name of the item, in the colour of its quality, then the ✕ of [`CardTools`](#buttons-of-a-card-cardtools) |
+| title | the number of copies (`unique.copies`) |
+| lines | one button per copy, in the order of the API. `OverlayPlace` gives the owner and the place, as on the card |
+
+- Without a copy to show, the head shows the text `overlay.copiesList` in place of the name.
+- A click on a line sends `openCard` with the key of the row and the `id` of the copy. The list stays open.
+- The ✕ and Escape send `closeCopies`. The page changes nothing by itself.
+- `useItemCopies(itemId, copyId)` of `overlayItemCopies.ts` reads the copies. The card uses it too. So the list reads the copies in the [same cases](#when-the-card-reads-its-item) as the card. It shows the same [texts in place of the copies](#texts-in-place-of-an-item).
+- The page sends `contentHeight`, like the card. In a window too low, the lines scroll under the head.
+- The list does not ask for the state of the panel (`askPanel`). It never stays open while the panel is folded.
+
+**Escape.** `onEscape` of `OverlayApp` chooses the message:
+
+| Where the key is pressed | Message |
+|---|---|
+| the window of the list | `closeCopies` |
+| another view, while `openCopiesList` holds a key | `closeCopies` |
+| another view, otherwise | `fold` |
+
+Only the page of the panel writes `openCopiesList`. So Escape in the window of a card folds the overlay at once, with the list.
+
 ### Card of an item in the overlay
 
 `OverlayCard` receives the key of a row of the search results. It asks for the copies of this row with `api.items({ key })`. This request is `GET /api/items?key=<key>`, without any other parameter. It answers one row at most. The card never sends a blank key, because the search would then answer every item.
@@ -5165,7 +5225,7 @@ What the card shows, from top to bottom:
 | Part | Component | Content |
 |---|---|---|
 | head | `OverlayPlace`, [`CardTools`](#buttons-of-a-card-cardtools) | the owner and the place of the copy described, then the pin and the ✕ |
-| description (`.text`) | `ItemTooltip` | the first copy of the row, in the item language |
+| description (`.text`) | `ItemTooltip` | the copy described, in the item language. It is the first copy of the row, or [the chosen one](#card-of-one-copy) |
 | buttons | `OverlayCardActions` | the [buffer and the favourite lists](#buttons-of-the-card) of the copy described |
 | tab bar, when there are two tabs or more | `CardTabs` | the [tabs](#tabs-of-the-card) |
 | tab "Copies", when there are two copies or more | `OverlayPlace`, one per copy | the owner and the place of each copy, in the order of the API |
@@ -5177,6 +5237,13 @@ What the card shows, from top to bottom:
 - A single copy has no list. The head already gives its owner and its place.
 - When there is no copy to describe, the head shows the title `itemCard.label`.
 - The list of the copies shows five copies and a half, then it scrolls. It shows fewer copies in a [low window](#height-of-a-card).
+
+<a id="card-of-one-copy"></a>**Card of one copy.** The property `copyId` of `OverlayCard` is the `id` of a copy. It comes from the address.
+
+- The request stays the same. The card reads every copy of the row. It then describes the copy that has this `id`, not the first one.
+- The head, the buttons, the rolls and the mark in the set are those of this copy. The tab "Copies" still lists every copy.
+- When no copy has this `id`, the card shows `overlay.itemGone`. It never shows another copy in its place.
+- An `id` can also stop naming its copy. "Keys that do not last" below gives the cases.
 
 **Pin and ✕.** The property `pinned` comes from the address. The pin sends `pinCard`, or `unpinCard` on a pinned card. The ✕ sends `closeCard`. The page changes nothing by itself. The shell loads the new address, or closes the window.
 
@@ -5192,21 +5259,21 @@ What the card shows, from top to bottom:
 
 **No keyboard.** The window of a card is made not to take the keyboard. So nothing in the card needs a key. The page can still get the keyboard by accident while the panel is open (see [The keyboard and the cards](../design/overlay-study.md#the-keyboard-and-the-cards)). `OverlayApp` therefore still listens to Escape in this view. Escape also serves in an ordinary browser.
 
-**When the card reads its item.** The card reads its item in four cases:
+<a id="when-the-card-reads-its-item"></a>**When the card reads its item.** The card reads its item with `useItemCopies` of `overlayItemCopies.ts`. It reads it in four cases:
 
 - The card opens.
-- The key changes. The previous item leaves at once.
+- The key or the copy changes. The previous item leaves at once.
 - `store.revision` changes. The item stays in view during the reading.
 - The last reading failed, and the backend answers its status (`store.status`). The reason of the failure does not matter. The error stays in view until the new answer.
 
 The card ignores the answer of an older reading.
 
-**What the card shows in place of an item:**
+<a id="texts-in-place-of-an-item"></a>**What the card shows in place of an item:**
 
 | Case | Text |
 |---|---|
 | the first answer is not there yet | `loading` |
-| no copy is left, or the key is blank | `overlay.itemGone` |
+| no copy is left, the chosen copy is gone, or the key is blank | `overlay.itemGone` |
 | the reading failed | the message of the error, in the class `.error-text` |
 
 **Keys that do not last.** Some keys can stop naming the item of the card:
@@ -5214,6 +5281,7 @@ The card ignores the answer of an older reading.
 - **Key `item:<owner>#<n>`.** `<n>` is the number of the item in its file ([forms of `id`](data-model.md#forms-of-id)). After the next save, this key can name another item.
   - So the card compares `contentHash` with the one of its first reading. When they differ, the card considers that no copy is left.
   - A stack of compact items is the exception. A new `quantity` changes its `contentHash`. The card keeps the stack as long as `item.code` is the same.
+  - The first reading may have found no item. The card then never takes the item that gets this number later.
   - `<owner>` holds the folder of the character. When the character changes folder, the key names nothing any more.
 - **Key of a runeword.** This key holds the name of the runeword in the item language. After a change of this language, the card may find no copy left.
 - **Key of an item that becomes duplicated.** The key `item:<8 hex digits>` holds the game identifier of the item. Another item of the saves can get the same identifier. The `id` of both items then changes:
@@ -5225,7 +5293,13 @@ The card ignores the answer of an older reading.
   - a duplicated item goes to another owner;
   - a character with a duplicated item changes folder (`<ownerId>` holds the folder).
 
-With any key other than `item:<owner>#<n>`, the card does not compare `contentHash`:
+**The `id` of a chosen copy.** The same limits apply to `copyId`, whatever the key of the row:
+
+- A `copyId` that ends with `#<n>` holds the number of the copy in its file. The card compares `contentHash` as above. It then ignores the form of the key of the row.
+- A `copyId` of 8 hex digits, alone or after `<ownerId>#`, names one item. The card follows this item even when its content changes.
+- The `id` changes when the copy becomes duplicated. It also changes in the other cases above. The card then shows `overlay.itemGone`.
+
+Without a chosen copy, and with any key other than `item:<owner>#<n>`, the card does not compare `contentHash`:
 
 - A key `unique:`, `set:` or `runeword:` names a group of copies. The card describes the first copy of the group. After a save, another copy can become the first one.
 - A key `item:<8 hex digits>` or `item:<owner>#<8 hex digits>` names one item. The card follows this item even when its content changes.
@@ -5313,7 +5387,7 @@ flowchart TD
 - A `ResizeObserver` watches the surface. In a window too low, a content can grow while the card keeps its size. So the card also gives its `contents` to watch: the description, the buttons with their menu, and the list of the open tab.
 - A change of tab puts another list in the card. The observer watches this list at once. So the card posts its new height.
 
-**No scroll bar around a surface.** `:root.overlay` of `style.css` has `scrollbar-width: none`. A window has the size of its surface, so it has no room for a bar. But the height of a window has a limit: 544 for the panel and 728 for the card. The limit is lower on a low screen. Without this rule, a window too low for an instant would keep two bars:
+**No scroll bar around a surface.** `:root.overlay` of `style.css` has `scrollbar-width: none`. A window has the size of its surface, so it has no room for a bar. But the height of a window has a limit: 544 for the panel and 728 for a card and for the list of the copies. The limit is lower on a low screen. Without this rule, a window too low for an instant would keep two bars:
 
 1. A vertical bar shows. It takes some of the width.
 2. So a horizontal bar shows too. It takes some of the height.
@@ -5459,7 +5533,7 @@ flowchart TD
 | `{"type":"openCard","itemId":"…"}` | show the card of an item | the choice of a result in the search |
 | `{"type":"openCard","itemId":"…","copy":"…"}` | show the card of one copy of this item | the choice of a copy in the list of the copies |
 | `{"type":"openCopies","itemId":"…"}` | show the list of the copies of an item, or close it when it shows them already | a click on the number of copies of a row |
-| `{"type":"closeCopies"}` | close the list of the copies | the close button of the list, or Escape in the panel while the list is open |
+| `{"type":"closeCopies"}` | close the list of the copies | the ✕ of the list, Escape in the list, or Escape in the panel while the list is open |
 | `{"type":"closeCards"}` | close every card that is not pinned | the command `/close` |
 | `{"type":"askShortcut"}` | tell which shortcut works. The answer is the order `shortcut` | the settings, when they show and when the saved shortcut changes |
 | `{"type":"settingsSaved"}` | read the settings of the overlay again at once | the settings, after each successful save |
@@ -5472,13 +5546,13 @@ flowchart TD
 | `{"type":"moveCard","x":-16,"y":41}` | move this card with the pointer | the pointer that moves after this press |
 | `{"type":"contentHeight","height":520}` | give the window this height, in logical pixels | the search, the settings, the card and the list of the copies, when they are shown and when their height changes |
 
-The `itemId` of `openCard` is the key of a row of the search results. Its `copy` is the identifier of one copy of this row, for example `/Eikar#0`. Without `copy`, the card shows the whole row. The new card takes the place of the last card that is not pinned. When every card is pinned, one more card opens ([`EF-OVL-04`](../functional/functional-specification.md#ef-ovl-04)).
+The `itemId` of `openCard` and of `openCopies` is the key of a row of the search results. The `copy` of `openCard` is the [`id`](data-model.md#forms-of-id) of one copy of this row, for example `/Eikar#0`. Without a copy, the message does not hold this field. The card then shows the whole row. The new card takes the place of the last card that is not pinned. When every card is pinned, one more card opens ([`EF-OVL-04`](../functional/functional-specification.md#ef-ovl-04)).
 
 The setting [`maxFloatingCards`](configuration.md#maxfloatingcards) limits the number of open cards. It is 10 by default. When a new card would go beyond this limit, the oldest card closes, even pinned.
 
 The `x` and `y` of `moveCard` are the distances from the point of the press, to the right and down. They are integers, in logical pixels.
 
-The messages of a card do not name it. The shell knows which window sent them. The fake shell has every card in one page, so it cannot know. A card therefore gives its key as the second argument of `sendToShell`. This argument never goes into the message.
+The messages of a card do not name it. The shell knows which window sent them. The fake shell has every card in one page, so it cannot know. A card therefore gives its `CardId` as the second argument of `sendToShell`. This argument never goes into the message.
 
 A view never changes by itself after a message. The shell changes it with a new address. It can also close the window.
 
@@ -5488,13 +5562,14 @@ A view never changes by itself after a message. The shell changes it with a new 
 |---|---|
 | `{"type":"shortcut","listened":"Ctrl+Space","refused":null}` | keeps [the shortcut that works](#shortcut-that-works) in `shortcutState` |
 | `{"type":"cardClosed","itemId":"…"}` | empties `overlaySearch.selected` when it holds this key. The row is then no longer chosen. The page of the panel receives this order |
-| `{"type":"copiesClosed","itemId":"…"}` | the list of the copies no longer shows this row. The row is then no longer marked. The page of the panel receives this order |
+| `{"type":"copiesClosed","itemId":"…"}` | empties `openCopiesList` of `overlayOrders.ts` when it holds this key. The count of the row is then no longer marked. The page of the panel receives this order |
 | `{"type":"panel","open":true}` | keeps `open` in `panelOpen`. The [band](#band-of-the-overlay) turns its arrow. The [card](#card-while-the-panel-is-folded) shows or hides its buttons |
 
 - [Order of the shortcut](architecture.md#order-of-the-shortcut) gives the meaning of `listened` and `refused`.
 - `cardClosed` also comes when a card takes an item of another row. It then holds the key of the former row. The row just chosen has another key, so it stays chosen.
 - `cardClosed` does not come while another card shows the same row or one of its copies.
-- `copiesClosed` also comes when the list takes another row. It then holds the key of the former row.
+- `copiesClosed` also comes when the list takes another row. It then holds the key of the former row. The page then keeps the key of the new one.
+- `copiesClosed` does not come when the overlay stops.
 - `panelOpen` is `null` until the first order `panel`.
 
 The page ignores any other order. An order never changes the view. Only a new address does.
@@ -5509,14 +5584,29 @@ In an ordinary browser, `window.ipc` does not exist. `overlayFakeShell.ts` then 
 |---|---|---|
 | the band | at the top | until `quit` |
 | the search or the settings | under the band | when the panel is open |
+| the list of the copies | at the left of the panel | when `fakeShell.copies` holds a key |
 | the cards | side by side, at the right of the panel | when a card is open. A pinned card also shows while the overlay is folded |
 
 - `fakeShell` holds what is open. `receiveMessage` does what a message asks.
 - The fake shell follows the rules of the shell:
   - While the overlay is folded, only `toggle` does something. `askPanel` still gets its answer.
   - Each opening and each fold gives the order `panel`.
-  - Each card that closes or takes another item gives the order `cardClosed`. There are two exceptions: `quit`, and a new address that replaces the cards.
-  - A new item takes the place of the last card that is not pinned. When every card is pinned, one more card opens. When the card of an item is already open, choosing this item opens nothing.
+  - A card that closes or takes another item gives the order `cardClosed`, unless another card shows the same item. There are two exceptions: `quit`, and a new address that replaces the cards.
+  - A new card takes the place of the last card that is not pinned. When every card is pinned, one more card opens. When a card with the same item and the same copy is already open, `openCard` opens nothing.
+  - `fakeShell.copies` holds the item whose list of copies is open.
+
+    | Event | List of the copies |
+    |---|---|
+    | `openCopies`, without an open list | opens |
+    | `openCopies` for the item of the open list | closes |
+    | `openCopies` for another item | takes this other item |
+    | `closeCopies` or a fold | closes |
+    | a new address | closes |
+    | the new address `#/copies/<key>` | closes, then the list of this row opens |
+    | `quit` | closes, without the order `copiesClosed` |
+    | the panel shows its settings, or `closeCards` | stays open |
+
+    A list that closes or takes another item gives the order `copiesClosed`. There are two exceptions: `quit`, and a new address. The new address writes `openCopiesList` itself, because no click has done it.
   - `closeCard`, `pinCard` and `unpinCard` act on the card that sends them. From the panel, they do nothing.
   - `closeCards` closes the cards that are not pinned. The panel stays open.
   - `askShortcut` and `settingsSaved` give the saved shortcut as the one that works. Nothing is ever refused here.

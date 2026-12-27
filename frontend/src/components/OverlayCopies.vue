@@ -2,12 +2,14 @@
 import { computed } from 'vue'
 import type { CatalogueMatch } from '../api'
 import { t, tCount } from '../i18n'
+import OverlayCopyCount from './OverlayCopyCount.vue'
 
 /**
  * End of a line of the panel of the overlay that says "do I own it?" for an entry of the catalogue: its copies in the
  * saves, and whether the Collection found it once. A Collection that is not started or cannot be read says nothing.
+ * With `listOf`, the key of a row with several copies, the number opens their list.
  */
-const props = defineProps<{ entry: CatalogueMatch }>()
+const props = defineProps<{ entry: CatalogueMatch; listOf?: string }>()
 
 /** "3 copies, 1 of them socketed" */
 const copies = computed(() => {
@@ -19,7 +21,7 @@ const copies = computed(() => {
 
 <template>
   <span class="owned">
-    <span class="count" :class="{ none: !entry.copyCount }">{{ copies }}</span>
+    <OverlayCopyCount class="count" :class="{ none: !entry.copyCount }" :text="copies" :list-of="listOf" />
     <span v-if="entry.state" class="collection">
       {{ t(entry.state === 'missing' ? 'overlay.answer.neverFound' : 'overlay.answer.alreadyFound') }}
     </span>

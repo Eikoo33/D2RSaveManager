@@ -7,16 +7,19 @@ import { recordOwner } from '../ownerLabel'
 import { qualityClass } from '../store'
 import ItemTypeIcon from './ItemTypeIcon.vue'
 import OverlayCopies from './OverlayCopies.vue'
+import OverlayCopyCount from './OverlayCopyCount.vue'
 
 /**
  * Row of a result in the panel of the overlay: an item, or the copies of one, with its owners in short. When the row
- * holds every row of an `entry` of the catalogue, it also says what the line of this entry would.
+ * holds every row of an `entry` of the catalogue, it also says what the line of this entry would. The number of copies opens their list.
  */
 const props = defineProps<{ group: ItemGroup; entry?: CatalogueMatch; selected: boolean }>()
 
 const first = computed(() => props.group.items[0])
 const item = computed(() => first.value.item)
 const copies = computed(() => props.group.items.length)
+/** key of the row whose copies have a list */
+const listOf = computed(() => (copies.value > 1 ? props.group.key : undefined))
 const owners = computed(() => {
   if (copies.value === 1) return recordOwner(first.value)
   const { shown, more } = groupOwners(props.group)
@@ -39,8 +42,8 @@ const owners = computed(() => {
       <span class="owner line">{{ owners }}</span>
       <span v-if="copies === 1" class="place line detail">{{ first.locationLabel }}</span>
     </span>
-    <OverlayCopies v-if="entry" :entry="entry" />
-    <span v-else-if="copies > 1" class="copies">{{ t('items.copies', { n: copies }) }}</span>
+    <OverlayCopies v-if="entry" :entry="entry" :list-of="listOf" />
+    <OverlayCopyCount v-else-if="listOf" class="copies" :text="t('items.copies', { n: copies })" :list-of="listOf" />
   </li>
 </template>
 

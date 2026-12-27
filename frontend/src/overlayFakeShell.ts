@@ -1,8 +1,8 @@
 import { reactive } from 'vue'
 import { config } from './config'
-import { receiveOrder } from './overlayOrders'
+import { openCopiesList, receiveOrder } from './overlayOrders'
 import type { PageMessage } from './overlayShell'
-import type { OverlayView } from './overlayViews'
+import type { CardId, OverlayView } from './overlayViews'
 
 /**
  * Stand-in for the windows of the overlay in an ordinary browser: one page shows every view (OverlayStage), and this
@@ -16,19 +16,30 @@ export const fakeShell = reactive({
   open: false,
   /** what the panel shows: the search, or the settings. Folded, it keeps the last one for the next opening */
   content: 'panel' as 'panel' | 'settings',
-  /** open cards, the oldest one first: at most one per item */
-  cards: [] as { itemId: string; pinned: boolean }[],
+  /** open cards, the oldest one first: at most one per item without a copy, and one per copy */
+  cards: [] as (CardId & { pinned: boolean })[],
+  /** item whose list of copies is open, null without a list */
+  copies: null as string | null,
 })
 
 type Card = (typeof fakeShell.cards)[number]
 
-/** closes the cards that the test finds, and tells it to the panel */
-function closeCards(isClosed: (card: Card) => boolean) {
-  const closed = fakeShell.cards.filter(isClosed)
-  fakeShell.cards = fakeShell.cards.filter((c) => !closed.includes(c))
-  for (const { itemId } of closed) receiveOrder({ type: 'cardClosed', itemId })
+/** changes the open cards, and tells the panel each item that none of them shows any more, whole or by a copy */
+function setCards(cards: Card[]) {
+  const before = fakeShell.cards
+  fakeShell.cards = cards
+  for (const { itemId } of before) {
+    if (!cards.some((c) => c.itemId === itemId)) receiveOrder({ type: 'cardClosed', itemId })
+  }
 }
+const closeCards = (isClosed: (card: Card) => boolean) => setCards(fakeShell.cards.filter((c) => !isClosed(c)))
 const isUnpinned = (card: Card) => !card.pinned
+/** closes the list of the copies, and tells it to the panel */
+function closeCopies() {
+  if (fakeShell.copies === null) return
+  receiveOrder({ type: 'copiesClosed', itemId: fakeShell.copies })
+  fakeShell.copies = null
+}
 function tellPanel() {
   receiveOrder({ type: 'panel', open: fakeShell.open })
 }
@@ -38,31 +49,43 @@ function setOpen(open: boolean) {
 }
 function fold() {
   setOpen(false)
+  closeCopies()
   closeCards(isUnpinned)
 }
 
-/** a new item replaces the last card that is not pinned; its card is already there when it is open */
-function openCard(itemId: string) {
-  if (fakeShell.cards.some((c) => c.itemId === itemId)) return
+const isCard = (id?: CardId) => (card: Card) => card.itemId === id?.itemId && card.copy === id.copy
+
+/** a new card replaces the last one that is not pinned. The one of the same item and copy is already there */
+function openCard({ itemId, copy }: CardId) {
+  if (fakeShell.cards.some(isCard({ itemId, copy }))) return
   const replaced = fakeShell.cards.filter(isUnpinned).at(-1)
-  closeCards((c) => c === replaced)
-  fakeShell.cards.push({ itemId, pinned: false })
+  setCards([...fakeShell.cards.filter((c) => c !== replaced), { itemId, copy, pinned: false }])
 }
 
-/** shows a view alone, with what it needs around it: a card stands beside the open panel */
+/** one list at most: another item takes its place, the same one closes it */
+function toggleCopies(itemId: string) {
+  const isOpen = fakeShell.copies === itemId
+  closeCopies()
+  if (!isOpen) fakeShell.copies = itemId
+}
+
+/** shows a view alone, with what it needs around it: a card and a list of copies stand beside the open panel */
 export function showView(view: OverlayView) {
   fakeShell.stopped = false
   setOpen(view.name !== 'band')
-  fakeShell.cards = view.name === 'card' ? [{ itemId: view.itemId, pinned: view.pinned }] : []
+  fakeShell.cards = view.name === 'card' ? [{ itemId: view.itemId, copy: view.copy, pinned: view.pinned }] : []
+  // no click has opened this list: the panel is told here
+  openCopiesList.value = fakeShell.copies = view.name === 'copies' ? view.itemId : null
   if (fakeShell.open) fakeShell.content = view.name === 'settings' ? 'settings' : 'panel'
 }
 
 /**
  * Does what a message of the page asks, by the rules of the native shell: folded, only `toggle` does something, and
- * `askPanel` gets its answer; folding closes the cards not pinned, and the next opening shows the last view again, the search or the settings. `sender` is
- * the item of the card that sends the message: what a card asks for itself does nothing without it.
+ * `askPanel` gets its answer; folding closes the list of the copies and the cards not pinned, and the next opening
+ * shows the last view again, the search or the settings. `sender` is the card that sends the message: what a card asks
+ * for itself does nothing without it.
  */
-export function receiveMessage(message: PageMessage, sender?: string) {
+export function receiveMessage(message: PageMessage, sender?: CardId) {
   if (message.type === 'askPanel') return tellPanel()
   if (!fakeShell.open) {
     if (message.type === 'toggle') setOpen(true)
@@ -79,7 +102,11 @@ export function receiveMessage(message: PageMessage, sender?: string) {
       fakeShell.content = 'settings'
       break
     case 'openCard':
-      return openCard(message.itemId)
+      return openCard(message)
+    case 'openCopies':
+      return toggleCopies(message.itemId)
+    case 'closeCopies':
+      return closeCopies()
     case 'closeCards':
       return closeCards(isUnpinned)
     case 'askShortcut':
@@ -88,13 +115,13 @@ export function receiveMessage(message: PageMessage, sender?: string) {
       receiveOrder({ type: 'shortcut', listened: config.settings!.overlayShortcut, refused: null })
       break
     case 'quit':
-      Object.assign(fakeShell, { stopped: true, open: false, cards: [] })
+      Object.assign(fakeShell, { stopped: true, open: false, cards: [], copies: null })
       break
     case 'closeCard':
-      closeCards((c) => c.itemId === sender)
+      closeCards(isCard(sender))
       break
     case 'pinCard':
     case 'unpinCard':
-      for (const card of fakeShell.cards) if (card.itemId === sender) card.pinned = message.type === 'pinCard'
+      for (const card of fakeShell.cards.filter(isCard(sender))) card.pinned = message.type === 'pinCard'
   }
 }

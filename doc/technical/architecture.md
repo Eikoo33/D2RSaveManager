@@ -239,13 +239,17 @@ frontend/src/
                     (global styles, see ui-design.md)
   overlay.ts        entry point of the page of the overlay (overlay.html). It mounts OverlayApp and imports the same two
                     style sheets (see frontend.md, Page of the overlay)
-  overlayViews.ts   viewOf(): reads the view of a window of the overlay in the hash of its address
+  overlayViews.ts   viewOf(): reads the view of a window of the overlay in the hash of its address. CardId: names a card
+                    by the key of a row, and by a copy when there is one. The CardId of d2r-overlay is a number
   overlayShell.ts   bridge between a page of the overlay and its window. sendToShell() posts a message.
                     followShell() opens window.overlayShell.receive(), the entry point of the shell
-  overlayOrders.ts  receiveOrder(): does what an order of the shell asks. panelOpen: whether the panel is open. Used by
-                    overlayShell.ts, overlayFakeShell.ts, OverlayBand, OverlayCard and OverlayCardActions
+  overlayOrders.ts  receiveOrder(): does what an order of the shell asks. panelOpen: whether the panel is open.
+                    openCopiesList: the item whose list of copies is open. Used by overlayShell.ts, overlayFakeShell.ts,
+                    OverlayApp, OverlayBand, OverlayCard, OverlayCardActions and OverlayCopyCount
   overlayFakeShell.ts  stand-in for the windows of the overlay in an ordinary browser. It holds what is open and does
                     what each message asks. Used by overlayShell.ts and OverlayStage
+  overlayItemCopies.ts  useItemCopies(): reads the copies of a row, and finds the one that a card describes. Used by
+                    OverlayCard and OverlayCopiesList
   overlaySearch.ts  search of the overlay: text, filter, chosen row, results, entries of the catalogue, why a search
                     failed. The page keeps them until it closes. searchOverlay() searches. QUICK_FILTERS: what each
                     filter asks
@@ -664,8 +668,9 @@ Embedded tables of `donnees/`:
 | `described_item` | `DescribedItem` (with `RequiredClass`) |
 | `item_describer` | the describer of the items: `ItemDescriber::game(kind)` gathers the tables of a kind of game |
 | `badges` | `Badge`, `BadgeStat`: the statistics shown as icons in the item lists, chosen by stat identifier while the property lines are written |
+| `reference_base` | `ReferenceBase`: the base part of a unique or set item described from the game tables, without an item of a save (`ItemDescriber::reference_base`). See [Base of an item described from the tables](rules-implementation.md#base-of-an-item-described-from-the-tables) |
 | `required_level` | the complete required level of the game, [`RG-OBJ-02`](../functional/functional-specification.md#rg-obj-02) |
-| `required_attributes` | the required strength and dexterity of the game, [`RG-OBJ-03`](../functional/functional-specification.md#rg-obj-03), read by the describer and by `placement::equipment` |
+| `required_attributes` | the required strength and dexterity of the game, [`RG-OBJ-03`](../functional/functional-specification.md#rg-obj-03), read by the describer, by `reference_base`, by `placement::equipment` and by `placement::attributes` (`is_strong_enough`) |
 
 #### save_files
 
@@ -2316,7 +2321,7 @@ The logic, without any window:
 
 | Module | Main types | What it does |
 |---|---|---|
-| `overlay` | `Overlay`, `Event`, `Window`, `CardId`, `Foreground`, `TrayOrder`, `Command`, `StopCause` | the state of the overlay, its cards and its list of the copies. The overlay has four states: place not known yet, folded, open, stopped. `CardId` is the number of a card. No number serves twice. `Overlay::handle` receives an event and returns the ordered commands to apply to the windows |
+| `overlay` | `Overlay`, `Event`, `Window`, `CardId`, `Foreground`, `TrayOrder`, `Command`, `StopCause` | the state of the overlay, its cards and its list of the copies. The overlay has four states: place not known yet, folded, open, stopped. `CardId` is the number of a card. No number serves twice. The front end has another type `CardId`. It names a card by its row, and by its copy when there is one. `Overlay::handle` receives an event and returns the ordered commands to apply to the windows |
 | `page_message` | `PageMessage`, `RefusedMessage` | the messages of the page. `PageMessage::parse` reads their JSON text and refuses any message outside the closed list |
 | `page_order` | functions `card_closed`, `copies_closed`, `panel` | writes the text of three orders for the pages: the [order of a closed card](#order-of-a-closed-card), the [order of a closed list of the copies](#order-of-a-closed-list-of-the-copies) and the [order of the panel](#order-of-the-panel) |
 | `placement` | `Screen`, `Place`, `Places` | the place of the windows. `Places::on` computes it in logical pixels. It takes the size and the scale factor of the screen of the overlay. It also takes the `OverlayPlace` of `d2r-app`: left, centre or right. The button is over the band. Otherwise, the band, the panel and the first card do not cover one another at their opening. Other functions give the place of a card and of the list of the copies (list below) |
@@ -2920,14 +2925,16 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Overlay | `OverlayResult` | row of a result of the overlay. When it is the only row of an entry of the catalogue, it also says "do I own it?" |
 | Overlay | `OverlayAnswer` | line "do I own it?" of an entry of the catalogue with no row in the results, or with several rows |
 | Overlay | `OverlayCopies` | the answer to "do I own it?": the number of copies of an entry, then "already found" or "never found" for the Collection. An entry without a state shows nothing about the Collection. OverlayAnswer and OverlayResult both use it |
+| Overlay | `OverlayCopyCount` | the number of copies at the end of a line. On a row with several copies, it is a button. A click on it opens or closes the list of these copies |
+| Overlay | `OverlayCopiesList` | the list of the copies of a row, in its own window. A click on a copy opens its card |
 | Overlay | `OverlayEntry` | picture, name and base of an entry of the catalogue, in the line of OverlayAnswer |
 | Overlay | `OverlaySettings` | the settings of the overlay: its opacity, its place, its shortcut, its start with the game |
 | Overlay | `OverlayShortcut` | the shortcut in the settings of the overlay, captured from the keys pressed |
 | Overlay | `OverlayCard` | the card of an item in the overlay: its description (`ItemTooltip`), its buttons, its tabs, then its copies, its rolls or the pieces of its set. `CardTools` draws its pin and its ✕ |
 | Overlay | `OverlayCardActions` | the buttons of the card: the buffer and the menu of the favourite lists, with their refusals |
 | Overlay | `OverlayCardSet` | the tab "Set" of the card: the pieces of the set of the item and their owners |
-| Overlay | `OverlayPlace` | owner and place of a copy, in the head of the card and in its list |
-| Overlay | `OverlaySurface` | frame, head and content of the panel, of the settings and of the card |
+| Overlay | `OverlayPlace` | owner and place of a copy, in the head of the card, in its tab "Copies" and in the list of the copies |
+| Overlay | `OverlaySurface` | frame, head and content of the panel, of the settings, of the card and of the list of the copies |
 | Overlay | `OverlayTexture` | texture of a surface, on the layer that takes the opacity |
 | Overlay | `OverlayButton` | icon button of the head of a surface |
 | Shared controls | `ViewSelector` | choice among a few views, as joined buttons with their counts. It serves the choice of the saves in the Items tab, the filter of the collection wall, the period of the pace of the finds, the weapon set, and the quests or the waypoints of a character |
