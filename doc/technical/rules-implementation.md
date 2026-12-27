@@ -835,6 +835,7 @@ Where the rules come from, in the repository:
 | Rule | Crate | Module, function or field | What it does |
 |---|---|---|---|
 | Item bases | `d2r-core`, `d2r-save` | `codec_tables` (one in each crate) | read the tables of the bases and of the types |
+| Item bases | `d2r-core` | `codec_tables` `ItemBase.defense`, `durability`, `no_durability`, `throw_damage` | the defense range, the durability and the throw damage of a base. `defense`, `durability` and `throw_damage` are `None` when their columns are empty or missing from its table |
 | Item bases | `d2r-core` | `DescribedItem.invWidth` / `invHeight` | the size of the item in a grid, served by the API |
 | Item types | `d2r-core` | `CLASS_CODES` | the list of the class codes, in the order of the class identifiers of the saves |
 | Grids | `d2r-core` | `placement::Grid` | the grids and their sizes |

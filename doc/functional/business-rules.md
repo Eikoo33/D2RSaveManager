@@ -1624,11 +1624,17 @@ A base is one kind of item of the game: a Short Sword, a Ring, a Minor Healing P
 | its tier: normal, exceptional, elite | `normcode` / `ubercode` / `ultracode` |
 | its required level | `levelreq` |
 | its required strength and dexterity (empty, negative or invalid = 0) | `reqstr`, `reqdex` |
+| its defense, from the lowest to the highest (armours only) | `minac`, `maxac` |
+| its maximum durability (weapons and armours only) | `durability` |
+| whether it has no durability: bows, crossbows, throwing potions, Phase Blade | `nodurability` |
+| its damage when thrown (javelins, throwing knives, throwing axes) | `minmisdam`, `maxmisdam` |
 | two-handed | `2handed` |
 | held in one hand by a barbarian | `1or2handed` |
 | its size in a grid, width × height | `invwidth` × `invheight` |
 | whether a quantity is saved | `stackable` |
 | quest item | `quest`, `questdiffcheck` |
+
+The column `durability` of a bow or a crossbow is filled, although the base has no durability. The reference saves hold that number too, as the maximum durability of the item.
 
 ### Item types
 
