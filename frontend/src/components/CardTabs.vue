@@ -5,7 +5,7 @@ import { t } from '../i18n'
 /**
  * Tab bar of the card of an item, in the application (`ItemCardColumn`) and in the overlay (`OverlayCard`). There is no
  * bar for a single tab. In the overlay, the mouse alone chooses a tab: the window of the card never takes the keyboard.
- * While the panel is folded, OverlaySurface hides the tabs like every button of the card.
+ * While the panel is folded, OverlayCard has no bar.
  */
 defineProps<{ tabs: CardTab[] }>()
 const open = defineModel<CardTab>()

@@ -55,6 +55,9 @@ const tabs = computed(() => {
   return shown
 })
 const { open: tab, role: panelRole } = useCardTabs(() => tabs.value)
+/** the mouse is for the game: the part of the open tab stays, without the bar, which keeps no room */
+const folded = computed(() => panelOpen.value === false)
+const partRole = computed(() => (folded.value ? undefined : panelRole.value))
 const rollCount = computed(() => described.value!.item.rolls!.length)
 
 const surface = useTemplateRef('surface')
@@ -78,7 +81,7 @@ usePostedHeight(rootOf(surface), [
     ref="surface"
     kind="card"
     :title="t('itemCard.label')"
-    :bare="panelOpen === false"
+    :bare="folded"
     :data-item="itemId"
     @press="moveWindow($event, send)"
   >
@@ -98,15 +101,15 @@ usePostedHeight(rootOf(surface), [
     <template v-else>
       <div class="text"><ItemTooltip ref="text" :item="described.item" /></div>
       <OverlayCardActions ref="actions" :item="described" />
-      <CardTabs v-model="tab" :tabs="tabs" />
-      <section v-if="tab === 'rolls'" :role="panelRole" class="card-part">
+      <CardTabs v-if="!folded" v-model="tab" :tabs="tabs" />
+      <section v-if="tab === 'rolls'" :role="partRole" class="card-part">
         <h3 class="sub-title">{{ tCount('rolls.count', rollCount, { n: rollCount }) }}</h3>
         <div class="scroll"><RollsList ref="rolls" :item="described.item" /></div>
       </section>
       <OverlayCardSet
         v-else-if="tab === 'set'"
         ref="setPart"
-        :role="panelRole"
+        :role="partRole"
         :item="described"
         :info="set"
         :failure="setFailure"

@@ -83,7 +83,7 @@ const emit = defineEmits<{ press: [e: PointerEvent] }>()
   border-color: transparent;
   background: none;
 }
-/* hidden, a button of the head or a tab keeps its room. The buttons of the copy keep none (OverlayCardActions) */
+/* hidden, a button of the head keeps its room. The tabs and the buttons of the copy keep none (OverlayCard) */
 .overlay-surface.bare :deep(button) {
   visibility: hidden;
 }

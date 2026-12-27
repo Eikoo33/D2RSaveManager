@@ -391,13 +391,17 @@ describe('pieces of the set of the item', () => {
     expect(set).toHaveBeenCalledTimes(2)
   })
 
-  it('stay in view while the panel is folded, and their tabs keep their place without being drawn', async () => {
+  it('stay in view while the panel is folded, without any place for the tabs, which come back with it', async () => {
     const w = await openSet()
     panelOpen.value = false
     await flushPromises()
-    expect(w.get('.overlay-surface').classes()).toContain('bare')
-    expect(w.findAll('[role=tab]')).toHaveLength(2)
+    expect(w.find('[role=tablist]').exists()).toBe(false)
     expect(w.findAll('.set .piece')).toHaveLength(2)
+    expect(w.get('.set').attributes('role')).toBeUndefined()
+    panelOpen.value = true
+    await flushPromises()
+    expect(w.findAll('[role=tab]').map((tab) => tab.attributes('aria-selected'))).toEqual(['false', 'true'])
+    expect(w.get('.set').attributes('role')).toBe('tabpanel')
   })
 
   it('are the panel of their tab, like the rolls; without a bar, there is no panel', async () => {
