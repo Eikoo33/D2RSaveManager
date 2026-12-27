@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-26T15:19:26Z'
-updated_date: '2026-12-27T22:52:08Z'
+updated_date: '2026-12-27T22:54:47Z'
 labels:
   - game-data
 milestone: m-12
@@ -122,6 +122,7 @@ Attack rating of the mercenary
 | 2026-12-27 | 22. Poison counted in the single line of the game | Urdyl, bare hands, Atma's Scarab ("+40 poison damage over 4 seconds") | Attack Damage 41-44, written in green (2-5 without it) | confirmed for the poison: 39 is added to both bounds; the application gives poison 39-39 over 4 seconds too |
 | 2026-12-27 | 29. Attack rating per level | Urdyl, Angelic Halo alone | Attack Rating unchanged (365) | not tested: the attack rating per level of this ring is a bonus of its set with two pieces; to redo with Sigon's Visor |
 | 2026-12-27 | 21. Elemental rules, poison with two sources | Durga, mercenary of Urdyl, Trident with Tal and a Perfect Emerald | 391-430 | confirmed for a mercenary after TASK-223 (physical 215-254, poison 176); not seen on a character |
+| 2026-12-27 | 24 and 28 for the Necromancer | Nekryo, level 75, no weapon in hand, a few items worn, strength 78, dexterity 45 | Attack Damage 1-5, Attack Rating 256, Defense 78, Life 928, Mana 250 | confirmed: the application gives the same five values on the save |
 | 2026-12-27 | Lot 3 replayed in the application | the six states of Urdyl set on a copy of his save (test server of main) | 288, 341, 240 and defense 110, defense 274, defense 1100 and one line of 131 % | the application gives the same six results |
 
 Left to check: 1, 2, 6, 7, 12, 14, 18, 26, 27, 29, 30, 32, and 24 / 28 for the other classes. 34, 35 and 36 cannot be checked.
