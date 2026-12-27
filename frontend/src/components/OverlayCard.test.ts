@@ -73,8 +73,9 @@ const found = (...items: ItemRecord[]) => ({ entries: items.length ? [{ key: 'k'
 
 let items: MockInstance<typeof api.items>
 
-async function open(itemId = 'unique:248', pinned = false) {
-  const w = mount(OverlayCard, { props: { itemId, pinned }, attachTo: document.body })
+/** the card of the first copy, or of the copy `copyId` */
+async function open(itemId = 'unique:248', pinned = false, copyId = '1a2b3c4d') {
+  const w = mount(OverlayCard, { props: { itemId, copyId, pinned }, attachTo: document.body })
   await flushPromises()
   return w
 }
@@ -124,18 +125,11 @@ describe('item of the card', () => {
     expect(w.get('.overlay-content').text()).toBe('This item is no longer in the saves.')
   })
 
-  it('is described in the language of the items, its copies in the language of the interface', async () => {
+  it('is described in the language of the items, its buttons in the language of the interface', async () => {
     store.status = { language: 'en', itemLanguage: 'fr' } as Status
     const w = await open()
     expect(w.get('.tooltip').text()).toContain('Niveau requis : 62')
-    expect(w.get('.copies h3').text()).toBe('3 copies')
-  })
-
-  it('is the first copy, whose owner and place are in the head', async () => {
-    const w = await open()
-    expect(w.get('.tooltip').text()).not.toContain('Better copy')
-    expect(texts(w, '.overlay-head .owner, .overlay-head .place')).toEqual(['Eikar', 'Equipped, Head'])
-    expect(w.get('section').attributes('aria-label')).toBe('Item card')
+    expect(w.get('.card-actions .buffer').text()).toBe('Put in the buffer')
   })
 
   it('waits for the answer under the title of the card', async () => {
@@ -147,27 +141,16 @@ describe('item of the card', () => {
 })
 
 describe('copies of the item', () => {
-  it('gives the owner and the place of each one, with the badge of a mule and the folder of an archive', async () => {
+  // the list beside the search shows them
+  it('have no list in the card', async () => {
     const w = await open()
-    expect(texts(w, '.copies .owner')).toEqual(['Eikar', 'MuleStash', 'MuleHelms'])
-    expect(texts(w, '.copies .place')).toEqual(['Equipped, Head', 'Tab 2', 'Inventory'])
-    expect(w.findAll('.copies li').map((li) => li.findAll('.badge').map((b) => b.text()))).toEqual([
-      [],
-      [],
-      ['Mule', 'Old'],
-    ])
+    expect(w.find('h3').exists()).toBe(false)
+    expect(texts(w, '.owner')).toEqual(['Eikar'])
   })
 
-  it('marks the copy described, and none can be clicked', async () => {
-    const w = await open()
-    expect(w.findAll('.copies li').map((li) => li.attributes('aria-current'))).toEqual(['true', undefined, undefined])
-    expect(w.findAll('.copies button, .copies a, .copies [role=link]')).toHaveLength(0)
-  })
-
-  it('has no list for a single copy: the head already gives its owner and its place', async () => {
-    items.mockResolvedValue(found(onMule))
-    const w = await open('item:3')
-    expect(w.find('.copies').exists()).toBe(false)
+  it('has its own place in the head, with the badge of a mule and the folder of an archive', async () => {
+    const w = await open('unique:248', false, '3')
+    expect(texts(w, '.overlay-head .place')).toEqual(['Inventory'])
     expect(w.get('.overlay-head').text()).toContain('MuleHelms')
     expect(texts(w, '.overlay-head .badge')).toEqual(['Mule', 'Old'])
   })
@@ -175,21 +158,15 @@ describe('copies of the item', () => {
 
 describe('card of a chosen copy', () => {
   const GONE = 'This item is no longer in the saves.'
-  async function openCopy(copyId: string, itemId = 'unique:248') {
-    const w = mount(OverlayCard, { props: { itemId, copyId, pinned: false }, attachTo: document.body })
-    await flushPromises()
-    return w
-  }
+  const openCopy = (copyId: string, itemId?: string) => open(itemId, false, copyId)
   const head = (w: VueWrapper) => texts(w, '.overlay-head .owner, .overlay-head .place')
-  const marked = (w: VueWrapper) => w.findAll('.copies li').map((li) => li.attributes('aria-current'))
 
-  it('describes this copy, whose owner and place are in the head, and marks it in the list of them all', async () => {
+  it('describes this copy, whose owner and place are in the head', async () => {
     const w = await openCopy('2')
     expect(items.mock.calls).toEqual([[{ key: 'unique:248' }]])
     expect(w.get('.tooltip').text()).toContain('Better copy')
     expect(head(w)).toEqual(['MuleStash', 'Tab 2'])
-    expect(texts(w, '.copies .owner')).toEqual(['Eikar', 'MuleStash', 'MuleHelms'])
-    expect(marked(w)).toEqual([undefined, 'true', undefined])
+    expect(w.get('section').attributes('aria-label')).toBe('Item card')
   })
 
   it('has the buttons of this copy: the buffer and the favourite lists', async () => {
@@ -211,7 +188,6 @@ describe('card of a chosen copy', () => {
     items.mockResolvedValue(found(inStash, copy()))
     await reread()
     expect(head(w)).toEqual(['MuleStash', 'Tab 2'])
-    expect(marked(w)).toEqual(['true', undefined])
   })
 
   it('says that the item is gone when this copy alone has left the saves, and shows no other one', async () => {
@@ -266,18 +242,15 @@ describe('card of a chosen copy', () => {
     expect(w.find('.tooltip').exists()).toBe(false)
     await flushPromises()
     expect(head(w)).toEqual(['Eikar', 'Inventory'])
-    await w.setProps({ copyId: undefined })
-    await flushPromises()
-    expect(head(w)).toEqual(['Eikar', 'Equipped, Head'])
   })
 })
 
 describe('tabs of the card', () => {
   it.each([
-    ['with several copies', [copy(), onMule]],
-    ['with a single copy', [copy()]],
-  ])('are not drawn for an item that has a single one, %s', async (_, held) => {
-    items.mockResolvedValue(found(...held))
+    ['without rolls nor a set', {}],
+    ['with its rolls alone', { rolls: [] }],
+  ])('are not drawn for an item %s', async (_, parts) => {
+    items.mockResolvedValue(found(copy({ item: shako(parts) }), onMule))
     const w = await open()
     expect(w.findAll('[role=tablist], [role=tab]')).toHaveLength(0)
   })
@@ -286,10 +259,11 @@ describe('tabs of the card', () => {
 describe('pieces of the set of the item', () => {
   const setItem = (over: Partial<ItemRecord> = {}) =>
     copy({
-      item: shako({ name: "Cathan's Sigil", quality: 'set', setKey: '3', setItemId: 10 }),
+      item: shako({ name: "Cathan's Sigil", quality: 'set', setKey: '3', setItemId: 10, rolls: [] }),
       locationLabel: 'Inventory',
       ...over,
     })
+  const withoutRolls = setItem({ item: { ...setItem().item, rolls: undefined } })
   const owner = (itemId: string, ownerName: string, over: Partial<SetOwner> = {}) =>
     ({
       itemId,
@@ -332,19 +306,19 @@ describe('pieces of the set of the item', () => {
     set = vi.spyOn(api, 'set').mockResolvedValue(CATHAN)
   })
 
-  it('have the second tab, after the copies, which are open first', async () => {
+  it('have the second tab, after the rolls, which are open first', async () => {
     const w = await open('set:10')
     expect(labels(w)).toEqual([
-      ['Copies', 'true'],
+      ['Rolls', 'true'],
       ['Set', 'false'],
     ])
-    expect(w.findAll('.copies li')).toHaveLength(2)
+    expect(w.find('.rolls').exists()).toBe(true)
   })
 
-  it('take the place of the copies: each one with its owners, or not owned', async () => {
+  it('take the place of the rolls: each one with its owners, or not owned', async () => {
     const w = await openSet()
     expect(set.mock.calls).toEqual([['3']])
-    expect(w.find('.copies').exists()).toBe(false)
+    expect(w.find('.rolls').exists()).toBe(false)
     expect(w.get('.set h3').text()).toBe("Cathan's Traps 1 of 2 owned")
     expect(w.findAll('.set .piece-name').map((name) => name.text())).toEqual(["Cathan's Sigil", "Cathan's Seal"])
     expect(w.findAll('.set .piece').map((p) => p.findAll('.owners li, .none').map((o) => o.text()))).toEqual([
@@ -353,8 +327,8 @@ describe('pieces of the set of the item', () => {
     ])
   })
 
-  it('have no bar for a single copy: they are shown at once under the buttons', async () => {
-    items.mockResolvedValue(found(setItem()))
+  it('have no bar for an item without rolls: they are shown at once under the buttons', async () => {
+    items.mockResolvedValue(found(withoutRolls))
     const w = await open('set:10')
     expect(w.find('[role=tab]').exists()).toBe(false)
     expect(w.findAll('.set .piece')).toHaveLength(2)
@@ -394,16 +368,16 @@ describe('pieces of the set of the item', () => {
     expect(store.navigate).toBeNull()
   })
 
-  it('stay open for another item of a set, and give way to the copies for an item outside a set', async () => {
+  it('stay open for another item of a set, and give way to the rolls for an item outside a set', async () => {
     const w = await openSet()
     await w.setProps({ itemId: 'set:11' })
     await flushPromises()
     expect(w.find('.set').exists()).toBe(true)
-    items.mockResolvedValue(found(copy(), onMule))
+    items.mockResolvedValue(found(copy({ item: shako({ rolls: [] }) })))
     await w.setProps({ itemId: 'unique:248' })
     await flushPromises()
     expect(w.find('[role=tab]').exists()).toBe(false)
-    expect(w.findAll('.copies li')).toHaveLength(2)
+    expect(w.find('.rolls').exists()).toBe(true)
   })
 
   it('stay in view while the saves are read again, asked once more', async () => {
@@ -417,21 +391,25 @@ describe('pieces of the set of the item', () => {
     expect(set).toHaveBeenCalledTimes(2)
   })
 
-  it('stay in view while the panel is folded, and their tabs keep their place without being drawn', async () => {
+  it('stay in view while the panel is folded, without any place for the tabs, which come back with it', async () => {
     const w = await openSet()
     panelOpen.value = false
     await flushPromises()
-    expect(w.get('.overlay-surface').classes()).toContain('bare')
-    expect(w.findAll('[role=tab]')).toHaveLength(2)
+    expect(w.find('[role=tablist]').exists()).toBe(false)
     expect(w.findAll('.set .piece')).toHaveLength(2)
+    expect(w.get('.set').attributes('role')).toBeUndefined()
+    panelOpen.value = true
+    await flushPromises()
+    expect(w.findAll('[role=tab]').map((tab) => tab.attributes('aria-selected'))).toEqual(['false', 'true'])
+    expect(w.get('.set').attributes('role')).toBe('tabpanel')
   })
 
-  it('are the panel of their tab, like the copies; without a bar, there is no panel', async () => {
+  it('are the panel of their tab, like the rolls; without a bar, there is no panel', async () => {
     const w = await open('set:10')
-    expect(w.get('.copies').attributes('role')).toBe('tabpanel')
+    expect(w.get('.card-part').attributes('role')).toBe('tabpanel')
     await w.findAll('[role=tab]')[1].trigger('click')
     expect(w.get('.set').attributes('role')).toBe('tabpanel')
-    items.mockResolvedValue(found(setItem()))
+    items.mockResolvedValue(found(withoutRolls))
     await reread()
     expect(w.get('.set').attributes('role')).toBeUndefined()
   })
@@ -452,12 +430,11 @@ describe('rolls of the item', () => {
   ]
   const tabs = (w: VueWrapper) => w.findAll('[role=tab]').map((tab) => tab.text())
 
-  it('have their tab between the copies and the set', async () => {
+  it('have their tab before the set', async () => {
     vi.spyOn(api, 'set').mockReturnValue(new Promise(() => {}))
     items.mockResolvedValue(found(copy({ item: shako({ rolls, setKey: '3' }) }), inStash))
     const w = await open()
-    expect(tabs(w)).toEqual(['Copies', 'Rolls', 'Set'])
-    await w.findAll('[role=tab]')[1].trigger('click')
+    expect(tabs(w)).toEqual(['Rolls', 'Set'])
     expect(w.get('.card-part').attributes('role')).toBe('tabpanel')
     expect(w.get('.card-part h3').text()).toBe('2 rolls')
     expect(texts(w, '.card-part .text')).toEqual(['+2 to All Skills', 'Sockets'])
@@ -465,11 +442,12 @@ describe('rolls of the item', () => {
 })
 
 describe('buttons of the card', () => {
-  it('are between the description and the copies, for the copy described', async () => {
+  it('are between the description and the rolls, for the copy described', async () => {
+    items.mockResolvedValue(found(copy({ item: shako({ rolls: [] }) }), inStash))
     const add = vi.spyOn(api, 'addToBuffer').mockReturnValue(new Promise(() => {}))
     const w = await open()
-    const [description, buttons, copies] = w.findAll('.overlay-content > :is(.text, .card-actions, .copies)')
-    expect([description.find('.tooltip').exists(), copies.classes('copies')]).toEqual([true, true])
+    const [description, buttons, rolls] = w.findAll('.overlay-content > :is(.text, .card-actions, .card-part)')
+    expect([description.find('.tooltip').exists(), rolls.find('.rolls').exists()]).toEqual([true, true])
     expect(buttons.findAll('button').map((b) => b.text())).toEqual(['Put in the buffer', '☆ Favourite'])
     await buttons.get('button').trigger('click')
     expect(add.mock.calls).toEqual([['1a2b3c4d']])
@@ -482,20 +460,20 @@ describe('buttons of the card', () => {
     await flushPromises()
     expect(w.get('.card-actions .error-text').text()).toBe('Harlequin Crest: The save has changed.')
     items.mockResolvedValue(found(inStash, onMule))
-    await w.setProps({ itemId: 'unique:249' })
+    await w.setProps({ itemId: 'unique:249', copyId: '2' })
     await flushPromises()
     expect(w.find('.card-actions .error-text').exists()).toBe(false)
   })
 
-  it('close the menu of the lists when a save makes the card describe another copy', async () => {
+  it('close the menu of the lists when the card describes another copy', async () => {
     Element.prototype.scrollIntoView = vi.fn()
     vi.mocked(api.favourites).mockResolvedValue({ lists: [{ name: 'Build', entries: [] }] })
     const w = await open()
     await w.get('.card-actions .favourite').trigger('click')
     await reread()
     expect(w.find('.menu').exists()).toBe(true)
-    items.mockResolvedValue(found(inStash, onMule))
-    await reread()
+    await w.setProps({ copyId: '2' })
+    await flushPromises()
     expect(w.find('.menu').exists()).toBe(false)
   })
 
@@ -543,10 +521,10 @@ describe('content of the card read again', () => {
     let answer!: (page: ItemPage) => void
     items.mockReturnValue(new Promise((resolve) => (answer = resolve)))
     await reread()
-    expect(texts(w, '.copies .owner')).toEqual(['Eikar', 'MuleStash', 'MuleHelms'])
-    answer(found(inStash, onMule))
+    expect(texts(w, '.place')).toEqual(['Equipped, Head'])
+    answer(found(copy({ locationLabel: 'Inventory' }), onMule))
     await flushPromises()
-    expect(texts(w, '.copies .owner')).toEqual(['MuleStash', 'MuleHelms'])
+    expect(texts(w, '.place')).toEqual(['Inventory'])
   })
 
   it('says that the item is gone when no copy is left', async () => {
@@ -559,22 +537,10 @@ describe('content of the card read again', () => {
   })
 })
 
-describe('key that the next save can give to another item', () => {
-  it('says that the item is gone when the key names another content, until the item is back', async () => {
-    items.mockResolvedValue(found(copy({ id: '/Eikar#4' })))
-    const w = await open('item:/Eikar#4')
-    items.mockResolvedValue(found(copy({ id: '/Eikar#4', contentHash: 'bb' })))
-    await reread()
-    expect(w.get('.overlay-content').text()).toBe('This item is no longer in the saves.')
-    await reread()
-    expect(w.find('.tooltip').exists()).toBe(false)
-    items.mockResolvedValue(found(copy({ id: '/Eikar#4' })))
-    await reread()
-    expect(w.find('.tooltip').exists()).toBe(true)
-  })
-
+describe('copy whose number the next save can give to another item', () => {
   const stack = (code: string, quantity: number | null, over: Partial<ItemRecord> = {}) =>
     copy({
+      id: '/Eikar#4',
       item: shako({ name: `Rune ${code}`, code, category: 'rune', quality: 'normal', quantity }),
       compact: true,
       contentHash: `${code}-${quantity}`,
@@ -583,7 +549,7 @@ describe('key that the next save can give to another item', () => {
 
   it('follows a stack whose quantity changes', async () => {
     items.mockResolvedValue(found(stack('r30', 4)))
-    const w = await open('item:/SharedStash#4')
+    const w = await open('item:/Eikar#4', false, '/Eikar#4')
     items.mockResolvedValue(found(stack('r30', 3, { locationLabel: 'Materials' })))
     await reread()
     expect(w.find('.tooltip').exists()).toBe(true)
@@ -598,33 +564,12 @@ describe('key that the next save can give to another item', () => {
       stack('jav', 40, { compact: false }),
       stack('jav', 60, { compact: false }),
     ],
-  ])('says that the item is gone when the key names %s', async (_, before, after) => {
+  ])('says that the item is gone when the number names %s', async (_, before, after) => {
     items.mockResolvedValue(found(before))
-    const w = await open('item:/Eikar#4')
+    const w = await open('item:/Eikar#4', false, '/Eikar#4')
     items.mockResolvedValue(found(after))
     await reread()
     expect(w.get('.overlay-content').text()).toBe('This item is no longer in the saves.')
-  })
-
-  it('compares nothing with the item of the previous key', async () => {
-    const w = await open('item:/Eikar#4')
-    items.mockResolvedValue(found(copy({ contentHash: 'bb' })))
-    await w.setProps({ itemId: 'item:/Eikar#5' })
-    await flushPromises()
-    expect(w.find('.tooltip').exists()).toBe(true)
-  })
-
-  // eight digits are the identifier that the game gave to a duplicated item, not its number in the file
-  it.each([
-    'item:1a2b3c4d',
-    'item:/Eikar#1a2b3c4d',
-    'item:/Eikar#12345678',
-    'unique:248',
-  ])('follows a changed item under the lasting key %s', async (key) => {
-    const w = await open(key)
-    items.mockResolvedValue(found(copy({ contentHash: 'bb', item: shako({ name: 'Changed' }) })))
-    await reread()
-    expect(w.get('.tooltip .name').text()).toBe('Changed')
   })
 })
 
@@ -705,11 +650,10 @@ describe('pin and closing of the card', () => {
     expect(w.html()).toBe(before)
   })
 
-  it('keeps its buttons and its copies once pinned', async () => {
+  it('keeps its buttons once pinned', async () => {
     const w = await open('unique:248', true)
     expect(w.find('.card-actions .buffer').exists()).toBe(true)
     expect(w.find('.card-actions .favourite').exists()).toBe(true)
-    expect(w.findAll('.copies li')).toHaveLength(3)
   })
 
   it('keeps its head buttons without an item to describe', async () => {
@@ -739,15 +683,29 @@ describe('card while the panel is folded', () => {
     expect(isBare(w)).toEqual([false, false])
   })
 
-  it('keeps its item, its copies and the message of a refusal', async () => {
+  it('keeps no room for the buttons of its copy, which come back with the panel', async () => {
+    const w = await open('unique:248', true)
+    const actions = w.get('.card-actions')
+    expect(w.find('.card-actions .buttons').exists()).toBe(true)
+    panelOpen.value = false
+    await flushPromises()
+    expect(w.find('.card-actions .buttons').exists()).toBe(false)
+    expect(actions.isVisible()).toBe(false)
+    panelOpen.value = true
+    await flushPromises()
+    expect(w.find('.card-actions .buttons').exists()).toBe(true)
+    expect(actions.isVisible()).toBe(true)
+  })
+
+  it('keeps its item and the message of a refusal', async () => {
     vi.spyOn(api, 'addToBuffer').mockRejectedValue(new ApiError(409, 'ITEM_CHANGED', 'The save has changed.'))
     const w = await open('unique:248', true)
     await w.get('.card-actions .buffer').trigger('click')
     panelOpen.value = false
     await flushPromises()
     expect(w.get('.tooltip .name').text()).toBe('Harlequin Crest')
-    expect(w.findAll('.copies li')).toHaveLength(3)
     expect(w.get('.card-actions .error-text').text()).toBe('Harlequin Crest: The save has changed.')
+    expect(w.get('.card-actions').isVisible()).toBe(true)
   })
 
   it('has no menu of the lists any more, not even when the panel opens again', async () => {
@@ -782,7 +740,6 @@ describe('window of the card', () => {
   it.each([
     ['its description', '.text > .tooltip'],
     ['its buttons, with their menu and their messages', '.card-actions'],
-    ['its copies', '.copies .scroll > ul'],
     ['its rolls', '.rolls'],
     ['the pieces of its set', '.set .scroll > ul'],
   ])('receives the height of the card again when the size of %s changes', async (_, content) => {
@@ -793,7 +750,7 @@ describe('window of the card', () => {
     vi.spyOn(api, 'set').mockResolvedValue({ key: '3', name: "Cathan's Traps", members: [] })
     const w = await open()
     const tab = ['.rolls', '.set .scroll > ul'].indexOf(content)
-    if (tab >= 0) await w.findAll('[role=tab]')[tab + 1].trigger('click')
+    if (tab >= 0) await w.findAll('[role=tab]')[tab].trigger('click')
     vi.spyOn(w.get('.overlay-surface').element, 'getBoundingClientRect').mockReturnValue({ height: 610 } as DOMRect)
     resized(w.get(content).element)
     expect(postMessage.mock.calls).toEqual([['{"type":"contentHeight","height":610}']])

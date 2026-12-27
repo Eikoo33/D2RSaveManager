@@ -4,12 +4,11 @@ import { store } from './store'
 
 /**
  * Copies of an item for a view of the overlay: its card, or the list of its copies. `itemId` is the key of a row of the
- * search (`ItemGroup.key`). `copyId` (`ItemRecord.id`) chooses the copy that the card describes, never another one in
- * its place; without it, the first one is described. `q` keeps the copies that this text finds; without it, every copy.
- * The copies are read again at each revision.
+ * search (`ItemGroup.key`). `copyId` (`ItemRecord.id`) is the copy that the card describes, never another one in its
+ * place. `q` keeps the copies that this text finds; without it, every copy. The copies are read again at each revision.
  *
  * - `copies`: null before the first answer, empty when the saves no longer hold the item;
- * - `described`: the copy to describe, missing while there is none or after a failure;
+ * - `described`: the copy to describe, missing while there is none, after a failure or without `copyId`;
  * - `failure`: why the last reading failed, empty when it did not.
  */
 export function useItemCopies(
@@ -18,10 +17,7 @@ export function useItemCopies(
 ) {
   const copies = shallowRef<ItemRecord[] | null>(null)
   const failure = ref('')
-  const describedAmong = (read: ItemRecord[]) => {
-    const chosen = copyId()
-    return chosen === undefined ? read[0] : read.find(({ id }) => id === chosen)
-  }
+  const describedAmong = (read: ItemRecord[]) => read.find(({ id }) => id === copyId())
   const described = computed(() => (failure.value ? undefined : describedAmong(copies.value ?? [])))
 
   /** number of the last reading: the answer of an older one is out of date */
@@ -30,14 +26,14 @@ export function useItemCopies(
   let firstRead: ItemRecord | null | undefined
 
   /**
-   * whether the copy to describe is still the same item. The id `<owner>#<number>` of a copy, and the key
-   * `item:<owner>#<number>`, hold the number of the item in its file, which the next save can give to another item:
-   * only the content tells it, or the code of a stack (runes, gems, materials), whose quantity changes. Eight digits
-   * are not a number, but the identifier that the game gave to a duplicated item
+   * whether the copy to describe is still the same item. The id `<owner>#<number>` of a copy holds the number
+   * of the item in its file, which the next save can give to another item: only the content tells it, or the code of a
+   * stack (runes, gems, materials), whose quantity changes. Eight digits are not a number, but the identifier that the
+   * game gave to a duplicated item
    */
   function isSameItem(item: ItemRecord | undefined) {
     if (firstRead === undefined) firstRead = item ?? null
-    if (!item || !/#\d{1,7}$/.test(copyId() ?? itemId())) return true
+    if (!item || !/#\d{1,7}$/.test(item.id)) return true
     if (!firstRead) return false
     const isStack = item.compact && item.item.quantity !== null
     return item.contentHash === firstRead.contentHash || (isStack && item.item.code === firstRead.item.code)

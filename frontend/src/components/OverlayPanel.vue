@@ -14,10 +14,10 @@ import {
   overlayScan,
 } from '../overlayCommands'
 import { usePostedHeight } from '../overlayHeight'
-import { type CopyKey, openCopiesList } from '../overlayOrders'
+import { type CopyKey, openCopiesList, openedCard } from '../overlayOrders'
 import { recentSearches, rememberSearch } from '../overlayRecent'
 import { sendToShell } from '../overlayShell'
-import { copiesId, isReference, referenceId } from '../overlayViews'
+import { copiesId, copiesOf, isReference, referenceId } from '../overlayViews'
 import { store } from '../store'
 import OverlayAnswer from './OverlayAnswer.vue'
 import OverlayButton from './OverlayButton.vue'
@@ -58,13 +58,16 @@ watch([() => search.q, () => search.filter, () => store.revision], ([q], [before
   if (q !== before && mode.value === 'results') timer = window.setTimeout(searchOverlay, 220)
   else void searchOverlay()
 })
-// an open list holds the copies of the search that opened it: it would no longer be the one of its row
-watch([typed, () => search.filter], () => {
+function closeCopiesList() {
   if (openCopiesList.value === null) return
   sendToShell({ type: 'closeCopies' })
   // at once, not when the window says it: the keys are for the panel again
   openCopiesList.value = null
-})
+}
+// an open list holds the copies of the search that opened it: it would no longer be the one of its row
+watch([typed, () => search.filter], closeCopiesList)
+// the settings take the place of the search: nothing would give the keys to the list any more
+onUnmounted(closeCopiesList)
 // a failed search is tried again at each status that the backend answers: the revision does not change when it comes
 // back with the same saves
 watch(
@@ -110,8 +113,7 @@ const answers = computed(() => unmerged.value.slice(0, MAX_ANSWERS))
 const moreAnswers = computed(() => unmerged.value.length - answers.value.length)
 /**
  * What the player owns comes first: the lines without a row, then the rows. The line of an entry with several rows is
- * just above the first one. The lines without a copy are under the rows: those of a unique or of a set item open its
- * reference card.
+ * just above the first one. The lines without a copy are under the rows.
  */
 const answersAbove = computed(() => answers.value.filter(({ entry, keys }) => entry.copyCount && !keys.length))
 const totals = computed(() => new Map(answers.value.map(({ entry, keys }) => [keys[0], entry])))
@@ -127,38 +129,80 @@ function choose(key: string) {
   search.selected = key
 }
 /**
- * Opens the card of the copy found, which may not be the first one of the item. With several copies found, asks for the
- * list to choose from, with the text that found them: the window opens it, or closes it when it shows already.
+ * Opens the card of the copy found, which may not be the first one of the item, and closes the list of another row.
+ * With several copies found, asks for the list to choose from, with the text that found them, and for the card of its
+ * first copy. The window opens the list in place of the one of another row, or closes it when it shows already: the
+ * card then goes with it. The window puts each new card in place of the last one that is not pinned.
  */
 function openRow({ key, items }: ItemGroup) {
   choose(key)
-  if (items.length === 1) return sendToShell({ type: 'openCard', itemId: key, copy: items[0].id })
-  openCopiesList.value = copiesId(key, typed.value)
-  sendToShell({ type: 'openCopies', itemId: openCopiesList.value })
+  if (items.length === 1) {
+    closeCopiesList()
+    openedCard.value = { itemId: key, copy: items[0].id }
+    return sendToShell({ type: 'openCard', ...openedCard.value })
+  }
+  openedCard.value = null
+  const list = copiesId(key, typed.value)
+  const closes = openCopiesList.value === list
+  openCopiesList.value = list
+  sendToShell({ type: 'openCopies', itemId: list })
+  sendToShell(closes ? { type: 'closeCards' } : { type: 'openCard', itemId: key, copy: items[0].id })
+}
+// a row chosen just after a keystroke may have no copy for the new text, the one of its list. When it has some, the
+// list opens the card of its own first copy
+watch(
+  () => search.answered,
+  () => {
+    const { key } = copiesOf(openCopiesList.value ?? '')
+    if (!rows.value.some((group) => group.key === key)) closeCopiesList()
+  },
+)
+/** a second click on a row with a single copy closes its card, unless it is pinned. Enter never closes it */
+function clickRow(group: ItemGroup) {
+  const { itemId, copy } = openedCard.value ?? {}
+  if (group.items.length > 1 || itemId !== group.key || copy !== group.items[0].id) return openRow(group)
+  closeOpenedCard()
+}
+function closeOpenedCard() {
+  openedCard.value = null
+  sendToShell({ type: 'closeCards' })
 }
 function openReference(id: string) {
   choose(id)
+  closeCopiesList()
+  openedCard.value = { itemId: id }
   sendToShell({ type: 'openCard', itemId: id })
+}
+/** the same second click as on a row with a single copy */
+function clickReference(id: string) {
+  if (openedCard.value?.itemId === id) closeOpenedCard()
+  else openReference(id)
 }
 function searchAgain(text: string) {
   rememberSearch(text)
   Object.assign(search, { q: text, filter: 'all' })
 }
-/** the lines that can be chosen, from top to bottom: the rows, then the uniques and the set items without a copy */
-const cardLines = computed<Line[]>(() => {
-  const described = answersBelow.value.filter(({ entry }) => ['unique', 'setItem'].includes(entry.kind))
-  const references = described.map(({ entry }) => referenceId(entry.key))
-  return [
-    ...rows.value.map((group) => ({ id: group.key, run: () => openRow(group) })),
-    ...references.map((id) => ({ id, run: () => openReference(id) })),
-  ]
-})
+/** the lines that can be chosen among these: the uniques and the set items, which have a reference card */
+const referencesOf = (lines: typeof answers.value): Line[] =>
+  lines
+    .filter(({ entry }) => ['unique', 'setItem'].includes(entry.kind))
+    .map(({ entry }) => referenceId(entry.key))
+    .map((id) => ({ id, run: () => openReference(id) }))
+const referencesAbove = computed(() => referencesOf(answersAbove.value))
+/** the lines that can be chosen, from top to bottom */
+const cardLines = computed<Line[]>(() => [
+  ...referencesAbove.value,
+  ...rows.value.map((group) => ({ id: group.key, run: () => openRow(group) })),
+  ...referencesOf(answersBelow.value),
+])
+/** place of a row among the lines that can be chosen */
+const lineOfRow = (i: number) => referencesAbove.value.length + i
 // a line that leaves the list is no longer chosen, even when it comes back. A failed answer takes no line away
 watch(cardLines, (lines) => {
   const failed = search.error || (isReference(search.selected ?? '') && search.catalogueError)
   if (!failed && !lines.some(({ id }) => id === search.selected)) search.selected = null
 })
-/** what the line of an entry without a copy is in the list: an option that opens its reference card, or a mere text */
+/** what the line of an entry without a row is in the list: an option that opens its reference card, or a mere text */
 function answerLine({ key }: CatalogueMatch) {
   const id = referenceId(key)
   const i = cardLines.value.findIndex((line) => line.id === id)
@@ -168,7 +212,7 @@ function answerLine({ key }: CatalogueMatch) {
     class: 'option',
     role: 'option',
     'aria-selected': i === chosenIndex.value,
-    onClick: () => openReference(id),
+    onClick: () => clickReference(id),
   }
 }
 const commands = computed(() => matchingCommands(typed.value))
@@ -223,7 +267,7 @@ const moveChoice = useListKeys(
   '[aria-selected="true"]',
 )
 
-/** what a key does in the list of the copies, whose window never has the keyboard */
+/** what a key does in the open list of the copies: the panel keeps the keyboard and sends the key */
 const COPY_KEYS: Partial<Record<string, CopyKey['type']>> = {
   ArrowUp: 'previousCopy',
   ArrowDown: 'nextCopy',
@@ -361,10 +405,10 @@ usePostedHeight(computed(() => surface.value!.$el as HTMLElement))
       class="results"
       @mousedown.prevent
     >
-      <ul v-if="answersAbove.length" class="answers" :aria-label="t('overlay.answers')">
-        <OverlayAnswer v-for="{ entry } in answersAbove" :key="entry.key" :entry="entry" />
-      </ul>
       <div id="overlay-results" ref="list" role="listbox" :aria-label="shown.title">
+        <ul v-if="answersAbove.length" class="answers" role="group" :aria-label="t('overlay.answers')">
+          <OverlayAnswer v-for="{ entry } in answersAbove" :key="entry.key" :entry="entry" v-bind="answerLine(entry)" />
+        </ul>
         <ul role="presentation">
           <template v-if="mode === 'results'">
             <template v-for="(g, i) in rows" :key="g.key">
@@ -374,15 +418,15 @@ usePostedHeight(computed(() => surface.value!.$el as HTMLElement))
                 role="presentation"
                 :entry="totals.get(g.key)!"
                 opens
-                @click="openRow(g)"
+                @click="clickRow(g)"
               />
               <OverlayResult
-                :id="`overlay-line-${i}`"
+                :id="`overlay-line-${lineOfRow(i)}`"
                 class="option"
                 :group="g"
                 :entry="merged.get(g.key)"
-                :selected="i === chosenIndex"
-                @click="openRow(g)"
+                :selected="lineOfRow(i) === chosenIndex"
+                @click="clickRow(g)"
               />
             </template>
           </template>

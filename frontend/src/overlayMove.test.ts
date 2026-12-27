@@ -10,7 +10,8 @@ enableAutoUnmount(afterEach)
 let posted: unknown[]
 let w: ReturnType<typeof openCard>
 
-const openCard = () => mount(OverlayCard, { props: { itemId: 'unique:248', pinned: false }, attachTo: document.body })
+const openCard = () =>
+  mount(OverlayCard, { props: { itemId: 'unique:248', copyId: '1', pinned: false }, attachTo: document.body })
 const head = () => w.get<HTMLElement>('.overlay-head')
 
 /** press at the point (900, 100) of the screen */

@@ -46,6 +46,8 @@ const errors = computed(
   () => new Set([refusal.value, moveBuffer.loadError, favourites.loadError].filter((message) => message !== null)),
 )
 const removed = computed(() => moveBuffer.notices.filter((notice) => notice.kind === 'removed'))
+/** a folded overlay leaves the mouse to the game: the buttons keep no room, and the window gets lower */
+const reachable = computed(() => panelOpen.value !== false)
 
 /** after a refusal, the buffer and the lists are read again: another window may have changed them */
 async function act(action: () => Promise<unknown>) {
@@ -83,8 +85,8 @@ function toggleList(list: string, on: boolean) {
 </script>
 
 <template>
-  <section ref="root" class="card-actions">
-    <div class="buttons">
+  <section v-show="reachable || errors.size || removed.length" ref="root" class="card-actions">
+    <div v-if="reachable" class="buttons">
       <button
         v-if="isBufferable(item)"
         type="button"

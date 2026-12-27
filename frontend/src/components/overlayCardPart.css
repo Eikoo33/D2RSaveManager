@@ -1,6 +1,6 @@
-/* part of the card of the overlay that a tab shows (the copies, the rolls, the pieces of the set): its title, then a
-   list that scrolls. OverlayCard, OverlayCardSet, OverlayCopiesList and OverlayReferenceCard load this file in their
-   scope */
+/* part of the card of the overlay that a tab shows (the rolls, the pieces of the set), or list of the copies: its
+   title, then a list that scrolls. OverlayCard, OverlayCardSet, OverlayCopiesList and OverlayReferenceCard load this
+   file in their scope */
 /* description of the item, the last part to give its height: the head, and what is under it, stay in view */
 .text {
   min-height: 0;
@@ -35,7 +35,7 @@
   font-size: 13px;
   color: var(--gold);
 }
-/* five copies and a half, which tells that the list scrolls: the length of a list never makes the card too high */
+/* a line cut in two tells that the list scrolls: the length of a list never makes the card too high */
 .card-part .scroll {
   max-height: 240px;
 }
@@ -50,7 +50,7 @@
 .card-part li + li {
   border-top: 1px solid var(--border);
 }
-/* the copy described and its piece: the gold bar of a selection, no background over the game */
+/* the piece of the copy described: the gold bar of a selection, no background over the game */
 .card-part li[aria-current] {
   box-shadow: inset var(--selection-bar) 0 0 var(--gold);
 }

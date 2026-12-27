@@ -15,7 +15,7 @@ import {
 } from '../api'
 import { overlayBackup, overlayScan } from '../overlayCommands'
 import { recentSearches } from '../overlayRecent'
-import { openCopiesList, receiveOrder } from '../overlayOrders'
+import { openCopiesList, openedCard, receiveOrder } from '../overlayOrders'
 import { overlaySearch } from '../overlaySearch'
 import { stubResizeObserver } from '../resizeObserver.fixture'
 import { store } from '../store'
@@ -130,6 +130,7 @@ beforeEach(() => {
   Object.assign(overlaySearch, { catalogue: [], catalogueError: '' })
   recentSearches.value = []
   openCopiesList.value = null
+  openedCard.value = null
   for (const asked of [overlayBackup, overlayScan]) Object.assign(asked, { running: false, answer: null, refusal: null })
   vi.spyOn(api, 'items').mockResolvedValue(page([CREST, LORE, BER]))
   vi.spyOn(api, 'catalogue').mockResolvedValue([])
@@ -361,13 +362,16 @@ describe('entries of the catalogue among the results', () => {
     const w = await open()
     await type(w, 'spirit')
     await answers(w)[0].trigger('click')
-    expect(posted).toEqual([{ type: 'openCopies', itemId: 'runeword:spirit:shld?q=spirit' }])
+    expect(posted).toEqual([
+      { type: 'openCopies', itemId: 'runeword:spirit:shld?q=spirit' },
+      { type: 'openCard', itemId: 'runeword:spirit:shld', copy: 'a' },
+    ])
   })
 
   it.each([
     ['a rune never found', entry('rune:r33', 'Zod Rune', { kind: 'rune', state: 'missing', copyCount: 0 })],
     ['a runeword never found', entry('runeword:pride', 'Pride', { kind: 'runeword', state: 'missing', copyCount: 0 })],
-    ['a unique only in a socket', entry('unique:424', "Protector's Stone", { copyCount: 1, socketedCount: 1 })],
+    ['a rune whose copies the text leaves out', entry('rune:r31', 'Jah Rune', { kind: 'rune' })],
   ])('do nothing at a click without a row: %s', async (_, match) => {
     const posted = nativeShell()
     vi.mocked(api.catalogue).mockResolvedValue([match])
@@ -436,6 +440,97 @@ describe('entries of the catalogue among the results', () => {
   })
 })
 
+/** what the panel sends for the row `Harlequin Crest`, whose first copy is the one of the first owner */
+const OPEN_LIST = { type: 'openCopies', itemId: 'unique:248?q=shako' }
+const FIRST_CARD = { type: 'openCard', itemId: 'unique:248', copy: CREST.items[0].id }
+
+// one letter finds hundreds of rows: those of the items that it names may be after the 100 that the answer holds
+describe('search that finds more rows than its answer holds', () => {
+  const GNASHER = entry('unique:1', 'The Gnasher', { baseName: 'Hand Axe', copyCount: 2 })
+  const SPIRIT = entry('runeword:spirit', 'Spirit', { kind: 'runeword', baseName: null, code: null, copyCount: 1 })
+  const row = (key: string, catalogueKey: string, ...ids: string[]) => ({
+    key,
+    catalogueKey,
+    items: ids.map((id) => rec(id, {}, { name: catalogueKey === 'unique:1' ? 'The Gnasher' : 'Spirit' })),
+  })
+  const GNASHER_ROW = row('unique:1', 'unique:1', 'TotoXV', 'MuleItemI')
+  const SPIRIT_ROW = row('runeword:spirit:shld', 'runeword:spirit', 'Azula')
+  /** the answer to the text holds the first of 713 rows, the one to a name the rows of this name */
+  function answerRows(named: Record<string, ItemGroup[] | Error>) {
+    vi.mocked(api.items).mockImplementation(({ q }) => {
+      const answer = Object.entries(named).find(([name]) => String(q).startsWith(`"${name}"`))?.[1]
+      if (answer instanceof Error) return Promise.reject(answer)
+      return Promise.resolve(answer ? page(answer) : page([LORE], 713))
+    })
+  }
+
+  it('shows the rows of the owned items it names first, like any row, with their owners and their list', async () => {
+    const posted = nativeShell()
+    vi.mocked(api.catalogue).mockResolvedValue([GNASHER, SPIRIT])
+    // the text of a name is in other items too
+    answerRows({ 'The Gnasher': [CREST, GNASHER_ROW], Spirit: [SPIRIT_ROW] })
+    const w = await open()
+    await w.findAll('.chip')[1].trigger('click')
+    vi.mocked(api.items).mockClear()
+    vi.mocked(api.catalogue).mockResolvedValue([GNASHER])
+    await type(w, ' g ')
+    expect(vi.mocked(api.items).mock.calls).toEqual([
+      [{ q: 'g', quality: 'unique', page: 0, size: 100 }],
+      [{ q: '"The Gnasher" g', quality: 'unique', page: 0, size: 100 }],
+    ])
+    expect(names(w)).toEqual(['The Gnasher', 'Ornate Shako'])
+    expect(w.findAll('.entry')).toHaveLength(0)
+    expect(rows(w)[0].get('button').text()).toBe('2 copies')
+    expect(rows(w)[0].text()).toContain('TotoXV, MuleItemI')
+    expect(w.get('.rows-shown').text()).toBe('2 of 713 rows shown')
+    await rows(w)[0].trigger('click')
+    expect(posted).toEqual([
+      { type: 'openCopies', itemId: 'unique:1?q=g' },
+      { type: 'openCard', itemId: 'unique:1', copy: 'TotoXV' },
+    ])
+  })
+
+  it('reads the rows of 5 names at most, and never shows a dead line for the other ones', async () => {
+    const others = Array.from({ length: 6 }, (_, i) => entry(`unique:${i + 10}`, `Item ${i}`))
+    vi.mocked(api.catalogue).mockResolvedValue([SPIRIT, ...others, JALAL])
+    answerRows({ Spirit: [SPIRIT_ROW], 'Item 0': new ApiError(500, 'INTERNAL_ERROR', 'Broken'), 'Item 1': [] })
+    const w = await open()
+    await type(w, 'i')
+    expect(api.items).toHaveBeenCalledTimes(6)
+    expect(names(w)).toEqual(['Spirit', 'Ornate Shako', "Jalal's Mane"])
+    expect(w.find('.error-text').exists()).toBe(false)
+  })
+
+  it('forgets the rows of a name that come after a new search', async () => {
+    let answerLate!: (page: ItemPage) => void
+    vi.mocked(api.catalogue).mockResolvedValueOnce([GNASHER])
+    vi.mocked(api.items)
+      .mockResolvedValueOnce(page([LORE], 713))
+      .mockReturnValueOnce(new Promise((resolve) => (answerLate = resolve)))
+      .mockResolvedValue(page([CREST]))
+    const w = await open()
+    await type(w, 'g')
+    await type(w, 'crest')
+    answerLate(page([GNASHER_ROW]))
+    await flushPromises()
+    expect(names(w)).toEqual(['Harlequin Crest'])
+  })
+
+  it.each([
+    ['its row is there', GNASHER, [GNASHER_ROW, LORE], 713, 0],
+    ['its copies are all in a socket', { ...GNASHER, socketedCount: 2 }, [LORE], 713, 1],
+    ['the player has no copy', { ...GNASHER, copyCount: 0 }, [LORE], 713, 1],
+    ['the answer holds every row', GNASHER, [LORE], 1, 1],
+  ])('asks nothing more for an entry when %s', async (_, match, found, total, entryLines) => {
+    vi.mocked(api.catalogue).mockResolvedValue([match])
+    vi.mocked(api.items).mockResolvedValue(page(found, total))
+    const w = await open()
+    await type(w, 'g')
+    expect(api.items).toHaveBeenCalledTimes(1)
+    expect(w.findAll('.entry')).toHaveLength(entryLines)
+  })
+})
+
 describe('number of copies of a row', () => {
   let posted: unknown[]
   beforeEach(() => {
@@ -458,14 +553,14 @@ describe('number of copies of a row', () => {
       [{ ...HARLEQUIN, copyCount: 6, socketedCount: 1 }],
       '6 copies, 1 of them socketed',
     ],
-  ])('asks for their list, once, and chooses the row: %s', async (_, entries, text) => {
+  ])('asks for their list and the card of the first one, once, and chooses the row: %s', async (_, entries, text) => {
     vi.spyOn(api, 'catalogue').mockResolvedValue(entries)
     const w = await openOn(CREST, LORE)
     const count = rows(w)[0].get('button')
     expect(count.text()).toBe(text)
     expect(count.attributes()).toMatchObject({ title: 'List of the copies', 'aria-expanded': 'false' })
     await count.trigger('click')
-    expect(posted).toEqual([{ type: 'openCopies', itemId: 'unique:248?q=shako' }])
+    expect(posted).toEqual([OPEN_LIST, FIRST_CARD])
     expect(chosen(w)).toEqual(['Harlequin Crest'])
     expect(recentSearches.value).toEqual(['shako'])
   })
@@ -485,9 +580,16 @@ describe('number of copies of a row', () => {
     receiveOrder({ type: 'copiesClosed', itemId: 'unique:7?q=shako' })
     await flushPromises()
     expect(marked()).toEqual(['false', 'false'])
-    expect(posted).toEqual(
-      ['unique:248', 'unique:7', 'unique:7'].map((key) => ({ type: 'openCopies', itemId: `${key}?q=shako` })),
-    )
+    // the card of the first copy goes with the list
+    const other7 = { type: 'openCopies', itemId: 'unique:7?q=shako' }
+    expect(posted).toEqual([
+      OPEN_LIST,
+      FIRST_CARD,
+      other7,
+      { ...FIRST_CARD, itemId: 'unique:7' },
+      other7,
+      { type: 'closeCards' },
+    ])
   })
 
   it('gives the search to the list as the panel sends it, without its outer spaces', async () => {
@@ -495,7 +597,7 @@ describe('number of copies of a row', () => {
     await type(w, '  "shako" -mule  ')
     await rows(w)[0].get('button').trigger('click')
     expect(vi.mocked(api.items).mock.lastCall![0]).toMatchObject({ q: '"shako" -mule' })
-    expect(posted).toEqual([{ type: 'openCopies', itemId: 'unique:248?q="shako" -mule' }])
+    expect(posted).toEqual([{ type: 'openCopies', itemId: 'unique:248?q="shako" -mule' }, FIRST_CARD])
   })
 
   // the list has a line for each copy that the search finds, and none for a copy set in a socket
@@ -528,6 +630,23 @@ describe('number of copies of a row', () => {
     expect(posted).toHaveLength(1)
   })
 
+  // the rows stay those of the former text until the answer, but the list already reads the copies of the new one
+  it.each<[string, ItemRecord[], object[], string | null]>([
+    ['another first copy, whose card the list opens', CREST.items.slice(1), [], 'unique:248?q=shako -mule'],
+    ['no copy any more', [], [{ type: 'closeCopies' }], null],
+  ])('follows the text typed just before the row was chosen, when the search finds %s', async (_, items, ...after) => {
+    const [sent, list] = after
+    const w = await openOn(CREST)
+    vi.mocked(api.items).mockResolvedValue(page(items.length ? [LORE, { ...CREST, items }] : [LORE]))
+    await field(w).setValue('shako -mule')
+    await rows(w)[0].trigger('click')
+    expect(posted).toEqual([{ type: 'openCopies', itemId: 'unique:248?q=shako -mule' }, FIRST_CARD])
+    posted.length = 0
+    await vi.advanceTimersByTimeAsync(220)
+    expect(posted).toEqual(sent)
+    expect(openCopiesList.value).toBe(list)
+  })
+
   it.each<[string, (w: VueWrapper) => Promise<unknown>]>([
     ['a space more after the text', (w) => field(w).setValue('shako ')],
     [
@@ -545,6 +664,35 @@ describe('number of copies of a row', () => {
     await change(w)
     expect(posted).toEqual([])
     expect(rows(w)[0].get('button').attributes('aria-expanded')).toBe('true')
+  })
+
+  // the settings take the place of the search, which alone gives the arrows and Enter to the list
+  it('closes the list when the panel leaves the search', async () => {
+    const w = await openOn(CREST)
+    await rows(w)[0].trigger('click')
+    posted.length = 0
+    w.unmount()
+    expect(posted).toEqual([{ type: 'closeCopies' }])
+    expect(openCopiesList.value).toBeNull()
+  })
+
+  it.each([
+    ['a row with a single copy', 'Ornate Shako', { type: 'openCard', itemId: 'unique:7', copy: 'Lydia' }],
+    ['an entry without a copy', "Jalal's Mane", { type: 'openCard', itemId: 'reference:unique:249' }],
+  ])('closes the list of a row when another line opens its card: %s', async (_, name, card) => {
+    vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {})
+    vi.spyOn(api, 'catalogue').mockResolvedValue([JALAL])
+    const w = await openOn(CREST, { ...LORE, key: 'unique:7', items: [rec('Lydia', {}, { name: 'Ornate Shako' })] })
+    await rows(w)[0].trigger('click')
+    posted.length = 0
+    await rows(w)
+      .find((r) => r.get('.item-name').text() === name)!
+      .trigger('click')
+    expect(posted).toEqual([{ type: 'closeCopies' }, card])
+    // the arrows are for the rows again, from the line clicked
+    await press(w, 'ArrowUp')
+    expect(posted).toHaveLength(2)
+    expect(chosen(w)).not.toEqual([name])
   })
 
   it('asks to close no list when none is open', async () => {
@@ -565,13 +713,13 @@ describe('number of copies of a row', () => {
     expect(w.findAll('.results button')).toHaveLength(0)
   })
 
-  it('does what the rest of the row does: a click opens the list, the next one closes it', async () => {
+  it('does what the rest of the row does: a click opens the list and a card, the next one closes both', async () => {
     const w = await openOn(CREST)
     await rows(w)[0].get('.owner').trigger('click')
     expect(chosen(w)).toEqual(['Harlequin Crest'])
     expect(rows(w)[0].get('button').attributes('aria-expanded')).toBe('true')
     await rows(w)[0].get('button').trigger('click')
-    expect(posted).toEqual(Array(2).fill({ type: 'openCopies', itemId: 'unique:248?q=shako' }))
+    expect(posted).toEqual([OPEN_LIST, FIRST_CARD, OPEN_LIST, { type: 'closeCards' }])
   })
 })
 
@@ -584,7 +732,7 @@ describe('keyboard while the list of the copies is open', () => {
     await type(w, 'shako')
     await press(w, 'ArrowDown')
     await press(w, 'Enter')
-    expect(posted).toEqual([{ type: 'openCopies', itemId: 'unique:248?q=shako' }])
+    expect(posted).toEqual([OPEN_LIST, FIRST_CARD])
     expect(recentSearches.value).toEqual(['shako'])
     posted.length = 0
     return { w, posted }
@@ -666,7 +814,6 @@ describe('entry of the catalogue whose copies make one result', () => {
     expect(rows(w)[0].get('.place').text()).toBe('Inventory')
   })
 
-  // the card of the row alone would show the first of the five copies
   it('opens the card of the copy found at a click or on Enter, when the search leaves out the other ones', async () => {
     const posted = nativeShell()
     vi.mocked(api.items).mockResolvedValue(page([{ ...CREST, items: [rec('Lydia')] }]))
@@ -674,9 +821,43 @@ describe('entry of the catalogue whose copies make one result', () => {
     const w = await open()
     await type(w, 'harle')
     await rows(w)[0].trigger('click')
+    // unlike a second click, Enter never closes the card
     await press(w, 'Enter')
     expect(posted).toEqual(Array(2).fill({ type: 'openCard', itemId: 'unique:248', copy: 'Lydia' }))
     expect(field(w).attributes('aria-activedescendant')).toBe(rows(w)[0].attributes('id'))
+  })
+
+  it('closes the card of its only copy at a second click, then opens it again', async () => {
+    const posted = nativeShell()
+    vi.mocked(api.items).mockResolvedValue(page([{ ...CREST, items: [rec('Lydia')] }]))
+    const w = await open()
+    await type(w, 'harle')
+    // a row chosen by the arrows has no card yet
+    await press(w, 'ArrowDown')
+    for (let i = 0; i < 3; i++) await rows(w)[0].trigger('click')
+    const card = { type: 'openCard', itemId: 'unique:248', copy: 'Lydia' }
+    expect(posted).toEqual([card, { type: 'closeCards' }, card])
+    // the card may close elsewhere: by its ✕, or with a fold
+    receiveOrder({ type: 'cardClosed', itemId: 'unique:7' })
+    receiveOrder({ type: 'cardClosed', itemId: 'unique:248' })
+    await rows(w)[0].trigger('click')
+    expect(posted.slice(3)).toEqual([card])
+  })
+
+  it('opens the card of the copy found, not closes the one of another copy or line', async () => {
+    const posted = nativeShell()
+    const single = (id: string) => page([{ ...CREST, items: [rec(id)] }])
+    vi.mocked(api.items).mockResolvedValue(single('Lydia'))
+    vi.mocked(api.catalogue).mockResolvedValue([JALAL])
+    const w = await open()
+    await type(w, 'harle')
+    await rows(w)[0].trigger('click')
+    await rows(w)[1].trigger('click')
+    await rows(w)[0].trigger('click')
+    vi.mocked(api.items).mockResolvedValue(single('Ilda'))
+    await type(w, 'crest')
+    await rows(w)[0].trigger('click')
+    expect(posted.map((message) => (message as { copy?: string }).copy)).toEqual(['Lydia', undefined, 'Lydia', 'Ilda'])
   })
 
   it.each([
@@ -710,7 +891,7 @@ describe('entry of the catalogue whose copies make one result', () => {
   })
 })
 
-describe('line of a unique or set item without a copy', () => {
+describe('line of a unique or set item without a row', () => {
   const ZOD = entry('rune:r33', 'Zod Rune', { kind: 'rune', state: 'missing', copyCount: 0 })
   const CRUSHER = entry('set:75', 'Stone Crusher', { kind: 'setItem', state: 'missing', copyCount: 0 })
   /** the search names these entries, under the rows `Harlequin Crest` and `Ornate Shako` */
@@ -735,6 +916,8 @@ describe('line of a unique or set item without a copy', () => {
     ['a set item never found', CRUSHER, 'reference:set:75'],
     ['a unique found once', { ...JALAL, state: 'notOwned' as const }, 'reference:unique:249'],
     ['a unique, while the Collection is not started', { ...JALAL, state: null }, 'reference:unique:249'],
+    ['a unique only in a socket', { ...JALAL, copyCount: 1, socketedCount: 1 }, 'reference:unique:249'],
+    ['a set item whose copies the text leaves out', { ...CRUSHER, copyCount: 2 }, 'reference:set:75'],
   ])('opens its reference card at a click, and becomes the chosen line: %s', async (_, match, itemId) => {
     const posted = nativeShell()
     const w = await openOn(match)
@@ -742,6 +925,20 @@ describe('line of a unique or set item without a copy', () => {
     expect(posted).toEqual([{ type: 'openCard', itemId }])
     expect(chosen(w)).toEqual([match.name])
     expect(recentSearches.value).toEqual(['text'])
+  })
+
+  it('closes its card at a second click, then opens it again; Enter never closes it', async () => {
+    const posted = nativeShell()
+    const w = await openOn(JALAL, CRUSHER)
+    const click = (name: string) => line(w, name).trigger('click')
+    await click("Jalal's Mane")
+    await click("Jalal's Mane")
+    await click("Jalal's Mane")
+    await press(w, 'Enter')
+    // another line opens its own card
+    await click('Stone Crusher')
+    const [jalal, crusher] = ['unique:249', 'set:75'].map((key) => ({ type: 'openCard', itemId: `reference:${key}` }))
+    expect(posted).toEqual([jalal, { type: 'closeCards' }, jalal, jalal, crusher])
   })
 
   it('is reached by the arrows after the results, in the order shown, without the runes', async () => {
@@ -757,6 +954,19 @@ describe('line of a unique or set item without a copy', () => {
     await press(w, 'Enter')
     expect(posted).toEqual([{ type: 'openCard', itemId: 'reference:set:75' }])
     expect(line(w, 'Zod Rune').attributes('role')).toBe('presentation')
+  })
+
+  it('is reached by the arrows before the results when the player owns the item', async () => {
+    const BER = entry('rune:r30', 'Ber Rune', { kind: 'rune' })
+    const w = await openOn(ZOD, JALAL, BER, { ...CRUSHER, copyCount: 1 })
+    const reached = []
+    for (let i = 0; i < 4; i++) {
+      await press(w, 'ArrowDown')
+      reached.push(active(w))
+      expect(chosen(w)).toEqual([active(w)])
+    }
+    expect(reached).toEqual(['Stone Crusher', 'Harlequin Crest', 'Ornate Shako', "Jalal's Mane"])
+    expect(line(w, 'Ber Rune').attributes('role')).toBe('presentation')
   })
 
   it('is reached by the arrows when the search finds no item', async () => {

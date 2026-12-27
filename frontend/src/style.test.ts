@@ -1263,8 +1263,8 @@ describe('card of the overlay', () => {
     expect(rule(css, ':root.overlay')).not.toContain('overflow')
   })
 
-  // hidden, they keep their room: the text and the copies do not move when the panel folds or opens
-  it('draws none of its buttons while the panel is folded, and moves nothing', () => {
+  // hidden, the buttons of its head keep their room
+  it('draws none of its buttons while the panel is folded, and does not move its head', () => {
     const source = scoped('OverlaySurface')
     expect(rule(source, '.overlay-surface.bare :deep(button)')).toMatch(/^\s*visibility: hidden;\s*$/)
     expect(rule(source, '.floats .overlay-head')).toContain('padding-left: 20px;')

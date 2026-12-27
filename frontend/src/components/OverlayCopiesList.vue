@@ -19,21 +19,22 @@ import OverlaySurface from './OverlaySurface.vue'
  * list holds the copies that the number of the row counts. It is never higher than its window: the copies scroll under
  * the head, which stays. The window stays where it is, so the head has no grip.
  *
- * The window never has the keyboard: the panel sends it Up, Down and Enter (`copyKey`), which act on the highlighted
+ * The panel keeps the keyboard and sends Up, Down and Enter to this window (`copyKey`): they act on the highlighted
  * copy. This copy is the first one, then the one of the last arrow or of the last click.
  */
 const props = defineProps<{ itemId: string }>()
 
 const row = computed(() => copiesOf(props.itemId))
-const { copies, described: first, failure } = useItemCopies(() => row.value.key, { q: () => row.value.q })
-const item = computed(() => first.value?.item)
+const { copies, failure } = useItemCopies(() => row.value.key, { q: () => row.value.q })
 
 const surface = useTemplateRef('surface')
 const list = useTemplateRef<HTMLElement>('list')
 
 /** the copies that have a line */
 const lines = computed(() => (failure.value ? [] : (copies.value ?? [])))
-/** id of the copy of the last arrow or of the last click */
+/** gives the name of the head: it is the same for every copy */
+const item = computed(() => lines.value[0]?.item)
+/** id of the first copy, then of the one of the last arrow or of the last click */
 const chosen = ref<string | null>(null)
 watch(
   () => props.itemId,
@@ -43,11 +44,17 @@ const highlighted = computed({
   get: () => lines.value.find(({ id }) => id === chosen.value) ?? lines.value[0] ?? null,
   set: (copy) => (chosen.value = copy!.id),
 })
-const move = useListSteps(() => lines.value, highlighted, list, '[aria-current="true"]')
 function openCard(copy: ItemRecord) {
   highlighted.value = copy
   sendToShell({ type: 'openCard', itemId: row.value.key, copy: copy.id })
 }
+// The panel has opened a card at once, but just after a keystroke its first copy is the one of the former text: the
+// first copies read give the right one, before the user can choose another. It stays the highlighted one when another
+// copy comes before it
+watch(lines, ([first]) => {
+  if (first && chosen.value === null) openCard(first)
+})
+const move = useListSteps(() => lines.value, highlighted, list, '[aria-current="true"]')
 watch(
   copyKey,
   (key) => {

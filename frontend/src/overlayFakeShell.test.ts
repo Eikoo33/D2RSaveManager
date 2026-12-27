@@ -14,7 +14,7 @@ beforeEach(() => {
   showView({ name: 'band' })
 })
 
-/** a card written in short: "a" for the card of the item a, "a/1" for the one of its copy 1 */
+/** a card written in short: "a" for the card of the item a, without a copy, "a/1" for the one of the copy 1 of a */
 function cardOf(text: string): CardId {
   const [itemId, copy] = text.split('/')
   return { itemId, copy }
@@ -119,7 +119,8 @@ describe('cards of the fake shell', () => {
     ['takes the place of the card not pinned', ['a'], ['b']],
     ['leaves the pinned cards', ['a!', 'c'], ['a!', 'b']],
     ['opens one more card when they are all pinned', ['a!', 'c!'], ['a!', 'c!', 'b']],
-    ['opens nothing when its card is open', ['b!', 'c'], ['b!', 'c']],
+    ['closes the other cards not pinned when its card is open', ['a!', 'b!', 'c'], ['a!', 'b!']],
+    ['keeps its card not pinned', ['a!', 'b'], ['a!', 'b']],
   ])('a new item %s', (_, before, after) => {
     openCards(...before)
     receiveMessage({ type: 'openCard', itemId: 'b' })
@@ -127,27 +128,23 @@ describe('cards of the fake shell', () => {
   })
 
   it.each([
-    ['takes the place of the card not pinned, even the one of its item', ['a!', 'b'], ['a!', 'b/1']],
     ['takes the place of the card of another copy', ['b/2'], ['b/1']],
-    ['stands beside the pinned cards of its item and of another copy', ['b!', 'b/2!'], ['b!', 'b/2!', 'b/1']],
-    ['opens nothing when its card is open', ['b/1!', 'c'], ['b/1!', 'c']],
+    ['stands beside the pinned cards of other copies', ['b/2!', 'b/3!'], ['b/2!', 'b/3!', 'b/1']],
+    ['closes the other cards not pinned when its card is open', ['b/1!', 'b/2'], ['b/1!']],
   ])('the card of a copy %s', (_, before, after) => {
     openCards(...before)
     receiveMessage({ type: 'openCard', itemId: 'b', copy: '1' })
     expect(cards()).toEqual(after)
   })
 
-  it('the card of an item stands beside the pinned card of one of its copies', () => {
-    openCards('b/1!')
-    receiveMessage({ type: 'openCard', itemId: 'b' })
-    expect(cards()).toEqual(['b/1!', 'b'])
-  })
-
-  it('a new item takes the place of the last card not pinned when there are several', () => {
-    openCards('a!', 'c')
+  it.each([
+    ['b', ['d!', 'b']],
+    ['a', ['a', 'd!']],
+  ])('an item closes every other card not pinned when there are several: %s', (itemId, after) => {
+    openCards('a!', 'd!', 'c')
     receiveMessage({ type: 'unpinCard' }, { itemId: 'a' })
-    receiveMessage({ type: 'openCard', itemId: 'b' })
-    expect(cards()).toEqual(['a', 'b'])
+    receiveMessage({ type: 'openCard', itemId })
+    expect(cards()).toEqual(after)
   })
 
   it.each<[PageMessage, string[]]>([
@@ -163,12 +160,12 @@ describe('cards of the fake shell', () => {
   })
 
   it.each<[PageMessage, string, string[]]>([
-    [{ type: 'closeCard' }, 'a', ['a/1!', 'a/2']],
-    [{ type: 'closeCard' }, 'a/1', ['a!', 'a/2']],
-    [{ type: 'unpinCard' }, 'a/1', ['a!', 'a/1', 'a/2']],
-    [{ type: 'pinCard' }, 'a/2', ['a!', 'a/1!', 'a/2!']],
+    [{ type: 'closeCard' }, 'a/3', ['a/1!', 'a/2']],
+    [{ type: 'closeCard' }, 'a/1', ['a/3!', 'a/2']],
+    [{ type: 'unpinCard' }, 'a/1', ['a/3!', 'a/1', 'a/2']],
+    [{ type: 'pinCard' }, 'a/2', ['a/3!', 'a/1!', 'a/2!']],
   ])('%o acts on the card %s alone, not on another card of the same item', (message, sender, after) => {
-    openCards('a!', 'a/1!', 'a/2')
+    openCards('a/3!', 'a/1!', 'a/2')
     receiveMessage(message, cardOf(sender))
     expect(cards()).toEqual(after)
   })
@@ -329,20 +326,13 @@ describe('chosen row of the search, when a card of the fake shell closes', () =>
 
   it.each<[string, string[], PageMessage, CardId | undefined]>([
     [
-      'the card of a copy takes the place of the one of the item',
-      ['a'],
+      'the card of a copy takes the place of the one of another copy',
+      ['a/2'],
       { type: 'openCard', itemId: 'a', copy: '1' },
       undefined,
     ],
-    [
-      'the card of the item takes the place of the one of a copy',
-      ['a/1'],
-      { type: 'openCard', itemId: 'a' },
-      undefined,
-    ],
-    ['the card of a copy closes beside the one of the item', ['a!', 'a/1'], { type: 'closeCard' }, cardOf('a/1')],
-    ['the card of the item closes beside the one of a copy', ['a/1!', 'a'], { type: 'closeCard' }, cardOf('a')],
-    ['the panel folds with a pinned card of a copy', ['a/1!', 'a'], { type: 'fold' }, undefined],
+    ['the card of a copy closes beside the one of another copy', ['a/2!', 'a/1'], { type: 'closeCard' }, cardOf('a/1')],
+    ['the panel folds with a pinned card of a copy', ['a/1!', 'a/2'], { type: 'fold' }, undefined],
   ])('stays as long as a card shows its item: %s', (_, open, message, sender) => {
     openCards(...open)
     overlaySearch.selected = 'a'
@@ -350,10 +340,10 @@ describe('chosen row of the search, when a card of the fake shell closes', () =>
     expect(overlaySearch.selected).toBe('a')
   })
 
-  it('is left when the last card of its item closes, the one of a copy', () => {
-    openCards('a!', 'a/1')
+  it('is left when the last card of its item closes', () => {
+    openCards('a/2!', 'a/1')
     overlaySearch.selected = 'a'
-    receiveMessage({ type: 'closeCard' }, cardOf('a'))
+    receiveMessage({ type: 'closeCard' }, cardOf('a/2'))
     receiveMessage({ type: 'closeCard' }, cardOf('a/1'))
     expect(overlaySearch.selected).toBeNull()
   })

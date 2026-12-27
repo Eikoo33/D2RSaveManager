@@ -61,7 +61,7 @@ onUnmounted(() => {
   <OverlayCard
     v-else-if="view.name === 'card'"
     :item-id="view.itemId"
-    :copy-id="view.copy"
+    :copy-id="view.copy!"
     :pinned="view.pinned"
   />
   <OverlayCopiesList v-else-if="view.name === 'copies'" :item-id="view.itemId" />

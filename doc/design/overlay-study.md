@@ -448,11 +448,9 @@ The application starts the overlay in a job. A job is a group of processes that 
 | `#/band` | the band | built, without its count. The band shows "–" in its place. The dot is green while the game runs, red while it does not run, grey before the first status |
 | `#/panel` | the search, in the panel | built |
 | `#/settings` | the settings, in the panel | built |
-| `#/card/<key>` | the card of a row of the search results. The address holds the encoded key of the row. The overlay itself always adds the copy. This form only comes from an address typed by hand | built |
-| `#/card/<key>/pinned` | the same card, pinned | built |
-| `#/card/<key>/copy/<id>` | the card of one copy of this row. The address holds the encoded identifier of the copy | built |
+| `#/card/<key>/copy/<id>` | the card of one copy of a row of the search results. The address holds the encoded key of the row and the encoded identifier of the copy | built |
 | `#/card/<key>/copy/<id>/pinned` | the same card, pinned | built |
-| `#/card/reference%3A<key>`, with or without `/pinned` | the card of an item without a copy. `<key>` is the encoded key of its entry in the Collection | built |
+| `#/card/reference%3A<key>`, with or without `/pinned` | the card of an item without a copy to show. `<key>` is the encoded key of its entry in the Collection | built |
 | `#/copies/<key>` | the list of the copies of this row. `<key>` is an encoded identifier. It holds the key of the row and the text of the search: `<key>?q=<text>`. A click on a copy opens its card | built |
 | `#/hud` (proposed name) | the goals | to build |
 
@@ -489,9 +487,9 @@ The fake lets the front end of the overlay be written, tested and captured witho
 | `{"type":"escape"}` | Escape was pressed. Close the list of the copies when it is open. Otherwise, fold the panel | panel, card, list of the copies |
 | `{"type":"openSearch"}` | show the search in the panel | panel |
 | `{"type":"openSettings"}` | show the settings in the panel | panel |
-| `{"type":"openCard","itemId":"<key>"}` | show the card of an item without a copy. The key is `reference:unique:<id>` or `reference:set:<id>`. Only the panel sends this form. The process also accepts it from the list, and with the key of a row | panel, list of the copies |
+| `{"type":"openCard","itemId":"<key>"}` | show the card of an item without a copy to show. The key is `reference:unique:<id>` or `reference:set:<id>`. Only the panel sends this form. The process also accepts it from the list, and with the key of a row. The page shows no card for the key of a row alone | panel, list of the copies |
 | `{"type":"openCard","itemId":"<key>","copy":"<id>"}` | show the card of one copy of the row that has this key. An example of `<key>`: `unique:7`. An example of `<id>`: `/Eikar#0` | panel, list of the copies |
-| `{"type":"openCopies","itemId":"<key>?q=<text>"}` | show the list of the copies of this row that the text of the search finds. If the list already shows this row, close it | panel |
+| `{"type":"openCopies","itemId":"<key>?q=<text>"}` | show the list of the copies of this row that the text of the search finds. If the list already shows this row for the same text, close it. If it shows another row or another text, its window takes the new list | panel |
 | `{"type":"closeCopies"}` | close the list of the copies | panel, list of the copies |
 | `{"type":"previousCopy"}`, `{"type":"nextCopy"}`, `{"type":"chooseCopy"}` | give ↑, ↓ or Enter to the page of the list of the copies, with [an order](../technical/architecture.md#order-of-a-key-for-the-list-of-the-copies) | panel |
 | `{"type":"closeCard"}` | close the card that sends it | card |
@@ -530,7 +528,7 @@ While the overlay is folded, only these messages have an effect:
 
 **The pin.** The page of a card learns from its address whether the card is pinned.
 
-1. A new card is not pinned. Its address is `#/card/<key>`. The address of the card of a copy is `#/card/<key>/copy/<id>`.
+1. A new card is not pinned. Its address is `#/card/<key>/copy/<id>`. The address of the card of an item without a copy to show is `#/card/reference%3A<key>`.
 2. The page sends `pinCard`. The page changes nothing by itself.
 3. The process loads the same address with `/pinned` at its end. Only the part after `#` changes. The page therefore stays and receives the event `hashchange`. This is deduced: nobody has seen it in a real window.
 4. The page shows the card as pinned. It does not read the item again. `unpinCard` works in the same way, in the other direction.
@@ -614,14 +612,14 @@ The first five windows exist. The goals and the alert are to build. One part of 
 - The panel has the same place with or without a card.
 - `Places` keeps every window inside the screen.
 
-**Several cards.** The overlay follows the rule of the [floating cards](../technical/frontend.md#several-floating-cards-usefloatingcards) of the application. This diagram starts when the player chooses an item in the search:
+**Several cards.** The overlay follows the rule of the [floating cards](../technical/frontend.md#several-floating-cards-usefloatingcards) of the application, with one difference. In the overlay, the choice of an item closes every other card that is not pinned. This diagram starts when the player chooses an item in the search:
 
 ```mermaid
 flowchart TB
-    Asked["A row of the search, or one of its copies, is chosen"] --> Same{"Is its card already open?"}
-    Same -->|"yes"| Raise["Put this card above the others"]
+    Asked["A copy, or an item without a copy to show, is chosen"] --> Same{"Is its card already open?"}
+    Same -->|"yes"| Raise["Put this card above the others. Close every other card that is not pinned"]
     Same -->|"no"| Unpinned{"Is there a card that is not pinned?"}
-    Unpinned -->|"yes"| Take["The one opened last will show the new item"]
+    Unpinned -->|"yes"| Take["The one opened last will show the new item. Every other card that is not pinned closes"]
     Unpinned -->|"no"| New["The new item will have its own window"]
     Take --> Limit
     New --> Limit{"Would there be more cards than maxFloatingCards?"}
@@ -630,7 +628,7 @@ flowchart TB
     Limit -->|"no"| Show["Show the item"]
 ```
 
-- A row and each of its copies have a card of their own. Two of these cards can be open at once.
+- Each copy of a row has a card of its own. Two of these cards can be open at once.
 - The limit is the setting [`maxFloatingCards`](../technical/configuration.md#maxfloatingcards) of the application, 10 by default.
 - The overlay asks the backend again and again whether it still answers (see [When the overlay runs](#when-the-overlay-runs)). It reads the limit in these answers. It uses 10 until the first answer that holds a valid limit. It sends the first request at its start.
 - A lower limit closes no card at once. It applies at the next opening of a card.
@@ -653,32 +651,35 @@ flowchart TB
   | centre | four: two at the right of the panel and two at its left |
   | right | three, at the left of the panel |
 
-<a id="list-of-the-copies"></a>**The list of the copies.** A row of the search can stand for several copies. A click on this row, or Enter on it, opens the list of these copies in a window of its own.
+<a id="list-of-the-copies"></a>**The list of the copies.** A row of the search can stand for several copies. A click on this row, or Enter on it, opens the list of these copies in a window of its own. It also opens the card of the first copy.
 
 ```mermaid
 flowchart TB
     Row["Click on a row with several copies"] --> Open{"Is the list open?"}
     Open -->|"no"| Show["Open the list beside the panel"]
-    Open -->|"yes"| Same{"Does it show this row?"}
-    Same -->|"yes"| Close["Close the list"]
+    Open -->|"yes"| Same{"Does it show this row, for the same text?"}
+    Same -->|"yes"| Close["Close the list and the cards that are not pinned"]
     Same -->|"no"| Take["Show the copies of this row in the same window"]
-    Show --> Choose["Click on a copy, or the arrows then Enter: its card opens. The list stays open"]
-    Take --> Choose
+    Show --> First["Open the card of the first copy"]
+    Take --> First
+    First --> Choose["Click on a copy, or the arrows then Enter: its card opens. The list stays open"]
 ```
 
 - Only one list is open at a time. It does not count in the limit of the cards.
-- The card of a copy is a card like the others. It takes the window of the last card that is not pinned.
+- The card of a copy is a card like the others. It takes the window of the last card that is not pinned. Every other card that is not pinned closes.
 - Enter on a row opens the list too. While the list is open, Enter opens the card of the highlighted copy. It never closes the list.
 - The panel keeps the keyboard while the list is open. It sends the arrows and Enter to the list.
 - The list closes with its close button, with Escape, or with a second click on the row.
+- It closes when the player chooses a row with a single copy, or an item without a copy to show. The arrows then go through the rows again.
+- It closes when the settings open. The panel would no longer give it the keys.
 - It closes when the text of the search or the quick filter changes. Its copies would no longer be those of the row.
 - It also closes each time the overlay folds. The folded overlay never shows it.
-- The command that closes the cards leaves the list open. So does the opening of the settings.
+- The message that closes the cards leaves the list open.
 - The list is as wide as a card. Its largest height is that of a card.
 - The list takes the free column nearest to the panel. If two free columns are equally near, the list takes the one at the right.
 - A new card does not take the column of the list, as long as another column is free. Without a free column, the new card opens near the place of the first card, by steps of 32. It can then cover a part of the list.
 - On a small screen, there may be no free column. The list then takes the place of the first card, above the cards. It never covers the panel nor the band.
-- With a single column, a new card opened from the list covers almost all of the list. On a screen of 1024 × 800, only 32 pixels of the list stay in view, out of a width of 304. The card also covers 16 pixels of the panel. The player can move this card.
+- With a single column, a new card opened from the list covers almost all of the list. The card of the first copy does so as soon as the list opens. On a screen of 1024 × 800, only 32 pixels of the list stay in view, out of a width of 304. The card also covers 16 pixels of the panel. The player can move this card.
 - An overlay at the left or at the right has a single column on a screen of 1280 × 720. This is a screen of 1920 × 1080 at a Windows scale of 150 %.
 - When the setting moves the panel to another place of the top edge, the list goes beside the panel again.
 - An open panel stays on its screen. The list therefore never changes screen.
@@ -830,7 +831,7 @@ The background of a WebView2 page is opaque or fully transparent, with nothing b
 | band folded | visible, never takes the keyboard. A click on its button opens the panel | three measures: see [The keyboard pitfall](#the-keyboard-pitfall) |
 | opening | the shortcut, or a click on the button of the band. The search field receives the keys | the panel is shown, then it takes the keyboard without any simulated key |
 | opening refused by Windows | the panel is shown without the keyboard | the log records the refusal. The overlay simulates no key |
-| choosing a result | the arrows and Enter choose a result. Its card opens, or the [list of its copies](#list-of-the-copies) | the page of the panel |
+| choosing a result | the arrows and Enter choose a result. Its card opens. With several copies, the [list of its copies](#list-of-the-copies) opens too | the page of the panel |
 | folding | Escape, the shortcut, the arrow of the band or a [return to the game](#automatic-folding). When the list of the copies is open, Escape closes the list first. The shortcut, the arrow and the return to the game fold at once, and the list closes too. An Escape held down acts once. The cards that are not pinned close at the fold | the panel is hidden. Windows gives the keyboard to another window. In the test, it was the game |
 | pinned card | it stays on the screen. While the overlay is folded, it receives neither the mouse nor the keyboard. The clicks on it go to the game | see [The keyboard and the cards](#the-keyboard-and-the-cards) |
 | goals | they stay on the screen, and the mouse goes through them | window that ignores the mouse |
@@ -1311,7 +1312,7 @@ The column "Exists" was checked in this repository. A requirement is linked when
 |---|---|---|
 | `rest` | the time of the last scan, the move buffer (`/buffer`) | the window |
 | `search` | the search `/items` ([`EF-RECH-02`](../functional/functional-specification.md#ef-rech-02)), the search in the panel ([`EF-OVL-03`](../functional/functional-specification.md#ef-ovl-03)), the recent searches ([`EF-OVL-06`](../functional/functional-specification.md#ef-ovl-06)) | the number of items found beside each recent search |
-| `card` | the search, the item card, the card of the overlay with its copies, its buffer button and its favourite button ([`EF-OVL-04`](../functional/functional-specification.md#ef-ovl-04)). The application also shows the lines that differ between copies | the lines that differ, in the card of the overlay, two chosen values shown for each copy |
+| `card` | the search, the item card, the list of the copies, the card of the overlay with its buffer button and its favourite button ([`EF-OVL-04`](../functional/functional-specification.md#ef-ovl-04)). The application also shows the lines that differ between copies | the lines that differ, in the card of the overlay, two chosen values shown for each copy |
 | `commands` | the list of the 18 commands ([`EF-OVL-07`](../functional/functional-specification.md#ef-ovl-07)). Six work: `/fold`, `/backup`, `/scan`, `/settings`, `/close` and `/quit` | the 12 other commands. The list shows them greyed, with "soon" |
 | `settings` | the opacity, the place, the shortcut and the start with the game, in the settings view of the overlay ([`EF-OVL-01`](../functional/functional-specification.md#ef-ovl-01)) | the other settings of the mockup |
 
@@ -1343,7 +1344,7 @@ The front end reads the commands. Each command works once the view or the functi
 | State | Exists | Missing |
 |---|---|---|
 | `missing` | the collection gives each entry, found or not, with its copies ([`EF-COL-06`](../functional/functional-specification.md#ef-col-06)) | nothing: the search answers with the number of copies and the state of the Collection ([`EF-OVL-08`](../functional/functional-specification.md#ef-ovl-08)) |
-| `reference` | the name, the base and the required level of each unique and set item. The route `/reference` describes the item from the game tables alone, with the ranges of its values. The card of an item without a copy opens from the search ([`EF-OVL-04`](../functional/functional-specification.md#ef-ovl-04)) | the button "Set as a goal" |
+| `reference` | the name, the base and the required level of each unique and set item. The route `/reference` describes the item from the game tables alone, with the ranges of its values. The search opens the card of an item without a copy to show ([`EF-OVL-04`](../functional/functional-specification.md#ef-ovl-04)) | the button "Set as a goal" |
 | `rolls` | the rolls of a unique, of a set item or of a runeword, each one placed in its range, in the tab "Rolls" of the card ([`EF-OVL-04`](../functional/functional-specification.md#ef-ovl-04)) and on the item card of the application ([`EF-OBJ-07`](../functional/functional-specification.md#ef-obj-07)) | nothing. There is no score of the item |
 | `tryon` | the statistics with and without items, the requirements of an item ([`EF-OBJ-05`](../functional/functional-specification.md#ef-obj-05)) and whether its wearer meets them ([`RG-OBJ-05`](../functional/functional-specification.md#rg-obj-05)) | computing the statistics again with one item in place of another |
 | `set` | the pieces of a set, their holders and their places (`SetInfo` of `/set`, [`EF-OBJ-02`](../functional/functional-specification.md#ef-obj-02)) | nothing: the tab "Set" of the card shows them ([`EF-OVL-04`](../functional/functional-specification.md#ef-ovl-04)) |

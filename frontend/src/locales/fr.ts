@@ -1192,6 +1192,7 @@ const messages: Record<Key, string> = {
   'overlay.answer.neverFound': 'Collection : jamais trouvé',
   'overlay.copiesList': 'Liste des exemplaires',
   'overlay.noCopy': 'Aucun exemplaire dans les sauvegardes.',
+  'overlay.onlySocketed': 'Seulement serti dans un autre objet.',
   'overlay.itemGone': "Cet objet n'est plus dans les sauvegardes.",
   'itemCard.tab.copies': 'Exemplaires',
   'itemCard.tab.rolls': 'Tirages',

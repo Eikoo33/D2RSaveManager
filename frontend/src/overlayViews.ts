@@ -1,6 +1,6 @@
 /**
  * What tells a card of the overlay from another one: the key of a row of the search (`ItemGroup.key`), and the copy
- * chosen in the list of its copies (`ItemRecord.id`). Without a copy, it is the card of the whole row.
+ * found or chosen in the list of its copies (`ItemRecord.id`). Only a reference card (`referenceId`) has no `copy`.
  */
 export interface CardId {
   itemId: string
@@ -8,13 +8,13 @@ export interface CardId {
 }
 
 /**
- * Card of an item without a copy (OverlayReferenceCard): its `itemId` is this prefix, then the key of an entry of the
- * catalogue (`CatalogueMatch.key`). The shell reads nothing in it: such a card is a card like the others.
+ * Card of an item without a copy to show (OverlayReferenceCard): its `itemId` is this prefix, then the key of an entry
+ * of the catalogue (`CatalogueMatch.key`). The shell reads nothing in it: such a card is a card like the others.
  */
 const REFERENCE = 'reference:'
 export const referenceId = (catalogueKey: string) => REFERENCE + catalogueKey
 export const isReference = (itemId: string) => itemId.startsWith(REFERENCE)
-/** key of the entry that a card without a copy describes */
+/** key of the entry that a reference card describes */
 export const catalogueKeyOf = (itemId: string) => itemId.slice(REFERENCE.length)
 
 /**
@@ -40,8 +40,8 @@ export type OverlayView =
   | { name: 'copies'; itemId: string }
 
 /**
- * address of a card: the item id, then `/copy/<copy id>` on the card of a copy, then `/pinned` on a pinned card. An id
- * never holds a "/" once encoded
+ * address of a card: the item id, then `/copy/<copy id>`, which only a reference card has not, then `/pinned` on a
+ * pinned card. An id never holds a "/" once encoded
  */
 const CARD = /^#\/card\/([^/]+)(?:\/copy\/([^/]+))?(\/pinned)?$/
 const COPIES = /^#\/copies\/([^/]+)$/
@@ -51,6 +51,7 @@ function viewWithIds(hash: string): OverlayView | undefined {
   const card = CARD.exec(hash)
   if (card) {
     const [itemId, copy] = card.slice(1, 3).map((id) => id && decodeURIComponent(id))
+    if (copy === undefined && !isReference(itemId)) return undefined
     return { name: 'card', itemId, copy, pinned: card[3] !== undefined }
   }
   const copies = COPIES.exec(hash)
@@ -58,8 +59,8 @@ function viewWithIds(hash: string): OverlayView | undefined {
 }
 
 /**
- * View of an address: `#/band`, `#/panel`, `#/settings`, `#/card/<item id>`, `#/card/<item id>/copy/<copy id>`, each
- * card with or without `/pinned` at its end, or `#/copies/<list>` (`copiesId`), each id through
+ * View of an address: `#/band`, `#/panel`, `#/settings`, `#/card/<item id>/copy/<copy id>`, `#/card/<reference id>`
+ * (`referenceId`), each card with or without `/pinned` at its end, or `#/copies/<list>` (`copiesId`), each id through
  * `encodeURIComponent`.
  * Any other address shows the band: an empty view would be an invisible window that takes the clicks of the game.
  */
