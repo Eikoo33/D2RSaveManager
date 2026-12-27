@@ -1131,10 +1131,11 @@ Names in the code and the API:
 | the own set bonuses saved with a set item | `Item.set_bonus_mask` (the 5-bit mask), `Item.set_bonus_stats` (one list per bit) |
 | the totals of every statistic | `StatTotals`: statistic identifier and layer → sum of the active items |
 | the total of a statistic | `StatTotals::get`: the sum of its layers |
+| the same total without the per level statistics | `StatTotals::without_per_level`, for the percent of the mana |
 | the total of an aura or of a chance to cast, skill by skill | `StatTotals::layers`: one value per layer. For an aura (`item_aura`), the layer is the skill. For a chance to cast, it is the skill and its level |
 | the per level statistics | `itemstatcost.txt` `op` 2, read in the codec tables |
 | the base life, mana and stamina of a character | `max_life`, `max_mana`, `max_stamina` of the save, in 256ths of a point (`FIXED_POINT` of `d2r-save` `character`) |
-| the computation of a maximum life, mana or stamina | `Maximum` of `statistics`. `value` gives the value. `part` and `percent_of_the_base` give the lines of the detail |
+| the computation of a maximum life, mana or stamina | `Maximum` of `statistics`. `value` gives the value. `part` and `percent_line` give the lines of the detail |
 | a part of a detail | `Contribution { source, value }` |
 | the sources of a part | the variants of the source (below) |
 | a statistic without value | `None` |
@@ -1487,8 +1488,11 @@ What the percent of a maximum applies to:
 
 | Value | Percent | Applies to |
 |---|---|---|
-| `MaximumPercent::OfTheWhole` | the percents of Increased Stamina and of Vigor, added up | the base value and the flat bonus of the items, without the part from the vitality of the items |
-| `MaximumPercent::OfTheBase` | the percent of the life and of the mana | the base value alone |
+| `MaximumPercent::Whole` | the percents of Increased Stamina and of Vigor, added up | the base value and the flat bonus of the items, without the part from the vitality of the items |
+| `MaximumPercent::Base` | the percent of the life | the base value alone |
+| `MaximumPercent::BaseAndPoints` | the percent of the mana | the base value and the flat bonus of the items. `StatTotals::without_per_level` leaves out the mana per character level |
+
+The test `the_percent_of_the_mana_counts_the_points_of_the_items` pins the mana of Picsou. The test `statistics_of_the_reference_warlock` pins the one of Eikar.
 
 - The code computes the values again, with the skills among the sources. It uses the functions of the values with the items:
   - `Base::breakdown` for the stamina and the resistances;
@@ -1542,7 +1546,7 @@ Where the values take the auras:
 | physical damage, elemental damage | `damage::weapon_damage` or `damage::mercenary_weapon_damage`, then `physical` and `elemental` |
 | defense | `with_skills::raised_defense`, from the lines of `character_defense` or of `mercenary_defense` |
 | resistances, maximum resistances | `Base::breakdown`, through `Bonuses::and_skills` |
-| maximum stamina | `Maximum`: `MaximumPercent::OfTheWhole` holds the names of its two statistics |
+| maximum stamina | `Maximum`: `MaximumPercent::Whole` holds the names of its two statistics |
 | advanced statistics | `advanced_lines`, through `Bonuses::and_skills` |
 
 - `AvailableAura.level` is a `SkillLevel`. Its `detail` names the items that give the level. For `Own` and `Item`, they are items of the character. For the two other origins, they are items of the mercenary.

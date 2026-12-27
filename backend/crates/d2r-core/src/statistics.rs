@@ -437,7 +437,7 @@ impl Base {
             flat: "maxhp",
             attribute: "vitality",
             rate: self.rates.life_per_vitality,
-            percent: MaximumPercent::OfTheBase("item_maxhp_percent"),
+            percent: MaximumPercent::Base("item_maxhp_percent"),
         }
     }
 
@@ -447,7 +447,7 @@ impl Base {
             flat: "maxmana",
             attribute: "energy",
             rate: self.rates.mana_per_energy,
-            percent: MaximumPercent::OfTheBase("item_maxmana_percent"),
+            percent: MaximumPercent::BaseAndPoints("item_maxmana_percent"),
         }
     }
 
@@ -457,7 +457,7 @@ impl Base {
             flat: "maxstamina",
             attribute: "vitality",
             rate: self.rates.stamina_per_vitality,
-            percent: MaximumPercent::OfTheWhole(&[
+            percent: MaximumPercent::Whole(&[
                 "skill_passive_staminapercent",
                 "skill_staminapercent",
             ]),
@@ -466,7 +466,9 @@ impl Base {
 
     /// The values of the wearer with the bonuses `totals` of its active items.
     fn with(&self, tables: &CodecTables, totals: &StatTotals) -> StatValues {
-        let stat = |name: &str| totals.get(tables.stat_id(name).expect("a stat of the game"));
+        let id = |name: &str| tables.stat_id(name).expect("a stat of the game");
+        let stat = |name: &str| totals.get(id(name));
+        let points = |name: &str| totals.without_per_level(id(name));
         let max_resistances =
             MAX_RESISTANCES.map(|name| (BASE_MAX_RESISTANCE + stat(name)).min(HIGHEST_RESISTANCE));
         StatValues {
@@ -474,11 +476,13 @@ impl Base {
             dexterity: self.dexterity + stat("dexterity"),
             vitality: self.vitality.map(|vitality| vitality + stat("vitality")),
             energy: self.energy.map(|energy| energy + stat("energy")),
-            life: self.maximum_life().value(self.life, &stat),
-            mana: self.mana.map(|mana| self.maximum_mana().value(mana, &stat)),
+            life: self.maximum_life().value(self.life, &stat, &points),
+            mana: self
+                .mana
+                .map(|mana| self.maximum_mana().value(mana, &stat, &points)),
             stamina: self
                 .stamina
-                .map(|stamina| self.maximum_stamina().value(stamina, &stat)),
+                .map(|stamina| self.maximum_stamina().value(stamina, &stat, &points)),
             resistances: self
                 .resistances
                 .zip(RESISTANCES)
@@ -528,14 +532,15 @@ impl Base {
         };
         let bonus = |name: &str, value: i64| simple(0, name, value);
         let total = |name: &str| bonuses.total.get(id(name));
+        let points = |name: &str| bonuses.total.without_per_level(id(name));
         // a maximum: the base value, then for each source its flat bonus, its attribute turned
-        // into points and its percent of the whole, then the percent of the base value (each
-        // rounded down on its own), then the rounding
+        // into points and its percent of the whole, then the percent line (each rounded
+        // down on its own), then the rounding
         let maximum = |maximum: Maximum, base: i64, value| {
             let part =
                 |totals: &StatTotals| maximum.part(base, &total, &|name| totals.get(id(name)));
             let mut lines = parts(base.div_euclid(POINT), &part);
-            lines.push((Source::Percent, maximum.percent_of_the_base(base, &total)));
+            lines.push((Source::Percent, maximum.percent_line(base, &total, &points)));
             closed(lines, value)
         };
         Breakdown {
@@ -642,27 +647,33 @@ struct Maximum {
 
 /// The stat of the percent of a maximum, and what it is a percent of: its `op`.
 enum MaximumPercent {
-    /// `op` 11: a percent of the base value of the wearer alone.
-    OfTheBase(&'static str),
+    /// `op` 11: a percent of the base value of the wearer alone. The life: not checked in the game.
+    Base(&'static str),
+    /// `op` 11 too: a percent of the base value and of the points of the items. Neither what the
+    /// attribute gives nor the points per character level count. The mana, verified in the game:
+    /// Picsou, of mana 84 in his save, with 40 points and 18 of energy, has 154 with 10 % and 166 with
+    /// 20 %. Eikar, with 142 points per level, has 325 with 5 % of the 161 of his save.
+    BaseAndPoints(&'static str),
     /// `op` 1: percents, added up, of the base value and of the points of the sources, not of
     /// what the attribute gives. The passive skills have a stat of their own, and the auras
     /// another. Verified in the game: Picsou, of stamina 468 in his save, with 40
     /// points and 18 of vitality from his items, has 1059 with Increased Stamina at 105 %.
-    OfTheWhole(&'static [&'static str]),
+    Whole(&'static [&'static str]),
 }
 
 impl Maximum {
     /// The maximum of base value `base` (in 256ths, like the base of the functions below),
-    /// with the totals `total` of the stats, in points: its parts are summed with their
+    /// with the totals `total` of the stats, in points, and `points`, these totals without what the
+    /// stats per character level give: its parts are summed with their
     /// fractions, that of the base value included, then rounded down once.
     ///
     /// Verified in the game: Valhara, of mana 148.5 in her save, with 221 points and 25 of
     /// energy at 6 / 4 from her items, has 407.
-    fn value(&self, base: i64, total: &dyn Fn(&str) -> i64) -> i64 {
+    fn value(&self, base: i64, total: &dyn Fn(&str) -> i64, points: &dyn Fn(&str) -> i64) -> i64 {
         let flat = base + total(self.flat) * POINT;
         let percent = match self.percent {
-            MaximumPercent::OfTheBase(name) => base * total(name),
-            MaximumPercent::OfTheWhole(names) => flat * sum(names, total),
+            MaximumPercent::Whole(names) => flat * sum(names, total),
+            _ => self.percent_of_the_items(base, total, points),
         };
         let attribute = total(self.attribute) * self.rate * POINT / 4;
         (100 * (flat + attribute) + percent).div_euclid(100 * POINT)
@@ -672,22 +683,39 @@ impl Maximum {
     /// totals `total` of all the sources.
     fn part(&self, base: i64, total: &dyn Fn(&str) -> i64, given: &dyn Fn(&str) -> i64) -> i64 {
         let percent = match self.percent {
-            MaximumPercent::OfTheBase(_) => 0,
-            MaximumPercent::OfTheWhole(names) => {
-                (base + total(self.flat) * POINT) * sum(names, given)
-            }
+            MaximumPercent::Base(_) | MaximumPercent::BaseAndPoints(_) => 0,
+            MaximumPercent::Whole(names) => (base + total(self.flat) * POINT) * sum(names, given),
         };
         given(self.flat)
             + (given(self.attribute) * self.rate).div_euclid(4)
             + percent.div_euclid(100 * POINT)
     }
 
-    /// What the percent of the base value `base` gives, with the totals `total` of the stats.
-    fn percent_of_the_base(&self, base: i64, total: &dyn Fn(&str) -> i64) -> i64 {
+    /// What the percent of the items gives to a maximum of base value `base`, in hundredths of the
+    /// unit of the save, with `total` and `points` as for [`Maximum::value`]; 0 for a percent that
+    /// each source has in its own line.
+    fn percent_of_the_items(
+        &self,
+        base: i64,
+        total: &dyn Fn(&str) -> i64,
+        points: &dyn Fn(&str) -> i64,
+    ) -> i64 {
         match self.percent {
-            MaximumPercent::OfTheBase(name) => (base * total(name)).div_euclid(100 * POINT),
-            MaximumPercent::OfTheWhole(_) => 0,
+            MaximumPercent::Base(name) => base * total(name),
+            MaximumPercent::BaseAndPoints(name) => (base + points(self.flat) * POINT) * total(name),
+            MaximumPercent::Whole(_) => 0,
         }
+    }
+
+    /// The line of the percent of the items, in points, rounded down.
+    fn percent_line(
+        &self,
+        base: i64,
+        total: &dyn Fn(&str) -> i64,
+        points: &dyn Fn(&str) -> i64,
+    ) -> i64 {
+        self.percent_of_the_items(base, total, points)
+            .div_euclid(100 * POINT)
     }
 }
 
@@ -1038,8 +1066,8 @@ mod tests {
                 vitality: Some(70),
                 // 500 + 25 + 10 vitality × 12 / 4 + 10 % of the base 500
                 life: 605,
-                // 120 + 20 + 10 % of the base 120
-                mana: Some(152),
+                // 120 + 20 + 10 % of these 140
+                mana: Some(154),
                 // 300 + 15 + 10 vitality × 4 / 4
                 stamina: Some(325),
                 ..naked()
@@ -1335,6 +1363,25 @@ mod tests {
         assert_eq!(first.resistances.poison[..2], [30, -10]);
     }
 
+    /// Checked in the game: Picsou has 142 of mana with the weapon set I. Each Suicide Branch of the
+    /// set II gives 10 % of his base mana and of the 40 points of his Raven Frost, not of what the
+    /// energy of his items gives: 154 with one, 166 with two.
+    #[test]
+    fn the_percent_of_the_mana_counts_the_points_of_the_items() {
+        let mut picsou = reference(include_bytes!("../../../testdata/saves/Picsou.d2s"));
+        let mana = |character: &Character| of(character).equipped.map(|values| values.mana);
+        assert_eq!(mana(&picsou), [Some(142), Some(166)]);
+        let [_, second] = character_breakdown(GameKind::Warlock, &picsou);
+        let percent = second.mana.expect("a mana").into_iter();
+        let percent: Vec<i64> = percent
+            .filter(|part| part.source == Source::Percent)
+            .map(|part| part.value)
+            .collect();
+        assert_eq!(percent, [24]);
+        picsou.items.retain(|item| item.body_location != 12);
+        assert_eq!(mana(&picsou), [Some(142), Some(154)]);
+    }
+
     /// Eikar, Warlock of level 95 (`charstats.txt`: 3 life, 1 stamina and 2 mana per point).
     #[test]
     fn statistics_of_the_reference_warlock() {
@@ -1570,7 +1617,7 @@ mod tests {
             Some(detail(&[
                 (Source::Base, 120),
                 (Source::Item { index: 1 }, 20),
-                (Source::Percent, 12),
+                (Source::Percent, 14),
             ]))
         );
         assert_eq!(

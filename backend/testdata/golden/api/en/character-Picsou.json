@@ -4899,7 +4899,7 @@
             "vitality": 345,
             "energy": 28,
             "life": 1747,
-            "mana": 158,
+            "mana": 166,
             "stamina": 526,
             "resistances": {
               "fire": [
@@ -5955,7 +5955,7 @@
                 "name": null,
                 "itemId": null,
                 "pieces": null,
-                "value": 16
+                "value": 24
               }
             ],
             "stamina": [

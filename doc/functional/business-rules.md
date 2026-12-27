@@ -2215,12 +2215,39 @@ The maximum is the sum of four parts, summed with their fractions, then rounded 
 | the base value | the maximum life, mana and stamina saved with the character, with their fraction. For the mercenary, see [Mercenaries](#mercenaries) |
 | + the flat bonus of the items | the statistics `maxhp` (life), `maxmana` (mana), `maxstamina` (stamina). The stamina per level `item_stamina_perlevel` is not counted (see [Per character level stats](#per-character-level-stats)) |
 | + the vitality (life, stamina) or energy (mana) of the items × the rate of the class in quarters | `charstats.txt`, columns `LifePerVitality`, `StaminaPerVitality`, `ManaPerMagic` |
-| + the percent of the items, of the **base value only** | the statistics `item_maxhp_percent` (life), `item_maxmana_percent` (mana). None for the stamina |
+| + the percent of the items (life) | the statistic `item_maxhp_percent`. It is a percent of the **base value only** |
+| + the percent of the items (mana) | the statistic `item_maxmana_percent`. It is a percent of the **base value and of the flat bonus of the items** |
 
-- The percent applies to the base value only. This comes from `op` 11 of `itemstatcost.txt`: a percentage of the base stat of the wearer. Checked in the game on 2026-12-14: with Eikar's Arachnid Mesh, 5 %, the mana is 325, as the game shows.
+- The percent of the life comes from `op` 11 of `itemstatcost.txt`. The application reads it as a percent of the base value. This is not checked in the game. The percent of the mana has the same `op`, and it also counts the flat bonus. So the life is to check with an item that gives a percent and an item that gives flat life.
+- The percent of the mana has [its own rule](#percent-of-the-mana).
 - The items give no percent of the stamina. The passive skill Increased Stamina gives one ([Passive skills in the statistics](#passive-skills-in-the-statistics)).
 - The fraction of the base value counts. The save counts in 256ths of a point. A capture of the game confirms this rule. Valhara has 148.5 of mana in her save. Her items give 221 points of mana. They also give 25 points of energy, so 25 × 6 / 4 = 37.5 of mana. The game shows 407. Without the fraction, the sum would give 406.
 - The vitality and the energy of its items give the mercenary no life nor mana (its mana, stamina, vitality and energy are not shown).
+
+##### Percent of the mana
+
+The percent applies to these parts:
+
+| Part of the mana | Raised by the percent? |
+|---|---|
+| the base value | yes |
+| the flat bonus of the items (`maxmana`) | yes |
+| what the energy of the items gives | no |
+| the mana per character level (`item_mana_perlevel`) | no |
+
+Source: deduced from the game, checked on Picsou with one and with two wands, and on Eikar.
+
+| Character | Base value | Flat bonus | Not raised | Percent | Computation | Mana shown by the game |
+|---|---|---|---|---|---|---|
+| Picsou, weapon set I | 84 | 40, from Raven Frost | 18, from the energy | none | 84 + 40 + 18 | 142 |
+| Picsou, one Suicide Branch | 84 | 40 | 18 | 10 % | 142 + 124 × 10 / 100 | 154 |
+| Picsou, two Suicide Branch | 84 | 40 | 18 | 20 % | 142 + 124 × 20 / 100 | 166 |
+| Eikar, Arachnid Mesh | 161 | none | 156: 142 per level and 14 from the energy | 5 % | 317 + 161 × 5 / 100 | 325 |
+
+These points are not measured:
+
+- The game can round the percent once, or item by item. Both give 24 on Picsou. The application adds the percents, then rounds the whole mana once.
+- The mana of a skill was not seen with a percent of the mana. The application counts no such mana.
 
 #### Resistances
 
@@ -2299,7 +2326,7 @@ The per level stats are resolved on the values of each source alone (rounded dow
 
 - **Life, mana and stamina.**
   1. Each source gives its flat bonus plus its vitality (life, stamina) or energy (mana) × the rate of the class in quarters, rounded down.
-  2. Then a percent part: the percent of the items summed × the base value / 100, rounded down.
+  2. Then a percent part, rounded down. For the life, it is the percent of the items summed × the base value / 100. For the mana, the flat bonus of the items is added to the base value first ([Percent of the mana](#percent-of-the-mana)).
 - **Resistances, for each difficulty.** In order:
   1. the base value;
   2. Anya's scrolls: character only, +10 per scroll read, the same in every difficulty, left out at 0;
@@ -4022,7 +4049,7 @@ The [formula](#formulas-of-a-skill) of each statistic gives its value, at the le
 | attack rating | its percent, to the percent of the items | confirmed by a capture of the game (Valhara). Her items give no percent, so the sum of the two percents is to check |
 | advanced statistics | its value, to the sum of the items, in the same line | confirmed by a capture of the game (Ilda) for the three masteries. For Warmth, the same capture [does not agree](#warmth-does-not-agree-with-the-game). The items of Ilda raise her Warmth |
 
-- **Maximum stamina**: `(stamina of the save + maxstamina of the items) × (100 + percent) / 100`. The vitality of the items also gives stamina. This stamina is added after, without the percent. The whole is rounded down once. The items have no such percent. Their `item_maxhp_percent` and `item_maxmana_percent` have the `op` 11. It is a percent of the base value alone.
+- **Maximum stamina**: `(stamina of the save + maxstamina of the items) × (100 + percent) / 100`. The vitality of the items also gives stamina. This stamina is added after, without the percent. The whole is rounded down once. The items have no such percent. Their `item_maxhp_percent` and `item_maxmana_percent` have the `op` 11. They have [their own rules](#life-mana-and-stamina).
 - **Resistances**: the penalty of the difficulty and the maximum then apply, as in [Resistances](#resistances).
 - **Defense**: `floor(defense with the items × (100 + percent) / 100)`. The [defense with the items](#defense-of-the-character) includes the flat defense and the dexterity. It is already a whole number.
 - **Attack rating**: the sum of the percents multiplies the whole once. The result is rounded down.
