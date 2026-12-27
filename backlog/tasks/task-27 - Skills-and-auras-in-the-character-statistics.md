@@ -4,7 +4,7 @@ title: Skills and auras in the character statistics
 status: In Progress
 assignee: []
 created_date: '2026-12-16T19:01:45Z'
-updated_date: '2026-12-26T20:33:29Z'
+updated_date: '2026-12-27T08:22:03Z'
 labels:
   - backend
   - game-data
@@ -19,6 +19,27 @@ ordinal: 27000
 <!-- SECTION:DESCRIPTION:BEGIN -->
 User's request (2026-12-12): count the passive skills (Barbarian's Natural Resistance, masteries…) and the auras (Paladin, act 2 mercenary) in the statistics "with items" of the sheet; left out of the first version (RG-PERS-03, TASK-4). Needs the skills section of the .d2s and skills.txt.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Branch feature/skills-in-statistics, shared with TASK-196 and TASK-209.
+
+| Wave | # | Agent | Content | Commits | Runner | State |
+|---|---|---|---|---|---|---|
+| 0 | study | Plan | what the tables and the saves give, parts P0 to P6, 14 questions | | | done |
+| 1 | P0 | rust-developer | formulas of the skills read from skills.txt and evaluated (skill_formulas.rs, skill_effects.rs) | 06e9cc70, d3a1ded7, e2c28c35 | GATES OK at e2c28c35 (3512, 2 ignored) | done |
+| 1 | saves | rust-developer | reference saves Picsou, Qarom, Baltazar, Clood; 20 golden files added | a8dcc3fa, 34e57fcc, 694fa718 | GATES OK at 694fa718 (3520, 2 ignored) | done |
+| 2 | P1 | rust-developer | passives without condition: values with the skills per weapon set, source kind skill; Advanced lines of Warmth and of the Sorceress masteries | 6a2a0679, 2c668792 | GATES OK at 2c668792 (3541, 2 ignored) | done |
+| 2 | P1b | rust-developer | Iron Skin on the whole defense, Increased Stamina, after the captures of the game | 354bf69b, 0ef319da … 9c38450b | GATES OK at 9c38450b (3545, 2 ignored) | done |
+| 3 | P5 | rust-developer | masteries and Levitate on attack rating and damage: done with TASK-196 | see TASK-196 | | done |
+| 3 | F1 | frontend-developer | column "with skills", rows per weapon, second row of resistances, lines that name the skill | f33c75ca, e3ad5f75, 348b15ad, 944cf38e, bf5434b2 | front green at bf5434b2 (4139 tests, 163 files, 100 %, build ok) | done |
+| 4 | M | rust-developer, frontend-developer | main (TASK-202 to 208) merged into the branch | | | in progress |
+| 5 | F2 | frontend-developer | mercenary with two swords (TASK-196), facts of the reviewers, user guide and PDF | | | to do |
+| 6 | P3 | rust-developer, frontend-developer | auras of the mercenary and of the items, with their boxes | | | to do |
+| 7 | P4 | rust-developer, frontend-developer | auras of a Paladin, one chosen on the sheet, kept per character | | | to do |
+| 8 | P6 | rust-developer | Levitate on the requirements | | | waits for two answers of the user |
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
