@@ -573,7 +573,7 @@ The pure domain.
 | Module | What it does |
 |---|---|
 | `per_kind` | `PerKind` holds a game table for each kind of game and parses it on first use. `excel!` gives the path of a table in `donnees/excel/<kind>/`. The table modules `codec_tables`, `affixes`, `runewords`, `uniques_and_sets`, `skills_and_classes`, `experience`, `gems`, `properties` and `mercenaries` give the set of a kind with `::game(kind)`. `string_table` has one set for both kinds: `StringTable::game()` takes no kind |
-| `codec_tables` | the codec tables on the description side, one set per kind of game; families and categories from the `ItemTypes` of `d2r-save`; the base items of a category (`items_of`) |
+| `codec_tables` | the codec tables on the description side, one set per kind of game. The families and the categories come from the `ItemTypes` of `d2r-save`. `items_of` gives the base items of a category. `ItemBase` holds the damage, the defense range and the durability of a base |
 | `string_table` | en / fr strings of the game, indexed by key and by numeric identifier (`entry_by_id`) |
 | `affixes` | the affixes of the items; reads the `levelreq` (required level column) of the magic affixes and of `automagic.txt` |
 | `runewords` | the runewords of the game (`runes.txt`), in the order of the table. Each one says whether the game makes it (`complete`) and gives its runes in order (`Rune1` to `Rune6`). Their properties are described under the table |
@@ -650,7 +650,7 @@ Embedded tables of `donnees/`:
 
 | Submodule | What it does |
 |---|---|
-| `text_format` | formatting of the game texts (printf formats, positional arguments, French agreement rules) |
+| `text_format` | formatting of the game texts (printf formats, positional arguments, French agreement rules). Its arguments are numbers, ranges, fractions or texts. See [Values in the game texts](rules-implementation.md#values-in-the-game-texts) |
 | `name` | the name of an item: base, magic, rare, set, unique, runeword and ear names |
 | `stat` | the text of a stat: of one item (`stat_text`) or summed over several items (`summed_stat_text`) |
 | `stats` | the properties of an item: each stat described, the stats of a group paired into one line. Each line keeps the stats it describes |
