@@ -494,7 +494,7 @@ What the columns are:
 | `durability` | `weapons.txt`, `armor.txt` | maximum durability of the base |
 | `invwidth`, `invheight` | item tables | size in the inventory |
 
-The column `durability` of a base without durability is filled all the same:
+The bows, the crossbows, the throwing potions and Phase Blade have no durability in the game. Their column `durability` is filled all the same:
 
 - A bow and a crossbow have a number above 0. A save holds this number.
 - The six throwing potions have 2.

@@ -1887,10 +1887,10 @@ These points are choices of the application:
 
 The skills raise the level of two uniques:
 
-| Unique | Highest level of its row and its base | Its skill | Level shown |
+| Unique | Highest level of its row and its base | Its skills above this level | Level shown |
 |---|---|---|---|
 | Rusthandle | 17 | Vengeance, 18 | 18 |
-| Stormeye | 23 | Fist of the Heavens, 30 | 30 |
+| Stormeye | 23 | Holy Shock, 24. Fist of the Heavens, 30 | 30 |
 
 A skill picked at random does not count. The tables do not tell which one the item gets. Only Ormus' Robes has one. Its level is 75. No skill of the game asks more than 30. So the level is right all the same.
 
@@ -1916,7 +1916,7 @@ A requirement of 0 is shown as no requirement.
 |---|---|
 | the 10 points less of an ethereal item | the requirements are too high for the items that are always ethereal |
 | the lower durability of an ethereal item | the durability is too high for an ethereal item that is not indestructible |
-| the higher defense and damage of an ethereal item | the defense and the damage are too low for the items that are always ethereal |
+| the higher defense and damage of an ethereal item | the damage is too low for the items that are always ethereal. The defense is not concerned today: none of them is an armour |
 | what lies in the sockets | none: an item never found has nothing in its sockets |
 
 The [whole description](#whole-description-of-an-item-from-the-tables) applies the rules of the ethereal items. It gives no durability to an indestructible item.

@@ -1346,17 +1346,19 @@ A field marked `?` above is always written. It is null when the item has no such
 | `quality`, `qualityLabel` | `unique` or `set`, and its label |
 | `uniqueId` | the identifier of a unique. Null for a set item |
 | `setItemId`, `setKey` | the identifier of a set item, and its set. Null for a unique |
-| `levelReq` | the required level: the highest of the level of the item in its table, the level of its base and the levels of the skills it gives. A skill picked at random does not count |
+| `levelReq` | the required level: the highest of the level of the item in its table, the level of its base and the levels of the skills it gives |
 | `strengthReq`, `dexterityReq` | the required strength and dexterity |
-| `defense` | the defense of the base, without the other properties of the item |
-| `oneHandDamage`, `twoHandDamage` | the damage of a weapon in one hand and in both hands, without the other properties of the item |
-| `throwDamage` | the damage of a thrown weapon, without the other properties of the item |
-| `maxDurability` | the maximum durability of the base. Null for an indestructible item and for a base without durability |
+| `defense` | the defense of the base, without the properties of the item, except `ethereal` |
+| `oneHandDamage`, `twoHandDamage` | the damage of a weapon in one hand and in both hands, without the properties of the item, except `ethereal` |
+| `throwDamage` | the damage of a thrown weapon, without the properties of the item, except `ethereal` |
+| `maxDurability` | the maximum durability of the base, without the properties of the item, except `ethereal`. Null for an indestructible item and for a base without durability |
 | `sockets` | the number of sockets that the properties of the item give. Null when they give none |
 | `ethereal` | whether the item is always ethereal |
 | `properties` | the lines of its properties, in the order of the game |
 | `setBonuses` | the bonuses that come with other pieces of its set. `[]` for a unique |
 | `undescribed` | the number of properties and of set bonuses that cannot be described from the tables |
+
+A skill picked at random does not count in `levelReq`.
 
 An item that is always ethereal has the values of an ethereal item:
 

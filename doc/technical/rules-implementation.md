@@ -1091,7 +1091,8 @@ These fields differ from `DescribedItem`:
 
 | Field | Difference |
 |---|---|
-| `defense` | a range. `DescribedItem.defense` is one number |
+| `defense` | the range of the base. `DescribedItem.defense` is one number, the saved one. Neither counts the Enhanced Defense of the item. A copy with an Enhanced Defense holds the highest value of the base plus 1, so it is above the range |
+| `level_req` | a skill picked at random does not count. It counts for an owned copy, which holds the skill picked. The result is the same today: Ormus' Robes asks 75 in both cases |
 | `max_durability` | `None` for 0. `DescribedItem.max_durability` can be 0 |
 | `key`, `one_hand_damage`, `two_hand_damage`, `throw_damage` | `DescribedItem` has none of them |
 
@@ -1103,7 +1104,8 @@ Tests:
 |---|---|---|
 | `every_unique_and_set_item_of_the_catalogue_has_a_base_part` | `d2r-core` `tests/reference_base.rs` | every unique and set item of the catalogue of each kind of game, with the numbers of items |
 | `the_base_part_of_an_owned_item_agrees_with_its_description` | same file | the owned items of the reference saves that are not ethereal |
-| `the_defense_of_the_owned_ethereal_armours_is_half_more_than_that_of_their_base` | same file | the saved defense of the eight ethereal armours of the reference saves, against `ethereal_value` |
+| `the_defense_of_the_owned_ethereal_armours_is_half_more_than_that_of_their_base` | same file | the saved defense of the eight ethereal armours of the reference saves. Three have an Enhanced Defense: theirs is `ethereal_value(max + 1)`, `max` being the highest defense of the base. The defense of the five others is between `ethereal_value(min)` and `ethereal_value(max)` |
+| `an_ethereal_armour_has_half_more_defense_than_its_base` | `describe/reference_base.rs` | `base_part` with the ethereal state forced on Skullder's Ire, since no armour is always ethereal: 337 to 364 instead of 225 to 243 |
 | the tests of the module | `describe/reference_base.rs` | named items: an armour, weapons, a bow, a thrown weapon, a shield, a class item, a set item, two uniques whose skill raises the required level |
 
 ### Whole description of an item from the tables
@@ -1194,6 +1196,7 @@ Tests:
 | `the_items_left_out_by_the_rows_have_the_lines_of_their_reference_description` | `tests/table_rows_reference_saves.rs` | the items of the reference saves that `describe_rows` does not describe whole |
 | `an_item_always_ethereal_has_the_requirements_of_its_copy` | same file | the required strength and dexterity of the saved Ethereal Edge. Its description has no durability. The copy holds the durability that `reference_base` gives |
 | `an_item_always_ethereal_has_half_more_damage_than_its_base` | `describe/reference.rs` | the damages of the four uniques that are always ethereal |
+| `an_ethereal_item_has_half_more_defense_or_damage_rounded_down` | `codec_tables.rs` | `ethereal_value` on 0, 1, 6 and 7: 0, 1, 9 and 10 |
 | `an_indestructible_item_has_no_durability_and_keeps_its_line` | `describe/reference.rs` | Immortal King's Stone Crusher and Crown of Ages |
 | `the_own_bonuses_of_a_set_item_are_the_lists_its_copy_saves` | `tests/table_rows_reference_saves.rs` | the own bonuses of the saved set items |
 | `some_reference_items_match_their_golden_file_in_every_language` | `tests/golden_reference.rs` | the whole description of twelve items |
