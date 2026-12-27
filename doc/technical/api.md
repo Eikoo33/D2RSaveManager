@@ -571,7 +571,7 @@ Its value is a list of keys of `AuraOption`, separated by commas.
 
 - A key that is not in the list `auras` of the answer is ignored, without an error. A text that is not a key is ignored too.
 - Only one aura of origin `own` counts. With several keys of this origin, the one with the smallest `skillId` counts.
-- The server computes the values again from its last scan. It reads no file.
+- The server computes the values again from the characters that its snapshot keeps. This computation reads no file. The request itself goes through the snapshot, with or without `auras`. When the snapshot is out of date, the server scans first: the saves for `/character`, the backup for `/backup/copies/{day}/character`.
 - The parameter changes nothing for a save that could not be read.
 
 Example: the reference character Baltazar with `auras=own:113`, its own aura Concentration. The Holy Freeze of its mercenary is not in the list, so it does not count.

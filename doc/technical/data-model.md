@@ -431,7 +431,7 @@ ValueWithSkills { value, sources: SourceLine[] }
 | `stamina`, `defense`, `attackRating` | the value with the skills. Null when no skill changes it. `stamina` is the maximum stamina. `attackRating` counts the mastery of the only weapon that the character can use |
 | `damage` | every damage that is not 0, with the skills. See below |
 | `advanced` | only the lines that the skills change or add. Each one replaces the line of the field `advanced` of the wearer (`CharacterStats` or `MercenaryStats`) with the same `stat` and `layer`. When that field has no such line, the line comes from the skills alone |
-| `value`, `sources` | the value and its detail. The lines of the detail add up to the value. Each passive skill that counts has its own `skill` line. Each active aura has one too. The same aura from two origins has one line |
+| `value`, `sources` | the value and its detail. The lines of the detail add up to the value. Each passive skill that counts has its own `skill` line. Each active aura has one too. The bonus of an aura that is not active (Blessed Aim, Resist Fire, Resist Cold, Resist Lightning) also has one, without `origin`. The same aura from two origins has one line |
 
 The field `damage` of `StatsWithSkills`:
 
@@ -515,7 +515,7 @@ An `AuraOption` is an aura that a user can switch on. The list `auras` of `Chara
 | `name` | the name of the skill, in the item language |
 | `origin` | where the aura comes from. See the next table |
 | `levels` | the level with each weapon set of the character (I, then II). Null for a weapon set without the aura. One of the two is always a number |
-| `sourceNames` | names of items, in the item language. For `item` and `mercenaryItem`, the items that give the aura. For `own` and `mercenary`, the items that raise its level: a bonus to this skill, to its tree, to its class or to all skills. The bonus of a set has the name of the set. Each name is there once. `[]` when no item counts |
+| `sourceNames` | names of items, in the item language. For `item` and `mercenaryItem`, the items that give the aura. For `own`, the items that raise its level: a bonus to this skill, to its tree, to its class or to all skills. For `mercenary`, the same with two bonuses only: to all skills (`item_allskills`), or to this skill for any class (`item_nonclassskill`). The bonus of a set has the name of the set. Each name is there once. `[]` when no item counts |
 
 | `origin` | Where the aura comes from |
 |---|---|
@@ -622,9 +622,9 @@ One part of a value.
 | `item` | an active item: its own stats, runeword, socketed items |
 | `ownSetBonus` | the own set bonuses of an active set item |
 | `setBonus` | the bonuses of a whole set |
-| `skill` | a passive skill of the character or an aura (`withSkills` only) |
+| `skill` | a passive skill of the character or of its mercenary (Iron Skin), an active aura, or the bonus of an aura that is not active (`withSkills` only) |
 | `percent` | the percent bonuses of life / mana, or of an attack rating |
-| `dexterity` | what the dexterity of the items adds (`DetailedValue.sources` only) |
+| `dexterity` | what the dexterity of the items adds to the defense and to the attack rating, in a `DetailedValue` or in a `withSkills` |
 | `rounding` | the rounding |
 | `penalty` | the penalty of the difficulty |
 | `cap` | the bound of a resistance: its maximum, or -100 |
@@ -633,7 +633,7 @@ One part of a value.
 |---|---|
 | `name` | the item (`item`, `ownSetBonus`) as the describer names it, the set (`setBonus`) or the skill (`skill`), in the item language (`itemLanguage`). Null otherwise |
 | `level` | the level of the skill with the items (`skill`). The field is absent from the other lines |
-| `origin` | where the aura comes from. Only the `skill` line of an aura has this field. The line of a passive skill does not have it |
+| `origin` | where the aura comes from. Only the `skill` line of an active aura has this field. The line of a passive skill does not have it. Neither does the line of an aura that is not active |
 | `itemId` | the `ItemRecord.id` of that item (`item`, `ownSetBonus`) among the items of its wearer: `CharacterDetail.items`, or `hiddenItems` for a hidden one. The Skills tab uses it to open the item. Null otherwise |
 | `pieces` | `setBonus` only: the active pieces of the set |
 
@@ -659,6 +659,7 @@ DamageLine      { kind: "physical" | "fire" | "cold" | "lightning" | "poison" | 
 
 - For poison, `min` / `max` are the total damage over its length, and `seconds` its length in seconds ([Poison damage](../functional/business-rules.md#poison-damage)).
 - `seconds` is null for the other kinds.
+- The kind `magic` is never served: the [magic damage of the items](../functional/business-rules.md#magic-damage-of-the-items) does not count.
 
 ```ts
 DamageSourceLine { kind: "base" | "item" | "ownSetBonus" | "setBonus" | "percent" | "strength" | "dexterity"

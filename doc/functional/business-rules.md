@@ -2504,7 +2504,7 @@ Their per level maximums (`op` 2) are resolved as for the other statistics.
 
 The magic damage of an item (`magicmindam`, `magicmaxdam`) counts only when the skill used deals magic damage. The application shows the damage of a normal attack. So this magic damage is neither in the total nor in the detail. The rule is the same for a mercenary and for a character.
 
-Source: stated by the user, not measured in the game.
+Source: knowledge of the game, not measured in the game.
 
 ##### Poison damage
 
@@ -2631,7 +2631,7 @@ The capture of Picsou shows that the percent of the mastery is added. He has 48 
 
 The elemental damages follow the rules of the mercenary. See [Fire, cold and lightning damage](#fire-cold-and-lightning-damage), [Magic damage of the items](#magic-damage-of-the-items) and [Poison damage](#poison-damage). Captures of the game confirm the sum of the fire, cold, lightning and poison damages for a character. The table below names them. The poison damage with bare hands is to check.
 
-The Character screen of the game shows two damage lines. With one weapon or bare hands, the application shows one line. With two weapons, it shows one line per weapon. This is a choice of the application ([`RG-PERS-07`](functional-specification.md#rg-pers-07)). The line gives the damage with the items. It also gives the damage with the skills when a mastery changes it. Each value is the total of every kind. Its detail gives each kind.
+The Character screen of the game shows two damage lines. With one weapon or bare hands, the application shows one line. With two weapons, it shows one line per weapon. This is a choice of the application ([`RG-PERS-07`](functional-specification.md#rg-pers-07)). The line gives the damage with the items. It also gives the damage with the skills when a mastery or an aura changes it. Each value is the total of every kind. Its detail gives each kind.
 
 A damage line of the game includes the elemental damages:
 
@@ -2640,6 +2640,26 @@ A damage line of the game includes the elemental damages:
 | fire, cold, lightning | confirmed by two captures of the game: the damage of Valhara and the damages of Picsou. The two damages of Picsou differ by the fire damage and by the +400 damage of Grief, one of his weapons |
 | poison | confirmed by the capture of Picsou, with [two weapons](#two-weapons-in-hand), and by a capture of Valhara, with [one weapon](#poison-damage). To check with bare hands |
 | magic | not in the line: see [Magic damage of the items](#magic-damage-of-the-items) |
+
+##### Colour of the damage
+
+The colour of a damage value tells which elemental damages it counts. The rule is the same for a character and for a mercenary. The first case that applies gives the colour:
+
+1. a poison damage counts: green;
+2. a cold damage counts: blue;
+3. a lightning damage counts: yellow;
+4. a fire damage counts: red;
+5. the damage is physical only: the usual colour of the text.
+
+The largest element does not decide. Examples:
+
+| Wearer | Elemental damages | Colour in the game |
+|---|---|---|
+| Valhara, with one more poison charm | poison 25, fire 13–46, lightning 1–30, cold 3–7 | green |
+| Valhara | fire 13–46, lightning 1–30, cold 3–7 | blue |
+| the mercenary of Valhara | lightning 50–280 | yellow |
+
+Source: deduced from the game, on six captures of Valhara and of her mercenary.
 
 ##### Two weapons in hand
 
@@ -3026,7 +3046,7 @@ Checked in the game on 2026-12-14: Ilda's mercenary Zanarhi (level 90, dexterity
 | the enhanced defense of an item without a defense of its own (a weapon, a ring, an amulet) | `op` 13 enhances the item that carries it, not the wearer (`itemstatcost.txt`). The whole sets of `sets.txt` give no enhanced defense |
 | `item_armorpercent_perlevel` (`op` 5) | it is only on a prefix that cannot appear (`magicprefix.txt`, "Paradox") |
 | the defense against melee or missiles (`armorclass_vs_hth`, `armorclass_vs_missile`) | [`RG-PERS-03`](functional-specification.md#rg-pers-03) |
-| the auras (Defiance…) and the passive skills | they count in the value with the skills only ([`RG-PERS-03`](functional-specification.md#rg-pers-03)). See [Passive skills in the statistics](#passive-skills-in-the-statistics) and [Auras that act on a character](#auras-that-act-on-a-character) |
+| the auras (Defiance…) and the passive skill | they count in the value with the skills only ([`RG-PERS-03`](functional-specification.md#rg-pers-03)). See [Passive skill of the mercenary](#passive-skill-of-the-mercenary) and [Auras that act on the mercenary](#auras-that-act-on-the-mercenary) |
 | the skills that are cast | [`RG-PERS-03`](functional-specification.md#rg-pers-03) |
 
 #### Detail
@@ -3985,6 +4005,8 @@ A value that no skill changes has no value with the skills. A resistance that is
 
 A skill can raise the maximum resistance alone. The maximum without the skill can hold a resistance back. This resistance then has a value with the skills. Its detail has no line of the skill. The line of the cap takes fewer points off.
 
+A resistance to an element has its values with the skills for the three difficulties together. One difficulty that changes is enough. The values of the two others can then be the same as with the items.
+
 #### What the passive skills do not change
 
 | Left out | Why |
@@ -4041,7 +4063,7 @@ A "yes" means that a capture of the game shows the value. The captures show the 
 
 ### Auras that act on a character
 
-An aura is a skill. The one who has it is its **bearer**. The aura acts on those around its bearer. This rule tells which auras can act on a character and [on its mercenary](#auras-that-act-on-the-mercenary). It also tells what each one gives. The values with the skills count the auras of the [default choice](#auras-counted-by-default).
+An aura is a skill. The one who has it is its **bearer**. The aura acts on those around its bearer. This rule tells which auras can act on a character and [on its mercenary](#auras-that-act-on-the-mercenary). It also tells what each one gives. The values with the skills count the auras of the current choice. Before any choice, it is the [default choice](#auras-counted-by-default).
 
 #### Where the auras come from
 
@@ -4101,10 +4123,14 @@ The table above does not hold every row of `skills.txt` with `aura` at 1. The ta
 | `passivestat…`, `passivecalc…`, with an empty `passivestate` | while the aura is active | the bearer alone |
 | `passivestat…`, `passivecalc…`, with a `passivestate` | while the aura [is not active](#what-an-aura-gives-when-it-is-not-active) | the one who has points in the skill |
 
-The last line is checked in the game. The others are deduced from the tables, to check in the game.
+What supports each line:
+
+- The last line is checked in the game.
+- The first line is checked in the game for the damage of Might, of Concentration and of Fanaticism. See [What the game confirms for the auras](#what-the-game-confirms-for-the-auras). Its other statistics are deduced from the tables. The [examples](#examples-of-auras) name the values that the game confirms.
+- The second line is checked in the game for the damage of Fanaticism. The elemental damages of Holy Fire, Holy Freeze and Holy Shock are to check.
 
 - **Holy Fire, Holy Freeze and Holy Shock.** They act on the enemies. They also add elemental damage to the attacks of their bearer. So they count for a character that bears them. Only this damage counts. When a mercenary bears one of them, it gives nothing to the character.
-- **Fanaticism.** Its damage is in both groups. The description of the skill (`skilldesc.txt`) gives a damage for the bearer. The party gets half of it. So the bearer gets its own damage alone, not the sum of both. To check in the game.
+- **Fanaticism.** Its damage is in both groups. The description of the skill (`skilldesc.txt`) gives a damage for the bearer. The party gets half of it. So the bearer gets its own damage alone, not the sum of both. Checked in the game at level 1: Valhara gets 50 %, and her mercenary gets 25 %.
 - **Points in other skills.** A formula can ask for the points of the character in another skill. A skill without a point counts as 0. A mercenary has no points. So every other skill counts as 0 for its auras.
 - **An item that gives an aura to a Paladin.** The points of the Paladin in the synergies count for this aura. To check in the game.
 
@@ -4179,6 +4205,7 @@ The formulas of the tables give all these values.
 |---|---|
 | the statistic and its formula | `skills.txt`, columns `passivestat1`, `passivecalc1` and `Param8`. Checked in the game, on the tooltips |
 | the part counts when no aura is active | checked in the game: Baltazar has an attack rating of 525 without skills, and 1050 on the Character screen |
+| the part counts under another aura, for Resist Fire | checked in the game: Qarom has Salvation active in Hell, and one more charm of +11 % fire resistance. His fire resistance is 81 %, instead of 70 % without the charm. So his maximum is above 75. Its exact value, 85 in the computation, is not seen: 81 stays under it |
 | the active aura replaces this part, for Blessed Aim | checked in the game: Baltazar has 2415 with Blessed Aim active |
 | the active aura replaces this part, for the resistances | deduced from Blessed Aim, to check |
 
@@ -4206,8 +4233,26 @@ A choice of auras tells which auras are switched on. The application starts from
 - The choice is the same for the character and for its mercenary.
 - The choice is the same for both weapon sets. An aura can come from one weapon set only. It then counts for this set only. Example: Valhara has Fanaticism with her weapon set II only.
 - This default choice is a choice of the application.
-- The default choice gives the values outside town. In town, the own aura of the mercenary is not active. It starts a moment after the character leaves the town. So the game shows lower values in town.
+- The default choice gives the values outside town. [In town](#auras-in-town), the game counts fewer auras.
 - Another choice replaces the default one. Only the auras of this choice then count.
+
+#### Auras in town
+
+In town, the game shows lower values:
+
+| Aura | In town |
+|---|---|
+| the own aura of the mercenary | not active. It starts a moment after the character leaves the town |
+| an aura of the items of the mercenary | it acts on the mercenary. It does not reach the character |
+
+Source: checked in the game on Valhara and her mercenary. The mercenary has Concentration in town, from its runeword Pride. Valhara does not get it. The own aura was also checked on the mercenary of Lydia. What the auras of a character do in town was not checked.
+
+The application always shows the values outside town, with the auras of the choice. This is a choice of the application. Another choice of auras gives the values of the town:
+
+- for the character: neither the own aura of the mercenary nor the auras of its items;
+- for the mercenary: its own aura is off. The auras of its items stay.
+
+The two choices differ when an item of the mercenary gives an aura.
 
 #### How an active aura changes a value
 
@@ -4327,6 +4372,7 @@ The next table tells what some of these auras change. Each line names its active
 | Qarom, both weapon sets | Might 16 of his mercenary, stronger than his own | bare hands 2–10 | 1–4 × (100 + 159 + 190) % = 4–17 |
 | Qarom, weapon set II | Holy Fire 31 | no fire damage | 3088–3823 |
 | Qarom, weapon set II | Resist Fire 25: 136, and 20 to the maximum | fire resistance 75, 50 and 0 | 95 in the three difficulties |
+| Qarom, weapon set I | Resist Fire 23: 135, and 20 to the maximum | in Hell: fire resistance −40 | 95 |
 | Qarom, weapon set I | Salvation 23: 110 | in Hell: fire −40, cold −37, lightning −41 | 70, 73 and 69 |
 | Clood | Holy Shock 22 | lightning damage 1–6 | 2–1822 |
 | Valhara, weapon set I | Might 18 and Concentration 20 | physical damage 902–6219 | 108–744 × (100 + 436 + 300 + 210 + 345) % = 1502–10349 |
