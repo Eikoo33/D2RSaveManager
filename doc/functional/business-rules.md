@@ -4215,7 +4215,8 @@ The auras that act on the mercenary have the same four [origins](#where-the-aura
   2. The highest level acts. The levels are compared, not the values, as [for the character](#several-auras).
   3. At the same level, the first origin of this list counts: the mercenary, its items, the character, the items of the character.
 - **Other skills.** The [passive skill](#passive-skill-of-the-mercenary) of the mercenary counts too. The skills that it casts do not count.
-- **Values.** Each statistic of an aura changes the values of the mercenary as [for the character](#how-an-active-aura-changes-a-value). A mercenary has no mastery and no maximum stamina.
+- **Values.** Each statistic of an aura changes the values of the mercenary as [for the character](#how-an-active-aura-changes-a-value). A mercenary has no mastery.
+- **Mana and stamina.** The sheet of a mercenary has neither. So the maximum stamina, the stamina recovery and the mana regeneration of Vigor and Meditation show nothing for it. A choice of the user.
 - **Two swords.** An aura counts for each sword of a [mercenary with two swords](#two-weapons-of-a-mercenary).
 - **Dead mercenary.** Its values are computed in the same way.
 
@@ -4290,7 +4291,6 @@ The last table does the same for the mercenaries.
 | Baltazar | Defiance 1 of Baltazar | defense 2303 | 2303 × 170 / 100 = 3915 |
 | Baltazar | Blessed Aim 20 of Baltazar | attack rating 2332 | 2332 × 460 / 100 = 10727 |
 | Baltazar | its Holy Freeze 16 | no cold damage | 125–130 |
-| Ilda | the Meditation 12 of its Insight | no mana regeneration | 575 % |
 
 ## Collection
 

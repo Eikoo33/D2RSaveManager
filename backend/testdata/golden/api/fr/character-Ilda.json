@@ -6700,82 +6700,8 @@
         ],
         "unusableItems": [],
         "withSkills": [
-          {
-            "stamina": null,
-            "resistances": {
-              "fire": null,
-              "cold": null,
-              "lightning": null,
-              "poison": null
-            },
-            "maxResistances": {
-              "fire": null,
-              "cold": null,
-              "lightning": null,
-              "poison": null
-            },
-            "defense": null,
-            "attackRating": null,
-            "damage": null,
-            "advanced": [
-              {
-                "stat": "manarecoverybonus",
-                "layer": 0,
-                "text": "Rend 575% de mana",
-                "value": 575,
-                "numbered": true,
-                "sources": [
-                  {
-                    "kind": "skill",
-                    "name": "Méditation",
-                    "itemId": null,
-                    "pieces": null,
-                    "level": 12,
-                    "origin": "mercenaryItem",
-                    "value": 575
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "stamina": null,
-            "resistances": {
-              "fire": null,
-              "cold": null,
-              "lightning": null,
-              "poison": null
-            },
-            "maxResistances": {
-              "fire": null,
-              "cold": null,
-              "lightning": null,
-              "poison": null
-            },
-            "defense": null,
-            "attackRating": null,
-            "damage": null,
-            "advanced": [
-              {
-                "stat": "manarecoverybonus",
-                "layer": 0,
-                "text": "Rend 575% de mana",
-                "value": 575,
-                "numbered": true,
-                "sources": [
-                  {
-                    "kind": "skill",
-                    "name": "Méditation",
-                    "itemId": null,
-                    "pieces": null,
-                    "level": 12,
-                    "origin": "mercenaryItem",
-                    "value": 575
-                  }
-                ]
-              }
-            ]
-          }
+          null,
+          null
         ]
       },
       "mercenary": {

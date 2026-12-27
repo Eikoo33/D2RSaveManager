@@ -835,20 +835,21 @@ fn each_value_of_the_mercenary_of_baltazar_follows_its_auras() {
     );
 }
 
+/// The sheet of a mercenary has neither mana nor stamina.
 #[test]
-fn the_meditation_of_the_items_of_a_mercenary_has_a_line_of_its_advanced_statistics() {
-    let ilda = of_the_mercenary(
-        &reference!("Ilda"),
-        WeaponSet::First,
-        &choice(None, &[(MercenaryItem, MEDITATION)]),
-    )
-    .expect("a line");
-    let texts: Vec<&str> = ilda
-        .advanced
-        .iter()
-        .map(|line| line.text.as_str())
-        .collect();
-    assert_eq!(texts, ["Regenerate Mana 575%"]);
+fn the_auras_give_no_line_of_mana_nor_of_stamina_to_a_mercenary() {
+    let ilda = reference!("Ilda");
+    let meditation = choice(None, &[(MercenaryItem, MEDITATION)]);
+    assert_eq!(of_the_mercenary(&ilda, WeaponSet::First, &meditation), None);
+    let baltazar = reference!("Baltazar");
+    let vigor = choice(Some(VIGOR), &[]);
+    assert_eq!(of_the_mercenary(&baltazar, WeaponSet::First, &vigor), None);
+    // the other lines stay
+    let clood = reference!("Clood");
+    let thorns = choice(Some(THORNS), &[]);
+    let changed = of_the_mercenary(&clood, WeaponSet::First, &thorns).expect("a line");
+    let texts: Vec<String> = changed.advanced.into_iter().map(|line| line.text).collect();
+    assert_eq!(texts, ["Attacker Takes Damage of 12"]);
 }
 
 /// Valhara and her mercenary both bear Fanaticism 1: each one gets the damage of its own, 50 %,

@@ -25,6 +25,10 @@ use crate::placement::attributes::{
 };
 use crate::skills_and_classes::SkillsAndClasses;
 
+/// The advanced statistics of the mana and of the stamina: the sheet of a mercenary has neither, so
+/// Vigor and Meditation give it no line.
+const NOT_FOR_A_MERCENARY: [&str; 2] = ["staminarecoverybonus", "manarecoverybonus"];
+
 /// The values of a character, or of its mercenary, that its passive skills and the auras switched
 /// on change, with its items: for a character, those of a weapon set. A value that no skill
 /// changes is `None`.
@@ -167,13 +171,15 @@ pub fn mercenary_with_skills(
     let damage = change_the_damage(kind, &auras)
         .then(|| mercenary_damage_with(kind, character, mercenary, &auras))
         .flatten();
+    let mut advanced = advanced_lines(kind, &bonuses, language);
+    advanced.retain(|line| !NOT_FOR_A_MERCENARY.contains(&line.stat));
     changed_values(
         base.breakdown(tables, &bonuses),
         base.breakdown(tables, &totals.into()).resistances,
         raised_defense(tables, defense.detail, &skills_and_auras),
         mercenary_rating(kind, mercenary, &bonuses).detail,
         damage,
-        advanced_lines(kind, &bonuses, language),
+        advanced,
     )
 }
 

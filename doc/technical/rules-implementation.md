@@ -1522,6 +1522,7 @@ Where the values take the auras:
   - neither the auras nor the passive skill change a value;
   - there is no mercenary of known type and experience.
 - With two swords, the `damage` of `mercenary_with_skills` is `None`.
+- `NOT_FOR_A_MERCENARY` holds `staminarecoverybonus` and `manarecoverybonus`. `mercenary_with_skills` leaves out the lines of these advanced statistics.
 - At the same level, `active_auras` keeps the first aura of the list. The list starts with the auras that the wearer bears. So these auras win.
 - `available_auras` and `available_mercenary_auras` both call `auras_on`. An `AuraOrigin` has the same meaning in both. `Own` is always the character. So the same `AuraChoice` works for both.
 - `available_auras` and `available_mercenary_auras` may return different auras. Only `available_mercenary_auras` returns the Holy Freeze of a mercenary.
