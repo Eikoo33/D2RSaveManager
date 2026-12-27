@@ -2584,7 +2584,7 @@ The panel, the cards and the list of the copies start at their height in `Places
 
 A row of the search results can have several cards: its own, and one for each of its copies. Each time the last card of a row closes, the overlay also tells the panel. This holds for every row of the table.
 
-Two cards or more can be without a pin at once. This happens when the user opens a card beside a pinned one, then unpins the first. The next `openCard` leaves one card without a pin at most: the one it asks for.
+Two cards or more can be without a pin at once. This happens when the user opens a card beside a pinned one, then unpins the first. The next `openCard` leaves at most one card without a pin. This card is the one it asks for.
 
 Each time the list of the copies closes, the overlay also tells the panel.
 

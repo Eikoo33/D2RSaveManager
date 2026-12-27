@@ -905,7 +905,7 @@ The message is centred, and the card shrinks to it. The head then shows the titl
 - The number of copies follows, in `--gold`, in the display font.
 - Each copy has two lines. The first one gives the owner, with the badge of a mule and the folder of an archived character. The second one gives the place, in `--muted`. A hairline separates two copies.
 - The whole line is a button, without a frame nor a plate. Under the pointer, it has a veil of 12 % gold.
-- One copy is highlighted, for the arrows and Enter. The first one is highlighted when the list opens, and its card opens too. The highlighted copy looks like the [chosen row](#marks-of-a-row) of the search: a veil of 28 % gold and the gold bar on its left. It keeps this look under the pointer.
+- One copy is highlighted, for the arrows and Enter. The first one is highlighted when the list opens. Its card opens too. The highlighted copy looks like the [chosen row](#marks-of-a-row) of the search: a veil of 28 % gold and the gold bar on its left. It keeps this look under the pointer.
 - The head stays in view. The lines scroll when the window is too low.
 
 **Pinned card.** Its pin is filled and `--gold`. The pin of the other cards is only an outline, in the colour of the ✕. The pin has no background, because a background would hide the game. Like every icon of the overlay, it stays opaque.
@@ -969,7 +969,7 @@ The message is centred, and the card shrinks to it. The head then shows the titl
 - When more than 5 entries need a line, "and 7 more" / "et 7 autres" ends the list. This text is on the right, in `--muted`. The entries with their answer on a result do not count.
 - The lines have the veil of the fields behind them. A `--gold-deep` line separates the results from the lines above and below them. The line of an entry with several results only has the thin `--border` line of a row.
 - A line that opens a card has the light gold veil under the pointer. The other lines have the default cursor.
-- The line of a unique or of a set item without a result opens a card, above or below the results. Once chosen, it looks like a chosen row. It has a veil of 28 % gold and the gold bar on its left.
+- The line of a unique or of a set item without a result opens a card. This line is above or below the results. Once chosen, it looks like a chosen row. It has a veil of 28 % gold and the gold bar on its left.
 
 **Recent searches and commands.** Each list has a gold title in the display font (`.section-title`). A small `--muted` line under the recent searches says how to list the commands.
 
