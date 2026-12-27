@@ -2315,7 +2315,7 @@ Source: deduced from the game. The tables below give the characters that confirm
 | Eikrud, weapon set I | 1649 | 47: 5 from a ring and 42 from a charm | 408: 288 per level and 120 from the vitality | 5 % | 2104 + 1696 × 5 / 100 | 2188 |
 | Eikrud, weapon set II | 1649 | 47 | 330: 144 per level and 186 from the vitality | 5 % | 2026 + 1696 × 5 / 100 | 2110 |
 
-**Mana, checked in the game on Picsou and on Eikar.**
+**Mana, checked in the game on Picsou, on Eikar and on Eikrud.**
 
 | Character | Base value | Flat bonus | Not raised | Percent | Computation | Mana shown by the game |
 |---|---|---|---|---|---|---|
@@ -2324,8 +2324,10 @@ Source: deduced from the game. The tables below give the characters that confirm
 | Picsou, two Suicide Branch | 84 | 40 | 18 | 20 % | 142 + 124 × 20 / 100 | 166 |
 | Eikar, Arachnid Mesh | 161 | none | 156: 142 per level and 14 from the energy | 5 % | 317 + 161 × 5 / 100 | 325 |
 | Picsou, two items of 10 % and more flat mana | 84 | 65 | 18 | 20 % | 167 + 149 × 20 / 100 | 196 |
+| Eikrud, weapon set I | 162 | 49: 20 from a ring and 29 from a charm | 250: 144 per level and 106 from the energy | 30 %: 25 and 5 | 461 + 211 × 30 / 100 | 524 |
+| Eikrud, weapon set II | 162 | 148: the same 49 and 99 from Spirit | 250 | 30 % | 560 + 310 × 30 / 100 | 653 |
 
-The last capture checks the rounding. The percents are added, then rounded down once: 149 × 20 / 100 gives 29. If the percent of each item were rounded down on its own, the two items would give 14 each. The mana would be 195.
+The capture of Picsou with 149 checks the rounding. The percents are added, then rounded down once: 149 × 20 / 100 gives 29. If the percent of each item were rounded down on its own, the two items would give 14 each. The mana would be 195.
 
 These points are not measured:
 
@@ -2717,7 +2719,7 @@ A weapon is an item of category `weap` on a hand of the weapon set. A shield, a 
 | Case | Base damage | Attribute bonus | Source |
 |---|---|---|---|
 | bare hands: no weapon | 1–2 | strength: 100 | the game confirms the two values for a [mercenary](#bare-hands-of-the-mercenary). No table gives them. See [below](#what-the-game-confirms-for-the-bare-hands) |
-| a weapon the character cannot use (see [Active items](#active-items)) | as bare hands | as bare hands | deduced from the game, to check |
+| a weapon the character cannot use (see [Active items](#active-items)) | as bare hands | as bare hands | checked in the game on Eikar, weapon set I. He cannot use his staff. He holds a grimoire in the other hand. The game shows [2–10](#what-the-game-confirms-for-the-bare-hands) |
 | a one-handed weapon, with or without a shield | `mindam` / `maxdam` | `StrBonus` and `DexBonus` | `weapons.txt`. The choice of the columns is confirmed by the capture of Picsou, with [two weapons](#two-weapons-in-hand). `DexBonus` is to check |
 | a two-handed weapon (`2handed`) | `2handmindam` / `2handmaxdam` | `StrBonus` and `DexBonus` | `weapons.txt`. The choice of the columns is deduced from the game, to check |
 | a two-handed weapon held by a Warlock with a grimoire in the other hand (see [Two-handed weapon of a Warlock](#two-handed-weapon-of-a-warlock)) | `2handmindam` / `2handmaxdam`, as without the grimoire | `StrBonus` and `DexBonus` | `weapons.txt`. The choice of the columns is deduced from the game, to check |
@@ -2726,24 +2728,25 @@ A weapon is an item of category `weap` on a hand of the weapon set. A shield, a 
 | the same sword held by another class | `2handmindam` / `2handmaxdam` | `StrBonus` and `DexBonus` | `weapons.txt`. The choice of the columns is deduced from the game, to check |
 | two weapons the character can use, one in each hand | those of each weapon | those of each weapon | one damage per weapon: see [Two weapons in hand](#two-weapons-in-hand) |
 
-- With one usable weapon and one unusable weapon, only the usable one counts. This is deduced from the game, to check.
+- With one usable weapon and one unusable weapon, only the usable one counts. This is checked in the game on Picsou. He holds Grief and a Blade of Ali Baba. The Blade of Ali Baba asks for 70 strength, and he has 48. The game shows one line: an attack rating of 1742 and a damage of 541–632. These are the values of Grief alone. They are the same with Grief in the right hand and in the left hand.
+- With one unusable weapon and nothing in the other hand, the game shows two identical lines. This was seen on Eikard with Buriza-Do Kyanon: an attack rating of 1251 twice and a damage of 163–298 twice. The application shows one line, as for bare hands. This case is to compare with the application.
 - An ethereal weapon has half more base damage, rounded down, as for the mercenary. This is deduced from the game, to check. No table gives this bonus.
 
 ##### What the game confirms for the bare hands
 
-The game shows 2–10 for one character with bare hands, Eikar ([Reference values](#reference-values-of-the-character)). The computation gives the same total. It is the sum of two damages:
+The game shows 2–10 for Eikar, with each weapon set. He has no weapon that he can use, so he has bare hands ([Reference values](#reference-values-of-the-character)). The computation gives the same total. It is the sum of two damages:
 
 - his physical damage, 1–4. It comes from his bare hands, from the +1 maximum damage of a ring and from his strength;
 - his fire damage, 1–6. It comes from his gloves.
 
-So this capture only confirms these rules together:
+So these captures only confirm these rules together:
 
 - the base 1–2;
 - the strength bonus of 100;
 - the rounding down;
 - the fire damage in the line of the game.
 
-It confirms none of them alone. Other values can give the same total. The mercenary of Lydia confirms the 1–2, the bonus of 100 and the rounding down for a [mercenary](#bare-hands-of-the-mercenary). A character follows the same rules. This is deduced from the mercenary.
+They confirm none of them alone. Other values can give the same total. The mercenary of Lydia confirms the 1–2, the bonus of 100 and the rounding down for a [mercenary](#bare-hands-of-the-mercenary). A character follows the same rules. This is deduced from the mercenary.
 
 ##### Computation
 
@@ -2771,7 +2774,7 @@ What supports the rules of this computation:
 
 The capture of Picsou shows that the percent of the mastery is added. He has 48 % for the strength and 53 % for Blade Mastery. Added, the two percents give 201 %. Multiplied, they would give 226 %.
 
-The elemental damages follow the rules of the mercenary. See [Fire, cold and lightning damage](#fire-cold-and-lightning-damage), [Magic damage of the items](#magic-damage-of-the-items) and [Poison damage](#poison-damage). Captures of the game confirm the sum of the fire, cold, lightning and poison damages for a character. The table below names them. The poison damage with bare hands is to check.
+The elemental damages follow the rules of the mercenary. See [Fire, cold and lightning damage](#fire-cold-and-lightning-damage), [Magic damage of the items](#magic-damage-of-the-items) and [Poison damage](#poison-damage). Captures of the game confirm the sum of the fire, cold, lightning and poison damages for a character. The table below names them.
 
 The Character screen of the game shows two damage lines. With one weapon or bare hands, the application shows one line. With two weapons, it shows one line per weapon. This is a choice of the application ([`RG-PERS-07`](functional-specification.md#rg-pers-07)). The line gives the damage with the items. It also gives the damage with the skills when a mastery or an aura changes it. Each value is the total of every kind. Its detail gives each kind.
 
@@ -2780,7 +2783,7 @@ A damage line of the game includes the elemental damages:
 | Kind | Source |
 |---|---|
 | fire, cold, lightning | confirmed by two captures of the game: the damage of Valhara and the damages of Picsou. The two damages of Picsou with weapon set I differ by the fire damage and by the +400 damage of Grief, one of his weapons |
-| poison | confirmed by captures of Picsou with [two weapons](#two-weapons-in-hand), of Valhara with [one weapon](#poison-damage) and of Eikard with [bare hands](#poison-damage) |
+| poison | confirmed by captures of Picsou with [two weapons](#two-weapons-in-hand), of Valhara with [one weapon](#poison-damage), of Picsou with [Grief alone](#mastery-of-a-weapon) and of Eikard with [bare hands](#poison-damage) |
 | magic | not in the line: see [Magic damage of the items](#magic-damage-of-the-items) |
 
 ##### Colour of the damage
@@ -2947,7 +2950,7 @@ The application does not lower these requirements. So it can say that a Warlock 
 | Case | Mastery | Source |
 |---|---|---|
 | bare hands | none | no mastery of `skills.txt` is for the bare hands |
-| a weapon the character cannot use | none: the character has the values of its bare hands | deduced from the game, to check |
+| a weapon the character cannot use | none: the character has the values of its bare hands | the values of the bare hands are checked in the game on [Eikar](#weapon-in-hand). He has no level in a mastery. So the absence of the mastery is to check |
 | a weapon at the moment it is thrown | none: the sheet does not give the throwing damage | a limit of the application. See Throwing Mastery below |
 
 **Weapons that can be thrown.** The sheet gives their values in the hand. Their types descend from those of the other weapons (`itemtypes.txt`). So the masteries of these other weapons count for them. This is to check.
@@ -2969,7 +2972,7 @@ The application does not lower these requirements. So it can say that a Warlock 
 | Character | Kind | Damage | Checked |
 |---|---|---|---|
 | Eikar: strength 54, no usable weapon in either weapon set | physical | 1–4: base 1–2, +1 maximum damage of a ring, × 154 % | together with the fire damage of the next row |
-| | fire | 1–6: the gloves Magefist | the game shows 2–10 with weapon set II. It is the sum of the two lines |
+| | fire | 1–6: the gloves Magefist | the game shows 2–10 with each weapon set. It is the sum of the two lines |
 | Valhara: weapon set I, the bow Eternity, dexterity 436 | physical | 902–6219: sum 108–744, × 836 % (dexterity 436, enhanced damage of Fortitude 300) | together with the next three rows |
 | | fire | 13–46 | the same |
 | | cold | 3–7 | the same |
@@ -3260,7 +3263,7 @@ Each source adds its part to the base. A source is an item with what its sockets
 | What | What it gives | Source |
 |---|---|---|
 | an **armour**: an item with a defense of its own, saved in the item | `floor(defense × (100 + item_armor_percent) / 100)`. The statistic `item_armor_percent` is the enhanced defense of this item alone | `itemstatcost.txt`, `item_armor_percent`, column `op` (13). It is a percent of the defense of the item itself |
-| a shield or a grimoire in hand | the same as an armour, with the weapon set that holds it | deduced from the game, to check |
+| a shield or a grimoire in hand | the same as an armour, with the weapon set that holds it | checked in the game with the grimoire of Eikar, in the example below. For a shield, it is deduced from this case, to check |
 | the own set bonuses of an armour | what their enhanced defense adds to this armour | the same as an armour. It is deduced from the game, to check |
 | every source | its flat defense, the statistic `armorclass` | `itemstatcost.txt`, `armorclass` |
 | every source | its defense per level, the statistic `item_armor_perlevel`. It gives `floor(value × L / 8)`. L is the level of the character | `itemstatcost.txt`, `item_armor_perlevel`, columns `op` (4) and `op param` (3). The use of the level is deduced from the game, to check |
@@ -3290,9 +3293,8 @@ Example: the reference character Eikar, a level 95 warlock. Its dexterity is 20 
 | dexterity (6 − 5) | + 1 | + 1 |
 | **total** | **383** | **259** |
 
-- The game shows 259 with weapon set II.
-- The total of weapon set I is deduced from the game, to check.
-- The boots of Eikar and the staff of its weapon set I give nothing. Eikar does not meet their requirements.
+- The game shows 383 with weapon set I and 259 with weapon set II.
+- The boots of Eikar and the staff of its weapon set I give nothing. Eikar does not meet their requirements. The total of 383 confirms it.
 
 ### Attack rating of the character
 
@@ -3365,8 +3367,7 @@ Example: the reference character Eikar, a warlock. The bonus of its class is 5. 
 | dexterity, 5 × 7 | + 35 | + 35 |
 | **total** | **209** | **209** |
 
-- The game shows 209 with weapon set II.
-- The total of weapon set I is deduced from the game, to check.
+- The game shows 209 with each weapon set.
 - Eikar has no percent. So this example does not check the percent.
 
 ### Attack rating of the mercenary

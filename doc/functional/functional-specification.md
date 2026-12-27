@@ -842,6 +842,7 @@ The interface is a web application, served on the user's machine by the backend,
     7. for the attack rating only, the rounding.
   - **Damage**: the total of every type, on one line. It has the same look and the same detail as the damage of the mercenary ([`EF-PERS-09`](#ef-pers-09)). In a value with the skills, the detail has more lines. The mastery of the weapon has a line. Each aura that raises the physical damage has a line too. An aura can also add elemental damage, such as the fire damage of Holy Fire. It then has a line under this type, after the items.
   - **Difference with the game**: the game shows two lines of attack rating and two lines of damage. With one weapon or bare hands, the application shows one of each. With two weapons, it shows two of each.
+  - **Weapon that the character cannot use**: it does not count. If the other hand holds a weapon that the character can use, only this other weapon has values. The game does the same. If the character holds no other weapon, it has bare hands.
   - **Bare hands**: a character has the damage of its bare hands when it holds no weapon that it can use. No mastery raises it. An aura can raise it, or add elemental damage to it.
   - **Mastery of the weapon**: it counts for the weapons of its type. It gives the attack rating and the damage a second value, "with the skills". The detail of this value names the mastery, with its level. The game shows this value, with one weapon and with two.
   - **Two weapons**: this case applies when the character holds a weapon in each hand and can use both. Each weapon then has its own attack rating and its own damage, as in the game. The weapon of the right hand comes first, as in the game.
@@ -859,9 +860,9 @@ The interface is a web application, served on the user's machine by the backend,
     | attack rating | each term of the base. The game only confirms them together |
     | attack rating | the percent bonus of the items |
     | damage with bare hands | the base and the bonus of the strength. The game confirms them for a mercenary. For a character, it only confirms them together |
-    | damage with one weapon | the weapons other than a bow |
+    | damage with one weapon | the weapons other than a bow and a one-handed sword |
+    | attack rating and damage with one weapon that the character cannot use, and nothing in the other hand | the number of lines. The game shows two identical lines |
     | damage of every kind | the limits of the exception for an item that gives enhanced damage and adds damage |
-    | poison damage | with one weapon: how the poison of several items adds up. The game confirms the rule with two weapons and with bare hands |
     | magic damage of the items | that it does not count for a normal attack |
     | attack rating and damage | the masteries other than Blade Mastery |
     | damage and attack rating with two weapons | the bonuses of a whole set. They count for both weapons |
