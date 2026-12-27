@@ -743,6 +743,25 @@ Three computations read this list:
 - the description of the item;
 - the statistics of a wearer.
 
+### Values in the game texts
+
+A game text holds conversions, such as `%d` in `%+d to Life`. The function `format` of `d2r-core` `describe/text_format.rs` replaces each conversion with a value. The type `Arg` holds this value.
+
+| Value | What it is | With `%+d` | With `%d` |
+|---|---|---|---|
+| `Arg::Int` | a number | `+15`, `-5` | `15`, `-5` |
+| `Arg::Range`, lowest value 0 or more | the lowest and the highest value of a range | `+(150-200)` | `(150-200)` |
+| `Arg::Range`, lowest value below 0 | the same | `(-90 – -70)`, `(-10 – 20)` | `(-90 – -70)`, `(-10 – 20)` |
+| `Arg::Range`, two equal ends | the same | `+7`, `-7` | `7`, `-7` |
+| `Arg::Fraction` | the number `numerator / 2^bits` | `+1.25`, `-0.5` | `1.25`, `-0.5` |
+| `Arg::Text` | a text | the text | the text |
+
+- `%i`, `%u`, `%s` and the positional conversions `%0` to `%9` write a value like `%d`.
+- When a range starts below 0, its dash has a space on each side. The spaces keep the dash apart from the minus signs. The component `RollsList` of the front end writes the ends of such a range the same way.
+- `format` does not sort the ends of a range. The caller gives the lowest one first.
+- `format` never rounds a fraction. It writes no useless zero at the end. `16 / 2^3` gives `2`, and `1 / 2^3` gives `0.125`.
+- `Arg::Fraction` carries the language of the text. The function `decimal_separator` gives the decimal separator of a language. It is a point in English and a comma in French.
+
 ### Ligatures in the searched text
 
 `word_list` of `d2r-core` `search` cuts a text into words, in these steps:
@@ -836,6 +855,7 @@ Where the rules come from, in the repository:
 | Rule | Crate | Module, function or field | What it does |
 |---|---|---|---|
 | Item bases | `d2r-core`, `d2r-save` | `codec_tables` (one in each crate) | read the tables of the bases and of the types |
+| Item bases | `d2r-core` | `codec_tables` `ItemBase.defense`, `durability`, `no_durability`, `throw_damage` | the defense range, the durability and the throw damage of a base. `defense`, `durability` and `throw_damage` are `None` when their columns are empty, or missing from the table of the base |
 | Item bases | `d2r-core` | `DescribedItem.invWidth` / `invHeight` | the size of the item in a grid, served by the API |
 | Item types | `d2r-core` | `CLASS_CODES` | the list of the class codes, in the order of the class identifiers of the saves |
 | Grids | `d2r-core` | `placement::Grid` | the grids and their sizes |

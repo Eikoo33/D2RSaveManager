@@ -441,7 +441,7 @@ The codec tables tell the reader how many bits each field of an item takes.
 | `itemstatcost.txt` | `d2r-core` `parse_stats` (description) | `Stat`, `descpriority`, `descfunc`, `descstrpos`, `descstrneg`, `descstr2`, `dgrp`, `dgrpfunc`, `dgrpstrpos`, `dgrpstr2`, `op`, `op param`, `op stat1`, `advdisplay` | same identifier; the last row of an identifier wins |
 | `itemtypes.txt` | `ItemTypes::parse` (both crates) | `Code`, `Equiv1`, `Equiv2`; `d2r-core` `placement/equipment.rs` also reads `BodyLoc1`, `BodyLoc2`, `Class` | type code |
 | `weapons.txt`, `armor.txt`, `misc.txt` | `d2r-save` `parse_items` | `code`, `type`, `stackable`, `quest`, `questdiffcheck` | base code; read in the order weapons, armour, misc; the first row of a code wins |
-| same | `d2r-core` `parse_items` | `code`, `namestr`, `type`, `normcode`, `ubercode`, `ultracode`, `levelreq`, `reqstr`, `reqdex`, `2handed`, `1or2handed`, `mindam`, `maxdam`, `2handmindam`, `2handmaxdam`, `StrBonus`, `DexBonus`, `invwidth`, `invheight`, `gemsockets` | same |
+| same | `d2r-core` `parse_items` | `code`, `namestr`, `type`, `normcode`, `ubercode`, `ultracode`, `levelreq`, `reqstr`, `reqdex`, `2handed`, `1or2handed`, `mindam`, `maxdam`, `2handmindam`, `2handmaxdam`, `minmisdam`, `maxmisdam`, `StrBonus`, `DexBonus`, `minac`, `maxac`, `durability`, `nodurability`, `quest`, `invwidth`, `invheight`, `gemsockets` | same |
 
 **Not read** in `itemstatcost.txt`: `descval`, `dgrpval`, `dgrpstrneg` (see [Description functions](#description-functions-descfunc)).
 
@@ -488,8 +488,18 @@ What the columns are:
 | `gemsockets` | item tables | the highest number of sockets of the base. The range of sockets of a unique or set item never goes above it |
 | `2handed`, `1or2handed` | item tables | `2handed`: held in both hands. `1or2handed`: a two-handed weapon a barbarian holds in one hand |
 | `mindam`, `maxdam`, `2handmindam`, `2handmaxdam` | item tables | damage held in one hand, in both hands |
+| `minmisdam`, `maxmisdam` | `weapons.txt` | damage when thrown. Only the javelins, the throwing knives and the throwing axes have it |
 | `StrBonus`, `DexBonus` | item tables | damage percent a point of strength / dexterity gives, in hundredths |
+| `minac`, `maxac` | `armor.txt` | lowest and highest defense of the base |
+| `durability` | `weapons.txt`, `armor.txt` | maximum durability of the base |
+| `nodurability` | item tables | non-zero: the base has no durability |
 | `invwidth`, `invheight` | item tables | size in the inventory |
+
+Three facts about `nodurability`:
+
+- It is non-zero for the bows, the crossbows, the throwing potions and Phase Blade.
+- The column `durability` of a bow is filled all the same. A save holds this number.
+- Some of its cells are empty in `misc.txt`. No base of this table has a durability.
 
 ### Description tables (`backend/crates/d2r-core/donnees/excel/<kind of game>/` and `strings/`)
 
@@ -1185,7 +1195,18 @@ A base whose `type` is an existing code of `itemtypes.txt`, or a new type code w
 
 1. **Test first**:
    - in `backend/crates/d2r-save/src/codec_tables.rs`: extend `reads_the_item_bases_of_the_game_tables` with the new code and its expected `ItemBase` families (`ItemBase`: what reading must know about a base). Or extend `picks_the_tables_by_version`, which already checks that `wa1` (Old Book) exists only in 105;
-   - in `backend/crates/d2r-core/src/codec_tables.rs`: a test on `CodecTables::game(<kind>).item("<code>")`, checking category, tier, `inv_width` / `inv_height`, `misc_item`.
+   - in `backend/crates/d2r-core/src/codec_tables.rs`: a test on `CodecTables::game(<kind>).item("<code>")`, checking category, tier, `inv_width` / `inv_height`, `misc_item`;
+   - in the same file: the tests of the defense, the durability and the throw damage.
+
+     | New base | Test | What it holds |
+     |---|---|---|
+     | an armour | `reads_the_defense_range_of_the_game_tables` | its defense range |
+     | an armour | `every_armour_of_the_game_has_a_defense_range_and_no_other_base_has_one` | the number of armours of each kind of game |
+     | an armour or a weapon | `reads_the_durability_of_the_game_tables` | its durability |
+     | a weapon | `the_weapons_without_durability_are_the_launchers_the_throwing_potions_and_phase_blade` | the list of the weapons without durability |
+     | a weapon | `reads_the_throw_damage_of_the_game_tables` | its damage when thrown |
+     | a weapon | `the_javelins_and_the_throwing_knives_and_axes_are_the_bases_with_a_throw_damage` | the list of the thrown weapons |
+
 2. **Replace** `weapons.txt`, `armor.txt`, `misc.txt` and `itemtypes.txt` of `backend/crates/d2r-save/donnees/codec/105/` (whole files).
    - The `105/` folder serves every version from 104 on.
    - If the patch changed a width an older save of the same version relies on, it needs a new folder and a version split ([new-save-format.md](new-save-format.md)).
