@@ -1311,13 +1311,11 @@ The two readings agree on the statistics of a fixed value.
 
 ### Whole description of an item from the tables
 
-([`EF-OBJ-01`](functional-specification.md#ef-obj-01))
+A unique item or a set item can be described whole without any copy of it. This section gives the rules of this description.
 
-A unique item or a set item can have a card without any copy of it. This section gives the rules of the whole card.
+The description joins three readings of the tables:
 
-The card joins three readings of the tables:
-
-| Part of the card | Rules |
+| Part of the description | Rules |
 |---|---|
 | names, size, requirements, defense, damage, durability | [Base of an item described from the tables](#base-of-an-item-described-from-the-tables) |
 | most property lines, with their ranges | [Lines of an item described from its row](#lines-of-an-item-described-from-its-row) |
@@ -1325,11 +1323,11 @@ The card joins three readings of the tables:
 
 This section says how the three readings join. It also gives the bonuses of the set.
 
-A rune and a runeword have no such card.
+A rune and a runeword have no such description.
 
 **Where each property goes.**
 
-| Property | Where the card shows it |
+| Property | What the description holds |
 |---|---|
 | a statistic with a text | a line, with its range |
 | the charges of a skill, `indestruct`, `reanimate` with a known monster | a line, at the place that a copy gives it |
@@ -1337,13 +1335,13 @@ A rune and a runeword have no such card.
 | a class picked at random | a line, at the place of the statistic `item_addclassskills` |
 | `sock` | the lowest and the highest number of sockets |
 | `ethereal` | the ethereal state |
-| a property without a text in the game, such as `dur` | nowhere, as on the card of a copy |
-| a property that cannot be described | nowhere, but the card counts it |
+| a property without a text in the game, such as `dur` | nothing, as the card of a copy shows nothing |
+| a property that cannot be described | nothing, but the description counts it |
 
 - A copy holds the statistic `item_singleskill` or `item_addclassskills` for what the game picked. The line of a random skill or class comes after the lines of the same `descpriority`.
 - A fixed number of sockets gives the same number twice.
 
-**The note.** The card gives the number of properties that cannot be described. The three cases are in [Properties that cannot be described](#properties-that-cannot-be-described). A property without a text in the game does not count.
+**Properties not described.** The description gives the number of properties that cannot be described. The three cases are in [Properties that cannot be described](#properties-that-cannot-be-described). A property without a text in the game does not count.
 
 | Kind of game | Properties not described | Items that have some |
 |---|---|---|
@@ -1358,11 +1356,13 @@ Every bonus of a set is described.
 |---|---|---|
 | required strength and dexterity | 10 less, as in [Required strength and dexterity](#required-strength-and-dexterity) | an owned Ethereal Edge |
 | maximum durability | half that of the base, rounded down, plus 1 | the ethereal items of the reference saves |
-| maximum durability of an indestructible item | that of the base | an owned Ethereal Edge: 35 |
+| maximum durability of an indestructible item | none, as for every indestructible item (below) | choice of the application |
 | damage | that of the base, not raised | choice of the application |
 
-- Wraithflight then shows a durability of 9, a required strength of 79 and a required dexterity of 127. To check in the game.
-- An ethereal weapon has half more base damage. See [Damage of the character](#damage-of-the-character). The card does not add this half.
+- Wraithflight then has a durability of 9, a required strength of 79 and a required dexterity of 127. To check in the game.
+- The damage of the wearer counts half more base damage for an ethereal weapon, rounded down. This is deduced from the game, to check. See [Damage of the character](#damage-of-the-character). The description does not add this half.
+
+**Indestructible item.** Its row has the property `indestruct`. The description gives it no maximum durability. It keeps the line "Indestructible". This is a choice of the application. Examples: Crown of Ages, Immortal King's Stone Crusher, Ethereal Edge.
 
 **Set bonuses.** Each group holds the bonuses that come together. The groups are in this order:
 
@@ -1388,7 +1388,9 @@ The own bonuses of Civerb's Ward each need a given piece. They make one group, w
 
 The application writes the words around the name of the piece. They are not a text of the game.
 
-Two set items have own bonuses in the tables, but an empty `add func`. By the rule of the wearer, these bonuses never come. So the card does not show them. The note does not count them either.
+The order of the pieces is a hypothesis: the Icon for the first bonus, then the Cudgel for the second one. See [Own set bonuses of a set item](#own-set-bonuses-of-a-set-item).
+
+Two set items have own bonuses in the tables, but an empty `add func`. By the rule of the wearer, these bonuses never come. So the description leaves them out. It does not count them among the properties that cannot be described.
 
 | Item | Bonus left out |
 |---|---|
@@ -1403,11 +1405,15 @@ The game may give these bonuses at all times. To check in the game.
 |---|---|
 | 34 | the same lines, in the same order |
 | Ethereal Edge | the lines of the row of the Expansion |
-| Boneslayer Blade, Stormrider, Crafted Bone Break, Crafted Flame Rift | the copy has more lines |
+| Boneslayer Blade, Stormrider, Crafted Bone Break, Crafted Flame Rift | other lines than the copy. At least one property of the row cannot be described |
 
-- The class of a Hellfire Torch counts as "a random class".
-- The copy of Ethereal Edge is older than the change of its row.
-- The lines that only the copy has are those of the properties that cannot be described.
+The comparison changes three things before it compares the lines:
+
+- the charges of a skill go back to their highest number, as on a new item;
+- a value per level is compared without its number. The copy gives the value at a level, the description gives the rule;
+- the class of a Hellfire Torch counts as "a random class".
+
+The copy of Ethereal Edge is older than the change of its row.
 
 The saved own bonuses agree too. Angelic Mantle and Isenhart's Parry have the bonuses of the Expansion. These two items are older than the change of their row.
 
@@ -1879,7 +1885,7 @@ A requirement of 0 is shown as no requirement.
 | the lower durability of an ethereal item | the durability is too high for an ethereal item that is not indestructible |
 | what lies in the sockets | none: an item never found has nothing in its sockets |
 
-The [whole description](#whole-description-of-an-item-from-the-tables) corrects the requirements and the durability of the ethereal items.
+The [whole description](#whole-description-of-an-item-from-the-tables) applies the two rules of the ethereal items. It gives no durability to an indestructible item.
 
 The skills raise the level of two uniques:
 
@@ -2294,7 +2300,7 @@ They count when the active pieces unlock them. The column `add func` of `setitem
 | --- | --- | --- |
 | 2 | with `n + 1` pieces of its set worn | 95 |
 | 1 | with the `n`-th other piece of its set worn, in the order of their `*ID` | Civerb's Ward only: the Icon, then the Cudgel |
-| 0 or empty | never | 45 |
+| 0 or empty | never | 44 |
 
 For `add func` 1, this mapping of a list to a piece is a **hypothesis**, consistent with the item's description in the game.
 

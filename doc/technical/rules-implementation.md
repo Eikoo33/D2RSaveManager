@@ -956,7 +956,7 @@ Where the rules come from, in the repository:
 |---|---|---|---|
 | Item bases | `d2r-core`, `d2r-save` | `codec_tables` (one in each crate) | read the tables of the bases and of the types |
 | Item bases | `d2r-core` | `codec_tables` `ItemBase.defense`, `durability`, `no_durability`, `throw_damage` | the defense range, the durability and the throw damage of a base (below) |
-| Whole description of an item from the tables | `d2r-core` | `describe::reference` `ItemDescriber::describe_reference` | builds the whole card of a unique or set item from its key. See [Whole description of an item from the tables](#whole-description-of-an-item-from-the-tables) |
+| Whole description of an item from the tables | `d2r-core` | `describe::reference` `ItemDescriber::describe_reference` | builds the whole description of a unique or set item from its key. See [Whole description of an item from the tables](#whole-description-of-an-item-from-the-tables) |
 | Base of an item described from the tables | `d2r-core` | `describe::reference_base` `ItemDescriber::reference_base` | builds the base part of a unique or set item from its key (below) |
 | Item bases | `d2r-core` | `DescribedItem.invWidth` / `invHeight` | the size of the item in a grid, served by the API |
 | Item types | `d2r-core` | `CLASS_CODES` | the list of the class codes, in the order of the class identifiers of the saves |
@@ -1102,7 +1102,7 @@ Tests:
 
 The rule: [Whole description of an item from the tables](../functional/business-rules.md#whole-description-of-an-item-from-the-tables).
 
-`ItemDescriber::describe_reference(key, language)` gives the whole card of a unique or set item. It is in `d2r-core` `describe/reference.rs`. It returns the same errors as `reference_base` (`ReferenceBaseError`). No route serves this description yet.
+`ItemDescriber::describe_reference(key, language)` gives the whole description of a unique or set item. It is in `d2r-core` `describe/reference.rs`. It returns the same errors as `reference_base` (`ReferenceBaseError`). No route serves this description yet.
 
 ```mermaid
 flowchart TD
@@ -1111,19 +1111,21 @@ flowchart TD
   R --> S["described_set_bonuses<br/>set items only"]
   S -->|each group of bonuses| D
   D --> P[lines, sockets, ethereal state, number not described]
-  P -->|ethereal state| B["base_part<br/>requirements and durability"]
+  P -->|ethereal state| B["base_part<br/>names, size, requirements, base values"]
   P --> I[ReferenceItem]
-  B --> I
+  B --> C["describe_reference<br/>durability: none if indestructible,<br/>else halved plus 1 if ethereal"]
+  P -->|indestructible, ethereal state| C
+  C --> I
   S --> I
 ```
 
 | Type of `describe::reference` | What it is |
 |---|---|
-| `ReferenceItem` | the card. Its field `base` is a `ReferenceBase` |
+| `ReferenceItem` | the description. Its field `base` is a `ReferenceBase` |
 | `ReferenceProperty` | a line: `text`, `min`, `max` |
 | `ReferenceSetBonus` | a group of bonuses: `pieces`, `full`, `own`, `lines` |
 
-- The JSON writes the fields of `base` at the same level as the other fields of the card.
+- The JSON writes the fields of `base` at the same level as the other fields of the description.
 - A line has `min` and `max` when it has one range. Otherwise the JSON leaves them out.
 
 Three fields tell the kind of a group:
@@ -1134,6 +1136,16 @@ Three fields tell the kind of a group:
 | own bonuses by given piece | left out of the JSON | `false` | `true` |
 | partial bonuses of the set | the number | `false` | `false` |
 | bonuses of the full set | left out of the JSON | `true` | `false` |
+
+`base_part` gives the durability of the base. `describe_reference` then changes it:
+
+| Item | `max_durability` |
+|---|---|
+| indestructible, ethereal or not | `None` |
+| always ethereal, not indestructible | half that of the base, rounded down, plus 1 |
+| other | that of the base |
+
+An item is indestructible when its statistics hold `item_indesctructible`.
 
 How `described_properties` reads a list of properties:
 
@@ -1163,9 +1175,10 @@ Tests:
 | `every_unique_and_set_item_of_the_catalogue_is_described`, `every_unique_and_set_item_of_the_tables_is_described` | `tests/reference_items.rs` | every item of both kinds of game: the numbers of lines, of ranges, of groups of bonuses and of properties not described |
 | `two_set_items_have_bonuses_that_never_come` | same file | the exact list of the items whose own bonuses have an empty `add func` |
 | `the_items_left_out_by_the_rows_have_the_lines_of_their_reference_description` | `tests/table_rows_reference_saves.rs` | the items of the reference saves that `describe_rows` does not describe whole |
-| `an_item_always_ethereal_has_the_requirements_and_the_durability_of_its_copy` | same file | the saved Ethereal Edge |
+| `an_item_always_ethereal_has_the_requirements_of_its_copy` | same file | the required strength and dexterity of the saved Ethereal Edge. Its description has no durability. The copy holds the durability that `reference_base` gives |
+| `an_indestructible_item_has_no_durability_and_keeps_its_line` | `describe/reference.rs` | Immortal King's Stone Crusher and Crown of Ages |
 | `the_own_bonuses_of_a_set_item_are_the_lists_its_copy_saves` | same file | the own bonuses of the saved set items |
-| `some_reference_items_match_their_golden_file_in_every_language` | `tests/golden_reference.rs` | the whole card of twelve items |
+| `some_reference_items_match_their_golden_file_in_every_language` | `tests/golden_reference.rs` | the whole description of twelve items |
 
 ### Tables of each kind of game
 

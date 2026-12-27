@@ -119,7 +119,7 @@ What it is: a new family of weapons, armour or misc items.
 
 - **Backend internal**:
   - `d2r-save` `item.rs`: `Quality` (quality of an item, saved on 4 bits), `QualityData` (the data saved for each quality), `read_quality_data` (reads that data), the field read;
-  - `d2r-core` `describe/`: name, required level, and the base part of an item described from the tables (`reference_base.rs`, `reference.rs`);
+  - `d2r-core` `describe/`: name, required level, and the base part of an item described from the tables (`reference_base.rs`). `reference.rs` builds the whole description on it;
   - search.
 - **Front / back interface**:
   - new field or value in `DescribedItem` / `ItemRecord`;
@@ -550,7 +550,7 @@ What the readers do:
 | `properties/effects.rs` | what each property of a unique item or a set item gives, from its row alone. It also tells which properties cannot be described |
 | `describe/rolls.rs` | for a described item, the value and the range of each of these properties |
 | `describe/table_rows.rs` | the lines of a unique item or of a set item from its row, with the ranges |
-| `describe/reference.rs` | the whole card of a unique item or of a set item from its row, with the bonuses of its set |
+| `describe/reference.rs` | the whole description of a unique item or of a set item from its row, with the bonuses of its set |
 | `experience.rs` | the experience that reaches each level |
 | `mercenaries.rs` | the mercenaries |
 | `skills_and_classes.rs` | skills and character classes |

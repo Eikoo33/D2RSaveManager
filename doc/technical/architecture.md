@@ -667,7 +667,7 @@ Embedded tables of `donnees/`:
 | `described_item` | `DescribedItem` (with `RequiredClass`) |
 | `item_describer` | the describer of the items: `ItemDescriber::game(kind)` gathers the tables of a kind of game |
 | `badges` | `Badge`, `BadgeStat`: the statistics shown as icons in the item lists, chosen by stat identifier while the property lines are written |
-| `reference` | `ReferenceItem`: the whole card of a unique or set item from the game tables (`ItemDescriber::describe_reference`). It joins `reference_base`, `table_rows`, `properties::effects` and the bonuses of the set. See [Whole description of an item from the tables](rules-implementation.md#whole-description-of-an-item-from-the-tables) |
+| `reference` | `ReferenceItem`: the whole description of a unique or set item from the game tables (`ItemDescriber::describe_reference`). It joins `reference_base`, `table_rows`, `properties::effects` and the bonuses of the set. See [Whole description of an item from the tables](rules-implementation.md#whole-description-of-an-item-from-the-tables) |
 | `reference_base` | `ReferenceBase`: the base part of a unique or set item described from the game tables, without an item of a save (`ItemDescriber::reference_base`). See [Base of an item described from the tables](rules-implementation.md#base-of-an-item-described-from-the-tables) |
 | `required_level` | the complete required level of the game, [`RG-OBJ-02`](../functional/functional-specification.md#rg-obj-02) |
 | `required_attributes` | the required strength and dexterity of the game, [`RG-OBJ-03`](../functional/functional-specification.md#rg-obj-03), read by the describer, by `reference_base`, by `placement::equipment` and by `placement::attributes` (`is_strong_enough`) |
