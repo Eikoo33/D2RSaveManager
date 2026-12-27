@@ -24,6 +24,7 @@ The visual and interaction design of the character sheet. It is section 7.3 of [
   - [Mercenary card](#mercenary-card)
   - [Defense, attack rating and damage](#defense-attack-rating-and-damage)
   - [Statistics](#statistics)
+  - [Choice of the auras](#choice-of-the-auras)
   - [Detail of a value](#detail-of-a-value)
   - [Auras of the mercenary](#auras-of-the-mercenary)
   - [Skills tab](#skills-tab)
@@ -691,6 +692,27 @@ How the largest elemental part is chosen:
 - A value with the skills is compared with the value with the items.
 - A resistance at its maximum is gold, even when it is raised or lowered.
 - A damage is never blue nor red for being raised or lowered. It keeps the colour of its largest elemental part.
+
+### Choice of the auras
+
+`AuraChoice`. A compact block for the box of the main statistics. The user chooses there the auras that count in the values with the skills. No view shows it yet.
+
+**Two parts**, 8 px apart, without a frame, because the block goes inside a box that has one:
+
+1. "Active aura of the character" / « Aura active du personnage »: radio buttons, because a character has one active aura at a time. The first one is "None" / « Aucune »;
+2. "Other auras" / « Autres auras »: checkboxes, because these auras act together.
+
+- The title of a part is 11 px, in `--muted`, like the headers of the tables of statistics.
+- A part without an aura is absent. Without any aura, the whole block is absent.
+
+**One line per aura**, 12.5 px, like the statistics:
+
+- the radio button or the checkbox, 14 px, gold `accent-color`;
+- the name of the aura, in `--text`;
+- its level and its origin, in `--muted`, separated by " · ". Example: "Might · lvl 22 · mercenary". The level is not blue: blue tells a value raised by items or skills;
+- a long line wraps under the name, not under the box.
+
+The whole line is the label of its choice. So a click on the text works too. The keyboard reaches the choices as in any form.
 
 ### Detail of a value
 
