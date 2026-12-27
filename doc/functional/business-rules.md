@@ -2661,15 +2661,57 @@ The damage of their type comes from `hireling.txt`:
 
 ##### Fire, cold and lightning damage
 
-The sum over the sources, one line per source, with no percent:
+The damage of an element is the sum over the sources, one line per source. A percent then raises this sum.
 
-| Kind | Statistics |
-|---|---|
-| fire | `firemindam` / `firemaxdam` |
-| cold | `coldmindam` / `coldmaxdam` |
-| lightning | `lightmindam` / `lightmaxdam` |
+| Kind | Damage | Percent |
+|---|---|---|
+| fire | `firemindam` / `firemaxdam` | `passive_fire_mastery`, "+x% to Fire Skill Damage" |
+| cold | `coldmindam` / `coldmaxdam` | `passive_cold_mastery`, "+x% to Cold Skill Damage" |
+| lightning | `lightmindam` / `lightmaxdam` | `passive_ltng_mastery`, "+x% to Lightning Skill Damage" |
 
 Their per level maximums (`op` 2) are resolved as for the other statistics.
+
+###### Percent of an element
+
+All these statistics are in `itemstatcost.txt`. The computation has three steps:
+
+1. Add the damages of the element that the active items give.
+2. Add the percents of the element. The active items give them. In the values with the skills, the [elemental masteries](#passive-skills-in-the-statistics) of a character give them too.
+3. Compute `sum of the damages × (100 + sum of the percents) / 100`. Each bound is rounded down once.
+
+- A percent raises its own element only. It gives nothing without a damage of this element.
+- The percents of a weapon count for [both weapons](#two-weapons-in-hand).
+- The damage that an [aura](#how-an-active-aura-changes-a-value) gives is added after step 3. No percent raises it.
+- The detail has one line for the percents of the items, after the items. Each mastery has its own line. A rounding line closes the difference.
+
+Two captures of the game confirm the rule, with the plain Attack.
+
+**Anjali**, an Assassin of level 97, holds a Mosaic claw in each hand. Only her items give percents:
+
+| Element | Damage of the items | Percents of the two claws | Damage |
+|---|---|---|---|
+| cold | 15–45 | 12 + 8 = 20 % | 18–54 |
+| lightning | 2–18 | 15 + 14 = 29 % | 2.58–23.22, so 2–23 |
+
+| Claw | Physical damage with the skills | Total | Shown by the game |
+|---|---|---|---|
+| right hand | 178–377 | 198–454 | yes |
+| left hand | 181–386 | 201–463 | yes |
+
+**Ilda**, a Sorceress of level 91, has weapon set I. Only her masteries give a percent for these elements:
+
+| Element | Damage of the items | Mastery | Damage |
+|---|---|---|---|
+| fire | 1–6 | Fire Mastery 11: 100 % | 2–12 |
+| lightning | 5–67 | Lightning Mastery 29: 386 % | 24.3–325.62, so 24–325 |
+
+Her physical damage is 48–112. The total is 74–449, as the game shows.
+
+These cases are deduced from the two captures. They are to check in the game:
+
+- the percent of the items for the fire;
+- the percents of the items and of a mastery together;
+- the percents of the items of a mercenary.
 
 ##### Magic damage of the items
 
@@ -2696,6 +2738,8 @@ The computation has three steps:
 - The length shown is the average length in seconds of 25 frames, rounded down.
 - The detail of the damage has one line per item, even when the item has several poisons. The set bonuses have their own lines.
 - The part of a line is its own damage per frame over the average length, rounded down. A rounding line closes the difference.
+
+**Percent of the poison.** The active items can give "+x% to Poison Skill Damage" (`passive_pois_mastery` of `itemstatcost.txt`). The sum of these percents raises the damage of step 3, before the rounding: `sum × average length / 256 × (100 + percents) / 100`. The percents have their own line in the detail, after the items. The card of an item does not count them. This rule is deduced from the [other elements](#percent-of-an-element). It is to check in the game.
 
 Example: Picsou has two poison charms. One gives 21 over 75 frames. The other gives 86 over 150 frames. The average length is 112 frames. The damage is 107 × 112 / 256 = 46.
 
@@ -2772,7 +2816,7 @@ These numbers confirm these rules:
 - the percents of the strength and of the auras are added, then applied once;
 - the result is rounded down;
 - the lightning damage is in the line of the game;
-- no percent raises the lightning damage.
+- the percents of the strength and of the auras do not raise the lightning damage.
 
 ##### Reference values
 
@@ -2858,7 +2902,7 @@ What supports the rules of this computation:
 
 The capture of Picsou shows that the percent of the mastery is added. He has 48 % for the strength and 53 % for Blade Mastery. Added, the two percents give 201 %. Multiplied, they would give 226 %.
 
-The elemental damages follow the rules of the mercenary. See [Fire, cold and lightning damage](#fire-cold-and-lightning-damage), [Magic damage of the items](#magic-damage-of-the-items) and [Poison damage](#poison-damage). Captures of the game confirm the sum of the fire, cold, lightning and poison damages for a character. The table below names them.
+The elemental damages follow the rules of the mercenary. In the damage with the skills, Fire Mastery and Lightning Mastery [raise them too](#percent-of-an-element). See [Fire, cold and lightning damage](#fire-cold-and-lightning-damage), [Magic damage of the items](#magic-damage-of-the-items) and [Poison damage](#poison-damage). Captures of the game confirm the sum of the fire, cold, lightning and poison damages for a character. The table below names them.
 
 **Lines of the Character screen.** The game shows one line of damage per skill of the two mouse buttons. This was seen on Clood, a Paladin with bare hands, with weapon set I:
 
@@ -2913,6 +2957,7 @@ The rules come from two captures of the Character screen. Both show Picsou with 
 | Bonus | Counts for | Source |
 |---|---|---|
 | the statistics of a weapon that act on the hits, such as the attack rating, the enhanced damage or the maximum damage | this weapon alone | `itemstatcost.txt`, column `damagerelated` = 1. The capture confirms it for the fire damage and for the normal damage. The others are to check |
+| the percents of a weapon for the damage of an element, such as "+x% to Cold Skill Damage" | both weapons | `damagerelated` is empty for them. [Confirmed by a capture of Anjali](#percent-of-an-element) for the cold and the lightning |
 | the other statistics of a weapon, such as the strength | both weapons | deduced from the same column, to check |
 | the other items, the charms and the bonuses of a whole set | both weapons | confirmed by the capture for the attack rating and for the fire, cold, lightning and poison damages. The bonuses of a whole set are to check |
 
@@ -4227,9 +4272,9 @@ The [formula](#formulas-of-a-skill) of each statistic gives its value, at the le
 | Iron Skin | Barbarian | `skill_armor_percent` (defense, in percent) | `ln12`: 30, 10 | the defense |
 | Penetrate | Amazon | `item_tohit_percent` (attack rating, in percent) | `ln12`: 35, 10 | the attack rating |
 | Warmth | Sorceress | `manarecoverybonus` (mana regeneration) | `ln12`: 30, 12 | a line of the [advanced statistics](#advanced-statistics) |
-| Fire Mastery | Sorceress | `passive_fire_mastery` (fire skill damage) | `ln12`: 30, 7 | a line of the advanced statistics |
-| Lightning Mastery | Sorceress | `passive_ltng_mastery` (lightning skill damage) | `ln12`: 50, 12 | a line of the advanced statistics |
-| Cold Mastery | Sorceress | `passive_cold_pierce` (cold resistance of the enemy) | `ln12`: 20, 5 | a line of the advanced statistics |
+| Fire Mastery | Sorceress | `passive_fire_mastery` (fire skill damage) | `ln12`: 30, 7 | a line of the advanced statistics, and the [fire damage](#percent-of-an-element) of the items |
+| Lightning Mastery | Sorceress | `passive_ltng_mastery` (lightning skill damage) | `ln12`: 50, 12 | a line of the advanced statistics, and the [lightning damage](#percent-of-an-element) of the items |
+| Cold Mastery | Sorceress | `passive_cold_pierce` (cold resistance of the enemy) | `ln12`: 20, 5 | a line of the advanced statistics. It raises no damage |
 
 #### How they add up
 
@@ -4240,6 +4285,7 @@ The [formula](#formulas-of-a-skill) of each statistic gives its value, at the le
 | defense | its percent of the whole defense with the items | confirmed by a capture of the game (Picsou). No table gives it |
 | attack rating | its percent, to the percent of the items | confirmed by a capture of the game (Valhara). Her items give no percent, so the sum of the two percents is to check |
 | advanced statistics | its value, to the sum of the items, in the same line | confirmed by a capture of the game (Ilda) for the three masteries. For Warmth, the same capture [does not agree](#warmth-does-not-agree-with-the-game). The items of Ilda raise her Warmth |
+| fire damage, lightning damage | its percent, to the percents of the items | confirmed by a [capture of the game](#percent-of-an-element) (Ilda). The sum of the two percents is to check |
 
 - **Maximum stamina**: `(stamina of the save + maxstamina of the items) × (100 + percent) / 100`. The vitality of the items also gives stamina. This stamina is added after, without the percent. The whole is rounded down once. The items have no such percent. Their `item_maxhp_percent` and `item_maxmana_percent` have the `op` 11. They have [their own rules](#life-mana-and-stamina).
 - **Resistances**: the penalty of the difficulty and the maximum then apply, as in [Resistances](#resistances).
@@ -4278,7 +4324,7 @@ The lines are those of the value with the items, with one line per skill. This l
 | defense | after the dexterity, before the rounding |
 | attack rating | after the percent of the items, before the rounding |
 | physical damage | after the percent of the items, before the rounding |
-| elemental damage | after the items and the sets |
+| elemental damage | after the percent of the items, before the rounding |
 | advanced statistic | after the items and the sets, before the rounding |
 
 The defense has a rounding only when two percents add up.
@@ -4356,6 +4402,7 @@ A "yes" means that a capture of the game shows the value. The captures show the 
 | Ilda, weapon set I | Fire Mastery 11, without a point: 30 + 10 × 7 | no line | +100 % | yes |
 | Ilda, weapon set I | Lightning Mastery 29: 50 + 28 × 12 | no line | +386 % | yes |
 | Ilda, weapon set I | Cold Mastery 10, without a point: 20 + 9 × 5 | no line | −65 % | yes |
+| Ilda, weapon set I | Fire Mastery 11 and Lightning Mastery 29 | damage 54–185 | 74–449 | yes |
 | Picsou, weapon set I | Natural Resistance 6: 80 × 55 / 100 = 44 | cold resistance 75 in Normal, 48 in Nightmare, −12 in Hell | 75, 75 and 32. The maximum is 75 | yes, in Hell |
 | Picsou, weapon set II | Natural Resistance 8: 80 × 62 / 100 = 49 | in Hell: 28 to fire, 8 to cold, −13 to lightning and to poison | 77, 57, 36 and 36. The maximum of fire is 85 | yes |
 | Picsou, weapon set I | Iron Skin 6: 30 + 5 × 10 = 80 % | defense 197 | 197 × 180 / 100 = 354 | yes |
@@ -4615,7 +4662,7 @@ Particular cases:
 - **Two weapons.** An aura counts for each of the two weapons, even when one of them gives the aura.
 - **Detail.** An aura has its own line, with its name and its level. When two origins give the same aura, only the origin that counts has a line.
 - **Mana regeneration of Meditation.** The computation adds it to the full value of Warmth. The game [does not agree](#warmth-does-not-agree-with-the-game) for Warmth.
-- **Fire, lightning and cold skill damage.** The bonuses of the items to the damage of the skills do not raise the damage of Holy Fire, Holy Shock and Holy Freeze. To check in the game.
+- **Fire, lightning and cold skill damage.** These percents raise the [damage of the items](#percent-of-an-element). They do not raise the damage of Holy Fire, Holy Shock and Holy Freeze. This last point is to check in the game.
 
 #### Auras that act on the mercenary
 

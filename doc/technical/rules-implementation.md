@@ -1201,22 +1201,29 @@ Rules: [Damage of the character](../functional/business-rules.md#damage-of-the-c
 | `mercenary_weapons` | the weapons of `mercenary_held_weapons` when there are two |
 | `mercenary_weapon_damage` | the damages of the mercenary with a given weapon, or with bare hands. An argument holds what the active auras give |
 | `mercenary_damage_with` | the same computation as `mercenary_damage`, with the active auras |
-| `weapon_damage` | the damages of the character with a given weapon, or with bare hands. An argument holds what the masteries and the active auras give |
-| `change_the_damage` | whether a mastery or an aura gives a statistic of the damages |
+| `weapon_damage` | the damages of the character with a given weapon, or with bare hands. An argument holds what the passive skills, the masteries and the active auras give |
 | `Weapon::damage` | the base damage of a weapon: the columns of one or of two hands, then the ethereal bonus |
 | `Weapon::attribute_bonuses` | `StrBonus` and `DexBonus` of a weapon |
 | `BARE_HANDS_DAMAGE`, `BARE_HANDS_BONUSES` | the damage and the attribute bonuses of a character or of a mercenary without a usable weapon. A mercenary adds this damage to that of its type. No table of the game gives them |
-| `Wearer` | what the computation needs besides the items: level, attributes, own damage, attribute bonuses, weapon, statistics of the masteries and of the active auras |
+| `Wearer` | what the computation needs besides the items: level, attributes, own damage, attribute bonuses, weapon, statistics of the passive skills, of the masteries and of the active auras |
 | `damages` | the damages of a `Wearer`. `mercenary_weapon_damage` calls it too |
 | `physical` | the physical damage. It adds the normal damage (`item_normaldamage`) after the percents. The line of a source includes its normal damage |
-| `poison` | the poison damage. It reads the lengths in `SourceTotals.poison_lengths`. It averages them with `mean_length` |
+| `ELEMENTS` | the fire, the cold and the lightning, with the names of their statistics: minimum, maximum and percent |
+| `elemental` | the fire, cold or lightning damage. It raises the sum of the items once by the percents of the items and of the skills. It then adds the damage of the auras |
+| `poison` | the poison damage. It raises the sum of the items by `passive_pois_mastery`. It reads the lengths in `SourceTotals.poison_lengths`. It averages them with `mean_length` |
 | `poison_lengths` (`describe::stats`) | the lengths of the poisons in a list of statistics, one per source. The list is not summed yet |
 | `mean_length` (`describe::stats`) | the average of these lengths, in whole frames. `describe_properties` of the same module uses it for the card of an item |
 | `enhanced_of_the_wearer` | what the enhanced damage of an item other than the weapon gives to a bound (the minimum or the maximum). It gives nothing when the item adds damage to this bound |
 
 `Damage.detail` holds the parts of a damage. It is a list of `DamagePart { source, min, max }`. `source` is the source of the part. `min` and `max` are what this source gives to the minimum and to the maximum.
 
-`physical` and `poison` apply the same rules to every wearer:
+The [percent of an element](../functional/business-rules.md#percent-of-an-element) comes from these places:
+
+- `DetailedTotals.total` holds the percents of the items. Their line is a `Source::Percent`. The API serves it with the kind `percent`, like the enhanced damage of the physical damage. The kind of the `DamageLine` tells them apart.
+- `Wearer.skills` holds the percents of the masteries. Their lines are `Source::Skill`.
+- No skill of `skills.txt` gives `passive_pois_mastery`. So `poison` reads the items only.
+
+`physical`, `elemental` and `poison` apply the same rules to every wearer:
 
 - a character with bare hands;
 - a character with one weapon or with two;
@@ -1232,6 +1239,8 @@ These tests of `d2r-core` pin the damages that the game shows:
 | `a_mercenary_without_a_weapon_adds_its_type_to_the_bare_hands_raised_by_its_strength` | `src/statistics/damage.rs` | a naked desert mercenary (type 34) of level 94, without its aura: 208–232 |
 | `a_mercenary_without_a_weapon_follows_its_level` | `src/statistics/damage.rs` | a naked desert mercenary of level 86: 175–198 |
 | `the_might_of_a_mercenary_raises_its_own_damage_even_dead` | `tests/auras_on_the_sheet.rs` | the mercenary of Lydia with its Might, alive then dead: 357–399 |
+| `the_skill_damage_of_an_element_on_a_weapon_counts_for_both_weapons` | `src/statistics/two_weapons.rs` | the elemental damage of each claw of Anjali: cold 18–54 and lightning 2–23 |
+| `the_masteries_of_the_reference_sorceress_raise_the_elemental_damage_of_her_items` | `src/statistics/with_skills.rs` | Ilda with her masteries: 74–449 |
 | `the_damages_of_valhara_and_of_her_mercenary_are_those_of_the_game` | `tests/auras_on_the_sheet.rs` | Valhara and her mercenary, in town and outside |
 | `the_poisons_of_a_character_add_up_over_the_mean_of_their_lengths` | `tests/auras_on_the_sheet.rs` | one, two, then three poisons with bare hands: 15, 82 and 133, as the game shows |
 | `the_poison_of_a_charm_is_in_the_damage_of_the_game` | `tests/auras_on_the_sheet.rs` | Valhara with one more poison charm: 944–6327 |
@@ -1285,10 +1294,11 @@ Rules: [Two weapons in hand](../functional/business-rules.md#two-weapons-in-hand
 | `StatDef.damage_related` of `codec_tables` | whether a statistic acts on the hits: the column `damagerelated` of `itemstatcost.txt` |
 | `passives::weapon_mastery` | the [mastery](#mastery-of-a-weapon) of each weapon |
 | `damage::weapon_damage` | the damages of a weapon: without the skills, then with them |
-| `damage::change_the_damage` | whether a mastery or an aura gives a statistic of the damages |
 | `d2r-app` `WeaponStats::new` | the values of the API. Served as `CharacterStats.twoWeapons` |
 
 - `character_hit_totals` first leaves out the statistics of the other weapon that act on the hits. It then computes the values per level.
+- `character_hit_totals` keeps the percents of an element of the other weapon. Their `damagerelated` is empty.
+- `held_weapon` keeps the damages with the skills only when they differ from the damages without them.
 - With two weapons, `attack::character_attack_rating` counts the statistics of both weapons.
 - The tests of `two_weapons.rs` check the capture of Picsou and the examples of the rule.
 
@@ -1302,7 +1312,6 @@ Rules: [Two weapons of a mercenary](../functional/business-rules.md#two-weapons-
 | `damage::mercenary_weapons` | the usable weapon of each hand of the mercenary |
 | `placement::attributes::mercenary_hit_totals` | the same as `character_hit_totals`, for each sword of the mercenary |
 | `damage::mercenary_weapon_damage` | the damages of the mercenary with a sword |
-| `damage::change_the_damage` | whether an aura gives a statistic of the damages |
 | `auras::available_mercenary_auras` | the auras that act on the mercenary |
 | `auras::aura_bonuses` | what the active auras give |
 | `attack::mercenary_rating` | the attack rating of a mercenary for any `Bonuses`: its items alone, or its items and the active auras |
@@ -1546,7 +1555,7 @@ Eikrud is not a reference save. The test builds him in memory.
   - `Base::breakdown` for the stamina and the resistances;
   - `character_defense` or `mercenary_defense` for the defense, before `raised_defense` adds the skills;
   - `character_rating` or `mercenary_rating` for the attack rating;
-  - `weapon_damage` or `mercenary_damage_with` for the damage, when `change_the_damage` returns `true`;
+  - `weapon_damage` or `mercenary_damage_with` for the damage. The result is kept only when it differs from the damage without the skills;
   - `advanced_lines` for the advanced statistics.
 - `raised_defense` adds one line per skill to the lines of `character_defense`, or of `mercenary_defense`. This new line is the percent of the skill, applied to the sum of the lines of the defense. The percents add up. A line of rounding closes the sum.
 - A statistic that the sheet does not read changes nothing. No list names the skills left out.
@@ -1615,7 +1624,7 @@ Where the values take the auras:
 - No field of `WithSkills` holds the maximum life. So `item_maxhp_percent` would show nowhere. No origin gives Oak Sage, the only aura with this statistic.
 - `d2r-app` `SourceNames::name` names a `Source::Aura` like a `Source::Skill`. It adds the origin. `auras_dto::origin_text` writes it.
 - `SourceNames::name` also names a `Source::PassiveAura` like a `Source::Skill`. It adds the points invested. `SourceLine` serves them as `passiveAuraPoints`. This field tells a client that the line is the bonus of an aura that is not active.
-- `DamageSourceLine` does not have this field `passiveAuraPoints`. `character_with_skills` and `character_two_weapons` compute the damages from the masteries and the active auras only.
+- `DamageSourceLine` does not have this field `passiveAuraPoints`. `character_with_skills` and `character_two_weapons` give the result of `permanent_bonuses` to the computation of the damages too. It holds no statistic of a damage, so it makes no line there.
 - `character_with_skills` and `character_two_weapons` add the result of `permanent_bonuses` to the passive skills. The mercenary has none.
 - Among the skills, only the auras change a maximum resistance. They change it active or not.
 - `changed_values` compares the parts of each resistance with its parts without the skills. A maximum can hold a resistance back. A skill that raises this maximum then changes the resistance too. When the skill raises only the maximum, the detail of the resistance has no line of this skill.
