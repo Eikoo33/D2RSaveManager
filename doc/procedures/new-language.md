@@ -304,7 +304,7 @@ Needed for the item language, and for the class, mercenary, quest and waypoint n
    | `mercenaries.json` | mercenary names |
    | `quests.json` | the 27 quest titles (`qstsa<act>q<n>`) |
    | `levels.json` | the 39 waypoint areas |
-   | `monsters.json` | monster names (sources of the Chronicle finds) |
+   | `monsters.json` | monster names (sources of the Chronicle finds, and some words of the rare names) |
    | `npcs.json` | character names (sources of the Chronicle finds) |
    | `objects.json` | object names (sources of the Chronicle finds) |
 

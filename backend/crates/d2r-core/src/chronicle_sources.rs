@@ -2,11 +2,14 @@
 //! or set item, or the object opened. The Chronicle of a shared stash saves, for each find, the
 //! numeric identifier of that name in the game's string tables `monsters.json`, `npcs.json` and
 //! `objects.json`.
+//!
+//! The name of a rare item reads the same tables by key, for the words that the texts of the
+//! items do not have.
 
 use std::sync::LazyLock;
 
 use crate::language::Language;
-use crate::string_table::StringTable;
+use crate::string_table::{Entry, StringTable};
 
 /// Names of the monsters, characters and objects of the game, parsed on first use. Kept apart
 /// from the texts of the item describer, some of whose keys they share (`Urn`, `Wolf`).
@@ -24,6 +27,12 @@ pub fn source_name(source: u16, language: Language) -> Option<&'static str> {
     SOURCE_STRINGS
         .entry_by_id(i64::from(source))
         .map(|entry| entry.text(language))
+}
+
+/// Entry of the key among the names of the monsters, characters and objects of the game, or
+/// None if it is unknown.
+pub(crate) fn source_entry(key: &str) -> Option<&'static Entry> {
+    SOURCE_STRINGS.entry(key)
 }
 
 #[cfg(test)]

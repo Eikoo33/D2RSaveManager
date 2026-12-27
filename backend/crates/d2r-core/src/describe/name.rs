@@ -4,7 +4,9 @@ use d2r_save::item::{CharmAffix, Item, QualityData, RareAffixes, RareName};
 
 use super::item_describer::ItemDescriber;
 use super::text_format::{format_name, plain};
+use crate::chronicle_sources::source_entry;
 use crate::language::Language;
+use crate::string_table::Entry;
 
 impl<'a> ItemDescriber<'a> {
     /// Name of `item` in `language`: an ear is named by its character, its base and its level.
@@ -96,9 +98,10 @@ impl<'a> ItemDescriber<'a> {
     /// text), `None` without affix.
     fn rare_name(&self, name: RareName, language: Language) -> Option<String> {
         let affix = |id: u8| {
-            self.affixes
-                .rare_affix_key(id)
-                .map(|key| self.text(key, language))
+            self.affixes.rare_affix_key(id).map(|key| {
+                self.rare_affix_entry(key)
+                    .map_or(key, |entry| entry.text(language))
+            })
         };
         let first = affix(name.first);
         let second = affix(name.second);
@@ -109,6 +112,13 @@ impl<'a> ItemDescriber<'a> {
             )
         })
     }
+
+    /// Entry of the rare affix `key`: from the texts of the items, else from the names of the
+    /// monsters, characters and objects (the texts of `GhoulRI` or `scarab` are only in
+    /// `monsters.json`). `None` if neither has the key.
+    fn rare_affix_entry(&self, key: &str) -> Option<&'a Entry> {
+        self.strings.entry(key).or_else(|| source_entry(key))
+    }
 }
 
 #[cfg(test)]
@@ -117,9 +127,11 @@ mod tests {
         CharmAffix, FLAG_EAR, FLAG_RUNEWORD, Item, ItemFlags, QualityData, RareAffixes, RareName,
     };
 
+    use crate::affixes::{AffixSources, Affixes};
     use crate::describe::item_describer::ItemDescriber;
     use crate::game_mode::GameKind;
     use crate::language::Language::{En, Fr};
+    use crate::string_table::StringTable;
 
     const NORMAL: QualityData = QualityData::Normal { charm_affix: None };
     const SUPERIOR: QualityData = QualityData::Superior { row: 0 };
@@ -295,6 +307,74 @@ mod tests {
                 "{data:?}"
             );
         }
+    }
+
+    #[test]
+    fn a_rare_affix_that_only_the_names_of_the_monsters_have_is_named_by_its_text() {
+        // raresuffix.txt: 25 crusher, 139 scarab; rareprefix.txt: 160 GhoulRI, 173 Wraithra,
+        // 184 Fiendra
+        for (id, en, fr) in [
+            (25, "Crusher", "Broyeur"),
+            (139, "Scarab", "Scarabée"),
+            (160, "Ghoul", "Goule"),
+            (173, "Wraith", "Spectre"),
+            (184, "Fiend", "Fiel"),
+        ] {
+            assert_eq!(names(&rare(id, 0)), pair(en, fr), "{id}");
+        }
+    }
+
+    #[test]
+    fn every_rare_affix_of_the_game_has_a_text_in_english_and_in_french() {
+        for kind in [GameKind::Warlock, GameKind::Expansion] {
+            let describer = ItemDescriber::game(kind);
+            let keys: Vec<&str> = (1..=u8::MAX)
+                .map_while(|id| describer.affixes.rare_affix_key(id))
+                .collect();
+            // the 155 rows of raresuffix.txt, then the 46 of rareprefix.txt
+            assert_eq!(keys.len(), 201, "{kind:?}");
+            let without_text: Vec<&str> = keys
+                .into_iter()
+                .filter(|key| {
+                    describer
+                        .rare_affix_entry(key)
+                        .is_none_or(|entry| [&entry.en, &entry.fr].contains(&&String::new()))
+                })
+                .collect();
+            assert_eq!(without_text, [""; 0], "{kind:?}");
+        }
+    }
+
+    #[test]
+    fn a_rare_affix_takes_its_text_from_the_item_strings_first() {
+        let strings = StringTable::parse(&[
+            r#"[{"id":1,"Key":"RareFormat","enUS":"%0 %1","frFR":"%0 %1"},
+                {"id":2,"Key":"scarab","enUS":"Item text","frFR":"Texte d’objet"}]"#,
+        ]);
+        let describer = ItemDescriber {
+            strings: &strings,
+            ..ItemDescriber::game(GameKind::Warlock)
+        };
+        // raresuffix.txt: 139 scarab, a key that monsters.json has too
+        assert_eq!(describer.name(&rare(139, 0), En), "Item text");
+        assert_eq!(describer.name(&rare(139, 0), Fr), "Texte d’objet");
+    }
+
+    #[test]
+    fn a_rare_affix_without_text_is_named_by_its_key() {
+        let affixes = Affixes::parse(&AffixSources {
+            magic_prefix: "",
+            magic_suffix: "",
+            rare_prefix: "",
+            rare_suffix: "name\nUnknownAffix\n",
+            low_quality: "",
+            automagic: "",
+        });
+        let describer = ItemDescriber {
+            affixes: &affixes,
+            ..ItemDescriber::game(GameKind::Warlock)
+        };
+        assert_eq!(describer.name(&rare(1, 0), Fr), "UnknownAffix");
     }
 
     #[test]

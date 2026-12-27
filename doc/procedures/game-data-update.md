@@ -507,7 +507,7 @@ The table below gives the format of the files of Reign of the Warlock. The files
 | `sets.txt` | same | `index`, `name`, `PCode2a` … `PCode5b` and `FCode1` … `FCode8` with their `Param`, `Min`, `Max` | `index` (= `set` of `setitems.txt`) | whole game file |
 | `runes.txt` | `runewords.rs` | `Name`, `complete`, `Rune1` … `Rune6` | the `id` of that key in `strings/item-runes.json` (D2R saves the string id), else the row position | whole game file |
 | `magicprefix.txt`, `magicsuffix.txt` | `affixes.rs` | `name`, `levelreq` | **row position** (saved id; 0 = none) | whole game file |
-| `rareprefix.txt`, `raresuffix.txt` | `affixes.rs` | `name` | **row position** (from 1: suffixes then prefixes) | whole game file |
+| `rareprefix.txt`, `raresuffix.txt` | `affixes.rs` | `name`, a key of the string files: those of `string_table.rs`, then those of `chronicle_sources.rs` | **row position** (from 1: suffixes then prefixes) | whole game file |
 | `lowqualityitems.txt` | `affixes.rs` | `Name` | **row position** (from 0) | the `Name` column only |
 | `automagic.txt` | `affixes.rs` | `levelreq` | **row position** (from 1) | whole file, from the game's archives |
 | `gems.txt` | `gems.rs` | `code`, `weaponMod1…3Code/Param/Min/Max`, `helmMod…`, `shieldMod…` | `code` | converted from d2data: `name`, `code` and the 36 mod columns |
@@ -517,7 +517,7 @@ The table below gives the format of the files of Reign of the Warlock. The files
 | `skills.txt`, `skilldesc.txt`, `charstats.txt` | `skills_and_classes.rs`, `skill_effects.rs` for the formulas of `skills.txt` | see [new-class-or-skills.md](new-class-or-skills.md) | | whole game files |
 | `strings/item-names.json`, `item-modifiers.json`, `item-nameaffixes.json`, `item-runes.json`, `skills.json`, `ui.json`, `mercenaries.json` | `string_table.rs` (in this order: the first file that has a key wins) | `id`, `Key`, `enUS`, `frFR` | `Key` (exact, or in lower case) | array of `{"id","Key","enUS","frFR"}` objects, compact UTF-8 without BOM, no final line feed |
 | `strings/quests.json`, `levels.json` | `quest_names.rs` | same | reduced to the quest titles and waypoint areas | same |
-| `strings/monsters.json`, `npcs.json`, `objects.json` | `chronicle_sources.rs` (in this order: the first file that has an `id` wins) | same | `id` (the source saved by the Chronicle) | same, every entry kept |
+| `strings/monsters.json`, `npcs.json`, `objects.json` | `chronicle_sources.rs` (in this order: the first file that has an `id` wins) | same | `id` (the source saved by the Chronicle), or `Key` (a word of a rare name, such as `GhoulRI`) | same, every entry kept |
 
 What the readers do:
 
@@ -535,7 +535,7 @@ What the readers do:
 | `skill_effects.rs` | the parameters of a skill, its attack rating, its elemental damage, and the statistics it gives with their formulas |
 | `string_table.rs` | the game texts in English and French, by key |
 | `quest_names.rs` | quest titles and waypoint areas |
-| `chronicle_sources.rs` | names of the monsters, characters and objects that the Chronicle gives as the source of a find |
+| `chronicle_sources.rs` | names of the monsters, characters and objects that the Chronicle gives as the source of a find. They also give the words of a rare name that the item strings do not have |
 
 What the columns are:
 
@@ -690,7 +690,7 @@ How each case shows today (read from the code):
 - Its properties are shown from the save.
 - `uniqueId` / `setItemId` of its `DescribedItem` are `null`.
 
-**String key missing**: `ItemDescriber::text` (the text of a key in a language) returns the key itself when the string table does not have it. Where: `describe/item_describer.rs`, and `string_table.rs`, `StringTable::get`.
+**String key missing**: `ItemDescriber::text` (the text of a key in a language) returns the key itself when the string table does not have it. Where: `describe/item_describer.rs`, and `string_table.rs`, `StringTable::get`. A word of a rare name is also looked for in `monsters.json`, `npcs.json` and `objects.json` before its key is shown. Where: `rare_affix_entry` of `describe/name.rs`.
 
 **Stat without description**: `stat_text` (`describe/stat.rs`, the text of one stat) gives no line.
 
@@ -1086,6 +1086,7 @@ A new unique, set item, set, runeword, magic or rare affix, or changed values or
    | a unique, a set item, a rune or a runeword, a changed `disableChronicle` or `complete`, a changed `quest` of the base of a unique or a set item | `the_catalogue_of_reign_of_the_warlock_counts_409_uniques_135_set_items_33_runes_and_99_runewords` and `the_catalogue_of_the_expansion_counts_385_uniques_127_set_items_33_runes_and_94_runewords` (rename them with the new counts), `the_catalogue_of_the_tables_leaves_out_the_quest_items_and_what_the_chronicle_leaves_out_but_the_twelve_charms` | `collection_catalogue/tests.rs` | the counts of the catalogues of the collection, and the exact rows left out; then follow [Keeping the lists of what only exists in one kind of game](collection-kind-only-lists.md) |
    | a unique on a weapon or armour base, a changed `type`, `UICategory` or tier of such a base | `the_wall_has_four_categories_and_the_uniques_three_families_split_by_type_then_tier` | `backend/crates/d2r-app/src/collection/collection_service/view_tests.rs` (outside `d2r-core`) | the types of each family of the wall of the collection and the totals of each tier, in both kinds of game; `every_weapon_and_armour_of_the_game_has_a_ui_category_the_strings_name` (`codec_tables.rs`) checks that every weapon and armour type keeps a `UICategory` with a label |
    | an affix | the tests of `affixes.rs` | `affixes.rs` | `magic_prefix_key(<row>)`, `rare_affix_key(<n>)`… |
+   | a word of a rare name (`rareprefix.txt`, `raresuffix.txt`) | `every_rare_affix_of_the_game_has_a_text_in_english_and_in_french` | `describe/name.rs` | every word has a text in English and in French. Update its number of words when the tables have new rows |
    | a gem or rune bonus | the tests of `gems.rs` | `gems.rs` | |
    | a property code | the tests of `properties.rs` | `properties.rs` | |
    | a string | the tests of `string_table.rs` | `string_table.rs` | `StringTable::game().get("<Key>", Language::Fr)` |
@@ -1094,6 +1095,7 @@ A new unique, set item, set, runeword, magic or rare affix, or changed values or
 2. **Replace the tables** of `backend/crates/d2r-core/donnees/excel/` that changed, in the folder of each kind of game the patch changed ([Tables of each kind of game](#tables-of-each-kind-of-game)). Replace the strings of `donnees/strings/` together with them:
    - a new unique or set item needs its **name string** (`index` → `item-names.json`);
    - a new set needs its `name` string;
+   - a new word of a rare name needs its `name` string, in `item-nameaffixes.json`, `item-names.json` or `monsters.json`: refresh the file of the game that has it;
    - a new runeword needs its `Name` key in `item-runes.json`, **with the game's `id`** (D2R saves the runeword as that string id);
    - a new set item or unique on a **new base** needs that base in the codec tables first (Case 2);
    - a new property code used by `sets.txt` or `gems.txt` needs its row in `properties.txt` (converted from d2data);

@@ -1212,6 +1212,40 @@ Some properties name a monster. They are the statistics whose description functi
 - An unknown index is displayed as `#<index>`.
 - The texts stay those of the game's language files ("Reanimate as", lower case), even if a website displays something else.
 
+### Name of a rare item
+
+([`EF-OBJ-01`](functional-specification.md#ef-obj-01))
+
+The name of a rare, crafted or tempered item is made of two words. The save gives the number of each word.
+
+| Number of the word | Table | What its column `name` holds |
+|---|---|---|
+| 1 to 155 | `raresuffix.txt`, the rare suffixes, in the order of its rows | the key of the text, such as `scarab` |
+| 156 to 201 | `rareprefix.txt`, the rare prefixes, in the order of its rows | the key of the text, such as `GhoulRI` |
+
+The key is never shown when the game has a text for it. The text is looked for in the string files of the game, in this order. The first file that has the key wins:
+
+1. the string files of the items: `item-names.json`, `item-modifiers.json`, `item-nameaffixes.json`, `item-runes.json`, `skills.json`, `ui.json`, `mercenaries.json`;
+2. the names of the monsters, `monsters.json`;
+3. the names of the characters, `npcs.json`, then those of the objects, `objects.json`.
+
+This order is a choice of the application, not a rule of the game. It changes no name today: no key of the two tables is in two of these files.
+
+The texts of five keys are only in `monsters.json`:
+
+| Key | Table | English | French |
+|---|---|---|---|
+| `GhoulRI` | `rareprefix.txt` | Ghoul | Goule |
+| `Wraithra` | `rareprefix.txt` | Wraith | Spectre |
+| `Fiendra` | `rareprefix.txt` | Fiend | Fiel |
+| `crusher` | `raresuffix.txt` | Crusher | Broyeur |
+| `scarab` | `raresuffix.txt` | Scarab | Scarabée |
+
+- Every key of the two tables has a text in English and in French.
+- The texts keep the capitals of the game. Example: "Ghoul Eye" is "Œil Goule" in French.
+- The game text `RareFormat` gives the order of the two words. English writes the first word, then the second. French writes the second word, then the first.
+- The search finds the item by these texts.
+
 ### Properties of an item with its socketed items
 
 ([`EF-OBJ-01`](functional-specification.md#ef-obj-01); source: D2R behaviour)

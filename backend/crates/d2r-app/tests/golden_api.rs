@@ -536,7 +536,7 @@ fn the_french_names_with_a_ligature_are_found_by_its_two_letters_or_by_itself() 
             names,
             BTreeSet::from([
                 "L’Œil d’Etlich",
-                "Œil GhoulRI",
+                "Œil Goule",
                 "Œil de l’aigle",
                 "Œil de pierre",
                 "Œil des ténèbres",
@@ -547,5 +547,26 @@ fn the_french_names_with_a_ligature_are_found_by_its_two_letters_or_by_itself() 
             ]),
             "{q}"
         );
+    }
+}
+
+#[test]
+fn a_rare_item_is_found_by_the_text_of_its_name_and_not_by_its_key() {
+    for (language, q, found) in [
+        (Language::En, "ghoul", vec!["Ghoul Eye"]),
+        (Language::Fr, "goule", vec!["Œil Goule"]),
+        (Language::En, "ghoulri", vec![]),
+        (Language::Fr, "ghoulri", vec![]),
+    ] {
+        let snapshot = reference_snapshot(language);
+        let query = ItemQuery {
+            q: Some(q.to_owned()),
+            ..ItemQuery::default()
+        };
+        let names: Vec<&str> = matching(&snapshot.items, &query)
+            .into_iter()
+            .map(|item| item.record.item.name.as_str())
+            .collect();
+        assert_eq!(names, found, "{language:?} {q}");
     }
 }
