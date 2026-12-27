@@ -1175,6 +1175,7 @@ const messages = {
   'overlay.answer.socketedOne': '{n} of them socketed',
   'overlay.answer.alreadyFound': 'Collection: already found',
   'overlay.answer.neverFound': 'Collection: never found',
+  'overlay.copiesList': 'List of the copies',
   'overlay.itemGone': 'This item is no longer in the saves.',
   'itemCard.tab.copies': 'Copies',
   'itemCard.tab.rolls': 'Rolls',

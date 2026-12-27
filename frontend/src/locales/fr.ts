@@ -1181,6 +1181,7 @@ const messages: Record<Key, string> = {
   'overlay.answer.socketedOne': 'dont {n} serti',
   'overlay.answer.alreadyFound': 'Collection : déjà trouvé',
   'overlay.answer.neverFound': 'Collection : jamais trouvé',
+  'overlay.copiesList': 'Liste des exemplaires',
   'overlay.itemGone': "Cet objet n'est plus dans les sauvegardes.",
   'itemCard.tab.copies': 'Exemplaires',
   'itemCard.tab.rolls': 'Tirages',

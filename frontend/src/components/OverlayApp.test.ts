@@ -4,7 +4,7 @@ import { api, ApiError, type BackupOverview, type BufferedItem, type ItemPage, t
 import { config } from '../config'
 import type { Lang } from '../i18n'
 import { showView } from '../overlayFakeShell'
-import { panelOpen, type ShellOrder } from '../overlayOrders'
+import { openCopiesList, panelOpen, type ShellOrder } from '../overlayOrders'
 import { overlaySearch } from '../overlaySearch'
 import { sendToShell } from '../overlayShell'
 import { store } from '../store'
@@ -79,6 +79,7 @@ afterEach(() => {
   showView({ name: 'panel' })
   showView({ name: 'band' })
   panelOpen.value = null
+  openCopiesList.value = null
   document.documentElement.removeAttribute('style')
 })
 
@@ -204,6 +205,29 @@ describe('page of a window of the overlay', () => {
     expect(posted).toEqual([])
     await press('Escape')
     expect(posted).toEqual([{ type: 'fold' }])
+  })
+
+  it.each([
+    ['#/panel'],
+    ['#/settings'],
+  ])('at %s, closes the list of the copies on Escape first, then asks to fold', async (hash) => {
+    const posted = nativeShell()
+    await open(hash)
+    openCopiesList.value = 'unique:248'
+    posted.length = 0
+    await press('Escape')
+    await order({ type: 'copiesClosed', itemId: 'unique:248' })
+    await press('Escape')
+    expect(posted).toEqual([{ type: 'closeCopies' }, { type: 'fold' }])
+  })
+
+  it('closes the list of the copies on each Escape in its own window, which cannot fold the overlay', async () => {
+    const posted = nativeShell()
+    await open('#/copies/unique%3A248')
+    posted.length = 0
+    await press('Escape')
+    await press('Escape')
+    expect(posted).toEqual([{ type: 'closeCopies' }, { type: 'closeCopies' }])
   })
 
   it('reads the item of the card again when the status announces other saves', async () => {

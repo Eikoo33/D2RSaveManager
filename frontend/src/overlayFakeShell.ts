@@ -1,6 +1,6 @@
 import { reactive } from 'vue'
 import { config } from './config'
-import { receiveOrder } from './overlayOrders'
+import { openCopiesList, receiveOrder } from './overlayOrders'
 import type { PageMessage } from './overlayShell'
 import type { CardId, OverlayView } from './overlayViews'
 
@@ -74,8 +74,8 @@ export function showView(view: OverlayView) {
   fakeShell.stopped = false
   setOpen(view.name !== 'band')
   fakeShell.cards = view.name === 'card' ? [{ itemId: view.itemId, copy: view.copy, pinned: view.pinned }] : []
-  closeCopies()
-  if (view.name === 'copies') fakeShell.copies = view.itemId
+  // no click has opened this list: the panel is told here
+  openCopiesList.value = fakeShell.copies = view.name === 'copies' ? view.itemId : null
   if (fakeShell.open) fakeShell.content = view.name === 'settings' ? 'settings' : 'panel'
 }
 

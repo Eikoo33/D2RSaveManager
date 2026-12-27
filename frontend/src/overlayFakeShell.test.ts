@@ -235,7 +235,9 @@ describe('list of the copies of the fake shell', () => {
     expect(list()).toEqual(['a', 'a'])
   })
 
-  it('closes at another address, and tells it to the panel', () => {
+  it('follows the address, which closes it or opens the one of another item, for the panel too', () => {
+    showView({ name: 'copies', itemId: 'b' })
+    expect(list()).toEqual(['b', 'b'])
     showView({ name: 'settings' })
     expect(list()).toEqual([null, null])
   })

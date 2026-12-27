@@ -15,6 +15,7 @@ import {
 } from '../api'
 import { overlayBackup, overlayScan } from '../overlayCommands'
 import { recentSearches } from '../overlayRecent'
+import { openCopiesList, receiveOrder } from '../overlayOrders'
 import { overlaySearch } from '../overlaySearch'
 import { stubResizeObserver } from '../resizeObserver.fixture'
 import { store } from '../store'
@@ -414,6 +415,77 @@ describe('entries of the catalogue among the results', () => {
     store.status = { ...store.status!, gameModes: [] }
     await flushPromises()
     expect(w.get('.empty').text()).toBe('No save in Reign of the Warlock, Softcore.')
+  })
+})
+
+describe('number of copies of a row', () => {
+  let posted: unknown[]
+  beforeEach(() => {
+    posted = []
+    vi.stubGlobal('ipc', { postMessage: (message: string) => posted.push(JSON.parse(message)) })
+  })
+  afterEach(() => {
+    openCopiesList.value = null
+    vi.unstubAllGlobals()
+  })
+  /** the search finds these rows; what the panel posted before is forgotten */
+  async function openOn(...groups: ItemGroup[]) {
+    vi.spyOn(api, 'items').mockResolvedValue(page(groups))
+    const w = await open()
+    await type(w, 'shako')
+    posted.length = 0
+    return w
+  }
+
+  it.each([
+    ['the row alone', [], '×5 copies'],
+    ['with the answer of its entry', [{ ...HARLEQUIN, copyCount: 6, socketedCount: 1 }], '6 copies, 1 of them socketed'],
+  ])('asks for their list, without opening the card nor choosing the row: %s', async (_, entries, text) => {
+    vi.spyOn(api, 'catalogue').mockResolvedValue(entries)
+    const w = await openOn(CREST, LORE)
+    const count = rows(w)[0].get('button')
+    expect(count.text()).toBe(text)
+    expect(count.attributes()).toMatchObject({ title: 'List of the copies', 'aria-expanded': 'false' })
+    await count.trigger('click')
+    expect(posted).toEqual([{ type: 'openCopies', itemId: 'unique:248' }])
+    expect(chosen(w)).toEqual([])
+    expect(recentSearches.value[0]).toBe('shako')
+  })
+
+  it('is marked while the window shows the list of this row, until the window says that it closed', async () => {
+    const other = { ...CREST, key: 'unique:7', catalogueKey: 'unique:7' }
+    const w = await openOn(CREST, other)
+    const marked = () => rows(w).map((r) => r.get('button').attributes('aria-expanded'))
+    await rows(w)[0].get('button').trigger('click')
+    expect(marked()).toEqual(['true', 'false'])
+    await rows(w)[1].get('button').trigger('click')
+    receiveOrder({ type: 'copiesClosed', itemId: 'unique:248' })
+    await flushPromises()
+    expect(marked()).toEqual(['false', 'true'])
+    // the same row again: the window closes its list, and says it
+    await rows(w)[1].get('button').trigger('click')
+    receiveOrder({ type: 'copiesClosed', itemId: 'unique:7' })
+    await flushPromises()
+    expect(marked()).toEqual(['false', 'false'])
+    expect(posted.map((message) => (message as { itemId: string }).itemId)).toEqual(['unique:248', 'unique:7', 'unique:7'])
+  })
+
+  it('has no list for a single copy, nor on the line of an entry with several rows', async () => {
+    const single = { ...CREST, items: [rec('Eikar')] }
+    vi.spyOn(api, 'catalogue').mockResolvedValue([HARLEQUIN])
+    const w = await openOn(single, LORE)
+    expect(rows(w)[0].get('.count').text()).toBe('5 copies')
+    expect(w.findAll('.results button')).toHaveLength(0)
+    vi.mocked(api.items).mockResolvedValue(page([single, { ...single, key: 'other' }]))
+    await type(w, 'crest')
+    expect(w.get('.total .count').text()).toBe('5 copies')
+    expect(w.findAll('.results button')).toHaveLength(0)
+  })
+
+  it('leaves the rest of the row to the card of the item', async () => {
+    const w = await openOn(CREST)
+    await rows(w)[0].get('.owner').trigger('click')
+    expect(posted).toEqual([{ type: 'openCard', itemId: 'unique:248' }])
   })
 })
 
