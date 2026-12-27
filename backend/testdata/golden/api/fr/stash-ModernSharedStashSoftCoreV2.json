@@ -772,7 +772,7 @@
         {
           "id": "b701e0d8",
           "item": {
-            "name": "Nœud Wraithra",
+            "name": "Nœud Spectre",
             "baseName": "Amulette",
             "code": "amu",
             "category": "amul",
@@ -5728,7 +5728,7 @@
         {
           "id": "80e00f52",
           "item": {
-            "name": "scarab pestiféré",
+            "name": "Scarabée pestiféré",
             "baseName": "Joyau",
             "code": "jew",
             "category": "jewl",
@@ -6479,7 +6479,7 @@
         {
           "id": "6033ea8f",
           "item": {
-            "name": "scarab redoutable",
+            "name": "Scarabée redoutable",
             "baseName": "Joyau",
             "code": "jew",
             "category": "jewl",

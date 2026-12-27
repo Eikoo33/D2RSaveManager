@@ -517,7 +517,7 @@
         {
           "id": "999b901f",
           "item": {
-            "name": "Entropy scarab",
+            "name": "Entropy Scarab",
             "baseName": "Amulet",
             "code": "amu",
             "category": "amul",
@@ -724,7 +724,7 @@
         {
           "id": "5ade3386",
           "item": {
-            "name": "GhoulRI Eye",
+            "name": "Ghoul Eye",
             "baseName": "Amulet",
             "code": "amu",
             "category": "amul",
@@ -1853,7 +1853,7 @@
               },
               {
                 "kind": "item",
-                "name": "GhoulRI Eye",
+                "name": "Ghoul Eye",
                 "itemId": "5ade3386",
                 "pieces": null,
                 "value": 21
@@ -1890,7 +1890,7 @@
               },
               {
                 "kind": "item",
-                "name": "GhoulRI Eye",
+                "name": "Ghoul Eye",
                 "itemId": "5ade3386",
                 "pieces": null,
                 "value": 18
@@ -1948,7 +1948,7 @@
               },
               {
                 "kind": "item",
-                "name": "GhoulRI Eye",
+                "name": "Ghoul Eye",
                 "itemId": "5ade3386",
                 "pieces": null,
                 "value": 20
@@ -2094,7 +2094,7 @@
                   },
                   {
                     "kind": "item",
-                    "name": "GhoulRI Eye",
+                    "name": "Ghoul Eye",
                     "itemId": "5ade3386",
                     "pieces": null,
                     "value": 11
@@ -2110,7 +2110,7 @@
                   },
                   {
                     "kind": "item",
-                    "name": "GhoulRI Eye",
+                    "name": "Ghoul Eye",
                     "itemId": "5ade3386",
                     "pieces": null,
                     "value": 11
@@ -2133,7 +2133,7 @@
                   },
                   {
                     "kind": "item",
-                    "name": "GhoulRI Eye",
+                    "name": "Ghoul Eye",
                     "itemId": "5ade3386",
                     "pieces": null,
                     "value": 11
@@ -2195,7 +2195,7 @@
             "castRate": [
               {
                 "kind": "item",
-                "name": "GhoulRI Eye",
+                "name": "Ghoul Eye",
                 "itemId": "5ade3386",
                 "pieces": null,
                 "value": 10
@@ -2294,7 +2294,7 @@
               },
               {
                 "kind": "item",
-                "name": "GhoulRI Eye",
+                "name": "Ghoul Eye",
                 "itemId": "5ade3386",
                 "pieces": null,
                 "value": 21
@@ -2331,7 +2331,7 @@
               },
               {
                 "kind": "item",
-                "name": "GhoulRI Eye",
+                "name": "Ghoul Eye",
                 "itemId": "5ade3386",
                 "pieces": null,
                 "value": 18
@@ -2389,7 +2389,7 @@
               },
               {
                 "kind": "item",
-                "name": "GhoulRI Eye",
+                "name": "Ghoul Eye",
                 "itemId": "5ade3386",
                 "pieces": null,
                 "value": 20
@@ -2535,7 +2535,7 @@
                   },
                   {
                     "kind": "item",
-                    "name": "GhoulRI Eye",
+                    "name": "Ghoul Eye",
                     "itemId": "5ade3386",
                     "pieces": null,
                     "value": 11
@@ -2551,7 +2551,7 @@
                   },
                   {
                     "kind": "item",
-                    "name": "GhoulRI Eye",
+                    "name": "Ghoul Eye",
                     "itemId": "5ade3386",
                     "pieces": null,
                     "value": 11
@@ -2574,7 +2574,7 @@
                   },
                   {
                     "kind": "item",
-                    "name": "GhoulRI Eye",
+                    "name": "Ghoul Eye",
                     "itemId": "5ade3386",
                     "pieces": null,
                     "value": 11
@@ -2636,7 +2636,7 @@
             "castRate": [
               {
                 "kind": "item",
-                "name": "GhoulRI Eye",
+                "name": "Ghoul Eye",
                 "itemId": "5ade3386",
                 "pieces": null,
                 "value": 10
@@ -2693,7 +2693,7 @@
               "sources": [
                 {
                   "kind": "item",
-                  "name": "GhoulRI Eye",
+                  "name": "Ghoul Eye",
                   "itemId": "5ade3386",
                   "pieces": null,
                   "value": 10
@@ -2773,7 +2773,7 @@
               "sources": [
                 {
                   "kind": "item",
-                  "name": "GhoulRI Eye",
+                  "name": "Ghoul Eye",
                   "itemId": "5ade3386",
                   "pieces": null,
                   "value": 10
@@ -2821,7 +2821,7 @@
               "sources": [
                 {
                   "kind": "item",
-                  "name": "GhoulRI Eye",
+                  "name": "Ghoul Eye",
                   "itemId": "5ade3386",
                   "pieces": null,
                   "value": 10
@@ -2901,7 +2901,7 @@
               "sources": [
                 {
                   "kind": "item",
-                  "name": "GhoulRI Eye",
+                  "name": "Ghoul Eye",
                   "itemId": "5ade3386",
                   "pieces": null,
                   "value": 10
@@ -4671,7 +4671,7 @@
                     },
                     {
                       "kind": "item",
-                      "name": "GhoulRI Eye",
+                      "name": "Ghoul Eye",
                       "itemId": "5ade3386",
                       "pieces": null,
                       "value": 2
@@ -4687,7 +4687,7 @@
                     },
                     {
                       "kind": "item",
-                      "name": "GhoulRI Eye",
+                      "name": "Ghoul Eye",
                       "itemId": "5ade3386",
                       "pieces": null,
                       "value": 2
@@ -4720,7 +4720,7 @@
                     },
                     {
                       "kind": "item",
-                      "name": "GhoulRI Eye",
+                      "name": "Ghoul Eye",
                       "itemId": "5ade3386",
                       "pieces": null,
                       "value": 2
@@ -4736,7 +4736,7 @@
                     },
                     {
                       "kind": "item",
-                      "name": "GhoulRI Eye",
+                      "name": "Ghoul Eye",
                       "itemId": "5ade3386",
                       "pieces": null,
                       "value": 2
@@ -4769,7 +4769,7 @@
                     },
                     {
                       "kind": "item",
-                      "name": "GhoulRI Eye",
+                      "name": "Ghoul Eye",
                       "itemId": "5ade3386",
                       "pieces": null,
                       "value": 2
@@ -4785,7 +4785,7 @@
                     },
                     {
                       "kind": "item",
-                      "name": "GhoulRI Eye",
+                      "name": "Ghoul Eye",
                       "itemId": "5ade3386",
                       "pieces": null,
                       "value": 2
@@ -4820,7 +4820,7 @@
                     },
                     {
                       "kind": "item",
-                      "name": "GhoulRI Eye",
+                      "name": "Ghoul Eye",
                       "itemId": "5ade3386",
                       "pieces": null,
                       "value": 2
@@ -4836,7 +4836,7 @@
                     },
                     {
                       "kind": "item",
-                      "name": "GhoulRI Eye",
+                      "name": "Ghoul Eye",
                       "itemId": "5ade3386",
                       "pieces": null,
                       "value": 2
@@ -4871,7 +4871,7 @@
                     },
                     {
                       "kind": "item",
-                      "name": "GhoulRI Eye",
+                      "name": "Ghoul Eye",
                       "itemId": "5ade3386",
                       "pieces": null,
                       "value": 2
@@ -4887,7 +4887,7 @@
                     },
                     {
                       "kind": "item",
-                      "name": "GhoulRI Eye",
+                      "name": "Ghoul Eye",
                       "itemId": "5ade3386",
                       "pieces": null,
                       "value": 2
@@ -4922,7 +4922,7 @@
                     },
                     {
                       "kind": "item",
-                      "name": "GhoulRI Eye",
+                      "name": "Ghoul Eye",
                       "itemId": "5ade3386",
                       "pieces": null,
                       "value": 2
@@ -4938,7 +4938,7 @@
                     },
                     {
                       "kind": "item",
-                      "name": "GhoulRI Eye",
+                      "name": "Ghoul Eye",
                       "itemId": "5ade3386",
                       "pieces": null,
                       "value": 2
@@ -4973,7 +4973,7 @@
                     },
                     {
                       "kind": "item",
-                      "name": "GhoulRI Eye",
+                      "name": "Ghoul Eye",
                       "itemId": "5ade3386",
                       "pieces": null,
                       "value": 2
@@ -4989,7 +4989,7 @@
                     },
                     {
                       "kind": "item",
-                      "name": "GhoulRI Eye",
+                      "name": "Ghoul Eye",
                       "itemId": "5ade3386",
                       "pieces": null,
                       "value": 2
@@ -5024,7 +5024,7 @@
                     },
                     {
                       "kind": "item",
-                      "name": "GhoulRI Eye",
+                      "name": "Ghoul Eye",
                       "itemId": "5ade3386",
                       "pieces": null,
                       "value": 2
@@ -5040,7 +5040,7 @@
                     },
                     {
                       "kind": "item",
-                      "name": "GhoulRI Eye",
+                      "name": "Ghoul Eye",
                       "itemId": "5ade3386",
                       "pieces": null,
                       "value": 2
@@ -5076,7 +5076,7 @@
                     },
                     {
                       "kind": "item",
-                      "name": "GhoulRI Eye",
+                      "name": "Ghoul Eye",
                       "itemId": "5ade3386",
                       "pieces": null,
                       "value": 2
@@ -5092,7 +5092,7 @@
                     },
                     {
                       "kind": "item",
-                      "name": "GhoulRI Eye",
+                      "name": "Ghoul Eye",
                       "itemId": "5ade3386",
                       "pieces": null,
                       "value": 2
@@ -5128,7 +5128,7 @@
                     },
                     {
                       "kind": "item",
-                      "name": "GhoulRI Eye",
+                      "name": "Ghoul Eye",
                       "itemId": "5ade3386",
                       "pieces": null,
                       "value": 2
@@ -5144,7 +5144,7 @@
                     },
                     {
                       "kind": "item",
-                      "name": "GhoulRI Eye",
+                      "name": "Ghoul Eye",
                       "itemId": "5ade3386",
                       "pieces": null,
                       "value": 2
@@ -5182,7 +5182,7 @@
                     },
                     {
                       "kind": "item",
-                      "name": "GhoulRI Eye",
+                      "name": "Ghoul Eye",
                       "itemId": "5ade3386",
                       "pieces": null,
                       "value": 2
@@ -5198,7 +5198,7 @@
                     },
                     {
                       "kind": "item",
-                      "name": "GhoulRI Eye",
+                      "name": "Ghoul Eye",
                       "itemId": "5ade3386",
                       "pieces": null,
                       "value": 2
@@ -5233,7 +5233,7 @@
                     },
                     {
                       "kind": "item",
-                      "name": "GhoulRI Eye",
+                      "name": "Ghoul Eye",
                       "itemId": "5ade3386",
                       "pieces": null,
                       "value": 2
@@ -5249,7 +5249,7 @@
                     },
                     {
                       "kind": "item",
-                      "name": "GhoulRI Eye",
+                      "name": "Ghoul Eye",
                       "itemId": "5ade3386",
                       "pieces": null,
                       "value": 2
@@ -5282,7 +5282,7 @@
                     },
                     {
                       "kind": "item",
-                      "name": "GhoulRI Eye",
+                      "name": "Ghoul Eye",
                       "itemId": "5ade3386",
                       "pieces": null,
                       "value": 2
@@ -5298,7 +5298,7 @@
                     },
                     {
                       "kind": "item",
-                      "name": "GhoulRI Eye",
+                      "name": "Ghoul Eye",
                       "itemId": "5ade3386",
                       "pieces": null,
                       "value": 2
@@ -5375,7 +5375,7 @@
                     },
                     {
                       "kind": "item",
-                      "name": "GhoulRI Eye",
+                      "name": "Ghoul Eye",
                       "itemId": "5ade3386",
                       "pieces": null,
                       "value": 2
@@ -5391,7 +5391,7 @@
                     },
                     {
                       "kind": "item",
-                      "name": "GhoulRI Eye",
+                      "name": "Ghoul Eye",
                       "itemId": "5ade3386",
                       "pieces": null,
                       "value": 2
@@ -5426,7 +5426,7 @@
                     },
                     {
                       "kind": "item",
-                      "name": "GhoulRI Eye",
+                      "name": "Ghoul Eye",
                       "itemId": "5ade3386",
                       "pieces": null,
                       "value": 2
@@ -5442,7 +5442,7 @@
                     },
                     {
                       "kind": "item",
-                      "name": "GhoulRI Eye",
+                      "name": "Ghoul Eye",
                       "itemId": "5ade3386",
                       "pieces": null,
                       "value": 2
@@ -5478,7 +5478,7 @@
                     },
                     {
                       "kind": "item",
-                      "name": "GhoulRI Eye",
+                      "name": "Ghoul Eye",
                       "itemId": "5ade3386",
                       "pieces": null,
                       "value": 2
@@ -5494,7 +5494,7 @@
                     },
                     {
                       "kind": "item",
-                      "name": "GhoulRI Eye",
+                      "name": "Ghoul Eye",
                       "itemId": "5ade3386",
                       "pieces": null,
                       "value": 2
@@ -5550,7 +5550,7 @@
                     },
                     {
                       "kind": "item",
-                      "name": "GhoulRI Eye",
+                      "name": "Ghoul Eye",
                       "itemId": "5ade3386",
                       "pieces": null,
                       "value": 2
@@ -5566,7 +5566,7 @@
                     },
                     {
                       "kind": "item",
-                      "name": "GhoulRI Eye",
+                      "name": "Ghoul Eye",
                       "itemId": "5ade3386",
                       "pieces": null,
                       "value": 2
@@ -5604,7 +5604,7 @@
                     },
                     {
                       "kind": "item",
-                      "name": "GhoulRI Eye",
+                      "name": "Ghoul Eye",
                       "itemId": "5ade3386",
                       "pieces": null,
                       "value": 2
@@ -5620,7 +5620,7 @@
                     },
                     {
                       "kind": "item",
-                      "name": "GhoulRI Eye",
+                      "name": "Ghoul Eye",
                       "itemId": "5ade3386",
                       "pieces": null,
                       "value": 2
@@ -5653,7 +5653,7 @@
                     },
                     {
                       "kind": "item",
-                      "name": "GhoulRI Eye",
+                      "name": "Ghoul Eye",
                       "itemId": "5ade3386",
                       "pieces": null,
                       "value": 2
@@ -5669,7 +5669,7 @@
                     },
                     {
                       "kind": "item",
-                      "name": "GhoulRI Eye",
+                      "name": "Ghoul Eye",
                       "itemId": "5ade3386",
                       "pieces": null,
                       "value": 2
@@ -5702,7 +5702,7 @@
                     },
                     {
                       "kind": "item",
-                      "name": "GhoulRI Eye",
+                      "name": "Ghoul Eye",
                       "itemId": "5ade3386",
                       "pieces": null,
                       "value": 2
@@ -5718,7 +5718,7 @@
                     },
                     {
                       "kind": "item",
-                      "name": "GhoulRI Eye",
+                      "name": "Ghoul Eye",
                       "itemId": "5ade3386",
                       "pieces": null,
                       "value": 2
@@ -5772,7 +5772,7 @@
                     },
                     {
                       "kind": "item",
-                      "name": "GhoulRI Eye",
+                      "name": "Ghoul Eye",
                       "itemId": "5ade3386",
                       "pieces": null,
                       "value": 2
@@ -5788,7 +5788,7 @@
                     },
                     {
                       "kind": "item",
-                      "name": "GhoulRI Eye",
+                      "name": "Ghoul Eye",
                       "itemId": "5ade3386",
                       "pieces": null,
                       "value": 2
@@ -5821,7 +5821,7 @@
                     },
                     {
                       "kind": "item",
-                      "name": "GhoulRI Eye",
+                      "name": "Ghoul Eye",
                       "itemId": "5ade3386",
                       "pieces": null,
                       "value": 2
@@ -5837,7 +5837,7 @@
                     },
                     {
                       "kind": "item",
-                      "name": "GhoulRI Eye",
+                      "name": "Ghoul Eye",
                       "itemId": "5ade3386",
                       "pieces": null,
                       "value": 2
@@ -5873,7 +5873,7 @@
                     },
                     {
                       "kind": "item",
-                      "name": "GhoulRI Eye",
+                      "name": "Ghoul Eye",
                       "itemId": "5ade3386",
                       "pieces": null,
                       "value": 2
@@ -5889,7 +5889,7 @@
                     },
                     {
                       "kind": "item",
-                      "name": "GhoulRI Eye",
+                      "name": "Ghoul Eye",
                       "itemId": "5ade3386",
                       "pieces": null,
                       "value": 2
@@ -5945,7 +5945,7 @@
                     },
                     {
                       "kind": "item",
-                      "name": "GhoulRI Eye",
+                      "name": "Ghoul Eye",
                       "itemId": "5ade3386",
                       "pieces": null,
                       "value": 2
@@ -5961,7 +5961,7 @@
                     },
                     {
                       "kind": "item",
-                      "name": "GhoulRI Eye",
+                      "name": "Ghoul Eye",
                       "itemId": "5ade3386",
                       "pieces": null,
                       "value": 2
@@ -5999,7 +5999,7 @@
               "value": 2,
               "target": null,
               "source": "item",
-              "name": "GhoulRI Eye",
+              "name": "Ghoul Eye",
               "itemId": "5ade3386",
               "pieces": null
             }
@@ -6010,7 +6010,7 @@
               "value": 2,
               "target": null,
               "source": "item",
-              "name": "GhoulRI Eye",
+              "name": "Ghoul Eye",
               "itemId": "5ade3386",
               "pieces": null
             }
@@ -6030,7 +6030,7 @@
           "sources": [],
           "levelSources": [
             {
-              "name": "GhoulRI Eye",
+              "name": "Ghoul Eye",
               "itemId": "5ade3386",
               "slot": 2
             }
@@ -6048,7 +6048,7 @@
           "sources": [],
           "levelSources": [
             {
-              "name": "GhoulRI Eye",
+              "name": "Ghoul Eye",
               "itemId": "5ade3386",
               "slot": 2
             }
@@ -6066,7 +6066,7 @@
           "sources": [],
           "levelSources": [
             {
-              "name": "GhoulRI Eye",
+              "name": "Ghoul Eye",
               "itemId": "5ade3386",
               "slot": 2
             }
@@ -6084,7 +6084,7 @@
           "sources": [],
           "levelSources": [
             {
-              "name": "GhoulRI Eye",
+              "name": "Ghoul Eye",
               "itemId": "5ade3386",
               "slot": 2
             }
@@ -6102,7 +6102,7 @@
           "sources": [],
           "levelSources": [
             {
-              "name": "GhoulRI Eye",
+              "name": "Ghoul Eye",
               "itemId": "5ade3386",
               "slot": 2
             }
@@ -6120,7 +6120,7 @@
           "sources": [],
           "levelSources": [
             {
-              "name": "GhoulRI Eye",
+              "name": "Ghoul Eye",
               "itemId": "5ade3386",
               "slot": 2
             }
@@ -6138,7 +6138,7 @@
           "sources": [],
           "levelSources": [
             {
-              "name": "GhoulRI Eye",
+              "name": "Ghoul Eye",
               "itemId": "5ade3386",
               "slot": 2
             }
@@ -6156,7 +6156,7 @@
           "sources": [],
           "levelSources": [
             {
-              "name": "GhoulRI Eye",
+              "name": "Ghoul Eye",
               "itemId": "5ade3386",
               "slot": 2
             }
@@ -6174,7 +6174,7 @@
           "sources": [],
           "levelSources": [
             {
-              "name": "GhoulRI Eye",
+              "name": "Ghoul Eye",
               "itemId": "5ade3386",
               "slot": 2
             }

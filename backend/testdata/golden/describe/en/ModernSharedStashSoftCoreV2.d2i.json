@@ -642,7 +642,7 @@
           "itemLevel": 95,
           "levelReq": 41,
           "maxDurability": null,
-          "name": "Wraithra Noose",
+          "name": "Wraith Noose",
           "properties": [
             "14% Chance to cast level 5 Charged Bolt when struck",
             "+10% Faster Cast Rate",
@@ -4516,7 +4516,7 @@
           "itemLevel": 99,
           "levelReq": 30,
           "maxDurability": null,
-          "name": "Plague scarab",
+          "name": "Plague Scarab",
           "properties": [
             "Adds 7-2 damage",
             "Poison Resist +29%"
@@ -5052,7 +5052,7 @@
           "itemLevel": 99,
           "levelReq": 33,
           "maxDurability": null,
-          "name": "Dread scarab",
+          "name": "Dread Scarab",
           "properties": [
             "+6 to Dexterity",
             "+7 to Energy",

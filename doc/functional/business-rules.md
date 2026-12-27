@@ -1212,6 +1212,76 @@ Some properties name a monster. They are the statistics whose description functi
 - An unknown index is displayed as `#<index>`.
 - The texts stay those of the game's language files ("Reanimate as", lower case), even if a website displays something else.
 
+### Name of a rare item
+
+([`EF-OBJ-01`](functional-specification.md#ef-obj-01))
+
+The name of a rare, crafted or tempered item is made of two words. The save gives the number of each word.
+
+| Number of the word | Table | What its column `name` holds |
+|---|---|---|
+| 1 to 155 | `raresuffix.txt`, the rare suffixes, in the order of its rows | the key of the text, such as `scarab` |
+| 156 to 201 | `rareprefix.txt`, the rare prefixes, in the order of its rows | the key of the text, such as `GhoulRI` |
+
+The application never shows the key when the game has a text for it. It looks for the text in two groups of string files of the game, in this order. The first group that has the key wins:
+
+1. the files of the items: `item-names.json`, `item-modifiers.json`, `item-nameaffixes.json`, `item-runes.json`, `skills.json`, `ui.json`, `mercenaries.json`;
+2. the files of the names: `monsters.json` for the monsters, `npcs.json` for the characters, `objects.json` for the objects.
+
+In each group, the application searches twice:
+
+1. It looks for the exact key in all the files of the group.
+2. If no file has the exact key, it looks for the key without regard to capitals, in all the files of the group.
+
+In each search, the first file that has the key wins. Example: the key `barb` of `raresuffix.txt`. `item-names.json` comes first and has `Barb`. `item-nameaffixes.json` has the exact key `barb`, so its text wins.
+
+This search is a choice of the application, not a rule of the game. The order of the two groups matters for one key only, `Corpse` of `rareprefix.txt`:
+
+| File | Key | English | French |
+|---|---|---|---|
+| `item-nameaffixes.json`, the file used | `Corpse` | Corpse | cadavérique |
+| `objects.json` | `corpse`, in lower case | Corpse | Cadavre |
+
+The texts of five keys are only in `monsters.json`:
+
+| Key | Table | English | French |
+|---|---|---|---|
+| `GhoulRI` | `rareprefix.txt` | Ghoul | Goule |
+| `Wraithra` | `rareprefix.txt` | Wraith | Spectre |
+| `Fiendra` | `rareprefix.txt` | Fiend | Fiel |
+| `crusher` | `raresuffix.txt` | Crusher | Broyeur |
+| `scarab` | `raresuffix.txt` | Scarab | Scarabée |
+
+- Every key of the two tables has a text in English and in French.
+- The texts keep the capitals of the game. Example: "Ghoul Eye" is "Œil Goule" in French.
+- The game text `RareFormat` gives the order of the two words. English writes the first word, then the second. French writes the second word, then the first.
+- The search finds the item by these texts.
+
+### Name of a magic item
+
+([`EF-OBJ-01`](functional-specification.md#ef-obj-01))
+
+The name of a magic item holds the name of its base. It also holds a prefix, a suffix or both. A charm of normal quality is named in the same way, with its one affix. The save gives the number of each affix.
+
+| Part of the name | Table | What its column `name` holds |
+|---|---|---|
+| prefix | `magicprefix.txt`, the row of that number | the key of the text, such as `Sturdy` |
+| suffix | `magicsuffix.txt`, the row of that number | the key of the text, such as `of Health` |
+
+- The number 0 is no affix. A row without `name` is no affix either.
+- The application looks for the text of the key as it does for a [word of a rare name](#name-of-a-rare-item). It reads the files of the items first, then the files of the names.
+- Every key of the two tables has a text in English and in French, in both kinds of game.
+
+One key has its text in the files of the names only. It is the key of the prefix number 707 in the Expansion. This prefix has another key in Reign of the Warlock:
+
+| Kind of game | Key | File | English | French |
+|---|---|---|---|---|
+| Expansion | `Tainted` | `monsters.json` | Tainted | Corrompu |
+| Reign of the Warlock | `TaintedAffix` | `item-nameaffixes.json` | Tainted | corrompu, corrompue, corrompus, corrompues |
+
+- The text of `monsters.json` is the name of a monster. It has one form only, so it does not agree with the base in French. The name is "Coiffe Corrompu" in the Expansion and "Coiffe corrompue" in Reign of the Warlock.
+- The Expansion never makes an item with this prefix: the column `spawnable` of its row is 0.
+
 ### Properties of an item with its socketed items
 
 ([`EF-OBJ-01`](functional-specification.md#ef-obj-01); source: D2R behaviour)
@@ -3034,7 +3104,7 @@ Why the number is counted from 0:
 | Rogue Scout | a text of the application: "Rogue Scout" / "Éclaireuse rogue" (the French game's text) |
 | Iron Wolf | a text of the application: "Iron Wolf" / "Loup de fer" |
 
-The strings of the Rogue Scout and of the Iron Wolf exist only in the game's `monsters.json`, which is not embedded.
+The game has strings for the Rogue Scout and the Iron Wolf in `monsters.json` only: the keys `RogueScout` and `Iron Wolf`. The application embeds this file, but does not read it for the kind of a mercenary. The two texts of the application are the same as those of the game.
 
 #### Variant
 

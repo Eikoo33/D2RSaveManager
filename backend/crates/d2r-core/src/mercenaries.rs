@@ -388,9 +388,10 @@ fn kind(class: &str) -> Option<MercenaryKind> {
     }
 }
 
-/// Name of the kind `kind` in `language`: the string of the game when the embedded strings
-/// have it (`DesertMerc`, `Barbarian` of `ui.json`), otherwise a text of the application
-/// (the game names the rogue and the iron wolf in `monsters.json`, not embedded).
+/// Name of the kind `kind` in `language`: the string of the game when `strings` has it
+/// (`DesertMerc`, `Barbarian` of `ui.json`), otherwise a text of the application (the game
+/// names the rogue and the iron wolf in `monsters.json`, which [`StringTable::game`] does not
+/// read).
 fn kind_name(kind: MercenaryKind, strings: &StringTable, language: Language) -> &str {
     match kind {
         MercenaryKind::Rogue => text(language, "mercenary.kind.rogueScout"),

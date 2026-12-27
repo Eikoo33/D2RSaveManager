@@ -772,7 +772,7 @@
         {
           "id": "b701e0d8",
           "item": {
-            "name": "Wraithra Noose",
+            "name": "Wraith Noose",
             "baseName": "Amulet",
             "code": "amu",
             "category": "amul",
@@ -5728,7 +5728,7 @@
         {
           "id": "80e00f52",
           "item": {
-            "name": "Plague scarab",
+            "name": "Plague Scarab",
             "baseName": "Jewel",
             "code": "jew",
             "category": "jewl",
@@ -6479,7 +6479,7 @@
         {
           "id": "6033ea8f",
           "item": {
-            "name": "Dread scarab",
+            "name": "Dread Scarab",
             "baseName": "Jewel",
             "code": "jew",
             "category": "jewl",
