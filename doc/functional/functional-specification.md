@@ -3836,7 +3836,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     - The list does not count in the number of cards.
     - The user cannot move nor pin the list.
     - The card of a copy is a card like the others. The rules below apply to it.
-  - **Head**: its title is the name of the item, in the colour of the item. The pin and the ✕ are on the right.
+  - **Head**: its title is the name of the item, in the colour of its quality. A runeword is gold, like a unique. A rune is orange. The pin and the ✕ are on the right.
     - The owner of the copy described is under the title. The place of the copy is under its owner. A mule has its badge. An archived character shows the name of its folder.
     - A long name goes on the next line. It is never cut, and never goes under the pin and the ✕.
     - A gold line closes the head. The description is under this line.

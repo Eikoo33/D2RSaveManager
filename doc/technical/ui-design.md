@@ -846,7 +846,7 @@ The panel shows the search or the settings.
 The card has up to five parts, from top to bottom:
 
 1. The head names the item, then tells where the copy described is.
-   - The name of the item is the title, semi-bold, in the [colour of its quality](#item-qualities). A long name wraps. It never goes under the pin.
+   - The name of the item is the title, semi-bold, in the [colour of its quality](#item-qualities). A runeword is gold, like a unique. A rune is orange. A long name wraps. It never goes under the pin.
    - The owner is under the name, semi-bold. The badges of a mule and of an archive folder are beside it.
    - The place is under the owner, in `--muted`.
    - The ✕ is in the corner. The pin is at its left. These are the buttons of the floating cards of the application.
@@ -893,7 +893,7 @@ A message can take the place of the item in three cases:
 - the item is gone;
 - an error occurred.
 
-The message is centred, and the card shrinks to it. The head then shows the title "Item card" / "Carte de l'objet" in place of the name and of the owner. The gold line under the head stays.
+The message is centred, and the card shrinks to it. The head then shows the title "Item card" / "Carte de l'objet" in place of the name, of the owner and of the place. The gold line under the head stays.
 
 **Card of an item without a copy to show.** It has the look of the card of an item, with three parts:
 
@@ -905,7 +905,7 @@ The message is centred, and the card shrinks to it. The head then shows the titl
    - Otherwise, the card has no such line.
    - The line is centred, in 13 px and in `--muted`. A `--gold-deep` line separates it from the description. It stays in view when the description scrolls.
 
-**List of the copies.** It is a menu in a window of its own, beside the panel. It has the look of a card: its width, its outline and its textures.
+**List of the copies.** It is a menu in a window of its own, beside the panel. It has the look of a card: its width, its outline and its textures. It has no gold line under its head, unlike a card.
 
 - The head gives the name of the item, in the colour of its quality. The ✕ is in the corner. The head has no dots, because the window does not move.
 - The number of copies follows, in `--gold`, in the display font.
