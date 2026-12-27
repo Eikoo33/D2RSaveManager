@@ -704,11 +704,13 @@ flowchart TB
 
 - Here, only a card that the player has moved can take a column. The other cards leave their place to the list.
 - On a screen less than 1280 wide, the panel, the list and the card do not fit side by side. The panel stays at its place. The card covers a part of the list.
-- Cards that the player has moved can take these columns, wherever the panel goes. The panel then stays at its place. The list and the card can stand on both sides of the panel.
+- The list and the card need two free columns on the same side of the panel. Cards that the player has moved can leave no such pair of columns, even with the panel moved. The panel then stays at its place. The list and the card can stand on both sides of the panel.
 
 **The panel makes room.** An overlay at the centre has one column at each side of the panel, on a screen from 1280 to 1919 wide. A screen of 1920 × 1080 at a Windows scale of 125 % is 1536 wide.
 
-With an overlay at the left or at the right, the panel only has to move on a screen from 1280 to 1295 wide. The margin of the overlay takes the room that the card needs.
+With an overlay at the left or at the right, the list and one card make the panel move only on a screen from 1280 to 1295 wide. The margin of the overlay takes the room that the card needs. On a wider screen, the panel can still move when a card is pinned or moved by the player. For example, two pinned cards stand against the panel of an overlay at the right, on a screen 1920 wide. The panel then goes from 1264 to 1280 to make room for the list and a third card.
+
+The table gives the places without a pinned card and without a card moved by the player.
 
 | Overlay | Width of the screen | Panel without a list | Panel with a list | List | Card |
 |---|---|---|---|---|---|
@@ -749,7 +751,9 @@ The figures are the distances from the left side of the screen, in logical pixel
 | pinned, elsewhere | it stays where it is | it stays where it is |
 | moved by the player, pinned or not | it stays where it is | it stays where it is |
 
-No card moves because the panel moves. The panel can therefore overlap a card that stands on the side where it goes. The panel can also overlap a card when it comes back, if the player has pinned or moved this card in the meantime. The player can move this card.
+When the panel makes room for the list, it pushes no card. The cards only move by the table above. The panel can therefore overlap a card that stands on the side where it goes. The panel can also overlap a card when it comes back, if the player has pinned or moved this card in the meantime. The player can move this card.
+
+A change of the setting has [its own rules](#place-on-the-top-edge): the card that is not pinned then follows the panel.
 
 **A moved card.**
 
@@ -788,13 +792,14 @@ flowchart TB
     Shown -->|"no"| First["The band and its button show for the first time, at this place on the screen of the game"]
     Shown -->|"yes"| Same{"Is the overlay already at this place?"}
     Same -->|"yes"| Stay
-    Same -->|"no"| Move["Log the place. The band, its button and the panel go there. The list of the copies goes beside the panel again. So does the card that is neither pinned nor moved by the player"]
+    Same -->|"no"| Move["Log the place. The band, its button and the panel go there. The list of the copies goes beside the panel again. So does the card that is neither pinned nor moved by the player. A pinned card on the new place of the list goes beside the list, unless the player has moved it"]
 ```
 
 - An open panel moves too. The player then sees the effect of the setting at once. The panel does not take the keyboard again.
 - The card that is not pinned follows the panel, unless the player has moved it. It goes where [a new card](#several-cards-place) would open.
-- A pinned card, or a card that the player has moved, stays where it is. The panel can therefore overlap it. The player can move this card.
-- A pinned card on the new place of the list goes [beside the list](#side-of-the-list).
+- A card that the player has moved stays where it is, pinned or not.
+- Any other pinned card stays where it is too, with one exception. When it stands on the new place of the list, it goes [beside the list](#side-of-the-list).
+- The panel can overlap a card that stays where it is. The player can move this card.
 - The [list of the copies](#list-of-the-copies) moves with the panel.
 - The cards opened afterwards follow the rule of a new card (see [One small window per surface](#one-small-window-per-surface)). They take the places around the panel at its new place.
 - A card that is not pinned can take a new item. It then goes beside the panel, unless the player has moved it.

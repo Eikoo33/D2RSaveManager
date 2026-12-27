@@ -2611,7 +2611,7 @@ The panel, the cards and the list of the copies start at their height in `Places
 | folded | "open the settings" from the notification-area icon | load the settings in the panel, unless the panel already shows them. Unfreeze the pinned cards, then show the panel. Tell the pages that the panel is open |
 | open | "open the settings" from the notification-area icon | load the settings in the panel, unless the panel already shows them. Then show the panel |
 | folded or open | the shortcut of the settings (`ShortcutChosen`) | take this shortcut |
-| folded or open | the place of the settings (`PlaceChosen`) | take this place. When it is a new place, `Shell` then asks `Overlay::arrange` for the commands that place the list of the copies and the cards again |
+| folded or open | the place of the settings (`PlaceChosen`) | take this place. When it is a new place, `Shell` then asks `Overlay::arrange` for the commands that place the list of the copies and the cards again. When the list is open, these commands can move the panel too |
 | folded or open | `askShortcut` | tell the shortcut to the page of the panel |
 | folded or open | `quit` | stop, asked in the panel |
 | open | the panel is asked to close (`PanelClosed`) | stop, asked in the panel |

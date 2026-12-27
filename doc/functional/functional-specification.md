@@ -3692,7 +3692,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   - **Place on the top edge**: the band stands at the left, at the centre or at the right of the top edge of the screen. The place is a setting ([EF-OVL-01](#ef-ovl-01)).
     - At the left and at the right, the band keeps a small margin from the side of the screen. So do the search and the settings.
     - The overlay follows a change as soon as it is saved, without a restart. The search and the settings move too when they are open.
-    - A card that is not pinned follows the search or the settings to the new place. A pinned card, or a card that the user has moved, stays where it is. The [open list of the copies](#ef-ovl-04) can still push a pinned card aside.
+    - A card that is not pinned follows the search or the settings to the new place. A card that the user has moved stays where it is, pinned or not. Any other pinned card stays too, unless the [open list of the copies](#ef-ovl-04) needs its place.
     - The cards opened afterwards take their places around the search or the settings.
   - The search and the settings open right under the band. The first card opens beside them. These windows do not cover one another when they open. The next cards have [their own places](#ef-ovl-04).
   - On a narrow screen, the search and the settings move to leave room for the card. If the room is still too small, the search, the settings and the card become narrower.
@@ -3966,6 +3966,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     - The search goes the shorter way. It goes no further than needed.
     - When both ways have the same length, it goes to the left. This is the case with the overlay at the centre.
     - With the overlay at the right, it goes to the right.
+    - A card that the user has moved can take the room on one side. The search can then go the other way. With the overlay at the centre, it goes to the right when this card takes the room at the right.
     - The band does not move.
     - The search comes back to its place when the list closes.
     - A card alone never moves the search.
