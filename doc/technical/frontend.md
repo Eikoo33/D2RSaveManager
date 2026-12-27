@@ -5461,7 +5461,15 @@ When the answer is not there, or when the reading failed:
 
 After a failed reading, the card reads the set again at the next `store.status`.
 
-`overlayCardPart.css` holds the style that the parts of a card share: the scroll of the description, the message in place of an item, the title and the list of a tab. One rule draws the `--gold-deep` line above the description, above a message in place of the item and above the part of a tab. So the head of a card always has a line under it. `OverlayCopiesList` removes this line. `OverlayCard`, `OverlayCardSet`, `OverlayCopiesList` and `OverlayReferenceCard` load it in their scoped style.
+`overlayCardPart.css` holds the style that the parts of a card share: the scroll of the description, the message in place of an item, the title and the list of a tab. `OverlayCard`, `OverlayCardSet`, `OverlayCopiesList` and `OverlayReferenceCard` load it in their scoped style.
+
+One rule of this file draws a `--gold-deep` line above each of these parts:
+
+- the description;
+- a message in place of the item;
+- the part of a tab.
+
+So the head of a card always has a line under it. `OverlayCopiesList` removes this line.
 
 #### Card while the panel is folded
 

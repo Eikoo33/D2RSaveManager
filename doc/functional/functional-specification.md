@@ -3837,10 +3837,10 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     - The user cannot move nor pin the list.
     - The card of a copy is a card like the others. The rules below apply to it.
   - **Head**: its title is the name of the item, in the colour of the item. The pin and the ✕ are on the right.
-    - Under the title are the owner of the copy described, then its place. A mule has its badge. An archived character shows the name of its folder.
+    - The owner of the copy described is under the title. The place of the copy is under its owner. A mule has its badge. An archived character shows the name of its folder.
     - A long name goes on the next line. It is never cut, and never goes under the pin and the ✕.
     - A gold line closes the head. The description is under this line.
-    - Without an item to show, the title is "Item card" / "Carte de l'objet". Nothing is under this title. This happens during the first reading, after a failed reading, or when the item is gone.
+    - The card has no item to show during the first reading, after a failed reading, or when the item is gone. The title is then "Item card" / "Carte de l'objet". Nothing is under this title.
   - **Description**: the item as in the game, in the item language ([EF-OBJ-01](#ef-obj-01)). Its name is there too, under its image. When an item has several copies, the card describes the copy that the user has opened.
   - **Buttons**: they are under the description. They act on the copy described.
 
@@ -3945,21 +3945,25 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     |---|---|
     | the list and the card both fit at the right | search, list, card |
     | they do not both fit at the right, but both fit at the left | card, list, search |
-    | they fit on neither side, but the screen is wide enough for the three | search, list, card. The search first goes to the left, by what is needed |
-    | the screen is too narrow for the three | search and list. The card covers a part of the list. With the overlay at the right, the list is at the left of the search |
+    | they fit on neither side, but the screen is wide enough for the three | search, list, card |
+    | the screen is too narrow for the three | search, list |
+    | the same, with the overlay at the right | list, search |
 
-    The search comes back to its place when the list closes. The band does not move. A card alone never moves the search.
+    In the third case of the table, the search first makes room for the list and the card. It goes to the left, no further than needed. The band does not move. The search comes back to its place when the list closes. A card alone never moves the search.
+
+    On a screen too narrow for the three, the search does not move. The card covers a part of the list.
 
     A pinned card can take the place that another card needs beside the list. The search then goes further to the left, so that the list and the two cards fit at its right. When the screen is too narrow, the card that is not pinned takes another place.
 
     A card that the user has moved can take the place of the list or of its card. The list and the card can then stand on both sides of the search.
 
-    An open card can stand where the list opens. What happens to an open card depends on its kind:
+    An open card can stand where the list opens. The table says what each kind of card does:
 
-    | Card | When the list opens | When the list closes alone |
+    | Card | When the list opens | When only the list closes |
     |---|---|---|
     | not pinned | it goes beside the list | it comes back against the search, if this place is free |
-    | pinned | it goes beside the list if it stands on the place of the list. Otherwise it does not move | it does not move |
+    | pinned, on the place of the list | it goes beside the list | it does not move |
+    | pinned, elsewhere | it does not move | it does not move |
     | moved by the user, pinned or not | it does not move. The list takes another place | it does not move |
 
   - **Pin**: a button of the head. Its tooltip is "Pin this card" / "Épingler cette fiche". On a pinned card, its tooltip is "Unpin this card" / "Détacher cette fiche". A new card is not pinned. A pinned card stays on the screen when the overlay folds. While the overlay is folded:

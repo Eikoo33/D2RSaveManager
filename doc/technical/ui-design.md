@@ -853,7 +853,7 @@ The card has up to five parts, from top to bottom:
    - The pin and the ✕ are `--gold-pale`, with a `--black` outline of 1 px. So they show on a light place and on a dark one. A pinned pin is filled and `--gold`, even under the pointer. The ✕ and a pin that is not pinned are `--text` under the pointer.
    - The head is a grip. It has the six dots at its left edge, and the move cursor. The user drags the card by it.
    - The dots are `--gold-pale`, with a `--black` rim. The game shows through the head. The light dots show on a dark place. The rim shows on a light one. The dots are bigger than the ones of the application.
-   - A `--gold-deep` line closes the head. It is the line above the content of a single tab.
+   - A `--gold-deep` line closes the head. The content of a single tab has the same line above it.
 2. The description is the one of the item card of the application. It keeps the name of the item under its image.
 3. Two text buttons are under the description.
    - The first one says "Put in the buffer". When the item is in the buffer, the button says "In the buffer". Its text and its border are then in `--buffer`.

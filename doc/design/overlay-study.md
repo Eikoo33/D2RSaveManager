@@ -628,7 +628,7 @@ flowchart TB
     Limit -->|"no"| Show["Show the item"]
 ```
 
-A card already open and pinned does not change its place then. Neither does a card that the player has moved.
+A pinned card that is already open keeps its place. So does a card that the player has moved.
 
 - Each copy of a row has a card of its own. Two of these cards can be open at once.
 - The limit is the setting [`maxFloatingCards`](../technical/configuration.md#maxfloatingcards) of the application, 10 by default.
@@ -683,7 +683,7 @@ flowchart TB
 - A new card does not take the column of the list, as long as another column is free. Without a free column, the new card opens near the place of the first card, by steps of 32. It can then cover a part of the list.
 - On a small screen, there may be no free column. The list then takes the place of the first card, above the cards. It never covers the panel nor the band.
 - With a single column in the whole screen, a new card opened from the list covers almost all of the list. The card of the first copy does so as soon as the list opens. On a screen of 1024 × 800, only 32 pixels of the list stay in view, out of a width of 304. The card also covers 16 pixels of the panel. The player can move this card.
-- This happens on a screen less than 1280 wide only. On a wider screen, the panel can [make room](#side-of-the-list) for the list and the card.
+- This happens only on a screen less than 1280 wide. On a wider screen, the panel can [make room](#side-of-the-list) for the list and the card.
 - When the setting moves the panel to another place of the top edge, the list goes beside the panel again. The cards follow the rules of [the opening of the list](#side-of-the-list).
 - An open panel stays on its screen. The list therefore never changes screen.
 
@@ -700,8 +700,8 @@ flowchart TB
     Shift -->|"no"| Nearest["The panel stays at its place. The list takes the free column nearest to it, at the right if both sides are as near. The card takes the next free place"]
 ```
 
-- Only a card that the player has moved makes a column not free here. The other cards leave their place to the list.
-- On a screen less than 1280 wide, the panel, the list and the card do not fit side by side. The panel stays at its place, and the card covers a part of the list.
+- Here, only a card that the player has moved can take a column. The other cards leave their place to the list.
+- On a screen less than 1280 wide, the panel, the list and the card do not fit side by side. The panel stays at its place. The card covers a part of the list.
 - A card that the player has moved can take one of the two columns, even with the panel further to the left. The list and the card can then stand on both sides of the panel.
 
 **The panel makes room.** An overlay at the centre has one column at each side of the panel, on a screen from 1280 to 1919 wide. A screen of 1920 × 1080 at a Windows scale of 125 % is 1536 wide.
@@ -721,16 +721,16 @@ The figures are the distances from the left side of the screen, in logical pixel
 - The panel goes no further than needed. It never leaves the screen.
 - The band and its button stay where they are. On a narrow screen, a part of the panel is then no longer under the band.
 - The panel comes back to its place when the list closes, whatever closes it. When the overlay folds, the panel comes back once it is hidden.
-- The next opening of the panel uses its place of the setting. The overlay does not remember the place that the list needed.
+- At its next opening, the panel takes the place that the setting gives. The overlay does not remember the place that the list needed.
 - Windows moves the panel without activating it. The window that has the keyboard keeps it.
 - The game can go to another screen, or its window can move. An open panel does not follow it. The rules of [the screen of the overlay](#screen-of-the-overlay) do not change.
 - When the setting changes the place of the overlay, the panel goes to its new place. It then makes room again if the list needs it there.
 
 **The panel makes room for a pinned card too.** A pinned card can take a column that the other card needs.
 
-- The panel then goes further to the left, so that the list, the pinned card and the other card all fit at its right. On a screen 1920 wide, it goes from 640 to 320.
+- The panel then goes further to the left. The list, the pinned card and the other card all fit at its right. On a screen 1920 wide, it goes from 640 to 320.
 - This can happen when the list opens, or when a card opens while the list is open. In the second case, the list moves with the panel.
-- The panel does not go over a pinned card for this.
+- To make this room, the panel does not go over a pinned card.
 - When there is no room for every card, the panel only makes room for the list and one card. The card that is not pinned then takes [the next free place](#several-cards-place).
 
 | Open card | When the list opens | When the list closes and the panel stays open |
@@ -740,7 +740,7 @@ The figures are the distances from the left side of the screen, in logical pixel
 | pinned, elsewhere | it stays where it is | it stays where it is |
 | moved by the player, pinned or not | it stays where it is | it stays where it is |
 
-No card moves because the panel moves. The panel and a card that stands at its left can therefore overlap. The same can happen when the panel comes back, with a card pinned or moved in the meantime. The player can move this card.
+No card moves because the panel moves. The panel and a card that stands at its left can therefore overlap. The panel can also overlap a card when it comes back, if the player has pinned or moved this card in the meantime. The player can move this card.
 
 **A moved card.**
 
