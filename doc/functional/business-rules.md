@@ -2381,7 +2381,7 @@ The strings of the game hold the words of these texts. The column `descstrneg` o
 
 None of these 12 statistics has a parameter. So Eikar confirms the plain statistics and the order of the rows. He does not confirm the lines of an aura, of a chance to cast or of a reanimation.
 
-The lines of the items leave out the skills. The passive skills and the auras give lines of their own: see [Passive skills in the statistics](#passive-skills-in-the-statistics) and [How an active aura changes a value](#how-an-active-aura-changes-a-value).
+The lines of the items leave out the skills. The passive skills and the auras give lines of their own. See [Passive skills in the statistics](#passive-skills-in-the-statistics) and [How an active aura changes a value](#how-an-active-aura-changes-a-value).
 
 #### Damage of the mercenary
 
@@ -2389,7 +2389,8 @@ The damages of the mercenary with the items it wears.
 
 - One damage per kind that is not 0, in the order: physical, fire, cold, lightning, poison, magic.
 - Each damage has its parts, adding up to its minimum and to its maximum. A part at 0 on both is left out.
-- The auras and the skills are not counted ([`RG-PERS-03`](functional-specification.md#rg-pers-03)). The [auras](#auras-that-act-on-the-mercenary) give a second value.
+- The skills are not counted ([`RG-PERS-03`](functional-specification.md#rg-pers-03)).
+- The damage with the items counts no aura. The [auras](#auras-that-act-on-the-mercenary) give a second value.
 
 Every rule below is **deduced from the game**, unless a table or a capture is named. The source is the D2 mechanics as the community documents them: Arreat Summit, Amazon Basin. Each rule is to be checked against the mercenary panel of the game.
 
@@ -2519,7 +2520,8 @@ To check in the game.
 The damages of the character with its active items, for each [weapon set](#weapon-sets).
 
 - They have the same kinds, the same order and the same parts as the [damage of the mercenary](#damage-of-the-mercenary).
-- The auras and the skills that are cast are not counted ([`RG-PERS-03`](functional-specification.md#rg-pers-03)). The [auras](#auras-that-act-on-a-character) give a second value.
+- The skills that are cast are not counted ([`RG-PERS-03`](functional-specification.md#rg-pers-03)).
+- The damage with the items counts no aura. The [auras](#auras-that-act-on-a-character) give a second value.
 - The damage with the items counts no mastery. The damage with the skills counts the [mastery of the weapon](#mastery-of-a-weapon).
 - The throwing damage (`minmisdam` and `maxmisdam` of `weapons.txt`) is not counted.
 
@@ -2745,7 +2747,8 @@ Not done, limits of the application:
 
 - no floor at 0 for the attributes, life, mana and stamina;
 - the damage reduced in percent is not capped at 50;
-- the auras and the skills that are cast are not counted ([`RG-PERS-03`](functional-specification.md#rg-pers-03)). The passive skills, the [masteries of a weapon](#mastery-of-a-weapon) and the [auras](#auras-that-act-on-a-character) only count in the [values with the skills](#passive-skills-in-the-statistics).
+- the skills that are cast are not counted ([`RG-PERS-03`](functional-specification.md#rg-pers-03));
+- the passive skills, the [masteries of a weapon](#mastery-of-a-weapon) and the [auras](#auras-that-act-on-a-character) only count in the [values with the skills](#passive-skills-in-the-statistics).
 
 ### Experience of a character
 
@@ -4069,11 +4072,11 @@ What is left out:
 | `missile_thorns_percent` | HeraldThorns | the sheet has no value for it |
 | `item_maxhp_percent`, the maximum life in percent | Oak Sage | no origin gives this aura |
 
-One more value is left out, for the mercenary. The Barbarian with two swords (type `1hs`) has Iron Skin as `Skill2` in `hireling.txt`. Iron Skin is a passive skill. It gives defense in percent. The application does not count it. This is a known limit: the defense of this mercenary is lower than in the game.
-
 Example for Cleansing at level 1: the formula `100-dm34` gives 61. The description gives 39 %.
 
 So Prayer, Cleansing, Sanctuary, Conviction and Redemption are not in the list of the auras that act on a character.
+
+One more value is left out, for the mercenary. The Barbarian with two swords (type `1hs`) has Iron Skin as `Skill2` in `hireling.txt`. Iron Skin is a passive skill. It gives defense in percent. The application does not count it. So the application shows a lower defense than the game for this mercenary. This is a known limit.
 
 #### Several auras
 
@@ -4081,13 +4084,13 @@ So Prayer, Cleansing, Sanctuary, Conviction and Redemption are not in the list o
 - The same aura from two origins acts once, at its highest level. Example: Qarom has Might 12 with his weapon set II. His mercenary has Might 16. Only Might 16 acts. Deduced from the game, to check.
 - An aura that gives nothing to the character is set aside before the levels are compared. Example: the Holy Freeze of a mercenary never replaces that of the character.
 - At the same level, the first origin of this list counts: the character, its items, its mercenary, the items of its mercenary. This is a choice of the application.
-- The levels are compared, not the values. Example: a character bears Fanaticism 1, which gives it 50 % of damage. An ally bears Fanaticism 2. The character then gets the share of an ally at level 2, which is lower. To check in the game.
+- The levels are compared, not the values. Example: a character bears Fanaticism 1. This aura gives it 50 % of damage. An ally bears Fanaticism 2. The character then gets the share of an ally at level 2. This share is lower. To check in the game.
 - The same aura on several items of one wearer is one aura. Its [levels add up](#item-auras).
 - Different auras add up. Example: Might and Concentration add their percents of damage. Deduced from the game, to check.
 
 #### Auras counted by default
 
-A choice tells which auras are switched on. The application starts from this one:
+A choice of auras tells which auras are switched on. The application starts from the default choice:
 
 | Origin | Counted by default | Why |
 |---|---|---|
@@ -4097,7 +4100,7 @@ A choice tells which auras are switched on. The application starts from this one
 | the items of the mercenary | yes | an item gives its aura as long as it is worn |
 
 - The choice is the same for the character and for its mercenary.
-- The choice is the same for both weapon sets. An aura that a weapon set does not give counts for the other one only. Example: Valhara has Fanaticism with her weapon set II only.
+- The choice is the same for both weapon sets. An aura can come from one weapon set only. It then counts for this set only. Example: Valhara has Fanaticism with her weapon set II only.
 - This default choice is a choice of the application.
 
 #### How an active aura changes a value
@@ -4147,7 +4150,10 @@ The auras that act on the mercenary have the same four [origins](#where-the-aura
 - **Only for its bearer.** Holy Fire, Holy Freeze and Holy Shock give their elemental damage to their bearer alone. The Holy Freeze of a mercenary gives nothing to the character. The Holy Fire or the Holy Shock of a character gives nothing to its mercenary.
 - **Fanaticism of the character.** The mercenary gets the damage that the aura gives to an ally. It does not get the damage of the bearer.
 - **Points of the character.** They count in the formulas of the auras of the character. This also holds for what the mercenary gets. Example: Qarom has 20 points in Resist Fire. They raise the maximum fire resistance of his mercenary by 20. Resist Cold and Resist Lightning do the same for the cold and for the lightning. To check in the game.
-- **Same aura from two origins.** An aura that gives nothing to the mercenary is set aside first. Example: a Holy Freeze 20 of the character does not replace the Holy Freeze 16 of the mercenary. Then only the highest level acts. The levels are compared, not the values, as [for the character](#several-auras). At the same level, the first origin of this list counts: the mercenary, its items, the character, the items of the character.
+- **Same aura from two origins.** Only one acts. These steps tell which one:
+  1. An aura that gives nothing to the mercenary is set aside. Example: a Holy Freeze 20 of the character does not replace the Holy Freeze 16 of the mercenary.
+  2. The highest level acts. The levels are compared, not the values, as [for the character](#several-auras).
+  3. At the same level, the first origin of this list counts: the mercenary, its items, the character, the items of the character.
 - **Other skills.** The other skills of the mercenary do not count, [Iron Skin](#statistics-that-count) included.
 - **Values.** Each statistic of an aura changes the values of the mercenary as [for the character](#how-an-active-aura-changes-a-value). A mercenary has no mastery and no maximum stamina.
 - **Two swords.** An aura counts for each sword of a [mercenary with two swords](#two-weapons-of-a-mercenary).
@@ -4157,8 +4163,10 @@ Where these rules come from:
 
 | Rule | Source |
 |---|---|
-| what a bearer and an ally get, the auras that help only their bearer | deduced from the tables, to check in the game |
-| the auras of the character reach its mercenary, the highest level acts | deduced from the game, to check |
+| what a bearer and an ally get | deduced from the tables, to check in the game |
+| the auras that help only their bearer | deduced from the tables, to check in the game |
+| the auras of the character reach its mercenary | deduced from the game, to check |
+| the highest level acts | deduced from the game, to check |
 | one choice of auras for the character and its mercenary | a choice of the application |
 | the order of the origins at the same level | a choice of the application |
 | the values of a dead mercenary | a choice of the application |
@@ -4183,7 +4191,7 @@ Where these rules come from:
 
 These values follow from the tables. They are all to check in the game.
 
-What some of these auras change. Each line gives the values for the active auras that it names. They are not always those of the [default choice](#auras-counted-by-default).
+The next table tells what some of these auras change. Each line names its active auras. It gives the values for these auras. These auras are not always those of the [default choice](#auras-counted-by-default).
 
 | Character | Active auras | With the items | With the auras |
 |---|---|---|---|
@@ -4203,7 +4211,7 @@ What some of these auras change. Each line gives the values for the active auras
 | Lydia | Might 19 of her mercenary | physical damage 1–25 | 1–19 × (100 + 32 + 220) % = 3–66 |
 | Ilda, weapon set I | Meditation 12 of the Insight of her mercenary | mana regeneration 45 % | 45 + 138 of Warmth + 575 = 758 % |
 
-The next table does the same for the mercenaries.
+The last table does the same for the mercenaries.
 
 | Mercenary of | Active auras | With its items | With the auras |
 |---|---|---|---|

@@ -238,7 +238,7 @@ CharacterDetail { character: CharacterInfo, items: ItemRecord[], hiddenCells: Oc
 | `mercenary` | the identity of its mercenary (mercenary information, [`EF-PERS-10`](../functional/functional-specification.md#ef-pers-10)). Null without a mercenary, or with a type unknown to `hireling.txt` |
 | `quests` | its quests and waypoints, for the five acts in order ([`RG-QUE-01`](../functional/functional-specification.md#rg-que-01)). Names are in the interface language. `[]` when its save could not be read. The quests and waypoints sections come before the items, so a save read far enough to give a character always gives them |
 | `skills` | its skill trees and the skills its items give outside its class. `{ trees: [], itemSkills: [], bonuses: [[], []] }` when its save could not be read, because a file cut in the skills section is unreadable as a whole. For a class unknown to the game, three trees named "?" without skills |
-| `auras` | the auras that act on the character or on its mercenary, see `AuraOption` in [Statistics](#statistics). `[]` without such an aura, and when its save could not be read |
+| `auras` | the auras that act on the character or on its mercenary. See `AuraOption` in [Statistics](#statistics). `[]` when there is none, and when its save could not be read |
 
 `hiddenItems` are the hidden items, that is the miscellaneous items while [`showMiscItems`](configuration.md#showmiscitems) is false:
 
@@ -416,17 +416,29 @@ StatsWithSkills { stamina: ValueWithSkills | null,
 ValueWithSkills { value, sources: SourceLine[] }
 ```
 
-`withSkills` holds the values that the passive skills and the auras change ([`RG-PERS-03`](../functional/functional-specification.md#rg-pers-03)). It has one element per weapon set, parallel to `equipped`. The other fields of `CharacterStats` do not count the skills. The auras are those [counted by default](../functional/business-rules.md#auras-counted-by-default). Rules: [Passive skills in the statistics](../functional/business-rules.md#passive-skills-in-the-statistics) and [Auras that act on a character](../functional/business-rules.md#auras-that-act-on-a-character). `statistics::with_skills` of `d2r-core` computes them.
+`withSkills` holds the values that the passive skills and the auras change ([`RG-PERS-03`](../functional/functional-specification.md#rg-pers-03)). It has one element per weapon set, parallel to `equipped`.
+
+- The auras are those [counted by default](../functional/business-rules.md#auras-counted-by-default).
+- The other fields of `CharacterStats` do not count the skills.
+- Rules: [Passive skills in the statistics](../functional/business-rules.md#passive-skills-in-the-statistics) and [Auras that act on a character](../functional/business-rules.md#auras-that-act-on-a-character).
+- `statistics::with_skills` of `d2r-core` computes the values.
 
 | Field | Meaning |
 |---|---|
 | an element of `withSkills` | null when the skills change no value with this weapon set. Both elements are null when the save could not be read |
 | `resistances` | the resistances with the skills, capped. Null for an element that no skill raises |
-| `maxResistances` | the maximum resistances with the skills. Null for an element whose maximum no skill raises. Only an aura raises one |
+| `maxResistances` | the maximum resistances with the skills. Null for an element when no skill raises its maximum. Only an aura raises a maximum |
 | `stamina`, `defense`, `attackRating` | the value with the skills. Null when no skill changes it. `stamina` is the maximum stamina. `attackRating` counts the mastery of the only weapon that the character can use |
-| `damage` | every damage that is not 0, with the auras and with the mastery of the only weapon that the character can use. Null when no mastery and no aura changes them. Null with a usable weapon in each hand. The damages with the skills are then in `twoWeapons` |
+| `damage` | every damage that is not 0, with the skills. See below |
 | `advanced` | only the lines that the skills change or add. Each one replaces the line of `CharacterStats.advanced` with the same `stat` and `layer`. When `CharacterStats.advanced` has no such line, the line comes from the skills alone |
 | `value`, `sources` | the value and its detail. The lines of the detail add up to the value. Each skill and each aura has its own `skill` line |
+
+The field `damage` of `StatsWithSkills`:
+
+- It counts the auras.
+- It counts the mastery of the only weapon that the character can use.
+- It is null when no mastery and no aura changes the damages.
+- It is null with a usable weapon in each hand. The damages with the skills are then in `twoWeapons`.
 
 The `damage` of a weapon set of a character is null in two cases:
 
@@ -470,14 +482,21 @@ MercenaryWeaponStats { name, itemId, attackRating: DetailedValue, damage: Damage
 | `attackRating` | its attack rating. The auras, the skills and the bonuses against demons and undead do not count. With two weapons, the bonuses of both count. See `DetailedValue` |
 | `damage` | its damages with the items it wears, only the kinds that are not 0, in the order physical, fire, cold, lightning, poison, magic. `[]` without any damage. Null with a usable weapon in each hand. The damages are then in `twoWeapons`. The auras and the skills do not count. Rules: [Damage of the mercenary](../functional/business-rules.md#damage-of-the-mercenary). Computed by `d2r-core` `statistics::damage` |
 | `unusableItems` | the ids (`ItemRecord.id`) of the items it wears that do not count, because the mercenary does not meet their requirements. `[]` when everything counts. An item the scan ignores ([`RG-OBJ-07`](../functional/functional-specification.md#rg-obj-07)) is never there. Computed by `d2r-core` `placement::attributes::mercenary_unusable` |
-| `withSkills` | the values that the auras change. Its passive skills do not count. One element per weapon set of the character (I, then II), because the auras of the character depend on it. An element is null when the auras change no value. `stamina` is always null |
+| `withSkills` | the values that the auras change. See below |
 | `twoWeapons` | the `MercenaryWeaponStats` of each of its two weapons. Absent without a usable weapon in each hand |
+
+The field `withSkills` of `MercenaryStats`:
+
+- It has one element per weapon set of the character (I, then II). The auras of the character depend on its weapon set.
+- An element is null when the auras change no value.
+- The `stamina` of an element is always null.
+- The passive skills of the mercenary do not count.
 
 The field `twoWeapons` of `MercenaryStats`:
 
 - It holds the weapon of the right hand, then the one of the left hand.
 - It has no list of weapon sets, because the mercenary has one set.
-- `withSkills` has one element per weapon set of the character, like `MercenaryStats.withSkills`. An element is null when the auras change neither the attack rating nor the damage.
+- The `withSkills` of each weapon has one element per weapon set of the character, like `MercenaryStats.withSkills`. An element is null when the auras change neither the attack rating nor the damage.
 - Rules: [Two weapons of a mercenary](../functional/business-rules.md#two-weapons-of-a-mercenary).
 - `statistics::two_weapons` of `d2r-core` computes it.
 
@@ -486,15 +505,15 @@ AuraOption      { key, skillId, name, origin: AuraOrigin, levels: (number | null
 AuraOrigin      = "own" | "item" | "mercenary" | "mercenaryItem"
 ```
 
-An aura that a user can switch on. The list has one element per origin and skill. It is sorted by origin, then by `skillId`. `AuraOption::all` makes it. Rules: [Where the auras come from](../functional/business-rules.md#where-the-auras-come-from).
+An `AuraOption` is an aura that a user can switch on. The list `auras` of `CharacterDetail` has one element per origin and skill. It is sorted by origin, then by `skillId`. `AuraOption::all` makes this list. Rules: [Where the auras come from](../functional/business-rules.md#where-the-auras-come-from).
 
 | Field | Meaning |
 |---|---|
 | `key` | `<origin>:<skillId>`, for example `mercenary:98`. It names the aura in a choice |
 | `skillId` | the skill (`*Id` of `skills.txt`) |
 | `name` | the name of the skill, in the item language |
-| `origin` | see the next table |
-| `levels` | the level with the weapon set I, then II, of the character. Null for a weapon set without the aura |
+| `origin` | where the aura comes from. See the next table |
+| `levels` | the level with each weapon set of the character (I, then II). Null for a weapon set without the aura |
 | `sourceNames` | for `item` and `mercenaryItem`, the names of the items that give the aura, in the item language. Each name is there once. `[]` for the other origins |
 
 | `origin` | Where the aura comes from |
@@ -613,7 +632,7 @@ One part of a value.
 |---|---|
 | `name` | the item (`item`, `ownSetBonus`) as the describer names it, the set (`setBonus`) or the skill (`skill`), in the item language (`itemLanguage`). Null otherwise |
 | `level` | the level of the skill with the items (`skill`). The field is absent from the other lines |
-| `origin` | where the aura comes from (`skill` of an aura). The field is absent for a passive skill and from the other lines |
+| `origin` | where the aura comes from. Only the `skill` line of an aura has this field. The line of a passive skill does not have it |
 | `itemId` | the `ItemRecord.id` of that item (`item`, `ownSetBonus`) among the items of its wearer: `CharacterDetail.items`, or `hiddenItems` for a hidden one. The Skills tab uses it to open the item. Null otherwise |
 | `pieces` | `setBonus` only: the active pieces of the set |
 
@@ -650,7 +669,7 @@ The lines of a `DamageLine` add up to its `min` and to its `max`. A line at 0 on
 | `strength` | physical only: the damage the strength gives, with the weapon or with the bare hands of a character |
 | `dexterity` | physical only: the damage the dexterity gives with the weapon |
 | `percent` | physical only: the damage the enhanced damage of the other items gives |
-| `skill` | only in a `withSkills`: the physical damage that a mastery or an aura gives, or the elemental damage of an aura |
+| `skill` | only in a `withSkills`: the physical damage that a mastery or an aura gives, or the elemental damage that an aura gives |
 | `rounding` | the rounding of the physical damage and of the poison damage |
 
 - `name`: a name in the item language, by `kind`:
