@@ -1717,7 +1717,7 @@ Each damage section:
 
 1. `tr.section`, titled `stats.damage.<kind>` (`physical`: "Physical damage" / "Dégâts physiques"), or for poison `stats.damage.poisonLength` "Poison damage ({seconds} s)";
 2. its minimum and its maximum, in the Min and Max columns, through `formatNumber`. Each is in its own `td.damage.<kind>`, coloured by `--dmg-*`. The physical kind has no such colour and keeps the one of the text. Both are shown even when equal;
-3. its `sources`, each with its minimum and its maximum. An elemental section leaves out the lines that have an `origin`, those of the auras.
+3. its `sources`, each with its minimum and its maximum.
 
 Style of the sections:
 
@@ -1736,7 +1736,7 @@ The label of a `skill` line depends on its `origin`. The name is in the item lan
 | `mercenary` | `stats.source.aura.mercenary` | "Might (level 18, mercenary)" |
 | `mercenaryItem` | `stats.source.aura.mercenaryItem` | "Concentration (level 20, item of the mercenary)" |
 
-An aura can add elemental damage. This damage is counted in the title of its section. But the section has no line for the aura.
+An aura can add elemental damage. Its line is then in the section of this damage, after the items. Example: "Holy Fire (level 5, character)".
 
 The prop `enhanced` chooses the label of a `percent` line, among the keys `stats.source.enhanced.*`:
 

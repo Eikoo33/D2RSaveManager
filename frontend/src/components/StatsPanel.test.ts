@@ -1,6 +1,7 @@
 import { mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it } from 'vitest'
 import type {
+  AuraOrigin,
   DamageKind,
   DamageLine,
   DamageSourceKind,
@@ -584,17 +585,35 @@ describe('statistics of a wearer', () => {
         expect(w.findAll('.sources tr.sub')).toHaveLength(12)
       })
 
-      it('leaves the elemental damage of an aura in the title of its element, without a line', async () => {
-        const holyFire = { ...part('skill', 6, 12, 'Holy Fire'), level: 5, origin: 'mercenary' as const }
-        const { w } = await hover([
-          { ...damage('fire', 19, 58), sources: [part('item', 13, 46, 'Lava Gout'), holyFire] },
-        ])
-        expect(tip(w)).toEqual([
-          ['', 'Min', 'Max'],
+      it('names each aura of an element with its level and its origin, like those of the physical damage', async () => {
+        const aura = (name: string, level: number, origin: AuraOrigin, min: number, max: number) => ({
+          ...part('skill', min, max, name),
+          level,
+          origin,
+        })
+        const lines = [
+          { ...damage('physical', 10, 20), sources: [aura('Might', 18, 'mercenary', 10, 20)] },
+          {
+            ...damage('fire', 19, 58),
+            sources: [part('item', 13, 46, 'Lava Gout'), aura('Holy Fire', 5, 'own', 6, 12)],
+          },
+          { ...damage('lightning', 1, 90), sources: [aura('Holy Shock', 12, 'item', 1, 90)] },
+        ]
+        const { w } = await hover(lines)
+        expect(tip(w).slice(1)).toEqual([
+          ['Physical damage', '10', '20'],
+          ['Might (level 18, mercenary)', '+10', '+20'],
           ['Fire damage', '19', '58'],
           ['Lava Gout', '+13', '+46'],
-          ['Total', '19', '58'],
+          ['Holy Fire (level 5, character)', '+6', '+12'],
+          ['Lightning damage', '1', '90'],
+          ['Holy Shock (level 12, item)', '+1', '+90'],
+          ['Total', '30', '168'],
         ])
+        expect(w.findAll('.sources tr.sub').map((tr) => tr.classes())).toEqual(Array(4).fill(['sub']))
+        store.status = { language: 'fr' } as Status
+        const { w: french } = await hover(lines)
+        expect(tip(french).map((r) => r[0])).toContain('Holy Shock (niveau 12, objet)')
       })
 
       it('also details damage without a source: its title then the total', async () => {
