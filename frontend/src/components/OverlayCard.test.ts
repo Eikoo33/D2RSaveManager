@@ -73,8 +73,9 @@ const found = (...items: ItemRecord[]) => ({ entries: items.length ? [{ key: 'k'
 
 let items: MockInstance<typeof api.items>
 
-async function open(itemId = 'unique:248', pinned = false) {
-  const w = mount(OverlayCard, { props: { itemId, pinned }, attachTo: document.body })
+/** the card of the first copy, or of the copy `copyId` */
+async function open(itemId = 'unique:248', pinned = false, copyId = '1a2b3c4d') {
+  const w = mount(OverlayCard, { props: { itemId, copyId, pinned }, attachTo: document.body })
   await flushPromises()
   return w
 }
@@ -131,13 +132,6 @@ describe('item of the card', () => {
     expect(w.get('.copies h3').text()).toBe('3 copies')
   })
 
-  it('is the first copy, whose owner and place are in the head', async () => {
-    const w = await open()
-    expect(w.get('.tooltip').text()).not.toContain('Better copy')
-    expect(texts(w, '.overlay-head .owner, .overlay-head .place')).toEqual(['Eikar', 'Equipped, Head'])
-    expect(w.get('section').attributes('aria-label')).toBe('Item card')
-  })
-
   it('waits for the answer under the title of the card', async () => {
     items.mockReturnValue(new Promise(() => {}))
     const w = await open()
@@ -166,7 +160,7 @@ describe('copies of the item', () => {
 
   it('has no list for a single copy: the head already gives its owner and its place', async () => {
     items.mockResolvedValue(found(onMule))
-    const w = await open('item:3')
+    const w = await open('item:3', false, '3')
     expect(w.find('.copies').exists()).toBe(false)
     expect(w.get('.overlay-head').text()).toContain('MuleHelms')
     expect(texts(w, '.overlay-head .badge')).toEqual(['Mule', 'Old'])
@@ -175,11 +169,7 @@ describe('copies of the item', () => {
 
 describe('card of a chosen copy', () => {
   const GONE = 'This item is no longer in the saves.'
-  async function openCopy(copyId: string, itemId = 'unique:248') {
-    const w = mount(OverlayCard, { props: { itemId, copyId, pinned: false }, attachTo: document.body })
-    await flushPromises()
-    return w
-  }
+  const openCopy = (copyId: string, itemId?: string) => open(itemId, false, copyId)
   const head = (w: VueWrapper) => texts(w, '.overlay-head .owner, .overlay-head .place')
   const marked = (w: VueWrapper) => w.findAll('.copies li').map((li) => li.attributes('aria-current'))
 
@@ -190,6 +180,7 @@ describe('card of a chosen copy', () => {
     expect(head(w)).toEqual(['MuleStash', 'Tab 2'])
     expect(texts(w, '.copies .owner')).toEqual(['Eikar', 'MuleStash', 'MuleHelms'])
     expect(marked(w)).toEqual([undefined, 'true', undefined])
+    expect(w.get('section').attributes('aria-label')).toBe('Item card')
   })
 
   it('has the buttons of this copy: the buffer and the favourite lists', async () => {
@@ -266,9 +257,6 @@ describe('card of a chosen copy', () => {
     expect(w.find('.tooltip').exists()).toBe(false)
     await flushPromises()
     expect(head(w)).toEqual(['Eikar', 'Inventory'])
-    await w.setProps({ copyId: undefined })
-    await flushPromises()
-    expect(head(w)).toEqual(['Eikar', 'Equipped, Head'])
   })
 })
 
@@ -482,20 +470,20 @@ describe('buttons of the card', () => {
     await flushPromises()
     expect(w.get('.card-actions .error-text').text()).toBe('Harlequin Crest: The save has changed.')
     items.mockResolvedValue(found(inStash, onMule))
-    await w.setProps({ itemId: 'unique:249' })
+    await w.setProps({ itemId: 'unique:249', copyId: '2' })
     await flushPromises()
     expect(w.find('.card-actions .error-text').exists()).toBe(false)
   })
 
-  it('close the menu of the lists when a save makes the card describe another copy', async () => {
+  it('close the menu of the lists when the card describes another copy', async () => {
     Element.prototype.scrollIntoView = vi.fn()
     vi.mocked(api.favourites).mockResolvedValue({ lists: [{ name: 'Build', entries: [] }] })
     const w = await open()
     await w.get('.card-actions .favourite').trigger('click')
     await reread()
     expect(w.find('.menu').exists()).toBe(true)
-    items.mockResolvedValue(found(inStash, onMule))
-    await reread()
+    await w.setProps({ copyId: '2' })
+    await flushPromises()
     expect(w.find('.menu').exists()).toBe(false)
   })
 
@@ -544,9 +532,9 @@ describe('content of the card read again', () => {
     items.mockReturnValue(new Promise((resolve) => (answer = resolve)))
     await reread()
     expect(texts(w, '.copies .owner')).toEqual(['Eikar', 'MuleStash', 'MuleHelms'])
-    answer(found(inStash, onMule))
+    answer(found(copy(), onMule))
     await flushPromises()
-    expect(texts(w, '.copies .owner')).toEqual(['MuleStash', 'MuleHelms'])
+    expect(texts(w, '.copies .owner')).toEqual(['Eikar', 'MuleHelms'])
   })
 
   it('says that the item is gone when no copy is left', async () => {
@@ -559,22 +547,10 @@ describe('content of the card read again', () => {
   })
 })
 
-describe('key that the next save can give to another item', () => {
-  it('says that the item is gone when the key names another content, until the item is back', async () => {
-    items.mockResolvedValue(found(copy({ id: '/Eikar#4' })))
-    const w = await open('item:/Eikar#4')
-    items.mockResolvedValue(found(copy({ id: '/Eikar#4', contentHash: 'bb' })))
-    await reread()
-    expect(w.get('.overlay-content').text()).toBe('This item is no longer in the saves.')
-    await reread()
-    expect(w.find('.tooltip').exists()).toBe(false)
-    items.mockResolvedValue(found(copy({ id: '/Eikar#4' })))
-    await reread()
-    expect(w.find('.tooltip').exists()).toBe(true)
-  })
-
+describe('copy whose number the next save can give to another item', () => {
   const stack = (code: string, quantity: number | null, over: Partial<ItemRecord> = {}) =>
     copy({
+      id: '/Eikar#4',
       item: shako({ name: `Rune ${code}`, code, category: 'rune', quality: 'normal', quantity }),
       compact: true,
       contentHash: `${code}-${quantity}`,
@@ -583,7 +559,7 @@ describe('key that the next save can give to another item', () => {
 
   it('follows a stack whose quantity changes', async () => {
     items.mockResolvedValue(found(stack('r30', 4)))
-    const w = await open('item:/SharedStash#4')
+    const w = await open('item:/Eikar#4', false, '/Eikar#4')
     items.mockResolvedValue(found(stack('r30', 3, { locationLabel: 'Materials' })))
     await reread()
     expect(w.find('.tooltip').exists()).toBe(true)
@@ -598,33 +574,12 @@ describe('key that the next save can give to another item', () => {
       stack('jav', 40, { compact: false }),
       stack('jav', 60, { compact: false }),
     ],
-  ])('says that the item is gone when the key names %s', async (_, before, after) => {
+  ])('says that the item is gone when the number names %s', async (_, before, after) => {
     items.mockResolvedValue(found(before))
-    const w = await open('item:/Eikar#4')
+    const w = await open('item:/Eikar#4', false, '/Eikar#4')
     items.mockResolvedValue(found(after))
     await reread()
     expect(w.get('.overlay-content').text()).toBe('This item is no longer in the saves.')
-  })
-
-  it('compares nothing with the item of the previous key', async () => {
-    const w = await open('item:/Eikar#4')
-    items.mockResolvedValue(found(copy({ contentHash: 'bb' })))
-    await w.setProps({ itemId: 'item:/Eikar#5' })
-    await flushPromises()
-    expect(w.find('.tooltip').exists()).toBe(true)
-  })
-
-  // eight digits are the identifier that the game gave to a duplicated item, not its number in the file
-  it.each([
-    'item:1a2b3c4d',
-    'item:/Eikar#1a2b3c4d',
-    'item:/Eikar#12345678',
-    'unique:248',
-  ])('follows a changed item under the lasting key %s', async (key) => {
-    const w = await open(key)
-    items.mockResolvedValue(found(copy({ contentHash: 'bb', item: shako({ name: 'Changed' }) })))
-    await reread()
-    expect(w.get('.tooltip .name').text()).toBe('Changed')
   })
 })
 

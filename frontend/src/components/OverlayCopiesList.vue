@@ -25,14 +25,15 @@ import OverlaySurface from './OverlaySurface.vue'
 const props = defineProps<{ itemId: string }>()
 
 const row = computed(() => copiesOf(props.itemId))
-const { copies, described: first, failure } = useItemCopies(() => row.value.key, { q: () => row.value.q })
-const item = computed(() => first.value?.item)
+const { copies, failure } = useItemCopies(() => row.value.key, { q: () => row.value.q })
 
 const surface = useTemplateRef('surface')
 const list = useTemplateRef<HTMLElement>('list')
 
 /** the copies that have a line */
 const lines = computed(() => (failure.value ? [] : (copies.value ?? [])))
+/** gives the name of the head: it is the same for every copy */
+const item = computed(() => lines.value[0]?.item)
 /** id of the copy of the last arrow or of the last click */
 const chosen = ref<string | null>(null)
 watch(

@@ -21,16 +21,15 @@ import RollsList from './RollsList.vue'
 /**
  * Card of an item, in its own window beside the panel. `itemId` is the key of a result of the search
  * (`ItemGroup.key`). The card describes the copy `copyId` of this group (`ItemRecord.id`), and never another one in its
- * place. Without `copyId`, it describes the first copy, like the row of a group in the Items tab. Under it are the
- * buttons of this copy, then the part of the open tab: the copies when there are several, its rolls, the pieces of its
- * set. There is no tab bar for a single part. The card is read again at each revision.
+ * place. Under it are the buttons of this copy, then the part of the open tab: the copies when there are several, its
+ * rolls, the pieces of its set. There is no tab bar for a single part. The card is read again at each revision.
  * Its head pins, moves and closes the window. The page only asks: `pinned` comes from its address, which the window
  * changes. The window is made not to take the keyboard: nothing here may need a key. While the panel is folded, the
  * mouse goes through the window to the game: the card then has no button.
  * The card is never higher than its window. The open tab gives its height first, then the text of the item: both scroll
  * inside the card, whose head, buttons and tabs stay.
  */
-const props = defineProps<{ itemId: string; copyId?: string; pinned: boolean }>()
+const props = defineProps<{ itemId: string; copyId: string; pinned: boolean }>()
 const send = (message: PageMessage) => sendToShell(message, { itemId: props.itemId, copy: props.copyId })
 
 const { copies, described, failure } = useItemCopies(() => props.itemId, { copyId: () => props.copyId })

@@ -30,7 +30,7 @@ watch(() => props.view, showView, { immediate: true })
     <div class="cards" :inert="!fakeShell.open">
       <div v-for="card in fakeShell.cards" :key="JSON.stringify([card.itemId, card.copy])" class="card">
         <OverlayReferenceCard v-if="isReference(card.itemId)" :item-id="card.itemId" :pinned="card.pinned" />
-        <OverlayCard v-else :item-id="card.itemId" :copy-id="card.copy" :pinned="card.pinned" />
+        <OverlayCard v-else :item-id="card.itemId" :copy-id="card.copy!" :pinned="card.pinned" />
       </div>
     </div>
   </div>

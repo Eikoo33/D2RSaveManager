@@ -11,7 +11,7 @@ export interface CopyKey {
 export type ShellOrder =
   /** the shortcut that works, at each change and in answer to `askShortcut` */
   | ({ type: 'shortcut' } & ShortcutState)
-  /** to the panel: no card shows this item any more (its key), neither the one of the whole row nor one of a copy */
+  /** to the panel: no card shows this item any more (its key), whatever its copy */
   | { type: 'cardClosed'; itemId: string }
   /** to the panel: this list of copies (`copiesId`) has closed, or another one has taken its place */
   | { type: 'copiesClosed'; itemId: string }

@@ -24,7 +24,7 @@ export const fakeShell = reactive({
 
 type Card = (typeof fakeShell.cards)[number]
 
-/** changes the open cards, and tells the panel each item that none of them shows any more, whole or by a copy */
+/** changes the open cards, and tells the panel each item that none of them shows any more */
 function setCards(cards: Card[]) {
   const before = fakeShell.cards
   fakeShell.cards = cards

@@ -89,7 +89,7 @@ describe('page of a window of the overlay', () => {
     ['#/band', ['band']],
     ['#/panel', ['Search']],
     ['#/settings', ['Settings']],
-    ['#/card/a', ['Item card']],
+    ['#/card/a/copy/1', ['Item card']],
     ['#/copies/a', ['List of the copies']],
   ])('shows one view alone at %s', async (hash, shown) => {
     nativeShell()
@@ -98,11 +98,11 @@ describe('page of a window of the overlay', () => {
 
   it('shows the item of its address', async () => {
     nativeShell()
-    const w = await open('#/card/char%3AEikar')
+    const w = await open('#/card/char%3AEikar/copy/1')
     expect(w.get('.overlay-surface').attributes('data-item')).toBe('char:Eikar')
   })
 
-  it('shows the copy of its address, pinned or not, then the first one at the address of the item', async () => {
+  it('shows the copy of its address, pinned or not', async () => {
     const held = ['Eikar', 'Ilda'].map((ownerName, i) => ({
       id: `/${ownerName}#${i}`,
       ownerId: `/${ownerName}`,
@@ -119,28 +119,26 @@ describe('page of a window of the overlay', () => {
     await vi.waitFor(() => expect(w.get('.pin').attributes('aria-pressed')).toBe('true'))
     expect(owner()).toBe('Ilda')
     expect(api.items).toHaveBeenCalledTimes(1)
-    location.hash = '#/card/unique%3A248'
-    await vi.waitFor(() => expect(owner()).toBe('Eikar'))
   })
 
   it('follows the pin of its address without reading the item again', async () => {
     vi.mocked(api.items).mockResolvedValue({ entries: [] } as unknown as ItemPage)
     nativeShell()
-    const w = await open('#/card/unique%3A248')
+    const w = await open('#/card/unique%3A248/copy/1')
     const pressed = () => w.get('.pin').attributes('aria-pressed')
     expect(pressed()).toBe('false')
-    location.hash = '#/card/unique%3A248/pinned'
+    location.hash = '#/card/unique%3A248/copy/1/pinned'
     await vi.waitFor(() => expect(pressed()).toBe('true'))
-    location.hash = '#/card/unique%3A248'
+    location.hash = '#/card/unique%3A248/copy/1'
     await vi.waitFor(() => expect(pressed()).toBe('false'))
     expect(vi.mocked(api.items).mock.calls).toEqual([[{ key: 'unique:248' }]])
   })
 
   it('opens pinned at the address of a pinned card, then takes another item', async () => {
     nativeShell()
-    const w = await open('#/card/unique%3A248/pinned')
+    const w = await open('#/card/unique%3A248/copy/1/pinned')
     expect(w.get('.pin').attributes('aria-pressed')).toBe('true')
-    location.hash = '#/card/unique%3A7'
+    location.hash = '#/card/unique%3A7/copy/1'
     await vi.waitFor(() => expect(w.get('.pin').attributes('aria-pressed')).toBe('false'))
     expect(vi.mocked(api.items).mock.calls).toEqual([[{ key: 'unique:248' }], [{ key: 'unique:7' }]])
   })
@@ -174,9 +172,9 @@ describe('page of a window of the overlay', () => {
     ['#/band', 'Open the overlay', { type: 'toggle' }],
     ['#/panel', 'Settings', { type: 'openSettings' }],
     ['#/settings', 'Search', { type: 'openSearch' }],
-    ['#/card/a', 'Close', { type: 'closeCard' }],
-    ['#/card/a', 'Pin this card', { type: 'pinCard' }],
-    ['#/card/a/pinned', 'Unpin this card', { type: 'unpinCard' }],
+    ['#/card/a/copy/1', 'Close', { type: 'closeCard' }],
+    ['#/card/a/copy/1', 'Pin this card', { type: 'pinCard' }],
+    ['#/card/a/copy/1/pinned', 'Unpin this card', { type: 'unpinCard' }],
   ])('at %s, the button "%s" asks the window and changes nothing itself', async (hash, label, message) => {
     const posted = nativeShell()
     const w = await open(hash)
@@ -199,8 +197,8 @@ describe('page of a window of the overlay', () => {
 
   it.each([
     ['#/band', 1],
-    ['#/card/a', 1],
-    ['#/card/a/pinned', 1],
+    ['#/card/a/copy/1', 1],
+    ['#/card/a/copy/1/pinned', 1],
     ['#/copies/a', 0],
     ['#/panel', 0],
     ['#/settings', 0],
@@ -213,7 +211,7 @@ describe('page of a window of the overlay', () => {
     })
     await open(hash)
     await order({ type: 'panel', open: true })
-    location.hash = hash === '#/card/a' ? '#/card/b' : hash
+    location.hash = hash === '#/card/a/copy/1' ? '#/card/b/copy/1' : hash
     await new Promise((resolve) => setTimeout(resolve))
     expect(heard).toEqual(Array(times).fill(true))
   })
@@ -222,8 +220,8 @@ describe('page of a window of the overlay', () => {
   it.each([
     '#/panel',
     '#/settings',
-    '#/card/a',
-    '#/card/a/pinned',
+    '#/card/a/copy/1',
+    '#/card/a/copy/1/pinned',
     '#/copies/a',
   ])('at %s, tells Escape to the window, which chooses what closes, and tells no other key', async (hash) => {
     const posted = nativeShell()
@@ -249,7 +247,7 @@ describe('page of a window of the overlay', () => {
     vi.useFakeTimers()
     nativeShell()
     serve({}, 1, { revision: 'a' })
-    await open('#/card/unique%3A248')
+    await open('#/card/unique%3A248/copy/1')
     expect(vi.mocked(api.items).mock.calls).toEqual([[{ key: 'unique:248' }]])
     await vi.advanceTimersByTimeAsync(10_000)
     expect(api.items).toHaveBeenCalledTimes(1)
@@ -305,12 +303,12 @@ describe('page in an ordinary browser', () => {
   })
 
   it('shows the card beside the panel, until it is closed or the overlay folded', async () => {
-    const w = await open('#/card/a')
+    const w = await open('#/card/a/copy/1')
     expect(surfaces(w)).toEqual(['band', 'Search', 'Item card'])
     expect(w.get('.card .overlay-surface').attributes('data-item')).toBe('a')
     await button(w, 'Close').trigger('click')
     expect(surfaces(w)).toEqual(['band', 'Search'])
-    sendToShell({ type: 'openCard', itemId: 'b' })
+    sendToShell({ type: 'openCard', itemId: 'b', copy: '1' })
     await flushPromises()
     expect(surfaces(w)).toEqual(['band', 'Search', 'Item card'])
     await press('Escape')
@@ -318,10 +316,10 @@ describe('page in an ordinary browser', () => {
   })
 
   it('shows several cards beside the panel, each one with its own buttons', async () => {
-    const w = await open('#/card/a')
+    const w = await open('#/card/a/copy/1')
     const cards = () => w.findAll('.card .overlay-surface').map((c) => c.attributes('data-item'))
     await button(w, 'Pin this card').trigger('click')
-    sendToShell({ type: 'openCard', itemId: 'b' })
+    sendToShell({ type: 'openCard', itemId: 'b', copy: '1' })
     await flushPromises()
     expect(cards()).toEqual(['a', 'b'])
     expect(w.findAll('.card .pin').map((p) => p.attributes('aria-pressed'))).toEqual(['true', 'false'])
@@ -342,13 +340,13 @@ describe('page in an ordinary browser', () => {
     expect(surfaces(w)).toEqual(['band'])
   })
 
-  it('tells apart the cards of one item: the one of the whole row and the ones of two copies', async () => {
-    const w = await open('#/card/a/pinned')
+  it('tells apart the cards of the copies of one item', async () => {
+    const w = await open('#/card/a/copy/1/pinned')
     const pins = () => w.findAll('.card .pin').map((p) => p.attributes('aria-pressed'))
-    sendToShell({ type: 'openCard', itemId: 'a', copy: '1' })
+    sendToShell({ type: 'openCard', itemId: 'a', copy: '2' })
     await flushPromises()
     await w.findAll('.card .pin')[1].trigger('click')
-    sendToShell({ type: 'openCard', itemId: 'a', copy: '2' })
+    sendToShell({ type: 'openCard', itemId: 'a', copy: '3' })
     await flushPromises()
     expect(pins()).toEqual(['true', 'true', 'false'])
     // the card that closes is the one of the button, and the others are not read again
@@ -367,25 +365,25 @@ describe('page in an ordinary browser', () => {
       item: { name: id, quality: 'unique', category: 'helm', properties: [], setBonuses: [], socketed: [] },
     })
     vi.mocked(api.items).mockImplementation(({ key }) =>
-      Promise.resolve({ entries: [{ key, items: [record(String(key))] }] } as unknown as ItemPage),
+      Promise.resolve({ entries: [{ key, items: [record(`copy of ${key}`)] }] } as unknown as ItemPage),
     )
     const add = vi.spyOn(api, 'addToBuffer').mockResolvedValue({
-      entries: [{ reference: '/Eikar.d2s|character|10-34|1|bb', itemId: 'b' } as BufferedItem],
+      entries: [{ reference: '/Eikar.d2s|character|10-34|1|bb', itemId: 'copy of b' } as BufferedItem],
       removed: [],
       unverified: [],
     })
-    const w = await open('#/card/a/pinned')
-    sendToShell({ type: 'openCard', itemId: 'b' })
+    const w = await open('#/card/a/copy/copy%20of%20a/pinned')
+    sendToShell({ type: 'openCard', itemId: 'b', copy: 'copy of b' })
     await flushPromises()
     const buttons = () => w.findAll('.card .buffer')
     await buttons()[1].trigger('click')
     await flushPromises()
-    expect(add.mock.calls).toEqual([['b']])
+    expect(add.mock.calls).toEqual([['copy of b']])
     expect(buttons().map((b) => b.attributes('aria-pressed'))).toEqual(['false', 'true'])
   })
 
   it('keeps a pinned card once folded, which the mouse and the keyboard no longer reach', async () => {
-    const w = await open('#/card/a/pinned')
+    const w = await open('#/card/a/copy/1/pinned')
     const frozen = () => w.get('.card').element.closest('[inert]') !== null
     expect(frozen()).toBe(false)
     await press('Escape')
@@ -397,7 +395,7 @@ describe('page in an ordinary browser', () => {
   })
 
   it('shows nothing any more once the overlay is stopped, until the address changes', async () => {
-    const w = await open('#/card/a/pinned')
+    const w = await open('#/card/a/copy/1/pinned')
     sendToShell({ type: 'quit' })
     await flushPromises()
     expect(surfaces(w)).toEqual([])
@@ -498,7 +496,12 @@ describe('language and opacity', () => {
     expect(opacity()).toBe('0.5')
   })
 
-  it.each(['#/band', '#/panel', '#/settings', '#/card/a'])('draws %s at the opacity of the settings', async (hash) => {
+  it.each([
+    '#/band',
+    '#/panel',
+    '#/settings',
+    '#/card/a/copy/1',
+  ])('draws %s at the opacity of the settings', async (hash) => {
     nativeShell()
     serve({ overlayOpacity: 80 }, 1)
     await open(hash)

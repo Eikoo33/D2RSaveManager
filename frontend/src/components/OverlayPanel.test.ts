@@ -695,7 +695,6 @@ describe('entry of the catalogue whose copies make one result', () => {
     expect(rows(w)[0].get('.place').text()).toBe('Inventory')
   })
 
-  // the card of the row alone would show the first of the five copies
   it('opens the card of the copy found at a click or on Enter, when the search leaves out the other ones', async () => {
     const posted = nativeShell()
     vi.mocked(api.items).mockResolvedValue(page([{ ...CREST, items: [rec('Lydia')] }]))
