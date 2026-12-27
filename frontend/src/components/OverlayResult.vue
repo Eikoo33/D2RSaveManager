@@ -11,7 +11,8 @@ import OverlayCopyCount from './OverlayCopyCount.vue'
 
 /**
  * Row of a result in the panel of the overlay: an item, or the copies of one, with its owners in short. When the row
- * holds every row of an `entry` of the catalogue, it also says what the line of this entry would. The number of copies opens their list.
+ * holds every row of an `entry` of the catalogue, it also says what the line of this entry would. The number of copies
+ * opens their list.
  */
 const props = defineProps<{ group: ItemGroup; entry?: CatalogueMatch; selected: boolean }>()
 
@@ -42,7 +43,7 @@ const owners = computed(() => {
       <span class="owner line">{{ owners }}</span>
       <span v-if="copies === 1" class="place line detail">{{ first.locationLabel }}</span>
     </span>
-    <OverlayCopies v-if="entry" :entry="entry" :list-of="listOf" />
+    <OverlayCopies v-if="entry" :entry="entry" :list-of="listOf" :found="copies" />
     <OverlayCopyCount v-else-if="listOf" class="copies" :text="t('items.copies', { n: copies })" :list-of="listOf" />
   </li>
 </template>

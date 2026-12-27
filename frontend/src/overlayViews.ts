@@ -17,13 +17,26 @@ export const isReference = (itemId: string) => itemId.startsWith(REFERENCE)
 /** key of the entry that a card without a copy describes */
 export const catalogueKeyOf = (itemId: string) => itemId.slice(REFERENCE.length)
 
+/**
+ * List of the copies of a row: the key of the row (`ItemGroup.key`), `?q=`, then the text that found it. The list shows
+ * the copies that this text finds, the ones that the row counts. The shell reads nothing in it. A key never holds
+ * `?q=`: a row with several copies is a unique, a set item or a runeword.
+ */
+const SEARCH = '?q='
+export const copiesId = (key: string, q: string) => key + SEARCH + q
+/** key and text of a list of copies. A key alone, in an address typed by hand, has no text: every copy */
+export function copiesOf(id: string): { key: string; q?: string } {
+  const end = id.indexOf(SEARCH)
+  return end === -1 ? { key: id } : { key: id.slice(0, end), q: id.slice(end + SEARCH.length) }
+}
+
 /** What a window of the overlay shows. One window shows one view, named by the hash of its address. */
 export type OverlayView =
   | { name: 'band' }
   | { name: 'panel' }
   | { name: 'settings' }
   | ({ name: 'card'; pinned: boolean } & CardId)
-  /** list of the copies of an item */
+  /** list of the copies of a row: its `itemId` is a `copiesId` */
   | { name: 'copies'; itemId: string }
 
 /**

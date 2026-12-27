@@ -241,17 +241,19 @@ frontend/src/
                     style sheets (see frontend.md, Page of the overlay)
   overlayViews.ts   viewOf(): reads the view of a window of the overlay in the hash of its address. CardId: names a card
                     by the key of a row, and by a copy when there is one. The CardId of d2r-overlay is a number.
-                    referenceId(), isReference(), catalogueKeyOf(): the key of the card of an item without a copy
+                    referenceId(), isReference(), catalogueKeyOf(): the key of the card of an item without a copy.
+                    copiesId(), copiesOf(): the name of a list of copies, which holds the key of the row and the text
+                    of the search
   overlayShell.ts   bridge between a page of the overlay and its window. sendToShell() posts a message.
                     followShell() opens window.overlayShell.receive(), the entry point of the shell
   overlayOrders.ts  receiveOrder(): does what an order of the shell asks. panelOpen: whether the panel is open.
-                    openCopiesList: the item whose list of copies is open. Used by overlayShell.ts, overlayFakeShell.ts,
-                    OverlayApp, OverlayBand, OverlayCard, OverlayReferenceCard, OverlayCardActions and
-                    OverlayCopyCount
+                    openCopiesList: the open list of copies. Used by overlayShell.ts, overlayFakeShell.ts,
+                    OverlayApp, OverlayBand, OverlayCard, OverlayReferenceCard, OverlayCardActions,
+                    OverlayCopyCount and OverlayPanel
   overlayFakeShell.ts  stand-in for the windows of the overlay in an ordinary browser. It holds what is open and does
                     what each message asks. Used by overlayShell.ts and OverlayStage
-  overlayItemCopies.ts  useItemCopies(): reads the copies of a row, and finds the one that a card describes. Used by
-                    OverlayCard, OverlayCopiesList and OverlayReferenceCard
+  overlayItemCopies.ts  useItemCopies(): reads the copies of a row, and finds the one that a card describes. A text of
+                    the search can limit these copies. Used by OverlayCard, OverlayCopiesList and OverlayReferenceCard
   overlaySearch.ts  search of the overlay: text, filter, chosen line, results, entries of the catalogue, why a search
                     failed. The page keeps them until it closes. searchOverlay() searches. QUICK_FILTERS: what each
                     filter asks
@@ -2335,7 +2337,7 @@ The logic, without any window:
 | `page_order` | functions `card_closed`, `copies_closed`, `panel` | writes the text of three orders for the pages: the [order of a closed card](#order-of-a-closed-card), the [order of a closed list of the copies](#order-of-a-closed-list-of-the-copies) and the [order of the panel](#order-of-the-panel) |
 | `placement` | `Screen`, `Place`, `Places` | the place of the windows. `Places::on` computes it in logical pixels. It takes the size and the scale factor of the screen of the overlay. It also takes the `OverlayPlace` of `d2r-app`: left, centre or right. The button is over the band. Otherwise, the band, the panel and the first card do not cover one another at their opening. Other functions give the place of a card and of the list of the copies (list below) |
 | `game_window` | `Monitor`, `Chosen`, `Area`, trait `AllWindows`, `UserWindows`, functions `chosen`, `is_of_game`, `area_of_game` | recognises the window of the game and chooses the screen of the overlay (below) |
-| `view` | `View`, `CardItem` | the views of the page. `View::address` gives the address of a view. The address of a card holds the encoded key of the row of the search results. The card of a copy adds `/copy/` and the encoded identifier of this copy. The address of a pinned card ends with `/pinned`. The address of the list of the copies holds the encoded key of the row. `CardItem` says what a card shows: the key of the row, and the copy if there is one |
+| `view` | `View`, `CardItem` | the views of the page. `View::address` gives the address of a view. The address of a card holds the encoded key of the row of the search results. The card of a copy adds `/copy/` and the encoded identifier of this copy. The address of a pinned card ends with `/pinned`. The address of the list of the copies holds the encoded `itemId` of `openCopies`. `CardItem` says what a card shows: the key of the row, and the copy if there is one |
 | `event` | `About`, functions `on_shortcut`, `of_page`, `of_window` | turns what happens into an `Event` (list below). It logs a refused message |
 | `shortcut` | `Shortcut`, function `hot_key` | holds the shortcut that the overlay listens to and the one refused. `hot_key` turns an `OverlayShortcut` of `d2r-app` into a `HotKey` of `global-hotkey`. `Shortcut::follow` takes the shortcut of the settings and logs the result. `Shortcut::order` writes the [order of the shortcut](#order-of-the-shortcut) |
 | `settings_answer` | `Settings`, function `read` | reads the shortcut, the place and the limit of the cards in the answer of the backend. One reading gives the three. A setting that is missing or invalid gives no value. An error, or an answer that is not whole, gives no value either |
@@ -2553,9 +2555,9 @@ The panel, the cards and the list of the copies start at their height in `Places
 | open | `openCard`, when this row or this copy already has its card | put this card above the others |
 | open | `openCard`, when a card is not pinned | close the oldest cards beyond the limit. Take the card not pinned that was opened last. Put it above the others, then load the new address in it. Tell the panel which rows have no card any more |
 | open | `openCard`, when every card is pinned or no card is open | close the oldest cards beyond the limit, then show a new card. Tell the panel which rows have no card any more |
-| open | `openCopies`, when no list of the copies is open | show the list of the copies of this row |
-| open | `openCopies`, when the list shows another row | put the list above the other windows, then load the new address in it. Tell the panel that the list no longer shows the former row |
-| open | `openCopies`, when the list shows this row | close the list |
+| open | `openCopies`, when no list of the copies is open | show this list |
+| open | `openCopies`, when another list is open. Its `itemId` is different | put the window of the list above the other windows, then load the new address in it. Tell the panel that the former list has closed |
+| open | `openCopies`, when this list is already open. Its `itemId` is the same | close the list |
 | open | `closeCopies`, when the list is open | close the list |
 | open | `pinCard`, `unpinCard` | load the new address of the card, unless nothing changes |
 | open | `grabCard` | put the card above the others |
@@ -2619,7 +2621,7 @@ When the window of a card cannot be created or cannot load its page, `Shell` clo
 | `toggle` | none | band |
 | `fold` | none | panel, card |
 | `openCard` | `itemId`, the key of a row of the search results or of the card of an item without a copy. An optional `copy`, the identifier of one of its copies | panel, list of the copies |
-| `openCopies` | `itemId`, the key of a row of the search results | panel |
+| `openCopies` | `itemId`, the key of a row of the search results, then `?q=` and the text of the search. The overlay reads nothing in it. So two different texts are two different lists for it, even for the same row | panel |
 | `closeCopies` | none | panel, list of the copies |
 | `closeCard` | none | card |
 | `closeCards` | none | panel |
@@ -2728,24 +2730,24 @@ window.overlayShell?.receive({"itemId":"item:/Eikar#0","type":"cardClosed"})
 - It goes to the hidden panel too, after a fold.
 - It does not go when the overlay stops.
 
-<a id="order-of-a-closed-list-of-the-copies"></a>**Order of a closed list of the copies.** The overlay tells the page of the panel that the list no longer shows a row. The panel can then unmark this row.
+<a id="order-of-a-closed-list-of-the-copies"></a>**Order of a closed list of the copies.** The overlay tells the page of the panel that a list of copies is no longer open. The panel can then unmark the number that opened it.
 
 ```js
-window.overlayShell?.receive({"itemId":"unique:7","type":"copiesClosed"})
+window.overlayShell?.receive({"itemId":"unique:7?q=shako","type":"copiesClosed"})
 ```
 
 | Field | Type | Value |
 |---|---|---|
 | `type` | text | always `copiesClosed` |
-| `itemId` | text | the key of the row, as `openCopies` gave it |
+| `itemId` | text | the `itemId` that `openCopies` gave |
 
 - The order goes to the page of the panel only.
 - It goes each time the list closes:
-  - the panel sends `openCopies` for the row that the list shows;
+  - the panel sends `openCopies` for the open list;
   - the panel or the list sends `closeCopies`;
   - the overlay folds;
   - the list cannot be shown, or cannot load its new address.
-- It also goes when the list takes another row. `itemId` is then the key of the former row.
+- It also goes when the window takes another list. This list can be the one of the same row with another text. `itemId` is then the one that `openCopies` gave for the former list.
 - At a fold, it goes before the panel is hidden. It never goes while the overlay is folded, because the list no longer exists.
 - It does not go when the overlay stops.
 

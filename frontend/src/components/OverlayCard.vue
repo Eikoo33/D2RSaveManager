@@ -33,7 +33,7 @@ import RollsList from './RollsList.vue'
 const props = defineProps<{ itemId: string; copyId?: string; pinned: boolean }>()
 const send = (message: PageMessage) => sendToShell(message, { itemId: props.itemId, copy: props.copyId })
 
-const { copies, described, failure } = useItemCopies(() => props.itemId, () => props.copyId)
+const { copies, described, failure } = useItemCopies(() => props.itemId, { copyId: () => props.copyId })
 
 /** the same set while its item is read again */
 const setKey = computed(() => described.value?.item.setKey)

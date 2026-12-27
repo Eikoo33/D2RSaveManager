@@ -453,7 +453,7 @@ describe('number of copies of a row', () => {
     expect(count.text()).toBe(text)
     expect(count.attributes()).toMatchObject({ title: 'List of the copies', 'aria-expanded': 'false' })
     await count.trigger('click')
-    expect(posted).toEqual([{ type: 'openCopies', itemId: 'unique:248' }])
+    expect(posted).toEqual([{ type: 'openCopies', itemId: 'unique:248?q=shako' }])
     expect(chosen(w)).toEqual([])
     expect(recentSearches.value[0]).toBe('shako')
   })
@@ -465,17 +465,77 @@ describe('number of copies of a row', () => {
     await rows(w)[0].get('button').trigger('click')
     expect(marked()).toEqual(['true', 'false'])
     await rows(w)[1].get('button').trigger('click')
-    receiveOrder({ type: 'copiesClosed', itemId: 'unique:248' })
+    receiveOrder({ type: 'copiesClosed', itemId: 'unique:248?q=shako' })
     await flushPromises()
     expect(marked()).toEqual(['false', 'true'])
     // the same row again: the window closes its list, and says it
     await rows(w)[1].get('button').trigger('click')
-    receiveOrder({ type: 'copiesClosed', itemId: 'unique:7' })
+    receiveOrder({ type: 'copiesClosed', itemId: 'unique:7?q=shako' })
     await flushPromises()
     expect(marked()).toEqual(['false', 'false'])
     expect(posted).toEqual(
-      ['unique:248', 'unique:7', 'unique:7'].map((itemId) => ({ type: 'openCopies', itemId })),
+      ['unique:248', 'unique:7', 'unique:7'].map((key) => ({ type: 'openCopies', itemId: `${key}?q=shako` })),
     )
+  })
+
+  it('gives the search to the list as the panel sends it, without its outer spaces', async () => {
+    const w = await openOn(CREST)
+    await type(w, '  "shako" -mule  ')
+    await rows(w)[0].get('button').trigger('click')
+    expect(vi.mocked(api.items).mock.lastCall![0]).toMatchObject({ q: '"shako" -mule' })
+    expect(posted).toEqual([{ type: 'openCopies', itemId: 'unique:248?q="shako" -mule' }])
+  })
+
+  // the list has a line for each copy that the search finds, and none for a copy set in a socket
+  it.each([
+    ['every copy', 5, 5, 0, '5 copies'],
+    ['every copy, but the ones in a socket', 5, 6, 1, '6 copies, 1 of them socketed'],
+    ['some of the copies', 2, 5, 0, '2 copies'],
+    ['some of the copies, and none of the ones in a socket', 2, 6, 1, '2 copies'],
+  ])('counts on the row of an entry what its list shows, when the search finds %s', async (_, found, ...counts) => {
+    const [copyCount, socketedCount, text] = counts
+    vi.spyOn(api, 'catalogue').mockResolvedValue([{ ...HARLEQUIN, copyCount, socketedCount }])
+    const w = await openOn({ ...CREST, items: CREST.items.slice(0, found) })
+    expect(rows(w)[0].get('button').text()).toBe(text)
+    expect(rows(w)[0].get('.collection').text()).toBe('Collection: already found')
+  })
+
+  // the list would show the copies of the former search beside the rows of the new one
+  it.each<[string, (w: VueWrapper) => Promise<unknown>]>([
+    ['another text', (w) => field(w).setValue('shako -mule')],
+    ['an emptied field', (w) => w.get('.search-field button').trigger('click')],
+    ['a quick filter', (w) => w.findAll('.chip')[2].trigger('click')],
+  ])('closes the list as soon as the search changes: %s', async (_, change) => {
+    const w = await openOn(CREST)
+    await rows(w)[0].get('button').trigger('click')
+    posted.length = 0
+    await change(w)
+    expect(posted).toEqual([{ type: 'closeCopies' }])
+  })
+
+  it.each<[string, (w: VueWrapper) => Promise<unknown>]>([
+    ['a space more after the text', (w) => field(w).setValue('shako ')],
+    [
+      'new saves, where a copy is gone',
+      (w) => {
+        vi.mocked(api.items).mockResolvedValue(page([{ ...CREST, items: CREST.items.slice(1) }]))
+        store.revision++
+        return flushPromises().then(() => expect(rows(w)[0].get('button').text()).toBe('×4 copies'))
+      },
+    ],
+  ])('keeps the list open while the search stays the same: %s', async (_, change) => {
+    const w = await openOn(CREST)
+    await rows(w)[0].get('button').trigger('click')
+    posted.length = 0
+    await change(w)
+    expect(posted).toEqual([])
+    expect(rows(w)[0].get('button').attributes('aria-expanded')).toBe('true')
+  })
+
+  it('asks to close no list when none is open', async () => {
+    const w = await openOn(CREST)
+    await type(w, 'crest')
+    expect(posted).toEqual([])
   })
 
   it('has no list for a single copy, nor on the line of an entry with several rows', async () => {

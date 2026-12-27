@@ -4906,11 +4906,12 @@ One window shows one view. The hash of the address names the view. `viewOf(hash)
 | `overlay.html#/card/<key>/copy/<id>/pinned` | `OverlayCard`: the same card, pinned | 304 px × its content |
 | `overlay.html#/card/reference%3Aunique%3A<id>`, `overlay.html#/card/reference%3Aset%3A<id>` | `OverlayReferenceCard`: the [reference card](#reference-card-of-the-overlay) of an item without a copy | 304 px × its content |
 | the same address, then `/pinned` | `OverlayReferenceCard`: the same card, pinned | 304 px × its content |
-| `overlay.html#/copies/<key>` | `OverlayCopiesList`: the [list of the copies](#list-of-the-copies-of-a-row) of a row | 304 px × its content |
+| `overlay.html#/copies/<list>` | `OverlayCopiesList`: the [list of the copies](#list-of-the-copies-of-a-row) of a row | 304 px × its content |
 | any other address | `OverlayBand` | 148 × 26 px |
 
 - `<key>` is the key of a row of the search results ([`ItemGroup.key`](api.md#item-search)). `<id>` is the [`id`](data-model.md#forms-of-id) of a copy of this row.
-- `encodeURIComponent` encodes both in the address, so they hold no `/`. An address with an empty or badly encoded part names no card and no list. The address of a card can only end with `/pinned` after these parts. Nothing can follow the key of a list.
+- `<list>` is the name of a list. It holds the key of a row, `?q=`, then the text of the search. Example: `unique:248?q=shako`. See [The text of the search in the list](#the-text-of-the-search-in-the-list).
+- `encodeURIComponent` encodes these parts in the address, so they hold no `/`. An address with an empty or badly encoded part names no card and no list. The address of a card can only end with `/pinned` after these parts. Nothing can follow `<list>`.
 - The type `CardId` of `overlayViews.ts` names a card by its content. Its `itemId` is the key. Its `copy` is the `id` of the copy. The card of a row has no `copy`. A reference card has none either. So the card of a row and the card of one of its copies are two different cards. `d2r-overlay` has another type `CardId`. It is the number that the shell gives to a card.
 - On a screen less than 960 logical pixels wide, the window of the card is narrower than 304 px. `max-width: 100%` in `OverlaySurface` then gives the card the width of its window. So its ✕ is never cut.
 - An unknown address shows the band, never an empty view. An empty view would be an invisible window that takes the clicks of the game.
@@ -5031,11 +5032,13 @@ The copies in the results (`group.items`) decide for the button. The number of a
 A click on this button:
 
 1. adds the text to the recent searches;
-2. writes the key of the row in `openCopiesList` of `overlayOrders.ts`;
-3. sends `openCopies`. The shell opens the list, or closes it when it shows this row already.
+2. builds the name of the list with `copiesId(key, q)` of `overlayViews.ts`;
+3. writes this name in `openCopiesList` of `overlayOrders.ts`;
+4. sends `openCopies` with this name. The shell opens this list, or closes it when it is already open.
 
+- The name of the list holds the key of the row and the text of the search, without its outer spaces.
 - The click does not reach the row. So the row is not chosen, and the card of the row does not open.
-- `aria-expanded` is `true` while `openCopiesList` holds the key of the row.
+- `aria-expanded` is `true` while `openCopiesList` holds the name of this list.
 - The line of an entry with several rows keeps plain text. Its number covers all these rows, and a list shows the copies of one row only.
 
 #### Entries of the catalogue in the search
@@ -5075,6 +5078,15 @@ flowchart TD
 | `OverlayCopies` | the number of copies (`copyCount`), how many of them are in a socket (`socketedCount`) and the `state` |
 | `OverlayAnswer` | an `OverlayEntry`, then `OverlayCopies` |
 | `OverlayResult`, with its property `entry` | the row of the result. `OverlayCopies` takes the place of its number of copies. The quantity after the name is absent |
+
+On a row, `OverlayCopies` also receives `found`, the number of copies in the results. This number matters only when the row has a list (`listOf`):
+
+| Copies found | Text |
+|---|---|
+| every copy that is not in a socket (`copyCount` − `socketedCount`) | `copyCount`, then `socketedCount` |
+| fewer | `found` alone, like the list |
+
+The search never finds a copy set in a socket. So `OverlayCopies` removes `socketedCount` before it compares. Otherwise, a socketed copy would count as a copy that the search leaves out.
 
 - `rowsOf` finds the rows of an entry in the results. A row (`ItemGroup`) carries the key of its entry in [`catalogueKey`](api.md#item-search). `rowsOf` compares it with the `key` of the entry. It never compares the names shown.
 
@@ -5230,18 +5242,41 @@ The list is a window beside the panel. It works like a menu. The [number of copi
 | lines | one button per copy, in the order of the API. `OverlayPlace` gives the owner and the place, as on the card |
 
 - Without a copy to show, the head shows the text `overlay.copiesList` in place of the name.
-- A click on a line sends `openCard` with the key of the row and the `id` of the copy. The list stays open.
+- A click on a line sends `openCard` with the key of the row and the `id` of the copy. It does not send the text of the search. So the card is the same as without a search. The list stays open.
 - The ✕ and Escape send `closeCopies`. The page changes nothing by itself.
-- `useItemCopies(itemId, copyId)` of `overlayItemCopies.ts` reads the copies. The card uses it too. So the list reads the copies in the [same cases](#when-the-card-reads-its-item) as the card. It shows the same [texts in place of the copies](#texts-in-place-of-an-item).
+- `useItemCopies(itemId, { q })` of `overlayItemCopies.ts` reads the copies. The card uses it too, with `copyId` and without `q`. So the list reads the copies in the [same cases](#when-the-card-reads-its-item) as the card.
+- The list shows the same [texts in place of the copies](#texts-in-place-of-an-item) as the card, with one exception. Without any copy, the list shows `items.none`, and the card shows `overlay.itemGone`. The saves can still hold copies that the search does not find.
 - The page sends `contentHeight`, like the card. In a window too low, the lines scroll under the head.
 - The list does not ask for the state of the panel (`askPanel`). It never stays open while the panel is folded.
+
+<a id="the-text-of-the-search-in-the-list"></a>**The text of the search in the list.** The window of the list is another page. It does not know the field of the panel. So the `itemId` of `openCopies` holds the text of the search. The shell reads nothing in this `itemId`. It only copies it into the address of the list.
+
+| Function of `overlayViews.ts` | Role |
+|---|---|
+| `copiesId(key, q)` | gives the name of a list: the key, `?q=`, then the text |
+| `copiesOf(id)` | gives the key and the text of this name. A key alone has no text |
+
+- The list sends `api.items({ key, q })`. The backend keeps the copies of this row that the text finds. The number of the row counts the same copies, with two exceptions:
+  - The number of an entry can include copies set in a socket. The list never shows them.
+  - After a keystroke, the panel waits 220 ms, then the answer. Until then, the rows are still those of the former text. A click on a number already asks for the list of the new text.
+- The key of a row with several copies never holds `?q=`. So the first `?q=` always ends the key.
+- The quick filter is not in the name. All the copies of a row have the same quality, so a filter keeps them all or none.
+- A key alone only comes from an address typed by hand. The list then shows every copy.
+
+`OverlayPanel` keeps the list and the rows together:
+
+| What changes while the list is open | What happens |
+|---|---|
+| the text of the search. Its outer spaces do not count | the panel sends `closeCopies` at once |
+| the quick filter | the panel sends `closeCopies` at once |
+| `store.revision` | the panel and the list both read again, with the same text |
 
 **Escape.** `onEscape` of `OverlayApp` chooses the message:
 
 | Where the key is pressed | Message |
 |---|---|
 | the window of the list | `closeCopies` |
-| another view, while `openCopiesList` holds a key | `closeCopies` |
+| another view, while `openCopiesList` holds a list | `closeCopies` |
 | another view, otherwise | `fold` |
 
 Only the page of the panel writes `openCopiesList`. So Escape in the window of a card folds the overlay at once, with the list.
@@ -5612,8 +5647,8 @@ flowchart TD
 | `{"type":"openSettings"}` | show the settings in the panel | the settings button of the search, the command `/settings` |
 | `{"type":"openCard","itemId":"…"}` | show the card of an item | the choice of a result in the search, or of the line of a unique or set item without a copy |
 | `{"type":"openCard","itemId":"…","copy":"…"}` | show the card of one copy of this item | the choice of a copy in the list of the copies |
-| `{"type":"openCopies","itemId":"…"}` | show the list of the copies of an item, or close it when it shows them already | a click on the number of copies of a row |
-| `{"type":"closeCopies"}` | close the list of the copies | the ✕ of the list, Escape in the list, or Escape in the panel while the list is open |
+| `{"type":"openCopies","itemId":"…"}` | show this [list of copies](#the-text-of-the-search-in-the-list), or close it when it is already open | a click on the number of copies of a row |
+| `{"type":"closeCopies"}` | close the list of the copies | the ✕ of the list or Escape in the list. While the list is open: Escape in the panel, a change of the text or of the quick filter |
 | `{"type":"closeCards"}` | close every card that is not pinned | the command `/close` |
 | `{"type":"askShortcut"}` | tell which shortcut works. The answer is the order `shortcut` | the settings, when they show and when the saved shortcut changes |
 | `{"type":"settingsSaved"}` | read the settings of the overlay again at once | the settings, after each successful save |
@@ -5628,7 +5663,7 @@ flowchart TD
 
 The fields of `openCard` and of `openCopies`:
 
-- **`itemId`** is the key of a row of the search results. In `openCard`, it can also be the one of a [reference card](#reference-card-of-the-overlay), for example `reference:unique:7`.
+- **`itemId`** is the key of a row of the search results. In `openCard`, it can also be the one of a [reference card](#reference-card-of-the-overlay), for example `reference:unique:7`. In `openCopies`, the [text of the search](#the-text-of-the-search-in-the-list) follows the key, for example `unique:7?q=shako`.
 - **`copy`**, in `openCard` only, is the [`id`](data-model.md#forms-of-id) of one copy of this row, for example `/Eikar#0`. Without a copy, the message does not hold this field. The card then shows the whole row.
 
 The new card takes the place of the last card that is not pinned. When every card is pinned, one more card opens ([`EF-OVL-04`](../functional/functional-specification.md#ef-ovl-04)).
@@ -5647,13 +5682,13 @@ A view never changes by itself after a message. The shell changes it with a new 
 |---|---|
 | `{"type":"shortcut","listened":"Ctrl+Space","refused":null}` | keeps [the shortcut that works](#shortcut-that-works) in `shortcutState` |
 | `{"type":"cardClosed","itemId":"…"}` | empties `overlaySearch.selected` when it holds this key. The line is then no longer chosen. The page of the panel receives this order |
-| `{"type":"copiesClosed","itemId":"…"}` | empties `openCopiesList` of `overlayOrders.ts` when it holds this key. The count of the row is then no longer marked. The page of the panel receives this order |
+| `{"type":"copiesClosed","itemId":"…"}` | empties `openCopiesList` of `overlayOrders.ts` when it holds this list. The count of the row is then no longer marked. The page of the panel receives this order |
 | `{"type":"panel","open":true}` | keeps `open` in `panelOpen`. The [band](#band-of-the-overlay) turns its arrow. The [card](#card-while-the-panel-is-folded) shows or hides its buttons |
 
 - [Order of the shortcut](architecture.md#order-of-the-shortcut) gives the meaning of `listened` and `refused`.
 - `cardClosed` also comes when a card takes an item of another row. It then holds the key of the former row. The row just chosen has another key, so it stays chosen.
 - `cardClosed` does not come while another card shows the same row or one of its copies.
-- `copiesClosed` also comes when the list takes another row. It then holds the key of the former row. The page then keeps the key of the new one.
+- `copiesClosed` also comes when the window takes another list. It then holds the name of the former list. The page then keeps the name of the new one.
 - `copiesClosed` does not come when the overlay stops.
 - `panelOpen` is `null` until the first order `panel`.
 
@@ -5678,20 +5713,20 @@ In an ordinary browser, `window.ipc` does not exist. `overlayFakeShell.ts` then 
   - Each opening and each fold gives the order `panel`.
   - A card that closes or takes another item gives the order `cardClosed`, unless another card shows the same item. There are two exceptions: `quit`, and a new address that replaces the cards.
   - A new card takes the place of the last card that is not pinned. When every card is pinned, one more card opens. When a card with the same item and the same copy is already open, `openCard` opens nothing.
-  - `fakeShell.copies` holds the item whose list of copies is open.
+  - `fakeShell.copies` holds the name of the open list of copies.
 
     | Event | List of the copies |
     |---|---|
     | `openCopies`, without an open list | opens |
-    | `openCopies` for the item of the open list | closes |
-    | `openCopies` for another item | takes this other item |
+    | `openCopies` for the open list | closes |
+    | `openCopies` for another list | gives its place to this other list |
     | `closeCopies` or a fold | closes |
     | a new address | closes |
-    | the new address `#/copies/<key>` | closes, then the list of this row opens |
+    | the new address `#/copies/<list>` | closes, then the list of this address opens |
     | `quit` | closes, without the order `copiesClosed` |
     | the panel shows its settings, or `closeCards` | stays open |
 
-    A list that closes or takes another item gives the order `copiesClosed`. There are two exceptions: `quit`, and a new address. The new address writes `openCopiesList` itself, because no click has done it.
+    A list that closes or gives its place to another one gives the order `copiesClosed`. There are two exceptions: `quit`, and a new address. The new address writes `openCopiesList` itself, because no click has done it.
   - `closeCard`, `pinCard` and `unpinCard` act on the card that sends them. From the panel, they do nothing.
   - `closeCards` closes the cards that are not pinned. The panel stays open.
   - `askShortcut` and `settingsSaved` give the saved shortcut as the one that works. Nothing is ever refused here.

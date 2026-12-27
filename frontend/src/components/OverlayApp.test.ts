@@ -155,6 +155,13 @@ describe('page of a window of the overlay', () => {
     expect(w.get('.overlay-surface').element).toBe(list)
   })
 
+  // as the shell writes it: every byte encoded, but the letters, the digits and "-._~"
+  it('reads the search of a list of copies in its address', async () => {
+    nativeShell()
+    await open('#/copies/unique%3A248%3Fq%3D%22%C3%A9pique%22%20-mule%2Fa%7Cb%25')
+    expect(vi.mocked(api.items).mock.calls).toEqual([[{ key: 'unique:248', q: '"épique" -mule/a|b%' }]])
+  })
+
   it('follows its address', async () => {
     nativeShell()
     const w = await open('#/panel')

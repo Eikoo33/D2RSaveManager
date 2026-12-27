@@ -5,13 +5,17 @@ import { store } from './store'
 /**
  * Copies of an item for a view of the overlay: its card, or the list of its copies. `itemId` is the key of a row of the
  * search (`ItemGroup.key`). `copyId` (`ItemRecord.id`) chooses the copy that the card describes, never another one in
- * its place; without it, the first one is described. The copies are read again at each revision.
+ * its place; without it, the first one is described. `q` keeps the copies that this text finds; without it, every copy.
+ * The copies are read again at each revision.
  *
  * - `copies`: null before the first answer, empty when the saves no longer hold the item;
  * - `described`: the copy to describe, missing while there is none or after a failure;
  * - `failure`: why the last reading failed, empty when it did not.
  */
-export function useItemCopies(itemId: () => string, copyId: () => string | undefined = () => undefined) {
+export function useItemCopies(
+  itemId: () => string,
+  { copyId = () => undefined, q = () => undefined }: Partial<Record<'copyId' | 'q', () => string | undefined>> = {},
+) {
   const copies = shallowRef<ItemRecord[] | null>(null)
   const failure = ref('')
   const describedAmong = (read: ItemRecord[]) => {
@@ -43,7 +47,7 @@ export function useItemCopies(itemId: () => string, copyId: () => string | undef
     const reading = ++lastReading
     try {
       // without a key, the search would answer every item
-      const entries = itemId().trim() ? (await api.items({ key: itemId() })).entries : []
+      const entries = itemId().trim() ? (await api.items({ key: itemId(), q: q() })).entries : []
       if (reading !== lastReading) return
       const found = entries.flatMap((group) => group.items)
       copies.value = isSameItem(describedAmong(found)) ? found : []
@@ -54,7 +58,7 @@ export function useItemCopies(itemId: () => string, copyId: () => string | undef
   }
 
   watch(
-    [itemId, copyId],
+    [itemId, copyId, q],
     () => {
       copies.value = null
       failure.value = ''
