@@ -328,6 +328,7 @@
   "quality.tempered": "Tempered",
   "quality.unique": "Unique",
   "quality.unknown": "Unknown",
+  "setBonus.withPiece": "{line} (with {piece})",
   "stash.shared": "Shared stash {mode}",
   "tier.elite": "Elite",
   "tier.exceptional": "Exceptional",

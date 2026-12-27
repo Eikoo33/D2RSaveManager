@@ -62,6 +62,16 @@ pub(super) struct SpanStat {
 }
 
 impl SpanStat {
+    /// `stat`, of a single value.
+    pub(super) fn fixed(stat: ItemStat) -> SpanStat {
+        SpanStat {
+            id: stat.id,
+            layer: stat.layer,
+            value: Span::fixed(stat.value),
+            rolls: Vec::new(),
+        }
+    }
+
     /// Whether this stat and `other` always have the same value: a single one, or the one of the
     /// same rolls.
     fn always_equals(&self, other: &SpanStat) -> bool {
@@ -138,12 +148,7 @@ impl ItemDescriber<'_> {
         character_level: i32,
         language: Language,
     ) -> Properties {
-        let stats = stats.iter().map(|stat| SpanStat {
-            id: stat.id,
-            layer: stat.layer,
-            value: Span::fixed(stat.value),
-            rolls: Vec::new(),
-        });
+        let stats = stats.iter().cloned().map(SpanStat::fixed);
         let lines = self.described_lines(stats.collect(), PerLevel::At(character_level), language);
         let mut properties = Properties {
             lines: Vec::with_capacity(lines.len()),
@@ -256,6 +261,21 @@ impl ItemDescriber<'_> {
         lines
     }
 
+    /// Adds to `lines`, by decreasing priority, a `text` written in place of that of the stat `id`,
+    /// known: after the lines of its priority.
+    pub(super) fn insert_line(&self, lines: &mut Vec<Line>, text: String, id: i32) {
+        let priority = self.priority(id);
+        let place = lines.partition_point(|line| line.priority >= priority);
+        let line = Line {
+            text,
+            range: None,
+            priority,
+            badge: None,
+            stats: Vec::new(),
+        };
+        lines.insert(place, line);
+    }
+
     /// Line of the description groups (all resistances, all attributes): the first member met
     /// in `simple` gives the priority, if all the members have its value.
     fn groups(&self, lines: &mut Lines, simple: &[&SpanStat], language: Language) {
@@ -363,6 +383,7 @@ pub(crate) fn poison(value: i64, length: i64) -> i64 {
 mod tests {
     use d2r_save::item::ItemStat;
 
+    use super::{PerLevel, SpanStat};
     use crate::describe::item_describer::ItemDescriber;
     use crate::game_mode::GameKind;
     use crate::language::Language::{En, Fr};
@@ -799,6 +820,24 @@ mod tests {
         assert_eq!(
             resists(FIRERESIST, COLDRESIST),
             expected(&[per_level.0, group.0], &[per_level.1, group.1])
+        );
+    }
+
+    #[test]
+    fn a_line_written_in_place_of_a_stat_comes_after_those_of_its_priority() {
+        let describer = ItemDescriber::game(GameKind::Warlock);
+        let fixed = |id, layer, value| SpanStat::fixed(ItemStat { id, layer, value });
+        let stats = vec![fixed(ITEM_SINGLESKILL, FIRE_WALL, 1), fixed(STRENGTH, 0, 5)];
+        let mut lines = describer.described_lines(stats, PerLevel::Rule, En);
+        describer.insert_line(&mut lines, "a random skill".to_owned(), ITEM_SINGLESKILL);
+        let texts: Vec<&str> = lines.iter().map(|line| line.text.as_str()).collect();
+        assert_eq!(
+            texts,
+            [
+                "+1 to Fire Wall (Sorceress Only)",
+                "a random skill",
+                "+5 to Strength"
+            ]
         );
     }
 }
