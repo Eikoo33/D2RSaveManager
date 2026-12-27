@@ -11,8 +11,8 @@ import { useSourceTone } from '../../../charmTones'
  * damage, two columns of shares, the minimum and the maximum, under their header; with `damage`, one section per type:
  * its title (name, with the duration of the poison, then minimum and maximum in their columns, in the colour of the
  * type), its sources (class `sub`: indented label, muted), then the total of all. Its labels are in the language of the
- * interface, or in the one of the items with `itemTexts` (Skills tab); the strength and the dexterity are always named
- * in the language of the items, like their rows. With `pickable` (right column of the Skills tab,
+ * interface, or in the one of the items with `itemTexts` (Skills tab); the strength, the dexterity and
+ * the types of damage are always named in the language of the items. With `pickable` (right column of the Skills tab,
  * pinned detail of a value), the name of an item is a link button that emits `pick` with its identifier; a line without
  * an item (base, complete set) stays text. The whole line of a charm takes its colour (`useSourceTone`: charm, Hellfire
  * Torch, Annihilus), from the items provided by the sheet.
@@ -44,11 +44,11 @@ const tr: typeof t = (key, params) => (props.itemTexts ? tItem : t)(key, params)
 const section = (d: DamageLine) => ({ head: d, lines: d.sources })
 /** sections of the detail: one per damage type; otherwise a single one, without a title */
 const sections = computed(() => props.damage?.map(section) ?? [{ head: null, lines: props.lines }])
-/** title of a damage type: its name, with the duration of the poison */
+/** title of a damage type: its name, in the language of the items, with the duration of the poison */
 const heading = (d: DamageLine) =>
   d.kind === 'poison'
-    ? tr('stats.damage.poisonLength', { seconds: formatNumber(d.seconds) })
-    : tr(`stats.damage.${d.kind}`)
+    ? tItem('stats.damage.poisonLength', { seconds: formatNumber(d.seconds) })
+    : tItem(`stats.damage.${d.kind}`)
 
 /** two columns of shares (minimum, maximum) for damage */
 const ranged = computed(() => totals.value.length > 1)

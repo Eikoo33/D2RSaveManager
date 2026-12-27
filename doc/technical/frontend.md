@@ -4489,7 +4489,7 @@ Every error of the backend, application and HTTP layer alike, has the body `ApiE
 |---|---|---|
 | `t(key, params)` | interface | site texts |
 | `tCount(key, n, params)` | interface | site texts with a count |
-| `tItem(key, params)` | item | the labels of an item's sheet (`ItemTooltip`); the words and tooltips of the status icons (`itemBadges.ts`); the texts of the Skills tab (see [Skills](frontend-character-sheet.md#skills)); the names of the statistics and of the resistances of a sheet (see [Formats and labels](frontend-character-sheet.md#formats-and-labels)) |
+| `tItem(key, params)` | item | the labels of an item's sheet (`ItemTooltip`); the words and tooltips of the status icons (`itemBadges.ts`); the texts of the Skills tab (see [Skills](frontend-character-sheet.md#skills)); the names of the statistics, of the resistances and of the types of damage of a sheet (see [Formats and labels](frontend-character-sheet.md#formats-and-labels)) |
 | `tItemCount(key, n, params)` | item | the texts with a count that describe an item: the sockets of the status icons |
 
 Every key must exist in every language.

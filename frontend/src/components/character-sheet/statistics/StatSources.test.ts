@@ -122,6 +122,42 @@ describe('StatSources', () => {
     ])
   })
 
+  it('names the types of a damage in the language of the items, the other labels in the interface', () => {
+    const part = { min: 1, max: 4, sources: [] }
+    const damage: DamageLine[] = [
+      { ...part, kind: 'physical', seconds: null },
+      { ...part, kind: 'fire', seconds: null },
+      { ...part, kind: 'cold', seconds: null },
+      { ...part, kind: 'lightning', seconds: null },
+      { ...part, kind: 'poison', seconds: 3 },
+    ]
+    damage[0]!.sources = [{ kind: 'percent', name: null, pieces: null, itemId: null, min: 1, max: 4 }]
+    const labels = () =>
+      mount(StatSources, { props: { damage, total: { min: 5, max: 20 }, enhanced: 'damage' } })
+        .findAll('tbody th')
+        .map((th) => th.text())
+    store.status = { language: 'fr', itemLanguage: 'en' } as Status
+    expect(labels()).toEqual([
+      'Physical damage',
+      'Dégâts améliorés',
+      'Fire damage',
+      'Cold damage',
+      'Lightning damage',
+      'Poison damage (3 s)',
+      'Total',
+    ])
+    store.status = { language: 'en', itemLanguage: 'fr' } as Status
+    expect(labels()).toEqual([
+      'Dégâts physiques',
+      'Enhanced damage',
+      'Dégâts de feu',
+      'Dégâts de froid',
+      'Dégâts de foudre',
+      'Dégâts de poison (3 s)',
+      'Total',
+    ])
+  })
+
   it('names the skill that gives a part of a damage, with its level', () => {
     const { value: _, ...skill } = skillLine('Levitate', 5, 0)
     const damage = [

@@ -417,7 +417,7 @@ The interface is a web application, served on the user's machine by the backend,
 
     | Language | Texts |
     |---|---|
-    | item language | the names of the statistics and of the resistances, the maximum of a resistance, the lines of the advanced statistics, the names of the skills, of the auras and of the items |
+    | item language | the names of the statistics, of the resistances and of the types of damage ("Fire damage" / « Dégâts de feu »), the maximum of a resistance, the lines of the advanced statistics, the names of the skills, of the auras and of the items |
     | interface language | the titles of the blocks, the headings of the columns, the legend, the words of the choice of the auras ("None" / « Aucune » included), the other words of a detail |
 
   - **Two weapons**: each weapon has its own attack rating and its own damage, under its name. A click on the name opens the card of the weapon ([`RG-PERS-07`](#rg-pers-07)).
@@ -481,7 +481,7 @@ The interface is a web application, served on the user's machine by the backend,
       The largest element does not decide. Example: a damage with fire 13–46, lightning 1–30 and cold 3–7 is blue ([rule](business-rules.md#colour-of-the-damage)).
     - The line is written as one value when its minimum equals its maximum.
     - Its detail gives:
-      - each type in the game's colour of the type, with its minimum and maximum in two columns ("Physical damage", "Fire damage", "Poison damage (5 s)");
+      - each type in the game's colour of the type, with its minimum and maximum in two columns ("Physical damage", "Fire damage", "Poison damage (5 s)"). The name of the type is in the item language;
       - under the physical damage, its sources (base, items, strength…);
       - under each other type, its sources (items, set bonuses, auras), with their minimum and maximum. The line of an aura also gives its level and where it comes from. The poison can have a rounding line;
       - the total.
@@ -1773,7 +1773,7 @@ The interface is a web application, served on the user's machine by the backend,
 
 - <a id="ef-lang-01"></a>**EF-LANG-01** Two independent settings, English or French:
   - the **interface language** (English by default): texts, locations, tabs, classes, errors;
-  - the **item language** (English by default, like the game): names, types, properties, set bonuses, labels of an item's sheet, words and tooltips of the status icons, names of the statistics and of the resistances of a sheet ([`EF-PERS-08`](#ef-pers-08)), and searched text.
+  - the **item language** (English by default, like the game): names, types, properties, set bonuses, labels of an item's sheet, words and tooltips of the status icons, names of the statistics, of the resistances and of the types of damage of a sheet ([`EF-PERS-08`](#ef-pers-08)), and searched text.
 
 - <a id="rg-lang-01"></a>**RG-LANG-01** Changing the saves folder or a language triggers a scan at the next access. That scan describes the items again. It also counts every save again in the history ([EF-SCAN-08](#ef-scan-08)). The same happens after a new version of the application, or without a history file.
 

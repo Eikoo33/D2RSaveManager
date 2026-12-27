@@ -1544,10 +1544,11 @@ The texts of the statistics are in two languages:
 | the lines of the advanced statistics | item, as received |
 | the names of the skills, of the auras and of the items | item, as received |
 | in a detail, the lines `strength` and `dexterity`: they repeat the name of a row | item (`tItem`) |
+| in the detail of a damage, the names of the types of damage | item (`tItem`) |
 | the titles of the blocks | interface (`t`) |
 | the headings of the columns, and "With skills" everywhere | interface (`t`) |
 | the legend of the colours and the help sentence | interface (`t`) |
-| the other words of a detail: "Base", "Total", "(level 5)", "(set bonus)", the types of damage… | interface (`t`) |
+| the other words of a detail: "Base", "Total", "(level 5)", "(set bonus)"… | interface (`t`) |
 | the words of [`AuraChoice`](#aurachoice), "None" included | interface (`t`) |
 
 A "With items" value is the cell, or the value before the parentheses of a resistance. A "With skills" value is the whole cell. This table gives the classes of both. Their colours are in `ui-design-character-sheet.md`.
@@ -1757,7 +1758,7 @@ In the type `DamageLine` (`api.ts`), only a poison has a duration (`seconds`). A
 
 Each damage section:
 
-1. `tr.section`, titled `stats.damage.<kind>` (`physical`: "Physical damage" / "Dégâts physiques"), or for poison `stats.damage.poisonLength` "Poison damage ({seconds} s)";
+1. `tr.section`, titled `stats.damage.<kind>` (`physical`: "Physical damage" / "Dégâts physiques"), or for poison `stats.damage.poisonLength` "Poison damage ({seconds} s)". The title is always in the item language;
 2. its minimum and its maximum, in the Min and Max columns, through `formatNumber`. Each is in its own `td.damage.<kind>`, coloured by `--dmg-*`. The physical kind has no such colour and keeps the one of the text. Both are shown even when equal;
 3. its `sources`, each with its minimum and its maximum.
 
