@@ -231,7 +231,7 @@ const moveChoice = useListKeys(
   '[aria-selected="true"]',
 )
 
-/** what a key does in the list of the copies, whose window never has the keyboard */
+/** what a key does in the open list of the copies: the panel keeps the keyboard and sends the key */
 const COPY_KEYS: Partial<Record<string, CopyKey['type']>> = {
   ArrowUp: 'previousCopy',
   ArrowDown: 'nextCopy',

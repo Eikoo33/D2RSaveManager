@@ -19,7 +19,7 @@ import OverlaySurface from './OverlaySurface.vue'
  * list holds the copies that the number of the row counts. It is never higher than its window: the copies scroll under
  * the head, which stays. The window stays where it is, so the head has no grip.
  *
- * The window never has the keyboard: the panel sends it Up, Down and Enter (`copyKey`), which act on the highlighted
+ * The panel keeps the keyboard and sends Up, Down and Enter to this window (`copyKey`): they act on the highlighted
  * copy. This copy is the first one, then the one of the last arrow or of the last click.
  */
 const props = defineProps<{ itemId: string }>()

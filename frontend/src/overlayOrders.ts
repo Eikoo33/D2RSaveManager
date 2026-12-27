@@ -2,7 +2,7 @@ import { shallowRef } from 'vue'
 import { overlaySearch } from './overlaySearch'
 import { shortcutState, type ShortcutState } from './overlayShortcut'
 
-/** Key of the list of the copies: Up, Down, then Enter. The list never has the keyboard, the panel sends it */
+/** Key of the list of the copies: Up, Down, then Enter. The panel keeps the keyboard, and sends it */
 export interface CopyKey {
   type: 'previousCopy' | 'nextCopy' | 'chooseCopy'
 }
