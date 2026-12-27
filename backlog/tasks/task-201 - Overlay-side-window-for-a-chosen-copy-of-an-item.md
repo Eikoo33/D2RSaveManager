@@ -4,7 +4,7 @@ title: 'Overlay: side window for a chosen copy of an item'
 status: In Progress
 assignee: []
 created_date: '2026-12-26T17:13:54Z'
-updated_date: '2026-12-27T10:39:46Z'
+updated_date: '2026-12-27T11:30:54Z'
 labels:
   - frontend
   - backend
@@ -49,6 +49,7 @@ Worktree branches from feature/overlay, merged back into it.
 | 1 | F1 | frontend-developer | grammar of the pages: messages, order, views, fake shell | | in wt/t201-f1 with F2 and F3 / a823dfd6 | with F3 | merged |
 | 1 | F2 | frontend-developer | the card describes the chosen copy; a copy that is gone is said so | F1 | in wt/t201-f1 with F1 and F3, wording 43ddd7e4 / a823dfd6 | with F3 | merged |
 | 2 | F3 | frontend-developer | the number of copies of a row opens the list; page of the list; Escape closes the list first | R1b, F1, the copies column fix of TASK-181 | b9545c40, 8b116513, 77e8f34e, d8f623f9, 01f9adb0, 2a1c2dde, 497f414a, ef095387 / a823dfd6 | green on the merged result: 4977 tests in 185 files, 100 %, gate 238 files, build without warning | merged |
+| 2 | F4 | frontend-developer | the list of the copies shows only the copies found by the search | F3, TASK-198 #7 | | | to do |
 | 3 | 4 | developers, doc-reviewer | functional documents, user guide at the end of the feature; trial with the real windows by the user | F3 | | | to do |
 <!-- SECTION:PLAN:END -->
 
