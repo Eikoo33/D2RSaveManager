@@ -1142,15 +1142,27 @@ A new unique, set item, set, runeword, magic or rare affix, or changed values or
 
    - its code is not in `properties.txt`. The test `the_codes_of_the_game_that_properties_txt_does_not_have_are_kept` changes too;
    - its function is not handled. Add it to `Properties::effect`, and to `PLAIN` when `Properties::stats` gives the right statistics;
-   - its monster has no name. Add the name to `monster_name` (`describe/stat.rs`). Then add the index to `Properties::effect`. Today it only knows `NAMED_MONSTER`;
+   - its monster has no name. See the steps below;
    - its skill is not in `skills.txt`;
-   - the level or the number of charges of its skill is not in the row.
+   - the level of its skill is not from 1 to 63 (`charged`, and the chances to cast a skill);
+   - the number of charges of its skill is not from 1 to 255 (`charged`);
+   - its row gives no number of sockets (`sock`);
+   - its skills are of two classes, or of no class (`skill-rand`).
 
-   A message that ends with an identifier and a code, without two counts, has one of these other causes:
+   To name a monster:
 
-   - a line names a skill or a monster by its number;
-   - a property gives no statistic;
-   - a number of sockets is not valid.
+   1. Read its name in the game, in English and in French.
+   2. Add a key to `backend/crates/d2r-core/translations/en.json` and `fr.json`, such as `monster.returned`, the existing one.
+   3. Add an arm to the `match` of `monster_name` (`describe/stat.rs`): the index of the monster in `monstats.txt`, then the text of this key.
+   4. Accept the index in `Properties::effect` (`properties/effects.rs`). It only knows `NAMED_MONSTER`, the index 1.
+
+   These tests also check each property alone. Such a failure does not show two `Count`. Its message holds the identifier of the item and the code of the property:
+
+   | Cause | What the message shows |
+   |---|---|
+   | a line names a skill or a monster by its number | the identifier and the code |
+   | the lowest number of sockets is below 1 or above the highest | the identifier and the code |
+   | a property gives no statistic | the identifier and the code, then two empty lists, `left` and `right` |
 
    <a id="unknown-code-of-a-runeword"></a>**Unknown property code of a runeword.** `the_codes_of_the_game_that_properties_txt_does_not_have_are_kept` reads the uniques and the set items only. For a runeword, `every_runeword_is_classified` gives a number, not the code. Today this number is 0 in the Expansion. It is 1 in Reign of the Warlock: `eternity-update`, on the runeword Eternity. When `unknown` changes:
 

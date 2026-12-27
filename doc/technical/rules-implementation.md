@@ -1142,7 +1142,7 @@ Each function of `properties.txt` has one treatment:
 | any other | `None` | |
 
 - When the game picks a value, `Effect::Stats` holds its minimum. `Properties::roll` gives its range.
-- `Properties::stats` gives 0 for an empty parameter of the function 17. `Properties::effect` takes the minimum instead.
+- `Properties::stats` gives 0 for an empty parameter of the function 17. `Properties::effect` takes the minimum instead, only when the function 17 is the first function of the code. The function 17 of `dmg-cold` comes last: its value stays 0.
 - `NAMED_MONSTER` is the one monster that `describe/stat.rs` can name (`monster_name`). The two change together.
 - Each `None` of an item is a property that the tables cannot describe. The number of `None` is the number of these properties.
 
