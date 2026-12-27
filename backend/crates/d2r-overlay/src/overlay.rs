@@ -2021,6 +2021,15 @@ mod tests {
                 assert_eq!(last_commands(&events), [], "{events:?}");
             }
         }
+        // the open list of the copies stays
+        let closed = [
+            SHORTCUT,
+            open_card("/Eikar#1"),
+            open_copies("/Eikar#1"),
+            CLOSE_CARD,
+        ];
+        let escape = [&closed[..], &[ESCAPE_FROM_CARD]].concat();
+        assert_eq!(last_commands(&escape), []);
     }
 
     #[test]
