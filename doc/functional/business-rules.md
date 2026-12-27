@@ -2671,7 +2671,7 @@ Source: deduced from the game, on six captures of Valhara and of her mercenary.
 
 ##### Two weapons in hand
 
-A character holds two weapons when it can use the weapon of each hand. The game lets a Barbarian hold two weapons, and an Assassin two claws ([Hands](#hands)). The game then shows one damage and one attack rating per weapon. In the capture below, the first line is for the right hand. No other capture confirms this order. It is to check.
+A character holds two weapons when it can use the weapon of each hand. The game lets a Barbarian hold two weapons, and an Assassin two claws ([Hands](#hands)). The game then shows one damage and one attack rating per weapon. In the capture below, the first line is for the right hand. This order is to check for a character. It is checked in the game [for a mercenary](#what-the-game-confirms-for-the-two-swords).
 
 The rules come from a capture of the Character screen. It shows Picsou with weapon set I and the plain Attack. He holds the runeword Grief in the right hand. He holds a Phase Blade with six Lem runes in the left hand.
 
@@ -2742,14 +2742,15 @@ The mercenary is a Barbarian of type 38 at level 91, in town. Its strength is 22
 
 | Sword | Physical damage | Elemental damage | Damage shown by the game | Colour |
 |---|---|---|---|---|
-| War Sword, 8–20 | (72–76 + 8–20) × 320 / 100 = 256–307 | poison 7 | 263–314 | green |
-| Dimensional Blade, 13–35 | (72–76 + 13–35) × 320 / 100 = 272–355 | lightning 1–94 | 273–449 | yellow |
+| right hand: War Sword, 8–20 | (72–76 + 8–20) × 320 / 100 = 256–307 | poison 7 | 263–314 | green |
+| left hand: Dimensional Blade, 13–35 | (72–76 + 13–35) × 320 / 100 = 272–355 | lightning 1–94 | 273–449 | yellow |
 
 The capture confirms these points:
 
 - The damage of the type counts for each sword. The 1–2 of the bare hands does not count.
 - The poison damage of a sword counts for this sword alone. So does its lightning damage.
 - Each line has [its own colour](#colour-of-the-damage).
+- The sword of the right hand comes first. The game draws the right hand on the left of the window.
 
 ##### Mastery of a weapon
 
