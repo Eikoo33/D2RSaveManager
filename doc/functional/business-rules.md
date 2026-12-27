@@ -2255,10 +2255,9 @@ Sources:
 A character that read one or two scrolls was not checked. Other checks:
 
 - Clood read the three scrolls. For cold and for poison, the game shows 30 in Normal and −10 in Nightmare.
-- Established on Ilda, whose game shows the three scrolls.
-- On Eikar, confirmed in the game on 2026-12-14 (his Hell resistances match).
-- Lydia's, set the same way, not checked.
-- Ilda with weapon set I, in Hell: fire 64, cold, lightning and poison 75, as the game shows.
+- Ilda read the three scrolls. With weapon set I, in Hell, the game shows 64 for fire and 75 for cold, lightning and poison.
+- Eikar read the three scrolls. With weapon set I, in Hell, the game shows −18 for fire, 46 for cold, 32 for lightning and 10 for poison.
+- Lydia read the three scrolls. Her resistances were not checked in the game.
 
 #### Speeds, find and reductions
 
@@ -2717,7 +2716,7 @@ Suicide Branch is a wand. The mastery of the wands is Mace Mastery. Picsou has n
 
 The Barbarian is the only mercenary that can hold two swords ([What each kind wears](#what-each-kind-wears)). Each sword has its own attack rating and its own damage. The sword of the right hand comes first.
 
-These rules are deduced from those of a character. A capture confirms the [damage of each sword](#what-the-game-confirms-for-the-two-swords). The attack rating, the normal damage and the poison damage of the other items are to check in the game.
+These rules are deduced from those of a character. A capture confirms the [damage of each sword](#what-the-game-confirms-for-the-two-swords). Three points are to check in the game: the attack rating of each sword, the normal damage of a sword, and the poison damage of the other items.
 
 - The table "What counts for each weapon" applies to each sword.
 - The [damage](#physical-damage) of a sword follows the steps of the mercenary. The damage of the type of the mercenary counts for each sword.
@@ -4331,7 +4330,7 @@ The application always shows the values outside town, with the auras of the choi
 - for the character: neither the own aura of the mercenary nor the auras of the items of the mercenary;
 - for the mercenary: its own aura is off. The auras of its items stay.
 
-The two choices differ when an item of the mercenary gives an aura.
+The choice is the same for the character and for its mercenary. So one choice cannot always give both values of the town. This happens when an item of the mercenary gives an aura that acts on both. The values of the character then need this aura off. The values of the mercenary need it on.
 
 #### How an active aura changes a value
 

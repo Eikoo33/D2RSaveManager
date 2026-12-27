@@ -536,7 +536,7 @@ The items that `sourceNames` names depend on `origin`:
 | `origin` | Items named |
 |---|---|
 | `item`, `mercenaryItem` | the items that give the aura |
-| `own` | the items that raise its level, by a bonus to this skill, to its tree, to its class or to all skills |
+| `own` | the items that raise its level, by a bonus to this skill, to its tree, to its class, to its element (`item_elemskill`) or to all skills |
 | `mercenary` | the items that raise its level, by one of two bonuses only: to all skills (`item_allskills`), or to this skill for any class (`item_nonclassskill`) |
 
 - The bonus of a set has the name of the set.
@@ -663,7 +663,7 @@ Order of the lines:
 4. the whole sets;
 5. dexterity;
 6. percent;
-7. the passive skills and the auras (`skill`);
+7. the lines `skill`: the passive skills, then the bonuses of the auras that are not active, then the active auras;
 8. rounding;
 9. penalty;
 10. cap.

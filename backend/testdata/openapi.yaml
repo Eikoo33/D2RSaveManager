@@ -2351,7 +2351,7 @@ components:
           minItems: 2
           items: { type: [integer, 'null'], format: int64, minimum: 1 }
         sourceNames:
-          description: 'names of the items that give the aura (item, mercenaryItem) or that raise its level (own, mercenary: bonuses to the skill, to its tree, to its class or to all skills), in the item language, each name once; the name of the set for the bonus of a set; empty when no item counts'
+          description: 'names of the items that give the aura (item, mercenaryItem) or that raise its level (own: bonuses to the skill, to its tree, to its class, to its element or to all skills; mercenary: bonuses to all skills, or to the skill for any class), in the item language, each name once; the name of the set for the bonus of a set; empty when no item counts'
           type: array
           items: { type: string }
     CharacterExperience:
@@ -2798,7 +2798,7 @@ components:
       minItems: 3
       items: { $ref: '#/components/schemas/SourceLines' }
     SourceLines:
-      description: 'the parts of a statistic, in order: the base, the scrolls of Anya''s quest (resistances of a character), the active items (worn by slot, then the charms), each followed by its own set bonuses, the whole sets, the dexterity, the percent, the passive skills and the auras (withSkills only), the rounding, then the penalty and the cap of a resistance; a part at 0 is left out'
+      description: 'the parts of a statistic, in order: the base, the scrolls of Anya''s quest (resistances of a character), the active items (worn by slot, then the charms), each followed by its own set bonuses, the whole sets, the dexterity, the percent, the passive skills, the bonuses of the auras that are not active and the active auras (withSkills only), the rounding, then the penalty and the cap of a resistance; a part at 0 is left out'
       type: array
       items: { $ref: '#/components/schemas/SourceLine' }
     SourceLine:
@@ -2808,7 +2808,7 @@ components:
       required: [kind, name, itemId, pieces, value]
       properties:
         kind:
-          description: 'base: the value without the items; quest: the resistance the scrolls of Anya''s quest read give to the character (+10 per scroll read, the same in every difficulty); item: an active item (its own stats, its runeword, its socketed items); ownSetBonus: the own set bonuses of an active set item; setBonus: the bonuses of a whole set; skill: a passive skill of the character or an aura (withSkills only); percent: the percent bonuses of the maximum life or mana, or the percent of the items for the attack rating; dexterity: what the dexterity of the items adds to a defense or to an attack rating; rounding: the difference the rounding makes; penalty: the penalty of the difficulty of a resistance; cap: the bound of a resistance (its maximum, or -100)'
+          description: 'base: the value without the items; quest: the resistance the scrolls of Anya''s quest read give to the character (+10 per scroll read, the same in every difficulty); item: an active item (its own stats, its runeword, its socketed items); ownSetBonus: the own set bonuses of an active set item; setBonus: the bonuses of a whole set; skill: a passive skill of the character or of its mercenary (Iron Skin), an active aura, or the bonus of an aura that is not active (withSkills only); percent: the percent bonuses of the maximum life or mana, or the percent of the items for the attack rating; dexterity: what the dexterity of the items adds to a defense or to an attack rating; rounding: the difference the rounding makes; penalty: the penalty of the difficulty of a resistance; cap: the bound of a resistance (its maximum, or -100)'
           type: string
           enum: [base, quest, item, ownSetBonus, setBonus, skill, percent, dexterity, rounding, penalty, cap]
         name:
@@ -2823,7 +2823,7 @@ components:
           format: int32
           minimum: 1
         level: { type: integer, format: int64, minimum: 1, description: 'skill only: level of the skill with the items; absent for every other kind' }
-        origin: { $ref: '#/components/schemas/AuraOrigin', description: 'skill of an aura only: where the aura comes from; absent for a passive skill and for every other kind' }
+        origin: { $ref: '#/components/schemas/AuraOrigin', description: 'skill of an aura only: where the aura comes from; absent for a passive skill, for the bonus of an aura that is not active and for every other kind' }
         value: { type: integer, format: int64, description: 'the part, never 0' }
     SkillTrees:
       description: 'the skills of a character: the three trees of its class, then the skills its items give outside its class'

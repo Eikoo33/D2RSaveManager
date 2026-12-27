@@ -1354,7 +1354,10 @@ Rules: [Attack rating of the mercenary](../functional/business-rules.md#attack-r
 - same layout in versions 97 to 105;
 - on Eikar, bits 7 to 10 are all set.
 
-**How they count**: `anya_resistance` (`d2r-core` `statistics`) gives 10 per scroll read, whatever its difficulty. `Base.quest_resistance` holds the total. The values and their details use this total in the three difficulties. The test `the_resistances_of_the_reference_paladins_are_those_of_the_game` pins what the game shows for Baltazar and Clood.
+**How they count**: `anya_resistance` (`d2r-core` `statistics`) gives 10 per scroll read, whatever its difficulty. `Base.quest_resistance` holds the total. The values and their details use this total in the three difficulties. The test `the_resistances_of_the_reference_paladins_are_those_of_the_game` pins what the game shows for two characters:
+
+- Baltazar: the four resistances in the three difficulties;
+- Clood: lightning in Nightmare, cold and poison in Normal and in Nightmare.
 
 ## Quests and waypoints
 
@@ -1581,7 +1584,7 @@ Where the values take the auras:
 | the tests of the reference characters | the examples of the rule: Baltazar, Qarom, Clood, Valhara, Ilda, Lydia and Picsou. No aura helps Picsou |
 | `some_auras_give_a_statistic_all_the_time_by_the_points_of_the_character` | `permanent_bonuses` for Baltazar, Qarom and Clood |
 | `holy_fire_adds_the_damage_of_its_tooltip` (`tests/auras_on_the_sheet.rs`) | the fire damage of Holy Fire 29 for Qarom, as read in the game |
-| `the_auras_give_what_the_tooltips_of_the_game_show` | the active part and the other part of Blessed Aim, Resist Fire, Resist Cold, Resist Lightning and Salvation, as read in the game. The half points of the tooltips are rounded down |
+| `the_auras_give_what_the_tooltips_of_the_game_show` | the active part and the other part of Blessed Aim, Resist Fire, Resist Cold, Resist Lightning and Salvation, as read in the game. A tooltip can show a half point, such as 3.5. The sheet of the game rounds it down, and so does the code |
 | `blessed_aim_raises_the_attack_rating_by_its_points_when_it_is_not_active` (`tests/auras_on_the_sheet.rs`) | 1050 for Baltazar without Blessed Aim |
 | `a_resistance_aura_raises_the_maximum_by_half_its_points_when_it_is_not_active` (`tests/auras_on_the_sheet.rs`) | the maximums of Qarom, with and without the active aura, and those of Clood without it |
 | `an_active_resistance_aura_replaces_what_it_gives_when_it_is_not_active` (`tests/auras_on_the_sheet.rs`) | the fire resistance of Clood with Resist Fire active and two more charms: 81 in Nightmare and 72 in Hell, as in the game |

@@ -485,7 +485,7 @@ The interface is a web application, served on the user's machine by the backend,
     - The sword of the right hand comes first.
     - The name of each sword is above its values. A click on the name opens the card of the sword ([`EF-PERS-12`](#ef-pers-12)).
     - No skill counts, except the auras. A sword has values with the skills only when an aura changes them.
-    - The game confirms the damage of each sword and the order of the two swords. The attack rating of each sword is to check ([rules](business-rules.md#two-weapons-of-a-mercenary)).
+    - The game confirms the damage of each sword and the order of the two swords. Three points are to check ([rules](business-rules.md#two-weapons-of-a-mercenary)): the attack rating of each sword, the bonus "+400 Damage" of a sword such as Grief, and the poison damage of the other items.
   - **Layout**:
     1. its identity card;
     2. a first row: its equipment doll, then a **Statistics** panel, with its defense, its attack rating and its damage;
@@ -801,7 +801,7 @@ The interface is a web application, served on the user's machine by the backend,
     3. each whole set;
     4. the dexterity;
     5. for the attack rating only, the percent bonus of the items ("Attack rating bonus" / « Bonus au taux d'attaque »);
-    6. in a value with the skills, each passive skill, then each aura that counts, with its level;
+    6. in a value with the skills, each passive skill, then each bonus of an aura that is not active, then each active aura, with their levels;
     7. for the attack rating only, the rounding.
   - **Damage**: the total of every type, on one line. It has the same look and the same detail as the damage of the mercenary ([`EF-PERS-09`](#ef-pers-09)). In a value with the skills, the detail has more lines. The mastery of the weapon has a line. Each aura that raises the physical damage has a line too. An aura can also add elemental damage, such as the fire damage of Holy Fire. It then has a line under this type, after the items.
   - **Difference with the game**: the game shows two lines of attack rating and two lines of damage. With one weapon or bare hands, the application shows one of each. With two weapons, it shows two of each.

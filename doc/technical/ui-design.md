@@ -238,7 +238,7 @@ Where each one is used:
 
 They colour:
 
-- the damage of the character and of the mercenary, in the colour of one of its elements ([rule](ui-design-character-sheet.md)). Physical damage alone stays in `--text`;
+- the damage of the character and of the mercenary, in the colour of one of its elements ([rule](ui-design-character-sheet.md#defense-attack-rating-and-damage)). Physical damage alone stays in `--text`;
 - the title of each type in the detail of a damage;
 - the element of a skill in its detail: "Type" row of `SkillDetails` (the detail of a chosen skill).
 
