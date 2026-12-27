@@ -12,8 +12,9 @@
 //! - their percent (`item_tohit_percent`) of the whole, the attack rating without the items
 //!   included, rounded down once.
 //!
-//! Verified in the game: Eikar with its weapon set II (209), which has no percent. The percent
-//! and the whole computation of a mercenary are deduced, to check.
+//! Verified in the game: Eikar with its weapon set II (209), which has no percent; Urdyl, a
+//! druid, for the percent of the whole, the attack rating without the items included
+//! (325 × 1.25 = 406). The whole computation of a mercenary is deduced, to check.
 //!
 //! Not counted: the attack rating against demons or undead (`item_demon_tohit`,
 //! `item_undead_tohit`), the auras and the skills.

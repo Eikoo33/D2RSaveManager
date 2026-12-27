@@ -548,7 +548,7 @@ What the columns are:
 | `lvl req` | `uniqueitems.txt`, `setitems.txt` | required level |
 | `carry1` | `uniqueitems.txt` | group of the uniques an inventory holds at most one of |
 | `disableChronicle` | `uniqueitems.txt`, `setitems.txt` | 1 when the game leaves the row out of its Chronicle. The collection then leaves it out too, unless its base is a charm |
-| `add func` | `setitems.txt` | how the item's own set bonuses come: 1 by the other items of the set worn, 2 by their number, 0 never |
+| `add func` | `setitems.txt` | how the item's own set bonuses come: 1 by the other items of the set worn, 2 by their number, 0 always: they are saved with the ordinary statistics of the item |
 | `name` | `sets.txt` | key of the name of the set |
 | `PCode2a` … `PCode5b` | `sets.txt` | partial bonuses, from 2 to 5 items worn |
 | `FCode1` … `FCode8` | `sets.txt` | full set bonuses, when every item of the set is worn |
