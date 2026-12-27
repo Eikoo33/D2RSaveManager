@@ -496,7 +496,7 @@ python3 tools/groma_lint.py               # exit code 0: nothing new, nothing st
 python3 -m unittest discover tools        # the tests of the script
 ```
 
-- **Accepted findings**: `tools/groma-accepted.txt` holds them, one per line: `<file> <function> + <file> <function> | <reason>`. There is no line number, so that moving code inside a file changes nothing.
+- **Accepted findings**: `tools/groma-accepted.txt` holds them, one per line: `<file> <function> + <file> <function> | <reason>`. There is no line number, so that moving code inside a file changes nothing. Two functions that have the same name in the same file are written twice on their line.
 - **A group that grows**: a new function that joins an accepted group shows the whole finding again.
 - **Stale lines**: a function that Groma no longer reports (renamed, moved to another file, removed) makes its line stale. Remove or trim it.
 - **A new finding**: read both functions. Share the code when it plays the same role, otherwise propose a line to the user. **A new line requires the user's approval.**
