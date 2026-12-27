@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { CollectionEntry } from '../api'
-import { entryTone, nameFit } from '../collectionWall'
+import { entryTone, hasReference, nameFit } from '../collectionWall'
 import { t } from '../i18n'
 import CollectionPicture from './CollectionPicture.vue'
 import NotOwnedMark from './NotOwnedMark.vue'
@@ -9,16 +9,17 @@ import NotOwnedMark from './NotOwnedMark.vue'
 /**
  * Tile of an entry of the collection wall: its picture (CollectionPicture), its name below, in the colour of its
  * quality, a little smaller when one of its words would leave the tile.
- * - missing: greyed, a plain image (nothing to open);
- * - found: a button that emits `open`; no longer owned, a discreet
- *   mark;
+ * - missing: greyed; a button that emits `open` for a unique or a set item, a plain image for a rune or a runeword
+ *   (nothing to open);
+ * - found: a button that emits `open`; no longer owned, a discreet mark;
  * - new find (`find.novelty`): gold border and "New".
  * `shown`: its detail is open (gold mark of the item shown, style.css).
  */
 const props = defineProps<{ entry: CollectionEntry; shown?: boolean }>()
 const emit = defineEmits<{ open: [] }>()
 
-const found = computed(() => props.entry.state !== 'missing')
+/** it has a card to open */
+const opens = computed(() => props.entry.state !== 'missing' || hasReference(props.entry))
 const novelty = computed(() => props.entry.find?.novelty === true)
 const label = computed(() =>
   t(novelty.value ? 'collection.wall.tileNew' : 'collection.wall.tile', {
@@ -34,15 +35,15 @@ const fit = computed(() => (runeword.value ? '' : nameFit(props.entry.name)))
 
 <template>
   <component
-    :is="found ? 'button' : 'div'"
+    :is="opens ? 'button' : 'div'"
     class="tile"
     :class="[entry.state, { runeword, novelty, shown }]"
-    :type="found ? 'button' : undefined"
-    :role="found ? undefined : 'img'"
+    :type="opens ? 'button' : undefined"
+    :role="opens ? undefined : 'img'"
     :title="label"
     :aria-label="label"
     :aria-current="shown || undefined"
-    @click="found && emit('open')"
+    @click="opens && emit('open')"
   >
     <CollectionPicture :entry="entry" />
     <span class="name" :class="[entryTone(entry.key), fit]">{{ entry.name }}</span>

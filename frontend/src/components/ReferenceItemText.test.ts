@@ -51,6 +51,7 @@ describe('text of a reference item', () => {
     ['a defense that does not vary', { defense: { min: 5, max: 5 } }, 'Defense: 5'],
     ['the damage in one hand', { oneHandDamage: { min: 25, max: 65 } }, 'One-Hand Damage: 25 to 65'],
     ['the damage in two hands', { twoHandDamage: { min: 58, max: 115 } }, 'Two-Hand Damage: 58 to 115'],
+    ['the damage when thrown', { throwDamage: { min: 12, max: 45 } }, 'Throw Damage: 12 to 45'],
     ['the durability', { maxDurability: 60 }, 'Durability: 60 of 60'],
     ['the class', { requiredClass: { id: 2, name: 'Necromancer' } }, '(Necromancer Only)'],
     ['the dexterity', { dexterityReq: 110 }, 'Required Dexterity: 110'],
@@ -74,6 +75,27 @@ describe('text of a reference item', () => {
     expect(lines(referenceItem())).toEqual([])
   })
 
+  it.each([
+    ['dexterityReq', 'Required Dexterity: 110'],
+    ['strengthReq', 'Required Strength: 189'],
+    ['levelReq', 'Required Level: 81'],
+  ])('leaves out the line of a requirement that the item does not have (%s)', (field, line) => {
+    expect(lines(TWO_DAMAGES)).toContain(line)
+    const without = lines({ ...TWO_DAMAGES, [field]: null })
+    expect(without).toEqual(lines(TWO_DAMAGES).filter((shown) => shown !== line))
+  })
+
+  it('gives the damage when thrown after the damage in hand', () => {
+    const damage = { min: 1, max: 2 }
+    const item = referenceItem({ oneHandDamage: damage, twoHandDamage: damage, throwDamage: damage, maxDurability: 9 })
+    expect(lines(item).map((line) => line.split(':')[0])).toEqual([
+      'One-Hand Damage',
+      'Two-Hand Damage',
+      'Throw Damage',
+      'Durability',
+    ])
+  })
+
   it('writes the properties in their order, and marks the ones whose value varies', () => {
     const properties = show(UNIQUE_ARMOUR).findAll('.props > div')
     expect(properties.map((p) => [p.text(), p.classes('variable')])).toEqual([
@@ -86,22 +108,45 @@ describe('text of a reference item', () => {
     expect(show(referenceItem()).find('.props').exists()).toBe(false)
   })
 
-  it('writes the set bonuses under what they ask for, in the order of the backend', () => {
-    const groups = show(SET_WEAPON).findAll('.set')
-    expect(groups.map((g) => g.findAll('div').map((line) => line.text()))).toEqual([
-      ['2 pieces', 'Adds 211-397 Fire Damage'],
-      ['3 pieces', 'Adds 7-477 Lightning Damage'],
-      ['2 pieces', '+50 to Attack Rating'],
-      ['3 pieces', '+75 to Attack Rating'],
-      ['Full set', '+3 to Barbarian Skill Levels', '+150 to Life', 'All Resistances +50'],
+  /** the blocks of set bonuses: the classes of the block, then its lines */
+  const bonuses = (item: ReferenceItem) =>
+    show(item)
+      .findAll('.set')
+      .map((block) => [block.classes(), block.findAll('div').map((line) => line.text())])
+
+  it('tells the bonuses of the item, in green, from those of its whole set, in pale gold', () => {
+    expect(bonuses(SET_WEAPON)).toEqual([
+      [
+        ['set'],
+        ['Set bonuses', '2 pieces', 'Adds 211-397 Fire Damage', '3 pieces', 'Adds 7-477 Lightning Damage'],
+      ],
+      [
+        ['set', 'q-set-bonus'],
+        [
+          'Bonuses of the whole set',
+          ...['2 pieces', '+50 to Attack Rating', '3 pieces', '+75 to Attack Rating'],
+          ...['Full set', '+3 to Barbarian Skill Levels', '+150 to Life', 'All Resistances +50'],
+        ],
+      ],
     ])
-    expect(groups.map((g) => g.findAll('.set-title').length)).toEqual([1, 1, 1, 1, 1])
-    expect(show(referenceItem()).find('.set').exists()).toBe(false)
+    expect(show(SET_WEAPON).findAll('.set-title').map((title) => title.text())).toEqual([
+      'Set bonuses',
+      'Bonuses of the whole set',
+    ])
   })
 
-  it('gives a plain title to the bonuses that come without a number of pieces', () => {
-    const item = referenceItem({ setBonuses: [{ full: false, lines: ['+22 to Mana'] }] })
-    expect(show(item).get('.set-title').text()).toBe('Set bonuses')
+  it('leaves out the block of bonuses that has none', () => {
+    const [own, , whole] = SET_WEAPON.setBonuses
+    expect(bonuses(referenceItem({ setBonuses: [own] })).map(([classes]) => classes)).toEqual([['set']])
+    expect(bonuses(referenceItem({ setBonuses: [whole] })).map(([classes]) => classes)).toEqual([
+      ['set', 'q-set-bonus'],
+    ])
+    expect(bonuses(referenceItem())).toEqual([])
+  })
+
+  it('writes a bonus that comes without a number of pieces right under the title of its block', () => {
+    const item = referenceItem({ setBonuses: [{ own: true, full: false, lines: ['+22 to Mana'] }] })
+    expect(bonuses(item)).toEqual([[['set'], ['Set bonuses', '+22 to Mana']]])
   })
 
   it.each([
@@ -120,17 +165,21 @@ describe('text of a reference item', () => {
 
   it('writes its labels in the language of the items', () => {
     store.status = { language: 'en', itemLanguage: 'fr' } as Status
-    expect(lines({ ...TWO_DAMAGES, sockets: { min: 1, max: 3 } })).toEqual([
+    const item = { ...TWO_DAMAGES, sockets: { min: 1, max: 3 }, throwDamage: { min: 12, max: 45 } }
+    expect(lines(item)).toEqual([
       'Dégâts à une main : 25 à 65',
       'Dégâts à deux mains : 58 à 115',
+      'Dégâts au lancer : 12 à 45',
       'Dextérité requise : 110',
       'Force requise : 189',
       'Niveau requis : 81',
       'Châsses : 1-3',
     ])
-    expect(show(SET_WEAPON).findAll('.set-title').map((title) => title.text())).toEqual([
+    expect(show(SET_WEAPON).findAll('.set-title, .pieces').map((title) => title.text())).toEqual([
+      "Bonus d'ensemble",
       '2 pièces',
       '3 pièces',
+      "Bonus de tout l'ensemble",
       '2 pièces',
       '3 pièces',
       'Ensemble complet',

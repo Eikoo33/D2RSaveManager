@@ -3173,7 +3173,7 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
 
   | State | When |
   |---|---|
-  | missing | never found: shown greyed, with its name. A rune made in the Horadric Cube too, though the saves hold it ([EF-COL-09](#ef-col-09)) |
+  | missing | never found: shown greyed, with its name. A rune made in the Horadric Cube is missing too, though the saves hold it ([EF-COL-09](#ef-col-09)). A missing unique or set item opens its card ([EF-COL-07](#ef-col-07)) |
   | owned | found, and at least one copy is in the saves of the last scan |
   | no longer owned | found, but no copy is in the saves any more (sold, lost, destroyed): shown with a discreet mark |
 
@@ -3185,15 +3185,32 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
   - Each line gives the owner, then the place. A place too long for its line is shortened. The tooltip of the line gives it whole.
   - Each line opens the sheet of its owner on the item.
 
-  A click on the tile of a found entry opens its card. Its top band gives the picture of the entry and its name. Under the band comes its find ([EF-COL-06](#ef-col-06)). The rest depends on the entry:
+  A click on a tile opens the card of its entry, when it has one. The card depends on the entry:
 
   | Entry clicked | What opens |
   |---|---|
   | owned | its card, which ends with its copies |
   | no longer owned | its card, which says that no copy is left in the saves |
-  | missing | nothing |
+  | missing, a unique or a set item | its card, which describes the item |
+  | missing, a rune or a runeword | nothing |
 
-  The card floats over the wall. The wall does not move.
+  **The card of a found entry** has a top band with the picture of the entry and its name. Under the band comes its find ([EF-COL-06](#ef-col-06)), then its copies.
+
+  **The card of a missing unique or set item** describes the item from the data of the game. The user has no copy of it. The text is in the language of the items. The band of the card says "Missing" / "Manquant". Under the band:
+
+  - the picture, the name, the base, the quality, the type and the tier;
+  - the defense, the damage in one hand, in two hands and when thrown, the durability, the requirements, the sockets and the ethereal state. The card leaves out a line that does not concern the item;
+  - the properties. The card gives the range of a value that varies: "+(150-180)% Enhanced Defense". Its colour is not the one of the fixed values;
+  - for a set item, its own bonuses, then the bonuses of its whole set. Each block has its title and its colour. Above its bonuses, a line says what they ask for: a number of pieces, or "Full set" / "Ensemble complet". Bonuses that give neither have no such line;
+  - the number of properties that could not be described, when there are some.
+
+  | Reading of the item | What the card gives under the band |
+  |---|---|
+  | in progress, no text read yet | the name of the item and "Loading…" / "Chargement…" |
+  | in progress again, after a change of the saves or of the settings | the text read before, until the new one |
+  | failed | the name of the item and the reason |
+
+  Every card floats over the wall. The wall does not move.
 
   - **Place**: the card opens on the right of the tile, level with its top. It opens on the left when there is no room on the right. It opens inside the visible part of the wall.
   - **Scroll**: the card scrolls with its tile. The edge of the wall can then hide it.
@@ -3220,8 +3237,8 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
     | the wall shows the tile | it goes back to the tile |
     | the filter, the search or a fold hides the tile | it goes to no control |
 
-    A click on the tile of a found entry or on a last find does not count as a click outside. It opens a card.
-  - **After a scan**: each card shows its entry as it is now. A card closes when its entry is no longer found in the collection shown.
+    A click on a tile that opens a card or on a last find does not count as a click outside. It opens a card.
+  - **After a scan**: each card shows its entry as it is now. The card of a found entry closes when its entry is no longer found in the collection shown. The card of a missing item closes when the item has been found, or when it is no longer in the collection shown.
   - **Filter, search or fold**: a card stays open when one of them hides its tile.
 
 - <a id="ef-col-08"></a>**EF-COL-08** Statistics of the collection. The tab gives them in the summary, under the list of the collections, and in the window "Statistics" ([EF-COL-18](#ef-col-18)).

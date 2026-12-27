@@ -348,7 +348,8 @@ frontend/src/
                     and by FavouriteListMenu
   draggableCard.ts  useDraggableCard(): the pointer moves a floating card by its top band. The card stays inside the window
                     and inside the part of the page that scrolls. A card that grows stays inside too (ResizeObserver).
-                    The move takes the zoom of the page into account. Shared by ItemCardColumn and CollectionEntryDetail.
+                    The move takes the zoom of the page into account. Shared by ItemCardColumn, CollectionEntryDetail and
+                    CollectionReferenceCard.
                     visibleRoom(): the part of the page where a card can be seen. cssZoom(): the zoom of the page.
                     Both are shared with floatingPlace.ts
   floatingPlace.ts  floatingPlace(): place where a floating card opens, beside its anchor and off the places taken.
@@ -431,9 +432,11 @@ frontend/src/
   collectionWall.ts the wall of the Collection tab (TASK-25): filterGroups() (the tree reduced to the entries a filter
                     keeps), filterByName() (the tree reduced to the entries whose name holds a text), groupCount() (the
                     number of the heading of a group under a filter), findFound() (a found entry by its key, at any
-                    depth), parentPaths() (the groups that hold an entry), entryTone() (quality class of the name of an entry), groupCopies()
-                    (the copies socketed in the same item on one line of the card), shared by CollectionWall,
-                    CollectionTile, CollectionEntryDetail and CollectionStats
+                    depth), findMissing() (the same for a missing one), hasReference() (the game tables describe the
+                    entry), parentPaths() (the groups that hold an entry), entryTone() (quality class of the name of
+                    an entry), groupCopies() (the copies socketed in the same item on one line of the card), shared by
+                    CollectionWall, CollectionTile, CollectionEntryDetail, CollectionReferenceCard, CollectionStats and
+                    OverlayEntry
   dollSlots.ts      slots and sizes of the equipment dolls (character 8×7, mercenary 6×5), shared by CharacterLayout and ItemMoveDialog
   hiddenItems.ts    unservedCells(): hidden cells that are not those of a served hidden item (drawn as an item), shared by CharacterLayout, StashGrids and ItemMoveDialog
   charmTones.ts     colour of a charm source in the compositions (charm, Hellfire Torch, Annihilus): provided by CharacterDetail (provideSourceTones), read by StatSources and SkillsSummary (useSourceTone)
@@ -2828,10 +2831,10 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Items | `ExportMenu` | button and menu of the inventory export, at the bottom of the "Search" window |
 | Items | `ItemCardColumn` | card of an item, wherever one is shown. It is a column of blocks: description, favourite lists, then the open tab. The tabs are its copies, its rolls and its set. A band above the description gives the owner, the place and the size. The card is docked in its page, or it floats and its band moves it. The band can hold a fold button, a pin and a ✕. A folded card keeps its band and its buttons. Under them, it shows only the picture, the name, the runes of a runeword, the base name when it differs from the name, and the meta line (quality, type, tier, item level) |
 | Items | `CardTabs` | the tab bar of the card: Copies, Rolls, Set. A single tab has no bar. Shared by ItemCardColumn and OverlayCard |
-| Items | `CardTools` | the buttons in the corner of a card: the fold button, the pin and the ✕. Shared by ItemCardColumn, CollectionEntryDetail and OverlayCard. Only ItemCardColumn has the fold button |
+| Items | `CardTools` | the buttons in the corner of a card: the fold button, the pin and the ✕. Shared by ItemCardColumn, CollectionEntryDetail, CollectionReferenceCard and OverlayCard. Only ItemCardColumn has the fold button |
 | Items | `ItemTooltip` | description of an item, first block of its card |
 | Items | `ItemPicture` | picture above the name of an item. Shared by ItemTooltip and ReferenceItemText |
-| Items | `ReferenceItemText` | text of a unique or of a set item described from the game tables, with the range of each value that varies. No view uses it yet |
+| Items | `ReferenceItemText` | text of a unique or of a set item described from the game tables, with the range of each value that varies. Used by CollectionReferenceCard |
 | Items | `RollsPanel` | block of the rolls of an item, on its card |
 | Items | `RollsList` | the rolls of an item, one line each: its text, a bar, its value and its range. Shared by RollsPanel and OverlayCard |
 | Items | `SetPanel`, `UniquePanel` and `RunewordPanel` | a set, a unique, a runeword and their owners |
@@ -2847,9 +2850,10 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Collection tab | `CollectionStats` | window "Statistics" of a started collection: progress chart, then the last finds in whole rows |
 | Collection tab | `CollectionBar` | bar of a percentage found, green when complete |
 | Collection tab | `CollectionProgressChart` | SVG step chart of the cumulative finds over time, with its numbers as text. Under it, the pace of the finds over a period chosen by the user |
-| Collection tab | `CollectionWall` | wall of a started collection: filter, search by name, legend, groups at any depth, floating cards of the found entries |
+| Collection tab | `CollectionWall` | wall of a started collection: filter, search by name, legend, groups at any depth, floating cards of the entries |
 | Collection tab | `CollectionTile` | one entry of the wall: picture (the runes of a runeword), name, state, novelty |
 | Collection tab | `CollectionEntryDetail` | card of a found entry: its picture, its find and where its copies are, each opening its owner on the item |
+| Collection tab | `CollectionReferenceCard` | card of a missing unique or set item: the item described from the game tables, read when the card opens |
 | Collection tab | `CollectionPicture` | picture of an entry, on its tile and in its card; the runes of a runeword side by side |
 | Collection tab | `NotOwnedMark` | crossed circle of an entry no longer owned, on its tile and in the legend |
 | Collection tab | `CollectionRestoreDialog` | window "Restore a backup…", on PopWindow. It lists the backups of the collection, newest first. It restores one of them after a confirmation |

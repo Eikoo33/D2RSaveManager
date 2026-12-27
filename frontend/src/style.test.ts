@@ -228,6 +228,7 @@ describe('fonts', () => {
     ['CharacterCard', 'character.name'],
     ['CharacterRow', 'character.name'],
     ['CollectionEntryDetail', 'entry.name'],
+    ['CollectionReferenceCard', 'entry.name'],
     ['ItemTooltip', 'item.name'],
     ['MercenaryAuras', 'aura.name'],
     ['QuestDetails', 'l.name'],

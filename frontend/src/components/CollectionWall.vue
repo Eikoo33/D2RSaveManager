@@ -3,10 +3,19 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, wa
 import type { CollectionEntry, CollectionGroup, CollectionView } from '../api'
 import { useCollapsedGroups } from '../collapsedGroups'
 import { collectionPercentText } from '../collection'
-import { filterByName, filterGroups, findFound, groupCount, parentPaths, type WallFilter } from '../collectionWall'
+import {
+  filterByName,
+  filterGroups,
+  findFound,
+  findMissing,
+  groupCount,
+  parentPaths,
+  type WallFilter,
+} from '../collectionWall'
 import { useFloatingCards } from '../floatingCards'
 import { formatNumber, t } from '../i18n'
 import CollectionEntryDetail from './CollectionEntryDetail.vue'
+import CollectionReferenceCard from './CollectionReferenceCard.vue'
 import CollectionTile from './CollectionTile.vue'
 import LegendRow from './LegendRow.vue'
 import NotOwnedMark from './NotOwnedMark.vue'
@@ -15,9 +24,9 @@ import ViewSelector from './ViewSelector.vue'
 /**
  * Wall of the started collection: the tree of `view.categories` rendered as the backend gives it, at any depth (a title
  * per group, its counts and its percentage, then its tiles), a filter, a search by name, a legend of the tiles. A click
- * on a found entry opens its card, which floats beside its tile and scrolls with it, several at once when they are
- * pinned (`useFloatingCards`). The folded groups are remembered in the browser (`d2r.collapsedGroups.collection`, by
- * path of keys).
+ * on a found entry, or on a missing unique or set item, opens its card, which floats beside its tile and scrolls with
+ * it, several at once when they are pinned (`useFloatingCards`). The folded groups are remembered in the browser
+ * (`d2r.collapsedGroups.collection`, by path of keys).
  */
 const props = defineProps<{ view: CollectionView }>()
 
@@ -115,11 +124,11 @@ const rows = computed(() => {
 
 /** part of the wall that scrolls: its tiles, and the cards over them */
 const body = useTemplateRef<HTMLElement>('body')
-/** tile of a found entry, by its key; none when its group is folded or the filter hides it */
+/** tile of an entry that opens a card, by its key; none when its group is folded or the filter hides it */
 const tileOf = (key: string) =>
   [...body.value!.querySelectorAll<HTMLElement>('button.tile')].find((tile) => tile.dataset.key === key)
 
-/** what a card shows: a found entry, told apart by its key */
+/** what a card shows: a found entry, or a missing one with its reference, told apart by its key */
 interface Shown {
   id: string
   entry: CollectionEntry
@@ -133,13 +142,14 @@ const { cards, front, open, refresh, follow, bind } = useFloatingCards<Shown>({
   keep: 'button.tile, .last-finds .name',
 })
 const openCard = (entry: CollectionEntry) => open({ id: entry.key, entry })
-// each card shows its entry as the view read again gives it, or closes when it is no longer found there
+// each card shows its entry as the view read again gives it, or closes when it is no longer found there, or no longer
+// missing for the card of a missing one
 watch(
   () => props.view,
   ({ categories }) =>
-    refresh(({ id }) => {
-      const entry = findFound(categories, id)
-      return entry ? { id, entry } : undefined
+    refresh(({ id, entry }) => {
+      const again = (entry.state === 'missing' ? findMissing : findFound)(categories, id)
+      return again ? { id, entry: again } : undefined
     }),
 )
 
@@ -257,14 +267,21 @@ defineExpose({ showEntry, showCategory })
           />
         </div>
       </section>
-      <CollectionEntryDetail
-        v-for="card in cards"
-        :key="card.item.id"
-        class="card"
-        :entry="card.item.entry"
-        :origin-labels="view.originLabels"
-        v-bind="bind(card)"
-      />
+      <template v-for="card in cards" :key="card.item.id">
+        <CollectionReferenceCard
+          v-if="card.item.entry.state === 'missing'"
+          class="card"
+          :entry="card.item.entry"
+          v-bind="bind(card)"
+        />
+        <CollectionEntryDetail
+          v-else
+          class="card"
+          :entry="card.item.entry"
+          :origin-labels="view.originLabels"
+          v-bind="bind(card)"
+        />
+      </template>
     </div>
   </div>
 </template>
