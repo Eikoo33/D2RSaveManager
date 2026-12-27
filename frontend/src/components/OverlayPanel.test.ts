@@ -129,6 +129,7 @@ beforeEach(() => {
   Object.assign(overlaySearch, { q: '', filter: 'all', results: null, selected: null, error: '' })
   Object.assign(overlaySearch, { catalogue: [], catalogueError: '' })
   recentSearches.value = []
+  openCopiesList.value = null
   for (const asked of [overlayBackup, overlayScan]) Object.assign(asked, { running: false, answer: null, refusal: null })
   vi.spyOn(api, 'items').mockResolvedValue(page([CREST, LORE, BER]))
   vi.spyOn(api, 'catalogue').mockResolvedValue([])
@@ -319,14 +320,14 @@ describe('entries of the catalogue among the results', () => {
     [
       'a rune, on its first place',
       entry('rune:r30', 'Ber Rune', { kind: 'rune', baseName: 'Ber Rune', code: 'r30' }),
-      'item:stash#1',
+      { itemId: 'item:stash#1', copy: 'Stash' },
     ],
     [
       'a runeword, on its first base',
       entry('runeword:spirit', 'Spirit', { kind: 'runeword', baseName: null, code: null, runes: ['r07', 'r10'] }),
-      'runeword:spirit:shld',
+      { itemId: 'runeword:spirit:shld', copy: 'b' },
     ],
-  ])('open the card of the first of their rows at a click: %s', async (_, match, key) => {
+  ])('open the card of the first of their rows at a click: %s', async (_, match, card) => {
     const posted = nativeShell()
     vi.mocked(api.items).mockResolvedValue(
       page([
@@ -343,9 +344,24 @@ describe('entries of the catalogue among the results', () => {
     await type(w, 'text')
     expect(answers(w)[0].classes()).toContain('opens')
     await answers(w)[0].trigger('click')
-    expect(posted).toEqual([{ type: 'openCard', itemId: key }])
-    expect(overlaySearch.selected).toBe(key)
+    expect(posted).toEqual([{ type: 'openCard', ...card }])
+    expect(overlaySearch.selected).toBe(card.itemId)
     expect(recentSearches.value).toEqual(['text'])
+  })
+
+  it('open the list of the copies of the first of their rows at a click, when it has several ones', async () => {
+    const posted = nativeShell()
+    const spirit = (family: string, ...ids: string[]): ItemGroup => ({
+      key: `runeword:spirit:${family}`,
+      catalogueKey: 'runeword:spirit',
+      items: ids.map((id) => rec(id)),
+    })
+    vi.mocked(api.items).mockResolvedValue(page([spirit('shld', 'a', 'b'), spirit('weap', 'c')]))
+    vi.mocked(api.catalogue).mockResolvedValue([entry('runeword:spirit', 'Spirit', { kind: 'runeword', runes: [] })])
+    const w = await open()
+    await type(w, 'spirit')
+    await answers(w)[0].trigger('click')
+    expect(posted).toEqual([{ type: 'openCopies', itemId: 'runeword:spirit:shld?q=spirit' }])
   })
 
   it.each([
@@ -426,10 +442,6 @@ describe('number of copies of a row', () => {
     posted = []
     vi.stubGlobal('ipc', { postMessage: (message: string) => posted.push(JSON.parse(message)) })
   })
-  afterEach(() => {
-    openCopiesList.value = null
-    vi.unstubAllGlobals()
-  })
   /** the search finds these rows; what the panel posted before is forgotten */
   async function openOn(...groups: ItemGroup[]) {
     vi.spyOn(api, 'items').mockResolvedValue(page(groups))
@@ -446,7 +458,7 @@ describe('number of copies of a row', () => {
       [{ ...HARLEQUIN, copyCount: 6, socketedCount: 1 }],
       '6 copies, 1 of them socketed',
     ],
-  ])('asks for their list, without opening the card nor choosing the row: %s', async (_, entries, text) => {
+  ])('asks for their list, once, and chooses the row: %s', async (_, entries, text) => {
     vi.spyOn(api, 'catalogue').mockResolvedValue(entries)
     const w = await openOn(CREST, LORE)
     const count = rows(w)[0].get('button')
@@ -454,8 +466,8 @@ describe('number of copies of a row', () => {
     expect(count.attributes()).toMatchObject({ title: 'List of the copies', 'aria-expanded': 'false' })
     await count.trigger('click')
     expect(posted).toEqual([{ type: 'openCopies', itemId: 'unique:248?q=shako' }])
-    expect(chosen(w)).toEqual([])
-    expect(recentSearches.value[0]).toBe('shako')
+    expect(chosen(w)).toEqual(['Harlequin Crest'])
+    expect(recentSearches.value).toEqual(['shako'])
   })
 
   it('is marked while the window shows the list of this row, until the window says that it closed', async () => {
@@ -511,6 +523,9 @@ describe('number of copies of a row', () => {
     posted.length = 0
     await change(w)
     expect(posted).toEqual([{ type: 'closeCopies' }])
+    // the next key is for the panel, even before the window says that the list has closed
+    await press(w, 'ArrowDown')
+    expect(posted).toHaveLength(1)
   })
 
   it.each<[string, (w: VueWrapper) => Promise<unknown>]>([
@@ -550,10 +565,63 @@ describe('number of copies of a row', () => {
     expect(w.findAll('.results button')).toHaveLength(0)
   })
 
-  it('leaves the rest of the row to the card of the item', async () => {
+  it('does what the rest of the row does: a click opens the list, the next one closes it', async () => {
     const w = await openOn(CREST)
     await rows(w)[0].get('.owner').trigger('click')
-    expect(posted).toEqual([{ type: 'openCard', itemId: 'unique:248' }])
+    expect(chosen(w)).toEqual(['Harlequin Crest'])
+    expect(rows(w)[0].get('button').attributes('aria-expanded')).toBe('true')
+    await rows(w)[0].get('button').trigger('click')
+    expect(posted).toEqual(Array(2).fill({ type: 'openCopies', itemId: 'unique:248?q=shako' }))
+  })
+})
+
+describe('keyboard while the list of the copies is open', () => {
+  /** the arrows choose the first row, and Enter opens the list of its copies */
+  async function openList() {
+    vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {})
+    const posted = nativeShell()
+    const w = await open()
+    await type(w, 'shako')
+    await press(w, 'ArrowDown')
+    await press(w, 'Enter')
+    expect(posted).toEqual([{ type: 'openCopies', itemId: 'unique:248?q=shako' }])
+    expect(recentSearches.value).toEqual(['shako'])
+    posted.length = 0
+    return { w, posted }
+  }
+
+  it('gives the arrows and Enter to the list, and leaves the chosen row and the text as they are', async () => {
+    const { w, posted } = await openList()
+    for (const key of ['ArrowDown', 'ArrowUp', 'Enter']) {
+      const typed = new KeyboardEvent('keydown', { key, cancelable: true })
+      field(w).element.dispatchEvent(typed)
+      expect(typed.defaultPrevented).toBe(true)
+    }
+    expect(posted).toEqual([{ type: 'nextCopy' }, { type: 'previousCopy' }, { type: 'chooseCopy' }])
+    expect(chosen(w)).toEqual(['Harlequin Crest'])
+  })
+
+  // Enter held down on the row would otherwise open the list, then the card of its first copy
+  it('repeats the arrows held down, but not Enter', async () => {
+    const { w, posted } = await openList()
+    await field(w).trigger('keydown', { key: 'ArrowDown', repeat: true })
+    await field(w).trigger('keydown', { key: 'Enter', repeat: true })
+    expect(posted).toEqual([{ type: 'nextCopy' }])
+  })
+
+  it('leaves the other keys to the field', async () => {
+    const { w, posted } = await openList()
+    await press(w, 'a')
+    await press(w, 'ArrowLeft')
+    expect(posted).toEqual([])
+  })
+
+  it('goes through the results again, from the row of the list, once the list has closed', async () => {
+    const { w, posted } = await openList()
+    receiveOrder({ type: 'copiesClosed', itemId: 'unique:248?q=shako' })
+    await press(w, 'ArrowDown')
+    expect(chosen(w)).toEqual(['Ornate Shako'])
+    expect(posted).toEqual([])
   })
 })
 
@@ -598,14 +666,16 @@ describe('entry of the catalogue whose copies make one result', () => {
     expect(rows(w)[0].get('.place').text()).toBe('Inventory')
   })
 
-  it('opens its card at a click or on Enter, like any result', async () => {
+  // the card of the row alone would show the first of the five copies
+  it('opens the card of the copy found at a click or on Enter, when the search leaves out the other ones', async () => {
     const posted = nativeShell()
+    vi.mocked(api.items).mockResolvedValue(page([{ ...CREST, items: [rec('Lydia')] }]))
     vi.mocked(api.catalogue).mockResolvedValue([HARLEQUIN])
     const w = await open()
     await type(w, 'harle')
     await rows(w)[0].trigger('click')
     await press(w, 'Enter')
-    expect(posted).toEqual(Array(2).fill({ type: 'openCard', itemId: 'unique:248' }))
+    expect(posted).toEqual(Array(2).fill({ type: 'openCard', itemId: 'unique:248', copy: 'Lydia' }))
     expect(field(w).attributes('aria-activedescendant')).toBe(rows(w)[0].attributes('id'))
   })
 
@@ -1013,8 +1083,9 @@ describe('choice of a result', () => {
     expect(chosen(w)).toEqual(['Ornate Shako'])
   })
 
-  it('opens the card of the chosen row on Enter, by the key of its group', async () => {
+  it('opens the card of the chosen row on Enter, by the key of its group and by its copy', async () => {
     const posted = nativeShell()
+    vi.mocked(api.items).mockResolvedValue(page([LORE, CREST]))
     const w = await open()
     await type(w, 'shako')
     await press(w, 'Enter')
@@ -1022,7 +1093,7 @@ describe('choice of a result', () => {
     await press(w, 'ArrowDown')
     expect(posted).toEqual([])
     await press(w, 'Enter')
-    expect(posted).toEqual([{ type: 'openCard', itemId: 'unique:248' }])
+    expect(posted).toEqual([{ type: 'openCard', itemId: 'item:/Azula#3', copy: 'Azula' }])
   })
 
   it('opens the card of the row clicked, which becomes the chosen one, and the field keeps the keyboard', async () => {
@@ -1033,7 +1104,7 @@ describe('choice of a result', () => {
     rows(w)[1].element.dispatchEvent(down)
     expect(down.defaultPrevented).toBe(true)
     await rows(w)[1].trigger('click')
-    expect(posted).toEqual([{ type: 'openCard', itemId: 'item:/Azula#3' }])
+    expect(posted).toEqual([{ type: 'openCard', itemId: 'item:/Azula#3', copy: 'Azula' }])
     expect(chosen(w)).toEqual(['Ornate Shako'])
   })
 

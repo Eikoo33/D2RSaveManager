@@ -12,14 +12,18 @@ use crate::view::CardItem;
 pub enum PageMessage {
     /// A click on the band: opens the panel, or folds it.
     Toggle,
-    /// Folds the panel (Escape, the arrow).
+    /// Folds the panel.
     Fold,
+    /// The player pressed Escape: closes the list of the copies, or folds the panel without one.
+    Escape,
     /// Shows the card of a row of the search, or of one of its copies.
     OpenCard(CardItem),
     /// Shows the list of the copies of the row of this key, or closes it when it shows them already.
     OpenCopies(String),
     /// Closes the list of the copies.
     CloseCopies,
+    /// The player pressed this key in the panel, for the list of the copies.
+    CopyKey(CopyKey),
     /// Closes the card that sends it.
     CloseCard,
     /// Closes every card that is not pinned.
@@ -49,6 +53,17 @@ pub enum PageMessage {
     Quit,
 }
 
+/// A key for the list of the copies, whose window never has the keyboard.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CopyKey {
+    /// Goes to the copy above.
+    Previous,
+    /// Goes to the copy below.
+    Next,
+    /// Chooses the copy.
+    Choose,
+}
+
 impl PageMessage {
     /// The message written in `text`, refused when it is not exactly one of the list.
     pub fn parse(text: &str) -> Result<PageMessage, RefusedMessage> {
@@ -76,7 +91,11 @@ impl PageMessage {
             (kind, None, None, None, None, None) => match kind {
                 Kind::Toggle => Ok(PageMessage::Toggle),
                 Kind::Fold => Ok(PageMessage::Fold),
+                Kind::Escape => Ok(PageMessage::Escape),
                 Kind::CloseCopies => Ok(PageMessage::CloseCopies),
+                Kind::PreviousCopy => Ok(PageMessage::CopyKey(CopyKey::Previous)),
+                Kind::NextCopy => Ok(PageMessage::CopyKey(CopyKey::Next)),
+                Kind::ChooseCopy => Ok(PageMessage::CopyKey(CopyKey::Choose)),
                 Kind::CloseCard => Ok(PageMessage::CloseCard),
                 Kind::CloseCards => Ok(PageMessage::CloseCards),
                 Kind::PinCard => Ok(PageMessage::PinCard),
@@ -132,9 +151,13 @@ struct WrittenMessage {
 enum Kind {
     Toggle,
     Fold,
+    Escape,
     OpenCard,
     OpenCopies,
     CloseCopies,
+    PreviousCopy,
+    NextCopy,
+    ChooseCopy,
     CloseCard,
     CloseCards,
     PinCard,
@@ -154,7 +177,7 @@ enum Kind {
 mod tests {
     use std::num::NonZeroU32;
 
-    use super::PageMessage;
+    use super::{CopyKey, PageMessage};
     use crate::view::CardItem;
 
     /// The message read, or the text of its refusal.
@@ -167,6 +190,7 @@ mod tests {
         for (text, message) in [
             (r#"{"type":"toggle"}"#, PageMessage::Toggle),
             (r#"{"type":"fold"}"#, PageMessage::Fold),
+            (r#"{"type":"escape"}"#, PageMessage::Escape),
             (
                 r#"{"type":"openCard","itemId":"Archive/Lydia#51"}"#,
                 PageMessage::OpenCard(CardItem {
@@ -194,6 +218,18 @@ mod tests {
                 PageMessage::OpenCopies("unique:7".to_owned()),
             ),
             (r#"{"type":"closeCopies"}"#, PageMessage::CloseCopies),
+            (
+                r#"{"type":"previousCopy"}"#,
+                PageMessage::CopyKey(CopyKey::Previous),
+            ),
+            (
+                r#"{"type":"nextCopy"}"#,
+                PageMessage::CopyKey(CopyKey::Next),
+            ),
+            (
+                r#"{"type":"chooseCopy"}"#,
+                PageMessage::CopyKey(CopyKey::Choose),
+            ),
             (r#"{"type":"closeCard"}"#, PageMessage::CloseCard),
             (r#"{"type":"closeCards"}"#, PageMessage::CloseCards),
             (r#"{"type":"pinCard"}"#, PageMessage::PinCard),
@@ -273,6 +309,10 @@ mod tests {
             r#"{"type":"openCopies","itemId":"unique:7","copy":"/Eikar#0"}"#,
             r#"{"type":"openCopies","itemId":"unique:7","height":300}"#,
             r#"{"type":"closeCopies","itemId":"unique:7"}"#,
+            r#"{"type":"escape","itemId":"unique:7"}"#,
+            r#"{"type":"previousCopy","itemId":"unique:7"}"#,
+            r#"{"type":"nextCopy","height":300}"#,
+            r#"{"type":"chooseCopy","copy":"/Eikar#0"}"#,
             r#"{"type":"openCard","itemId":"unique:7","copy":"/Eikar#0","height":300}"#,
             r#"{"type":"toggle","copy":"/Eikar#0"}"#,
             r#"{"type":"closeCard","copy":"/Eikar#0"}"#,

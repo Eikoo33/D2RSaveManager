@@ -1325,6 +1325,7 @@ describe('vertical gold bar of a selection', () => {
       'FavouriteListMenu.vue .line.on',
       'FavouriteLists.vue .lists li.on',
       'FolderSidebar.vue li.active:not(.drop)',
+      'OverlayCopiesList.vue .line[aria-current], .line[aria-current]:hover:not(:disabled)',
       "OverlayPanel.vue .option[aria-selected='true']",
       'QuestsPanel.vue tbody tr.selected > :first-child',
       'SkillDetails.vue .facts tr.shown > :first-child',

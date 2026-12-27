@@ -1,5 +1,5 @@
 import { receiveMessage } from './overlayFakeShell'
-import { receiveOrder, type ShellOrder } from './overlayOrders'
+import { type CopyKey, receiveOrder, type ShellOrder } from './overlayOrders'
 import type { CardId } from './overlayViews'
 
 /**
@@ -12,6 +12,8 @@ export type PageMessage =
   /** opens the panel, or folds it when it is open */
   | { type: 'toggle' }
   | { type: 'fold' }
+  /** Escape in any view: the window closes the list of the copies when it is open, otherwise it folds the overlay */
+  | { type: 'escape' }
   | { type: 'openSearch' }
   | { type: 'openSettings' }
   /** with `copy`, the card of this copy (`ItemRecord.id`), otherwise the one of the whole row of the search */
@@ -20,6 +22,8 @@ export type PageMessage =
   | { type: 'openCopies'; itemId: string }
   /** sent by the panel or by the list itself */
   | { type: 'closeCopies' }
+  /** sent by the panel, which has the keyboard, while the list is open: the window gives it to the list as it is */
+  | CopyKey
   /** the five below are sent by a card, for itself: the window knows which card sends them */
   | { type: 'closeCard' }
   /** the pin of the card changes with its address, never by the page itself */

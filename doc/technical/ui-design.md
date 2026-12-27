@@ -914,6 +914,7 @@ The message is centred, and the card shrinks to it. The head then shows the titl
 - The number of copies follows, like in the tab "Copies".
 - Each copy has two lines. The first one gives the owner, with the badge of a mule and the folder of an archived character. The second one gives the place, in `--muted`. A hairline separates two copies.
 - The whole line is a button, without a frame nor a plate. Under the pointer, it has a veil of 12 % gold.
+- One copy is highlighted, for the arrows and Enter. It looks like the [chosen row](#marks-of-a-row) of the search: a veil of 28 % gold and the gold bar on its left. It keeps this look under the pointer.
 - The head stays in view. The lines scroll when the window is too low.
 
 **Pinned card.** Its pin is filled and `--gold`. The pin of the other cards is only an outline, in the colour of the ✕. The pin has no background, because a background would hide the game. Like every icon of the overlay, it stays opaque.
@@ -925,7 +926,7 @@ The message is centred, and the card shrinks to it. The head then shows the titl
 - The opacity applies to the texture of a surface, with its gold strip.
 - It also applies to the stone plate of a text button.
 - It also applies to the dark background of the search field and of the quick filters that are not chosen.
-- It does not apply to the gold veils: the chosen quick filter, the chosen place, the chosen row, the ticked list of a card and the row under the pointer.
+- It does not apply to the gold veils: the chosen quick filter, the chosen place, the chosen row, the highlighted copy, the ticked list of a card and the row under the pointer.
 - The texts, the icons and the outlines stay opaque.
 - The page around the surfaces has no background.
 
@@ -988,7 +989,7 @@ The row of a command has three parts:
 - The list of the commands is too long for the panel. It shows ten rows and a half, then scrolls. The half row shows that the list goes on.
 - The result of the commands `/backup` and `/scan` is a line above the list. The reason of a failure is in the error red. A long result scrolls inside a height of 56 px.
 
-**Marks of a row.** Two rows stand out. The game shows through both.
+<a id="marks-of-a-row"></a>**Marks of a row.** Two rows stand out. The game shows through both.
 
 | Row | Mark |
 |---|---|
@@ -1094,6 +1095,7 @@ A grid has no box around it. Its title is a `.panel-title` above it.
 | the open favourite list | `FavouriteLists` |
 | a list that holds the item, in the menu of the star | `FavouriteListMenu` |
 | the chosen row of the panel of the overlay | `OverlayPanel` |
+| the highlighted copy, in the list of the copies of the overlay | `OverlayCopiesList` |
 | the copy described, in the tab "Copies" of the card of the overlay | `OverlayCard` |
 | the piece described, in the tab "Set" of the card of the overlay | `OverlayCardSet` |
 | the collection shown | `CollectionSelector` |
@@ -3774,6 +3776,7 @@ A toast is the message of the last action.
   - no item is chosen;
   - the click closes the place of the chosen item.
 - In the menu of the favourite lists, the arrows do nothing, and the list behind does not move.
+- In the overlay, the arrows and Enter act in the list of the copies while it is open. The keyboard stays in the search field. The arrows stop at the first and at the last copy, like in the search. Escape closes this list first, then folds the overlay.
 - **Escape closes what is on top first.** Each press does one step:
   1. the window that has the focus, or the open menu or list, with or without the focus;
   2. the text of the search field that has the focus. The field empties. Nothing closes;
