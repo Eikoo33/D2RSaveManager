@@ -4,7 +4,7 @@ title: 'Overlay: side window for a chosen copy of an item'
 status: In Progress
 assignee: []
 created_date: '2026-12-26T17:13:54Z'
-updated_date: '2026-12-27T08:31:53Z'
+updated_date: '2026-12-27T08:38:34Z'
 labels:
   - frontend
   - backend
@@ -46,4 +46,10 @@ User's request (2026-12-26, first asked during wave 2 of the overlay, confirmed 
 | 2026-12-27 | The card of the chosen copy is a card like the others: it is pinned, moved and closed alone, and counts in the limit of 10 cards | user |
 
 | 2026-12-27 | It works like a menu: a click on the number of copies (when there is more than one) opens the list of the copies, and a click on a line opens the card of that copy | user |
+
+| 2026-12-27 | The list of the copies opens in a real small window beside the panel, not under the row | user |
+| 2026-12-27 | A click elsewhere on a row with several copies opens the card of the group, as before | user |
+| 2026-12-27 | The card of a chosen copy replaces the last card that is not pinned, like any result | user |
+| 2026-12-27 | The list stays open after a choice; Escape closes the list first, then folds the panel | user |
+| 2026-12-27 | No list on an answer line that has no row; the copies of a card are not clickable in this task | orchestrator, to show the user |
 <!-- SECTION:NOTES:END -->
