@@ -334,6 +334,7 @@ What differs between the two sets on the columns read:
 5. When `skills.txt` changed, run these tests. What to do when one fails is in [new-class-or-skills.md](new-class-or-skills.md#2-game-tables-d2r-core-d2r-save).
    - The tests of `skill_effects.rs` show a new column, a new formula and a changed value.
    - The tests of `statistics/passives.rs` and `statistics/with_skills.rs` show a new passive skill and a changed value of the sheet.
+   - The tests of `statistics/auras.rs` show a new aura and a new statistic of an aura. Run them too when `hireling.txt` changed.
 
 ```mermaid
 flowchart TD

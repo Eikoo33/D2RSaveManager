@@ -1372,7 +1372,7 @@ Kinds of the skill bonuses in the API: `allSkills`, `classSkills`, `tree`, `elem
 
 ### Formulas of a skill
 
-The rule is in [business-rules.md](../functional/business-rules.md#formulas-of-a-skill). The code is in two modules of `d2r-core`. `statistics::passives` reads the formulas of the passive skills (see [below](#passive-skills-in-the-statistics)). Nothing reads the formulas of the auras yet.
+The rule is in [business-rules.md](../functional/business-rules.md#formulas-of-a-skill). The code is in two modules of `d2r-core`. `statistics::passives` reads the formulas of the passive skills (see [below](#passive-skills-in-the-statistics)). `statistics::auras` reads those of the auras (see [below](#auras-that-act-on-a-character)).
 
 | Rule | Function or field | What it does |
 |---|---|---|
@@ -1463,6 +1463,37 @@ What the percent of a maximum applies to:
 |---|---|---|
 | `the_passive_skills_of_the_classes_that_count_are_these` | `passives.rs` | the exact list of the passive skills that ask for no weapon, with their statistics, in both kinds of game |
 | the tests of the reference characters | `with_skills.rs` | the examples of the rule: Lydia, Valhara, Ilda and Picsou |
+
+### Auras that act on a character
+
+Rules: [Auras that act on a character](../functional/business-rules.md#auras-that-act-on-a-character). The code is the module `statistics::auras` of `d2r-core`. Nothing calls it yet: no value of the API uses it.
+
+| Rule | Function or type | What it does |
+|---|---|---|
+| Where the auras come from | `available_auras(kind, character, weapon_set)` | the `AvailableAura` of the four origins, in the order of `AuraOrigin` |
+| Where the auras come from | `AuraOrigin` | `Own`, `Item`, `Mercenary` or `MercenaryItem` |
+| Where the auras come from | `AvailableAura` | `skill_id`, `origin`, `level` and `totals`, the statistics it gives |
+| Where the auras come from | `mercenary_skill` | the skill of the mercenary and its level, from `mercenary_variant_skill_level` |
+| Auras that help | `helps_allies`, `ALLIES` | tests the bit of `SkillEffects.aura_filter` |
+| What an aura gives | `totals_of` | the statistics for the bearer or for an ally |
+| What an aura gives | `character_level` | the level of another skill of the character. It is 0 without a point |
+| Statistics that count | `SHEET_STATS` | the names of the statistics kept |
+| Several auras | `AuraChoice` | the auras switched on: `own`, at most one, and `others`, a set of pairs of origin and skill |
+| Several auras | `active_auras(available, choice)` | the auras switched on, each skill once, at its highest level |
+| Several auras | `sum(auras)` | the sum of their statistics, a `StatTotals` |
+
+- `AvailableAura.level` is a `SkillLevel`. Its `detail` names the items that give the level. They are items of the character for `Own` and `Item`, and items of the mercenary for the two other origins.
+- An aura without a statistic to keep is not returned. So `totals` is never empty.
+- `passives::passive_bonuses` reads only the skills with `passive` at 1. An aura has none. So no code counts the statistics that Blessed Aim and the resistance auras keep all the time.
+- `with_skills` reads `skill_passive_staminapercent` for the stamina, not the `skill_staminapercent` of Vigor. It does not read `damagepercent` either. The caller of `sum` must handle these two.
+
+| Test | What it checks |
+|---|---|
+| `the_auras_that_help_the_allies_are_these` | the exact list of the auras that help, in both kinds of game, and that `srvdofunc` gives the same list |
+| `the_statistics_of_the_auras_that_are_left_out_are_these` | the exact list of the statistics left out |
+| `the_aura_of_a_mercenary_is_always_its_second_skill` | no other skill of `hireling.txt` is an aura |
+| `the_points_of_the_character_do_not_count_for_an_aura_of_its_mercenary` | the points of the character in a skill are not those of its mercenary |
+| the tests of the reference characters | the examples of the rule: Baltazar, Qarom, Clood, Valhara, Ilda, Lydia and Picsou |
 
 ## Collection
 

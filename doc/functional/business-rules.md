@@ -3676,7 +3676,7 @@ An aura has one line per item, even when another item gives the same aura with a
 
 ### Formulas of a skill
 
-A passive skill or an aura gives statistics to its wearer. `skills.txt` holds the name of each statistic and the formula of its value. The [passive skills in the statistics](#passive-skills-in-the-statistics) use these formulas. No statistic uses those of the auras yet.
+A passive skill or an aura gives statistics to its wearer. `skills.txt` holds the name of each statistic and the formula of its value. The [passive skills in the statistics](#passive-skills-in-the-statistics) use these formulas. The [auras that act on a character](#auras-that-act-on-a-character) use them too. The character sheet does not count the auras yet.
 
 #### Columns of a skill
 
@@ -3961,6 +3961,114 @@ A "yes" means that a capture of the game shows the value. The captures show the 
 | Picsou, weapon set II | Iron Skin 8: 30 + 7 × 10 = 100 % | defense 197 | 197 × 200 / 100 = 394 | not checked |
 | Picsou, weapon set I | Increased Stamina 6: 30 + 5 × 15 = 105 % | stamina 526: 468 in the save, 40 from the items, 18 from their vitality | 508 × 205 / 100 + 18 = 1059 | yes |
 | Picsou, weapon set II | Increased Stamina 8: 30 + 7 × 15 = 135 % | stamina 526 | 508 × 235 / 100 + 18 = 1211 | not checked |
+
+### Auras that act on a character
+
+An aura is a skill that acts on those around the one who has it. This one is its **bearer**. This rule tells which auras can act on a character, and what each one gives. The character sheet does not count them yet.
+
+#### Where the auras come from
+
+| Origin | Which auras | Level | Bearer |
+|---|---|---|---|
+| the character | a skill of its class with at least one point | the [level of the skill](#level-of-a-skill-of-the-class) with the items of the weapon set | the character |
+| the items of the character | the [auras of its items](#item-auras) | the level of the statistic | the character |
+| the mercenary | the skill of its type (`Skill2` of `hireling.txt`), when it is an aura | the level of its type at its level (`Level2`, `LvlPerLvl2`), raised by its items | the mercenary |
+| the items of the mercenary | the [auras of its items](#item-auras-of-the-mercenary) | the level of the statistic | the mercenary |
+
+- Only the items of the weapon set asked count. An aura on a weapon of the other set is left out.
+- No other skill of a mercenary is an aura (`Skill1`, then `Skill3` to `Skill6` of `hireling.txt`).
+- An aura without a point does not count as an aura of the character, even when an item raises it. This is a choice of the application.
+- The aura of a dead mercenary is in the list. This is a choice of the application.
+
+#### Auras that help
+
+An aura helps its bearer and its allies, or it acts on the enemies. Two columns of `skills.txt` tell the two kinds apart, and they agree for every aura:
+
+- `srvdofunc`, the function of the game that applies the skill. It is 65 for an aura that helps;
+- `aurafilter`, whose bits tell whom the aura reaches. An aura that helps has the bit 65536.
+
+This meaning is deduced from the tables, to check in the game.
+
+| Auras | Whom they reach |
+|---|---|
+| Might, Prayer, Resist Fire, Thorns, Defiance, Resist Cold, Blessed Aim, Cleansing, Resist Lightning, Concentration, Vigor, Meditation, Fanaticism, Salvation | the bearer and its allies |
+| the spirits of the Druid: Barbs, Wolverine, Oak Sage | the bearer and its allies. No origin above gives them |
+| Tainted Resist Fire, HeraldThorns | the bearer and its allies. They exist only in Reign of the Warlock. No origin above gives them |
+| Holy Fire, Holy Freeze, Holy Shock, Sanctuary, Conviction, Redemption | the enemies, or the corpses for Redemption |
+
+#### What an aura gives
+
+`skills.txt` holds two groups of statistics for an aura:
+
+| Columns | When they count | Who gets them |
+|---|---|---|
+| `aurastat…`, `aurastatcalc…` | while the aura is active, when the aura helps | the bearer and its allies |
+| `passivestat…`, `passivecalc…`, with an empty `passivestate` | while the aura is active | the bearer alone |
+| `passivestat…`, `passivecalc…`, with a `passivestate` | all the time, even under another aura | the one who has points in the skill |
+
+All of this is deduced from the tables, to check in the game.
+
+- **Holy Fire, Holy Freeze and Holy Shock.** They act on the enemies. They also add elemental damage to the attacks of their bearer. So they count for a character that bears them, and only for this damage. The one of a mercenary gives nothing to the character.
+- **Fanaticism.** Its damage is in both groups. The description of the skill gives a damage for the bearer and half of it for the party (`skilldesc.txt`). So the bearer gets the first one alone, not the sum of both. To check in the game.
+- **Statistics kept all the time.** Blessed Aim, Resist Fire, Resist Cold and Resist Lightning have some. They are not part of what the active aura gives. No value counts them yet.
+- **Points in other skills.** A formula can ask for the points of the character in another skill. A skill without a point counts as 0. A mercenary has no points: they all count as 0.
+- **An item that gives an aura to a Paladin.** The points of the Paladin in the synergies count for it. To check in the game.
+
+#### Statistics that count
+
+Only the statistics that have a value on the character sheet count. An aura that gives none of them is not in the list. This is a choice of the application.
+
+| Statistic | Auras |
+|---|---|
+| `damagepercent`, the damage in percent | Might, Concentration, Fanaticism |
+| `item_tohit_percent`, the attack rating in percent | Blessed Aim, Fanaticism |
+| `skill_armor_percent`, the defense in percent | Defiance |
+| `fireresist`, `coldresist`, `lightresist`, the resistances | Resist Fire, Resist Cold, Resist Lightning, Salvation |
+| `maxfireresist`, `maxcoldresist`, `maxlightresist`, the maximum resistances | Resist Fire, Resist Cold, Resist Lightning |
+| `skill_staminapercent`, the maximum stamina in percent | Vigor |
+| `staminarecoverybonus`, the stamina recovery | Vigor |
+| `manarecoverybonus`, the mana regeneration | Meditation |
+| `item_attackertakesdamage`, the damage returned | Thorns |
+| `item_maxhp_percent`, the maximum life in percent | Oak Sage |
+| `firemindam`, `firemaxdam`, `coldmindam`, `coldmaxdam`, `lightmindam`, `lightmaxdam`, the elemental damage | Holy Fire, Holy Freeze, Holy Shock, for their bearer |
+
+What is left out:
+
+| Statistic | Auras | Why |
+|---|---|---|
+| `velocitypercent`, `attackrate`, the speeds | Vigor, Fanaticism | the sheet shows the speeds of the items, which are other statistics |
+| `hitpoints`, the life of each pulse | Prayer, Cleansing, Meditation | it is not a number of the sheet |
+| `thorns_percent`, the damage returned in percent | Thorns | the sheet has no value for it |
+| `skill_concentration`, the chance of an attack that cannot be interrupted | Concentration | the sheet has no value for it |
+| `item_poisonlengthresist`, the length of the poison | Cleansing | the formula and the description do not agree. At level 1, the formula `100-dm34` gives 61, and the description gives 39 % |
+| `item_undeaddamage_percent`, `item_undead_tohit`, `skill_bypass_undead`, against the undead | Sanctuary | Sanctuary is an aura against the enemies |
+| `missile_thorns_percent` | HeraldThorns | the sheet has no value for it |
+
+So Prayer, Cleansing, Sanctuary, Conviction and Redemption are not in the list.
+
+#### Several auras
+
+- A character has one aura of its own active at a time. The auras of its items, of its mercenary and of the items of its mercenary act together with it. Deduced from the game, to check.
+- The same aura from two origins acts once, at its highest level. Example: Might 12 of Qarom and Might 16 of his mercenary give Might 16. At the same level, the aura of the character counts. Deduced from the game, to check.
+- The same aura on several items of one wearer is one aura. Its [levels add up](#item-auras).
+- Different auras add up. Example: Might and Concentration add their percents of damage. Deduced from the game, to check.
+
+#### Examples of auras
+
+| Character | Aura and level | What it gives |
+|---|---|---|
+| Baltazar | Concentration 20 | 60 + 19 × 15 = 345 % of damage |
+| Baltazar | Blessed Aim 20 | 75 + 19 × 15 = 360 % of attack rating |
+| Baltazar | Vigor 20 | 50 + 19 × 25 = 525 % of maximum stamina and of stamina recovery |
+| Qarom, weapon set II | Holy Fire 31, with 20 points in Resist Fire and 20 in Salvation | 3088–3823 of fire damage |
+| Qarom, weapon set II | Salvation 25 | 50 + 70 × 88 / 100 = 111 to the three resistances |
+| Clood | Holy Shock 22, with 6 points in Resist Lightning | 1–1816 of lightning damage |
+| Valhara, weapon set II | Fanaticism 1 of her weapon | 40 % of attack rating, 50 % of damage |
+| Valhara | Might 18 of her mercenary | 40 + 17 × 10 = 210 % of damage |
+| Valhara | Concentration 20 of the Pride of her mercenary | 345 % of damage |
+| Ilda | Meditation 12 of the Insight of her mercenary | 300 + 11 × 25 = 575 % of mana regeneration |
+
+These values follow from the tables. They are all to check in the game.
 
 ## Collection
 

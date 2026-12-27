@@ -162,6 +162,7 @@ What the files of `d2r-core` do:
 | `src/statistics/skills.rs` | the skill levels of a character with its items |
 | `src/statistics/passives.rs` | what its passive skills give to its statistics |
 | `src/statistics/with_skills.rs` | the values of the sheet that these skills change |
+| `src/statistics/auras.rs` | the auras that can act on a character, and what each one gives |
 
 ### Front / back interface
 
@@ -365,6 +366,17 @@ A new statistic may change a value of the sheet that no skill changed before, su
 Add the new mastery to [Mastery of a weapon](../functional/business-rules.md#mastery-of-a-weapon).
 
 Then update [Passive skills in the statistics](../functional/business-rules.md#passive-skills-in-the-statistics).
+
+**The auras.** The code finds the auras in the tables. No list in the code names them. The tests of `statistics/auras.rs` show what is new:
+
+| Test | When it fails | What to do |
+|---|---|---|
+| `the_auras_that_help_the_allies_are_these` | the game has a new aura that helps, or `srvdofunc` and `aurafilter` no longer agree | add the aura to the list of the test. When the two columns do not agree, review `helps_allies` |
+| `the_statistics_of_the_auras_that_are_left_out_are_these` | an aura gives a new statistic | add it to `SHEET_STATS` when the sheet has a value for it. Otherwise add it to the list of the test |
+| `the_aura_of_a_mercenary_is_always_its_second_skill` | a mercenary has an aura in another column than `Skill2` | read this column too in `mercenaries.rs` and in `mercenary_skill` |
+| the tests of the reference characters in `auras.rs` | the values of an aura changed | check the new values by hand from the table |
+
+Then update [Auras that act on a character](../functional/business-rules.md#auras-that-act-on-a-character).
 
 ### 3. Class arrays (`d2r-core/src/skills_and_classes.rs`)
 
@@ -654,6 +666,7 @@ Languages of the names:
 - [ ] `CLASS_SKILL_COUNT` checked (skills per class)
 - [ ] Formulas of the skills: the tests of `skill_effects.rs` are green, their lists reviewed
 - [ ] Passive skills: the list of `the_passive_skills_of_the_classes_that_count_are_these` reviewed
+- [ ] Auras: the tests of `statistics/auras.rs` are green, their lists reviewed
 - [ ] `describe/stat.rs` function 13 comment / `expect` reviewed; `describe/stats` golden cases for stats 83 and 188 of the new class
 - [ ] Class-only types, hand rules, rates and skill levels tested for the new class
 - [ ] Mercenary kind, slots and texts if a new mercenary type
