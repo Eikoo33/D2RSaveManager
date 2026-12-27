@@ -3,7 +3,7 @@
 
 use d2r_save::txt_table::TxtTable;
 
-use crate::skill_formulas::{FormulaLevel, evaluate};
+use crate::skill_formulas::{DamageByLevel, ElementalDamage, FormulaLevel, SkillNumbers, evaluate};
 
 /// Number of the parameters of a skill (`Param1`, `Param2`…).
 const PARAM_COUNT: usize = 20;
@@ -15,8 +15,9 @@ const AURA_STAT_COUNT: usize = 6;
 /// What a skill gives to the statistics of the one who has it.
 #[derive(Debug, PartialEq, Eq)]
 pub struct SkillEffects {
-    /// Its parameters (`Param1` to `Param20`), 0 for an empty one.
-    pub params: Vec<i64>,
+    /// The numbers its formulas use, 0 for an empty cell: its parameters (`Param1` to
+    /// `Param20`), its attack rating and its elemental damage.
+    pub numbers: SkillNumbers,
     /// Whether it is a passive skill (`passive`).
     pub passive: bool,
     /// Its passive state (`passivestate`), empty without one.
@@ -53,9 +54,23 @@ impl SkillEffects {
     /// Reads row `row` of `skills.txt`.
     pub(crate) fn read(table: &TxtTable, row: usize) -> SkillEffects {
         SkillEffects {
-            params: (1..=PARAM_COUNT)
-                .map(|number| table.get_number(row, &format!("Param{number}")))
-                .collect(),
+            numbers: SkillNumbers {
+                params: (1..=PARAM_COUNT)
+                    .map(|number| table.get_number(row, &format!("Param{number}")))
+                    .collect(),
+                to_hit: table.get(row, "ToHitCalc").is_empty().then(|| {
+                    (
+                        table.get_number(row, "ToHit"),
+                        table.get_number(row, "LevToHit"),
+                    )
+                }),
+                damage: ElementalDamage {
+                    min: damage(table, row, "EMin"),
+                    max: damage(table, row, "EMax"),
+                    hit_shift: table.get_number(row, "HitShift"),
+                    synergy: formula(table, row, "EDmgSymPerCalc"),
+                },
+            },
             passive: table.get(row, "passive") == "1",
             passive_state: table.get(row, "passivestate").to_owned(),
             passive_item_type: table.get(row, "passiveitype").to_owned(),
@@ -70,34 +85,40 @@ impl SkillEffects {
 }
 
 impl StatFormula {
-    /// The value of the statistic for a skill of parameters `params` at `level`, `None` when its
+    /// The value of the statistic for a skill of numbers `numbers` at `level`, `None` when its
     /// formula is not evaluated ([`evaluate`]).
     pub fn value(
         &self,
-        params: &[i64],
+        numbers: &SkillNumbers,
         level: FormulaLevel,
         skill_level: &dyn Fn(&str) -> Option<FormulaLevel>,
     ) -> Option<i64> {
-        evaluate(&self.formula, params, level, skill_level)
+        evaluate(&self.formula, numbers, level, skill_level)
     }
 }
 
+/// The damage of the column `column` and of the columns of its levels, `<column>Lev1` to
+/// `<column>Lev5`.
+fn damage(table: &TxtTable, row: usize, column: &str) -> DamageByLevel {
+    DamageByLevel {
+        first: table.get_number(row, column),
+        steps: [1, 2, 3, 4, 5]
+            .map(|bracket| table.get_number(row, &format!("{column}Lev{bracket}"))),
+    }
+}
+
+/// The formula of the column `column`, without the double quotes the table may put around it.
+fn formula(table: &TxtTable, row: usize, column: &str) -> String {
+    table.get(row, column).trim_matches('"').to_owned()
+}
+
 /// The statistics of the columns `stat` 1 to `count` of row `row`, each one with the formula of
-/// the column `formula` of the same number.
-fn stats(
-    table: &TxtTable,
-    row: usize,
-    stat: &str,
-    formula: &str,
-    count: usize,
-) -> Vec<StatFormula> {
+/// the column `calc` of the same number.
+fn stats(table: &TxtTable, row: usize, stat: &str, calc: &str, count: usize) -> Vec<StatFormula> {
     (1..=count)
         .map(|number| StatFormula {
             stat: table.get(row, &format!("{stat}{number}")).to_owned(),
-            formula: table
-                .get(row, &format!("{formula}{number}"))
-                .trim_matches('"')
-                .to_owned(),
+            formula: formula(table, row, &format!("{calc}{number}")),
         })
         .filter(|line| !line.stat.is_empty())
         .collect()
@@ -110,7 +131,9 @@ mod tests {
     use super::{AURA_STAT_COUNT, PARAM_COUNT, PASSIVE_STAT_COUNT, SkillEffects, StatFormula};
     use crate::game_mode::GameKind;
     use crate::per_kind::excel;
-    use crate::skill_formulas::{FormulaLevel, evaluate};
+    use crate::skill_formulas::{
+        DamageByLevel, ElementalDamage, FormulaLevel, SkillNumbers, evaluate,
+    };
     use crate::skills_and_classes::SkillsAndClasses;
 
     /// The effects of the skill named `name` in the game.
@@ -130,11 +153,11 @@ mod tests {
     #[test]
     fn the_parameters_of_a_skill_are_read_in_order_an_empty_one_being_zero() {
         let levitate = effects(GameKind::Warlock, "Levitate");
-        assert_eq!(levitate.params.len(), 20);
-        assert_eq!(levitate.params[..9], [0, 35, 25, 4, 40, 5, 2, 2, 0]);
+        assert_eq!(levitate.numbers.params.len(), 20);
+        assert_eq!(levitate.numbers.params[..9], [0, 35, 25, 4, 40, 5, 2, 2, 0]);
         let throwing = effects(GameKind::Expansion, "Throwing Mastery");
         assert_eq!(
-            throwing.params[..12],
+            throwing.numbers.params[..12],
             [44, 8, 28, 5, 0, 35, 0, 55, 0, 66, 1, 0]
         );
     }
@@ -209,7 +232,7 @@ mod tests {
                         base: 0,
                         with_items,
                     };
-                    line.value(&skill.params, level, &|_| None)
+                    line.value(&skill.numbers, level, &|_| None)
                 })
                 .collect()
         };
@@ -255,6 +278,112 @@ mod tests {
         );
     }
 
+    /// The value of the statistic `stat` of the aura `name` at levels 1, 20 and 31 with the
+    /// items, the same in both kinds of game. The points invested in the other skills are
+    /// `synergies`.
+    fn aura_values(name: &str, stat: &str, synergies: &[(&str, i64)]) -> [i64; 3] {
+        let of_a_kind = |kind| {
+            let skill = effects(kind, name);
+            let mut lines = skill.passive_stats.iter().chain(&skill.aura_stats);
+            let line = lines.find(|line| line.stat == stat).expect(stat);
+            let invested = |other: &str| {
+                let points = synergies.iter().find(|(name, _)| *name == other);
+                let points = points.map_or(0, |&(_, points)| points);
+                Some(FormulaLevel {
+                    base: points,
+                    with_items: points,
+                })
+            };
+            [1, 20, 31].map(|with_items| {
+                let level = FormulaLevel {
+                    base: 0,
+                    with_items,
+                };
+                line.value(&skill.numbers, level, &invested).expect(name)
+            })
+        };
+        let values = of_a_kind(GameKind::Expansion);
+        assert_eq!(of_a_kind(GameKind::Warlock), values, "{name}");
+        values
+    }
+
+    #[test]
+    fn fanaticism_gives_a_percentage_of_attack_rating() {
+        // ToHit 40, LevToHit 5: 40 + 19 × 5, 40 + 30 × 5
+        assert_eq!(
+            aura_values("Fanaticism", "item_tohit_percent", &[]),
+            [40, 135, 190]
+        );
+    }
+
+    #[test]
+    fn thorns_returns_a_damage_in_whole_points() {
+        // EMin 4, then 4, 8, 12, 16 and 20 per level, HitShift 8:
+        // 4 + 7 × 4 + 8 × 8 + 4 × 12, 4 + 7 × 4 + 8 × 8 + 6 × 12 + 6 × 16 + 3 × 20
+        assert_eq!(
+            aura_values("Thorns", "item_attackertakesdamage", &[]),
+            [4, 144, 324]
+        );
+    }
+
+    #[test]
+    fn holy_fire_adds_fire_damage_to_the_attacks() {
+        let damage = |synergies: &[(&str, i64)]| {
+            ["firemindam", "firemaxdam"].map(|stat| aura_values("Holy Fire", stat, synergies))
+        };
+        // EMin 2, then 1, 4, 6, 7 and 8 per level: 2, 65, 143. EMax 6, then 2, 5, 7, 8 and 9:
+        // 6, 88, 177. HitShift 7 (halves), Param5 6: 3 times these numbers
+        assert_eq!(damage(&[]), [[6, 195, 429], [18, 264, 531]]);
+        // Param8 21 per point of Resist Fire, Param7 10 per point of Salvation: 520 % more.
+        // Level 1: 256 + 256 × 520 / 100 = 1587, 1587 × 6 / 256 = 37
+        assert_eq!(
+            damage(&[("Resist Fire", 20), ("Salvation", 10)]),
+            [[37, 1209, 2659], [111, 1636, 3292]]
+        );
+        // The percentage applies to the 256ths, not to the whole points of the table:
+        // 768 + 768 × 10 / 100 = 844, 844 × 6 / 256 = 19
+        assert_eq!(damage(&[("Salvation", 1)])[1][0], 19);
+    }
+
+    #[test]
+    fn holy_freeze_adds_cold_damage_to_the_attacks() {
+        let damage = |synergies: &[(&str, i64)]| {
+            ["coldmindam", "coldmaxdam"].map(|stat| aura_values("Holy Freeze", stat, synergies))
+        };
+        // EMin 2, then 1, 2, 3, 4 and 5 per level: 2, 37, 82. EMax 1 more. HitShift 8, Param5 5:
+        // 5 times these numbers
+        assert_eq!(damage(&[]), [[10, 185, 410], [15, 190, 415]]);
+        // Param8 15 per point of Resist Cold, Param7 7 per point of Salvation: 370 % more
+        assert_eq!(
+            damage(&[("Resist Cold", 20), ("Salvation", 10)]),
+            [[46, 869, 1926], [70, 892, 1950]]
+        );
+    }
+
+    #[test]
+    fn holy_shock_adds_lightning_damage_to_the_attacks() {
+        let damage = |synergies: &[(&str, i64)]| {
+            ["lightmindam", "lightmaxdam"].map(|stat| aura_values("Holy Shock", stat, synergies))
+        };
+        // the minimum is the formula `1`. EMax 10, then 6, 8, 10, 12 and 15 per level: 10, 156,
+        // 293. HitShift 8, Param5 6: 6 times these numbers
+        assert_eq!(damage(&[]), [[1, 1, 1], [60, 936, 1758]]);
+        // Param8 12 per point of Resist Lightning, Param7 4 per point of Salvation: 280 % more
+        assert_eq!(
+            damage(&[("Resist Lightning", 20), ("Salvation", 10)]),
+            [[1, 1, 1], [228, 3556, 6680]]
+        );
+    }
+
+    /// Valkyrie has a `ToHitCalc` and no `ToHit`: its attack rating is unknown, not 0.
+    #[test]
+    fn an_attack_rating_that_the_table_gives_by_a_formula_is_unknown() {
+        let valkyrie = effects(GameKind::Expansion, "Valkyrie");
+        assert_eq!(valkyrie.numbers.to_hit, None);
+        let fanaticism = effects(GameKind::Expansion, "Fanaticism");
+        assert_eq!(fanaticism.numbers.to_hit, Some((40, 5)));
+    }
+
     /// `skills.txt` of each kind of game.
     const TABLES: [&str; 2] = [
         excel!("expansion", "skills"),
@@ -283,6 +412,8 @@ mod tests {
             assert_eq!(count("passivecalc"), PASSIVE_STAT_COUNT);
             assert_eq!(count("aurastat"), AURA_STAT_COUNT);
             assert_eq!(count("aurastatcalc"), AURA_STAT_COUNT);
+            assert_eq!(count("EMinLev"), DamageByLevel::default().steps.len());
+            assert_eq!(count("EMaxLev"), DamageByLevel::default().steps.len());
         }
     }
 
@@ -292,23 +423,16 @@ mod tests {
     #[test]
     fn every_formula_of_the_passive_skills_and_of_the_auras_is_evaluated_but_these() {
         let expected = [
-            // the damage and the attack rating of the skill itself (`EMin`, `EMax`, `ToHit`…)
+            // the life that each pulse gives back: no number of the sheet
             ("Prayer", "hitpoints", "edns"),
-            ("Holy Fire", "firemindam", "enms*par5/256"),
-            ("Holy Fire", "firemaxdam", "exms*par5/256"),
-            ("Thorns", "item_attackertakesdamage", "edmn"),
             ("Cleansing", "hitpoints", "skill('Prayer'.edns)"),
-            ("Holy Freeze", "coldmindam", "enms*par5/256"),
-            ("Holy Freeze", "coldmaxdam", "exms*par5/256"),
-            ("Holy Shock", "lightmaxdam", "exms*par5/256"),
             ("Meditation", "hitpoints", "skill('Prayer'.edns)"),
-            ("Fanaticism", "item_tohit_percent", "toht"),
         ];
         let level = FormulaLevel {
             base: 1,
             with_items: 1,
         };
-        for (kind, count) in [(GameKind::Expansion, 81), (GameKind::Warlock, 86)] {
+        for (kind, count) in [(GameKind::Expansion, 88), (GameKind::Warlock, 93)] {
             let skills = SkillsAndClasses::game(kind);
             let known = |name: &str| skills.skill_named(name).map(|_| level);
             let mut left_out = Vec::new();
@@ -323,7 +447,7 @@ mod tests {
                     .filter(|_| effects.passive || is_paladin_aura);
                 let aura_stats = effects.aura_stats.iter().filter(|_| is_paladin_aura);
                 for line in passive_stats.chain(aura_stats) {
-                    match line.value(&effects.params, level, &known) {
+                    match line.value(&effects.numbers, level, &known) {
                         Some(_) => evaluated += 1,
                         None => left_out.push((
                             skill.skill.as_str(),
@@ -338,33 +462,86 @@ mod tests {
         }
     }
 
+    /// Every statistic of every row marked as an aura, those of no class included (monsters,
+    /// items): the formulas left out, and the number of the others.
+    #[test]
+    fn every_formula_of_a_row_marked_as_an_aura_is_evaluated_but_these() {
+        let expected = [
+            (99, "hitpoints", "edns"),
+            (109, "hitpoints", "skill('Prayer'.edns)"),
+            (120, "hitpoints", "skill('Prayer'.edns)"),
+        ];
+        let level = FormulaLevel {
+            base: 1,
+            with_items: 1,
+        };
+        for (kind, count) in [(GameKind::Expansion, 67), (GameKind::Warlock, 73)] {
+            let skills = SkillsAndClasses::game(kind);
+            let known = |name: &str| skills.skill_named(name).map(|_| level);
+            let auras = (0..1000)
+                .filter_map(|id| Some((id, skills.skill_effects(id)?)))
+                .filter(|(_, effects)| effects.aura);
+            let mut left_out = Vec::new();
+            let mut evaluated = 0;
+            for (id, effects) in auras {
+                for line in effects.aura_stats.iter().chain(&effects.passive_stats) {
+                    match line.value(&effects.numbers, level, &known) {
+                        Some(_) => evaluated += 1,
+                        None => left_out.push((id, line.stat.as_str(), line.formula.as_str())),
+                    }
+                }
+            }
+            assert_eq!(left_out, expected, "{kind:?}");
+            assert_eq!(evaluated, count, "{kind:?}");
+        }
+    }
+
     /// Every formula of the game, the unbalanced ones included, at low, high and absurd levels:
     /// it has a value or it is left out, it never stops the program.
     #[test]
     fn no_formula_of_the_game_stops_the_evaluation() {
         for text in TABLES {
             let table = TxtTable::parse(text);
-            let formulas: Vec<&str> = columns(text)
+            let columns: Vec<&str> = columns(text)
                 .into_iter()
                 .filter(|column| !column.starts_with('*') && column.to_lowercase().contains("calc"))
-                .flat_map(|column| (0..table.size()).map(move |row| (row, column)))
-                .map(|(row, column)| table.get(row, column).trim_matches('"'))
-                .filter(|formula| !formula.is_empty())
                 .collect();
-            for params in [[0; 20], [i64::MAX; 20]] {
-                for with_items in [i64::MIN, -6, 0, 1, 99, i64::MAX] {
-                    let level = FormulaLevel {
-                        base: with_items,
-                        with_items,
-                    };
-                    let evaluated = formulas
-                        .iter()
-                        .filter(|formula| {
-                            evaluate(formula, &params, level, &|_| Some(level)).is_some()
-                        })
-                        .count();
-                    assert!(evaluated < formulas.len());
-                }
+            let extreme = || DamageByLevel {
+                first: i64::MAX,
+                steps: [i64::MAX; 5],
+            };
+            let absurd = SkillNumbers {
+                params: vec![i64::MAX; 20],
+                to_hit: Some((i64::MAX, i64::MAX)),
+                damage: ElementalDamage {
+                    min: extreme(),
+                    max: extreme(),
+                    hit_shift: u32::MAX,
+                    synergy: "par1".to_owned(),
+                },
+            };
+            // each formula, with the numbers of its row
+            let formulas: Vec<(&str, SkillNumbers)> = (0..table.size())
+                .flat_map(|row| columns.iter().map(move |column| (row, column)))
+                .map(|(row, column)| (row, table.get(row, column).trim_matches('"')))
+                .filter(|(_, formula)| !formula.is_empty())
+                .map(|(row, formula)| (formula, SkillEffects::read(&table, row).numbers))
+                .collect();
+            for with_items in [i64::MIN, -6, 0, 1, 99, i64::MAX] {
+                let level = FormulaLevel {
+                    base: with_items,
+                    with_items,
+                };
+                let is_evaluated = |formula: &str, numbers: &SkillNumbers| {
+                    evaluate(formula, numbers, level, &|_| Some(level)).is_some()
+                };
+                let evaluated = formulas
+                    .iter()
+                    .filter(|(formula, numbers)| {
+                        is_evaluated(formula, &absurd) || is_evaluated(formula, numbers)
+                    })
+                    .count();
+                assert!(evaluated < formulas.len());
             }
         }
     }

@@ -89,7 +89,7 @@ fn bonuses(
                 .iter()
                 .filter_map(|line| {
                     let id = tables.stat_id(&line.stat).expect("a stat of the game");
-                    Some((id, line.value(&effects.params, level, &|_| None)?))
+                    Some((id, line.value(&effects.numbers, level, &|_| None)?))
                 })
                 .collect();
             let source = Source::Skill {

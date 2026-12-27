@@ -2,8 +2,8 @@
 //! skill.
 //!
 //! Only the grammar of the passive skills and of the auras is known: integers, `+ - * /`,
-//! parentheses, `min(a,b)`, `max(a,b)`, the parameters and the levels. Anything else is not
-//! evaluated.
+//! parentheses, `min(a,b)`, `max(a,b)`, the parameters, the levels, the attack rating and the
+//! elemental damage of the skill. Anything else is not evaluated.
 
 /// The level of a skill, as its formulas read it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -25,7 +25,61 @@ impl FormulaLevel {
     }
 }
 
-/// The value of `formula` for a skill of parameters `params` (from `Param1`) at `level`,
+/// The numbers of a skill that its formulas use, as `skills.txt` gives them.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct SkillNumbers {
+    /// Its parameters, from `Param1`.
+    pub params: Vec<i64>,
+    /// Its attack rating at level 1 (`ToHit`), then what each level adds (`LevToHit`). `None`
+    /// when the table gives a formula instead (`ToHitCalc`), which is not read.
+    pub to_hit: Option<(i64, i64)>,
+    /// Its elemental damage.
+    pub damage: ElementalDamage,
+}
+
+/// The elemental damage of a skill.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct ElementalDamage {
+    /// The minimum (`EMin`, `EMinLev1` to `EMinLev5`).
+    pub min: DamageByLevel,
+    /// The maximum (`EMax`, `EMaxLev1` to `EMaxLev5`).
+    pub max: DamageByLevel,
+    /// The power of two that multiplies the damage into 256ths of a point (`HitShift`): 8 for
+    /// whole points, 7 for half points.
+    pub hit_shift: u32,
+    /// The formula of the percentage that other skills add (`EDmgSymPerCalc`), empty without
+    /// one.
+    pub synergy: String,
+}
+
+/// A damage that grows with the level of the skill.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct DamageByLevel {
+    /// The damage at level 1.
+    pub first: i64,
+    /// What each level adds, by bracket of levels: 2 to 8, 9 to 16, 17 to 22, 23 to 28, then
+    /// 29 and above.
+    pub steps: [i64; 5],
+}
+
+/// The last level before each bracket of [`DamageByLevel::steps`], and the last one of the
+/// bracket.
+const BRACKETS: [(i64, i64); 5] = [(1, 8), (8, 16), (16, 22), (22, 28), (28, i64::MAX)];
+
+impl DamageByLevel {
+    /// The damage at `level`, the one of level 1 below it.
+    fn at(&self, level: i64) -> Option<i64> {
+        BRACKETS
+            .iter()
+            .zip(self.steps)
+            .try_fold(self.first, |damage, (&(before, last), step)| {
+                let levels = level.clamp(before, last) - before;
+                damage.checked_add(levels.checked_mul(step)?)
+            })
+    }
+}
+
+/// The value of `formula` for a skill of numbers `numbers` at `level`,
 /// `skill_level` giving the level of another skill by its name (`skill`), `None` for a skill the
 /// caller does not know.
 ///
@@ -34,18 +88,18 @@ impl FormulaLevel {
 /// it is the caller that leaves such a skill out.
 pub fn evaluate(
     formula: &str,
-    params: &[i64],
+    numbers: &SkillNumbers,
     level: FormulaLevel,
     skill_level: &dyn Fn(&str) -> Option<FormulaLevel>,
 ) -> Option<i64> {
-    let mut reader = Reader {
+    let reader = Reader {
         rest: formula,
-        params,
+        params: &numbers.params,
+        numbers: Some(numbers),
         level,
         skill_level,
     };
-    let value = reader.sum()?;
-    reader.rest.trim().is_empty().then_some(value)
+    reader.whole()
 }
 
 /// Reads a formula from left to right, evaluating it on the way.
@@ -54,6 +108,9 @@ struct Reader<'a> {
     rest: &'a str,
     /// The parameters of the skill, from `Param1`.
     params: &'a [i64],
+    /// The numbers of the skill, `None` for a formula that gives one of them: it must not
+    /// depend on itself.
+    numbers: Option<&'a SkillNumbers>,
     /// The level of the skill.
     level: FormulaLevel,
     /// The level of another skill, by its name.
@@ -61,6 +118,12 @@ struct Reader<'a> {
 }
 
 impl<'a> Reader<'a> {
+    /// The value of the formula, `None` when something is left after it.
+    fn whole(mut self) -> Option<i64> {
+        let value = self.sum()?;
+        self.rest.trim().is_empty().then_some(value)
+    }
+
     /// Terms added and subtracted from left to right.
     fn sum(&mut self) -> Option<i64> {
         let mut value = self.product()?;
@@ -107,11 +170,19 @@ impl<'a> Reader<'a> {
         }
     }
 
-    /// The value of the symbol `word`: a level of the skill, a parameter (`par8`, `pa11`) or a
-    /// value that two of them give at its level (`ln12`, `dm12`).
+    /// The value of the symbol `word`: a level of the skill, its attack rating (`toht`), its
+    /// elemental damage in whole points (`edmn`) or in 256ths (`enms`, `exms`), a parameter
+    /// (`par8`, `pa11`) or a value that two of them give at its level (`ln12`, `dm12`).
     fn symbol(&self, word: &str) -> Option<i64> {
         if let Some(level) = self.level.named(word) {
             return Some(level);
+        }
+        match word {
+            "toht" => return self.attack_rating(),
+            "edmn" => return Some(self.damage(|damage| &damage.min)? / 256),
+            "enms" => return self.damage(|damage| &damage.min),
+            "exms" => return self.damage(|damage| &damage.max),
+            _ => {}
         }
         if let Some(pair) = word.strip_prefix("ln") {
             return self.linear(pair);
@@ -125,9 +196,46 @@ impl<'a> Reader<'a> {
         self.param(number.parse().ok()?)
     }
 
+    /// The attack rating of the skill at its level.
+    fn attack_rating(&self) -> Option<i64> {
+        self.growing(self.numbers?.to_hit?)
+    }
+
+    /// The elemental damage of the skill at its level, in 256ths of a point: the bound that
+    /// `bound` chooses, shifted, then raised by the percentage of the other skills. The
+    /// elemental mastery of the character, which `enms` and `exms` may hold in the game, is
+    /// not added.
+    fn damage(&self, bound: fn(&ElementalDamage) -> &DamageByLevel) -> Option<i64> {
+        let damage = &self.numbers?.damage;
+        let unit = 1_i64.checked_shl(damage.hit_shift)?;
+        let shifted = bound(damage).at(self.level.with_items)?.checked_mul(unit)?;
+        let percentage = self.synergy(&damage.synergy)?;
+        shifted.checked_add(shifted.checked_mul(percentage)? / 100)
+    }
+
+    /// The percentage that the formula `formula` gives from the levels of the other skills, 0
+    /// without a formula.
+    fn synergy(&self, formula: &str) -> Option<i64> {
+        if formula.is_empty() {
+            return Some(0);
+        }
+        let reader = Reader {
+            rest: formula,
+            params: self.params,
+            numbers: None,
+            level: self.level,
+            skill_level: self.skill_level,
+        };
+        reader.whole()
+    }
+
     /// `lnXY`: parameter X at level 1, then parameter Y more at each level.
     fn linear(&self, pair: &str) -> Option<i64> {
-        let (first, step) = self.params_of(pair)?;
+        self.growing(self.params_of(pair)?)
+    }
+
+    /// `first` at level 1, then `step` more at each level.
+    fn growing(&self, (first, step): (i64, i64)) -> Option<i64> {
         let levels = self.level.with_items.checked_sub(1)?;
         first.checked_add(levels.checked_mul(step)?)
     }
@@ -211,12 +319,20 @@ impl<'a> Reader<'a> {
 
 #[cfg(test)]
 mod tests {
-    use super::{FormulaLevel, evaluate};
+    use super::{DamageByLevel, ElementalDamage, FormulaLevel, SkillNumbers, evaluate};
 
     /// `Param1` to `Param14` of the skill of these tests: each one tells its number.
     const PARAMS: [i64; 14] = [
         1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009, 1010, 1011, 1012, 1013, 1014,
     ];
+
+    /// The numbers of a skill that only has the parameters `params`.
+    fn with_params(params: &[i64]) -> SkillNumbers {
+        SkillNumbers {
+            params: params.to_vec(),
+            ..SkillNumbers::default()
+        }
+    }
 
     /// The value of `formula` at level 12 with the items, 7 points being invested.
     fn value(formula: &str) -> Option<i64> {
@@ -224,7 +340,7 @@ mod tests {
             base: 7,
             with_items: 12,
         };
-        evaluate(formula, &PARAMS, level, &skill_level)
+        evaluate(formula, &with_params(&PARAMS), level, &skill_level)
     }
 
     /// The level of the only other skill of these tests.
@@ -242,7 +358,7 @@ mod tests {
             base: 0,
             with_items: level,
         };
-        evaluate(formula, params, level, &|_| None)
+        evaluate(formula, &with_params(params), level, &|_| None)
     }
 
     #[test]
@@ -393,6 +509,118 @@ mod tests {
         assert_eq!(value("skill('Blessed Aim'.edns)"), None);
     }
 
+    /// The value of `formula` for a skill of numbers `numbers` at `level` with the items, 3
+    /// points being invested in the skill Blessed Aim.
+    fn of_numbers(formula: &str, numbers: &SkillNumbers, level: i64) -> Option<i64> {
+        let level = FormulaLevel {
+            base: 0,
+            with_items: level,
+        };
+        evaluate(formula, numbers, level, &skill_level)
+    }
+
+    /// `toht`: ToHit + (level - 1) × LevToHit.
+    #[test]
+    fn the_attack_rating_of_a_skill_grows_by_the_same_amount_at_each_level() {
+        let of = |to_hit, level| {
+            let numbers = SkillNumbers {
+                to_hit,
+                ..SkillNumbers::default()
+            };
+            of_numbers("toht", &numbers, level)
+        };
+        assert_eq!(of(Some((40, 5)), 1), Some(40));
+        assert_eq!(of(Some((40, 5)), 2), Some(45));
+        assert_eq!(of(Some((40, 5)), 20), Some(135));
+        // the table gives a formula instead
+        assert_eq!(of(None, 1), None);
+        // outside 64-bit integers
+        assert_eq!(of(Some((40, 5)), i64::MIN), None);
+        assert_eq!(of(Some((40, i64::MAX)), 3), None);
+        assert_eq!(of(Some((40, i64::MAX)), 2), None);
+    }
+
+    /// The numbers of a skill whose damage grows by another power of ten in each bracket.
+    fn damaging(hit_shift: u32, synergy: &str) -> SkillNumbers {
+        SkillNumbers {
+            params: vec![50],
+            damage: ElementalDamage {
+                min: DamageByLevel {
+                    first: 3,
+                    steps: [10, 100, 1_000, 10_000, 100_000],
+                },
+                max: DamageByLevel {
+                    first: 7,
+                    steps: [20, 200, 2_000, 20_000, 200_000],
+                },
+                hit_shift,
+                synergy: synergy.to_owned(),
+            },
+            ..SkillNumbers::default()
+        }
+    }
+
+    #[test]
+    fn the_damage_of_a_skill_grows_by_another_amount_in_each_bracket_of_levels() {
+        let whole = damaging(8, "");
+        for (level, damage) in [
+            (1, 3),
+            (2, 13),
+            (8, 73),
+            (9, 173),
+            (16, 873),
+            (17, 1_873),
+            (22, 6_873),
+            (23, 16_873),
+            (28, 66_873),
+            (29, 166_873),
+            (31, 366_873),
+            // no level below 1
+            (0, 3),
+            (i64::MIN, 3),
+        ] {
+            assert_eq!(of_numbers("edmn", &whole, level), Some(damage), "{level}");
+        }
+        assert_eq!(of_numbers("edmn", &whole, i64::MAX), None);
+    }
+
+    /// `enms` and `exms` are in 256ths of a point, `edmn` in whole points.
+    #[test]
+    fn the_damage_of_a_skill_is_counted_in_256ths_of_a_point_by_its_shift() {
+        let of = |formula, hit_shift| of_numbers(formula, &damaging(hit_shift, ""), 2);
+        // 3 + 10 and 7 + 20
+        assert_eq!(of("enms", 8), Some(13 * 256));
+        assert_eq!(of("exms", 8), Some(27 * 256));
+        assert_eq!(of("enms", 7), Some(13 * 128));
+        assert_eq!(of("exms", 0), Some(27));
+        assert_eq!(of("edmn", 8), Some(13));
+        // half points: 6.5
+        assert_eq!(of("edmn", 7), Some(6));
+        // outside 64-bit integers
+        assert_eq!(of("enms", 63), None);
+        assert_eq!(of("enms", 64), None);
+    }
+
+    #[test]
+    fn the_other_skills_add_a_percentage_to_the_damage_in_256ths() {
+        let of = |formula, synergy| of_numbers(formula, &damaging(7, synergy), 1);
+        // 3 points invested, 50 % each: 384 + 384 × 150 / 100, 896 + 896 × 150 / 100
+        let synergy = "skill('Blessed Aim'.blvl)*par1";
+        assert_eq!(of("enms", synergy), Some(960));
+        assert_eq!(of("exms", synergy), Some(2240));
+        // 960 / 256 = 3.75
+        assert_eq!(of("edmn", synergy), Some(3));
+        // 384 × 1 / 100 = 3.84
+        assert_eq!(of("enms", "1"), Some(387));
+        // a skill that the caller does not know
+        assert_eq!(of("enms", "skill('Teleport'.blvl)*par1"), None);
+        // the damage does not depend on itself
+        assert_eq!(of("enms", "edmn"), None);
+        assert_eq!(of("enms", "toht"), None);
+        // outside 64-bit integers
+        assert_eq!(of("enms", "9223372036854775807"), None);
+    }
+
     #[test]
     fn a_formula_with_anything_unknown_is_not_evaluated() {
         let left_out = [
@@ -423,10 +651,9 @@ mod tests {
             "skill 'Blessed Aim'.blvl)",
             "skill",
             // the values of a skill that are not its levels, the statistics, chance, conditions
-            "toht",
-            "edmn",
             "edns",
-            "enms*par5/256",
+            "edxs",
+            "enma",
             "ulvl",
             "clc3",
             "stat('armorclass'.accr)",
