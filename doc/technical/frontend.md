@@ -5086,6 +5086,8 @@ On a row, `OverlayCopies` also receives `found`, the number of copies in the res
 | every copy that is not in a socket (`copyCount` − `socketedCount`) | `copyCount`, then `socketedCount` |
 | fewer | `found` alone, like the list |
 
+The search never finds a copy set in a socket. So `OverlayCopies` removes `socketedCount` before it compares. Otherwise, a socketed copy would count as a copy that the search leaves out.
+
 - `rowsOf` finds the rows of an entry in the results. A row (`ItemGroup`) carries the key of its entry in [`catalogueKey`](api.md#item-search). `rowsOf` compares it with the `key` of the entry. It never compares the names shown.
 
   | Entry | Its `key` | Its rows |
@@ -5243,7 +5245,7 @@ The list is a window beside the panel. It works like a menu. The [number of copi
 - A click on a line sends `openCard` with the key of the row and the `id` of the copy. It does not send the text of the search. So the card is the same as without a search. The list stays open.
 - The ✕ and Escape send `closeCopies`. The page changes nothing by itself.
 - `useItemCopies(itemId, { q })` of `overlayItemCopies.ts` reads the copies. The card uses it too, with `copyId` and without `q`. So the list reads the copies in the [same cases](#when-the-card-reads-its-item) as the card.
-- The list shows the same [texts in place of the copies](#texts-in-place-of-an-item) as the card, with one exception. Without any copy, it shows `items.none`. The saves can still hold copies that the search does not find.
+- The list shows the same [texts in place of the copies](#texts-in-place-of-an-item) as the card, with one exception. Without any copy, the list shows `items.none`, and the card shows `overlay.itemGone`. The saves can still hold copies that the search does not find.
 - The page sends `contentHeight`, like the card. In a window too low, the lines scroll under the head.
 - The list does not ask for the state of the panel (`askPanel`). It never stays open while the panel is folded.
 
@@ -5254,7 +5256,9 @@ The list is a window beside the panel. It works like a menu. The [number of copi
 | `copiesId(key, q)` | gives the name of a list: the key, `?q=`, then the text |
 | `copiesOf(id)` | gives the key and the text of this name. A key alone has no text |
 
-- The list sends `api.items({ key, q })`. The backend keeps the copies of this row that the text finds. The number of the row counts the same copies.
+- The list sends `api.items({ key, q })`. The backend keeps the copies of this row that the text finds. The number of the row counts the same copies, with two exceptions:
+  - The number of an entry can include copies set in a socket. The list never shows them.
+  - After a keystroke, the panel waits 220 ms, then the answer. Until then, the rows are still those of the former text. A click on a number already asks for the list of the new text.
 - The key of a row with several copies never holds `?q=`. So the first `?q=` always ends the key.
 - The quick filter is not in the name. All the copies of a row have the same quality, so a filter keeps them all or none.
 - A key alone only comes from an address typed by hand. The list then shows every copy.

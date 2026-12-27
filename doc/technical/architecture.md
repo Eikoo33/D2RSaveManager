@@ -252,8 +252,8 @@ frontend/src/
                     OverlayCopyCount and OverlayPanel
   overlayFakeShell.ts  stand-in for the windows of the overlay in an ordinary browser. It holds what is open and does
                     what each message asks. Used by overlayShell.ts and OverlayStage
-  overlayItemCopies.ts  useItemCopies(): reads the copies of a row, and finds the one that a card describes. Used by
-                    OverlayCard, OverlayCopiesList and OverlayReferenceCard
+  overlayItemCopies.ts  useItemCopies(): reads the copies of a row, and finds the one that a card describes. A text of
+                    the search can limit these copies. Used by OverlayCard, OverlayCopiesList and OverlayReferenceCard
   overlaySearch.ts  search of the overlay: text, filter, chosen line, results, entries of the catalogue, why a search
                     failed. The page keeps them until it closes. searchOverlay() searches. QUICK_FILTERS: what each
                     filter asks
@@ -2554,9 +2554,9 @@ The panel, the cards and the list of the copies start at their height in `Places
 | open | `openCard`, when this row or this copy already has its card | put this card above the others |
 | open | `openCard`, when a card is not pinned | close the oldest cards beyond the limit. Take the card not pinned that was opened last. Put it above the others, then load the new address in it. Tell the panel which rows have no card any more |
 | open | `openCard`, when every card is pinned or no card is open | close the oldest cards beyond the limit, then show a new card. Tell the panel which rows have no card any more |
-| open | `openCopies`, when no list of the copies is open | show the list of the copies of this row |
-| open | `openCopies`, when the list shows another row | put the list above the other windows, then load the new address in it. Tell the panel that the list no longer shows the former row |
-| open | `openCopies`, when the list shows this row | close the list |
+| open | `openCopies`, when no list of the copies is open | show this list |
+| open | `openCopies`, when another list is open. Its `itemId` is different | put the window of the list above the other windows, then load the new address in it. Tell the panel that the former list has closed |
+| open | `openCopies`, when this list is already open. Its `itemId` is the same | close the list |
 | open | `closeCopies`, when the list is open | close the list |
 | open | `pinCard`, `unpinCard` | load the new address of the card, unless nothing changes |
 | open | `grabCard` | put the card above the others |
@@ -2620,7 +2620,7 @@ When the window of a card cannot be created or cannot load its page, `Shell` clo
 | `toggle` | none | band |
 | `fold` | none | panel, card |
 | `openCard` | `itemId`, the key of a row of the search results or of the card of an item without a copy. An optional `copy`, the identifier of one of its copies | panel, list of the copies |
-| `openCopies` | `itemId`, the key of a row of the search results, then `?q=` and the text of the search. The overlay reads nothing in it: two different texts are two different rows for it | panel |
+| `openCopies` | `itemId`, the key of a row of the search results, then `?q=` and the text of the search. The overlay reads nothing in it. So two different texts are two different lists for it, even for the same row | panel |
 | `closeCopies` | none | panel, list of the copies |
 | `closeCard` | none | card |
 | `closeCards` | none | panel |
@@ -2729,10 +2729,10 @@ window.overlayShell?.receive({"itemId":"item:/Eikar#0","type":"cardClosed"})
 - It goes to the hidden panel too, after a fold.
 - It does not go when the overlay stops.
 
-<a id="order-of-a-closed-list-of-the-copies"></a>**Order of a closed list of the copies.** The overlay tells the page of the panel that the list no longer shows a row. The panel can then unmark this row.
+<a id="order-of-a-closed-list-of-the-copies"></a>**Order of a closed list of the copies.** The overlay tells the page of the panel that a list of copies is no longer open. The panel can then unmark the number that opened it.
 
 ```js
-window.overlayShell?.receive({"itemId":"unique:7","type":"copiesClosed"})
+window.overlayShell?.receive({"itemId":"unique:7?q=shako","type":"copiesClosed"})
 ```
 
 | Field | Type | Value |
@@ -2742,11 +2742,11 @@ window.overlayShell?.receive({"itemId":"unique:7","type":"copiesClosed"})
 
 - The order goes to the page of the panel only.
 - It goes each time the list closes:
-  - the panel sends `openCopies` for the row that the list shows;
+  - the panel sends `openCopies` for the open list;
   - the panel or the list sends `closeCopies`;
   - the overlay folds;
   - the list cannot be shown, or cannot load its new address.
-- It also goes when the list takes another row. `itemId` is then the one of the former row.
+- It also goes when the window takes another list. This list can be the one of the same row with another text. `itemId` is then the one that `openCopies` gave for the former list.
 - At a fold, it goes before the panel is hidden. It never goes while the overlay is folded, because the list no longer exists.
 - It does not go when the overlay stops.
 

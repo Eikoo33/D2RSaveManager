@@ -3775,9 +3775,9 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     | the same click, when the list shows this row | the list closes |
     | the same click, when the list shows another row | the list takes the copies of the clicked row |
     | a click on a copy of the list | the card of this copy opens. The list stays open |
-    | a click elsewhere on the row, or Enter | the card of the row opens. It describes the first copy |
+    | a click elsewhere on the row, or Enter | the card of the row opens. It describes the first of all the copies, even when the search does not find this one |
     | the ✕ of the list, or Escape in the panel or in the list | the list closes. The next Escape in the panel folds the overlay |
-    | the text of the search or the quick filter changes | the list closes |
+    | the text of the search or the quick filter changes | the list closes. A typed command changes the text too |
     | the overlay folds | the list closes too |
 
     - The number of copies is marked while its list is open. A row with a single copy has no list.
@@ -3787,7 +3787,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     - The list follows the saves. A copy that is gone leaves the list. The number of the row changes too.
     - When the search finds no copy any more, the list says "No item matches the search." / "Aucun objet ne correspond à la recherche.".
     - When the reading fails, the list gives the reason in red, like the card.
-    - The settings button shows the settings. The list stays open. The command `/settings` closes the list, because it changes the text of the search.
+    - The list stays open when a click on the settings button shows the settings.
     - The list does not count in the number of cards.
     - The user cannot move nor pin the list.
     - The arrows of the keyboard do not go through the list.
@@ -3820,7 +3820,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     - A click opens a tab. The card opens on the first one.
     - With a single tab, the card has no tab bar. It shows the content of this tab under the buttons.
     - The card can take another item. The chosen tab stays open when the new item has it too.
-  - **Copies**: the number of copies, then the list of the copies with their owner and their place. This list holds every copy in the saves, whatever the search. The list marks the copy described. A single copy has no list. A click on a copy of this tab does nothing. The user chooses a copy in the list beside the search.
+  - **Copies**: the number of copies, then the list of the copies with their owner and their place. This list holds every copy in the saves, whatever the search. The copies set in a socket are the only exception: neither the number nor the list holds them. The list marks the copy described. A single copy has no list. A click on a copy of this tab does nothing. The user chooses a copy in the list beside the search.
   - **Set**: the name of the set and the number of pieces owned, then every piece of the set. The names of the set and of its pieces are in the item language.
     - Each piece shows one line per copy: its owner, then its place. A mule has the badge "Mule" after its name. An owner of two copies has two lines. The active owners come first. The archived ones follow, with the name of their folder.
     - A piece that nobody has shows "Not owned" / "Non possédé".
@@ -3974,7 +3974,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
       |---|---|
       | every copy that is not in a socket | every copy in the saves, those in a socket included |
       | at least two copies, but not all | only the copies found, like the [list of the copies](#ef-ovl-04) |
-      | one copy | every copy in the saves |
+      | one copy, but not all | every copy in the saves, those in a socket included |
   - **Line of an entry**: it shows the picture of the entry, its name, its base, then the answer. A runeword shows its runes.
   - **The answer** gives two facts: the copies in the saves, then the state of the entry in the Collection.
 
