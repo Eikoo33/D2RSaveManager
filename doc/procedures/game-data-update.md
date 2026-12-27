@@ -536,6 +536,7 @@ What the readers do:
 | `properties.rs` | the stats each property code gives |
 | `properties/columns.rs` | the properties of a row. Each one has a code, a parameter (a number or the name of a skill), a minimum and a maximum |
 | `properties/ranges.rs` | which properties of a unique item, a set item or a runeword have a range of values. It also tells where the item saves the value: in a stat, or in its number of sockets |
+| `properties/effects.rs` | what each property of a unique item or a set item gives, from its row alone. It also tells which properties cannot be described |
 | `describe/rolls.rs` | for a described item, the value and the range of each of these properties |
 | `experience.rs` | the experience that reaches each level |
 | `mercenaries.rs` | the mercenaries |
@@ -1109,6 +1110,7 @@ A new unique, set item, set, runeword, magic or rare affix, or changed values or
    | a gem or rune bonus | the tests of `gems.rs` | `gems.rs` | |
    | a property code | the tests of `properties.rs` | `properties.rs` | |
    | a unique or a set item, a changed range of one | `every_unique_item_is_classified`, `every_set_item_is_classified` | `properties/ranges.rs` | the number of items, of values with a range and of unknown property codes, in each kind of game |
+   | a unique or a set item, a changed property of one | `every_property_of_the_unique_items_is_described_or_counted`, `every_property_of_the_set_items_is_described_or_counted` | `properties/effects.rs` | in each kind of game, the number of properties of each effect and the properties that are not described. See [below](#property-that-cannot-be-described) |
    | a runeword, a changed range of one | `every_runeword_is_classified` | `properties/ranges.rs` | the same numbers, for the rows of `runes.txt` |
    | a unique item, a set item or a runeword, a changed range of one | `the_rolls_of_the_game_are_read_as_the_item_saves_them` | `describe/rolls.rs` | the number of values with a range saved on a stat, in each kind of game. The sockets are left out. It also checks the rules under this table |
    | a unique or a set item with a range of sockets, a changed `gemsockets` of its base | `every_base_of_the_game_takes_more_than_the_lowest_number_of_sockets` | `describe/rolls.rs` | for every unique and set item with such a range, the minimum is below what the base takes. Then the exact list of the items whose table gives more sockets than the base takes |
@@ -1127,6 +1129,40 @@ A new unique, set item, set, runeword, magic or rare affix, or changed values or
    It also counts the values without text. There are nine in each kind of game.
 
    When one of these rules fails, `describe/rolls.rs` must handle the new case.
+
+   <a id="property-that-cannot-be-described"></a>**Property that cannot be described.** When a test of `properties/effects.rs` fails, look at the field of `Count` that changed:
+
+   | Field | What to do |
+   |---|---|
+   | `written`, `sockets`, `ethereal`, `random` | check that the changed rows explain the difference. Then change the number |
+   | `silent` | the game never writes the statistic of this code. Check that its `descfunc` is empty in `itemstatcost.txt`. Then change the list |
+   | `undescribed` | find the reason in the list below. Then handle the case, or change the expected list |
+
+   A property is not described for one of these reasons:
+
+   - its code is not in `properties.txt`. The test `the_codes_of_the_game_that_properties_txt_does_not_have_are_kept` changes too;
+   - its function is not handled. Add it to `Properties::effect`, and to `PLAIN` when `Properties::stats` gives the right statistics;
+   - its monster has no name. See the steps below;
+   - its skill is not in `skills.txt`;
+   - the level of its skill is not from 1 to 63 (`charged`, and the chances to cast a skill);
+   - the number of charges of its skill is not from 1 to 255 (`charged`);
+   - its row gives no number of sockets (`sock`);
+   - its skills are of two classes, or of no class (`skill-rand`).
+
+   To name a monster:
+
+   1. Read its name in the game, in English and in French.
+   2. Add a key to `backend/crates/d2r-core/translations/en.json` and `fr.json`, such as `monster.returned`, the existing one.
+   3. Add an arm to the `match` of `monster_name` (`describe/stat.rs`): the index of the monster in `monstats.txt`, then the text of this key.
+   4. Accept the index in `Properties::effect` (`properties/effects.rs`). It only knows `NAMED_MONSTER`, the index 1.
+
+   These tests also check each property alone. Such a failure does not show two `Count`. Its message holds the identifier of the item and the code of the property:
+
+   | Cause | What the message shows |
+   |---|---|
+   | a line names a skill or a monster by its number | the identifier and the code |
+   | the lowest number of sockets is below 1 or above the highest | the identifier and the code |
+   | a property gives no statistic | the identifier and the code, then two empty lists, `left` and `right` |
 
    <a id="unknown-code-of-a-runeword"></a>**Unknown property code of a runeword.** `the_codes_of_the_game_that_properties_txt_does_not_have_are_kept` reads the uniques and the set items only. For a runeword, `every_runeword_is_classified` gives a number, not the code. Today this number is 0 in the Expansion. It is 1 in Reign of the Warlock: `eternity-update`, on the runeword Eternity. When `unknown` changes:
 

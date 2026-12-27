@@ -593,7 +593,7 @@ The pure domain.
 | `move_buffer` | references of the items to move: [below](#move_buffer) |
 | `experience` | the experience of the levels (`experience.txt`): [below](#experience) |
 | `gems` | `gems.txt`: `Gems::properties(code, Socketed)`, the properties a rune or a gem gives in a weapon, an armour or a shield |
-| `properties` | `properties.txt`: the stats of a property: [below](#properties). `properties::ranges`: whether a property is rolled, and where the item saves its value. `properties::columns`: reads the properties of a row of `uniqueitems.txt`, `setitems.txt`, `sets.txt` or `runes.txt` |
+| `properties` | `properties.txt`: the stats of a property: [below](#properties). `properties::ranges`: whether a property is rolled, and where the item saves its value. `properties::effects`: what a property gives to an item, from its row alone. `properties::columns`: reads the properties of a row of `uniqueitems.txt`, `setitems.txt`, `sets.txt` or `runes.txt` |
 | `mercenaries` | the kinds of mercenary, from `hireling.txt`: [below](#mercenaries) |
 | `quest_status` | the state of a quest and its reward not collected yet, [`RG-QUE-01`](../functional/functional-specification.md#rg-que-01): [below](#quest_status) |
 | `statistics` | the statistics of a wearer, [`EF-PERS-08`](../functional/functional-specification.md#ef-pers-08) / [`EF-PERS-09`](../functional/functional-specification.md#ef-pers-09): [below](#statistics) |
@@ -654,6 +654,7 @@ Embedded tables of `donnees/`:
 | `name` | the name of an item: base, magic, rare, set, unique, runeword and ear names |
 | `stat` | the text of a stat: of one item (`stat_text`) or summed over several items (`summed_stat_text`) |
 | `stats` | the properties of an item: each stat described, the stats of a group paired into one line. Each line keeps the stats it describes |
+| `random_skills` | the texts of a skill or of a class that the game picks at random. The row of the item names neither of them |
 | `rolls` | `RolledValue`, `RollPlace`: the values that the game picked in a range, for a unique item, a set item or a runeword. Each value has its range and its line. Reads `properties::ranges` |
 | `described_item` | `DescribedItem` (with `RequiredClass`) |
 | `item_describer` | the describer of the items: `ItemDescriber::game(kind)` gathers the tables of a kind of game |
@@ -833,6 +834,8 @@ For the function 10, the parameter of the table is class × 3 + tab. An item sav
 For the function 17, an empty parameter gives 0. Example: the full set bonus `fade` of Natalya's Odium. Nothing reads this statistic.
 
 The module `properties::ranges` adds `Properties::roll(tables, property)`. It gives a `Roll`: the range of a value that the game picks when it makes the item. The `Carrier` of the roll says where the item saves this value. `PropertyStat::layer` gives the layer to `Properties::stats` and to `Properties::roll`. See [Ranges of the variable values of an item](rules-implementation.md#ranges-of-the-variable-values-of-an-item).
+
+The module `properties::effects` adds `Properties::effect(tables, skills, base, property)`. It gives an `Effect`: what a saved item would hold for this property. It also handles the functions that `Properties::stats` does not: 12, 14, 19, 20, 23, 24 and 36. It gives `None` when the tables cannot describe the property. See [Properties of an item read from its row alone](rules-implementation.md#properties-of-an-item-read-from-its-row-alone).
 
 #### mercenaries
 
