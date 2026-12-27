@@ -116,7 +116,7 @@ The item statistics of a class:
 | Mercenary types | `donnees/excel/reign-of-the-warlock/hireling.txt` (`Id`, `Class` = monster class, `equivalentcharclass`, `Version` 100) and names in `mercenaries.json` | `backend/crates/d2r-core/src/mercenaries.rs` |
 | Class portrait, colour | `frontend/src/classIcons.ts`, `frontend/src/assets/classes/<class>.webp` | `CharacterCard.vue`, `CharacterRow.vue`, `CharacterDetail.vue`, `itemBadges.ts` |
 | Skill icons | `frontend/src/assets/skills/<key>.png` | `frontend/src/skillIcons.ts` |
-| Class name in the Skills summary | `frontend/src/components/SkillsSummary.vue` (`CLASSES`) and i18n keys `skills.class.<name>` | `SkillsSummary.vue`, `bonusText` |
+| Class name in the Skills summary | `frontend/src/components/character-sheet/skills/SkillsSummary.vue` (`CLASSES`) and i18n keys `skills.class.<name>` | `SkillsSummary.vue`, `bonusText` |
 
 In `itemtypes.txt`, `amaz` is the Amazon-only type and `grim` the Grimoire, a Warlock-only shield type.
 
@@ -128,7 +128,7 @@ The order of the classes is the same everywhere. The identifier in the save is a
 - the index in `CLASS_KEYS` / `TREE_KEYS`;
 - the row of `charstats.txt` without `Expansion`;
 - the `val1` of the class property of `properties.txt`;
-- the index in the three front-end arrays: `CLASS_COLOR` and `CLASS_FILES` of `frontend/src/classIcons.ts`, and `CLASSES` of `frontend/src/components/SkillsSummary.vue`.
+- the index in the three front-end arrays: `CLASS_COLOR` and `CLASS_FILES` of `frontend/src/classIcons.ts`, and `CLASSES` of `frontend/src/components/character-sheet/skills/SkillsSummary.vue`.
 
 `CLASS_IMAGE` (`classIcons.ts`) is built from `CLASS_FILES`: it follows by itself.
 
@@ -178,10 +178,10 @@ What the files of `d2r-core` do:
 |---|---|---|
 | Colour | `classIcons.ts`, `CLASS_COLOR` (also the doc comment listing the tints) | one hex colour, distinct from the eight others |
 | Portrait | `classIcons.ts`, `CLASS_FILES`; image `frontend/src/assets/classes/<name>.webp`; `assets/classes/README.md` | file name and image |
-| Summary of the Skills tab | `frontend/src/components/SkillsSummary.vue`, `CLASSES` | the key suffix |
+| Summary of the Skills tab | `frontend/src/components/character-sheet/skills/SkillsSummary.vue`, `CLASSES` | the key suffix |
 | i18n | `frontend/src/locales/en.ts`, `fr.ts`: `skills.class.<name>` | the class name in both languages |
 | Skill icons | `frontend/src/assets/skills/<key>.png` and its `README.md` | one image per new skill |
-| Skill tree layout (only for a 4th tree or a 7th row / 4th column) | `frontend/src/components/SkillTreesPanel.vue` (`grid-template` of `.grid`) and `SkillArrows.vue` (the 3 and the 6 of `measure`) | the grid size |
+| Skill tree layout (only for a 4th tree or a 7th row / 4th column) | `frontend/src/components/character-sheet/skills/SkillTreesPanel.vue` (`grid-template` of `.grid`) and `SkillArrows.vue` (the 3 and the 6 of `measure`) | the grid size |
 
 ## What happens today with an unknown class, skill or mercenary
 
@@ -584,7 +584,7 @@ In order, each with its test first (`frontend/src/**/<module>.test.ts`, Vitest):
      - the list of image files.
 2. **Portrait**: `frontend/src/assets/classes/<name>.webp` (100 × 100, the name of `CLASS_FILES`), and its source in `assets/classes/README.md` (the list of names too).
 3. **Skills summary**:
-   - `frontend/src/components/SkillsSummary.vue`, `CLASSES`: append the key;
+   - `frontend/src/components/character-sheet/skills/SkillsSummary.vue`, `CLASSES`: append the key;
    - `locales/en.ts` and `locales/fr.ts`: `skills.class.<name>`. `en` defines the key. `fr` is typed `Record<Key, string>`, so vue-tsc fails without it. The parity test of `i18n.test.ts` checks it again;
    - test in `SkillsSummary.test.ts`: a `classSkills` bonus of the new class is "+N to <Class> Skills".
 4. **Skill icons**: one square image per skill in `frontend/src/assets/skills/`.

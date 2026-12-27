@@ -335,9 +335,30 @@ frontend/src/
                     UpdateBanner, AboutDialog and App
   links.ts          REPOSITORY: address of the GitHub repository. USER_GUIDE: link that downloads the user guide.
                     Used by AboutDialog and App
-  components/       the views, see "Front-end components" below. itemRow.css: the columns of a row of the results,
-                    shared by ItemsView and ItemResultRow. wearer.css: the doll and the statistics columns of the
-                    Mercenary tab, loaded by SheetMercenary
+  components/       the views, one folder per screen, see "Front-end components" below. The rule that chooses the
+                    folder of a component is in frontend.md, Folders of the components
+    shell/             the application itself: choice of the game mode, About window, new version banner
+    characters/        Characters tab
+    character-sheet/   sheet of a character. wearer.css: the doll and the statistics columns of the Mercenary tab,
+                       loaded by SheetMercenary
+      skills/          Skills tab of the sheet
+      statistics/      statistics of the sheet and detail of a value
+    stash/             sheet of a shared stash
+    items/             Items tab. itemRow.css: the columns of a row of the results, shared by ItemsView and
+                       ItemResultRow
+    collection/        Collection tab
+    transfer/          Transfer tab: the tab itself
+      move/            Move sub-tab
+      favourites/      Favourites sub-tab
+    backups/           Backups tab
+    scans/             Scans tab
+    settings/          Settings window
+    common/            what several screens share, and the general parts
+      owner/           characters and shared stashes: rows, names, folders, badges
+      item-card/       card of an item and its blocks
+      item-layout/     grids, dolls and layouts of items
+      item-list/       list of items; marks, icons and buttons of a row
+      item-move/       move of the picked items
   selection.ts      items picked for the item move (ordered, kept across sheets)
   itemDrag.ts       start of the drag of an item (its id as text/plain, effect move); startRecordDrag() for a read item, shared by ItemGrid and EquipmentDoll
   searchText.ts     normalizeSearchText(): text as the filters compare it (no accents nor other marks, lower case, straight apostrophes, no-break spaces as spaces, ligatures as two letters), used by nameFilter() and itemMatch.ts. nameFilter(): tells whether a name holds the text typed, shared by CharactersView and collectionWall.ts
@@ -401,7 +422,7 @@ frontend/src/
   favourites.fixture.ts  test data shared by the tests of the Favourites sub-tab, of ItemFavourites and of TransferView (entries, lists, their view, a page of results), not part of the application
   monotonicClock.fixture.ts  monotonic(): a clock that never goes back. Not part of the application
   vitest.setup.ts        run before each test file: puts monotonic() on Date.now (see testing.md). Not part of the application
-frontend/vitest.config.ts        Vitest (happy-dom, V8 coverage of all of src/). css.include keeps the text of style.css, textures.css and the style sheets of components/ for the guard tests.
+frontend/vitest.config.ts        Vitest (happy-dom, V8 coverage of all of src/). css.include keeps the text of style.css, textures.css and the style sheets of components/, at any depth, for the guard tests.
                                  server.fs.allow lets api.test.ts read the contract doc/technical/openapi.yaml, outside frontend/ (see testing.md)
 frontend/scripts/coverage-gate.mjs  coverage gate, ledger frontend/coverage-ledger.txt (see testing.md)
 frontend/scripts/user-guide-pdf.mjs  npm run user-guide:pdf: user guide → frontend/public/user-guide.pdf (see development.md)
@@ -2192,130 +2213,132 @@ Assembly and life cycle.
 
 ### Front-end components
 
-The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md).
+The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md). The column Folder gives the folder of each component in `components/`. The rule that chooses this folder: [frontend.md, Folders of the components](frontend.md#folders-of-the-components).
 
-| Area | Component | What it is |
-|---|---|---|
-| Characters tab | `CharactersView` | the tab |
-| Characters tab | `CharacterCard` | a character card, while no character sheet is open |
-| Characters tab | `CharacterRow` | a character as one row of a narrow list: small portrait, name, class, alert marks, level. Used by CharactersView beside an open character sheet, and by BackupRestore for the characters of a backup |
-| Characters tab | `FolderSidebar` | the folders: active characters and archive folders |
-| Characters tab | `MoveMenu` | "Move to…" list of the character moves |
-| Characters tab | `SizeSelect` | "Free space" list of the room search on mules |
-| Sheets | `CharacterDetail` | sheet of a character: header, tab bar, bar under the tabs, side window, floating cards. It keeps the state shared by the tabs |
-| Sheets | `SheetOverview` | Overview tab: free-space strip of a mule, legend of the marks, whole layout |
-| Sheets | `SheetCharacter` | Character tab: legend of the colours, doll, three blocks of statistics: main, resistances, advanced. The main block also shows the defense, the attack rating and the damage. Each block also shows the values with the skills |
-| Sheets | `SheetMercenary` | Mercenary tab: card of the mercenary, doll, the same three blocks of statistics |
-| Sheets | `SheetItems` | Items tab of a character or of a shared stash: filter, list of the items by location, docked card of the chosen item |
-| Sheets | `LayoutLegend` | legend of the marks of a tile, on LegendRow. SheetOverview and StashOverview mount it |
-| Sheets | `StashDetail` | sheet of a shared stash: header, tab bar, floating cards. It keeps the state shared by the tabs |
-| Sheets | `StashOverview` | Overview tab of a shared stash: filter, legend of the marks, grids of the normal tabs |
-| Sheets | `StashStacks` | Runes, Gems and Materials tabs of a shared stash: filter, stacks by sub-group |
-| Sheets | `CharacterLayout` | layout of a character: grids, doll, mercenary |
-| Sheets | `EquipmentDoll` | equipment doll, weapon sets I / II |
-| Sheets | `ItemGrid` | a grid of items |
-| Sheets | `FreeSpacePanel` | free-space strip of a character: the sheet of a mule, and the owners of the Transfer tab |
-| Sheets | `MercenaryCard` | card of the mercenary |
-| Sheets | `GoldLine` | gold of a character or of a shared stash, on one line: picture of the gold, place, amount |
-| Sheets | `PickMark` | tick of an item picked for a move, on its tile in ItemGrid and EquipmentDoll |
-| Items | `ItemsView` | Items tab: the query, the results with their active filters and their foot, the card of the chosen item |
-| Items | `ItemFilters` | "Search" window of the Items tab: text, help, examples, filters, export. It keeps no value and emits each change |
-| Items | `ItemResultRow` | a result of the Items tab: its row, then the column of its buttons |
-| Items | `ExportMenu` | button and menu of the inventory export, at the bottom of the "Search" window |
-| Items | `ItemCardColumn` | card of an item, wherever one is shown. It is a column of three blocks: description, favourite lists, set or copies. A band above the description gives the owner, the place and the size. The card is docked in its page, or it floats and its band moves it. The band can hold a fold button, a pin and a ✕. A folded card keeps its band and its buttons. Under them, it shows only the picture, the name, the runes of a runeword, the base name when it differs from the name, and the meta line (quality, type, tier, item level) |
-| Items | `CardTools` | the buttons in the corner of a card: the fold button, the pin and the ✕. Shared by ItemCardColumn and CollectionEntryDetail. The card of CollectionEntryDetail has no fold button |
-| Items | `ItemTooltip` | description of an item, first block of its card |
-| Items | `SetPanel`, `UniquePanel` and `RunewordPanel` | a set, a unique, a runeword and their owners |
-| Items | `CopiesPanel` | block of the copies of a unique or a runeword |
-| Items | `CopyList` | the copies of an item, one line each: owner, place, folder of an archived owner. Shared by CopiesPanel and SetPanel |
-| Items | `OwnerLink` | name of an owner, link to its sheet |
-| Items | `ItemBadges` | status icons of an item |
-| Items | `ItemTypeIcon` | icon of an item type |
-| Items | `ItemSize` | inventory size of an item |
-| Collection tab | `CollectionView` | Collection tab: three windows, the collections, the wall and the statistics. A click on a category or on a last find leads to the wall |
-| Collection tab | `CollectionSelector` | top of the left window: the list of the collections (global, dated, each trophy), the start and the deletion of the dated collection after a confirmation, the lines of its state, the button of the restore. A line says why a button is disabled |
-| Collection tab | `CollectionSummary` | summary of a started collection, in the left window: the count found, then a row with a bar per category |
-| Collection tab | `CollectionStats` | window "Statistics" of a started collection: progress chart, then the last finds in whole rows |
-| Collection tab | `CollectionBar` | bar of a percentage found, green when complete |
-| Collection tab | `CollectionProgressChart` | SVG step chart of the cumulative finds over time, with its numbers as text. Under it, the pace of the finds over a period chosen by the user |
-| Collection tab | `CollectionWall` | wall of a started collection: filter, search by name, legend, groups at any depth, floating cards of the found entries |
-| Collection tab | `CollectionTile` | one entry of the wall: picture (the runes of a runeword), name, state, novelty |
-| Collection tab | `CollectionEntryDetail` | card of a found entry: its picture, its find and where its copies are, each opening its owner on the item |
-| Collection tab | `CollectionPicture` | picture of an entry, on its tile and in its card; the runes of a runeword side by side |
-| Collection tab | `NotOwnedMark` | crossed circle of an entry no longer owned, on its tile and in the legend |
-| Collection tab | `CollectionRestoreDialog` | window "Restore a backup…", on PopWindow. It lists the backups of the collection, newest first. It restores one of them after a confirmation |
-| Badges and marks | `FolderBadge` and `FolderIcon` | badge of an archive folder, folder pictogram |
-| Badges and marks | `BinIcon` | drawn bin of a button that deletes something. Used by FavouriteLists and BackupRestore |
-| Badges and marks | `ExternalIcon` | arrow after the text of a link that opens another site. Used by AboutDialog and UpdateBanner |
-| Badges and marks | `HomonymBadge` | character in several folders |
-| Badges and marks | `DuplicateMark` | mark of a duplicated identifier |
-| Badges and marks | `CarryConflicts` | carry-limit warnings, CharacterDetail and OwnerPanel |
-| Statistics and skills of the wearer tabs | `StatsPanel` | statistics of a wearer (character or mercenary): base, with its items and with its skills. Each use shows one part: the main statistics or the resistances. The main part also shows the defense, the attack rating and the damage. With two weapons in hand, each weapon has its attack rating and its damage |
-| Statistics and skills of the wearer tabs | `AdvancedStats` | advanced statistics of a wearer: the lines of the Advanced Stats screen of the game, one text per line. The lines that the skills change or add come last |
-| Statistics and skills of the wearer tabs | `SourcedValue` | value with its detail by source. The value is underlined when it has a detail. The pointer shows the detail (StatSources), a click pins it. Shared by StatsPanel, AdvancedStats and MercenaryCard |
-| Statistics and skills of the wearer tabs | `StatSources` | detail by source |
-| Statistics and skills of the wearer tabs | `SkillsSummary` | side window of the Skills tab when no skill is chosen. It shows the points invested per tree and the skill bonuses of the items |
-| Statistics and skills of the wearer tabs | `AuraChoice` | choice of the auras that count in the values with the skills: one own aura at most, each other aura on or off. No view mounts it yet |
-| Statistics and skills of the wearer tabs | `MercenaryAuras` | Auras panel, in the side window of the Mercenary tab. It shows the auras that the items of the mercenary give. Each aura names its items |
-| Skills and Quests tabs | `SkillTreesPanel` | Skills tab: the three trees with the name of each skill, the skills from items |
-| Skills and Quests tabs | `SkillArrows` | arrows of a tree, from each prerequisite to its skill. It measures the grid to place them |
-| Skills and Quests tabs | `SkillLevel` | level of a skill on the corner of its icon. The pointer on it shows its composition (`StatSources`). A click chooses the skill |
-| Skills and Quests tabs | `SkillDetails` | side window: detail of a chosen skill, or of a chosen aura of the mercenary |
-| Skills and Quests tabs | `QuestDetails` | side window of the Quests tab: summary or chosen quest, then the legend of the view shown |
-| Skills and Quests tabs | `QuestsPanel` | Quests tab: the quests or the waypoints, one block per act |
-| Skills and Quests tabs | `ExperienceBar` | level and experience bar. Shared by MercenaryCard and CharacterDetail (bar under the tabs, on the Character tab) |
-| Item move | `MoveSelectionBar` | bar of the picked items |
-| Item move | `ItemMoveDialog` | "Move to…" window, on PopWindow |
-| Item move | `MoveView` | Move sub-tab: the two owners, the buffer between them, the favourites under them, the drops and their undo, the floating cards |
-| Item move | `OwnerPanel` | window of an owner: its choice, its title, its messages, its free room, its grids |
-| Item move | `OwnerPicker` | choice of the owner of a side: active characters, mules, shared stashes |
-| Item move | `OwnerTitle` | title strip of the owner shown |
-| Item move | `StashTabs` | tabs of a shared stash: the overview, then each normal tab with its free cells |
-| Item move | `StashGrids` | grids of the normal tabs of a shared stash: all of them together (overview), or one alone |
-| Item move | `RefusedDrop` | message of the last drop that moved nothing, with its ✕ |
-| Item move | `RefusedHere` | "refused here", next to the title of the grid, the doll or the tab |
-| Item move | `BufferPanel` | panel of the move buffer |
-| Item move | `BufferToggle` | buffer button of a row |
-| Item move | `BufferMark` | mark of an item in the buffer |
-| Item move | `ItemTile` | content of an item tile, shared by BufferPanel, ItemMoveDialog and FavouritesPanel |
-| Transfer tab | `TransferView` | Transfer tab: its strip (sub-tabs, help, bar of the picked items), then Move (MoveView) or Favourites (FavouritesView) |
-| Favourite lists | `FavouritesView` | Favourites sub-tab: its three windows. It keeps what they share: the chosen list, the filter on an item, the floating cards |
-| Favourite lists | `FavouriteLists` | window of the lists: choose, create, rename, delete |
-| Favourite lists | `ListRename` | renaming of a list, in its row |
-| Favourite lists | `FavouriteEntries` | window of the open list: its items, "Put in the buffer" and its outcome. It removes an item found at once, with "Undo". It removes an item not found after a confirmation, without "Undo" |
-| Favourite lists | `FavouriteAddItems` | window "Add items". It searches items and adds them to the open list |
-| Favourite lists | `FavouritesPanel` | collapsible favourites panel at the bottom of Transfer › Move |
-| Favourite lists | `FavouriteButtons` | star of an item row, pure. It opens the menu of the lists |
-| Favourite lists | `FavouriteListMenu` | menu of the lists, pure. It holds the field of a new list. It opens under the star of a row or under "Add to a list…" of the pick bar. Under a star, it also leads to the Favourites sub-tab |
-| Favourite lists | `ItemFavourites` | FavouriteButtons wired to favourites.ts, on the rows of the sheets and of the Items tab |
-| Favourite lists | `ItemSearchPicker` | search of items to add to lists, with the engine of the Items tab. A click on a row or on its "+ Add" emits `pick`. A row marked ✓ by its parent does nothing |
-| Favourite lists | `ItemFavouriteLists` | block of the lists that hold an item, second block of its card. A click on a name opens that list in the Favourites sub-tab, among the lists of the item |
-| Favourite lists | `FavouriteMark` | gold ★ of an item in a list, next to BufferMark on rows and tiles |
-| Backups and Scans tabs | `BackupView` | Backups tab: one page of four windows. It reads the state and the history for them (backups.ts), and shows BackupSheet |
-| Backups and Scans tabs | `BackupState` | State window: last and next backups, "Back up now" with its result, "Open the backup folder" |
-| Backups and Scans tabs | `BackupRestore` | Restore window: the dated backups, then the characters of a backup as rows (CharacterRow) |
-| Backups and Scans tabs | `BackupHistory` | History window: the runs, every cause of a failure under its row, HistoryPager in the foot |
-| Backups and Scans tabs | `BackupSettings` | Settings window: the backup and git settings, "Save" in the foot |
-| Backups and Scans tabs | `BackupSheet` | read-only sheet of a character of a backup (CharacterDetail), in a window over the tab, on PopWindow. It restores the character after a confirmation |
-| Backups and Scans tabs | `ScansView` | Scans tab: one page of two windows. It reads the history and the owners for its parts (scans.ts) |
-| Backups and Scans tabs | `ScanState` | head of the main window: last and next scans, "Scan now" |
-| Backups and Scans tabs | `ScanHistory` | history of the scans in the main window: the box that hides the unchanged scans, the scans grouped by day, their detail with links to the sheets, HistoryPager in the foot |
-| Backups and Scans tabs | `ScanSettings` | Settings window: the scan interval and the live scan, "Save" in the foot |
-| Backups and Scans tabs | `HistoryPager` | pagination of a history, in the foot of its window |
-| Windows and banners | `PopWindow` | the window that opens over the page: veil, frame, title strip, content that scrolls, foot with the buttons. It keeps the focus and gives it back when it closes. Every dialog is built on it |
-| Windows and banners | `SettingsDialog` | ⚙ settings, in three tabs: General, Log and Data. It keeps the changes not saved. Its foot names them |
-| Windows and banners | `LogPanel` | the Log tab of SettingsDialog: the last events of the logs, by day, with their filters and their counts |
-| Windows and banners | `DataPanel` | the Data tab of SettingsDialog: the export of the data of the application, the choice of a zip to import, and the place of the files. The backend inspects the zip before anything is written |
-| Windows and banners | `ImportRule` | the framed rule of an import: what it replaces and what it keeps. DataPanel and DataImportDialog show it |
-| Windows and banners | `DataImportDialog` | window "Import data", on PopWindow, inside the Settings window. It shows what the chosen zip holds and what it replaces. It imports the zip after an explicit confirmation |
-| Windows and banners | `AboutDialog` | About, on PopWindow: the version and its state, the links to the guide, the licences and the repository |
-| Windows and banners | `DialogHost` | window of a question, on PopWindow. It shows the confirm / alert / prompt dialogs of dialogs.ts |
-| Shared controls | `ViewLoading` | "Loading…", in place of a view whose file loads |
-| Shared controls | `ViewFailed` | error in place of a view whose file could not be loaded. Its button reloads the page |
-| Shared controls | `ViewSelector` | choice among a few views, as joined buttons with their counts. It serves the choice of the saves in the Items tab, the filter of the collection wall, the period of the pace of the finds, the weapon set, and the quests or the waypoints of a character |
-| Shared controls | `LegendRow` | row of samples that starts with the word "Legend". Shared by CollectionWall, LayoutLegend and SheetCharacter |
-| Shared controls | `SlottedText` | a text of the dictionaries with elements inside it, such as a link. Used by SettingsDialog, LogPanel, DataPanel and ImportRule |
-| Windows and banners | `UpdateBanner` | turquoise new version banner, under the red and yellow banners of App. It starts the check of the version |
+| Area | Component | Folder | What it is |
+|---|---|---|---|
+| Characters tab | `CharactersView` | `characters/` | the tab |
+| Characters tab | `CharacterCard` | `characters/` | a character card, while no character sheet is open |
+| Characters tab | `CharacterRow` | `common/owner/` | a character as one row of a narrow list: small portrait, name, class, alert marks, level. Used by CharactersView beside an open character sheet, and by BackupRestore for the characters of a backup |
+| Characters tab | `FolderSidebar` | `characters/` | the folders: active characters and archive folders |
+| Characters tab | `MoveMenu` | `common/owner/` | "Move to…" list of the character moves |
+| Characters tab | `SizeSelect` | `characters/` | "Free space" list of the room search on mules |
+| Sheets | `CharacterDetail` | `character-sheet/` | sheet of a character: header, tab bar, bar under the tabs, side window, floating cards. It keeps the state shared by the tabs |
+| Sheets | `SheetOverview` | `character-sheet/` | Overview tab: free-space strip of a mule, legend of the marks, whole layout |
+| Sheets | `SheetCharacter` | `character-sheet/` | Character tab: legend of the colours, doll, three blocks of statistics: main, resistances, advanced. The main block also shows the defense, the attack rating and the damage. Each block also shows the values with the skills |
+| Sheets | `SheetMercenary` | `character-sheet/` | Mercenary tab: card of the mercenary, doll, the same three blocks of statistics |
+| Sheets | `SheetItems` | `common/item-list/` | Items tab of a character or of a shared stash: filter, list of the items by location, docked card of the chosen item |
+| Sheets | `LayoutLegend` | `common/item-layout/` | legend of the marks of a tile, on LegendRow. SheetOverview and StashOverview mount it |
+| Sheets | `StashDetail` | `stash/` | sheet of a shared stash: header, tab bar, floating cards. It keeps the state shared by the tabs |
+| Sheets | `StashOverview` | `stash/` | Overview tab of a shared stash: filter, legend of the marks, grids of the normal tabs |
+| Sheets | `StashStacks` | `stash/` | Runes, Gems and Materials tabs of a shared stash: filter, stacks by sub-group |
+| Sheets | `CharacterLayout` | `common/item-layout/` | layout of a character: grids, doll, mercenary |
+| Sheets | `EquipmentDoll` | `common/item-layout/` | equipment doll, weapon sets I / II |
+| Sheets | `ItemGrid` | `common/item-layout/` | a grid of items |
+| Sheets | `FreeSpacePanel` | `common/item-layout/` | free-space strip of a character: the sheet of a mule, and the owners of the Transfer tab |
+| Sheets | `MercenaryCard` | `character-sheet/` | card of the mercenary |
+| Sheets | `GoldLine` | `common/owner/` | gold of a character or of a shared stash, on one line: picture of the gold, place, amount |
+| Sheets | `PickMark` | `common/item-layout/` | tick of an item picked for a move, on its tile in ItemGrid and EquipmentDoll |
+| Items | `ItemsView` | `items/` | Items tab: the query, the results with their active filters and their foot, the card of the chosen item |
+| Items | `ItemFilters` | `items/` | "Search" window of the Items tab: text, help, examples, filters, export. It keeps no value and emits each change |
+| Items | `ItemResultRow` | `items/` | a result of the Items tab: its row, then the column of its buttons |
+| Items | `ExportMenu` | `items/` | button and menu of the inventory export, at the bottom of the "Search" window |
+| Items | `ItemCardColumn` | `common/item-card/` | card of an item, wherever one is shown. It is a column of three blocks: description, favourite lists, set or copies. A band above the description gives the owner, the place and the size. The card is docked in its page, or it floats and its band moves it. The band can hold a fold button, a pin and a ✕. A folded card keeps its band and its buttons. Under them, it shows only the picture, the name, the runes of a runeword, the base name when it differs from the name, and the meta line (quality, type, tier, item level) |
+| Items | `CardTools` | `common/item-card/` | the buttons in the corner of a card: the fold button, the pin and the ✕. Shared by ItemCardColumn and CollectionEntryDetail. The card of CollectionEntryDetail has no fold button |
+| Items | `ItemTooltip` | `common/item-card/` | description of an item, first block of its card |
+| Items | `SetPanel`, `UniquePanel` and `RunewordPanel` | `common/item-card/` | a set, a unique, a runeword and their owners |
+| Items | `CopiesPanel` | `common/item-card/` | block of the copies of a unique or a runeword |
+| Items | `CopyList` | `common/item-card/` | the copies of an item, one line each: owner, place, folder of an archived owner. Shared by CopiesPanel and SetPanel |
+| Items | `OwnerLink` | `common/owner/` | name of an owner, link to its sheet |
+| Items | `ItemBadges` | `common/item-list/` | status icons of an item |
+| Items | `ItemTypeIcon` | `common/item-list/` | icon of an item type |
+| Items | `ItemSize` | `common/item-card/` | inventory size of an item |
+| Collection tab | `CollectionView` | `collection/` | Collection tab: three windows, the collections, the wall and the statistics. A click on a category or on a last find leads to the wall |
+| Collection tab | `CollectionSelector` | `collection/` | top of the left window: the list of the collections (global, dated, each trophy), the start and the deletion of the dated collection after a confirmation, the lines of its state, the button of the restore. A line says why a button is disabled |
+| Collection tab | `CollectionSummary` | `collection/` | summary of a started collection, in the left window: the count found, then a row with a bar per category |
+| Collection tab | `CollectionStats` | `collection/` | window "Statistics" of a started collection: progress chart, then the last finds in whole rows |
+| Collection tab | `CollectionBar` | `collection/` | bar of a percentage found, green when complete |
+| Collection tab | `CollectionProgressChart` | `collection/` | SVG step chart of the cumulative finds over time, with its numbers as text. Under it, the pace of the finds over a period chosen by the user |
+| Collection tab | `CollectionWall` | `collection/` | wall of a started collection: filter, search by name, legend, groups at any depth, floating cards of the found entries |
+| Collection tab | `CollectionTile` | `collection/` | one entry of the wall: picture (the runes of a runeword), name, state, novelty |
+| Collection tab | `CollectionEntryDetail` | `collection/` | card of a found entry: its picture, its find and where its copies are, each opening its owner on the item |
+| Collection tab | `CollectionPicture` | `common/item-list/` | picture of an entry, on its tile and in its card; the runes of a runeword side by side |
+| Collection tab | `NotOwnedMark` | `collection/` | crossed circle of an entry no longer owned, on its tile and in the legend |
+| Collection tab | `CollectionRestoreDialog` | `collection/` | window "Restore a backup…", on PopWindow. It lists the backups of the collection, newest first. It restores one of them after a confirmation |
+| Badges and marks | `FolderBadge` and `FolderIcon` | `common/owner/` | badge of an archive folder, folder pictogram |
+| Badges and marks | `BinIcon` | `common/` | drawn bin of a button that deletes something. Used by FavouriteLists and BackupRestore |
+| Badges and marks | `ExternalIcon` | `common/` | arrow after the text of a link that opens another site. Used by AboutDialog and UpdateBanner |
+| Badges and marks | `HomonymBadge` | `common/owner/` | character in several folders |
+| Badges and marks | `DuplicateMark` | `common/item-list/` | mark of a duplicated identifier |
+| Badges and marks | `CarryConflicts` | `common/item-move/` | carry-limit warnings, CharacterDetail and OwnerPanel |
+| Statistics and skills of the wearer tabs | `StatsPanel` | `character-sheet/statistics/` | statistics of a wearer (character or mercenary): base, with its items and with its skills. Each use shows one part: the main statistics or the resistances. The main part also shows the defense, the attack rating and the damage. With two weapons in hand, each weapon has its attack rating and its damage |
+| Statistics and skills of the wearer tabs | `AdvancedStats` | `character-sheet/statistics/` | advanced statistics of a wearer: the lines of the Advanced Stats screen of the game, one text per line. The lines that the skills change or add come last |
+| Statistics and skills of the wearer tabs | `SourcedValue` | `character-sheet/statistics/` | value with its detail by source. The value is underlined when it has a detail. The pointer shows the detail (StatSources), a click pins it. Shared by StatsPanel, AdvancedStats and MercenaryCard |
+| Statistics and skills of the wearer tabs | `StatSources` | `character-sheet/statistics/` | detail by source |
+| Statistics and skills of the wearer tabs | `SkillsSummary` | `character-sheet/skills/` | side window of the Skills tab when no skill is chosen. It shows the points invested per tree and the skill bonuses of the items |
+| Statistics and skills of the wearer tabs | `AuraChoice` | `character-sheet/statistics/` | choice of the auras that count in the values with the skills: one own aura at most, each other aura on or off. Used by CharacterDetail |
+| Statistics and skills of the wearer tabs | `MercenaryAuras` | `character-sheet/` | Auras panel, in the side window of the Mercenary tab. It shows the auras that the items of the mercenary give. Each aura names its items |
+| Skills and Quests tabs | `SkillTreesPanel` | `character-sheet/skills/` | Skills tab: the three trees with the name of each skill, the skills from items |
+| Skills and Quests tabs | `SkillArrows` | `character-sheet/skills/` | arrows of a tree, from each prerequisite to its skill. It measures the grid to place them |
+| Skills and Quests tabs | `SkillLevel` | `character-sheet/skills/` | level of a skill on the corner of its icon. The pointer on it shows its composition (`StatSources`). A click chooses the skill |
+| Skills and Quests tabs | `SkillDetails` | `character-sheet/skills/` | side window: detail of a chosen skill, or of a chosen aura of the mercenary |
+| Skills and Quests tabs | `QuestDetails` | `character-sheet/` | side window of the Quests tab: summary or chosen quest, then the legend of the view shown |
+| Skills and Quests tabs | `QuestsPanel` | `character-sheet/` | Quests tab: the quests or the waypoints, one block per act |
+| Skills and Quests tabs | `ExperienceBar` | `character-sheet/` | level and experience bar. Shared by MercenaryCard and CharacterDetail (bar under the tabs, on the Character tab) |
+| Item move | `MoveSelectionBar` | `common/item-move/` | bar of the picked items |
+| Item move | `ItemMoveDialog` | `common/item-move/` | "Move to…" window, on PopWindow |
+| Item move | `MoveView` | `transfer/move/` | Move sub-tab: the two owners, the buffer between them, the favourites under them, the drops and their undo, the floating cards |
+| Item move | `OwnerPanel` | `transfer/move/` | window of an owner: its choice, its title, its messages, its free room, its grids |
+| Item move | `OwnerPicker` | `transfer/move/` | choice of the owner of a side: active characters, mules, shared stashes |
+| Item move | `OwnerTitle` | `transfer/move/` | title strip of the owner shown |
+| Item move | `StashTabs` | `transfer/move/` | tabs of a shared stash: the overview, then each normal tab with its free cells |
+| Item move | `StashGrids` | `common/item-layout/` | grids of the normal tabs of a shared stash: all of them together (overview), or one alone |
+| Item move | `RefusedDrop` | `transfer/move/` | message of the last drop that moved nothing, with its ✕ |
+| Item move | `RefusedHere` | `common/item-layout/` | "refused here", next to the title of the grid, the doll or the tab |
+| Item move | `BufferPanel` | `transfer/move/` | panel of the move buffer |
+| Item move | `BufferToggle` | `common/item-list/` | buffer button of a row |
+| Item move | `BufferMark` | `common/item-list/` | mark of an item in the buffer |
+| Item move | `ItemTile` | `common/item-move/` | content of an item tile, shared by BufferPanel, ItemMoveDialog and FavouritesPanel |
+| Transfer tab | `TransferView` | `transfer/` | Transfer tab: its strip (sub-tabs, help, bar of the picked items), then Move (MoveView) or Favourites (FavouritesView) |
+| Favourite lists | `FavouritesView` | `transfer/favourites/` | Favourites sub-tab: its three windows. It keeps what they share: the chosen list, the filter on an item, the floating cards |
+| Favourite lists | `FavouriteLists` | `transfer/favourites/` | window of the lists: choose, create, rename, delete |
+| Favourite lists | `ListRename` | `transfer/favourites/` | renaming of a list, in its row |
+| Favourite lists | `FavouriteEntries` | `transfer/favourites/` | window of the open list: its items, "Put in the buffer" and its outcome. It removes an item found at once, with "Undo". It removes an item not found after a confirmation, without "Undo" |
+| Favourite lists | `FavouriteAddItems` | `transfer/favourites/` | window "Add items". It searches items and adds them to the open list |
+| Favourite lists | `FavouritesPanel` | `transfer/move/` | collapsible favourites panel at the bottom of Transfer › Move |
+| Favourite lists | `FavouriteButtons` | `common/item-list/` | star of an item row, pure. It opens the menu of the lists |
+| Favourite lists | `FavouriteListMenu` | `common/item-list/` | menu of the lists, pure. It holds the field of a new list. It opens under the star of a row or under "Add to a list…" of the pick bar. Under a star, it also leads to the Favourites sub-tab |
+| Favourite lists | `ItemFavourites` | `common/item-list/` | FavouriteButtons wired to favourites.ts, on the rows of the sheets and of the Items tab |
+| Favourite lists | `ItemSearchPicker` | `transfer/favourites/` | search of items to add to lists, with the engine of the Items tab. A click on a row or on its "+ Add" emits `pick`. A row marked ✓ by its parent does nothing |
+| Favourite lists | `ItemFavouriteLists` | `common/item-card/` | block of the lists that hold an item, second block of its card. A click on a name opens that list in the Favourites sub-tab, among the lists of the item |
+| Favourite lists | `FavouriteMark` | `common/item-list/` | gold ★ of an item in a list, next to BufferMark on rows and tiles |
+| Backups and Scans tabs | `BackupView` | `backups/` | Backups tab: one page of four windows. It reads the state and the history for them (backups.ts), and shows BackupSheet |
+| Backups and Scans tabs | `BackupState` | `backups/` | State window: last and next backups, "Back up now" with its result, "Open the backup folder" |
+| Backups and Scans tabs | `BackupRestore` | `backups/` | Restore window: the dated backups, then the characters of a backup as rows (CharacterRow) |
+| Backups and Scans tabs | `BackupHistory` | `backups/` | History window: the runs, every cause of a failure under its row, HistoryPager in the foot |
+| Backups and Scans tabs | `BackupSettings` | `backups/` | Settings window: the backup and git settings, "Save" in the foot |
+| Backups and Scans tabs | `BackupSheet` | `backups/` | read-only sheet of a character of a backup (CharacterDetail), in a window over the tab, on PopWindow. It restores the character after a confirmation |
+| Backups and Scans tabs | `ScansView` | `scans/` | Scans tab: one page of two windows. It reads the history and the owners for its parts (scans.ts) |
+| Backups and Scans tabs | `ScanState` | `scans/` | head of the main window: last and next scans, "Scan now" |
+| Backups and Scans tabs | `ScanHistory` | `scans/` | history of the scans in the main window: the box that hides the unchanged scans, the scans grouped by day, their detail with links to the sheets, HistoryPager in the foot |
+| Backups and Scans tabs | `ScanSettings` | `scans/` | Settings window: the scan interval and the live scan, "Save" in the foot |
+| Backups and Scans tabs | `HistoryPager` | `common/` | pagination of a history, in the foot of its window |
+| Windows and banners | `PopWindow` | `common/` | the window that opens over the page: veil, frame, title strip, content that scrolls, foot with the buttons. It keeps the focus and gives it back when it closes. Every dialog is built on it |
+| Windows and banners | `SettingsDialog` | `settings/` | ⚙ settings, in three tabs: General, Log and Data. It keeps the changes not saved. Its foot names them |
+| Windows and banners | `LogPanel` | `settings/` | the Log tab of SettingsDialog: the last events of the logs, by day, with their filters and their counts |
+| Windows and banners | `DataPanel` | `settings/` | the Data tab of SettingsDialog: the export of the data of the application, the choice of a zip to import, and the place of the files. The backend inspects the zip before anything is written |
+| Windows and banners | `ImportRule` | `settings/` | the framed rule of an import: what it replaces and what it keeps. DataPanel and DataImportDialog show it |
+| Windows and banners | `DataImportDialog` | `settings/` | window "Import data", on PopWindow, inside the Settings window. It shows what the chosen zip holds and what it replaces. It imports the zip after an explicit confirmation |
+| Windows and banners | `AboutDialog` | `shell/` | About, on PopWindow: the version and its state, the links to the guide, the licences and the repository |
+| Windows and banners | `DialogHost` | `common/` | window of a question, on PopWindow. It shows the confirm / alert / prompt dialogs of dialogs.ts |
+| Shared controls | `ViewLoading` | `common/` | "Loading…", in place of a view whose file loads |
+| Shared controls | `ViewFailed` | `common/` | error in place of a view whose file could not be loaded. Its button reloads the page |
+| Shared controls | `ViewSelector` | `common/` | choice among a few views, as joined buttons with their counts. It serves the choice of the saves in the Items tab, the filter of the collection wall, the period of the pace of the finds, the weapon set, and the quests or the waypoints of a character |
+| Shared controls | `LegendRow` | `common/` | row of samples that starts with the word "Legend". Shared by CollectionWall, LayoutLegend and SheetCharacter |
+| Shared controls | `SlottedText` | `common/` | a text of the dictionaries with elements inside it, such as a link. Used by SettingsDialog, LogPanel, DataPanel and ImportRule |
+| Windows and banners | `HardcoreBanner` | `common/owner/` | banner of a hardcore character. Shared by CharacterCard and CharacterDetail |
+| Windows and banners | `GameModePicker` | `shell/` | choice of the game mode, in the header of App |
+| Windows and banners | `UpdateBanner` | `shell/` | turquoise new version banner, under the red and yellow banners of App. It starts the check of the version |
 
 ## Scan cycle
 

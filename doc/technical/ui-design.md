@@ -1187,7 +1187,7 @@ What follows describes the disposition of each screen and recurring block as the
 
 ### Components named in this section
 
-All are files of `frontend/src/components/`.
+All but `App` are files of `frontend/src/components/`. [architecture.md](architecture.md#front-end-components) gives the folder of each one.
 
 | Component | What it draws |
 |---|---|
