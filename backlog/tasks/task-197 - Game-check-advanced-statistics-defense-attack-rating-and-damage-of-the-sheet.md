@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-26T15:19:26Z'
-updated_date: '2026-12-27T23:06:03Z'
+updated_date: '2026-12-27T23:07:07Z'
 labels:
   - game-data
 milestone: m-12
@@ -102,6 +102,7 @@ Attack rating of the mercenary
 | 2026-12-27 | 19. Enhanced damage of the weapon on its base, that of the other items on the whole sum | the same capture | 919-6302 | confirmed |
 | 2026-12-27 | 20. Maximum damage per level counted as flat damage | the same capture; Urdyl, Civerb's Cudgel alone | 919-6302; 21-348 | confirmed on both |
 | 2026-12-27 | 22. Elements counted in the single line of the game | the same capture | 919-6302 holds fire, cold and lightning | confirmed for fire, cold and lightning; poison and magic not seen on a character |
+| 2026-12-27 | 18. Flat damage of the items raised by the attributes | Valhara, tab I: ten items and charms with minimum or maximum damage, the dexterity raises them | Attack Damage 919-6302 | confirmed by the exact total of the capture of rule 13 (no capture "with then without") |
 | 2026-12-27 | 4. Line of an aura in the advanced statistics | Valhara, tab II of the game (Mania, "Level 1 Fanaticism Aura When Equipped"), whole list scrolled | no line of the aura: "+33% Deadly Strike" is followed by "40% Slower Stamina Drain" | WRONG: the game shows no line for an aura; the application shows "Level 1 Fanaticism Aura When Equipped" |
 | 2026-12-27 | 5. Lines of the chances to cast in the advanced statistics | Valhara, tabs I and II, whole list scrolled | no such line: the list ends with "Monster Physical Immunity is Sundered" then "-18% to Enemy Physical Damage Resistance" | WRONG: the game shows no chance to cast; the application shows 4 lines on tab I and 5 on tab II |
 | 2026-12-27 | Plain lines and their order | Valhara, tabs I and II | 25 lines on tab I, 20 on tab II | confirmed: the same lines, texts, values and order as the application, once the aura and the chances to cast are left out |
@@ -133,7 +134,7 @@ Attack rating of the mercenary
 | 2026-12-28 | 28 for the Sorceress; masteries on the elemental damage of the items | Ilda, Attack on the right button | Attack Rating 175, Attack Damage 74-449 | attack rating confirmed (175 in the application); the damage is 48-112 physical + fire 1-6 x 2.00 (Fire Mastery, +100 %) + lightning 5-67 x 4.86 (Lightning Mastery, +386 %): 74-449. The application gives 54-185: same bug TASK-224, for a mastery skill |
 | 2026-12-27 | Lot 3 replayed in the application | the six states of Urdyl set on a copy of his save (test server of main) | 288, 341, 240 and defense 110, defense 274, defense 1100 and one line of 131 % | the application gives the same six results |
 
-Left to check: 6, 7, 12, 14, 18. 34, 35 and 36 cannot be checked.
+Left to check: 6, 7, 12, 14. 34, 35 and 36 cannot be checked.
 
 | Date | Decision | By |
 |---|---|---|
