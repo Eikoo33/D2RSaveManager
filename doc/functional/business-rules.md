@@ -2650,7 +2650,7 @@ These rules are deduced from those of a character. They are all to check in the 
 - The normal damage of a sword counts for this sword alone. It is added after the percents.
 - The poison damage of a sword counts for this sword alone. The poison damage of the other items counts for both swords. The [rule of the poison damage](#poison-damage) stays the same.
 - The [attack rating](#attack-rating-of-the-mercenary) of a sword starts from the base of the mercenary.
-- No skill of the mercenary counts, except the [auras](#auras-that-act-on-the-mercenary). The character sheet does not count them yet. So a sword has no value with the skills on the sheet.
+- The skills of the mercenary do not count, except the [auras](#auras-that-act-on-the-mercenary). The character sheet does not count the auras yet. So it shows no value with the skills for a sword.
 
 No reference save has a mercenary with two swords. The example below is made up. It is a Barbarian hired in Hell, at level 92. It holds the two swords of Picsou. It wears nothing else. Its strength is 222.
 
@@ -3968,7 +3968,7 @@ A "yes" means that a capture of the game shows the value. The captures show the 
 
 ### Auras that act on a character
 
-An aura is a skill. The one who has it is its **bearer**. The aura acts on those around its bearer. This rule tells which auras can act on a character and [on its mercenary](#auras-that-act-on-the-mercenary), and what each one gives. The character sheet does not count them yet.
+An aura is a skill. The one who has it is its **bearer**. The aura acts on those around its bearer. This rule tells which auras can act on a character and [on its mercenary](#auras-that-act-on-the-mercenary). It also tells what each one gives. The character sheet does not count them yet.
 
 #### Where the auras come from
 
@@ -4115,7 +4115,7 @@ Particular cases:
 
 #### Auras that act on the mercenary
 
-The auras that act on the mercenary have the same four [origins](#where-the-auras-come-from). A choice of auras is the same for the character and for its mercenary: an active aura acts on both, when it helps both.
+The auras that act on the mercenary have the same four [origins](#where-the-auras-come-from). A choice of auras is the same for the character and for its mercenary. An active aura acts on both when it helps both.
 
 | Origin | Who bears the aura | What the mercenary gets |
 |---|---|---|
@@ -4124,13 +4124,13 @@ The auras that act on the mercenary have the same four [origins](#where-the-aura
 | the character | the character | what an ally gets |
 | the items of the character | the character | what an ally gets |
 
-- **Weapon set.** The items of the weapon set of the character change its auras. So the values of the mercenary depend on this weapon set.
+- **Weapon set.** The auras of the character depend on the items of its weapon set. So the values of the mercenary depend on this weapon set too.
 - **Only for its bearer.** The Holy Freeze of a mercenary gives its cold damage to the mercenary, not to the character. The Holy Fire of a character gives nothing to its mercenary.
-- **Fanaticism of the character.** The mercenary gets the damage of an ally, not that of the bearer.
-- **Points of the character.** They count in the formulas of the auras of the character, even for what the mercenary gets. Example: the 20 points of Qarom in Resist Fire raise the maximum resistance of his mercenary by 20. To check in the game.
-- **Same aura from two origins.** Only the highest level acts. At the same level, the first origin counts, in this order: the mercenary, its items, the character, the items of the character.
+- **Fanaticism of the character.** The mercenary gets the damage that the aura gives to an ally. It does not get the damage of the bearer.
+- **Points of the character.** They count in the formulas of the auras of the character. This also holds for what the mercenary gets. Example: Qarom has 20 points in Resist Fire. They raise the maximum resistance of his mercenary by 20. To check in the game.
+- **Same aura from two origins.** Only the highest level acts. At the same level, the first origin of this list counts: the mercenary, its items, the character, the items of the character.
 - **Other skills.** The other skills of the mercenary never count.
-- **Values.** Each statistic enters the values of the mercenary as [for the character](#how-an-active-aura-changes-a-value). A mercenary has no passive skill, no mastery and no maximum stamina.
+- **Values.** Each statistic of an aura changes the values of the mercenary as [for the character](#how-an-active-aura-changes-a-value). A mercenary has no passive skill, no mastery and no maximum stamina.
 - **Two swords.** An aura counts for each sword of a [mercenary with two swords](#two-weapons-of-a-mercenary).
 - **Dead mercenary.** Its values are computed in the same way.
 
@@ -4175,7 +4175,7 @@ What some of these auras change. The character sheet does not count them yet: th
 | Lydia | Might 19 of her mercenary | physical damage 1–25 | 1–19 × (100 + 32 + 220) % = 3–66 |
 | Ilda, weapon set I | Meditation 12 of the Insight of her mercenary | mana regeneration 45 % | 45 + 138 of Warmth + 575 = 758 % |
 
-The same for the mercenaries. The character sheet does not count these auras yet either.
+The next table does the same for the mercenaries. The character sheet does not count these auras yet either.
 
 | Mercenary of | Active auras | With its items | With the auras |
 |---|---|---|---|
@@ -4184,8 +4184,8 @@ The same for the mercenaries. The character sheet does not count these auras yet
 | Valhara, weapon set II | the same, and Fanaticism 1 of Valhara | physical damage 367–720 | 123–241 × (854 + 25) % = 1081–2118 |
 | Valhara, weapon set II | Fanaticism 1 of Valhara | attack rating 9998 | 2506 × (100 + 299 + 40) % = 11001 |
 | Qarom, weapon set II | Might 12 of Qarom | bare hands 55–62 | 55–62 × (100 + 150) % = 137–155 |
-| Qarom, weapon set II | Might 12 of Qarom and its own Might 16 | bare hands 55–62 | 55–62 × (100 + 190) % = 159–179 |
-| Qarom, weapon set II | Resist Fire 25 of Qarom: 136, and 20 to the maximum | in Hell: fire 64 | 95 |
+| Qarom, weapon set II | Might 12 of Qarom and Might 16 of the mercenary | bare hands 55–62 | 55–62 × (100 + 190) % = 159–179 |
+| Qarom, weapon set II | Resist Fire 25 of Qarom: 136, and 20 to the maximum | in Hell: fire resistance 64 | 95 |
 | Baltazar | Defiance 1 of Baltazar | defense 2303 | 2303 × 170 / 100 = 3915 |
 | Baltazar | Blessed Aim 20 of Baltazar | attack rating 2332 | 2332 × 460 / 100 = 10727 |
 | Baltazar | its Holy Freeze 16 | no cold damage | 125–130 |
