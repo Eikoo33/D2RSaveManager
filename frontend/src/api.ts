@@ -1189,6 +1189,69 @@ export interface CatalogueMatch
   socketedCount: number
 }
 
+/** two ends of a value that the game tables give as a range; equal when the value is fixed */
+export interface ValueRange {
+  min: number
+  max: number
+}
+
+/**
+ * unique or set item described from the game tables, whether the saves hold it or not (`GET /api/reference`), in the
+ * language of the items
+ */
+export interface ReferenceItem
+  extends Pick<
+    DescribedItem,
+    | 'name'
+    | 'baseName'
+    | 'code'
+    | 'category'
+    | 'categoryLabel'
+    | 'quality'
+    | 'qualityLabel'
+    | 'tier'
+    | 'uniqueId'
+    | 'setItemId'
+    | 'setKey'
+    | 'requiredClass'
+    | 'maxDurability'
+    | 'ethereal'
+  > {
+  /** key of the entry of the catalogue: `unique:<id>` or `set:<id>` */
+  key: string
+  /** size in the inventory, in cells */
+  invWidth: number
+  invHeight: number
+  /** 0 without a requirement */
+  levelReq: number
+  strengthReq: number
+  dexterityReq: number
+  /** defense and damage of the base, without the properties of the item; null when the base has none */
+  defense: ValueRange | null
+  oneHandDamage: ValueRange | null
+  twoHandDamage: ValueRange | null
+  sockets: ValueRange | null
+  properties: ReferenceProperty[]
+  /** the own bonuses of the item, then the partial and the full bonuses of its set */
+  setBonuses: ReferenceSetBonus[]
+  /** number of properties that could not be described */
+  undescribed: number
+}
+
+/** property of a `ReferenceItem`: its text holds the range already; `min` and `max` only when the value varies */
+export interface ReferenceProperty extends Partial<ValueRange> {
+  text: string
+}
+
+/** set bonuses that come together */
+export interface ReferenceSetBonus {
+  /** number of pieces worn that gives them; missing for the full set, or when no number is given */
+  pieces?: number
+  /** the whole set must be worn */
+  full: boolean
+  lines: string[]
+}
+
 export interface EntryFind {
   foundAt: number
   origin: FindOrigin
@@ -1708,6 +1771,8 @@ export const api = {
   markCollectionSeen: () => request<{ seen: number }>('POST', '/api/collection/seen'),
   /** entries of the catalogue whose name matches `q`, with the syntax of the search of items, owned or not */
   catalogue: (q: string) => request<CatalogueMatch[]>('GET', `/api/catalogue?q=${enc(q)}`),
+  /** item of the catalogue described from the game tables; `key`: `unique:<id>` or `set:<id>` */
+  reference: (key: string) => request<ReferenceItem>('GET', `/api/reference?key=${enc(key)}`),
   /** copies of the collection of the mode shown kept by the daily backups, the most recent first */
   collectionCopies: () => request<CollectionBackup[]>('GET', '/api/collection/copies'),
   /**
