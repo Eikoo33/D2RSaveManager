@@ -1521,7 +1521,7 @@ A "With items" value is the cell, or the value before the parentheses of a resis
 
 Exceptions:
 
-- A damage never has `raised` nor `lowered`. It has the classes `damage <kind>` of its largest elemental part, in both columns ([Defense, attack rating and damage](#defense-attack-rating-and-damage)).
+- A damage never has `raised` nor `lowered`. It has the classes `damage <kind>` of one of its elements, in both columns ([Defense, attack rating and damage](#defense-attack-rating-and-damage)).
 - A resistance at its maximum can have `capped` together with `raised` or `lowered`. The rule of `capped` comes last in the style of `StatsPanel`. So the value is gold.
 - The base in parentheses keeps the class `base` only.
 
@@ -1675,10 +1675,11 @@ These props draw `table.stats.combat`, under the main table:
 - The API also gives a null damage for a save that could not be read. `SheetCharacter` draws no statistics for it (see [Character tab](#character-tab)).
 - The value with the skills takes its own column ([Values with the skills](#values-with-the-skills)).
 - The damage range goes through `formatRange` (`i18n.ts`): `stats.damage.range` "{min}–{max}", or a single number when the minimum equals the maximum.
-- The Damage row has the classes `damage <kind>` of its largest elemental part:
-  - the elements are fire, cold, lightning or poison, compared by `(min + max)`;
-  - on a tie, the first of that order;
-  - none without an elemental part.
+- The Damage row has the classes `damage <kind>` of one of its elements (`damageColor`):
+  - it is the first element present, in the order poison, cold, lightning, fire (`ELEMENTS`);
+  - the values of the elements do not matter;
+  - without an element, the row has none of these classes.
+- `magic` is still a `DamageKind`, but the API sends no such line. The magic damage of the items does not count.
 - The `.damage.*` colour rules are global in `style.css`, shared with `StatSources`.
 
 #### Two weapons in hand
@@ -1716,12 +1717,12 @@ Each damage section:
 
 1. `tr.section`, titled `stats.damage.<kind>` (`physical`: "Physical damage" / "Dégâts physiques"), or for poison `stats.damage.poisonLength` "Poison damage ({seconds} s)";
 2. its minimum and its maximum, in the Min and Max columns, through `formatNumber`. Each is in its own `td.damage.<kind>`, coloured by `--dmg-*`. The physical kind has no such colour and keeps the one of the text. Both are shown even when equal;
-3. its sources, for the physical section only. The elemental and magic sections show their title alone.
+3. its `sources`, each with its minimum and its maximum. An elemental section leaves out the lines that have an `origin`, those of the auras.
 
 Style of the sections:
 
 - the section titles are semi-bold (600);
-- the physical source rows carry `tr.sub`: their label is indented 14 px and in `--muted`. A set bonus keeps its colour, `q-set` or `q-set-bonus`;
+- the source rows carry `tr.sub`: their label is indented 14 px and in `--muted`. A set bonus keeps its colour, `q-set` or `q-set-bonus`;
 - values are in the text colour;
 - a tooltip without `damage` has neither.
 
@@ -1735,7 +1736,7 @@ The label of a `skill` line depends on its `origin`. The name is in the item lan
 | `mercenary` | `stats.source.aura.mercenary` | "Might (level 18, mercenary)" |
 | `mercenaryItem` | `stats.source.aura.mercenaryItem` | "Concentration (level 20, item of the mercenary)" |
 
-An aura can add elemental damage. The section of this damage shows its title alone. So it does not name the aura.
+An aura can add elemental damage. This damage is counted in the title of its section. But the section has no line for the aura.
 
 The prop `enhanced` chooses the label of a `percent` line, among the keys `stats.source.enhanced.*`:
 

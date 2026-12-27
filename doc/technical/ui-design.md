@@ -234,11 +234,12 @@ Where each one is used:
 | `--dmg-cold` | `#6f8cff` | cold |
 | `--dmg-lightning` | `#ffef5a` | lightning |
 | `--dmg-poison` | `#3ee63e` | poison |
-| `--dmg-magic` | `#ffa83a` | magic |
+| `--dmg-magic` | `#ffa83a` | magic. Only the skills use it: the magic damage of the items does not count |
 
 They colour:
 
-- the value of a damage line of the mercenary, in the colour of its type (physical damage stays in `--text`);
+- the damage of the character and of the mercenary, in the colour of one of its elements ([rule](ui-design-character-sheet.md)). Physical damage alone stays in `--text`;
+- the title of each type in the detail of a damage;
 - the element of a skill in its detail: "Type" row of `SkillDetails` (the detail of a chosen skill).
 
 They never carry the meaning "raised" of `--blue`.

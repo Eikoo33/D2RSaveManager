@@ -609,8 +609,8 @@ The statistics of the mercenary, its defense, its attack rating and its damage a
 - "Attack rating", with the same two columns and the same colours.
 - **One** "Damage" row, grouped, not separated by type:
   - the total of every type, "min–max", spanning both value columns;
-  - in the colour of its largest elemental part (fire, cold, lightning or poison), as the game shows it. Example: Zanarhi's 591–3048 in poison green;
-  - in the normal text colour without an elemental part.
+  - in the colour of one of its elements, as the game shows it (see the table below);
+  - in the normal text colour with physical damage alone.
 
 **Two weapons.** A character or a mercenary with a usable weapon in each hand has one group of rows per weapon. The weapon of the right hand comes first. A group holds:
 
@@ -619,14 +619,19 @@ The statistics of the mercenary, its defense, its attack rating and its damage a
 
 These groups replace the single rows of the attack rating and of the damage.
 
-**Values with the skills.** They are in the column "With skills" (see "Statistics" below). The damage keeps the colour of its largest elemental part there.
+**Values with the skills.** They are in the column "With skills" (see "Statistics" below). The damage has the colour of one of its elements there too.
 
-How the largest elemental part is chosen:
+The colour of a damage follows a fixed order. The first line that applies gives the colour:
 
-- by its average;
-- poison by its total;
-- the first of the order fire, cold, lightning, poison on a tie;
-- magic is not elemental.
+| The damage has | Colour | Variable |
+|---|---|---|
+| poison | green | `--dmg-poison` |
+| cold | blue | `--dmg-cold` |
+| lightning | yellow | `--dmg-lightning` |
+| fire | red | `--dmg-fire` |
+| physical damage alone | the normal text colour | `--text` |
+
+The size of each element does not matter. Example: fire 13–46 with lightning 1–30 is yellow. With cold 3–7 added, it is blue.
 
 **The defense and the attack rating** open the detail block of the statistics (see "Detail of a value").
 
@@ -637,11 +642,15 @@ How the largest elemental part is chosen:
   - its minimum in the Min column;
   - its maximum in the Max column.
 - The minimum and the maximum of a title row are in the colour of their type (`--dmg-*`). Those of the physical damage keep the normal text colour.
-- Only the physical section lists its source lines under it: base, items, set bonuses, enhanced damage, strength / dexterity bonus, rounding.
+- Each section lists its source lines under its title, each with its minimum and its maximum:
+  - physical damage: base, items, set bonuses, enhanced damage, strength / dexterity bonus, rounding;
+  - fire, cold and lightning: items and set bonuses;
+  - poison: items, set bonuses and rounding.
 - In a value with the skills, the physical section also names the mastery and the auras, with their levels. Examples: "Blade Mastery (level 6)", "Might (level 18, mercenary)".
-- The other types show their title row alone. An item repeated under each type (Insight three times) would be confusing.
+- An aura can add elemental damage. The title row counts it, but no line names the aura.
+- An item that gives several types has a line under each one.
 - The title rows are semi-bold.
-- The physical source lines are indented 14 px, so that they read as belonging to it. Their label is in `--muted`, their values in the normal text colour. A set bonus keeps its colour: set green, or the game's gold.
+- The source lines are indented 14 px, so that they read as belonging to their title. Their label is in `--muted`, their values in the normal text colour. A set bonus keeps its colour: set green, or the game's gold.
 - A final Total of every type.
 
 ### Statistics
@@ -692,7 +701,7 @@ How the largest elemental part is chosen:
 - For a resistance, the colour never applies to the base in parentheses.
 - A value with the skills is compared with the value with the items.
 - A resistance at its maximum is gold, even when it is raised or lowered.
-- A damage is never blue nor red for being raised or lowered. It keeps the colour of its largest elemental part.
+- A damage is never blue nor red for being raised or lowered. It has the colour of one of its elements.
 
 ### Choice of the auras
 
@@ -751,7 +760,7 @@ The whole line is the label of its choice. So a click on the text works too. The
 
 The same rows have the same colours in the skill compositions and the skills summary.
 
-The row of a passive skill gives its name and its level: "Levitation Mastery (level 5)". The row of an aura also tells where the aura comes from: "Might (level 18, mercenary)". Such a row is not a link. It is in the normal text colour. In the detail of a damage, its label is in `--muted`, like the other sources of the physical damage.
+The row of a passive skill gives its name and its level: "Levitation Mastery (level 5)". The row of an aura also tells where the aura comes from: "Might (level 18, mercenary)". Such a row is not a link. It is in the normal text colour. In the detail of a damage, its label is in `--muted`, like the other sources.
 
 Some texts of the advanced statistics have no number, such as "Monster Fire Immunity is Sundered". The block of such a text shows only the names of its sources. It has neither value nor "Total" row.
 
