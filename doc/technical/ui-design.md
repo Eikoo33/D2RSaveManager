@@ -3065,7 +3065,7 @@ The text of a unique or of a set item described from the game tables. It has the
    | the bonuses of the item | "Set bonuses" / "Bonus d'ensemble" | set green, as on the card of an owned item |
    | the bonuses of its whole set | "Bonuses of the whole set" / "Bonus de tout l'ensemble" | the game's gold, `--q-set-bonus` |
 
-   In a block, a muted line (12.5 px) says what the next bonuses ask for: "2 pieces" / "2 pièces", or "Full set" / "Ensemble complet". Both blocks can have "2 pieces": their titles tell them apart without the colour;
+   In a block, a muted line (12.5 px) says what the next bonuses ask for: "2 pieces" / "2 pièces", or "Full set" / "Ensemble complet". Both blocks can have "2 pieces". Their titles tell them apart without the colour;
 5. the note of the properties that could not be described, in `--muted`, 8 px above: "1 property could not be described."
 
 | Property | Colour |
@@ -3365,7 +3365,7 @@ A compact tile: square, 86 px wide, at least 86 px high, padding 6 × 4 × 5, 1 
   - The widest word counts the width of each letter in Source Sans 3 semi-bold. The name breaks at spaces and after a hyphen, so a hyphen ends a word.
   - A missing tile takes the same size as a found one, although its normal weight is narrower.
 - **Runeword**: no picture of its own. Its runes are shown side by side, in the order they go into the item, at 24 px each. The tile widens to hold them, six runes at most. Its name is below. The tile also widens for a long name, so its name keeps 11.5 px.
-- A tile that opens a card is a button: a found one, or a missing unique or set item. Its hover gives a `--panel-2` background and a gold-dim border, focus the gold outline of every button.
+- A tile that opens a card is a button. It is a found tile, or the tile of a missing unique or set item. On hover, it has a `--panel-2` background and a gold-dim border. On focus, it has the gold outline of every button.
 
 #### The three states, the novelty and the entry shown
 
@@ -3377,7 +3377,7 @@ A compact tile: square, 86 px wide, at least 86 px high, padding 6 × 4 × 5, 1 
 | new find (any found state) | gold border, and a small "New" label astride the top edge: 9.5 px gold text, gold-dim border, `--panel-2` background | the gold of the novelties badge of the tab: it draws the eye but is not a warning |
 | card of the entry in front | the **gold** frame and the gold background of the item shown (section 4) | the meaning "item shown" of the layouts |
 
-The tile of a missing unique or set item opens its card. The tile stays grey. The tile of a missing rune or runeword opens nothing: its only information, its name, is already on the tile.
+The tile of a missing unique or set item opens its card. The tile stays grey. The tile of a missing rune or runeword opens nothing. Its only information is its name, which is already on the tile.
 
 #### Card of an entry
 
@@ -3406,7 +3406,7 @@ It has the width, the place, the corner, the focus and the gestures of the card 
 
 - **Band**: the word "Missing" / "Manquant", in `--muted`, over a `--border` hairline. The band is the grip.
 - **Content**: the text of the item, as [`ReferenceItemText`](#referenceitemtext) draws it. The band does not repeat the picture nor the name.
-- **Before the answer, or after a failure**: the name of the entry, centred, at the size and in the colour that it has in the text. Under it, "Loading…" in `--muted`, or the message in `.error-text`.
+- **Before the answer, or after a failure**: the name of the entry, centred. It has the size and the colour of the name in the text of the item. Under it comes "Loading…" in `--muted`, or the message in `.error-text`.
 
 ### 7.13 Collection tab: restore of a backup (`CollectionRestoreDialog`)
 

@@ -3173,7 +3173,7 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
 
   | State | When |
   |---|---|
-  | missing | never found: shown greyed, with its name. A unique or a set item opens its card ([EF-COL-07](#ef-col-07)). A rune made in the Horadric Cube too, though the saves hold it ([EF-COL-09](#ef-col-09)) |
+  | missing | never found: shown greyed, with its name. A rune made in the Horadric Cube is missing too, though the saves hold it ([EF-COL-09](#ef-col-09)). A missing unique or set item opens its card ([EF-COL-07](#ef-col-07)) |
   | owned | found, and at least one copy is in the saves of the last scan |
   | no longer owned | found, but no copy is in the saves any more (sold, lost, destroyed): shown with a discreet mark |
 
@@ -3194,15 +3194,18 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
   | missing, a unique or a set item | its card, which describes the item |
   | missing, a rune or a runeword | nothing |
 
-  **The card of a missing unique or set item** describes the item from the data of the game, since the user has no copy of it. The text is in the language of the items. The band of the card says "Missing" / "Manquant". Under the band:
+  **The card of a missing unique or set item** describes the item from the data of the game. The user has no copy of it. The text is in the language of the items. The band of the card says "Missing" / "Manquant". Under the band:
 
   - the picture, the name, the base, the quality, the type and the tier;
-  - the defense, the damage in one hand, in two hands and when thrown, the durability, the requirements and the sockets. A line that does not concern the item is left out;
-  - the properties. A value that varies is given by its range, "+(150-180)% Enhanced Defense", in another colour than the fixed values;
+  - the defense, the damage in one hand, in two hands and when thrown, the durability, the requirements and the sockets. The card leaves out a line that does not concern the item;
+  - the properties. The card gives the range of a value that varies: "+(150-180)% Enhanced Defense". Its colour is not the one of the fixed values;
   - for a set item, its own bonuses, then the bonuses of its whole set. Each block has its title and its colour. Each bonus says how many pieces it asks for;
   - the number of properties that could not be described, when there are some.
 
-  While the item is being read, the card gives its name and "Loading…" / "Chargement…". When the item cannot be read, the card gives its name and the reason.
+  | Reading of the item | What the card gives under the band |
+  |---|---|
+  | in progress | the name of the item and "Loading…" / "Chargement…" |
+  | failed | the name of the item and the reason |
 
   Every card floats over the wall. The wall does not move.
 

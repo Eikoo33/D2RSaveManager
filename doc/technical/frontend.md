@@ -1438,7 +1438,13 @@ The wall holds its cards with [`useFloatingCards`](#several-floating-cards-usefl
 
 - The card is in `.body`, so it scrolls with its tile. The edge of `.body` cuts it.
 - The tiles move when `.body` changes its size, and when a fold, the filter or the search changes the rows. The wall then calls `follow`, so each card stays beside its tile. A `ResizeObserver` watches `.body`.
-- Each card keeps the key of its entry. At each new view, the wall looks the entry up again: `findFound` for the card of a found entry, `findMissing` for the card of a missing one. The card shows the entry read again. It closes when the lookup finds nothing: the found entry is no longer found, or the missing one is now found.
+- Each card keeps the key of its entry. At each new view, the wall looks the entry up again. The card then shows the entry read again. It closes when the lookup finds nothing:
+
+  | Card of | Lookup | The card closes when |
+  |---|---|---|
+  | a found entry | `findFound` | the entry is no longer found |
+  | a missing entry | `findMissing` | the entry is now found |
+
 - The tile of the front card gets `shown`.
 - A card stays open when the filter, the search or a fold hides its tile.
 
@@ -1478,7 +1484,7 @@ The wall holds its cards with [`useFloatingCards`](#several-floating-cards-usefl
 | `groupCount(group, filter)` | `{ kind, count }`: the number of the heading of a group under that filter: `found` for All and Found, `total - found` for Missing, the `notOwned` entries of the group and its sub-groups at any depth for No longer owned |
 | `findFound(groups, key)` | the found entry (`owned` or `notOwned`) of that key, at any depth; null when it is missing or absent |
 | `findMissing(groups, key)` | the missing entry of that key, at any depth; null when it is found or absent |
-| `hasReference(entry)` | true for a unique or a set item: its key starts with `unique:` or `set:`. The game tables describe it, so its card opens even when it is missing |
+| `hasReference(entry)` | true when the game tables describe the entry, so its card opens even when it is missing. It is a unique or a set item. Its key starts with `unique:` or `set:` |
 | `parentPaths(groups, key)` | the paths of keys of the groups that hold the entry of that key, the outer one first; none when the entry is not on the wall |
 | `entryTone(key)` | the quality class of the name of an entry, from the prefix of its key: `unique:` → `q-unique`, `set:` → `q-set`, `rune:` → `q-rune`, `runeword:` → `q-runeword`; also used for the names of the last finds (`CollectionStats`) |
 | `nameFit(name)` | the size class of the name of a tile: `''` for the normal size, `'smaller'` for the reduced size. The rules are under this table |
@@ -1560,6 +1566,11 @@ Two copies are socketed in the same item when:
 - they share the owner (`ownerType`, `ownerId`);
 - they share the `itemId`. The `itemId` of a socketed copy is the identifier of the item that holds it.
 
+So a runeword with the same rune twice (Infinity: Ber + Mal + Ber + Ist) gives one line "Eikrud · Mercenary · socketed in Infinity ×2".
+
+- The name of the holding item is never used to tell two items apart: two Infinity of one owner stay on two lines.
+- Copies that are not socketed are never grouped, since each one opens its own item.
+
 ### Card of a missing entry
 
 (`CollectionReferenceCard`, [`EF-COL-07`](../functional/functional-specification.md#ef-col-07))
@@ -1572,20 +1583,16 @@ Its props are those of `CollectionEntryDetail`, without `originLabels`. Its `ent
 |---|---|---|
 | `.head` | the word "Missing", in the interface language, then `CardTools` with the pin and the ✕ | `collection.wall.legend.missing` |
 | `ReferenceItemText` | the item read, see [Text of a reference item](#text-of-a-reference-item-referenceitemtext) | `tip.*` |
-| `.name` | the name of the entry, in the class of `entryTone`. It shows only without the text of the item, which has the name already | none |
-| `.loading` | under the name, until the first answer | `loading` |
+| `.name` | the name of the entry, in the class of `entryTone`, when the text of the item does not show. That text already has the name | none |
+| `.loading` | "Loading…" under the name, until the first answer | `loading` |
 | `.error-text` | under the name, the message of a failed read | none |
 
-- The card reads the item with [`api.reference(entry.key)`](#routes-of-the-collection) when it opens. It reads it again when `store.revision` changes: a change of the saves or of the settings, so of the item language too.
+- The card reads the item with [`api.reference(entry.key)`](#routes-of-the-collection) when it opens. It reads the item again when `store.revision` changes. A change of the saves or of the settings changes it. The item language is one of these settings.
 - The request holds no language. The backend answers in the item language of the settings.
 - During a new read, the text shown stays until the answer. When the new read fails, the name and the message replace the text.
 - Only the last request counts. The card drops the late answer or failure of an older one.
-- The card floats like `CollectionEntryDetail`: the class `floats`, `role="dialog"`, and its head as the grip. The name of the entry is its accessible name (`aria-label`).
-
-So a runeword with the same rune twice (Infinity: Ber + Mal + Ber + Ist) gives one line "Eikrud · Mercenary · socketed in Infinity ×2".
-
-- The name of the holding item is never used to tell two items apart: two Infinity of one owner stay on two lines.
-- Copies that are not socketed are never grouped, since each one opens its own item.
+- The card floats like `CollectionEntryDetail`. It has the class `floats` and `role="dialog"`. Its head is the grip.
+- The accessible name of the card is the name of the entry (`aria-label`).
 
 ## Backups tab
 
@@ -3616,7 +3623,7 @@ The component writes these parts, from top to bottom. It leaves out a line witho
 - Every text is in the item language (`tItem()`, `tItemCount()`).
 - The component has no button and shows no owner.
 
-`own` tells the two blocks of set bonuses apart. A block without a group is left out.
+The field `own` tells the two blocks of set bonuses apart. The component leaves out a block without a group.
 
 | `own` | Block | Title | Colour |
 |---|---|---|---|
