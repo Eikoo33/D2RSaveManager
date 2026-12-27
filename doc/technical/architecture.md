@@ -984,7 +984,7 @@ Both give a `HeldWeapon` for each weapon. A `HeldWeapon` holds the attack rating
 | the masteries of the weapon | `passives::weapon_mastery` | none |
 | the values | `attack::character_rating` and `damage::weapon_damage` | `attack::mercenary_rating` and `damage::mercenary_weapon_damage` |
 
-The details are in [Two weapons in hand](rules-implementation.md#two-weapons-in-hand).
+The details are in [Two weapons in hand](rules-implementation.md#two-weapons-in-hand) and [Two weapons of a mercenary](rules-implementation.md#two-weapons-of-a-mercenary).
 
 **Where `d2r-app` reads them.** `d2r-app` `character_scan` puts:
 

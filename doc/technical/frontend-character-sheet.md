@@ -1151,7 +1151,7 @@ The tab is shown when the character has a mercenary (`mercenary`, `mercenaryStat
 1. `MercenaryCard`, when `mercenary` is not null;
 2. the [help sentence](#help-sentences), when the statistics are known;
 3. `div.merc-body`, with two rows:
-   - `.wearer-body`: the doll, then the main statistics (`.stats-column.panel.stats-main`). Only this `StatsPanel` receives `defense`, `attackRating` and `damage`, for the combat table;
+   - `.wearer-body`: the doll, then the main statistics (`.stats-column.panel.stats-main`). Only this `StatsPanel` receives `defense`, `attackRating`, `damage` and `weapons`, for the combat table;
    - `div.stats-columns.stats-row`: the resistances (`.stats-resistances`) and the advanced statistics (`.stats-advanced`) side by side.
 
 The mercenary of a mule has no doll.
@@ -1285,7 +1285,7 @@ The statistics are rendered once the sheet is read. The sheet shows none for a c
 | Resistances | `stats.resistances` | `CharacterDetail.stats`: `base`, `equipped[weaponSet]`, `equippedSources[weaponSet]`, `withSkills[weaponSet]` |
 | Advanced statistics | `stats.advanced` | `CharacterDetail.stats`: `advanced[weaponSet]`, `withSkills[weaponSet].advanced` |
 
-The Mercenary tab has the same three columns, under the same keys, when `mercenaryStats` is not null. Their data are these fields of `mercenaryStats`: `base`, `equipped`, `equippedSources`, `defense`, `attackRating`, `damage` and `advanced`. They hold neither points nor values with the skills (see [Wearer blocks](#wearer-blocks)).
+The Mercenary tab has the same three columns, under the same keys, when `mercenaryStats` is not null. Their data are these fields of `mercenaryStats`: `base`, `equipped`, `equippedSources`, `defense`, `attackRating`, `damage`, `twoWeapons` and `advanced`. They hold neither points nor values with the skills (see [Wearer blocks](#wearer-blocks)).
 
 The weapon set of the character is the `weaponSet` of the sheet, chosen in the [bar under the tabs](#bar-under-the-tabs). The mercenary has a single one.
 
@@ -1298,16 +1298,16 @@ The weapon set of the character is the `weaponSet` of the sheet, chosen in the [
 | `points` (optional) | the unused stat and skill points |
 | `only: 'main' \| 'resistances'` (required) | renders that part alone |
 | `sources: StatBreakdown` (optional) | the detail by source, see below |
-| `defense`, `attackRating`, `damage` (optional) | the combat table, see [Defense, attack rating and damage](#defense-attack-rating-and-damage) |
+| `defense: DetailedValue`, `attackRating: DetailedValue`, `damage: DamageLine[]` (optional) | the combat table. `damage` is never null: an absent one is an empty list. See [Defense, attack rating and damage](#defense-attack-rating-and-damage) |
 | `withSkills: StatsWithSkills \| null` (optional) | the values that the passive skills change, see [Values with the skills](#values-with-the-skills) |
-| `weapons: WeaponStats[] \| null` (optional) | the values of each of two weapons in hand, see [Two weapons in hand](#two-weapons-in-hand) |
+| `weapons: WeaponStats[] \| null` (optional) | the values of each of two weapons in hand. Null or absent without two usable weapons. See [Two weapons in hand](#two-weapons-in-hand) |
 
 Its event `pick: [itemId]` gives the item that the user clicked. The click is on an item in the detail of a value, or on the name of a weapon.
 
 Main table: "Base" / "With items" (`stats.base`, `stats.equipped`). A third column can follow them ([Values with the skills](#values-with-the-skills)). Without it, each of the two columns takes 27% of the table. The rows of the main table are in the order of the game's character screen:
 
 1. Strength, Dexterity, Vitality, Energy. A row whose value is null is hidden: vitality, energy, mana and stamina of a mercenary;
-2. Stat points remaining, Skill points remaining (only with `points`). The items do not change them, so the number is written once, in the last column. The label takes the two first columns (`colspan`). Above 0, the number has the class `remaining`: gold and semi-bold;
+2. Stat points remaining, Skill points remaining (only with `points`). The items do not change them, so the number is written once, in the column "With items". The label takes the two first columns (`colspan`). Above 0, the number has the class `remaining`: gold and semi-bold;
 3. Stamina, Life, Mana.
 
 Resistances: the four resistances in their own table (`table.resistances`).
@@ -1333,7 +1333,7 @@ Resistances: the four resistances in their own table (`table.resistances`).
 - One value, `skilled`, tells whether both tables of `StatsPanel` have this column. So their columns stay aligned.
 - With this column, each table has the class `with-skills`. Its three columns of values then take 19, 22 and 26% of the width.
 - The cell of a row that no skill changes stays empty.
-- The class `raised` or `lowered` compares the value with the skills to the value with the items.
+- The class `raised` or `lowered` compares the value with the skills to the value with the items. The exceptions are in [Formats and labels](#formats-and-labels).
 - Each value is a [`SourcedValue`](#sourcedvalue). In its detail, the line of a skill gives the name of the skill and its level. Example: "Levitation Mastery (level 5)".
 
 #### `AdvancedStats`
@@ -1368,15 +1368,21 @@ The shares and the total have no percent sign. The API does not give the unit of
 - Numbers go through `formatNumber`.
 - Labels are interface texts (`t()`, keys `stats.*`), French as in the French game: Force, Dextérité, Vitalité, Énergie, Points de stat. restants, Endurance, Vie, Mana, Résistance au feu / au froid / à la foudre / au poison, Cauchemar, Enfer.
 
-The "With items" value (the cell, or the value before the parentheses of a resistance) gets a class (colours in `ui-design.md`):
+A "With items" value is the cell, or the value before the parentheses of a resistance. A "With skills" value is the whole cell. Each one gets a class (colours in `ui-design-character-sheet.md`):
 
-| Class | When |
-|---|---|
-| `raised` | value above the base |
-| `lowered` | value below the base |
-| `capped` | a resistance at its maximum |
+| Class | "With items" value | "With skills" value |
+|---|---|---|
+| `raised` | above the base | above the value with the items |
+| `lowered` | below the base | below the value with the items |
+| `capped` | a resistance at its maximum | a resistance at its maximum |
 
-The base in parentheses keeps the class `base` only.
+Exceptions:
+
+- A damage never has `raised` nor `lowered`. It has the classes `damage <kind>` of its largest elemental part, in both columns ([Defense, attack rating and damage](#defense-attack-rating-and-damage)).
+- A resistance at its maximum can have `capped` together with `raised` or `lowered`. The rule of `capped` comes last in the style of `StatsPanel`. So the value is gold.
+- The base in parentheses keeps the class `base` only.
+
+The legend says "Lowered by items" (`stats.legend.lowered`). It does not name the skills, because no passive skill that counts lowers a value of these tables ([What each passive skill gives](../functional/business-rules.md#what-each-passive-skill-gives)). The legend of the raised values names both.
 
 #### Detail by source
 
@@ -1494,13 +1500,14 @@ How the tone reaches the compositions:
 
 (mercenary information, statistics of the character)
 
-`StatsPanel` takes three optional props for these values. `SheetCharacter` and `SheetMercenary` pass them to their main statistics only. `SheetCharacter` also passes `withSkills` and `weapons`.
+`StatsPanel` takes four optional props for these values. `SheetCharacter` and `SheetMercenary` pass them to their main statistics only. `SheetCharacter` also passes `withSkills`.
 
 | Prop | Type | Character | Mercenary |
 |---|---|---|---|
 | `defense` | `DetailedValue` | `stats.defense[weaponSet]` | `mercenaryStats.defense` |
 | `attackRating` | `DetailedValue` | `stats.attackRating[weaponSet]` | `mercenaryStats.attackRating` |
-| `damage` | `DamageLine[]` | `stats.damage[weaponSet]`, or an empty list when it is null | `mercenaryStats.damage` |
+| `damage` | `DamageLine[]` | `stats.damage[weaponSet]`, or an empty list when it is null | `mercenaryStats.damage`, or an empty list when it is null |
+| `weapons` | `WeaponStats[] \| null` | `stats.twoWeapons[weaponSet]` | `mercenaryStats.twoWeapons` |
 
 A `DetailedValue` (`api.ts`) holds three fields:
 
@@ -1508,7 +1515,7 @@ A `DetailedValue` (`api.ts`) holds three fields:
 - `withItems`, the value with items;
 - `sources`, the detail by source of `withItems`.
 
-The three props draw `table.stats.combat`, under the main table:
+These props draw `table.stats.combat`, under the main table:
 
 | Row | Content |
 |---|---|
@@ -1519,7 +1526,7 @@ The three props draw `table.stats.combat`, under the main table:
 - The `SourcedValue` of the Defense row has `enhanced="defense"`. The one of the Attack rating row has `enhanced="attackRating"`.
 - The cell of the Damage row is a `SourcedValue` with `colspan="2"`, `damage` and `enhanced="damage"`. Its detail names no item as a link.
 - The Damage row is not drawn when `damage` is empty.
-- With two usable weapons in hand, the API gives a null damage. `SheetCharacter` then passes an empty `damage`. The rows come from `weapons` ([Two weapons in hand](#two-weapons-in-hand)).
+- With two usable weapons in hand, the API gives a null damage. `SheetCharacter` and `SheetMercenary` then pass an empty `damage`. The rows come from `weapons` ([Two weapons in hand](#two-weapons-in-hand)).
 - The API also gives a null damage for a save that could not be read. `SheetCharacter` draws no statistics for it (see [Character tab](#character-tab)).
 - The value with the skills takes its own column ([Values with the skills](#values-with-the-skills)).
 - The damage range goes through `formatRange` (`i18n.ts`): `stats.damage.range` "{min}–{max}", or a single number when the minimum equals the maximum.
@@ -1531,7 +1538,12 @@ The three props draw `table.stats.combat`, under the main table:
 
 #### Two weapons in hand
 
-`SheetCharacter` passes `stats.twoWeapons[weaponSet]` in the prop `weapons`. This value is absent or null without two usable weapons ([`RG-PERS-07`](../functional/functional-specification.md#rg-pers-07)).
+The prop `weapons` holds the values of each weapon:
+
+| Component | Value of `weapons` | Without two usable weapons | Requirement |
+|---|---|---|---|
+| `SheetCharacter` | `stats.twoWeapons[weaponSet]` | absent or null | [`RG-PERS-07`](../functional/functional-specification.md#rg-pers-07) |
+| `SheetMercenary` | `mercenaryStats.twoWeapons`, one list, because the mercenary has one weapon set | absent | [`EF-PERS-09`](../functional/functional-specification.md#ef-pers-09) |
 
 With two weapons, each weapon has its own rows. They replace the single rows "Attack rating" and "Damage". The weapons are in the order received. The rows of a weapon are:
 
@@ -1540,6 +1552,8 @@ With two weapons, each weapon has its own rows. They replace the single rows "At
 3. "Damage": `damage` of the weapon, then its `withSkills.damage`.
 
 The last two rows look like those of a single weapon. Their labels are indented 14 px.
+
+The `withSkills` of a sword of a mercenary is always null, because its skills do not count. So its rows have no column "With skills", and their details name no skill.
 
 #### Lines of `StatSources`
 

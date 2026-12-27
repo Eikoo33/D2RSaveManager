@@ -495,6 +495,8 @@ The statistics of its mercenary and its level. It is `null` without a mercenary 
 | no usable weapon, or one | the usual value | the damages | absent |
 | a usable weapon in each hand | it counts all the items, both weapons included | null | the values of each weapon |
 
+With two weapons, the interface shows the values of `twoWeapons` instead of `attackRating` and `damage`.
+
 Example: a made-up mercenary with two swords. The example leaves out the other fields, the elemental damages and the lines of the sources.
 
 ```json

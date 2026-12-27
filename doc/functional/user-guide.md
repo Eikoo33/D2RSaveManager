@@ -132,7 +132,7 @@ The full, numbered list of requirements is in the [functional specification](fun
     | **Advanced statistics** | in the last lines: those that a passive skill changes or adds |
 
     The detail of such a value names each skill that counts, with its level. For example: "Levitation Mastery (level 5)".
-  - **Colours:** blue when the items or the skills raise a value, red when the items lower it, gold when it is at its maximum.
+  - **Colours:** blue when the items or the skills raise a value, red when the items lower it, gold when a resistance is at its maximum. The damage has its own colours (see **Damage** below).
   - **Detail of a value:** an underlined value has a detail. Hover it to see where it comes from, item by item. Click it to keep the detail open. A click on an item name in it then opens the card of the item.
   - **Colours of the detail**, the same in the Skills tab:
 
@@ -148,6 +148,7 @@ The full, numbered list of requirements is in the [functional specification](fun
   - **Two weapons:** a character can hold a weapon in each hand and use both. Each weapon then has its own attack rating and its own damage, under its name. The right hand comes first. A click on the name opens the card of the weapon.
 - **Advanced statistics:** each line is written as in the game. It gives the total of the items counted (see **Items counted** above). Hover a line to see which items give it. Some lines have no number, such as "Monster Fire Immunity is Sundered". Their detail only names the items. A statistic whose total is 0 has no line. The auras given by the items are listed, but their effect is not counted.
 - **Statistics of the mercenary:** the same, without vitality, energy, mana, stamina, points nor values with the skills.
+  - **Two swords:** a Barbarian can hold two swords. Each sword then has its own attack rating and its own damage, under its name, as for a character with two weapons.
 - **Damage:** the total of every type, for the character and for the mercenary. As in the game, it has the colour of its largest elemental part.
   - **Detail of the damage:** the minimum and the maximum of each type, and where the physical damage comes from. Each type has its colour in the game: fire red, cold blue, lightning yellow, poison green, magic orange. The poison also gives its duration. The item names of this detail are not links.
 - **Mercenary card:** its name, its kind, its act and the difficulty it was hired in (Desert Mercenary · Act 2 · Hell). Under them come the icon and the name of its variant (Holy Freeze, Prayer…), with the level of that skill. This level is blue when its items raise it. Hover it to see the calculation. The card also gives the level of the mercenary, with an experience bar towards the next one. A **Dead** badge shows when the mercenary must be resurrected.
@@ -185,11 +186,11 @@ The full, numbered list of requirements is in the [functional specification](fun
 
 ![The sheet of a character](images/user-guide/character-sheet.png)
 
-*The **Character** tab of a sheet: under the header (class, level, gold) and the tabs, the level and experience of the character. Then come the legend of the colours, its equipment, and its statistics, base and with its items. The statistics end with the defense, the attack rating and the damage. The resistances for the three difficulties and the advanced statistics are below. The card of the clicked amulet floats over the sheet.*
+*The **Character** tab of a sheet: under the header (class, level, gold) and the tabs, the level and experience of the character. Then come the legend of the colours, its equipment, and its statistics: base, with its items and with its skills. The statistics end with the defense, then the attack rating and the damage of each of its two weapons. The resistances for the three difficulties and the advanced statistics are below. The skills raise the four resistances of this Barbarian, so each one has a row **With skills**.*
 
 ![The detail of a statistic](images/user-guide/stat-sources.png)
 
-*In the **Character** tab, hovering an underlined value shows where it comes from: the base, then each item.*
+*In the **Character** tab, hovering an underlined value shows where it comes from. Here, the stamina with the skills: the base, each item, then the passive skill Increased Stamina with its level.*
 
 ![The layout of a character](images/user-guide/character-layout.png)
 
@@ -1179,7 +1180,12 @@ The application writes what it does to a log file: the scans, the backups, each 
 - A save that cannot be read is not backed up either. The backup ends with an error.
 - A shared stash file lying in an archive folder is not backed up, without a message.
 - Backups made before the game modes (folders `YYYYMMDD` without a mode in their name) are not offered for a restore. Only the most recent ones are kept, like the other backups (see [How many backups are kept](#how-many-backups-are-kept)).
-- The statistics of a character leave out the auras and the skills you cast. Those of its mercenary leave out every skill and every aura.
+- The statistics of a character leave out some skills:
+  - the auras;
+  - the skills you cast, even when their effect lasts, such as Battle Orders;
+  - the passive skills whose effect is not a value of the sheet, such as Critical Strike, Dodge or Increased Speed.
+- The statistics of a mercenary leave out every skill and every aura.
+- The mana regeneration of a Sorceress can be higher than in the game when her items raise the skill Warmth. The application counts the full level of the skill. The game showed less for the one Sorceress that was checked.
 - The game may let a Warlock with the skill Levitation Mastery use a weapon that the application shows as unusable.
 - A rune made in the Horadric Cube is told from a rune picked up by comparing two scans: in case of doubt, a rune is found late rather than wrongly.
 - A dated collection knows an item by its game identifier. So a runeword made in a base you held at its start does not count, unless the Chronicle dates its first find after the start.

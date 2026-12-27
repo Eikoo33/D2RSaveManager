@@ -1170,7 +1170,7 @@ Rules: [Damage of the character](../functional/business-rules.md#damage-of-the-c
 | `held_weapons` | the usable weapon of each hand of the character |
 | `single_weapon` | the weapon of `held_weapons` when there is only one |
 | `character_weapons` | the weapons of `held_weapons` when there are two |
-| `mercenary_damage(kind, character)` | the damages of the mercenary. It returns `None` with a usable weapon in each hand ([Two weapons in hand](#two-weapons-in-hand)). It also returns `None` without a mercenary of known type and experience. Served as `MercenaryStats.damage` |
+| `mercenary_damage(kind, character)` | the damages of the mercenary. It returns `None` with a usable weapon in each hand ([Two weapons of a mercenary](#two-weapons-of-a-mercenary)). It also returns `None` without a mercenary of known type and experience. Served as `MercenaryStats.damage` |
 | `mercenary_held_weapons` | the usable weapon of each hand of the mercenary |
 | `mercenary_weapons` | the weapons of `mercenary_held_weapons` when there are two |
 | `mercenary_weapon_damage` | the damages of the mercenary with a given weapon, or with bare hands |
@@ -1222,21 +1222,33 @@ Rules: [Two weapons in hand](../functional/business-rules.md#two-weapons-in-hand
 | Function or type | What it does |
 |---|---|
 | `two_weapons::character_two_weapons(kind, character, weapon_set)` | the values of the weapon of the right hand, then of the left hand. `None` without a usable weapon in each hand |
-| `two_weapons::mercenary_two_weapons(kind, character)` | the same for the mercenary. It has one weapon set. Its `with_skills` is always `None` |
 | `two_weapons::HeldWeapon` | the result for a weapon: its index in the items of the wearer, `attack_rating`, `damage` and `with_skills` |
 | `two_weapons::HeldWeaponWithSkills` | `attack_rating` and `damage` with the skills. Each one is `None` when no skill changes it |
-| `damage::character_weapons`, `damage::mercenary_weapons` | the usable weapon of each hand |
+| `damage::character_weapons` | the usable weapon of each hand of the character |
 | `placement::attributes::character_hit_totals` | the statistics of the items that count for the hits of a weapon. It leaves out the statistics of the other weapon that act on the hits |
 | `StatDef.damage_related` of `codec_tables` | whether a statistic acts on the hits: the column `damagerelated` of `itemstatcost.txt` |
-| `placement::attributes::mercenary_hit_totals` | the same as `character_hit_totals`, for each weapon of a mercenary with two weapons |
 | `passives::weapon_mastery` | the [mastery](#mastery-of-a-weapon) of each weapon |
-| `damage::weapon_damage`, `damage::mercenary_weapon_damage` | the damages of a weapon |
-| `attack::mercenary_rating` | the attack rating of a mercenary with given statistics of its items |
-| `d2r-app` `WeaponStats::new` | the values of the API. Served as `CharacterStats.twoWeapons` and `MercenaryStats.twoWeapons` |
+| `damage::weapon_damage` | the damages of a weapon |
+| `d2r-app` `WeaponStats::new` | the values of the API. Served as `CharacterStats.twoWeapons` |
 
 - `character_hit_totals` first leaves out the statistics of the other weapon that act on the hits. It then computes the values per level.
-- With two weapons, `attack::mercenary_attack_rating` counts the statistics of both weapons. `attack::character_attack_rating` does the same.
+- With two weapons, `attack::character_attack_rating` counts the statistics of both weapons.
 - The tests of `two_weapons.rs` check the capture of Picsou and the examples of the rule.
+
+### Two weapons of a mercenary
+
+Rules: [Two weapons of a mercenary](../functional/business-rules.md#two-weapons-of-a-mercenary). These functions are in `d2r-core`, `statistics`, unless a module is named. `HeldWeapon` and `character_hit_totals` are described in [Two weapons in hand](#two-weapons-in-hand).
+
+| Function or type | What it does |
+|---|---|
+| `two_weapons::mercenary_two_weapons(kind, character)` | the values of the sword of the right hand, then of the left hand. `None` without a usable weapon in each hand. The mercenary has one weapon set. The `with_skills` of its swords is always `None` |
+| `damage::mercenary_weapons` | the usable weapon of each hand of the mercenary |
+| `placement::attributes::mercenary_hit_totals` | the same as `character_hit_totals`, for each sword of the mercenary |
+| `damage::mercenary_weapon_damage` | the damages of the mercenary with a sword |
+| `attack::mercenary_rating` | the attack rating of a mercenary with given statistics of its items |
+| `d2r-app` `WeaponStats::new` | the values of the API. Served as `MercenaryStats.twoWeapons` |
+
+- With two swords, `damage::mercenary_damage` returns `None`. `attack::mercenary_attack_rating` counts the statistics of both swords.
 - The test `each_of_the_two_swords_of_a_mercenary_has_its_own_values_and_no_single_damage` of `character_scan.rs` checks the example of the mercenary. It changes a copy of Picsou in memory.
 
 ### Defense of the character

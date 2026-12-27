@@ -610,7 +610,7 @@ The statistics of the mercenary, its defense, its attack rating and its damage a
   - in the colour of its largest elemental part (fire, cold, lightning or poison), as the game shows it. Example: Zanarhi's 591–3048 in poison green;
   - in the normal text colour without an elemental part.
 
-**Two weapons.** A character with a usable weapon in each hand has one group of rows per weapon. The weapon of the right hand comes first. A group holds:
+**Two weapons.** A character or a mercenary with a usable weapon in each hand has one group of rows per weapon. The weapon of the right hand comes first. A group holds:
 
 - the name of the weapon, on its own row, with 6 px above it. The name is a link, gold when hovered. At rest, it is underlined in `--gold-deep`, like the item names of a detail. A click opens the card of the weapon;
 - its "Attack rating" and its "Damage", with labels indented 14 px. They have the columns and the colours above.
@@ -689,6 +689,8 @@ How the largest elemental part is chosen:
 
 - For a resistance, the colour never applies to the base in parentheses.
 - A value with the skills is compared with the value with the items.
+- A resistance at its maximum is gold, even when it is raised or lowered.
+- A damage is never blue nor red for being raised or lowered. It keeps the colour of its largest elemental part.
 
 ### Detail of a value
 

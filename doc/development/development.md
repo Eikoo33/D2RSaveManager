@@ -423,6 +423,7 @@ Steps:
      ```
    - `sharp` is not a dependency of the project. Install it in a temporary folder outside the repository.
    - Look at the converted screenshot: the colours must stay those of the interface.
+   - When a colour changes, for example the red of the legend, convert the screenshot again with `quality: 90`. The file is then about twice as large.
 6. **Check and clean up**:
    - look at every screenshot before copying it into `doc/functional/images/user-guide/`;
    - the README shows them too, as a gallery of thumbnails: a new screenshot is added to its table, a removed one taken out of it;
