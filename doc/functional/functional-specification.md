@@ -3956,16 +3956,23 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     |---|---|
     | the list and the card both fit at the right | search, list, card |
     | they do not both fit at the right, but both fit at the left | card, list, search |
-    | they fit on neither side. The screen is wide enough for the three, and the search goes to the left | search, list, card |
-    | they fit on neither side. The screen is wide enough for the three, and the search goes to the right | card, list, search |
+    | they fit on neither side, and the search goes to the left | search, list, card |
+    | they fit on neither side, and the search goes to the right | card, list, search |
     | the screen is too narrow for the three | search, list |
     | the screen is too narrow, and the overlay is at the right | list, search |
 
-    When they fit on neither side, the search first makes room for the list and the card. It goes the shorter way, no further than needed. It goes to the left when both ways are as long. With the overlay at the centre, it therefore goes to the left. With the overlay at the right, it goes to the right. The band does not move. The search comes back to its place when the list closes. A card alone never moves the search.
+    The list and the card can fit on neither side. If the screen is wide enough for the three, the search first makes room for them:
+
+    - The search goes the shorter way. It goes no further than needed.
+    - When both ways have the same length, it goes to the left. This is the case with the overlay at the centre.
+    - With the overlay at the right, it goes to the right.
+    - The band does not move.
+    - The search comes back to its place when the list closes.
+    - A card alone never moves the search.
 
     On a screen too narrow for the three, the search does not move. The card covers a part of the list.
 
-    A pinned card can take the place that another card needs beside the list. The search then goes further from the list, so that the list and the two cards fit on the same side. When the screen is too narrow, the card that is not pinned takes another place.
+    A pinned card can take the place that another card needs beside the list. The search then goes further away, in the direction opposite to the list. The list and the two cards then fit on the same side. When the screen is too narrow, the card that is not pinned takes another place.
 
     Cards that the user has moved can take the places of the list and of its card. The list and the card can then stand on both sides of the search.
 

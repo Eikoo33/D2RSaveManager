@@ -698,7 +698,7 @@ flowchart TB
     Left -->|"no"| Shift{"Would two columns be free on one side, with the panel moved?"}
     Shift -->|"no"| Nearest["The panel stays at its place. The list takes the free column nearest to it, at the right if both sides are as near. The card takes the next free place"]
     Shift -->|"yes"| Way{"Which way is the shorter one for the panel?"}
-    Way -->|"to the left, or both ways are as long"| MovesLeft["The panel goes to the left. Then panel, list, card, from left to right"]
+    Way -->|"to the left, or both ways have the same length"| MovesLeft["The panel goes to the left. Then panel, list, card, from left to right"]
     Way -->|"to the right"| MovesRight["The panel goes to the right. Then card, list, panel, from left to right"]
 ```
 
@@ -708,7 +708,7 @@ flowchart TB
 
 **The panel makes room.** An overlay at the centre has one column at each side of the panel, on a screen from 1280 to 1919 wide. A screen of 1920 × 1080 at a Windows scale of 125 % is 1536 wide.
 
-An overlay at the left or at the right only has to move on a screen from 1280 to 1295 wide. Its margin takes the room that the card needs.
+With an overlay at the left or at the right, the panel only has to move on a screen from 1280 to 1295 wide. The margin of the overlay takes the room that the card needs.
 
 | Overlay | Width of the screen | Panel without a list | Panel with a list | List | Card |
 |---|---|---|---|---|---|
@@ -725,8 +725,8 @@ The figures are the distances from the left side of the screen, in logical pixel
 
 - The panel moves when the list opens. It moves even without an open card, because the card of the first copy follows.
 - A card without a list never moves the panel.
-- The panel goes the shorter way, and no further than needed. It never leaves the screen.
-- For an overlay at the centre, both ways are as long. The panel then goes to the left. It goes to the right when a card that the player has moved takes the room at the right.
+- The panel goes the shorter way. It goes no further than needed. It never leaves the screen.
+- For an overlay at the centre, both ways have the same length. The panel then goes to the left. It goes to the right when a card that the player has moved takes the room at the right.
 - The band and its button stay where they are. On a narrow screen, a part of the panel is then no longer under the band.
 - The panel comes back to its place when the list closes, whatever closes it. When the overlay folds, the panel comes back once it is hidden.
 - At its next opening, the panel takes the place that the setting gives. The overlay does not remember the place that the list needed.
@@ -736,7 +736,7 @@ The figures are the distances from the left side of the screen, in logical pixel
 
 **The panel makes room for a pinned card too.** A pinned card can take a column that the other card needs.
 
-- The panel then goes further from the side of the list. The list, the pinned card and the other card all fit on this side. With an overlay at the centre of a screen 1920 wide, the panel goes from 640 to 320.
+- The panel then goes further away, in the direction opposite to the list. The list, the pinned card and the other card all fit on the side of the list. With an overlay at the centre of a screen 1920 wide, the panel goes from 640 to 320.
 - When one side has room for the list and a card, the list opens on this side. The panel only moves away from it.
 - This can happen when the list opens, or when a card opens while the list is open. In the second case, the list moves with the panel.
 - To make this room, the panel does not go over a pinned card.

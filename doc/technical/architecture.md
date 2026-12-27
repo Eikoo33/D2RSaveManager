@@ -2363,7 +2363,7 @@ Five functions of `Places` give the place of the panel and of the windows beside
 1. It takes the side that has room for the list and a card: the right first, then the left. When neither side has room, it tries both.
 2. `further_from` gives the present place of the panel, then the places further and further from this side.
 3. `list_with_room` says whether the side has room there for the list and every card.
-4. `with_room` keeps the shortest move with this room. Without one, it asks again for the list and one card only.
+4. `with_room` keeps the shortest move with this room. When no place gives this room, it asks again for the list and one card only.
 
 `with_room`, `copies` and `next_card` give the side of the panel too. The study gives [the rules](../design/overlay-study.md#side-of-the-list).
 
@@ -2445,7 +2445,7 @@ All the windows are on one screen. `Session` keeps one `Monitor` for all of them
 4. `Shell` calls `take_place` of `OverlayWindows`.
 5. `Session` compares the place with the present one. If they are the same, it does nothing. Otherwise, it logs the new place. It moves the panel. It also moves the band and its button when they exist. It then returns their new places.
 6. `Overlay::fit` takes these places for the next cards.
-7. `Overlay::arrange` gives the commands that put the open cards at their places. A card that is pinned or moved by the player stays where it is. When the list of the copies is open, `arrange` also puts the panel and the list at their places, and moves a pinned card that the list would cover. `Shell` applies them after the commands that still wait.
+7. `Overlay::arrange` gives the commands that put the open cards at their places. A card that is pinned or moved by the player stays where it is. When the list of the copies is open, `arrange` also puts the panel and the list at their places. It then moves a pinned card that the list would cover. `Shell` applies these commands after those that still wait.
 
 `Session` holds the present place. It starts at `OverlayPlace::default()`, the centre. Only the hidden panel exists then. `follow_game` uses the present place on the new screen. `follow_game` and `take_place` both move the windows with `Windows::go_to`. This function resizes the windows only when the screen changes. The study gives [the rules](../design/overlay-study.md#place-on-the-top-edge).
 

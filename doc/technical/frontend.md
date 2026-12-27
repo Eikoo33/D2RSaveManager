@@ -5467,7 +5467,7 @@ One rule of this file draws a `--gold-deep` line above each of these parts:
 
 - the description;
 - a message in place of the item;
-- the part of a tab, when the card has no tab bar. Under a tab bar, `.subtabs + .card-part` removes this line, because the bar has its own gold strip.
+- the part of a tab, when the card has no tab bar. Under a tab bar, `.subtabs + .card-part` removes this line. The bar has its own gold strip.
 
 So the head of a card always has a line under it. `OverlayCopiesList` removes this line.
 
