@@ -112,6 +112,7 @@ pub(super) fn mercenary_weapon_damage(
         // the barbarian is the only mercenary that can hold a sword of both hands
         weapon: weapon.map(|weapon| (weapon.index, weapon.damage(true))),
         skills: auras,
+        skill_damage: false,
     };
     damages(CodecTables::game(kind), &wearer, detailed)
 }
@@ -157,6 +158,7 @@ pub(super) fn weapon_damage(
         attribute_bonuses: weapon.map_or(BARE_HANDS_BONUSES, Weapon::attribute_bonuses),
         weapon: weapon.map(|weapon| (weapon.index, weapon.damage(is_barbarian))),
         skills,
+        skill_damage: true,
     };
     damages(CodecTables::game(kind), &wearer, detailed)
 }
@@ -190,6 +192,23 @@ struct Wearer<'a> {
     /// What its passive skills, its masteries and the auras switched on give: a percent of the
     /// physical damage ([`SKILL_PERCENT`]), elemental damages and their percents ([`ELEMENTS`]).
     skills: &'a [(Source, StatTotals)],
+    /// Whether the percents of its items ("+N% to Fire Skill Damage") raise the damage of their
+    /// element: for a character, not for a mercenary. Verified in the game on a desert mercenary:
+    /// 232–323 of fire and 23–333 of lightning count without the 10 % and 15 % of its armour. For
+    /// the cold and the poison, deduced from them.
+    skill_damage: bool,
+}
+
+impl Wearer<'_> {
+    /// The percent that the items of bonuses `detailed` give to the damage of an element by the
+    /// stat `id`.
+    fn percent_of_items(&self, detailed: &DetailedTotals, id: i32) -> i64 {
+        if self.skill_damage {
+            detailed.total.get(id)
+        } else {
+            0
+        }
+    }
 }
 
 /// The damages of `wearer` with the bonuses `detailed` of its items, the stats read in
@@ -200,7 +219,7 @@ fn damages(tables: &CodecTables, wearer: &Wearer, detailed: &DetailedTotals) -> 
     let [fire, cold, lightning] = ELEMENTS.map(|(kind, min, max, percent)| {
         elemental(tables, wearer, detailed, kind, (min, max, percent))
     });
-    damages.extend([fire, cold, lightning, poison(tables, detailed)]);
+    damages.extend([fire, cold, lightning, poison(tables, wearer, detailed)]);
     damages.retain(|damage| damage.min != 0 || damage.max != 0);
     damages
 }
@@ -240,7 +259,8 @@ const ELEMENTS: [(DamageKind, &str, &str, &str); 3] = [
 /// Verified in the game on a character with two weapons: 15–45 of cold and 2–18 of lightning, with
 /// 20 % and 29 % that the two weapons give together, count for 18–54 and 2–23 with each one. Verified
 /// for the masteries on Ilda: 1–6 of fire and 5–67 of lightning, with 100 % and 386 %, count for
-/// 2–12 and 24–325. The two kinds of percent together are to check.
+/// 2–12 and 24–325. Verified for the fire of the items on Eikrud: 22–68 with 8 % count for 23–73.
+/// The two kinds of percent together are to check.
 fn elemental(
     tables: &CodecTables,
     wearer: &Wearer,
@@ -263,7 +283,7 @@ fn elemental(
             (sum_max * percent).div_euclid(100),
         )
     };
-    let mut total_percent = detailed.total.get(percent_id);
+    let mut total_percent = wearer.percent_of_items(detailed, percent_id);
     let (percent_min, percent_max) = share(total_percent);
     lines.push((Source::Percent, percent_min, percent_max));
     // what the skills give of their own, that no percent raises
@@ -535,20 +555,21 @@ fn parts(lines: Vec<(Source, i64, i64)>) -> Vec<DamagePart> {
         .collect()
 }
 
-/// The poison damage the sources of `detailed` give, read in `tables`: their damages per frame
+/// The poison damage the sources of `detailed` give to `wearer`, read in `tables`: their damages per frame
 /// (in 256ths) added up, over the average of their lengths in whole frames, rounded down once. An
 /// item with several poisons, its own and those of its sockets, has the length of each one in this
 /// average. The part of a source is its own damage per frame over this average. The sum of the
-/// percents of the sources ("+N% to Poison Skill Damage") raises the damage before the rounding:
-/// deduced from the other elements ([`elemental`]), to check in the game.
+/// percents of the sources of a character ("+N% to Poison Skill Damage") raises the damage before
+/// the rounding.
 ///
 /// Verified in the game on a character with two weapons: two charms of Picsou, 21 over 75
 /// frames and 86 over 150, give 46 to each weapon. Their cards, 6 and 50, would give 56. Verified
 /// with one weapon too: a charm of 52 over 125 frames gives 25. Verified with bare hands and for
 /// a mercenary: 39 over 100 frames, 102 over 200 and 86 over 150 give 133, 24 over 75 and 102 over
 /// 200 give 67. Verified with two poisons in the sockets of one weapon: 154 over 125 frames and 143
-/// over 179 give 176.
-fn poison(tables: &CodecTables, detailed: &DetailedTotals) -> Damage {
+/// over 179 give 176. Verified with a percent, with bare hands: 175 over 6 seconds and 25 % give
+/// 218.
+fn poison(tables: &CodecTables, wearer: &Wearer, detailed: &DetailedTotals) -> Damage {
     let id = |name: &str| tables.stat_id(name).expect("a stat of the game");
     let (min_id, max_id) = (id("poisonmindam"), id("poisonmaxdam"));
     let sources = || detailed.sources.iter();
@@ -561,7 +582,7 @@ fn poison(tables: &CodecTables, detailed: &DetailedTotals) -> Damage {
         |rate: i64, percent: i64| (rate * average.unwrap_or(0) * percent).div_euclid(256 * 100);
     let total = |id: i32| -> i64 { sources().map(|source| source.totals.get(id)).sum() };
     let (total_min, total_max) = (total(min_id), total(max_id));
-    let percent = total(id("passive_pois_mastery"));
+    let percent = wearer.percent_of_items(detailed, id("passive_pois_mastery"));
     let (min, max) = (
         share(total_min, 100 + percent),
         share(total_max, 100 + percent),
@@ -1158,7 +1179,110 @@ mod tests {
         );
     }
 
-    /// Deduced from the other elements, to check in the game.
+    /// Checked in the game on Durga, the desert mercenary of Urdyl: 232–323 of fire and 23–333 of
+    /// lightning from his weapon, with 10 % and 15 % on his armour, count without the percents.
+    /// For the cold and the poison, deduced from them.
+    #[test]
+    fn the_skill_damage_of_an_element_does_not_raise_the_damage_of_a_mercenary() {
+        let weapon = worn(
+            "7wa",
+            4,
+            &[
+                (FIRE_MIN, 232),
+                (FIRE_MAX, 323),
+                (LIGHTNING_MIN, 23),
+                (LIGHTNING_MAX, 333),
+                (COLD_MIN, 100),
+                (COLD_MAX, 200),
+                (POISON_MIN, 256),
+                (POISON_MAX, 512),
+                (POISON_LENGTH, 100),
+            ],
+        );
+        let armour = worn(
+            "qui",
+            3,
+            &[
+                (FIRE_SKILL_DAMAGE, 10),
+                (LIGHTNING_SKILL_DAMAGE, 15),
+                (COLD_SKILL_DAMAGE, 11),
+                (POISON_SKILL_DAMAGE, 25),
+            ],
+        );
+        let of_the_weapon = |kind, min, max| {
+            elemental(
+                kind,
+                min,
+                max,
+                vec![part(Source::Item { index: 0 }, min, max)],
+            )
+        };
+        assert_eq!(
+            damages(&hiring(vec![weapon, armour]))[1..],
+            [
+                of_the_weapon(DamageKind::Fire, 232, 323),
+                of_the_weapon(DamageKind::Cold, 100, 200),
+                of_the_weapon(DamageKind::Lightning, 23, 333),
+                Damage {
+                    seconds: Some(4),
+                    ..of_the_weapon(DamageKind::Poison, 100, 200)
+                },
+            ]
+        );
+    }
+
+    /// Checked in the game on Urdyl with bare hands: a charm of 175 poison damage over 6 seconds
+    /// and the 25 % of Trang-Oul's Claws give 218.
+    #[test]
+    fn the_poison_skill_damage_raises_the_poison_damage_as_the_game_shows_it() {
+        let charm = [(POISON_MIN, 299), (POISON_MAX, 299), (POISON_LENGTH, 150)];
+        let gloves = worn("lgl", 10, &[(POISON_SKILL_DAMAGE, 25)]);
+        let character = barbarian(vec![worn("rin", 6, &charm), gloves]);
+        let damages =
+            character_damage(GameKind::Warlock, &character, WeaponSet::First).expect("bare hands");
+        assert_eq!(
+            damages[1..],
+            [Damage {
+                kind: DamageKind::Poison,
+                min: 218,
+                max: 218,
+                seconds: Some(6),
+                detail: vec![
+                    part(Source::Item { index: 0 }, 175, 175),
+                    part(Source::Percent, 43, 43),
+                ],
+            }]
+        );
+    }
+
+    /// Checked in the game on Eikrud: 22–68 of fire with the 8 % of his Harlequin Crest count for
+    /// 23–73.
+    #[test]
+    fn the_fire_skill_damage_of_an_item_raises_the_fire_damage_as_the_game_shows_it() {
+        let ring = worn("rin", 6, &[(FIRE_MIN, 22), (FIRE_MAX, 68)]);
+        let helm = worn("cap", 1, &[(FIRE_SKILL_DAMAGE, 8)]);
+        let damages = character_damage(
+            GameKind::Warlock,
+            &barbarian(vec![ring, helm]),
+            WeaponSet::First,
+        )
+        .expect("bare hands");
+        // 23.76–73.44
+        assert_eq!(
+            damages[1..],
+            [elemental(
+                DamageKind::Fire,
+                23,
+                73,
+                vec![
+                    part(Source::Item { index: 0 }, 22, 68),
+                    part(Source::Percent, 1, 5)
+                ]
+            )]
+        );
+    }
+
+    /// The damage of several poisons is raised before the rounding.
     #[test]
     fn the_poison_skill_damage_raises_the_poison_damage() {
         let ring = |slot, length| {
