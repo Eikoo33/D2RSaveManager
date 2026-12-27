@@ -1423,6 +1423,8 @@ The browser keeps the choice in `localStorage`:
 | prop `mode: GameMode` | the game mode of the character |
 | prop `characterId: string` | the `CharacterInfo.id` of the character |
 | prop `weaponSet: number` | the weapon set shown by the sheet: 0 for the set I, 1 for the set II |
+| prop `characterName: string` | the name of the character |
+| prop `mercenaryName: string` | the name of its mercenary. It is undefined when the mercenary is not known. There is then no aura of a mercenary |
 | event `change: [auras: string]` | the keys of the auras that count, as `aurasParameter` writes them |
 
 The type `AuraOption` is in `api.ts`:
@@ -1434,7 +1436,10 @@ The type `AuraOption` is in `api.ts`:
 | `name` | the name of the skill, in the item language |
 | `origin` | `own`, `item`, `mercenary` or `mercenaryItem` |
 | `levels` | the level with each weapon set, I then II |
-| `sourceNames` | the names of the items that give the aura |
+| `sources` | the items that give the aura, for `item` and `mercenaryItem` |
+| `levelSources` | the items that only raise the level. The component does not use them |
+
+An item of `sources` (`AuraSource`) has a `name`, an `itemId` and a `slot`. The `slot` is the number of its place on the equipment (1 to 12). It is null for a charm and for the bonuses of a set.
 
 - The component shows `name` as received.
 - A level is null for a weapon set without the aura. At least one level is known.
@@ -1455,20 +1460,25 @@ The level:
 
 | Case | Text |
 |---|---|
-| same level with every weapon set | "lvl 20" (`chars.level`) |
-| different levels, or a set without the aura | one text per set that has the aura: "lvl 18 (set I) · lvl 21 (set II)" (`auras.levelInSet`) |
+| same level with both weapon sets | "lvl 20" (`chars.level`) |
+| a single set has the aura | its level alone: "lvl 1" |
+| two different levels | one text per set: "lvl 18 (set I) · lvl 21 (set II)" (`auras.levelInSet`) |
 
 The origin:
 
 | Case | Text |
 |---|---|
-| own aura | none |
-| aura of an item | the names of the items |
-| aura of the mercenary | "mercenary" (`auras.mercenary`) |
-| aura of an item of the mercenary | the names of the items, then "(mercenary)" (`auras.mercenaryItem`) |
+| own aura | "skill (Valhara)" (`auras.skill`) |
+| aura of an item | "Mania (Valhara, right hand, set II)" |
+| aura of the mercenary | "mercenary (Ilzan)" (`auras.mercenary`) |
+| aura of an item of the mercenary | "Pride (Ilzan, right hand)" |
 
-- The line of an own aura has no origin, because the title of the part says it.
-- The line of an aura of the mercenary does not show `sourceNames`.
+- The carrier comes first in the parentheses, then the place of the item.
+- The place comes from `slot`, through `SLOTS` of `dollSlots.ts`. Its text is the one of the equipment doll (`layout.slot.*`), in lower case.
+- The weapon set (`auras.set`) is written only for a hand of the character: the slots 4, 5, 11 and 12. The mercenary has a single set.
+- An item without a `slot` has no place: "Mania (Valhara)".
+- Several items are separated by ", ". Each one has its own parentheses.
+- The names of the aura and of the items are in the item language, as received. The other words are in the interface language (`t()`), like the rest of the block.
 
 An aura from elsewhere is greyed when `levels[weaponSet]` is null. Only the other weapon set gives it then:
 

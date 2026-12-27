@@ -726,11 +726,11 @@ The block is 10 px under the tables. It has **two parts**, 8 px apart, in this o
 - the radio button or the checkbox, 14 px, gold `accent-color`;
 - the name of the aura, in `--text`;
 - its level, in `--blue` when an item gives the aura, otherwise in `--muted`;
-- its origin, in `--muted`.
+- its origin, in `--muted`: what gives the aura, then in parentheses who carries it and the place of the item.
 
 The parts are separated by " · ", in `--muted`.
 
-Example: "Might · lvl 22 · mercenary".
+Examples: "Might · lvl 22 · mercenary (Ilzan)", "Fanaticism · lvl 1 · Mania (Valhara, right hand, set II)".
 
 - The blue of a level has the same meaning as in the panel "Auras" of the mercenary: the level comes from an item.
 - A long line wraps under the name, not under the radio button or the checkbox.
@@ -742,7 +742,7 @@ The whole line is the label of its choice. So a click on the text works too. The
 - the whole line is at 45 % opacity, like a button that cannot be clicked. The cursor is the normal one;
 - a click and the keyboard do nothing on it;
 - the checkbox keeps its tick, so the choice stays visible;
-- a tooltip says why: "This aura comes from weapon set II. Show this set to choose it." The level of the line also names the set.
+- a tooltip says why: "This aura comes from weapon set II. Show this set to choose it." The origin of the line also names the set.
 
 ### Detail of a value
 

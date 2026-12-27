@@ -141,6 +141,7 @@ The full, numbered list of requirements is in the [functional specification](fun
 
     - The values change as soon as you change the choice.
     - The choice is the same in both tabs and for both weapon sets. Your browser remembers it for each character.
+    - Each line tells where the aura comes from, and who carries it. For an item, it also gives its place on the equipment. For example: "Fanaticism · lvl 1 · Mania (Valhara, right hand, set II)".
     - The level of an aura is blue when an item gives it.
     - A weapon can give an aura with its own weapon set only. This aura is greyed while the sheet shows the other set. Show its set to tick or untick it. Its tick is kept.
     - Some auras of a Paladin give a smaller bonus even when they are not active, such as Resist Fire. This bonus always counts.
