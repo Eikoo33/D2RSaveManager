@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-26T15:19:26Z'
-updated_date: '2026-12-27T23:02:29Z'
+updated_date: '2026-12-27T23:06:03Z'
 labels:
   - game-data
 milestone: m-12
@@ -130,9 +130,10 @@ Attack rating of the mercenary
 | 2026-12-27 | Skills in the Advanced Stats of the game (for TASK-219) | Ilda, in town with her mercenary | Regenerate Mana 75%, +100% to Fire Skill Damage, +386% to Lightning Skill Damage, -65% to Enemy Cold Resistance | the masteries equal the application with skills; the mana differs: 75 in the game, 45 of the items + 138 of Warmth 10 = 183 in the application without Meditation. Open: the game seems to count Warmth for 30. Meditation of the mercenary does not count for Ilda in this capture |
 | 2026-12-28 | 29. Attack rating per level | Urdyl, Pus Spitter alone (+5 per level, +150 poison over 8 seconds), dexterity 54 | Attack Rating 690, Attack Damage 239-337 in green | confirmed: the application gives 690, physical 89-187 and poison 150 |
 | 2026-12-28 | 24 and 28 for the Assassin, two weapons in hand | Anjali, two Mosaic claws, Attack on the right button | Attack Rating 1608 and 1608, Defense 308, Life 1764, Mana 249; Attack Damage 198-454 and 201-463 | attack rating, defense, life and mana confirmed (the application gives the same, Claw Mastery 7 included); the damage is WRONG in the application: 195-440 and 198-449. The game raises the cold and the lightning of the items by the "% to Cold / Lightning Skill Damage" of the two Mosaic: bug TASK-224 |
+| 2026-12-28 | 28 for the Sorceress; masteries on the elemental damage of the items | Ilda, Attack on the right button | Attack Rating 175, Attack Damage 74-449 | attack rating confirmed (175 in the application); the damage is 48-112 physical + fire 1-6 x 2.00 (Fire Mastery, +100 %) + lightning 5-67 x 4.86 (Lightning Mastery, +386 %): 74-449. The application gives 54-185: same bug TASK-224, for a mastery skill |
 | 2026-12-27 | Lot 3 replayed in the application | the six states of Urdyl set on a copy of his save (test server of main) | 288, 341, 240 and defense 110, defense 274, defense 1100 and one line of 131 % | the application gives the same six results |
 
-Left to check: 6, 7, 12, 14, 18, and 28 for the Sorceress. 34, 35 and 36 cannot be checked.
+Left to check: 6, 7, 12, 14, 18. 34, 35 and 36 cannot be checked.
 
 | Date | Decision | By |
 |---|---|---|

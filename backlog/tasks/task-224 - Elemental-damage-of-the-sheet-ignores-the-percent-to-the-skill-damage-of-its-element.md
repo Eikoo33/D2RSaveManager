@@ -6,6 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-27T23:02:00Z'
+updated_date: '2026-12-27T23:06:03Z'
 labels:
   - backend
   - game-data
@@ -45,3 +46,9 @@ Open points, to ask the user when the task starts: does the percent of a mastery
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-28, capture of Ilda (Sorceress 91, Attack on the right button): Attack Damage 74-449, Attack Rating 175. Physical 48-112, fire 1-6 x 2.00 (Fire Mastery 11, +100 %), lightning 5-67 x 4.86 (Lightning Mastery 29, +386 %) rounded down: 74-449. So the percent of a mastery skill counts like the percent of the items. Open points left: the mercenary, the poison, the auras.
+<!-- SECTION:NOTES:END -->
