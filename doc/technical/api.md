@@ -615,7 +615,7 @@ This field gives the attack rating and the damages of each weapon of a character
 - `attackRating` is a `DetailedValue`. `damage` is a list of `DamageLine`. Neither counts the skills.
 - `withSkills` is `WeaponStatsWithSkills { attackRating, damage }`, or null when no skill changes a value.
   - `attackRating` is a `ValueWithSkills`, or null.
-  - `damage` is the full list of the `DamageLine`s, or null. The mastery of the weapon only changes the physical damage. Fire Mastery and Lightning Mastery raise the damage of their element. An aura changes the physical damage or adds an elemental damage.
+  - `damage` is the full list of the `DamageLine`s, or null. The mastery of the weapon changes the physical damage only. Fire Mastery and Lightning Mastery raise the damage of their element. An aura changes the physical damage or adds an elemental damage.
 - The line of a mastery or of an aura has the kind `skill`, its `name` and its `level`. The other lines of a damage have no `level`.
 - The game shows the values with the skills. When `withSkills` is null, it shows the values with the items.
 - The `attackRating` of this `withSkills` counts every passive skill, Penetrate included, and the auras. For this weapon, it replaces the `attackRating` of the [`withSkills` of `stats`](#withskills-of-stats).
@@ -670,8 +670,8 @@ This field gives the values that the passive skills of the character and the aur
 
 - `stamina`, `defense` and `attackRating` are each a `ValueWithSkills { value, sources }`. Each one is null when no skill changes it. `stamina` is the maximum stamina.
 - `attackRating` counts the mastery of the weapon when the character can use one weapon only.
-- `damage` is the full list of the `DamageLine`s when the mastery of this weapon, an elemental mastery or an aura changes them. Otherwise it is null.
-- The mastery of the weapon only changes the physical damage. Fire Mastery and Lightning Mastery raise the damage of their element. An aura changes the physical damage or adds an elemental damage. Their lines have the kind `skill`.
+- `damage` is the full list of the `DamageLine`s when the mastery of this weapon, Fire Mastery, Lightning Mastery or an aura changes them. Otherwise it is null.
+- The mastery of the weapon changes the physical damage only. Fire Mastery and Lightning Mastery raise the damage of their element. An aura changes the physical damage or adds an elemental damage. The lines of the masteries and of the auras have the kind `skill`.
 - With a usable weapon in each hand, this field counts no mastery. `damage` is null. The masteries and the damages with the auras are in [`twoWeapons`](#twoweapons-of-stats).
 - `resistances` has four elements: `fire`, `cold`, `lightning` and `poison`. Each one is an array of three `ValueWithSkills` (Normal, Nightmare, Hell), or null. An element can have no line of kind `skill`, when a skill only raises its maximum.
 - `maxResistances` has the same four elements. Each one is a `ValueWithSkills`, or null. Only an aura raises a maximum resistance, [active or not](../functional/business-rules.md#what-an-aura-gives-when-it-is-not-active). The line of an aura that is not active has no `origin`. It has `passiveAuraPoints` instead.

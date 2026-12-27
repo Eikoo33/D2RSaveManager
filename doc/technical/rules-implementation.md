@@ -1224,7 +1224,7 @@ Rules: [Damage of the character](../functional/business-rules.md#damage-of-the-c
 - a mercenary with bare hands;
 - a mercenary with one weapon or with two.
 
-One rule differs: the [percent of an element](#percent-of-an-element) of the items counts for a character only.
+One rule differs. The items can give a [percent of an element](#percent-of-an-element). This percent counts for a character only.
 
 `damages` leaves out the magic damage of the items. `DamageKind` has no value for it.
 
@@ -1255,10 +1255,10 @@ The two tests on Valhara add up the damages of every kind, as the line of the ga
 
 ### Percent of an element
 
-Rules: [Percent of an element](../functional/business-rules.md#percent-of-an-element). The functions `elemental` and `poison` of `d2r-core` `statistics::damage` compute it. The percents come from these places:
+Rules: [Percent of an element](../functional/business-rules.md#percent-of-an-element). The functions `elemental` and `poison` of `d2r-core` `statistics::damage` apply this percent. The percents come from these places:
 
 - `Wearer.skill_damage` tells whether the percents of the items count. `weapon_damage` sets it to `true` for a character. `mercenary_weapon_damage` sets it to `false` ([Elements of a mercenary](../functional/business-rules.md#elements-of-a-mercenary)).
-- `Wearer::percent_of_items` reads the percent of the items in `DetailedTotals.total`. It returns 0 for a mercenary. The line of this percent is a `Source::Percent`. The API serves it with the kind `percent`, like the enhanced damage of the physical damage. The kind of the `DamageLine` tells them apart.
+- `Wearer::percent_of_items` reads the percent of the items in `DetailedTotals.total`. It returns 0 for a mercenary. The line of this percent is a `Source::Percent`. The API serves this line with the kind `percent`. The line of the enhanced damage, in the physical damage, has the same kind. The kind of the `DamageLine` tells the two lines apart.
 - `Wearer.skills` holds the percents of the masteries. Their lines are `Source::Skill`.
 - No skill of `skills.txt` gives `passive_pois_mastery`. So `poison` reads the items only.
 
@@ -1568,7 +1568,7 @@ Eikrud is not a reference save. The test builds him in memory.
   - `Base::breakdown` for the stamina and the resistances;
   - `character_defense` or `mercenary_defense` for the defense, before `raised_defense` adds the skills;
   - `character_rating` or `mercenary_rating` for the attack rating;
-  - `weapon_damage` or `mercenary_damage_with` for the damage. The result is kept only when it differs from the damage without the skills;
+  - `weapon_damage` or `mercenary_damage_with` for the damage. The code keeps the result only when it differs from the damage without the skills;
   - `advanced_lines` for the advanced statistics.
 - `raised_defense` adds one line per skill to the lines of `character_defense`, or of `mercenary_defense`. This new line is the percent of the skill, applied to the sum of the lines of the defense. The percents add up. A line of rounding closes the sum.
 - A statistic that the sheet does not read changes nothing. No list names the skills left out.
@@ -1637,7 +1637,7 @@ Where the values take the auras:
 - No field of `WithSkills` holds the maximum life. So `item_maxhp_percent` would show nowhere. No origin gives Oak Sage, the only aura with this statistic.
 - `d2r-app` `SourceNames::name` names a `Source::Aura` like a `Source::Skill`. It adds the origin. `auras_dto::origin_text` writes it.
 - `SourceNames::name` also names a `Source::PassiveAura` like a `Source::Skill`. It adds the points invested. `SourceLine` serves them as `passiveAuraPoints`. This field tells a client that the line is the bonus of an aura that is not active.
-- `DamageSourceLine` does not have this field `passiveAuraPoints`. `character_with_skills` and `character_two_weapons` give the result of `permanent_bonuses` to the computation of the damages too. It holds no statistic of a damage, so it makes no line there.
+- `DamageSourceLine` does not have this field `passiveAuraPoints`. `character_with_skills` and `character_two_weapons` also give the result of `permanent_bonuses` to the computation of the damages. This result holds no statistic of a damage. So it adds no line to the damages.
 - `character_with_skills` and `character_two_weapons` add the result of `permanent_bonuses` to the passive skills. The mercenary has none.
 - Among the skills, only the auras change a maximum resistance. They change it active or not.
 - `changed_values` compares the parts of each resistance with its parts without the skills. A maximum can hold a resistance back. A skill that raises this maximum then changes the resistance too. When the skill raises only the maximum, the detail of the resistance has no line of this skill.

@@ -1795,7 +1795,7 @@ The prop `enhanced` chooses the label of a `percent` line, among the keys `stats
 | `attackRating` | "Attack rating bonus" |
 | `damage` | "Enhanced damage", for the physical damage |
 
-Under an element, the `percent` line takes the key of this element, whatever `enhanced` is. The label repeats the text of the items, without its number:
+The section of an element ignores `enhanced`. Its `percent` line takes the key of the element. The label is the text of the items, without the number:
 
 | Section | Key | English | French |
 |---|---|---|---|

@@ -2661,7 +2661,7 @@ The damage of their type comes from `hireling.txt`:
 
 ##### Fire, cold and lightning damage
 
-The damage of an element is the sum over the sources, one line per source. For a character, a percent then raises this sum. For a mercenary, [no percent raises it](#elements-of-a-mercenary).
+The damage of an element is the sum over the sources. The detail has one line per source. For a character, a percent then raises this sum. For a mercenary, [no percent raises it](#elements-of-a-mercenary).
 
 | Kind | Damage | Percent |
 |---|---|---|
@@ -2669,19 +2669,19 @@ The damage of an element is the sum over the sources, one line per source. For a
 | cold | `coldmindam` / `coldmaxdam` | `passive_cold_mastery`, "+x% to Cold Skill Damage" |
 | lightning | `lightmindam` / `lightmaxdam` | `passive_ltng_mastery`, "+x% to Lightning Skill Damage" |
 
-Their per level maximums (`op` 2) are resolved as for the other statistics.
+The maximums per level of these damages (`op` 2) are resolved as for the other statistics.
 
 ###### Percent of an element
 
-All these statistics are in `itemstatcost.txt`. These percents count for a character only. The computation has three steps:
+The statistics of the table above are in `itemstatcost.txt`. The percents count for a character only. The computation has three steps:
 
 1. Add the damages of the element that the active items give.
-2. Add the percents of the element. The active items give them. In the values with the skills, the [elemental masteries](#passive-skills-in-the-statistics) give them too.
+2. Add the percents of the element that the active items give. In the values with the skills, also add those of the [elemental masteries](#passive-skills-in-the-statistics).
 3. Compute `sum of the damages × (100 + sum of the percents) / 100`. Each bound is rounded down once.
 
 - A percent raises its own element only. It gives nothing without a damage of this element.
 - The percents of a weapon count for [both weapons](#two-weapons-in-hand).
-- The damage that an [aura](#how-an-active-aura-changes-a-value) gives is added after step 3. No percent raises it.
+- An [aura](#how-an-active-aura-changes-a-value) can give a damage of the element. This damage is added after step 3. No percent raises it.
 - The detail has one line for the percents of the items, after the items. Each mastery has its own line. A rounding line closes the difference.
 
 Captures of the game confirm the rule. Three characters show it for the fire, the cold and the lightning. A fourth one shows it for the [poison](#poison-damage).
@@ -2698,7 +2698,7 @@ Captures of the game confirm the rule. Three characters show it for the fire, th
 | right hand | 178–377 | 198–454 | yes |
 | left hand | 181–386 | 201–463 | yes |
 
-**Ilda**, a Sorceress of level 91, has weapon set I. Only her masteries give a percent for these elements:
+**Ilda**, a Sorceress of level 91, uses weapon set I. Only her masteries give a percent for these elements:
 
 | Element | Damage of the items | Mastery | Damage |
 |---|---|---|---|
@@ -2709,7 +2709,7 @@ Her physical damage is 48–112. The total is 74–449, as the game shows.
 
 **Eikrud**, a Warlock of level 96, holds Mang Song's Lesson. His Harlequin Crest gives +8% to Fire Skill Damage:
 
-| | Fire damage | Total |
+| Case | Fire damage | Total |
 |---|---|---|
 | without the percent | 22–68 | 264–360 |
 | with the percent | 23.76–73.44, so 23–73 | 265–365, as the game shows |
@@ -2742,7 +2742,10 @@ Source: knowledge of the game, not measured in the game.
 
 ##### Poison damage
 
-The same rule applies to a mercenary, to a character and to the card of an item. Two points differ: the rounding of the damage, and the percent of the poison, which counts for a character only. The card rounds it half up.
+The same rule applies to a mercenary, to a character and to the card of an item. Two points differ:
+
+- **The rounding of the damage.** The card rounds it half up.
+- **The percent of the poison.** It counts for a character only.
 
 One item can hold several sources of poison:
 
@@ -2760,7 +2763,11 @@ The computation has three steps:
 - The detail of the damage has one line per item, even when the item has several poisons. The set bonuses have their own lines.
 - The part of a line is its own damage per frame over the average length, rounded down. A rounding line closes the difference.
 
-**Percent of the poison.** The active items of a character can give "+x% to Poison Skill Damage" (`passive_pois_mastery` of `itemstatcost.txt`). The sum of these percents raises the damage of step 3, before the rounding: `sum × average length / 256 × (100 + percents) / 100`. The percents have their own line in the detail, after the items. The card of an item does not count them. They do not count for a [mercenary](#elements-of-a-mercenary).
+**Percent of the poison.** The active items of a character can give "+x% to Poison Skill Damage" (`passive_pois_mastery` of `itemstatcost.txt`). The sum of these percents raises the damage of step 3, before the rounding. The damage is then `sum × average length / 256 × (100 + percents) / 100`.
+
+- The percents have their own line in the detail, after the items.
+- The card of an item does not count them.
+- They do not count for a [mercenary](#elements-of-a-mercenary).
 
 The game confirms this percent on Urdyl, with bare hands. His physical damage is 2–5. A small charm gives 175 poison damage over 6 seconds. Trang-Oul's Claws give +25% to Poison Skill Damage. The poison damage is 175 × 1.25 = 218.75, so 218. The total is 220–223, as the game shows.
 
@@ -3020,7 +3027,7 @@ The Barbarian is the only mercenary that can hold two swords ([What each kind we
 
 These rules are deduced from those of a character. A capture confirms the [damage of each sword](#what-the-game-confirms-for-the-two-swords). Two points are to check in the game: the attack rating of each sword, and the normal damage of a sword.
 
-- The table "What counts for each weapon" applies to each sword, except its row on the percents of an element. They [do not count for a mercenary](#elements-of-a-mercenary).
+- The table "What counts for each weapon" applies to each sword, except the row of the percents of an element. These percents [do not count for a mercenary](#elements-of-a-mercenary).
 - The [damage](#physical-damage) of a sword follows the steps of the mercenary. The damage of the type of the mercenary counts for each sword.
 - The normal damage of a sword counts for this sword alone. It is added after the percents.
 - The poison damage of a sword counts for this sword alone. The poison damage of the other items counts for both swords. The [rule of the poison damage](#poison-damage) stays the same.

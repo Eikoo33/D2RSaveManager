@@ -646,9 +646,9 @@ The size of each element does not matter. Example: fire 13–46 with lightning 1
   - physical damage: base, items, set bonuses, enhanced damage, strength / dexterity bonus, rounding;
   - fire, cold and lightning: items, set bonuses, percent of the element, auras and rounding;
   - poison: items, set bonuses, percent of the poison and rounding.
-- The percent of an element has the text of the items as its label: "% to Fire Skill Damage", "% aux dégâts de Feu".
+- The label of the percent of an element is the text of the items. Examples: "% to Fire Skill Damage", "% aux dégâts de Feu".
 - In a value with the skills, the physical section also names the mastery and the auras, with their levels. Examples: "Blade Mastery (level 6)", "Might (level 18, mercenary)".
-- In the same value, the fire section names Fire Mastery and the lightning section names Lightning Mastery. Example: "Fire Mastery (level 11)".
+- In a value with the skills, the fire section also names Fire Mastery. The lightning section also names Lightning Mastery. Example: "Fire Mastery (level 11)".
 - The line of an aura looks the same under every type. It gives the level and the origin. Example: "Holy Fire (level 5, character)".
 - An item that gives several types has a line under each one.
 - The title rows are semi-bold.

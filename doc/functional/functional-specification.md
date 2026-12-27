@@ -474,7 +474,7 @@ The interface is a web application, served on the user's machine by the backend,
   - **Advanced statistics**: the lines given by the items it wears ([`RG-PERS-06`](#rg-pers-06)). An aura of its items appears in this panel and in the side window.
   - **Defense**: base and with its items. Its detail gives its composition, source by source ([`RG-PERS-05`](#rg-pers-05)).
   - **Attack rating**: base and with its items. Its detail gives its composition, like the defense.
-  - **Damage**: on one line, the total of every type (physical, fire, cold, lightning, poison over its duration). The magic damage of the items does not count ([rule](business-rules.md#magic-damage-of-the-items)). The bonuses such as "+x% to Fire Skill Damage" do not raise the damage of a mercenary, as in the game ([rule](business-rules.md#elements-of-a-mercenary)).
+  - **Damage**: on one line, the total of every type (physical, fire, cold, lightning, poison over its duration). The magic damage of the items does not count ([rule](business-rules.md#magic-damage-of-the-items)). A bonus such as "+x% to Fire Skill Damage" does not raise the damage of a mercenary. The game does the same ([rule](business-rules.md#elements-of-a-mercenary)).
     - It has the same colour as in the game. The first case that applies gives the colour:
 
       | Damage that counts | Colour |
@@ -676,7 +676,9 @@ The interface is a web application, served on the user's machine by the backend,
     | the four resistances | Natural Resistance |
     | defense | Iron Skin |
     | attack rating | Penetrate, and the mastery of the weapon |
-    | damage | the mastery of the weapon. Fire Mastery and Lightning Mastery for the fire and lightning damages of the items |
+    | damage | the mastery of the weapon |
+    | fire damage of the items | Fire Mastery |
+    | lightning damage of the items | Lightning Mastery |
     | advanced statistics | Warmth, Fire Mastery, Lightning Mastery, Cold Mastery |
 
   - **Auras that can count**: an aura can count when it helps the character or its mercenary. It must also change a value of the sheet.
@@ -840,8 +842,12 @@ The interface is a web application, served on the user's machine by the backend,
        - then each bonus of an aura that is not active, with the points invested in the aura;
        - then each active aura, with its level;
     7. for the attack rating only, the rounding.
-  - **Damage**: the total of every type, on one line. It has the same look and the same detail as the damage of the mercenary ([`EF-PERS-09`](#ef-pers-09)). In a value with the skills, the detail has more lines. The mastery of the weapon has a line. Each aura that raises the physical damage has a line too. Fire Mastery and Lightning Mastery have a line under their element. An aura can also add elemental damage, such as the fire damage of Holy Fire. It then has a line under this type, after the items.
-  - **Skill damage of an element**: the items can give "+x% to Cold Skill Damage", or the same for the fire, the lightning and the poison. This bonus raises the damage of this element. It has a line under this element, after the items. With two weapons, the bonus of each weapon counts for both ([rule](business-rules.md#percent-of-an-element)).
+  - **Damage**: the total of every type, on one line. It has the same look and the same detail as the damage of the mercenary ([`EF-PERS-09`](#ef-pers-09)). In a value with the skills, the detail has more lines:
+    - one line for the mastery of the weapon;
+    - one line for each aura that raises the physical damage;
+    - one line for Fire Mastery and one for Lightning Mastery, each under its element;
+    - one line for each aura that adds elemental damage, such as the fire damage of Holy Fire. This line is under the type of this damage, after the items.
+  - **Skill damage of an element**: the items can give "+x% to Cold Skill Damage". The same bonus exists for the fire, the lightning and the poison. It raises the damage of its element. It has a line under this element, after the items. With two weapons, the bonus of each weapon counts for both ([rule](business-rules.md#percent-of-an-element)).
   - **Difference with the game**: the game shows one line per skill of the two mouse buttons. When both skills are Attack, it shows two identical lines of attack rating and two identical lines of damage. When the right skill is an aura, the second damage line gives the damage of the aura itself. This is deduced from captures of a character with bare hands ([rule](business-rules.md#computation)). With one weapon or bare hands, the application shows one line of each. With two weapons, it shows two of each. It does not show the damage of the aura itself.
   - **Weapon that the character cannot use**: it does not count.
     - If the character can use the weapon of the other hand, only this other weapon has values. The game does the same.
@@ -869,7 +875,8 @@ The interface is a web application, served on the user's machine by the backend,
     | damage with bare hands | that the bonus "+400 Damage" is added after the percents |
     | lines of attack rating and of damage | with two weapons: one line per skill of the two mouse buttons |
     | damage of every kind | the limits of the exception for an item that gives enhanced damage and adds damage |
-    | damage of an element | the bonus "+x% to Fire Skill Damage" of the items together with a mastery. The same bonus together with an elemental aura |
+    | damage of an element | the bonus "+x% to Fire Skill Damage" of the items together with a mastery |
+    | damage of an element | the bonus "+x% to Fire Skill Damage" of the items together with an elemental aura |
     | magic damage of the items | that it does not count for a normal attack |
     | attack rating and damage | the masteries other than Blade Mastery |
     | damage and attack rating with two weapons | the bonuses of a whole set. They count for both weapons |
