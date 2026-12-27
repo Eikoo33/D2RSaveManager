@@ -10,11 +10,11 @@ import { useSourceTone } from '../charmTones'
  * one of an aura also where it comes from. The names of items, sets and skills come in the language of the items. For
  * damage, two columns of shares, the minimum and the maximum, under their header; with `damage`, one section per type:
  * its title (name, with the duration of the poison, then minimum and maximum in their columns, in the colour of the
- * type), the sources of the physical type only (class `sub`: indented label, muted), then the total of all. Its labels
- * are in the language of the interface, or in the one of the items with `itemTexts` (Skills tab). With `pickable`
- * (right column of the Skills tab, pinned detail of a value), the name of an item is a link button that emits `pick`
- * with its identifier; a line without an item (base, complete set) stays text. The whole line of a charm takes its
- * colour (`useSourceTone`: charm, Hellfire Torch, Annihilus), from the items provided by the sheet.
+ * type), its sources (class `sub`: indented label, muted; no line for the elemental damage of an aura), then the total
+ * of all. Its labels are in the language of the interface, or in the one of the items with `itemTexts` (Skills tab).
+ * With `pickable` (right column of the Skills tab, pinned detail of a value), the name of an item is a link button that
+ * emits `pick` with its identifier; a line without an item (base, complete set) stays text. The whole line of a charm
+ * takes its colour (`useSourceTone`: charm, Hellfire Torch, Annihilus), from the items provided by the sheet.
  */
 const props = withDefaults(
   defineProps<{
@@ -39,8 +39,11 @@ const emit = defineEmits<{ pick: [itemId: string] }>()
 /** text of a label, in the language chosen by `itemTexts` */
 const tr: typeof t = (key, params) => (props.itemTexts ? tItem : t)(key, params)
 
-/** section of a damage type: its title; only the physical type details its sources */
-const section = (d: DamageLine) => ({ head: d, lines: d.kind === 'physical' ? d.sources : [] })
+/** section of a damage type: its title, then its sources; the elemental damage of an aura is only in the title */
+const section = (d: DamageLine) => ({
+  head: d,
+  lines: d.kind === 'physical' ? d.sources : d.sources.filter((l) => !l.origin),
+})
 /** sections of the detail: one per damage type; otherwise a single one, without a title */
 const sections = computed(() => props.damage?.map(section) ?? [{ head: null, lines: props.lines }])
 /** title of a damage type: its name, with the duration of the poison */
@@ -170,7 +173,7 @@ td + td,
 thead th + th + th {
   padding-left: 12px;
 }
-/* damage: title of each type in semi-bold; the sources of the physical type indented under it, muted label (a set bonus
+/* damage: title of each type in semi-bold; its sources indented under it, muted label (a set bonus
    keeps its colour, green or gold) */
 .section > th {
   font-weight: 600;

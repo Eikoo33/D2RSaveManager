@@ -472,46 +472,30 @@ describe('statistics of a wearer', () => {
       // 60 + 5 + 1 + 1 + 30 + 2, 151 + 15 + 3 + 1,530 + 60 + 4; the poison counts for its total over its duration
       const cell = damageRow(w).get('td')
       expect(cell.text()).toBe('99–1,763')
-      // value over the two columns (the damage has no base), in the colour of the lightning, the largest elemental
-      // share
-      expect(cell.classes()).toEqual(['detailed', 'damage', 'lightning'])
+      // value over the two columns (the damage has no base), in the colour of the poison
+      expect(cell.classes()).toEqual(['detailed', 'damage', 'poison'])
       expect(cell.attributes('colspan')).toBe('2')
     })
 
-    describe('colour of the row of the damage: the one of its largest elemental share, as in the game', () => {
+    describe('colour of the row of the damage: poison, then cold, lightning and fire, as in the game', () => {
       const color = (lines: DamageLine[]) => damageRow(mountDamage(lines)).get('td').classes()
+      const FIRE_13 = damage('fire', 13, 46)
+      const COLD_3 = damage('cold', 3, 7)
+      const LIGHTNING_1 = damage('lightning', 1, 30)
+      const POISON_25 = damage('poison', 25, 25, 5)
 
-      it('takes the green of the poison when it exceeds the fire (Zanarhi)', () => {
-        const w = mountDamage([damage('physical', 511, 2943), damage('fire', 5, 30), damage('poison', 75, 75, 5)])
-        const cell = damageRow(w).get('td')
-        expect(cell.text()).toBe('591–3,048')
-        expect(cell.classes()).toEqual(['detailed', 'damage', 'poison'])
+      it.each<[string, DamageLine[], DamageKind]>([
+        ['lightning only: yellow', [damage('lightning', 50, 280)], 'lightning'],
+        ['fire only: red', [FIRE_13], 'fire'],
+        ['a stronger fire and lightning: yellow', [FIRE_13, LIGHTNING_1], 'lightning'],
+        ['with cold: blue', [FIRE_13, COLD_3, LIGHTNING_1], 'cold'],
+        ['fire, lightning and poison: green', [FIRE_13, LIGHTNING_1, POISON_25], 'poison'],
+        ['the four elements: green', [FIRE_13, COLD_3, LIGHTNING_1, POISON_25], 'poison'],
+      ])('%s, seen in the game', (_, lines, kind) => {
+        expect(color([damage('physical', 500, 2000), ...lines])).toEqual(['detailed', 'damage', kind])
       })
 
-      it('compares the averages of the minimum and the maximum: the fire wins over a weaker poison', () => {
-        // fire: (10 + 50) / 2 = 30; poison: (29 + 29) / 2 = 29
-        expect(color([damage('poison', 29, 29, 3), damage('fire', 10, 50)])).toEqual(['detailed', 'damage', 'fire'])
-      })
-
-      it('settles a tie in the order fire, cold, lightning, poison', () => {
-        expect(color([damage('poison', 4, 4, 2), damage('lightning', 1, 7), damage('cold', 2, 6)])).toEqual([
-          'detailed',
-          'damage',
-          'cold',
-        ])
-        expect(color([damage('poison', 4, 4, 2), damage('lightning', 1, 7)])).toEqual([
-          'detailed',
-          'damage',
-          'lightning',
-        ])
-        expect(color([damage('cold', 2, 6), damage('fire', 3, 5)])).toEqual(['detailed', 'damage', 'fire'])
-      })
-
-      it('leaves out the magic, which is not elemental', () => {
-        expect(color([damage('magic', 100, 200), damage('cold', 1, 2)])).toEqual(['detailed', 'damage', 'cold'])
-      })
-
-      it('keeps the colour of the text without an elemental share', () => {
+      it('keeps the colour of the text without an elemental damage', () => {
         expect(color([damage('physical', 10, 20), damage('magic', 5, 9)])).toEqual(['detailed'])
       })
     })
@@ -535,7 +519,7 @@ describe('statistics of a wearer', () => {
         return { w, cell }
       }
 
-      it('shows each type under its title, in its colour, the physical sources only, then the total', async () => {
+      it('shows each type under its title, in its colour, with its sources, then the total', async () => {
         const { w, cell } = await hover()
         expect(w.findAll('.sources')).toHaveLength(1)
         expect(tip(w)).toEqual([
@@ -550,6 +534,7 @@ describe('statistics of a wearer', () => {
           ['Dexterity', '+4', '+12'],
           ['Rounding', '0', '+1'],
           ['Fire damage', '5', '15'],
+          ['Hellfire Torch', '+5', '+15'],
           ['Cold damage', '1', '3'],
           ['Lightning damage', '1', '1,530'],
           ['Poison damage (3 s)', '30', '60'],
@@ -565,11 +550,12 @@ describe('statistics of a wearer', () => {
         expect(w.findAll('.sources tbody tr.q-set')).toHaveLength(1)
         expect(w.findAll('.sources tbody tr.q-set-bonus')).toHaveLength(1)
         expect(w.get('.sources tbody tr:last-child').classes()).toEqual(['total'])
-        // the sources of the physical belong to its section (indented); neither the titles nor the total do
+        // the sources of a type belong to its section (indented); neither the titles nor the total do
         expect(w.findAll('.sources tbody tr').map((tr) => tr.classes())).toEqual([
           ['section'],
           ...[[], [], ['q-set'], ['q-set-bonus'], [], [], [], []].map((c) => [...c, 'sub']),
           ['section'],
+          ['sub'],
           ['section'],
           ['section'],
           ['section'],
@@ -580,18 +566,34 @@ describe('statistics of a wearer', () => {
         expect(w.find('.sources').exists()).toBe(false)
       })
 
-      it('details the sources of no elemental nor magic type, its title only', async () => {
+      it('names the items of each element with their range, under its title', async () => {
         const { w } = await hover([
-          FIRE,
-          { ...damage('poison', 30, 60, 3), sources: [part('item', 30, 60, 'Venom')] },
-          { ...damage('magic', 2, 4), sources: [part('item', 2, 4, 'Ribcracker')] },
+          PHYSICAL,
+          { ...damage('fire', 18, 61), sources: [part('item', 13, 46, 'Lava Gout'), part('item', 5, 15, 'Torch')] },
+          { ...damage('poison', 30, 60, 3), sources: [part('item', 29, 60, 'Venom'), part('rounding', 1, 0)] },
+        ])
+        expect(tip(w).slice(10)).toEqual([
+          ['Fire damage', '18', '61'],
+          ['Lava Gout', '+13', '+46'],
+          ['Torch', '+5', '+15'],
+          ['Poison damage (3 s)', '30', '60'],
+          ['Venom', '+29', '+60'],
+          ['Rounding', '+1', '0'],
+          ['Total', '108', '272'],
+        ])
+        expect(w.findAll('.sources tr.sub')).toHaveLength(12)
+      })
+
+      it('leaves the elemental damage of an aura in the title of its element, without a line', async () => {
+        const holyFire = { ...part('skill', 6, 12, 'Holy Fire'), level: 5, origin: 'mercenary' as const }
+        const { w } = await hover([
+          { ...damage('fire', 19, 58), sources: [part('item', 13, 46, 'Lava Gout'), holyFire] },
         ])
         expect(tip(w)).toEqual([
           ['', 'Min', 'Max'],
-          ['Fire damage', '5', '15'],
-          ['Poison damage (3 s)', '30', '60'],
-          ['Magic damage', '2', '4'],
-          ['Total', '37', '79'],
+          ['Fire damage', '19', '58'],
+          ['Lava Gout', '+13', '+46'],
+          ['Total', '19', '58'],
         ])
       })
 
@@ -638,6 +640,7 @@ describe('statistics of a wearer', () => {
           'Dextérité',
           'Arrondi',
           'Dégâts de feu',
+          'Hellfire Torch',
           'Dégâts de froid',
           'Dégâts de foudre',
           'Dégâts de poison (3 s)',

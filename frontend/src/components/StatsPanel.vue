@@ -138,14 +138,12 @@ const head = computed(() => [
   ...simple('mana'),
 ])
 
-/** elemental types, in the order that settles a tie (neither the physical damage nor the magic) */
-const ELEMENTS: DamageKind[] = ['fire', 'cold', 'lightning', 'poison']
-/** colour of a damage, as in the game: the one of the elemental share with the highest average (the poison for its
- *  total), none without an elemental share */
+/** elements of a damage, the one that gives its colour first: the order of the game, whatever their values */
+const ELEMENTS: DamageKind[] = ['poison', 'cold', 'lightning', 'fire']
+/** colour of a damage, as in the game: the one of its first element, none for a physical damage alone */
 const damageColor = (lines: DamageLine[]) => {
-  const parts = lines.filter((d) => ELEMENTS.includes(d.kind))
-  parts.sort((a, b) => b.min + b.max - (a.min + a.max) || ELEMENTS.indexOf(a.kind) - ELEMENTS.indexOf(b.kind))
-  return parts.length ? ['damage', parts[0].kind] : []
+  const element = ELEMENTS.find((kind) => lines.some((d) => d.kind === kind))
+  return element ? ['damage', element] : []
 }
 /** damage of every type added up, the poison for its total over its duration */
 const damageValue = (lines: DamageLine[]): Value => {

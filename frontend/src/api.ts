@@ -777,7 +777,7 @@ export interface MercenaryStats {
   attackRating: DetailedValue
   /**
    * damage with items, one type per line and only those that are not zero, in the order physical, fire, cold,
-   * lightning, poison, magic; [] without damage; null: a usable weapon in each hand, whose damage is in `twoWeapons`
+   * lightning, poison; [] without damage; null: a usable weapon in each hand, whose damage is in `twoWeapons`
    */
   damage: DamageLine[] | null
   /** ids (`ItemRecord.id`) of the items of the mercenary not counted, because their requirements are not met */
@@ -793,7 +793,7 @@ export interface MercenaryStats {
   twoWeapons?: MercenaryWeaponStats[]
 }
 
-/** damage type, in the order of the screen of the game */
+/** damage type, in the order of the game; no line has `magic`: that damage of the items does not count */
 export type DamageKind = 'physical' | 'fire' | 'cold' | 'lightning' | 'poison' | 'magic'
 
 /** damage of a type: minimum, maximum and their detail by source */
