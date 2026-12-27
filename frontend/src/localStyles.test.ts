@@ -535,6 +535,17 @@ describe('floating card kept inside a page that never scrolls as a whole', () =>
   })
 })
 
+describe('row of a result in the panel of the overlay', () => {
+  // 90 px hold "×12 exemplaires": up to two digits, the owners stay aligned from row to row
+  it('keeps its number of copies on one line, whatever its length: the name gives the room', () => {
+    expect(rule('OverlayResult', '.copies')).toContain('white-space: nowrap;')
+    expect(rule('OverlayResult', '.result')).toContain(
+      'grid-template-columns: 30px minmax(0, 1fr) 210px minmax(90px, max-content);',
+    )
+    expect(rule('OverlayResult', '.line')).toMatch(/overflow: hidden;\s*text-overflow: ellipsis;/)
+  })
+})
+
 describe('shared style sheet', () => {
   it('has square corners, or the shared radius of what floats', () => {
     expect(css).toMatch(/--radius: 0;\n\s*--radius-float: 12px;/)

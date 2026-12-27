@@ -742,6 +742,25 @@ Three computations read this list:
 - the description of the item;
 - the statistics of a wearer.
 
+### Values in the game texts
+
+A game text holds conversions, such as `%d` in `%+d to Life`. The function `format` of `d2r-core` `describe/text_format.rs` replaces each conversion with a value. The type `Arg` holds this value.
+
+| Value | What it is | With `%+d` | With `%d` |
+|---|---|---|---|
+| `Arg::Int` | a number | `+15`, `-5` | `15`, `-5` |
+| `Arg::Range`, lowest value 0 or more | the lowest and the highest value of a range | `+(150-200)` | `(150-200)` |
+| `Arg::Range`, lowest value below 0 | the same | `(-90 – -70)`, `(-10 – 20)` | `(-90 – -70)`, `(-10 – 20)` |
+| `Arg::Range`, two equal ends | the same | `+7`, `-7` | `7`, `-7` |
+| `Arg::Fraction` | the number `numerator / 2^bits` | `+1.25`, `-0.5` | `1.25`, `-0.5` |
+| `Arg::Text` | a text | the text | the text |
+
+- `%i`, `%u`, `%s` and the positional conversions `%0` to `%9` write a value like `%d`.
+- When a range starts below 0, its dash has a space on each side. The spaces keep the dash apart from the minus signs. The component `RollsList` of the front end writes the ends of such a range the same way.
+- `format` does not sort the ends of a range. The caller gives the lowest one first.
+- `format` never rounds a fraction. It writes no useless zero at the end. `16 / 2^3` gives `2`, and `1 / 2^3` gives `0.125`.
+- `Arg::Fraction` carries the language of the text. The function `decimal_separator` gives the decimal separator of a language. It is a point in English and a comma in French.
+
 ### Ligatures in the searched text
 
 `word_list` of `d2r-core` `search` cuts a text into words, in these steps:
@@ -835,6 +854,7 @@ Where the rules come from, in the repository:
 | Rule | Crate | Module, function or field | What it does |
 |---|---|---|---|
 | Item bases | `d2r-core`, `d2r-save` | `codec_tables` (one in each crate) | read the tables of the bases and of the types |
+| Item bases | `d2r-core` | `codec_tables` `ItemBase.defense`, `durability`, `no_durability`, `throw_damage` | the defense range, the durability and the throw damage of a base. `defense`, `durability` and `throw_damage` are `None` when their columns are empty, or missing from the table of the base |
 | Item bases | `d2r-core` | `DescribedItem.invWidth` / `invHeight` | the size of the item in a grid, served by the API |
 | Item types | `d2r-core` | `CLASS_CODES` | the list of the class codes, in the order of the class identifiers of the saves |
 | Grids | `d2r-core` | `placement::Grid` | the grids and their sizes |
@@ -1118,6 +1138,7 @@ The module `properties::columns` reads the properties of a row. `RunewordDef.pro
   - The bounds are equal.
   - The bounds are not a range of values. Examples: the bounds of a random skill (function 12) and of a random class (function 36) are identifiers.
   - The function is 17. It gives the values per level.
+  - The row has no function. Example: `gems%/lvl`.
   - The code is unknown.
 - `Property.param` must already be a number. The columns `par1` …, `apar1a` … and `T1Param1` … sometimes hold the name of a skill. Example: `apar2a` of M'avina's Caster holds `Nova`. The function `param` of `properties::columns` replaces this name with the identifier of the skill. It gives 0 for an unknown name.
 
@@ -1151,7 +1172,7 @@ The tests `every_unique_item_is_classified`, `every_set_item_is_classified` and 
 - The save holds only the lists of set bonuses whose bit is set in `Item.set_bonus_mask`. So the rank of a list in `Item.set_bonus_stats` is not its number.
 - The line is an index, like the one of a badge. `describe_properties` (`describe/stats.rs`) keeps the statistics each line describes, in `stats` of `describe::stats::Properties`. This type holds the lines of a card. It is not `properties::Properties`, the table `properties.txt`. The index is the one of the line that describes the statistic read.
 - The text of a line cannot pair a roll with its line. The line adds the sockets. It also merges several statistics.
-- The value needs no conversion. The text of a roll shows the number saved, apart from the sign. Some texts write a minus themselves, such as "-5% to Enemy Magic Resistance" for the value 5. `Properties::roll` leaves out the values per level. Their text would show another number.
+- The value needs no conversion. The text of a roll shows the number saved, apart from the sign. Some texts write a minus themselves, such as "-5% to Enemy Magic Resistance" for the value 5. `Properties::roll` leaves out the values per level. Their text would show another number. So the text of a roll does not depend on the level of the character. `roll_text` does not take this level.
 
 The test `every_base_of_the_game_takes_more_than_the_lowest_number_of_sockets` checks each roll of sockets of the unique items and of the set items against its base. It checks that the minimum is below what the base takes. It names the two items whose maximum is lowered. No runeword has a property `sock`.
 

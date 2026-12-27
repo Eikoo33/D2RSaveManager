@@ -95,13 +95,20 @@ const ITEM_COLUMNS: &[&str] = &[
     "maxdam",
     "2handmindam",
     "2handmaxdam",
+    "minmisdam",
+    "maxmisdam",
     "StrBonus",
     "DexBonus",
+    "minac",
+    "maxac",
+    "durability",
+    "nodurability",
     "invwidth",
     "invheight",
     "normcode",
     "ubercode",
     "ultracode",
+    "gemsockets",
 ];
 
 /// The names of the header, in lower case, as `TxtTable` reads them.
@@ -138,8 +145,9 @@ fn differences(name: &str, key: &str, columns: &[&str]) -> Vec<String> {
 
 #[test]
 fn every_column_read_is_in_both_kinds_of_game_or_in_neither() {
-    // A column missing from a table reads as empty: `ID` (the identifier is `*ID`), and the
-    // damage and hand columns of `armor.txt` and `misc.txt`.
+    // A column missing from a table reads as empty: `ID` (the identifier is `*ID`), the damage
+    // and hand columns of `armor.txt` and `misc.txt`, the defense columns of `weapons.txt` and
+    // `misc.txt`, and `durability` of `misc.txt`.
     let mut one_kind = Vec::new();
     for (name, columns) in READ {
         let table = table(name);
