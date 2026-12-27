@@ -467,6 +467,7 @@ mod tests {
     #[test]
     fn every_formula_of_a_row_marked_as_an_aura_is_evaluated_but_these() {
         let expected = [
+            // the life that each pulse gives back: no number of the sheet
             (99, "hitpoints", "edns"),
             (109, "hitpoints", "skill('Prayer'.edns)"),
             (120, "hitpoints", "skill('Prayer'.edns)"),
