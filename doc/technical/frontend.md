@@ -3530,26 +3530,40 @@ flowchart TD
 
 A reference item is a unique or a set item described from the game tables. The user may own it or not. It has no value of its own. The text shows the range of each value that varies. No view uses the component yet.
 
+The backend does not serve the route `/api/reference` yet. The types below follow the planned contract.
+
 | Part | Where | Role |
 |---|---|---|
-| `ReferenceItem` | `api.ts` | the answer of [`reference(key)`](#routes-of-the-collection) |
+| `ReferenceItem` | `api.ts` | the planned answer of [`reference(key)`](#routes-of-the-collection) |
 | `ReferenceItemText` | `components/` | draws the text. Its only prop is `item: ReferenceItem` |
 | `ItemPicture` | `components/` | the picture above the name: the image of the item at 28 px per cell, or a pictogram. `ItemTooltip` uses it too |
 | `itemText.css` | `components/` | the style that `ItemTooltip` and `ReferenceItemText` share. Both load it in their scoped style |
 | `referenceItem.fixture.ts` | `src/` | four items for the tests |
 
-`ReferenceItem` takes from `DescribedItem` the fields that have the same meaning. So `itemTypeIcon` and `qualityClass` accept it as it is. These fields differ:
+`ReferenceItem` takes from `DescribedItem` the fields that have the same meaning. So the helpers of an owned item work with it:
+
+- `itemTypeIcon(code, category, hints)` gets the code and the category, then the whole item as `hints`;
+- `qualityClass(quality, runeword, category)` gets the quality, `false` and the category. A reference item is never a runeword.
+
+These fields have another form than in `DescribedItem`:
 
 | Field | In `ReferenceItem` |
 |---|---|
 | `invWidth`, `invHeight` | always a number |
 | `levelReq`, `strengthReq`, `dexterityReq` | always a number, 0 without a requirement |
-| `defense`, `oneHandDamage`, `twoHandDamage`, `sockets` | a `ValueRange` `{ min, max }`, or `null` |
+| `defense`, `sockets` | a `ValueRange` `{ min, max }`, or `null` |
 | `properties` | a list of `ReferenceProperty` `{ text, min?, max? }` |
 | `setBonuses` | a list of `ReferenceSetBonus` `{ pieces?, full, lines }`, one per group of bonuses |
+
+`DescribedItem` does not have these fields:
+
+| Field | In `ReferenceItem` |
+|---|---|
+| `key` | the key of the entry of the catalogue, `unique:<id>` or `set:<id>` |
+| `oneHandDamage`, `twoHandDamage` | a `ValueRange`, or `null` |
 | `undescribed` | the number of properties that the backend could not describe |
 
-- The defense and the damage are the ones of the base.
+- The defense and the damage are the ones of the base. The required level is the one of the item itself.
 - The `text` of a property already holds the range. `min` and `max` are there only when the value varies.
 
 The component writes these parts, from top to bottom. It leaves out a line without a value.
@@ -3557,7 +3571,7 @@ The component writes these parts, from top to bottom. It leaves out a line witho
 | Part | Content |
 |---|---|
 | heading | the picture, the name, the base, then the quality, the type and the tier |
-| lines of the base | the defense, the damage in one hand, the damage in two hands, the durability, the class, the dexterity, the strength, the level, the sockets, the ethereal state |
+| lines before the properties | the defense, the damage in one hand, the damage in two hands, the durability, the class, the dexterity, the strength, the level, the sockets, the ethereal state |
 | properties | one line each. A line with a `min` has the class `variable` |
 | set bonuses | one block per group, in the order of the backend, under its title |
 | note | `tip.undescribed`, when `undescribed` is not 0 |
@@ -4592,7 +4606,7 @@ They can hold full paths.
 | `deleteDatedCollection()` | DELETE `/api/collection/dated`; `DatedCollectionDeleted` `{ found, setAside }` (`found` null for an unreadable dated collection, `setAside` null without a file) |
 | `markCollectionSeen()` | POST `/api/collection/seen`; `{ seen }` |
 | `collectionCopies()` | GET `/api/collection/copies`; `CollectionBackup[]` `{ day, date, readable, startedAt, found, datedStartedAt, datedUnreadable, trophies, currentWonAsTrophy }`, newest first (`startedAt` and `found` null for an unreadable backup of the collection; `datedStartedAt` null without a readable dated collection; `trophies` null when they cannot be read) |
-| `reference(key)` | GET `/api/reference?key=<key>`, with the key of an entry of the catalogue, `unique:<id>` or `set:<id>`; `ReferenceItem` (see [Text of a reference item](#text-of-a-reference-item-referenceitemtext)) |
+| `reference(key)` | GET `/api/reference?key=<key>`, which the backend does not serve yet. `key` is the key of an entry of the catalogue, `unique:<id>` or `set:<id>`. Planned answer: `ReferenceItem` (see [Text of a reference item](#text-of-a-reference-item-referenceitemtext)) |
 | `restoreCollection(day, dated?)` | POST `/api/collection/restore` `{ day, dated }` (`dated`: `DatedChoice`, `keep` or `replace`, absent without a choice); `CollectionRestored` `{ day, startedAt, found, setAside, dated, datedSetAside, datedWonAsTrophy, trophiesAdded }` (`setAside` null when the mode had no collection file; `dated`: `DatedOutcome`) |
 
 ### Routes of the data
@@ -4746,7 +4760,7 @@ The whole procedure, step by step: [new-language.md](../procedures/new-language.
   | `badge.homonymCopies` | `HomonymBadge` shows only when the character is in another folder too. It counts this folder and the others |
   | `items.copies` | the banner of a group shows from two copies on |
   | `itemMove.title`, `itemMove.done` | a single item takes the `One` key, which names it ([below](#one-keys-chosen-by-the-caller)) |
-  | `tip.pieces` | no set bonus comes with a single piece |
+  | `tip.pieces` | the bonuses by number of pieces start at 2 in the game tables. The partial bonuses of a set are in the columns `PCode2a` to `PCode5b` of `sets.txt`. A piece whose `add func` is 2 in `setitems.txt` gives its list `n` with `n + 1` pieces (rules: [own bonuses](../functional/business-rules.md#own-set-bonuses-of-a-set-item), [bonuses of the set](../functional/business-rules.md#bonuses-of-the-whole-set)) |
   | `quests.summary.untouched` | it counts every quest of a difficulty where none is started |
 
 - A `One` text never writes its number as a digit. The number is a parameter, because French also puts 0 in the singular.

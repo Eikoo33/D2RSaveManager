@@ -3042,9 +3042,9 @@ The description of an item: the first block of its card. Its frame is the one of
 The text of a unique or of a set item described from the game tables. It has the look of `ItemTooltip`. The picture, the sizes and the colours are the same. It has no frame of its own. Top → bottom:
 
 1. the picture, the name, the base name and the meta line, as above. The base name always shows. There is no item level;
-2. the lines of the base: defense, damage in one hand and in two hands, durability, requirements, sockets, ethereal. No requirement is red, because nobody wears the item;
+2. the lines before the properties: defense, damage in one hand and in two hands, durability, requirements, sockets, ethereal. The defense and the damage are the ones of the base. The required level is the one of the item. No requirement is red, because nobody wears the item;
 3. the properties, 6 px above;
-4. the set bonuses, in set green. Each group has its small upper-case muted title: "2 pieces" / "2 pièces", or "Full set" / "Ensemble complet". Two groups are 8 px apart;
+4. the set bonuses, in set green. Each group has its small upper-case muted title: "2 pieces" / "2 pièces", or "Full set" / "Ensemble complet". A group with neither a number of pieces nor the full set has the title "Set bonuses" / "Bonus d'ensemble". Two groups are 8 px apart;
 5. the note of the properties that could not be described, in `--muted`, 8 px above: "1 property could not be described."
 
 | Property | Colour |
