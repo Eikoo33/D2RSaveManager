@@ -547,6 +547,25 @@ describe('number of copies of a row', () => {
     expect(rows(w)[0].get('button').attributes('aria-expanded')).toBe('true')
   })
 
+  it.each([
+    ['a row with a single copy', 'Ornate Shako', { type: 'openCard', itemId: 'unique:7', copy: 'Lydia' }],
+    ['an entry without a copy', "Jalal's Mane", { type: 'openCard', itemId: 'reference:unique:249' }],
+  ])('closes the list of a row when another line opens its card: %s', async (_, name, card) => {
+    vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {})
+    vi.spyOn(api, 'catalogue').mockResolvedValue([JALAL])
+    const w = await openOn(CREST, { ...LORE, key: 'unique:7', items: [rec('Lydia', {}, { name: 'Ornate Shako' })] })
+    await rows(w)[0].trigger('click')
+    posted.length = 0
+    await rows(w)
+      .find((r) => r.get('.item-name').text() === name)!
+      .trigger('click')
+    expect(posted).toEqual([{ type: 'closeCopies' }, card])
+    // the arrows are for the rows again, from the line clicked
+    await press(w, 'ArrowUp')
+    expect(posted).toHaveLength(2)
+    expect(chosen(w)).not.toEqual([name])
+  })
+
   it('asks to close no list when none is open', async () => {
     const w = await openOn(CREST)
     await type(w, 'crest')

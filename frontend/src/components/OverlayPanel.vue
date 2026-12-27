@@ -58,13 +58,14 @@ watch([() => search.q, () => search.filter, () => store.revision], ([q], [before
   if (q !== before && mode.value === 'results') timer = window.setTimeout(searchOverlay, 220)
   else void searchOverlay()
 })
-// an open list holds the copies of the search that opened it: it would no longer be the one of its row
-watch([typed, () => search.filter], () => {
+function closeCopiesList() {
   if (openCopiesList.value === null) return
   sendToShell({ type: 'closeCopies' })
   // at once, not when the window says it: the keys are for the panel again
   openCopiesList.value = null
-})
+}
+// an open list holds the copies of the search that opened it: it would no longer be the one of its row
+watch([typed, () => search.filter], closeCopiesList)
 // a failed search is tried again at each status that the backend answers: the revision does not change when it comes
 // back with the same saves
 watch(
@@ -127,17 +128,22 @@ function choose(key: string) {
   search.selected = key
 }
 /**
- * Opens the card of the copy found, which may not be the first one of the item. With several copies found, asks for the
- * list to choose from, with the text that found them: the window opens it, or closes it when it shows already.
+ * Opens the card of the copy found, which may not be the first one of the item, and closes the list of another row.
+ * With several copies found, asks for the list to choose from, with the text that found them: the window opens it in
+ * place of the one of another row, or closes it when it shows already.
  */
 function openRow({ key, items }: ItemGroup) {
   choose(key)
-  if (items.length === 1) return sendToShell({ type: 'openCard', itemId: key, copy: items[0].id })
+  if (items.length === 1) {
+    closeCopiesList()
+    return sendToShell({ type: 'openCard', itemId: key, copy: items[0].id })
+  }
   openCopiesList.value = copiesId(key, typed.value)
   sendToShell({ type: 'openCopies', itemId: openCopiesList.value })
 }
 function openReference(id: string) {
   choose(id)
+  closeCopiesList()
   sendToShell({ type: 'openCard', itemId: id })
 }
 function searchAgain(text: string) {
