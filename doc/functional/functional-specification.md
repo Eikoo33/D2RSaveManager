@@ -758,7 +758,8 @@ The interface is a web application, served on the user's machine by the backend,
   - **With the items**:
     - the life, mana and stamina bonuses of the items are added;
     - not the stamina "based on character level", which the game does not add to the maximum stamina;
-    - the vitality and energy given by the items are turned into life, mana and stamina by the rates of the class, as the game does ([Life, mana and stamina](business-rules.md#life-mana-and-stamina)).
+    - the vitality and energy given by the items are turned into life, mana and stamina by the rates of the class, as the game does ([Life, mana and stamina](business-rules.md#life-mana-and-stamina));
+    - a percent of the maximum life or mana raises the base and the bonuses of the items. It does not raise what the vitality or the energy gives. It does not raise the bonuses "based on character level" either ([rule](business-rules.md#percent-of-the-life-and-of-the-mana)).
   - **With the skills**: the maximum stamina has a second value with the skill Increased Stamina or the aura Vigor ([`RG-PERS-03`](#rg-pers-03)). They give a percent of the stamina of the save and of the stamina bonus of the items. They do not raise the stamina that the vitality of the items gives. No passive skill and no aura changes the maximum life nor the maximum mana.
   - **For the mercenary**: the base life is that of its type and level ([Mercenaries](business-rules.md#mercenaries)).
   - **Exact formula**: [business-rules.md](business-rules.md) ("Statistics of a wearer").
@@ -840,9 +841,12 @@ The interface is a web application, served on the user's machine by the backend,
        - then each active aura, with its level;
     7. for the attack rating only, the rounding.
   - **Damage**: the total of every type, on one line. It has the same look and the same detail as the damage of the mercenary ([`EF-PERS-09`](#ef-pers-09)). In a value with the skills, the detail has more lines. The mastery of the weapon has a line. Each aura that raises the physical damage has a line too. An aura can also add elemental damage, such as the fire damage of Holy Fire. It then has a line under this type, after the items.
-  - **Difference with the game**: the game shows two lines of attack rating and two lines of damage. With one weapon or bare hands, the application shows one of each. With two weapons, it shows two of each.
+  - **Difference with the game**: the game shows one line per skill of the two mouse buttons. When both skills are Attack, it shows two identical lines of attack rating and two identical lines of damage. When the right skill is an aura, the second damage line gives the damage of the aura itself. This is deduced from captures of a character with bare hands ([rule](business-rules.md#computation)). With one weapon or bare hands, the application shows one line of each. With two weapons, it shows two of each. It does not show the damage of the aura itself.
+  - **Weapon that the character cannot use**: it does not count.
+    - If the character can use the weapon of the other hand, only this other weapon has values. The game does the same.
+    - If the character holds no weapon that it can use, it has bare hands.
   - **Bare hands**: a character has the damage of its bare hands when it holds no weapon that it can use. No mastery raises it. An aura can raise it, or add elemental damage to it.
-  - **Mastery of the weapon**: it counts for the weapons of its type. It gives the attack rating and the damage a second value, "with the skills". The detail of this value names the mastery, with its level. With two weapons, the game shows this value. With one weapon, this is to check.
+  - **Mastery of the weapon**: it counts for the weapons of its type. It gives the attack rating and the damage a second value, "with the skills". The detail of this value names the mastery, with its level. For Blade Mastery, the game shows this value, with one weapon and with two. The other masteries are to check.
   - **Two weapons**: this case applies when the character holds a weapon in each hand and can use both. Each weapon then has its own attack rating and its own damage, as in the game. The weapon of the right hand comes first, as in the game.
     - What a weapon adds to the hits counts for this weapon alone.
     - The mastery of each weapon counts for this weapon alone.
@@ -858,11 +862,12 @@ The interface is a web application, served on the user's machine by the backend,
     | attack rating | each term of the base. The game only confirms them together |
     | attack rating | the percent bonus of the items |
     | damage with bare hands | the base and the bonus of the strength. The game confirms them for a mercenary. For a character, it only confirms them together |
-    | damage with one weapon | the weapons other than a bow |
-    | attack rating and damage with one weapon | the mastery of the weapon. The game confirms the rule with two weapons |
-    | damage with one weapon | the bonus "+400 Damage" of Grief. The game confirms with two weapons that it counts for Grief alone |
+    | damage with one weapon | the weapons other than a bow and a one-handed sword |
+    | attack rating and damage with an unusable weapon and an empty other hand | the values and the number of lines. The game shows two identical lines |
+    | attack rating and damage with an unusable weapon | that no mastery counts |
+    | damage with bare hands | that the bonus "+400 Damage" is added after the percents |
+    | lines of attack rating and of damage | with two weapons: one line per skill of the two mouse buttons |
     | damage of every kind | the limits of the exception for an item that gives enhanced damage and adds damage |
-    | poison damage | with one weapon: how the poison of several items adds up. The game confirms the rule with two weapons and with bare hands |
     | magic damage of the items | that it does not count for a normal attack |
     | attack rating and damage | the masteries other than Blade Mastery |
     | damage and attack rating with two weapons | the bonuses of a whole set. They count for both weapons |
