@@ -55,11 +55,11 @@ function fold() {
 
 const isCard = (id?: CardId) => (card: Card) => card.itemId === id?.itemId && card.copy === id.copy
 
-/** a new card replaces the last one that is not pinned. The one of the same item and copy is already there */
+/** every other card that is not pinned closes. The one of the same item and copy may be there already */
 function openCard({ itemId, copy }: CardId) {
-  if (fakeShell.cards.some(isCard({ itemId, copy }))) return
-  const replaced = fakeShell.cards.filter(isUnpinned).at(-1)
-  setCards([...fakeShell.cards.filter((c) => c !== replaced), { itemId, copy, pinned: false }])
+  const isAsked = isCard({ itemId, copy })
+  const kept = fakeShell.cards.filter((card) => card.pinned || isAsked(card))
+  setCards(kept.some(isAsked) ? kept : [...kept, { itemId, copy, pinned: false }])
 }
 
 /** one list at most: another item takes its place, the same one closes it */

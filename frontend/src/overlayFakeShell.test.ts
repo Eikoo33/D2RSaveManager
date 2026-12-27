@@ -119,7 +119,8 @@ describe('cards of the fake shell', () => {
     ['takes the place of the card not pinned', ['a'], ['b']],
     ['leaves the pinned cards', ['a!', 'c'], ['a!', 'b']],
     ['opens one more card when they are all pinned', ['a!', 'c!'], ['a!', 'c!', 'b']],
-    ['opens nothing when its card is open', ['b!', 'c'], ['b!', 'c']],
+    ['closes the other cards not pinned when its card is open', ['a!', 'b!', 'c'], ['a!', 'b!']],
+    ['keeps its card not pinned', ['a!', 'b'], ['a!', 'b']],
   ])('a new item %s', (_, before, after) => {
     openCards(...before)
     receiveMessage({ type: 'openCard', itemId: 'b' })
@@ -129,18 +130,21 @@ describe('cards of the fake shell', () => {
   it.each([
     ['takes the place of the card of another copy', ['b/2'], ['b/1']],
     ['stands beside the pinned cards of other copies', ['b/2!', 'b/3!'], ['b/2!', 'b/3!', 'b/1']],
-    ['opens nothing when its card is open', ['b/1!', 'c'], ['b/1!', 'c']],
+    ['closes the other cards not pinned when its card is open', ['b/1!', 'b/2'], ['b/1!']],
   ])('the card of a copy %s', (_, before, after) => {
     openCards(...before)
     receiveMessage({ type: 'openCard', itemId: 'b', copy: '1' })
     expect(cards()).toEqual(after)
   })
 
-  it('a new item takes the place of the last card not pinned when there are several', () => {
-    openCards('a!', 'c')
+  it.each([
+    ['b', ['d!', 'b']],
+    ['a', ['a', 'd!']],
+  ])('an item closes every other card not pinned when there are several: %s', (itemId, after) => {
+    openCards('a!', 'd!', 'c')
     receiveMessage({ type: 'unpinCard' }, { itemId: 'a' })
-    receiveMessage({ type: 'openCard', itemId: 'b' })
-    expect(cards()).toEqual(['a', 'b'])
+    receiveMessage({ type: 'openCard', itemId })
+    expect(cards()).toEqual(after)
   })
 
   it.each<[PageMessage, string[]]>([
