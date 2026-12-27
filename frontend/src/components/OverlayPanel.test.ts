@@ -439,7 +439,11 @@ describe('number of copies of a row', () => {
 
   it.each([
     ['the row alone', [], '×5 copies'],
-    ['with the answer of its entry', [{ ...HARLEQUIN, copyCount: 6, socketedCount: 1 }], '6 copies, 1 of them socketed'],
+    [
+      'with the answer of its entry',
+      [{ ...HARLEQUIN, copyCount: 6, socketedCount: 1 }],
+      '6 copies, 1 of them socketed',
+    ],
   ])('asks for their list, without opening the card nor choosing the row: %s', async (_, entries, text) => {
     vi.spyOn(api, 'catalogue').mockResolvedValue(entries)
     const w = await openOn(CREST, LORE)
@@ -467,7 +471,9 @@ describe('number of copies of a row', () => {
     receiveOrder({ type: 'copiesClosed', itemId: 'unique:7' })
     await flushPromises()
     expect(marked()).toEqual(['false', 'false'])
-    expect(posted.map((message) => (message as { itemId: string }).itemId)).toEqual(['unique:248', 'unique:7', 'unique:7'])
+    expect(posted).toEqual(
+      ['unique:248', 'unique:7', 'unique:7'].map((itemId) => ({ type: 'openCopies', itemId })),
+    )
   })
 
   it('has no list for a single copy, nor on the line of an entry with several rows', async () => {

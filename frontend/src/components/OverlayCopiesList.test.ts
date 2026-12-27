@@ -28,7 +28,8 @@ const onMule = copy('/Old/MuleHelms#12', {
   locationLabel: 'Inventory',
 })
 /** answer of the search for one key: its row, or nothing when no copy is left */
-const found = (...items: ItemRecord[]) => ({ entries: items.length ? [{ key: 'k', items }] : [] }) as unknown as ItemPage
+const found = (...items: ItemRecord[]) =>
+  ({ entries: items.length ? [{ key: 'k', items }] : [] }) as unknown as ItemPage
 
 let items: MockInstance<typeof api.items>
 let posted: unknown[]
@@ -76,7 +77,7 @@ describe('list of the copies of an item', () => {
     expect(w.html()).toBe(before)
   })
 
-  it('asks its window to close it by its ✕, its only button in the head, and has no grip: it does not move', async () => {
+  it('asks its window to close it by its ✕, alone in the head, and has no grip: it does not move', async () => {
     const w = await open()
     expect(w.findAll('.overlay-head button').map((b) => b.attributes('aria-label'))).toEqual(['Close'])
     expect(w.get('.overlay-head').classes()).not.toContain('grip')

@@ -38,6 +38,7 @@ function askList(itemId: string) {
 <style scoped>
 /* dots under what a click opens, like a value of the character sheet that has a detail */
 .link {
+  justify-self: end;
   text-align: right;
   text-decoration: underline dotted;
   text-decoration-color: currentColor;

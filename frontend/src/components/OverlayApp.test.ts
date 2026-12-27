@@ -149,7 +149,8 @@ describe('page of a window of the overlay', () => {
     const w = await open('#/copies/unique%3A248')
     const list = w.get('.overlay-surface').element
     location.hash = '#/copies/unique%3A7'
-    await vi.waitFor(() => expect(vi.mocked(api.items).mock.calls).toEqual([[{ key: 'unique:248' }], [{ key: 'unique:7' }]]))
+    const keys = () => vi.mocked(api.items).mock.calls.map(([query]) => query.key)
+    await vi.waitFor(() => expect(keys()).toEqual(['unique:248', 'unique:7']))
     expect(w.get('.overlay-surface').element).toBe(list)
   })
 
