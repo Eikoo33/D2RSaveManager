@@ -2208,15 +2208,15 @@ The base values come from the save for the character, and from [Mercenaries](#me
 
 ([`RG-PERS-04`](functional-specification.md#rg-pers-04))
 
-The maximum is the sum of four parts, summed with their fractions, then rounded down once:
+The maximum is the sum of five parts, summed with their fractions, then rounded down once:
 
 | Part | Source |
 | --- | --- |
 | the base value | the maximum life, mana and stamina saved with the character, with their fraction. For the mercenary, see [Mercenaries](#mercenaries) |
-| + the flat bonus of the items | the statistics `maxhp` (life), `maxmana` (mana), `maxstamina` (stamina). The stamina per level `item_stamina_perlevel` is not counted (see [Per character level stats](#per-character-level-stats)) |
+| + the flat bonus of the items | the statistics `maxhp` (life), `maxmana` (mana), `maxstamina` (stamina) |
+| + the bonus per character level of the items | the statistics `item_hp_perlevel` (life), `item_mana_perlevel` (mana), resolved as [Per character level stats](#per-character-level-stats). The stamina per level `item_stamina_perlevel` is not counted |
 | + the vitality (life, stamina) or energy (mana) of the items × the rate of the class in quarters | `charstats.txt`, columns `LifePerVitality`, `StaminaPerVitality`, `ManaPerMagic` |
-| + the percent of the items (life) | the statistic `item_maxhp_percent`, a percent of the **base value only** |
-| + the percent of the items (mana) | the statistic `item_maxmana_percent`, a percent of the **base value and of the flat bonus of the items** |
+| + the percent of the items | life: the statistic `item_maxhp_percent`, a percent of the **base value only**. Mana: the statistic `item_maxmana_percent`, a percent of the **base value and of the flat bonus of the items**. Stamina: none |
 
 - The percent of the life comes from `op` 11 of `itemstatcost.txt`. The application reads it as a percent of the base value. This is not checked in the game.
 - The percent of the mana has the same `op`. But it also counts the flat bonus. It has [its own rule](#percent-of-the-mana).
@@ -2248,7 +2248,7 @@ Source: deduced from the game. The rule is checked on Picsou, with one and with 
 These points are not measured:
 
 - The game can round the percent once, or item by item. Both ways give 24 on Picsou. The application adds the percents, then rounds the whole mana once.
-- The mana of a skill was not seen with a percent of the mana. The application counts no such mana.
+- Battle Orders gives a percent of the mana. No capture shows it together with the percent of an item. The application counts no mana from a skill: neither in the mana nor in the percent.
 
 #### Resistances
 
@@ -2724,7 +2724,10 @@ Source: deduced from the game, on six captures of Valhara and of her mercenary.
 
 A character holds two weapons when it can use the weapon of each hand. The game lets a Barbarian hold two weapons, and an Assassin two claws ([Hands](#hands)). The game then shows one damage and one attack rating per weapon. In the capture below, the first line is for the right hand. This order is checked in the game for a character, and [for a mercenary](#what-the-game-confirms-for-the-two-swords).
 
-The rules come from a capture of the Character screen. It shows Picsou with weapon set I and the plain Attack. He holds the runeword Grief in the right hand. He holds a Phase Blade with six Lem runes in the left hand.
+The rules come from two captures of the Character screen. Both show Picsou with the plain Attack:
+
+- **Weapon set I.** He holds the runeword Grief in the right hand. He holds a Phase Blade with six Lem runes in the left hand. In this section, "the capture" is this one.
+- **Weapon set II.** He holds two wands Suicide Branch. The game shows 85–158 and an attack rating of 968, twice.
 
 **What counts for each weapon.**
 
@@ -2791,21 +2794,28 @@ The attack rating of 2745 has two parts:
 
 ###### What the game confirms for the two swords
 
-The mercenary is a Barbarian of type 38 at level 91, in town. Its strength is 220. The damage of its type is 72–76. The game shows two damage lines:
+The mercenary is a Barbarian of type 38 at level 91. The damage of its type is 72–76. Three captures show it with the same armour and the same two swords. Only its helm changes.
+
+**First capture: a helm that changes no damage, in town.** Its strength is 220. The game shows two damage lines:
 
 | Sword | Physical damage | Elemental damage | Damage shown by the game | Colour |
 |---|---|---|---|---|
 | right hand: War Sword, 8–20 | (72–76 + 8–20) × 320 / 100 = 256–307 | poison 7 | 263–314 | green |
 | left hand: Dimensional Blade, 13–35 | (72–76 + 13–35) × 320 / 100 = 272–355 | lightning 1–94 | 273–449 | yellow |
 
-The capture confirms these points:
+This capture confirms these points:
 
 - The damage of the type counts for each sword. The 1–2 of the bare hands does not count.
 - The poison damage of a sword counts for this sword alone. So does its lightning damage.
-- The poison damage of another item counts for both swords. With Wormskull, the game shows 323–374 and 352–528. The two lines are then green, even the one with lightning damage.
-- The strength of the items raises the damage of both swords. With a Harlequin Crest, the strength is 222. The game shows 264–316 and 274–451.
 - Each line has [its own colour](#colour-of-the-damage).
 - The sword of the right hand comes first. The game draws the right hand on the left of the window.
+
+**The two other captures.**
+
+| Helm | Damage of the War Sword | Damage of the Dimensional Blade | What the capture confirms |
+|---|---|---|---|
+| Wormskull, 80 of poison on its card | 323–374, green | 352–528, green | the [poison damage](#poison-damage) of another item counts for both swords. A line with poison is green, even with lightning damage |
+| Harlequin Crest, +2 to the strength | 264–316, green | 274–451, yellow | the strength of the items raises the damage of both swords. The strength is 222 |
 
 ##### Mastery of a weapon
 
