@@ -1194,7 +1194,7 @@ Rules: [Damage of the character](../functional/business-rules.md#damage-of-the-c
 - a mercenary with bare hands;
 - a mercenary with one weapon or with two.
 
-`damages` leaves out the magic damage of the items. No function computes a damage of the kind `DamageKind::Magic`.
+`damages` leaves out the magic damage of the items. `DamageKind` has no value for it.
 
 These tests of `d2r-core` pin the damages that the game shows:
 

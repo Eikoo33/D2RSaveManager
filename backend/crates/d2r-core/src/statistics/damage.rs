@@ -29,8 +29,6 @@ pub enum DamageKind {
     Lightning,
     /// Poison damage, in total over its length.
     Poison,
-    /// Magic damage.
-    Magic,
 }
 
 /// A part of a damage: what `source` gives to its minimum and its maximum.
@@ -208,7 +206,7 @@ struct Wearer<'a> {
 
 /// The damages of `wearer` with the bonuses `detailed` of its items, the stats read in
 /// `tables`: those that are not 0, in the order of the game. The magic damage of the items is left
-/// out: it only counts for a skill that deals magic damage (user knowledge of the game).
+/// out: it only counts for a skill that deals magic damage (knowledge of the game, not measured).
 fn damages(tables: &CodecTables, wearer: &Wearer, detailed: &DetailedTotals) -> Vec<Damage> {
     let mut damages = vec![physical(tables, wearer, detailed)];
     let [fire, cold, lightning] =

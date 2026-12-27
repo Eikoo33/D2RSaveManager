@@ -393,8 +393,6 @@ pub enum DamageKind {
     Lightning,
     /// Poison damage, in total over its length.
     Poison,
-    /// Magic damage.
-    Magic,
 }
 
 /// A part of a damage: what a source gives to its minimum and its maximum.
@@ -433,7 +431,6 @@ impl DamageLine {
                 CoreDamageKind::Cold => DamageKind::Cold,
                 CoreDamageKind::Lightning => DamageKind::Lightning,
                 CoreDamageKind::Poison => DamageKind::Poison,
-                CoreDamageKind::Magic => DamageKind::Magic,
             },
             min: damage.min,
             max: damage.max,
@@ -1219,7 +1216,6 @@ pub(crate) mod tests {
             damage(DamageKind::Cold, None, Vec::new()),
             damage(DamageKind::Lightning, None, Vec::new()),
             damage(DamageKind::Poison, Some(3), Vec::new()),
-            damage(DamageKind::Magic, None, Vec::new()),
         ];
         let lines: Vec<DamageLine> = damages
             .into_iter()
@@ -1253,12 +1249,11 @@ pub(crate) mod tests {
         assert_eq!(
             serde_json::to_string(&lines).expect("serializable"),
             format!(
-                r#"[{{"kind":"physical","min":10,"max":20,"seconds":null,"sources":[{sources}]}},{},{},{},{},{}]"#,
+                r#"[{{"kind":"physical","min":10,"max":20,"seconds":null,"sources":[{sources}]}},{},{},{},{}]"#,
                 empty("fire", "null"),
                 empty("cold", "null"),
                 empty("lightning", "null"),
                 empty("poison", "3"),
-                empty("magic", "null"),
             )
         );
     }

@@ -2671,7 +2671,7 @@ components:
         kind:
           description: 'kind of the damage; poison: the total damage over its length'
           type: string
-          enum: [physical, fire, cold, lightning, poison, magic]
+          enum: [physical, fire, cold, lightning, poison]
         min: { type: integer, format: int64 }
         max: { type: integer, format: int64 }
         seconds:

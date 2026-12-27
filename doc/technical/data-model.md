@@ -653,13 +653,12 @@ Order of the lines:
 A part at 0 is left out.
 
 ```ts
-DamageLine      { kind: "physical" | "fire" | "cold" | "lightning" | "poison" | "magic", min, max,
+DamageLine      { kind: "physical" | "fire" | "cold" | "lightning" | "poison", min, max,
                   seconds: number | null, sources: DamageSourceLine[] }
 ```
 
 - For poison, `min` / `max` are the total damage over its length, and `seconds` its length in seconds ([Poison damage](../functional/business-rules.md#poison-damage)).
 - `seconds` is null for the other kinds.
-- The kind `magic` is never served: the [magic damage of the items](../functional/business-rules.md#magic-damage-of-the-items) does not count.
 
 ```ts
 DamageSourceLine { kind: "base" | "item" | "ownSetBonus" | "setBonus" | "percent" | "strength" | "dexterity"
