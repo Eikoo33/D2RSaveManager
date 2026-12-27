@@ -29,8 +29,9 @@ const ITEM_INDESCTRUCTIBLE: i32 = 152;
 #[derive(Clone, Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ReferenceItem {
-    /// Its base part, an item that is always ethereal having the requirements and the maximum
-    /// durability of an ethereal item, an indestructible one having no durability.
+    /// Its base part, an item that is always ethereal having the requirements, the
+    /// defense, the damage and the maximum durability of an ethereal item, an indestructible one
+    /// having no durability.
     #[serde(flatten)]
     pub base: ReferenceBase,
     /// Lowest and highest number of sockets its row gives, `None` when it gives none.
@@ -362,6 +363,28 @@ mod tests {
         assert_eq!(indestructible, (true, (Some(156), Some(55)), None));
         // The Gnasher
         assert!(!state("unique:0").0);
+    }
+
+    #[test]
+    fn an_item_always_ethereal_has_half_more_damage_than_its_base() {
+        let damages = |key| {
+            let base = described(Warlock, key, En).base;
+            (
+                base.one_hand_damage,
+                base.two_hand_damage,
+                base.throw_damage,
+            )
+        };
+        let range = |min, max| Some(BaseRange { min, max });
+        // Ethereal Edge, a Silver-edged Axe (62 to 110)
+        assert_eq!(damages("unique:324"), (None, range(93, 165), None));
+        // Ghostflame, a Legend Spike (31 to 47)
+        assert_eq!(damages("unique:333").0, range(46, 70));
+        // Shadowkiller, a Battle Cestus (36 to 42)
+        assert_eq!(damages("unique:334").0, range(54, 63));
+        // Wraithflight, a Ghost Glaive (19 to 60, thrown 30 to 85)
+        let thrown = (range(28, 90), None, range(45, 127));
+        assert_eq!(damages("unique:386"), thrown);
     }
 
     #[test]

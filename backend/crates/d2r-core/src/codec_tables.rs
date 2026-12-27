@@ -184,6 +184,11 @@ pub enum Tier {
     Elite,
 }
 
+/// `value`, a defense or a damage of a base, on an ethereal item: half more, rounded down.
+pub fn ethereal_value(value: u32) -> u32 {
+    value + value / 2
+}
+
 /// A base item of `weapons.txt`, `armor.txt` or `misc.txt`.
 #[derive(Debug, PartialEq)]
 pub struct ItemBase {
@@ -230,14 +235,9 @@ pub struct ItemBase {
     /// one is empty: only the bases of `armor.txt` have them.
     pub defense: Option<(u32, u32)>,
     /// Maximum durability of the base (`durability`); `None` if empty: only the bases of
-    /// `weapons.txt` and `armor.txt` have it. The bases with [`ItemBase::no_durability`] keep
-    /// the number of their column: a bow has one, Phase Blade has 0.
+    /// `weapons.txt` and `armor.txt` have it. A bow has one, though `nodurability` is not 0;
+    /// Phase Blade has 0.
     pub durability: Option<u32>,
-    /// Non-zero `nodurability` column. Among the weapons and the armours: the bows, the
-    /// crossbows, the throwing potions and Phase Blade. A save still holds the durability of
-    /// a bow. The bases of `misc.txt` have no durability, whatever this column says: some of
-    /// its cells are empty.
-    pub no_durability: bool,
     /// Type descending from `char`.
     pub charm: bool,
     /// Type descending from `tpot`: gas and oil potions.
@@ -451,7 +451,6 @@ fn parse_items(sources: &CodecSources<'_>) -> HashMap<String, ItemBase> {
                 dexterity_bonus: number("DexBonus"),
                 defense: range("minac", "maxac"),
                 durability: filled("durability"),
-                no_durability: int("nodurability") != 0,
                 charm: charms.contains(item_type),
                 throwing_potion: throwing_potions.contains(item_type),
                 misc_item: REAL_QUEST_ITEMS.contains(&code)
@@ -482,7 +481,7 @@ fn tier(table: &TxtTable, row: usize, code: &str) -> Option<Tier> {
 
 #[cfg(test)]
 mod tests {
-    use super::{Category, CodecTables, ItemBase, StatDef, Tier};
+    use super::{Category, CodecTables, ItemBase, StatDef, Tier, ethereal_value};
     use crate::game_mode::GameKind;
     use crate::language::Language;
     use d2r_save::codec_tables::CodecSources;
@@ -626,7 +625,6 @@ mod tests {
             dexterity_bonus: 0,
             defense: None,
             durability: None,
-            no_durability: false,
             charm: false,
             throwing_potion: false,
             misc_item: false,
@@ -692,8 +690,8 @@ mod tests {
             NO_ITEMS,
             "code\tnamestr\ttype\tlevelreq\treqstr\treqdex\t2handed\t1or2handed\tinvwidth\tinvheight\t\
              mindam\tmaxdam\t2handmindam\t2handmaxdam\tStrBonus\tDexBonus\tquest\tgemsockets\t\
-             minmisdam\tmaxmisdam\tminac\tmaxac\tdurability\tnodurability\n\
-             abc\tName\tswor\t12\t35\t27\t1\t1\t2\t3\t2\t9\t8\t17\t100\t50\t10\t4\t5\t6\t11\t13\t24\t1\n",
+             minmisdam\tmaxmisdam\tminac\tmaxac\tdurability\n\
+             abc\tName\tswor\t12\t35\t27\t1\t1\t2\t3\t2\t9\t8\t17\t100\t50\t10\t4\t5\t6\t11\t13\t24\n",
         );
         assert_eq!(
             tables.item("abc"),
@@ -712,7 +710,6 @@ mod tests {
                 dexterity_bonus: 50,
                 defense: Some((11, 13)),
                 durability: Some(24),
-                no_durability: true,
                 quest_item: true,
                 inv_width: 2,
                 inv_height: 3,
@@ -1118,7 +1115,6 @@ mod tests {
                 type_code: "gema".to_owned(),
                 ui_category: "gems".to_owned(),
                 level_req: 1,
-                no_durability: true,
                 inv_width: 1,
                 inv_height: 1,
                 ..item("gcv")
@@ -1259,22 +1255,24 @@ mod tests {
     }
 
     #[test]
+    fn an_ethereal_item_has_half_more_defense_or_damage_rounded_down() {
+        assert_eq!([0, 1, 6, 7].map(ethereal_value), [0, 1, 9, 10]);
+    }
+
+    #[test]
     fn reads_the_durability_of_the_game_tables() {
         for kind in [GameKind::Expansion, GameKind::Warlock] {
-            let durability = |code| {
-                let item = CodecTables::game(kind).item(code).unwrap();
-                (item.durability, item.no_durability)
-            };
+            let durability = |code| CodecTables::game(kind).item(code).unwrap().durability;
             // Sacred Armor, Monarch, Shako, Hand Axe
-            assert_eq!(durability("uar"), (Some(60), false), "{kind:?}");
-            assert_eq!(durability("uit"), (Some(86), false), "{kind:?}");
-            assert_eq!(durability("uap"), (Some(12), false), "{kind:?}");
-            assert_eq!(durability("hax"), (Some(28), false), "{kind:?}");
+            assert_eq!(durability("uar"), Some(60), "{kind:?}");
+            assert_eq!(durability("uit"), Some(86), "{kind:?}");
+            assert_eq!(durability("uap"), Some(12), "{kind:?}");
+            assert_eq!(durability("hax"), Some(28), "{kind:?}");
             // Phase Blade, Hydra Bow
-            assert_eq!(durability("7cr"), (Some(0), true), "{kind:?}");
-            assert_eq!(durability("6lw"), (Some(55), true), "{kind:?}");
+            assert_eq!(durability("7cr"), Some(0), "{kind:?}");
+            assert_eq!(durability("6lw"), Some(55), "{kind:?}");
             // Ring
-            assert_eq!(durability("rin"), (None, true), "{kind:?}");
+            assert_eq!(durability("rin"), None, "{kind:?}");
         }
     }
 
@@ -1282,22 +1280,19 @@ mod tests {
     fn an_empty_negative_or_invalid_durability_is_none() {
         let tables = items(
             TYPES,
-            "code\tdurability\tnodurability\na\t0\t\nb\t\t0\nc\t-1\t2\nd\tx\tx\n",
+            "code\tdurability\na\t0\nb\t\nc\t-1\nd\tx\n",
             NO_ITEMS,
             NO_ITEMS,
         );
-        let durability = |code| {
-            let item = tables.item(code).unwrap();
-            (item.durability, item.no_durability)
-        };
+        let durability = |code| tables.item(code).unwrap().durability;
         assert_eq!(
             ["a", "b", "c", "d"].map(durability),
-            [(Some(0), false), (None, false), (None, true), (None, false)]
+            [Some(0), None, None, None]
         );
     }
 
     #[test]
-    fn the_weapons_without_durability_are_the_launchers_the_throwing_potions_and_phase_blade() {
+    fn the_weapons_and_the_armours_alone_have_a_durability_0_for_phase_blade() {
         for kind in [GameKind::Expansion, GameKind::Warlock] {
             for item in CodecTables::game(kind).items.values() {
                 let code = item.code.as_str();
@@ -1309,11 +1304,6 @@ mod tests {
                 );
                 // Phase Blade is the only one whose durability is 0
                 assert_eq!(item.durability == Some(0), code == "7cr", "{code}");
-                if item.durability.is_some() {
-                    let expected = code == "7cr"
-                        || ["bow", "abow", "xbow", "tpot"].contains(&item.type_code.as_str());
-                    assert_eq!(item.no_durability, expected, "{code}");
-                }
             }
         }
     }

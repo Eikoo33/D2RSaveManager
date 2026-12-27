@@ -441,7 +441,7 @@ The codec tables tell the reader how many bits each field of an item takes.
 | `itemstatcost.txt` | `d2r-core` `parse_stats` (description) | `Stat`, `descpriority`, `descfunc`, `descstrpos`, `descstrneg`, `descstr2`, `dgrp`, `dgrpfunc`, `dgrpstrpos`, `dgrpstr2`, `op`, `op param`, `op stat1`, `advdisplay` | same identifier; the last row of an identifier wins |
 | `itemtypes.txt` | `ItemTypes::parse` (both crates) | `Code`, `Equiv1`, `Equiv2`; `d2r-core` `placement/equipment.rs` also reads `BodyLoc1`, `BodyLoc2`, `Class` | type code |
 | `weapons.txt`, `armor.txt`, `misc.txt` | `d2r-save` `parse_items` | `code`, `type`, `stackable`, `quest`, `questdiffcheck` | base code; read in the order weapons, armour, misc; the first row of a code wins |
-| same | `d2r-core` `parse_items` | `code`, `namestr`, `type`, `normcode`, `ubercode`, `ultracode`, `levelreq`, `reqstr`, `reqdex`, `2handed`, `1or2handed`, `mindam`, `maxdam`, `2handmindam`, `2handmaxdam`, `minmisdam`, `maxmisdam`, `StrBonus`, `DexBonus`, `minac`, `maxac`, `durability`, `nodurability`, `quest`, `invwidth`, `invheight`, `gemsockets` | same |
+| same | `d2r-core` `parse_items` | `code`, `namestr`, `type`, `normcode`, `ubercode`, `ultracode`, `levelreq`, `reqstr`, `reqdex`, `2handed`, `1or2handed`, `mindam`, `maxdam`, `2handmindam`, `2handmaxdam`, `minmisdam`, `maxmisdam`, `StrBonus`, `DexBonus`, `minac`, `maxac`, `durability`, `quest`, `invwidth`, `invheight`, `gemsockets` | same |
 
 **Not read** in `itemstatcost.txt`: `descval`, `dgrpval`, `dgrpstrneg` (see [Description functions](#description-functions-descfunc)).
 
@@ -492,25 +492,13 @@ What the columns are:
 | `StrBonus`, `DexBonus` | item tables | damage percent a point of strength / dexterity gives, in hundredths |
 | `minac`, `maxac` | `armor.txt` | lowest and highest defense of the base |
 | `durability` | `weapons.txt`, `armor.txt` | maximum durability of the base |
-| `nodurability` | item tables | non-zero: the base has no durability. Only meaningful for a weapon or an armour (below) |
 | `invwidth`, `invheight` | item tables | size in the inventory |
 
-Facts about `nodurability`:
+The bows, the crossbows, the throwing potions and Phase Blade have no durability in the game. Their column `durability` is filled all the same:
 
-- Among the weapons and the armours, it is non-zero for the bows, the crossbows, the throwing potions and Phase Blade only.
-- In `misc.txt`, nearly every base has a non-zero value. No base of this table has a durability.
-- In `weapons.txt`, an empty cell is the usual case: the weapon has a durability.
-- `misc.txt` has empty cells too:
-
-  | Folder | Empty cells |
-  |---|---|
-  | `105-expansion` | 18: the separator row `Expansion` and 17 bases |
-  | `105` | 1: the separator row `Expansion` |
-
-- The column `durability` of a bow, of a crossbow or of a throwing potion is filled all the same:
-  - It is 2 for the six throwing potions.
-  - A save holds the number of a bow or of a crossbow.
-- The column `durability` of Phase Blade is 0.
+- A bow and a crossbow have a number above 0. A save holds this number.
+- The six throwing potions have 2.
+- Phase Blade has 0.
 
 ### Description tables (`backend/crates/d2r-core/donnees/excel/<kind of game>/` and `strings/`)
 
@@ -1241,7 +1229,7 @@ A base whose `type` is an existing code of `itemtypes.txt`, or a new type code w
      | an armour | `reads_the_defense_range_of_the_game_tables` | its defense range |
      | an armour | `every_armour_of_the_game_has_a_defense_range_and_no_other_base_has_one` | the number of armours of each kind of game |
      | an armour or a weapon | `reads_the_durability_of_the_game_tables` | its durability |
-     | a weapon | `the_weapons_without_durability_are_the_launchers_the_throwing_potions_and_phase_blade` | the list of the weapons without durability |
+     | a base | `the_weapons_and_the_armours_alone_have_a_durability_0_for_phase_blade` | which bases have a durability. Only Phase Blade has 0 |
      | a weapon | `reads_the_throw_damage_of_the_game_tables` | its damage when thrown |
      | a weapon | `the_javelins_and_the_throwing_knives_and_axes_are_the_bases_with_a_throw_damage` | the list of the thrown weapons |
 

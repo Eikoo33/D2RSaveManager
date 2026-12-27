@@ -450,7 +450,7 @@ File `backend/crates/d2r-save/src/item.rs`.
    - `item_required_level` takes the level of a unique / set row (`_ => None` otherwise).
    - `required_level` takes the level of the affixes (`_ => 0` otherwise).
 
-   `complete_level` then gives the level from these levels. `describe/reference_base.rs` calls it too, for an item described from the tables.
+   `complete_level` then gives the level from these levels. `describe/reference_base.rs` calls it too, for an item described from the tables. Both callers get the level of the skills from `skill_level`.
 
    If the game adds a level for the new quality, add its arm. Test it in the module's tests, against the game's card.
 5. **Other `match item.quality` with a `_` arm** (no compiler help, check each one):

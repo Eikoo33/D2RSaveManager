@@ -723,7 +723,7 @@ The lines logged, category `data`:
 | Sockets in the searched text | `d2r-app` | `append_item` of `scan::search_index` | writes the searched text of an item. It adds the text of the sockets when `DescribedItem.sockets` is above 0 |
 | Sockets in the searched text | `d2r-core` | `search::parse_query` | reads a query. It joins a number and the word of the sockets that follows it into one phrase (below) |
 | Status icons | `d2r-core` | `describe::badges` | chooses the icons; served in the field `DescribedItem.badges`, in the order of the enumeration `BadgeStat` |
-| Required level | `d2r-core` | `describe::required_level` | computes the required level. `complete_level` is the part shared with the [base of an item described from the tables](#base-of-an-item-described-from-the-tables) |
+| Required level | `d2r-core` | `describe::required_level` | computes the required level. The [base of an item described from the tables](#base-of-an-item-described-from-the-tables) uses its functions `complete_level` and `skill_level` too |
 | Required strength and dexterity | `d2r-core` | `describe::required_attributes` | computes both; served as `DescribedItem.strengthReq` / `dexterityReq` |
 | Required strength and dexterity | `d2r-core` | `placement::attributes::given_stats` | lists the statistics an item gives |
 | Required class | `d2r-core` | `placement::equipment::required_class_id` | reads the class of the type through the list `CLASS_CODES`; served as `DescribedItem.requiredClass`, the same identifier as `CharacterInfo.classId` |
@@ -955,7 +955,7 @@ Where the rules come from, in the repository:
 | Rule | Crate | Module, function or field | What it does |
 |---|---|---|---|
 | Item bases | `d2r-core`, `d2r-save` | `codec_tables` (one in each crate) | read the tables of the bases and of the types |
-| Item bases | `d2r-core` | `codec_tables` `ItemBase.defense`, `durability`, `no_durability`, `throw_damage` | the defense range, the durability and the throw damage of a base (below) |
+| Item bases | `d2r-core` | `codec_tables` `ItemBase.defense`, `durability`, `throw_damage` | the defense range, the durability and the throw damage of a base (below) |
 | Whole description of an item from the tables | `d2r-core` | `describe::reference` `ItemDescriber::describe_reference` | builds the whole description of a unique or set item from its key. See [Whole description of an item from the tables](#whole-description-of-an-item-from-the-tables) |
 | Base of an item described from the tables | `d2r-core` | `describe::reference_base` `ItemDescriber::reference_base` | builds the base part of a unique or set item from its key (below) |
 | Item bases | `d2r-core` | `DescribedItem.invWidth` / `invHeight` | the size of the item in a grid, served by the API |
@@ -986,9 +986,6 @@ The fields of `ItemBase` read from optional columns:
 |---|---|---|
 | `defense`, `throw_damage` | the two ends | one of the two columns is empty, negative, invalid, or missing from the table of the base |
 | `durability` | the number of the column | the column is empty, negative, invalid, or missing from the table of the base |
-| `no_durability` | a boolean: true when the column `nodurability` holds a number other than 0, false when it is empty | never |
-
-`no_durability` changes neither `durability` nor any other field.
 
 `first_free_slot` tries the slots one by one. When no slot takes the item, the refusals it met decide which one it returns:
 
@@ -1074,9 +1071,19 @@ An owned item and an item described from the tables share these functions:
 | Function | What it computes | From |
 |---|---|---|
 | `required_level::complete_level` | the required level | the level of the quality, the level of the base, the highest level of what the item carries, the levels added |
+| `ItemDescriber::skill_level` | the highest level required by the skills that the item gives | the statistics 97 and 107 (below) |
 | `RequiredAttributes::of_base` | the required strength and dexterity | the base, the requirement percent, the ethereal state, the requirements of the socketed items |
 | `ItemDescriber::required_class` | the required class, with its name | the base |
 | `described_item::quality` | the key and the label of a quality | the quality |
+
+`skill_level` counts a level for each skill that these statistics give:
+
+| Statistic | Level counted |
+|---|---|
+| 97, `item_nonclassskill` | the required level of the skill, plus 6 |
+| 107, `item_singleskill` | the required level of the skill |
+
+An owned item holds these statistics. For an item described from the tables, the properties of its row give them.
 
 `fixed_requirement_percent` gives the requirement percent of a row. It adds up the statistic 91 of the properties whose two bounds are equal. It reads this statistic through `Properties::stats`.
 
@@ -1084,7 +1091,8 @@ These fields differ from `DescribedItem`:
 
 | Field | Difference |
 |---|---|
-| `defense` | a range. `DescribedItem.defense` is one number |
+| `defense` | the range of the base. `DescribedItem.defense` is one number, the saved one. Neither counts the Enhanced Defense of the item. A copy with an Enhanced Defense holds the highest value of the base plus 1, so it is above the range |
+| `level_req` | a skill picked at random does not count. It counts for an owned copy, which holds the skill picked. The result is the same today: Ormus' Robes asks 75 in both cases |
 | `max_durability` | `None` for 0. `DescribedItem.max_durability` can be 0 |
 | `key`, `one_hand_damage`, `two_hand_damage`, `throw_damage` | `DescribedItem` has none of them |
 
@@ -1096,7 +1104,9 @@ Tests:
 |---|---|---|
 | `every_unique_and_set_item_of_the_catalogue_has_a_base_part` | `d2r-core` `tests/reference_base.rs` | every unique and set item of the catalogue of each kind of game, with the numbers of items |
 | `the_base_part_of_an_owned_item_agrees_with_its_description` | same file | the owned items of the reference saves that are not ethereal |
-| the tests of the module | `describe/reference_base.rs` | named items: an armour, weapons, a bow, a thrown weapon, a shield, a class item, a set item |
+| `the_defense_of_the_owned_ethereal_armours_is_half_more_than_that_of_their_base` | same file | the saved defense of the eight ethereal armours of the reference saves. Three have an Enhanced Defense: theirs is `ethereal_value(max + 1)`, `max` being the highest defense of the base. The defense of the five others is between `ethereal_value(min)` and `ethereal_value(max)` |
+| `an_ethereal_armour_has_half_more_defense_than_its_base` | `describe/reference_base.rs` | `base_part` with the ethereal state forced on Skullder's Ire, since no armour is always ethereal: 337 to 364 instead of 225 to 243 |
+| the tests of the module | `describe/reference_base.rs` | named items: an armour, weapons, a bow, a thrown weapon, a shield, a class item, a set item, two uniques whose skill raises the required level |
 
 ### Whole description of an item from the tables
 
@@ -1119,7 +1129,7 @@ flowchart TD
   R --> S["described_set_bonuses<br/>set items only"]
   S -->|each group of bonuses| D
   D --> P[lines, sockets, ethereal state, number not described]
-  P -->|ethereal state| B["base_part<br/>names, size, requirements, base values"]
+  P -->|ethereal state| B["base_part<br/>names, size, requirements, base values,<br/>half more defense and damage if ethereal"]
   P --> I[ReferenceItem]
   B --> C["describe_reference<br/>durability: none if indestructible,<br/>else halved plus 1 if ethereal"]
   P -->|indestructible, ethereal state| C
@@ -1172,7 +1182,8 @@ A property counts in `undescribed` in one of these cases:
 | Function | File | What it does |
 |---|---|---|
 | `ItemDescriber::row_and_base` | `reference_base.rs` | the row of a key and its base. `reference_base` calls it too |
-| `ItemDescriber::base_part` | `reference_base.rs` | the `ReferenceBase` of a row, with or without the 10 points less of an ethereal item |
+| `ItemDescriber::base_part` | `reference_base.rs` | builds the `ReferenceBase` of a row. For an ethereal item, it lowers the required strength and dexterity by 10. It raises the defense and the damage by half |
+| `ethereal_value` | `codec_tables.rs` | raises a defense or a damage by half, rounded down. `Weapon::damage` calls it too, for the damage of a wearer |
 | `UniquesAndSets::own_bonus_condition` | `uniques_and_sets.rs` | what an own bonus list needs: `OwnBonusCondition::Pieces` or `OwnBonusCondition::Piece`. `placement::attributes` calls it too, for the statistics of a wearer |
 | the text `setBonus.withPiece` | `translations/en.json`, `fr.json` | the line of a bonus followed by the piece it needs |
 
@@ -1184,6 +1195,8 @@ Tests:
 | `two_set_items_have_bonuses_that_never_come` | same file | the exact list of the items whose own bonuses have an empty `add func` |
 | `the_items_left_out_by_the_rows_have_the_lines_of_their_reference_description` | `tests/table_rows_reference_saves.rs` | the items of the reference saves that `describe_rows` does not describe whole |
 | `an_item_always_ethereal_has_the_requirements_of_its_copy` | same file | the required strength and dexterity of the saved Ethereal Edge. Its description has no durability. The copy holds the durability that `reference_base` gives |
+| `an_item_always_ethereal_has_half_more_damage_than_its_base` | `describe/reference.rs` | the damages of the four uniques that are always ethereal |
+| `an_ethereal_item_has_half_more_defense_or_damage_rounded_down` | `codec_tables.rs` | `ethereal_value` on 0, 1, 6 and 7: 0, 1, 9 and 10 |
 | `an_indestructible_item_has_no_durability_and_keeps_its_line` | `describe/reference.rs` | Immortal King's Stone Crusher and Crown of Ages |
 | `the_own_bonuses_of_a_set_item_are_the_lists_its_copy_saves` | `tests/table_rows_reference_saves.rs` | the own bonuses of the saved set items |
 | `some_reference_items_match_their_golden_file_in_every_language` | `tests/golden_reference.rs` | the whole description of twelve items |
@@ -1572,7 +1585,7 @@ Rules: [Damage of the character](../functional/business-rules.md#damage-of-the-c
 | `placement::attributes::character_detailed_totals` | the statistics of these items, by source |
 | `hands` | the two hand slots of a weapon set |
 | `weapons` | the weapons on these slots, among the items that count |
-| `Weapon::damage` | the base damage of a weapon: the columns of one or of two hands, then the ethereal bonus |
+| `Weapon::damage` | the base damage of a weapon: the columns of one or of two hands, then the ethereal bonus (`codec_tables::ethereal_value`) |
 | `Weapon::attribute_bonuses` | `StrBonus` and `DexBonus` of a weapon |
 | `BARE_HANDS_DAMAGE`, `BARE_HANDS_BONUSES` | the damage and the attribute bonuses without a weapon. No table of the game gives them |
 | `Wearer` | what the computation needs besides the items: level, attributes, own damage, attribute bonuses, weapon |

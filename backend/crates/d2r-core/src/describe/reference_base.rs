@@ -2,7 +2,7 @@
 //! say of it, without an item of a save. Its names, its size, its requirements, the defense,
 //! the damage and the durability of its base. The property lines are not built here.
 
-use d2r_save::item::Quality;
+use d2r_save::item::{ItemStat, Quality};
 use serde::Serialize;
 use thiserror::Error;
 
@@ -11,7 +11,7 @@ use super::item_describer::ItemDescriber;
 use super::required_attributes::{ITEM_REQ_PERCENT, RequiredAttributes};
 use super::required_level::complete_level;
 use super::text_format::plain;
-use crate::codec_tables::{Category, ItemBase, Tier};
+use crate::codec_tables::{Category, ItemBase, Tier, ethereal_value};
 use crate::language::Language;
 use crate::properties::Property;
 use crate::uniques_and_sets::{SetItemDef, UniquesAndSets};
@@ -57,14 +57,14 @@ pub struct ReferenceBase {
     pub strength_req: Option<i32>,
     /// Required dexterity, `None` without requirement.
     pub dexterity_req: Option<i32>,
-    /// Defense of the base, without the properties of the item; `None` for a base without
-    /// defense.
+    /// Defense of the base, that of an ethereal item when it is always ethereal, without the
+    /// other properties of the item; `None` for a base without defense.
     pub defense: Option<BaseRange>,
-    /// Damage of a weapon held in one hand, without the properties of the item.
+    /// Damage of a weapon held in one hand, under the same rule as the defense; `None` when it has none.
     pub one_hand_damage: Option<BaseRange>,
-    /// Damage of a weapon held in both hands, without the properties of the item.
+    /// Damage of a weapon held in both hands, under the same rule as the defense; `None` when it has none.
     pub two_hand_damage: Option<BaseRange>,
-    /// Damage of a thrown weapon, without the properties of the item.
+    /// Damage of a thrown weapon, under the same rule.
     pub throw_damage: Option<BaseRange>,
     /// Maximum durability of the base, `None` when it is 0 or absent.
     pub max_durability: Option<u32>,
@@ -153,9 +153,9 @@ impl<'a> ItemDescriber<'a> {
     /// Base part of the unique or set item of key `key` (`unique:<id>`, `set:<id>`), in
     /// `language`. An item the collection does not count has one too.
     ///
-    /// Its requirements are those of a new item, not ethereal and with nothing in its sockets.
-    /// Two things that raise the required level of an item of a save are left out: the skills
-    /// it carries and the property `levelreq`, which no unique nor set item has.
+    /// Its values are those of a new item, not ethereal and with nothing in its sockets. Its
+    /// required level leaves out a skill picked at random and the property `levelreq`, which no
+    /// unique nor set item has.
     ///
     /// # Errors
     ///
@@ -190,7 +190,7 @@ impl<'a> ItemDescriber<'a> {
     }
 
     /// Base part of the item of key `key`, of row `row` and of base `base`, with the
-    /// requirements of an ethereal item when it is `ethereal`.
+    /// requirements, the defense and the damage of an ethereal item when it is `ethereal`.
     pub(super) fn base_part(
         &self,
         key: &str,
@@ -209,11 +209,24 @@ impl<'a> ItemDescriber<'a> {
             &[],
         );
         let (quality, quality_label) = quality(row.quality, false, language);
+        // the ends of a property do not change its stats nor their layers
+        let stats: Vec<ItemStat> = row
+            .properties
+            .iter()
+            .flat_map(|property| self.properties.stats(self.codec, property))
+            .collect();
+        let range = |(min, max)| {
+            BaseRange::of(if ethereal {
+                (ethereal_value(min), ethereal_value(max))
+            } else {
+                (min, max)
+            })
+        };
         // the tables also give a damage to the shields and to the boots: it is not shown
         let weapon_damage = |damage: Option<(u32, u32)>| {
             damage
                 .filter(|&damage| base.category == Category::Weapon && damage != (0, 0))
-                .map(BaseRange::of)
+                .map(range)
         };
         ReferenceBase {
             key: key.to_owned(),
@@ -231,10 +244,15 @@ impl<'a> ItemDescriber<'a> {
             inv_width: base.inv_width,
             inv_height: base.inv_height,
             required_class: self.required_class(base, language),
-            level_req: complete_level(row.level_req, base.level_req, None, 0),
+            level_req: complete_level(
+                row.level_req,
+                base.level_req,
+                self.skill_level(stats.iter()),
+                0,
+            ),
             strength_req,
             dexterity_req,
-            defense: base.defense.map(BaseRange::of),
+            defense: base.defense.map(range),
             one_hand_damage: weapon_damage(Some(base.one_hand_damage)),
             two_hand_damage: weapon_damage(Some(base.two_hand_damage)),
             throw_damage: weapon_damage(base.throw_damage),
@@ -345,6 +363,27 @@ mod tests {
         assert_eq!(titan.one_hand_damage, range(18, 35));
         assert_eq!(titan.two_hand_damage, None);
         assert_eq!(titan.throw_damage, range(18, 54));
+    }
+
+    #[test]
+    fn an_ethereal_armour_has_half_more_defense_than_its_base() {
+        // no armour of the game is always ethereal: Skullder's Ire (225 to 243), as if it were
+        let describer = ItemDescriber::game(GameKind::Warlock);
+        let (row, base) = describer.row_and_base("unique:217").expect("its row");
+        let ethereal = describer.base_part("unique:217", &row, base, true, En);
+        assert_eq!(ethereal.defense, range(337, 364));
+    }
+
+    #[test]
+    fn the_skills_of_the_item_raise_its_required_level() {
+        for kind in GameKind::ALL {
+            let level = |key| base_in(kind, key, En).level_req;
+            // Rusthandle (17): Vengeance (18). Stormeye (23): Fist of the Heavens (30)
+            assert_eq!(level("unique:16"), Some(18), "{kind:?}");
+            assert_eq!(level("unique:17"), Some(30), "{kind:?}");
+            // Ormus' Robes (75): a skill picked at random, not known
+            assert_eq!(level("unique:358"), Some(75), "{kind:?}");
+        }
     }
 
     #[test]

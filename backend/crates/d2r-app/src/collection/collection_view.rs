@@ -469,7 +469,6 @@ mod tests {
             dexterity_bonus: 0,
             defense: None,
             durability: None,
-            no_durability: false,
             charm: false,
             throwing_potion: false,
             misc_item: false,

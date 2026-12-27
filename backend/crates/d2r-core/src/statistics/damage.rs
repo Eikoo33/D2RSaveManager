@@ -6,7 +6,7 @@ use d2r_save::character::Character;
 use d2r_save::item::Item;
 
 use super::Source;
-use crate::codec_tables::{Category, CodecTables, ItemBase};
+use crate::codec_tables::{Category, CodecTables, ItemBase, ethereal_value};
 use crate::describe::stats;
 use crate::game_mode::GameKind;
 use crate::mercenaries::Mercenaries;
@@ -217,15 +217,14 @@ impl Weapon<'_> {
         } else {
             self.base.one_hand_damage
         };
-        let ethereal = |damage: u32| {
-            let damage = i64::from(damage);
-            if self.ethereal {
-                damage * 3 / 2
+        let held = |damage: u32| {
+            i64::from(if self.ethereal {
+                ethereal_value(damage)
             } else {
                 damage
-            }
+            })
         };
-        (ethereal(min), ethereal(max))
+        (held(min), held(max))
     }
 
     /// The percents of damage 100 points of strength and of dexterity give with the weapon
