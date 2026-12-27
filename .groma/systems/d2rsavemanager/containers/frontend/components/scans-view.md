@@ -8,16 +8,10 @@ groma:
   code:
     - scanner: vue
       file: frontend/src/components/ScansView.vue
-    - scanner: vue
-      file: frontend/src/components/ScanHistory.vue
     - scanner: typescript
       file: frontend/src/scans.ts
     - scanner: vue
       file: frontend/src/scans.ts
-    - scanner: vue
-      file: frontend/src/components/ScanSettings.vue
-    - scanner: vue
-      file: frontend/src/components/ScanState.vue
   technology: Vue
 description: History of scans and the saves they changed
 ---

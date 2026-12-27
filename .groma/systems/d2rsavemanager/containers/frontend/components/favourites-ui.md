@@ -11,17 +11,9 @@ groma:
     - scanner: vue
       file: frontend/src/favourites.ts
     - scanner: vue
-      file: frontend/src/components/FavouriteButtons.vue
-    - scanner: vue
-      file: frontend/src/components/FavouriteListMenu.vue
-    - scanner: vue
-      file: frontend/src/components/FavouriteMark.vue
-    - scanner: vue
       file: frontend/src/components/ItemFavourites.vue
     - scanner: vue
       file: frontend/src/components/FavouritesPanel.vue
-    - scanner: vue
-      file: frontend/src/components/ItemFavouriteLists.vue
   technology: Vue, TypeScript
 description: The shared favourite lists and their buttons, marks, lists box and panel
 ---
@@ -34,10 +26,3 @@ The favourites module holds the lists for every view, reads them when the first 
 | --- | --- | --- | --- |
 | [frontend/src/favourites.ts](../../../../../../frontend/src/favourites.ts) | [frontend/src/api.ts](../../../../../../frontend/src/api.ts) | Reads and changes lists | TypeScript |
 | [frontend/src/favourites.ts](../../../../../../frontend/src/favourites.ts) | [frontend/src/moveBuffer.ts](../../../../../../frontend/src/moveBuffer.ts) | Shows the buffer | TypeScript |
-
-## Derived relationships
-
-| Source | Target | Description | Technology |
-| --- | --- | --- | --- |
-| [frontend/src/components/FavouriteListMenu.vue](../../../../../../frontend/src/components/FavouriteListMenu.vue) | [frontend/src/components/MoveSelectionBar.vue](../../../../../../frontend/src/components/MoveSelectionBar.vue) | Invokes supplied callback: add | vue |
-| [frontend/src/components/FavouriteListMenu.vue](../../../../../../frontend/src/components/FavouriteListMenu.vue) | [frontend/src/dropdown.ts](../../../../../../frontend/src/dropdown.ts) | Invokes supplied callback: escape | vue |

@@ -6,8 +6,6 @@ groma:
   id: gamemodepicker
   parent: frontend
   code:
-    - scanner: vue
-      file: frontend/src/components/GameModePicker.vue
     - scanner: typescript
       file: frontend/src/gameMode.ts
     - scanner: vue
