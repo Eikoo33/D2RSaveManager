@@ -1644,7 +1644,7 @@ The column `durability` of a weapon without durability is filled all the same:
 | one of the six throwing potions | 2 |
 | Phase Blade | 0 |
 
-The reference saves hold the number of a bow, as the maximum durability of the item.
+The reference saves hold the number of a bow and of a crossbow, as the maximum durability of the item.
 
 In `misc.txt`, nearly every base has a non-zero `nodurability`. This table has no column `durability`.
 
@@ -1660,7 +1660,8 @@ A unique item or a set item can be described without owning it. The description 
 | base of a unique item | the base of the row | `uniqueitems.txt`, column `code` |
 | base of a set item | the base of the row | `setitems.txt`, column `item` |
 | set | the set of a set item | `setitems.txt`, column `set` |
-| name, category, tier and size of the base | see [Item bases](#item-bases) | the table of the base |
+| name, tier and size of the base | see [Item bases](#item-bases) | the table of the base |
+| category | see [Item types](#item-types) | the `type` of the base, then the types it descends from in `itemtypes.txt` |
 | required class | see [Required class](#required-class) | `itemtypes.txt`, column `Class` |
 | defense | from the lowest to the highest defense of the base | `minac`, `maxac` |
 | damage in one hand | the damage of the base, for a weapon | `mindam`, `maxdam` |
@@ -1702,7 +1703,7 @@ A requirement of 0 is shown as no requirement.
 |---|---|
 | the level of the skills of the item | the card of an owned item can ask a higher level |
 | the 10 points less of an ethereal item | the requirements are too high for the items that are always ethereal |
-| the lower durability of an ethereal item | the durability is too high for the same items |
+| the lower durability of an ethereal item | the durability is too high for an ethereal item that is not indestructible |
 | what lies in the sockets | none: an item never found has nothing in its sockets |
 
 The skills raise the level of two uniques:
@@ -1714,16 +1715,26 @@ The skills raise the level of two uniques:
 
 Four uniques are always ethereal: Ethereal Edge, Ghostflame, Shadowkiller and Wraithflight.
 
-The reference saves show two facts about the ethereal items:
+The reference saves show these facts about the ethereal items:
 
 - An owned Ethereal Edge requires 10 less.
-- The durability of an ethereal item is half that of the base, rounded down, plus 1.
+- The maximum durability of an ethereal item is half that of the base, rounded down, plus 1. The 16 ethereal items that are not indestructible follow this rule.
+- An owned Ethereal Edge keeps the durability of its base: 35. This item is indestructible.
+
+The durability of the four uniques follows from their properties `ethereal` and `indestruct`:
+
+| Unique | Indestructible | Durability given here | Durability of an owned item |
+|---|---|---|---|
+| Ethereal Edge | yes | 35 | 35, seen in the reference saves |
+| Ghostflame | yes | 47 | not seen. 47 if it follows Ethereal Edge |
+| Shadowkiller | yes | 72 | not seen. 72 if it follows Ethereal Edge |
+| Wraithflight | no | 16 | not seen. 9 by the rule above |
 
 To check in the game:
 
 - the level the game asks for Rusthandle and Stormeye;
-- the requirements of the four uniques that are always ethereal;
-- the durability of these four uniques.
+- the requirements of Ghostflame, Shadowkiller and Wraithflight;
+- the durability of these three uniques.
 
 The property `levelreq` would add levels to the item. No unique nor set item of the tables has it.
 
@@ -1736,7 +1747,7 @@ The property `levelreq` would add levels to the item. No unique nor set item of 
 - the requirements;
 - the maximum durability.
 
-There is one exception: an Atlantean made with older tables. It keeps its requirements of 127 strength and 88 dexterity. The row now has a percent of −20 %.
+There is one exception: an Atlantean made with older tables. It keeps its requirements of 127 strength and 88 dexterity. In Reign of the Warlock, the row has a percent of −20 %. The row of the Expansion has none.
 
 The defense cannot be compared as one number. An owned item holds the one value the game picked. An item with an enhanced defense holds the highest value of the base plus 1.
 

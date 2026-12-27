@@ -661,7 +661,7 @@ Embedded tables of `donnees/`:
 | `badges` | `Badge`, `BadgeStat`: the statistics shown as icons in the item lists, chosen by stat identifier while the property lines are written |
 | `reference_base` | `ReferenceBase`: the base part of a unique or set item described from the game tables, without an item of a save (`ItemDescriber::reference_base`). See [Base of an item described from the tables](rules-implementation.md#base-of-an-item-described-from-the-tables) |
 | `required_level` | the complete required level of the game, [`RG-OBJ-02`](../functional/functional-specification.md#rg-obj-02) |
-| `required_attributes` | the required strength and dexterity of the game, [`RG-OBJ-03`](../functional/functional-specification.md#rg-obj-03), read by the describer, by `reference_base` and by `placement::equipment` |
+| `required_attributes` | the required strength and dexterity of the game, [`RG-OBJ-03`](../functional/functional-specification.md#rg-obj-03), read by the describer, by `reference_base`, by `placement::equipment` and by `placement::attributes` (`is_strong_enough`) |
 
 #### save_files
 

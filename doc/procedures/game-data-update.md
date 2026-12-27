@@ -509,7 +509,7 @@ Facts about `nodurability`:
 
 - The column `durability` of a bow, of a crossbow or of a throwing potion is filled all the same:
   - It is 2 for the six throwing potions.
-  - A save holds the number of a bow.
+  - A save holds the number of a bow or of a crossbow.
 - The column `durability` of Phase Blade is 0.
 
 ### Description tables (`backend/crates/d2r-core/donnees/excel/<kind of game>/` and `strings/`)
