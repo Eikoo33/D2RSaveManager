@@ -2611,7 +2611,7 @@ When the window of a card cannot be created or cannot load its page, `Shell` clo
 |---|---|---|
 | `toggle` | none | band |
 | `fold` | none | panel, card |
-| `openCard` | `itemId`, the key of a row of the search results, or the key of the card of an item without a copy, such as `reference:unique:7`. An optional `copy`, the identifier of one of its copies | panel, list of the copies |
+| `openCard` | `itemId`, the key of a row of the search results or of the card of an item without a copy. An optional `copy`, the identifier of one of its copies | panel, list of the copies |
 | `openCopies` | `itemId`, the key of a row of the search results | panel |
 | `closeCopies` | none | panel, list of the copies |
 | `closeCard` | none | card |
@@ -2648,7 +2648,7 @@ The search and the settings of the panel send `contentHeight`. The card and the 
 | a `height` outside `contentHeight` | `Field` |
 | an `x` or a `y` outside `moveCard` | `Field` |
 
-The overlay reads nothing in an `itemId`. In its tables, the card of an item without a copy is therefore the card of a row. Only the page [tells it apart](frontend.md#reference-card-of-the-overlay).
+The card of an item without a copy has a key such as `reference:unique:7`. The overlay reads nothing in an `itemId`. So its tables hold this card as the card of a row. Only the page [tells it apart](frontend.md#reference-card-of-the-overlay).
 
 An `openCard` whose `copy` is `null` opens the card of the row, like an `openCard` without a `copy`.
 

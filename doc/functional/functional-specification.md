@@ -3714,7 +3714,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 
     | Action | What happens |
     |---|---|
-    | ↑ / ↓ | the choice moves from row to row, then to the [lines that open a card](#ef-ovl-08). The first press chooses the first one |
+    | ↑ / ↓ | the choice moves from row to row, then to the [lines that open a card](#ef-ovl-08). The first press chooses the first row or line |
     | Enter | the card of the chosen row or line opens. Without a choice, no card opens. In both cases, the text joins the recent searches ([EF-OVL-06](#ef-ovl-06)) |
     | a click on a row | the row is chosen and its card opens. The text joins the recent searches |
     | a click on the number of copies of a row | the [list of these copies](#ef-ovl-04) opens or closes. The row is not chosen. The text joins the recent searches |
@@ -3966,9 +3966,11 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     | Line | What a click opens |
     |---|---|
     | an entry with several results | the card of the first result |
-    | a unique or a set item without a copy | its [reference card](#card-of-an-item-without-a-copy). The line is chosen, and the text joins the recent searches |
+    | a unique or a set item without a copy | its [reference card](#card-of-an-item-without-a-copy) |
     | a rune or a runeword without a copy | nothing |
     | an entry with a copy but no result | nothing |
+
+    A click that opens a reference card also chooses the line. The text joins the recent searches.
 
   - **Keyboard**: the arrows go through the results, then through the lines that open a reference card. They skip the other lines. Enter opens the card of the chosen line.
   - **Quick filter**: "Unique", "Set" and "Runeword" keep the entries of their kind. "Magic and rare" and "Bases" show no line.

@@ -904,7 +904,7 @@ The message is centred, and the card shrinks to it. The head then shows the titl
 **Card of an item without a copy.** It has the look of the card of an item, with three parts:
 
 1. The head gives the name of the item, in the colour of its quality. The grip, the pin and the ✕ are the same.
-2. The description takes the place of the one of a copy. A value that varies is in `--gold`.
+2. The description is at the same place as the description of a copy. A value that varies is in `--gold`.
 3. "No copy in the saves." / "Aucun exemplaire dans les sauvegardes." is under the description, at the place of the buttons. It is centred, in 13 px and in `--muted`. A `--gold-deep` line separates it from the description. It stays in view when the description scrolls.
 
 **List of the copies.** It is a menu in a window of its own, beside the panel. It has the look of a card: its width, its outline and its textures.
@@ -970,7 +970,7 @@ The message is centred, and the card shrinks to it. The head then shows the titl
 - When more than 5 entries need a line, "and 7 more" / "et 7 autres" ends the list. This text is on the right, in `--muted`. The entries with their answer on a result do not count.
 - The lines have the veil of the fields behind them. A `--gold-deep` line separates the results from the lines above and below them. The line of an entry with several results only has the thin `--border` line of a row.
 - A line that opens a card has the light gold veil under the pointer. The other lines have the default cursor.
-- The line of a unique or of a set item without a copy opens a card. Once chosen, it looks like a chosen row: a veil of 28 % gold, and the gold bar on its left.
+- The line of a unique or of a set item without a copy opens a card. Once chosen, it looks like a chosen row. It has a veil of 28 % gold and the gold bar on its left.
 
 **Recent searches and commands.** Each list has a gold title in the display font (`.section-title`). A small `--muted` line under the recent searches says how to list the commands.
 
