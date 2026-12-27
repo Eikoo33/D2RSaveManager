@@ -975,7 +975,7 @@ An `AdvancedLine` holds the statistic, its layer, its value, its text in the lan
 **Submodule `statistics/auras.rs`.** It tells which auras can act on a character:
 
 - `auras::available_auras(kind, character, WeaponSet)` gives the auras of the character, of its items, of its mercenary and of the items of its mercenary. Each `AvailableAura` holds its level and the statistics it gives.
-- `auras::active_auras(available, choice)` keeps those that an `AuraChoice` switches on. The same aura counts once.
+- `auras::active_auras(available, choice)` keeps the auras that an `AuraChoice` switches on. The same aura counts once.
 - `auras::sum(auras)` adds up their statistics.
 
 Nothing calls this submodule yet. The details are in [Auras that act on a character](rules-implementation.md#auras-that-act-on-a-character).

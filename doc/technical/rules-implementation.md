@@ -1466,7 +1466,7 @@ What the percent of a maximum applies to:
 
 ### Auras that act on a character
 
-Rules: [Auras that act on a character](../functional/business-rules.md#auras-that-act-on-a-character). The code is the module `statistics::auras` of `d2r-core`. Nothing calls it yet: no value of the API uses it.
+Rules: [Auras that act on a character](../functional/business-rules.md#auras-that-act-on-a-character). The code is the module `statistics::auras` of `d2r-core`. Nothing calls it yet. No value of the API uses it.
 
 | Rule | Function or type | What it does |
 |---|---|---|
@@ -1476,16 +1476,18 @@ Rules: [Auras that act on a character](../functional/business-rules.md#auras-tha
 | Where the auras come from | `mercenary_skill` | the skill of the mercenary and its level, from `mercenary_variant_skill_level` |
 | Auras that help | `helps_allies`, `ALLIES` | tests the bit of `SkillEffects.aura_filter` |
 | What an aura gives | `totals_of` | the statistics for the bearer or for an ally |
-| What an aura gives | `character_level` | the level of another skill of the character. It is 0 without a point |
+| What an aura gives | `character_level` | the level of another skill of the character, 0 without a point |
 | Statistics that count | `SHEET_STATS` | the names of the statistics kept |
-| Several auras | `AuraChoice` | the auras switched on: `own`, at most one, and `others`, a set of pairs of origin and skill |
+| Several auras | `AuraChoice` | the auras switched on |
+| Several auras | `AuraChoice`, field `own` | the aura of the character itself, at most one |
+| Several auras | `AuraChoice`, field `others` | the other auras, a set of pairs of origin and skill |
 | Several auras | `active_auras(available, choice)` | the auras switched on, each skill once, at its highest level |
 | Several auras | `sum(auras)` | the sum of their statistics, a `StatTotals` |
 
-- `AvailableAura.level` is a `SkillLevel`. Its `detail` names the items that give the level. They are items of the character for `Own` and `Item`, and items of the mercenary for the two other origins.
+- `AvailableAura.level` is a `SkillLevel`. Its `detail` names the items that give the level. For `Own` and `Item`, they are items of the character. For the two other origins, they are items of the mercenary.
 - An aura without a statistic to keep is not returned. So `totals` is never empty.
 - `passives::passive_bonuses` reads only the skills with `passive` at 1. An aura has none. So no code counts the statistics that Blessed Aim and the resistance auras keep all the time.
-- `with_skills` reads `skill_passive_staminapercent` for the stamina, not the `skill_staminapercent` of Vigor. It does not read `damagepercent` either. The caller of `sum` must handle these two.
+- `with_skills` does not read `skill_staminapercent`, the statistic of Vigor. For the stamina, it reads `skill_passive_staminapercent`. It does not read `damagepercent` either. The caller of `sum` must handle `skill_staminapercent` and `damagepercent`.
 
 | Test | What it checks |
 |---|---|

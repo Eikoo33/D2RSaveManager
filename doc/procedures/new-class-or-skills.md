@@ -371,7 +371,8 @@ Then update [Passive skills in the statistics](../functional/business-rules.md#p
 
 | Test | When it fails | What to do |
 |---|---|---|
-| `the_auras_that_help_the_allies_are_these` | the game has a new aura that helps, or `srvdofunc` and `aurafilter` no longer agree | add the aura to the list of the test. When the two columns do not agree, review `helps_allies` |
+| `the_auras_that_help_the_allies_are_these` | the game has a new aura that helps | add the aura to the list of the test |
+| `the_auras_that_help_the_allies_are_these` | `srvdofunc` and `aurafilter` no longer agree | review `helps_allies` |
 | `the_statistics_of_the_auras_that_are_left_out_are_these` | an aura gives a new statistic | add it to `SHEET_STATS` when the sheet has a value for it. Otherwise add it to the list of the test |
 | `the_aura_of_a_mercenary_is_always_its_second_skill` | a mercenary has an aura in another column than `Skill2` | read this column too in `mercenaries.rs` and in `mercenary_skill` |
 | the tests of the reference characters in `auras.rs` | the values of an aura changed | check the new values by hand from the table |
