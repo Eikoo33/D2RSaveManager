@@ -15,7 +15,7 @@ import {
 import CharacterDetail from './components/CharacterDetail.vue'
 import { favourites } from './favourites'
 import { moveBuffer } from './moveBuffer'
-import { advancedLine, breakdown, characterStats, detailedValue, statValues } from './statValues.fixture'
+import { advancedLine, breakdown, characterStats, detailedValue, statValues, TWO_WEAPONS } from './statValues.fixture'
 import { store } from './store'
 
 // Shared test data of the character sheet: the sheet (CharacterDetail) and its tabs (SheetOverview, SheetCharacter,
@@ -219,6 +219,13 @@ export const MERC: MercenaryStats = {
   advanced: [
     advancedLine({ stat: 'item_aura', layer: 120, text: 'Level 12 Meditation Aura When Equipped', value: 12 }),
   ],
+}
+/** a Barbarian with two swords, as the API answers: no damage of its own, one attack rating and one damage per sword,
+ *  and never a value with the skills */
+export const MERC_TWO_SWORDS: MercenaryStats = {
+  ...MERC,
+  damage: null,
+  twoWeapons: TWO_WEAPONS.map((sword) => ({ ...sword, withSkills: null })),
 }
 export const INFO: MercenaryInfo = {
   name: 'Hazade',

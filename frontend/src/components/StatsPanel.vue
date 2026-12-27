@@ -39,7 +39,8 @@ const props = withDefaults(
     damage?: DamageLine[]
     /** values that the passive skills change; null when they change none, absent for a mercenary */
     withSkills?: StatsWithSkills | null
-    /** each of the two weapons in hand, whose values replace `attackRating` and `damage`; null without two weapons */
+    /** each of the two weapons in hand, whose values replace `attackRating` and `damage`; null or absent without
+     *  two weapons */
     weapons?: WeaponStats[] | null
   }>(),
   { damage: () => [] },

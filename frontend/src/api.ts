@@ -727,7 +727,7 @@ export interface StatsWithSkills {
   advanced: AdvancedStatLine[]
 }
 
-/** values of a character with one of the two weapons it holds */
+/** values of a wearer (character or mercenary) with one of the two weapons it holds */
 export interface WeaponStats {
   /** name of the weapon, in the language of the items */
   name: string
@@ -735,7 +735,7 @@ export interface WeaponStats {
   itemId: string
   attackRating: DetailedValue
   damage: DamageLine[]
-  /** null: no passive skill changes a value */
+  /** null: no passive skill changes a value; always null for a mercenary, whose skills do not count */
   withSkills: Pick<StatsWithSkills, 'attackRating' | 'damage'> | null
 }
 
@@ -749,13 +749,15 @@ export interface MercenaryStats {
   attackRating: DetailedValue
   /**
    * damage with items, one type per line and only those that are not zero, in the order physical, fire, cold,
-   * lightning, poison, magic; [] without damage
+   * lightning, poison, magic; [] without damage; null: a usable weapon in each hand, whose damage is in `twoWeapons`
    */
-  damage: DamageLine[]
+  damage: DamageLine[] | null
   /** ids (`ItemRecord.id`) of the items of the mercenary not counted, because their requirements are not met */
   unusableItems: string[]
   /** advanced statistics; [] when its items give none */
   advanced: AdvancedStatLine[]
+  /** weapon of the right hand then of the left one (a single weapon set); absent without two usable weapons */
+  twoWeapons?: WeaponStats[]
 }
 
 /** damage type, in the order of the screen of the game */

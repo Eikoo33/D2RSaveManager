@@ -8,8 +8,8 @@ import StatsPanel from './StatsPanel.vue'
 
 /**
  * Mercenary tab of the sheet: its card, its doll (none for a mule) and its main statistics (with its defence, its
- * attack rating and its damage), below its resistances and its advanced statistics. The auras of its items are in the
- * side window of the sheet.
+ * attack rating and its damage), below its resistances and its advanced statistics. With two swords, each sword has its
+ * attack rating and its damage. The auras of its items are in the side window of the sheet.
  */
 defineProps<{
   character: CharacterInfo
@@ -61,7 +61,8 @@ const emit = defineEmits<{
                 :sources="stats.equippedSources"
                 :defense="stats.defense"
                 :attack-rating="stats.attackRating"
-                :damage="stats.damage"
+                :damage="stats.damage ?? []"
+                :weapons="stats.twoWeapons"
                 @pick="emit('pick', $event)"
               />
             </div>
