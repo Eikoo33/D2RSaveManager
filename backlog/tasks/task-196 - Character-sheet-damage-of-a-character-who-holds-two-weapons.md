@@ -1,10 +1,10 @@
 ---
 id: TASK-196
 title: 'Character sheet: damage of a character who holds two weapons'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-26T14:20:07Z'
-updated_date: '2026-12-26T22:54:29Z'
+updated_date: '2026-12-27T11:30:55Z'
 labels:
   - backend
   - frontend
@@ -36,6 +36,20 @@ User's request (2026-12-26, while planning TASK-194). TASK-194 shows the attack 
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Branch feature/skills-in-statistics, shared with TASK-27.
+
+| # | Agent | Content | Commits | Runner | State |
+|---|---|---|---|---|---|
+| 1 | rust-developer | attack rating and damage of each of two weapons (two_weapons.rs, stats.twoWeapons) | c60641e9, 85eec0e6, 188fbec9, 3c09abd2 | GATES OK at 3c09abd2 (3562, 2 ignored) | done |
+| 2 | rust-developer | mastery, normal damage and poison with one weapon, bare hands and for the mercenary | 652a9609, 4f1c46c0, 81e349eb | GATES OK at 81e349eb (3572, 2 ignored) | done |
+| 3 | frontend-developer | rows per weapon on the sheet, with TASK-27 | f33c75ca … bf5434b2 | front green at bf5434b2 (4139 tests, 163 files) | done |
+| 4 | rust-developer | mercenary with two swords: one attack rating and one damage per sword | e065f56b, 571ac952, 09da5ec0, 991dcac9 | GATES OK (3575, 2 ignored) | done |
+| 5 | frontend-developer | front end of the mercenary lines, frontend-character-sheet.md, user guide | e0ba48b3, e506d2cc, 5ad87502 | front green at 5ad87502 (4227 tests, 164 files) | done |
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
