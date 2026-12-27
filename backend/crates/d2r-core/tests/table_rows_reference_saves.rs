@@ -314,7 +314,7 @@ fn the_items_left_out_by_the_rows_have_the_lines_of_their_reference_description(
 }
 
 #[test]
-fn an_item_always_ethereal_has_the_requirements_and_the_durability_of_its_copy() {
+fn an_item_always_ethereal_has_the_requirements_of_its_copy() {
     let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../testdata/saves");
     let mut compared = Vec::new();
     for entry in std::fs::read_dir(folder).expect("the reference saves") {
@@ -324,7 +324,8 @@ fn an_item_always_ethereal_has_the_requirements_and_the_durability_of_its_copy()
             let QualityData::Unique { row } = item.quality else {
                 continue;
             };
-            let reference = describer.describe_reference(&format!("unique:{row}"), Language::En);
+            let key = format!("unique:{row}");
+            let reference = describer.describe_reference(&key, Language::En);
             let reference = reference.expect("its row");
             if !reference.ethereal {
                 continue;
@@ -336,12 +337,17 @@ fn an_item_always_ethereal_has_the_requirements_and_the_durability_of_its_copy()
                 (base.strength_req, base.dexterity_req),
                 (owned.strength_req, owned.dexterity_req)
             );
-            let durability = base.max_durability.map(i64::from);
-            assert_eq!(durability, owned.max_durability.map(i64::from));
-            compared.push((base.name, durability));
+            // the copy is indestructible: it holds the durability of its base, not described
+            let of_the_base = describer.reference_base(&key, Language::En);
+            let of_the_base = of_the_base.expect("its row").max_durability;
+            assert_eq!(
+                of_the_base.map(i64::from),
+                owned.max_durability.map(i64::from)
+            );
+            compared.push((base.name, base.max_durability));
         }
     }
-    assert_eq!(compared, [("Ethereal Edge".to_owned(), Some(35))]);
+    assert_eq!(compared, [("Ethereal Edge".to_owned(), None)]);
 }
 
 #[test]

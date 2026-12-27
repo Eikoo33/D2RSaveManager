@@ -30,7 +30,7 @@ const ITEM_INDESCTRUCTIBLE: i32 = 152;
 #[serde(rename_all = "camelCase")]
 pub struct ReferenceItem {
     /// Its base part, an item that is always ethereal having the requirements and the maximum
-    /// durability of an ethereal item.
+    /// durability of an ethereal item, an indestructible one having no durability.
     #[serde(flatten)]
     pub base: ReferenceBase,
     /// Lowest and highest number of sockets its row gives, `None` when it gives none.
@@ -110,7 +110,9 @@ impl ItemDescriber<'_> {
         let (row, base) = self.row_and_base(key)?;
         let own = self.described_properties(row.properties, base, language);
         let mut base_part = self.base_part(key, &row, base, own.ethereal, language);
-        if own.ethereal && !own.indestructible {
+        if own.indestructible {
+            base_part.max_durability = None;
+        } else if own.ethereal {
             base_part.max_durability = base_part.max_durability.map(|maximum| maximum / 2 + 1);
         }
         let (set_bonuses, of_the_bonuses) =
@@ -355,11 +357,27 @@ mod tests {
         // Wraithflight, a Ghost Glaive (89 strength, 137 dexterity, durability 16)
         let ethereal = state("unique:386");
         assert_eq!(ethereal, (true, (Some(79), Some(127)), Some(9)));
-        // Ethereal Edge, indestructible: the durability of its base
+        // Ethereal Edge, indestructible: no durability
         let indestructible = state("unique:324");
-        assert_eq!(indestructible, (true, (Some(156), Some(55)), Some(35)));
+        assert_eq!(indestructible, (true, (Some(156), Some(55)), None));
         // The Gnasher
         assert!(!state("unique:0").0);
+    }
+
+    #[test]
+    fn an_indestructible_item_has_no_durability_and_keeps_its_line() {
+        // Immortal King's Stone Crusher, then Crown of Ages
+        for key in ["set:75", "unique:344"] {
+            assert_eq!(
+                described(Warlock, key, En).base.max_durability,
+                None,
+                "{key}"
+            );
+            assert_eq!(lines(key, En)[0], "Indestructible", "{key}");
+        }
+        // The Gnasher
+        let gnasher = described(Warlock, "unique:0", En).base;
+        assert!(gnasher.max_durability.is_some());
     }
 
     #[test]

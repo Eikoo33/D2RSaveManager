@@ -122,7 +122,7 @@
       "invWidth": 2,
       "key": "unique:344",
       "levelReq": 82,
-      "maxDurability": 50,
+      "maxDurability": null,
       "name": "Couronne des âges",
       "oneHandDamage": null,
       "properties": [
@@ -183,7 +183,7 @@
       "invWidth": 2,
       "key": "unique:324",
       "levelReq": 74,
-      "maxDurability": 35,
+      "maxDurability": null,
       "name": "Tranchant éthérien",
       "oneHandDamage": null,
       "properties": [
@@ -566,7 +566,7 @@
       "invWidth": 2,
       "key": "set:75",
       "levelReq": 76,
-      "maxDurability": 60,
+      "maxDurability": null,
       "name": "Broyeur de pierre du roi immortel",
       "oneHandDamage": null,
       "properties": [
