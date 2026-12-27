@@ -9,6 +9,7 @@
 use d2r_save::item::Item;
 
 use super::item_describer::ItemDescriber;
+use crate::codec_tables::ItemBase;
 use crate::placement::attributes::given_stats;
 
 /// Points an ethereal item requires less, in strength and in dexterity.
@@ -46,35 +47,50 @@ pub(crate) fn required_attributes(describer: ItemDescriber<'_>, item: &Item) -> 
         .iter()
         .map(|child| required_attributes(describer, child))
         .collect();
-    RequiredAttributes {
-        strength: required_attribute(
-            item,
-            base.required_strength,
-            percent,
-            socketed.iter().filter_map(|child| child.strength),
-        ),
-        dexterity: required_attribute(
-            item,
-            base.required_dexterity,
-            percent,
-            socketed.iter().filter_map(|child| child.dexterity),
-        ),
+    RequiredAttributes::of_base(base, percent, item.flags.is_ethereal(), &socketed)
+}
+
+impl RequiredAttributes {
+    /// Strength and dexterity required to use an item of base `base`, whose requirement percent
+    /// is `percent`, ethereal or not, with the items of requirements `socketed` in its sockets.
+    pub(super) fn of_base(
+        base: &ItemBase,
+        percent: i32,
+        ethereal: bool,
+        socketed: &[RequiredAttributes],
+    ) -> RequiredAttributes {
+        RequiredAttributes {
+            strength: required_attribute(
+                base.required_strength,
+                percent,
+                ethereal,
+                socketed.iter().filter_map(|child| child.strength).max(),
+            ),
+            dexterity: required_attribute(
+                base.required_dexterity,
+                percent,
+                ethereal,
+                socketed.iter().filter_map(|child| child.dexterity).max(),
+            ),
+        }
     }
 }
 
-/// Strength or dexterity required to use `item`, `None` without requirement: `base` (that of
-/// its base, `reqstr` or `reqdex`), `percent` (its requirement percent) and `socketed` (those
-/// of its socketed items) already known.
+/// Strength or dexterity required to use an item, `None` without requirement: that of its base
+/// (`base`, `reqstr` or `reqdex`), its requirement percent, whether it is ethereal and the
+/// highest one of its socketed items.
 fn required_attribute(
-    item: &Item,
     base: u32,
     percent: i32,
-    socketed: impl IntoIterator<Item = i32>,
+    ethereal: bool,
+    socketed: Option<i32>,
 ) -> Option<i32> {
     let base = i32::try_from(base).expect("requirement of a base of the game");
     let mut required = base + base * percent / 100;
-    if item.flags.is_ethereal() {
+    if ethereal {
         required -= ETHEREAL_REDUCTION;
     }
-    Some(socketed.into_iter().fold(required, i32::max)).filter(|&required| required > 0)
+    Some(required)
+        .max(socketed)
+        .filter(|&required| required > 0)
 }
