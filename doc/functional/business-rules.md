@@ -1671,6 +1671,7 @@ These points are choices of the application:
 - Only a weapon shows a damage. The tables also give one to the shields and to the boots: 12 to 34 for a Monarch. It is not shown.
 - A weapon that can be held both ways shows its two damages. The Grandfather is an example.
 - The durability follows the card of an owned item. A bow shows one, although it has none in the game. A Phase Blade shows none.
+- A throwing weapon follows the same rule: Titan's Revenge shows 6. To check in the game: the durability of a throwing weapon.
 - The base part does not tell that an item is indestructible. A property of the item says it.
 
 **Required level.** It is the highest of two levels:
