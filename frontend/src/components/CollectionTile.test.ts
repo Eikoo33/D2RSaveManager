@@ -42,20 +42,33 @@ describe('tile of the collection wall', () => {
     expect(w.find('.new').exists()).toBe(false)
   })
 
-  it('opens nothing on a click on a missing entry', async () => {
-    const w = mount(CollectionTile, { props: { entry: missing() } })
-    await w.get('.tile').trigger('click')
-    expect(w.emitted('open')).toBeUndefined()
+  it.each([
+    ['unique:0', 'q-unique'],
+    ['set:139', 'q-set'],
+  ])('opens a missing unique or set item, greyed, in a button that tells its state (%s)', async (key, tone) => {
+    const w = mount(CollectionTile, { props: { entry: missing({ key, name: 'Codex' }) } })
+    const button = w.get('button.tile')
+    expect(button.classes()).toContain('missing')
+    expect(button.attributes('role')).toBeUndefined()
+    expect(button.attributes('aria-label')).toBe('Codex (missing)')
+    expect(w.get('.name').classes()).toContain(tone)
+    await button.trigger('click')
+    expect(w.emitted('open')).toEqual([[]])
   })
 
-  it('shows a missing entry greyed, without a button, with its name and its state', () => {
-    const w = mount(CollectionTile, { props: { entry: missing({ key: 'set:139', name: 'Codex', setItemId: 139 }) } })
+  it.each([
+    ['rune:r01', 'q-rune'],
+    ['runeword:spirit', 'q-runeword'],
+  ])('shows a missing rune or runeword greyed, as an image that opens nothing (%s)', async (key, tone) => {
+    const w = mount(CollectionTile, { props: { entry: missing({ key, name: 'Codex' }) } })
     expect(w.find('button').exists()).toBe(false)
     const tile = w.get('.tile')
     expect(tile.classes()).toContain('missing')
     expect(tile.attributes('role')).toBe('img')
     expect(tile.attributes('aria-label')).toBe('Codex (missing)')
-    expect(w.get('.name').classes()).toContain('q-set')
+    expect(w.get('.name').classes()).toContain(tone)
+    await tile.trigger('click')
+    expect(w.emitted('open')).toBeUndefined()
   })
 
   it('marks discreetly a found entry that is no longer owned', () => {

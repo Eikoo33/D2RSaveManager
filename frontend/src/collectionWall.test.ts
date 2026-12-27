@@ -5,6 +5,7 @@ import {
   filterByName,
   filterGroups,
   findFound,
+  findMissing,
   groupCopies,
   groupCount,
   nameFit,
@@ -177,6 +178,13 @@ describe('found entry of the wall, by its key', () => {
     expect(findFound(tree, 'unique:1')).toBeNull()
     expect(findFound(tree, 'rune:r01')).toBeNull()
     expect(findFound(tree, 'unique:99')).toBeNull()
+  })
+
+  it('finds a missing entry by its key, at any depth, not a found one', () => {
+    expect(findMissing(tree, 'unique:1')?.state).toBe('missing')
+    expect(findMissing(tree, 'rune:r01')?.state).toBe('missing')
+    expect(findMissing(tree, 'unique:3')).toBeNull()
+    expect(findMissing(tree, 'unique:99')).toBeNull()
   })
 })
 

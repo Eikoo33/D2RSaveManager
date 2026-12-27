@@ -431,6 +431,11 @@ describe('card of an item, a column of blocks', () => {
     expect(rule('ReferenceItemText', '.variable')).toContain('color: var(--gold);')
   })
 
+  it('writes the bonuses of the whole set in their pale gold, over the green of the own bonuses of the item', () => {
+    expect(rule('itemText', '.set')).toContain('color: var(--q-set);')
+    expect(rule('ReferenceItemText', '.set.q-set-bonus')).toContain('color: var(--q-set-bonus);')
+  })
+
   it('shows the favourite lists on three lines at most, then scrolls, never cutting a line', () => {
     const px = (text: string, property: string) => Number(new RegExp(`\\b${property}: (\\d+)px;`).exec(text)?.[1])
     const lists = rule('ItemFavouriteLists', '.lists')

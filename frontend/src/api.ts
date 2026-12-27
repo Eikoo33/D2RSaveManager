@@ -1214,6 +1214,9 @@ export interface ReferenceItem
     | 'setItemId'
     | 'setKey'
     | 'requiredClass'
+    | 'levelReq'
+    | 'strengthReq'
+    | 'dexterityReq'
     | 'maxDurability'
     | 'ethereal'
   > {
@@ -1222,14 +1225,12 @@ export interface ReferenceItem
   /** size in the inventory, in cells */
   invWidth: number
   invHeight: number
-  /** 0 without a requirement */
-  levelReq: number
-  strengthReq: number
-  dexterityReq: number
   /** defense and damage of the base, without the properties of the item; null when the base has none */
   defense: ValueRange | null
   oneHandDamage: ValueRange | null
   twoHandDamage: ValueRange | null
+  /** damage of a throwing weapon when it is thrown */
+  throwDamage: ValueRange | null
   sockets: ValueRange | null
   properties: ReferenceProperty[]
   /** the own bonuses of the item, then the partial and the full bonuses of its set */
@@ -1245,6 +1246,8 @@ export interface ReferenceProperty extends Partial<ValueRange> {
 
 /** set bonuses that come together */
 export interface ReferenceSetBonus {
+  /** bonuses of the item itself; false for the ones of its set */
+  own: boolean
   /** number of pieces worn that gives them; missing for the full set, or when no number is given */
   pieces?: number
   /** the whole set must be worn */
