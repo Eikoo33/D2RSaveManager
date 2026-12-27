@@ -655,7 +655,9 @@ Embedded tables of `donnees/`:
 | `text_format` | formatting of the game texts (printf formats, positional arguments, French agreement rules). Its arguments are numbers, ranges, fractions or texts. See [Values in the game texts](rules-implementation.md#values-in-the-game-texts) |
 | `name` | the name of an item: base, magic, rare, set, unique, runeword and ear names |
 | `stat` | the text of a stat: of one item (`stat_text`) or summed over several items (`summed_stat_text`) |
-| `stats` | the properties of an item: each stat described, the stats of a group paired into one line. Each line keeps the stats it describes |
+| `stats` | the properties of an item: each stat described, the stats of a group paired into one line. Each line keeps the stats it describes. The saved items and the rows of the tables share this code |
+| `span` | `Span`: the values a stat can take, from the lowest to the highest. A stat of a saved item has a single value |
+| `table_rows` | `describe_rows`: the lines of a unique item or of a set item from its row in the tables, with the ranges. See [Lines of an item described from its row](rules-implementation.md#lines-of-an-item-described-from-its-row) |
 | `random_skills` | the texts of a skill or of a class that the game picks at random. The row of the item names neither of them |
 | `rolls` | `RolledValue`, `RollPlace`: the values that the game picked in a range, for a unique item, a set item or a runeword. Each value has its range and its line. Reads `properties::ranges` |
 | `described_item` | `DescribedItem` (with `RequiredClass`) |
