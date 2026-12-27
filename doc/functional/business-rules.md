@@ -3782,8 +3782,8 @@ No column gives these levels. They are deduced from the game, to check.
 
 **The unit.** The tables agree with the 256ths of a point:
 
-- Holy Fire, Holy Freeze and Holy Shock divide `enms` and `exms` by 256 to give a damage.
-- Prayer gives `edns` to the life. The game counts the life in 256ths of a point (`ValShift` 8 of `itemstatcost.txt`). The description of Prayer shows `edmn` for the same number (`skilldesc.txt`).
+- Holy Fire and Holy Freeze divide `enms` and `exms` by 256 to give a damage. Holy Shock divides only `exms`. Its minimum is the formula `1` (`passivecalc1`).
+- Prayer gives `edns` to the life. `edns` is the minimum elemental damage of the skill, in 256ths of a point, like `enms`. For Prayer, the columns `EMin…` hold a life, not a damage. The game counts the life in 256ths of a point (`ValShift` 8 of `itemstatcost.txt`). The description of Prayer shows `edmn` for the same number (`skilldesc.txt`).
 
 Two points are to check in the game.
 
@@ -3846,7 +3846,7 @@ The passive skills of the classes have no such formula. The auras have three. Th
 | Prayer | `hitpoints` (life) | `edns` |
 | Cleansing, Meditation | `hitpoints` | `skill('Prayer'.edns)` |
 
-`edns` stands for the life that each pulse of the aura gives back. This meaning is deduced from the game, to check. This life is not a number of the character sheet.
+For Prayer, `edns` is the life that each pulse of the aura gives back ([unit of `edns`](#elemental-damage-of-a-skill)). This meaning is deduced from the game, to check. This life is not a number of the character sheet. So the application does not calculate `edns`.
 
 ### Passive skills in the statistics
 
