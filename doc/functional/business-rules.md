@@ -1229,7 +1229,12 @@ The key is never shown when the game has a text for it. The text is looked for i
 2. the names of the monsters, `monsters.json`;
 3. the names of the characters, `npcs.json`, then those of the objects, `objects.json`.
 
-This order is a choice of the application, not a rule of the game. It changes no name today: no key of the two tables is in two of these files.
+This order is a choice of the application, not a rule of the game. It matters for one key only, `Corpse` of `rareprefix.txt`:
+
+| File | Key | English | French |
+|---|---|---|---|
+| `item-nameaffixes.json`, the file used | `Corpse` | Corpse | cadavérique |
+| `objects.json` | `corpse`, in lower case | Corpse | Cadavre |
 
 The texts of five keys are only in `monsters.json`:
 
