@@ -17,7 +17,7 @@ import { usePostedHeight } from '../overlayHeight'
 import { type CopyKey, openCopiesList, openedCard } from '../overlayOrders'
 import { recentSearches, rememberSearch } from '../overlayRecent'
 import { sendToShell } from '../overlayShell'
-import { copiesId, isReference, referenceId } from '../overlayViews'
+import { copiesId, copiesOf, isReference, referenceId } from '../overlayViews'
 import { store } from '../store'
 import OverlayAnswer from './OverlayAnswer.vue'
 import OverlayButton from './OverlayButton.vue'
@@ -128,6 +128,8 @@ function choose(key: string) {
   rememberSearch(typed.value)
   search.selected = key
 }
+/** first copy of the open list, whose card the panel has opened */
+let firstListed = ''
 /**
  * Opens the card of the copy found, which may not be the first one of the item, and closes the list of another row.
  * With several copies found, asks for the list to choose from, with the text that found them, and for the card of its
@@ -145,9 +147,22 @@ function openRow({ key, items }: ItemGroup) {
   const list = copiesId(key, typed.value)
   const closes = openCopiesList.value === list
   openCopiesList.value = list
+  firstListed = items[0].id
   sendToShell({ type: 'openCopies', itemId: list })
   sendToShell(closes ? { type: 'closeCards' } : { type: 'openCard', itemId: key, copy: items[0].id })
 }
+// a row chosen just after a keystroke: its list has the copies of the new text at once, but its card is the one of the
+// former text. The answer to the new text gives the first copy of the list
+watch(
+  () => search.answered,
+  () => {
+    if (openCopiesList.value === null) return
+    const { key } = copiesOf(openCopiesList.value)
+    const first = rows.value.find((group) => group.key === key)?.items[0].id
+    if (!first) closeCopiesList()
+    else if (first !== firstListed) sendToShell({ type: 'openCard', itemId: key, copy: first })
+  },
+)
 /** a second click on a row with a single copy closes its card, unless it is pinned. Enter never closes it */
 function clickRow(group: ItemGroup) {
   const { itemId, copy } = openedCard.value ?? {}

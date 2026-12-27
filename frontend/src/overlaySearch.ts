@@ -46,6 +46,8 @@ export const overlaySearch = reactive({
    * answer to the last search: null while the text is blank or a command, before the first answer and after a failure
    */
   results: null as ItemPage | null,
+  /** text of the last search answered: after a keystroke, the rows are still the ones of this text for a while */
+  answered: '',
   /** why the last search failed, empty when it did not */
   error: '',
   /** entries of the catalogue that the last search names, owned or not: whether the player has them */
@@ -115,5 +117,5 @@ export async function searchOverlay() {
     catalogue = catalogue.filter((entry) => !isCut(entry))
     results = { ...results, entries: [...named, ...results.entries] }
   }
-  Object.assign(overlaySearch, { results, error, catalogue, catalogueError })
+  Object.assign(overlaySearch, { results, answered: q, error, catalogue, catalogueError })
 }

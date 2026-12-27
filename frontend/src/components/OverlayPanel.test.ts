@@ -630,6 +630,29 @@ describe('number of copies of a row', () => {
     expect(posted).toHaveLength(1)
   })
 
+  // the rows stay those of the former text until the answer, but the list already reads the copies of the new one
+  it.each<[string, ItemRecord[], object[], string | null]>([
+    ['the same first copy', CREST.items.slice(0, 2), [], 'unique:248?q=shako -mule'],
+    [
+      'another first copy, whose card opens',
+      CREST.items.slice(1),
+      [{ ...FIRST_CARD, copy: 'Ilda' }],
+      'unique:248?q=shako -mule',
+    ],
+    ['no copy any more', [], [{ type: 'closeCopies' }], null],
+  ])('follows the text typed just before the row was chosen, when the search finds %s', async (_, items, ...after) => {
+    const [sent, list] = after
+    const w = await openOn(CREST)
+    vi.mocked(api.items).mockResolvedValue(page(items.length ? [LORE, { ...CREST, items }] : [LORE]))
+    await field(w).setValue('shako -mule')
+    await rows(w)[0].trigger('click')
+    expect(posted).toEqual([{ type: 'openCopies', itemId: 'unique:248?q=shako -mule' }, FIRST_CARD])
+    posted.length = 0
+    await vi.advanceTimersByTimeAsync(220)
+    expect(posted).toEqual(sent)
+    expect(openCopiesList.value).toBe(list)
+  })
+
   it.each<[string, (w: VueWrapper) => Promise<unknown>]>([
     ['a space more after the text', (w) => field(w).setValue('shako ')],
     [
