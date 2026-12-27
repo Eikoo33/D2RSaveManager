@@ -717,6 +717,7 @@ The lines logged, category `data`:
 | Monster names | `d2r-core` | `describe::stat` | describes a statistic. It knows the monster names |
 | Properties with the socketed items | `d2r-core` | `describe::described_item` | builds the description of an item, its merged properties included |
 | Properties of an item read from its row alone | `d2r-core` | `properties::effects` | gives what a saved item would hold for a property of a row. See [Properties of an item read from its row alone](#properties-of-an-item-read-from-its-row-alone) |
+| Lines of an item described from its row | `d2r-core` | `describe::table_rows` | gives the lines of a unique item or of a set item from its row, with the ranges. See [Lines of an item described from its row](#lines-of-an-item-described-from-its-row) |
 | Ranges of the variable values | `d2r-core` | `describe::rolls` | gives the value and the range of each roll. Served in the field `DescribedItem.rolls`. See [Ranges of the variable values of an item](#ranges-of-the-variable-values-of-an-item) |
 | Sockets in the searched text | `d2r-core` | `search::socket_text` | writes the text of the sockets, from the words of `SOCKET_WORDS` (below) |
 | Sockets in the searched text | `d2r-app` | `append_item` of `scan::search_index` | writes the searched text of an item. It adds the text of the sockets when `DescribedItem.sockets` is above 0 |
@@ -745,7 +746,7 @@ Three computations read this list:
 
 ### Values in the game texts
 
-A game text holds conversions, such as `%d` in `%+d to Life`. The function `format` of `d2r-core` `describe/text_format.rs` replaces each conversion with a value. The type `Arg` holds this value.
+A game text holds conversions, such as `%+d` in `%+d to Life`. The function `format` of `d2r-core` `describe/text_format.rs` replaces each conversion with a value. The type `Arg` holds this value.
 
 | Value | What it is | With `%+d` | With `%d` |
 |---|---|---|---|
@@ -754,13 +755,107 @@ A game text holds conversions, such as `%d` in `%+d to Life`. The function `form
 | `Arg::Range`, lowest value below 0 | the same | `(-90 – -70)`, `(-10 – 20)` | `(-90 – -70)`, `(-10 – 20)` |
 | `Arg::Range`, two equal ends | the same | `+7`, `-7` | `7`, `-7` |
 | `Arg::Fraction` | the number `numerator / 2^bits` | `+1.25`, `-0.5` | `1.25`, `-0.5` |
-| `Arg::Text` | a text | the text | the text |
+| `Arg::Text` | a text | the text, cleaned by `plain` | the same |
 
 - `%i`, `%u`, `%s` and the positional conversions `%0` to `%9` write a value like `%d`.
+- `%%` writes `%`. It takes no value.
+- `plain` cleans a text in three ways:
+  - it keeps the first gender variant (`[ms]`, `[fs]`…);
+  - it removes the colour codes;
+  - it removes the spaces and the control characters at both ends (up to U+0020). A no-break space stays.
 - When a range starts below 0, its dash has a space on each side. The spaces keep the dash apart from the minus signs. The component `RollsList` of the front end writes the ends of such a range the same way.
 - `format` does not sort the ends of a range. The caller gives the lowest one first.
 - `format` never rounds a fraction. It writes no useless zero at the end. `16 / 2^3` gives `2`, and `1 / 2^3` gives `0.125`.
 - `Arg::Fraction` carries the language of the text. The function `decimal_separator` gives the decimal separator of a language. It is a point in English and a comma in French.
+
+### Lines of an item described from its row
+
+`d2r-core` `describe/table_rows.rs` describes the properties of a row of `uniqueitems.txt` or `setitems.txt`. No route serves this description yet.
+
+Two functions read a row. Neither one calls the other:
+
+| Function | What it reads | What it gives |
+|---|---|---|
+| `ItemDescriber::describe_rows` | all the properties of an item together | the lines, with the ranges |
+| `Properties::effect`, see [Properties of an item read from its row alone](#properties-of-an-item-read-from-its-row-alone) | one property alone | what a saved item would hold, with the minimum of a range |
+
+| Function or type | What it does |
+|---|---|
+| `ItemDescriber::describe_rows(rows, language)` | the lines of a list of properties. Each property comes with its index in its row |
+| `RowsDescription` | `lines`, in the order of the game. `without_line` gives the index of each property without line, and the reason |
+| `RowLine` | `text`, and `range` when the line has one range |
+| `WithoutLine::NoText` | the game has no text for the property |
+| `WithoutLine::OtherFunction` | a function of `OTHER_FUNCTIONS`: 12, 14, 19, 20, 23, 24 or 36. `Properties::effect` reads it |
+| `WithoutLine::UnknownCode` | the code has no row in `properties.txt` |
+| `WithoutLine::UnknownValue` | the row does not tell the value that the card shows, or no list of the file holds the function |
+
+`describe_rows` leaves out more properties than `Properties::effect`. These are the properties of the unique and set items without line:
+
+| Property | `describe_rows` | `Properties::effect` | Expansion | Reign of the Warlock |
+|---|---|---|---|---|
+| no text in the game | `NoText` | its statistics | 42 | 42 |
+| a function of `OTHER_FUNCTIONS`, except the next row | `OtherFunction` | its effect | 92 | 93 |
+| a monster without a name (function 24) | `OtherFunction` | `None` | 0 | 1 |
+| a code without row in `properties.txt` | `UnknownCode` | `None` | 4 | 44 |
+| a skill cast at the level 0 | `UnknownValue` | `None` | 7 | 7 |
+
+The last three rows are all the `None` of `Properties::effect`: 11 in the Expansion and 52 in Reign of the Warlock.
+
+The description of a saved item and the one of a row share the same code. A line is built once, from the values that each statistic can take. Nothing describes a row at its minimum, then at its maximum. The two results could have different lines.
+
+```mermaid
+flowchart LR
+  I[saved item] --> P[describe_properties]
+  T[row of a table] --> R[describe_rows]
+  P -->|"one value, PerLevel::At(level)"| L[described_lines]
+  R -->|"a range, PerLevel::Rule"| L
+  L --> C[lines, with their range and their stats]
+```
+
+| Function or type | File in `describe/` | What it does |
+|---|---|---|
+| `Span` | `span.rs` | the values of a statistic, from `min` to `max`. They are equal for a saved item |
+| `SpanStat` | `stats.rs` | a statistic with its `Span`. `rolls` lists the properties whose rolls give its values. It is empty for a fixed value |
+| `SpanStat::always_equals` | `stats.rs` | whether two statistics have the same value in every copy: equal spans and the same `rolls`. The groups and the pairs read it |
+| `ItemDescriber::described_lines` | `stats.rs` | merges the statistics, joins the pairs and the groups, then sorts the lines |
+| `only_range` | `stats.rs` | the range of a line, when it writes exactly one |
+| `PerLevel` | `stats.rs` | how a value per level is written: at a level of character, or as its rule |
+| `ItemDescriber::per_level_rule` | `stat.rs` | the text of a rule, with an `Arg::Fraction`, followed by the string `ModStre10c` ("Per Level") |
+| `row_stats` | `table_rows.rs` | the statistics of a property. It calls `Properties::stats` twice: for the lowest value, then for the highest. The highest value is the maximum when `Properties::roll` says that the property is a roll. Otherwise it is the minimum again |
+| `with_known_value` | `table_rows.rs` | refuses a property whose row does not give the value shown. See the cases below |
+
+`with_known_value` refuses three cases:
+
+- a skill cast at the level 0;
+- a value per level without parameter, when the minimum and the maximum differ. When they are equal, they give the value;
+- a range that starts below 0 and ends at 0 or above.
+
+`RowLine.range` holds the numbers that the text writes:
+
+| Line | `range` |
+|---|---|
+| fixed, or per level | `None` |
+| one roll, even for several statistics | the range of the roll |
+| several rolls added on the same statistics, `All Resistances +(11-25)` | the range of the sum |
+| a damage with one end rolled, `Adds 1-(12-15) lightning damage` | the range of this end |
+| a damage with both ends rolled, `Adds (5-10)-(20-30) damage` | `None`: one range cannot express both |
+| a text that shows another number than the saved one | the range after the conversion of `shown` (`stat.rs`): 10 to 20 for a reduction from -20 to -10 |
+
+Before it builds the lines, `describe_rows` sorts the statistics by identifier, then by layer. A save holds them in this order.
+
+| Test | File | What it checks |
+|---|---|---|
+| `every_unique_and_set_item_is_described` | `tests/table_rows_of_the_game.rs` | every row of both kinds of game: the number of lines, of ranges and of properties without line, for each reason. Both ends of a range give the same statistics |
+| `every_own_bonus_of_a_set_item_is_described` | the same file | each own set bonus gives one line |
+| `the_items_of_the_reference_saves_have_the_lines_of_their_rows` | `tests/table_rows_reference_saves.rs` | for each unique and set item of the reference saves, the row gives the lines of the item. The values of the item replace the ranges |
+
+The last test has limits:
+
+- It reads the statistics of the item alone, without its set bonuses and its sockets.
+- It compares a value per level by its place only.
+- It names nine items whose fixed values are not those of their row in Reign of the Warlock. Their lines are those of the row of the Expansion.
+- It only counts the items whose row has a property that `describe_rows` leaves out. It does not compare their lines.
+- It names one item that misses a value rolled by its row, The Atlantean. It does not compare its lines.
 
 ### Ligatures in the searched text
 
@@ -1176,7 +1271,7 @@ The name asked is in the item language, as `DescribedItem.name` is. The same run
 
 ### Properties of an item read from its row alone
 
-`d2r-core` `properties/effects.rs` gives what a property of a row would put on a saved item. It needs no item.
+`d2r-core` `properties/effects.rs` gives what a property of a row would put on a saved item. It needs no item. It reads one property at a time. The lines of a whole item, with their ranges, come from `describe_rows`: see [Lines of an item described from its row](#lines-of-an-item-described-from-its-row).
 
 | Function or type | What it does |
 |---|---|
@@ -1203,9 +1298,19 @@ Each function of `properties.txt` has one treatment:
 | any other | `None` | |
 
 - When the game picks a value, `Effect::Stats` holds its minimum. `Properties::roll` gives its range.
-- `Properties::stats` gives 0 for an empty parameter of the function 17. `Properties::effect` takes the minimum instead, only when the function 17 is the first function of the code. The function 17 of `dmg-cold` comes last: its value stays 0.
+- `PLAIN` holds the same functions as `DESCRIBED` of `describe/table_rows.rs`. The two lists change together.
 - `NAMED_MONSTER` is the one monster that `describe/stat.rs` can name (`monster_name`). The two change together.
 - Each `None` of an item is a property that the tables cannot describe. The number of `None` is the number of these properties.
+
+The parameter of the function 17 can be empty. Each function of the code then takes its own value:
+
+| Function of the code | Value for an empty parameter |
+|---|---|
+| `Properties::stats` | 0 |
+| `Properties::effect` | the minimum, only when the function 17 is the first function of the property code |
+| `describe_rows` | the same, but only when the minimum equals the maximum |
+
+The function 17 of `dmg-cold` comes last: its value stays 0.
 
 Two tests check the number of properties of each effect, in both kinds of game:
 

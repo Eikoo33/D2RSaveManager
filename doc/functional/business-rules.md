@@ -1238,6 +1238,77 @@ The properties of an item are merged into one list, from four origins:
 - Each socketed item is still described on its own: a jewel keeps its own properties.
 - The search and the export use these merged properties.
 
+### Lines of an item described from its row
+
+([`EF-OBJ-01`](functional-specification.md#ef-obj-01))
+
+Sources: `uniqueitems.txt` and `setitems.txt` (the columns of each property), `properties.txt` (`func1` to `func7`), `itemstatcost.txt` (`descpriority`, `descfunc`, `dgrp`, `op param`), the texts of the game.
+
+A unique item or a set item can be described without a copy of it. Its row in the tables gives its properties. The card of a copy shows one value. The description from the tables shows its [range](#ranges-of-the-variable-values-of-an-item) instead. The range holds every value that the game can pick.
+
+The row of an item has two readings:
+
+| Reading | What it takes | What it gives | Where |
+|---|---|---|---|
+| the lines of the whole item | all the properties of the row together | the lines, in their order, with the ranges and the rules per level | this section |
+| the effect of one property | one property alone | what a saved item would hold for it, at its minimum when the game picks the value | [Properties of an item read from its row alone](#properties-of-an-item-read-from-its-row-alone) |
+
+The two readings agree on the statistics of a fixed value.
+
+**How a value is written.**
+
+| Value | What the line shows | Example in English | Example in French |
+|---|---|---|---|
+| fixed | the text of the card | `+8 to Strength` | `+8 à la Force` |
+| picked in a range | the same text, with the range in place of the number | `+(150-200)% Enhanced Damage` | `+(150-200)% de dégâts supplémentaires` |
+| negative range | the two numbers with their signs | `Fire Resist (-90 – -70)%` | `Résistance au Feu : (-90 – -70)%` |
+| reduction below 0 | "Increased", without the signs, as on a card | `Physical Damage Received Increased by (10-20)%` | `Dégâts physiques subis augmentés de (10-20) %` |
+| per level | the rule: what each level adds | `+1.25 to Life Per Level` | `+1,25 aux points de vie par niveau` |
+
+**Lines made of several statistics.** The card of a copy joins some statistics into one line. The description from the tables joins them only when the card of every copy joins them.
+
+| Line | When the statistics join | Otherwise |
+|---|---|---|
+| "All Resistances", "all Attributes" | their values are equal, and they are all fixed or all from the same roll | one line per statistic |
+| "Enhanced Damage" (minimum and maximum) | the same | one line per statistic |
+| one number for a minimum and a maximum damage, such as `+3 damage` | the same | a line with the two values |
+
+- Example: the property `res-all` from 30 to 50 is one roll. It gives one line, `All Resistances +(30-50)`.
+- Four properties, one per resistance, are four rolls. They give four lines, even with equal ranges. A copy has the four values equal only by chance.
+- A minimum and a maximum damage always share a line, as on a card. Each value has its own range. Example: `Adds (5-10)-(20-30) damage` on Cliffkiller.
+- The two ends of a fixed damage are not a range. Example: `Adds 1-30 lightning damage` on Highlord's Wrath.
+
+**Value per level.** The rule is the value of the row divided by 2^`op param`. It is a number of points or a percentage.
+
+| `op param` | Unit of the row | Statistics |
+|---|---|---|
+| 1 | halves | the attack ratings: in points, in percent, against demons, against undead |
+| 3 | eighths | every other statistic per level that has a text |
+
+- The game rounds the total down, not the rule. Example: 1.25 per level gives 2 at level 2.
+- The rule ends with "Per Level", a text of the game. The card says "(Based on Character Level)" instead.
+- When the parameter is empty, the value is in the minimum and the maximum. See [Values per level](#values-per-level).
+
+| Minimum and maximum, when the parameter is empty | What the description shows | Example |
+|---|---|---|
+| equal | the rule | `+0.25 Absorbs Cold Damage Per Level` on Griswold's Valor |
+| different | no line: the rule is not known | no unique nor set item |
+
+**Order of the lines.** The lines follow `descpriority`, from the highest. The range does not count. Lines of equal priority follow the identifier of their statistic. An item saves its statistics in the order of the identifiers, as the reference saves show.
+
+**Properties without line.**
+
+| Case | Examples | What it means |
+|---|---|---|
+| the game has no text for the statistic | `dur` (durability), `cold-len` (length of the cold damage), `bloody` | a card shows nothing either |
+| the function is 12, 14, 19, 20, 23, 24 or 36 | sockets, charges, indestructible | these lines do not cover it. The other reading describes it, except a monster without a name: see [Properties of an item read from its row alone](#properties-of-an-item-read-from-its-row-alone) |
+| the code has no row in `properties.txt` | `*hp`, `Gelid-Affix1` | the tables do not say what it does |
+| a chance to cast a skill has the level 0 | `hit-skill` of Stormrider | the row does not give the level |
+| a range starts below 0 and ends at 0 or above | no unique item and no set item has one | the two ends would have different texts |
+
+- The length of the poison (`pois-len`) has no line of its own. The line of the poison damage shows it, in seconds.
+- The other reading does not describe three cases either: a code without row, a skill cast at the level 0, and a monster without a name. Their numbers and their items are in [Properties that cannot be described](#properties-that-cannot-be-described).
+
 ### Ligatures in the searched text
 
 ([`EF-RECH-02`](functional-specification.md#ef-rech-02), [`EF-FAV-02`](functional-specification.md#ef-fav-02), [`EF-PERS-02`](functional-specification.md#ef-pers-02), [`EF-PERS-05`](functional-specification.md#ef-pers-05), [`EF-COF-02`](functional-specification.md#ef-cof-02), [`EF-COL-05`](functional-specification.md#ef-col-05), [`EF-OVL-03`](functional-specification.md#ef-ovl-03), [`EF-OVL-08`](functional-specification.md#ef-ovl-08))
@@ -1650,7 +1721,7 @@ In `misc.txt`, nearly every base has a non-zero `nodurability`. This table has n
 
 ### Base of an item described from the tables
 
-A unique item or a set item can be described without owning it. The description then reads only the game tables of the kind of game asked. This section gives the base part of that description. The properties of the item are another part.
+A unique item or a set item can be described without owning it. The description then reads only the game tables of the kind of game asked. This section gives the base part of that description. The properties of the item are another part: see [Lines of an item described from its row](#lines-of-an-item-described-from-its-row).
 
 **What the base part gives.**
 
@@ -2221,6 +2292,8 @@ The full set bonus `fade` of Natalya's Odium has the function 17. Its parameter 
 
 An item that nobody saved has only its row in `uniqueitems.txt` or `setitems.txt`. The reading of the row alone gives, for each property, what a saved item would hold. The describer can then write the same text as for a saved item.
 
+This section reads each property alone. It gives the minimum of a value that the game picks. The lines of the whole item, with the ranges, are another reading: see [Lines of an item described from its row](#lines-of-an-item-described-from-its-row).
+
 The section above covers the functions 1, 2, 3, 5, 6, 7, 8, 10, 11, 15, 16, 17, 21 and 22. Seven other functions need a rule of their own:
 
 | Function | Property | What a saved item holds | What the row gives |
@@ -2309,7 +2382,7 @@ A property can have the function 17 and an empty parameter. The reading of a row
 
 | Place of the function 17 | Value given | Example |
 |---|---|---|
-| `func1` | the minimum | `abs-cold/lvl` of Griswold's Valor: 2 |
+| `func1` | the minimum | `abs-cold/lvl` of Griswold's Valor: 2, which is 0.25 per level |
 | a later function | 0 | `dmg-cold`: the length of the cold |
 
 The statistics of a wearer give 0 in both cases. See [From a property code to stats](#from-a-property-code-to-stats) and [Values per level](#values-per-level).
@@ -2326,6 +2399,7 @@ These cases exist in the tables:
 | the monster has no name in the application | 1, in Reign of the Warlock | Grim's Burning Dead |
 | a chance to cast a skill (function 11) has the level 0 | 7 in each kind of game | see below |
 
+- That makes 11 properties in the Expansion and 52 in Reign of the Warlock.
 - Every property of the set items is described, their own set bonuses included.
 - The seven unique items whose level is 0 are Stormrider, Boneslayer Blade, Snowclash, Hellslayer, Lightsabre, Stormspire and The Rising Sun.
 - The game does not cast these skills at level 0. The saved Stormrider and the saved Boneslayer Blade have the level 20. The tables do not say how the game finds this level. To check in the game.
@@ -2341,7 +2415,7 @@ No unique nor set item has these other cases. They are not described either:
 | 14 | the row gives no number of sockets |
 | 19 | the level is not from 1 to 63, or the charges are not from 1 to 255 |
 
-Some properties are described but have no line. The game never writes their statistic. They are not in the count of the properties not described.
+Some properties are described but have no line when they are read alone. Their statistic has no text of its own. They are not in the count of the properties not described.
 
 | Property | What it gives | Unique items | Set items |
 |---|---|---|---|
@@ -2349,6 +2423,8 @@ Some properties are described but have no line. The game never writes their stat
 | `cold-len` | length of a cold damage | 2 | 0 |
 | `pois-len` | length of a poison damage | 2 | 0 |
 | `bloody` | more blood | 2 | 0 |
+
+The line of a poison damage shows the length of `pois-len`, when the item is described as a whole.
 
 #### Source of `gems.txt` and `properties.txt`
 

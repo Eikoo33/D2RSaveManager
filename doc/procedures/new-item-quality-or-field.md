@@ -458,6 +458,7 @@ File `backend/crates/d2r-save/src/item.rs`.
    | Place | What it does | When to change it |
    |---|---|---|
    | `ItemDescriber::rolls` of `describe/rolls.rs` | the values the game picked in a range, from the properties of the row | the new quality has a row with ranges of values |
+   | `row` of `tests/table_rows_reference_saves.rs` (`d2r-core`) | the row of a saved item. The test compares the lines of this row, given by `ItemDescriber::describe_rows`, with those of the item. `describe_rows` itself does not read the quality | the new quality has a row to describe without a copy |
    | `describe_item` of `described_item.rs` (`unique_id`, `set_item_id`) | the identifier of the unique / set row | the front must show the new row's own image or a details panel (then also a new `DescribedItem` field, see procedure B) |
    | `Catalogue::key_of_saved` of `d2r-core` `collection_catalogue.rs` | the key of the collection of a saved item, for the modes the scan does not show: `unique:<row>`, `set:<row>` | the new quality has entries in the collection (see below) |
    | `placement/attributes.rs` `set_row` | set bonuses of worn items | the new quality takes part in a set |
@@ -656,7 +657,8 @@ For **B2 and beyond**, keep the value:
 1. `frontend/src/api.ts`: the field in `interface DescribedItem` (`number | null` for an `Option`), and in `FavouriteItem` if persisted.
 2. Test fixtures that build a whole `DescribedItem` without a helper fail `vue-tsc` (`npm run build` also checks test files). Add the field there:
    - `BufferPanel.test.ts`, `ItemCardColumn.test.ts`, `ItemResultRow.test.ts`, `ItemTooltip.test.ts`, `ItemsView.test.ts` and `favourites.fixture.ts` hold `qualityLabel:` literals;
-   - the helpers `item(over: Partial<DescribedItem>)` in `itemBadges.test.ts`, `ItemTooltip.test.ts`, `ItemTypeIcon.test.ts`, `ItemBadges.test.ts` need one default each.
+   - the helpers `item(over: Partial<DescribedItem>)` in `itemBadges.test.ts`, `ItemTooltip.test.ts`, `ItemTypeIcon.test.ts`, `ItemBadges.test.ts` need one default each;
+   - `referenceItem.fixture.ts` builds a `ReferenceItem`, not a `DescribedItem`. This type takes only chosen fields of `DescribedItem`. The fixture needs the new field only when you also add it to `ReferenceItem` in `api.ts`.
 3. Show it, tests first (`src/**/<module>.test.ts`, API mocked with `vi.spyOn(api, …)`):
 
    | Shown as | Where | Test |

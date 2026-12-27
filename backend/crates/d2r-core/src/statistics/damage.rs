@@ -377,10 +377,7 @@ fn poison(tables: &CodecTables, detailed: &DetailedTotals) -> Damage {
             if length > 0 {
                 lengths.push(length);
             }
-            let over_length = |id: i32| {
-                let value = |value: i64| i32::try_from(value).expect("a stat of 32 bits");
-                stats::poison(value(totals.get(id)), value(length))
-            };
+            let over_length = |id: i32| stats::poison(totals.get(id), length);
             (
                 Source::from(source.source.clone()),
                 over_length(min_id),

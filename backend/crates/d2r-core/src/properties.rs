@@ -22,7 +22,7 @@ static GAME_TABLE: PerKind<Properties> = PerKind::new(
 
 /// Function of a property whose stat is a value per character level, valued by the
 /// parameter of the property (`str/lvl`, `dex/lvl`…).
-const PER_LEVEL: i32 = 17;
+pub(crate) const PER_LEVEL: i32 = 17;
 
 /// The stats the function `function` of a property gives without naming them in its row: the
 /// minimum damage of every hand and of a throw (5, `dmg-min`), their maximum damage (6,
@@ -55,7 +55,7 @@ const LAYER_FROM_VAL: i32 = 21;
 
 /// Function of a property whose stat is a chance to cast a skill (`gethit-skill`): the skill is
 /// the parameter of the property, the chance its value and the level of the skill its maximum.
-const CHANCE_TO_CAST: i32 = 11;
+pub(crate) const CHANCE_TO_CAST: i32 = 11;
 
 /// A property of a row of a table: its code, its parameter and its value.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -127,6 +127,14 @@ impl Properties {
             })
             .collect();
         Properties { by_code }
+    }
+
+    /// The functions of the property code `code` (`func1` to `func7`, the empty ones left out),
+    /// `None` if the code is unknown.
+    pub(crate) fn functions(&self, code: &str) -> Option<Vec<i32>> {
+        let definitions = self.by_code.get(code)?.iter();
+        let functions = definitions.map(|definition| definition.function);
+        Some(functions.filter(|&function| function != 0).collect())
     }
 
     /// The stats `property` gives, their identifiers from `tables`: each stat of its code and

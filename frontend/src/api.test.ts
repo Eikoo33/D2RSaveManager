@@ -210,7 +210,7 @@ describe('routes', () => {
       { itemId: '/Azula#3', destination: { owner: '/Bob', place: 'inventory' } },
     ],
     [
-      'previewItemMove (emplacement)',
+      'previewItemMove (slot)',
       () => api.previewItemMove('/Azula#3', { owner: '/Bob', place: 'mercenary', slot: 4 }),
       'POST',
       '/api/items/move/preview',
@@ -231,7 +231,7 @@ describe('routes', () => {
       },
     ],
     [
-      'previewItemMoveSeries (emplacements)',
+      'previewItemMoveSeries (slots)',
       () => api.previewItemMoveSeries({ owner: '/Bob', place: 'equipped', slot: 4 }, [{ itemId: '/Azula#3', slot: 1 }]),
       'POST',
       '/api/items/move/preview-series',
@@ -327,6 +327,7 @@ describe('routes', () => {
     ['deleteDatedCollection', () => api.deleteDatedCollection(), 'DELETE', '/api/collection/dated', undefined],
     ['markCollectionSeen', () => api.markCollectionSeen(), 'POST', '/api/collection/seen', undefined],
     ['catalogue', () => api.catalogue('jah|"mal rune"'), 'GET', '/api/catalogue?q=jah%7C%22mal%20rune%22', undefined],
+    ['reference', () => api.reference('unique:7'), 'GET', '/api/reference?key=unique%3A7', undefined],
     ['collectionCopies', () => api.collectionCopies(), 'GET', '/api/collection/copies', undefined],
     [
       'restoreCollection',
