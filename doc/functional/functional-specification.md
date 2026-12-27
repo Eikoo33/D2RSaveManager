@@ -3681,7 +3681,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   - On a low screen, the first card opens higher. It never goes higher than the bottom of the band. If the room is still too small, the card becomes shorter. On an even lower screen, the search and the settings become shorter too.
   - Folding the overlay closes the cards that are not pinned. A pinned card stays on the screen.
   - The overlay folds by itself when the user goes back to the game, for example with a click in the game. It stays open when the user goes to another application, such as a browser.
-  - The user folds the overlay with the arrow of the band, with Escape (once the [list of the copies](#ef-ovl-04) is closed), with the shortcut or with the command `/fold` ([EF-OVL-07](#ef-ovl-07)). The search and the settings have no button that folds.
+  - The user folds the overlay with the arrow of the band, with Escape, with the shortcut or with the command `/fold` ([EF-OVL-07](#ef-ovl-07)). When the [list of the copies](#ef-ovl-04) is open, Escape closes the list first. The next Escape folds the overlay. The search and the settings have no button that folds.
   - Only two clicks in the overlay fold it: a click on the arrow of the band, and a click on `/fold` in the list of the commands. Any other click in a window of the overlay does not fold it.
   - Windows can leave the keyboard to the game when the overlay opens. The overlay then does not fold by itself. The user folds it. A click in the search or in the settings gives the keyboard to the overlay. From then on, the overlay folds by itself again.
   - Only one overlay runs per data folder. A second one opens no window and ends at once.
@@ -3750,11 +3750,13 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     - When the backend does not answer, a new search starts once it answers again.
 
 - <a id="ef-ovl-04"></a>**EF-OVL-04** Card of an item in the overlay. The first card opens beside the search or the settings. Several cards can be open at once.
-  - **Choice of a copy**: a row of the search can have several copies. A click on their number opens the list of these copies, in a small window beside the search.
+  - **Choice of a copy**: a row of the search can have several copies. A click on the number of copies opens the list of these copies. The list is a small window beside the search.
 
     | Action | What happens |
     |---|---|
-    | a click on the number of copies of a row | the list opens. If it is already open for this row, it closes. If it shows another row, it takes the copies of this one |
+    | a click on the number of copies of a row, without an open list | the list opens |
+    | the same click, when the list shows this row | the list closes |
+    | the same click, when the list shows another row | the list takes the copies of the clicked row |
     | a click on a copy of the list | the card of this copy opens. The list stays open |
     | a click elsewhere on the row, or Enter | the card of the row opens. It describes the first copy |
     | the ✕ of the list, or Escape | the list closes. The next Escape folds the overlay |
@@ -3762,9 +3764,11 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 
     - The number of copies is marked while its list is open. A row with a single copy has no list.
     - Each line gives the owner and the place of a copy, as in the card. The title gives the name of the item.
-    - The list follows the saves. It gives the same messages as the card when the item is gone or when the reading fails.
-    - The list stays open when the settings show. It does not count in the number of cards.
-    - The user cannot move nor pin the list. The arrows of the keyboard do not go through it.
+    - The list follows the saves. When the item is gone or when the reading fails, the list gives the same messages as the card.
+    - The list stays open when the settings show.
+    - The list does not count in the number of cards.
+    - The user cannot move nor pin the list.
+    - The arrows of the keyboard do not go through the list.
     - The card of a copy is a card like the others. The rules below apply to it.
   - **Head**: the owner and the place of the copy described. A mule has its badge. An archived character shows the name of its folder. The pin and the ✕ are on the right.
   - **Description**: the item as in the game, in the item language ([EF-OBJ-01](#ef-obj-01)). When an item has several copies, the card describes the first one. The copies of active owners come first. The card of a chosen copy describes this copy.
@@ -3794,7 +3798,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     - A click opens a tab. The card opens on the first one.
     - With a single tab, the card has no tab bar. It shows the content of this tab under the buttons.
     - The card can take another item. The chosen tab stays open when the new item has it too.
-  - **Copies**: the number of copies, then the list of the copies with their owner and their place. The list marks the copy described. A single copy has no list. A click on a copy of this tab does nothing. The user chooses a copy in the list that the search opens.
+  - **Copies**: the number of copies, then the list of the copies with their owner and their place. The list marks the copy described. A single copy has no list. A click on a copy of this tab does nothing. The user chooses a copy in the list beside the search.
   - **Set**: the name of the set and the number of pieces owned, then every piece of the set. The names of the set and of its pieces are in the item language.
     - Each piece shows one line per copy: its owner, then its place. A mule has the badge "Mule" after its name. An owner of two copies has two lines. The active owners come first. The archived ones follow, with the name of their folder.
     - A piece that nobody has shows "Not owned" / "Non possédé".
@@ -3815,7 +3819,9 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     | a duplicate | it is no longer a duplicate |
     | a runeword | the item language changes, and the runeword has another name in the new language |
 
-    The first five rows do not apply to the uniques, the set pieces and the runewords. The card knows them as a group of copies. The card of a chosen copy follows one item only. The rows on duplicates and on identifiers in the game apply to it too. The last row applies to the card of a runeword and to the card of one of its copies.
+    - The first five rows do not apply to the uniques, the set pieces and the runewords. The card knows them as a group of copies.
+    - The card of a chosen copy follows one item only. The rows on duplicates and on identifiers in the game apply to it too.
+    - The last row applies to the card of a runeword and to the card of one of its copies.
 
     The card keeps a stack of runes, of gems or of materials when only its quantity changes.
   - **Failed reading**: the application does not answer, or refuses. The card gives the reason in red. It tries again every few seconds while the application runs.
@@ -3850,7 +3856,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     - A card takes the width of the cards of the new screen. This width is smaller on a narrow screen.
     - A card that is too high for the new screen becomes shorter. It gets its height back on a higher screen.
   - **Move**: the user drags a card by its head, outside the buttons. The dragged card goes above the others. It stays inside its screen. It can cover the panel, the band and the button of the band. At the next opening or fold, the band goes back above the card. The card keeps its place until it closes, even on another screen. The overlay does not remember this place afterwards.
-  - **Closing**: the ✕ closes its card. Escape folds the whole overlay, once the list of the copies is closed. The cards that are not pinned close with it. When a card closes, its row in the search is no longer chosen. The row stays chosen while another card shows the same item or one of its copies.
+  - **Closing**: the ✕ closes its card. Escape folds the whole overlay. The cards that are not pinned close with it. When the list of the copies is open, Escape closes the list first. When a card closes, its row in the search is no longer chosen. However, the row stays chosen while another card shows the same item or one of its copies.
 
 - <a id="ef-ovl-05"></a>**EF-OVL-05** Start and stop of the overlay.
 
@@ -3940,7 +3946,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   - **More than 100 results**: the place of the answer depends on the results shown only ([EF-OVL-03](#ef-ovl-03)). An entry can then seem to have fewer results, or none. When it seems to have none, its line is above all the results. A click on this line opens nothing. The number of copies stays right.
   - **Entry without a copy**: its line is its only answer. The results hold the items of the saves only.
   - **Click on a result with the answer**: its card opens, like the card of any result. A click on its number of copies opens the [list of the copies](#ef-ovl-04). This list has no line for a copy set in a socket.
-  - **Number of copies of a line**: it opens no list.
+  - **Number of copies of a line**: a click on it opens no list.
   - **Click on a line**: when the entry has several results, the card of the first one opens. A line without a result opens nothing.
   - **Keyboard**: the arrows go through the results only, with or without an answer.
   - **Quick filter**: "Unique", "Set" and "Runeword" keep the entries of their kind. "Magic and rare" and "Bases" show no line.
