@@ -3582,7 +3582,7 @@ The route [`GET /api/reference`](api.md#item-described-from-the-tables) describe
 | `ReferenceItemText` | `components/` | draws the text. Its only prop is `item: ReferenceItem` |
 | `ItemPicture` | `components/` | the picture above the name: the image of the item at 28 px per cell, or a pictogram. `ItemTooltip` uses it too |
 | `itemText.css` | `components/` | the style that `ItemTooltip` and `ReferenceItemText` share. Both load it in their scoped style |
-| `referenceItem.fixture.ts` | `src/` | the data of the tests: answers of the route, copied from the backend |
+| `referenceItem.fixture.ts` | `src/` | the data of the tests. The items in constants are answers of the route, copied from the backend. `referenceItem(over)` gives a bare item, which is not an answer. `REFUSALS` holds the status, the code and the message of the refusals |
 
 `ReferenceItem` takes from `DescribedItem` the fields that have the same meaning. So the helpers of an owned item work with it:
 
@@ -3608,7 +3608,8 @@ These fields have another form than in `DescribedItem`:
 | `throwDamage` | the damage of a throwing weapon when it is thrown: a `ValueRange`, or `null` |
 | `undescribed` | the number of properties and of set bonuses that the backend could not describe |
 
-- The defense and the damage are the ones of the base. An item that is always ethereal has half more, rounded down. The required level counts the skills that the item gives.
+- The defense, the damage and the durability are the ones of the base. The required level counts the skills that the item gives.
+- The backend already applies the rules of an item that is always ethereal. They change its defense, its damage, its durability, its required strength and its required dexterity (see [data-model.md](data-model.md#referenceitem)).
 - The `text` of a property already holds its ranges. `min` and `max` are there only when the text has exactly one range. Example: the line "Adds (10-12)-(15-25) fire damage" of Griswold's Edge has two ranges. It has neither field.
 
 The component writes these parts, from top to bottom. It leaves out a line without a value.
@@ -4657,7 +4658,7 @@ They can hold full paths.
 | `deleteDatedCollection()` | DELETE `/api/collection/dated`; `DatedCollectionDeleted` `{ found, setAside }` (`found` null for an unreadable dated collection, `setAside` null without a file) |
 | `markCollectionSeen()` | POST `/api/collection/seen`; `{ seen }` |
 | `collectionCopies()` | GET `/api/collection/copies`; `CollectionBackup[]` `{ day, date, readable, startedAt, found, datedStartedAt, datedUnreadable, trophies, currentWonAsTrophy }`, newest first (`startedAt` and `found` null for an unreadable backup of the collection; `datedStartedAt` null without a readable dated collection; `trophies` null when they cannot be read) |
-| `reference(key)` | GET `/api/reference?key=<key>`. `key` is the key of an entry of the catalogue, `unique:<id>` or `set:<id>`. Answer: `ReferenceItem` (see [Text of a reference item](#text-of-a-reference-item-referenceitemtext)). The backend refuses any other key with [`NOT_FOUND`](api.md#not-found). The message of this error is in the interface language |
+| `reference(key)` | GET `/api/reference?key=<key>`. `key` is the key of an entry of the catalogue, `unique:<id>` or `set:<id>`. Answer: `ReferenceItem` (see [Text of a reference item](#text-of-a-reference-item-referenceitemtext)). The backend refuses a key that names no unique nor set item of the game kind shown, with [`NOT_FOUND`](api.md#not-found). The cases are in [api.md](api.md#item-described-from-the-tables). The message of this error is in the interface language |
 | `restoreCollection(day, dated?)` | POST `/api/collection/restore` `{ day, dated }` (`dated`: `DatedChoice`, `keep` or `replace`, absent without a choice); `CollectionRestored` `{ day, startedAt, found, setAside, dated, datedSetAside, datedWonAsTrophy, trophiesAdded }` (`setAside` null when the mode had no collection file; `dated`: `DatedOutcome`) |
 
 ### Routes of the data
@@ -5525,7 +5526,7 @@ What the card shows, from top to bottom:
 - The card has no owner, no tab, no buffer button and no favourite button. All of them need a copy.
 - The pin, the ✕, the move, the folded panel and the height work as on [the card of an item](#card-of-an-item-in-the-overlay).
 
-**When the card reads its item.** The card reads its item with `api.reference(key)`. It reads it in the [same cases](#when-the-card-reads-its-item) as the card of an item. Each revision counts, because a scan can change the item language. Before the first answer, the card shows `loading`. After a failed reading, it shows the message of the error. This message takes the place of the description and of the last line. For a refused key, it comes from the backend.
+**When the card reads its item.** The card reads its item with `api.reference(key)`. It reads it in the [same cases](#when-the-card-reads-its-item) as the card of an item. Each revision counts, because the text follows the item language. A change of this setting makes the backend scan again, and `store.revision` goes up. Before the first answer, the card shows `loading`. After a failed reading, it shows the message of the error. This message takes the place of the description and of the last line. For a refused key, it comes from the backend.
 
 The head depends on the readings of this item. The same rule applies during a reading and after a failure:
 

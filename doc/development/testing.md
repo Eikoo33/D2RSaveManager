@@ -428,7 +428,7 @@ There is no mocking library. The ports of `d2r-app` have fakes in its `testing` 
 - `src/favourites.fixture.ts` serves the tests of the Favourites sub-tab: entries, lists, their view and a page of search results.
 - `src/referenceItem.fixture.ts` serves the tests of the reference items:
   - its items are answers of `GET /api/reference`, copied from the golden files or from the route. Copy them again when the backend changes these answers;
-  - `REFUSALS` holds the answers of the route to a wrong key;
+  - `REFUSALS` holds the refusals of the route, for an unknown key and for a missing key: the status, the code and the message;
   - `referenceItem(over)` gives a bare item. This one is not an answer.
 - `src/resizeObserver.fixture.ts` serves the tests of the floating cards and of the height of the overlay. happy-dom has a `ResizeObserver` but never calls it. `stubResizeObserver()` replaces it until `vi.unstubAllGlobals()`:
   - `resized(el)` tells the observers of an element that its size has changed;
