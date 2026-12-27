@@ -3063,7 +3063,7 @@ The description of an item: the first block of its card. Its frame is the one of
 The text of a unique or of a set item described from the game tables. It has the look of `ItemTooltip`. The picture, the sizes and the colours are the same. It has no frame of its own. Top → bottom:
 
 1. the picture, the name, the base name and the meta line, as above. The base name always shows. There is no item level;
-2. the lines before the properties: defense, damage in one hand, in two hands and when thrown, durability, requirements, sockets, ethereal. The defense and the damage are the ones of the base. The required level is the one of the item. No requirement is red, because nobody wears the item;
+2. the lines before the properties: defense, damage in one hand, in two hands and when thrown, durability, requirements, sockets, ethereal. The defense and the damage are the ones of the base. An item that is always ethereal has half more. The required level is the one of the item. No requirement is red, because nobody wears the item;
 3. the properties, 6 px above;
 4. the set bonuses, in two blocks 8 px apart. Each block has its small upper-case muted title:
 
@@ -3078,7 +3078,8 @@ The text of a unique or of a set item described from the game tables. It has the
 | Property | Colour |
 |---|---|
 | its value is fixed, or grows with the level | the blue of the properties, `--q-magic` |
-| its value varies | `--gold`, the gold of the bars of [`RollsList`](#rollslist) |
+| its value varies, with one range in the line | `--gold`, the gold of the bars of [`RollsList`](#rollslist) |
+| two values vary: "Adds (10-12)-(15-25) fire damage" | the blue of the properties. The backend marks a line with a single range only |
 
 - The whole line is gold, so the eye finds the ranges.
 - The colour is never the only sign. The text holds the range itself: "+(150-180)% Enhanced Defense".

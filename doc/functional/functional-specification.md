@@ -3200,7 +3200,7 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
 
   - the picture, the name, the base, the quality, the type and the tier;
   - the defense, the damage in one hand, in two hands and when thrown, the durability, the requirements, the sockets and the ethereal state. The card leaves out a line that does not concern the item;
-  - the properties. The card gives the range of a value that varies: "+(150-180)% Enhanced Defense". Its colour is not the one of the fixed values;
+  - the properties. The card gives the range of a value that varies: "+(150-180)% Enhanced Defense". Its colour is not the one of the fixed values. A line with two ranges, "Adds (10-12)-(15-25) fire damage", keeps the colour of the fixed values;
   - for a set item, its own bonuses, then the bonuses of its whole set. Each block has its title and its colour. Above its bonuses, a line says what they ask for: a number of pieces, or "Full set" / "Ensemble complet". Bonuses that give neither have no such line;
   - the number of properties that could not be described, when there are some.
 
@@ -3212,7 +3212,7 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
 
   Every card floats over the wall. The wall does not move.
 
-  - **Place**: the card opens on the right of the tile, level with its top. It opens on the left when there is no room on the right. It opens inside the visible part of the wall.
+  - **Place**: the card opens on the right of the tile, level with its top. It opens on the left when there is no room on the right. It opens inside the visible part of the wall. A card higher than this part starts at its top. The user scrolls the wall to read the rest.
   - **Scroll**: the card scrolls with its tile. The edge of the wall can then hide it.
   - **Tiles that move**: the tiles move when the window of the wall changes its size, when a group is folded or unfolded, and when the filter or the search changes the rows. The card stays beside its tile. A card moved by the user keeps its place.
   - **Long list**: beyond about ten copies, the list of the copies scrolls inside the card.
