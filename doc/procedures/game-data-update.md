@@ -1095,7 +1095,7 @@ A new unique, set item, set, runeword, magic or rare affix, or changed values or
 2. **Replace the tables** of `backend/crates/d2r-core/donnees/excel/` that changed, in the folder of each kind of game the patch changed ([Tables of each kind of game](#tables-of-each-kind-of-game)). Replace the strings of `donnees/strings/` together with them:
    - a new unique or set item needs its **name string** (`index` → `item-names.json`);
    - a new set needs its `name` string;
-   - a new word of a rare name needs its `name` string, in `item-nameaffixes.json`, `item-names.json` or `monsters.json`. Refresh the file of the game that has it;
+   - a new word of a rare name needs its `name` string. Any string file that `string_table.rs` reads can hold it, or one of the three files that `chronicle_sources.rs` reads ([Where each table is read](#where-each-table-is-read)). Example: the text of `strap` is in `ui.json` only. Refresh the file of the game that has the key;
    - a new runeword needs its `Name` key in `item-runes.json`, **with the game's `id`** (D2R saves the runeword as that string id);
    - a new set item or unique on a **new base** needs that base in the codec tables first (Case 2);
    - a new property code used by `sets.txt` or `gems.txt` needs its row in `properties.txt` (converted from d2data);

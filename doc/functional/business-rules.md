@@ -1223,14 +1223,19 @@ The name of a rare, crafted or tempered item is made of two words. The save give
 | 1 to 155 | `raresuffix.txt`, the rare suffixes, in the order of its rows | the key of the text, such as `scarab` |
 | 156 to 201 | `rareprefix.txt`, the rare prefixes, in the order of its rows | the key of the text, such as `GhoulRI` |
 
-The application never shows the key when the game has a text for it. It looks for the text in the string files of the game, in this order. The first file that has the key wins:
+The application never shows the key when the game has a text for it. It looks for the text in two groups of string files of the game, in this order. The first group that has the key wins:
 
-1. the string files of the items: `item-names.json`, `item-modifiers.json`, `item-nameaffixes.json`, `item-runes.json`, `skills.json`, `ui.json`, `mercenaries.json`;
-2. the names of the monsters, `monsters.json`;
-3. the names of the characters, `npcs.json`;
-4. the names of the objects, `objects.json`.
+1. the files of the items: `item-names.json`, `item-modifiers.json`, `item-nameaffixes.json`, `item-runes.json`, `skills.json`, `ui.json`, `mercenaries.json`;
+2. the files of the names: `monsters.json` for the monsters, `npcs.json` for the characters, `objects.json` for the objects.
 
-This order is a choice of the application, not a rule of the game. It matters for one key only, `Corpse` of `rareprefix.txt`:
+In each group, the application searches twice:
+
+1. It looks for the exact key in all the files of the group.
+2. If no file has it, it looks for the key without regard to capitals, in all the files of the group.
+
+In each search, the first file that has the key wins. Example: the key `barb` of `raresuffix.txt`. `item-names.json` comes first and has `Barb`. `item-nameaffixes.json` has the exact key `barb`, so its text wins.
+
+This search is a choice of the application, not a rule of the game. The order of the two groups matters for one key only, `Corpse` of `rareprefix.txt`:
 
 | File | Key | English | French |
 |---|---|---|---|
@@ -3074,7 +3079,7 @@ Why the number is counted from 0:
 | Rogue Scout | a text of the application: "Rogue Scout" / "Éclaireuse rogue" (the French game's text) |
 | Iron Wolf | a text of the application: "Iron Wolf" / "Loup de fer" |
 
-The strings of the Rogue Scout and of the Iron Wolf exist only in the game's `monsters.json`, which is not embedded.
+The game has strings for the Rogue Scout and the Iron Wolf in `monsters.json` only: the keys `RogueScout` and `Iron Wolf`. The application embeds this file, but the kind of a mercenary does not read it. The two texts of the application are the same as those of the game.
 
 #### Variant
 
