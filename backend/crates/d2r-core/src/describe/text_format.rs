@@ -7,11 +7,25 @@
 
 use d2r_save::txt_table::trim;
 
-/// Argument of [`format`]: a number or a text (a text goes through [`plain`]).
+use crate::language::Language;
+
+/// Argument of [`format`]: a number, a range, a fraction or a text (a text goes through
+/// [`plain`]).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Arg<'a> {
     /// Number.
     Int(i64),
+    /// Values the game picks from, from the lowest to the highest.
+    Range(i64, i64),
+    /// Fraction `numerator / 2^bits` (`bits` up to 60), written with the decimals it needs.
+    Fraction {
+        /// Its numerator.
+        numerator: i64,
+        /// The power of two of its denominator.
+        bits: u32,
+        /// Language of the text, for the decimal separator.
+        language: Language,
+    },
     /// Text, possibly tagged or colored.
     Text(&'a str),
 }
@@ -180,18 +194,73 @@ pub fn format(format: &str, args: &[Arg]) -> String {
     trim(&out).to_owned()
 }
 
-/// Text of an argument, signed if `plus` and positive.
+/// Text of an argument, signed if `plus` and positive. The ends of a range that starts below
+/// zero have their own signs: it takes no other, and its dash stands apart from them.
 fn text(arg: Arg, plus: bool) -> String {
     match arg {
         Arg::Int(value) if plus && value >= 0 => format!("+{value}"),
         Arg::Int(value) => value.to_string(),
+        Arg::Range(min, max) if min == max => text(Arg::Int(min), plus),
+        Arg::Range(min, max) if min < 0 => format!("({min} – {max})"),
+        Arg::Range(min, max) if plus => format!("+({min}-{max})"),
+        Arg::Range(min, max) => format!("({min}-{max})"),
+        Arg::Fraction {
+            numerator,
+            bits,
+            language,
+        } => {
+            let sign = match numerator {
+                ..0 => "-",
+                _ if plus => "+",
+                _ => "",
+            };
+            let digits = fraction_digits(numerator.unsigned_abs(), bits, language);
+            format!("{sign}{digits}")
+        }
         Arg::Text(text) => plain(text),
+    }
+}
+
+/// `numerator / 2^bits` in decimal digits, all its decimals and no more.
+fn fraction_digits(numerator: u64, bits: u32, language: Language) -> String {
+    // a fraction in its lowest terms has one decimal per factor 2 of its denominator
+    let common = numerator.trailing_zeros().min(bits);
+    let (numerator, decimals) = (numerator >> common, bits - common);
+    let denominator = 1 << decimals;
+    let mut digits = (numerator / denominator).to_string();
+    let mut rest = numerator % denominator;
+    if decimals > 0 {
+        digits.push(decimal_separator(language));
+    }
+    for _ in 0..decimals {
+        rest *= 10;
+        digits.push_str(&(rest / denominator).to_string());
+        rest %= denominator;
+    }
+    digits
+}
+
+/// Sign between the units and the decimals of a number.
+fn decimal_separator(language: Language) -> char {
+    match language {
+        Language::En => '.',
+        Language::Fr => ',',
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::{Arg, format, format_name, gender, plain, variants};
+    use crate::language::Language;
+
+    /// The argument `numerator / 2^bits` in English.
+    fn fraction(numerator: i64, bits: u32) -> Arg<'static> {
+        Arg::Fraction {
+            numerator,
+            bits,
+            language: Language::En,
+        }
+    }
 
     #[test]
     fn an_untagged_text_has_a_single_variant_without_tag() {
@@ -284,6 +353,112 @@ mod tests {
             format("Force nécessaire : %d", &[Arg::Int(-3)]),
             "Force nécessaire : -3"
         );
+    }
+
+    #[test]
+    fn format_writes_a_range_in_parentheses_after_its_sign() {
+        assert_eq!(
+            format("%+d%% Enhanced Damage", &[Arg::Range(150, 200)]),
+            "+(150-200)% Enhanced Damage"
+        );
+        assert_eq!(
+            format("Défense : %d", &[Arg::Range(150, 200)]),
+            "Défense : (150-200)"
+        );
+        // zero is not negative
+        assert_eq!(format("%+d to Mana", &[Arg::Range(0, 5)]), "+(0-5) to Mana");
+        assert_eq!(format("%d", &[Arg::Range(0, 5)]), "(0-5)");
+    }
+
+    #[test]
+    fn format_sets_the_dash_of_a_negative_range_apart_from_the_minus_signs() {
+        for (min, max, text) in [
+            (-90, -70, "(-90 – -70)"),
+            (-10, 20, "(-10 – 20)"),
+            (-5, 0, "(-5 – 0)"),
+        ] {
+            assert_eq!(format("%+d", &[Arg::Range(min, max)]), text);
+            assert_eq!(format("%d", &[Arg::Range(min, max)]), text);
+        }
+    }
+
+    #[test]
+    fn format_writes_a_range_of_a_single_value_as_a_number() {
+        for value in [7, 0, -7] {
+            for conversion in ["%+d", "%d", "%0"] {
+                assert_eq!(
+                    format(conversion, &[Arg::Range(value, value)]),
+                    format(conversion, &[Arg::Int(value)])
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn format_writes_a_range_for_every_conversion() {
+        for conversion in ["%i", "%u", "%s", "%0"] {
+            assert_eq!(format(conversion, &[Arg::Range(3, 5)]), "(3-5)");
+        }
+        assert_eq!(
+            format(
+                "%1 : %0%\u{a0}% (%2)",
+                &[Arg::Range(3, 5), Arg::Text("Nova"), Arg::Int(2)]
+            ),
+            "Nova : (3-5)\u{a0}% (2)"
+        );
+        // the minus of a text stays before the range
+        assert_eq!(
+            format("-%d%% to Enemy Fire Resistance", &[Arg::Range(3, 5)]),
+            "-(3-5)% to Enemy Fire Resistance"
+        );
+    }
+
+    #[test]
+    fn format_writes_a_fraction_with_the_fewest_exact_decimals() {
+        for (numerator, bits, text) in [
+            (10, 3, "1.25"),
+            (4, 3, "0.5"),
+            (16, 3, "2"),
+            (1, 3, "0.125"),
+            (161, 4, "10.0625"),
+            (7, 0, "7"),
+            (0, 3, "0"),
+            (
+                1,
+                60,
+                "0.000000000000000000867361737988403547205962240695953369140625",
+            ),
+        ] {
+            assert_eq!(format("%d", &[fraction(numerator, bits)]), text);
+        }
+    }
+
+    #[test]
+    fn format_signs_a_fraction_like_a_number() {
+        assert_eq!(format("%+d to Life", &[fraction(10, 3)]), "+1.25 to Life");
+        assert_eq!(format("%+d to Life", &[fraction(0, 3)]), "+0 to Life");
+        // the sign of a value between -1 and 0 stays, and a negative value is not rounded
+        assert_eq!(format("%+d", &[fraction(-4, 3)]), "-0.5");
+        assert_eq!(format("%d", &[fraction(-10, 3)]), "-1.25");
+    }
+
+    #[test]
+    fn format_writes_a_fraction_with_the_decimal_separator_of_the_language() {
+        let language = Language::Fr;
+        let french = |numerator| Arg::Fraction {
+            numerator,
+            bits: 3,
+            language,
+        };
+        assert_eq!(format("%+d à la vie", &[french(10)]), "+1,25 à la vie");
+        assert_eq!(format("%+d à la vie", &[french(16)]), "+2 à la vie");
+    }
+
+    #[test]
+    fn format_writes_a_fraction_for_every_conversion() {
+        for conversion in ["%i", "%u", "%s", "%0"] {
+            assert_eq!(format(conversion, &[fraction(10, 3)]), "1.25");
+        }
     }
 
     #[test]

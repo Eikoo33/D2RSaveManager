@@ -45,9 +45,10 @@ const owners = computed(() => {
 </template>
 
 <style scoped>
+/* the end holds "×12 exemplaires"; a longer text widens it, and the name gives the room */
 .result {
   display: grid;
-  grid-template-columns: 30px minmax(0, 1fr) 210px 74px;
+  grid-template-columns: 30px minmax(0, 1fr) 210px minmax(90px, max-content);
   align-items: center;
   gap: 10px;
   min-height: 47px;
@@ -81,6 +82,7 @@ const owners = computed(() => {
   text-align: right;
   font-size: 13px;
   font-weight: 600;
+  white-space: nowrap;
   color: var(--gold-pale);
 }
 </style>
