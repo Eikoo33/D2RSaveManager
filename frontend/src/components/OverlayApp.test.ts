@@ -678,6 +678,7 @@ describe('card of an item without a copy, opened from the search', () => {
     serve({}, 1, { gameModes: [] })
     vi.spyOn(api, 'items').mockResolvedValue({ entries: [], entryTotal: 0 } as unknown as ItemPage)
     vi.spyOn(api, 'reference').mockResolvedValue(referenceItem())
+    vi.spyOn(api, 'catalogue').mockResolvedValue([])
   })
   const tooltips = (w: VueWrapper) => w.findAll('.tooltip .name').map((n) => n.text())
 

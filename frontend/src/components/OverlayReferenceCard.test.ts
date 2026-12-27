@@ -1,6 +1,6 @@
 import { enableAutoUnmount, flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest'
-import { api, ApiError, type ItemPage, type ReferenceItem, type Status } from '../api'
+import { api, ApiError, type CatalogueMatch, type ItemPage, type ReferenceItem, type Status } from '../api'
 import { panelOpen } from '../overlayOrders'
 import { referenceItem, REFUSALS } from '../referenceItem.fixture'
 import { stubResizeObserver } from '../resizeObserver.fixture'
@@ -14,8 +14,16 @@ const BLOODLETTER = 'reference:unique:154'
 const found = (count: number) =>
   ({ entries: count ? [{ key: 'k', items: Array(count).fill({ id: '1' }) }] : [] }) as unknown as ItemPage
 
+/** answer of the search of the catalogue for the name of the item, and for another item of the same name */
+const named = (copyCount: number, socketedCount: number) =>
+  [
+    { key: 'unique:9', copyCount: 3, socketedCount: 3 },
+    { key: 'unique:154', copyCount, socketedCount },
+  ] as CatalogueMatch[]
+
 let reference: MockInstance<typeof api.reference>
 let items: MockInstance<typeof api.items>
+let catalogue: MockInstance<typeof api.catalogue>
 let posted: unknown[]
 
 async function open(itemId = BLOODLETTER, pinned = false) {
@@ -40,6 +48,7 @@ beforeEach(() => {
   vi.stubGlobal('ipc', { postMessage: (message: string) => posted.push(JSON.parse(message)) })
   reference = vi.spyOn(api, 'reference').mockResolvedValue(referenceItem())
   items = vi.spyOn(api, 'items').mockResolvedValue(found(0))
+  catalogue = vi.spyOn(api, 'catalogue').mockResolvedValue(named(0, 0))
 })
 afterEach(() => {
   panelOpen.value = null
@@ -65,6 +74,46 @@ describe('reference card of an item without a copy', () => {
     expect(items.mock.calls).toEqual([[{ key: 'unique:154' }]])
     expect(w.get('.no-copy').text()).toBe(text)
     expect(w.findAll('.overlay-content button')).toHaveLength(0)
+  })
+
+  it.each([
+    ['en', 'Only socketed in another item.'],
+    ['fr', 'Seulement serti dans un autre objet.'],
+  ])('says that the only copies are in a socket (%s)', async (lang, text) => {
+    store.status = { ...store.status!, language: lang } as Status
+    catalogue.mockResolvedValue(named(1, 1))
+    const w = await open()
+    expect(catalogue.mock.calls).toEqual([['"Bloodletter"']])
+    expect(w.get('.no-copy').text()).toBe(text)
+  })
+
+  it('says it at the next revision when a copy goes into a socket, and nothing when one is out of it', async () => {
+    const w = await open()
+    catalogue.mockResolvedValue(named(1, 1))
+    await reread()
+    expect(w.get('.no-copy').text()).toBe('Only socketed in another item.')
+    catalogue.mockResolvedValue(named(2, 1))
+    items.mockResolvedValue(found(1))
+    await reread()
+    expect(w.find('.no-copy').exists()).toBe(false)
+  })
+
+  it('says nothing before it knows whether a copy is in a socket, and drops a late answer', async () => {
+    const answers: ((matches: CatalogueMatch[]) => void)[] = []
+    catalogue.mockImplementation(() => new Promise((resolve) => answers.push(resolve)))
+    const w = await open()
+    expect(w.get('.tooltip').text()).toContain('Bloodletter')
+    expect(w.find('.no-copy').exists()).toBe(false)
+    await reread()
+    answers[1](named(1, 1))
+    await flushPromises()
+    answers[0](named(0, 0))
+    await flushPromises()
+    expect(w.get('.no-copy').text()).toBe('Only socketed in another item.')
+    // another item: nothing is known of it yet
+    await w.setProps({ itemId: 'reference:unique:9' })
+    await flushPromises()
+    expect(w.find('.no-copy').exists()).toBe(false)
   })
 
   it('no longer says it once the saves hold a copy: a pinned card stays while the item is found', async () => {

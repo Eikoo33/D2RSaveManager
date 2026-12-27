@@ -25,6 +25,8 @@ const key = computed(() => catalogueKeyOf(props.itemId))
 
 const item = shallowRef<ReferenceItem | null>(null)
 const failure = ref('')
+/** whether another item holds a copy in a socket: the search of the items never finds it. Null before it is known */
+const isSocketed = ref<boolean | null>(null)
 /** number of the last reading: the answer of an older one is out of date */
 let lastReading = 0
 async function read() {
@@ -34,6 +36,10 @@ async function read() {
     if (reading !== lastReading) return
     item.value = answer
     failure.value = ''
+    // no route gives these copies by the key: the name finds the entry
+    const matches = await api.catalogue(`"${answer.name}"`)
+    if (reading !== lastReading) return
+    isSocketed.value = matches.some((match) => match.key === key.value && match.socketedCount > 0)
   } catch (e) {
     if (reading === lastReading) failure.value = (e as Error).message
   }
@@ -42,6 +48,7 @@ watch(
   key,
   () => {
     item.value = null
+    isSocketed.value = null
     failure.value = ''
     void read()
   },
@@ -58,6 +65,7 @@ watch(
 
 /** the copies are only read to know whether there is one: a pinned card stays while the player finds the item */
 const { copies } = useItemCopies(() => key.value)
+const hasNoCopy = computed(() => copies.value?.length === 0 && isSocketed.value !== null)
 
 const surface = useTemplateRef('surface')
 const text = useTemplateRef('text')
@@ -92,7 +100,7 @@ usePostedHeight(
     <p v-else-if="!item" class="note faint">{{ t('loading') }}</p>
     <template v-else>
       <div class="text"><ReferenceItemText ref="text" :item="item" /></div>
-      <p v-if="copies && !copies.length" class="no-copy">{{ t('overlay.noCopy') }}</p>
+      <p v-if="hasNoCopy" class="no-copy">{{ t(isSocketed ? 'overlay.onlySocketed' : 'overlay.noCopy') }}</p>
     </template>
   </OverlaySurface>
 </template>

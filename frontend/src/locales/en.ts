@@ -1186,6 +1186,7 @@ const messages = {
   'overlay.answer.neverFound': 'Collection: never found',
   'overlay.copiesList': 'List of the copies',
   'overlay.noCopy': 'No copy in the saves.',
+  'overlay.onlySocketed': 'Only socketed in another item.',
   'overlay.itemGone': 'This item is no longer in the saves.',
   'itemCard.tab.copies': 'Copies',
   'itemCard.tab.rolls': 'Rolls',
