@@ -6,6 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-26T15:19:26Z'
+updated_date: '2026-12-27T18:16:02Z'
 labels:
   - game-data
 milestone: m-12
@@ -83,3 +84,14 @@ Attack rating of the mercenary
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Rule | Check in the game | Game | Result |
+|---|---|---|---|---|
+| 2026-12-27 | 8. A weapon the character cannot use counts as bare hands | Eikar, weapon set I, staff not usable | Attack Damage 2-10 | confirmed |
+| 2026-12-27 | 25. Shield or grimoire in hand; the defense of the staff does not count | Eikar, weapon set I | Defense 383 | confirmed |
+| 2026-12-27 | 33. Total of the weapon set I of Eikar | Eikar, weapon set I | Attack Rating 209 | confirmed |
+| 2026-12-27 | 34 and 35. Base attack rating of a mercenary without items | none | the game does not show the attack rating of a mercenary | cannot be checked in the game (user) |
+<!-- SECTION:NOTES:END -->
