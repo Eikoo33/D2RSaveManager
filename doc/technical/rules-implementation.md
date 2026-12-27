@@ -762,7 +762,7 @@ A game text holds conversions, such as `%+d` in `%+d to Life`. The function `for
 - `plain` cleans a text in three ways:
   - it keeps the first gender variant (`[ms]`, `[fs]`…);
   - it removes the colour codes;
-  - it removes the spaces at both ends.
+  - it removes the spaces and the control characters at both ends (up to U+0020). A no-break space stays.
 - When a range starts below 0, its dash has a space on each side. The spaces keep the dash apart from the minus signs. The component `RollsList` of the front end writes the ends of such a range the same way.
 - `format` does not sort the ends of a range. The caller gives the lowest one first.
 - `format` never rounds a fraction. It writes no useless zero at the end. `16 / 2^3` gives `2`, and `1 / 2^3` gives `0.125`.
@@ -785,19 +785,21 @@ Two functions read a row. Neither one calls the other:
 | `RowsDescription` | `lines`, in the order of the game. `without_line` gives the index of each property without line, and the reason |
 | `RowLine` | `text`, and `range` when the line has one range |
 | `WithoutLine::NoText` | the game has no text for the property |
-| `WithoutLine::OtherFunction` | a function of `OTHER_FUNCTIONS`: 12, 14, 19, 20, 23, 24 or 36. `Properties::effect` handles it |
+| `WithoutLine::OtherFunction` | a function of `OTHER_FUNCTIONS`: 12, 14, 19, 20, 23, 24 or 36. `Properties::effect` reads it |
 | `WithoutLine::UnknownCode` | the code has no row in `properties.txt` |
 | `WithoutLine::UnknownValue` | the row does not tell the value that the card shows, or no list of the file holds the function |
 
-The two functions leave out the same properties of the tables, except one:
+`describe_rows` leaves out more properties than `Properties::effect`. These are the properties of the unique and set items without line:
 
-| Property of a unique or set item | `describe_rows` | `Properties::effect` | Expansion | Reign of the Warlock |
+| Property | `describe_rows` | `Properties::effect` | Expansion | Reign of the Warlock |
 |---|---|---|---|---|
+| no text in the game | `NoText` | its statistics | 42 | 42 |
+| a function of `OTHER_FUNCTIONS`, except the next row | `OtherFunction` | its effect | 92 | 93 |
+| a monster without a name (function 24) | `OtherFunction` | `None` | 0 | 1 |
 | a code without row in `properties.txt` | `UnknownCode` | `None` | 4 | 44 |
 | a skill cast at the level 0 | `UnknownValue` | `None` | 7 | 7 |
-| a monster without name (function 24) | `OtherFunction` | `None` | 0 | 1 |
 
-So `Properties::effect` gives 11 `None` in the Expansion and 52 in Reign of the Warlock.
+The last three rows are all the `None` of `Properties::effect`: 11 in the Expansion and 52 in Reign of the Warlock.
 
 The description of a saved item and the one of a row share the same code. A line is built once, from the values that each statistic can take. Nothing describes a row at its minimum, then at its maximum. The two results could have different lines.
 
@@ -819,8 +821,14 @@ flowchart LR
 | `only_range` | `stats.rs` | the range of a line, when it writes exactly one |
 | `PerLevel` | `stats.rs` | how a value per level is written: at a level of character, or as its rule |
 | `ItemDescriber::per_level_rule` | `stat.rs` | the text of a rule, with an `Arg::Fraction`, followed by the string `ModStre10c` ("Per Level") |
-| `row_stats` | `table_rows.rs` | the statistics of a property. It calls `Properties::stats` at the minimum. It calls it again at the maximum when `Properties::roll` says that the property is a roll |
-| `with_known_value` | `table_rows.rs` | the cases where the row does not give the value: level 0 of a skill cast, value per level without parameter, range on both sides of 0 |
+| `row_stats` | `table_rows.rs` | the statistics of a property. It calls `Properties::stats` twice: for the lowest value, then for the highest. The highest value is the maximum when `Properties::roll` says that the property is a roll. Otherwise it is the minimum again |
+| `with_known_value` | `table_rows.rs` | refuses a property whose row does not give the value shown. See the cases below |
+
+`with_known_value` refuses three cases:
+
+- a skill cast at the level 0;
+- a value per level without parameter, when the minimum and the maximum differ. When they are equal, they give the value;
+- a range that starts below 0 and ends at 0 or above.
 
 `RowLine.range` holds the numbers that the text writes:
 
@@ -828,6 +836,7 @@ flowchart LR
 |---|---|
 | fixed, or per level | `None` |
 | one roll, even for several statistics | the range of the roll |
+| several rolls added on the same statistics, `All Resistances +(11-25)` | the range of the sum |
 | a damage with one end rolled, `Adds 1-(12-15) lightning damage` | the range of this end |
 | a damage with both ends rolled, `Adds (5-10)-(20-30) damage` | `None`: one range cannot express both |
 | a text that shows another number than the saved one | the range after the conversion of `shown` (`stat.rs`): 10 to 20 for a reduction from -20 to -10 |
@@ -845,7 +854,8 @@ The last test has limits:
 - It reads the statistics of the item alone, without its set bonuses and its sockets.
 - It compares a value per level by its place only.
 - It names nine items whose fixed values are not those of their row in Reign of the Warlock. Their lines are those of the row of the Expansion.
-- It counts the items whose row has a property that `describe_rows` leaves out.
+- It only counts the items whose row has a property that `describe_rows` leaves out. It does not compare their lines.
+- It names one item that misses a value rolled by its row, The Atlantean. It does not compare its lines.
 
 ### Ligatures in the searched text
 

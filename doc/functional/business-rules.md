@@ -1301,12 +1301,13 @@ The two readings agree on the statistics of a fixed value.
 | Case | Examples | What it means |
 |---|---|---|
 | the game has no text for the statistic | `dur` (durability), `cold-len` (length of the cold damage), `bloody` | a card shows nothing either |
-| the function is 12, 14, 19, 20, 23, 24 or 36 | sockets, charges, indestructible | these lines do not cover it. The other reading does: see [Properties of an item read from its row alone](#properties-of-an-item-read-from-its-row-alone) |
+| the function is 12, 14, 19, 20, 23, 24 or 36 | sockets, charges, indestructible | these lines do not cover it. The other reading describes it, except a monster without a name: see [Properties of an item read from its row alone](#properties-of-an-item-read-from-its-row-alone) |
 | the code has no row in `properties.txt` | `*hp`, `Gelid-Affix1` | the tables do not say what it does |
 | a chance to cast a skill has the level 0 | `hit-skill` of Stormrider | the row does not give the level |
+| a range starts below 0 and ends at 0 or above | no unique item and no set item has one | the two ends would have different texts |
 
 - The length of the poison (`pois-len`) has no line of its own. The line of the poison damage shows it, in seconds.
-- The last two cases have no description in the other reading either. Their numbers and their items are in [Properties that cannot be described](#properties-that-cannot-be-described).
+- The other reading does not describe three cases either: a code without row, a skill cast at the level 0, and a monster without a name. Their numbers and their items are in [Properties that cannot be described](#properties-that-cannot-be-described).
 
 ### Ligatures in the searched text
 

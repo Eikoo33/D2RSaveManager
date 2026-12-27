@@ -347,6 +347,7 @@ Needed for the item language, and for the class, mercenary, quest and waypoint n
    - The golden describe files of step C2 make it visible.
    - Add the arm of the new language to `decimal_separator` (same file). This function gives the decimal separator, the sign between the units and the decimals of a number. Add the new language to the test `format_writes_a_fraction_with_the_decimal_separator_of_the_language`.
    - Look at the string `ModStre10c` ("Per Level"). It ends the rule of a value per level (`per_level_rule` of `describe/stat.rs`). Add the lines of the new language to `tests/table_rows_of_the_game.rs`.
+   - Add the endings of a value per level to `without_level` of `tests/table_rows_reference_saves.rs`. A language has two: the one of a card ("(Based on Character Level)") and the one of a rule ("Per Level"). The test of this file runs in every language of `Language::ALL`. It fails without them.
 6. **Binary size**: each column adds the size of its texts to the embedded tables. Today the twelve files weigh about 840 KB with two columns. Mention the growth to the user.
 7. **Nothing else** reads a language column directly: no access to `entry.en` / `entry.fr` outside `Entry::text` (checked 2026-12-17). The item-move code describes items in `Language::En` on purpose (`item_move/move_log.rs`, `scan/numbered_items.rs`): leave it.
 

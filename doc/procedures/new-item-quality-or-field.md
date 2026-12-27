@@ -456,7 +456,7 @@ File `backend/crates/d2r-save/src/item.rs`.
    | Place | What it does | When to change it |
    |---|---|---|
    | `ItemDescriber::rolls` of `describe/rolls.rs` | the values the game picked in a range, from the properties of the row | the new quality has a row with ranges of values |
-   | `ItemDescriber::describe_rows` of `describe/table_rows.rs` | the lines of an item from the properties of its row. It does not read the quality. Its callers choose the rows | the new quality has a row to describe without a copy |
+   | `row` of `tests/table_rows_reference_saves.rs` (`d2r-core`) | the row of a saved item. The test compares the lines of this row, given by `ItemDescriber::describe_rows`, with those of the item. `describe_rows` itself does not read the quality | the new quality has a row to describe without a copy |
    | `describe_item` of `described_item.rs` (`unique_id`, `set_item_id`) | the identifier of the unique / set row | the front must show the new row's own image or a details panel (then also a new `DescribedItem` field, see procedure B) |
    | `Catalogue::key_of_saved` of `d2r-core` `collection_catalogue.rs` | the key of the collection of a saved item, for the modes the scan does not show: `unique:<row>`, `set:<row>` | the new quality has entries in the collection (see below) |
    | `placement/attributes.rs` `set_row` | set bonuses of worn items | the new quality takes part in a set |

@@ -1116,7 +1116,7 @@ A new unique, set item, set, runeword, magic or rare affix, or changed values or
    | a unique item, a set item or a runeword, a changed range of one | `the_rolls_of_the_game_are_read_as_the_item_saves_them` | `describe/rolls.rs` | the number of values with a range saved on a stat, in each kind of game. The sockets are left out. It also checks the rules under this table |
    | a unique or a set item, a changed `prop…`, `par…`, `min…` or `max…` | `every_unique_and_set_item_is_described` | `backend/crates/d2r-core/tests/table_rows_of_the_game.rs` (outside `src/`) | the number of lines, of ranges and of properties without line, in each kind of game. When the code is known but not the value (`unknown_value`), the property must be a skill cast at the level 0 |
    | an own set bonus of a set item | `every_own_bonus_of_a_set_item_is_described` | the same file | each bonus gives one line. The number of bonuses, in each kind of game |
-   | the same, on an item of the reference saves | `the_items_of_the_reference_saves_have_the_lines_of_their_rows` | `backend/crates/d2r-core/tests/table_rows_reference_saves.rs` (outside `src/`) | the exact list of the items whose saved fixed values are not those of their row. These values are those of the row of the Expansion. An item made before the patch can enter this list |
+   | a unique or a set item of the reference saves, a changed `prop…`, `par…`, `min…` or `max…` (not the own set bonuses) | `the_items_of_the_reference_saves_have_the_lines_of_their_rows` | `backend/crates/d2r-core/tests/table_rows_reference_saves.rs` (outside `src/`) | the exact list of the items whose saved fixed values are not those of their row. These values are those of the row of the Expansion. An item made before the patch can enter this list |
    | a function of `properties.txt` (`func1` to `func7`) that no item used before | the same tests | `describe/table_rows.rs` | `DESCRIBED` or `OTHER_FUNCTIONS` must list the function. Otherwise the property is `WithoutLine::UnknownValue` |
    | a unique or a set item with a range of sockets, a changed `gemsockets` of its base | `every_base_of_the_game_takes_more_than_the_lowest_number_of_sockets` | `describe/rolls.rs` | for every unique and set item with such a range, the minimum is below what the base takes. Then the exact list of the items whose table gives more sockets than the base takes |
    | the same, a changed `lvl` of the row, a changed `MaxSockets…` of the type of the base | `the_type_of_a_base_never_takes_less_than_the_highest_number_of_sockets_shown` | `describe/rolls.rs` | the type of the base takes at least the maximum shown, at the level of the row. It also checks the number of these ranges |
@@ -1310,7 +1310,9 @@ flowchart LR
   T[describe_rows] --> A
   A -->|special lines first| L[lines]
   A -->|every other stat| B[stat_text]
-  B --> D[resolved_stat_text]
+  B -->|rule per level| P[per_level_rule]
+  P --> L
+  B -->|any other value| D[resolved_stat_text]
   D --> C[describe]
   C --> L
   L -->|sorted by decreasing descpriority| R[card]
@@ -1328,8 +1330,9 @@ flowchart LR
    4. sorts the lines by decreasing `descpriority` (stable sort). The priorities are those of the kind of game of the save.
 2. `stat_text` (`stat.rs`):
    1. drops a stat without row or with `descfunc` 0;
-   2. applies the per-level value, or writes its rule for a row of the tables;
-   3. calls `resolved_stat_text`.
+   2. for a stat per level of a row of the tables, returns the text of `per_level_rule`. The next steps do not run;
+   3. for a stat per level of a saved item, computes the value at the level of the character;
+   4. calls `resolved_stat_text`.
 3. `resolved_stat_text` (`stat.rs`):
    1. chooses `descstrneg` for a negative value and `descstrpos` otherwise;
    2. calls `describe(func, key, str2, layer, value, language)`.
