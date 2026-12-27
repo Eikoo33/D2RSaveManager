@@ -639,7 +639,7 @@ mod tests {
     use crate::game_window::{Area, Monitor};
     use crate::look::{PageLook, WindowLook};
     use crate::overlay::{CardId, Event, TrayOrder, Window};
-    use crate::page_message::PageMessage;
+    use crate::page_message::{CopyKey, PageMessage};
     use crate::placement::Screen;
     use crate::shell::Failure;
     use crate::startup::Launch;
@@ -1919,6 +1919,24 @@ mod tests {
             ]
         );
         assert_eq!(logs.len(), 1, "the new place: {logs:?}");
+    }
+
+    #[test]
+    fn a_key_of_the_panel_runs_in_the_page_of_the_list_of_the_copies() {
+        let key = Event::Page(Window::Panel, PageMessage::CopyKey(CopyKey::Choose));
+        let events = [
+            Event::ShortcutPressed,
+            open_card("7"),
+            open_copies("7"),
+            key,
+        ];
+        let (gestures, logs) = after("", &events);
+        assert_eq!(
+            gestures.last().unwrap(),
+            "run in the page of card 1: \
+             window.overlayShell?.receive({\"type\":\"chooseCopy\"})"
+        );
+        assert_eq!(logs, []);
     }
 
     #[test]

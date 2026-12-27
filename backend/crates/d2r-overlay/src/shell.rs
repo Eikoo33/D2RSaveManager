@@ -194,6 +194,10 @@ impl Shell {
                 Command::TellShortcut => tell_shortcut(windows),
                 Command::TellCardClosed(key) => tell_card_closed(&key, windows),
                 Command::TellCopiesClosed(key) => tell_copies_closed(&key, windows),
+                Command::TellCopyKey(key) => {
+                    let told = windows.tell(Window::Copies, &page_order::copy_key(key));
+                    done("tell a key to the list of the copies", told);
+                }
                 Command::TellPanel(window, open) => {
                     let told = windows.tell(window, &page_order::panel(open));
                     done("tell the state of the panel to a page", told);
@@ -293,7 +297,7 @@ mod tests {
 
     use super::{Failure, OverlayWindows, Shell};
     use crate::overlay::{CardId, Event, StopCause, TrayOrder, Window};
-    use crate::page_message::PageMessage;
+    use crate::page_message::{CopyKey, PageMessage};
     use crate::placement::{Place, Places, Screen};
     use crate::view::CardItem;
 
@@ -883,6 +887,24 @@ mod tests {
         );
         let failure = "Cannot change the list of the copies of the overlay: broken";
         assert_eq!(logs, [(Level::ERROR, failure.to_owned())]);
+    }
+
+    /// The player goes on: the next key may arrive.
+    #[test]
+    fn a_key_of_the_panel_is_told_to_the_list_of_the_copies_and_a_failure_is_logged() {
+        let next = Event::Page(Window::Panel, PageMessage::CopyKey(CopyKey::Next));
+        let events = [Event::ShortcutPressed, open_copies("7"), next.clone(), next];
+        let told = r#"tell Copies: {"type":"nextCopy"}"#;
+        let failure = "Cannot tell a key to the list of the copies of the overlay: broken";
+        for (refused, failures) in [("", 0), (told, 2)] {
+            let windows = FakeWindows {
+                refused,
+                ..FakeWindows::default()
+            };
+            let (asked, logs) = after(windows, &events);
+            assert_eq!(asked[3..], [told, told]);
+            assert_eq!(logs, vec![(Level::ERROR, failure.to_owned()); failures]);
+        }
     }
 
     #[test]

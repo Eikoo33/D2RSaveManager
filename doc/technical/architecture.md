@@ -2332,9 +2332,9 @@ The logic, without any window:
 
 | Module | Main types | What it does |
 |---|---|---|
-| `overlay` | `Overlay`, `Event`, `Window`, `CardId`, `Foreground`, `TrayOrder`, `Command`, `StopCause` | the state of the overlay, its cards and its list of the copies. The overlay has four states: place not known yet, folded, open, stopped. `CardId` is the number of a card. No number serves twice. The front end has another type `CardId`. It names a card by its row, and by its copy when there is one. `Overlay::handle` receives an event and returns the ordered commands to apply to the windows |
-| `page_message` | `PageMessage`, `RefusedMessage` | the messages of the page. `PageMessage::parse` reads their JSON text and refuses any message outside the closed list |
-| `page_order` | functions `card_closed`, `copies_closed`, `panel` | writes the text of three orders for the pages: the [order of a closed card](#order-of-a-closed-card), the [order of a closed list of the copies](#order-of-a-closed-list-of-the-copies) and the [order of the panel](#order-of-the-panel) |
+| `overlay` | `Overlay`, `Event`, `Window`, `CardId`, `Foreground`, `TrayOrder`, `Command`, `StopCause` | the state of the overlay, its cards and its list of the copies. The overlay has four states: place not known yet, folded, open, stopped. `CardId` is the number of a card. No number serves twice. The front end has another type `CardId`. It names a card by its row, and by its copy when there is one. `Overlay::handle` receives an event and returns the ordered commands to apply to the windows. Its open list of the copies decides [what Escape closes](#message-of-escape), and whether a key of the panel goes to the list |
+| `page_message` | `PageMessage`, `CopyKey`, `RefusedMessage` | the messages of the page. `PageMessage::parse` reads their JSON text and refuses any message outside the closed list. `CopyKey` is a key for the list of the copies: previous, next or choose. The messages `previousCopy`, `nextCopy` and `chooseCopy` give it |
+| `page_order` | functions `card_closed`, `copies_closed`, `copy_key`, `panel` | writes the text of four orders for the pages: the [order of a closed card](#order-of-a-closed-card), the [order of a closed list of the copies](#order-of-a-closed-list-of-the-copies), the [order of a key for the list of the copies](#order-of-a-key-for-the-list-of-the-copies) and the [order of the panel](#order-of-the-panel) |
 | `placement` | `Screen`, `Place`, `Places` | the place of the windows. `Places::on` computes it in logical pixels. It takes the size and the scale factor of the screen of the overlay. It also takes the `OverlayPlace` of `d2r-app`: left, centre or right. The button is over the band. Otherwise, the band, the panel and the first card do not cover one another at their opening. Other functions give the place of a card and of the list of the copies (list below) |
 | `game_window` | `Monitor`, `Chosen`, `Area`, trait `AllWindows`, `UserWindows`, functions `chosen`, `is_of_game`, `area_of_game` | recognises the window of the game and chooses the screen of the overlay (below) |
 | `view` | `View`, `CardItem` | the views of the page. `View::address` gives the address of a view. The address of a card holds the encoded key of the row of the search results. The card of a copy adds `/copy/` and the encoded identifier of this copy. The address of a pinned card ends with `/pinned`. The address of the list of the copies holds the encoded `itemId` of `openCopies`. `CardItem` says what a card shows: the key of the row, and the copy if there is one |
@@ -2655,8 +2655,10 @@ flowchart TD
   list -->|yes| close["close the list"]
   list -->|no| from{"which window sent it?"}
   from -->|"the list, which has just closed"| none
-  from -->|"the panel or a card"| fold["fold the overlay"]
+  from -->|"the panel or an open card"| fold["fold the overlay"]
 ```
+
+An `escape` of a card already closed gives no command, even when the list is open.
 
 `PageMessage::parse` refuses these texts:
 
@@ -2837,6 +2839,7 @@ The rules:
 - Only the shortcut, a click on the band and the order "open the settings" of the icon produce this command.
 - Neither the panel, nor the list of the copies, nor a card opens before the band shows.
 - The list of the copies is never open while the panel is hidden.
+- A key goes to the list of the copies only while this list is open. It goes as an [order](#order-of-a-key-for-the-list-of-the-copies). The panel keeps the keyboard.
 - Folding always hides the panel. Hiding it gives the keyboard back to the game.
 - The folded overlay shows no card but the pinned ones. All of them are frozen.
 

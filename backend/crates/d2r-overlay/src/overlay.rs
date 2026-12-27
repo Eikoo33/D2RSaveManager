@@ -16,7 +16,7 @@ use d2r_app::settings::overlay_shortcut::OverlayShortcut;
 use d2r_server::overlay_link::STOPPED_FROM_PANEL;
 pub use d2r_server::overlay_link::TrayOrder;
 
-use crate::page_message::PageMessage;
+use crate::page_message::{CopyKey, PageMessage};
 use crate::placement::{Place, Places};
 use crate::view::{CardItem, View};
 
@@ -162,6 +162,8 @@ pub enum Command {
     TellCardClosed(String),
     /// Tells the page of the panel that the list of the copies no longer shows the row of this key.
     TellCopiesClosed(String),
+    /// Tells the page of the list of the copies which key the player pressed in the panel for it.
+    TellCopyKey(CopyKey),
     /// Tells the page of this window, the band or a card, whether the panel is open.
     TellPanel(Window, bool),
     /// Asks the backend for the settings at once, without waiting for the next reading.
@@ -347,8 +349,18 @@ impl Overlay {
             (State::Open, Event::Page(Window::Panel, PageMessage::OpenCopies(key))) => {
                 self.open_copies(key)
             }
-            (_, Event::Page(Window::Panel | Window::Copies, PageMessage::CloseCopies)) => {
-                self.close_copies()
+            // sent before the fold and received after it: the page already marks this row
+            (State::Folded, Event::Page(Window::Panel, PageMessage::OpenCopies(key))) => {
+                vec![Command::TellCopiesClosed(key)]
+            }
+            // the list never folds the overlay: its "escape" may come once it is closed
+            (_, Event::Page(Window::Panel | Window::Copies, PageMessage::CloseCopies))
+            | (_, Event::Page(Window::Copies, PageMessage::Escape)) => self.close_copies(),
+            (State::Open, Event::Page(Window::Panel, PageMessage::Escape)) => self.escape(),
+            (_, Event::Page(Window::Panel, PageMessage::CopyKey(key))) => {
+                // a list already closed takes no key
+                let list = self.copies.iter();
+                list.map(|_| Command::TellCopyKey(key)).collect()
             }
             (_, Event::Page(Window::Copies, PageMessage::ContentHeight(height))) => {
                 let height = f64::from(height.get()).min(self.places.card.height);
@@ -461,6 +473,16 @@ impl Overlay {
         commands.push(Command::HidePanel);
         commands.extend(self.tell_panel_to_all());
         commands
+    }
+
+    /// Does what Escape does in the panel or in a card: closes the list of the copies, or folds the
+    /// overlay without one.
+    fn escape(&mut self) -> Vec<Command> {
+        if self.copies.is_some() {
+            self.close_copies()
+        } else {
+            self.fold()
+        }
     }
 
     /// Opens the card of `item`, by the rule of the floating cards of the application. A
@@ -591,6 +613,7 @@ impl Overlay {
                 let closed = self.cards.remove(index);
                 self.close(vec![closed])
             }
+            (State::Open, PageMessage::Escape) => self.escape(),
             (State::Open, PageMessage::PinCard) => self.pin(index, true),
             (State::Open, PageMessage::UnpinCard) => self.pin(index, false),
             (State::Open, PageMessage::GrabCard) => {
@@ -684,7 +707,7 @@ mod tests {
     use tracing::Level;
 
     use super::{CardId, Command, Event, Foreground, Overlay, StopCause, TrayOrder, Window};
-    use crate::page_message::PageMessage;
+    use crate::page_message::{CopyKey, PageMessage};
     use crate::placement::{Place, Places, Screen};
     use crate::view::{CardItem, View};
 
@@ -708,12 +731,16 @@ mod tests {
     const TOGGLE: Event = page(Window::Band, PageMessage::Toggle);
     const FOLD: Event = page(Window::Panel, PageMessage::Fold);
     const FOLD_FROM_CARD: Event = page(CARD, PageMessage::Fold);
+    const ESCAPE: Event = page(Window::Panel, PageMessage::Escape);
+    const ESCAPE_FROM_CARD: Event = page(CARD, PageMessage::Escape);
+    const ESCAPE_FROM_COPIES: Event = page(Window::Copies, PageMessage::Escape);
     const CLOSE_CARD: Event = page(CARD, PageMessage::CloseCard);
     const CLOSE_CARDS: Event = page(Window::Panel, PageMessage::CloseCards);
     const PIN: Event = page(CARD, PageMessage::PinCard);
     const UNPIN: Event = page(CARD, PageMessage::UnpinCard);
     const GRAB: Event = page(CARD, PageMessage::GrabCard);
     const CLOSE_COPIES: Event = page(Window::Panel, PageMessage::CloseCopies);
+    const NEXT_COPY: Event = page(Window::Panel, PageMessage::CopyKey(CopyKey::Next));
     const OPEN_SETTINGS: Event = page(Window::Panel, PageMessage::OpenSettings);
     const OPEN_SEARCH: Event = page(Window::Panel, PageMessage::OpenSearch);
     const TRAY_SETTINGS: Event = Event::Tray(TrayOrder::OpenSettings);
@@ -995,6 +1022,16 @@ mod tests {
                 &[Panel, Copies],
                 &close_copies("/Eikar#1"),
             ),
+            (
+                PageMessage::Escape,
+                &[Panel, Copies, CARD],
+                &close_copies("/Eikar#1"),
+            ),
+            (
+                PageMessage::CopyKey(CopyKey::Choose),
+                &[Panel],
+                &[Command::TellCopyKey(CopyKey::Choose)],
+            ),
             (PageMessage::CloseCard, &[CARD], &close_card(0)),
             (PageMessage::CloseCards, &[Panel], &close_card(0)),
             (PageMessage::PinCard, &[CARD], &[navigate_card(PINNED_1)]),
@@ -1219,6 +1256,55 @@ mod tests {
     }
 
     #[test]
+    fn a_key_of_the_panel_goes_to_the_list_of_the_copies_only_while_it_is_open() {
+        let open = [SHORTCUT, open_copies("/Eikar#1")];
+        for key in [CopyKey::Previous, CopyKey::Next, CopyKey::Choose] {
+            let press = page(Window::Panel, PageMessage::CopyKey(key));
+            for (before, commands) in [
+                // the same key again goes again
+                (&[][..], &[Command::TellCopyKey(key)][..]),
+                (std::slice::from_ref(&press), &[Command::TellCopyKey(key)]),
+                (&[CLOSE_COPIES], &[]),
+                (&[FOLD], &[]),
+            ] {
+                let events = [&open[..], before, std::slice::from_ref(&press)].concat();
+                assert_eq!(last_commands(&events), commands, "{events:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn escape_closes_the_list_of_the_copies_then_folds_the_overlay() {
+        let open = [SHORTCUT, open_card("/Eikar#1"), open_copies("/Eikar#1")];
+        let fold = [&close_card(0)[..], &FOLDED].concat();
+        for first in [ESCAPE, ESCAPE_FROM_CARD, ESCAPE_FROM_COPIES] {
+            let closed = [&open[..], std::slice::from_ref(&first)].concat();
+            assert_eq!(
+                last_commands(&closed),
+                close_copies("/Eikar#1"),
+                "{first:?}"
+            );
+            for (second, commands) in [
+                (ESCAPE, &fold[..]),
+                (ESCAPE_FROM_CARD, &fold),
+                // sent before the list closes and received after it
+                (ESCAPE_FROM_COPIES, &[]),
+            ] {
+                let events = [&closed[..], std::slice::from_ref(&second)].concat();
+                assert_eq!(last_commands(&events), commands, "{first:?}, {second:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn escape_does_nothing_in_the_folded_overlay() {
+        for escape in [ESCAPE, ESCAPE_FROM_CARD, ESCAPE_FROM_COPIES] {
+            let events = [&two_cards()[..], &[FOLD, escape.clone()]].concat();
+            assert_eq!(last_commands(&events), [], "{escape:?}");
+        }
+    }
+
+    #[test]
     fn the_folded_overlay_opens_neither_the_list_of_the_copies_nor_a_card_from_it() {
         for message in [
             PageMessage::OpenCopies("/Eikar#1".to_owned()),
@@ -1230,7 +1316,24 @@ mod tests {
             let events = [SHORTCUT, open_copies("/Eikar#1"), FOLD, late];
             assert_eq!(last_commands(&events), [], "{message:?}");
         }
-        assert_eq!(last_commands(&[open_copies("/Eikar#1")]), []);
+    }
+
+    /// The page marks its row as soon as it asks for the list.
+    #[test]
+    fn a_list_of_copies_asked_once_the_overlay_is_folded_is_told_closed() {
+        let asked = open_copies("/Eikar#2");
+        let closed = Command::TellCopiesClosed("/Eikar#2".to_owned());
+        for before in [
+            &[][..],
+            &[SHORTCUT, FOLD],
+            &[SHORTCUT, open_copies("/Eikar#1"), FOLD],
+        ] {
+            let events = [before, std::slice::from_ref(&asked)].concat();
+            let told = std::slice::from_ref(&closed);
+            assert_eq!(last_commands(&events), told, "{before:?}");
+        }
+        // no panel shown yet, no row to click
+        assert_eq!(unplaced(1920, 1080).handle(asked), []);
     }
 
     #[test]
@@ -1906,7 +2009,14 @@ mod tests {
     #[test]
     fn a_card_already_closed_asks_for_nothing() {
         for closed in [CLOSE_CARD, FOLD] {
-            for message in [content_height(CARD, 300), PIN, UNPIN, GRAB, CLOSE_CARD] {
+            for message in [
+                content_height(CARD, 300),
+                PIN,
+                UNPIN,
+                GRAB,
+                CLOSE_CARD,
+                ESCAPE_FROM_CARD,
+            ] {
                 let events = [SHORTCUT, open_card("/Eikar#1"), closed.clone(), message];
                 assert_eq!(last_commands(&events), [], "{events:?}");
             }
@@ -2088,6 +2198,9 @@ mod tests {
             page(Window::Panel, PageMessage::Toggle),
             FOLD,
             FOLD_FROM_CARD,
+            ESCAPE,
+            ESCAPE_FROM_CARD,
+            ESCAPE_FROM_COPIES,
             open_card("/Eikar#1"),
             open_card("/Eikar#2"),
             open_copy(),
@@ -2096,6 +2209,7 @@ mod tests {
             open_copies("/Eikar#2"),
             CLOSE_COPIES,
             page(Window::Copies, PageMessage::CloseCopies),
+            NEXT_COPY,
             content_height(Window::Copies, 300),
             limit(1),
             CLOSE_CARD,
@@ -2169,6 +2283,7 @@ mod tests {
             | Command::TellShortcut
             | Command::TellCardClosed(_)
             | Command::TellCopiesClosed(_)
+            | Command::TellCopyKey(_)
             | Command::TellPanel(..)
             | Command::ReadSettings
             | Command::Stop(_) => None,
@@ -2297,6 +2412,7 @@ mod tests {
                 | Command::TellCardClosed(_)
                 | Command::TellCopiesClosed(_)
                 | Command::ReadSettings => {}
+                Command::TellCopyKey(_) => assert!(self.copies.is_some()),
                 Command::TellPanel(window, open) => self.told_open.push((*window, *open)),
                 Command::ShowBand => self.band_shown = true,
                 Command::Stop(_) => self.stopped = true,
@@ -2395,18 +2511,30 @@ mod tests {
         });
     }
 
-    /// Whatever closes the list, or shows another row in it.
+    /// Whatever closes the list, or shows another row in it. A list asked once the overlay is folded
+    /// is told too: it does not open.
     #[test]
     fn a_row_whose_copies_are_no_longer_listed_is_told_to_the_page_of_the_panel() {
         at_each_event(|event, before, commands, after| {
             let row = |windows: &Windows| windows.copies.as_ref().map(|(row, _)| row.clone());
+            let folded = before.band_shown && !before.panel_shown && !before.stopped;
+            let refused = match event {
+                Event::Page(Window::Panel, PageMessage::OpenCopies(key)) if folded => {
+                    Some(View::Copies(key.clone()).address(INTERFACE))
+                }
+                _ => None,
+            };
             let left = row(before).filter(|_| row(before) != row(after));
             let told = commands.iter().filter_map(|command| match command {
                 Command::TellCopiesClosed(key) => Some(View::Copies(key.clone())),
                 _ => None,
             });
             let told: Vec<_> = told.map(|list| list.address(INTERFACE)).collect();
-            assert_eq!(told, Vec::from_iter(left), "{event:?} from {before:?}");
+            assert_eq!(
+                told,
+                Vec::from_iter(left.or(refused)),
+                "{event:?} from {before:?}"
+            );
         });
     }
 
@@ -2547,6 +2675,7 @@ mod tests {
                         | Command::TellShortcut
                         | Command::TellCardClosed(_)
                         | Command::TellCopiesClosed(_)
+                        | Command::TellCopyKey(_)
                         | Command::TellPanel(..)
                         | Command::ReadSettings
                 ) {
