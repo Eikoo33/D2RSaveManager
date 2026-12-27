@@ -3747,7 +3747,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 
 - <a id="ef-ovl-04"></a>**EF-OVL-04** Card of an item in the overlay. The first card opens beside the search or the settings. Several cards can be open at once.
   - **Head**: the owner and the place of the copy described. A mule has its badge. An archived character shows the name of its folder. The pin and the ✕ are on the right.
-  - **Description**: the item as in the game, in the item language ([EF-OBJ-01](#ef-obj-01)). When an item has several copies, the card describes the first one. The copies of active owners come first.
+  - **Description**: the item as in the game, in the item language ([EF-OBJ-01](#ef-obj-01)). When an item has several copies, the card describes the first one. The copies of active owners come first. The card of a chosen copy describes this copy.
   - **Buttons**: they are under the description. They act on the copy described.
 
     | Button | What it does |
@@ -3782,8 +3782,8 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     - The user cannot open an owner from the card. A click on a piece or on an owner does nothing.
     - When the pieces cannot be read, the tab gives the reason in red. The pieces already read stay under it. The card tries again every few seconds while the application runs.
   - **Fixed parts**: the head, the two buttons and the tab bar never move. The list of the open tab scrolls. When the window is too low for the whole card, the list gets shorter first. If the room is still too small, the description scrolls in its own area.
-  - **Changes**: the card follows the saves. With several copies, the first copy can change after a save. The card then describes the new first copy.
-  - **Item gone**: the card says "This item is no longer in the saves." / "Cet objet n'est plus dans les sauvegardes." when no copy is left.
+  - **Changes**: the card follows the saves. With several copies, the first copy can change after a save. The card then describes the new first copy. The card of a chosen copy keeps this copy, whatever its rank.
+  - **Item gone**: the card says "This item is no longer in the saves." / "Cet objet n'est plus dans les sauvegardes." when no copy is left. The card of a chosen copy says it as soon as this copy is gone, even when other copies are left. It never shows another copy in its place.
   - **Item lost by the card**: the card shows the same message when it no longer recognises its item. The item can still be in the saves. A new search then finds it.
 
     | Item of the card | The card loses it when |
@@ -3795,7 +3795,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     | a duplicate | it is no longer a duplicate |
     | a runeword | the item language changes, and the runeword has another name in the new language |
 
-    The first five rows do not apply to the uniques, the set pieces and the runewords. The card knows them as a group of copies.
+    The first five rows do not apply to the uniques, the set pieces and the runewords. The card knows them as a group of copies. The card of a chosen copy follows one item only, so these rows apply to it too.
 
     The card keeps a stack of runes, of gems or of materials when only its quantity changes.
   - **Failed reading**: the application does not answer, or refuses. The card gives the reason in red. It tries again every few seconds while the application runs.

@@ -242,7 +242,8 @@ frontend/src/
   overlayViews.ts   viewOf(): reads the view of a window of the overlay in the hash of its address
   overlayShell.ts   bridge between a page of the overlay and its window. sendToShell() posts a message.
                     followShell() opens window.overlayShell.receive(), the entry point of the shell
-  overlayOrders.ts  receiveOrder(): does what an order of the shell asks. panelOpen: whether the panel is open. Used by
+  overlayOrders.ts  receiveOrder(): does what an order of the shell asks. panelOpen: whether the panel is open.
+                    openCopiesList: the item whose list of copies is open. Used by
                     overlayShell.ts, overlayFakeShell.ts, OverlayBand, OverlayCard and OverlayCardActions
   overlayFakeShell.ts  stand-in for the windows of the overlay in an ordinary browser. It holds what is open and does
                     what each message asks. Used by overlayShell.ts and OverlayStage
