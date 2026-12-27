@@ -619,7 +619,7 @@ The statistics of the mercenary, its defense, its attack rating and its damage a
 
 These groups replace the single rows of the attack rating and of the damage.
 
-**Values with the skills.** They are in the column "With skills" (see "Statistics" below). The damage has the colour of one of its elements there too.
+**Values with the skills.** They are in the column "With skills" (see "Statistics" below). The damage has the colour of one of its elements there too. Each of the two values follows its own elements. So the two columns can have different colours.
 
 The colour of a damage follows a fixed order. The first line that applies gives the colour:
 
@@ -651,7 +651,9 @@ The size of each element does not matter. Example: fire 13–46 with lightning 1
 - An item that gives several types has a line under each one.
 - The title rows are semi-bold.
 - The source lines are indented 14 px. The indent shows that they belong to their title.
-- The label of a source line is in `--muted`. Its values are in the normal text colour. A set bonus keeps its colour: set green, or the game's gold.
+- The label of a source line is in `--muted`. Its values are in the normal text colour. Two kinds of source have their own colour (see "Detail of a value"):
+  - a set bonus: its label and its values are in set green, or in the game's gold;
+  - a charm, the Hellfire Torch or Annihilus: only its values have the colour. Its label stays in `--muted`.
 - A final Total of every type.
 
 ### Statistics
@@ -676,7 +678,7 @@ The size of each element does not matter. Example: fire 13–46 with lightning 1
 - each cell reads "with items (base)", `-48 (-100)`, without the percent sign. The base in parentheses is 11 px and muted;
 - padding 2 px on its labels and cells. The narrowest French table is about 227 px, with `-110 (-100)` on a line;
 - under each label, on its own line, the maximum resistance, faint, 11 px (`max 75%`). When an aura raises it, the raised maximum is written;
-- under each resistance that a passive skill or an aura raises, a row "With skills" / « Avec compétences ». Its label is in `--muted`, indented 14 px. Its cells give the value alone, without the base. When neither raises the resistance, the row is absent;
+- under a resistance, a row "With skills" / « Avec compétences ». It shows when a passive skill or an aura changes the resistance in at least one difficulty. It also shows when only the detail changes, for example when the resistance was already at its maximum. Its label is in `--muted`, indented 14 px. Its cells give the value alone, without the base. The other resistances have no such row;
 - the label may wrap, the cells never do. So the table stays readable in a narrow column.
 
 **Advanced statistics list:**
@@ -754,9 +756,9 @@ The whole line is the label of its choice. So a click on the text works too. The
 |---|---|
 | own set bonus | set green (`q-set`) |
 | whole set | the game's gold (`q-set-bonus`, `--q-set-bonus`, the game's `ÿc4`) |
-| a charm source (whole row) | dark blue (`--charm`) |
-| the Hellfire Torch | orange (`--q-crafted`) |
-| Annihilus | yellow (`--q-rare`) |
+| a charm source (whole row, except in the detail of a damage) | dark blue (`--charm`) |
+| the Hellfire Torch (same) | orange (`--q-crafted`) |
+| Annihilus (same) | yellow (`--q-rare`) |
 | last row "Total" | semi-bold, under a 1 px `--border` rule |
 
 The same rows have the same colours in the skill compositions and the skills summary.
