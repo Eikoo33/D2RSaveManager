@@ -2646,7 +2646,7 @@ When the window of a card cannot be created or cannot load its page, `Shell` clo
 
 The search and the settings of the panel send `contentHeight`. The card and the list of the copies send it too. A card only acts for itself. The study gives [the rules for the page](../design/overlay-study.md#the-page).
 
-<a id="message-of-escape"></a>**Message of Escape.** Every page sends `escape` when it receives the key Escape. A page does not know which other windows are open. So the overlay chooses what the key closes. It looks at four things:
+<a id="message-of-escape"></a>**Message of Escape.** Every page sends `escape` when it receives the key Escape. A repeated Escape, from a key held down, sends nothing. A page does not know which other windows are open. So the overlay chooses what the key closes. It looks at four things:
 
 - whether the panel is open;
 - whether the list of the copies is open;

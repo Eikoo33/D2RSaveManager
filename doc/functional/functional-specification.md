@@ -3698,7 +3698,15 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   - On a low screen, the first card opens higher. It never goes higher than the bottom of the band. If the room is still too small, the card becomes shorter. On an even lower screen, the search and the settings become shorter too.
   - Folding the overlay closes the cards that are not pinned. A pinned card stays on the screen.
   - The overlay folds by itself when the user goes back to the game, for example with a click in the game. It stays open when the user goes to another application, such as a browser.
-  - The user folds the overlay with the arrow of the band, with Escape, with the shortcut or with the command `/fold` ([EF-OVL-07](#ef-ovl-07)). While the [list of the copies](#ef-ovl-04) is open, Escape closes this list only. It does so in any window of the overlay. The next Escape folds the overlay. The search and the settings have no button that folds.
+  - The user folds the overlay with the arrow of the band, with Escape, with the shortcut or with the command `/fold` ([EF-OVL-07](#ef-ovl-07)). The search and the settings have no button that folds.
+  - **Escape** acts in the search, in the settings, in the list of the copies and in a card. While the [list of the copies](#ef-ovl-04) is open, Escape closes this list only. The next Escape folds the overlay. Held down, the key acts once. Three cases differ:
+
+    | Where Escape is pressed | What happens |
+    |---|---|
+    | in the settings, while the user types a new shortcut | only the typing of the shortcut stops |
+    | in a card, while its favourite lists are open | only these favourite lists close |
+    | in the band | nothing |
+
   - Only two clicks in the overlay fold it: a click on the arrow of the band, and a click on `/fold` in the list of the commands. Any other click in a window of the overlay does not fold it.
   - Windows can leave the keyboard to the game when the overlay opens. The overlay then does not fold by itself. The user folds it. A click in the search or in the settings gives the keyboard to the overlay. From then on, the overlay folds by itself again.
   - Only one overlay runs per data folder. A second one opens no window and ends at once.
@@ -3786,21 +3794,25 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     | a click on a row with several copies, without an open list | the list opens |
     | the same click, when the list shows this row | the list closes |
     | the same click, when the list shows another row | the list takes the copies of the clicked row |
+    | a click on a row with a single copy, or on an entry without a copy that opens a card, while the list of another row is open | the card opens. The list stays open. ↑, ↓ and Enter still act in the list |
     | Enter on such a row, without an open list | the list opens |
-    | ↑ / ↓ while the list is open | the highlight goes to the previous or to the next copy. It stops at the first one and at the last one |
-    | Enter while the list is open | the card of the highlighted copy opens. The list stays open |
+    | ↑ / ↓ in the search while the list is open | the highlight goes to the previous or to the next copy. It stops at the first one and at the last one |
+    | Enter in the search while the list is open | the card of the highlighted copy opens. The list stays open |
     | a click on a copy of the list | the card of this copy opens. The list highlights this copy and stays open |
     | the ✕ of the list | the list closes |
-    | Escape in any window of the overlay | the list closes. The next Escape folds the overlay |
+    | Escape | the list closes. The next Escape folds the overlay. [EF-OVL-02](#ef-ovl-02) gives the cases where Escape does something else |
     | the text of the search or the quick filter changes | the list closes. A typed command changes the text too |
     | the overlay folds | the list closes too |
 
     - **Number of copies**: it is marked while its list is open. A click on this number does the same as a click on its row.
     - **Single copy**: when the search finds a single copy, the row has no list. A click on the row, or Enter, opens the card of this copy at once.
-    - **Highlight**: the first copy is highlighted when the list opens. The highlight stays on its copy when the saves change. When this copy is gone, the first one is highlighted again.
-      - The list scrolls to the highlighted copy.
+    - **Highlight**: the first copy is highlighted when the list opens. An arrow, a click or Enter chooses a copy.
+      - When the saves change, the highlight stays on the chosen copy. When this copy is gone, the first one is highlighted again.
+      - As long as the user has chosen no copy, the highlight stays on the first line. After a change of the saves, this line can show another copy.
+      - After an arrow, the list scrolls to the highlighted copy.
       - The pointer does not move the highlight. It only puts a lighter mark on the copy under it.
-    - **Keyboard**: it always stays in the search. The user can type another text at any time.
+    - **Keyboard**: it stays in the search when the list opens. The user can type another text at any time.
+      - While the settings are shown, the list can stay open. ↑, ↓ and Enter then do nothing in the list. They act in it again when the search is back.
       - When the user holds Enter down, only the list opens. No card opens.
       - Once the list is closed, ↑ and ↓ go through the rows again. They start from the chosen row.
     - Each line gives the owner and the place of a copy, as in the card. The title gives the name of the item.

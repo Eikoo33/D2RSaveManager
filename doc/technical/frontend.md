@@ -3575,11 +3575,11 @@ A reference item is a unique or a set item described from the game tables. The u
 - the [card of a missing entry](#card-of-a-missing-entry) of the Collection tab;
 - the [reference card of the overlay](#reference-card-of-the-overlay).
 
-The backend does not serve the route `/api/reference` yet. The types below follow the planned contract.
+The route [`/api/reference`](#routes-of-the-collection) serves this item.
 
 | Part | Where | Role |
 |---|---|---|
-| `ReferenceItem` | `api.ts` | the planned answer of [`reference(key)`](#routes-of-the-collection) |
+| `ReferenceItem` | `api.ts` | the answer of [`reference(key)`](#routes-of-the-collection) |
 | `ReferenceItemText` | `components/` | draws the text. Its only prop is `item: ReferenceItem` |
 | `ItemPicture` | `components/` | the picture above the name: the image of the item at 28 px per cell, or a pictogram. `ItemTooltip` uses it too |
 | `itemText.css` | `components/` | the style that `ItemTooltip` and `ReferenceItemText` share. Both load it in their scoped style |
@@ -4657,7 +4657,7 @@ They can hold full paths.
 | `deleteDatedCollection()` | DELETE `/api/collection/dated`; `DatedCollectionDeleted` `{ found, setAside }` (`found` null for an unreadable dated collection, `setAside` null without a file) |
 | `markCollectionSeen()` | POST `/api/collection/seen`; `{ seen }` |
 | `collectionCopies()` | GET `/api/collection/copies`; `CollectionBackup[]` `{ day, date, readable, startedAt, found, datedStartedAt, datedUnreadable, trophies, currentWonAsTrophy }`, newest first (`startedAt` and `found` null for an unreadable backup of the collection; `datedStartedAt` null without a readable dated collection; `trophies` null when they cannot be read) |
-| `reference(key)` | GET `/api/reference?key=<key>`, which the backend does not serve yet. `key` is the key of an entry of the catalogue, `unique:<id>` or `set:<id>`. Planned answer: `ReferenceItem` (see [Text of a reference item](#text-of-a-reference-item-referenceitemtext)) |
+| `reference(key)` | GET `/api/reference?key=<key>`. `key` is the key of an entry of the catalogue, `unique:<id>` or `set:<id>`. Answer: `ReferenceItem` (see [Text of a reference item](#text-of-a-reference-item-referenceitemtext)) |
 | `restoreCollection(day, dated?)` | POST `/api/collection/restore` `{ day, dated }` (`dated`: `DatedChoice`, `keep` or `replace`, absent without a choice); `CollectionRestored` `{ day, startedAt, found, setAside, dated, datedSetAside, datedWonAsTrophy, trophiesAdded }` (`setAside` null when the mode had no collection file; `dated`: `DatedOutcome`) |
 
 ### Routes of the data
@@ -5015,8 +5015,8 @@ The computed `failure` chooses the message, in the order `error`, `catalogueErro
   - A failed search keeps it. When only `api.catalogue` failed, the panel keeps the `itemId` of a reference card.
 - Enter calls the `run` of the chosen line. On a search, `run` does the same as a click on this line. The table below gives the case of a row. Without a chosen line, Enter sends nothing.
 - While the [list of the copies](#list-of-the-copies-of-a-row) is open, ↑, ↓ and Enter act in this list. The panel sends them to the shell. `COPY_KEYS` gives the message of each key. The chosen line of the panel stays the same.
-- On a search, Enter always adds the text to the [recent searches](#recent-searches-of-the-overlay), even without a chosen line.
-- Escape closes the [list of the copies](#list-of-the-copies-of-a-row) when it is open. Otherwise, it folds the overlay.
+- On a search, Enter adds the text to the [recent searches](#recent-searches-of-the-overlay), even without a chosen line. It does not do so while the list of the copies is open.
+- Escape closes the [list of the copies](#list-of-the-copies-of-a-row) when it is open. Otherwise, it folds the overlay. A repeated Escape does nothing.
 - The field has the type `text`, not `search`. In a field of type `search`, the browser would also empty the field on Escape.
 
 **The choice of a row.** A click on a row and Enter on the chosen row both call `openRow`. This function adds the text to the recent searches. The row becomes the chosen one. The message then depends on the copies in the results (`group.items`):
@@ -5253,7 +5253,7 @@ The list is a window beside the panel. It works like a menu. A [row with several
 - The page sends `contentHeight`, like the card. In a window too low, the lines scroll under the head.
 - The list does not ask for the state of the panel (`askPanel`). It never stays open while the panel is folded.
 
-**The highlighted copy.** One line is always highlighted. It has `aria-current`. The page keeps the `id` of its copy in `chosen`.
+**The highlighted copy.** One line is highlighted as soon as the list shows a copy. It has `aria-current`. An arrow, a click or Enter writes the `id` of the highlighted copy in `chosen`. Before that, `chosen` is null, and the first line is highlighted.
 
 | Event | Highlighted copy |
 |---|---|
@@ -5261,13 +5261,14 @@ The list is a window beside the panel. It works like a menu. A [row with several
 | ↑ or ↓ | the previous or the next one. At the first and at the last one, it does not move |
 | a click on a copy | this copy. The arrows then go on from it |
 | the pointer goes over a copy | the same as before. The copy under the pointer only has a light veil |
-| the saves change | the same copy, even at another place. When it is gone, the first one |
+| the saves change, and `chosen` is null | the first one, even when it is now another copy |
+| the saves change, and `chosen` names a copy | the same copy, even at another place. When it is gone, the first one |
 
-- The window of the list never has the keyboard. The panel sends the keys to the shell. The shell gives them to the list as [orders](#bridge-to-the-window).
+- The panel keeps the keyboard while the list is open. It sends the keys to the shell. The shell gives them to the list as [orders](#bridge-to-the-window).
 - `receiveOrder` writes each of these orders in `copyKey` of `overlayOrders.ts`. The list watches it with `flush: 'sync'`. So two keys typed very fast both count.
 - `useListSteps` of `listKeys.ts` moves the highlight and scrolls to its line. `useListKeys` of the panel uses it too. So both lists stop at their ends in the same way.
 - Enter does what a click on the highlighted copy does.
-- The panel ignores a repeated Enter (`event.repeat`). Otherwise, an Enter held down on a row would open the list, then the card of its first copy.
+- While the list is open, the panel ignores a repeated Enter (`event.repeat`). Otherwise, an Enter held down on a row would open the list, then the card of its first copy. Without an open list, a repeated Enter still runs the chosen line.
 - A key does nothing while no copy shows. This happens during the first reading, after a failure, or when no copy is left.
 - A press on a line leaves the focus in the field of the panel. This matters in an ordinary browser, where one page holds both.
 
@@ -5295,12 +5296,15 @@ The list is a window beside the panel. It works like a menu. A [row with several
 
 After `closeCopies`, the panel empties `openCopiesList` at once. It does not wait for the order `copiesClosed`. So the next key acts in the panel again.
 
-**Escape.** `onEscape` of `OverlayApp` sends `escape` in every view. The page of a card does not know that a list is open. So the shell chooses:
+**Escape.** `onEscape` of `OverlayApp` sends `escape` in every view. It ignores a repeated Escape (`event.repeat`). Otherwise, an Escape held down would close the list, then fold the overlay. The page of a card does not know that a list is open. So the shell chooses:
 
 | When the key is pressed | What the shell does |
 |---|---|
 | the list of the copies is open | closes the list |
-| no list is open | folds the overlay |
+| no list is open, and the message comes from the panel or from an open card | folds the overlay |
+| no list is open, and the message comes from the window of the list | nothing |
+| the overlay is folded | nothing |
+| the message comes from the band | nothing, in every case |
 
 ### Card of an item in the overlay
 
@@ -5326,7 +5330,7 @@ What the card shows, from top to bottom:
 - When there is no copy to describe, the head shows the title `itemCard.label`.
 - The list of the copies shows five copies and a half, then it scrolls. It shows fewer copies in a [low window](#height-of-a-card).
 
-<a id="card-of-one-copy"></a>**Card of one copy.** The property `copyId` of `OverlayCard` is the `id` of a copy. It comes from the address. The panel and the list of the copies always give it. The address of this card has no copy only when it is typed by hand.
+<a id="card-of-one-copy"></a>**Card of one copy.** The property `copyId` of `OverlayCard` is the `id` of a copy. It comes from the address. The panel and the list of the copies always give it to this card. The address of this card has no copy only when it is typed by hand. The panel also opens cards without a copy, but [`OverlayReferenceCard`](#reference-card-of-the-overlay) draws them.
 
 - The request stays the same. The card reads every copy of the row. It then describes the copy that has this `id`, not the first one.
 - The head, the buttons, the rolls and the mark in the set are those of this copy. The tab "Copies" still lists every copy.
@@ -5389,7 +5393,7 @@ The card ignores the answer of an older reading.
 
 Without a chosen copy, and with any key other than `item:<owner>#<n>`, the card does not compare `contentHash`:
 
-- A key `unique:`, `set:` or `runeword:` names a group of copies. The card describes the first copy of the group. After a save, another copy can become the first one.
+- A key `unique:`, `set:` or `runeword:` names a group of copies. Without `copyId`, the card describes the first copy of the group. After a save, another copy can become the first one.
 - A key `item:<8 hex digits>` or `item:<owner>#<8 hex digits>` names one item. The card follows this item even when its content changes.
 
 #### Tabs of the card
