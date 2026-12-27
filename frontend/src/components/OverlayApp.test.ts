@@ -4,7 +4,7 @@ import { api, ApiError, type BackupOverview, type BufferedItem, type ItemPage, t
 import { config } from '../config'
 import type { Lang } from '../i18n'
 import { showView } from '../overlayFakeShell'
-import { openCopiesList, panelOpen, type ShellOrder } from '../overlayOrders'
+import { openCopiesList, openedCard, panelOpen, type ShellOrder } from '../overlayOrders'
 import { overlaySearch } from '../overlaySearch'
 import { sendToShell } from '../overlayShell'
 import { referenceItem } from '../referenceItem.fixture'
@@ -81,6 +81,7 @@ afterEach(() => {
   showView({ name: 'band' })
   panelOpen.value = null
   openCopiesList.value = null
+  openedCard.value = null
   document.documentElement.removeAttribute('style')
 })
 
@@ -600,7 +601,7 @@ describe('card opened from the search', () => {
   })
 })
 
-describe('another row chosen while the list of the copies is open', () => {
+describe('list and card of the rows chosen one after the other', () => {
   const group = (key: string, name: string, ...owners: string[]) => ({
     key,
     items: owners.map((ownerName) => ({
@@ -613,14 +614,13 @@ describe('another row chosen while the list of the copies is open', () => {
   const CREST = group('unique:248', 'Harlequin Crest', 'Eikar', 'Ilda')
   const ROCK = group('unique:7', 'Rockstopper', 'Lydia')
   const GAZE = group('unique:8', 'Vampire Gaze', 'Totoi', 'Valhara')
+  const TUSK = group('unique:9', 'Howltusk', 'Totoi')
   afterEach(() => Object.assign(overlaySearch, { q: '', results: null, selected: null }))
 
-  it.each([
-    ['a single copy', 1, ['Search', 'Item card', 'Item card'], ['Eikar', 'Lydia'], []],
-    ['several copies', 2, ['Search', 'List of the copies', 'Item card', 'Item card'], ['Eikar', 'Totoi'], ['Totoi']],
-  ])('closes the list and the card, but no pinned card: a row with %s', async (_, row, shown, owners, highlighted) => {
+  /** the search finds the four rows, in this order; `choose` clicks one, `cards` gives the owners of the open cards */
+  async function openRows() {
     vi.spyOn(api, 'items').mockImplementation(({ key }) => {
-      const entries = [CREST, ROCK, GAZE].filter((g) => !key || g.key === key)
+      const entries = [CREST, ROCK, GAZE, TUSK].filter((g) => !key || g.key === key)
       return Promise.resolve({ entries, entryTotal: entries.length } as unknown as ItemPage)
     })
     serve({}, 1, { gameModes: [] })
@@ -631,6 +631,36 @@ describe('another row chosen while the list of the copies is open', () => {
       await w.findAll('[role="option"]')[i].trigger('click')
       await flushPromises()
     }
+    return { w, cards, choose }
+  }
+
+  it.each([
+    ['a click on another row with several copies', 0, ['Search', 'List of the copies', 'Item card'], ['Eikar']],
+    ['a second click on its row', 1, ['Search'], []],
+    ['a click on another row with a single copy', 3, ['Search', 'Item card'], ['Totoi']],
+  ])('the card of a row with a single copy closes at %s', async (_, row, shown, owners) => {
+    const { w, cards, choose } = await openRows()
+    await choose(1)
+    expect(cards()).toEqual(['Lydia'])
+    await choose(row)
+    expect(surfaces(w)).toEqual(['band', ...shown])
+    expect(cards()).toEqual(owners)
+  })
+
+  it('a pinned card stays at a second click on its row', async () => {
+    const { w, cards, choose } = await openRows()
+    await choose(1)
+    await w.get('.card .pin').trigger('click')
+    await choose(1)
+    expect(cards()).toEqual(['Lydia'])
+  })
+
+  it.each([
+    ['a single copy', 1, ['Search', 'Item card', 'Item card'], ['Eikar', 'Lydia'], []],
+    ['several copies', 2, ['Search', 'List of the copies', 'Item card', 'Item card'], ['Eikar', 'Totoi'], ['Totoi']],
+  ])('the list and the card give way to another row, but no pinned card: one with %s', async (_, row, ...after) => {
+    const [shown, owners, highlighted] = after
+    const { w, cards, choose } = await openRows()
     await choose(0)
     await w.get('.card .pin').trigger('click')
     await w.findAll('.copies-list li button')[1].trigger('click')

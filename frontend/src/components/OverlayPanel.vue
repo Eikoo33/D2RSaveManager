@@ -14,7 +14,7 @@ import {
   overlayScan,
 } from '../overlayCommands'
 import { usePostedHeight } from '../overlayHeight'
-import { type CopyKey, openCopiesList } from '../overlayOrders'
+import { type CopyKey, openCopiesList, openedCard } from '../overlayOrders'
 import { recentSearches, rememberSearch } from '../overlayRecent'
 import { sendToShell } from '../overlayShell'
 import { copiesId, isReference, referenceId } from '../overlayViews'
@@ -139,16 +139,26 @@ function openRow({ key, items }: ItemGroup) {
   choose(key)
   if (items.length === 1) {
     closeCopiesList()
-    return sendToShell({ type: 'openCard', itemId: key, copy: items[0].id })
+    openedCard.value = { itemId: key, copy: items[0].id }
+    return sendToShell({ type: 'openCard', ...openedCard.value })
   }
+  openedCard.value = null
   const list = copiesId(key, typed.value)
   const closes = openCopiesList.value === list
   openCopiesList.value = list
   sendToShell({ type: 'openCopies', itemId: list })
   sendToShell(closes ? { type: 'closeCards' } : { type: 'openCard', itemId: key, copy: items[0].id })
 }
+/** a second click on a row with a single copy closes its card, unless it is pinned. Enter never closes it */
+function clickRow(group: ItemGroup) {
+  const { itemId, copy } = openedCard.value ?? {}
+  if (group.items.length > 1 || itemId !== group.key || copy !== group.items[0].id) return openRow(group)
+  openedCard.value = null
+  sendToShell({ type: 'closeCards' })
+}
 function openReference(id: string) {
   choose(id)
+  openedCard.value = null
   closeCopiesList()
   sendToShell({ type: 'openCard', itemId: id })
 }
@@ -386,7 +396,7 @@ usePostedHeight(computed(() => surface.value!.$el as HTMLElement))
                 role="presentation"
                 :entry="totals.get(g.key)!"
                 opens
-                @click="openRow(g)"
+                @click="clickRow(g)"
               />
               <OverlayResult
                 :id="`overlay-line-${i}`"
@@ -394,7 +404,7 @@ usePostedHeight(computed(() => surface.value!.$el as HTMLElement))
                 :group="g"
                 :entry="merged.get(g.key)"
                 :selected="i === chosenIndex"
-                @click="openRow(g)"
+                @click="clickRow(g)"
               />
             </template>
           </template>

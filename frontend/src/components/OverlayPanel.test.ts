@@ -15,7 +15,7 @@ import {
 } from '../api'
 import { overlayBackup, overlayScan } from '../overlayCommands'
 import { recentSearches } from '../overlayRecent'
-import { openCopiesList, receiveOrder } from '../overlayOrders'
+import { openCopiesList, openedCard, receiveOrder } from '../overlayOrders'
 import { overlaySearch } from '../overlaySearch'
 import { stubResizeObserver } from '../resizeObserver.fixture'
 import { store } from '../store'
@@ -130,6 +130,7 @@ beforeEach(() => {
   Object.assign(overlaySearch, { catalogue: [], catalogueError: '' })
   recentSearches.value = []
   openCopiesList.value = null
+  openedCard.value = null
   for (const asked of [overlayBackup, overlayScan]) Object.assign(asked, { running: false, answer: null, refusal: null })
   vi.spyOn(api, 'items').mockResolvedValue(page([CREST, LORE, BER]))
   vi.spyOn(api, 'catalogue').mockResolvedValue([])
@@ -803,9 +804,43 @@ describe('entry of the catalogue whose copies make one result', () => {
     const w = await open()
     await type(w, 'harle')
     await rows(w)[0].trigger('click')
+    // unlike a second click, Enter never closes the card
     await press(w, 'Enter')
     expect(posted).toEqual(Array(2).fill({ type: 'openCard', itemId: 'unique:248', copy: 'Lydia' }))
     expect(field(w).attributes('aria-activedescendant')).toBe(rows(w)[0].attributes('id'))
+  })
+
+  it('closes the card of its only copy at a second click, then opens it again', async () => {
+    const posted = nativeShell()
+    vi.mocked(api.items).mockResolvedValue(page([{ ...CREST, items: [rec('Lydia')] }]))
+    const w = await open()
+    await type(w, 'harle')
+    // a row chosen by the arrows has no card yet
+    await press(w, 'ArrowDown')
+    for (let i = 0; i < 3; i++) await rows(w)[0].trigger('click')
+    const card = { type: 'openCard', itemId: 'unique:248', copy: 'Lydia' }
+    expect(posted).toEqual([card, { type: 'closeCards' }, card])
+    // the card may close elsewhere: by its ✕, or with a fold
+    receiveOrder({ type: 'cardClosed', itemId: 'unique:7' })
+    receiveOrder({ type: 'cardClosed', itemId: 'unique:248' })
+    await rows(w)[0].trigger('click')
+    expect(posted.slice(3)).toEqual([card])
+  })
+
+  it('opens the card of the copy found, not closes the one of another copy or line', async () => {
+    const posted = nativeShell()
+    const single = (id: string) => page([{ ...CREST, items: [rec(id)] }])
+    vi.mocked(api.items).mockResolvedValue(single('Lydia'))
+    vi.mocked(api.catalogue).mockResolvedValue([JALAL])
+    const w = await open()
+    await type(w, 'harle')
+    await rows(w)[0].trigger('click')
+    await rows(w)[1].trigger('click')
+    await rows(w)[0].trigger('click')
+    vi.mocked(api.items).mockResolvedValue(single('Ilda'))
+    await type(w, 'crest')
+    await rows(w)[0].trigger('click')
+    expect(posted.map((message) => (message as { copy?: string }).copy)).toEqual(['Lydia', undefined, 'Lydia', 'Ilda'])
   })
 
   it.each([

@@ -1,6 +1,7 @@
 import { shallowRef } from 'vue'
 import { overlaySearch } from './overlaySearch'
 import { shortcutState, type ShortcutState } from './overlayShortcut'
+import type { CardId } from './overlayViews'
 
 /** Key of the list of the copies: Up, Down, then Enter. The panel keeps the keyboard, and sends it */
 export interface CopyKey {
@@ -26,6 +27,9 @@ export const panelOpen = shallowRef<boolean | null>(null)
 /** open list of copies (`copiesId`), null without a list. The panel sets it when it asks for the list */
 export const openCopiesList = shallowRef<string | null>(null)
 
+/** card opened by a row with a single copy: a second click on this row closes it. Null once no card shows its item */
+export const openedCard = shallowRef<CardId | null>(null)
+
 /** last key given to the list of the copies: a new object for each one, even for the same key twice */
 export const copyKey = shallowRef<CopyKey | null>(null)
 
@@ -37,6 +41,7 @@ export function receiveOrder(order: ShellOrder) {
       break
     case 'cardClosed':
       if (overlaySearch.selected === order.itemId) overlaySearch.selected = null
+      if (openedCard.value?.itemId === order.itemId) openedCard.value = null
       break
     case 'copiesClosed':
       if (openCopiesList.value === order.itemId) openCopiesList.value = null
