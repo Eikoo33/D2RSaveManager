@@ -217,6 +217,7 @@ Where each one is used:
 - **`--blue`**: *(character statistics)* a statistic raised by the items: "With items" column of `StatsPanel`, like the blue of the game's character screen. Also the level of a skill or of an aura raised by the items.
 - **`--q-set-bonus`**: the bonus of a whole set, which depends on the number of pieces worn ("Tal Rasha's Wrappings (3 pieces)").
   - Used in the compositions: detail of a statistic, composition of a skill level, skills summary. Global class `.q-set-bonus`.
+  - Used in the text of a reference item, for the bonuses of its whole set.
   - It is the game's gold, rgb(199, 179, 119): the game writes these lines with it.
   - Its colour code is `ÿc4`.
   - The own set bonus of an item stays set green (`q-set`), as in the game.
@@ -1492,6 +1493,7 @@ All are files of `frontend/src/components/`.
 | `CollectionSummary`, `CollectionBar` | the summary of the collection under the list of the collections, the bar of a percentage |
 | `CollectionStats`, `CollectionProgressChart` | the statistics of the Collection tab: the last finds, the progress chart with the pace of the finds |
 | `CollectionWall`, `CollectionTile`, `CollectionEntryDetail` | the wall of the Collection tab, one of its tiles, the card of a found entry |
+| `CollectionReferenceCard` | the card of a missing unique or set item of the wall |
 | `CollectionPicture`, `NotOwnedMark` | the picture of a collection entry, the mark of an entry no longer owned |
 | `CollectionRestoreDialog` | the window "Restore a backup…" of the Collection tab: the backups of the collection |
 | `CollectionSelector` | the top of the left window of the Collection tab: the list of the collections, the buttons and the state of the dated collection |
@@ -3054,9 +3056,16 @@ The description of an item: the first block of its card. Its frame is the one of
 The text of a unique or of a set item described from the game tables. It has the look of `ItemTooltip`. The picture, the sizes and the colours are the same. It has no frame of its own. Top → bottom:
 
 1. the picture, the name, the base name and the meta line, as above. The base name always shows. There is no item level;
-2. the lines before the properties: defense, damage in one hand and in two hands, durability, requirements, sockets, ethereal. The defense and the damage are the ones of the base. The required level is the one of the item. No requirement is red, because nobody wears the item;
+2. the lines before the properties: defense, damage in one hand, in two hands and when thrown, durability, requirements, sockets, ethereal. The defense and the damage are the ones of the base. The required level is the one of the item. No requirement is red, because nobody wears the item;
 3. the properties, 6 px above;
-4. the set bonuses, in set green. Each group has its small upper-case muted title: "2 pieces" / "2 pièces", or "Full set" / "Ensemble complet". A group with neither a number of pieces nor the full set has the title "Set bonuses" / "Bonus d'ensemble". Two groups are 8 px apart;
+4. the set bonuses, in two blocks 8 px apart. Each block has its small upper-case muted title:
+
+   | Block | Title | Colour of its lines |
+   |---|---|---|
+   | the bonuses of the item | "Set bonuses" / "Bonus d'ensemble" | set green, as on the card of an owned item |
+   | the bonuses of its whole set | "Bonuses of the whole set" / "Bonus de tout l'ensemble" | the game's gold, `--q-set-bonus` |
+
+   In a block, a muted line (12.5 px) says what the next bonuses ask for: "2 pieces" / "2 pièces", or "Full set" / "Ensemble complet". Both blocks can have "2 pieces". Their titles tell them apart without the colour;
 5. the note of the properties that could not be described, in `--muted`, 8 px above: "1 property could not be described."
 
 | Property | Colour |
@@ -3356,19 +3365,19 @@ A compact tile: square, 86 px wide, at least 86 px high, padding 6 × 4 × 5, 1 
   - The widest word counts the width of each letter in Source Sans 3 semi-bold. The name breaks at spaces and after a hyphen, so a hyphen ends a word.
   - A missing tile takes the same size as a found one, although its normal weight is narrower.
 - **Runeword**: no picture of its own. Its runes are shown side by side, in the order they go into the item, at 24 px each. The tile widens to hold them, six runes at most. Its name is below. The tile also widens for a long name, so its name keeps 11.5 px.
-- A found tile is a button: hover gives a `--panel-2` background and a gold-dim border, focus the gold outline of every button.
+- A tile that opens a card is a button. It is a found tile, or the tile of a missing unique or set item. On hover, it has a `--panel-2` background and a gold-dim border. On focus, it has the gold outline of every button.
 
 #### The three states, the novelty and the entry shown
 
 | State | Look | Why |
 |---|---|---|
-| missing | picture in grey (`filter: grayscale(1)`) at 40 % opacity. Name in `--muted`, normal weight. Not clickable | absent but still readable: the name keeps a 9.40:1 contrast on the tile |
+| missing | picture in grey (`filter: grayscale(1)`) at 40 % opacity. Name in `--muted`, normal weight. The tile of a rune or of a runeword is not clickable | absent but still readable: the name keeps a 9.40:1 contrast on the tile |
 | found, owned | picture and name in colour | the ordinary look of an item |
 | found, no longer owned | in colour, dashed `--border-strong` border, and a 12 px circle crossed out in `--muted` in the top right corner | a discreet mark: the entry still counts as found |
 | new find (any found state) | gold border, and a small "New" label astride the top edge: 9.5 px gold text, gold-dim border, `--panel-2` background | the gold of the novelties badge of the tab: it draws the eye but is not a warning |
 | card of the entry in front | the **gold** frame and the gold background of the item shown (section 4) | the meaning "item shown" of the layouts |
 
-A missing tile opens nothing: its only information, its name, is already on the tile.
+The tile of a missing unique or set item opens its card. The tile stays grey. The tile of a missing rune or runeword opens nothing. Its only information is its name, which is already on the tile.
 
 #### Card of an entry
 
@@ -3390,6 +3399,14 @@ The card of a found entry floats over the wall, with the look of what floats (se
 - **No copy left**: "No copy left in the saves.", in `--muted`, takes the place of items 2 to 4.
 - **Focus**: the card takes the focus when it opens (gold outline). When it closes, it gives the focus back to its tile.
 - The gestures are in section 10, [Floating card moved by its band](#floating-card-moved-by-its-band).
+
+#### Card of a missing unique or set item
+
+It has the width, the place, the corner, the focus and the gestures of the card of a found entry.
+
+- **Band**: the word "Missing" / "Manquant", in `--muted`, over a `--border` hairline. The band is the grip.
+- **Content**: the text of the item, as [`ReferenceItemText`](#referenceitemtext) draws it. The band does not repeat the picture nor the name.
+- **Before the answer, or after a failure**: the name of the entry, centred. It has the size and the colour of the name in the text of the item. Under it comes "Loading…" in `--muted`, or the message in `.error-text`.
 
 ### 7.13 Collection tab: restore of a backup (`CollectionRestoreDialog`)
 
@@ -3868,7 +3885,7 @@ The floating card of an item can be moved, so that it never hides what the user 
 - the hover of an item not found closes this card too;
 - a click on a result adds it to the list. It does not close the cards.
 
-**On the collection wall**, a click on a found tile opens the card of the entry ([`EF-COL-07`](../functional/functional-specification.md#ef-col-07)). The gestures are those of the character sheet. The differences are:
+**On the collection wall**, a click on a tile that is a button opens the card of the entry ([`EF-COL-07`](../functional/functional-specification.md#ef-col-07)). The gestures are those of the character sheet. The differences are:
 
 - the card opens beside its tile, not beside a grid;
 - it scrolls with its tile;

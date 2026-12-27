@@ -1344,9 +1344,10 @@ In the `started` state, `CollectionView` shows `CollectionWall` in the window of
 
 | Component | Props | Events | What it shows |
 |---|---|---|---|
-| `CollectionWall` | `view: CollectionView` | none. It exposes `showEntry(key)` and `showCategory(key)`, see [Ways to the wall](#ways-to-the-wall) | the bar, the legend, the tree of `view.categories`, and the cards of the found entries opened |
-| `CollectionTile` | `entry: CollectionEntry`, `shown?: boolean` (its card had the focus last) | `open`: a found entry was clicked | one entry: its picture and its name |
+| `CollectionWall` | `view: CollectionView` | none. It exposes `showEntry(key)` and `showCategory(key)`, see [Ways to the wall](#ways-to-the-wall) | the bar, the legend, the tree of `view.categories`, and the cards opened |
+| `CollectionTile` | `entry: CollectionEntry`, `shown?: boolean` (its card had the focus last) | `open`: an entry that has a card was clicked | one entry: its picture and its name |
 | `CollectionEntryDetail` | see [Detail of a found entry](#detail-of-a-found-entry) | `close`, `pin` | the find of the entry and where its copies are |
+| `CollectionReferenceCard` | see [Card of a missing entry](#card-of-a-missing-entry) | `close`, `pin` | the item of a missing unique or set entry, described from the game tables |
 | `CollectionPicture` | `entry: CollectionEntry \| CatalogueMatch` | none | the picture of an entry, on its tile, in its card and in the panel of the overlay |
 | `NotOwnedMark` | none | none | the crossed circle of an entry no longer owned, on its tile and in the legend |
 
@@ -1425,11 +1426,25 @@ The groups counted are those of the whole tree received (`view.categories`, `all
 | missing | `collection.wall.legend.missing` |
 | new find | `collection.wall.legend.novelty` |
 
-**The cards.** A click on a found tile opens its card, a `CollectionEntryDetail`, over the tiles. The wall holds its cards with [`useFloatingCards`](#several-floating-cards-usefloatingcards): several cards, the pin, the limit, the closing.
+**The cards.** A click on a tile opens its card over the tiles. The entry decides which card:
+
+| Entry | Card |
+|---|---|
+| found, whatever its category | [`CollectionEntryDetail`](#detail-of-a-found-entry) |
+| missing, a unique or a set item (`hasReference`) | [`CollectionReferenceCard`](#card-of-a-missing-entry) |
+| missing, a rune or a runeword | none |
+
+The wall holds its cards with [`useFloatingCards`](#several-floating-cards-usefloatingcards): several cards, the pin, the limit, the closing.
 
 - The card is in `.body`, so it scrolls with its tile. The edge of `.body` cuts it.
 - The tiles move when `.body` changes its size, and when a fold, the filter or the search changes the rows. The wall then calls `follow`, so each card stays beside its tile. A `ResizeObserver` watches `.body`.
-- Each card keeps the key of its entry. At each new view, the wall looks the entry up again (`findFound` of `collectionWall.ts`). The card shows the entry read again. It closes when the entry is no longer found.
+- Each card keeps the key of its entry. At each new view, the wall looks the entry up again. The card then shows the entry read again. It closes when the lookup finds nothing:
+
+  | Card of | Lookup | The card closes when |
+  |---|---|---|
+  | a found entry | `findFound` | the entry is no longer found |
+  | a missing entry | `findMissing` | the entry is now found, or it is no longer in the view |
+
 - The tile of the front card gets `shown`.
 - A card stays open when the filter, the search or a fold hides its tile.
 
@@ -1468,6 +1483,8 @@ The groups counted are those of the whole tree received (`view.categories`, `all
 | `CountKind` | `'found' \| 'missing' \| 'notOwned'`: what the heading of a group counts |
 | `groupCount(group, filter)` | `{ kind, count }`: the number of the heading of a group under that filter: `found` for All and Found, `total - found` for Missing, the `notOwned` entries of the group and its sub-groups at any depth for No longer owned |
 | `findFound(groups, key)` | the found entry (`owned` or `notOwned`) of that key, at any depth; null when it is missing or absent |
+| `findMissing(groups, key)` | the missing entry of that key, at any depth; null when it is found or absent |
+| `hasReference(entry)` | true when the game tables describe the entry, so its card opens even when it is missing. It is a unique or a set item. Its key starts with `unique:` or `set:` |
 | `parentPaths(groups, key)` | the paths of keys of the groups that hold the entry of that key, the outer one first; none when the entry is not on the wall |
 | `entryTone(key)` | the quality class of the name of an entry, from the prefix of its key: `unique:` → `q-unique`, `set:` → `q-set`, `rune:` → `q-rune`, `runeword:` → `q-runeword`; also used for the names of the last finds (`CollectionStats`) |
 | `nameFit(name)` | the size class of the name of a tile: `''` for the normal size, `'smaller'` for the reduced size. The rules are under this table |
@@ -1487,7 +1504,8 @@ How `nameFit` chooses the size:
 
 | State | Element | Accessible name and `title` |
 |---|---|---|
-| `missing` | a `div` with `role="img"`: nothing to open | "Name (missing)" |
+| `missing`, a unique or a set item | a `button` that emits `open` | "Name (missing)" |
+| `missing`, a rune or a runeword | a `div` with `role="img"`: nothing to open | "Name (missing)" |
 | `owned` | a `button` that emits `open` | "Name (found)" |
 | `notOwned` | the same, with the mark `NotOwnedMark` (`.gone`, `aria-hidden`) | "Name (found, no longer owned)" |
 | any, with `find.novelty` | the pill `.new`, "New" (`aria-hidden`) | "Name (found, new find)" |
@@ -1552,6 +1570,29 @@ So a runeword with the same rune twice (Infinity: Ber + Mal + Ber + Ist) gives o
 
 - The name of the holding item is never used to tell two items apart: two Infinity of one owner stay on two lines.
 - Copies that are not socketed are never grouped, since each one opens its own item.
+
+### Card of a missing entry
+
+(`CollectionReferenceCard`, [`EF-COL-07`](../functional/functional-specification.md#ef-col-07))
+
+The card shows the item of a missing unique or set entry, as the game tables describe it.
+
+Its props are those of `CollectionEntryDetail`, without `originLabels`. Its `entry` is a missing entry.
+
+| Element | Content | Key |
+|---|---|---|
+| `.head` | the word "Missing", in the interface language, then `CardTools` with the pin and the ✕ | `collection.wall.legend.missing` |
+| `ReferenceItemText` | the item read, see [Text of a reference item](#text-of-a-reference-item-referenceitemtext) | `tip.*` |
+| `.name` | the name of the entry, in the class of `entryTone`, when the text of the item does not show. That text already has the name | none |
+| `.loading` | "Loading…" under the name, until the first answer | `loading` |
+| `.error-text` | under the name, the message of a failed read | none |
+
+- The card reads the item with [`api.reference(entry.key)`](#routes-of-the-collection) when it opens. It reads the item again when `store.revision` changes. A change of the saves or of the settings changes it. The item language is one of these settings.
+- The request holds no language. The backend answers in the item language of the settings.
+- During a new read, the text shown stays until the answer. When the new read fails, the name and the message replace the text.
+- Only the last request counts. The card drops the late answer or failure of an older one.
+- The card floats like `CollectionEntryDetail`. It has the class `floats` and `role="dialog"`. Its head is the grip.
+- The accessible name of the card is the name of the entry (`aria-label`).
 
 ## Backups tab
 
@@ -3528,7 +3569,7 @@ flowchart TD
 
 ### Text of a reference item (`ReferenceItemText`)
 
-A reference item is a unique or a set item described from the game tables. The user may own it or not. It has no value of its own. The text shows the range of each value that varies. No view uses the component yet.
+A reference item is a unique or a set item described from the game tables. The user may own it or not. It has no value of its own. The text shows the range of each value that varies. The [card of a missing entry](#card-of-a-missing-entry) of the Collection tab uses it.
 
 The backend does not serve the route `/api/reference` yet. The types below follow the planned contract.
 
@@ -3550,10 +3591,9 @@ These fields have another form than in `DescribedItem`:
 | Field | In `ReferenceItem` |
 |---|---|
 | `invWidth`, `invHeight` | always a number |
-| `levelReq`, `strengthReq`, `dexterityReq` | always a number, 0 without a requirement |
 | `defense`, `sockets` | a `ValueRange` `{ min, max }`, or `null` |
 | `properties` | a list of `ReferenceProperty` `{ text, min?, max? }` |
-| `setBonuses` | a list of `ReferenceSetBonus` `{ pieces?, full, lines }`, one per group of bonuses |
+| `setBonuses` | a list of `ReferenceSetBonus` `{ own, pieces?, full, lines }`, one per group of bonuses |
 
 `DescribedItem` does not have these fields:
 
@@ -3561,6 +3601,7 @@ These fields have another form than in `DescribedItem`:
 |---|---|
 | `key` | the key of the entry of the catalogue, `unique:<id>` or `set:<id>` |
 | `oneHandDamage`, `twoHandDamage` | a `ValueRange`, or `null` |
+| `throwDamage` | the damage of a throwing weapon when it is thrown: a `ValueRange`, or `null` |
 | `undescribed` | the number of properties that the backend could not describe |
 
 - The defense and the damage are the ones of the base. The required level is the one of the item itself.
@@ -3571,9 +3612,9 @@ The component writes these parts, from top to bottom. It leaves out a line witho
 | Part | Content |
 |---|---|
 | heading | the picture, the name, the base, then the quality, the type and the tier |
-| lines before the properties | the defense, the damage in one hand, the damage in two hands, the durability, the class, the dexterity, the strength, the level, the sockets, the ethereal state |
+| lines before the properties | the defense, the damage in one hand, the damage in two hands, the damage when thrown, the durability, the class, the dexterity, the strength, the level, the sockets, the ethereal state |
 | properties | one line each. A line with a `min` has the class `variable` |
-| set bonuses | one block per group, in the order of the backend, under its title |
+| set bonuses | two blocks: the bonuses of the item, then those of its whole set |
 | note | `tip.undescribed`, when `undescribed` is not 0 |
 
 - A range of the defense or of the sockets is written "410-517". The hyphen is the one of the ranges of the properties. Two equal ends give one number.
@@ -3582,7 +3623,14 @@ The component writes these parts, from top to bottom. It leaves out a line witho
 - Every text is in the item language (`tItem()`, `tItemCount()`).
 - The component has no button and shows no owner.
 
-The component chooses the title of a group of set bonuses:
+The field `own` tells the two blocks of set bonuses apart. The component leaves out a block without a group.
+
+| `own` | Block | Title | Colour |
+|---|---|---|---|
+| true | `.set`: the bonuses of the item itself | `tip.setBonuses`: "Set bonuses", as in `ItemTooltip` | set green |
+| false | `.set.q-set-bonus`: the bonuses of its whole set | `tip.wholeSetBonuses`: "Bonuses of the whole set" | the game's gold, `--q-set-bonus` |
+
+In a block, the groups keep the order of the backend. Above its lines, each group says what it asks for (`.pieces`):
 
 ```mermaid
 flowchart TD
@@ -3590,14 +3638,12 @@ flowchart TD
     B -->|yes| C["tip.fullSet: Full set"]
     B -->|no| D{"does it have pieces?"}
     D -->|yes| E["tip.pieces: 2 pieces"]
-    D -->|no| F["tip.setBonuses: Set bonuses"]
+    D -->|no| F["nothing: the lines are right under the title of the block"]
 ```
-
-The last title is for a group that has neither `full` nor `pieces`.
 
 ### Buttons of a card (`CardTools`)
 
-`CardTools` draws the buttons in the top right corner of a card. `ItemCardColumn`, `CollectionEntryDetail` and `OverlayCard` use it. The band of the card is positioned, so the buttons sit in its corner.
+`CardTools` draws the buttons in the top right corner of a card. `ItemCardColumn`, `CollectionEntryDetail`, `CollectionReferenceCard` and `OverlayCard` use it. The band of the card is positioned, so the buttons sit in its corner.
 
 | Prop | What it does |
 |---|---|
@@ -3607,7 +3653,7 @@ The last title is for a group that has neither `full` nor `pieces`.
 | `pinned` | the pin is gold and filled. Its text is "Unpin this card" (`itemCard.unpin`) instead of "Pin this card" (`itemCard.pin`) |
 | `closable` | shows the ✕: `button.close` (`close`) |
 
-It emits `fold`, `pin` and `close`. Without `foldable`, `pinnable` nor `closable`, it draws nothing. `CollectionEntryDetail` never gives `foldable`.
+It emits `fold`, `pin` and `close`. Without `foldable`, `pinnable` nor `closable`, it draws nothing. `CollectionEntryDetail` and `CollectionReferenceCard` never give `foldable`.
 
 ### List of copies (`CopyList`)
 
@@ -3678,6 +3724,7 @@ The move is for the pointer only: there is no keyboard way.
 |---|---|---|
 | `ItemCardColumn` with `floating` | the column | the top band `.where` |
 | `CollectionEntryDetail` | the detail | its head |
+| `CollectionReferenceCard` | the whole card | its head |
 
 The band of a card has the class `grip` of `style.css`. The class draws a mark of six dots at its left edge and gives the move cursor. `OverlaySurface` changes this mark on the cards of the overlay. Its dots are bigger and lighter, with a dark rim. `OverlaySurface` also gives the pin and the ✕ of these cards a light colour and a dark outline.
 
@@ -3800,7 +3847,7 @@ The cards of each page:
 |---|---|---|
 | `CharacterDetail`, on the Overview, Character and Mercenary tabs ([`EF-PERS-12`](../functional/functional-specification.md#ef-pers-12)) | `ItemCardColumn` | an item |
 | `StashDetail`, on the Overview ([`EF-COF-02`](../functional/functional-specification.md#ef-cof-02)) | `ItemCardColumn` | an item |
-| `CollectionWall` ([`EF-COL-07`](../functional/functional-specification.md#ef-col-07)) | `CollectionEntryDetail` | a found entry of the collection |
+| `CollectionWall` ([`EF-COL-07`](../functional/functional-specification.md#ef-col-07)) | `CollectionEntryDetail`, `CollectionReferenceCard` | a found entry of the collection; a missing unique or set item |
 | `MoveView` ([`EF-DEP-04`](../functional/functional-specification.md#ef-dep-04)) | `ItemCardColumn` | an item of an owner, of the buffer or of the favourites panel |
 | `FavouritesView` ([`EF-FAV-02`](../functional/functional-specification.md#ef-fav-02)) | `ItemCardColumn` | an item of the open list, or a result of the search |
 
@@ -3812,7 +3859,7 @@ The cards of each page:
 | `bar` | optional: an element of the page. No card opens above its top | the tab bar `.subtabs` | none | `root` of the view |
 | `opener` | the element that opens the card of an item, found by its id | the `.tile` whose `data-item-id` is the id (`ItemGrid`, `EquipmentDoll`) | the `button.tile` whose `data-key` is the key of the entry | the element of `openers` whose `data-item-id` is the id |
 | `anchor` | the element beside which the card opens | the `.grid` around the tile. Without a tile, the whole layout. Without a layout, the panel of the tab | the tile | the closest element that matches `anchor`. Without any, `root` |
-| `keep` | the selector of what can be clicked without closing the cards | `.tile, .link, .subtabs` | the found tiles and the names of the last finds | `keep` of the view |
+| `keep` | the selector of what can be clicked without closing the cards | `.tile, .link, .subtabs` | the tiles that open a card and the names of the last finds | `keep` of the view |
 | `still` | optional: the page never scrolls as a whole. `follow` then keeps the cards in the window | left out | left out | `true` |
 | `onEscape` | optional: what Escape closes instead of the front card. It returns true when it has closed something | `closeOpened` | none | none |
 

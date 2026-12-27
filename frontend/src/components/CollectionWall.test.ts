@@ -1,9 +1,18 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { CollectionEntry, CollectionGroup, CollectionView, EntryState, Status } from '../api'
+import {
+  api,
+  type CollectionEntry,
+  type CollectionGroup,
+  type CollectionView,
+  type EntryState,
+  type Status,
+} from '../api'
+import { referenceItem } from '../referenceItem.fixture'
 import { stubResizeObserver } from '../resizeObserver.fixture'
 import { store } from '../store'
 import CollectionEntryDetail from './CollectionEntryDetail.vue'
+import CollectionReferenceCard from './CollectionReferenceCard.vue'
 import CollectionWall from './CollectionWall.vue'
 import NotOwnedMark from './NotOwnedMark.vue'
 
@@ -71,7 +80,7 @@ const tiles = (w: ReturnType<typeof mountWall>) => w.findAll('.tile').map((t) =>
 const filterButton = (w: ReturnType<typeof mountWall>, label: string) =>
   w.findAll('.filter button').find((b) => b.text().replace(/ \d+$/, '') === label)!
 
-/** found tile of this key */
+/** tile of this key, one that opens a card */
 const tile = (w: ReturnType<typeof mountWall>, key: string) => w.get(`button.tile[aria-label^="Name ${key} "]`)
 
 enableAutoUnmount(afterEach)
@@ -405,6 +414,47 @@ describe('cards of the entries, over the wall', () => {
     expect(cards(w)[0].props('entry').name).toBe('Read again')
     await w.setProps({ view: view([group('runes', 'Runes', 0, 1, [entry('unique:2', 'missing')])]) })
     expect(keys(w)).toEqual([])
+  })
+
+  describe('of a missing unique or set item', () => {
+    const references = (w: ReturnType<typeof mountWall>) => w.findAllComponents(CollectionReferenceCard)
+    beforeEach(() => {
+      vi.spyOn(api, 'reference').mockResolvedValue(referenceItem())
+    })
+
+    it('opens beside its tile like the others, with the text of the item in the game tables', async () => {
+      const w = mountWall()
+      await openCard(w, 'unique:1')
+      expect(api.reference).toHaveBeenCalledExactlyOnceWith('unique:1')
+      expect(keys(w)).toEqual([])
+      const [card] = references(w)
+      expect(card.get('.tooltip .name').text()).toBe('Bloodletter')
+      expect(card.findAll('button.ghost').map((b) => b.attributes('title'))).toEqual(['Pin this card', 'Close'])
+      expect(tile(w, 'unique:1').classes()).toContain('shown')
+      expect(document.activeElement).toBe(card.element)
+      await escape()
+      expect(references(w)).toHaveLength(0)
+      expect(document.activeElement).toBe(tile(w, 'unique:1').element)
+    })
+
+    it('stays pinned beside the card of a found entry', async () => {
+      const w = mountWall()
+      await openCard(w, 'unique:1')
+      await click(w.get('button.pin').element)
+      await openCard(w, 'unique:2')
+      expect(references(w).map((c) => c.props('pinned'))).toEqual([true])
+      expect(keys(w)).toEqual(['unique:2'])
+    })
+
+    it('stays while the view read again still misses the entry, and closes once it is found', async () => {
+      const w = mountWall()
+      await openCard(w, 'unique:1')
+      const again = { ...entry('unique:1', 'missing'), name: 'Read again' }
+      await w.setProps({ view: view([group('uniques', 'Uniques', 0, 1, [again])]) })
+      expect(references(w).map((c) => c.props('entry').name)).toEqual(['Read again'])
+      await w.setProps({ view: view([group('uniques', 'Uniques', 1, 1, [entry('unique:1', 'owned')])]) })
+      expect([...references(w), ...keys(w)]).toEqual([])
+    })
   })
 
   it('leaves its card open when the filter hides its tile', async () => {
