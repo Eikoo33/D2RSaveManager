@@ -3023,7 +3023,7 @@ The components are in `frontend/src/components/`, one folder per screen. The fol
 | `backups/` | the Backups tab |
 | `scans/` | the Scans tab |
 | `settings/` | the Settings window |
-| `common/` | the general parts, which know no item and no character: a window, a pager, an icon, the text of a view that loads |
+| `common/` | the general parts: a window, a pager, an icon, the text of a view that loads. They know no item and no character |
 | `common/owner/` | the characters and the shared stashes on several screens: their rows, names, folders and badges |
 | `common/item-card/` | the card of an item and its blocks |
 | `common/item-layout/` | the grids, the dolls and the layouts of items |
