@@ -102,12 +102,14 @@ pub(super) fn mercenary_weapon_damage(
     let attributes = Mercenaries::game(kind)
         .attributes(mercenary_type, level)
         .expect("a type with a level has attributes");
+    let (hands_min, hands_max) = weapon.map_or(BARE_HANDS_DAMAGE, |_| (0, 0));
+    let (min, max) = attributes.damage;
     let wearer = Wearer {
         level,
         strength: attributes.strength,
         dexterity: attributes.dexterity,
-        damage: attributes.damage,
-        attribute_bonuses: weapon.map_or((0, 0), Weapon::attribute_bonuses),
+        damage: (min + hands_min, max + hands_max),
+        attribute_bonuses: weapon.map_or(BARE_HANDS_BONUSES, Weapon::attribute_bonuses),
         // the barbarian is the only mercenary that can hold a sword of both hands
         weapon: weapon.map(|weapon| (weapon.index, weapon.damage(true))),
         skills: auras,
@@ -176,13 +178,14 @@ pub(super) fn weapon_damage(
 /// The class of the barbarian (`Character.class_id`).
 const BARBARIAN: u8 = 4;
 
-/// The minimum and maximum damage of a character without a weapon it can use: game knowledge,
-/// to check (no table of the game gives it).
+/// The minimum and maximum damage of a character without a weapon it can use, that a mercenary
+/// adds to the damage of its type: game knowledge (no table of the game gives it), checked in the
+/// game on a naked mercenary.
 const BARE_HANDS_DAMAGE: (u32, u32) = (1, 2);
 
-/// The percents of damage 100 points of strength and of dexterity give to a character without
-/// a weapon it can use, as `StrBonus` and `DexBonus` of `weapons.txt` do: game knowledge, to
-/// check (no table of the game gives them).
+/// The percents of damage 100 points of strength and of dexterity give to a character or to a
+/// mercenary without a weapon it can use, as `StrBonus` and `DexBonus` of `weapons.txt` do: game
+/// knowledge (no table of the game gives them), checked in the game on a naked mercenary.
 const BARE_HANDS_BONUSES: (u32, u32) = (100, 0);
 
 /// What the damages of a wearer come from, besides the bonuses of its items.
@@ -674,16 +677,18 @@ mod tests {
         DamagePart { source, min, max }
     }
 
+    /// Checked in the game: this mercenary, naked, has 208–232.
     #[test]
-    fn a_mercenary_without_items_has_the_damage_of_its_type() {
+    fn a_mercenary_without_a_weapon_adds_its_type_to_the_bare_hands_raised_by_its_strength() {
+        // (67 + 1) × 306 % = 208.08, (74 + 2) × 306 % = 232.56
         assert_eq!(
             damages(&hiring(Vec::new())),
             [Damage {
                 kind: DamageKind::Physical,
-                min: 67,
-                max: 74,
+                min: 208,
+                max: 232,
                 seconds: None,
-                detail: vec![part(Source::Base, 67, 74)],
+                detail: vec![part(Source::Base, 68, 76), part(Source::Strength, 140, 156),],
             }]
         );
     }
@@ -864,16 +869,17 @@ mod tests {
 
     #[test]
     fn a_maximum_damage_per_level_follows_the_level_of_the_mercenary() {
-        // +4/8 maximum damage per level, at level 94: 47; no weapon, no attribute bonus
+        // +4/8 maximum damage per level, at level 94: 47; 68 × 306 % and (76 + 47) × 306 %
         let cap = worn("cap", 1, &[(MAX_DAMAGE_PER_LEVEL, 4)]);
         assert_eq!(
             physical(&hiring(vec![cap])),
             (
-                67,
-                121,
+                208,
+                376,
                 vec![
-                    part(Source::Base, 67, 74),
+                    part(Source::Base, 68, 76),
                     part(Source::Item { index: 0 }, 0, 47),
+                    part(Source::Strength, 140, 253),
                 ]
             )
         );
@@ -1043,7 +1049,8 @@ mod tests {
     #[test]
     fn the_set_bonuses_add_their_damage() {
         // Hsarus' Defense, whole: +5 maximum damage (`dmg-max`); the own bonus list 1 of the
-        // boots, active with 2 pieces worn: +4 maximum damage
+        // boots, active with 2 pieces worn: +4 maximum damage; bare hands: 68 × 306 % and
+        // (76 + 9) × 306 %
         let items = vec![
             set_piece("mbt", 3, 9, &[(MAX_DAMAGE, 4)]),
             set_piece("buc", 4, 5, &[]),
@@ -1052,10 +1059,10 @@ mod tests {
         assert_eq!(
             physical(&hiring(items)),
             (
-                67,
-                83,
+                208,
+                260,
                 vec![
-                    part(Source::Base, 67, 74),
+                    part(Source::Base, 68, 76),
                     part(Source::OwnSetBonus { index: 0 }, 0, 4),
                     part(
                         Source::SetBonus {
@@ -1065,6 +1072,7 @@ mod tests {
                         0,
                         5
                     ),
+                    part(Source::Strength, 140, 175),
                 ]
             )
         );

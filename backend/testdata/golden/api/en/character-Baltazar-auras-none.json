@@ -3405,8 +3405,8 @@
         "damage": [
           {
             "kind": "physical",
-            "min": 59,
-            "max": 66,
+            "min": 184,
+            "max": 208,
             "seconds": null,
             "sources": [
               {
@@ -3414,8 +3414,16 @@
                 "name": null,
                 "itemId": null,
                 "pieces": null,
-                "min": 59,
-                "max": 66
+                "min": 60,
+                "max": 68
+              },
+              {
+                "kind": "strength",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "min": 124,
+                "max": 140
               }
             ]
           }

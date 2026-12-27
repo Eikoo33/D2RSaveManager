@@ -670,9 +670,9 @@ The lines of a `DamageLine` add up to its `min` and to its `max`. A line at 0 on
 
 | `kind` | What the line holds |
 |---|---|
-| `base` | physical only: the damage of the type of a mercenary at its level, or the damage of the bare hands of a character |
+| `base` | physical only: the damage of the type of a mercenary at its level, or the damage of the bare hands of a character. Without a weapon it can use, a mercenary has the sum of the two |
 | `item`, `ownSetBonus`, `setBonus` | as in `SourceLine`. The line of the weapon also holds the damage of the weapon itself |
-| `strength` | physical only: the damage the strength gives, with the weapon or with the bare hands of a character |
+| `strength` | physical only: the damage the strength gives, with the weapon or with the bare hands |
 | `dexterity` | physical only: the damage the dexterity gives with the weapon |
 | `percent` | physical only: the damage the enhanced damage of the other items gives |
 | `skill` | only in a `withSkills`: the physical damage that a mastery or an aura gives, or the elemental damage that an aura gives |

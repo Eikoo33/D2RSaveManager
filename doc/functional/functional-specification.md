@@ -800,7 +800,7 @@ The interface is a web application, served on the user's machine by the backend,
     | attack rating | the bonus of the classes other than the Warlock, the Amazon and the Barbarian |
     | attack rating | each term of the base. The game only confirms them together |
     | attack rating | the percent bonus of the items |
-    | damage with bare hands | the base, the bonus of the strength, the rounding and the fire damage in the line. The game only confirms them together |
+    | damage with bare hands | the base and the bonus of the strength. The game confirms them for a mercenary. For a character, it only confirms them together |
     | damage with one weapon | the weapons other than a bow |
     | attack rating and damage with one weapon | the mastery of the weapon. The game confirms the rule with two weapons |
     | damage with one weapon or bare hands | the bonus "+400 Damage" of Grief. The game confirms the rule with two weapons |

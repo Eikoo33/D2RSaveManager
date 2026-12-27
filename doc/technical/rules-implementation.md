@@ -1178,7 +1178,7 @@ Rules: [Damage of the character](../functional/business-rules.md#damage-of-the-c
 | `change_the_damage` | whether a mastery or an aura gives a statistic of the damages |
 | `Weapon::damage` | the base damage of a weapon: the columns of one or of two hands, then the ethereal bonus |
 | `Weapon::attribute_bonuses` | `StrBonus` and `DexBonus` of a weapon |
-| `BARE_HANDS_DAMAGE`, `BARE_HANDS_BONUSES` | the damage and the attribute bonuses without a weapon. No table of the game gives them |
+| `BARE_HANDS_DAMAGE`, `BARE_HANDS_BONUSES` | the damage and the attribute bonuses without a usable weapon, for a character and for a mercenary. A mercenary adds this damage to that of its type. No table of the game gives them |
 | `Wearer` | what the computation needs besides the items: level, attributes, own damage, attribute bonuses, weapon, statistics of the masteries and of the active auras |
 | `damages` | the damages of a `Wearer`. `mercenary_weapon_damage` calls it too |
 | `physical` | the physical damage. It adds the normal damage (`item_normaldamage`) after the percents. The line of a source includes its normal damage |
@@ -1193,6 +1193,14 @@ Rules: [Damage of the character](../functional/business-rules.md#damage-of-the-c
 - a character with one weapon or with two;
 - a mercenary with bare hands;
 - a mercenary with one weapon or with two.
+
+These tests of `d2r-core` pin the damages that the game shows:
+
+| Test | File | What it pins |
+|---|---|---|
+| `a_mercenary_without_a_weapon_adds_its_type_to_the_bare_hands_raised_by_its_strength` | `src/statistics/damage.rs` | the mercenary of Lydia without its Might: 208–232 |
+| `the_might_of_a_mercenary_raises_its_own_damage_even_dead` | `tests/auras_on_the_sheet.rs` | the same mercenary with its Might: 357–399 |
+| `the_damages_of_valhara_and_of_her_mercenary_are_those_of_the_game` | `tests/auras_on_the_sheet.rs` | Valhara and her mercenary, in town and outside. The test adds the elemental damages to the physical damage, as the line of the game does |
 
 ### Mastery of a weapon
 

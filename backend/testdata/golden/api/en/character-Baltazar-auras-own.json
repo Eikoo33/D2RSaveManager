@@ -3507,8 +3507,8 @@
         "damage": [
           {
             "kind": "physical",
-            "min": 59,
-            "max": 66,
+            "min": 184,
+            "max": 208,
             "seconds": null,
             "sources": [
               {
@@ -3516,8 +3516,16 @@
                 "name": null,
                 "itemId": null,
                 "pieces": null,
-                "min": 59,
-                "max": 66
+                "min": 60,
+                "max": 68
+              },
+              {
+                "kind": "strength",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "min": 124,
+                "max": 140
               }
             ]
           }
@@ -3543,8 +3551,8 @@
             "damage": [
               {
                 "kind": "physical",
-                "min": 262,
-                "max": 293,
+                "min": 391,
+                "max": 443,
                 "seconds": null,
                 "sources": [
                   {
@@ -3552,8 +3560,16 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "min": 59,
-                    "max": 66
+                    "min": 60,
+                    "max": 68
+                  },
+                  {
+                    "kind": "strength",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "min": 124,
+                    "max": 140
                   },
                   {
                     "kind": "skill",
@@ -3562,8 +3578,16 @@
                     "pieces": null,
                     "level": 20,
                     "origin": "own",
-                    "min": 203,
-                    "max": 227
+                    "min": 207,
+                    "max": 234
+                  },
+                  {
+                    "kind": "rounding",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "min": 0,
+                    "max": 1
                   }
                 ]
               }
@@ -3589,8 +3613,8 @@
             "damage": [
               {
                 "kind": "physical",
-                "min": 262,
-                "max": 293,
+                "min": 391,
+                "max": 443,
                 "seconds": null,
                 "sources": [
                   {
@@ -3598,8 +3622,16 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "min": 59,
-                    "max": 66
+                    "min": 60,
+                    "max": 68
+                  },
+                  {
+                    "kind": "strength",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "min": 124,
+                    "max": 140
                   },
                   {
                     "kind": "skill",
@@ -3608,8 +3640,16 @@
                     "pieces": null,
                     "level": 20,
                     "origin": "own",
-                    "min": 203,
-                    "max": 227
+                    "min": 207,
+                    "max": 234
+                  },
+                  {
+                    "kind": "rounding",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "min": 0,
+                    "max": 1
                   }
                 ]
               }

@@ -5579,8 +5579,8 @@
         "damage": [
           {
             "kind": "physical",
-            "min": 67,
-            "max": 74,
+            "min": 208,
+            "max": 232,
             "seconds": null,
             "sources": [
               {
@@ -5588,8 +5588,16 @@
                 "name": null,
                 "itemId": null,
                 "pieces": null,
-                "min": 67,
-                "max": 74
+                "min": 68,
+                "max": 76
+              },
+              {
+                "kind": "strength",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "min": 140,
+                "max": 156
               }
             ]
           }
@@ -5615,8 +5623,8 @@
             "damage": [
               {
                 "kind": "physical",
-                "min": 214,
-                "max": 236,
+                "min": 357,
+                "max": 399,
                 "seconds": null,
                 "sources": [
                   {
@@ -5624,8 +5632,16 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "min": 67,
-                    "max": 74
+                    "min": 68,
+                    "max": 76
+                  },
+                  {
+                    "kind": "strength",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "min": 140,
+                    "max": 156
                   },
                   {
                     "kind": "skill",
@@ -5634,8 +5650,8 @@
                     "pieces": null,
                     "level": 19,
                     "origin": "mercenary",
-                    "min": 147,
-                    "max": 162
+                    "min": 149,
+                    "max": 167
                   }
                 ]
               }
@@ -5661,8 +5677,8 @@
             "damage": [
               {
                 "kind": "physical",
-                "min": 214,
-                "max": 236,
+                "min": 357,
+                "max": 399,
                 "seconds": null,
                 "sources": [
                   {
@@ -5670,8 +5686,16 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "min": 67,
-                    "max": 74
+                    "min": 68,
+                    "max": 76
+                  },
+                  {
+                    "kind": "strength",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "min": 140,
+                    "max": 156
                   },
                   {
                     "kind": "skill",
@@ -5680,8 +5704,8 @@
                     "pieces": null,
                     "level": 19,
                     "origin": "mercenary",
-                    "min": 147,
-                    "max": 162
+                    "min": 149,
+                    "max": 167
                   }
                 ]
               }

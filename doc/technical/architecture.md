@@ -955,8 +955,8 @@ Both give a list of `Damage`:
 
 It is computed from:
 
-- the damage of the wearer without a weapon: `Mercenaries::attributes` for a mercenary, `BARE_HANDS_DAMAGE` for a character without a usable weapon;
-- the attribute bonuses of a character without a usable weapon: `BARE_HANDS_BONUSES`. A mercenary without a weapon has none;
+- the damage of the wearer without a weapon: `Mercenaries::attributes` for a mercenary, plus `BARE_HANDS_DAMAGE` for a character or a mercenary without a usable weapon;
+- the attribute bonuses of a character or a mercenary without a usable weapon: `BARE_HANDS_BONUSES`;
 - the sources of `attributes::character_detailed_totals` or `attributes::mercenary_items_detailed_totals`. Their per level stats are resolved, because the elemental maximums per level need it;
 - the weapon in its hands: `ItemBase` `one_hand_damage`, `two_hand_damage`, `strength_bonus`, `dexterity_bonus` of codec_tables, from `weapons.txt`.
 

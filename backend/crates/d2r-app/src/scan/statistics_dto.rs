@@ -130,7 +130,7 @@ pub enum SourceKind {
     /// The percent bonuses of the maximum life or mana or of the attack rating, or the
     /// enhanced damage of the items other than the weapon.
     Percent,
-    /// The damage the strength gives with the weapon, or with the bare hands of a character.
+    /// The damage the strength gives with the weapon, or with the bare hands.
     Strength,
     /// The damage the dexterity gives with the weapon, or what the dexterity of the items
     /// adds to the defense or to the attack rating of the character or of its mercenary.

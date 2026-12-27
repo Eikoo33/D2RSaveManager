@@ -579,7 +579,7 @@ Example: the reference character Baltazar with `auras=own:113`, its own aura Con
 | Physical damage, weapon set I | Without `auras` | `auras=own:113` | `auras=` |
 |---|---|---|---|
 | the character | `damage` is null | 4–9 | `damage` is null |
-| its mercenary | 59–66, plus cold damage 125–130 | 262–293, without cold damage | `withSkills` is null |
+| its mercenary | 184–208, plus cold damage 125–130 | 391–443, without cold damage | `withSkills` is null |
 
 #### `defense`, `attackRating` and `damage` of `stats`
 

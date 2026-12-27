@@ -5615,8 +5615,8 @@
         "damage": [
           {
             "kind": "physical",
-            "min": 55,
-            "max": 62,
+            "min": 159,
+            "max": 182,
             "seconds": null,
             "sources": [
               {
@@ -5624,8 +5624,16 @@
                 "name": null,
                 "itemId": null,
                 "pieces": null,
-                "min": 55,
-                "max": 62
+                "min": 56,
+                "max": 64
+              },
+              {
+                "kind": "strength",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "min": 103,
+                "max": 118
               }
             ]
           }
@@ -5651,8 +5659,8 @@
             "damage": [
               {
                 "kind": "physical",
-                "min": 159,
-                "max": 179,
+                "min": 266,
+                "max": 304,
                 "seconds": null,
                 "sources": [
                   {
@@ -5660,8 +5668,16 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "min": 55,
-                    "max": 62
+                    "min": 56,
+                    "max": 64
+                  },
+                  {
+                    "kind": "strength",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "min": 103,
+                    "max": 118
                   },
                   {
                     "kind": "skill",
@@ -5670,8 +5686,16 @@
                     "pieces": null,
                     "level": 16,
                     "origin": "mercenary",
-                    "min": 104,
-                    "max": 117
+                    "min": 106,
+                    "max": 121
+                  },
+                  {
+                    "kind": "rounding",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "min": 1,
+                    "max": 1
                   }
                 ]
               }
@@ -5697,8 +5721,8 @@
             "damage": [
               {
                 "kind": "physical",
-                "min": 159,
-                "max": 179,
+                "min": 266,
+                "max": 304,
                 "seconds": null,
                 "sources": [
                   {
@@ -5706,8 +5730,16 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "min": 55,
-                    "max": 62
+                    "min": 56,
+                    "max": 64
+                  },
+                  {
+                    "kind": "strength",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "min": 103,
+                    "max": 118
                   },
                   {
                     "kind": "skill",
@@ -5716,8 +5748,16 @@
                     "pieces": null,
                     "level": 16,
                     "origin": "mercenary",
-                    "min": 104,
-                    "max": 117
+                    "min": 106,
+                    "max": 121
+                  },
+                  {
+                    "kind": "rounding",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "min": 1,
+                    "max": 1
                   }
                 ]
               }

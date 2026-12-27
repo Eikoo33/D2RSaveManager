@@ -2402,16 +2402,16 @@ The physical damage is computed in four steps.
 
 | Part | Value |
 |---|---|
-| the base: the damage of its type | `hireling.txt`, `Dmg-Min` and `Dmg-Max` raised by `Dmg/Lvl` eighths per level (see [Mercenaries](#mercenaries)) |
+| the base: the damage of its type | `hireling.txt`, `Dmg-Min` and `Dmg-Max` raised by `Dmg/Lvl` eighths per level (see [Mercenaries](#mercenaries)). Without a weapon, the 1–2 of the [bare hands](#bare-hands-of-the-mercenary) is added to it |
 | each source, in the order of the detail by source | its `mindamage` and `maxdamage`, plus `item_maxdamage_perlevel` (statistic 218, `op` 4) × the level of the mercenary / 2^`op param` (8), rounded down |
 | the weapon, added to its own line | its base damage raised by its own enhanced damage, rounded down |
 
-**Hypothesis** on the base part: it is added to the weapon's, as the game keeps it in the mercenary's own `mindamage` / `maxdamage`.
+With a weapon, the base part is added to the damage of the weapon. The game keeps it in the mercenary's own `mindamage` / `maxdamage`. The damages of the mercenary of Valhara [confirm it](#what-the-game-confirms-for-the-mercenary).
 
 The weapon:
 
 - it is the weapon (category `weap`) the mercenary wears on a hand (slot 4 or 5), if it can use it (see [Active items](#active-items)). Otherwise there is no weapon;
-- without a weapon, there is no attribute bonus;
+- without a weapon, the mercenary has [bare hands](#bare-hands-of-the-mercenary);
 - its own enhanced damage is `item_mindamage_percent` on the minimum and `item_maxdamage_percent` on the maximum, those of its source: its statistics, its runeword, its socketed items and runes;
 - an ethereal weapon has half more base damage, rounded down, before its enhanced damage.
 
@@ -2433,7 +2433,7 @@ The base damage of the weapon, in `weapons.txt`:
 
 | Line | Percent | Values of the game |
 |---|---|---|
-| strength | `weapons.txt` `StrBonus` × the strength of the mercenary with its items / 100, rounded down | 100 for the polearms and the spears: 1 % per point |
+| strength | `weapons.txt` `StrBonus` × the strength of the mercenary with its items / 100, rounded down | 100 for the polearms and the spears: 1 % per point. 100 for the [bare hands](#bare-hands-of-the-mercenary) too |
 | dexterity | `weapons.txt` `DexBonus` × the dexterity / 100 | 75 for the daggers and the javelins, 100 for the bows |
 | percent | the enhanced damage of the sources other than the weapon: their `item_mindamage_percent` on the minimum, `item_maxdamage_percent` on the maximum. See the exception below | for example the runeword Fortitude in an armour |
 
@@ -2470,6 +2470,20 @@ Other readings give the same damage of Valhara. They are to check in the game:
 - The minimum raised to the maximum + 1 when it exceeds it.
 - The `secondary_*` damages: they hold the same values as the primary ones in the saved items.
 
+##### Bare hands of the mercenary
+
+A mercenary has bare hands when it has no weapon that it can use. Two rules then differ:
+
+- Its base part is the damage of its type plus 1–2. The 1–2 is the damage of the bare hands of a character.
+- One point of strength gives 1 % of damage. The dexterity gives nothing.
+
+These values are checked in the game on the mercenary of Lydia. No table gives them. This mercenary wears no item. It has level 94 and 206 strength. Its type gives it 67–74.
+
+| Its Might 19 | Damage shown by the game | Computation |
+|---|---|---|
+| not active, in town | 208–232 | 68–76 × (100 + 206) % |
+| active, 220 % | 357–399 | 68–76 × (100 + 206 + 220) % |
+
 ##### Fire, cold, lightning and magic damage
 
 The sum over the sources, one line per source, with no percent:
@@ -2504,16 +2518,33 @@ What supports this rule:
 
 The card of an item rounds its own poison damage half up. So the damage of a single source can be 1 below its card.
 
+##### What the game confirms for the mercenary
+
+The mercenary of Valhara has level 90, 199 strength and the runeword Pride. The game shows one line of damage. This line is the physical damage plus the elemental damages. Pride gives 50–280 of lightning damage.
+
+| Active auras | Damage shown by the game | Computation |
+|---|---|---|
+| Concentration 20 of Pride, in town | 842–1832 | 123–241 × (100 + 199 + 345) % = 792–1552, plus 50–280 |
+| Concentration 20 and its Might 18 | 1100–2338 | 123–241 × (100 + 199 + 345 + 210) % = 1050–2058, plus 50–280 |
+| the same, and Fanaticism 1 of Valhara | 1131–2398 | 123–241 × (854 + 25) % = 1081–2118, plus 50–280 |
+
+These numbers confirm these rules:
+
+- the damage of the type is added to the damage of the weapon;
+- the percents of the strength and of the auras are added, then applied once;
+- the result is rounded down;
+- the lightning damage is in the line of the game, and no percent raises it.
+
 ##### Reference values
 
-To check in the game.
+Those of the mercenary of Ilda are to check in the game.
 
 | Mercenary | Kind | Damage |
 |---|---|---|
 | Ilda's: desert mercenary of act 2 in Hell, level 90, ethereal Insight Colossus Voulge | physical | 511–2943: base 63–70, Insight 92–822, strength +356–2051. Without the damage of its type: 303–2712 |
 | | fire | 5–30 |
 | | poison | 75 over 5 seconds |
-| Eikar's: level 94, no item | physical | 67–74 |
+| Eikar's: level 94, no item | physical | 208–232: the values that the game shows for the [mercenary of Lydia](#bare-hands-of-the-mercenary), which has the same level and the same strength |
 
 #### Damage of the character
 
@@ -2531,7 +2562,7 @@ A weapon is an item of category `weap` on a hand of the weapon set. A shield, a 
 
 | Case | Base damage | Attribute bonus | Source |
 |---|---|---|---|
-| bare hands: no weapon | 1–2 | strength: 100 | the two values are deduced from the game, to check. No table gives them. See [below](#what-the-game-confirms-for-the-bare-hands) |
+| bare hands: no weapon | 1–2 | strength: 100 | the game confirms the two values for a [mercenary](#bare-hands-of-the-mercenary). No table gives them. See [below](#what-the-game-confirms-for-the-bare-hands) |
 | a weapon the character cannot use (see [Active items](#active-items)) | as bare hands | as bare hands | deduced from the game, to check |
 | a one-handed weapon, with or without a shield | `mindam` / `maxdam` | `StrBonus` and `DexBonus` | `weapons.txt`. The choice of the columns is confirmed by the capture of Picsou, with [two weapons](#two-weapons-in-hand). `DexBonus` is to check |
 | a two-handed weapon (`2handed`) | `2handmindam` / `2handmaxdam` | `StrBonus` and `DexBonus` | `weapons.txt`. The choice of the columns is deduced from the game, to check |
@@ -2551,32 +2582,31 @@ The game shows 2–10 for one character with bare hands, Eikar ([Reference value
 - his physical damage, 1–4. It comes from his bare hands, from the +1 maximum damage of a ring and from his strength;
 - his fire damage, 1–6. It comes from his gloves.
 
-So the game only confirms these rules together:
+So this capture only confirms these rules together:
 
 - the base 1–2;
 - the strength bonus of 100;
 - the rounding down;
 - the fire damage in the line of the game.
 
-It confirms none of them alone. Other values can give the same total. Each rule stays deduced from the game, to check.
+It confirms none of them alone. Other values can give the same total. The mercenary of Lydia confirms the 1–2, the bonus of 100 and the rounding down for a [mercenary](#bare-hands-of-the-mercenary). A character follows the same rules. This is deduced from the mercenary.
 
 ##### Computation
 
 The four steps of the [physical damage](#physical-damage) of the mercenary apply, with these differences:
 
-- The base part is the damage of the bare hands. It is absent with a weapon.
+- The base part is the damage of the bare hands alone. It is absent with a weapon.
 - The bonus of an attribute is its percent for 100 points. With a bonus of 100, one point gives 1 % of damage.
 - The strength, the dexterity and the level are those of the character. The strength and the dexterity include its active items.
-- The bare hands have a strength bonus. The mercenary without a weapon has none.
 - In the damage with the skills, the [mastery of the weapon](#mastery-of-a-weapon) gives one more percent. It is added to the percents of step 2.
 
 What supports the rules of this computation:
 
 | Rule | Source |
 |---|---|
-| the damage is rounded down | deduced from the game, to check. The damage of Eikar, where 1.54 gives 1, only confirms it [together with other rules](#what-the-game-confirms-for-the-bare-hands) |
-| the rounding comes once, after the three percents | deduced from the game, to check |
-| the bonus of the strength, on bare hands | deduced from the game, to check. The damage of Eikar only confirms it [together with other rules](#what-the-game-confirms-for-the-bare-hands) |
+| the damage is rounded down | confirmed by the game with the [auras of Valhara](#what-the-game-confirms-for-the-auras) |
+| the rounding comes once, after the percents | confirmed by the same numbers |
+| the bonus of the strength, on bare hands | confirmed by the game for a [mercenary](#bare-hands-of-the-mercenary). The damage of Eikar confirms it for a character [together with other rules](#what-the-game-confirms-for-the-bare-hands) |
 | the bonus of a weapon by the dexterity | confirmed by a capture of the game on Valhara, with a bow |
 | the bonus of a weapon by the strength | confirmed by the capture of Picsou, with [two weapons](#two-weapons-in-hand). The capture confirms it together with his mastery |
 | the flat damage of the items is in the sum, so the attribute bonuses raise it too | confirmed by the capture of Valhara |
@@ -4139,13 +4169,13 @@ The formulas of the tables give all these values.
 
 #### Several auras
 
-- A character has one aura of its own active at a time. The auras of its items, of its mercenary and of the items of its mercenary act together with it. Deduced from the game, to check.
+- A character has one aura of its own active at a time. The auras of its items, of its mercenary and of the items of its mercenary act together with it. The game [confirms](#what-the-game-confirms-for-the-auras) that the last three act together.
 - The same aura from two origins acts once, at its highest level. Example: Qarom has Might 12 with his weapon set II. His mercenary has Might 16. Only Might 16 acts. Deduced from the game, to check.
 - An aura that gives nothing to the character is set aside before the levels are compared. Example: the Holy Freeze of a mercenary never replaces that of the character.
 - At the same level, the first origin of this list counts: the character, its items, its mercenary, the items of its mercenary. This is a choice of the application.
 - The levels are compared, not the values. Example: a character bears Fanaticism 1. This aura gives it 50 % of damage. An ally bears Fanaticism 2. The character then gets the share of an ally at level 2. This share is lower. To check in the game.
 - The same aura on several items of one wearer is one aura. Its [levels add up](#item-auras).
-- Different auras add up. Example: Might and Concentration add their percents of damage. Deduced from the game, to check.
+- Different auras add up. Example: Might and Concentration add their percents of damage. [Checked in the game](#what-the-game-confirms-for-the-auras).
 
 #### Auras counted by default
 
@@ -4161,6 +4191,7 @@ A choice of auras tells which auras are switched on. The application starts from
 - The choice is the same for the character and for its mercenary.
 - The choice is the same for both weapon sets. An aura can come from one weapon set only. It then counts for this set only. Example: Valhara has Fanaticism with her weapon set II only.
 - This default choice is a choice of the application.
+- The default choice gives the values outside town. In town, the own aura of the mercenary is not active. It starts a moment after the character leaves the town. So the game shows lower values in town.
 - Another choice replaces the default one. Only the auras it holds count.
 
 #### How an active aura changes a value
@@ -4170,7 +4201,7 @@ An active aura changes a value like a passive skill. The passive skills and the 
 | Statistic of the aura | Value | Added to | Source |
 |---|---|---|---|
 | `item_tohit_percent` | attack rating | the percents of the items, of Penetrate and of the masteries | the same statistic as Penetrate. To check in the game |
-| `damagepercent` | physical damage | the percents of the strength, of the dexterity, of the items and of the masteries | deduced from the [masteries](#mastery-of-a-weapon). To check in the game |
+| `damagepercent` | physical damage | the percents of the strength, of the dexterity, of the items and of the masteries | [checked in the game](#what-the-game-confirms-for-the-auras). With a mastery, to check |
 | `skill_armor_percent` | defense | the percent of Iron Skin | the same statistic as Iron Skin. To check in the game |
 | `fireresist`, `coldresist`, `lightresist` | resistances | the points of the items | the same statistics as Natural Resistance |
 | `maxfireresist`, `maxcoldresist`, `maxlightresist` | maximum resistances | 75 and the points of the items | the same statistics as those of the [items](#resistances) |
@@ -4208,7 +4239,7 @@ The auras that act on the mercenary have the same four [origins](#where-the-aura
 
 - **Weapon set.** The auras of the character depend on the items of its weapon set. So the values of the mercenary depend on this weapon set too.
 - **Only for its bearer.** Holy Fire, Holy Freeze and Holy Shock give their elemental damage to their bearer alone. The Holy Freeze of a mercenary gives nothing to the character. The Holy Fire or the Holy Shock of a character gives nothing to its mercenary.
-- **Fanaticism of the character.** The mercenary gets the damage that the aura gives to an ally. It does not get the damage of the bearer.
+- **Fanaticism of the character.** The mercenary gets the damage that the aura gives to an ally. It does not get the damage of the bearer. [Checked in the game](#what-the-game-confirms-for-the-mercenary).
 - **Points of the character.** They count in the formulas of the auras of the character. This also holds for what the mercenary gets. Example: Qarom has 20 points in Resist Fire. They raise the maximum fire resistance of his mercenary by 20. Resist Cold and Resist Lightning do the same for the cold and for the lightning. To check in the game.
 - **Same aura from two origins.** Only one acts. These steps tell which one:
   1. An aura that gives nothing to the mercenary is set aside. Example: a Holy Freeze 20 of the character does not replace the Holy Freeze 16 of the mercenary.
@@ -4224,17 +4255,32 @@ Where these rules come from:
 
 | Rule | Source |
 |---|---|
-| what a bearer and an ally get | deduced from the tables, to check in the game |
+| what a bearer and an ally get | deduced from the tables. The game [confirms](#what-the-game-confirms-for-the-mercenary) the damage of Might, of Concentration and of Fanaticism |
 | the auras that help only their bearer | deduced from the tables, to check in the game |
-| the auras of the character reach its mercenary | deduced from the game, to check |
+| the auras of the character reach its mercenary | [checked in the game](#what-the-game-confirms-for-the-mercenary) with the Fanaticism of the bow of Valhara |
 | the highest level acts | deduced from the game, to check |
 | one choice of auras for the character and its mercenary | a choice of the application |
 | the order of the origins at the same level | a choice of the application |
 | the values of a dead mercenary | a choice of the application |
-| the weapon set of the character changes the values of its mercenary | follows from the auras of the items of this weapon set. To check in the game |
-| an aura changes the values of the mercenary as those of the character | the same statistics of the tables. To check in the game |
+| the weapon set of the character changes the values of its mercenary | follows from the auras of the items of this weapon set. Checked in the game with Valhara |
+| an aura changes the values of the mercenary as those of the character | the same statistics of the tables. Checked in the game for the damage. The other values are to check |
 | an aura counts for each of two swords | deduced from the game, to check |
 | the auras [counted by default](#auras-counted-by-default) | a choice of the application |
+
+#### What the game confirms for the auras
+
+Valhara bears Fanaticism 1 with her weapon set II. Her mercenary has Might 18 and Concentration 20. The line of the game is her physical damage plus her fire, cold and lightning damages: 17–83.
+
+| Weapon set | Active auras | Value shown by the game | Computation |
+|---|---|---|---|
+| I | none, in town | damage 919–6302 | 902–6219, plus 17–83 |
+| I | Might and Concentration | damage 1519–10K | 1502–10349, plus 17–83 |
+| II | Fanaticism, Might and Concentration | damage 495–2056 | 478–1973, plus 17–83 |
+| II | Fanaticism | attack rating 6632 | 2707 × (100 + 105 of Penetrate + 40) % |
+
+The game shows 10K for the 10432 of the computation.
+
+The [mercenary of Lydia](#bare-hands-of-the-mercenary) and the [mercenary of Valhara](#what-the-game-confirms-for-the-mercenary) confirm the same rules for a mercenary.
 
 #### Examples of auras
 
@@ -4253,7 +4299,7 @@ Where these rules come from:
 | Picsou | Holy Freeze of his mercenary | nothing to Picsou: it acts on the enemies, and he is not its bearer |
 | Ilda | Meditation 12 of the Insight of her mercenary | 300 + 11 × 25 = 575 % of mana regeneration |
 
-These values follow from the tables. The game confirms the one of Blessed Aim. The others are to check in the game.
+These values follow from the tables. The game confirms those of Blessed Aim, of Fanaticism, of Might and of Concentration 20 on Valhara. The others are to check in the game.
 
 The next table tells what some of these auras change. Each line names its active auras. It gives the values for these auras. These auras are not always those of the [default choice](#auras-counted-by-default).
 
@@ -4275,22 +4321,28 @@ The next table tells what some of these auras change. Each line names its active
 | Lydia | Might 19 of her mercenary | physical damage 1–25 | 1–19 × (100 + 32 + 220) % = 3–66 |
 | Ilda, weapon set I | Meditation 12 of the Insight of her mercenary | mana regeneration 45 % | 45 + 138 of Warmth + 575 = 758 % |
 
-The captures of the game confirm three of these lines: 2415 for Baltazar with Blessed Aim, 95 in Hell for Qarom with Resist Fire at level 23 (weapon set I), and his resistances with Salvation.
+The game confirms these lines:
+
+- 2415 for Baltazar with Blessed Aim;
+- 95 in Hell for Qarom with Resist Fire at level 23 (weapon set I), and his resistances with Salvation;
+- the damages of Valhara with Might and Concentration, and her attack rating of 6632. See [What the game confirms for the auras](#what-the-game-confirms-for-the-auras).
 
 The last table does the same for the mercenaries.
 
 | Mercenary of | Active auras | With its items | With the auras |
 |---|---|---|---|
-| Lydia | its Might 19 | bare hands 67–74 | 67–74 × (100 + 220) % = 214–236 |
+| Lydia | its Might 19 | bare hands 208–232 | 68–76 × (100 + 206 + 220) % = 357–399 |
 | Valhara | its Might 18 and the Concentration 20 of its Pride | physical damage 367–720 | 123–241 × (100 + 199 + 210 + 345) % = 1050–2058 |
 | Valhara, weapon set II | the same, and Fanaticism 1 of Valhara | physical damage 367–720 | 123–241 × (854 + 25) % = 1081–2118 |
 | Valhara, weapon set II | Fanaticism 1 of Valhara | attack rating 9998 | 2506 × (100 + 299 + 40) % = 11001 |
-| Qarom, weapon set II | Might 12 of Qarom | bare hands 55–62 | 55–62 × (100 + 150) % = 137–155 |
-| Qarom, weapon set II | Might 12 of Qarom and Might 16 of the mercenary | bare hands 55–62 | 55–62 × (100 + 190) % = 159–179 |
+| Qarom, weapon set II | Might 12 of Qarom | bare hands 159–182 | 56–64 × (100 + 185 + 150) % = 243–278 |
+| Qarom, weapon set II | Might 12 of Qarom and Might 16 of the mercenary | bare hands 159–182 | 56–64 × (100 + 185 + 190) % = 266–304 |
 | Qarom, weapon set II | Resist Fire 25 of Qarom: 136, and 20 to the maximum | in Hell: fire resistance 64 | 95 |
 | Baltazar | Defiance 1 of Baltazar | defense 2303 | 2303 × 170 / 100 = 3915 |
 | Baltazar | Blessed Aim 20 of Baltazar | attack rating 2332 | 2332 × 460 / 100 = 10727 |
 | Baltazar | its Holy Freeze 16 | no cold damage | 125–130 |
+
+The game confirms the damages of the mercenaries of Lydia and of Valhara.
 
 ## Collection
 

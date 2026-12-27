@@ -6,7 +6,7 @@ use d2r_core::language::Language;
 use d2r_core::placement::attributes::WeaponSet;
 use d2r_core::statistics::auras::AuraOrigin::{Item, Mercenary, MercenaryItem, Own};
 use d2r_core::statistics::auras::{AuraChoice, AuraOrigin};
-use d2r_core::statistics::damage::{Damage, DamageKind};
+use d2r_core::statistics::damage::{Damage, DamageKind, character_damage};
 use d2r_core::statistics::two_weapons::{character_two_weapons, mercenary_two_weapons};
 use d2r_core::statistics::with_skills::{
     ValueWithSkills, WithSkills, character_with_skills, mercenary_with_skills,
@@ -701,20 +701,58 @@ fn without_an_active_aura_no_value_of_the_mercenary_changes() {
     }
 }
 
-/// The mercenary of Lydia wears nothing: 67–74 with bare hands, which have no bonus of strength.
-/// It keeps its values when it is dead.
+/// Checked in the game: the mercenary of Lydia wears nothing. It has 208–232 without its Might and
+/// 357–399 with it: 68–76 with bare hands, 206 % for its strength. It keeps its values when it is
+/// dead.
 #[test]
 fn the_might_of_a_mercenary_raises_its_own_damage_even_dead() {
     let mut lydia = reference!("Lydia");
     let might = choice(None, &[(Mercenary, MIGHT)]);
     for is_dead in [false, true] {
         lydia.mercenary_dead = Some(is_dead);
-        // × (100 + 220) %
+        // × (306 + 220) %
         assert_eq!(
             physical_of_the_mercenary(&lydia, WeaponSet::First, &might),
-            (214, 236, vec![(aura(MIGHT, 19, Mercenary), 147, 162)])
+            (357, 399, vec![(aura(MIGHT, 19, Mercenary), 149, 167)])
         );
     }
+}
+
+/// The damage of the Character screen of the game: the sum of the damages of every kind.
+fn shown_by_the_game(damages: Option<Vec<Damage>>) -> (i64, i64) {
+    let damages = damages.expect("a damage");
+    let sum = |bound: fn(&Damage) -> i64| damages.iter().map(bound).sum();
+    (sum(|damage| damage.min), sum(|damage| damage.max))
+}
+
+/// Checked in the game, on Valhara and on her mercenary. In town, a mercenary does not have its
+/// own Might, and its auras do not reach the character. Outside, both have Might and the
+/// Concentration of Pride. The screen of the game adds the elemental damages: 17–83 for her,
+/// 50–280 for it. It shows 10432 as 10K.
+#[test]
+fn the_damages_of_valhara_and_of_her_mercenary_are_those_of_the_game() {
+    let valhara = reference!("Valhara");
+    let in_town = choice(None, &[(MercenaryItem, CONCENTRATION)]);
+    let outside = choice(
+        None,
+        &[
+            (Item, FANATICISM),
+            (Mercenary, MIGHT),
+            (MercenaryItem, CONCENTRATION),
+        ],
+    );
+    let of_valhara = |weapon_set| shown_by_the_game(values(&valhara, weapon_set, &outside).damage);
+    let without = character_damage(GameKind::Warlock, &valhara, WeaponSet::First);
+    assert_eq!(shown_by_the_game(without), (919, 6302));
+    assert_eq!(of_valhara(WeaponSet::First), (1519, 10432));
+    assert_eq!(of_valhara(WeaponSet::Second), (495, 2056));
+    let of_the_mercenary = |weapon_set, choice| {
+        let changed = of_the_mercenary(&valhara, weapon_set, choice);
+        shown_by_the_game(changed.expect("the auras").damage)
+    };
+    assert_eq!(of_the_mercenary(WeaponSet::First, &in_town), (842, 1832));
+    assert_eq!(of_the_mercenary(WeaponSet::First, &outside), (1100, 2338));
+    assert_eq!(of_the_mercenary(WeaponSet::Second, &outside), (1131, 2398));
 }
 
 /// The mercenary of Valhara: 123–241 with its Pride, and 199 % for its strength.
@@ -755,20 +793,21 @@ fn the_auras_of_the_items_of_the_mercenary_and_of_the_character_add_up_on_the_me
     );
 }
 
-/// The mercenary of Qarom: 55–62 with bare hands, and 64 to each resistance in Hell.
+/// The mercenary of Qarom: 56–64 with bare hands, 185 % for its strength, and 64 to each resistance
+/// in Hell.
 #[test]
 fn the_auras_of_the_character_reach_its_mercenary() {
     let qarom = reference!("Qarom");
     let own = choice(Some(MIGHT), &[]);
     let both = choice(Some(MIGHT), &[(Mercenary, MIGHT)]);
-    // × (100 + 150) %, and × (100 + 190) % with the strongest of the two
+    // × (100 + 185 + 150) %, and × (100 + 185 + 190) % with the strongest of the two
     assert_eq!(
         physical_of_the_mercenary(&qarom, WeaponSet::Second, &own),
-        (137, 155, vec![(aura(MIGHT, 12, Own), 82, 93)])
+        (243, 278, vec![(aura(MIGHT, 12, Own), 84, 96)])
     );
     assert_eq!(
         physical_of_the_mercenary(&qarom, WeaponSet::Second, &both),
-        (159, 179, vec![(aura(MIGHT, 16, Mercenary), 104, 117)])
+        (266, 304, vec![(aura(MIGHT, 16, Mercenary), 106, 121)])
     );
     let resisting = |skill_id| {
         of_the_mercenary(&qarom, WeaponSet::Second, &choice(Some(skill_id), &[]))
@@ -793,7 +832,7 @@ fn the_auras_of_the_character_reach_its_mercenary() {
     );
 }
 
-/// The mercenary of Baltazar: defense 2303, attack rating 2332, 59–66 with bare hands and Holy
+/// The mercenary of Baltazar: defense 2303, attack rating 2332, 184–208 with bare hands and Holy
 /// Freeze 16.
 #[test]
 fn each_value_of_the_mercenary_of_baltazar_follows_its_auras() {
@@ -824,7 +863,7 @@ fn each_value_of_the_mercenary_of_baltazar_follows_its_auras() {
     assert_eq!(
         hits(holy_freeze.damage),
         [
-            (DamageKind::Physical, 59, 66, vec![]),
+            (DamageKind::Physical, 184, 208, vec![]),
             (
                 DamageKind::Cold,
                 125,

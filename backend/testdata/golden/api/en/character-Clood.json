@@ -3630,8 +3630,8 @@
         "damage": [
           {
             "kind": "physical",
-            "min": 64,
-            "max": 71,
+            "min": 195,
+            "max": 219,
             "seconds": null,
             "sources": [
               {
@@ -3639,8 +3639,16 @@
                 "name": null,
                 "itemId": null,
                 "pieces": null,
-                "min": 64,
-                "max": 71
+                "min": 65,
+                "max": 73
+              },
+              {
+                "kind": "strength",
+                "name": null,
+                "itemId": null,
+                "pieces": null,
+                "min": 130,
+                "max": 146
               }
             ]
           }
@@ -3666,8 +3674,8 @@
             "damage": [
               {
                 "kind": "physical",
-                "min": 64,
-                "max": 71,
+                "min": 195,
+                "max": 219,
                 "seconds": null,
                 "sources": [
                   {
@@ -3675,8 +3683,16 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "min": 64,
-                    "max": 71
+                    "min": 65,
+                    "max": 73
+                  },
+                  {
+                    "kind": "strength",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "min": 130,
+                    "max": 146
                   }
                 ]
               },
@@ -3720,8 +3736,8 @@
             "damage": [
               {
                 "kind": "physical",
-                "min": 64,
-                "max": 71,
+                "min": 195,
+                "max": 219,
                 "seconds": null,
                 "sources": [
                   {
@@ -3729,8 +3745,16 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "min": 64,
-                    "max": 71
+                    "min": 65,
+                    "max": 73
+                  },
+                  {
+                    "kind": "strength",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "min": 130,
+                    "max": 146
                   }
                 ]
               },
