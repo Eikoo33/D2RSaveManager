@@ -4,7 +4,7 @@ title: 'Characters tab: a nicer card for each character'
 status: In Progress
 assignee: []
 created_date: '2026-12-28T23:22:36Z'
-updated_date: '2026-12-28T23:34:24Z'
+updated_date: '2026-12-28T23:58:25Z'
 labels:
   - frontend
   - docs
@@ -67,7 +67,8 @@ No code before the user has chosen a design.
 | Wave | # | Agent | Content | Commits work / merge | Runner result | State |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 1 | orchestrator | Mockups of three designs, then of the chosen one and of the row | | | done |
-| 2 | 2 | frontend-developer | New card, new row (narrow list and restore window), documents | | | in progress |
+| 2 | 2 | frontend-developer | New card, new row (narrow list and restore window), documents | `1bc75770`..`25d3e896` | not run yet | done, accepted by the user on pictures |
+| 2 | 2b | frontend-developer | Long names smaller, on one line | `21e85246` (wip) | not run yet | paused on 2026-12-29: coverage gate, pictures to look at, documents |
 | 3 | 3 | orchestrator, doc-reviewer | Pictures of the guide, PDF, Groma, merge | | | to do |
 <!-- SECTION:PLAN:END -->
 
@@ -82,4 +83,6 @@ No code before the user has chosen a design.
 | 2026-12-29 | Cards at least 270 px wide and a smaller name, so that the longest names are not cut. Accepted on the corrected mockup | user |
 | 2026-12-29 | The rows of the narrow list take the same style, on two lines: name, then class and level | user |
 | 2026-12-29 | The rows of the restore window (Backups tab) take it too | user |
+| 2026-12-29 | A name has 15 characters at most. From 12 characters on, it is written smaller to keep one line. It wraps only when it still does not fit, and is never cut | user |
+| 2026-12-29 | The cards, the rows and the restore window are accepted on the pictures of the application | user |
 <!-- SECTION:NOTES:END -->
