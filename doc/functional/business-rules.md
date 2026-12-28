@@ -2066,7 +2066,7 @@ The last two columns give the number of set items in `setitems.txt`, for each ki
 
 - **In the save**: the bonus is in the list of the ordinary statistics of the item. This is deduced. The application shows the line among the ordinary properties of a Cudgel and of Claws read in real saves. No reference save holds one of these two items.
 - **Cudgel**: its bonus counts even when the Cudgel is worn alone. This is checked in the game.
-- **Claws**: their bonus counts in the same way. This is deduced from the same place in the save, to check.
+- **Claws**: their bonus counts even when the Claws are worn alone. This is checked in the game. Urdyl wears no other piece of the set, and the Claws raise [his poison damage](#poison-damage) by 25%.
 
 | Item | Column | Bonus |
 | --- | --- | --- |
@@ -2487,15 +2487,23 @@ Choices of the application:
 
 #### Advanced statistics
 
-The game has a screen named "Advanced Stats". It lists the statistics that the active items give to the wearer. The advanced statistics are the lines of that screen. The character has them, with the weapon set chosen. Its mercenary has them too.
+The game has a screen named "Advanced Stats". It lists the statistics that the active items give to the wearer. The advanced statistics of the application are the lines of that screen, with the differences given below. The character has them, with the weapon set chosen. Its mercenary has them too.
 
 **What the application adds.** The application adds lines for the auras, the chances to cast and the reanimations. The game shows none of these lines.
 
-**Lines of the mercenary.** The mercenary of Ilda confirms them in the game. The lines of his items are the same in the game and in the application, in the same order. The game also shows "Regenerate Mana 575%". This is the effect of his own Meditation aura. The application [does not count it](#auras-that-act-on-the-mercenary) in the lines of the mercenary.
+**What the application leaves out.** The application gives no line to the statistics that vary with the time of the game.
 
-**Which statistics.** A statistic is on the screen when its column `advdisplay` of `itemstatcost.txt` is neither empty nor 0. 97 statistics have one. The strength, the life and the resistances have none. The auras, the chances to cast and the reanimations are among these 97 statistics. Yet the game does not show them.
+**Lines of the mercenary.** The mercenary of Ilda confirms them in the game. The lines of his items are the same in the game and in the application, in the same order. The game also shows "Regenerate Mana 575%". This is the effect of the Meditation aura that his weapon Insight gives. The application [does not count it](#auras-that-act-on-the-mercenary) in the lines of the mercenary.
 
-The values come from the table. That this column chooses the lines of the screen is deduced from the game, to check. The 12 lines of Eikar support it. They do not prove it for the 97 statistics.
+**Which statistics.** The column `advdisplay` of `itemstatcost.txt` chooses the statistics of the screen. A statistic is chosen when this column is neither empty nor 0. 97 statistics are chosen. The strength, the life and the resistances are not. There is one exception. The auras, the chances to cast and the reanimations are among these 97 statistics, but the game does not show them.
+
+The values come from the table. The role of the column is deduced from the game. Captures of the game confirm it for the statistics that they show:
+
+- Eikar has 12 lines with weapon set II.
+- Valhara has 25 lines with weapon set I and 20 lines with weapon set II.
+- Ilda, Urdyl and two mercenaries confirm it too.
+
+In each capture, the application gives the same lines of the items in the same order, once the lines it adds are left out. The other statistics of the table are to check.
 
 **Order.** The lines follow the order of the rows of `itemstatcost.txt`. The lines of one statistic follow the order of its parameter. The order of the parameter is a choice of the application.
 
@@ -2856,7 +2864,7 @@ These numbers confirm these rules:
 
 ##### Reference values
 
-The values of the mercenary of Ilda are to check in the game.
+The game confirms the values of the mercenary of Ilda. It shows a damage of 591–3048. This is the sum of the three kinds of the table: 511 + 5 + 75 = 591 and 2943 + 30 + 75 = 3048.
 
 | Mercenary | Kind | Damage |
 |---|---|---|
@@ -2883,7 +2891,7 @@ A weapon is an item of category `weap` on a hand of the weapon set. A shield, a 
 |---|---|---|---|
 | bare hands: no weapon | 1–2 | strength: 100 | the game confirms the two values for a character and for a [mercenary](#bare-hands-of-the-mercenary). No table gives them. See [below](#what-the-game-confirms-for-the-bare-hands) |
 | a weapon the character cannot use (see [Active items](#active-items)) | as bare hands | as bare hands | checked in the game on Eikar: [2–10](#what-the-game-confirms-for-the-bare-hands) |
-| a one-handed weapon, with or without a shield | `mindam` / `maxdam` | `StrBonus` and `DexBonus` | `weapons.txt`. The capture of Picsou, with [two weapons](#two-weapons-in-hand), confirms the choice of the columns. A capture of Urdyl with an axe confirms it too. The damage of Urdyl is the same with and without a shield. `DexBonus` is to check |
+| a one-handed weapon, with or without a shield | `mindam` / `maxdam` | `StrBonus` and `DexBonus` | `weapons.txt`. The capture of Picsou, with [two weapons](#two-weapons-in-hand), confirms the choice of the columns. A capture of Urdyl with an axe confirms it too. The damage of Urdyl is the same with and without a shield. A capture of Anjali, with [two claws](#mastery-of-a-weapon), confirms `DexBonus` |
 | a two-handed weapon (`2handed`) | `2handmindam` / `2handmaxdam` | `StrBonus` and `DexBonus` | `weapons.txt`. A capture of Urdyl with the axe Ethereal Edge confirms the choice of the columns |
 | a two-handed weapon held by a Warlock with a grimoire in the other hand (see [Two-handed weapon of a Warlock](#two-handed-weapon-of-a-warlock)) | `2handmindam` / `2handmaxdam`, as without the grimoire | `StrBonus` and `DexBonus` | `weapons.txt`. Two captures of Eikrud confirm the choice of the columns. His damage is the same with and without the grimoire |
 | a bow or a crossbow | `2handmindam` / `2handmaxdam` | `DexBonus` | `weapons.txt`: `StrBonus` is empty for these weapons. A capture of Valhara with a bow and a capture of Urdyl with a crossbow confirm the choice of the columns |
@@ -2928,7 +2936,7 @@ What supports the rules of this computation:
 | the damage is rounded down | confirmed by the game with the [auras of Valhara](#what-the-game-confirms-for-the-auras) |
 | the rounding comes once, after the percents | confirmed by the same numbers |
 | the bonus of the strength, on bare hands | confirmed by the game for a [mercenary](#bare-hands-of-the-mercenary) and for a [character without items](#what-the-game-confirms-for-the-bare-hands) |
-| the bonus of a weapon by the dexterity | confirmed by a capture of the game on Valhara, with a bow |
+| the bonus of a weapon by the dexterity | confirmed by a capture of the game on Valhara, with a bow. A capture of Anjali confirms it with [two claws](#mastery-of-a-weapon) |
 | the bonus of a weapon by the strength | confirmed by the capture of Picsou, with [two weapons](#two-weapons-in-hand). The capture confirms it together with his mastery |
 | the flat damage of the items is in the sum, so the attribute bonuses raise it too | confirmed by the capture of Valhara |
 | the enhanced damage of the weapon raises its base damage alone. The enhanced damage of the other items raises the whole sum, except that of an item that [adds damage](#physical-damage) | confirmed by a capture of the game on Valhara, together with the bonus of the dexterity and the flat damage of the items. The exact limits of the exception are to check |
@@ -3104,13 +3112,30 @@ The capture shows a character with two weapons. The game confirms the four rules
 | Claw Mastery | Assassin | `h2h` | `ln12`: 30, 10 | `ln34`: 35, 4 |
 | Levitate | Warlock | `weap` (every weapon) | `ln56`: 40, 5 | `ln34`: 25, 4 |
 
-The capture shows Blade Mastery only. The other masteries have the same two statistics. They are to check.
+Captures of the game confirm two masteries. Picsou confirms Blade Mastery. Anjali confirms Claw Mastery, in the example below. The other masteries have the same two statistics. Axe Mastery, Mace Mastery, Pole Arm Mastery, Spear Mastery and Levitate are to check.
 
 **Levitate** is the name of this skill in `skills.txt`. The game and the sheet name it "Levitation Mastery".
 
 Levitate asks for one weapon. Its column `passivereqweaponcount` is 1. A Warlock cannot hold two weapons. A bow or a crossbow is a weapon too. So Levitate counts for it. This is to check.
 
 **Example with one weapon, checked in the game.** Picsou holds Grief as his only weapon. The game shows an attack rating of 1742 and a damage of 541–632. Grief has the same values when he holds his two weapons. A shield can add its own bonuses.
+
+**Example with two claws, checked in the game.** Anjali holds a Mosaic claw in each hand. Her Claw Mastery is at level 7. With her items, she has 82 strength and 98 dexterity.
+
+| Percent of the damage | Computation | Value |
+|---|---|---|
+| strength | `StrBonus` 75 × 82 / 100 | 61 % |
+| dexterity | `DexBonus` 75 × 98 / 100 | 73 % |
+| Claw Mastery 7 | 35 + 6 × 4 | 59 % |
+| total | | 193 % |
+
+| Claw | Damage of the claw | Physical damage | Total with the [elements](#percent-of-an-element) | Shown by the game |
+|---|---|---|---|---|
+| right hand | 61–129 | × 293 / 100 = 178–377 | 198–454 | yes |
+| left hand | 62–132 | × 293 / 100 = 181–386 | 201–463 | yes |
+
+- Without the percent of the dexterity, the right claw would have 134–283 physical damage. The total would be too low.
+- The attack rating is 766 before the percents. The claw gives 20 %. Claw Mastery gives 30 + 6 × 10 = 90 %. The result is 766 × 210 / 100 = 1608. The game shows 1608 for each claw.
 
 **What a mastery gives and the application does not count:**
 
@@ -3439,7 +3464,7 @@ Each source adds its part to the base. A source is an item with what its sockets
 | What | What it gives | Source |
 |---|---|---|
 | an **armour**: an item with a defense of its own, saved in the item | `floor(defense × (100 + item_armor_percent) / 100)`. The statistic `item_armor_percent` is the enhanced defense of this item alone | `itemstatcost.txt`, `item_armor_percent`, column `op` (13). It is a percent of the defense of the item itself |
-| a shield or a grimoire in hand | the same as an armour, with the weapon set that holds it | checked in the game with the grimoire of Eikar, in the example below. It is also checked with a shield. Civerb's Ward raises the defense of Urdyl from 13 to 40 |
+| a shield or a grimoire in hand | the same as an armour, with the weapon set that holds it | checked in the game with the grimoire of Eikar, in the example below. It is also checked with a shield. With 54 dexterity, Civerb's Ward raises the defense of Urdyl from 13 to 40 |
 | the own set bonuses of an armour | what their enhanced defense adds to this armour | the same as an armour. This enhanced defense is deduced from the game, to check. The game confirms the flat defense of an own set bonus, on Ilda with the whole set of Tal Rasha |
 | every source | its flat defense, the statistic `armorclass` | `itemstatcost.txt`, `armorclass` |
 | every source | its defense per level, the statistic `item_armor_perlevel`. It gives `floor(value × L / 8)`. L is the level of the character | `itemstatcost.txt`, `item_armor_perlevel`, columns `op` (4) and `op param` (3). The game confirms the use of the level. See the example under this table |
@@ -3491,15 +3516,20 @@ The same items count as for the statistics of the character ([Active items](#act
 
 | Term | Where it comes from |
 |---|---|
-| 5 points per point of dexterity | deduced from the game, to check |
-| 7 points of dexterity taken away | deduced from the game, to check |
+| 5 points per point of dexterity | confirmed by two captures of the game on Urdyl. See the examples under this table |
+| 7 points of dexterity taken away | confirmed by the same captures, with the bonus of the class read in `charstats.txt` |
 | the bonus of the class | `charstats.txt`, column `ToHitFactor`. The game confirms its use for every class except the Paladin. For the Paladin, it is deduced from the game, to check |
 | the attack rating of the items | `itemstatcost.txt`, the statistic `tohit` |
 | the attack rating per level of the items | `itemstatcost.txt`, the statistic `item_tohit_perlevel`. Its column `op stat1` names `tohit`. See [Per character level stats](#per-character-level-stats). A capture of the game confirms that it counts in this line. See the examples under this table |
 | the percent of the items | `itemstatcost.txt`, the statistic `item_tohit_percent` |
 | the percent applies to the whole, the base included | confirmed by captures of the game, with the [percent of Penetrate](#examples-of-values-with-the-skills) and with the percent of an item. See the examples under this table |
 
-Two examples on Urdyl. He has level 90. His attack rating is 240 without the item of the example:
+Examples on Urdyl, a Druid of level 90. The bonus of his class is 5.
+
+- **Points per point of dexterity**: with no item that gives attack rating, he has 250 with 56 dexterity and 240 with 54 dexterity. Two points of dexterity give 10. So one point gives 5.
+- **Points taken away**: with 54 dexterity, 5 × 54 + 5 = 275. The game shows 240. The difference is 35, that is 5 × 7.
+
+The next two examples are with 54 dexterity. His attack rating is 240 without the item of the example:
 
 - **Per level**: the crossbow Pus Spitter gives 5 per level. With it, he has 690.
 - **Percent**: Atma's Scarab gives 20 %. With it, he has 288.
@@ -3510,13 +3540,13 @@ The total of Eikar, a Warlock, confirms three terms together. The game shows 209
 - the last 5 is the bonus of his class;
 - 104 is the attack rating of his two rings.
 
-So this total confirms the 5 points, the 7 points and the bonus of the class together. It confirms none of them alone.
+This total confirms the 5 points, the 7 points and the bonus of the class, but only together. The captures of Urdyl separate the 5 points from the two other terms.
 
 Other rules:
 
-- The bonus of the class is negative for some classes. The table below gives the bonuses that the totals of the game confirm.
+- The bonus of the class is negative for some classes. The table below gives the bonus of each class and what confirms it.
 - The percent per level `item_tohitpercent_perlevel` counts in `item_tohit_percent`. Its column `op stat1` of `itemstatcost.txt` names this target. That the game counts it in this line is deduced from the game, to check.
-- The percents of the items are added. This is checked in the game on Urdyl. He has 240 without the two items of this example. Atma's Scarab gives 20 %. Grim Master gives 5 % and 33 points. The game shows 341, that is (240 + 33) × 125 / 100. If the two percents were multiplied, the result would be 343.
+- The percents of the items are added. This is checked in the game on Urdyl. With 54 dexterity, he has 240 without the two items of this example. Atma's Scarab gives 20 %. Grim Master gives 5 % and 33 points. The game shows 341, that is (240 + 33) × 125 / 100. If the two percents were multiplied, the result would be 343.
 
 | Class | Bonus | What confirms it |
 |---|---|---|
@@ -3527,7 +3557,7 @@ Other rules:
 | Sorceress | −15 | a total of the game |
 | Assassin | 15 | a total of the game, with Claw Mastery |
 | Warlock | 5 | the total of Eikar, above |
-| Paladin | | no total of the game |
+| Paladin | 20 | no total of the game |
 
 #### What gives no attack rating
 

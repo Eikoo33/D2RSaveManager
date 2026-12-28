@@ -409,7 +409,7 @@ The interface is a web application, served on the user's machine by the backend,
     | Maxima | maximum life, mana and stamina ([`RG-PERS-04`](#rg-pers-04)) |
     | Combat | defense, attack rating, damage ([`RG-PERS-07`](#rg-pers-07)) |
     | Resistances | fire, cold, lightning and poison, for the three difficulties side by side ([`RG-PERS-02`](#rg-pers-02)) |
-    | Advanced statistics ("Advanced statistics" / « Statistiques avancées ») | the lines of the Advanced Stats screen of the game: speeds, magic and gold find, reductions… The application adds the auras, the chances to cast and the reanimations ([`RG-PERS-06`](#rg-pers-06)) |
+    | Advanced statistics ("Advanced statistics" / « Statistiques avancées ») | the lines of the Advanced Stats screen of the game: speeds, magic and gold find, reductions… The application leaves out those that vary with the time of the game. It adds the auras, the chances to cast and the reanimations ([`RG-PERS-06`](#rg-pers-06)) |
 
   - **Resistances**: one column each for Normal, Nightmare and Hell. Each cell gives the value with its items, then the base in parentheses. The header of the table says it: "with items (base)" / « avec objets (base) ». The maximum resistance is shown by each label. An aura can raise the maximum. The bonus of an aura that is not active can raise it too ([`RG-PERS-03`](#rg-pers-03)). The label then shows the raised maximum. A row "With skills" / « Avec compétences » follows a resistance when a skill or an aura changes it in at least one difficulty. The row also shows when only the detail changes. Example: a resistance that was already at its maximum. The other resistances have no such row.
   - **Advanced statistics**: one line of text per statistic. They have no base column. The lines of the items come first. The lines that a skill or an aura changes or adds come next. Their title is "With skills" / « Avec compétences ». The title shows only when there is such a line. A click on a line opens its detail by source.
@@ -817,10 +817,11 @@ The interface is a web application, served on the user's machine by the backend,
   - **Level of the mercenary's variant skill** ([`EF-PERS-10`](#ef-pers-10)): the same detail: its base level, then each item and set bonus that adds levels (+ all skills, + that skill), and a "Total" line.
   - **Computation**: [business-rules.md](business-rules.md) ("Statistics of a wearer").
 
-- <a id="rg-pers-06"></a>**RG-PERS-06** Advanced statistics: the lines of the Advanced Stats screen of the game, for the character and for its mercenary.
-  - **List**: the same statistics as the game, except those that vary with the time of the game. The application leaves them out. This is a choice of the application. The strength, the life and the resistances are not on this screen of the game.
-  - **Lines added by the application**: the auras, the chances to cast and the reanimations. The game does not show these lines on its screen.
-  - **Mana regeneration of the mercenary**: the game counts the Meditation aura of the mercenary in its line "Regenerate Mana". The application does not count it.
+- <a id="rg-pers-06"></a>**RG-PERS-06** Advanced statistics of the character and of its mercenary. They are the lines of the Advanced Stats screen of the game, with the differences below.
+  - **Lines of the game**: the application shows the statistics of this screen. The strength, the life and the resistances are not on it.
+  - **Lines left out by the application**: the statistics that vary with the time of the game. This is a choice of the application.
+  - **Lines added by the application**: the auras, the chances to cast and the reanimations. The game does not show these lines on its screen. This is a choice of the application.
+  - **Mana regeneration of the mercenary**: the runeword Insight in its weapon gives the mercenary the Meditation aura. The game counts this aura in the line "Regenerate Mana" of the mercenary. The application does not count it.
   - **Order**: the order of the game.
   - **Text**: the text of the game, in the item language. Its value is the sum of the active items ([`RG-PERS-01`](#rg-pers-01)).
   - **With the skills**: a passive skill or an aura can change a line or add one. This gives a second value, apart from the sum of the items ([`RG-PERS-03`](#rg-pers-03)).
@@ -860,7 +861,7 @@ The interface is a web application, served on the user's machine by the backend,
     - If the character can use the weapon of the other hand, only this other weapon has values. The game does the same.
     - If the character holds no weapon that it can use, it has bare hands.
   - **Bare hands**: a character has the damage of its bare hands when it holds no weapon that it can use. No mastery of a weapon raises it. An aura can raise it, or add elemental damage to it.
-  - **Mastery of the weapon**: it counts for the weapons of its type. It gives the attack rating and the damage a second value, "with the skills". The detail of this value names the mastery, with its level. For Blade Mastery, the game shows this value, with one weapon and with two. The other masteries are to check.
+  - **Mastery of the weapon**: it counts for the weapons of its type. It gives the attack rating and the damage a second value, "with the skills". The detail of this value names the mastery, with its level. The game confirms this value for two masteries: Blade Mastery, with one weapon and with two, and Claw Mastery, with two claws. The other masteries are to check: Axe Mastery, Mace Mastery, Pole Arm Mastery, Spear Mastery and Levitation Mastery.
   - **Two weapons**: this case applies when the character holds a weapon in each hand and can use both. Each weapon then has its own attack rating and its own damage, as in the game. The weapon of the right hand comes first, as in the game.
     - What a weapon adds to the hits counts for this weapon alone.
     - The mastery of each weapon counts for this weapon alone.
@@ -872,10 +873,13 @@ The interface is a web application, served on the user's machine by the backend,
     | Value | What is to check |
     |---|---|
     | defense | the base of the Paladin |
+    | defense | the enhanced defense of an own set bonus |
+    | defense with the skills | the percent of an aura such as Defiance, and its sum with Iron Skin |
     | attack rating | the bonus of the Paladin |
-    | attack rating | each term of the base. The game only confirms them together |
     | attack rating | the percent bonus per level of the items |
-    | damage with one weapon | the bonus of the dexterity for a one-handed weapon |
+    | attack rating | that the bonuses against demons do not count |
+    | attack rating | that the bonuses per level against demons or undead do not count |
+    | attack rating with the skills | the percent of the items together with that of Penetrate |
     | attack rating and damage with an unusable weapon and an empty other hand | the values and the number of lines. The game shows two identical lines |
     | attack rating and damage with an unusable weapon | that no mastery of a weapon counts |
     | damage with bare hands | that the bonus "+400 Damage" is added after the percents |
@@ -885,7 +889,16 @@ The interface is a web application, served on the user's machine by the backend,
     | damage of an element | the bonus "+x% to Fire Skill Damage" of the items together with an elemental aura |
     | damage of an element | Fire Mastery or Lightning Mastery together with an elemental aura |
     | magic damage of the items | that it does not count for a normal attack |
-    | attack rating and damage | the masteries of a weapon other than Blade Mastery |
+    | attack rating and damage | Axe Mastery, Mace Mastery, Pole Arm Mastery, Spear Mastery and Levitation Mastery |
+    | attack rating and damage | that Levitation Mastery counts for a bow or a crossbow |
+    | attack rating and damage | that Blade Mastery, Axe Mastery and Spear Mastery count for a weapon that can be thrown |
+    | weapon that the character cannot use | that Levitation Mastery lowers the requirements of the items. The application does not lower them |
+    | damage with the skills | the percent of an aura together with that of a mastery |
+    | damage with the skills | the fire or the cold damage of an aura together with that of the items |
+    | poison damage | a poison with two different damages |
+    | poison damage | an item with a poison of its own and one in a socket |
+    | poison damage | an item with several poisons, worn with another poison |
+    | damage and attack rating with two weapons | the other bonuses of a weapon, such as the strength. They count for both weapons |
     | damage and attack rating with two weapons | the bonuses of a whole set. They count for both weapons |
     | damage and attack rating with two weapons | what a weapon adds to its own hits, other than the fire damage and the bonus "+400 Damage" |
 

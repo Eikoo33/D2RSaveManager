@@ -740,7 +740,7 @@ See [data-model.md](data-model.md).
 
 #### `advanced`
 
-The advanced statistics are the lines of the Advanced Stats screen of the game ([Advanced statistics](../functional/business-rules.md#advanced-statistics)). `advanced` is in `stats` and in `mercenaryStats`:
+The advanced statistics are the lines of the Advanced Stats screen of the game, except those that vary with the time of the game. The application adds the lines of the auras, of the chances to cast and of the reanimations. The game does not list them. Rules: [Advanced statistics](../functional/business-rules.md#advanced-statistics). `advanced` is in `stats` and in `mercenaryStats`:
 
 - In `stats`, there is one list of lines per weapon set, parallel to `equipped`.
 - In `mercenaryStats`, there is one list.
