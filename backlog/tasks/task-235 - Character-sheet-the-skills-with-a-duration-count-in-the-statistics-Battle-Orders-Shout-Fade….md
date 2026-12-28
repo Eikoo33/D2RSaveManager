@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-28T18:34:41Z'
-updated_date: '2026-12-28T23:52:42Z'
+updated_date: '2026-12-28T23:59:35Z'
 labels:
   - backend
   - frontend
@@ -73,7 +73,7 @@ Open points, to ask the user through the question dialog when the task starts:
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 1 | rust-developer | Table of the skills from the game data, domain: available skills, choice, exclusions, bonuses, rules | `9a8a4a6a`..`114e22e6` / `6b4a2045` | GATES OK, 4004 passed, 0 failed, 2 ignored | done |
 | 2 | 1b | rust-developer | Domain: level of the set that gives the skill, tenths of a second for Venom, lines of speed (Frenzy, Quickness, Blaze) | `9c51c2af`..`4405efce` / `48a7a9ac` | GATES OK, 4017 passed, 0 failed, 2 ignored | done |
-| 3 | 2 | rust-developer | Speeds of the auras, cost of the scan, API: parameter, list of the skills, contract, golden files | | | in progress |
+| 3 | 2 | rust-developer | Speeds of the auras, cost of the scan, API: parameter, list of the skills, contract, golden files | `0e8bcd56` (wip, speeds of the auras) | not run yet | paused on 2026-12-29: documents and checks of the speeds, then the scan, then the API |
 | 4 | 3 | frontend-developer | Checkboxes under the statistics, kept by the browser, details | | | to do |
 | 5 | 4 | orchestrator, doc-reviewer | Documents, guide, PDF, Groma, merge | | | to do |
 <!-- SECTION:PLAN:END -->
