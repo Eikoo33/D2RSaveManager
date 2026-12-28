@@ -124,15 +124,17 @@ usePostedHeight(
 .card-part li {
   padding: 0;
 }
-.line,
-.line:hover:not(:disabled) {
+.line {
   display: block;
   width: 100%;
   padding: 5px 8px;
   border: 0;
   background: none;
-  color: inherit;
   text-align: left;
+}
+.line,
+.line:hover:not(:disabled) {
+  color: inherit;
 }
 .line:hover:not(:disabled) {
   background: color-mix(in srgb, var(--gold) 12%, transparent);

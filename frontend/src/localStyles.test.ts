@@ -1,6 +1,7 @@
 /** @module-tag integration */
 import { describe, expect, it } from 'vitest'
 import css from './style.css?raw'
+import textures from './textures.css?raw'
 
 /**
  * No component keeps a local value that contradicts the variables of style.css: its literal colours, its rounded
@@ -581,5 +582,47 @@ describe('shared style sheet', () => {
     expect(css.split('\n.item-name {')[1].split('}')[0]).toContain('font-family: var(--body);')
     // the only Georgia left: the fallback of the titles
     expect(css.match(/.*Georgia.*/g)).toEqual(["  --display: 'Cinzel', Georgia, serif;"])
+  })
+})
+
+/**
+ * A hovered element that changes its size can leave the mouse: it takes its size back, is hovered again, and so on. A
+ * repeated size is refused too: it wins over the size that a more precise place gives to the element.
+ */
+describe('hover', () => {
+  const SIZE = /^((min-|max-)?(width|height)|(margin|padding)(-.+)?|font(-size)?|line-height)$/
+  /** a border has no width in its colour, its style nor its image */
+  const BORDER = /^border(-(top|right|bottom|left|block|inline)(-(start|end))?)?(-width)?$/
+  const isSize = (property: string) => SIZE.test(property) || BORDER.test(property)
+  const sheets = { style: css, textures, ...sources }
+
+  /** the rules of a sheet, or of the styles of a component, that are for the hover and set a size */
+  const resized = (text: string) => {
+    const styles = [...text.matchAll(/<style[^>]*>([^]*?)<\/style>/g)].map(([, style]) => style)
+    const rules = (text.includes('<template>') ? styles.join('') : text).replace(/\/\*[^]*?\*\//g, '')
+    return [...rules.matchAll(/([^{}]+){([^{}]*)}/g)]
+      .filter(([, selector]) => selector.replace(/:not\([^()]*\)/g, '').includes(':hover'))
+      .flatMap(([, selector, body]) => {
+        const properties = body.split(';').map((declaration) => declaration.split(':')[0].trim())
+        return properties.filter(isSize).map((property) => `${selector.trim().split(/\s*,\s*/).pop()}: ${property}`)
+      })
+  }
+
+  it('sees a size in a rule shared with the hover, and nothing in the other ones', () => {
+    expect(resized('.a,\n.a:hover { padding: 0; border: 0; color: red; } .b { width: 1px; }')).toEqual([
+      '.a:hover: padding',
+      '.a:hover: border',
+    ])
+    expect(resized('.a:hover { border-color: red; } .a:not(:hover) { width: 1px; }')).toEqual([])
+  })
+
+  it('never changes nor repeats the size of an element', () => {
+    const found = Object.entries(sheets).map(([name, text]) => [name, resized(text)] as const)
+    expect(Object.fromEntries(found.filter(([, sizes]) => sizes.length))).toEqual({})
+  })
+
+  // the first copy takes the clicks of its whole row only while nothing positions it
+  it('leaves the first copy of a row of the overlay on its whole row', () => {
+    expect(rule('OverlayListRow', '.copy:hover:not(:disabled)')).not.toContain('position')
   })
 })

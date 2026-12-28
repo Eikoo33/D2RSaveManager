@@ -505,7 +505,7 @@ frontend/src/
                     guard tests of the graphic base (see testing.md). They read style.css, textures.css and the
                     components as text.
                     style.test.ts: palette, fonts, frames, buttons, tabs and marks.
-                    localStyles.test.ts: local colours, corners and fonts of each component.
+                    localStyles.test.ts: local colours, corners and fonts of each component. No size in a hover.
                     windows.test.ts: windows and side windows of each tab.
                     screen.test.ts: zoom of the page.
                     textures.test.ts: tiles, textured elements, surfaces without a texture, buttons without a plate

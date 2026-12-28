@@ -302,10 +302,12 @@ function clickItem(e: MouseEvent, r: ItemRecord) {
   padding: 0 4px;
   border: 1px solid transparent;
 }
-.row .item,
-.row .item:hover:not(:disabled) {
+.row .item {
   min-width: 0;
   border: 0;
+}
+.row .item,
+.row .item:hover:not(:disabled) {
   background: transparent;
 }
 /* selection checkbox, or its empty place to keep the rows aligned */

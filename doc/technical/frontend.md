@@ -4503,7 +4503,10 @@ The colour of the icon comes from the inline colour of a statistic, or from the 
 Guard tests keep these rules (see [testing.md](../development/testing.md#front-test-conventions)):
 
 - a colour, a rounded corner or a font written in a component must be in the exact list of the allowed literals of `localStyles.test.ts`;
-- a literal colour written in three components or more must become a variable.
+- a literal colour written in three components or more must become a variable;
+- a rule for the hover sets no size: no width, height, margin, padding, border width, font size nor line height.
+
+<a id="no-size-in-a-hover"></a>**No size in a rule for the hover.** An element that shrinks under the mouse loses the hover. It takes its size back, is hovered again, and so on: it flickers. A size that the hover only repeats has the same risk. The rule of the hover is more precise, so it wins over the size that a view gives to the same element. A rule shared with the hover holds only what the hover of `style.css` would change, such as the background.
 
 ## Application icon
 
