@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-27T19:45:03Z'
-updated_date: '2026-12-28T15:36:25Z'
+updated_date: '2026-12-28T15:53:43Z'
 labels:
   - backend
   - frontend
@@ -56,15 +56,15 @@ Branch `feature/selected-skills`, worktrees `wt/skills-*`.
 | 1 | 2 | rust-developer | `d2r-core`: `skilldesc.txt` gives the formula of the damage (`descdam`) and of the attack rating (`descatt`) of each skill; the formula reader learns the words these columns use | `713f3662` / `382438ba` | verify without mutants green, 3729 tests | done |
 | 1 | 2b | rust-developer | `d2r-core`: `missiles.txt` of both kinds of game embedded, damage of a missile by level | `735b067d` / `fd05fc94` | verify without mutants green, 3742 tests | done |
 | 2 | 3 | rust-developer | Weapon skills: attack rating and damage, `descdam` 7, 1, 19, 13, 14, 26 | `ba6243ec` / `c8943ae0` | verify without mutants green, 3767 tests | done |
-| 2 | 3b | rust-developer | Shield and kick skills: `descdam` 10, 15, 16 (Smite, Dragon Talon, Dragon Flight, Dragon Tail) | `97bbd5a1` | joined with the two others in `wt/skills-selection`: running | developed, joined |
+| 2 | 3b | rust-developer | Shield and kick skills: `descdam` 10, 15, 16 (Smite, Dragon Talon, Dragon Flight, Dragon Tail) | `97bbd5a1` / `707e0680` | joined: verify without mutants green, 3853 tests | done |
 | 2 | 4 | rust-developer | Direct spells and elemental arrows: `descdam` 5 and 12, with synergies and masteries | `a5490afb` / `f8e373e9` | checked with 4b | done |
 | 2 | 4b | rust-developer | Weapon skills and spells joined in one entry point; skills that use both (Fire Arrow, Power Strike, Fire Claws...) | `7b7e5712` / `f8e373e9` | verify without mutants green, 3799 tests | done |
-| 2 | 5a | rust-developer | `d2r-core`: skills each button can take, own aura for each weapon set, shape of the druid | `8564da46`, `0c8c96d8` | joined with the two others in `wt/skills-selection`: running | developed, joined |
+| 2 | 5a | rust-developer | `d2r-core`: skills each button can take, own aura for each weapon set, shape of the druid | `8564da46`, `0c8c96d8` / `707e0680` | joined: verify without mutants green, 3853 tests | done |
 | 2 | 5b | rust-developer | API: usable skills, selected pair, shape of the druid, Holy Shield as a choice, values of each; `openapi.yaml`, golden files |  |  | in progress |
-| 2 | 5c | rust-developer | Save of Anjali (assassin) added to the reference saves, golden files, test of the kicks | | | in progress |
+| 2 | 5c | rust-developer | Save of Anjali (assassin) added to the reference saves, golden files, test of the kicks | `c5d4c404` / `608c4bb7` | verify without mutants green, 3856 tests | done |
 | 3 | 6 | frontend-developer | Skills block, menu, choice kept by the browser, way back to the skills of the game; radio buttons of the own aura removed | | | to do |
-| 3 | 7 | rust-developer | Damage over time and by second: `descdam` 8, 9, 23, 27 | `078be5cf` | alone: verify without mutants green, 3820 tests; joined: running | developed, joined |
-| 3 | 8 | rust-developer | Mixed and own formulas: `descdam` 6, 11, 17, 18, 20, 21, 22, 24, 28 | | | to do |
+| 3 | 7 | rust-developer | Damage over time and by second: `descdam` 8, 9, 23, 27 | `078be5cf` / `707e0680` | joined: verify without mutants green, 3853 tests | done |
+| 3 | 8 | rust-developer | Mixed and own formulas: `descdam` 6, 11, 17, 18, 20, 21, 22, 24, 28 |  |  | in progress |
 | 3 | 9 | rust-developer | Auras with damage: `descdam` 25 (captures of Clood) | | | to do |
 | 4 | 10 | rust-developer, frontend-developer | Mercenary: own skills of each act | | | to do |
 | 5 | 11 | orchestrator, user | Captures of the game per family, skills without a capture marked to check in business-rules.md | | | to do |
@@ -160,4 +160,6 @@ Game reference for the damage of a selected skill (user's captures, 2026-12-27, 
 | Anjali, set II, Dragon Tail 11 | 2068 | 24-66, and 17-47 fire |
 | Eikar, set I, Flame Wave 29 | none | 1085-1450 per second, 2772-3101 at once |
 | Eikar, set II, Flame Wave 26 | none | 890-1190 per second, 2373-2660 at once |
+
+Correction (2026-12-28), Dragon Tail of Anjali: 35-96 (set I) and 24-66 (set II) are the totals. The fire part, 28-77 and 17-47, is included in them.
 <!-- SECTION:NOTES:END -->
