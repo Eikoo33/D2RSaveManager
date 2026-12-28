@@ -238,9 +238,9 @@ Number of tests of each type:
 
 | Type | Front end | Rust backend |
 | --- | ---: | ---: |
-| `unit` | 619 | 2965 |
+| `unit` | 619 | 2959 |
 | `component` | 2687 | — |
-| `integration` | 998 | 704 |
+| `integration` | 998 | 710 |
 | `golden` | — | 51 |
 | `measure` | — | 2 |
 
@@ -265,6 +265,7 @@ Each test carries exactly one tag. The tag is the type of the test.
 
 - A test of an adapter on a temporary folder is `unit` too.
 - A test that mounts a small component only to run a composable is `component` too.
+- A test that uses the game tables or the translations embedded in the program is `unit` too.
 - A `measure` test is ignored by default. It is run by hand on a copy of the saves.
 
 A test is `integration` in one of these cases:
@@ -275,6 +276,7 @@ A test is `integration` in one of these cases:
   - the contract `openapi.yaml`;
   - a style sheet;
   - `index.html`;
+  - a source or a data file that the test opens itself;
 - it mounts the whole application (`App.vue`);
 - it assembles the real backend, or listens on the real port of the application;
 - it runs a real program (`git`, our executables).
