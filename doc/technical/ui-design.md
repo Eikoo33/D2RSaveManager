@@ -474,7 +474,7 @@ States that dim a text are not text levels. They lower any ratio by design:
 
 - The main texts and the titles keep 7:1 everywhere.
 - Every ratio stays above the one of the same text on `--panel-3`, the lightest background of the palette.
-- `--red`, `--blue`, `--charm`, `--dmg-fire` and `--dmg-cold` are under 7:1 on `--panel` too. The reasons are in "Pairs under 7:1" above. On the lightest point, their ratios are a little lower than on `--panel`. The lowest are `--charm` (3.42) and `--red` (4.14).
+- `--red`, `--blue`, `--charm`, `--dmg-fire` and `--dmg-cold` are under 7:1 on `--panel` too. The reasons are in "Pairs under 7:1" above. On the lightest point, their ratios are a little lower than on `--panel`. The lowest are `--charm` (3.42) and `--red` (4.14). These values are accepted: they are reached at a few points of the bottom edge only, and the veil lets the stone show.
 
 ## 3. Typography and general shapes
 
