@@ -21,6 +21,24 @@ groma:
       symbol: useDropdown
     - scanner: vue
       file: frontend/src/dropdown.ts
+    - scanner: vue
+      file: frontend/src/components/common/DialogHost.vue
+    - scanner: typescript
+      file: frontend/src/onDemand.ts
+      symbol: onDemand
+    - scanner: vue
+      file: frontend/src/onDemand.ts
+    - scanner: typescript
+      file: frontend/src/views.ts
+      symbol: views
+    - scanner: vue
+      file: frontend/src/views.ts
+    - scanner: vue
+      file: frontend/src/components/common/ViewFailed.vue
+    - scanner: vue
+      file: frontend/src/components/common/ViewLoading.vue
+    - scanner: vue
+      file: frontend/src/components/shell/AboutDialog.vue
   technology: Vue, TypeScript
 description: Header, tabs, status polling and the dialog host
 ---
@@ -41,3 +59,11 @@ Mounts the application, shows the header with its tabs, the status and the butto
 | [frontend/src/App.vue](../../../../../../frontend/src/App.vue) | [frontend/src/i18n.ts](../../../../../../frontend/src/i18n.ts) | Translates the interface | TypeScript |
 | [frontend/src/App.vue](../../../../../../frontend/src/App.vue) | [frontend/src/components/TransferView.vue](../../../../../../frontend/src/components/TransferView.vue) | Shows the Transfer tab | Vue |
 | [frontend/src/App.vue](../../../../../../frontend/src/App.vue) | [frontend/src/components/CollectionView.vue](../../../../../../frontend/src/components/CollectionView.vue) | Shows the Collection tab | Vue |
+| [frontend/src/App.vue](../../../../../../frontend/src/App.vue) | [frontend/src/components/characters/CharactersView.vue](../../../../../../frontend/src/components/characters/CharactersView.vue) | Shows the Characters tab | Vue |
+| [frontend/src/App.vue](../../../../../../frontend/src/App.vue) | [frontend/src/components/items/ItemsView.vue](../../../../../../frontend/src/components/items/ItemsView.vue) | Shows the Items tab | Vue |
+| [frontend/src/App.vue](../../../../../../frontend/src/App.vue) | [frontend/src/components/transfer/move/MoveView.vue](../../../../../../frontend/src/components/transfer/move/MoveView.vue) | Shows the Transfer tab | Vue |
+| [frontend/src/App.vue](../../../../../../frontend/src/App.vue) | [frontend/src/components/backups/BackupView.vue](../../../../../../frontend/src/components/backups/BackupView.vue) | Shows the Backups tab | Vue |
+| [frontend/src/App.vue](../../../../../../frontend/src/App.vue) | [frontend/src/components/scans/ScansView.vue](../../../../../../frontend/src/components/scans/ScansView.vue) | Shows the Scans tab | Vue |
+| [frontend/src/App.vue](../../../../../../frontend/src/App.vue) | [frontend/src/components/settings/SettingsDialog.vue](../../../../../../frontend/src/components/settings/SettingsDialog.vue) | Opens the settings | Vue |
+| [frontend/src/App.vue](../../../../../../frontend/src/App.vue) | [frontend/src/components/transfer/TransferView.vue](../../../../../../frontend/src/components/transfer/TransferView.vue) | Shows the Transfer tab | Vue |
+| [frontend/src/App.vue](../../../../../../frontend/src/App.vue) | [frontend/src/components/collection/CollectionView.vue](../../../../../../frontend/src/components/collection/CollectionView.vue) | Shows the Collection tab | Vue |

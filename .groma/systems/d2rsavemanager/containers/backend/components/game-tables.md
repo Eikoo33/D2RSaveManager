@@ -35,6 +35,8 @@ groma:
       symbol: source_name
     - scanner: rust
       file: backend/crates/d2r-core/src/per_kind.rs
+    - scanner: rust
+      file: backend/crates/d2r-core/src/game_mode.rs
   technology: Rust, crate d2r-core, embedded JSON / TXT tables
 description: 'Embedded game data: items, affixes, sets, uniques, runewords, skills, mercenaries'
 ---

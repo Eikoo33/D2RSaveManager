@@ -8,6 +8,10 @@ groma:
   code:
     - scanner: rust
       file: backend/crates/d2r-core/src/statistics/skills.rs
+    - scanner: rust
+      file: backend/crates/d2r-core/src/skill_effects.rs
+    - scanner: rust
+      file: backend/crates/d2r-core/src/skill_formulas.rs
   technology: Rust, crate d2r-core
 description: Level of each skill of a character, from its points and its items
 ---

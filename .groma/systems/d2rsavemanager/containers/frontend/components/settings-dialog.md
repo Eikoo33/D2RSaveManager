@@ -6,12 +6,14 @@ groma:
   id: settings-dialog
   parent: frontend
   code:
-    - scanner: vue
-      file: frontend/src/components/SettingsDialog.vue
     - scanner: typescript
       file: frontend/src/config.ts
     - scanner: vue
       file: frontend/src/config.ts
+    - scanner: vue
+      file: frontend/src/components/settings/SettingsDialog.vue
+    - scanner: vue
+      file: frontend/src/components/settings/LogPanel.vue
   technology: Vue
 description: Edits the application settings
 ---
@@ -24,3 +26,5 @@ Folders, languages, mule pattern, scan schedule, display of miscellaneous items;
 | --- | --- | --- | --- |
 | [frontend/src/components/SettingsDialog.vue](../../../../../../frontend/src/components/SettingsDialog.vue) | [frontend/src/api.ts](../../../../../../frontend/src/api.ts) | Saves the settings | TypeScript |
 | [frontend/src/components/SettingsDialog.vue](../../../../../../frontend/src/components/SettingsDialog.vue) | [frontend/src/components/DataPanel.vue](../../../../../../frontend/src/components/DataPanel.vue) | Shows the Data tab | Vue |
+| [frontend/src/components/settings/SettingsDialog.vue](../../../../../../frontend/src/components/settings/SettingsDialog.vue) | [frontend/src/api.ts](../../../../../../frontend/src/api.ts) | Saves the settings | TypeScript |
+| [frontend/src/components/settings/SettingsDialog.vue](../../../../../../frontend/src/components/settings/SettingsDialog.vue) | [frontend/src/components/settings/DataPanel.vue](../../../../../../frontend/src/components/settings/DataPanel.vue) | Shows the Data tab | Vue |

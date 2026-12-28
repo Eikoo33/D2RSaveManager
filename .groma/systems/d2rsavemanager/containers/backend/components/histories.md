@@ -12,10 +12,6 @@ groma:
       file: backend/crates/d2r-app/src/history/history_store.rs
       symbol: page_of
     - scanner: rust
-      file: backend/crates/d2r-app/src/history/scan_history.rs
-    - scanner: rust
-      file: backend/crates/d2r-app/src/history/backup_history.rs
-    - scanner: rust
       file: backend/crates/d2r-app/src/history/guarded.rs
   technology: Rust, crate d2r-app
 description: Scan and backup run histories

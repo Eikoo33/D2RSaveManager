@@ -10,6 +10,8 @@ groma:
       file: frontend/src/updateCheck.ts
     - scanner: vue
       file: frontend/src/updateCheck.ts
+    - scanner: vue
+      file: frontend/src/components/shell/UpdateBanner.vue
   technology: Vue, TypeScript
 description: Tells the user that a newer release is published
 ---

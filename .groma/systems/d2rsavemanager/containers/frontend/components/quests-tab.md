@@ -6,13 +6,15 @@ groma:
   id: quests-tab
   parent: frontend
   code:
-    - scanner: vue
-      file: frontend/src/components/QuestsPanel.vue
     - scanner: typescript
       file: frontend/src/questIcons.ts
       symbol: questIcon
     - scanner: vue
       file: frontend/src/questIcons.ts
+    - scanner: vue
+      file: frontend/src/components/character-sheet/QuestsPanel.vue
+    - scanner: vue
+      file: frontend/src/components/character-sheet/QuestDetails.vue
   technology: Vue
 description: Quests and waypoints by difficulty
 ---

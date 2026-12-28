@@ -20,6 +20,8 @@ groma:
       file: backend/crates/d2r-app/src/scan/skills_dto.rs
     - scanner: rust
       file: backend/crates/d2r-app/src/scan/statistics_dto.rs
+    - scanner: rust
+      file: backend/crates/d2r-app/src/scan/auras_dto.rs
   technology: Rust, crate d2r-app, serde
 description: Data transfer objects the scan fills
 ---
@@ -31,3 +33,4 @@ The serialisable structures the reads of the scan return: characters and their d
 | Source | Target | Description | Technology |
 | --- | --- | --- | --- |
 | [backend/crates/d2r-app/src/models/quests.rs](../../../../../../backend/crates/d2r-app/src/models/quests.rs) | [backend/crates/d2r-core/src/quest_status.rs](../../../../../../backend/crates/d2r-core/src/quest_status.rs) | Names quest states | Rust |
+| [backend/crates/d2r-app/src/scan/quests_dto.rs](../../../../../../backend/crates/d2r-app/src/scan/quests_dto.rs) | [backend/crates/d2r-core/src/quest_status.rs](../../../../../../backend/crates/d2r-core/src/quest_status.rs) | Names quest states | Rust |

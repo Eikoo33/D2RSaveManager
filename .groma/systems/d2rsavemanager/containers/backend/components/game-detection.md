@@ -19,3 +19,4 @@ Asks the `GameProbe` port whether the game process runs and reuses the answer fo
 | Source | Target | Description | Technology |
 | --- | --- | --- | --- |
 | [backend/crates/d2r-app/src/backup/game_process.rs](../../../../../../backend/crates/d2r-app/src/backup/game_process.rs) | [backend/crates/d2r-infra/src/game_probe.rs](../../../../../../backend/crates/d2r-infra/src/game_probe.rs) | Probes the process | GameProbe port |
+| [backend/crates/d2r-app/src/game_process.rs](../../../../../../backend/crates/d2r-app/src/game_process.rs) | [backend/crates/d2r-infra/src/game_probe.rs](../../../../../../backend/crates/d2r-infra/src/game_probe.rs) | Probes the process | GameProbe port |

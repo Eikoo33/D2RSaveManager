@@ -6,8 +6,6 @@ groma:
   id: item-move-ui
   parent: frontend
   code:
-    - scanner: vue
-      file: frontend/src/components/MoveView.vue
     - scanner: typescript
       file: frontend/src/selection.ts
     - scanner: vue
@@ -17,8 +15,6 @@ groma:
       symbol: ownerLabel
     - scanner: vue
       file: frontend/src/ownerLabel.ts
-    - scanner: vue
-      file: frontend/src/components/TransferView.vue
     - scanner: typescript
       file: frontend/src/moveUndo.ts
     - scanner: vue
@@ -32,6 +28,28 @@ groma:
       file: frontend/src/shownOwners.ts
     - scanner: vue
       file: frontend/src/shownOwners.ts
+    - scanner: vue
+      file: frontend/src/components/transfer/move/MoveView.vue
+    - scanner: vue
+      file: frontend/src/components/transfer/TransferView.vue
+    - scanner: vue
+      file: frontend/src/components/common/item-move/ItemMoveDialog.vue
+    - scanner: vue
+      file: frontend/src/components/common/item-move/CarryConflicts.vue
+    - scanner: vue
+      file: frontend/src/components/common/item-move/ItemTile.vue
+    - scanner: vue
+      file: frontend/src/components/common/item-move/MoveSelectionBar.vue
+    - scanner: vue
+      file: frontend/src/components/transfer/move/OwnerPanel.vue
+    - scanner: vue
+      file: frontend/src/components/transfer/move/OwnerPicker.vue
+    - scanner: vue
+      file: frontend/src/components/transfer/move/OwnerTitle.vue
+    - scanner: vue
+      file: frontend/src/components/transfer/move/RefusedDrop.vue
+    - scanner: vue
+      file: frontend/src/components/transfer/move/StashTabs.vue
   technology: Vue
 description: Selecting items and moving them between saves
 ---
@@ -45,3 +63,12 @@ The Transfer tab, with its Move and Favourites sub-tabs (the last one chosen is 
 | [frontend/src/components/MoveView.vue](../../../../../../frontend/src/components/MoveView.vue) | [frontend/src/api.ts](../../../../../../frontend/src/api.ts) | Previews and moves items | TypeScript |
 | [frontend/src/components/TransferView.vue](../../../../../../frontend/src/components/TransferView.vue) | [frontend/src/components/FavouritesView.vue](../../../../../../frontend/src/components/FavouritesView.vue) | Shows the Favourites sub-tab | Vue |
 | [frontend/src/components/MoveView.vue](../../../../../../frontend/src/components/MoveView.vue) | [frontend/src/components/FavouritesPanel.vue](../../../../../../frontend/src/components/FavouritesPanel.vue) | Shows the favourites panel | Vue |
+| [frontend/src/components/transfer/move/MoveView.vue](../../../../../../frontend/src/components/transfer/move/MoveView.vue) | [frontend/src/api.ts](../../../../../../frontend/src/api.ts) | Previews and moves items | TypeScript |
+| [frontend/src/components/transfer/TransferView.vue](../../../../../../frontend/src/components/transfer/TransferView.vue) | [frontend/src/components/transfer/favourites/FavouritesView.vue](../../../../../../frontend/src/components/transfer/favourites/FavouritesView.vue) | Shows the Favourites sub-tab | Vue |
+| [frontend/src/components/transfer/move/MoveView.vue](../../../../../../frontend/src/components/transfer/move/MoveView.vue) | [frontend/src/components/transfer/move/FavouritesPanel.vue](../../../../../../frontend/src/components/transfer/move/FavouritesPanel.vue) | Shows the favourites panel | Vue |
+
+## Derived relationships
+
+| Source | Target | Description | Technology |
+| --- | --- | --- | --- |
+| [frontend/src/components/transfer/move/OwnerPanel.vue](../../../../../../frontend/src/components/transfer/move/OwnerPanel.vue) | [frontend/src/floatingCards.ts](../../../../../../frontend/src/floatingCards.ts) | Invokes supplied callback: moved | vue |
