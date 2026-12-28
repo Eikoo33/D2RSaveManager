@@ -49,7 +49,7 @@ pub struct WithSkills {
     /// hand, which has the damages of each weapon ([`two_weapons`](super::two_weapons)).
     pub damage: Option<Vec<Damage>>,
     /// The lines of the advanced statistics that the skills change or add, in the order of the
-    /// game, then the speeds that the active skills of a character give.
+    /// game, then the speeds that they give.
     pub advanced: Vec<AdvancedLine>,
 }
 
@@ -101,7 +101,7 @@ pub fn character_with_skills(
     let dexterity = base.with(tables, &bonuses.total).dexterity;
     let defense = character_defense(kind, character, weapon_set, dexterity);
     let mut advanced = advanced_lines(kind, &bonuses, language);
-    advanced.extend(speed_lines(tables, skills.active(), language));
+    advanced.extend(speed_lines(tables, &skills_and_auras, language));
     changed_values(
         base.breakdown(tables, &bonuses),
         base.breakdown(tables, &totals.into()).resistances,
@@ -170,6 +170,7 @@ pub fn mercenary_with_skills(
     let damage = damage_with(active).filter(|damage| Some(damage) != damage_with(&[]).as_ref());
     let mut advanced = advanced_lines(kind, &bonuses, language);
     advanced.retain(|line| !NOT_FOR_A_MERCENARY.contains(&line.stat));
+    advanced.extend(speed_lines(tables, &skills_and_auras, language));
     changed_values(
         base.breakdown(tables, &bonuses),
         base.breakdown(tables, &totals.into()).resistances,

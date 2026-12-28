@@ -5671,6 +5671,8 @@ Some passive skills have an effect that no value of the sheet shows. The chance 
 
 The chances of critical strike and of pierce are not in these lines. The items give such chances too. So the application groups the chances of the skills with those of the items: see [Critical strike and pierce](#critical-strike-and-pierce). A skill that gives nothing else is not in the list.
 
+The speed of Increased Speed is not in these lines either. It is in the [speeds of the skills](#speeds-of-the-skills).
+
 **Which skills count.** The conditions are those of the [passive skills that count](#passive-skills-that-count). A skill that asks for a type of weapon has one more condition.
 
 | Skill | Weapon | Source |
@@ -5715,7 +5717,7 @@ The texts of the table are examples: level 15 for Critical Strike, 8 for Pierce,
 | Avoid | Amazon | `passive_avoid` (chance to dodge a missile, while attacking or standing still) | `dm12`: 15, 75 | "50% chance" |
 | Evade | Amazon | `passive_evade` (chance to dodge an attack or a missile, while walking or running) | `dm12`: 10, 65 | "42% chance" |
 | Pierce | Amazon | `skill_pierce` (chance that a missile passes through its target) | `dm12`: 10, 100 | grouped chance: 65 % |
-| Increased Speed | Barbarian | `velocitypercent` (speed of movement) | `dm12`: 7, 50 | "Run/Walk Speed: +30%" |
+| Increased Speed | Barbarian | `velocitypercent` (speed of movement) | `dm12`: 7, 50 | [line of speed](#speeds-of-the-skills): 30 % |
 | Weapon Block | Assassin | `passive_weaponblock` (chance to block) | `dm12`: 20, 65 | "46% chance" |
 | Blade Mastery, Axe Mastery, Mace Mastery, Pole Arm Mastery, Spear Mastery | Barbarian | `passive_mastery_melee_crit` (critical chance with the weapon) | `dm56`: 0, 35 | grouped chance: 19 % |
 | Claw Mastery | Assassin | `passive_mastery_melee_crit` | `dm56`: 0, 25 | grouped chance: 14 % |
@@ -5740,8 +5742,7 @@ Examples, with the items of each weapon set:
 | Character | Weapon set | Skills and lines |
 |---|---|---|
 | Valhara | I and II | Dodge 7: 42 %. Avoid 7: 50 %. Evade 7: 42 % |
-| Picsou | I, two swords | Increased Speed 6: +30 % |
-| Picsou | II, two wands | Increased Speed 8: +33 % |
+| Picsou | I and II | none |
 | Anjali | I, two claws | Weapon Block 7: 46 % |
 | Anjali | II, no weapon | none |
 
@@ -5836,7 +5837,7 @@ These skills change no value of the sheet. The first two rows have [lines of the
 | Left out | Why |
 |---|---|
 | Critical Strike, Dodge, Avoid, Evade, Pierce (Amazon), Weapon Block (Assassin), Throwing Mastery (Barbarian) | the table gives them chances. The attack rating and the damage do not count these chances |
-| Increased Speed (Barbarian) | it gives `velocitypercent` (speed of movement). This is not the statistic `item_fastermovevelocity` (faster run/walk of the items) |
+| Increased Speed (Barbarian) | it gives `velocitypercent` (speed of movement), which has a [line of its own](#speeds-of-the-skills). This is not the statistic `item_fastermovevelocity` (faster run/walk of the items) |
 | Summon Resist (Necromancer), Blood Oath (Warlock) | they give a resistance to the summoned monsters, not to the character |
 | Skeleton Mastery, Golem Mastery (Necromancer), Lycanthropy (Druid, `Shape Shifting` in `skills.txt`), Demonic Mastery, Enhanced Entropy (Warlock) | the table gives no passive statistic for them. They act on the summoned monsters, on a shape or on other skills |
 | the auras | they are not passive skills. They have [their own rules](#auras-that-act-on-a-character), also when they [are not active](#what-an-aura-gives-when-it-is-not-active) |
@@ -5996,6 +5997,8 @@ Some auras help, but no [origin](#where-the-auras-come-from) gives them. A star 
 | `skill_staminapercent`, the maximum stamina in percent | Vigor |
 | `staminarecoverybonus`, the stamina recovery | Vigor |
 | `manarecoverybonus`, the mana regeneration | Meditation |
+| `velocitypercent`, the [speed of movement](#speeds-of-the-skills) | Vigor |
+| `attackrate`, the [attack speed](#speeds-of-the-skills) | Fanaticism |
 | `item_attackertakesdamage`, the damage returned | Thorns, Barbs *, HeraldThorns * |
 | `firemindam`, `firemaxdam`, `coldmindam`, `coldmaxdam`, `lightmindam`, `lightmaxdam`, the elemental damage | Holy Fire, Holy Freeze, Holy Shock, for their bearer |
 
@@ -6003,7 +6006,6 @@ What is left out:
 
 | Statistic | Auras | Why |
 |---|---|---|
-| `velocitypercent`, `attackrate`, the speeds | Vigor, Fanaticism | the application does not count these auras in the [speeds of the active skills](#speeds-of-the-active-skills). They are not the speeds of the items either |
 | `hitpoints`, the life of each pulse | Prayer, Cleansing, Meditation | it is not a number of the sheet |
 | `thorns_percent`, the damage returned in percent | Thorns | the sheet has no value for it |
 | `skill_concentration`, the chance of an attack that cannot be interrupted | Concentration | the sheet has no value for it |
@@ -6447,26 +6449,28 @@ The mercenary has no mana nor stamina on its sheet. So Battle Orders only change
 | fire damage of Enchant | it is added to that of the items. Fire Mastery and the fire skill damage of the items raise it once |
 | poison damage of Venom | it is added to the [poison of the items](#poison-damage), per frame. The poison skill damage of the items raises it |
 | advanced statistics | the value is added to the sum of the items |
-| speeds | [lines of their own](#speeds-of-the-active-skills) |
+| speeds | [lines of their own](#speeds-of-the-skills) |
 
 - **Length of the poison.** Venom replaces the length of every poison by its own length, 10 frames (`skill_poison_override_length`). So the poison of the items deals less damage in total while Venom is active. This rule is deduced from the name of the statistic. To check in the game.
 - **Length shown.** 10 frames are 0.4 second. The length of a poison under one second is known in tenths of a second, rounded down. A longer one stays in [whole seconds](#poison-damage).
 - **Detail.** Each active skill has its own line, with its name and its level. The lines add up to the value.
 
-#### Speeds of the active skills
+#### Speeds of the skills
 
-The speeds of the active skills have two lines, after the other [advanced statistics](#advanced-statistics):
+The speeds that the skills give have two lines, after the other [advanced statistics](#advanced-statistics):
 
-| Statistic | Text of the game | Skills |
-|---|---|---|
-| `attackrate` (attack speed) | "Attack Speed: +x%" (`StrSkill106`) | Frenzy, Quickness, Werewolf, Maul, Hex Purge |
-| `velocitypercent` (speed of movement) | "Run/Walk Speed: +x%" (`StrSkill89`) | Frenzy, Quickness, Blaze, Feral Rage, Consume |
+| Statistic | Text of the game | Passive skill | Auras | Skills with a duration |
+|---|---|---|---|---|
+| `attackrate` (attack speed) | "Attack Speed: +x%" (`StrSkill106`) | none | Fanaticism | Frenzy, Quickness, Werewolf, Maul, Hex Purge |
+| `velocitypercent` (speed of movement) | "Run/Walk Speed: +x%" (`StrSkill89`) | Increased Speed | Vigor | Frenzy, Quickness, Blaze, Feral Rage, Consume |
 
-- A line is there only when an active skill gives it. Its detail names each skill, with its level and its value.
+- A line is there only when a skill or an aura gives it. Its detail names each one, with its level and its value.
+- Increased Speed counts as soon as the character has it. An aura or a skill with a duration counts when it is active.
+- The formula of Vigor goes from 7 towards 50 (`dm56`). It gives 43 % at level 20. The formula of Fanaticism goes from 10 towards 40 (`dm34`). It gives 14 % at level 1.
+- **Mercenary.** The auras that act on it give it the same two lines. The skills with a duration that reach it give no speed.
+- **Enemies.** Holy Freeze lowers these two statistics on the enemies. It gives no line.
 - They are not the speeds of the items, `item_fasterattackrate` (increased attack speed) and `item_fastermovevelocity` (faster run/walk). The lines do not count the items.
-- The values of several skills are added. No table says it. To check in the game.
-- Increased Speed keeps its own [line](#lines-of-the-passive-skills). These lines do not count it.
-- Vigor and Fanaticism give these statistics too. The sheet [does not show them](#auras-that-act-on-a-character).
+- The values of several sources are added. No table says it. To check in the game.
 
 #### Active skill and selected skill
 
@@ -6519,6 +6523,8 @@ The values follow from the tables, on the reference saves. They are to check in 
 | Anjali, weapon set I | Quickness 7 | no line of speed | attack speed 41 %, speed of movement 47 % |
 | Ilda, weapon set I | Frozen Armor 9: 70 % | defense 1647 | 2799 |
 | Eikar, weapon set I | Consume 7: 11 % | life 1897 | 1897 + (1662 + 18) × 11 % = 2081 |
+| Picsou, weapon set I | none: Increased Speed 6 is a passive skill | no line of speed | speed of movement 30 % |
+| Picsou, weapon set II | none: Increased Speed 8 | no line of speed | speed of movement 33 % |
 | Eikar, weapon set I | Consume 7 | no line of speed | speed of movement 31 % |
 | Qarom, weapon set II | Holy Shield 11: 175 % | defense 604 | 604 × 275 % = 1661 |
 

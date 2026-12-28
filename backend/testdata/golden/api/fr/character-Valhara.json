@@ -8192,7 +8192,26 @@
                 ]
               }
             ],
-            "advanced": []
+            "advanced": [
+              {
+                "stat": "attackrate",
+                "layer": 0,
+                "text": "Vitesse d’attaque : +14%",
+                "value": 14,
+                "numbered": true,
+                "sources": [
+                  {
+                    "kind": "skill",
+                    "name": "Fanatisme",
+                    "itemId": null,
+                    "pieces": null,
+                    "level": 1,
+                    "origin": "item",
+                    "value": 14
+                  }
+                ]
+              }
+            ]
           }
         ],
         "skillButtons": [
@@ -10756,7 +10775,26 @@
                 ]
               }
             ],
-            "advanced": []
+            "advanced": [
+              {
+                "stat": "attackrate",
+                "layer": 0,
+                "text": "Vitesse d’attaque : +14%",
+                "value": 14,
+                "numbered": true,
+                "sources": [
+                  {
+                    "kind": "skill",
+                    "name": "Fanatisme",
+                    "itemId": null,
+                    "pieces": null,
+                    "level": 1,
+                    "origin": "item",
+                    "value": 14
+                  }
+                ]
+              }
+            ]
           }
         ],
         "skills": {

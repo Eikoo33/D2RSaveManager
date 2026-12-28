@@ -106,24 +106,25 @@ pub(super) fn advanced_lines(
     lines
 }
 
-/// The speeds that the skills with a duration give (`itemstatcost.txt`), each one with the key of its
+/// The speeds that the skills and the auras give (`itemstatcost.txt`), each one with the key of its
 /// text in the descriptions of the skills (`skilldesc.txt`).
 const SPEEDS: [(&str, &str); 2] = [
     ("attackrate", "StrSkill106"),
     ("velocitypercent", "StrSkill89"),
 ];
 
-/// The lines of the speeds that the `active` skills give, their texts in `language`. These speeds are
+/// The lines of the speeds that `skills` give (passive skills, auras, skills with a duration), their
+/// texts in `language`. These speeds are
 /// not those of the items (`item_fasterattackrate`, `item_fastermovevelocity`), so they are lines of
-/// their own. The values of several skills add up: no table says it, to check in the game.
+/// their own. The values of several sources add up: no table says it, to check in the game.
 pub(super) fn speed_lines(
     tables: &CodecTables,
-    active: &[(Source, StatTotals)],
+    skills: &[(Source, StatTotals)],
     language: Language,
 ) -> Vec<AdvancedLine> {
     let speeds = SPEEDS.into_iter().map(|(stat, key)| {
         let id = tables.stat_id(stat).expect("a stat of the game");
-        let given = active.iter();
+        let given = skills.iter();
         let given = given.map(|(source, totals)| (source.clone(), totals.get(id)));
         let detail = detail(given.collect());
         let value = detail.iter().map(|part| part.value).sum();

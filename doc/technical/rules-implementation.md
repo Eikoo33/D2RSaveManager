@@ -1901,7 +1901,7 @@ A line of `skilldesc.txt` names its value by a symbol of `skillcalc.txt`, such a
 - The part of the items is the `detail` of their `AdvancedLine`. So the statistic per level counts, with the same parts as in the advanced statistics.
 - `advanced_lines` does not know the chances. The mercenary and the values with the skills use this function too.
 - No passive skill and no aura gives `item_deadlystrike` or `item_pierce`. So the advanced lines of `WithSkills` never hold them.
-- `LINES` does not name the four statistics of the chances. So no line of a skill repeats a chance.
+- `LINES` does not name the four statistics of the chances. So no line of a skill repeats a chance. It does not name `velocitypercent` either: `advanced::speed_lines` shows Increased Speed.
 
 What `WithSkills` holds when no skill changes a value:
 
@@ -2094,7 +2094,7 @@ Rules: [Skills with a duration](../functional/business-rules.md#skills-with-a-du
 | Defense of Berserk | `raised_defense` of `with_skills` | applies `armor_override_percent` last |
 | Poison of Venom | `poison` of `statistics/damage.rs` | adds the poison of the skill, and takes its length for every poison |
 | Length of a poison | `Damage.frames`, `Damage::seconds`, `Damage::tenths` | the exact length, its whole seconds, and its tenths of a second under one second. The API serves the whole seconds only |
-| Speeds of the active skills | `advanced::speed_lines` | the two lines, from the active skills. `character_with_skills` adds them to `WithSkills.advanced` |
+| Speeds of the skills | `advanced::speed_lines`, `SPEEDS` | the two lines, from the passive skills, the active auras and the active skills. `character_with_skills` and `mercenary_with_skills` add them to `WithSkills.advanced` |
 | Selected skill | `SkillBonuses::keep_for_the_shape`, `shapes::shape_bonuses` | the active shape counts once, at its own level, and the skills of the other shape do not count |
 | Selected skill | `holy_shield_damage` of `shield_and_boots` | Holy Shield counts for Smite when the skill is active, at its own level, or when `SkillOptions.holy_shield` is true |
 

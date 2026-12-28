@@ -741,7 +741,6 @@ The interface is a web application, served on the user's machine by the backend,
     - The lower requirements that Levitation Mastery gives a Warlock. A line gives their percent, but the application does not apply it. The game may let him use a weapon that the application shows as unusable.
     - The auras that only act on the enemies, such as Conviction.
     - The effects of an aura that no value of the sheet shows, such as the life that Prayer gives back.
-    - The speeds that Vigor and Fanaticism give. The sheet shows speeds, but only those of the items.
     - The length of the poison that Cleansing shortens. The formula of the game data does not give the number that the game describes.
     - The skills that are cast, such as Battle Orders (Backlog task TASK-205).
     - The skills that give a statistic to the summoned creatures, such as Summon Resist.
@@ -821,13 +820,14 @@ The interface is a web application, served on the user's machine by the backend,
   - **Order**: the order of the game.
   - **Text**: the text of the game, in the item language. Its value is the sum of the active items ([`RG-PERS-01`](#rg-pers-01)).
   - **With the skills**: a passive skill or an aura can change a line or add one. This gives a second value, apart from the sum of the items ([`RG-PERS-03`](#rg-pers-03)).
-  - **Passive skills**: a group of its own gives what the passive skills of the character do and no other value shows. Examples: the chance of Dodge, the speed of Increased Speed.
+  - **Passive skills**: a group of its own gives what the passive skills of the character do and no other value shows. Example: the chance of Dodge.
     - Each skill has its name, its level with the items, then its lines. The texts are those of the game, in the item language.
     - A skill counts from level 1, by its points or by its items.
     - A skill that asks for a type of weapon counts when the character holds such a weapon and can use it. Weapon Block asks for a claw in each hand.
     - A skill that gives nothing is not listed.
     - The mercenary has no such group. Its only passive skill, Iron Skin, is in its defense.
     - Rules: [Lines of the passive skills](business-rules.md#lines-of-the-passive-skills).
+  - **Speeds of the skills**: the passive skills and the auras that act on the wearer can give an attack speed and a speed of movement. Each one has its line, with its detail. These speeds are not those of the items, so they are not added to them. Rules: [Speeds of the skills](business-rules.md#speeds-of-the-skills).
   - **Critical strike and pierce**: when a passive skill of the character gives such a chance, one line groups the skills and the items.
     - The critical strike of a thrown weapon has a line of its own. Only Throwing Mastery gives it.
     - A critical strike is made of successive rolls: Critical Strike, the mastery of the weapon, then the Deadly Strike of the items. A roll only counts when the ones before it failed. The line gives the whole chance and the part of each roll. This rule is to check in the game.

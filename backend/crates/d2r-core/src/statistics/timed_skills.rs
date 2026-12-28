@@ -956,8 +956,8 @@ mod tests {
     }
 
     /// The speeds of the active skills have their two lines after the others, with the texts of the
-    /// game. They add up, without the speeds of the items nor that of a passive skill, which has its own
-    /// line. At level 1: Frenzy gives 7 and 47 %, Quickness 21 and 23 %.
+    /// game. They add up with Increased Speed, a passive skill, without the speeds of the items. At level 1:
+    /// Increased Speed gives 13 %, Frenzy 7 and 47 %, Quickness 21 and 23 %.
     #[tag(unit)]
     #[test]
     fn the_speeds_of_the_active_skills_have_their_lines() {
@@ -969,23 +969,27 @@ mod tests {
         let barbarian = character(BARBARIAN, &points, items);
         for kind in BOTH {
             let of = |names: &[&str]| speeds(values(kind, &barbarian, names));
-            assert_eq!(of(&["Shout"]), []);
+            let passive = ("Increased Speed", 13);
+            let alone = line("velocitypercent", "Run/Walk Speed: +13%", &[passive]);
+            assert_eq!(of(&["Shout"]), [alone]);
             assert_eq!(
                 of(&["Frenzy"]),
                 [
                     line("attackrate", "Attack Speed: +7%", &[("Frenzy", 7)]),
-                    line("velocitypercent", "Run/Walk Speed: +47%", &[("Frenzy", 47)]),
+                    line(
+                        "velocitypercent",
+                        "Run/Walk Speed: +60%",
+                        &[passive, ("Frenzy", 47)]
+                    ),
                 ]
             );
-            let [attack, movement] = [
-                [("Frenzy", 7), ("Quickness", 21)],
-                [("Frenzy", 47), ("Quickness", 23)],
-            ];
+            let attack = [("Frenzy", 7), ("Quickness", 21)];
+            let movement = [passive, ("Frenzy", 47), ("Quickness", 23)];
             assert_eq!(
                 of(&["Frenzy", "Quickness"]),
                 [
                     line("attackrate", "Attack Speed: +28%", &attack),
-                    line("velocitypercent", "Run/Walk Speed: +70%", &movement),
+                    line("velocitypercent", "Run/Walk Speed: +83%", &movement),
                 ]
             );
         }

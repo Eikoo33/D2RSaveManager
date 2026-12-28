@@ -554,7 +554,7 @@ Then update [Passive skills in the statistics](../functional/business-rules.md#p
 For a new statistic that has a value on the sheet:
 
 1. Add the statistic to `SHEET_STATS`.
-2. Check that `with_skills` counts it.
+2. Check that `with_skills` counts it. A new speed also goes into `SPEEDS` of `statistics/advanced.rs`, with the key of its text.
 3. Add an example to `tests/auras_on_the_sheet.rs`.
 
 Then update [Auras that act on a character](../functional/business-rules.md#auras-that-act-on-a-character).

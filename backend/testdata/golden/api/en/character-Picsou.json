@@ -7586,26 +7586,8 @@
           []
         ],
         "passiveSkills": [
-          [
-            {
-              "skillId": 148,
-              "name": "Increased Speed",
-              "level": 6,
-              "lines": [
-                "Run/Walk Speed: +30%"
-              ]
-            }
-          ],
-          [
-            {
-              "skillId": 148,
-              "name": "Increased Speed",
-              "level": 8,
-              "lines": [
-                "Run/Walk Speed: +33%"
-              ]
-            }
-          ]
+          [],
+          []
         ],
         "defense": [
           {
@@ -8472,7 +8454,25 @@
             },
             "attackRating": null,
             "damage": null,
-            "advanced": []
+            "advanced": [
+              {
+                "stat": "velocitypercent",
+                "layer": 0,
+                "text": "Run/Walk Speed: +30%",
+                "value": 30,
+                "numbered": true,
+                "sources": [
+                  {
+                    "kind": "skill",
+                    "name": "Increased Speed",
+                    "itemId": null,
+                    "pieces": null,
+                    "level": 6,
+                    "value": 30
+                  }
+                ]
+              }
+            ]
           },
           {
             "stamina": {
@@ -9354,7 +9354,25 @@
             },
             "attackRating": null,
             "damage": null,
-            "advanced": []
+            "advanced": [
+              {
+                "stat": "velocitypercent",
+                "layer": 0,
+                "text": "Run/Walk Speed: +33%",
+                "value": 33,
+                "numbered": true,
+                "sources": [
+                  {
+                    "kind": "skill",
+                    "name": "Increased Speed",
+                    "itemId": null,
+                    "pieces": null,
+                    "level": 8,
+                    "value": 33
+                  }
+                ]
+              }
+            ]
           }
         ],
         "twoWeapons": [

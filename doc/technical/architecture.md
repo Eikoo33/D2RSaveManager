@@ -1055,7 +1055,7 @@ It is computed from:
 
 - `advanced::character_advanced_lines(kind, character, WeaponSet, language)` for a character;
 - `advanced::mercenary_advanced_lines(kind, character, language)` for its mercenary. It gives none without a mercenary of known type and experience;
-- `advanced::speed_lines(tables, active, language)` for the speeds of the active skills with a duration. Only `with_skills` calls it.
+- `advanced::speed_lines(tables, skills, language)` for the speeds that the passive skills, the auras and the skills with a duration give. Only `with_skills` calls it, for the character and for its mercenary.
 
 An `AdvancedLine` holds the statistic, its layer, its value, its text in the language asked and its `Detail`. The details are in [Advanced statistics](rules-implementation.md#advanced-statistics).
 

@@ -591,7 +591,8 @@ A line of the advanced statistics. It gives the sum of one statistic over the ac
 | a chance to cast | the skill × 64 + the level |
 | a reanimation | the monster |
 
-- **Order.** The lines are in the order of the rows of `itemstatcost.txt`. The screen of the game has the same order.
+- **Speeds of the skills.** Only the `advanced` of `withSkills` holds them: `attackrate`, then `velocitypercent`, after the other lines. Their `sources` are of kind `skill` alone. Rules: [Speeds of the skills](../functional/business-rules.md#speeds-of-the-skills).
+- **Order.** The other lines are in the order of the rows of `itemstatcost.txt`. The screen of the game has the same order.
 - **Key.** Two lines can have the same `stat`, such as two auras. `stat` and `layer` together identify a line in its list.
 - **Text without number.** `numbered` is false for "Monster Fire Immunity is Sundered". Its `value` is 300. This number means nothing to a player. The interface lists the sources of such a line and shows no value.
 - **Monsters that flee** (`item_howl`). The save counts this statistic in 128ths. `value` is the percentage of the text: the number of the save × 100 / 128, rounded toward 0.
