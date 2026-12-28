@@ -22,6 +22,12 @@
 .rows ul {
   margin: 0;
 }
+/* rows without a comparison, by hundreds on the way down: the browser lays out and paints only those near the part in
+   view. The others keep the height they had, or the usual one */
+.plain-rows :deep(.list-row) {
+  content-visibility: auto;
+  contain-intrinsic-height: auto 48px;
+}
 /* a comparison: under the name and the place, up to the end of the row */
 .why {
   grid-column: 2 / -1;

@@ -1842,9 +1842,15 @@ flowchart TD
 - The number of rows drawn stays when the list is read again. The scroll stays too.
 - Another text gives another `:key` to the list. The component then starts again from the top, with 20 rows.
 - The keyboard reaches every row. The focus scrolls the list, so the next rows come. A screen reader does not read the empty `li` (`aria-hidden`).
-- `OverlaySpare` adds `content-visibility: auto` to its rows. The browser then skips the layout of the rows out of view. Without it, each growth lays out all the rows again.
+- Three lists of the overlay add `content-visibility: auto` to their rows. The browser then skips the layout of the rows out of view. Without it, each growth lays out all the rows again. `contain-intrinsic-height` gives the usual height of a row, until the browser knows the real one:
+  - 84 px in `OverlaySpare`, whose rows hold a comparison;
+  - 48 px in `OverlayFavourites` and `OverlayBuffer` (class `plain-rows` of `overlayListPart.css`).
+- A removed row leaves the list. The scroll and the number of rows drawn stay.
 
-`OverlaySpare`, `OverlayBetter` and both windows of `SpareView` use this component.
+These lists use this component:
+
+- in the overlay, `OverlaySpare`, `OverlayBetter`, `OverlayFavourites` and `OverlayBuffer`;
+- in the application, both windows of `SpareView`.
 
 ### Putting them all in the buffer
 

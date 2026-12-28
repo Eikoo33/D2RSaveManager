@@ -8,13 +8,14 @@ import { closeNotice, moveBuffer, readBuffer, takeOutOfBuffer } from '../../move
 import { useOverlayList } from '../../overlayList'
 import { listFilter } from '../../overlaySearch'
 import { store } from '../../store'
+import GrowingRows from '../common/item-list/GrowingRows.vue'
 import OverlayListRow from './OverlayListRow.vue'
 import OverlayNotice from './OverlayNotice.vue'
 
 /**
- * Move buffer in the overlay: what to do with its items, then the items that the text of the field
- * finds. The items that have left it by themselves are
- * named above them: the backend tells them once, to the first page that reads the buffer.
+ * Move buffer in the overlay: what to do with its items, then the items that the text of the field finds, drawn little
+ * by little. The items that have left it by themselves are named above them: the backend tells them once, to the first
+ * page that reads the buffer.
  */
 const characters = shallowRef<CharacterInfo[]>([])
 const stashes = shallowRef<StashInfo[]>([])
@@ -39,10 +40,10 @@ const { answered, errors, act } = useOverlayList(
   () => [moveBuffer.loadError, ownersError.value, foundItems.error],
 )
 followFoundItems(listFilter)
-const shown = computed(() => moveBuffer.entries.filter(({ itemId }) => isFound(itemId)))
+const found = computed(() => moveBuffer.entries.filter(({ itemId }) => isFound(itemId)))
 const removed = computed(() => moveBuffer.notices.filter(({ kind }) => kind === 'removed'))
 /** the messages of the items that cannot be read say enough when the buffer has no other one */
-const isEmpty = computed(() => !shown.value.length && (moveBuffer.entries.length || !moveBuffer.unverified.length))
+const isEmpty = computed(() => !found.value.length && (moveBuffer.entries.length || !moveBuffer.unverified.length))
 </script>
 
 <template>
@@ -67,15 +68,17 @@ const isEmpty = computed(() => !shown.value.length && (moveBuffer.entries.length
       :label="t('buffer.remove')"
       @close="act(() => takeOutOfBuffer(reference))"
     />
-    <ul>
-      <OverlayListRow
-        v-for="entry in shown"
-        :key="entry.reference"
-        :item="entry.item"
-        :copies="[{ ...bufferPlace(entry, characters, stashes), item: entry.item }]"
-        :remove-label="t('buffer.remove')"
-        @remove="act(() => takeOutOfBuffer(entry.reference))"
-      />
+    <ul class="plain-rows">
+      <GrowingRows v-slot="{ shown }" :rows="found">
+        <OverlayListRow
+          v-for="entry in shown"
+          :key="entry.reference"
+          :item="entry.item"
+          :copies="[{ ...bufferPlace(entry, characters, stashes), item: entry.item }]"
+          :remove-label="t('buffer.remove')"
+          @remove="act(() => takeOutOfBuffer(entry.reference))"
+        />
+      </GrowingRows>
     </ul>
   </div>
 </template>

@@ -4,6 +4,7 @@ import frame from './assets/frame.svg?raw'
 import tooltip from './components/common/item-card/ItemTooltip.vue?raw'
 import css from './style.css?raw'
 import textures from './textures.css?raw'
+import overlayLists from './components/overlay/overlayListPart.css?raw'
 
 // files of the fonts folder: only the keys matter, none is loaded
 const fontFiles = Object.keys(import.meta.glob('./assets/fonts/*')).map((path) => path.split('/').pop()!)
@@ -1407,12 +1408,17 @@ describe('card of the overlay', { tags: ['integration'] }, () => {
   })
 })
 
-describe('long list of the spare copies of the overlay', { tags: ['integration'] }, () => {
+describe('long lists of the overlay', { tags: ['integration'] }, () => {
   // each growth would lay out again every row already drawn
-  it('leaves to the browser no work for its rows out of view, whose room it keeps', () => {
-    const row = rule(scoped('OverlaySpare'), '.spare-rows :deep(.list-row)')
+  it.each([
+    ['OverlaySpare', 'spare-rows', scoped('OverlaySpare'), '84px'],
+    ['OverlayFavourites', 'plain-rows', overlayLists, '48px'],
+    ['OverlayBuffer', 'plain-rows', overlayLists, '48px'],
+  ])('cost the browser nothing for their rows out of view, and keep their room: %s', (view, list, source, height) => {
+    expect(template(view)).toMatch(new RegExp(`<ul[^>]* class="[^"]*\\b${list}"`))
+    const row = rule(source, `.${list} :deep(.list-row)`)
     expect(row).toContain('content-visibility: auto;')
-    expect(row).toContain('contain-intrinsic-height: auto 84px;')
+    expect(row).toContain(`contain-intrinsic-height: auto ${height};`)
   })
 })
 

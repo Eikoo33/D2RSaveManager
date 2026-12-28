@@ -16,6 +16,7 @@ import {
 import { favourites } from '../../favourites'
 import { entry, GRIP, list, page, RING, SHAKO, VIEW } from '../../favourites.fixture'
 import { foundItems } from '../../foundItems'
+import { stubIntersectionObserver } from '../../intersectionObserver.fixture'
 import { moveBuffer } from '../../moveBuffer'
 import { openCopiesList, openedCard, receiveOrder } from '../../overlayOrders'
 import { overlayPanelView } from '../../overlayPanelView'
@@ -58,6 +59,13 @@ async function open(part: 'favourites' | 'buffer') {
 const click = async (w: Pick<VueWrapper, 'get'>, selector: string) => {
   await w.get(selector).trigger('click')
   await flushPromises()
+}
+/** types in the field, and waits for the list to follow */
+const type = async (w: VueWrapper, text: string) => {
+  vi.useFakeTimers()
+  await w.get('input').setValue(text)
+  await vi.advanceTimersByTimeAsync(220)
+  vi.useRealTimers()
 }
 const rows = (w: VueWrapper) => w.findAll('.list-row')
 const names = (w: VueWrapper) => w.findAll('.list-row .item-name').map((name) => name.text())
@@ -338,13 +346,6 @@ describe('move buffer in the overlay', () => {
 })
 
 describe('filter of the lists', () => {
-  const type = async (w: VueWrapper, text: string) => {
-    vi.useFakeTimers()
-    await w.get('input').setValue(text)
-    await vi.advanceTimersByTimeAsync(220)
-    vi.useRealTimers()
-  }
-
   it('keeps the favourites with a copy found, and an item gone from the saves by its name or base', async () => {
     vi.spyOn(api, 'itemIds').mockResolvedValue([SHAKO.copies[1].id])
     const w = await open('favourites')
@@ -415,6 +416,108 @@ describe('filter of the lists', () => {
     overlaySearch.q = 'shako'
     const w = await open(part)
     expect([names(w), empty(w)]).toEqual([[], ['Loading…']])
+  })
+})
+
+describe('long lists', () => {
+  const LONG = Array.from({ length: 50 }, (_, n) => `i${n}`)
+  const favouriteView = (ids: string[]) => ({
+    lists: [list('Build', ids.map((id) => entry({ id, copies: [{ ...GRIP.copies[0], id }] })))],
+  })
+  const bufferOf = (ids: string[]) => buffer(ids.map((id) => buffered({ reference: id, itemId: id })))
+  let end: ReturnType<typeof stubIntersectionObserver>
+  beforeEach(() => {
+    end = stubIntersectionObserver()
+    vi.mocked(api.favourites).mockResolvedValue(favouriteView(LONG))
+    vi.mocked(api.buffer).mockResolvedValue(bufferOf(LONG))
+  })
+  /** the player comes near the last row drawn */
+  async function goDown() {
+    end.seen()
+    await flushPromises()
+  }
+
+  it.each(['favourites', 'buffer'] as const)('draw their first rows, then more on the way down: %s', async (part) => {
+    const w = await open(part)
+    expect(rows(w)).toHaveLength(20)
+    await goDown()
+    expect(rows(w)).toHaveLength(40)
+    await goDown()
+    expect(rows(w)).toHaveLength(50)
+  })
+
+  it.each(['favourites', 'buffer'] as const)(
+    'keep the rows drawn, the chosen one and their place when the saves change: %s',
+    async (part) => {
+      const w = await open(part)
+      await goDown()
+      await rows(w)[30].get('.copy').trigger('click')
+      const scrolled = w.get('.lists .rows').element
+      scrolled.scrollTop = 900
+      store.revision++
+      await flushPromises()
+      expect(rows(w)).toHaveLength(40)
+      expect(w.findAll('.copy').findIndex((copy) => copy.attributes('aria-current') === 'true')).toBe(30)
+      expect(w.get('.lists .rows').element).toBe(scrolled)
+      expect(scrolled.scrollTop).toBe(900)
+    },
+  )
+
+  it.each(['favourites', 'buffer'] as const)(
+    'keep their place and the other rows when one is removed: %s',
+    async (part) => {
+      const left = LONG.filter((id) => id !== 'i30')
+      const inList = vi.spyOn(api, 'removeFavourite').mockResolvedValue(favouriteView(left))
+      const inBuffer = vi.spyOn(api, 'removeFromBuffer').mockResolvedValue(bufferOf(left))
+      const w = await open(part)
+      await goDown()
+      const scrolled = w.get('.lists .rows').element
+      scrolled.scrollTop = 900
+      const next = rows(w)[31].element
+      await rows(w)[30].get('.remove').trigger('click')
+      await flushPromises()
+      expect(part === 'buffer' ? inBuffer.mock.calls : inList.mock.calls).toEqual([
+        part === 'buffer' ? ['i30'] : ['Build', 'i30'],
+      ])
+      expect(rows(w)).toHaveLength(40)
+      expect(rows(w)[30].element).toBe(next)
+      expect(w.get('.lists .rows').element).toBe(scrolled)
+      expect(scrolled.scrollTop).toBe(900)
+      expect(document.activeElement).toBe(w.get('input').element)
+    },
+  )
+
+  it.each(['favourites', 'buffer'] as const)('start again from their first rows for another text: %s', async (part) => {
+    vi.spyOn(api, 'itemIds').mockResolvedValue(LONG)
+    const w = await open(part)
+    await goDown()
+    await type(w, 'grip')
+    expect(rows(w)).toHaveLength(20)
+  })
+
+  // an item beyond the rows drawn is not missing
+  it.each(['favourites', 'buffer'] as const)('find an item whose row is not drawn: %s', async (part) => {
+    vi.spyOn(api, 'itemIds').mockResolvedValue(['i45'])
+    const w = await open(part)
+    await type(w, 'grip')
+    expect(rows(w)).toHaveLength(1)
+    expect(empty(w)).toEqual([])
+  })
+
+  it('start each favourite list from its first rows', async () => {
+    const [long] = favouriteView(LONG).lists
+    vi.mocked(api.favourites).mockResolvedValue({ lists: [long, { ...long, name: 'Runes' }] })
+    const w = await open('favourites')
+    await goDown()
+    await click(w, '.list-names button:last-child')
+    expect(rows(w)).toHaveLength(20)
+  })
+
+  it('count a favourite with several copies as one row', async () => {
+    const copies = SHAKO.copies
+    vi.mocked(api.favourites).mockResolvedValue({ lists: [list('Build', LONG.map((id) => entry({ id, copies })))] })
+    const w = await open('favourites')
+    expect([rows(w).length, w.findAll('.copy').length]).toEqual([20, 40])
   })
 })
 
