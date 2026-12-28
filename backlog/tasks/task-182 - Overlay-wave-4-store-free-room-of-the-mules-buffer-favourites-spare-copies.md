@@ -3,10 +3,10 @@ id: TASK-182
 title: >-
   Overlay wave 4: store (free room of the mules, buffer, favourites, spare
   copies)
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-23T22:10:46Z'
-updated_date: '2026-12-23T22:34:44Z'
+updated_date: '2026-12-28T12:30:21Z'
 labels:
   - backend
   - frontend
@@ -41,3 +41,38 @@ Fourth wave: where to put an item and what can be given away. Shown in the overl
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+| Wave | # | Agent | Content | Commits work / merge | Runner | State |
+|---|---|---|---|---|---|---|
+| 1 | R1 | rust-developer | rule of the spare copies and of "better than what is worn", route GET /api/spare, contract, golden files, business-rules.md | | | in progress |
+| 1 | F1 | frontend-developer | overlay: tab bar Search / Mules / Lists, view Lists (favourites and buffer, see and remove), commands /buffer and /fav | | | in progress |
+| 2 | F2 | frontend-developer | overlay: view Mules, free room for a size over every folder, command /room with a size | | | to do |
+| 3 | F3 | frontend-developer | spare copies: view of the overlay with /spare, view of the Transfer tab with "Put all in the buffer" (needs R1) | | | to do |
+| 4 | D | developers, doc-reviewer | wording review, user guide, screenshots, PDF | | | to do |
+
+| Route | Answer |
+|---|---|
+| GET /api/spare | better: pairs worn / stored; spare: copy, the kept copy that makes it spare, cells; cells: total |
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-28 | Wave 4 is launched while TASK-181, TASK-198 and TASK-201 are still open | user |
+| 2026-12-28 | Spare copy: a double that a kept copy equals or beats on every roll. No score (TASK-200 is not needed) | user |
+| 2026-12-28 | A worn copy, or a charm in the inventory of a character that is not a mule, is never spare. It counts as a kept copy | user |
+| 2026-12-28 | Only alike copies are compared: same base, same ethereal state, same number of sockets. A filled copy and an empty one are never compared | user |
+| 2026-12-28 | Better than what is worn: same item only, better on at least one roll and worse on none. No try-on (TASK-199 is not needed) | user |
+| 2026-12-28 | Free room and spare copies: every folder, archives included, for the game mode shown | user |
+| 2026-12-28 | Overlay: tab bar Search / Mules / Lists, plus the commands /room, /spare, /buffer and /fav | user |
+| 2026-12-28 | Application: spare copies in a new view of the Transfer tab | user |
+| 2026-12-28 | View Lists of the overlay: see and remove. Lists are created, renamed and deleted in the application | user |
+| 2026-12-28 | A roll without value or out of its range is not compared. Random skills or class that differ make two copies unlike | orchestrator, to show the user |
+| 2026-12-28 | A filled copy is never spare and makes no copy spare, even beside another filled copy | orchestrator, to show the user |
+| 2026-12-28 | Better than what is worn ignores the sockets and their content, since a worn item is nearly always filled | orchestrator, to show the user |
+<!-- SECTION:NOTES:END -->
