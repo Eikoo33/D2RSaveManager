@@ -1670,7 +1670,7 @@ Rules: [Values of a selected skill](../functional/business-rules.md#values-of-a-
 | `SkillHit.attack_rating`, `SkillHit.damage` | the two values. Each one is `None` when the game shows none or when a part of it is not known |
 | `selected_skill::ConvertedPart` | the part of the physical damage that the skill turns into another damage: its `kind` and its `percent` |
 | `selected_skill::used_weapons` | the weapons that the skill uses, or none when the condition is not met |
-| `selected_skill::SkillOptions` | what the user tells about a skill. `shape` is its shape. `holy_shield` tells whether Holy Shield is active. The default has neither |
+| `selected_skill::SkillOptions` | what the user tells about a skill. `shape` is its shape. `holy_shield` tells whether Holy Shield is active. The default has neither. The active skills of the `AuraChoice` count too: see [Skills with a duration](#skills-with-a-duration) |
 | `shapes::Shape` | `Werewolf` or `Werebear`. `Shape::ALL` holds them in order, the default one first |
 | `shapes::possible_shapes(kind, character, weapon_set, skill_id)` | the shapes in which the character can use the skill, the default one first. Empty for a skill without a shape |
 | `shapes::shape_bonuses` | what the chosen shape gives. When the choice is not possible, the first possible shape counts. `None` when the character has no skill of an accepted shape: the selected skill, spell or not, then has no value |
@@ -1875,8 +1875,8 @@ Rules: [Passive skills in the statistics](../functional/business-rules.md#passiv
 
 | Function or type | What it does |
 |---|---|
-| `passive_lines::character_passive_lines(kind, character, weapon_set, language)` | the skills with a line, as `PassiveSkillLines { skill_id, level, lines }` |
-| `passive_lines::counted_passives(kind, character, weapon_set)` | the passive skills that count, each one with its statistics. It checks the weapons with `damage::held_weapons`. `passive_chances` reads it too |
+| `passive_lines::character_passive_lines(kind, character, weapon_set, choice, language)` | the skills with a line, as `PassiveSkillLines { skill_id, level, lines }` |
+| `passive_lines::counted_passives(kind, character, weapon_set, choice)` | the passive skills that count, each one with its statistics. The `AuraChoice` tells whether Battle Command raises their levels. It checks the weapons with `damage::held_weapons`. `passive_chances` reads it too |
 | `passive_lines::LINES` | the statistics that give a line, each one with the formula of its line in `skilldesc.txt` |
 | `passives::passive_statistics` | the statistics of the passive skills whose type of weapon counts. `passive_bonuses` and `weapon_mastery` read it too |
 | `SkillUse.weapon_types` | the types of weapon of the two hands. The second one makes Weapon Block ask for two claws |
@@ -1889,7 +1889,7 @@ A line of `skilldesc.txt` names its value by a symbol of `skillcalc.txt`, such a
 
 | Function or type | What it does |
 |---|---|
-| `passive_chances::character_passive_chances(kind, character, weapon_set, language, advanced)` | the chances, as a list of `PassiveChance { kind, value, text, rolls }`. It takes the advanced lines of the items and gives back those that no chance counts |
+| `passive_chances::character_passive_chances(kind, character, weapon_set, choice, language, advanced)` | the chances, as a list of `PassiveChance { kind, value, text, rolls }`. It takes the advanced lines of the items and gives back those that no chance counts |
 | `passive_chances::chance` | a chance from its rolls: the whole value, the part of each roll and the text |
 | `passive_chances::capped` | the chance of a roll: the sum of its sources, at most 100, closed by a line `Source::Cap` |
 | `Roll` | a roll: its `chance`, its `value` in the whole chance and its `detail` |
@@ -2068,6 +2068,42 @@ Where the values take the auras:
 | the tests of `tests/auras_on_the_sheet.rs` | the values that the auras change on the reference characters and on their mercenaries. With an empty choice, only the passive skills, the masteries and the bonuses of the auras that are not active change a value |
 
 The tooltip of an aura can show a half point, such as 3.5. The sheet of the game rounds it down. The code does the same. The test `the_auras_give_what_the_tooltips_of_the_game_show` covers this case.
+
+### Skills with a duration
+
+Rules: [Skills with a duration](../functional/business-rules.md#skills-with-a-duration). The code is the module `statistics::timed_skills` of `d2r-core`. The active skills are the field `timed` of `AuraChoice`. It holds their identifiers. It is empty by default. No API route fills it, so the served values count none of these skills.
+
+| Rule | Function or type | What it does |
+|---|---|---|
+| Which skills can be active | `TIMED_SKILLS` | the names of the skills with a value on the sheet |
+| Which skills can be active | `available_timed_skills(kind, character, weapon_set)` | the `TimedSkill`s of the character: `skill_id`, `level`, `reaches_the_mercenary`, `excludes` and `asks_for` |
+| Which skills can be active | `holds_what_it_asks_for` | whether the character holds the shield or the weapon of the skill |
+| What each skill gives | `SHEET_STATS` | the statistics that the sheet has a value for |
+| What each skill gives | `TimedCaster::bonuses` | what each active skill gives to the character, one `Source::Skill` per skill |
+| What each skill gives | `own_statistics` | `aurastat…`, or `passivestat…` when the state goes to the enemies. `SkillEffects.aura_target_state` holds `auratargetstate` |
+| Charges | `CHARGED`, `HIGHEST_CHARGE` | the two skills with charges, and the formula of the highest number |
+| Exclusions | `States::game(kind).group(state)` | the group of a state in `states.txt` |
+| Exclusions | `active` | the skills of the choice that count: the first one of those that exclude each other |
+| Battle Command | `levels_with`, `mercenary_skills_with` | the levels of the skills of the character and of its mercenary, raised when Battle Command is active |
+| Reaching the mercenary | `TimedCaster::bonuses_of_the_mercenary` | what the skills that reach the mercenary give to it |
+| How a value changes | `SkillBonuses` | adds the active skills after the auras. `with_skills`, `two_weapons` and `selected_skill` read it |
+| Life and mana | `Maximum::percent_line` | the percent of one source. Each skill has its own line. The items share the line `Source::Percent` |
+| Defense of Berserk | `raised_defense` of `with_skills` | applies `armor_override_percent` last |
+| Poison of Venom | `poison` of `statistics/damage.rs` | adds the poison of the skill, and takes its length for every poison |
+| Selected skill | `SkillBonuses::keep_for_the_shape`, `shapes::active_shape` | the active shape counts once, and the skills of the other shape do not count |
+| Selected skill | `character_strike` | Holy Shield counts for Smite when `SkillOptions.holy_shield` is true or when the skill is active |
+
+- `WithSkills.life` and `WithSkills.mana` hold the maximums that the active skills change. `StatsWithSkills` of `d2r-app` does not serve them.
+- `available_timed_skills` gives the levels without Battle Command.
+- The levels of the skill trees and of the skill buttons (`skills::character_skills`, `usable_skills`) do not count Battle Command either.
+
+| Test | Where | What it checks |
+|---|---|---|
+| `the_skills_of_a_state_that_do_not_count_are_these` | `timed_skills.rs` | the exact list of the skills of a class that put a state and are left out, in both kinds of game |
+| `every_skill_of_the_list_changes_a_value` | `timed_skills.rs` | each skill of the list gives a part of a value, in both kinds of game |
+| the other tests of `timed_skills.rs` | `src/statistics/timed_skills.rs` | the exclusions, the shapes, the items in hand, the charges, Enchant, Venom, the hexes, the selected skills, Battle Command |
+| the tests of `timed_skills_on_the_sheet.rs` | `d2r-core/tests/` | the examples on the reference saves, and a choice that changes nothing |
+| the tests of `details_add_up.rs` | `d2r-core/tests/` | the details add up with each active skill, then with all of them, on every reference save |
 
 ## Collection
 
