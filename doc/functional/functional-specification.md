@@ -859,8 +859,8 @@ The interface is a web application, served on the user's machine by the backend,
     - If the character holds no weapon that it can use, it has bare hands.
   - **Two-handed sword of a Barbarian**: a Barbarian can hold this sword in one hand. Its damage depends on his other hand ([rule](business-rules.md#two-handed-sword-of-a-barbarian)).
     - If the other hand is empty, the sword has its two-hand damage.
-    - If the other hand holds a shield or a second weapon, the sword has its one-hand damage.
-    - If he cannot use the item of the other hand, this hand counts as empty. This case is to check in the game.
+    - If the other hand holds an item, the sword has its one-hand damage. This item can be a shield or a second weapon.
+    - The sword keeps its one-hand damage even if he cannot use the item of the other hand. This item counts for nothing else.
   - **Bare hands**: a character has the damage of its bare hands when it holds no weapon that it can use. No mastery of a weapon raises it. An aura can raise it, or add elemental damage to it.
   - **Mastery of the weapon**: it counts for the weapons of its type. It gives the attack rating and the damage a second value, "with the skills". The detail of this value names the mastery, with its level. For Blade Mastery, the game shows this value, with one weapon and with two. The other masteries are to check.
   - **Two weapons**: this case applies when the character holds a weapon in each hand and can use both. Each weapon then has its own attack rating and its own damage, as in the game. The weapon of the right hand comes first, as in the game.
@@ -879,7 +879,6 @@ The interface is a web application, served on the user's machine by the backend,
     | attack rating | the percent bonus of the items |
     | damage with bare hands | the base and the bonus of the strength. The game confirms them for a mercenary. For a character, it only confirms them together |
     | damage with one weapon | the weapons other than a bow, a one-handed sword and the two-handed sword of a Barbarian |
-    | damage of the two-handed sword of a Barbarian | that the sword has its two-hand damage when the other hand holds an item he cannot use |
     | attack rating and damage with an unusable weapon and an empty other hand | the values and the number of lines. The game shows two identical lines |
     | attack rating and damage with an unusable weapon | that no mastery of a weapon counts |
     | damage with bare hands | that the bonus "+400 Damage" is added after the percents |

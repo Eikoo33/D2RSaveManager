@@ -515,14 +515,16 @@ For this class, the damage of such a sword depends on the other hand:
 
 | Other hand | Damage of the sword |
 |---|---|
-| holds an item that the character can use | one-handed damage |
-| empty, or holds an item that the character cannot use | two-handed damage |
+| holds an item, even one that the character cannot use | one-handed damage |
+| holds nothing | two-handed damage |
 
 `Weapon.alone` (`statistics/damage.rs`) is true in the second case.
 
 To give the same rule to the new class:
 
-1. Add the new class to the test `a_two_handed_sword_has_its_damage_in_both_hands_unless_a_barbarian_holds_an_item_in_the_other` (`statistics/damage.rs`).
+1. Add the new class to these two tests of `statistics/damage.rs`:
+   - `a_two_handed_sword_has_its_damage_in_both_hands_unless_a_barbarian_holds_an_item_in_the_other`;
+   - `an_item_a_barbarian_cannot_use_keeps_his_two_handed_sword_in_one_hand`.
 2. Add a constant next to `BARBARIAN`, and compare the class with both in `weapon_damage`.
 
 If the refusal needs its own text, also add:
