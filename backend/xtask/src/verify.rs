@@ -1,13 +1,13 @@
 //! Sequence of the quality gates of `cargo xtask verify`: layers of the modules of `d2r-app`
-//! compared to their ledger, format, lints, tests, coverage compared to its ledger, mutations
-//! compared to their ledger, licenses.
+//! compared to their ledger, types of the tests, format, lints, tests, coverage compared to its
+//! ledger, mutations compared to their ledger, licenses.
 
 use std::fs;
 use std::path::Path;
 
 use crate::layers::{self, Layers};
 use crate::ledger::{self, Ledger};
-use crate::{coverage, mutations};
+use crate::{coverage, mutations, tags};
 
 const APP_SOURCES: &str = "crates/d2r-app/src";
 const LAYERS_FILE: &str = "quality/app-layers.txt";
@@ -39,7 +39,8 @@ pub enum Scope {
 }
 
 /// Runs the gates of `scope` in order and returns the gaps found (empty if everything is
-/// compliant). A failing tool stops the verification; layer, coverage and mutation gaps do not.
+/// compliant). A failing tool stops the verification; layer, tag, coverage and mutation gaps do
+/// not.
 pub fn verify(root: &Path, runner: &mut dyn Runner, scope: Scope) -> Vec<String> {
     let mut gaps = Vec::new();
     if let Err(error) = gates(root, runner, scope, &mut gaps) {
@@ -56,6 +57,7 @@ fn gates(
     gaps: &mut Vec<String>,
 ) -> Result<(), String> {
     gaps.extend(layer_gaps(root));
+    gaps.extend(tags::check(root).err().unwrap_or_default());
     tool(runner, "fmt", &["--all", "--check"])?;
     tool(
         runner,
@@ -688,5 +690,42 @@ mod tests {
             workspace.verify_without_mutants(),
             ["layers: gap missing from the ledger: time -> scan (layers 0 -> 1, cited by time.rs)"]
         );
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn a_test_without_its_tag_is_reported_without_stopping() {
+        let mut workspace = Workspace::new();
+        workspace.write("xtask/src/a.rs", "#[test]\nfn b() {}\n");
+        let expected = ["tags: xtask/src/a.rs: b: no tag"];
+        assert_eq!(workspace.verify(), expected);
+        assert_eq!(workspace.runner.subcommands(), ALL);
+        assert_eq!(workspace.verify_without_mutants(), expected);
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn the_tags_gate_runs_after_the_layers_and_does_not_stop_the_others() {
+        let mut workspace = Workspace::new();
+        workspace.write("quality/app-layers.txt", "time | 0\n");
+        workspace.write("xtask/src/a.rs", "#[test]\nfn b() {}\n");
+        workspace.runner.set_output("fmt", false, "");
+        assert_eq!(
+            workspace.verify(),
+            [
+                "layers: module \"scan\" is missing from the layers file",
+                "tags: xtask/src/a.rs: b: no tag",
+                "cargo fmt failed"
+            ]
+        );
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn a_source_that_cannot_be_read_for_its_tags_is_an_error() {
+        let mut workspace = Workspace::new();
+        fs::create_dir_all(workspace.root().join("xtask/src")).unwrap();
+        fs::write(workspace.root().join("xtask/src/a.rs"), [0xff]).unwrap();
+        assert_ledger_error_without_stop(&mut workspace, &["tags: xtask/src unreadable ("]);
     }
 }

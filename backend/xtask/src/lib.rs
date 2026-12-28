@@ -9,6 +9,7 @@ pub mod ledger;
 pub mod measure;
 pub mod mutations;
 pub mod shards;
+pub mod tags;
 pub mod verify;
 
 #[cfg(test)]

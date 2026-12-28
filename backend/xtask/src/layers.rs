@@ -328,7 +328,7 @@ fn is_word_char(c: char) -> bool {
 
 /// Tokens of a Rust text, comments, literals and lifetime names left out: words, `::` and
 /// single punctuation characters.
-fn tokens(text: &str) -> Vec<String> {
+pub(crate) fn tokens(text: &str) -> Vec<String> {
     let mut lexer = Lexer::default();
     for c in text.chars() {
         lexer.push(c);

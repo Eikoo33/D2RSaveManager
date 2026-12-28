@@ -8,6 +8,7 @@ use clap::{Parser, Subcommand};
 use crate::compare::{self, Exhaustive, Mode, Server};
 use crate::measure;
 use crate::shards::{self, Shard};
+use crate::tags;
 use crate::verify::{Runner, Scope, verify};
 
 /// Arguments of `cargo xtask`.
@@ -44,6 +45,8 @@ enum Command {
         #[arg(value_name = "outcomes.json", required = true)]
         reports: Vec<String>,
     },
+    /// Number of tests of each type
+    TestTypes,
     /// Start-up time, scan duration and peak memory of a server command
     Measure(measure::Arguments),
     /// Responses of a reference and a candidate server compared on the same API requests
@@ -116,6 +119,10 @@ pub fn run(args: &[String], root: &Path, runner: &mut dyn Runner, output: &mut d
             }
             (gaps, GATES_OK.to_string())
         }
+        Command::TestTypes => match tags::check(root) {
+            Ok(counts) => (Vec::new(), tags::table(&counts)),
+            Err(gaps) => (gaps, String::new()),
+        },
         Command::Measure(arguments) => return measure::run(&arguments, output),
         Command::Compare {
             reference,
@@ -221,6 +228,7 @@ Commands:
   verify         Every quality gate
   mutants        Mutants of shard k (from 0) of n, report in target/mutants-k/mutants.out
   mutants-check  Survivors of the shard reports compared to quality/mutants-survivors.txt
+  test-types     Number of tests of each type
   measure        Start-up time, scan duration and peak memory of a server command
   compare        Responses of a reference and a candidate server compared on the same API requests
 
@@ -448,6 +456,48 @@ Options:
                     .to_string()
             )
         );
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn test_types_prints_the_number_of_tests_of_each_type() {
+        let mut workspace = Workspace::new();
+        workspace.write("xtask/src/a.rs", "#[tag(golden)]\n#[test]\nfn b() {}\n");
+        assert_eq!(
+            invoke(&mut workspace, &["test-types"]),
+            (
+                0,
+                "type        | tests\n\
+                 unit        |     0\n\
+                 integration |     0\n\
+                 golden      |     1\n\
+                 measure     |     0\n"
+                    .to_string()
+            )
+        );
+        assert!(workspace.runner.calls.is_empty());
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn test_types_names_the_tests_it_cannot_count_and_fails() {
+        let mut workspace = Workspace::new();
+        workspace.write("xtask/src/a.rs", "#[test]\nfn b() {}\n");
+        assert_eq!(
+            invoke(&mut workspace, &["test-types"]),
+            (1, "tags: xtask/src/a.rs: b: no tag\n1 gap(s)\n".to_string())
+        );
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn test_types_without_sources_is_an_error() {
+        let mut workspace = Workspace::new();
+        std::fs::remove_dir_all(workspace.root().join("crates")).unwrap();
+        let (code, text) = invoke(&mut workspace, &["test-types"]);
+        assert_eq!(code, 1);
+        assert!(text.starts_with("tags: crates unreadable ("), "{text}");
+        assert!(text.ends_with(")\n1 gap(s)\n"), "{text}");
     }
 
     #[tag(unit)]
