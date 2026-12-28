@@ -149,9 +149,44 @@ impl<'a> Caster<'a> {
         })
     }
 
+    /// The damage of `element` that the skill `source` adds to the physical damage `physical`:
+    /// `share` % of it, raised by the sum of the percents of the element, those of the items and of
+    /// the skills, rounded down once.
+    pub(super) fn part_of(
+        &self,
+        physical: &Damage,
+        element: SkillElement,
+        source: Source,
+        share: i64,
+    ) -> Damage {
+        let percents = self.percents(mastery(element));
+        let of = |percent: i64| {
+            [physical.min, physical.max]
+                .map(|bound| (bound * share * percent).div_euclid(100 * 100))
+        };
+        let total: i64 = percents.iter().map(|(_, percent)| percent).sum();
+        let [min, max] = of(100 + total);
+        let lines = std::iter::once((source, 100)).chain(percents);
+        let mut lines: Vec<(Source, i64, i64)> = lines
+            .map(|(source, percent)| {
+                let [min, max] = of(percent);
+                (source, min, max)
+            })
+            .collect();
+        let (lines_min, lines_max) = sums(&lines);
+        lines.push((Source::Rounding, min - lines_min, max - lines_max));
+        Damage {
+            kind: DamageKind::from(element),
+            min,
+            max,
+            seconds: None,
+            detail: parts(lines),
+        }
+    }
+
     /// The percents of the damage of an element, read in the statistic `stat`: the one of the
     /// items, then the one of each mastery.
-    pub(super) fn percents(&self, stat: &str) -> Vec<(Source, i64)> {
+    fn percents(&self, stat: &str) -> Vec<(Source, i64)> {
         let id = self.tables.stat_id(stat).expect("a stat of the game");
         let masteries = self.bonuses.iter();
         let masteries = masteries.map(|(source, totals)| (source.clone(), totals.get(id)));
@@ -217,6 +252,17 @@ impl From<SkillElement> for DamageKind {
             SkillElement::Poison => DamageKind::Poison,
             SkillElement::Magic => DamageKind::Magic,
         }
+    }
+}
+
+/// The statistic of the percent of the damage of `element` (`itemstatcost.txt`).
+fn mastery(element: SkillElement) -> &'static str {
+    match element {
+        SkillElement::Fire => "passive_fire_mastery",
+        SkillElement::Cold => "passive_cold_mastery",
+        SkillElement::Lightning => "passive_ltng_mastery",
+        SkillElement::Poison => "passive_pois_mastery",
+        SkillElement::Magic => "passive_mag_mastery",
     }
 }
 
@@ -325,13 +371,6 @@ impl Cast<'_> {
         count: Count,
         with_percents: bool,
     ) -> Option<Damage> {
-        let stat = match element {
-            SkillElement::Fire => "passive_fire_mastery",
-            SkillElement::Cold => "passive_cold_mastery",
-            SkillElement::Lightning => "passive_ltng_mastery",
-            SkillElement::Poison => "passive_pois_mastery",
-            SkillElement::Magic => "passive_mag_mastery",
-        };
         let table = TableDamage {
             kind: DamageKind::from(element),
             min: &damage.min,
@@ -340,7 +379,7 @@ impl Cast<'_> {
             synergy: &damage.synergy,
             count,
         };
-        let percents = with_percents.then(|| self.caster.percents(stat));
+        let percents = with_percents.then(|| self.caster.percents(mastery(element)));
         self.raised(&table, percents.unwrap_or_default())
     }
 

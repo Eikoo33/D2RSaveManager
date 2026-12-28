@@ -4582,13 +4582,15 @@ flowchart TD
     K -->|yes| M["Smite or a kick:<br/>see its own diagram"]
     K -->|no| L{"Calculation 8, 9 or 27?"}
     L -->|yes| P["Spell that lasts:<br/>its damage per second"]
-    L -->|no| C{"Calculation 5, 12 or 23,<br/>SrcDam and descatt empty?"}
-    C -->|yes| S["Spell: its own damage alone"]
+    L -->|no| C{"Calculation 5, 6, 12 or 23,<br/>SrcDam and descatt empty?"}
+    C -->|yes| Q{"Does the spell ask for<br/>a weapon it does not have?"}
+    Q -->|yes| U
+    Q -->|no| S["Spell: its own damage alone"]
     C -->|no| W{"Weapon of an accepted type?"}
     W -->|no| U["The skill cannot be used"]
     W -->|yes| R["Attack rating"]
     R --> D{"Is every part of the damage known?"}
-    D -->|yes| T["Damage of the weapon<br/>+ own damage of the skill.<br/>Rabies: its own damage alone"]
+    D -->|yes| T["Damage of the weapon<br/>+ own damage of the skill.<br/>Rabies: its own damage alone.<br/>Calculation 11: + parts of the physical damage.<br/>Calculations 17 and 26: own damage apart.<br/>Calculation 20: physical damage alone"]
     D -->|no| X["Attack rating alone"]
 ```
 
@@ -4602,16 +4604,23 @@ flowchart TD
 | 3 | the damage of the thrown weapon | Throw |
 | 4 | the damage of the weapon thrown with the left hand | Left Hand Throw |
 | 5 | the damage of the weapon, then the physical and the elemental damage of the skill. A [spell](#damage-of-a-selected-spell) takes nothing from the weapon | most spells, Magic Arrow, Fire Arrow, Cold Arrow, Ice Arrow, Power Strike, Poison Dagger, Conversion, Fire Claws, Tiger Strike, Cobra Strike, Blade Sentinel, Blade Shield |
+| 6 | the same as 5. The own damage is the one of the explosion of the missile. [Blade Warp](#blade-warp) is a spell | [Exploding Arrow, Immolation Arrow, Freezing Arrow](#arrows-that-explode), Blade Warp |
 | 7 | the damage of the weapon, with the percent of `ddam calc1` and the flat damage of `ddam calc2` | Jab, Impale, Guided Arrow, Strafe, Fend, Sacrifice, Zeal, Charge, Bash, Stun, Concentrate, Berserk, Feral Rage, Fury, Cleave, Mirrored Blades |
 | 8 | the [damage per second](#damage-per-second-of-a-spell) of a flame that the character channels | Inferno, Arctic Blast, Inferno Sentry |
 | 9 | the [damage per second](#damage-per-second-of-a-spell) of a fire on the ground | Blaze, Fire Wall, Firestorm |
 | 10 | the [damage of the shield](#smite-and-the-kicks), with the one of Holy Shield and the percent of the skill | Smite |
+| 11 | the damage of the weapon, then [three parts of the physical damage](#vengeance) as fire, cold and lightning | Vengeance |
 | 12 | the damage of the skill, raised when Concentration is active. The formula `calc1` of the skill gives this bonus | Blessed Hammer |
 | 13 | the damage of the two thrown weapons, with the percent of `calc1` of `skills.txt` | Double Throw |
 | 15 | the [damage of a kick](#smite-and-the-kicks), with the percent of the skill | Dragon Talon, Dragon Flight |
 | 16 | the [damage of a kick](#smite-and-the-kicks), then a part of it as fire | Dragon Tail |
+| 17 | the damage of the weapon, then the [lightning of the skill](#charged-strike-and-lightning-strike) as a second value | Charged Strike, Lightning Strike |
+| 18 | the damage of the weapon, with the percent of `ddam calc1`, which is empty. The value is the one [without a charge](#charges-of-the-assassin) | Royal Strike |
 | 19 | the damage of each of the two weapons, with the percent of `ddam calc1` | Double Swing, Frenzy, Dragon Claw |
+| 20 | the physical damage of each weapon, without any elemental damage. The value is the one [without a charge](#charges-of-the-assassin) | Fists of Fire, Claws of Thunder, Blades of Ice |
+| 22 | the damage of the thrown weapon, then the [own damage of the skill](#javelins-of-the-amazon) | Poison Javelin, Plague Javelin, Lightning Fury |
 | 23 | the physical damage and the elemental damage of the skill, each one apart. The weapon adds nothing | [Rabies](#rabies), Blood Boil |
+| 24, 28 | a part of the damage of the weapon, then the physical damage of the skill. The damage [is not calculated](#skills-without-a-value). The guide does not describe the number 28 | Blade Fury, Echoing Strike |
 | 26 | the damage of the weapon with the percent of `ddam calc1`, then the own damage of the skill as a second value | Leap Attack |
 | 27 | the [damage per second](#spell-that-leaves-a-missile) of the missile that the skill leaves. The guide does not describe this number: its meaning is deduced from the tables | Miasma Bolt, Flame Wave, Miasma Chains, Abyss |
 
@@ -4637,7 +4646,7 @@ flowchart TD
 3. Add the percent of the skill to the other percents of the physical damage: strength, dexterity, items, mastery and auras.
 4. Apply the sum of the percents once. Drop the remainder.
 5. Add the elemental damages of the items and of the auras. The skill does not change them.
-6. Add the [own damage of the skill](#own-damage-of-a-skill-that-uses-the-weapon), for the calculation 5.
+6. Add the [own damage of the skill](#own-damage-of-a-skill-that-uses-the-weapon), for the calculations 5, 6 and 22.
 
 - **Level.** The level of the skill counts the items. A synergy counts the invested points only, as its formula says.
 - **Skill of an item.** A skill that an item gives counts too.
@@ -4671,6 +4680,7 @@ These columns of `skills.txt` tell which weapon a skill uses. Their meaning come
 | two weapons, a skill of either hand | one value for each weapon of an accepted type |
 | a skill of both hands and an accepted weapon in each hand | one value for each weapon |
 | a skill of both hands with one weapon missing or refused | the skill cannot be used |
+| a skill of both hands, when the table names no type for the other hand (`itypeb1` empty: Fists of Fire, Claws of Thunder, Blades of Ice) | one value for each weapon of an accepted type. A single claw is enough. Bare hands are not |
 | no weapon of an accepted type | the skill cannot be used |
 | bare hands, a melee skill | the values of the bare hands |
 | bare hands, a ranged skill or a skill with `requiresweapon` (Cleave, Mirrored Blades) | the skill cannot be used |
@@ -4679,17 +4689,19 @@ These columns of `skills.txt` tell which weapon a skill uses. Their meaning come
 - A weapon the character cannot use counts as [bare hands](#weapon-in-hand).
 - `itypea1` of Attack is `weap`, any weapon. The game still shows Attack with bare hands. So the application accepts bare hands for the melee skills. This is confirmed for Attack only. It is to check for the others, such as Zeal.
 - Throw looks at the right hand, or at the only weapon. This is to check.
+- Blade Fury accepts every weapon and is ranged. So the application refuses bare hands for it. This is to check.
+- The single claw is deduced from the empty `itypeb1`. Dragon Claw fills this column and asks for two claws. This is to check.
 
 #### Own damage of a skill that uses the weapon
 
-Twelve skills of the calculation 5 have a `SrcDam`. This column gives the share of the damage of the weapon that the skill deals. 128 stands for the whole damage, 96 for three quarters. The unit comes from the guide, to check.
+Some skills of the calculations 5, 6 and 22 have a `SrcDam`. This column gives the share of the damage of the weapon that the skill deals. 128 stands for the whole damage, 96 for three quarters. The unit comes from the guide, to check.
 
 | Skills | Share of the weapon | Own damage |
 |---|---|---|
-| Fire Arrow, Fire Claws | whole | fire |
-| Cold Arrow, Ice Arrow | whole | cold |
-| Power Strike | whole | lightning |
-| Poison Dagger | whole | poison |
+| Fire Arrow, Exploding Arrow, Immolation Arrow, Fire Claws | whole | fire |
+| Cold Arrow, Ice Arrow, Freezing Arrow | whole | cold |
+| Power Strike, Lightning Fury | whole | lightning |
+| Poison Dagger, Poison Javelin, Plague Javelin | whole | poison |
 | Magic Arrow | whole | physical, 1 point per level |
 | Conversion, Tiger Strike, Cobra Strike | whole | none |
 | Blade Sentinel, Blade Shield | three quarters | physical. The damage is not calculated |
@@ -4707,7 +4719,92 @@ The own damage follows the [steps of a spell](#steps-of-the-calculation): synerg
 | Tiger Strike and Cobra Strike have the value without a charge | choice of the application, as for Maul. The table gives the bonus of each charge. It is not counted |
 
 - **Rounding.** The two damages are whole points before their sum. The game may round once. The sum can then be 1 below the value of the game.
-- **Poison Dagger.** Its damage is given when the items have no poison. With a poison on the items, the skill has no damage. The game [averages the lengths](#poison-damage) of the poisons of the items. It is not known whether the length of the skill enters this average. The attack rating is still given.
+- **Poison Dagger, Poison Javelin and Plague Javelin.** Their damage is given when the items have no poison. With a poison on the items, the skill has no damage. The game [averages the lengths](#poison-damage) of the poisons of the items. It is not known whether the length of the skill enters this average. The attack rating is still given.
+
+##### Arrows that explode
+
+Exploding Arrow, Immolation Arrow and Freezing Arrow have the calculation 6. The guide says that it is similar to the calculation 5. It adds that the elemental damage of the missile goes on into its explosion.
+
+- The arrow has the whole damage of the weapon, then the damage of its explosion. This is one value.
+- The explosion has the damage of the skill: `EMin` and `EMax` of `skills.txt`.
+- The fire that Immolation Arrow leaves on the ground is not counted. It is another damage, per second, that its description shows on its own line.
+
+The sum is deduced from `SrcDam`, which is 128, and from the calculation 5. It is to check for the three arrows.
+
+##### Javelins of the Amazon
+
+Poison Javelin, Plague Javelin and Lightning Fury have the calculation 22.
+
+- The weapon is thrown. Its damage follows the rules of the [thrown weapons](#thrown-weapons).
+- The own damage of the skill joins it, as for the calculation 5.
+- The value of Lightning Fury is the one of the javelin. The bolts that it releases are not counted.
+
+| Rule | Source |
+|---|---|
+| the weapon is thrown | the guide, for the calculation 22. The skills ask for a javelin (`itypea1`) and are ranged (`range`) |
+| the whole damage of the weapon counts | `SrcDam` of `skills.txt`, 128 |
+| the own damage joins the one of the weapon | deduced from `SrcDam` and from `EType`, as for the calculation 5 |
+
+The guide describes another screen for this number: two thrown weapons, shown as two values. An Amazon throws one javelin, so the application does not follow it. The game may also show the damage of the skill apart. All this is to check for the three skills.
+
+#### Vengeance
+
+Vengeance has the calculation 11. It adds three damages to the damage of the weapon. Each one is a percent of the physical damage.
+
+| Damage | Percent | Skill that adds 10 % per point |
+|---|---|---|
+| fire | `calc1` of `skills.txt` | Resist Fire |
+| cold | `calc2` | Resist Cold |
+| lightning | `calc3` | Resist Lightning |
+
+Each percent is 70 % at level 1, then 6 % per level. Salvation adds 2 % per point to the three.
+
+1. Calculate the damage of the weapon, as for the other skills.
+2. Take the percent of the physical damage of step 1. The elemental damages of the items do not count in this base.
+3. Raise the result by the percent of the element. Drop the remainder once.
+4. Add it to the damage of the same kind.
+
+| Rule | Source |
+|---|---|
+| the three percents apply to the current damage of the weapon | the guide, for the calculation 11 |
+| the base is the physical damage alone, after its percents | deduced, as for [Dragon Tail](#smite-and-the-kicks). The percents may instead apply to the damage of the weapon before the other percents: the three damages are then lower |
+| the percent of the element raises the three damages | deduced from the own damage of the other skills |
+
+These rules are to check in the game. The physical damage is in whole points before step 2. The game may round once. Each damage can then be lower than the value of the game.
+
+#### Charged Strike and Lightning Strike
+
+These two skills have the calculation 17. The game shows no attack rating for them. They have two values:
+
+- **The hit of the spear.** It is the damage of the weapon, with the elemental damages of the items.
+- **The lightning of the skill.** It follows the [steps of a spell](#steps-of-the-calculation). It is the damage of one bolt. It is not added to the hit.
+
+| Rule | Source |
+|---|---|
+| the two values are apart | the guide, for the calculation 17: the physical and the elemental damages are displayed separately |
+| the weapon counts in the first value | deduced. The guide gives this calculation a percent and a flat bonus (`ddam calc1`, `ddam calc2`), as for the calculation 7. The two formulas are empty for these skills |
+| the lightning takes nothing from the weapon | `SrcDam` of `skills.txt`, empty |
+| the elemental damages of the items are in the first value | deduced from the plain attack. The game may show them with the lightning |
+
+These rules are to check in the game. The empty `SrcDam` can have another meaning: the screen may show the lightning alone, as for [Rabies](#rabies).
+
+#### Charges of the Assassin
+
+Fists of Fire, Claws of Thunder, Blades of Ice and Royal Strike build up charges. A finishing move releases them. The application gives the value of the hit without a charge, as for Tiger Strike.
+
+| Skill | Value |
+|---|---|
+| Royal Strike | the damage of the weapon, elemental damages included |
+| Fists of Fire, Claws of Thunder, Blades of Ice | the physical damage of each claw |
+
+| Rule | Source |
+|---|---|
+| Royal Strike has the whole damage of the weapon | the guide, for the calculation 18, and `SrcDam`, 128 |
+| the three others have the calculation of the two weapons, without the elemental damages | the guide, for the calculation 20 |
+| the elemental damages of the items do not count for them | deduced from the same sentence. It may only speak of the damage of the skill: the screen would then show the elemental damages of the items |
+| the damages of the charges are not counted | choice of the application. `p1dmmin` to `p3dmmax` of `skilldesc.txt` give them |
+
+These rules are to check in the game for the four skills.
 
 #### Part of the physical damage turned into another damage
 
@@ -4854,8 +4951,10 @@ Feral Rage, Fury and Rabies ask for the shape of the werewolf. Maul asks for the
 
 | Skill | What is missing | Reason |
 |---|---|---|
-| Multiple Shot, Blade Sentinel, Blade Shield | the damage. The attack rating is given | the skill keeps 96/128 of the damage of the weapon (`SrcDam`). It is not known whether this part applies to the total, to the percents or to the elemental damages |
-| Poison Dagger, with a poison on the items | the damage. The attack rating is given | [the length of the poison](#own-damage-of-a-skill-that-uses-the-weapon) is not known |
+| Multiple Shot, Blade Sentinel, Blade Shield, Blade Fury, Echoing Strike | the damage. The attack rating is given | the skill keeps 96/128 of the damage of the weapon (`SrcDam`), or 116/128 for Echoing Strike. It is not known whether this part applies to the total, to the percents or to the elemental damages |
+| Lightning Bolt | everything | it has the calculation 21, the damage of the thrown weapon with the one of the skill. It keeps 96/128 of the damage of the weapon too. The game shows no attack rating for it |
+| Thorns | everything | the table gives it a minimum damage, but no maximum and no element. It is not known what the calculation 6 shows then |
+| Poison Dagger, Poison Javelin, Plague Javelin, with a poison on the items | the damage. The attack rating is given | [the length of the poison](#own-damage-of-a-skill-that-uses-the-weapon) is not known |
 | Smite, with a weapon in hand that adds a flat damage, such as the "+400 Damage" of Grief | the damage | the column `damagerelated` says that this damage belongs to the weapon. Players report that it counts for Smite. Nothing in the tables settles it |
 | Smite with an ethereal shield, a kick with ethereal boots | the damage. A kick keeps its attack rating | an ethereal weapon has half more base damage. It is not known whether a shield and boots do |
 | a kick without boots that count | the damage. The attack rating is given | the guide says that strength and dexterity give a kick a base damage. No table gives it |
@@ -4867,17 +4966,9 @@ These calculations of `descdam` are not known to the application. Their skills h
 
 | `descdam` | Skills |
 |---|---|
-| 6 | Exploding Arrow, Immolation Arrow, Freezing Arrow, Thorns, Blade Warp |
-| 11 | Vengeance |
 | 14 | Hunger. It has a penalty of 75 %. It is not known how it applies |
-| 17 | Charged Strike, Lightning Strike |
-| 18 | Royal Strike |
-| 20 | Fists of Fire, Claws of Thunder, Blades of Ice |
 | 21 | Lightning Bolt |
-| 22 | Poison Javelin, Plague Javelin, Lightning Fury |
-| 24 | Blade Fury |
 | 25 | Holy Fire, Holy Freeze, Holy Shock, Sanctuary |
-| 28 | Echoing Strike |
 
 #### Examples of a selected skill
 
@@ -4900,9 +4991,18 @@ The captures of the game confirm the damage and the attack rating of the plain a
 | Qarom, I, bare hands | Zeal 23 | 230 %, 150 % | 3580 | 21–71 | not checked |
 | Qarom, II | Zeal 25 | 250 %, 162 % | 3797 | 21–71 | not checked |
 | Clood, I, bare hands | Attack | none | 570 | 2–8 | yes |
+| Clood, I and II, bare hands | Vengeance 3 | 40 %, none | 798 | 4–13: 1–2 physical, 1–2 of fire, 0–1 of cold, 2–8 of lightning | not checked |
 | Qarom, II | Smite 6, with Holy Shield 11 | none, 90 % | none | 125–394 | not checked |
 
-Lydia does not have the strength nor the dexterity that her bow asks for. Her arrows cannot be used. A test puts a short bow without a bonus in its place, in memory. Fire Arrow 25 then has an attack rating of 3888 and 396–578 of damage, of which 377–428 of fire. This case cannot be checked in the game with her save.
+Lydia does not have the strength nor the dexterity that her bow asks for. Her arrows cannot be used. A test puts a short bow without a bonus in its place, in memory. This case cannot be checked in the game with her save:
+
+| Skill | Attack rating | Damage |
+|---|---|---|
+| Fire Arrow 25 | 3888 | 396–578, of which 377–428 of fire |
+| Exploding Arrow 25 | 3992 | 1064–1328, of which 1045–1178 of fire |
+| Freezing Arrow 25 | 4202 | 1433–1598, of which 1429–1493 of cold |
+
+No reference character has a point in Immolation Arrow, in Blade Warp, nor in the skills of the calculations 17, 22, 24 and 28.
 
 No reference character has a kick. A test gives the three kicks to Qarom, in memory, at level 10. He wears War Boots (39–80) and has 159 strength. This case cannot be checked in the game with his save:
 
@@ -4929,9 +5029,16 @@ Calculation of Berserk of Picsou with Grief, weapon set I:
 
 #### Damage of a selected spell
 
-A spell has the calculation 5, 12 or 23 of `descdam`. Its `SrcDam` and its `descatt` are empty. Most spells have the calculation 5. Blessed Hammer is the only one with the calculation 12, and Blood Boil the only one with the calculation 23. The spells of the calculations 8, 9 and 27 have a [damage per second](#damage-per-second-of-a-spell).
+A spell has the calculation 5, 6, 12 or 23 of `descdam`. Its `SrcDam` and its `descatt` are empty. Most spells have the calculation 5. [Blade Warp](#blade-warp) is the only one with the calculation 6. Blessed Hammer is the only one with the calculation 12, and Blood Boil the only one with the calculation 23. The spells of the calculations 8, 9 and 27 have a [damage per second](#damage-per-second-of-a-spell).
 
 The formulas come from the tables. The order of the steps is deduced. No capture of the game confirms these values yet. They are to check in the game.
+
+##### Blade Warp
+
+Blade Warp deals its own magic damage. The points in Echoing Strike and in Mirrored Blades raise it.
+
+- It asks for a melee weapon (`requiresweapon` and `itypea1` of `skills.txt`). Without one, it cannot be used.
+- The damage of the weapon does not count. This is deduced from its empty `SrcDam` and from its description, which only shows the magic damage. It is to check in the game.
 
 ##### Columns of the damage of a spell
 

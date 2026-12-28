@@ -17,6 +17,7 @@ const COLD_ARROW: i32 = 11;
 const STRAFE: i32 = 26;
 const SMITE: i32 = 97;
 const ZEAL: i32 = 106;
+const VENGEANCE: i32 = 111;
 const BERSERK: i32 = 152;
 const DRAGON_TALON: i32 = 255;
 const DRAGON_TAIL: i32 = 270;
@@ -193,6 +194,18 @@ fn zeal_of_the_reference_paladin_with_bare_hands() {
     assert_eq!(alone(&qarom, First, ATTACK), [(Some(1085), 19, 65)]);
     assert_eq!(alone(&qarom, First, ZEAL), [(Some(3580), 21, 71)]);
     assert_eq!(alone(&qarom, Second, ZEAL), [(Some(3797), 21, 71)]);
+}
+
+/// Vengeance of Clood with bare hands, 1 point, level 3 with his items: 70 + 2 × 6 = 82 %, and 10 %
+/// per point of Resist Fire 6 and of Resist Lightning 6, 142 %. His hands have 1–2, and his items
+/// 1–6 of lightning: 1–2, 1.4–2.8 of fire, 0.8–1.6 of cold and 1–6 + 1.4–2.8 of lightning. The
+/// attack rating is 570 × (100 + 20 + 2 × 10) / 100 = 798.
+#[tag(integration)]
+#[test]
+fn vengeance_of_a_reference_paladin_with_bare_hands() {
+    let clood = reference!("Clood");
+    assert_eq!(alone(&clood, First, VENGEANCE), [(Some(798), 4, 13)]);
+    assert_eq!(alone(&clood, Second, VENGEANCE), [(Some(798), 4, 13)]);
 }
 
 /// Smite of Qarom, 1 point, with 6 points in Holy Shield. His weapon set II only has his Ancient

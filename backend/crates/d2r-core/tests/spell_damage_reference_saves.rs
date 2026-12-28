@@ -119,14 +119,22 @@ fn fist_of_the_heavens_of_a_reference_paladin() {
 /// Fire Arrow 25: 1 + 7 × 2 + 8 × 3 + 6 × 6 + 3 × 12 = 111 and 4 + 7 × 2 + 8 × 3 + 6 × 7 +
 /// 3 × 14 = 126 of fire. Exploding Arrow 20, 12 % per point: 240 %, 377.4 and 428.4. The attack
 /// rating is 1048 × (100 + 45 + 10 + 24 × 9) / 100 = 3888, 45 % being those of Penetrate.
+///
+/// Exploding Arrow 25: 5 + 7 × 6 + 8 × 12 + 6 × 14 + 3 × 16 = 275 and 13 + 7 × 7 + 8 × 13 + 6 × 15 +
+/// 3 × 18 = 310 of fire. Fire Arrow 20, 14 % per point: 280 %, 1045 and 1178. The attack rating is
+/// 1048 × (100 + 45 + 20 + 24 × 9) / 100 = 3992.
+///
+/// Freezing Arrow 25: 40 + 7 × 10 + 8 × 15 + 6 × 20 + 3 × 22 = 416 and 426 of cold. Cold Arrow 20,
+/// 12 % per point: 240 %, 1414 and 1448, with the 15–45 of her items. The attack rating is
+/// 1048 × (100 + 45 + 40 + 24 × 9) / 100 = 4202.
 #[tag(integration)]
 #[test]
-fn the_fire_arrow_of_the_reference_amazon_with_a_bow_that_she_can_use() {
+fn the_arrows_of_the_reference_amazon_with_a_bow_that_she_can_use() {
     let mut lydia = reference("Lydia");
     let arrow = |character: &Character, name| selected(character, WeaponSet::First, name, None);
-    assert_eq!(arrow(&lydia, "Freezing Arrow"), None);
     let needed = Some(SelectedSkill::OtherWeaponNeeded);
     assert_eq!(arrow(&lydia, "Fire Arrow"), needed);
+    assert_eq!(arrow(&lydia, "Freezing Arrow"), needed);
     let mut items = lydia.items.iter_mut();
     let bow = items
         .find(|item| item.mode == Mode::Equipped && item.body_location == 4)
@@ -137,23 +145,29 @@ fn the_fire_arrow_of_the_reference_amazon_with_a_bow_that_she_can_use() {
         body_location: 4,
         ..Item::new(0)
     };
-    let Some(SelectedSkill::Hits(hits)) = arrow(&lydia, "Fire Arrow") else {
-        panic!("a skill that hits");
+    let hits = |name| match arrow(&lydia, name) {
+        Some(SelectedSkill::Hits(hits)) => hits,
+        other => panic!("{other:?}"),
     };
-    let hit = &hits.weapons[0];
-    let rating = hit.attack_rating.as_ref().map(|rating| rating.value);
-    assert_eq!(rating, Some(3888));
-    assert_eq!(
-        bounds(hit.damage.as_ref().expect("a damage")),
-        [
-            (DamageKind::Physical, 2, 54),
-            (DamageKind::Fire, 377, 428),
-            (DamageKind::Cold, 15, 45),
-            (DamageKind::Lightning, 2, 51),
-        ]
-    );
+    let shown = |name| {
+        let hit = hits(name).weapons.remove(0);
+        let rating = hit.attack_rating.map(|rating| rating.value);
+        (rating, bounds(&hit.damage.expect("a damage")))
+    };
+    let physical = (DamageKind::Physical, 2, 54);
+    let lightning = (DamageKind::Lightning, 2, 51);
+    let with_fire = |min, max| {
+        let (fire, cold) = ((DamageKind::Fire, min, max), (DamageKind::Cold, 15, 45));
+        vec![physical, fire, cold, lightning]
+    };
+    assert_eq!(shown("Fire Arrow"), (Some(3888), with_fire(377, 428)));
+    let exploding = (Some(3992), with_fire(1045, 1178));
+    assert_eq!(shown("Exploding Arrow"), exploding);
+    let cold = (DamageKind::Cold, 1429, 1493);
+    let freezing = (Some(4202), vec![physical, cold, lightning]);
+    assert_eq!(shown("Freezing Arrow"), freezing);
     // 3 + 24 × 2 % of the physical damage
-    let converted = hits.converted.expect("a converted part");
+    let converted = hits("Fire Arrow").converted.expect("a converted part");
     assert_eq!((converted.kind, converted.percent), (DamageKind::Fire, 51));
 }
 
