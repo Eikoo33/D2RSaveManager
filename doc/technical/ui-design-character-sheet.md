@@ -53,17 +53,18 @@ The free-space strip is in the **Overview** tab.
 
 ### Frames of the character sheet
 
-The sheet has three kinds of frames. Corners are square everywhere (`--radius` is 0). Only what floats over the page is rounded.
+The sheet has four kinds of frames. Corners are square everywhere (`--radius` is 0). Only what floats over the page is rounded.
 
 | Frame | Where | Look |
 |---|---|---|
 | window | around the whole sheet: the drawer of the Characters tab, and the window over the Backups tab that holds the sheet of a backup | the gold frame of the windows (`.window` of a page, `PopWindow` over the page, [ui-design.md](ui-design.md)) |
-| thin box (`.panel`) | statistics columns, skill trees, skills from items, blocks of the acts, panels of the side window | 1 px `--border` border, `--panel` background, padding 10 × 12 |
+| block (`.panel`) | statistics columns, Skills block, skill trees, skills from items, blocks of the acts, panels of the side window | a gold strip on its top edge, no visible border, a dark veil that fades towards the bottom ([ui-design.md, Panels](ui-design.md#panels)) |
+| block inside a block (`.panel .panel`) | the cards of the Skills block | a 1 px `--border` border, a darker background, no gold strip |
 | recessed grid | inventory, cube, personal stash, slots of the dolls | no box: a title above a dark well (see "Layout panels") |
 
 The blocks of the item card have their own frame (see "Docked card of the Items tab").
 
-**Title of a thin box or of a grid** (`.panel-title`):
+**Title of a block or of a grid** (`.panel-title`):
 
 - the display font, 12.5 px, `--gold`, letter spacing 0.1em, 6 px below;
 - a count in parentheses after it is in the body font, faint.
@@ -76,7 +77,7 @@ The sheet uses the two fonts of the application: the display font (`--display`, 
 |---|---|
 | the name of the character | header of the sheet |
 | the labels of the tabs | tab bar |
-| the titles of the thin boxes and of the grids | every tab |
+| the titles of the blocks and of the grids | every tab |
 | the titles of the groups of the item list | Items tab |
 | the act titles | Quests and Waypoints tab |
 | the name of the mercenary | mercenary card |
@@ -550,10 +551,10 @@ The tab holds the legend of the colours, then its blocks. It has no block title:
 - A mule has neither the doll nor the Skills block.
 - The values stay close to their labels, since no block passes its width.
 
-**Framed statistics**. Each statistics column of the Character and Mercenary tabs is a thin box (`.panel`, see "Frames of the character sheet").
+**Blocks of statistics**. Each statistics column of the Character and Mercenary tabs is a block (`.panel`, see "Frames of the character sheet").
 
-- Its title is inside the box. It has the panel-title style, like the title above the equipment doll next to it.
-- Its width includes the border and the padding of the box.
+- Its title is inside the block. It has the panel-title style, like the title above the equipment doll next to it.
+- Its width includes the transparent border and the padding of the block.
 
 ### Wearer blocks
 
@@ -663,7 +664,7 @@ The size of each element does not matter. Example: fire 13–46 with lightning 1
 
 ### Statistics
 
-*(character statistics)* The statistics of a wearer are in three thin boxes of the Character or Mercenary tab. In order: main statistics, resistances, advanced statistics. `StatsPanel` draws the tables of the first two. `AdvancedStats` draws the list of the third one.
+*(character statistics)* The statistics of a wearer are in three blocks of the Character or Mercenary tab. In order: main statistics, resistances, advanced statistics. `StatsPanel` draws the tables of the first two. `AdvancedStats` draws the list of the third one.
 
 - 12.5 px, tabular figures, full width of their column.
 
@@ -727,7 +728,7 @@ The size of each element does not matter. Example: fire 13–46 with lightning 1
 
 ### Skills of the buttons
 
-`SelectedSkills`, on the Character and Mercenary tabs. The block is a thin box (`.panel`), 12 px under the doll. It is 272 px wide, less in a narrow tab. It holds one card per skill. The cards are 10 px apart.
+`SelectedSkills`, on the Character and Mercenary tabs. It is a block (`.panel`), 12 px under the doll. It is 272 px wide, less in a narrow tab. It holds one card per skill. The cards are 10 px apart.
 
 | Wearer | Cards |
 |---|---|
@@ -736,7 +737,7 @@ The size of each element does not matter. Example: fire 13–46 with lightning 1
 
 The [mockup](../design/selected-skills-mockup/README.md) is its model.
 
-**Card** (`SelectedSkillCard`). A thin box too, with a padding of 7 × 8 px. From top to bottom:
+**Card** (`SelectedSkillCard`). A block inside the block: a thin border, a darker background and no gold strip. Its padding is 7 × 8 px. From top to bottom:
 
 1. the head;
 2. the shape of a Druid or the checkbox of Holy Shield, when the skill has this choice;
@@ -883,7 +884,7 @@ Some texts of the advanced statistics have no number, such as "Monster Fire Immu
 
 ### Auras of the mercenary
 
-*(mercenary auras)* `MercenaryAuras`. The auras are in the side window of the Mercenary tab. They have a thin box like the statistics columns (`.panel`), titled "Auras" (`.panel-title`). Without an aura, there is no side window. The tab then takes the whole width.
+*(mercenary auras)* `MercenaryAuras`. The auras are in the side window of the Mercenary tab. They have a block like the statistics columns (`.panel`), titled "Auras" (`.panel-title`). Without an aura, there is no side window. The tab then takes the whole width.
 
 **One line per aura:**
 
@@ -907,8 +908,8 @@ The choice of the weapon set is in the bar under the tabs. The frame of skills f
 
 **The three trees side by side, as in the game.**
 
-- Each tree is a thin box (`.panel`). Its panel title, centred, is the tree name.
-- Each is a grid of 3 columns × 6 rows. The three trees have the same width. Two neighbours share a single line.
+- Each tree is a block (`.panel`). Its panel title, centred, is the tree name.
+- Each is a grid of 3 columns × 6 rows. The three trees have the same width. No line separates two neighbours. On one row, their gold strips make a single strip.
 - The trees take all the width of the tab. Beside the side window, they also take all the free height of the sheet. The room goes into the cells, never into the icons:
 
   | Window | Column | Row |
@@ -942,6 +943,7 @@ The choice of the weapon set is in the bar under the tabs. The frame of skills f
 - A word is never cut. The longest ones, as « Immobilisation », take their whole column.
 - In a tab narrower than 562 px, its letters are 0.2 px closer. Otherwise two long words side by side would touch.
 - It is `--faint` at level 0 and `--gold` on the chosen skill.
+- It has no background of its own: the background of the block shows behind it.
 
 **States of the icon:**
 
@@ -953,7 +955,7 @@ The choice of the weapon set is in the bar under the tabs. The frame of skills f
 **Arrows**:
 
 - A line (2 px, `--gold-dim`, small arrowhead) goes from each prerequisite to the **edge** of the skill's icon, so the head stays visible.
-- It starts 2 px **under the name** of the prerequisite. No name covers an arrow.
+- It starts 2 px **under the name** of the prerequisite. No arrow passes behind a name.
 - Its shape follows the place of the skill:
 
   | The skill is | Arrow |
@@ -1009,9 +1011,9 @@ The pointer on the level turns the frame of the icon `--gold-dim`, like the poin
 
 ### Skills from items
 
-A frame below the three tree frames, inside the block of the trees. So it has its width and follows the same container layout: stacked under the trees when they wrap.
+A block below the three trees, inside the block of the trees. So it has its width and follows the same container layout: stacked under the trees when they wrap.
 
-- In the style of a tree box (`.panel`, title centred): "Skills from items" / « Compétences des objets ».
+- In the style of a tree (`.panel`, title centred): "Skills from items" / « Compétences des objets ».
 - Shown only when items give skills outside the class with a level for the shown weapon set.
 - A skill whose level is 0 in the shown set (given only by an item of the other set) is not shown at all.
 - The frame disappears when none is left. The I / II toggle updates it.
@@ -1047,7 +1049,7 @@ A skill chosen then hidden by the toggle keeps its detail in the side window.
 
 The tab always opens on the quests.
 
-**One block per act.** Each act is a thin box (`.panel`), with 16 px between the blocks.
+**One block per act.** Each act is a block (`.panel`), with 16 px between the blocks.
 
 - The blocks fill a column, then the next one. The gap between two columns is 16 px.
 - There are two columns when the tab has room for two blocks of 366 px (340 px and their frame). Otherwise there is one.
@@ -1092,7 +1094,7 @@ Without quests read: a muted line.
 
 *(quests and waypoints)* `QuestDetails`: a summary, or the detail of the quest clicked. The summary is the same in the two views.
 
-**Summary** (nothing chosen): two thin boxes (`.panel`, gap 10), titled "Rewards to collect" then "Unfinished quests" (panel titles).
+**Summary** (nothing chosen): two blocks (`.panel`, gap 10), titled "Rewards to collect" then "Unfinished quests" (panel titles).
 
 - In each, one block per difficulty that has something, under a small `--gold` title in the display font (12.5 px), like the act titles.
 - Reward line: ★ in the notice yellow `--warn`, the quest name, and the reward label under it (11.5 px, muted, indented 16 px).
@@ -1100,14 +1102,14 @@ Without quests read: a muted line.
 - A difficulty never started (no quest started nor done) holds one muted line, "27 quests not started", rather than 27 lines.
 - A panel with nothing to show holds a muted line: "All rewards have been collected", "All quests are completed".
 
-**Detail** (a quest chosen): one thin box, top → bottom:
+**Detail** (a quest chosen): one block, top → bottom:
 
 1. the small framed button "← Summary". A click on the chosen row does the same;
 2. the quest icon at 64 px, next to its name (display font, 16 px, `--gold`, letter spacing 0.04em) and its act (muted);
 3. what the quest gives (13 px);
 4. one row per difficulty: the difficulty (muted, 30 %), then the state in words, then " · " and the reward to collect. Rows are separated by 1 px `--border` rules.
 
-**Legend**. It is the last thin box (`.panel`), below the summary and below the detail alike (gap 10). It is titled "Legend" / « Légende » (panel title, like the summary panels). It holds one line per mark of the view shown. Each mark has the look of the blocks, and the label is muted:
+**Legend**. It is the last block (`.panel`), below the summary and below the detail alike (gap 10). It is titled "Legend" / « Légende » (panel title, like the summary panels). It holds one line per mark of the view shown. Each mark has the look of the blocks, and the label is muted:
 
 | View | Mark | Label |
 |---|---|---|
@@ -1127,7 +1129,7 @@ Without quests read: a muted line.
 
 **Summary** (no skill chosen). It is built like the summary of the quests:
 
-Two thin boxes (`.panel`, gap 10), under panel titles:
+Two blocks (`.panel`, gap 10), under panel titles:
 
 - **"Points invested" / « Points investis »**: one row per tree (its name, then its points right-aligned in tabular figures), then a semi-bold "Total" row;
 - **"Skill bonuses from items, weapon set I" / « Bonus de compétences des objets, jeu d'armes I »**: one row per bonus of the shown set, or a muted line "No skill bonus from items." when there is none.
@@ -1144,7 +1146,7 @@ The colours are those of the set lines of the statistics detail. A clickable sou
 
 Rows are 12.5 px, separated by 1 px `--border` rules, like the detail of a quest.
 
-**Detail** (a skill chosen). One thin box, built like the detail of a quest:
+**Detail** (a skill chosen). One block, built like the detail of a quest:
 
 1. The small framed button "← Summary" / « ← Résumé », as for a quest.
 2. The skill icon at 64 px, in a square 1 px `--border` frame. Without an image, its name is written in the frame. Next to it, its name (display font, 16 px, `--gold`, letter spacing 0.04em) and its origin (muted):

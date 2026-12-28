@@ -3,7 +3,7 @@
    - The files of assets/textures are twice as fine as the size they are drawn at: they stay sharp when the page grows
      by 1.45 (--z). A tile has a size in px, that never follows the window.
    - A veil over a tile only darkens it: no text loses contrast.
-   - Two kinds of surface stay flat: what holds texts too dark for a texture (panels, filters, choices) and what opens
+   - Two kinds of surface stay flat: what holds texts too dark for a texture (filters, choices) and what opens
      over the page (menus, messages, the content and the foot of a dialog: only its title has the band of a window).
    - #app in a selector makes the rule win over the scoped ones of the components, as in style.css */
 :root {
@@ -67,6 +67,25 @@
 }
 #app .gold-line {
   background: rgba(0, 0, 0, 0.45);
+}
+
+/* block of the character sheet: no box. It opens with a gold strip on its top edge. Its dark veil gets lighter towards
+   the bottom, where the stone of the window shows. Both start at the very edge, over the transparent border */
+.panel {
+  background:
+    url('./assets/textures/gold-trim.webp') left top / 128px 3px repeat-x,
+    linear-gradient(
+      color-mix(in srgb, var(--well) 82%, transparent),
+      color-mix(in srgb, var(--well) 62%, transparent) 70%,
+      color-mix(in srgb, var(--well) 34%, transparent)
+    );
+  background-origin: border-box;
+  box-shadow: 0 6px 14px -8px rgba(0, 0, 0, 0.9);
+}
+/* a block inside a block: a darker plate in its thin border, never a second strip */
+.panel .panel {
+  background: rgba(0, 0, 0, 0.34);
+  box-shadow: none;
 }
 
 /* title band of a window or of a dialog: a row of embossed ornaments, as high as the band, closed by a gold strip

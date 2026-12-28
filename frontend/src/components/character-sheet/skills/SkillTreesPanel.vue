@@ -149,7 +149,7 @@ const itemSkills = computed(() => props.skills.itemSkills.filter((s) => level(s)
   max-width: 1030px;
 }
 /* three trees of the same width side by side, wrapping when the tab is too narrow: 182 px at least for each one, three
-   columns of 60 px and its frame, which two neighbours share */
+   columns of 60 px and its transparent border, which two neighbours share */
 .trees {
   flex: 1 0 auto;
   display: flex;
@@ -163,7 +163,7 @@ const itemSkills = computed(() => props.skills.itemSkills.filter((s) => level(s)
   flex-direction: column;
   padding-inline: 6px;
 }
-/* a single line between two trees */
+/* the transparent borders of two neighbours overlap */
 .tree + .tree {
   margin-left: -1px;
 }
@@ -265,12 +265,12 @@ const itemSkills = computed(() => props.skills.itemSkills.filter((s) => level(s)
   border-style: dashed;
 }
 /* name: small, on several lines when needed, never against the names of the next columns; a word
-   is not cut: the longest ones take their whole column. Its background hides an arrow that passes behind it */
+   is not cut: the longest ones take their whole column. No background: the one of the block fades, and no arrow passes
+   behind a name */
 .name {
   position: relative;
   min-width: min-content;
   max-width: calc(100% - 8px);
-  background: var(--panel);
   color: var(--text);
   font-size: 10px;
   line-height: 1.15;

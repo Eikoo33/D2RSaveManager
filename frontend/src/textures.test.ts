@@ -122,6 +122,7 @@ describe('textured elements', () => {
       '<div class="card-column floating"><div class="card-block" data-it></div></div>',
       'stone-page',
     ],
+    ['the top edge of a block of the character sheet', '<div class="panel" data-it></div>', 'gold-trim'],
     ['a floating collection entry', '<div class="entry-detail floats" data-it></div>', 'stone-page'],
   ])('gives %s its texture', (_name, html, tile) => {
     expect(paint(sample(html))).toContain(`textures/${tile}.`)
@@ -144,7 +145,6 @@ describe('textured elements', () => {
     ['a dialog', '<div class="dialog" data-it></div>'],
     ['the content of a dialog', '<div class="dialog"><div class="dialog-body" data-it></div></div>'],
     ['the foot of a dialog', '<div class="dialog"><div class="dialog-foot" data-it></div></div>'],
-    ['a panel in a window', '<div class="window"><div class="panel" data-it></div></div>'],
     [
       'a row of a list opened from a side window',
       '<div class="window side"><ul class="options floats"><li class="active" data-it></li></ul></div>',
@@ -228,6 +228,26 @@ describe('states and sizes of the textured elements', () => {
     ['the open favourite list', '<div class="window side"><ul class="lists"><li class="on" data-it></li></ul></div>'],
   ])('darkens the metal under %s', (_name, html) => {
     expect(paint(sample(html))).toContain('background: rgba(0, 0, 0, 0.42);')
+  })
+})
+
+describe('blocks of the character sheet', () => {
+  it('fades the veil of a block towards its bottom, for the stone of the window to show', () => {
+    expect(rule('.panel').replace(/\s+/g, ' ')).toContain(
+      'linear-gradient( color-mix(in srgb, var(--well) 82%, transparent), ' +
+        'color-mix(in srgb, var(--well) 62%, transparent) 70%, color-mix(in srgb, var(--well) 34%, transparent) )',
+    )
+  })
+
+  it('lays the strip and the veil from the very edge of a block, over its transparent border', () => {
+    expect(rule('.panel')).toContain('background-origin: border-box;')
+  })
+
+  it('darkens a block inside a block, without a strip nor a shade', () => {
+    const nested = rule('.panel .panel')
+    expect(nested).toContain('background: rgba(0, 0, 0, 0.34);')
+    expect(nested).toContain('box-shadow: none;')
+    expect(nested).not.toContain('url(')
   })
 })
 

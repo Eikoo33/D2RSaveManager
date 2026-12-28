@@ -1199,7 +1199,7 @@ fn of_each_sword(barbarian: &Character) -> [Vec<Hit>; 2] {
         .expect("two swords")
         .map(|sword| {
             let hits = sword.damage.iter();
-            hits.map(|hit| (hit.kind, hit.min, hit.max, hit.seconds))
+            hits.map(|hit| (hit.kind, hit.min, hit.max, hit.seconds()))
                 .collect()
         })
 }
@@ -1316,7 +1316,7 @@ fn the_poisons_of_a_character_add_up_over_the_mean_of_their_lengths() {
             .flatten()
             .filter(|hit| hit.kind == DamageKind::Poison);
         let hit = poisons.next().expect("a poison damage");
-        (hit.min, hit.max, hit.seconds)
+        (hit.min, hit.max, hit.seconds())
     };
     add_a_charm(&mut eikar, &poison(39, 100));
     assert_eq!(shown(&eikar), (15, 15, Some(4)));
@@ -1352,7 +1352,7 @@ fn poison_of(damages: Option<Vec<Damage>>) -> (i64, i64, Option<i64>) {
     let damages = damages.expect("a damage");
     let poison = damages.last().expect("a poison damage");
     assert_eq!(poison.kind, DamageKind::Poison);
-    (poison.min, poison.max, poison.seconds)
+    (poison.min, poison.max, poison.seconds())
 }
 
 /// The game shows 191–215 without a weapon, and 391–430 with a Trident that holds Tal (`gems.txt`:

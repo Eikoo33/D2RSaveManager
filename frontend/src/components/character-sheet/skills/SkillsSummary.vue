@@ -83,7 +83,7 @@ const tone = useSourceTone()
 </template>
 
 <style scoped>
-/* like the summary of the quests: framed panels one under the other, each under its panel title */
+/* like the summary of the quests: blocks one under the other, each under its panel title */
 .summary {
   display: flex;
   flex-direction: column;

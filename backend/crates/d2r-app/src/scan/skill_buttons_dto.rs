@@ -359,7 +359,7 @@ mod tests {
             kind,
             min,
             max,
-            seconds: None,
+            frames: None,
             detail: vec![DamagePart { source, min, max }],
         }
     }

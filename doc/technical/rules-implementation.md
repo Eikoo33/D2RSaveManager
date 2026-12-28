@@ -1796,7 +1796,7 @@ The rule is in [business-rules.md](../functional/business-rules.md#damage-per-se
 | Steps of the calculation | `Count` | how many times a damage counts, and its whole points: `Once`, `Frames` (a poison), `PerSecond`, `WholePoints` (Abyss) |
 
 - The missile gets the element of the skill. A test checks that the table gives the same one.
-- `Damage.seconds` is the length of a poison. It is `None` for a damage per second.
+- `Damage.frames` is the length of a poison, and `Damage::seconds` gives it in whole seconds. It is `None` for a damage per second.
 
 | Test | File | What it checks |
 |---|---|---|
@@ -2076,11 +2076,13 @@ Rules: [Skills with a duration](../functional/business-rules.md#skills-with-a-du
 | Rule | Function or type | What it does |
 |---|---|---|
 | Which skills can be active | `TIMED_SKILLS` | the names of the skills with a value on the sheet |
-| Which skills can be active | `available_timed_skills(kind, character, weapon_set)` | the `TimedSkill`s of the character: `skill_id`, `level`, `reaches_the_mercenary`, `excludes` and `asks_for` |
-| Which skills can be active | `holds_what_it_asks_for` | whether the character holds the shield or the weapon of the skill |
+| Which skills can be active | `available_timed_skills(kind, character, weapon_set)` | the `TimedSkill`s of the character: `skill_id`, `level`, `weapon_set`, `reaches_the_mercenary`, `excludes` and `asks_for` |
+| Weapon set that gives the level | `of_both_sets`, `highest_levels` | the levels with each weapon set, then the highest one of each skill. `TimedSkill.weapon_set` is the set that gives it, the one shown when both give the same |
+| Weapon set that gives the level | `TimedCaster::totals` | reads the levels of the other skills in this set. `TimedCaster.percent` holds the percents of the set shown |
+| Which skills can be active | `holds_what_it_asks_for` | whether the character holds the shield or the weapon of the skill, with the weapon set shown. `passive_lines::has_both_weapons` checks the two weapons of Frenzy |
 | What each skill gives | `SHEET_STATS` | the statistics that the sheet has a value for |
 | What each skill gives | `TimedCaster::bonuses` | what each active skill gives to the character, one `Source::Skill` per skill |
-| What each skill gives | `own_statistics` | `aurastat…`, or `passivestat…` when the state goes to the enemies. `SkillEffects.aura_target_state` holds `auratargetstate` |
+| What each skill gives | `own_statistics` | `aurastat…`, or `passivestat…` when the state goes to the enemies or gives no `aurastat…` (Blaze). `SkillEffects.aura_target_state` holds `auratargetstate` |
 | Charges | `CHARGED`, `HIGHEST_CHARGE` | the two skills with charges, and the formula of the highest number |
 | Exclusions | `States::game(kind).group(state)` | the group of a state in `states.txt` |
 | Exclusions | `active` | the skills of the choice that count: the first one of those that exclude each other |
@@ -2091,11 +2093,15 @@ Rules: [Skills with a duration](../functional/business-rules.md#skills-with-a-du
 | Life and mana | `Maximum::percent_line` | the percent of one source. Each skill has its own line. The items share the line `Source::Percent` |
 | Defense of Berserk | `raised_defense` of `with_skills` | applies `armor_override_percent` last |
 | Poison of Venom | `poison` of `statistics/damage.rs` | adds the poison of the skill, and takes its length for every poison |
-| Selected skill | `SkillBonuses::keep_for_the_shape`, `shapes::active_shape` | the active shape counts once, and the skills of the other shape do not count |
-| Selected skill | `character_strike` | Holy Shield counts for Smite when `SkillOptions.holy_shield` is true or when the skill is active |
+| Length of a poison | `Damage.frames`, `Damage::seconds`, `Damage::tenths` | the exact length, its whole seconds, and its tenths of a second under one second. The API serves the whole seconds only |
+| Speeds of the active skills | `advanced::speed_lines` | the two lines, from the active skills. `character_with_skills` adds them to `WithSkills.advanced` |
+| Selected skill | `SkillBonuses::keep_for_the_shape`, `shapes::shape_bonuses` | the active shape counts once, at its own level, and the skills of the other shape do not count |
+| Selected skill | `holy_shield_damage` of `shield_and_boots` | Holy Shield counts for Smite when the skill is active, at its own level, or when `SkillOptions.holy_shield` is true |
 
 - `WithSkills.life` and `WithSkills.mana` hold the maximums that the active skills change. `StatsWithSkills` of `d2r-app` does not serve them.
 - `available_timed_skills` gives the levels without Battle Command.
+- `Source::Skill` does not hold the weapon set. A reader finds it in the `TimedSkill` of the same `skill_id`.
+- `character_with_skills` calculates the levels of the other weapon set only when `AuraChoice.timed` is not empty.
 - The levels of the skill trees and of the skill buttons (`skills::character_skills`, `usable_skills`) do not count Battle Command either.
 
 | Test | Where | What it checks |
@@ -2103,7 +2109,7 @@ Rules: [Skills with a duration](../functional/business-rules.md#skills-with-a-du
 | `the_skills_of_a_state_that_do_not_count_are_these` | `timed_skills.rs` | the exact list of the skills of a class that put a state and are left out, in both kinds of game |
 | `every_skill_of_the_list_changes_a_value` | `timed_skills.rs` | each skill of the list gives a part of a value, in both kinds of game |
 | `each_skill_gives_its_statistics_at_level_1_and_at_level_20` | `timed_skills.rs` | the exact statistics of each skill of the list, in both kinds of game |
-| the other tests of `timed_skills.rs` | `src/statistics/timed_skills.rs` | the exclusions, the shapes, the items in hand, the charges, Enchant, Venom, the hexes, the selected skills, Battle Command |
+| the other tests of `timed_skills.rs` | `src/statistics/timed_skills.rs` | the weapon set that gives the level, the speeds, the exclusions, the shapes, the items in hand, the charges, Enchant, Venom, the hexes, the selected skills, Battle Command |
 | the tests of `timed_skills_on_the_sheet.rs` | `d2r-core/tests/` | the examples on the reference saves, and a choice that changes nothing |
 | the tests of `details_add_up.rs` | `d2r-core/tests/` | the details add up with each active skill, then with all of them, on every reference save |
 

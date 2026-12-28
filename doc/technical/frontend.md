@@ -4042,7 +4042,7 @@ Seven of these windows are side windows:
 
 | Class | What it gives |
 |---|---|
-| `.panel` | a block inside a window: a thin border, no gold frame and no title strip. Its title is a `.panel-title` |
+| `.panel` | a block of the character sheet: a gold strip on its top edge and a dark veil, no gold frame and no title strip. A `.panel` inside another one has a thin border and no strip. Its title is a `.panel-title` |
 | `.panel-title` | the title of an inner block: a panel, a grid of items, the favourite lists of an item |
 | `.section-title` | the title of a part of a window, on a divider: a group of characters, a history |
 | `.card-block` | a block of an item card (`ItemCardColumn`), in its own frame. An empty block is hidden |

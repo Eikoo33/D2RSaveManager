@@ -16,6 +16,7 @@ use crate::game_mode::GameKind;
 use crate::language::Language;
 use crate::placement::attributes::{StatTotals, WeaponSet};
 use crate::skill_description::DescriptionLine;
+use crate::skill_use::SkillUse;
 use crate::skills_and_classes::SkillsAndClasses;
 use crate::string_table::StringTable;
 
@@ -89,24 +90,38 @@ pub(super) fn counted_passives(
     let skills = SkillsAndClasses::game(kind);
     let levels = levels_with(kind, character, weapon_set, choice);
     let weapons = held_weapons(kind, character, weapon_set);
-    let is_of_type = |weapon: &Option<Weapon>, asked: &str| {
-        let weapon = weapon.as_ref();
-        weapon.is_some_and(|weapon| tables.is_type(&weapon.base.type_code, asked))
-    };
-    let has_weapon =
-        |asked: &str| asked.is_empty() || weapons.iter().any(|weapon| is_of_type(weapon, asked));
-    // a skill that names the weapon of the other hand too (`itypeb1`) asks for one in each hand
-    let has_both_weapons = |skill_id| {
-        let skill_use = skills.skill_use(skill_id).expect("a skill with effects");
-        let [_, other_hand] = &skill_use.weapon_types;
-        let asked = &other_hand.allowed;
-        let is_asked = |weapon| asked.iter().any(|asked| is_of_type(weapon, asked));
-        asked.is_empty() || weapons.iter().all(is_asked)
+    let has_weapon = |asked: &str| {
+        let mut weapons = weapons.iter();
+        asked.is_empty() || weapons.any(|weapon| is_of_type(tables, weapon.as_ref(), asked))
     };
     passive_statistics(tables, skills, &levels, has_weapon)
-        .filter(|(skill, _)| has_both_weapons(skill.skill_id))
+        .filter(|(skill, _)| {
+            let skill_use = skills.skill_use(skill.skill_id);
+            has_both_weapons(tables, &weapons, skill_use.expect("a skill with effects"))
+        })
         .map(|(skill, totals)| (skill.clone(), totals))
         .collect()
+}
+
+/// Whether the two hands hold what a skill of use `skill_use` asks for: a skill that names the weapon
+/// of the other hand too (`itypeb1`) asks for one in each hand.
+pub(super) fn has_both_weapons(
+    tables: &CodecTables,
+    weapons: &[Option<Weapon>; 2],
+    skill_use: &SkillUse,
+) -> bool {
+    let [_, other_hand] = &skill_use.weapon_types;
+    let asked = &other_hand.allowed;
+    let is_asked = |weapon: &Option<Weapon>| {
+        let mut asked = asked.iter();
+        asked.any(|asked| is_of_type(tables, weapon.as_ref(), asked))
+    };
+    asked.is_empty() || weapons.iter().all(is_asked)
+}
+
+/// Whether `weapon` is of the type `asked`, or of one that descends from it.
+fn is_of_type(tables: &CodecTables, weapon: Option<&Weapon>, asked: &str) -> bool {
+    weapon.is_some_and(|weapon| tables.is_type(&weapon.base.type_code, asked))
 }
 
 /// The text of `line`, in the description of a skill that gives `totals`, in `language`; `None`

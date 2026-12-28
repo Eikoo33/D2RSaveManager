@@ -3,10 +3,10 @@ id: TASK-235
 title: >-
   Character sheet: the skills with a duration count in the statistics (Battle
   Orders, Shout, Fade…)
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-28T18:34:41Z'
-updated_date: '2026-12-28T18:46:24Z'
+updated_date: '2026-12-28T22:35:09Z'
 labels:
   - backend
   - frontend
@@ -66,6 +66,18 @@ Open points, to ask the user through the question dialog when the task starts:
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+| Wave | # | Agent | Content | Commits work / merge | Runner result | State |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 1 | rust-developer | Table of the skills from the game data, domain: available skills, choice, exclusions, bonuses, rules | `9a8a4a6a`..`114e22e6` / `6b4a2045` | GATES OK, 4004 passed, 0 failed, 2 ignored | done |
+| 2 | 1b | rust-developer | Domain: level of the set that gives the skill, tenths of a second for Venom, lines of speed (Frenzy, Quickness, Blaze) | | | in progress |
+| 3 | 2 | rust-developer | API: parameter, list of the skills, contract, golden files | | | to do |
+| 4 | 3 | frontend-developer | Checkboxes under the statistics, kept by the browser, details | | | to do |
+| 5 | 4 | orchestrator, doc-reviewer | Documents, guide, PDF, Groma, merge | | | to do |
+<!-- SECTION:PLAN:END -->
+
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
@@ -73,7 +85,11 @@ Open points, to ask the user through the question dialog when the task starts:
 | --- | --- | --- |
 | 2026-12-28 | One checkbox per skill the character has, under the statistics beside Other auras, unticked at first, kept by the browser. Ticking a skill unticks the ones the game excludes | user |
 | 2026-12-28 | The skills with charges count too, at their maximum charge: Frenzy, Feral Rage, Maul, Concentrate, Berserk | user |
-| 2026-12-28 | The level is the one of the weapon set shown, not the best of the two sets | user |
+| 2026-12-28 | The level is that of the weapon set that gives the skill (Call to Arms in the other set). For a skill of the character, it is that of the set that gives the highest level. It replaces the level of the set shown, decided earlier the same day | user |
 | 2026-12-28 | Shout, Battle Orders and Battle Command also change the values of the mercenary | user |
 | 2026-12-28 | This task and TASK-231 start together as soon as TASK-219 is merged | user |
+| 2026-12-28 | The length of the poison of Venom is shown in tenths of a second (0.4 s) | user |
+| 2026-12-28 | Frenzy, Quickness and Blaze are in the list, with new lines for the attack speed and the run / walk speed given by the active skills | user |
+| 2026-12-28 | Feral Rage counts its charges: 52 % of life stolen at level 20, not the 88 % of its description. To check in the game | orchestrator |
+| 2026-12-28 | The three hexes and Cloak of Shadows are in the list: they also give a bonus to the one who casts them | developer, accepted by the orchestrator |
 <!-- SECTION:NOTES:END -->

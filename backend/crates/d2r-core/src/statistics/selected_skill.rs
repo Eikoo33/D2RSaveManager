@@ -8,7 +8,7 @@ use super::attacker::Attacker;
 use super::auras::{AuraChoice, character_level};
 use super::damage::{Damage, DamageKind, DamageSteps, Weapon, in_whole_points};
 use super::lasting_damage::{Lasting, LastingSpell};
-use super::shapes::{Shape, active_shape, shape_bonuses};
+use super::shapes::{Shape, shape_bonuses};
 use super::shield_and_boots::{FIRE_KICK, KICK, SMITE, character_strike};
 use super::skills::CharacterSkills;
 use super::spell_damage::{Caster, joined};
@@ -246,8 +246,8 @@ fn selected_skill(
     let level = attacker.level_of(&bonuses.levels, skill_id)?;
     let skill_use = skills.skill_use(skill_id)?;
     // no value without the shape that the skill asks for, whatever the skill
-    let shape = shape.or_else(|| active_shape(skills, bonuses.active()));
-    let shape = shape_bonuses(tables, skills, &bonuses.levels, &skill_use.states, shape)?;
+    let (levels, active) = (&bonuses.levels, bonuses.active());
+    let shape = shape_bonuses(tables, skills, levels, active, &skill_use.states, shape)?;
     if let Some((source, _)) = shape.first() {
         bonuses.keep_for_the_shape(source);
     }
@@ -1135,7 +1135,7 @@ mod tests {
                 // 15 + 13 and 30 + 18
                 min: 28,
                 max: 48,
-                seconds: None,
+                frames: None,
                 detail: vec![
                     part(Source::Item { index: 1 }, 10, 20),
                     // 5 + 4 and 10 + 6
@@ -1270,7 +1270,7 @@ mod tests {
             kind: DamageKind::Magic,
             min: 34,
             max: 37,
-            seconds: None,
+            frames: None,
             detail: vec![
                 part(Source::Skill { skill_id, level: 5 }, 20, 22),
                 part(synergy("Echoing Strike", 2), 9, 10),
@@ -1516,7 +1516,7 @@ mod tests {
             kind: DamageKind::Fire,
             min,
             max,
-            seconds: None,
+            frames: None,
             detail: vec![DamagePart { source, min, max }],
         };
         let spell = Some(SelectedSkill::Spell(vec![fire]));

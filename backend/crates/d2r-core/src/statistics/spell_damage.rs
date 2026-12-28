@@ -5,7 +5,7 @@
 
 use super::Source;
 use super::auras::{NO_LEVEL, character_level};
-use super::damage::{DamageKind, DamageSteps, FRAMES_PER_SECOND};
+use super::damage::{DamageKind, DamageSteps};
 use super::shares::Steps;
 use super::skill_bonuses::SkillBonuses;
 use super::skills::CharacterSkills;
@@ -308,10 +308,10 @@ impl Count {
         }
     }
 
-    /// The length of the damage in seconds, `None` when it has none.
-    fn seconds(self) -> Option<i64> {
+    /// The length of the damage in frames, `None` when it has none.
+    fn frames(self) -> Option<i64> {
         match self {
-            Count::Frames(frames) => Some(frames.div_euclid(FRAMES_PER_SECOND)),
+            Count::Frames(frames) => Some(frames),
             Count::Once | Count::PerSecond(_) | Count::WholePoints { .. } => None,
         }
     }
@@ -414,7 +414,7 @@ impl Cast<'_> {
         }
         Some(DamageSteps {
             kind: table.kind,
-            seconds: table.count.seconds(),
+            frames: table.count.frames(),
             steps: table.count.whole_points(steps),
         })
     }
@@ -650,7 +650,7 @@ mod tests {
                 kind: DamageKind::Fire,
                 min: 443,
                 max: 589,
-                seconds: None,
+                frames: None,
                 detail: vec![
                     part(skill("Fire Bolt", 20), 45, 60),
                     // 320 % and 160 % of 11648–15488: 145.6 and 193.6, 72.8 and 96.8
@@ -753,7 +753,7 @@ mod tests {
             let damage = with_aura(points, ring, None).expect("a damage");
             assert_eq!(damage.len(), 1);
             assert_eq!(damage[0].kind, DamageKind::Poison);
-            (damage[0].min, damage[0].max, damage[0].seconds)
+            (damage[0].min, damage[0].max, damage[0].seconds())
         };
         assert_eq!(poison(&[("Poison Nova", 20)], &[]), (400, 440, Some(2)));
         // Poison Dagger 20, 10 % per point: 200 %; the ring: 25 %. 7680 × 50 / 256 = 1500 and
@@ -799,7 +799,7 @@ mod tests {
                 kind: DamageKind::Magic,
                 min: 1470,
                 max: 1501,
-                seconds: None,
+                frames: None,
                 detail: vec![
                     part(skill("Blessed Hammer", 20), 196, 200),
                     part(synergy("Vigor", 20), 548, 560),
@@ -1042,7 +1042,7 @@ mod tests {
             kind: DamageKind::Fire,
             min: 10,
             max: 20,
-            seconds: None,
+            frames: None,
             detail,
         };
         assert_eq!(in_whole_points(both), [expected]);

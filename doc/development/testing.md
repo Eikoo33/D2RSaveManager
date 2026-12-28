@@ -231,7 +231,7 @@ A justification that starts with **`DEBT`** would mark code written outside this
 
 | Side | Tests | Coverage (lines and branches) | Ledgers |
 | --- | --- | --- | --- |
-| Front end | 4428, in 173 files | 100% | empty |
+| Front end | 4434, in 173 files | 100% | empty |
 | Rust backend | 3969 passed, 2 ignored (`measure_scan` and `measure_store_queries`, run by hand on a copy of the saves) | 100% | empty (coverage, mutations and layers) |
 
 Number of tests of each type:
@@ -240,7 +240,7 @@ Number of tests of each type:
 | --- | ---: | ---: |
 | `unit` | 644 | 3167 |
 | `component` | 2769 | — |
-| `integration` | 1015 | 749 |
+| `integration` | 1021 | 749 |
 | `golden` | — | 53 |
 | `measure` | — | 2 |
 
@@ -629,8 +629,8 @@ A third test, `leaves the colour of a status mark to the mark itself, not to its
 | the tiles | the layer uses every file of `assets/textures/`, and no other image. The folder holds seven files |
 | the order of the style sheets | `main.ts` imports `textures.css` on the line after `style.css` |
 | the sizes | each tile is drawn at its size in px. The band follows the height of its title and the slot the width of its cell. The layer uses no unit of the window nor a `--screen-` variable |
-| the elements with a texture | each sample gets the tile expected: the page, the header, a window, a side window, a title strip, the title of a dialog, a card band, a button, the main button, a grid of items, a floating card, a divider |
-| the surfaces without a texture | each sample gets no background from the layer: a tab, an icon button, the buffer button, a chip, a choice of a view selector, a `danger` button, the body and the foot of a dialog, a panel, a menu, a toast, a docked card, a field |
+| the elements with a texture | each sample gets the tile expected: the page, the header, a window, a side window, a title strip, the title of a dialog, a card band, a button, the main button, a grid of items, a floating card, a divider, a block of the character sheet |
+| the surfaces without a texture | each sample gets no background from the layer: a tab, an icon button, the buffer button, a chip, a choice of a view selector, a `danger` button, the body and the foot of a dialog, a menu, a toast, a docked card, a field |
 | the states | the pressed button, the height of a title strip and of a divider, the gold line of an open sub-tab, the open row of a side window |
 | the colours | the layer writes no text colour. Its other colours are the variables, black veils, white lights and the gold frame of the main button, the same as in `style.css` |
 

@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><style>html,body{margin:0;height:100%;overflow:hidden}iframe{border:0;width:100%;height:100vh;display:block}</style><iframe id="f"></iframe><script>
+const q=new URLSearchParams(location.search),V=q.get('v'),N=q.get('n'),TAB=q.get('tab'),W=+q.get('w')||0
+localStorage.setItem('tab','characters');const f=document.getElementById('f');f.src='/'
+const w=ms=>new Promise(r=>setTimeout(r,ms))
+f.onload=async()=>{const d=f.contentDocument;const css=await (await fetch('/variants.css?'+Math.random())).text()
+ const urls=[...d.styleSheets].flatMap(s=>{try{return[...s.cssRules]}catch{return[]}}).map(r=>r.cssText).join('\n')
+ const u=n=>(urls.match(new RegExp('url\\("?([^")]*'+n+'[^")]*)"?\\)'))||[])[1]
+ const st=d.createElement('style');st.textContent='*{transition:none!important}'+css.replace(/TEX\(([\w-]+)\)/g,(_,n)=>`url("/t/${n}.webp")`)
+ await w(1200);d.head.append(st);d.documentElement.dataset.v=V
+ const by=(sel,t)=>[...d.querySelectorAll(sel)].find(e=>e.textContent.trim()===t&&e.offsetParent)
+ ;[...d.querySelectorAll('*')].filter(e=>e.children.length===0&&e.textContent.trim()===N&&e.offsetParent)[0].click();await w(1200)
+ by('[role=tab]',TAB)?.click();await w(1200)
+ if(q.has('dbg')){document.title='x';d.body.insertAdjacentHTML('beforeend','<pre style="position:fixed;top:0;left:0;background:#000;color:#fff;z-index:99;font-size:11px">'+[...d.querySelectorAll('.panel')].map(p=>p.className+' | '+p.parentElement.className).join('\n')+'</pre>')}
+}
+</script>

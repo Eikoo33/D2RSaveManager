@@ -99,7 +99,7 @@
 
   --radius: 0;
   --radius-float: 12px;
-  /* width taken by the border and the padding of a panel (.panel): 2 × 12 px of padding + 2 × 1 px of border */
+  /* width taken by the border and the padding of a block (.panel): 2 × 12 px of padding + 2 × 1 px of border */
   --panel-frame: 26px;
   /* gap between two windows of a page, and around them */
   --window-gap: 8px;
@@ -442,12 +442,15 @@ input::placeholder {
   color: var(--faint);
 }
 
-/* block inside a window (statistics, skill trees, quests…): a thin border, its title on the left (.panel-title); a
-   width set on its content adds --panel-frame to it. A grid of items has no border at all, only its title */
+/* block of the character sheet (statistics, skill trees, quests…): its title on the left (.panel-title), its gold strip
+   and its background in textures.css. Its border is transparent: it only shows on a block inside a block, both keep the
+   same width. A width set on its content adds --panel-frame to it. A grid of items has no block, only its title */
 .panel {
-  padding: 10px 12px;
-  border: 1px solid var(--border);
-  background: var(--panel);
+  padding: 12px 12px 13px;
+  border: 1px solid transparent;
+}
+.panel .panel {
+  border-color: var(--border);
 }
 
 /* window: a column or a big block of a tab (.window), or a box that opens over the page (.dialog: Settings, About, a

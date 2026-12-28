@@ -125,12 +125,12 @@ All colours are CSS variables of `:root` in `frontend/src/style.css`. The page d
 | Variable | Value | Use |
 |---|---|---|
 | `--bg` | `#0b0a09` | background of `body`, under two faint radial gradients: warm red at the top left, gold at the top right. The stone of the page covers it ([Textures](#textures)) |
-| `--panel` | `#141210` | windows, panels, text fields, lists |
+| `--panel` | `#141210` | windows, text fields, lists |
 | `--panel-2` | `#1d1a17` | badges, `kbd` (keys), chips, gauges, a hovered row of a list of results or of a history, a tile of the buffer, of the favourites panel or of "Move to…", a row of the Favourites sub-tab (open list and results of "Add items") |
 | `--panel-3` | `#26221d` | a hovered `ghost` button, a hovered row of a sheet, of a menu of folders or of the Favourites sub-tab, a hovered tile, a chosen line |
 | `--well` | `#080706` | recessed cells: item grids, equipment slots, tiles of the collection wall |
 | `--black` | `#000` | edges and inner shadow of the recessed cells, rim of what floats |
-| `--border` | `#3a3127` | ordinary borders, separators, the thin box of a panel |
+| `--border` | `#3a3127` | ordinary borders, separators, the border of a block inside a block of the character sheet |
 | `--border-strong` | `#5a4a30` | a few stronger borders: `kbd`, class portrait, hovered character card, a framed question inside a window |
 | `--text` | `#e9dcc0` | text |
 | `--muted` | `#bcb09a` | secondary text, `ghost` buttons, tabs at rest |
@@ -444,6 +444,38 @@ States that dim a text are not text levels. They lower any ratio by design:
 - The look comes from a mockup. The ratios on each tile were measured on it. The section [Contrast](../design/textured-mockup/README.md#contrast) of its document gives them.
 - A surface keeps its plain background when its texts would lose too much contrast ([Textures](#textures)).
 
+**On a block of the character sheet.** The veil of a block lies over the stone of the window ([Panels](#panels)). Its extreme points are:
+
+| Column | Point | Colour |
+|---|---|---|
+| darkest | the darkest point of the stone, under the top of the veil | `#080605` |
+| lightest | the lightest point of the stone, under the bottom of the veil | `#201f1d` |
+| inner, lightest | the lightest point of the stone, under a block inside a block, at the bottom | `#151413` |
+
+| Text | darkest | lightest | inner, lightest |
+|---|---|---|---|
+| `--text` | 14.86 | 12.13 | 13.51 |
+| `--muted` | 9.43 | 7.70 | 8.57 |
+| `--faint` | 8.97 | 7.32 | 8.15 |
+| `--gold` | 8.60 | 7.02 | 7.81 |
+| `--blue` | 6.28 | 5.12 | 5.70 |
+| `--red` | 5.08 | 4.14 | 4.61 |
+| `--warn` | 13.53 | 11.05 | 12.30 |
+| `--charm` | 4.19 | 3.42 | 3.81 |
+| `--q-set` | 10.06 | 8.21 | 9.14 |
+| `--q-set-bonus` | 9.75 | 7.96 | 8.86 |
+| `--q-crafted` | 10.28 | 8.39 | 9.34 |
+| `--q-rare` | 15.29 | 12.48 | 13.90 |
+| `--dmg-fire` | 6.55 | 5.34 | 5.95 |
+| `--dmg-cold` | 6.60 | 5.39 | 6.00 |
+| `--dmg-lightning` | 17.06 | 13.92 | 15.50 |
+| `--dmg-poison` | 12.10 | 9.88 | 11.00 |
+| `--dmg-magic` | 10.49 | 8.56 | 9.53 |
+
+- The main texts and the titles keep 7:1 everywhere.
+- Every ratio stays above the one of the same text on `--panel-3`, the lightest background of the palette.
+- `--red`, `--blue`, `--charm`, `--dmg-fire` and `--dmg-cold` are under 7:1 on `--panel` too. The reasons are in "Pairs under 7:1" above. On the lightest point, their ratios are a little lower than on `--panel`. The lowest are `--charm` (3.42) and `--red` (4.14). These values are accepted: they are reached at a few points of the bottom edge only, and the veil lets the stone show.
+
 ## 3. Typography and general shapes
 
 ### Fonts
@@ -567,17 +599,33 @@ The floating card of an item is never a window (section 7.9).
 
 ### Panels
 
-`.panel` is a global rule of `style.css`. It is the thin box of a block inside a window:
+A panel (`.panel`) is a block of the character sheet. Only the sheet has panels. The [mockup of the blocks](../design/sheet-blocks-mockup/README.md) is their model.
 
-- `--panel` background, 1 px `--border` border, square corners, padding 10 × 12.
-- Its title is a `.panel-title`, on the left above its content.
-- A panel has neither the gold frame nor a title strip.
-- The panels are:
-  - the statistics panels of the Character and Mercenary tabs of the sheet;
-  - the skill trees and the two tables of the quests;
-  - the panels of the right column of the Skills and Quests tabs.
-- A grid of items has no box at all: only its `.panel-title` above the recessed grid (section 4).
-- The box takes `--panel-frame` of width: 26 px, that is 2 × 12 of padding and 2 × 1 of border. A width set from the content adds `--panel-frame`, so that the content keeps its size.
+- **Top edge**: a panel opens with a gold strip, 3 px high, over its whole width.
+- **Border**: none is visible. Corners are square.
+- **Background**: a dark veil. It is 82 % `--well` at the top, 62 % at 70 % of the height and 34 % at the bottom. So the stone of the window shows more and more towards the bottom.
+- **Shade**: a soft shadow under the bottom edge.
+- **Title**: a `.panel-title`, on the left above the content. A panel has neither the gold frame nor the title strip of a window.
+- **Panel inside a panel**: a thin 1 px `--border` border and a darker background, 34 % black. It has no gold strip and no shade. The cards of the Skills block are such panels.
+
+The panels are:
+
+- the statistics panels of the Character and Mercenary tabs;
+- the Skills block of these two tabs, and the auras of the mercenary;
+- the skill trees and the skills from items;
+- the blocks of the acts;
+- the panels of the right column of the Skills and Quests tabs.
+
+A grid of items has no block at all: only its `.panel-title` above the recessed grid (section 4).
+
+**Where it is written.** One shared rule draws every panel. No tab has a copy of it.
+
+| File | What it holds |
+|---|---|
+| `style.css` | the padding (12 × 12, 13 at the bottom) and the border |
+| `textures.css` | the gold strip, the veil and the shade |
+
+**Width.** The 1 px border of a panel is transparent, but it still takes its room. A panel takes `--panel-frame` of width: 26 px, that is 2 × 12 of padding and 2 × 1 of border. A width set from the content adds `--panel-frame`, so that the content keeps its size.
 
 ### Radii and shadow
 
@@ -644,6 +692,7 @@ A style layer, `frontend/src/textures.css`, dresses the main surfaces with stone
 | title strip of a window or of a dialog | `.window > .window-title`, `.window > .title-strip`, `.dialog > .dialog-title` | `band-ornament.webp`, a row of embossed ornaments | the height of the strip |
 | bottom edge of a title strip | the same | `gold-trim.webp` | 128 × 2 px |
 | title band of a block of an item card | `.card-band` | `band-ornament.webp` | the height of the band |
+| top edge of a block of the character sheet | `.panel`, except a panel inside a panel | `gold-trim.webp` | 128 × 3 px |
 | button | `button` and `a.button`, except the buttons without a plate (below) | `stone-button.webp`, a lighter stone | 256 × 256 px |
 | main button | `button.primary`, `a.button.primary` | `stone-button.webp`, inside its gold frame | 256 × 256 px |
 | grid of items | `.grid.cells` | `cell-slot.png`, one stone slot | one cell of the grid |
@@ -663,17 +712,19 @@ A style layer, `frontend/src/textures.css`, dresses the main surfaces with stone
 - A window that follows another one starts at another place of the tile. So two neighbours do not show the same veins.
 - A dark inner shadow follows the edges of a window.
 
-**Gold strip.** The strip of worn gold lies between two dark lines. The strip and its lines are 4 px high in all.
+**Gold strip.** Under a title or a bar of sub-tabs, the strip of worn gold lies between two dark lines. The strip and its lines are 4 px high in all.
 
 - It takes the place of the line that closed the element in `style.css`. The height of the element does not change.
 - Under the header, it replaces the double line.
+- On the top edge of a block of the character sheet, it is alone: 3 px high, without a dark line ([Panels](#panels)).
 
-**Veils in place of a plain background.** Four plain backgrounds become a dark veil. The texture shows through it.
+**Veils in place of a plain background.** Some plain backgrounds become a dark veil. The texture shows through it.
 
 | Element | Veil | What shows through |
 |---|---|---|
 | the current entry of the left menu, the open favourite list, the collection shown in its list | 42 % black | the metal of their side window |
 | the gold line (`GoldLine`, section 6), wherever it stands | 45 % black | the stone of the sheet that holds it |
+| a block of the character sheet (`.panel`) | 82 % to 34 % of `--well`, from top to bottom | the stone of the sheet |
 
 An entry of the left menu that receives a drop keeps its gold background.
 
@@ -688,7 +739,7 @@ An entry of the left menu that receives a drop keeps its gold background.
 | the buttons that their component draws as a row, an item, a tile or a title (`.row`, `.item`, `.tile`, `.copy`, `.pick`, `.fold`, `.group-title`) | they are not plates |
 | the body and the foot of a dialog, the window of a question (it has no title strip) | they open over the page. Only the title strip of a dialog has the band |
 | menus, open lists, toasts, tooltips | they open over the page, with the look of what floats |
-| panels (`.panel`), fields and native lists, banners | they keep the plain background of the palette, under texts of every colour |
+| fields and native lists, banners | they keep the plain background of the palette, under texts of every colour |
 | an item card docked in its page | only a floating card is in stone |
 | equipment slots, the grid of the skills | only a grid of items (`.grid.cells`) has the stone slot |
 
