@@ -1259,16 +1259,24 @@ Rules: [Percent of an element](../functional/business-rules.md#percent-of-an-ele
 
 - `Wearer.skill_damage` tells whether the percents of the items count. `weapon_damage` sets it to `true` for a character. `mercenary_weapon_damage` sets it to `false` ([Elements of a mercenary](../functional/business-rules.md#elements-of-a-mercenary)).
 - `Wearer::percent_of_items` reads the percent of the items in `DetailedTotals.total`. It returns 0 for a mercenary. The line of this percent is a `Source::Percent`. The API serves this line with the kind `percent`. The line of the enhanced damage, in the physical damage, has the same kind. The kind of the `DamageLine` tells the two lines apart.
-- `Wearer.skills` holds the percents of the masteries. Their lines are `Source::Skill`.
-- No skill of `skills.txt` gives `passive_pois_mastery`. So `poison` reads the items only.
+- `Wearer.skills` holds what the passive skills, the masteries and the active auras give. `elemental` reads two things in it:
+  - The percents of Fire Mastery and of Lightning Mastery. Their lines are `Source::Skill`.
+  - The elemental damage of the auras. Their lines are `Source::Aura`. No percent raises this damage.
+- `poison` reads the percent of the items only. It does not read `Wearer.skills`. No skill that counts gives `passive_pois_mastery`:
+  - In `skills.txt`, only Blade Sentinel (Assassin) names this statistic. The name is in the column `passivestat10`. The formula is `stat('passive_pois_mastery'.accr)`.
+  - Blade Sentinel is not a passive skill. Its column `passive` is empty. It summons a `bladecreeper` (column `summon`).
+  - `passives::passive_bonuses` keeps only the skills whose `passive` is 1. So it leaves Blade Sentinel out.
+  - The row of Blade Sentinel also names the statistics of the fire, the lightning and the cold. They do not count either.
 
-These tests of `src/statistics/damage.rs` pin what the game shows:
+These tests of `src/statistics/damage.rs` pin the rule:
 
 | Test | What it pins |
 |---|---|
 | `the_fire_skill_damage_of_an_item_raises_the_fire_damage_as_the_game_shows_it` | the fire damage of Eikrud: 23–73 |
 | `the_poison_skill_damage_raises_the_poison_damage_as_the_game_shows_it` | the poison damage of Urdyl: 218 |
-| `the_skill_damage_of_an_element_does_not_raise_the_damage_of_a_mercenary` | the fire and lightning damages of Durga, without the percents |
+| `the_skill_damage_of_an_element_does_not_raise_the_damage_of_a_mercenary` | the four elemental damages of a mercenary, without the percents |
+
+In the last test, the fire and the lightning are those of Durga, as the game shows them. The cold and the poison have made-up values. Their rule is deduced, not seen in the game.
 
 ### Mastery of a weapon
 
@@ -1647,7 +1655,7 @@ Where the values take the auras:
   - It keeps the options whose key is in the text. It ignores an unknown key.
   - It keeps only the first option of origin `Own`. The options of an origin are sorted by skill.
 - `character_scan::statistics_with_auras` then computes the statistics for this choice. It describes the items of the character again. The names of the sources need these items. The scan and this function share `described_items`, `with_names` and `wearers`.
-- With two weapons, `WithSkills.attack_rating` holds the auras but not the masteries. The rating of each weapon is in `HeldWeaponWithSkills`.
+- With two weapons, `WithSkills.attack_rating` holds the passive skills and the auras but not the masteries of the weapons. The rating of each weapon is in `HeldWeaponWithSkills`.
 
 | Test | What it checks |
 |---|---|

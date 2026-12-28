@@ -3,10 +3,10 @@ id: TASK-197
 title: >-
   Game check: advanced statistics, defense, attack rating and damage of the
   sheet
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-26T15:19:26Z'
-updated_date: '2026-12-27T23:02:29Z'
+updated_date: '2026-12-27T23:35:06Z'
 labels:
   - game-data
 milestone: m-12
@@ -102,6 +102,7 @@ Attack rating of the mercenary
 | 2026-12-27 | 19. Enhanced damage of the weapon on its base, that of the other items on the whole sum | the same capture | 919-6302 | confirmed |
 | 2026-12-27 | 20. Maximum damage per level counted as flat damage | the same capture; Urdyl, Civerb's Cudgel alone | 919-6302; 21-348 | confirmed on both |
 | 2026-12-27 | 22. Elements counted in the single line of the game | the same capture | 919-6302 holds fire, cold and lightning | confirmed for fire, cold and lightning; poison and magic not seen on a character |
+| 2026-12-27 | 18. Flat damage of the items raised by the attributes | Valhara, tab I: ten items and charms with minimum or maximum damage, the dexterity raises them | Attack Damage 919-6302 | confirmed by the exact total of the capture of rule 13 (no capture "with then without") |
 | 2026-12-27 | 4. Line of an aura in the advanced statistics | Valhara, tab II of the game (Mania, "Level 1 Fanaticism Aura When Equipped"), whole list scrolled | no line of the aura: "+33% Deadly Strike" is followed by "40% Slower Stamina Drain" | WRONG: the game shows no line for an aura; the application shows "Level 1 Fanaticism Aura When Equipped" |
 | 2026-12-27 | 5. Lines of the chances to cast in the advanced statistics | Valhara, tabs I and II, whole list scrolled | no such line: the list ends with "Monster Physical Immunity is Sundered" then "-18% to Enemy Physical Damage Resistance" | WRONG: the game shows no chance to cast; the application shows 4 lines on tab I and 5 on tab II |
 | 2026-12-27 | Plain lines and their order | Valhara, tabs I and II | 25 lines on tab I, 20 on tab II | confirmed: the same lines, texts, values and order as the application, once the aura and the chances to cast are left out |
@@ -130,11 +131,19 @@ Attack rating of the mercenary
 | 2026-12-27 | Skills in the Advanced Stats of the game (for TASK-219) | Ilda, in town with her mercenary | Regenerate Mana 75%, +100% to Fire Skill Damage, +386% to Lightning Skill Damage, -65% to Enemy Cold Resistance | the masteries equal the application with skills; the mana differs: 75 in the game, 45 of the items + 138 of Warmth 10 = 183 in the application without Meditation. Open: the game seems to count Warmth for 30. Meditation of the mercenary does not count for Ilda in this capture |
 | 2026-12-28 | 29. Attack rating per level | Urdyl, Pus Spitter alone (+5 per level, +150 poison over 8 seconds), dexterity 54 | Attack Rating 690, Attack Damage 239-337 in green | confirmed: the application gives 690, physical 89-187 and poison 150 |
 | 2026-12-28 | 24 and 28 for the Assassin, two weapons in hand | Anjali, two Mosaic claws, Attack on the right button | Attack Rating 1608 and 1608, Defense 308, Life 1764, Mana 249; Attack Damage 198-454 and 201-463 | attack rating, defense, life and mana confirmed (the application gives the same, Claw Mastery 7 included); the damage is WRONG in the application: 195-440 and 198-449. The game raises the cold and the lightning of the items by the "% to Cold / Lightning Skill Damage" of the two Mosaic: bug TASK-224 |
+| 2026-12-28 | 28 for the Sorceress; masteries on the elemental damage of the items | Ilda, Attack on the right button | Attack Rating 175, Attack Damage 74-449 | attack rating confirmed (175 in the application); the damage is 48-112 physical + fire 1-6 x 2.00 (Fire Mastery, +100 %) + lightning 5-67 x 4.86 (Lightning Mastery, +386 %): 74-449. The application gives 54-185: same bug TASK-224, for a mastery skill |
+| 2026-12-28 | 12. Two-handed weapon of a Warlock with a grimoire | Eikrud, Mang Song's Lesson (Archon Staff), with then without his grimoire | Attack Damage 265-365 and Attack Rating 415 in both cases; Defense 1771 then 1425; Life 2188 then 2044 | confirmed: the grimoire changes neither the damage nor the attack rating. The application gives physical 238-274, 415, 1425 and 2044 on the save without the grimoire; its total 264-360 lacks the +8 % to Fire Skill Damage on the fire 22-68 (23-73 in the game): bug TASK-224 |
 | 2026-12-27 | Lot 3 replayed in the application | the six states of Urdyl set on a copy of his save (test server of main) | 288, 341, 240 and defense 110, defense 274, defense 1100 and one line of 131 % | the application gives the same six results |
+| 2026-12-28 | 14. Two-handed sword held by a Barbarian, the other hand empty | Picsou, Shadowfang (Two-Handed Sword) alone | card: One-Hand Damage 4 to 18, Two-Hand Damage 16 to 34; Attack Damage 116-230, Attack Rating 1742, Defense 354 | attack rating and defense confirmed (1742 and 354 in the application, Blade Mastery 6 and Iron Skin 6 included); the damage is WRONG in the application: 92-198, computed from the one-hand damage 4-18. The game takes the two-hand damage: 16-34 x 2.01 = 32-68, plus 84-162 of elements = 116-230. Bug TASK-225 |
+| 2026-12-28 | 7. A line of the game's list that the application leaves out (Light Radius) | Urdyl, Goblin Toe and Lenymo | Advanced Stats: Regenerate Mana 30%, Damage Reduced by 1, Magic Damage Reduced by 1, 19% Better Chance of Getting Magic Items, +5% Faster Hit Recovery, +10% Faster Cast Rate, +25% Chance of Crushing Blow; Attack Damage 2-5, Attack Rating 170, Defense 45 | confirmed: the same seven lines in the same order in the application, no Light Radius line in the game although Goblin Toe gives -1 to Light Radius; 2-5, 170 and 45 in the application too |
+| 2026-12-28 | 14, second case: two-handed sword of a Barbarian with a shield in the other hand | Picsou, Shadowfang and Stormguild | Attack Damage 93-204, Attack Rating 1742, Defense 450 | confirmed: the game takes the one-hand damage 4-18 as soon as the other hand holds an item. The application gives the same three values. This case bounds the fix TASK-225 |
+| 2026-12-28 | 6. Reanimate line, on a mercenary (no character of the user can hold the item) | Durga, mercenary of Urdyl, Tomb Reaver (10% Reanimate as: Returned) and Ormus' Robes | Damage 532-1773, Defense 1,923; Advanced Stats: Regenerate Mana 14%, 68% Better Chance of Getting Magic Items, +11 Life after each Kill, +4 to Light Radius, +60% Increased Attack Speed, +20% Faster Cast Rate, +162% Damage to Undead, +10% to Fire Skill Damage, +15% to Lightning Skill Damage, +11% to Cold Skill Damage | WRONG for the reanimate line: the game lists no 'Reanimate as' line. The application gives the same ten lines in the same order, plus '10% Reanimate as: Returned' after the damage to undead. 532-1773 and 1923 are the values of the application. The game shows '+4 to Light Radius' here, as the application does |
+| 2026-12-28 | Mercenary and the percent to the skill damage of an element (open point of TASK-224) | Durga, Demon's Arch (fire 232-323, lightning 23-333) and Ormus' Robes (+10% fire, +15% lightning) | Damage 808-1526, Defense 1,923 | the mercenary screen does not raise the elements by the percent: 553-870 + 232-323 + 23-333 = 808-1526, the value of the application before TASK-224. The fix of TASK-224 must leave the mercenary out |
 
-Left to check: 6, 7, 12, 14, 18, and 28 for the Sorceress. 34, 35 and 36 cannot be checked.
+All the rules are checked. 34, 35 and 36 cannot be checked.
 
 | Date | Decision | By |
 |---|---|---|
 | 2026-12-27 | The lines of the auras and of the chances to cast stay in the advanced statistics of the application, although the game does not list them. The documents say that they are an addition of the application. No bug task for rules 4 and 5 | user |
+| 2026-12-28 | The 'Reanimate as' line stays in the advanced statistics of the application, although the game does not list it. The documents say that it is an addition of the application. No bug task for rule 6 | user |
 <!-- SECTION:NOTES:END -->
