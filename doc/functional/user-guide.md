@@ -204,7 +204,14 @@ The full, numbered list of requirements is in the [functional specification](fun
     3. In a value with the skills, Fire Mastery or Lightning Mastery, under its element.
     4. In a value with the skills, the auras you choose. Each aura shows its level and where it comes from. For example: "Holy Freeze (level 16, mercenary)".
 
-    The physical damage has more lines. **Base** comes first: the damage of the bare hands, or the mercenary's own damage. The line of a weapon holds its base damage and its enhanced damage. After the items come **Strength**, **Dexterity** and **Enhanced damage**, for the items other than the weapon. In a value with the skills, the mastery of the weapon follows. A **Rounding** line can end each type.
+    The physical damage has more lines. They come in this order:
+    1. **Base**: the damage of the bare hands, or the mercenary's own damage.
+    2. The items. The line of a weapon holds its base damage and its enhanced damage.
+    3. **Strength**, then **Dexterity**.
+    4. **Enhanced damage**: that of the items other than the weapon.
+    5. In a value with the skills, the mastery of the weapon.
+
+    A **Rounding** line can end each type.
 - **Mercenary card:** its name, its kind, its act and the difficulty it was hired in (Desert Mercenary · Act 2 · Hell). Under them come the icon and the name of its variant (Holy Freeze, Prayer…), with the level of that skill. This level is blue when its items raise it. Hover it to see the calculation. The card also gives the level of the mercenary, with an experience bar towards the next one. A **Dead** badge shows when the mercenary must be resurrected.
 - **Auras of the mercenary:** the side window lists the auras its items give (Infinity's Conviction, Insight's Meditation…), each with its level and the items that give it. The levels of a same aura from several items add up. A click on an item name shows its card. A click on the icon of an aura shows its detail under the list: type, level and composition. **Close** closes the detail.
 - **Skills:** the **Skills** tab draws the three skill trees of the class as in the game. Each skill is at its place, with its name under its icon and arrows from its prerequisites. An arrow is grey when the skill it leads to has no point invested.

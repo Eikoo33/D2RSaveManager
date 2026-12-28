@@ -1237,7 +1237,7 @@ The second rule is the [two-handed sword of a Barbarian](../functional/business-
 | character of another class | `weapon_damage` | never |
 | mercenary | `mercenary_weapon_damage` | always |
 
-`Weapon.alone` is false when the other hand holds an item that the Barbarian cannot use. So `in_hands` receives all the items of the wearer, beside the items that count. It looks for a worn item (`Mode::Equipped`) in the other hand.
+An item that the Barbarian cannot use still fills his other hand. `Weapon.alone` is then false. So `in_hands` receives two lists: all the items of the wearer, and the items that count. It looks in the first list for a worn item (`Mode::Equipped`) in the other hand.
 
 These tests check this choice:
 
@@ -1681,7 +1681,7 @@ Where the values take the auras:
   - It keeps the options whose key is in the text. It ignores an unknown key.
   - It keeps only the first option of origin `Own`. The options of an origin are sorted by skill.
 - `character_scan::statistics_with_auras` then computes the statistics for this choice. It describes the items of the character again. The names of the sources need these items. The scan and this function share `described_items`, `with_names` and `wearers`.
-- With two weapons, `WithSkills.attack_rating` holds the passive skills and the auras but not the masteries of the weapons. The rating of each weapon is in `HeldWeaponWithSkills`.
+- With two weapons, `WithSkills.attack_rating` holds the passive skills and the auras. It does not hold the masteries of the weapons. The rating of each weapon is in `HeldWeaponWithSkills`.
 
 | Test | What it checks |
 |---|---|

@@ -478,7 +478,7 @@ What the columns are:
 | `descstr2` | `itemstatcost.txt` | second string key, added after the value by some functions |
 | `dgrp`, `dgrpfunc`, `dgrpstrpos`, `dgrpstr2` | `itemstatcost.txt` | description group (several stats shown on one line, such as "all resistances"), its function and its strings |
 | `op`, `op param`, `op stat1` | `itemstatcost.txt` | the operation that makes this stat change another one (2: a value per character level), its parameter, the first stat it changes |
-| `advdisplay` | `itemstatcost.txt` | whether the stat is on the Advanced Stats screen of the game. Empty or `0`: it is not. The screen follows the order of the rows. First exception: the auras, the chances to cast and the reanimations have a value, but only the application shows them. Second exception: the four `item_absorb_…_bytime` stats have a value, but the application leaves them out. They vary with the time of day in the game |
+| `advdisplay` | `itemstatcost.txt` | whether the stat is on the Advanced Stats screen of the game. Empty or `0`: it is not. The screen follows the order of the rows. Two exceptions are under this table |
 | `damagerelated` | `itemstatcost.txt` | whether the stat acts on the hits. When a character or a mercenary holds two weapons, such a stat of a weapon counts for this weapon alone |
 | `Code` | `itemtypes.txt` | type code |
 | `Equiv1`, `Equiv2` | `itemtypes.txt` | parent types (the type tree) |
@@ -495,6 +495,11 @@ What the columns are:
 | `mindam`, `maxdam`, `2handmindam`, `2handmaxdam` | item tables | damage held in one hand, in both hands |
 | `StrBonus`, `DexBonus` | item tables | damage percent a point of strength / dexterity gives, in hundredths |
 | `invwidth`, `invheight` | item tables | size in the inventory |
+
+Two groups of stats have a value in `advdisplay` and are exceptions:
+
+- The auras, the chances to cast and the reanimations. Only the application shows them.
+- The four `item_absorb_…_bytime` stats. They vary with the time of day in the game. The application leaves them out.
 
 ### Description tables (`backend/crates/d2r-core/donnees/excel/<kind of game>/` and `strings/`)
 
