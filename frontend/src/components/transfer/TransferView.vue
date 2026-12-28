@@ -8,7 +8,7 @@ import { t } from '../../i18n'
 import { store } from '../../store'
 
 /**
- * Transfer tab: three sub-tabs, Move (by default), Favourites and Spare copies; the last one chosen is
+ * Transfer tab: three sub-tabs, Move (by default), Favourites and Sort out; the last one chosen is
  * remembered. A request to open the favourites from another view (`openFavourites`), even made before the tab was opened,
  * switches to Favourites. A strip under the header holds the sub-tabs, the help of the one shown, then, for Move, the bar of the
  * selection, always in place, and for Favourites, the item whose lists alone are shown, with "Show every list".

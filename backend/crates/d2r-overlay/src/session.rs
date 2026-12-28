@@ -381,10 +381,9 @@ impl<S: System> Windows<S> {
         });
     }
 
-    /// A card and the list of the copies have the same width.
-    fn resize_beside(&self, window: Window, height: f64) {
+    fn resize_beside(&self, window: Window, width: f64, height: f64) {
         self.on(window, |windows, beside| {
-            let size = LogicalSize::new(windows.places.card.width, height);
+            let size = LogicalSize::new(width, height);
             windows.system.resize(&beside.surface.window, size);
         });
     }
@@ -560,7 +559,9 @@ impl<S: System> OverlayWindows for OnTarget<'_, S> {
     }
 
     fn resize_copies(&mut self, height: f64) {
-        self.windows.resize_beside(Window::Copies, height);
+        // as wide as a card
+        let width = self.windows.places.card.width;
+        self.windows.resize_beside(Window::Copies, width, height);
     }
 
     fn resize_panel(&mut self, height: f64) {
@@ -575,7 +576,15 @@ impl<S: System> OverlayWindows for OnTarget<'_, S> {
     }
 
     fn resize_card(&mut self, card: CardId, height: f64) {
-        self.windows.resize_beside(Window::Card(card), height);
+        let width = self.windows.places.card.width;
+        self.windows
+            .resize_beside(Window::Card(card), width, height);
+    }
+
+    fn resize_pair(&mut self, card: CardId, height: f64) {
+        let width = self.windows.places.pair_width();
+        self.windows
+            .resize_beside(Window::Card(card), width, height);
     }
 
     fn take_shortcut(&mut self, wanted: OverlayShortcut) -> bool {
@@ -1001,6 +1010,7 @@ mod tests {
             PageMessage::OpenCard(CardItem {
                 key: id.to_owned(),
                 copy: None,
+                with: None,
             }),
         )
     }
@@ -1463,6 +1473,45 @@ mod tests {
                 "move card 0 to 308, 26",
                 "resize card 0 to 152 x 200",
                 &told_panel("card 0", true),
+            ]
+        );
+    }
+
+    /// The second screen has the width of the panel and of a pair, almost to the pixel.
+    #[tag(unit)]
+    #[test]
+    fn a_pair_is_two_cards_wide_on_each_screen() {
+        let (mut session, gestures) = started("");
+        let pair = PageMessage::OpenCard(CardItem {
+            key: "7".to_owned(),
+            copy: Some("a".to_owned()),
+            with: Some("b".to_owned()),
+        });
+        let open = Event::Page(Window::Panel, pair);
+        follow(&mut session, &[Event::ShortcutPressed, open]);
+        let created = "create card 0 at 1296, 60, 618 x 728, visible".to_owned();
+        assert!(gestures.taken().contains(&created));
+        follow(&mut session, &[height(CARD, 200)]);
+        assert_eq!(gestures.taken(), ["resize card 0 to 618 x 200"]);
+        follow(
+            &mut session,
+            &[from_card(PageMessage::PinCard), Event::ShortcutPressed],
+        );
+        session.windows.system.game.set(GAME_ON_SECOND);
+        gestures.taken();
+        follow(&mut session, &[Event::ShortcutPressed]);
+        let gestures = gestures.taken();
+        let moved =
+            |gesture: &&String| gesture.contains("card 0 to") || gesture.contains("the panel to ");
+        assert_eq!(
+            gestures.iter().filter(moved).collect::<Vec<_>>(),
+            [
+                "move the panel to 2560, 152",
+                "resize the panel to 640 x 474",
+                "move card 0 to 3244, 220",
+                "resize card 0 to 618 x 200",
+                "move the panel to 1932, 152",
+                "bring the panel to the front",
             ]
         );
     }

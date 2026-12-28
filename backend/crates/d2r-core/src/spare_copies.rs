@@ -1,11 +1,11 @@
 //! Copies of a same unique item, set item or runeword compared by the values the game picked when
-//! it made them: the copies that can be given away without losing anything, and the stored copies
+//! it made them: the copies that can be spared without losing anything, and the stored copies
 //! better than one that is worn. A choice of the application.
 
 use crate::describe::described_item::DescribedItem;
 use crate::describe::rolls::{RollPlace, RolledValue, UnrolledStat};
 
-/// Whether a copy can be given away.
+/// Whether a copy can be spared.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Holding {
     /// It is kept whatever the other copies are: worn, a charm that acts on its owner, or better
@@ -20,15 +20,15 @@ pub enum Holding {
 pub struct HeldCopy<'a> {
     /// The copy, described.
     pub item: &'a DescribedItem,
-    /// Whether it can be given away.
+    /// Whether it can be spared.
     pub holding: Holding,
 }
 
-/// A copy that can be given away: another one, kept, is alike and at least as good on every
+/// A copy that can be spared: another one, kept, is alike and at least as good on every
 /// value. Both are positions in the list of the copies.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct SpareCopy {
-    /// The copy that can be given away.
+    /// The copy that can be spared.
     pub copy: usize,
     /// The kept copy, the first one of the list that is at least as good.
     pub kept: usize,
@@ -134,7 +134,7 @@ fn comparable<'a>(
         .collect()
 }
 
-/// The copies of `copies` that can be given away, in their order. `copies` are the copies of one
+/// The copies of `copies` that can be spared, in their order. `copies` are the copies of one
 /// item, those to keep first when two of them are equal coming first.
 pub fn spare_copies(copies: &[HeldCopy]) -> Vec<SpareCopy> {
     let compared = comparable(copies.iter().map(|copy| copy.item), Sockets::Counted);

@@ -223,7 +223,7 @@ backend/
       src/history/            what the histories share: their port, their page
       src/item_move/          item move and move buffer, and their API DTOs
       src/export/             inventory export and its API DTO
-      src/spare/              copies that can be given away, copies better than the worn ones, and their API DTOs
+      src/spare/              copies that you do not need, copies better than the worn ones, and their API DTOs
       src/favourites/         favourite lists and their API DTOs
       src/collection/         collection of the items found, per game mode, the port of its backups and their restore, the dated collection, its trophies and their port, and their API DTOs
       src/data/               export and import of the data of the data folder, and the API DTOs of the import
@@ -267,7 +267,7 @@ frontend/src/
   overlayFakeShell.ts  stand-in for the windows of the overlay in an ordinary browser. It holds what is open and does
                     what each message asks. Used by overlayShell.ts and OverlayStage
   overlayItemCopies.ts  useItemCopies(): reads the copies of a row, and finds the one that a card describes. A text of
-                    the search can limit these copies. Used by OverlayCard, OverlayCopiesList and OverlayReferenceCard
+                    the search can limit these copies. It also finds the copy that a pair compares. Used by OverlayCard, OverlayCopiesList and OverlayReferenceCard
   overlaySearch.ts  search of the overlay: text, filter, chosen line, results, entries of the catalogue, why a search
                     failed. The page keeps them until it closes. searchOverlay() searches. QUICK_FILTERS: what each
                     filter asks. listFilter(): the text that filters the views Mules and Lists
@@ -337,9 +337,13 @@ frontend/src/
                     what it has read until the saves change. followMuleRooms(): reads while a view shows the rooms. Used by
                     OverlayRooms
   spareCopies.ts    spare copies, and copies better than a worn one. followSpareCopies(): reads them while a view shows them.
-                    differentValues(): the values that differ between two copies. spareToBuffer(): puts the spare
-                    copies shown in the buffer. shownSpare, shownBetter: the rows that a text finds. outcomeLines(): the lines that tell the result of spareToBuffer(). Used by
-                    SpareView, OverlaySpareList, OverlaySpare, SpareValues and SpareOutcome
+                    comparedValues(): the values that tell the copies of an item apart. differentValues(): those that differ
+                    between two copies. spareToBuffer(): puts the spare copies shown in the buffer. shownSpare, shownBetter: the rows that a text finds. outcomeLines(): the lines that tell the result of spareToBuffer(). Used by
+                    SpareView, OverlaySpareList, OverlaySpare, SpareValues, SpareOutcome and cardPair.ts
+  cardPair.ts       two copies of an item compared line by line. ROW_SIDES: the words and the colours of both copies, in a
+                    row and on the cards. cardPair(): both cards, their gaps, and the rows of the grid they share.
+                    isPair(): whether the bands of both cards are still true. Used by SpareView, SpareValues,
+                    ComparedCards, OverlayCard and overlayViews.ts
   shownOwners.ts    owners shown in the Transfer tab, remembered in the browser per game mode and per side:
                     shownOwner(), rememberOwner(). Used by MoveView
   auraChoice.ts     auras that count for a character, remembered in the browser per game mode and per character:
@@ -433,7 +437,7 @@ frontend/src/
     transfer/          Transfer tab: the tab itself
       move/            Move sub-tab
       favourites/      Favourites sub-tab
-      spare/           Spare copies sub-tab
+      spare/           Sort out sub-tab
     backups/           Backups tab
     scans/             Scans tab
     settings/          Settings window
@@ -515,6 +519,7 @@ frontend/src/
   statValues.fixture.ts  test data shared by the tests (statistics of a wearer), not part of the application
   backups.fixture.ts     test data shared by the tests of the Backups tab (a state of the backups, a run, a page of the history), not part of the application
   resizeObserver.fixture.ts  stubResizeObserver(): the ResizeObserver of the tests, which happy-dom never calls. Not part of the application
+  intersectionObserver.fixture.ts  stubIntersectionObserver(): the IntersectionObserver of the tests, which happy-dom does not have. Not part of the application
   stashSheet.fixture.ts  test data shared by the tests of the shared stash sheet (a stash, its items, the opened sheet), not part of the application
   favourites.fixture.ts  test data shared by the tests of the Favourites sub-tab, of ItemFavourites and of TransferView (entries, lists, their view, a page of results), not part of the application
   spare.fixture.ts       test data shared by the tests of the spare copies (copies of an item, an answer of api.spare), not part of the application
@@ -678,7 +683,7 @@ The pure domain.
 | `quest_names` | names of the quests and of the waypoints in a language: [below](#quest_names) |
 | `chronicle_sources` | names of the sources of the Chronicle finds in a language, and texts of some words of the magic and rare names: [below](#chronicle_sources) |
 | `rune_upgrades` | the rune upgrades of the Horadric Cube: `cube_upgrade(code)` gives the rune of the rank just below and how many of it make one rune `code`: 3 up to Pul, 2 from Um, none for El. Deduced from the game, since `cubemain.txt` is not embedded ([rules-implementation.md](rules-implementation.md#a-rune-made-in-the-horadric-cube-is-not-a-find)) |
-| `spare_copies` | compares the copies of one item by their rolls and their defense. `spare_copies` gives the copies that can be given away. `better_copies` gives the copies better than a worn one ([rules-implementation.md](rules-implementation.md#spare-copies)) |
+| `spare_copies` | compares the copies of one item by their rolls and their defense. `spare_copies` gives the copies that you do not need. `better_copies` gives the copies better than a worn one ([rules-implementation.md](rules-implementation.md#spare-copies)) |
 | `translations` | texts the backend writes for the user, looked up by key: `text`, `text_with`, and `text_counted` for a text that agrees with a count |
 | `donnees/excel/reign-of-the-warlock/`, `donnees/excel/expansion/` | embedded tables of each kind of game (below). Each save is described with the tables of its kind ([rules-implementation.md](rules-implementation.md#tables-of-each-kind-of-game)) |
 | `donnees/strings/` | embedded texts of the game (below) |
@@ -2043,14 +2048,14 @@ The rules: [Dated collections](rules-implementation.md#dated-collections).
 
 #### spare/
 
-This folder finds the copies that can be given away. It also finds the stored copies better than the worn ones.
+This folder finds the copies that you do not need. It also finds the stored copies better than the worn ones.
 
 The rules: [Spare copies](rules-implementation.md#spare-copies).
 
 | Module | What it does |
 |---|---|
 | `spare_items` | `spare_items(snapshot, mules)`: groups the copies of each unique item, set item and runeword of a snapshot. It then calls `d2r_core::spare_copies`, which compares them. The route `GET /api/spare` calls it directly |
-| `spare_dto` | the API DTOs. `SpareItems`: the whole answer. `BetterCopy`: a stored copy better than a worn one. `SpareItem`: a copy that can be given away |
+| `spare_dto` | the API DTOs. `SpareItems`: the whole answer. `BetterCopy`: a stored copy better than a worn one. `SpareItem`: a copy that you do not need |
 
 #### favourites/
 
@@ -2481,10 +2486,10 @@ The logic, without any window:
 |---|---|---|
 | `overlay` | `Overlay`, `Event`, `Window`, `CardId`, `Foreground`, `TrayOrder`, `Command`, `StopCause` | the state of the overlay, its cards and its list of the copies. The overlay has four states: place not known yet, folded, open, stopped. `CardId` is the number of a card. No number serves twice. The front end has another type `CardId`. It names a card by its row, and by its copy when there is one. `Overlay::handle` receives an event and returns the ordered commands to apply to the windows. Its open list of the copies decides [what Escape closes](#message-of-escape). It also decides whether a key of the panel goes to the list |
 | `page_message` | `PageMessage`, `CopyKey`, `RefusedMessage` | the messages of the page. `PageMessage::parse` reads their JSON text and refuses any message outside the closed list. `CopyKey` is a key for the list of the copies: previous, next or choose. The messages `previousCopy`, `nextCopy` and `chooseCopy` give it |
-| `page_order` | functions `card_closed`, `copies_closed`, `copy_key`, `panel` | writes the text of four orders for the pages: the [order of a closed card](#order-of-a-closed-card), the [order of a closed list of the copies](#order-of-a-closed-list-of-the-copies), the [order of a key for the list of the copies](#order-of-a-key-for-the-list-of-the-copies) and the [order of the panel](#order-of-the-panel) |
+| `page_order` | functions `card_closed`, `pair_closed`, `copies_closed`, `copy_key`, `panel` | writes the text of four orders for the pages: the [order of a closed card](#order-of-a-closed-card), for a row or for a pair, the [order of a closed list of the copies](#order-of-a-closed-list-of-the-copies), the [order of a key for the list of the copies](#order-of-a-key-for-the-list-of-the-copies) and the [order of the panel](#order-of-the-panel) |
 | `placement` | `Screen`, `Place`, `Places` | the place of the windows. `Places::on` computes it in logical pixels. It takes the size and the scale factor of the screen of the overlay. It also takes the `OverlayPlace` of `d2r-app`: left, centre or right. The button is over the band. Otherwise, the band, the panel and the first card do not cover one another at their opening. Other functions give the place of a card and of the list of the copies (list below) |
 | `game_window` | `Monitor`, `Chosen`, `Area`, trait `AllWindows`, `UserWindows`, functions `chosen`, `is_of_game`, `area_of_game` | recognises the window of the game and chooses the screen of the overlay (below) |
-| `view` | `View`, `CardItem` | the views of the page. `View::address` gives the address of a view. The address of a card holds the encoded key of the row of the search results. The card of a copy adds `/copy/` and the encoded identifier of this copy. The address of a pinned card ends with `/pinned`. The address of the list of the copies holds the encoded `itemId` of `openCopies`. `CardItem` says what a card shows: the key of the row, and the copy if there is one |
+| `view` | `View`, `CardItem` | the views of the page. `View::address` gives the address of a view. The address of a card holds the encoded key of the row of the search results. The card of a copy adds `/copy/` and the encoded identifier of this copy. The address of a pair then adds `/with/` and the encoded `with` of `openCard`. The address of a pinned card ends with `/pinned`. The address of the list of the copies holds the encoded `itemId` of `openCopies`. `CardItem` says what a card shows: the key of the row, the copy if there is one, and the other copy of a pair |
 | `event` | `About`, functions `on_shortcut`, `of_page`, `of_window` | turns what happens into an `Event` (list below). It logs a refused message |
 | `shortcut` | `Shortcut`, function `hot_key` | holds the shortcut that the overlay listens to and the one refused. `hot_key` turns an `OverlayShortcut` of `d2r-app` into a `HotKey` of `global-hotkey`. `Shortcut::follow` takes the shortcut of the settings and logs the result. `Shortcut::order` writes the [order of the shortcut](#order-of-the-shortcut) |
 | `settings_answer` | `Settings`, function `read` | reads the shortcut, the place and the limit of the cards in the answer of the backend. One reading gives the three. A setting that is missing or invalid gives no value. An error, or an answer that is not whole, gives no value either |
@@ -2496,11 +2501,12 @@ The logic, without any window:
 | `session` | `Session`, `Happened`, trait `System` | creates the hidden panel, then does what each event of the loop asks. It looks at the foreground while the panel is open (below). It implements `OverlayWindows`. It acts on the windows through the trait `System` |
 | `startup` | `run`, `Launch`, functions `arguments`, `variable` | starts the overlay (steps below) |
 
-Five functions of `Places` give the place of the panel and of the windows beside it:
+These functions of `Places` give the place of the panel and of the windows beside it. The caller gives the width of the window: `card.width` for a card, `pair_width` for a [pair](../design/overlay-study.md#place-of-a-pair).
 
 - `with_room`: the same places, with the panel moved when the list of the copies needs room. It gives the place of this list too;
 - `Places::copies`: the list of the copies, when even a move of the panel gives no room. `with_room` calls it;
-- `next_card`: a new card, or an open card that `Overlay::place_again` places again;
+- `with_pairs`: the same places without a list, with the panel moved when a pair needs room;
+- `next_place`: a new card or a new pair, or an open one that `Overlay::place_again` places again. It calls `next_card` for a window as wide as a card;
 - `moved`: a card that the player moves;
 - `resized`: a card whose height changes.
 
@@ -2511,24 +2517,28 @@ Five functions of `Places` give the place of the panel and of the windows beside
 3. `list_with_room` says whether the side has room there for the list and every card.
 4. `with_room` keeps the shortest move with this room. When no place gives this room, it asks again for the list and one card only.
 
-`with_room`, `copies` and `next_card` give the side of the panel too. The study gives [the rules](../design/overlay-study.md#side-of-the-list).
+`with_pairs` works in the same way, on both sides of the panel. It changes nothing without a pair two cards wide. It first looks for room for every window. It then looks for room for the pairs only, then without the pairs that the player has moved, then for one pair.
+
+`with_room`, `copies`, `with_pairs` and `next_place` give the side of the panel too. The study gives [the rules](../design/overlay-study.md#side-of-the-list).
 
 `Overlay` keeps two `Places`:
 
 | Field | What it holds |
 |---|---|
 | `home` | the places given by the setting and the screen. `Overlay::fit` sets it |
-| `places` | the same places, with the panel where it is now. It differs from `home` only while the list of the copies is open |
+| `places` | the same places, with the panel where it is now. It differs from `home` only while the list of the copies or a pair is open |
 
-`Overlay::arrange` puts the windows where they go. Without an open list, it only calls `place_again` for the cards that are not pinned. While the list is open, it goes through these steps:
+`Overlay::arrange` puts the windows where they go. Without an open list, it moves the panel to the place that `with_pairs` gives. It then calls `place_again` for the cards that are not pinned. While the list is open, it goes through these steps:
 
 1. `make_room` calls `with_room` on `home`. It gives the place of the list. When the panel moves, it also gives the command `MovePanel`.
 2. `arrange` gives the command `MoveCopies` when the list moves.
 3. `place_beside` calls `place_again` for the cards.
 
-The opening of the list goes through `make_room` and `place_beside` too. Its command is `ShowCopies` instead of `MoveCopies`. `close_copies_alone` and the fold bring the panel back to `home`.
+The opening of the list goes through `make_room` and `place_beside` too. Its command is `ShowCopies` instead of `MoveCopies`. `close_copies_alone` and the fold bring the panel back to `home`, or to the place that `with_pairs` gives. `leave_room_of_closed` does the same when a card closes. A pinned pair that the panel still covers goes beside it, by `place_again`.
 
-`Overlay::place_again` moves open cards to the place where a new card would open now. It counts the other open cards and the list of the copies. The caller chooses the cards that move. It never moves a card that the player has moved. The field `moved` of `Card` marks such a card. `Overlay` calls it in five cases:
+A pair is a card whose `CardItem` has a `with`. Its window takes its height by the command `ResizePair` instead of `ResizeCard`. `Session` then gives it the width of a pair.
+
+`Overlay::place_again` moves open cards to the place where a new card would open now. It counts the other open cards and the list of the copies. The caller chooses the cards that move. It never moves a card that the player has moved. The field `moved` of `Card` marks such a card. `Overlay` calls it in these cases:
 
 | Case | Cards that move |
 |---|---|
@@ -2537,6 +2547,8 @@ The opening of the list goes through `make_room` and `place_beside` too. Its com
 | the setting moves the overlay while the list of the copies is open | the same cards as at the opening of the list |
 | the setting moves the overlay without an open list | the cards that are not pinned |
 | the list of the copies closes, and the panel stays open | the cards that are not pinned |
+| a card closes without an open list, and the panel moves because a pair no longer needs its room | the cards that are not pinned |
+| the panel cannot avoid a pinned pair | this pair |
 
 `event` makes an `Event` from each of these:
 
@@ -2576,8 +2588,10 @@ Each function of the trait `System` makes a single gesture or asks a single ques
 2. When the screen changed, `follow_game` moves the panel. It also moves the band and its button when they exist. It gives these windows their size on the new screen. It then returns their new places.
 3. `Overlay::fit` takes the places of the new screen. It gives the height of the panel there.
 4. `Shell` resizes the panel.
-5. `Overlay::bring_cards` gives the place of each open card on the new screen. It keeps the distances from the left side and from the top. It limits them with `Places::moved`, like a move of the player.
-6. `Shell` moves each card, then resizes it. It then shows the band or the panel.
+5. `Overlay::bring_cards` gives the place of each open card on the new screen. It keeps the distances from the left side and from the top. It limits them with `Places::moved`, like a move of the player. It then chooses the place of the panel, away from a pinned pair.
+6. `Shell` moves each card, then resizes it.
+7. `Overlay::panel_away` gives the place of the panel when a pinned pair keeps it away. `Shell` then moves the panel.
+8. `Shell` shows the band or the panel.
 
 All the windows are on one screen. `Session` keeps one `Monitor` for all of them. `Overlay` keeps the places on this screen. `Overlay` also keeps the height of the content of each card. A card shortened on a low screen therefore takes its full height again on a higher one.
 
@@ -2929,9 +2943,19 @@ window.overlayShell?.receive({"itemId":"item:/Eikar#0","type":"cardClosed"})
 |---|---|---|
 | `type` | text | always `cardClosed` |
 | `itemId` | text | the key of the row or of the reference card, as `openCard` gave it |
+| `copy` | text | only for a pair: the `copy` that `openCard` gave |
+| `with` | text | only for a pair: the `with` that `openCard` gave |
+
+The order of a closed pair holds these four fields:
+
+```js
+window.overlayShell?.receive({"copy":"/Eikar#0","itemId":"unique:7","type":"cardClosed","with":"spare:/Toto#3"})
+```
 
 - The order goes to the page of the panel only.
-- It goes when the last card of a row closes. The card of each of its copies counts.
+- It goes each time a [pair](../design/overlay-study.md#place-of-a-pair) closes, or leaves its window to another card. The other cards of its row do not matter.
+- A pair does not count among the cards of its row. An order without `with` therefore says nothing about the pairs.
+- For a row, it goes when the last card of this row closes. The card of each of its copies counts.
 - It also goes when a [reference card](frontend.md#reference-card-of-the-overlay) closes. This card has no row. `itemId` is then its own key, such as `reference:unique:7`. The panel unselects the line that opened it.
 - A card closes in these cases:
   - the user closes it with the ✕;
@@ -3092,7 +3116,12 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Items | `ExportMenu` | `items/` | button and menu of the inventory export, at the bottom of the "Search" window |
 | Items | `ItemCardColumn` | `common/item-card/` | card of an item, wherever one is shown. It is a column of blocks: description, favourite lists, then the open tab. The tabs are its copies, its rolls and its set. A band above the description gives the owner, the place and the size. The card is docked in its page, or it floats and its band moves it. The band can hold a fold button, a pin and a ✕. A folded card keeps its band and its buttons. Under them, it shows only the picture, the name, the runes of a runeword, the base name when it differs from the name, and the meta line (quality, type, tier, item level) |
 | Items | `CardTabs` | `common/item-card/` | the tab bar of the card: Copies, Rolls, Set. The card of the overlay has no tab Copies. A single tab has no bar. Shared by ItemCardColumn and OverlayCard |
-| Items | `CardTools` | `common/item-card/` | the buttons in the corner of a card: the fold button, the pin and the ✕. Shared by ItemCardColumn, CollectionEntryDetail, CollectionReferenceCard and OverlayCard. Only ItemCardColumn has the fold button |
+| Items | `CardTools` | `common/item-card/` | the buttons in the corner of a card: the fold button, the pin and the ✕. Shared by ItemCardColumn, ItemPairCard, CollectionEntryDetail, CollectionReferenceCard and OverlayCard. Only ItemCardColumn and ItemPairCard have the fold button |
+| Items | `CardPlace` | `common/item-card/` | the owner, the place, the size and the archive folder of an item, above its description. Shared by ItemCardColumn and ItemPairCard |
+| Items | `ItemPairCard` | `common/item-card/` | floating card of two copies of an item: one dialog, moved by either band, with one set of buttons. Used by SpareView |
+| Items | `ComparedCards` | `common/item-card/` | the two cards side by side, aligned line by line. The page gives the buttons, the place and the favourite lists. ItemPairCard and OverlayPair use it |
+| Items | `CardBand` | `common/item-card/` | the coloured band above one of the two cards |
+| Items | `ComparedLine` | `common/item-card/` | a line of the description. When it differs from the other card, it has a colour and a gap |
 | Items | `ItemTooltip` | `common/item-card/` | description of an item, first block of its card |
 | Items | `ItemPicture` | `common/item-card/` | picture above the name of an item. Shared by ItemTooltip and ReferenceItemText |
 | Items | `ReferenceItemText` | `common/item-card/` | text of a unique or of a set item described from the game tables, with the range of each value that varies. Used by CollectionReferenceCard and OverlayReferenceCard |
@@ -3152,7 +3181,7 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Item move | `BufferToggle` | `common/item-list/` | buffer button of a row |
 | Item move | `BufferMark` | `common/item-list/` | mark of an item in the buffer |
 | Item move | `ItemTile` | `common/item-move/` | content of an item tile, shared by BufferPanel, ItemMoveDialog and FavouritesPanel |
-| Transfer tab | `TransferView` | `transfer/` | Transfer tab: its strip (sub-tabs, help, bar of the picked items), then Move (MoveView), Favourites (FavouritesView) or Spare copies (SpareView) |
+| Transfer tab | `TransferView` | `transfer/` | Transfer tab: its strip (sub-tabs, help, bar of the picked items), then Move (MoveView), Favourites (FavouritesView) or Sort out (SpareView) |
 | Favourite lists | `FavouritesView` | `transfer/favourites/` | Favourites sub-tab: its three windows. It keeps what they share: the chosen list, the filter on an item, the floating cards |
 | Favourite lists | `FavouriteLists` | `transfer/favourites/` | window of the lists: choose, create, rename, delete |
 | Favourite lists | `ListRename` | `transfer/favourites/` | renaming of a list, in its row |
@@ -3165,9 +3194,10 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Favourite lists | `ItemSearchPicker` | `transfer/favourites/` | search of items to add to lists, with the engine of the Items tab. A click on a row or on its "+ Add" emits `pick`. A row marked ✓ by its parent does nothing |
 | Favourite lists | `ItemFavouriteLists` | `common/item-card/` | block of the lists that hold an item, second block of its card. A click on a name opens that list in the Favourites sub-tab, among the lists of the item |
 | Favourite lists | `FavouriteMark` | `common/item-list/` | gold ★ of an item in a list, next to BufferMark on rows and tiles |
-| Spare copies | `SpareView` | `transfer/spare/` | Spare copies sub-tab: the copies better than a worn one, the copies that can be given away, "Put all in the buffer", the floating cards |
-| Spare copies | `SpareRow` | `transfer/spare/` | row of the Spare copies sub-tab: a copy, its comparison, its cells, its buffer button |
+| Spare copies | `SpareView` | `transfer/spare/` | Sort out sub-tab: the copies better than a worn one, the copies that you do not need, "Put all in the buffer", the two cards of the hovered row |
+| Spare copies | `SpareRow` | `transfer/spare/` | row of the Sort out sub-tab: a copy, its comparison, its cells, its buffer button |
 | Spare copies | `SpareValues` | `common/item-list/` | comparison of two copies: the values that differ, one line per copy, the better one last |
+| Spare copies | `GrowingRows` | `common/item-list/` | rows of a long list: the first ones, then more as the user goes down. The Sort out sub-tab and the overlay use it |
 | Spare copies | `SpareOutcome` | `common/item-list/` | result of "Put all in the buffer", with its ✕ |
 | Backups and Scans tabs | `BackupView` | `backups/` | Backups tab: one page of four windows. It reads the state and the history for them (backups.ts), and shows BackupSheet |
 | Backups and Scans tabs | `BackupState` | `backups/` | State window: last and next backups, "Back up now" with its result, "Open the backup folder" |
@@ -3218,7 +3248,8 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Overlay | `OverlayEntry` | `overlay/` | picture, name and base of an entry of the catalogue, in the line of OverlayAnswer |
 | Overlay | `OverlaySettings` | `overlay/` | the settings of the overlay: its opacity, its place, its shortcut, its start with the game |
 | Overlay | `OverlayShortcut` | `overlay/` | the shortcut in the settings of the overlay, captured from the keys pressed |
-| Overlay | `OverlayCard` | `overlay/` | the card of an item in the overlay: its description (`ItemTooltip`), its buttons, its tabs, then its rolls or the pieces of its set. `CardTools` draws its pin and its ✕ |
+| Overlay | `OverlayCard` | `overlay/` | the card of an item in the overlay: its description (`ItemTooltip`), its buttons, its tabs, then its rolls or the pieces of its set. `CardTools` draws its pin and its ✕. It shows OverlayPair in place of all this while two copies are compared |
+| Overlay | `OverlayPair` | `overlay/` | the two cards of a row of the spare copies, side by side in one window (`ComparedCards`), with one pin and one ✕ |
 | Overlay | `OverlayReferenceCard` | `overlay/` | the card of a unique or of a set item without a copy to show, described from the game tables (`ReferenceItemText`). `CardTools` draws its pin and its ✕ |
 | Overlay | `OverlayCardActions` | `overlay/` | the buttons of the card: the buffer and the menu of the favourite lists, with their refusals |
 | Overlay | `OverlayCardSet` | `overlay/` | the tab "Set" of the card: the pieces of the set of the item and their owners |

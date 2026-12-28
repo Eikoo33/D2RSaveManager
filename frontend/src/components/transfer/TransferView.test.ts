@@ -39,7 +39,7 @@ describe('TransferView', () => {
   it('opens the Move sub-tab by default, before Favourites', () => {
     const w = view()
     expect(w.find('[role="tablist"]').exists()).toBe(true)
-    expect(tabs(w).map((b) => b.text())).toEqual(['Move', 'Favourites', 'Spare copies'])
+    expect(tabs(w).map((b) => b.text())).toEqual(['Move', 'Favourites', 'Sort out'])
     expect(selected(w)).toEqual(['Move'])
     expect(shown(w)).toEqual({ move: true, favourites: false })
   })
@@ -155,7 +155,7 @@ describe('TransferView', () => {
   it('shows the labels in French', async () => {
     store.status = { language: 'fr' } as Status
     const w = view()
-    expect(tabs(w).map((b) => b.text())).toEqual(['Déplacer', 'Favoris', 'Exemplaires en trop'])
+    expect(tabs(w).map((b) => b.text())).toEqual(['Déplacer', 'Favoris', 'Faire le tri'])
     await tabs(w)[1].trigger('click')
     expect(w.get('.favourites-view h2').text()).toBe('Listes de favoris')
     expect(w.get('.favourites-view .empty').text()).toBe('Aucune liste de favoris pour le moment.')
@@ -164,11 +164,11 @@ describe('TransferView', () => {
   it.each([
     [
       'en',
-      'Doubles you can give away: you keep the same item, as good or better. The application moves and deletes nothing by itself.',
+      'These copies take up room: you keep one that is as good or better. The application moves and deletes nothing by itself.',
     ],
     [
       'fr',
-      "Des doubles que vous pouvez donner : vous gardez le même objet, en aussi bien ou en mieux. L'application ne déplace et ne supprime rien d'elle-même.",
+      "Ces exemplaires prennent de la place : vous en gardez un aussi bon ou meilleur. L'application ne déplace et ne supprime rien d'elle-même.",
     ],
   ])('goes to the spare copies, explained in the strip, and remembers them (%s)', async (language, help) => {
     const gameMode: GameMode = { gameKind: 'rotw', hardcore: false }

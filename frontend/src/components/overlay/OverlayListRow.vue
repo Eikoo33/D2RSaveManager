@@ -19,6 +19,8 @@ const props = defineProps<{
   item: DescribedItem | FavouriteItem
   /** where the item is: a favourite that was duplicated has several copies */
   copies: (ItemPlace & Pick<ItemRecord, 'item'>)[]
+  /** what the copy is compared with (`withOther`): a click opens the two cards. Only for a row of a single copy */
+  comparedWith?: string
   /** what the ✕ does */
   removeLabel?: string
 }>()
@@ -31,7 +33,11 @@ const tone = computed(() =>
   qualityClass(shown.value.quality, 'runeword' in shown.value && shown.value.runeword, shown.value.category),
 )
 
-const cardOf = (copy: (typeof props.copies)[number]) => ({ itemId: groupKey(copy), copy: copy.id })
+const cardOf = (copy: (typeof props.copies)[number]) => ({
+  itemId: groupKey(copy),
+  copy: copy.id,
+  ...(props.comparedWith && { with: props.comparedWith }),
+})
 /** a second click on a copy closes its card, unless it is pinned */
 function toggleCard(copy: (typeof props.copies)[number]) {
   if (isOpened(cardOf(copy))) closeOpenedCard()

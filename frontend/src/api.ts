@@ -490,7 +490,7 @@ export interface ItemRecord {
   duplicateId: boolean
 }
 
-/** copies that can be given away, and stored copies better than a worn one (`GET /api/spare`) */
+/** copies that the player does not need, and stored copies better than a worn one (`GET /api/spare`) */
 export interface SpareItems {
   /** a worn copy has one row for each better copy that no other one beats; of several equal ones, only the first */
   better: { worn: ItemRecord; stored: ItemRecord }[]

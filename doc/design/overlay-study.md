@@ -450,6 +450,7 @@ The application starts the overlay in a job. A job is a group of processes that 
 | `#/settings` | the settings, in the panel | built |
 | `#/card/<key>/copy/<id>` | the card of one copy of a row of the search results. The address holds the encoded key of the row and the encoded identifier of the copy | built |
 | `#/card/<key>/copy/<id>/pinned` | the same card, pinned | built |
+| `#/card/<key>/copy/<id>/with/<with>`, with or without `/pinned` | a [pair](#place-of-a-pair): two copies of an item, side by side. `<with>` is the encoded text of the field `with` of the message `openCard` | built |
 | `#/card/reference%3A<key>`, with or without `/pinned` | the card of an item without a copy to show. `<key>` is the encoded key of its entry in the Collection | built |
 | `#/copies/<key>` | the list of the copies of this row. `<key>` is an encoded identifier. It holds the key of the row and the text of the search: `<key>?q=<text>`. A click on a copy opens its card | built |
 | `#/hud` (proposed name) | the goals | to build |
@@ -489,6 +490,7 @@ The fake lets the front end of the overlay be written, tested and captured witho
 | `{"type":"openSettings"}` | show the settings in the panel | panel |
 | `{"type":"openCard","itemId":"<key>"}` | show the card of an item without a copy to show. The key is `reference:unique:<id>` or `reference:set:<id>`. Only the panel sends this form. The process also accepts it from the list, and with the key of a row. The page shows no card for the key of a row alone | panel, list of the copies |
 | `{"type":"openCard","itemId":"<key>","copy":"<id>"}` | show the card of one copy of the row that has this key. An example of `<key>`: `unique:7`. An example of `<id>`: `/Eikar#0` | panel, list of the copies |
+| `{"type":"openCard","itemId":"<key>","copy":"<id>","with":"<with>"}` | show a [pair](#place-of-a-pair): the copy `<id>` and another copy of the item, in one window. An example of `<with>`: `spare:/Toto#3` | panel, list of the copies |
 | `{"type":"openCopies","itemId":"<key>?q=<text>"}` | show the list of the copies of this row that the text of the search finds. If the list already shows this row for the same text, close it. If it shows another row or another text, its window takes the new list | panel |
 | `{"type":"closeCopies"}` | close the list of the copies | panel, list of the copies |
 | `{"type":"previousCopy"}`, `{"type":"nextCopy"}`, `{"type":"chooseCopy"}` | give ↑, ↓ or Enter to the page of the list of the copies, with [an order](../technical/architecture.md#order-of-a-key-for-the-list-of-the-copies) | panel |
@@ -503,6 +505,14 @@ The fake lets the front end of the overlay be written, tested and captured witho
 | `{"type":"askPanel"}` | whether the panel is open. The process answers with [an order](../technical/architecture.md#order-of-the-panel) | band, card |
 | `{"type":"settingsSaved"}` | the settings of the overlay have just been saved. The process reads them at once | panel |
 | `{"type":"quit"}` | stop the overlay | panel |
+
+Only `openCard` names a card. The messages of a card about itself, such as `pinCard` or `moveCard`, name nothing. They are the same for a pair.
+
+The process does not read the text of `with`. It only gives it back to the page. It refuses these messages:
+
+- a message with an empty `with`;
+- a message whose `with` is not a text;
+- a message with a `with` but without `copy`.
 
 The process knows which window sent a message. A page cannot act for another window. A message has no effect when its window may not send it.
 
@@ -521,19 +531,19 @@ While the overlay is folded, only these messages have an effect:
 | Order | What the process says | Page that receives it |
 |---|---|---|
 | [`shortcut`](../technical/architecture.md#order-of-the-shortcut) | which shortcut works, and which one was refused | panel |
-| [`cardClosed`](../technical/architecture.md#order-of-a-closed-card) | which row has just lost its last card. This row is then no longer the chosen one | panel |
+| [`cardClosed`](../technical/architecture.md#order-of-a-closed-card) | which row has just lost its last card, or which pair has just closed. It is then no longer the chosen one | panel |
 | [`copiesClosed`](../technical/architecture.md#order-of-a-closed-list-of-the-copies) | which row the list of the copies no longer shows. This row is then no longer marked | panel |
 | [`previousCopy`, `nextCopy`, `chooseCopy`](../technical/architecture.md#order-of-a-key-for-the-list-of-the-copies) | which key the player typed in the panel for the list | list of the copies |
 | [`panel`](../technical/architecture.md#order-of-the-panel) | whether the panel is open. The arrow of the band points up or down. The buttons of a pinned card show or not | band, card |
 
 **The pin.** The page of a card learns from its address whether the card is pinned.
 
-1. A new card is not pinned. Its address is `#/card/<key>/copy/<id>`. The address of the card of an item without a copy to show is `#/card/reference%3A<key>`.
+1. A new card is not pinned. Its address is `#/card/<key>/copy/<id>`. The address of the card of an item without a copy to show is `#/card/reference%3A<key>`. The address of a pair is `#/card/<key>/copy/<id>/with/<with>`.
 2. The page sends `pinCard`. The page changes nothing by itself.
 3. The process loads the same address with `/pinned` at its end. Only the part after `#` changes. The page therefore stays and receives the event `hashchange`. This is deduced: nobody has seen it in a real window.
 4. The page shows the card as pinned. It does not read the item again. `unpinCard` works in the same way, in the other direction.
 
-The encoded key and the encoded identifier never hold a `/`. A `/copy/` or a `/pinned` of the address is therefore never a part of them.
+The encoded parts of the address never hold a `/`. A `/copy/`, a `/with/` or a `/pinned` of the address is therefore never inside one of them.
 
 **The move.** The page follows the mouse. The process moves the window.
 
@@ -585,6 +595,7 @@ The first five windows exist. The goals and the alert are to build. One part of 
 | button of the band | 40 × 26 | top centre, over the arrow of the band |
 | panel | 640 × 544 at most | centred, right under the band |
 | first card | 304 × 728 at most | 16 to the right of the panel, 60 below the top of the screen |
+| pair | 618 × 728 at most | 16 to the right of the panel, 60 below the top of the screen. See [Place of a pair](#place-of-a-pair) |
 | list of the copies | 304 × 728 at most | the free column nearest to the panel. See [The list of the copies](#list-of-the-copies) |
 
 - The widths come from the mockup. So does the place of the card.
@@ -609,7 +620,8 @@ The first five windows exist. The goals and the alert are to build. One part of 
 | less than 754 high | it also shortens the card |
 | less than 570 high | it also shortens the panel |
 
-- The panel has the same place with or without a card. Only the [list of the copies](#side-of-the-list) can move it.
+- The panel has the same place with or without a card. Only the [list of the copies](#side-of-the-list) and a [pair](#place-of-a-pair) can move it.
+- A pair is one card wide on a screen less than 1274 wide.
 - `Places` keeps every window inside the screen.
 
 **Several cards.** The overlay follows the rule of the [floating cards](../technical/frontend.md#several-floating-cards-usefloatingcards) of the application, with one difference. In the overlay, the choice of an item closes every other card that is not pinned. This diagram starts when the player chooses an item in the search:
@@ -631,6 +643,8 @@ flowchart TB
 A pinned card that is already open keeps its place. So does a card that the player has moved.
 
 - Each copy of a row has a card of its own. Two of these cards can be open at once.
+- A [pair](#place-of-a-pair) is one card. It opens, moves, is pinned and closes as a whole. It counts for one in the limit.
+- A pair is not the card of its copy. The two can be open at once. Two pairs of the same copy are two cards too, when their `with` differs.
 - The limit is the setting [`maxFloatingCards`](../technical/configuration.md#maxfloatingcards) of the application, 10 by default.
 - The overlay asks the backend again and again whether it still answers (see [When the overlay runs](#when-the-overlay-runs)). It reads the limit in these answers. It uses 10 until the first answer that holds a valid limit. It sends the first request at its start.
 - A lower limit closes no card at once. It applies at the next opening of a card.
@@ -653,6 +667,55 @@ A pinned card that is already open keeps its place. So does a card that the play
   | left | three, at the right of the panel |
   | centre | four: two at the right of the panel and two at its left |
   | right | three, at the left of the panel |
+
+<a id="place-of-a-pair"></a>**Place of a pair.** A pair shows two copies in one window. This window is 618 wide: two cards of 304 and 10 between them. It stands against the panel, like a card. When a pinned window is already there, the pair opens further away.
+
+```mermaid
+flowchart TB
+    Opens["A pair opens"] --> Holds{"Is the screen at least 1274 wide?"}
+    Holds -->|"no"| One["The pair is one card wide: 304, or less on a very narrow screen. It takes the place of a card. The page puts its two cards one above the other"]
+    Holds -->|"yes"| Free{"Is there room for the pair beside the panel, at the right, then at the left?"}
+    Free -->|"yes"| Beside["The pair goes there. The panel stays at its place"]
+    Free -->|"no"| Shift{"Would there be room with the panel moved?"}
+    Shift -->|"yes"| Moves["The panel goes the shorter way. It goes to the left if both ways have the same length. The pair stands against it"]
+    Shift -->|"no"| Over["Only the pairs count. The panel makes room for the pair. The pair can cover a part of a card. If needed, it goes down by steps of 32"]
+```
+
+- 1274 is the width of the panel, of the gap of 16 and of the pair.
+- The width of a pair depends on the screen only. The other windows do not change it.
+- The process does not give this width to the page. The page follows the width of its window.
+- A pair never opens over the panel nor over the band. Only the player can put it there.
+- The next card is 22 away from the pair, not 16. The columns keep their step of 320.
+
+The table gives the places without another card and without the list of the copies. The figures are the distances from the left side of the screen, in logical pixels.
+
+| Screen | Overlay | Panel without a pair | Panel with a pair | Pair |
+|---|---|---|---|---|
+| 1920 × 1080 at 100 %, 1920 wide | left | 16 | 16 | 672 |
+| | centre | 640 | 640 | 1296 |
+| | right | 1264 | 1264 | 630 |
+| 1920 × 1080 at 125 %, 1536 wide | left | 16 | 16 | 672 |
+| | centre | 448 | 262 | 918 |
+| | right | 880 | 880 | 246 |
+| 1920 × 1080 at 150 %, 1280 wide | left | 16 | 6 | 662 |
+| | centre | 320 | 6 | 662 |
+| | right | 624 | 634 | 0 |
+| 2560 × 1440 at 100 % or 3840 × 2160 at 150 %, 2560 wide | left | 16 | 16 | 672 |
+| | centre | 960 | 960 | 1616 |
+| | right | 1904 | 1904 | 1270 |
+
+**The panel and the other windows, while a pair is open.**
+
+- The panel makes room for the pinned cards too. It also makes room for the card that opens beside a pinned pair. When there is no room for all, only the pairs count.
+- The panel keeps away from every open pair that is two cards wide, pinned or moved by the player. A pinned pair keeps it away after a fold and at the next opening too.
+- Sometimes the panel has no place away from a pinned pair. This can happen when the setting or the screen changes. The pair then goes beside the panel.
+- The panel comes back to its place when the pair closes. If the list of the copies is open, the panel waits until the list closes.
+- The card that is not pinned follows the panel, unless the player has moved this card.
+- The player can put a pair where the panel has no place away from it. The panel then takes the place that it would have without this pair. It can overlap the pair.
+- The list of the copies stands between the panel and the pair. The three fit side by side on a screen at least 1600 wide. On a narrower screen, the pair covers a part of the list.
+- A pair can take the window of a card that is not pinned. In the same way, a card can take the window of a pair. The window then takes its new width.
+- A window that the player has moved keeps its place when its width changes. If it would leave the screen, it moves to stay whole inside it. If it would cover the panel, it goes where a new window would open.
+- On another screen, a pinned pair takes the width of a pair there.
 
 <a id="list-of-the-copies"></a>**The list of the copies.** A row of the search can stand for several copies. A click on this row, or Enter on it, opens the list of these copies in a window of its own. It also opens the card of the first copy.
 
@@ -726,12 +789,12 @@ The table gives the places without a pinned card and without a card moved by the
 The figures are the distances from the left side of the screen, in logical pixels.
 
 - The panel moves when the list opens. It moves even without an open card, because the card of the first copy follows.
-- A card without a list never moves the panel.
+- A card without a list never moves the panel, unless a [pair](#place-of-a-pair) is open.
 - The panel goes the shorter way. It goes no further than needed. It never leaves the screen.
 - For an overlay at the centre, both ways have the same length. The panel then goes to the left. It goes to the right when a card that the player has moved takes the room at the right.
 - The band and its button stay where they are. On a narrow screen, a part of the panel is then no longer under the band.
-- The panel comes back to its place when the list closes, whatever closes it. When the overlay folds, the panel comes back once it is hidden.
-- At its next opening, the panel takes the place that the setting gives. The overlay does not remember the place that the list needed.
+- The panel comes back to its place when the list closes, whatever closes it. A [pair](#place-of-a-pair) still open can keep it away from this place. When the overlay folds, the panel comes back once it is hidden.
+- At its next opening, the panel takes the place that the setting gives. A pinned [pair](#place-of-a-pair) can keep it away from this place. The overlay does not remember the place that the list needed.
 - Windows moves the panel without activating it. The window that has the keyboard keeps it.
 - The game can go to another screen, or its window can move. An open panel does not follow it. The rules of [the screen of the overlay](#screen-of-the-overlay) do not change.
 - When the setting changes the place of the overlay, the panel goes to its new place. It then makes room again if the list needs it there.
@@ -760,7 +823,7 @@ A change of the setting has [its own rules](#place-on-the-top-edge): the card th
 - The whole card stays inside its screen.
 - It keeps its place until it closes. If the overlay goes to another screen, the card keeps [the same place there](#screen-of-the-overlay). Once the card is closed, the overlay does not remember its place.
 - When a growing card would pass the bottom of the screen, it goes up.
-- The card can take the item of another row. It then stays where the player has put it. Neither the opening nor the end of the list moves it.
+- The card can take the item of another row. It then stays where the player has put it, unless it [becomes a pair](#place-of-a-pair). Neither the opening nor the end of the list moves it.
 - When the player grabs a card, it goes above the others. It also goes above the band, until the next opening or fold.
 
 The cards can use the whole screen of the overlay. `tao` does not say which part the taskbar leaves free. The game covers the taskbar.
@@ -792,14 +855,15 @@ flowchart TB
     Shown -->|"no"| First["The band and its button show for the first time, at this place on the screen of the game"]
     Shown -->|"yes"| Same{"Is the overlay already at this place?"}
     Same -->|"yes"| Stay
-    Same -->|"no"| Move["Log the place. The band, its button and the panel go there. The list of the copies goes beside the panel again. So does the card that is neither pinned nor moved by the player. A pinned card on the new place of the list goes beside the list, unless the player has moved it"]
+    Same -->|"no"| Move["Log the place. The band, its button and the panel go there. The list of the copies goes beside the panel again. So does the card that is neither pinned nor moved by the player. A pinned card on the new place of the list goes beside the list, unless the player has moved it. The panel keeps away from a pinned pair"]
 ```
 
 - An open panel moves too. The player then sees the effect of the setting at once. The panel does not take the keyboard again.
 - The card that is not pinned follows the panel, unless the player has moved it. It goes where [a new card](#several-cards-place) would open.
 - A card that the player has moved stays where it is, pinned or not.
-- Any other pinned card stays where it is too, with one exception. When it stands on the new place of the list, it goes [beside the list](#side-of-the-list).
+- Any other pinned card that is one card wide stays where it is too, with one exception. When it stands on the new place of the list, it goes [beside the list](#side-of-the-list).
 - The panel can overlap a card that stays where it is. The player can move this card.
+- The panel does not go over a pinned [pair](#place-of-a-pair) that is two cards wide. When the pair is on the new place of the panel, the panel stands as near this place as it can. When the panel has no place away from the pair, the pair goes beside the panel.
 - The [list of the copies](#list-of-the-copies) moves with the panel.
 - The cards opened afterwards follow the rule of a new card (see [One small window per surface](#one-small-window-per-surface)). They take the places around the panel at its new place.
 - A card that is not pinned can take a new item. It then goes beside the panel, unless the player has moved it.
@@ -855,9 +919,9 @@ flowchart TB
 **The cards.**
 
 - Every open card goes to the new screen with the overlay. Only pinned cards are open at this moment. The other cards close when the panel folds.
-- A card keeps the same distances from the left side and from the top of the screen, in logical pixels. The rule is the same for a card that the player has moved.
+- A card keeps the same distances from the left side and from the top of the screen, in logical pixels. The rule is the same for a card that the player has moved. There is one exception: a pinned [pair](#place-of-a-pair) that the panel cannot avoid goes beside the panel.
 - A card that would leave the new screen moves just enough to be whole inside it. Two cards can then overlap.
-- A card takes the width of the cards of the new screen. It keeps the height of its content. If the screen is not high enough, the card is shorter.
+- A card takes the width of the cards of the new screen. A pair takes the width of a pair there. The panel then [makes room](#place-of-a-pair) for it. The card and the pair keep the height of their content. If the screen is not high enough, they are shorter.
 - From then on, the card follows the limits of the new screen when it moves and grows.
 - A small screen can force a card to move. On the next screen, this card does not go back to its former place.
 - The distances start from the corner of the whole screen, like every place of the overlay. The taskbar does not count.
@@ -880,7 +944,7 @@ flowchart TB
 | place on the screen of the game | `with_position`, then `set_outer_position`, in physical pixels of the desktop | the window opens on this screen, then moves without being activated |
 | transparent window and page | `with_transparent(true)` on both | the background of the page is fully transparent |
 | moved by the player | `set_outer_position`, at each message `moveCard` | the window moves without being activated |
-| panel that makes room for the list of the copies | `set_outer_position` | the window moves without being activated. Its place above or under the other windows does not change (read in the sources of `tao`) |
+| panel that makes room for the list of the copies or for a pair | `set_outer_position` | the window moves without being activated. Its place above or under the other windows does not change (read in the sources of `tao`) |
 | put above the other windows: a card, the band and its button | none. `SetWindowPos` of Win32, in `win32` | the window goes above without being activated |
 
 **The band can go under the game.** The style `WS_EX_TOPMOST` is not enough to keep a window above the game.

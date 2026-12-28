@@ -219,6 +219,28 @@
     var(--panel-3) url('./assets/textures/stone-button.webp') 0 0 / 256px 256px;
   pointer-events: none;
 }
+/* two cards side by side: the dark stone of each block is on a layer that takes the opacity. The bands of both cards
+   and the lines that differ keep their colour whole: the texts scroll under the first ones */
+#app .overlay-pair .card-block {
+  position: relative;
+  isolation: isolate;
+  background: none;
+  box-shadow: none;
+}
+#app .overlay-pair .card-block::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: var(--overlay-opacity);
+  background:
+    linear-gradient(rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.45)),
+    var(--well) url('./assets/textures/stone-page.webp') -120px -40px / 512px 512px;
+  pointer-events: none;
+}
+#app .overlay-pair .card-band {
+  background: none;
+}
 /* its texts stay readable over a bright scene */
 .overlay-surface,
 #app .overlay-band {

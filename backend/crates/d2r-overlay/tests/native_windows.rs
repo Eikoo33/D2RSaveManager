@@ -159,6 +159,7 @@ fn the_hidden_windows_follow_the_events_and_the_messages_of_their_pages() {
             PageMessage::OpenCard(CardItem {
                 key: "7".to_owned(),
                 copy: None,
+                with: None,
             }),
         ));
         let card = received(&views, "the card");

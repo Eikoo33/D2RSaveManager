@@ -16,7 +16,7 @@ pub enum PageMessage {
     Fold,
     /// The player pressed Escape: closes the list of the copies, or folds the panel without one.
     Escape,
-    /// Shows the card of a row of the search, or of one of its copies.
+    /// Shows the card of a row of the search, of one of its copies, or of a pair of copies.
     OpenCard(CardItem),
     /// Shows the list of the copies of the row of this key, or closes it when it shows them already.
     OpenCopies(String),
@@ -71,24 +71,30 @@ impl PageMessage {
             kind,
             item_id,
             copy,
+            with,
             height,
             x,
             y,
         } = serde_json::from_str(text).map_err(RefusedMessage::Unknown)?;
-        match (kind, item_id, copy, height, x, y) {
-            (Kind::OpenCard, Some(key), copy, None, None, None)
-                if !key.is_empty() && copy.as_deref() != Some("") =>
+        match (kind, item_id, copy, with, height, x, y) {
+            (Kind::OpenCard, Some(key), copy, with, None, None, None)
+                if !key.is_empty()
+                    && copy.as_deref() != Some("")
+                    && with.as_deref() != Some("")
+                    && (copy.is_some() || with.is_none()) =>
             {
-                Ok(PageMessage::OpenCard(CardItem { key, copy }))
+                Ok(PageMessage::OpenCard(CardItem { key, copy, with }))
             }
-            (Kind::OpenCopies, Some(key), None, None, None, None) if !key.is_empty() => {
+            (Kind::OpenCopies, Some(key), None, None, None, None, None) if !key.is_empty() => {
                 Ok(PageMessage::OpenCopies(key))
             }
-            (Kind::ContentHeight, None, None, Some(height), None, None) => {
+            (Kind::ContentHeight, None, None, None, Some(height), None, None) => {
                 Ok(PageMessage::ContentHeight(height))
             }
-            (Kind::MoveCard, None, None, None, Some(x), Some(y)) => Ok(PageMessage::MoveCard(x, y)),
-            (kind, None, None, None, None, None) => match kind {
+            (Kind::MoveCard, None, None, None, None, Some(x), Some(y)) => {
+                Ok(PageMessage::MoveCard(x, y))
+            }
+            (kind, None, None, None, None, None, None) => match kind {
                 Kind::Toggle => Ok(PageMessage::Toggle),
                 Kind::Fold => Ok(PageMessage::Fold),
                 Kind::Escape => Ok(PageMessage::Escape),
@@ -138,6 +144,8 @@ struct WrittenMessage {
     item_id: Option<String>,
     /// The identifier of the copy whose card is to open, instead of that of its row.
     copy: Option<String>,
+    /// The other copy that the card shows beside `copy`, for a pair. Only the page reads this text.
+    with: Option<String>,
     /// The height of the content of the window.
     height: Option<NonZeroU32>,
     /// How far the card is dragged to the right, then down.
@@ -199,6 +207,7 @@ mod tests {
                 PageMessage::OpenCard(CardItem {
                     key: "Archive/Lydia#51".to_owned(),
                     copy: None,
+                    with: None,
                 }),
             ),
             (
@@ -206,6 +215,7 @@ mod tests {
                 PageMessage::OpenCard(CardItem {
                     key: "unique:7".to_owned(),
                     copy: Some("/Eikar#0".to_owned()),
+                    with: None,
                 }),
             ),
             // like any field without a value, it is not there
@@ -214,6 +224,7 @@ mod tests {
                 PageMessage::OpenCard(CardItem {
                     key: "unique:7".to_owned(),
                     copy: None,
+                    with: None,
                 }),
             ),
             (
@@ -262,6 +273,59 @@ mod tests {
             (r#"{"type":"quit"}"#, PageMessage::Quit),
         ] {
             assert_eq!(parsed(text), Ok(message), "{text}");
+        }
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn a_pair_names_its_other_copy_after_its_own() {
+        let card = |with: &str| {
+            let text = format!(
+                r#"{{"type":"openCard","itemId":"unique:7","copy":"/Eikar#0","with":{with}}}"#
+            );
+            parsed(&text)
+        };
+        let opened = |with: Option<&str>| {
+            Ok(PageMessage::OpenCard(CardItem {
+                key: "unique:7".to_owned(),
+                copy: Some("/Eikar#0".to_owned()),
+                with: with.map(str::to_owned),
+            }))
+        };
+        assert_eq!(card(r#""spare:/Toto#3""#), opened(Some("spare:/Toto#3")));
+        // the page alone knows what this text says
+        assert_eq!(card(r#""better:Été""#), opened(Some("better:Été")));
+        // like any field without a value, it is not there
+        assert_eq!(card("null"), opened(None));
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn a_pair_without_a_whole_name_is_refused() {
+        for text in [
+            r#"{"type":"openCard","itemId":"unique:7","copy":"/Eikar#0","with":""}"#,
+            r#"{"type":"openCard","itemId":"unique:7","with":"spare:/Toto#3"}"#,
+            r#"{"type":"openCard","itemId":"unique:7","copy":"","with":"spare:/Toto#3"}"#,
+            r#"{"type":"openCard","copy":"/Eikar#0","with":"spare:/Toto#3"}"#,
+            // only the opening of a card names one
+            r#"{"type":"openCopies","itemId":"unique:7","with":"spare:/Toto#3"}"#,
+            r#"{"type":"closeCard","with":"spare:/Toto#3"}"#,
+            r#"{"type":"pinCard","with":"spare:/Toto#3"}"#,
+            r#"{"type":"moveCard","x":1,"y":1,"with":"spare:/Toto#3"}"#,
+            r#"{"type":"contentHeight","height":300,"with":"spare:/Toto#3"}"#,
+        ] {
+            assert_eq!(
+                parsed(text),
+                Err("field missing, empty or unexpected".to_owned()),
+                "{text}"
+            );
+        }
+        for with in ["7", "true", r#"["spare:/Toto#3"]"#] {
+            let text = format!(
+                r#"{{"type":"openCard","itemId":"unique:7","copy":"/Eikar#0","with":{with}}}"#
+            );
+            let refusal = parsed(&text).unwrap_err();
+            assert!(refusal.contains("expected a string"), "{text}: {refusal}");
         }
     }
 

@@ -169,7 +169,7 @@ The `page` and `size` of the paginated routes (`GET /items`, `GET /scans`, `GET 
 | GET | `/set?key=` | `SetInfo` |
 | GET | `/unique?id=` | `UniqueInfo` |
 | GET | `/runeword?name=&category=` | `RunewordInfo`: the copies of a runeword made in a base of one category, see [Copies of a runeword](#copies-of-a-runeword) |
-| GET | `/spare` | `SpareItems`: the copies that can be given away, and the stored copies better than a worn one, see [Spare copies](#spare-copies) |
+| GET | `/spare` | `SpareItems`: the copies that you do not need, and the stored copies better than a worn one, see [Spare copies](#spare-copies) |
 | GET | `/items?…` | `ItemPage`: the item search, see [Item search](#item-search) |
 | GET | `/items/ids?q=` | `string[]`: the identifiers of the items that a text finds, see [Identifiers found by a text](#identifiers-found-by-a-text) |
 | POST | `/items/move/preview` | `{ itemId, destination }` → `MovePreview`: checks a move of one item without writing anything (see below) |

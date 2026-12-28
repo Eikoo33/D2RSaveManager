@@ -152,6 +152,8 @@ All colours are CSS variables of `:root` in `frontend/src/style.css`. The page d
 | `--error` | `#ff6b5e` | text of an error message; the dot of the band of the overlay while the game does not run |
 | `--ok` / `--ok-border` | `#9fd49a` / `#35603a` | what went well, and the border of its badge; the dot of the band of the overlay while the game runs |
 | `--warn` / `--warn-border` | `#ffcc66` / `#6b5320` | a warning that does not stop the action, and the border of its badge |
+| `--worse` / `--worse-border` / `--worse-bg` | `#f0b765` / `#c98a35` / `#3a2a12` | the worse of two copies compared: its texts, the frame of its card, the background of its band and of its lines |
+| `--better-border` / `--better-bg` | `#58a05c` / `#16301a` | the better of two copies compared: the frame and the background. Its texts are in `--ok` |
 | `--automatic` / `--automatic-border` | `#9fc7e8` / `#2f4a61` | what the application does by itself, and the border of its badge |
 | `--duplicate` | `#ff9a3c` | something duplicated |
 | `--buffer` | `#4fc3d9` | *(item move)* the move buffer |
@@ -624,7 +626,7 @@ What floats over the page shares one look, the class `.floats` of `style.css`:
 | the card of a collection entry, over the wall | `.floats`, on the same very dark stone |
 | the entries of the buffer and of the favourites panel | rounded only: `.tile-grid > li` keeps its `--border` line and its flat `--panel-2` background. It has no shadow |
 | the tiles of the window "Move to…" | rounded only, by the same rule. They carry the class `.item-frame`. Section 4 gives the look of each state |
-| the items of the open list, in the Favourites sub-tab, and the rows of the Spare copies sub-tab | rounded only, with the line and the background of the entries of the buffer |
+| the items of the open list, in the Favourites sub-tab, and the rows of the Sort out sub-tab | rounded only, with the line and the background of the entries of the buffer |
 | the composition of a value (`StatSources`), shown on hover or on a click | rounded, `--border-strong`, the shadow `--shadow`. Laid in the side window of the character sheet, it is square and has no shadow |
 
 A floating element being moved has a full `--gold` border (`.dragging`).
@@ -741,7 +743,7 @@ Besides the colours, `:root` (`style.css`) holds:
 | `--window-gap` | 8 px | gap between two windows of a page, and around them |
 | `--shadow`, `--shadow-float` | see above | shadows |
 | `--list-min-height` | 300 px | minimum height of an item list on a sheet (section 7.1) |
-| `--tile-width` / `--tile-height` / `--tile-gap` | 220 / 72 / 6 px | the item tiles of `.tile-grid`. The tiles of "Move to…" use them too. The open list of the Favourites sub-tab and the Spare copies sub-tab use the height and the gap for their rows |
+| `--tile-width` / `--tile-height` / `--tile-gap` | 220 / 72 / 6 px | the item tiles of `.tile-grid`. The tiles of "Move to…" use them too. The open list of the Favourites sub-tab and the Sort out sub-tab use the height and the gap for their rows |
 | `--selection-bar` | 2 px | width of the vertical gold bar of a selection (section 4) |
 | `--z` | 1 to 1.45 | zoom of the page (below) |
 | `--screen-width` / `--screen-height` | the window, in the unit of the zoomed page | every measure of the window by a component (below) |
@@ -915,6 +917,16 @@ The message is centred, and the card shrinks to it. The head then shows the titl
 - One copy is highlighted, for the arrows and Enter. The first one is highlighted when the list opens. Its card opens too. The highlighted copy looks like the [chosen row](#marks-of-a-row) of the search: a veil of 28 % gold and the gold bar on its left. It keeps this look under the pointer.
 - The head stays in view. The lines scroll when the window is too low.
 
+**Two cards in one window.** A row of the spare copies or of the upgrades opens the [two cards side by side](#two-cards-side-by-side) of the application.
+
+- The window is 618 px wide: two cards of 304 px and a gap of 10 px. On a narrow screen, it is 304 px wide. The second card is then under the first one.
+- The pin and the ✕ are in the band of the second card. When the cards are one under the other, the pin and the ✕ stay in the corner of the window. The band under these buttons keeps their room.
+- The two text buttons are in a block of their own, between the description and the rolls. Only one card has this block: the one of the copy that the row shows. On the other card, the description is longer by the height of the block.
+- Each block has the very dark stone of a card. This stone is on a layer, and the opacity applies to that layer. The game shows between the blocks. The cards have no shadow, because the window would cut it.
+- The bands and the highlighted lines stay opaque. The texts scroll under the bands.
+- Sometimes only one card can show. It then takes the whole width of the window, because an empty part would take the clicks of the game.
+- While the overlay is folded, the pin, the ✕, the dots and the two text buttons do not show.
+
 **Pinned card.** Its pin is filled and `--gold`. The pin of the other cards is only an outline, in the colour of the ✕. The pin has no background, because a background would hide the game. Like every icon of the overlay, it stays opaque.
 
 **Card without buttons.** While the overlay is folded, a card shows no button at all: no pin, no ✕, no text button, no tab. Its head has no dots. The clicks go through the card to the game, so a button would be a false promise.
@@ -1002,9 +1014,9 @@ The row of a command has three parts:
 - The list of the commands is too long for the panel. It shows nearly ten rows, then scrolls. The cut row shows that the list goes on.
 - The result of the commands `/backup` and `/scan` is a line above the list. The reason of a failure is in the error red. A long result scrolls inside a height of 56 px.
 
-**Field of the panel.** It stays above the tabs. It filters the list of the tabs "Mules" and "Lists". Its placeholder then says what it filters, such as "Filter the spare copies…". Its look does not change. The ✕ empties it.
+**Field of the panel.** It stays above the tabs. It filters the list of the tabs "Mules" and "Lists". Its placeholder then says what it filters, such as "Filter the not as good or the same…". Its look does not change. The ✕ empties it.
 
-**Mules.** The three parts, "Free room", "Spare copies" and "Better than worn", are flat buttons with the look of the quick filters.
+**Mules.** The three parts, "Free room", "Not as good or the same" and "Upgrades", are flat buttons with the look of the quick filters.
 
 **Free room.** From top to bottom, under these buttons:
 
@@ -1021,18 +1033,18 @@ The row of a command has three parts:
 
 A row has no veil under the pointer, because a click on it does nothing.
 
-**Spare copies.** From top to bottom, under the buttons of the parts:
+**Not as good or the same.** From top to bottom, under the buttons of the parts:
 
-1. The sentence that says what a spare copy is, in `--muted`.
-2. The result of "Put all in the buffer", when there is one. It is the block of the [Spare copies sub-tab](#spare-copies-sub-tab).
+1. The sentence that says which copies you do not need, in `--muted`.
+2. The result of "Put all in the buffer", when there is one. It is the block of the [Sort out sub-tab](#sort-out-sub-tab).
 3. The gold title in the display font (`.section-title`), with the cells to free. It has no number when there is no cell to free. The text button "Put all in the buffer" is at its end. With a filter, its text gives the number of rows, so it never says "all" wrongly.
 4. The rows. They scroll under the title. A long result scrolls too, inside its own block.
 
-**Better than worn.** This part shows its sentence, in `--muted`, then the rows. It has no title, because its button already names it.
+**Upgrades.** This part shows its sentence, in `--muted`, then the rows. It has no title, because its button already names it.
 
-In "Spare copies" and in "Better than worn", a row is the same as in the view Lists, without the ✕:
+In "Not as good or the same" and in "Upgrades", a row is the same as in the view Lists, without the ✕:
 
-- The [comparison of the two copies](#spare-copies-sub-tab) is under the name, up to the end of the row. In this comparison, the owner is plain text.
+- The [comparison of the two copies](#sort-out-sub-tab) is under the name, up to the end of the row. In this comparison, the owner is plain text.
 - The number of cells of a spare copy is in 13 px and in `--muted`, aligned to the right. The buffer button follows. A copy worn by a mule has no number. Its place stays empty, so the owners and the buttons stay aligned.
 
 **Lists.** From top to bottom:
@@ -1059,7 +1071,7 @@ A click anywhere on a row opens the card of the first copy. The row has the [mar
 
 The head, the tabs, the filters and the foot never scroll. The whole panel fits in its window of 640 × 544 px.
 
-**Scroll bars.** No surface of the overlay has a scroll bar around it. Eleven parts scroll with a bar:
+**Scroll bars.** No surface of the overlay has a scroll bar around it. Twelve parts scroll with a bar:
 
 - the list of the panel, with the results and the lines of the entries;
 - the rows of the part "Free room" of the view Mules. The bar keeps its room when nothing scrolls. So the names of the grids stay above their columns;
@@ -1070,6 +1082,7 @@ The head, the tabs, the filters and the foot never scroll. The whole panel fits 
 - a long result of a command;
 - the open tab of a card: the rolls, or the pieces of a set;
 - the description of a card, when the window is too low;
+- the two cards of a row, together, when the window is too low;
 - the lines of the list of the copies, when the window is too low;
 - the menu of the favourite lists of a card.
 
@@ -1161,7 +1174,7 @@ A grid has no box around it. Its title is a `.panel-title` above it.
 | the open favourite list | `FavouriteLists` |
 | a list that holds the item, in the menu of the star | `FavouriteListMenu` |
 | the chosen row of the search of the overlay | `OverlaySearch` |
-| the item whose card is open, in the view Lists and in the parts "Spare copies" and "Better than worn" of the overlay | `OverlayListRow` |
+| the item whose card is open, in the view Lists and in the parts "Not as good or the same" and "Upgrades" of the overlay | `OverlayListRow` |
 | the highlighted copy, in the list of the copies of the overlay | `OverlayCopiesList` |
 | the piece described, in the tab "Set" of the card of the overlay | `OverlayCardSet` |
 | the collection shown | `CollectionSelector` |
@@ -1194,7 +1207,7 @@ These two vertical lines are not this bar:
     - a closed group banner that holds the item shown;
     - a row of the open list, in the Favourites sub-tab (it also has a gold border);
     - a result of "Add items", in the same sub-tab;
-    - a row of the Spare copies sub-tab (it also has a gold border).
+    - a row of the Sort out sub-tab (it also has a gold border).
   - In the Items tab, a copy listed under its group is indented. Its bar and its highlight start after the 20 px indent, on the line of the group.
 - **A picked row** has no frame: its ticked checkbox tells it (gold `accent-color`).
 
@@ -1565,10 +1578,11 @@ All but `App` are files of `frontend/src/components/`. [architecture.md](archite
 | `FavouriteLists`, `ListRename` | the window of the lists, the renaming of a list |
 | `FavouriteEntries` | the window of the open list |
 | `FavouriteAddItems`, `ItemSearchPicker` | the window "Add items", its search |
-| `SpareView` | the Spare copies sub-tab: its search field, its two windows and its floating cards |
-| `SpareRow` | a row of the Spare copies sub-tab |
+| `SpareView` | the Sort out sub-tab: its search field, its two windows and its floating cards |
+| `SpareRow` | a row of the Sort out sub-tab |
 | `SpareValues` | the comparison of two copies. The overlay uses it too |
 | `SpareOutcome` | the result of "Put all in the buffer". The overlay uses it too |
+| `GrowingRows` | the rows of a long list, drawn as the user goes down. It has no look of its own. The scroll bar gets shorter as the rows come |
 | `ItemTile` | the content of an item tile (buffer, favourites panel, "Move to…") |
 | `CollectionView` | the Collection tab: its three windows |
 | `CollectionSummary`, `CollectionBar` | the summary of the collection under the list of the collections, the bar of a percentage |
@@ -1581,6 +1595,9 @@ All but `App` are files of `frontend/src/components/`. [architecture.md](archite
 | `PopWindow` | the window that opens over a page: veil, frame, title strip, content, foot |
 | `ItemCardColumn` | the card of an item: a column of blocks |
 | `CardTools` | the fold button, the pin and the ✕ in the corner of a card |
+| `ItemPairCard` | the two cards of a row of the Sort out sub-tab, side by side |
+| `ComparedCards`, `CardBand`, `ComparedLine` | the parts of these two cards: the grid of both, a band, a line that differs. The overlay uses them too |
+| `CardPlace` | the owner, the place and the size of an item, above its description |
 | `ItemTooltip` | the description of an item, the first block of its card |
 | `ReferenceItemText` | the text of a unique or of a set item described from the game tables |
 | `CopiesPanel`, `CopyList` | the block of the copies of a unique, of a runeword or of a piece of a set; the list of the copies, one line each |
@@ -1610,7 +1627,7 @@ Whatever the window height, every region whose content can exceed it scrolls, wi
 - the Items filters, list and preview;
 - the Move sub-tab: the body of each window scrolls inside its frame;
 - the Favourites sub-tab: the body of each window scrolls inside its frame;
-- the Spare copies sub-tab: the body of each window scrolls inside its frame;
+- the Sort out sub-tab: the body of each window scrolls inside its frame;
 - the Collection tab: the content of the left window, the groups of the wall in the middle. In the right window, the last finds never scroll: the list shows only the rows that fit (section 7.11);
 - the Scans tab: in the main window, only the list of the scans scrolls. The settings window scrolls inside its frame;
 - the Backups tab: each of its four windows scrolls inside its frame.
@@ -2611,7 +2628,7 @@ The pager is one line under the list, below a 1 px `--border` line (gap 14, padd
 |---|---|
 | **Move** / « Déplacer » | first, opened by default: the screen described below |
 | **Favourites** / « Favoris » | the [Favourites sub-tab](#favourites-sub-tab) |
-| **Spare copies** / « Exemplaires en trop » | the [Spare copies sub-tab](#spare-copies-sub-tab) |
+| **Sort out** / « Faire le tri » | the [Sort out sub-tab](#sort-out-sub-tab) |
 
 - The bar is a shared sub-tab bar (`.subtabs`, section 5), at the left of the strip.
 - The strip also holds the help line of the sub-tab (muted, 13 px).
@@ -2657,10 +2674,12 @@ In a narrow window, the choice of an owner takes several rows. The gold lines ar
 
 In each sub-tab, hovering an item opens its **floating card** over the windows (`ItemCardColumn`, section 7.9). No column is kept for the cards. Section 10 gives the gestures.
 
-| Width of the sub-tab | Width of a card in Move and in Favourites | Width of a card in Spare copies |
-|---|---|---|
-| more than 1300 px | 300 px | 300 px |
-| 1300 px or less | 268 px | 300 px |
+| Width of the sub-tab | Width of a card in Move and in Favourites |
+|---|---|
+| more than 1300 px | 300 px |
+| 1300 px or less | 268 px |
+
+The Sort out sub-tab opens [two cards side by side](#two-cards-side-by-side).
 
 A card holds:
 
@@ -2676,9 +2695,9 @@ The sub-tab marks the item of the front card in gold. The mark stays when this c
 |---|---|
 | a tile of a grid or of a doll | the gold mark of the item shown (section 4) |
 | an entry of the buffer or of the favourites panel | the same frame and gold background, on `.tile-grid > li.shown`. The gold lies over `--panel-2` |
-| a row of the Favourites sub-tab or of the Spare copies sub-tab | the background of the row of the item shown. The gold lies over the background of the row. It stays on hover |
+| a row of the Favourites sub-tab or of the Sort out sub-tab | the background of the row of the item shown. The gold lies over the background of the row. It stays on hover |
 
-A row of the open list also has a `--gold` border. So does a row of the Spare copies sub-tab.
+A row of the open list also has a `--gold` border. So does a row of the Sort out sub-tab.
 
 #### Buffer panel
 
@@ -2748,7 +2767,7 @@ Shared pieces:
 | icon and text: `ItemTile` | the tiles of "Move to…" and of the favourites panel |
 | grid: the global `.tile-grid` of `style.css` | the tiles of the favourites panel |
 | frame, background and padding of a tile: the global rule `:is(.tile-grid > li, .item-frame)` of `style.css` | the tiles of the favourites panel and of "Move to…" |
-| size of the image: the rule `#app :is(.tile-grid, .item-frame, .favourites-view .entries, .spare-view .entry) .type-icon` of `style.css` | the tiles of the favourites panel and of "Move to…", the rows of the open list in the Favourites sub-tab, the rows of the Spare copies sub-tab |
+| size of the image: the rule `#app :is(.tile-grid, .item-frame, .favourites-view .entries, .spare-view .entry) .type-icon` of `style.css` | the tiles of the favourites panel and of "Move to…", the rows of the open list in the Favourites sub-tab, the rows of the Sort out sub-tab |
 
 The class `.item-frame` is for a tile that is not a direct child of a `.tile-grid`.
 
@@ -3015,14 +3034,14 @@ Without a list, the field is disabled: 45 % opacity.
 
 **Floating cards.** Hovering an item found opens its card beside its row. Hovering or focusing a result does the same ([Floating cards of the Transfer tab](#floating-cards-of-the-transfer-tab)). Section 10 gives the gestures.
 
-#### Spare copies sub-tab
+#### Sort out sub-tab
 
 A search field is under the strip, above the left window. It is 420 px wide at most. It has the look of the other search fields. Two windows in stone, side by side, fill the height under it. The left one takes two fifths of the width, the right one three fifths. The gap between them is `--window-gap`. The content of each window scrolls. The sub-tab never scrolls as a whole.
 
 | Window | Title | Foot |
 |---|---|---|
-| left | "Better than what is worn" | none |
-| right | "Spare copies: 102 cells to free", or "Spare copies" alone when there is no cell to free | a muted sentence (13 px), then **"Put all in the buffer"** (`primary`), the main action of the sub-tab. With a filter, its text gives the number of rows |
+| left | "Upgrades" | none |
+| right | "Not as good or the same: 102 cells to free", or "Not as good or the same" alone when there is no cell to free | a muted sentence (13 px), then **"Put all in the buffer"** (`primary`), the main action of the sub-tab. With a filter, its text gives the number of rows |
 
 **A row** has the look of an item line of the [open list](#favourites-sub-tab), with its height, its gap and its backgrounds. Left → right:
 
@@ -3036,11 +3055,56 @@ A search field is under the strip, above the left window. It is 420 px wide at m
 
 **The comparison of two copies** (`SpareValues`, 13 px) has one line per copy:
 
-- The words "Worn", "This one" and "Kept" are in `--muted`. The values start at the same place, one above the other. So the user compares them at a glance.
+- The word and the values of the worse copy are in `--worse`. Those of the better copy are in `--ok`. The [two cards](#two-cards-side-by-side) of the row have the same colours, in the application and in the overlay.
+- The values start at the same place, one above the other. So the user compares them at a glance.
 - Only the values that differ show.
-- The better copy is always the last line. Its values are in `--ok`.
+- The better copy is always the last line.
 - The owner and the place of the other copy follow its values.
 - Two equal copies have one line: "Kept", then "same values" in `--ok`.
+
+<a id="two-cards-side-by-side"></a>**Two cards side by side** (`ItemPairCard`). Hovering a row opens the cards of its two copies, over the other window. They look like the other floating cards, with a band above each one.
+
+| Part | First card | Second card |
+|---|---|---|
+| tone | amber | green |
+| text of the band and of the highlighted lines | `--worse` | `--ok` |
+| background of the band and of the highlighted lines | `--worse-bg` | `--better-bg` |
+| frame of the band and of the description | `--worse-border` | `--better-border` |
+| gap of a line | "▼ 5" | "▲ 5" |
+| note of the band | "not as good" for a spare copy, or "the same" when the values are equal. No note for a worn copy | "the best one" for a kept copy, or "same values" when the values are equal. "better" for an upgrade |
+
+- **The band** is 31 px high. Its title is the word that names the copy in the row. This title is in the display font, 14 px, in capitals. A note is on its right, in 13 px. Both stay on one line. Six dots are on the left of the band. They show that it moves the cards.
+- **The buttons** are at the right end of the top band: fold, pin, ✕. There is one set for both cards.
+- **A highlighted line** has rounded corners of 4 px. The gap is the difference with the other copy. It follows the text of the line, in bold. A line with several values has several gaps, separated by " / ". The colour is never alone: the arrow and the band say the same thing.
+- **The rolls and the favourite lists** keep the gold frame of the other cards.
+
+**Alignment.** The two cards have the same top, the same width and the same bottom. Each of these parts starts at the same height on both:
+
+- the band, the owner and the place;
+- the picture, the name, the base and each line;
+- the favourite lists, the rolls and each roll.
+
+A part can be longer on one card, or be on one card only. It then leaves an empty space on the other card. Cards one under the other do not follow this rule.
+
+**Width.** The cards leave the row that opens them in view, at the usual widths of the window.
+
+| Window of the row | Width of the pair | Cards one under the other, 320 px wide |
+|---|---|---|
+| "Not as good or the same" | the room on the left of the row, 618 px at most | in a sub-tab narrower than 1245 px |
+| "Upgrades" | the room on the right of the row, 618 px at most | in a sub-tab narrower than 860 px |
+
+A pair of 618 px has two cards of 304 px and a gap of 10 px. The thresholds keep 250 px or more for each card.
+
+**Cards one under the other.** The band of the second card stays at the bottom of the visible part until the user reaches it. So the user sees that a second card exists. The band then goes up with its card. It takes the place of the first band. The blocks of a card are 6 px apart. The second card is 10 px under the first one.
+
+**Height.** A pair is never higher than the sub-tab. When the cards need more height, they scroll together. Their bands and their buttons stay in view.
+
+**Contrast.** The lowest ratio of each text is over 4.5:1:
+
+| Text | On its band and its lines | On a row | On a hovered row | On the row of the open cards |
+|---|---|---|---|---|
+| `--worse` | 7.68 | 9.62 | 8.78 | 6.13 |
+| `--ok` | 8.40 | 10.19 | 9.30 | 6.49 |
 
 **The result of "Put all in the buffer"** (`SpareOutcome`) is a block with a square `--ok-border` line, 13.5 px, above the foot. It has one line per outcome:
 

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { ItemRecord } from '../../../api'
+import type { Against } from '../../../cardPair'
 import { tCount } from '../../../i18n'
 import { recordOwner } from '../../../ownerLabel'
 import { qualityClass } from '../../../store'
@@ -9,15 +10,17 @@ import SpareValues from '../../common/item-list/SpareValues.vue'
 import OwnerLink from '../../common/owner/OwnerLink.vue'
 
 /**
- * Row of the Spare copies sub-tab: a stored copy, where it is, how it compares with another copy (`SpareValues`), the
- * cells it takes when it is spare, and the button of the buffer. Its hovering is signalled, for the card of the copy.
+ * Row of the Sort out sub-tab: a stored copy, where it is, how it compares with another copy (`SpareValues`), the
+ * cells it takes when it is spare, and the button of the buffer. Its hovering is signalled, for the cards of both
+ * copies, whose colours it has. `rowId` names the row: two rows can show the same copy, each beside another one.
  */
 defineProps<{
+  rowId: string
   copy: ItemRecord
   other: ItemRecord
-  against: 'kept' | 'worn'
+  against: Against
   cells?: number
-  /** its card was the last one shown */
+  /** its cards were the last ones shown */
   shown: boolean
 }>()
 const emit = defineEmits<{ hover: [] }>()
@@ -28,7 +31,7 @@ const emit = defineEmits<{ hover: [] }>()
     class="entry"
     :class="{ shown }"
     :aria-current="shown || undefined"
-    :data-item-id="copy.id"
+    :data-item-id="rowId"
     @mouseenter="emit('hover')"
   >
     <ItemTypeIcon :item="copy.item" />

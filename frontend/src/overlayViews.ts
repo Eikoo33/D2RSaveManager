@@ -1,11 +1,18 @@
+import type { Against } from './cardPair'
+
 /**
  * What tells a card of the overlay from another one: the key of a row of the search (`ItemGroup.key`), and the copy
- * found or chosen in the list of its copies (`ItemRecord.id`). Only a reference card (`referenceId`) has no `copy`.
+ * found or chosen in the list of its copies (`ItemRecord.id`). Only a reference card (`referenceId`) has no `copy`. A
+ * card with `with` is a pair: two copies side by side. It is not the card of its copy, which can be open beside it.
  */
 export interface CardId {
   itemId: string
   copy?: string
+  /** what this copy is compared with (`withOther`). The shell reads nothing in it */
+  with?: string
 }
+export const isSameCard = (one: CardId, other: CardId) =>
+  one.itemId === other.itemId && one.copy === other.copy && one.with === other.with
 
 /**
  * Card of an item without a copy to show (OverlayReferenceCard): its `itemId` is this prefix, then the key of an entry
@@ -30,6 +37,17 @@ export function copiesOf(id: string): { key: string; q?: string } {
   return end === -1 ? { key: id } : { key: id.slice(0, end), q: id.slice(end + SEARCH.length) }
 }
 
+/** first word of `CardId.with`, by what the other copy is: the kept copy, or the worn one */
+const WITH: Record<Against, string> = { kept: 'spare', worn: 'better' }
+/** `CardId.with` of a copy compared with the copy `other` (`ItemRecord.id`) */
+export const withOther = (against: Against, other: string) => `${WITH[against]}:${other}`
+/** what `CardId.with` says, undefined when it is missing or says nothing known */
+export function comparisonOf(text = ''): { against: Against; other: string } | undefined {
+  const against = (Object.keys(WITH) as Against[]).find((key) => text.startsWith(`${WITH[key]}:`))
+  const other = against && text.slice(WITH[against].length + 1)
+  return other ? { against, other } : undefined
+}
+
 /** What a window of the overlay shows. One window shows one view, named by the hash of its address. */
 export type OverlayView =
   | { name: 'band' }
@@ -40,11 +58,20 @@ export type OverlayView =
   | { name: 'copies'; itemId: string }
 
 /**
- * address of a card: the item id, then `/copy/<copy id>`, which only a reference card has not, then `/pinned` on a
- * pinned card. An id never holds a "/" once encoded
+ * address of a card: the item id, then `/copy/<copy id>`, which only a reference card has not, then
+ * `/with/<other copy>` on a pair, then `/pinned` on a pinned card. An id never holds a "/" once encoded
  */
-const CARD = /^#\/card\/([^/]+)(?:\/copy\/([^/]+))?(\/pinned)?$/
+const CARD = /^#\/card\/([^/]+)(?:\/copy\/([^/]+)(?:\/with\/([^/]*))?)?(\/pinned)?$/
 const COPIES = /^#\/copies\/([^/]+)$/
+
+/** text of a pair in an address: without it, or when it is badly encoded, the card is the one of its copy alone */
+function withOf(encoded: string | undefined): Pick<CardId, 'with'> {
+  try {
+    return encoded ? { with: decodeURIComponent(encoded) } : {}
+  } catch {
+    return {}
+  }
+}
 
 /** view of an address that holds ids, none when it is not one. Throws when an id is badly encoded */
 function viewWithIds(hash: string): OverlayView | undefined {
@@ -52,16 +79,16 @@ function viewWithIds(hash: string): OverlayView | undefined {
   if (card) {
     const [itemId, copy] = card.slice(1, 3).map((id) => id && decodeURIComponent(id))
     if (copy === undefined && !isReference(itemId)) return undefined
-    return { name: 'card', itemId, copy, pinned: card[3] !== undefined }
+    return { name: 'card', itemId, copy, ...withOf(card[3]), pinned: card[4] !== undefined }
   }
   const copies = COPIES.exec(hash)
   return copies ? { name: 'copies', itemId: decodeURIComponent(copies[1]) } : undefined
 }
 
 /**
- * View of an address: `#/band`, `#/panel`, `#/settings`, `#/card/<item id>/copy/<copy id>`, `#/card/<reference id>`
- * (`referenceId`), each card with or without `/pinned` at its end, or `#/copies/<list>` (`copiesId`), each id through
- * `encodeURIComponent`.
+ * View of an address: `#/band`, `#/panel`, `#/settings`, `#/card/<item id>/copy/<copy id>`, with or without
+ * `/with/<other copy>` (`withOther`), `#/card/<reference id>` (`referenceId`), or `#/copies/<list>` (`copiesId`). A
+ * card can end with `/pinned`. Each id is through `encodeURIComponent`.
  * Any other address shows the band: an empty view would be an invisible window that takes the clicks of the game.
  */
 export function viewOf(hash: string): OverlayView {

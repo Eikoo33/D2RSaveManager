@@ -4,12 +4,12 @@ use serde::Serialize;
 
 use crate::scan::items_dto::ItemRecord;
 
-/// The copies that can be given away and those that would improve what is worn.
+/// The copies that can be spared and those that would improve what is worn.
 #[derive(Debug, PartialEq, Serialize)]
 pub struct SpareItems {
     /// The stored copies better than a worn one, in the order of the names, then of the scan.
     pub better: Vec<BetterCopy>,
-    /// The copies that can be given away, in the same order.
+    /// The copies that can be spared, in the same order.
     pub spare: Vec<SpareItem>,
     /// Number of cells of the grids that the spare copies take.
     pub cells: u32,
@@ -24,7 +24,7 @@ pub struct BetterCopy {
     pub stored: ItemRecord,
 }
 
-/// A copy that can be given away without losing anything.
+/// A copy that can be spared without losing anything.
 #[derive(Debug, PartialEq, Serialize)]
 pub struct SpareItem {
     /// The spare copy.

@@ -84,3 +84,11 @@ export const SPARE: SpareItems = {
   ],
   cells: 5,
 }
+
+const crests = (id: string) => Array.from({ length: 50 }, (_, i) => copy({ ...stash, id: `${id}-${i}` }))
+/** lists too long to be drawn at once: 50 rows each */
+export const LONG_SPARE: SpareItems = {
+  better: crests('better').map((stored) => ({ worn: WORN, stored })),
+  spare: crests('spare').map((spare) => ({ copy: spare, kept: STORED, cells: 4 })),
+  cells: 200,
+}
