@@ -4244,6 +4244,8 @@ A formula is a calculation on whole numbers. The level is the one of the skill w
 | `lnXY` | X + (level − 1) × Y. X and Y are two parameters | confirmed by captures of the game ([examples](#examples-of-values-with-the-skills)) |
 | `dmXY` | X + (Y − X) × P / 100, with P = 110 × level / (level + 6). Each division drops its remainder | confirmed by a capture of the game at level 6 ([examples](#examples-of-values-with-the-skills)) |
 | `skill('Name'.lvl)`, `skill('Name'.blvl)` | the level of another skill, with the items or as the points invested. The name is the column `skill` | deduced from the game, to check |
+| `skill('Name'.par8)` | a parameter of the skill named. Example: `skill('Abyss'.par8)` | the formulas of `skills.txt` and `missiles.txt` |
+| `miss('name'.par1)` | a parameter of the missile named (`Param1` to `Param5` of `missiles.txt`). Example: `miss('abysscenter'.par1)` of Abyss | `misscalc.txt` of the game, which describes each symbol of a missile |
 | `toht` | the attack rating of the skill: `ToHit` + (level − 1) × `LevToHit` | `skills.txt`. The calculation is deduced from the game, to check |
 | `enms`, `exms` | the minimum and the maximum [elemental damage of the skill](#elemental-damage-of-a-skill), in 256ths of a point | `skills.txt`. The calculation is deduced from the game, to check |
 | `edmn` | the minimum elemental damage of the skill, in whole points: `enms` / 256 | `skills.txt`. The calculation is deduced from the game, to check |
@@ -4255,6 +4257,8 @@ Two texts of `skills.txt` agree with these readings:
 
 - for `lnXY`, the descriptions of the parameters: a value at level 1, then a value per level;
 - for `dmXY`, the formula `calc2` of Berserk. It writes the same percentage and the same divisions in full.
+
+**A parenthesis left open.** The formula of the synergy of Fire Wall misses its last parenthesis: `(skill('Warmth'.blvl)*par8+skill('Inferno'.blvl)*par7`. The end of a formula closes what is left open. This is deduced, to check: the description of Fire Wall shows both synergies.
 
 The two digits after `ln` or `dm` name two parameters that follow each other:
 
@@ -4287,10 +4291,12 @@ The character screen of the game shows the attack rating and the damage of the s
 | `descatt` | the number of the calculation of the attack rating. It is empty when the screen shows none |
 | `descdam` | the number of the calculation of the damage. It is empty when the screen shows none |
 | `ddam calc1`, `ddam calc2` | two formulas that the calculation of the damage uses. They have the [symbols](#symbols-of-a-formula) of the other formulas |
+| `descmissile1` | the missile whose [damage per second](#spell-that-leaves-a-missile) counts, for four skills of the Warlock |
+| `desccalca1` to `desccalca6` | the formulas of the description. `m1nm` in one of them tells that the damage of this missile has the percent of its element |
 
 - The meaning of these columns is deduced from their names and their values. A [third-party guide](#values-of-a-selected-skill) describes them too. It is to check in the game.
 - The application uses these columns for the [values of a selected skill](#values-of-a-selected-skill). It does not calculate every number.
-- One formula of an active skill is not calculated: `miss('abysscenter'.par1)` of Abyss. It reads a missile. The application does not have the table of the missiles.
+- One formula reads a missile: `miss('abysscenter'.par1)` of Abyss. It serves the [damage per second](#spell-that-leaves-a-missile) of this skill.
 
 Examples of `ddam calc1`, from the tables:
 
@@ -4391,7 +4397,7 @@ Qarom has Holy Fire at level 29 with his weapon set I. He has 20 points in Resis
 A formula has no value in these cases:
 
 - it has a symbol other than those above;
-- its parentheses do not match;
+- it closes a parenthesis that it does not open;
 - it divides by zero;
 - it asks for the level of a skill that does not exist;
 - it uses the elemental damage, and the synergy of the skill asks for the level of a skill that does not exist;
@@ -4431,9 +4437,10 @@ Source: `missiles.txt`.
 | `Range` | the range of the missile, as a formula. Example: `7 +  (lvl *  2)` of `firewallmaker` |
 | `SrcDamage` | the share of the damage of the weapon that the missile adds. 128 stands for the whole damage. This unit is deduced from the game, to check |
 | `Skill` | the skill that gives the damage of the missile |
+| `Param1` to `Param5` | the parameters of the missile |
 
 - `DmgSymPerCalc` is the synergy of the physical damage. This meaning is deduced from its name. The column is empty for every missile. The application does not read it.
-- Some formulas of `Range` and `EDmgSymPerCalc` use more than the [symbols of a formula](#symbols-of-a-formula). Examples: a parameter of another skill, `skill('Abyss'.par8)`, and a condition, `(…>0)?…:0`.
+- `EDmgSymPerCalc` can use a parameter of the skill: `skill('Abyss'.par8)`. Some formulas of `Range` and of the radius use more than the [symbols of a formula](#symbols-of-a-formula), such as `>=`. The application does not calculate them.
 - The parameters `par1` to `par5` of a `Range` are those of the missile. The game's table `misscalc.txt` says so.
 - Four missiles have a `SrcDamage` of −1. Its meaning is unknown.
 
@@ -4570,13 +4577,15 @@ The application calculates what the character screen shows for a selected skill.
 flowchart TD
     A["Selected skill"] --> B{"Calculation of descdam known?"}
     B -->|no| N["No value"]
-    B -->|yes| C{"Calculation 5 or 12,<br/>and SrcDam empty?"}
+    B -->|yes| L{"Calculation 8, 9 or 27?"}
+    L -->|yes| P["Spell that lasts:<br/>its damage per second"]
+    L -->|no| C{"Calculation 5, 12 or 23,<br/>SrcDam and descatt empty?"}
     C -->|yes| S["Spell: its own damage alone"]
     C -->|no| W{"Weapon of an accepted type?"}
     W -->|no| U["The skill cannot be used"]
     W -->|yes| R["Attack rating"]
     R --> D{"Is every part of the damage known?"}
-    D -->|yes| T["Damage of the weapon<br/>+ own damage of the skill"]
+    D -->|yes| T["Damage of the weapon<br/>+ own damage of the skill.<br/>Rabies: its own damage alone"]
     D -->|no| X["Attack rating alone"]
 ```
 
@@ -4591,10 +4600,14 @@ flowchart TD
 | 4 | the damage of the weapon thrown with the left hand | Left Hand Throw |
 | 5 | the damage of the weapon, then the physical and the elemental damage of the skill. A [spell](#damage-of-a-selected-spell) takes nothing from the weapon | most spells, Magic Arrow, Fire Arrow, Cold Arrow, Ice Arrow, Power Strike, Poison Dagger, Conversion, Fire Claws, Tiger Strike, Cobra Strike, Blade Sentinel, Blade Shield |
 | 7 | the damage of the weapon, with the percent of `ddam calc1` and the flat damage of `ddam calc2` | Jab, Impale, Guided Arrow, Strafe, Fend, Sacrifice, Zeal, Charge, Bash, Stun, Concentrate, Berserk, Feral Rage, Fury, Cleave, Mirrored Blades |
+| 8 | the [damage per second](#damage-per-second-of-a-spell) of a flame that the character channels | Inferno, Arctic Blast, Inferno Sentry |
+| 9 | the [damage per second](#damage-per-second-of-a-spell) of a fire on the ground | Blaze, Fire Wall, Firestorm |
 | 12 | the damage of the skill, raised when Concentration is active. The formula `calc1` of the skill gives this bonus | Blessed Hammer |
 | 13 | the damage of the two thrown weapons, with the percent of `calc1` of `skills.txt` | Double Throw |
 | 19 | the damage of each of the two weapons, with the percent of `ddam calc1` | Double Swing, Frenzy, Dragon Claw |
+| 23 | the physical damage and the elemental damage of the skill, each one apart. The weapon adds nothing | [Rabies](#rabies), Blood Boil |
 | 26 | the damage of the weapon with the percent of `ddam calc1`, then the own damage of the skill as a second value | Leap Attack |
+| 27 | the [damage per second](#spell-that-leaves-a-missile) of the missile that the skill leaves. The guide does not describe this number: its meaning is deduced from the tables | Miasma Bolt, Flame Wave, Miasma Chains, Abyss |
 
 | `descatt` | Attack rating shown |
 |---|---|
@@ -4717,9 +4730,27 @@ These rules are deduced from the names of the columns and of the statistics. The
 
 It is `MinDam` and `MaxDam` of `skills.txt` at the level of the skill, with the [brackets of levels](#elemental-damage-of-a-skill). The formula `DmgSymPerCalc` raises it by a percent. The result is a second value. It is not added to the damage of the weapon. This is to check.
 
+#### Rabies
+
+Rabies has the calculation 23. It has an attack rating and a poison.
+
+- **Attack rating.** It is the one of a [selected skill](#attack-rating-of-a-selected-skill), with the percent of the [werewolf](#skills-of-a-shape).
+- **Damage.** It is its poison alone, a total over its length, as for a [poison spell](#steps-of-the-calculation). Its description shows this total: `enms*edln/256`.
+- **Weapon.** The damage of the weapon does not count, nor the poison of the items.
+
+This last rule is deduced. The sources do not all agree:
+
+| Source | What it says |
+|---|---|
+| `SrcDam` of `skills.txt`, the share of the weapon | it is empty for Rabies. It is 128 for the other skills of the werewolf, Feral Rage and Fury |
+| the description of Rabies | it shows the poison and the attack rating, and no damage of the weapon |
+| the guide | the skill also attacks the target, and its `calc1` raises the physical damage. `calc1` is 0 |
+
+It is to check in the game: the screen may show the damage of the weapon beside the poison.
+
 #### Skills of a shape
 
-Feral Rage and Fury ask for the shape of the werewolf. Maul asks for the shape of the werebear. Fire Claws works in both shapes (`State1` and `State2` of `skills.txt`). The shape is the skill whose `aurastate` has the same value.
+Feral Rage, Fury and Rabies ask for the shape of the werewolf. Maul asks for the shape of the werebear. Fire Claws works in both shapes (`State1` and `State2` of `skills.txt`). The shape is the skill whose `aurastate` has the same value.
 
 | Shape | What it adds |
 |---|---|
@@ -4751,8 +4782,6 @@ These calculations of `descdam` are not known to the application. Their skills h
 | `descdam` | Skills |
 |---|---|
 | 6 | Exploding Arrow, Immolation Arrow, Freezing Arrow, Thorns, Blade Warp |
-| 8 | Inferno, Arctic Blast, Inferno Sentry |
-| 9 | Blaze, Fire Wall, Firestorm |
 | 10 | Smite |
 | 11 | Vengeance |
 | 14 | Hunger. It has a penalty of 75 %. It is not known how it applies |
@@ -4763,10 +4792,8 @@ These calculations of `descdam` are not known to the application. Their skills h
 | 20 | Fists of Fire, Claws of Thunder, Blades of Ice |
 | 21 | Lightning Bolt |
 | 22 | Poison Javelin, Plague Javelin, Lightning Fury |
-| 23 | Rabies, Blood Boil |
 | 24 | Blade Fury |
 | 25 | Holy Fire, Holy Freeze, Holy Shock, Sanctuary |
-| 27 | Miasma Bolt, Flame Wave, Miasma Chains, Abyss |
 | 28 | Echoing Strike |
 
 #### Examples of a selected skill
@@ -4803,7 +4830,7 @@ Calculation of Berserk of Picsou with Grief, weapon set I:
 
 #### Damage of a selected spell
 
-A spell has the calculation 5 or 12 of `descdam`, and an empty `SrcDam`. Most spells have the calculation 5. Blessed Hammer is the only one with the calculation 12.
+A spell has the calculation 5, 12 or 23 of `descdam`. Its `SrcDam` and its `descatt` are empty. Most spells have the calculation 5. Blessed Hammer is the only one with the calculation 12, and Blood Boil the only one with the calculation 23. The spells of the calculations 8, 9 and 27 have a [damage per second](#damage-per-second-of-a-spell).
 
 The formulas come from the tables. The order of the steps is deduced. No capture of the game confirms these values yet. They are to check in the game.
 
@@ -4914,6 +4941,82 @@ Calculation of the maximum of Chain Lightning 28 of Ilda:
 1. The table gives 40 + 7 × 11 + 8 × 13 + 6 × 15 + 6 × 15 = 401.
 2. Charged Bolt 20, Lightning 20 and Nova 16 give 56 × 4 = 224 %: 401 × 3.24 = 1299.24.
 3. Lightning Mastery gives 386 %: 1299.24 × 4.86 = 6314.3.
+
+#### Damage per second of a spell
+
+Some spells hit again and again. Their description shows an "average" damage "per second". The application gives this damage, and says that it is per second. It is not a total.
+
+The meaning of the calculations is deduced from the tables. No capture of the game confirms these values. They are to check in the game.
+
+| `descdam` | Skills | Damage that counts | Times per second | Formula of the description (`skilldesc.txt`) |
+|---|---|---|---|---|
+| 8 | Inferno, Arctic Blast, Inferno Sentry | the one of the skill | × 12 | `enms*12/256` |
+| 9 | Blaze, Fire Wall, Firestorm | the one of the skill | × 75 | `enms*25*3/256` |
+| 27 | Miasma Bolt, Flame Wave, Miasma Chains | the one of the missile | × 1 | `m1nm`, or `m1en` for Flame Wave |
+| 27 | Abyss | the one of the missile | × 25 / 12 | `(m1nm*25)/miss('abysscenter'.par1)` |
+
+`skillcalc.txt` describes these symbols:
+
+| Symbols | What they are |
+|---|---|
+| `enms`, `exms` | the elemental damage of the skill "with Elemental Mastery", in 256ths of a point |
+| `m1en`, `m1ex` | the elemental damage of the missile `descmissile1` |
+| `m1nm`, `m1xm` | the same "with Elemental Mastery" |
+
+##### Spell that hits with its own damage
+
+This is the case of the calculations 8 and 9.
+
+1. Calculate the damage of the element in 256ths of a point, with the synergies and the percent of the element. The [steps](#steps-of-the-calculation) are those of a spell.
+2. Multiply it by the times per second.
+3. Divide it by 256. The division drops its remainder.
+
+- `descmissile1` of Blaze and of Fire Wall names a missile without a damage. The damage comes from the skill.
+- The length of the cold of Arctic Blast does not count.
+- **Calculation 9.** The guide gives the same calculation as the descriptions: 25 frames, then × 3.
+- **Calculation 8.** The two sources do not agree. The descriptions multiply by 12. The guide gives 25 frames, `ddam calc1` as a multiplier and `ddam calc2` as a divisor. Both cells are empty, so its value would be 25 / 12 of the one here. The application follows the descriptions. This is to check in the game first.
+
+##### Spell that leaves a missile
+
+This is the case of the calculation 27. The skill has two damages. They do not add up:
+
+- **The damage per second**, the one of the missile `descmissile1`;
+- **The damage at once**, the one of the skill itself. Its [steps](#steps-of-the-calculation) are those of a spell.
+
+The damage per second has these steps:
+
+1. Take the [damage of the missile](#damage-of-a-missile-at-a-level) at the level of the skill.
+2. Add the synergies of the missile (`EDmgSymPerCalc` of `missiles.txt`). They can differ from those of the skill.
+3. Add the percent of the element, except for Flame Wave.
+4. Divide by 256 and drop the remainder.
+5. Multiply by `ddam calc1`, then divide by `ddam calc2` and drop the remainder. An empty formula counts as 1.
+
+| Rule | Source |
+|---|---|
+| the missile has the level of the skill | deduced from the game, to check |
+| the screen shows the missile, not the damage at once | deduced from Abyss alone: its `ddam calc1` and `ddam calc2` are the 25 and the 12 of its damage per second. These two cells are empty for the three others. To check |
+| the synergies are in `m1en` and `m1nm` | deduced from the synergies that the descriptions list. To check |
+| the missile of Flame Wave does not have the percent of the fire | its description uses `m1en`, and the three others `m1nm`. To check with "+x% to Fire Skill Damage" on an item |
+| the whole points come before × 25 / 12 for Abyss | its description, where `m1nm` is in whole points. To check |
+
+##### Examples of damages per second
+
+These values come from the tables. They are to check in the game.
+
+| Character | Skill and level | What raises it | Damage per second | Damage at once |
+|---|---|---|---|---|
+| Eikar, weapon set I | Flame Wave 29 | synergies 400 % for the missile, 600 % for the skill | 1085–1450 | 2772–3101 |
+| Eikar, weapon set II | Flame Wave 26 | the same | 890–1190 | 2373–2660 |
+| any | Inferno 20 | nothing | 217–238 | none |
+| any | Blaze 20 | nothing | 435–510 | none |
+| any | Fire Wall 20 | nothing | 1284–1307 | none |
+| any | Fire Wall 20 | Warmth 10 and Inferno 5: 45 % | 1862–1896 | none |
+| any | Abyss 20 | nothing | 260–375 | 125–180 |
+
+Calculation of the minimum of Flame Wave 29 of Eikar, per second:
+
+1. The missile gives 7 + 7 × 3 + 8 × 6 + 6 × 9 + 6 × 12 + 15 = 217.
+2. Ring of Fire 20 and Apocalypse 20 give 10 % per point, so 400 %: 217 × 5 = 1085.
 
 #### Symbols that may hold the mastery
 

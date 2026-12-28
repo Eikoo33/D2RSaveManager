@@ -249,6 +249,7 @@ mod tests {
             ("Fire Claws", &[Werewolf, Werebear][..]),
             ("Hunger", &[Werewolf, Werebear]),
             ("Fury", &[Werewolf]),
+            ("Rabies", &[Werewolf]),
             ("Maul", &[Werebear]),
             ("Tornado", &[]),
         ] {

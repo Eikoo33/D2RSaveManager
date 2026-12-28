@@ -4,7 +4,8 @@
 //! Only the grammar of the passive skills, of the auras and of the damage of the active skills is
 //! known: integers, `+ - * /`, `<`, `>`, `a ? b : c`, parentheses, `min(a,b)`, `max(a,b)`, the
 //! parameters, the levels, the attack rating, the elemental damage and the numbered formulas of
-//! the skill. Anything else is not evaluated, the values of a missile included.
+//! the skill, and the parameters of a skill or of a missile that they name. Anything else is not
+//! evaluated, the other values of a missile included.
 
 /// The level of a skill, as its formulas read it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -101,12 +102,35 @@ pub fn evaluate(
     level: FormulaLevel,
     skill_level: &dyn Fn(&str) -> Option<FormulaLevel>,
 ) -> Option<i64> {
+    evaluate_with_params(formula, numbers, level, skill_level, &|_, _| None)
+}
+
+/// What a formula names to read one of its parameters.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Named<'a> {
+    /// A skill (`skill` of `skills.txt`).
+    Skill(&'a str),
+    /// A missile (`Missile` of `missiles.txt`).
+    Missile(&'a str),
+}
+
+/// The value of `formula`, as [`evaluate`] gives it, for a formula that also reads the
+/// parameters of a skill or of a missile that it names: `param` gives the one of a number, from
+/// 1, `None` for what the caller does not know.
+pub(crate) fn evaluate_with_params(
+    formula: &str,
+    numbers: &SkillNumbers,
+    level: FormulaLevel,
+    skill_level: &dyn Fn(&str) -> Option<FormulaLevel>,
+    param: &dyn Fn(Named, usize) -> Option<i64>,
+) -> Option<i64> {
     let reader = Reader {
         rest: formula,
         params: &numbers.params,
         numbers: Some(numbers),
         level,
         skill_level,
+        named_param: param,
     };
     reader.whole()
 }
@@ -124,6 +148,8 @@ struct Reader<'a> {
     level: FormulaLevel,
     /// The level of another skill, by its name.
     skill_level: &'a dyn Fn(&str) -> Option<FormulaLevel>,
+    /// The parameter of a skill or of a missile, by its name and its number.
+    named_param: &'a dyn Fn(Named, usize) -> Option<i64>,
 }
 
 impl<'a> Reader<'a> {
@@ -193,13 +219,17 @@ impl<'a> Reader<'a> {
         }
         if self.takes('(') {
             let value = self.choice()?;
-            self.expects(')')?;
+            // the end of the formula closes what is left open
+            if !self.rest.trim().is_empty() {
+                self.expects(')')?;
+            }
             return Some(value);
         }
         match self.word() {
             "min" => self.pair().map(|(first, second)| first.min(second)),
             "max" => self.pair().map(|(first, second)| first.max(second)),
             "skill" => self.other_skill(),
+            "miss" => self.missile(),
             word => word.parse().ok().or_else(|| self.symbol(word)),
         }
     }
@@ -228,10 +258,7 @@ impl<'a> Reader<'a> {
         if let Some(number) = word.strip_prefix("clc") {
             return self.calc(number.parse().ok()?);
         }
-        let number = word
-            .strip_prefix("par")
-            .or_else(|| word.strip_prefix("pa"))?;
-        self.param(number.parse().ok()?)
+        self.param(param_number(word)?)
     }
 
     /// The value of the formula `calc<number>` of the skill, 0 standing for `calc10`. It is
@@ -240,7 +267,13 @@ impl<'a> Reader<'a> {
         let mut numbers = self.numbers?.clone();
         let index = number.checked_sub(1).unwrap_or(9);
         let formula = std::mem::take(numbers.calcs.get_mut(index)?);
-        evaluate(&formula, &numbers, self.level, self.skill_level)
+        evaluate_with_params(
+            &formula,
+            &numbers,
+            self.level,
+            self.skill_level,
+            self.named_param,
+        )
     }
 
     /// The attack rating of the skill at its level.
@@ -271,6 +304,7 @@ impl<'a> Reader<'a> {
             numbers: None,
             level: self.level,
             skill_level: self.skill_level,
+            named_param: self.named_param,
         };
         reader.whole()
     }
@@ -327,16 +361,35 @@ impl<'a> Reader<'a> {
         Some((first, second))
     }
 
-    /// The level of another skill, `('<name>'.lvl)` or `('<name>'.blvl)`, after `skill`.
+    /// The level or a parameter of another skill, `('<name>'.lvl)`, `('<name>'.blvl)` or
+    /// `('<name>'.par8)`, after `skill`.
     fn other_skill(&mut self) -> Option<i64> {
+        let name = self.name()?;
+        let word = self.word();
+        let value = match param_number(word) {
+            Some(number) => (self.named_param)(Named::Skill(name), number)?,
+            None => (self.skill_level)(name)?.named(word)?,
+        };
+        self.expects(')')?;
+        Some(value)
+    }
+
+    /// A parameter of a missile, `('<name>'.par1)`, after `miss`.
+    fn missile(&mut self) -> Option<i64> {
+        let name = self.name()?;
+        let number = param_number(self.word())?;
+        self.expects(')')?;
+        (self.named_param)(Named::Missile(name), number)
+    }
+
+    /// The name that `('<name>'.` gives.
+    fn name(&mut self) -> Option<&'a str> {
         self.expects('(')?;
         self.expects('\'')?;
         let (name, rest) = self.rest.split_once('\'')?;
         self.rest = rest;
         self.expects('.')?;
-        let level = (self.skill_level)(name)?.named(self.word())?;
-        self.expects(')')?;
-        Some(level)
+        Some(name)
     }
 
     /// Reads `symbol`, `None` if it does not come next.
@@ -363,11 +416,22 @@ impl<'a> Reader<'a> {
     }
 }
 
+/// The number of the parameter that `word` names: `par8`, `pa11`.
+fn param_number(word: &str) -> Option<usize> {
+    let number = word
+        .strip_prefix("par")
+        .or_else(|| word.strip_prefix("pa"))?;
+    number.parse().ok()
+}
+
 #[cfg(test)]
 mod tests {
     use d2r_test_tag::tag;
 
-    use super::{DamageByLevel, ElementalDamage, FormulaLevel, SkillNumbers, evaluate};
+    use super::{
+        DamageByLevel, ElementalDamage, FormulaLevel, Named, SkillNumbers, evaluate,
+        evaluate_with_params,
+    };
 
     /// `Param1` to `Param14` of the skill of these tests: each one tells its number.
     const PARAMS: [i64; 14] = [
@@ -448,6 +512,17 @@ mod tests {
         assert_eq!(value("(2+3)*4"), Some(20));
         assert_eq!(value("-(10-(4-3))"), Some(-9));
         assert_eq!(value("((7))"), Some(7));
+    }
+
+    /// The synergy of Fire Wall misses its last parenthesis in the table.
+    #[tag(unit)]
+    #[test]
+    fn a_parenthesis_left_open_closes_at_the_end_of_the_formula() {
+        assert_eq!(value("(par8+par7"), Some(2015));
+        assert_eq!(value("(lvl*2+blvl*3 "), Some(45));
+        // only at the end
+        assert_eq!(value("(2+3*4"), Some(14));
+        assert_eq!(value("2*(3+(4*5)"), Some(46));
     }
 
     #[tag(unit)]
@@ -569,6 +644,55 @@ mod tests {
         // only its levels are known, not its parameters nor its damage
         assert_eq!(value("skill('Blessed Aim'.ln12)"), None);
         assert_eq!(value("skill('Blessed Aim'.edns)"), None);
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn a_formula_reads_the_parameters_of_the_skill_and_of_the_missile_that_it_names() {
+        let level = FormulaLevel {
+            base: 7,
+            with_items: 12,
+        };
+        let param = |named: Named, number| match (named, number) {
+            (Named::Skill("Abyss"), 8) => Some(10),
+            (Named::Skill("Abyss"), 12) => Some(25),
+            (Named::Missile("abysscenter"), 1) => Some(12),
+            _ => None,
+        };
+        let numbers = SkillNumbers {
+            calcs: vec!["miss('abysscenter'.par1)+1".to_owned()],
+            ..damaging(0, "skill('Abyss'.par8)*10")
+        };
+        let of = |formula| evaluate_with_params(formula, &numbers, level, &skill_level, &param);
+        assert_eq!(of("skill('Abyss'.par8)"), Some(10));
+        assert_eq!(of("skill('Abyss'.pa12)"), Some(25));
+        assert_eq!(of("miss('abysscenter'.par1)*2"), Some(24));
+        let synergy = "(skill('Blessed Aim'.blvl)+lvl)*(skill('Abyss'.par8))";
+        assert_eq!(of(synergy), Some(150));
+        // through another formula of the skill, and through its synergy: 7 × 200 %
+        assert_eq!(of("clc1"), Some(13));
+        let first = FormulaLevel {
+            base: 1,
+            with_items: 1,
+        };
+        let exms = evaluate_with_params("exms", &numbers, first, &skill_level, &param);
+        assert_eq!(exms, Some(14));
+        for left_out in [
+            "skill('Abyss'.par9)",
+            "skill('abysscenter'.par1)",
+            "miss('Abyss'.par8)",
+            // the other values of a missile, and what is not written like one
+            "miss('abysscenter'.lvl)",
+            "miss('abysscenter'.rad)",
+            "miss('abysscenter'.parx)",
+            "miss('abysscenter'.par1",
+            "miss('abysscenter')",
+            "miss('abysscenter.par1)",
+            "miss(abysscenter.par1)",
+            "miss",
+        ] {
+            assert_eq!(of(left_out), None, "{left_out}");
+        }
     }
 
     /// The value of `formula` for a skill of numbers `numbers` at `level` with the items, 3
@@ -775,10 +899,11 @@ mod tests {
             "lvl lvl",
             "Lvl",
             // parentheses and arguments that do not match
-            "(5",
             "5)",
             "()",
-            "(par8+par7",
+            "(",
+            "(5+",
+            "(5 5",
             "min(5)",
             "min(5,6",
             "min 5,6)",

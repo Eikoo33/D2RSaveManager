@@ -197,7 +197,7 @@ backend/
       src/describe/           description of an item
       src/placement/          free space, equipment and attributes of the item move
       src/statistics/         statistics of a wearer (skills, passives, auras, skill_bonuses, with_skills, two_weapons, usable_skills,
-                              button_choice, selected_skill, shapes, spell_damage, defense, attack, damage, advanced)
+                              button_choice, selected_skill, shapes, spell_damage, lasting_damage, defense, attack, damage, advanced)
       donnees/excel/          embedded tables, one folder per kind of game: reign-of-the-warlock/, expansion/
       donnees/strings/        embedded texts of the game
       donnees/collection/     lists kept by hand of what only exists in one kind of game
@@ -641,19 +641,20 @@ Embedded tables of `donnees/`:
 | `SkillNumbers` | `skill_formulas` | the numbers that the formulas of a skill use: its parameters, its attack rating, its `ElementalDamage` and its numbered formulas (`calc1` to `calc10`) |
 | `FormulaLevel` | `skill_formulas` | the level of a skill: the points invested (`base`) and the level with the items (`with_items`) |
 | `evaluate` | `skill_formulas` | the value of a formula. None when the formula holds something unknown, or when its calculation has no result. It never panics on a formula of the game |
-| `SkillScreen` | `skill_screen` | the number of the calculation of the attack rating, the number of the calculation of the damage, and the two formulas of the damage. `evaluate` calculates these formulas |
+| `evaluate_with_params` | `skill_formulas` | the same for a formula that reads the parameters of a skill or of a missile that it names (`Named`). It is internal to `d2r-core` |
+| `SkillScreen` | `skill_screen` | the number of the calculation of the attack rating, the number of the calculation of the damage, the two formulas of the damage, and the first missile of the description. `evaluate` calculates these formulas |
 | `SkillUse` | `skill_use` | the hand and the types of weapon that a skill asks for (`WeaponChoice`, `WeaponTypes`), the shape it asks for, the formula of its attack rating, the part of the damage of the weapon it keeps, and its own damage (`OwnDamage`) |
 
 A formula can use the level of another skill. The caller gives `evaluate` a function for that. This function takes the name of a skill and gives its level.
 
 #### missiles
 
-`missiles` reads the missiles of the skills, one table per kind of game. The rule is in [business-rules.md](../functional/business-rules.md#damage-of-a-missile). It reuses `DamageByLevel` and `ElementalDamage` of `skill_formulas`. No other module uses it yet.
+`missiles` reads the missiles of the skills, one table per kind of game. The rule is in [business-rules.md](../functional/business-rules.md#damage-of-a-missile). It reuses `DamageByLevel` and `ElementalDamage` of `skill_formulas`. `statistics::spell_damage` uses it for the damage per second of a spell.
 
 | Function or type | What it does |
 |---|---|
 | `Missiles::missile` | a missile by its name, in any case. None for an unknown name |
-| `Missile` | the columns of a missile: its damages, its length, its element, the formula of its range, the skill that gives its damage |
+| `Missile` | the columns of a missile: its damages, its length, its element, the formula of its range, the skill that gives its damage, its parameters |
 | `Missile::physical_damage`, `Missile::elemental_damage` | its damage at a level, a `MissileDamage` in 256ths of a point |
 | `MissileDamage::whole_points` | the same damage in whole points |
 | `Missile::elemental_length` | the length of its elemental damage at a level, in frames |
@@ -1070,6 +1071,7 @@ The details are in [Two weapons in hand](rules-implementation.md#two-weapons-in-
 - `SelectedSkill::OtherWeaponNeeded` tells that the character does not hold the weapon that the skill asks for.
 - `SelectedSkill::Hits` holds a `SkillHits`: the attack rating and the damages with each weapon that the skill uses.
 - `SelectedSkill::Spell` holds the damages of a spell. It has no weapon and no attack rating.
+- `SelectedSkill::Lasting` holds a `LastingSpell`: the damage per second of a spell, and its damage at once when it leaves a missile.
 
 It reads `skill_screen` and `skill_use` for the skill, and `SkillBonuses` for the other bonuses. `d2r-app` does not call it yet. The details are in [Values of a selected skill](rules-implementation.md#values-of-a-selected-skill).
 
@@ -1090,6 +1092,14 @@ It reads `skill_screen` and `skill_use` for the skill, and `SkillBonuses` for th
 
 - `Caster::own_damages` gives the damages that a skill deals by itself. They are the whole damage of a spell.
 - `joined` adds them to the damages of the weapon, for a skill that hits with a weapon.
+- `Caster::per_second` and `Caster::missile_per_second` give a damage per second.
+
+**Submodule `statistics/lasting_damage.rs`.** It tells which calculations of `descdam` give a damage per second, and how each one counts:
+
+- `Lasting::of` reads the number of the calculation. `Lasting::spell` calculates the values with a `Caster`. Only `selected_skill` uses them.
+- `LastingSpell` is the result.
+
+The details are in [Damage per second of a spell](rules-implementation.md#damage-per-second-of-a-spell).
 
 **Where `d2r-app` reads them.** `d2r-app` `character_scan` puts:
 

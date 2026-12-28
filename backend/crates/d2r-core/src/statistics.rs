@@ -26,6 +26,7 @@ pub mod auras;
 pub mod button_choice;
 pub mod damage;
 pub mod defense;
+pub mod lasting_damage;
 mod passives;
 pub mod selected_skill;
 pub mod shapes;

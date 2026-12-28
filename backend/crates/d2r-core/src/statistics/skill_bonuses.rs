@@ -10,6 +10,7 @@ use super::passives::{passive_bonuses, weapon_mastery};
 use super::skills::{CharacterSkills, character_skills};
 use crate::codec_tables::CodecTables;
 use crate::game_mode::GameKind;
+use crate::missiles::Missiles;
 use crate::placement::attributes::{StatTotals, WeaponSet};
 use crate::skills_and_classes::SkillsAndClasses;
 
@@ -17,6 +18,7 @@ use crate::skills_and_classes::SkillsAndClasses;
 pub(super) struct SkillBonuses {
     pub(super) tables: &'static CodecTables,
     pub(super) skills: &'static SkillsAndClasses,
+    pub(super) missiles: &'static Missiles,
     /// The levels of its skills.
     pub(super) levels: CharacterSkills,
     /// What its passive skills that ask for no weapon give, then its auras that are not active.
@@ -52,6 +54,7 @@ impl SkillBonuses {
         SkillBonuses {
             tables,
             skills,
+            missiles: Missiles::game(kind),
             levels,
             passives,
             auras,
