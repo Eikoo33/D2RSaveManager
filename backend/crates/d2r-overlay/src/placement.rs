@@ -11,7 +11,8 @@ const BAND: (f64, f64) = (148.0, 26.0);
 const BUTTON_WIDTH: f64 = 40.0;
 /// Width and largest height of the panel.
 const PANEL: (f64, f64) = (640.0, 544.0);
-/// Width and largest height of the card.
+/// Width of the card, and its height at its opening. Its content can make it higher
+/// ([`Places::highest_card`]). It is the largest height of the list of the copies.
 const CARD: (f64, f64) = (304.0, 728.0);
 /// Width of a pair, whose two cards are 10 apart.
 const PAIR_WIDTH: f64 = 2.0 * CARD.0 + 10.0;
@@ -81,7 +82,8 @@ fn steps(start: f64, step: f64) -> impl Iterator<Item = f64> {
 }
 
 /// The place of each window at its start. The panel and the card then take the height of their
-/// content, which never exceeds the one given here.
+/// content. The panel never exceeds the height given here. The card can: its limit is
+/// [`Places::highest_card`].
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Places {
     /// The band, at the top of the screen.
@@ -480,10 +482,15 @@ impl Places {
         }
     }
 
-    /// The card at `place` with this height, which never exceeds that of the first card. It goes
-    /// up when it would pass the bottom of the screen.
+    /// The largest height of a card or a pair: the whole screen under the band.
+    pub(crate) fn highest_card(&self) -> f64 {
+        self.screen_height - self.band.height
+    }
+
+    /// The card at `place` with this height, up to [`Places::highest_card`]. It keeps its top while
+    /// the bottom of the screen lets it. Otherwise, it goes up, just enough, and never over the band.
     pub(crate) fn resized(&self, place: Place, height: f64) -> Place {
-        let height = height.min(self.card.height);
+        let height = height.min(self.highest_card());
         Place {
             top: place.top.min(self.screen_height - height),
             height,
@@ -1324,10 +1331,17 @@ mod tests {
         let places = places(1920, 1080, 1.0);
         for (top, height, expected) in [
             (60.0, 300.0, (60.0, 300.0)),
-            (60.0, 729.0, (60.0, 728.0)),
+            // whole under its top, then just high enough, then as high as the room under the band
+            (60.0, 1020.0, (60.0, 1020.0)),
+            (60.0, 1021.0, (59.0, 1021.0)),
+            (60.0, 1054.0, (26.0, 1054.0)),
+            (60.0, 1055.0, (26.0, 1054.0)),
+            // put over the band by the player: it stays there while it can
+            (0.0, 1054.0, (0.0, 1054.0)),
+            (0.0, 1055.0, (0.0, 1054.0)),
             (780.0, 300.0, (780.0, 300.0)),
             (781.0, 300.0, (780.0, 300.0)),
-            (900.0, 5000.0, (352.0, 728.0)),
+            (900.0, 5000.0, (26.0, 1054.0)),
         ] {
             let resized = places.resized(place(8.0, top, 304.0, 50.0), height);
             assert_eq!(resized, place(8.0, expected.0, 304.0, expected.1), "{top}");

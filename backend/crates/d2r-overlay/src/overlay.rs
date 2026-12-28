@@ -116,7 +116,7 @@ pub enum Command {
         card: CardId,
         /// What its page loads.
         address: String,
-        /// Where it opens, at its largest height.
+        /// Where it opens, at its height until its page gives that of its content.
         place: Place,
     },
     /// Loads this address in a card, without giving it the keyboard.
@@ -260,6 +260,9 @@ struct Card {
     grabbed: Option<Place>,
     /// Whether the player has moved it: it then stays there, whatever item it shows.
     moved: bool,
+    /// The top of its last place beside the panel, until its page gives a height. Its former height
+    /// may have kept it higher.
+    top_beside_panel: Option<f64>,
 }
 
 impl Card {
@@ -306,7 +309,8 @@ fn width_of(item: &CardItem, places: &Places) -> f64 {
 
 impl Overlay {
     /// The overlay of the backend whose interface is at `interface_url`
-    /// (`http://127.0.0.1:8080/`). Its windows start at `places`, and never grow higher.
+    /// (`http://127.0.0.1:8080/`). Its windows start at `places`. The panel and the list of the copies
+    /// never grow higher, and a card never higher than the screen under the band.
     pub fn new(interface_url: &str, places: &Places) -> Overlay {
         Overlay {
             interface_url: interface_url.to_owned(),
@@ -323,8 +327,8 @@ impl Overlay {
         }
     }
 
-    /// The overlay goes to `places`, on another screen or elsewhere on the same one: the panel and
-    /// the next cards never grow higher than there. The cards already open keep their place until
+    /// The overlay goes to `places`, on another screen or elsewhere on the same one: the panel never
+    /// grows higher than there, nor a card higher than this screen lets it. The cards already open keep their place until
     /// [`Overlay::bring_cards`] or [`Overlay::arrange`]. Gives the height that the panel takes there, none while its page
     /// has not given that of its content.
     pub(crate) fn fit(&mut self, places: &Places) -> Option<f64> {
@@ -335,14 +339,17 @@ impl Overlay {
     }
 
     /// The place of each open card on the screen that the overlay has just gone to
-    /// ([`Overlay::fit`]): the same one, unless the card would leave the screen.
+    /// ([`Overlay::fit`]): the same one, unless the card would leave the screen. A card takes the
+    /// height of its content there, or that of a new card while its page has not given it.
     pub(crate) fn bring_cards(&mut self) -> Vec<(CardId, Place)> {
         let places = self.places;
-        let highest = places.card.height;
+        let highest = places.highest_card();
         for card in &mut self.cards {
             let sized = Place {
                 width: width_of(&card.item, &places),
-                height: card.content.map_or(highest, |height| height.min(highest)),
+                height: card
+                    .content
+                    .map_or(places.card.height, |height| height.min(highest)),
                 ..card.place
             };
             card.place = places.moved(sized, 0, 0);
@@ -600,6 +607,7 @@ impl Overlay {
                 content: None,
                 grabbed: None,
                 moved: false,
+                top_beside_panel: None,
             };
             self.next_card += 1;
             commands.push(Command::ShowCard {
@@ -615,7 +623,8 @@ impl Overlay {
     }
 
     /// Moves each card that `leaves` its place to where a new one would open now, beside the other
-    /// cards and the list of the copies. The pinned ones choose first.
+    /// cards and the list of the copies. The pinned ones choose first. A card too high for this place
+    /// stays higher, just enough to be whole inside the screen.
     fn place_again(&mut self, leaves: impl Fn(&Card) -> bool) -> Vec<Command> {
         let list = self.copies.as_ref().map(|copies| copies.place);
         let cards = self.cards.iter_mut();
@@ -627,11 +636,13 @@ impl Overlay {
         for card in leaving {
             let next = self.places.next_place(card.place.width, &open, list);
             let Place { left, top, .. } = next;
-            commands.extend(card.go_to(Place {
+            card.top_beside_panel = Some(top);
+            let there = Place {
                 left,
                 top,
                 ..card.place
-            }));
+            };
+            commands.extend(card.go_to(self.places.moved(there, 0, 0)));
             open.push(card.place);
         }
         commands
@@ -855,7 +866,12 @@ impl Overlay {
             (_, PageMessage::ContentHeight(height)) => {
                 let height = f64::from(height.get());
                 card.content = Some(height);
-                let to = self.places.resized(card.place, height);
+                let top = card.top_beside_panel.take().filter(|_| card.is_loose());
+                let from = Place {
+                    top: top.unwrap_or(card.place.top),
+                    ..card.place
+                };
+                let to = self.places.resized(from, height);
                 let mut commands = card.go_to(to);
                 commands.push(self.resize(id, to));
                 commands
@@ -1813,25 +1829,9 @@ mod tests {
         assert_eq!(overlay.panel_away(), None);
     }
 
-    /// The pairs with every event that opens, moves or closes a window beside them.
-    #[tag(unit)]
-    #[test]
-    fn no_pair_left_by_the_player_covers_the_panel_which_moves_for_a_list_or_a_pair_only() {
-        let events = [
-            open_card("/Eikar#1"),
-            open_pair(WITH),
-            open_pair("better:/B"),
-            open_copies("/Eikar#1"),
-            CLOSE_COPIES,
-            PIN,
-            from_card(1, PageMessage::PinCard),
-            UNPIN,
-            CLOSE_CARD,
-            CLOSE_CARDS,
-            SHORTCUT,
-            Event::PlaceChosen(OverlayPlace::Left),
-            Event::PlaceChosen(OverlayPlace::Right),
-        ];
+    /// Runs every sequence of four of `events` in the open overlay, on three screens.
+    /// Gives `check` the places and the windows after each event, and the text that says where it is.
+    fn after_each_of(events: &[Event], check: impl Fn(&Places, &Windows, &str)) {
         let sequences = (0..4).fold(vec![vec![]], |shorter: Vec<Vec<Event>>, _| {
             let longer = |start: &Vec<Event>| {
                 let next = |event: &Event| [&start[..], std::slice::from_ref(event)].concat();
@@ -1863,23 +1863,72 @@ mod tests {
                     for command in commands {
                         windows.apply(&command);
                     }
-                    let panel = Place {
-                        left: windows.panel_left,
-                        ..home.panel
-                    };
-                    let is_pair = |card: &ShownCard| card.address.contains("/with/");
-                    let mut pairs = windows.cards.iter().filter(|card| is_pair(card));
-                    for pair in pairs.clone() {
-                        let said = format!("{sequence:?} on {width}: {windows:?}");
-                        assert_eq!(pair.place.width, 618.0, "{said}");
-                        assert!(!pair.place.overlaps(panel), "{said}");
-                    }
-                    let away = panel.left != home.panel.left;
-                    let allowed = pairs.next().is_some() || windows.copies.is_some();
-                    assert!(away <= allowed, "{sequence:?} on {width}: {windows:?}");
+                    let said = format!("{sequence:?} on {width}: {windows:?}");
+                    check(&home, &windows, &said);
                 }
             }
         }
+    }
+
+    /// The pairs with every event that opens, moves or closes a window beside them.
+    #[tag(unit)]
+    #[test]
+    fn no_pair_left_by_the_player_covers_the_panel_which_moves_for_a_list_or_a_pair_only() {
+        let events = [
+            open_card("/Eikar#1"),
+            open_pair(WITH),
+            open_pair("better:/B"),
+            open_copies("/Eikar#1"),
+            CLOSE_COPIES,
+            PIN,
+            from_card(1, PageMessage::PinCard),
+            UNPIN,
+            CLOSE_CARD,
+            CLOSE_CARDS,
+            SHORTCUT,
+            Event::PlaceChosen(OverlayPlace::Left),
+            Event::PlaceChosen(OverlayPlace::Right),
+        ];
+        after_each_of(&events, |home, windows, said| {
+            let panel = Place {
+                left: windows.panel_left,
+                ..home.panel
+            };
+            let is_pair = |card: &ShownCard| card.address.contains("/with/");
+            let mut pairs = windows.cards.iter().filter(|card| is_pair(card));
+            for pair in pairs.clone() {
+                assert_eq!(pair.place.width, 618.0, "{said}");
+                assert!(!pair.place.overlaps(panel), "{said}");
+            }
+            let away = panel.left != home.panel.left;
+            let allowed = pairs.next().is_some() || windows.copies.is_some();
+            assert!(away <= allowed, "{said}");
+        });
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn a_card_or_a_pair_of_any_height_stays_whole_between_the_band_and_the_bottom_of_the_screen() {
+        let second = Window::Card(CardId(1));
+        let events = [
+            open_card("/Eikar#1"),
+            open_pair(WITH),
+            open_copies("/Eikar#1"),
+            CLOSE_COPIES,
+            PIN,
+            content_height(CARD, 300),
+            content_height(CARD, 929),
+            content_height(second, 2000),
+            SHORTCUT,
+            Event::PlaceChosen(OverlayPlace::Right),
+        ];
+        after_each_of(&events, |home, windows, said| {
+            for card in &windows.cards {
+                let Place { top, height, .. } = card.place;
+                assert!(top >= home.band.height, "{said}");
+                assert!(top + height <= home.screen_height, "{said}");
+            }
+        });
     }
 
     /// The place of a card that the player has moved is his, even pinned.
@@ -2706,7 +2755,13 @@ mod tests {
     #[tag(unit)]
     #[test]
     fn a_card_keeps_the_height_of_its_content_from_a_screen_to_another() {
-        for (content, on_low, on_high) in [(300, 300.0, 300.0), (600, 474.0, 600.0)] {
+        for (content, on_low, on_high) in [
+            (300, 300.0, 300.0),
+            (600, 474.0, 600.0),
+            // higher than a card at its opening
+            (929, 474.0, 929.0),
+            (2000, 474.0, 1054.0),
+        ] {
             let mut overlay = started();
             for event in [
                 SHORTCUT,
@@ -2720,6 +2775,64 @@ mod tests {
                 let cards = brought_to(&mut overlay, 1920, height);
                 assert_eq!(cards[0].1.height, expected, "{content} on {height}");
             }
+        }
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn a_card_too_high_for_the_place_of_a_new_card_goes_there_as_low_as_the_screen_lets_it() {
+        let mut overlay = started();
+        for event in [SHORTCUT, open_card("/Eikar#1")] {
+            overlay.handle(event);
+        }
+        assert_eq!(
+            overlay.handle(content_height(CARD, 1040)),
+            [
+                Command::MoveCard(CardId(0), 1296.0, 40.0),
+                Command::ResizeCard(CardId(0), 1040.0)
+            ]
+        );
+        assert_eq!(
+            overlay.handle(open_copies("/Eikar#1")),
+            [
+                show_copies(1296.0),
+                Command::MoveCard(CardId(0), 1616.0, 40.0)
+            ]
+        );
+    }
+
+    /// The page gives the height of the next item only once it shows it.
+    #[tag(unit)]
+    #[test]
+    fn a_card_that_went_up_for_an_item_comes_back_to_its_opening_place_for_a_lower_one() {
+        let to = |left: f64, top: f64| Command::MoveCard(CardId(0), left, top);
+        let height = |height: f64| Command::ResizeCard(CardId(0), height);
+        let next = [SHORTCUT, open_card("/Eikar#1"), content_height(CARD, 900)];
+        let started_there = || {
+            let mut overlay = started_on(1536, 864);
+            let last = next.iter().map(|event| overlay.handle(event.clone()));
+            assert_eq!(last.last().unwrap(), [to(1104.0, 26.0), height(838.0)]);
+            // still too high to go down
+            assert_eq!(overlay.handle(open_card("/Eikar#2")), replace_card(CARD_2));
+            overlay
+        };
+        let mut overlay = started_there();
+        let low = content_height(CARD, 300);
+        assert_eq!(
+            overlay.handle(low.clone()),
+            [to(1104.0, 60.0), height(300.0)]
+        );
+        // the same item then keeps its top while it fits there
+        overlay.handle(content_height(CARD, 900));
+        assert_eq!(overlay.handle(low.clone()), [height(300.0)]);
+        // so does a card that the player has pinned or moved in the meantime
+        for gestures in [&[PIN][..], &[GRAB, drag(-10, 0)]] {
+            let mut overlay = started_there();
+            for gesture in gestures {
+                overlay.handle(gesture.clone());
+            }
+            let commands = overlay.handle(low.clone());
+            assert_eq!(commands, [height(300.0)], "{gestures:?}");
         }
     }
 
@@ -2985,7 +3098,8 @@ mod tests {
 
     #[tag(unit)]
     #[test]
-    fn the_panel_and_the_card_take_the_height_of_their_content_up_to_their_first_height() {
+    fn the_panel_takes_the_height_of_its_content_up_to_its_first_height_and_the_card_up_to_the_screen()
+     {
         let mut overlay = started();
         overlay.handle(SHORTCUT);
         overlay.handle(open_card("/Eikar#1"));
@@ -2995,8 +3109,8 @@ mod tests {
             (544, 544.0, 544.0),
             (545, 544.0, 545.0),
             (728, 544.0, 728.0),
-            (729, 544.0, 728.0),
-            (u32::MAX, 544.0, 728.0),
+            (729, 544.0, 729.0),
+            (1020, 544.0, 1020.0),
         ] {
             assert_eq!(
                 overlay.handle(content_height(Window::Panel, content)),
@@ -3007,6 +3121,14 @@ mod tests {
                 [Command::ResizeCard(CardId(0), card)]
             );
         }
+        // no longer whole under its top
+        assert_eq!(
+            overlay.handle(content_height(CARD, u32::MAX)),
+            [
+                Command::MoveCard(CardId(0), 1296.0, 26.0),
+                Command::ResizeCard(CardId(0), 1054.0)
+            ]
+        );
     }
 
     #[tag(unit)]
