@@ -119,13 +119,25 @@ describe('favourites in the overlay', () => {
     expect(names(w)).toEqual(['Venom Grip', 'Harlequin Crest', 'Bul-Kathos Wedding Band'])
     const [grip, shako] = rows(w)
     expect(grip.get('.item-name').classes()).toContain('q-unique')
-    expect(grip.get('.base').text()).toBe('Demonhide Gloves')
+    expect(rows(w)[2].get('.base').text()).toBe('Demonhide Gloves')
     expect(grip.find('.type-icon').exists()).toBe(true)
     expect(places(grip)).toEqual([['Eikar', 'Personal stash']])
     expect(places(shako)).toEqual([
       ['Eikar', 'Personal stash'],
       ['Lydia', 'Archive', 'Personal stash'],
     ])
+  })
+
+  // the snapshot kept by the list is in the language of the day it was added, and does not know the runewords
+  it('describe an item as its copy in the saves', async () => {
+    const [copy] = GRIP.copies
+    const item = { ...copy.item, name: 'Esprit', baseName: 'Monarque', quality: 'normal', runeword: true }
+    const spirit = entry({ name: 'Spirit', quality: 'normal', copies: [{ ...copy, item }] })
+    vi.mocked(api.favourites).mockResolvedValue({ lists: [list('Build', [spirit])] })
+    const w = await open('favourites')
+    expect(names(w)).toEqual(['Esprit'])
+    expect(w.get('.list-row .item-name').classes()).toContain('q-runeword')
+    expect(w.get('.list-row .base').text()).toBe('Monarque')
   })
 
   it('do not repeat a base that has the name of its item', async () => {

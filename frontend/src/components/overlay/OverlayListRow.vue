@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import type { DescribedItem, FavouriteItem, ItemRecord } from '../../api'
 import type { ItemPlace } from '../../bufferPlace'
 import { groupKey } from '../../itemGroups'
@@ -14,6 +15,7 @@ import OverlayPlace from './OverlayPlace.vue'
  * other slot is under the row.
  */
 const props = defineProps<{
+  /** the item to show when it has no copy */
   item: DescribedItem | FavouriteItem
   /** where the item is: a favourite that was duplicated has several copies */
   copies: (ItemPlace & Pick<ItemRecord, 'item'>)[]
@@ -22,9 +24,12 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ remove: [] }>()
 
-/** the snapshot of a favourite does not say that it is a runeword: a runeword has no such colour there */
-const tone = () =>
-  qualityClass(props.item.quality, 'runeword' in props.item && props.item.runeword, props.item.category)
+/** the copy in the saves is up to date: the snapshot of a favourite keeps the language of the day it was added */
+const shown = computed(() => props.copies[0]?.item ?? props.item)
+/** only a snapshot does not say whether it is a runeword */
+const tone = computed(() =>
+  qualityClass(shown.value.quality, 'runeword' in shown.value && shown.value.runeword, shown.value.category),
+)
 
 const cardOf = (copy: (typeof props.copies)[number]) => ({ itemId: groupKey(copy), copy: copy.id })
 /** a second click on a copy closes its card, unless it is pinned */
@@ -36,10 +41,10 @@ function toggleCard(copy: (typeof props.copies)[number]) {
 
 <template>
   <li class="list-row" :class="{ missing: !copies.length }">
-    <ItemTypeIcon :item="item" small />
+    <ItemTypeIcon :item="shown" small />
     <div class="cell">
-      <span class="item-name line" :class="tone()">{{ item.name }}</span>
-      <span v-if="item.baseName !== item.name" class="base line">{{ item.baseName }}</span>
+      <span class="item-name line" :class="tone">{{ shown.name }}</span>
+      <span v-if="shown.baseName !== shown.name" class="base line">{{ shown.baseName }}</span>
     </div>
     <div class="copies">
       <button
@@ -47,7 +52,7 @@ function toggleCard(copy: (typeof props.copies)[number]) {
         :key="copy.id"
         type="button"
         class="ghost copy"
-        :aria-label="[item.name, copy.ownerName, copy.locationLabel].join(', ')"
+        :aria-label="[shown.name, copy.ownerName, copy.locationLabel].join(', ')"
         :aria-current="isOpened(cardOf(copy)) || undefined"
         @click="toggleCard(copy)"
       >

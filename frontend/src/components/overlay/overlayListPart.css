@@ -2,6 +2,7 @@
 .note,
 .empty,
 .error-text {
+  flex: none;
   margin: 0;
   padding: 0 2px 8px;
 }
@@ -9,7 +10,7 @@
   color: var(--muted);
 }
 .rows {
-  max-height: 340px;
+  min-height: 0;
   margin: 0 -6px;
   overflow-y: auto;
 }

@@ -446,7 +446,7 @@ The application starts the overlay in a job. A job is a group of processes that 
 | Address | What the view shows | State |
 |---|---|---|
 | `#/band` | the band | built, without its count. The band shows "–" in its place. The dot is green while the game runs, red while it does not run, grey before the first status |
-| `#/panel` | the search, in the panel | built |
+| `#/panel` | the tabs of the panel: the search and the lists | built |
 | `#/settings` | the settings, in the panel | built |
 | `#/card/<key>/copy/<id>` | the card of one copy of a row of the search results. The address holds the encoded key of the row and the encoded identifier of the copy | built |
 | `#/card/<key>/copy/<id>/pinned` | the same card, pinned | built |
@@ -1388,7 +1388,7 @@ The column "Exists" was checked in this repository. A requirement is linked when
 | `rest` | the time of the last scan, the move buffer (`/buffer`) | the window |
 | `search` | the search `/items` ([`EF-RECH-02`](../functional/functional-specification.md#ef-rech-02)), the search in the panel ([`EF-OVL-03`](../functional/functional-specification.md#ef-ovl-03)), the recent searches ([`EF-OVL-06`](../functional/functional-specification.md#ef-ovl-06)) | the number of items found beside each recent search |
 | `card` | the search, the item card, the list of the copies, the card of the overlay with its buffer button and its favourite button ([`EF-OVL-04`](../functional/functional-specification.md#ef-ovl-04)). The application also shows the lines that differ between copies | the lines that differ, in the card of the overlay, two chosen values shown for each copy |
-| `commands` | the list of the 18 commands ([`EF-OVL-07`](../functional/functional-specification.md#ef-ovl-07)). Six work: `/fold`, `/backup`, `/scan`, `/settings`, `/close` and `/quit` | the 12 other commands. The list shows them greyed, with "soon" |
+| `commands` | the list of the 18 commands ([`EF-OVL-07`](../functional/functional-specification.md#ef-ovl-07)). Eight work: `/fold`, `/backup`, `/scan`, `/settings`, `/close`, `/quit`, `/buffer` and `/fav` | the 10 other commands. The list shows them greyed, with "soon" |
 | `settings` | the opacity, the place, the shortcut and the start with the game, in the settings view of the overlay ([`EF-OVL-01`](../functional/functional-specification.md#ef-ovl-01)) | the other settings of the mockup |
 
 The front end reads the commands. Each command works once the view or the function it needs exists. Until then, the list shows it greyed. The available commands come first, `/fold` before `/backup`. So "/" then Enter never starts a backup. To run `/quit`, the user types it in full or chooses its row. The start of its name, such as "/q", is not enough. Enter then does nothing.
@@ -1407,8 +1407,8 @@ The front end reads the commands. Each command works once the view or the functi
 | `/settings` | opens the settings of the overlay | nothing: it works |
 | `/close` | closes every card that is not pinned | nothing: it works |
 | `/quit` | stops the overlay | nothing: it works |
-| `/buffer` | lists the items put in the buffer | the view of the buffer. The route `/buffer` exists |
-| `/fav` | opens the favourite lists | the view of the favourite lists |
+| `/buffer` | lists the items put in the buffer | nothing: it works |
+| `/fav` | opens the favourite lists | nothing: it works |
 | `/rw` | lists the runewords that can be made with the runes in stock | the [runewords that can be made](#runewords-that-can-be-made), a rule to build |
 | `/grail` | shows what the Collection still misses | the view of the Collection. The backend gives each entry, found or not |
 | `/sets` | shows the owned and the missing pieces of a set | the view of a set. The route `/set` exists |
@@ -1432,7 +1432,7 @@ The front end reads the commands. Each command works once the view or the functi
 | `cube` | the number of runes each upgrade takes, used by the collection ([`EF-COL-09`](../functional/functional-specification.md#ef-col-09)) | the gem of each recipe, the gems in stock, the list of the possible upgrades |
 | `room` | the seven sizes, the mules sorted by room, the number of items that still fit ([`EF-MULE-04`](../functional/functional-specification.md#ef-mule-04)), the free spots in green ([`EF-MULE-03`](../functional/functional-specification.md#ef-mule-03)) | the display. The application only searches the folder shown. The folders to search are to choose |
 | `spare` | the copies of an item | the rule of a spare copy, the rule "better than what is worn" |
-| `buffer` | everything. The buffer works while the game runs ([`RG-DEP-10`](../functional/functional-specification.md#rg-dep-10)) | the display |
+| `buffer` | everything. The buffer works while the game runs ([`RG-DEP-10`](../functional/functional-specification.md#rg-dep-10)). The view Lists shows it ([`EF-OVL-09`](../functional/functional-specification.md#ef-ovl-09)) | nothing |
 
 ### States that follow the progress
 
@@ -1442,7 +1442,7 @@ The front end reads the commands. Each command works once the view or the functi
 | `collection` | the progress, the last finds, the missing entries | the display |
 | `goals` | nothing | the storage and the computing of the goals: a runeword, a set, a level |
 | `session` | a backup now, the last backup | the [counter of runs](#runs-of-a-session), the gains, the new items of the saves |
-| `favourites` | the favourite lists | the display |
+| `favourites` | the favourite lists, in the view Lists ([`EF-OVL-09`](../functional/functional-specification.md#ef-ovl-09)) | the button that puts a list in the buffer. It stays in the application |
 
 ### States seen while fighting
 

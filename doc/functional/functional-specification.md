@@ -3905,7 +3905,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     - The arrow points down while the overlay is folded. A click then opens the overlay.
     - The arrow points up while the overlay is open. A click then folds it.
   - The band comes back above the game each time the overlay opens or folds.
-  - The overlay opens on the last view shown. This view is the search or the settings.
+  - The overlay opens on the last view shown. This view is the settings, or one of the [tabs](#ef-ovl-09).
   - The first time, the overlay opens on the search.
   - The overlay shows on the screen of the game. It shows on the main screen when the window of the game is minimised or not found. No setting chooses the screen.
   - When the overlay starts, nothing shows until it knows its place. The band then shows at once at this place. It never jumps from one place to another at the start.
@@ -3938,7 +3938,8 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   - Only one overlay runs per data folder. A second one opens no window and ends at once.
 
 - <a id="ef-ovl-03"></a>**EF-OVL-03** Search of an item in the overlay.
-  - **Field**: it takes the keyboard as soon as the search shows. A ✕, "Clear the search" / "Vider la recherche", empties it.
+  - **Place**: the search is the first [tab](#ef-ovl-09) of the overlay. Its field stays above the tabs, whatever tab is open.
+  - **Field**: it takes the keyboard as soon as the overlay opens. A ✕, "Clear the search" / "Vider la recherche", empties it.
   - **Search**: it is the search of the Items tab. The syntax is the same ([EF-RECH-02](#ef-rech-02)). The hidden items are the same ([RG-OBJ-01](#rg-obj-01)). A blank field searches nothing. A text that starts with "/" is a command, not a search ([EF-OVL-07](#ef-ovl-07)).
   - **Quick filters**, one at a time:
 
@@ -3987,7 +3988,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   - **Time of the data**, at the foot: "Saves read at 09:14 PM" / "Sauvegardes lues à 21:14". When it was another day: "Saves read on 12/23/2026, 09:14 PM" / "Sauvegardes lues le 23/12/2026 21:14".
   - **New data**: when the saves change, the results are read again. The text and the filter stay. The chosen row stays chosen when the new results still hold it.
   - **Choice lost**: a row that leaves the results is no longer chosen. When it comes back later, it is not chosen again. An emptied field loses the choice too. A failed search keeps it.
-  - **Reopening**: the text and the filter are still there.
+  - **Reopening**: the text, the filter and the open tab are still there.
   - **Messages**:
 
     | Case | Message |
@@ -4032,6 +4033,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     | Escape | the list closes. The next Escape folds the overlay. [EF-OVL-02](#ef-ovl-02) gives the cases where Escape does something else |
     | the text of the search or the quick filter changes | the list closes. A typed command changes the text too |
     | the settings open | the list closes |
+    | another [tab](#ef-ovl-09) opens | the list closes |
     | the overlay folds | the list closes too |
 
     - **Row chosen just after typing**: the user can choose a row before the new results come.
@@ -4378,14 +4380,14 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   | `/settings` | "Open the settings of the overlay" / "Ouvrir les réglages de l'overlay" | yes |
   | `/close` | "Close the cards that are not pinned" / "Fermer les cartes qui ne sont pas épinglées" | yes |
   | `/quit` | "Stop the overlay" / "Arrêter l'overlay" | yes |
+  | `/buffer` | "List the items put in the buffer" / "Lister les objets mis dans le tampon" | yes |
+  | `/fav` | "Open your favourite lists" / "Ouvrir vos listes de favoris" | yes |
   | `/run` | "Count one more run" / "Compter une partie de plus" | no |
   | `/room` | "Find a mule with room for an item" / "Trouver une mule qui a de la place pour un objet" | no |
   | `/spare` | "List the copies you can part with" / "Lister les exemplaires dont vous pouvez vous séparer" | no |
   | `/cube` | "List the runes you can upgrade" / "Lister les runes à améliorer" | no |
   | `/goals` | "Open your goals" / "Ouvrir vos objectifs" | no |
   | `/char` | "Show the resistances, speeds and quests of a character" / "Voir les résistances, les vitesses et les quêtes d'un personnage" | no |
-  | `/buffer` | "List the items put in the buffer" / "Lister les objets mis dans le tampon" | no |
-  | `/fav` | "Open your favourite lists" / "Ouvrir vos listes de favoris" | no |
   | `/rw` | "List the runewords you can make with your runes" / "Lister les mots runiques faisables avec vos runes" | no |
   | `/grail` | "Show what the Collection still misses" / "Voir ce qui manque encore à la Collection" | no |
   | `/sets` | "Show the owned and missing pieces of a set" / "Voir les pièces possédées et manquantes d'un ensemble" | no |
@@ -4404,6 +4406,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   - **Unknown command**: the panel says "No command with this name. Type / alone to see them all." / "Aucune commande de ce nom. Tapez / seul pour les voir toutes.".
   - A command never joins the recent searches ([EF-OVL-06](#ef-ovl-06)).
   - **`/settings`** opens the settings of the overlay ([EF-OVL-01](#ef-ovl-01)), like the button of the search. `/set` then Enter opens them too.
+  - **`/buffer`** and **`/fav`** open the tab "Lists" on the move buffer or on the favourite lists ([EF-OVL-09](#ef-ovl-09)).
   - **`/scan`** makes the same scan as "Scan now" ([EF-SCAN-04](#ef-scan-04)). The panel tells what happens, above the list:
 
     | Case | What the panel says |
@@ -4423,6 +4426,50 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     | the files are copied, but git fails ([RG-GIT-01](#rg-git-01)) | the result of the copy, then the reason of git, in red |
 
   - The result of `/scan` or of `/backup` leaves when the user types a text or runs one of the two again. Until then, it stays, even when the overlay closes and opens again.
+
+- <a id="ef-ovl-09"></a>**EF-OVL-09** Tabs of the overlay, and view Lists.
+  - **Tabs**: they are under the field of the search.
+
+    | Tab | View |
+    |---|---|
+    | "Search" / "Recherche" | the search ([EF-OVL-03](#ef-ovl-03)). It is open first |
+    | "Lists" / "Listes" | the favourite lists or the move buffer |
+
+    - A click opens a tab. The field keeps the keyboard and its text.
+    - The Tab key also reaches the open tab. ← / →, Home and End then open another tab.
+    - ↑, ↓ and Enter in the field act in the search only. They do nothing while the tab "Lists" is open.
+    - A change of the text goes back to the tab "Search". So do the ✕ of the field and a typed command.
+    - When the user leaves the tab "Search", the [list of the copies](#ef-ovl-04) closes. The cards stay.
+    - The open tab is still there when the overlay opens again.
+    - The search button of the settings always opens the tab "Search".
+  - **Two parts of the view Lists**: "Favourites" / "Favoris" and "Move buffer" / "Tampon de déplacement". One part shows at a time. The commands `/fav` and `/buffer` open them too ([EF-OVL-07](#ef-ovl-07)).
+  - **Items**: a row shows the image of the item, its name, its base, its owner and its place. A mule has its badge. An archived character shows the name of its folder.
+
+    | Action | What happens |
+    |---|---|
+    | a click on a row | the [card](#ef-ovl-04) of the item opens |
+    | a second click on this row | the card closes, unless it is pinned |
+    | a click on the ✕ | the item leaves the list or the buffer. It stays in its save |
+
+    The row is marked while its card is open. The text of the field does not join the recent searches.
+  - **Favourites**: one button per list, then the items of the open list ([EF-FAV-02](#ef-fav-02)). The first list is open at the start. The chosen list stays open when the overlay opens again.
+    - A duplicated item has one line per copy. A click on a line opens the card of this copy.
+    - An item that is no longer in the saves is dimmed. It opens no card. Its row says "Not found — last seen: …" / "Introuvable — vu en dernier : …", with its last place.
+    - The ✕ of such an item asks first, because the item could not be put back: "It is not found in the saves: this cannot be undone." / "Il est introuvable dans les sauvegardes : ce retrait ne peut pas être annulé.". The ✕ of any other item asks nothing. The user can put this item back from its card.
+  - **Move buffer**: a sentence comes first: "Nothing moves while the game runs. Quit the game, then drop these items from the Transfer tab of the application." / "Rien ne bouge pendant que le jeu tourne. Quittez le jeu, puis déposez ces objets depuis l'onglet Transfert de l'application.".
+    - An item gone from the saves leaves the buffer ([RG-DEP-15](#rg-dep-15)). A message names it until the user closes it. The application does not show this message again.
+    - An item whose save cannot be read stays in the buffer. A message names it and its file. The ✕ of this message removes the item.
+  - **What stays in the application**: to create, rename or delete a list, to put a list in the buffer, to empty the buffer and to move an item.
+  - **Changes made elsewhere**: a card or the application can change the lists and the buffer. The view follows within a few seconds, and as soon as the overlay opens again.
+  - **Messages**:
+
+    | Case | Message |
+    |---|---|
+    | there is no list | "No favourite list yet. Create one in the application." / "Aucune liste de favoris. Créez-en une dans l'application." |
+    | the open list has no item | "This list is empty." / "Cette liste est vide." |
+    | the buffer has no item | "The buffer is empty. Open the card of an item to put it here." / "Le tampon est vide. Ouvrez la carte d'un objet pour l'y mettre." |
+    | the reading fails, or the backend does not answer | the reason, in red. The items already read stay |
+    | an item cannot be removed | the reason, in red. It leaves at the next action, or when the saves change |
 
 ## 5. Interface: screens
 

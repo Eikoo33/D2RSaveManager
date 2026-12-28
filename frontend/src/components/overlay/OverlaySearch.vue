@@ -418,7 +418,7 @@ defineExpose({
   padding: 10px 8px;
 }
 .results {
-  max-height: 370px;
+  max-height: 340px;
   margin: 0 -6px;
   overflow-y: auto;
 }
@@ -520,12 +520,12 @@ defineExpose({
 }
 /* room for the message above the rows, in the height of the window */
 .failure ~ .results {
-  max-height: 330px;
+  max-height: 284px;
 }
 .report ~ .results {
-  max-height: 314px;
+  max-height: 284px;
 }
 .report ~ .failure ~ .results {
-  max-height: 240px;
+  max-height: 210px;
 }
 </style>

@@ -36,7 +36,14 @@ const PARTS: Record<ListsPart, { label: Key; component: Component }> = {
 
 <style scoped src="./overlayChip.css"></style>
 <style scoped>
+/* the panel is never higher than its window (544 px): the rows give the height that the rest takes */
+.lists {
+  display: flex;
+  flex-direction: column;
+  max-height: 390px;
+}
 .parts {
+  flex: none;
   display: flex;
   gap: 6px;
   margin-bottom: 8px;

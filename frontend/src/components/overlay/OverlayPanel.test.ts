@@ -1999,7 +1999,7 @@ describe('tabs of the panel', () => {
     vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {})
     const w = await open()
     await type(w, 'shako')
-    const down = new KeyboardEvent('keydown', { key: 'ArrowDown', cancelable: true })
+    const down = new KeyboardEvent('keydown', { key: 'ArrowDown', cancelable: true, bubbles: true })
     tabs(w)[0].element.dispatchEvent(down)
     expect(down.defaultPrevented).toBe(false)
     await press(w, 'ArrowRight')

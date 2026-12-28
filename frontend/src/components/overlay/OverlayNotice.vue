@@ -18,12 +18,18 @@ const emit = defineEmits<{ close: [] }>()
   justify-content: space-between;
   gap: 10px;
   margin: 0;
-  padding: 4px 8px;
+  padding: 4px 4px 4px 8px;
   border-bottom: 1px solid var(--border);
   color: var(--warn);
 }
 .notice span {
   min-width: 0;
   overflow-wrap: anywhere;
+}
+.notice button {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
 }
 </style>

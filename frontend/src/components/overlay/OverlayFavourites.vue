@@ -68,6 +68,7 @@ function remove(id: string) {
 <style scoped>
 /* two lines of names, then they scroll: the items keep their room */
 .list-names {
+  flex: none;
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
@@ -81,10 +82,8 @@ function remove(id: string) {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.rows {
-  max-height: 310px;
-}
 .not-found {
+  padding-left: 6px;
   font-size: 13px;
   line-height: 1.35;
   color: var(--warn);
