@@ -1144,6 +1144,8 @@ const messages: Record<Key, string> = {
   'overlay.fold': "Replier l'overlay (Échap)",
   'overlay.gameRunning': 'Le jeu est lancé.',
   'overlay.gameStopped': "Le jeu n'est pas lancé.",
+  'overlay.tabs': 'Vues',
+  'overlay.tab.lists': 'Listes',
   'overlay.filter.unique': 'Unique',
   'overlay.filter.set': 'Ensemble',
   'overlay.filter.runeword': 'Mot runique',

@@ -17,6 +17,7 @@ import {
 import { overlayBackup, overlayScan } from '../../overlayCommands'
 import { recentSearches } from '../../overlayRecent'
 import { openCopiesList, openedCard, receiveOrder } from '../../overlayOrders'
+import { overlayPanelView } from '../../overlayPanelView'
 import { overlaySearch } from '../../overlaySearch'
 import { stubResizeObserver } from '../../resizeObserver.fixture'
 import { store } from '../../store'
@@ -109,7 +110,7 @@ const type = async (w: VueWrapper, text: string) => {
 }
 const rows = (w: VueWrapper) => w.findAll('[role="option"]')
 const press = (w: VueWrapper, key: string) => field(w).trigger('keydown', { key })
-const chosen = (w: VueWrapper) => w.findAll('[aria-selected="true"]').map((r) => r.get('.item-name').text())
+const chosen = (w: VueWrapper) => w.findAll('[role="option"][aria-selected="true"]').map((r) => r.get('.item-name').text())
 /** the panel runs in its window: returns the messages it posts */
 function nativeShell() {
   const posted: unknown[] = []
@@ -129,12 +130,17 @@ beforeEach(() => {
   store.offline = false
   Object.assign(overlaySearch, { q: '', filter: 'all', results: null, selected: null, error: '' })
   Object.assign(overlaySearch, { catalogue: [], catalogueError: '' })
+  Object.assign(overlayPanelView, { tab: 'search', part: 'favourites', list: null })
   recentSearches.value = []
   openCopiesList.value = null
   openedCard.value = null
   for (const asked of [overlayBackup, overlayScan]) Object.assign(asked, { running: false, answer: null, refusal: null })
   vi.spyOn(api, 'items').mockResolvedValue(page([CREST, LORE, BER]))
   vi.spyOn(api, 'catalogue').mockResolvedValue([])
+  vi.spyOn(api, 'favourites').mockResolvedValue({ lists: [] })
+  vi.spyOn(api, 'buffer').mockResolvedValue({ entries: [], removed: [], unverified: [] })
+  vi.spyOn(api, 'characters').mockResolvedValue([])
+  vi.spyOn(api, 'stashes').mockResolvedValue([])
 })
 
 afterEach(() => {
@@ -1372,7 +1378,7 @@ describe('chosen row that leaves the results', () => {
 
 describe('recent searches', () => {
   const texts = (w: VueWrapper) => rows(w).map((r) => r.text())
-  const selected = (w: VueWrapper) => w.findAll('[aria-selected="true"]').map((r) => r.text())
+  const selected = (w: VueWrapper) => w.findAll('[role="option"][aria-selected="true"]').map((r) => r.text())
 
   it('takes the place of the help while the field is blank, the newest first', async () => {
     recentSearches.value = ['faster cast', 'shako']
@@ -1473,7 +1479,7 @@ describe('recent searches', () => {
 describe('commands', () => {
   const commands = (w: VueWrapper) => rows(w).map((r) => r.get('.command').text())
   const greyed = (w: VueWrapper) => w.findAll('[aria-disabled="true"]').map((r) => r.get('.command').text())
-  const selected = (w: VueWrapper) => w.findAll('[aria-selected="true"]').map((r) => r.get('.command').text())
+  const selected = (w: VueWrapper) => w.findAll('[role="option"][aria-selected="true"]').map((r) => r.get('.command').text())
   const NOT_YET = 'This command is not available yet.'
 
   it('are listed with what they do as soon as "/" is typed; the ones to come are greyed, after the others', async () => {
@@ -1646,7 +1652,7 @@ describe('commands', () => {
     await press(w, 'Enter')
     await flushPromises()
     expect(field(w).element.value).toBe('')
-    expect(w.findAll('[aria-selected="true"]')).toHaveLength(0)
+    expect(w.findAll('[role="option"][aria-selected="true"]')).toHaveLength(0)
     expect(overlaySearch.selected).toBeNull()
     await type(w, 'shako')
     expect(chosen(w)).toEqual([])
@@ -1907,5 +1913,148 @@ describe('window of the panel', () => {
     vi.spyOn(surface, 'getBoundingClientRect').mockReturnValue({ height: 412.2 } as DOMRect)
     resized(surface)
     expect(posted).toEqual([{ type: 'contentHeight', height: 413 }])
+  })
+})
+
+describe('tabs of the panel', () => {
+  const tabs = (w: VueWrapper) => w.findAll('[role="tab"]')
+  const openTab = (w: VueWrapper) => w.findAll('[role="tab"][aria-selected="true"]').map((tab) => tab.text())
+  const pressTab = (w: VueWrapper, key: string) => w.get('[role="tab"][aria-selected="true"]').trigger('keydown', { key })
+  const isSearchShown = (w: VueWrapper) => w.get('.results').isVisible()
+
+  it('are the search, open first, and the lists, in a list of tabs with a name', async () => {
+    const w = await open()
+    expect(tabs(w).map((tab) => tab.text())).toEqual(['Search', 'Lists'])
+    expect(openTab(w)).toEqual(['Search'])
+    expect(w.find('[role="tablist"]').attributes('aria-label')).toBe('Views')
+  })
+
+  it('show their view at a click, alone, and the field keeps the keyboard and its text', async () => {
+    const w = await open()
+    await type(w, 'shako')
+    field(w).element.blur()
+    await tabs(w)[1].trigger('click')
+    expect(openTab(w)).toEqual(['Lists'])
+    expect(isSearchShown(w)).toBe(false)
+    expect(w.find('.lists').exists()).toBe(true)
+    expect(w.get('.overlay-surface').attributes('aria-label')).toBe('Lists')
+    expect(document.activeElement).toBe(field(w).element)
+    expect(field(w).element.value).toBe('shako')
+    await tabs(w)[0].trigger('click')
+    expect(isSearchShown(w)).toBe(true)
+    expect(w.find('.lists').exists()).toBe(false)
+    expect(names(w)).toEqual(['Harlequin Crest', 'Ornate Shako', 'Ber Rune ×4'])
+  })
+
+  it('go back to the search as soon as the text changes', async () => {
+    const w = await open()
+    await type(w, 'shako')
+    await tabs(w)[1].trigger('click')
+    await field(w).setValue('shak')
+    expect(openTab(w)).toEqual(['Search'])
+    await tabs(w)[1].trigger('click')
+    await w.get('button[aria-label="Clear the search"]').trigger('click')
+    expect(openTab(w)).toEqual(['Search'])
+  })
+
+  it('are chosen with the side arrows, Home and End, which leave the keyboard on the tab', async () => {
+    const w = await open()
+    const chosenBy = async (key: string) => {
+      await pressTab(w, key)
+      expect(document.activeElement?.textContent?.trim()).toBe(openTab(w)[0])
+      expect(tabs(w).map((tab) => tab.attributes('tabindex'))).toEqual(
+        openTab(w)[0] === 'Search' ? ['0', '-1'] : ['-1', '0'],
+      )
+      return openTab(w)[0]
+    }
+    expect(await chosenBy('ArrowRight')).toBe('Lists')
+    expect(await chosenBy('ArrowRight')).toBe('Search')
+    expect(await chosenBy('ArrowLeft')).toBe('Lists')
+    expect(await chosenBy('Home')).toBe('Search')
+    expect(await chosenBy('End')).toBe('Lists')
+  })
+
+  it('leave the other keys alone, and the side arrows to the field', async () => {
+    vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {})
+    const w = await open()
+    await type(w, 'shako')
+    const down = new KeyboardEvent('keydown', { key: 'ArrowDown', cancelable: true })
+    tabs(w)[0].element.dispatchEvent(down)
+    expect(down.defaultPrevented).toBe(false)
+    await press(w, 'ArrowRight')
+    expect(openTab(w)).toEqual(['Search'])
+    await press(w, 'ArrowDown')
+    expect(chosen(w)).toEqual(['Harlequin Crest'])
+  })
+
+  it('take from the field the keys of the search while another view shows', async () => {
+    const posted = nativeShell()
+    recentSearches.value = ['shako']
+    const w = await open()
+    await tabs(w)[1].trigger('click')
+    posted.length = 0
+    await press(w, 'ArrowDown')
+    await press(w, 'Enter')
+    expect(field(w).element.value).toBe('')
+    expect(posted).toEqual([])
+    expect(field(w).attributes('aria-expanded')).toBe('false')
+    await tabs(w)[0].trigger('click')
+    expect(w.findAll('[role="option"][aria-selected="true"]')).toEqual([])
+    await press(w, 'ArrowDown')
+    expect(field(w).attributes('aria-activedescendant')).toBe('overlay-line-0')
+    await tabs(w)[1].trigger('click')
+    expect(field(w).attributes('aria-activedescendant')).toBeUndefined()
+  })
+
+  it('close the list of the copies when the search is left', async () => {
+    const posted = nativeShell()
+    const w = await open()
+    await type(w, 'shako')
+    await rows(w)[0].trigger('click')
+    posted.length = 0
+    await tabs(w)[1].trigger('click')
+    expect(posted).toEqual([{ type: 'closeCopies' }])
+    expect(openCopiesList.value).toBeNull()
+  })
+
+  it('show the same view again when the panel reopens', async () => {
+    const w = await open()
+    await tabs(w)[1].trigger('click')
+    w.unmount()
+    expect(openTab(await open())).toEqual(['Lists'])
+  })
+
+  it('post the height of the view shown', async () => {
+    const posted = nativeShell()
+    const { resized } = stubResizeObserver()
+    const w = await open()
+    const surface = w.get('.overlay-surface').element
+    const height = vi.spyOn(surface, 'getBoundingClientRect').mockReturnValue({ height: 412 } as DOMRect)
+    resized(surface)
+    await tabs(w)[1].trigger('click')
+    height.mockReturnValue({ height: 233.5 } as DOMRect)
+    resized(surface)
+    expect(posted).toEqual([
+      { type: 'contentHeight', height: 412 },
+      { type: 'contentHeight', height: 234 },
+    ])
+  })
+
+  it('keep the time of the data at the foot, and leave the number of rows to the search', async () => {
+    store.status = { ...store.status!, scannedAt: Date.now() }
+    vi.mocked(api.items).mockResolvedValue(page([CREST], 312))
+    const w = await open()
+    await type(w, 'shako')
+    expect(w.find('.rows-shown').exists()).toBe(true)
+    await tabs(w)[1].trigger('click')
+    expect(w.find('.rows-shown').exists()).toBe(false)
+    expect(w.find('.read-at').exists()).toBe(true)
+  })
+
+  it('are in the language of the interface', async () => {
+    store.status = { ...store.status!, language: 'fr' }
+    const w = await open()
+    expect(tabs(w).map((tab) => tab.text())).toEqual(['Recherche', 'Listes'])
+    expect(w.get('[role="tablist"]').attributes('aria-label')).toBe('Vues')
   })
 })

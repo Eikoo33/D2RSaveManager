@@ -1139,6 +1139,8 @@ const messages = {
   'overlay.fold': 'Fold the overlay (Esc)',
   'overlay.gameRunning': 'The game is running.',
   'overlay.gameStopped': 'The game is not running.',
+  'overlay.tabs': 'Views',
+  'overlay.tab.lists': 'Lists',
   'overlay.filter.unique': 'Unique',
   'overlay.filter.set': 'Set',
   'overlay.filter.runeword': 'Runeword',

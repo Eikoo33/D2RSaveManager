@@ -1,15 +1,30 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, useTemplateRef } from 'vue'
-import { formatDate, formatDayOf, formatHour, t, tCount } from '../../i18n'
+import { type Component, computed, onMounted, onUnmounted, ref, useTemplateRef } from 'vue'
+import { formatDate, formatDayOf, formatHour, type Key, t, tCount } from '../../i18n'
 import { usePostedHeight } from '../../overlayHeight'
+import { type OverlayTab, overlayPanelView as view } from '../../overlayPanelView'
 import { overlaySearch as search } from '../../overlaySearch'
 import { sendToShell } from '../../overlayShell'
 import { store } from '../../store'
 import OverlayButton from './OverlayButton.vue'
+import OverlayLists from './OverlayLists.vue'
 import OverlaySearch from './OverlaySearch.vue'
 import OverlaySurface from './OverlaySurface.vue'
+import OverlayTabs from './OverlayTabs.vue'
 
-/** Open overlay: the field of the search, then the search. The field keeps the keyboard, whatever is clicked. */
+/**
+ * Open overlay: the field of the search, the tabs, then the view of the open tab. The field keeps the keyboard, whatever
+ * is clicked. The search stays in the page behind another view: it keeps its choice, and follows the saves.
+ */
+
+/** the tabs, in order. Each one but the search gives the component of its view */
+const TABS: { id: OverlayTab; label: Key; component?: Component }[] = [
+  { id: 'search', label: 'items.searchLabel' },
+  { id: 'lists', label: 'overlay.tab.lists', component: OverlayLists },
+]
+const tab = computed(() => TABS.find(({ id }) => id === view.tab)!)
+const isSearch = computed(() => view.tab === 'search')
+
 const field = ref<HTMLInputElement | null>(null)
 const takeKeyboard = () => field.value!.focus()
 // the page stays loaded while its window is hidden: the window gets the keyboard again each time it shows
@@ -20,6 +35,14 @@ onMounted(() => {
 onUnmounted(() => window.removeEventListener('focus', takeKeyboard))
 
 const results = useTemplateRef('results')
+/** the keys of the lines and the marks of the chosen one, only while the search shows */
+const shownResults = computed(() => (isSearch.value ? results.value : null))
+/** a change of the text is a search, whatever view shows */
+const backToSearch = () => (view.tab = 'search')
+function clearText() {
+  search.q = ''
+  backToSearch()
+}
 
 /** when the data were read: the time alone when it was today */
 const readAt = computed(() => {
@@ -35,7 +58,7 @@ usePostedHeight(computed(() => surface.value!.$el as HTMLElement))
 </script>
 
 <template>
-  <OverlaySurface ref="surface" kind="panel" :title="t('items.searchLabel')" @click="takeKeyboard">
+  <OverlaySurface ref="surface" kind="panel" :title="t(tab.label)" @click="takeKeyboard">
     <template #title>
       <div class="search-field">
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -55,9 +78,10 @@ usePostedHeight(computed(() => surface.value!.$el as HTMLElement))
           role="combobox"
           aria-autocomplete="list"
           aria-controls="overlay-results"
-          :aria-expanded="results?.expanded"
-          :aria-activedescendant="results?.activeLine"
-          @keydown="results!.onKey"
+          :aria-expanded="shownResults?.expanded ?? false"
+          :aria-activedescendant="shownResults?.activeLine"
+          @input="backToSearch"
+          @keydown="shownResults?.onKey"
         />
         <button
           v-if="search.q"
@@ -65,7 +89,7 @@ usePostedHeight(computed(() => surface.value!.$el as HTMLElement))
           class="ghost"
           :title="t('items.clearSearch')"
           :aria-label="t('items.clearSearch')"
-          @click="search.q = ''"
+          @click="clearText"
         >
           ✕
         </button>
@@ -75,10 +99,12 @@ usePostedHeight(computed(() => surface.value!.$el as HTMLElement))
       <OverlayButton icon="settings" :label="t('settings')" @click="sendToShell({ type: 'openSettings' })" />
     </template>
 
-    <OverlaySearch ref="results" />
+    <OverlayTabs v-model="view.tab" :tabs="TABS" />
+    <div v-show="isSearch" role="tabpanel" :aria-label="t('items.searchLabel')"><OverlaySearch ref="results" /></div>
+    <div v-if="tab.component" role="tabpanel" :aria-label="t(tab.label)"><component :is="tab.component" /></div>
     <footer class="foot">
       <span v-if="readAt" class="read-at">{{ readAt }}</span>
-      <span v-if="search.results && search.results.entryTotal > search.results.entries.length" class="rows-shown">
+      <span v-if="isSearch && search.results && search.results.entryTotal > search.results.entries.length" class="rows-shown">
         {{
           tCount('items.rowsShown', search.results.entryTotal, {
             shown: search.results.entries.length,

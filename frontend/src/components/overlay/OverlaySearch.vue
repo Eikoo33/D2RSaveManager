@@ -14,6 +14,7 @@ import {
   overlayScan,
 } from '../../overlayCommands'
 import { type CopyKey, openCopiesList, openedCard } from '../../overlayOrders'
+import { overlayPanelView as view } from '../../overlayPanelView'
 import { recentSearches, rememberSearch } from '../../overlayRecent'
 import { sendToShell } from '../../overlayShell'
 import { copiesId, copiesOf, isReference, referenceId } from '../../overlayViews'
@@ -59,6 +60,8 @@ function closeCopiesList() {
 }
 // an open list holds the copies of the search that opened it: it would no longer be the one of its row
 watch([typed, () => search.filter], closeCopiesList)
+// the arrows and Enter are for the list only while the search shows
+watch(() => view.tab, closeCopiesList)
 // the settings take the place of the search: nothing would give the keys to the list any more
 onUnmounted(closeCopiesList)
 // a failed search is tried again at each status that the backend answers: the revision does not change when it comes

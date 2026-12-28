@@ -604,9 +604,9 @@ describe('card opened from the search', () => {
     expect(w.get('.card .overlay-head .owner').text()).toBe('Ilda')
     expect(api.items).toHaveBeenLastCalledWith({ key: 'unique:248' })
     expect(w.get('.card .tooltip .name').text()).toBe('Harlequin Crest')
-    expect(w.findAll('[aria-selected="true"]')).toHaveLength(1)
+    expect(w.findAll('[role="option"][aria-selected="true"]')).toHaveLength(1)
     await w.get('.card .close').trigger('click')
-    expect(w.findAll('[aria-selected="true"]')).toHaveLength(0)
+    expect(w.findAll('[role="option"][aria-selected="true"]')).toHaveLength(0)
   })
 })
 
