@@ -408,7 +408,7 @@ The check is `d2r-core` `save_files::validate_folder_name`, which applies these 
 
 ### Character detail
 
-`GET /character?folder=&name=` answers `CharacterDetail`. The other parameters are what the user chooses on the sheet. They are optional:
+`GET /character?folder=&name=` answers `CharacterDetail`. The other parameters are optional. They carry the choices of the user on the sheet:
 
 | Parameter | What it chooses |
 |---|---|
@@ -514,9 +514,9 @@ With two weapons, the interface shows the values of `twoWeapons` instead of `att
 
 - `usable` is the list of its skills, in the order of `hireling.txt`. Each one has its name, its icon and its levels. `aura` tells which one is its aura.
 - `attack` is a `MercenaryAttack { skillId, defaultSkillId, values }`. `values` is an array of two [`SkillValues`](#skillbuttons-of-stats), one per weapon set of the character. The parameter `mercenarySkill` [chooses the skill](#skill-of-the-mercenary).
-- `aura` is a `MercenaryAuraSkill { skillId, values }`. It is null for a mercenary without an aura. Its `kind` is `spell` for Holy Freeze and `none` for the other auras.
+- `aura` is a `MercenaryAuraSkill { skillId, values }`. It is null for a mercenary without an aura. The `kind` of its `values` is `spell` for Holy Freeze and `none` for the other auras.
 
-Example: the mercenary of the reference character Eikar, from the golden file `character-Eikar`. It has bare hands, Jab and Holy Freeze. The example leaves out `usable`, the values of the weapon set II and the sources.
+Example: the mercenary of the reference character Eikar. The values come from the golden file `character-Eikar`. This mercenary has bare hands. Its skills are Jab and Holy Freeze. The example leaves out `usable`, the values of the weapon set II and the sources.
 
 ```json
 {
@@ -647,18 +647,25 @@ Each weapon set has a left button and a right button ([rule](../functional/busin
 
 - `shape` and `holyShield` hold for the two buttons and for the two weapon sets.
 - A choice that makes no sense is ignored, without an error:
-  - a skill that is not in `usable` of its weapon set, or that its button does not accept. The button holds the skill of the save, or Attack;
+  - a skill that is not in `usable` of its weapon set;
+  - a skill that its button does not accept;
   - a shape that is not possible for the skill;
-  - `holyShield` for a skill other than Smite.
-- A value that cannot be read is refused with 400 [`BAD_REQUEST`](#bad-request): `Invalid value of shape: 'cat' (werewolf or werebear expected)`, `Invalid value of leftSkill1: 'smite' (integer expected)`, `Invalid value of holyShield: 'yes' (true or false expected)`.
-- An aura on the right button is the active aura of the character for this weapon set. So the button changes every `withSkills` of this set too, those of `mercenaryStats` included.
+  - `holyShield` for a skill other than Smite;
+  - `holyShield` for a character that cannot use Holy Shield.
+- When a skill is ignored, the button holds the skill of the save, or Attack.
+- A value that cannot be read is refused with 400 [`BAD_REQUEST`](#bad-request). Examples of messages:
+  - `Invalid value of shape: 'cat' (werewolf or werebear expected)`
+  - `Invalid value of leftSkill1: 'smite' (integer expected)`
+  - `Invalid value of holyShield: 'yes' (true or false expected)`
+- An aura on the right button is the active aura of the character for this weapon set. So the button also changes every `withSkills` of this set. Those of `mercenaryStats` change too.
 
 #### Skill of the mercenary
 
-`mercenarySkill` is the identifier of the attack skill whose values `mercenaryStats.skills` gives ([rule](../functional/business-rules.md#skills-of-the-mercenary)).
+`mercenarySkill` is the identifier of an attack skill of the mercenary. `mercenaryStats.skills` then gives the values of this skill ([rule](../functional/business-rules.md#skills-of-the-mercenary)).
 
-- Absent or empty: the skill of `defaultSkillId`. It is the first one that deals damage, even when its `kind` is `otherWeapon` or `none`.
-- A skill that the mercenary does not have is ignored, without an error. So is its aura, which is always active.
+- Absent or empty: the skill of `defaultSkillId`. It is the first one that deals damage, even when its `kind` is `otherWeapon` or `none`. When no skill deals damage, it is the first one.
+- A skill that the mercenary does not have is ignored, without an error.
+- The aura of the mercenary is ignored too. It is always active.
 - A value that is not an integer is refused with 400 [`BAD_REQUEST`](#bad-request): `Invalid value of mercenarySkill: 'Jab' (integer expected)`.
 - The save holds no choice for a mercenary. So there is no equivalent of `savedSkillId`.
 
@@ -819,14 +826,14 @@ Each element is a `SkillButtons { usable, left, right }`:
 
 - `hits` has one element per weapon that the skill uses. Smite, a kick and bare hands have one element.
 - `attackRating` of a hit is null when the game shows none, as for Smite.
-- `damage` of a hit is null when a part of it is not known. The skill then has an attack rating without any damage, as Multiple Shot, Blade Fury or Echoing Strike. The attack rating can be shown alone.
+- `damage` of a hit is null when a part of it is not known. The skill then has an attack rating without any damage. Examples: Multiple Shot, Blade Fury, Echoing Strike. The attack rating can be shown alone.
 - The lines of `damage` add up to the damage that the game shows. Example: Dragon Tail of the reference character Anjali has 7–19 of physical damage and 28–77 of fire. The game shows 35–96.
 - `converted` is the part of the physical damage that the skill deals as another type. The lines of `hits` are those before this change.
-- `ownDamage` is the damage of the skill itself, shown apart. It can be of any type: its `kind` gives the type. Examples: the physical damage of Leap Attack, the lightning damage of Charged Strike. It does not add up with `hits`.
-- Every value has its `sources`, as in `withSkills`. A damage can also have lines of kind `synergy`. Such a line has `points`, the points invested in the other skill, and no `level`.
+- `ownDamage` is the damage of the skill itself, shown apart. It can be of any type. Its `kind` gives the type. Examples: the physical damage of Leap Attack, the lightning damage of Charged Strike. It does not add up with `hits`.
+- Every value has its `sources`, as in `withSkills`. A damage can also have lines of kind `synergy`. Such a line has no `level`. Its `points` are the points invested in the other skill.
 - The physical damage and the elemental damages have the types of `DamageLine`. A spell or a converted part can also have the type `magic`.
 
-Example: Smite of the reference character Qarom, with the weapon set II, from the golden file `character-Qarom-skills`: `auras=&leftSkill2=97&rightSkill2=98&holyShield=true`. The right button holds Might. The example leaves out some sources.
+Example: Smite of the reference character Qarom, with the weapon set II. The values come from the golden file `character-Qarom-skills`. The parameters are `auras=&leftSkill2=97&rightSkill2=98&holyShield=true`. The right button holds Might. The example leaves out some sources.
 
 ```json
 "left": {

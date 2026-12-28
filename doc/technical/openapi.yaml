@@ -1736,7 +1736,7 @@ components:
       required: false
       description: |
         whether Holy Shield is active: its damage then counts for Smite (`SkillButton.holyShield`).
-        Neither `true` nor `false`: 400 `BAD_REQUEST`
+        Absent or empty: `false`. Another value than `true` or `false`: 400 `BAD_REQUEST`
       schema: { type: boolean, default: false }
     MercenarySkill:
       name: mercenarySkill

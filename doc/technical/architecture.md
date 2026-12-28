@@ -281,15 +281,15 @@ frontend/src/
   auraChoice.ts     auras that count for a character, remembered in the browser per game mode and per character:
                     auraChoice(), switchAura(). countedAuras() and aurasParameter() give the auras
                     that count, as a set then as a text. Used by AuraChoice
-  skillChoice.ts    skills of the two buttons, shape and Holy Shield chosen for a character, and attack skill of its
-                    mercenary, remembered in the browser:
+  skillChoice.ts    the choices of a user for a character: skills of the two buttons, shape, Holy Shield, attack skill of the
+                    mercenary. The browser remembers them:
                     skillChoice(), chooseSkill(), chooseShape(), switchHolyShield(), hasChosenSkills(),
                     backToSavedSkills(), chooseMercenarySkill()
   skillCards.ts     cards of the Skills block: characterSkillCards() makes those of the two buttons of a character, with the
                     groups of their menu. mercenarySkillCards() makes those of a mercenary
   damageText.ts     text, colour and name of a damage: damageValue(), damageColor(), damageName(). Shared by StatsPanel,
                     StatSources and SelectedSkillCard
-  storedChoice.ts   reads and writes these two choices in the browser, per game mode and per character
+  storedChoice.ts   reads and writes the choices of auraChoice.ts and skillChoice.ts in the browser, per game mode and per character
   collapsedGroups.ts collapsed groups of a sheet (useCollapsedGroups): localStorage key and defaults, groups opened by force, all expanded during a search, all replaced at once (setCollapsed); shared by CharacterDetail, StashDetail and CollectionWall
   listKeys.ts       up / down arrows on a list of items (useListKeys): previous or next item selected, row scrolled into view. Without a selection, the arrows can go on from a position given by the view. Shared by SheetItems and ItemsView
   pagedHistory.ts   paged history read from the API (usePagedHistory): current page, size kept in localStorage, back to the last page when the current one became empty, late answer or failure of an older request dropped; shared by backups.ts (history of the Backups tab) and scans.ts (history of the Scans tab)
@@ -434,6 +434,7 @@ frontend/src/
   backups.fixture.ts     test data shared by the tests of the Backups tab (a state of the backups, a run, a page of the history), not part of the application
   resizeObserver.fixture.ts  stubResizeObserver(): the ResizeObserver of the tests, which happy-dom never calls. Not part of the application
   stashSheet.fixture.ts  test data shared by the tests of the shared stash sheet (a stash, its items, the opened sheet), not part of the application
+  selectedSkills.fixture.ts  test data shared by the tests of the Skills block (usable skills, buttons, values), not part of the application
   favourites.fixture.ts  test data shared by the tests of the Favourites sub-tab, of ItemFavourites and of TransferView (entries, lists, their view, a page of results), not part of the application
   monotonicClock.fixture.ts  monotonic(): a clock that never goes back. Not part of the application
   vitest.setup.ts        run before each test file: puts monotonic() on Date.now (see testing.md). Not part of the application
@@ -503,7 +504,7 @@ Where the skill buttons, the quests, Anya's scroll, the waypoints and the skills
   - Each word is the `*Id` of a skill in `skills.txt`. 0 is Attack.
   - The reference saves of version 105 confirm the position and the left / right order.
   - The order of the two weapon sets comes from the known format. No reference save proves it.
-  - Those of versions 97 to 99 only hold zeros there. Their position fits, but their order comes from the known format.
+  - The reference saves of versions 97 to 99 only hold zeros there. Their position fits. Their order comes from the known format.
   - No reference save has a version from 100 to 104.
 - **Quests.**
   - Little-endian 16-bit words at fixed offsets of the 96 quest bytes of each difficulty.
@@ -641,7 +642,21 @@ Embedded tables of `donnees/`:
 
 #### skill_effects and skill_formulas
 
-`skill_effects` reads the columns of a skill. `skill_formulas` calculates a formula. The rule is in [business-rules.md](../functional/business-rules.md#formulas-of-a-skill). `statistics::passives` uses these two modules for the passive skills. `statistics::auras` uses them for the auras. `skill_screen` reads the columns of `skilldesc.txt` that tell how the game shows a skill. `skill_use` reads the columns of `skills.txt` that tell how a skill uses the weapons. `statistics::selected_skill` uses both. `statistics::spell_damage` uses `skill_effects`, `skill_formulas` and `skill_use` for the damage that a skill deals by itself.
+Four modules read and calculate what a skill does:
+
+- `skill_effects` reads the columns of a skill.
+- `skill_formulas` calculates a formula. The rule is in [business-rules.md](../functional/business-rules.md#formulas-of-a-skill).
+- `skill_screen` reads how the game shows a skill, in the columns of `skilldesc.txt`.
+- `skill_use` reads how a skill uses the weapons, in the columns of `skills.txt`.
+
+These submodules of `statistics` use them:
+
+| Submodule | Modules it uses | For |
+|---|---|---|
+| `statistics::passives` | `skill_effects`, `skill_formulas` | the passive skills |
+| `statistics::auras` | `skill_effects`, `skill_formulas` | the auras |
+| `statistics::selected_skill` | `skill_screen`, `skill_use` | the values of a selected skill |
+| `statistics::spell_damage` | `skill_effects`, `skill_formulas`, `skill_use` | the damage that a skill deals by itself |
 
 | Function or type | Module | What it does |
 |---|---|---|
@@ -651,8 +666,8 @@ Embedded tables of `donnees/`:
 | `SkillNumbers` | `skill_formulas` | the numbers that the formulas of a skill use: its parameters, its attack rating, its `ElementalDamage` and its numbered formulas (`calc1` to `calc10`) |
 | `FormulaLevel` | `skill_formulas` | the level of a skill: the points invested (`base`) and the level with the items (`with_items`) |
 | `evaluate` | `skill_formulas` | the value of a formula. None when the formula holds something unknown, or when its calculation has no result. It never panics on a formula of the game |
-| `evaluate_with_params` | `skill_formulas` | the same for a formula that reads the parameters of a skill or of a missile that it names (`Named`). It is internal to `d2r-core` |
-| `SkillScreen` | `skill_screen` | the number of the calculation of the attack rating, the number of the calculation of the damage, the two formulas of the damage, and the first missile of the description. `evaluate` calculates these formulas |
+| `evaluate_with_params` | `skill_formulas` | the same for a formula that names a skill or a missile (`Named`) and reads its parameters. It is internal to `d2r-core` |
+| `SkillScreen` | `skill_screen` | the number of the calculation of the attack rating, the number of the calculation of the damage, the two formulas of the damage, the formula of the converted percent (`converted_percent`), the first missile of the description, and whether the description shows the damage of this missile with the mastery of its element (`missile_with_mastery`). `evaluate` calculates these formulas |
 | `SkillUse` | `skill_use` | the hand and the types of weapon that a skill asks for (`WeaponChoice`, `WeaponTypes`), the shape it asks for, the formula of its attack rating, the part of the damage of the weapon it keeps, and its own damage (`OwnDamage`) |
 
 A formula can use the level of another skill. The caller gives `evaluate` a function for that. This function takes the name of a skill and gives its level.
@@ -786,7 +801,7 @@ Two values decide which own set bonus lists the active pieces unlock:
 | `character_source_stats(kind, character, WeaponSet)` | crate-internal | the same for the character with a weapon set. Read by `statistics::skills` and `statistics::defense` |
 | `character_attributes`, `mercenary_attributes` (set I) | public | the base and effective strength and dexterity of a wearer (`Attributes`): its base values raised by the stats of the active items it can use (`counted`). Read by `check_equip` |
 | `character_hit_totals(kind, character, WeaponSet, other)` | crate-internal | the same as `character_detailed_totals`, for the hits of one of two weapons. `other` is the index of the other weapon. The function leaves out the statistics of this other weapon that act on the hits (`StatDef.damage_related`). Read by `statistics::two_weapons` |
-| `character_totals_without_weapons(kind, character, WeaponSet, weapons)` | crate-internal | the same, for a hit with the shield or with the boots. It leaves out the statistics of the items `weapons` that act on the hits. Read by `statistics::shield_and_boots` |
+| `character_totals_without_weapons(kind, character, WeaponSet, weapons)` | crate-internal | the same, for a hit with the shield or with the boots. `weapons` gives the weapons in hand. The function leaves out their statistics that act on the hits. Read by `statistics::shield_and_boots` |
 | `mercenary_hit_totals(kind, character, mercenary, other)` | crate-internal | the same for a mercenary with two weapons. Read by `statistics::two_weapons` |
 | `counted` | private | the single place that decides which active items a wearer can use (below) |
 | `character_counted_items(kind, character, WeaponSet)` | crate-internal | the active items of the character that `counted` keeps. Read by the totals, by the raw stats of the sources and by `statistics::damage` for its weapons |
@@ -941,7 +956,7 @@ Values of a wearer:
 - `Breakdown` is parallel to `StatValues`: a `Detail` per statistic, `None` where the value is `None`, three per resistance.
 - A `Detail` is a list of `Contribution { source, value }`. The parts add up to the value.
 - It is built from `attributes::character_detailed_totals`.
-- `Source`: `Base`, `Quest`, `Item`, `OwnSetBonus`, `SetBonus`, `Skill`, `Percent`, `Strength`, `Dexterity`, `Rounding`, `Penalty`, `Cap`. A `Breakdown` never holds `Strength` nor `Dexterity`. Only the details of the submodules `defense`, `attack` and `damage` below hold them. `Skill` is only in the values of the submodules `with_skills`, `two_weapons` and `selected_skill` below. `Synergy` is only in those of `selected_skill`.
+- `Source`: `Base`, `Quest`, `Item`, `OwnSetBonus`, `SetBonus`, `Skill`, `PassiveAura`, `Synergy`, `Aura`, `Percent`, `Strength`, `Dexterity`, `Rounding`, `Penalty`, `Cap`. A `Breakdown` never holds `Strength` nor `Dexterity`. Only the details of the submodules `defense`, `attack` and `damage` below hold them. `Skill` is only in the values of the submodules `with_skills`, `two_weapons` and `selected_skill` below. `Synergy` is only in those of `selected_skill`.
 - `Quest` is the +10 per Anya's scroll read (`Character.anya_scrolls`). It counts in the base resistances of the character, in every difficulty. In their detail, it comes right after `Base`.
 
 **Variant skill of the mercenary.** `mercenary_variant_skill_level` calls `skills::mercenary_skill`. It gives `SkillLevel`: `base`, `with_items`, and `detail` (a `Base` line, then the item and set bonus lines). It gives none without a mercenary of known type and experience, or without a variant skill known to `skills`.
@@ -1043,7 +1058,9 @@ An `AdvancedLine` holds the statistic, its layer, its value, its text in the lan
 - `with_skills::mercenary_with_skills(kind, character, WeaponSet, AuraChoice, language)` gives a `WithSkills` for its mercenary, which has no maximum stamina. Its passive skill counts, and the active auras, those of the character included. The `WeaponSet` is that of the character. It changes the auras of the character.
 - `passives::passive_bonuses(tables, skills, levels)` gives the statistics of each passive skill that counts. It reads the levels of `skills::character_skills`, or the skill given by `skills::mercenary_skill`, and the formulas of `SkillEffects`. It is internal to `statistics`.
 - `passives::weapon_mastery(tables, skills, levels, weapon)` gives what the masteries of a weapon add to the attack rating and to the damage.
-- `skill_bonuses::SkillBonuses::of(kind, character, WeaponSet, AuraChoice)` gathers what the skills and the auras of a character give. `without_weapon` gives the bonuses that depend on no weapon. `with(weapon)` adds the masteries of a weapon: it calls `weapon_mastery`. `with_skills`, `two_weapons` and `selected_skill` use it. It is internal to `statistics`.
+- `skill_bonuses::SkillBonuses::of(kind, character, WeaponSet, AuraChoice)` gathers what the skills and the auras of a character give. It is internal to `statistics`. `with_skills`, `two_weapons` and `selected_skill` use it.
+  - `without_weapon` gives the bonuses that depend on no weapon.
+  - `with(weapon)` adds the masteries of a weapon. It calls `weapon_mastery`.
 - `skill_bonuses::SkillBonuses::of_the_mercenary` gathers the same for the skills of a mercenary. It holds no passive skill nor mastery. Only `attacker` calls it.
 
 `Bonuses` of `statistics` holds the bonuses of a wearer by `Source`. It comes from the `DetailedTotals` of the items. `Bonuses::and_skills` adds the skills to it, as sources of kind `Source::Skill`, then the bonuses of the auras that are not active, of kind `Source::PassiveAura`, then the active auras, of kind `Source::Aura`. The code computes the breakdown, the attack rating and the advanced lines from a `Bonuses`, with or without the skills. The details are in [Passive skills in the statistics](rules-implementation.md#passive-skills-in-the-statistics).
@@ -1055,7 +1072,7 @@ An `AdvancedLine` holds the statistic, its layer, its value, its text in the lan
 - `AuraChoice` holds one aura of the character for each weapon set. The other auras are the same for both.
 - `auras::active_auras(available, choice, WeaponSet)` keeps the auras that an `AuraChoice` switches on with a weapon set. The same aura counts once.
 - `auras::available_mercenary_auras(kind, character, WeaponSet)` gives the auras that can act on its mercenary, with what each one gives to it. The auras that the mercenary bears come first.
-- `auras::aura_bonuses(available, choice, WeaponSet)` gives the active auras as sources. `skill_bonuses` calls it for a character. `with_skills` and `two_weapons` call it for its mercenary.
+- `auras::aura_bonuses(available, choice, WeaponSet)` gives the active auras as sources. `skill_bonuses` calls it for a character. `with_skills`, `two_weapons` and `SkillBonuses::of_the_mercenary` call it for its mercenary.
 - `auras::permanent_bonuses(tables, skills, levels, active)` gives the statistics that some auras give when they are not active. `skill_bonuses` calls it.
 
 `character_scan` of `d2r-app` computes the values with the default `AuraChoice`, or with the one of the request. The aura of the character comes from its right button in both cases. The details are in [Auras that act on a character](rules-implementation.md#auras-that-act-on-a-character).
@@ -1080,17 +1097,17 @@ The details are in [Two weapons in hand](rules-implementation.md#two-weapons-in-
 
 - `selected_skill::character_selected_skill(kind, character, WeaponSet, AuraChoice, skill_id, SkillOptions)` gives a `SelectedSkill`. It gives none for a skill whose calculation is not known.
 - `selected_skill::mercenary_selected_skill(kind, character, WeaponSet, AuraChoice, skill_id)` gives the same for a skill of its mercenary. The `WeaponSet` is that of the character.
-- `selected_skill::SkillOptions` holds what the save does not tell: the shape of a Druid, and whether Holy Shield is active.
-- `selected_skill::holy_shield_can_count` tells whether Holy Shield changes a skill of the character.
-- `SelectedSkill::OtherWeaponNeeded` tells that the character does not hold the weapon that the skill asks for.
-- `SelectedSkill::Hits` holds a `SkillHits`: the attack rating and the damages with each weapon that the skill uses. It holds one value for Smite and for a kick.
-- `SkillHits.own_damage` holds the damage that the skill deals apart from the hit: Leap Attack, Charged Strike and Lightning Strike.
+- `selected_skill::SkillOptions` holds what the save does not tell. This is the shape of a Druid and the state of Holy Shield, active or not.
+- `selected_skill::holy_shield_can_count` tells whether Holy Shield changes a skill of the character. The function is in `shield_and_boots`, and `selected_skill` exports it.
+- `SelectedSkill::OtherWeaponNeeded`: the skill asks for a weapon that the character does not hold.
+- `SelectedSkill::Hits` holds a `SkillHits`. It gives the attack rating and the damages with each weapon that the skill uses. It holds one value for Smite and for a kick.
+- `SkillHits.own_damage` holds the damage that the skill deals apart from the hit. Leap Attack, Charged Strike and Lightning Strike have one.
 - `SelectedSkill::Spell` holds the damages of a spell. It has no weapon and no attack rating.
-- `SelectedSkill::Lasting` holds a `LastingSpell`: the damage per second of a spell, and its damage at once when it leaves a missile.
+- `SelectedSkill::Lasting` holds a `LastingSpell`. It gives the damage per second of a spell. It also gives its damage at once when the spell leaves a missile.
 
 It reads `skill_screen` and `skill_use` for the skill, and `SkillBonuses` for the other bonuses. `skill_buttons_dto` and `mercenary_skills_dto` of `d2r-app` call it. The details are in [Values of a selected skill](rules-implementation.md#values-of-a-selected-skill).
 
-**Submodule `statistics/attacker.rs`.** It is private to `statistics`. `Attacker` is who uses the skill: a character or its mercenary. `selected_skill` has one calculation for both. It asks `Attacker` for what differs:
+**Submodule `statistics/attacker.rs`.** It is private to `statistics`. `Attacker` is who uses the skill, a character or its mercenary. `selected_skill` has one calculation for both. It asks `Attacker` for what differs:
 
 | What | For the character | For the mercenary |
 |---|---|---|
@@ -1103,7 +1120,7 @@ It reads `skill_screen` and `skill_use` for the skill, and `SkillBonuses` for th
 **Submodule `statistics/mercenary_skills.rs`.** It gives the skills of a mercenary:
 
 - `mercenary_skills::mercenary_skills(kind, character)` gives its skills with their levels, as `CharacterSkill`.
-- `mercenary_skills::ShownMercenarySkills::of(kind, character, asked)` gives the attack skill whose values are shown, the default one and the aura.
+- `mercenary_skills::ShownMercenarySkills::of(kind, character, asked)` gives three skills: the attack skill whose values are shown, the default attack skill and the aura.
 
 `mercenary_skills_dto` of `d2r-app` calls them. The details are in [Skills of the mercenary](rules-implementation.md#skills-of-the-mercenary).
 
@@ -1115,12 +1132,17 @@ It reads `skill_screen` and `skill_use` for the skill, and `SkillBonuses` for th
 **Submodules `statistics/usable_skills.rs` and `statistics/button_choice.rs`.** They give the skills of the two skill buttons:
 
 - `usable_skills::usable_skills(kind, character, WeaponSet)` gives the skills that a character can put on a button, `UsableSkill`. It reads the levels of `skills` and the columns of `skill_buttons`.
-- `button_choice::ChosenButtons::of(usable, saved, asked)` gives the skills of the two buttons of a weapon set, from those that the user asks for and those of the save.
+- `button_choice::ChosenButtons::of(usable, saved, asked)` gives the skills of the two buttons of a weapon set. It chooses them from those that the user asks for (`asked`) and those of the save (`saved`).
 - `ChosenButtons::own_aura(usable)` gives the aura of the character for this weapon set.
 
 `skill_buttons_dto` of `d2r-app` calls them. The details are in [Skills of the two buttons](rules-implementation.md#skills-of-the-two-buttons).
 
-**Submodule `statistics/shield_and_boots.rs`.** It is private to `statistics`. Only `selected_skill` uses it. `character_strike` gives the values of the skills that hit with the shield (Smite) or with a kick (Dragon Talon, Dragon Flight, Dragon Tail). It reads:
+**Submodule `statistics/shield_and_boots.rs`.** It is private to `statistics`. Only `selected_skill` uses it. `character_strike` gives the values of two groups of skills:
+
+- Smite, which hits with the shield;
+- Dragon Talon, Dragon Flight and Dragon Tail, which hit with a kick.
+
+It reads:
 
 | What | Where |
 |---|---|
@@ -1137,10 +1159,10 @@ The details are in [Smite and the kicks](rules-implementation.md#smite-and-the-k
 - `Caster::own_damages` gives the damages that a skill deals by itself. They are the whole damage of a spell.
 - `Caster::around` gives the damage that an aura deals around its bearer.
 - `joined` adds them to the damages of the weapon, for a skill that hits with a weapon.
-- `Caster::part_of` turns a percent of a physical damage into the damage of an element: Vengeance and Dragon Tail.
+- `Caster::part_of` turns a percent of a physical damage into the damage of an element. Vengeance and Dragon Tail need it.
 - `Caster::per_second` and `Caster::missile_per_second` give a damage per second.
 
-**Submodule `statistics/lasting_damage.rs`.** It tells which calculations of `descdam` give a damage per second, and how each one counts:
+**Submodule `statistics/lasting_damage.rs`.** Some calculations of `descdam` (the number of the damage calculation in `skilldesc.txt`) give a damage per second. This submodule tells which ones, and how each one counts:
 
 - `Lasting::of` reads the number of the calculation. `Lasting::spell` calculates the values with a `Caster`. Only `selected_skill` uses them.
 - `LastingSpell` is the result.
@@ -1503,7 +1525,7 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 | `sets_and_uniques_dto` | the API DTOs of the sets, the unique items and the runewords, with the copies owned of each one: `SetInfo`, `SetMember`, `UniqueInfo`, `RunewordInfo`, `SetOwner` |
 | `statistics_dto` | the API DTOs of the statistics: `CharacterStats`, `MercenaryStats`, `DetailedValue`, `StatValues`, `Elements`, `StatBreakdown`, `SourceLine`, `SourceKind`, `StatsWithSkills`, `ValueWithSkills`, `AdvancedStatLine`, `DamageLine`, `DamageKind`, `DamageSourceLine`, `WeaponStats`, `MercenaryWeaponStats`, `WeaponStatsWithSkills` (below) |
 | `auras_dto` | the API DTO of the auras to choose from: `AuraOption` (below) |
-| `sheet_choice` | `SheetChoice`: what a user chooses on the sheet of a character, the auras, the skills of the buttons, the shape, Holy Shield and the skill of the mercenary. The default one is that of the scan |
+| `sheet_choice` | `SheetChoice`: the choices of a user on the sheet of a character. They are the auras, the skills of the buttons, the shape, Holy Shield and the skill of the mercenary. The scan uses the default one |
 | `skill_buttons_dto` | the API DTOs of the skills of the two buttons: `SkillButtons`, `UsableSkill`, `SkillButton`, `SkillValues`, `SkillHit`, `ConvertedPart` (below) |
 | `mercenary_skills_dto` | the API DTOs of the skills of the mercenary: `MercenarySkills`, `MercenarySkill`, `MercenaryAttack`, `MercenaryAuraSkill` (below) |
 | `quests_dto` | the API DTOs of the quests and waypoints: `QuestAct`, `QuestLine`, `WaypointLine` (below) |
@@ -1561,13 +1583,15 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 
 `skill_buttons_dto`:
 
-- `HeldSkills::of_each_set` finds the skills that the buttons hold with each weapon set. `character_scan` then takes `HeldSkills::own_aura` for the `AuraChoice`, and calls `HeldSkills::with_values` for the DTO.
+- `HeldSkills::of_each_set` finds the skills that the buttons hold with each weapon set. `character_scan` then takes `HeldSkills::own_aura` for the `AuraChoice`. It calls `HeldSkills::with_values` for the DTO.
 - `SkillValues::new` makes the values of the API from a `SelectedSkill`.
-- Part of `CharacterStats`, so stored by the scan in the snapshot. With a `SheetChoice` other than the default one, `read_queries::character` calls `character_scan::statistics_with`. It computes the statistics again.
+- `SkillButtons` is a part of `CharacterStats`. So the scan stores it in the snapshot.
+- With a `SheetChoice` other than the default one, `read_queries::character` calls `character_scan::statistics_with`. This function computes the statistics again.
 
 `mercenary_skills_dto`:
 
-- `MercenarySkills::new` makes the skills of `MercenaryStats` from a `ShownMercenarySkills`. It calls `mercenary_selected_skill` once per weapon set of the character for the attack skill, and once for the aura.
+- `MercenarySkills::new` makes the skills of `MercenaryStats` from a `ShownMercenarySkills`.
+- It calls `mercenary_selected_skill` for the values. It makes one call per weapon set of the character for the attack skill, and one call for the aura.
 - It uses `SkillValues::new` of `skill_buttons_dto` for the values.
 - `character_scan::wearers` calls it, with the names of the items of the mercenary.
 
