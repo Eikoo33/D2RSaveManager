@@ -672,7 +672,7 @@ This field gives the values that the passive skills of the character and the aur
 - `attackRating` counts the mastery of the weapon when the character can use one weapon only.
 - `damage` is the full list of the `DamageLine`s when the mastery of this weapon, Fire Mastery, Lightning Mastery or an aura changes them. Otherwise it is null.
 - The mastery of the weapon changes the physical damage only. Fire Mastery and Lightning Mastery raise the damage of their element. An aura changes the physical damage or adds an elemental damage. The lines of the masteries and of the auras have the kind `skill`.
-- With a usable weapon in each hand, this field counts no mastery. `damage` is null. The masteries and the damages with the auras are in [`twoWeapons`](#twoweapons-of-stats).
+- With a usable weapon in each hand, this field counts no mastery of a weapon. `damage` is null. The masteries of the weapons and the damages with the skills are in [`twoWeapons`](#twoweapons-of-stats).
 - `resistances` has four elements: `fire`, `cold`, `lightning` and `poison`. Each one is an array of three `ValueWithSkills` (Normal, Nightmare, Hell), or null. An element can have no line of kind `skill`, when a skill only raises its maximum.
 - `maxResistances` has the same four elements. Each one is a `ValueWithSkills`, or null. Only an aura raises a maximum resistance, [active or not](../functional/business-rules.md#what-an-aura-gives-when-it-is-not-active). The line of an aura that is not active has no `origin`. It has `passiveAuraPoints` instead.
 - `advanced` holds only the lines that a skill changes or adds.
