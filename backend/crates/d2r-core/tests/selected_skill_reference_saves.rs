@@ -4,6 +4,7 @@
 
 use d2r_core::game_mode::GameKind;
 use d2r_core::placement::attributes::WeaponSet::{self, First, Second};
+use d2r_core::skills_and_classes::SkillsAndClasses;
 use d2r_core::statistics::auras::{AuraChoice, available_auras};
 use d2r_core::statistics::damage::DamageKind;
 use d2r_core::statistics::selected_skill::{SelectedSkill, SkillHits, character_selected_skill};
@@ -17,12 +18,20 @@ const MAGIC_ARROW: i32 = 6;
 const COLD_ARROW: i32 = 11;
 const STRAFE: i32 = 26;
 const SMITE: i32 = 97;
+const RESIST_FIRE: i32 = 100;
+const HOLY_FIRE: i32 = 102;
 const ZEAL: i32 = 106;
 const VENGEANCE: i32 = 111;
+const HOLY_FREEZE: i32 = 114;
+const HOLY_SHOCK: i32 = 118;
 const BERSERK: i32 = 152;
 const DRAGON_TALON: i32 = 255;
+const FISTS_OF_FIRE: i32 = 259;
+const CLAWS_OF_THUNDER: i32 = 269;
 const DRAGON_TAIL: i32 = 270;
+const BLADES_OF_ICE: i32 = 274;
 const DRAGON_FLIGHT: i32 = 275;
+const ROYAL_STRIKE: i32 = 280;
 
 /// `item_nonclassskill` (`itemstatcost.txt`).
 const ANY_CLASS_SKILL: i32 = 97;
@@ -228,6 +237,83 @@ fn smite_of_the_reference_paladin_with_his_shield() {
         SMITE,
     );
     assert_eq!(without_a_shield, Some(SelectedSkill::OtherWeaponNeeded));
+}
+
+/// The line "Attack Damage" of `character` with bare hands, then the line of its own aura `aura`,
+/// both with this aura active.
+fn with_the_aura(character: &Character, aura: i32) -> [(i64, i64); 2] {
+    let choice = AuraChoice {
+        own: [Some(aura); 2],
+        ..AuraChoice::default()
+    };
+    let attack = screen(&hits(character, First, &choice, ATTACK))[0];
+    match character_selected_skill(GameKind::Warlock, character, First, &choice, aura) {
+        Some(SelectedSkill::Spell(damages)) => {
+            assert_eq!(damages.len(), 1);
+            [(attack.1, attack.2), (damages[0].min, damages[0].max)]
+        }
+        other => panic!("{other:?}"),
+    }
+}
+
+/// Captures of the game, with bare hands. Holy Freeze, level 3, has no synergy: 4 and 5 × 2.
+/// Holy Shock, level 22, has 12 % per point of Resist Lightning 6: 1.7 and 176 × 172 % = 302.7,
+/// whose whole points are doubled. 302.7 × 2 would be 605.
+#[tag(integration)]
+#[test]
+fn the_damage_of_holy_freeze_and_of_holy_shock_that_the_game_shows() {
+    let clood = reference!("Clood");
+    assert_eq!(with_the_aura(&clood, HOLY_FREEZE), [(22, 33), (4, 10)]);
+    assert_eq!(with_the_aura(&clood, HOLY_SHOCK), [(3, 1824), (1, 604)]);
+}
+
+/// Holy Fire of Clood, level 3: 2 and 5, with 21 % per point of Resist Fire. The save has 6
+/// points: 4.5 and 11.3. The capture of the game shows 31–82 and 4–24. A seventh point gives these
+/// four values: 4.9 and 12.35. That Clood had this point in the capture is deduced, not known.
+#[tag(integration)]
+#[test]
+fn the_damage_of_holy_fire_that_the_game_shows_with_one_more_point_in_resist_fire() {
+    let mut clood = reference!("Clood");
+    assert_eq!(with_the_aura(&clood, HOLY_FIRE), [(29, 75), (4, 22)]);
+    let ids = SkillsAndClasses::game(GameKind::Warlock).class_skill_ids(clood.class_id);
+    let resist_fire = ids.iter().position(|&id| id == RESIST_FIRE);
+    clood.skills[resist_fire.expect("a skill of the class")] += 1;
+    assert_eq!(with_the_aura(&clood, HOLY_FIRE), [(31, 82), (4, 24)]);
+}
+
+/// The tooltip of the skill in the game: Holy Fire of Qarom, level 29, deals 457–1144 around him.
+/// 127 and 159 half points × 720 % are 457.2 and 572.4.
+#[tag(integration)]
+#[test]
+fn the_damage_of_holy_fire_that_its_tooltip_shows() {
+    let [_, around] = with_the_aura(&reference!("Qarom"), HOLY_FIRE);
+    assert_eq!(around, (457, 1144));
+}
+
+/// The charges of Anjali, without a charge. The values are those of the application: they are not
+/// compared with the game yet. Her claws have 18–54 of cold and 2–23 of lightning with her items,
+/// which only count for Royal Strike.
+#[tag(integration)]
+#[test]
+fn the_charges_of_the_reference_assassin() {
+    let anjali = reference!("Anjali");
+    for (skill_id, rating) in [
+        (FISTS_OF_FIRE, 4327),
+        (CLAWS_OF_THUNDER, 4634),
+        (BLADES_OF_ICE, 4557),
+    ] {
+        let claws = [(Some(rating), 178, 377), (Some(rating), 181, 386)];
+        assert_eq!(alone(&anjali, First, skill_id), claws);
+        // her weapon set II has no claw
+        let choice = AuraChoice::default();
+        let second =
+            character_selected_skill(GameKind::Warlock, &anjali, Second, &choice, skill_id);
+        assert_eq!(second, Some(SelectedSkill::OtherWeaponNeeded));
+    }
+    let royal_strike = |weapon_set| alone(&anjali, weapon_set, ROYAL_STRIKE);
+    let claws = [(Some(4327), 198, 454), (None, 201, 463)];
+    assert_eq!(royal_strike(First), claws);
+    assert_eq!(royal_strike(Second), [(Some(3178), 18, 66)]);
 }
 
 /// The kicks of Anjali, an assassin. The values are those of the application: they are not compared

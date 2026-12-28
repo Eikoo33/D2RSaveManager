@@ -1623,6 +1623,7 @@ Rules: [Values of a selected skill](../functional/business-rules.md#values-of-a-
 - `PHYSICAL_ONLY` is the calculation 20. The other kinds of damage are taken out.
 - `ELEMENT_APART` is the calculation 17. The own damage goes into `SkillHits.own_damage`, as for `OWN_DAMAGE_APART`.
 - `CHARGES_APART`, `EXPLOSION_ADDED`, `OWN_DAMAGE_THROWN` and `WEAPON_PART` are the calculations 18, 6, 22 and 24. `WEAPON_PART_OF_THE_WARLOCK` is the calculation 28.
+- `AROUND_THE_BEARER` is the calculation 25, the damage of an aura around its bearer. `Caster::around` gives it. The auras have no `descatt`, so they give `Spell`.
 - A spell with `SkillUse.needs_weapon` gives `OtherWeaponNeeded` without its weapon. Only Blade Warp does.
 - `used_weapons` asks for two weapons when `weapsel` is 3 and the table names the types of the other hand. Otherwise, one weapon is enough.
 - `WHOLE_WEAPON` is the `SrcDam` of a skill that keeps the whole damage of the weapon. Another value gives no damage.
@@ -1634,6 +1635,10 @@ Rules: [Values of a selected skill](../functional/business-rules.md#values-of-a-
 |---|---|---|
 | `the_plain_attack_has_the_values_of_the_sheet_that_the_game_shows` | `tests/selected_skill_reference_saves.rs` | the plain attack of Picsou, Valhara and Clood, as the captures show it |
 | `berserk_of_the_reference_barbarian_hits_with_each_of_its_two_weapons`, and the tests of Strafe, of Zeal, of Vengeance and of the arrows | `tests/selected_skill_reference_saves.rs` | the other examples of the rule |
+| `the_charges_of_the_reference_assassin` | `tests/selected_skill_reference_saves.rs` | Fists of Fire, Claws of Thunder, Blades of Ice and Royal Strike of Anjali |
+| `the_damage_of_holy_freeze_and_of_holy_shock_that_the_game_shows`, `the_damage_of_holy_fire_that_its_tooltip_shows` | `tests/selected_skill_reference_saves.rs` | the captures of the auras of Clood and of Qarom |
+| `the_damage_of_holy_fire_that_the_game_shows_with_one_more_point_in_resist_fire` | `tests/selected_skill_reference_saves.rs` | Holy Fire of Clood, with the points of the save, then with the deduced point |
+| `an_aura_has_the_damage_that_it_deals_around_its_bearer`, `an_aura_that_an_item_gives_to_another_class_has_no_synergy` | `src/statistics/selected_skill.rs` | the doubled maximum, the percent of the element, Sanctuary, an aura without a synergy |
 | `the_class_skills_that_have_a_value_are_these` | `src/statistics/selected_skill.rs` | what each class skill gives, by number of `descdam`: a weapon, a shield, boots, a spell, a damage per second, an attack rating alone or nothing |
 | the tests of `selected_skill.rs` | `src/statistics/selected_skill.rs` | each number of `descdam` and of `descatt`, the weapon condition, the shapes, the thrown weapons, the skills without a value |
 | the tests of `shapes.rs` | `src/statistics/shapes.rs` | Fire Claws in each shape and without a choice, the skills of one shape, the possible shapes |
@@ -1673,6 +1678,8 @@ The rule is in [business-rules.md](../functional/business-rules.md#damage-of-a-s
 | Rule | Function or type | What it does |
 |---|---|---|
 | Damage of a selected spell | `Caster::own_damages(skill_id, level, with_concentration)` | the damages that a skill deals by itself: the physical one, then the one of the element. Those at 0 are left out. `None` when a part is not calculated |
+| Damage of an aura around its bearer | `Caster::around(skill_id, level)` | the damages of `Caster::own_damages`, whose minimum and maximum are raised by `ddam calc1` and `ddam calc2` (`SkillScreen.damage_formulas`). `None` when a formula is not calculated |
+| Damage of an aura around its bearer | `raised_apart(damage, percents)` | the two percents on the whole points and on each line of the detail. `Source::Rounding` closes the difference |
 | Own damage of a skill that uses the weapon | `joined(weapon, own)` | the damages of the weapon and the own ones, one for each kind. `None` for a poison in both |
 | Steps of the calculation | `Cast::raised` | the steps, for one damage of the table (`TableDamage`) |
 | Steps of the calculation | `Cast::synergies` | the percent of a synergy formula, then the part of each skill. It calculates the formula once with all the points, then once per skill with the points of this skill alone |
@@ -1691,6 +1698,7 @@ The rule is in [business-rules.md](../functional/business-rules.md#damage-of-a-s
 | `the_synergies_then_the_percents_of_the_element_raise_the_damage_of_a_spell` | `src/statistics/spell_damage.rs` | the order of the steps, and the lines of the detail |
 | `concentration_raises_blessed_hammer_by_half_its_percent` | `src/statistics/spell_damage.rs` | Blessed Hammer with Concentration, with Might, without an aura |
 | `a_synergy_that_is_not_evaluated_gives_no_value_rather_than_a_wrong_one` | `src/statistics/spell_damage.rs` | an unknown symbol, an unknown skill |
+| `the_minimum_the_maximum_and_each_line_of_the_damage_of_an_aura_are_raised_apart` | `src/statistics/spell_damage.rs` | the two percents and the lines of the detail of an aura |
 | `the_own_damage_of_a_skill_joins_that_of_the_items_in_one_damage_of_its_kind` | `src/statistics/selected_skill.rs` | the sum of the two damages and its lines |
 | the tests of the reference characters | `tests/spell_damage_reference_saves.rs` | the examples of the rule, and the arrows of Lydia with a bow that she can use |
 

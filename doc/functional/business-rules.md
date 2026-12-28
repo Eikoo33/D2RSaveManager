@@ -4390,7 +4390,7 @@ Qarom has Holy Fire at level 29 with his weapon set I. He has 20 points in Resis
 - 127 and 159 are the damages of the table at level 29.
 - 720 % is 100 % plus the synergy: 20 × 21 + 20 × 10 = 620 %.
 - The synergy counts the points invested alone. The levels from the items do not count for it.
-- `Param6` is 100. It doubles the maximum of the damage around him, for the closest enemies. The sheet does not show this damage.
+- `Param6` is 100. It doubles the maximum of the damage around him, for the closest enemies. This damage is the one of the [selected aura](#damage-of-an-aura-around-its-bearer).
 
 #### Formulas left out
 
@@ -4582,7 +4582,7 @@ flowchart TD
     K -->|yes| M["Smite or a kick:<br/>see its own diagram"]
     K -->|no| L{"Calculation 8, 9 or 27?"}
     L -->|yes| P["Spell that lasts:<br/>its damage per second"]
-    L -->|no| C{"Calculation 5, 6, 12 or 23,<br/>SrcDam and descatt empty?"}
+    L -->|no| C{"Calculation 5, 6, 12, 23 or 25,<br/>SrcDam and descatt empty?"}
     C -->|yes| Q{"Does the spell ask for<br/>a weapon it does not have?"}
     Q -->|yes| U
     Q -->|no| S["Spell: its own damage alone"]
@@ -4596,7 +4596,7 @@ flowchart TD
 
 **A damage is always complete.** When a part of the damage is not known, the application gives no damage. It never gives a part as if it were the total. The [cases](#skills-without-a-value) are listed below.
 
-**Numbers of the calculations.** The meaning of the numbers comes from a third-party guide, the [D2R Data Guide](https://locbones.github.io/D2R_DataGuide/). It describes the files of the game. The formulas come from the tables. The game confirms the plain attack alone. The other values are to check in the game.
+**Numbers of the calculations.** The meaning of the numbers comes from a third-party guide, the [D2R Data Guide](https://locbones.github.io/D2R_DataGuide/). It describes the files of the game. The formulas come from the tables. The game confirms the plain attack and the damage of [three auras](#captures-of-the-damage-around-the-bearer). The other values are to check in the game.
 
 | `descdam` | Calculation of the damage | Skills |
 |---|---|---|
@@ -4621,6 +4621,7 @@ flowchart TD
 | 22 | the damage of the thrown weapon, then the [own damage of the skill](#javelins-of-the-amazon) | Poison Javelin, Plague Javelin, Lightning Fury |
 | 23 | the physical damage and the elemental damage of the skill, each one apart. The weapon adds nothing | [Rabies](#rabies), Blood Boil |
 | 24, 28 | a part of the damage of the weapon, then the physical damage of the skill. The damage [is not calculated](#skills-without-a-value). The guide does not describe the number 28 | Blade Fury, Echoing Strike |
+| 25 | the [damage around the bearer](#damage-of-an-aura-around-its-bearer). The weapon adds nothing | Holy Fire, Holy Freeze, Holy Shock, Sanctuary |
 | 26 | the damage of the weapon with the percent of `ddam calc1`, then the own damage of the skill as a second value | Leap Attack |
 | 27 | the [damage per second](#spell-that-leaves-a-missile) of the missile that the skill leaves. The guide does not describe this number: its meaning is deduced from the tables | Miasma Bolt, Flame Wave, Miasma Chains, Abyss |
 
@@ -4961,18 +4962,27 @@ Feral Rage, Fury and Rabies ask for the shape of the werewolf. Maul asks for the
 | Enhanced Entropy | everything | it is a passive skill. It has the calculation 5 and no damage in the table |
 | Left Hand Swing | everything | its `descdam` is empty |
 | a throwing potion | the damage | its damage is the one of its explosion |
+| Hunger | everything | it has the calculation 14 and a penalty of 75 %. It is not known how this penalty applies |
 
-These calculations of `descdam` are not known to the application. Their skills have no value:
+The same skills, by number of `descdam`. The other numbers of the class skills give a value to all their skills, apart from the cases of the items above:
 
-| `descdam` | Skills |
-|---|---|
-| 14 | Hunger. It has a penalty of 75 %. It is not known how it applies |
-| 21 | Lightning Bolt |
-| 25 | Holy Fire, Holy Freeze, Holy Shock, Sanctuary |
+| `descdam` | Skills without a value | What is missing |
+|---|---|---|
+| empty | Left Hand Swing | everything |
+| 5 | Enhanced Entropy | everything |
+| 5 | Blade Sentinel, Blade Shield | the damage |
+| 6 | Thorns | everything |
+| 7 | Multiple Shot | the damage |
+| 14 | Hunger | everything |
+| 21 | Lightning Bolt | everything |
+| 24 | Blade Fury | the damage |
+| 28 | Echoing Strike | the damage |
+
+The application does not know the calculations 14 and 21. A new number would give no value either.
 
 #### Examples of a selected skill
 
-The captures of the game confirm the damage and the attack rating of the plain attack. The other values are to check. No aura is active, unless the row names it. The damage is the sum of all the kinds.
+The captures of the game confirm the damage and the attack rating of the plain attack. They also confirm the damage of [three auras](#captures-of-the-damage-around-the-bearer). The other values are to check. "Not checked" means a value of the application that was not compared with the game. No aura is active, unless the row names it. The damage is the sum of all the kinds.
 
 | Character, weapon set | Skill and level | Percents of the skill: attack rating, damage | Attack rating | Damage | Shown by the game |
 |---|---|---|---|---|---|
@@ -4997,6 +5007,13 @@ The captures of the game confirm the damage and the attack rating of the plain a
 | Anjali, I | Dragon Tail 15 | 230 %, 330 % as fire | 2527 | 35–96, of which 28–77 of fire | not checked |
 | Anjali, II | Dragon Talon 13 | 440 %, 89 % | 4136 | 11–28 | not checked |
 | Anjali, II | Dragon Tail 11 | 170 %, 250 % as fire | 2068 | 24–66, of which 17–47 of fire | not checked |
+| Anjali, I | Fists of Fire 34 | 355 %, none | 4327, each claw | 178–377 and 181–386 | not checked |
+| Anjali, I | Claws of Thunder 38 | 395 %, none | 4634, each claw | 178–377 and 181–386 | not checked |
+| Anjali, I | Blades of Ice 37 | 385 %, none | 4557, each claw | 178–377 and 181–386 | not checked |
+| Anjali, I | Royal Strike 34 | 355 %, none | 4327, first claw only | 198–454 and 201–463, of which 18–54 of cold and 2–23 of lightning | not checked |
+| Anjali, II, bare hands | Royal Strike 30 | 315 %, none | 3178 | 18–66 | not checked |
+
+Anjali has no claw in her weapon set II. Fists of Fire, Claws of Thunder and Blades of Ice cannot be used there.
 
 Lydia does not have the strength nor the dexterity that her bow asks for. Her arrows cannot be used. A test puts a short bow without a bonus in its place, in memory. This case cannot be checked in the game with her save:
 
@@ -5041,9 +5058,9 @@ Calculation of Berserk of Picsou with Grief, weapon set I:
 
 #### Damage of a selected spell
 
-A spell has the calculation 5, 6, 12 or 23 of `descdam`. Its `SrcDam` and its `descatt` are empty. Most spells have the calculation 5. [Blade Warp](#blade-warp) is the only one with the calculation 6. Blessed Hammer is the only one with the calculation 12, and Blood Boil the only one with the calculation 23. The spells of the calculations 8, 9 and 27 have a [damage per second](#damage-per-second-of-a-spell).
+A spell has the calculation 5, 6, 12, 23 or 25 of `descdam`. Its `SrcDam` and its `descatt` are empty. Most spells have the calculation 5. [Blade Warp](#blade-warp) is the only one with the calculation 6. Blessed Hammer is the only one with the calculation 12, and Blood Boil the only one with the calculation 23. The calculation 25 is the one of [four auras](#damage-of-an-aura-around-its-bearer). The spells of the calculations 8, 9 and 27 have a [damage per second](#damage-per-second-of-a-spell).
 
-The formulas come from the tables. The order of the steps is deduced. No capture of the game confirms these values yet. They are to check in the game.
+The formulas come from the tables. The order of the steps is deduced. The captures of the game confirm the steps for [three auras](#captures-of-the-damage-around-the-bearer). The percent of the element is not in these captures. The values of the other spells are to check in the game.
 
 ##### Blade Warp
 
@@ -5159,6 +5176,60 @@ Calculation of the maximum of Chain Lightning 28 of Ilda:
 1. The table gives 40 + 7 × 11 + 8 × 13 + 6 × 15 + 6 × 15 = 401.
 2. Charged Bolt 20, Lightning 20 and Nova 16 give 56 × 4 = 224 %: 401 × 3.24 = 1299.24.
 3. Lightning Mastery gives 386 %: 1299.24 × 4.86 = 6314.3.
+
+#### Damage of an aura around its bearer
+
+Holy Fire, Holy Freeze, Holy Shock and Sanctuary hurt the enemies around their bearer. When the aura is the selected skill, the application gives this damage. It is the calculation 25.
+
+The aura counts as a spell. Its `SrcDam` and its `descatt` are empty: it takes nothing from the weapon, and it has no attack rating.
+
+The first three auras also [add a damage to the attacks](#elemental-damage-of-a-skill) of their bearer. That is another damage. It is in the damage of the attack when the aura is active. It is never in the damage around the bearer.
+
+Steps:
+
+1. Calculate the damage of the element, with the synergies and the percent of the element. The [steps](#steps-of-the-calculation) are those of a spell.
+2. Keep the whole points.
+3. Raise the minimum by the percent of `ddam calc1`. It is 0 for the four auras.
+4. Raise the maximum by the percent of `ddam calc2`. It is 100 for the four auras: the maximum is doubled.
+
+- The game doubles the damage for the closest enemies. So the minimum is the one of the farthest enemies, and the maximum the one of the closest.
+- The damage of Sanctuary is magic. The points in Cleansing raise it.
+- An item can give one of these auras to a character of another class, as a skill. The rule is the same. The synergies count the points that this character has invested. A character of another class has none.
+- An aura that an item gives when equipped is not a skill that the character can select. It has no value here.
+
+| Rule | Source |
+|---|---|
+| the percents of the minimum and of the maximum | `ddam calc1` and `ddam calc2` of `skilldesc.txt`: `0` and `par6`, or `par7` for Sanctuary. The parameter is 100 |
+| the damage depends on the distance of the enemy | the description of `Param6`, or `Param7` for Sanctuary, in `skills.txt`: from 100 % to 200 %, by how close the enemy is |
+| the maximum is doubled after the whole points | the description in `skilldesc.txt`: `exma*((100+par6)/100)`. The game confirms it with Holy Shock |
+| the percent of the element counts, once | the description uses `enma` and `exma`, the damage "with Elemental Mastery" (`skillcalc.txt`). No capture has such a percent: to check in the game |
+| the damage of Sanctuary | the same columns and the same formulas. No capture shows it: to check in the game |
+
+##### Captures of the damage around the bearer
+
+Clood has bare hands. The two lines of the screen are read with the aura active. The line of the attack is in [What the game confirms for the auras](#what-the-game-confirms-for-the-auras).
+
+| Character | Aura and level | Synergy | Shown by the game | Application |
+|---|---|---|---|---|
+| Clood | Holy Freeze 3 | none | 4–10 | 4–10 |
+| Clood | Holy Shock 22 | 72 %: 6 points in Resist Lightning | 1–604 | 1–604 |
+| Clood | Holy Fire 3 | 147 %: 7 points in Resist Fire | 4–24 | 4–24 |
+| Qarom, weapon set I | Holy Fire 29 | 620 % | [457–1144](#what-the-game-confirms-for-holy-fire) | 457–1144 |
+
+**Holy Fire of Clood.** The reference save has 6 points in Resist Fire. With 6 points, the application gives 4–22 around him and 29–75 for the attack. The game shows 4–24 and 31–82. A seventh point gives these four values. So Clood probably had 7 points when the game was read. This is deduced, and is to confirm. The Holy Fire of Qarom needs no such change.
+
+Calculation of the maximum of Holy Shock 22:
+
+1. The table and the synergy give 176 × 172 / 100 = 302.72.
+2. The whole points are 302.
+3. 302 × 2 = 604. Without the step 2, the value would be 605.
+
+These values come from the application alone. They are to check in the game:
+
+| Character | Aura and level | Damage |
+|---|---|---|
+| Clood | Sanctuary 3 | 17–50 |
+| Qarom, weapon set II | Holy Fire 31 | 514–1274 |
 
 #### Damage per second of a spell
 
@@ -5736,10 +5807,11 @@ The [mercenary of Lydia](#bare-hands-of-the-mercenary) and the [mercenary of Val
 | none, in town | 2–8 | 2–8 |
 | Holy Freeze 3 | 22–33 | 22–33 |
 | Holy Shock 22 | 3–1824 | 3–1824 |
-| Holy Fire 3 | 31–82 | 31–82 |
+| Holy Fire 3, with 7 points in Resist Fire | 31–82 | 31–82 |
 
 - The attack rating is 570 in the four cases.
-- The game also has a line for the damage of the aura itself: 4–10 for Holy Freeze, 1–604 for Holy Shock and 4–24 for Holy Fire. The application does not show this damage.
+- The game also has a line for the damage of the aura itself: 4–10 for Holy Freeze, 1–604 for Holy Shock and 4–24 for Holy Fire. These are the values of the [selected aura](#captures-of-the-damage-around-the-bearer).
+- The reference save of Clood has 6 points in Resist Fire. It gives 29–75 with Holy Fire. The [seventh point](#captures-of-the-damage-around-the-bearer) is deduced.
 
 #### Examples of auras
 

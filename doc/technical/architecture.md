@@ -1105,6 +1105,7 @@ The details are in [Smite and the kicks](rules-implementation.md#smite-and-the-k
 **Submodule `statistics/spell_damage.rs`.** It is private to `statistics`. `selected_skill` and `shield_and_boots` use it:
 
 - `Caster::own_damages` gives the damages that a skill deals by itself. They are the whole damage of a spell.
+- `Caster::around` gives the damage that an aura deals around its bearer.
 - `joined` adds them to the damages of the weapon, for a skill that hits with a weapon.
 - `Caster::part_of` turns a percent of a physical damage into the damage of an element: Vengeance and Dragon Tail.
 - `Caster::per_second` and `Caster::missile_per_second` give a damage per second.

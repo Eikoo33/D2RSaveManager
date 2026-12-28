@@ -129,6 +129,11 @@ const WITH_CONCENTRATION: u32 = 12;
 /// that of Rabies and of Blood Boil, which take nothing from the weapon.
 const OWN_DAMAGE_ALONE: u32 = 23;
 
+/// The number of `descdam` whose calculation is the damage that an aura deals around its bearer:
+/// that of Holy Fire, of Holy Freeze, of Holy Shock and of Sanctuary. What the aura adds to the
+/// attacks is not in it.
+const AROUND_THE_BEARER: u32 = 25;
+
 /// The numbers of `descdam` of a missile that keeps a part of the damage of the weapon and has a
 /// damage of its own: that of Blade Fury and that of Echoing Strike. Their damage is not known.
 const WEAPON_PART: u32 = 24;
@@ -186,7 +191,8 @@ pub fn character_selected_skill_in_shape(
         | OWN_DAMAGE_ADDED
         | WITH_CONCENTRATION
         | OWN_DAMAGE_ALONE
-        | EXPLOSION_ADDED => false,
+        | EXPLOSION_ADDED
+        | AROUND_THE_BEARER => false,
         THROW | LEFT_HAND_THROW | DOUBLE_THROW | OWN_DAMAGE_THROWN => true,
         SMITE | KICK | FIRE_KICK => {
             return character_strike(kind, character, weapon_set, choice, skill_id);
@@ -210,9 +216,12 @@ pub fn character_selected_skill_in_shape(
             | OWN_DAMAGE_THROWN
             | WITH_CONCENTRATION
             | OWN_DAMAGE_ALONE
+            | AROUND_THE_BEARER
     );
     let is_apart = matches!(calculation, OWN_DAMAGE_APART | ELEMENT_APART);
-    let own = if is_added || is_apart {
+    let own = if calculation == AROUND_THE_BEARER {
+        caster.around(skill_id, level)
+    } else if is_added || is_apart {
         caster.own_damages(skill_id, level, with_concentration)
     } else {
         Some(Vec::new())
@@ -1375,6 +1384,62 @@ mod tests {
         assert_eq!(selected(&amazon, "Lightning Bolt"), None);
     }
 
+    /// The only damage of the spell `name` of `character`: its kind, its minimum and its maximum,
+    /// to which its lines add up.
+    fn spell_bounds(character: &Character, name: &str) -> Option<Bounds> {
+        match selected(character, name) {
+            Some(SelectedSkill::Spell(damages)) => {
+                assert_eq!(damages.len(), 1, "{name}");
+                let Damage {
+                    kind,
+                    min,
+                    max,
+                    ref detail,
+                    ..
+                } = damages[0];
+                let lines = detail.iter();
+                let sums = lines.fold((0, 0), |(min, max), part| (min + part.min, max + part.max));
+                assert_eq!(sums, (min, max), "{name}");
+                Some((kind, min, max))
+            }
+            _ => None,
+        }
+    }
+
+    /// Holy Fire, level 5: 2 + 4 = 6 and 6 + 4 × 2 = 14 half points, with 21 % per point of Resist
+    /// Fire and 10 % per point of Salvation: 152 %, 4.5 and 10.6. The maximum is doubled from its
+    /// whole points. What the aura adds to the attack does not count, nor does the weapon.
+    #[tag(unit)]
+    #[test]
+    fn an_aura_has_the_damage_that_it_deals_around_its_bearer() {
+        let points = [("Holy Fire", 3), ("Resist Fire", 2), ("Salvation", 1)];
+        for weapons in [vec![], vec![axe(RIGHT)]] {
+            let paladin = character(PALADIN, &points, weapons);
+            let fire = Some((DamageKind::Fire, 4, 20));
+            assert_eq!(spell_bounds(&paladin, "Holy Fire"), fire);
+        }
+        // 50 % more for the fire: 6.8 and 15.9
+        let ring = worn("rin", 6, &[(48, 0, 10), (49, 0, 20), (329, 0, 50)]);
+        let paladin = character(PALADIN, &points, vec![ring]);
+        let fire = Some((DamageKind::Fire, 6, 30));
+        assert_eq!(spell_bounds(&paladin, "Holy Fire"), fire);
+        // level 3: 8 + 2 × 4 = 16 and 24, with 7 % per point of Cleansing: 17.1 and 25.6
+        let paladin = character(PALADIN, &[("Sanctuary", 1), ("Cleansing", 1)], vec![]);
+        let magic = Some((DamageKind::Magic, 17, 50));
+        assert_eq!(spell_bounds(&paladin, "Sanctuary"), magic);
+        assert_eq!(spell_bounds(&paladin, "Attack"), None);
+    }
+
+    /// Holy Shock, level 3: 1 and 10 + 2 × 6 = 22.
+    #[tag(unit)]
+    #[test]
+    fn an_aura_that_an_item_gives_to_another_class_has_no_synergy() {
+        let gives_holy_shock = worn("rin", 6, &[(ANY_CLASS_SKILL, id("Holy Shock"), 1)]);
+        let druid = character(DRUID, &[], vec![gives_holy_shock]);
+        let lightning = Some((DamageKind::Lightning, 1, 44));
+        assert_eq!(spell_bounds(&druid, "Holy Shock"), lightning);
+    }
+
     /// Fire Bolt, level 3: 6 + 2 × 3 and 12 + 2 × 3 half points.
     #[tag(unit)]
     #[test]
@@ -1461,7 +1526,7 @@ mod tests {
         "22 weapon: Poison Javelin, Plague Javelin, Lightning Fury",
         "23 weapon: Rabies",
         "24 attack rating alone: Blade Fury",
-        "25 nothing: Holy Fire, Holy Freeze, Holy Shock, Sanctuary",
+        "25 spell: Holy Fire, Holy Freeze, Holy Shock, Sanctuary",
         "26 weapon: Leap Attack",
     ];
     const WARLOCK_KIND: [&str; 32] = [
@@ -1502,7 +1567,7 @@ mod tests {
         "23 spell: Blood Boil",
         "23 weapon: Rabies",
         "24 attack rating alone: Blade Fury",
-        "25 nothing: Holy Fire, Holy Freeze, Holy Shock, Sanctuary",
+        "25 spell: Holy Fire, Holy Freeze, Holy Shock, Sanctuary",
         "26 weapon: Leap Attack",
         "27 damage per second: Miasma Bolt, Flame Wave, Miasma Chains, Abyss",
         "28 attack rating alone: Echoing Strike",
@@ -1552,7 +1617,9 @@ mod tests {
     #[tag(unit)]
     #[test]
     fn a_skill_whose_calculation_is_not_known_has_no_value() {
-        let points = [("Holy Fire", 5), ("Might", 5)];
+        let druid = character(DRUID, &[("Hunger", 5), ("Wearwolf", 1)], vec![axe(RIGHT)]);
+        assert_eq!(selected(&druid, "Hunger"), None);
+        let points = [("Might", 5)];
         let paladin = character(PALADIN, &points, vec![axe(RIGHT)]);
         let skills = points.iter().map(|&(name, _)| name);
         // a skill without a point, of another class, of no class, and a hit that the screen
