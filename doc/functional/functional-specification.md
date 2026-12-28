@@ -1246,7 +1246,7 @@ The interface is a web application, served on the user's machine by the backend,
   - **Business rule**: [Copies of a runeword](business-rules.md#copies-of-a-runeword). **Technical**: [Copies of a runeword](../technical/rules-implementation.md#copies-of-a-runeword).
 
 - <a id="rg-obj-08"></a>**RG-OBJ-08** Spare copies. The application compares the unique items, the set items and the runewords of the game mode shown. It finds two lists:
-  - **Spare copies**: the copies that you do not need. The screens name them "Not as good or the same" / "Moins bons ou pareils". Another copy of the same item is kept. The kept copy is at least as good on every value. Each spare copy comes with the kept one and with the cells it takes in a grid.
+  - **Spare copies**: the copies that the user does not need. The screens name them "Not as good or the same" / "Moins bons ou pareils". Another copy of the same item is kept. The kept copy is at least as good on every value. Each spare copy comes with the kept one and with the cells it takes in a grid.
   - **Better than what is worn**: the stored copies that are better than the copy worn by a character or its mercenary. The screens name them "Upgrades" / "Améliorations". A stored copy of this list is never spare.
   - **Worn items**: an item worn by a character that is not a mule, or by its mercenary, is never spare.
   - **Mules**: an item worn by a mule ([EF-MULE-01](#ef-mule-01)) or by its mercenary counts as stored. It can be spare. It can be better than a worn one. No copy is shown as better than it. It takes no cell of a grid, so it counts for 0 cells.
@@ -2244,14 +2244,14 @@ Moving items between saves, and inside one save.
     | the Move sub-tab is shown, but no side shows this owner | above the windows |
     | the Move sub-tab is no longer shown | at the bottom right, as an error message |
 
-- <a id="ef-dep-08"></a>**EF-DEP-08** Sort out sub-tab of the Transfer tab ("Sort out" / "Faire le tri"). It lists the copies that you do not need, and the stored copies better than a worn one. [RG-OBJ-08](#rg-obj-08) says which copies are listed, and in which order.
-  - **Help line**, in the strip beside the sub-tabs. It is the sentence of the overlay ([EF-OVL-11](#ef-ovl-11)). It says which copies you do not need, and that the application moves and deletes nothing by itself.
+- <a id="ef-dep-08"></a>**EF-DEP-08** Sort out sub-tab of the Transfer tab ("Sort out" / "Faire le tri"). It lists the spare copies, and the stored copies better than a worn one. [RG-OBJ-08](#rg-obj-08) says which copies are listed, and in which order.
+  - **Help line**, in the strip beside the sub-tabs. It is the sentence of the overlay ([EF-OVL-11](#ef-ovl-11)). It says which copies the user does not need. It also says that the application moves and deletes nothing by itself.
   - **Two windows**, side by side. They fill the height of the screen. Each one scrolls its own content.
 
     | Place | Window |
     |---|---|
     | left | "Upgrades" / "Améliorations": the stored copies better than a worn one |
-    | right | "Not as good or the same: 102 cells to free" / "Moins bons ou pareils : 102 cases à libérer": the copies that you do not need. When there is no cell to free, the title is only "Not as good or the same" / "Moins bons ou pareils" |
+    | right | "Not as good or the same: 102 cells to free" / "Moins bons ou pareils : 102 cases à libérer": the spare copies. When there is no cell to free, the title is only "Not as good or the same" / "Moins bons ou pareils" |
 
   - **Search field**, above the two windows. It filters both of them.
     - The text is searched as in the Items tab ([EF-RECH-02](#ef-rech-02)).
@@ -2261,7 +2261,7 @@ Moving items between saves, and inside one save.
     - An empty field shows every row.
     - The field keeps its text when the user goes to another sub-tab.
   - **Content of a row**: the image, the name, the owner and the place of the copy, then the [comparison of the two copies](#comparison-of-two-copies). A spare copy also gives the cells it takes in a grid. A copy worn by a mule or by its mercenary takes none, so its row gives no number. Each row has the buffer button ([EF-DEP-05](#ef-dep-05)).
-  - **Colours of the comparison**: the label and the values of the worse copy are amber. Those of the better copy are green. The two cards of the row have the same words and the same colours.
+  - **Colours of the comparison**: the label and the values of the worse copy are amber. Those of the better copy are green. The two cards of the row have the same colours. The band of each card starts with the same word as its line.
   - **Click on an owner**: it opens the owner on the copy. This works for both copies of the comparison.
   - **Hover of a row**: it opens the cards of its two copies, side by side. The row is marked in gold. A band above each card names its copy:
 
@@ -2272,13 +2272,14 @@ Moving items between saves, and inside one save.
     | "Upgrades" | "Worn" / "Porté" | "This one", "better" / "Celui-ci", "meilleur" |
 
     - The lines that differ are highlighted in the colour of their card. Each one gives its gap, such as "▼ 5" on the first card and "▲ 5" on the second one.
-    - A line can hold two values, such as the two ends of a damage. It then gives one gap per value: "▲ 0 / 2". A 0 is a value that is the same on both copies.
+    - A line can hold two values, such as the two ends of a damage. It then gives one gap per value: "▲ 0 / 2". A 0 means that the value is the same on both copies.
     - A line can also count what the socketed items add. The compared value is then under it: "26 without its socketed items" / "26 sans ses objets sertis".
     - Two copies with the same values have no highlighted line.
     - Both cards are aligned. Each part starts at the same height on both. A part that only one copy has leaves an empty space on the other card.
     - Each card gives the owner and the place of its copy. The rolls and the favourite lists of the copy are under it.
-    - Both cards are one card for the user. They open, move, fold, are pinned and close together, with one set of buttons. Their other gestures are those of the floating cards of Move ([EF-DEP-04](#ef-dep-04)).
-    - In a narrow window, the second card is under the first one. Cards higher than the sub-tab scroll together. The band of the second card then stays at the bottom until the user reaches it.
+    - Both cards are one card for the user. The user opens, moves, folds, pins and closes them together. They have one set of buttons. Their other gestures are those of the floating cards of Move ([EF-DEP-04](#ef-dep-04)).
+    - Cards higher than the sub-tab scroll together.
+    - In a narrow window, the second card is under the first one. Its band stays at the bottom until the user reaches it.
   - **"Put all in the buffer"** / "Tout mettre dans le tampon", in the foot of the right window. It puts every spare copy in the buffer.
     - When the search field filters the rows, the button takes the rows shown only. Its text gives their number: "Put these 12 in the buffer" / "Mettre ces 12 dans le tampon". For one row, it is "Put 1 copy in the buffer" / "Mettre 1 exemplaire dans le tampon".
     - A sentence beside it says: "The buffer is in the Move sub-tab. Nothing moves before you drop an item there." / "Le tampon est dans le sous-onglet Déplacer. Rien ne bouge avant que vous y déposiez un objet.".
@@ -4084,7 +4085,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     - When the backend refuses the search, a new search starts every few seconds.
     - When the backend does not answer, a new search starts once it answers again.
 
-- <a id="ef-ovl-04"></a>**EF-OVL-04** Card of an item in the overlay. The first card opens beside the search or the settings. Several cards can be open at once. A row of the spare copies opens [two cards](#two-cards-in-the-overlay) in one window. They count as one card.
+- <a id="ef-ovl-04"></a>**EF-OVL-04** Card of an item in the overlay. The first card opens beside the search or the settings. Several cards can be open at once. A row of the spare copies or of the upgrades opens [two cards](#two-cards-in-the-overlay) in one window. They count as one card.
   - **Choice of a copy**: a row of the search can have several copies. A click on this row, or Enter on it, opens the list of these copies. It also opens the card of the first copy. The list is a small window beside the search. It shows the copies that the search finds. The number counts the same copies. It can also count the copies set in a socket. These copies have no line in the list ([EF-OVL-08](#ef-ovl-08)).
 
     | Action | What happens |
@@ -4529,7 +4530,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     | Part | What the text searches | Text of the empty field |
     |---|---|---|
     | "Free room" | the name of the mule | "Filter the mules by name…" / "Filtrer les mules par nom…" |
-    | "Not as good or the same" | the copy that you do not need, as in the Items tab | "Filter the not as good or the same…" / "Filtrer les moins bons ou pareils…" |
+    | "Not as good or the same" | the spare copy, as in the Items tab | "Filter the not as good or the same…" / "Filtrer les moins bons ou pareils…" |
     | "Upgrades" | the stored copy, as in the Items tab | "Filter the upgrades…" / "Filtrer les améliorations…" |
     | "Favourites" | every copy of the item, as in the Items tab. For an item that is no longer in the saves, its name and its base | "Filter the favourites…" / "Filtrer les favoris…" |
     | "Move buffer" | the item, as in the Items tab | "Filter the move buffer…" / "Filtrer le tampon…" |
@@ -4618,7 +4619,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 
     | Part | Rows |
     |---|---|
-    | "Not as good or the same" / "Moins bons ou pareils" | the copies that you do not need. Their title gives the room to gain: "Not as good or the same: 102 cells to free" / "Moins bons ou pareils : 102 cases à libérer". When there is no cell to free, the title is only "Not as good or the same" / "Moins bons ou pareils" |
+    | "Not as good or the same" / "Moins bons ou pareils" | the spare copies. Their title gives the room to gain: "Not as good or the same: 102 cells to free" / "Moins bons ou pareils : 102 cases à libérer". When there is no cell to free, the title is only "Not as good or the same" / "Moins bons ou pareils" |
     | "Upgrades" / "Améliorations" | the stored copies better than a worn one |
 
   - **Filter**: the text of the field filters the rows of both parts ([filter](#filter-of-the-list-shown)). The title counts the cells of the rows shown.
@@ -4630,7 +4631,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     | "Upgrades" | "Stored copies that are better than the one worn by a character or a mercenary." / "Des exemplaires rangés qui sont meilleurs que celui porté par un personnage ou un mercenaire." |
 
   - **Content of a row**: the image, the name and the base of the copy, its owner and its place. A mule has its badge. An archived character shows the name of its folder.
-  - <a id="comparison-of-two-copies"></a>**Comparison**: under the name, one line per copy gives the values that differ. Each line has the colour of its card: amber for the worse copy, green for the better one. The better copy comes last. The line "Kept" or "Worn" also gives the owner and the place of its copy.
+  - <a id="comparison-of-two-copies"></a>**Comparison**: under the name, one line per copy gives the values that differ. The label and the values of the worse copy are amber. Those of the better copy are green. The better copy comes last. The cards have the same colours. The line "Kept" or "Worn" also gives the owner and the place of its copy.
 
     | Copy | First line | Second line |
     |---|---|---|
@@ -4644,16 +4645,18 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   - **"Put all in the buffer"** / "Tout mettre dans le tampon": it is beside the title of the spare copies. Both stay in view while the rows scroll. It acts as in the application ([EF-DEP-08](#ef-dep-08)). With a filter, it takes the rows shown only, and its text gives their number. Its result shows above the rows until its ✕ or the next use of the button.
   - **Click on a row**: it opens the cards of its two copies, side by side. A second click closes them, unless they are pinned.
   - <a id="two-cards-in-the-overlay"></a>**Two cards**: they have the bands, the highlighted lines and the alignment of the [Sort out sub-tab](#ef-dep-08). Each card gives the owner and the place of its copy, then its rolls.
-    - Both cards are one [card of the overlay](#ef-ovl-04) for the user. They move, are pinned and close together, with one pin and one ✕. Either band moves them.
+    - Both cards are one [card of the overlay](#ef-ovl-04) for the user. The user moves, pins and closes them together. They have one pin and one ✕. Either band moves them.
     - "Put in the buffer" and "☆ Favourite" are on the card of the copy of the row only.
     - The two cards do not show the pieces of a set. The card opened from the search shows them.
     - Two cards higher than their window scroll together. Their bands stay in view.
     - On a narrow screen, the second card is under the first one. Its band stays at the bottom of the window until the user reaches it.
-    - The cards follow the saves: the values, the highlighted lines and the bands change with them.
-    - The card of the copy of the row stays alone in these cases:
+    - The cards follow the saves. The values, the highlighted lines and the bands change with them.
+    - Only the card of the copy of the row stays in these cases:
       - the other copy is gone from the saves;
-      - the other copy is no longer as good as this one, in "Not as good or the same";
-      - the other copy is no longer worn, or this one is no longer better, in "Upgrades".
+      - in "Not as good or the same", the other copy is no longer as good as this one;
+      - in "Upgrades", the other copy is no longer worn;
+      - in "Upgrades", this copy is no longer better;
+      - a value of one of the two copies is unknown, or outside its range.
 
       The two cards come back when the comparison is true again.
     - When the copy of the row is gone, the card says it, like any card.
@@ -4676,7 +4679,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 | Characters | folder menu, cards or rows of the characters, character sheet or stash sheet, floating item cards | 4.2, 4.3, 4.4, 4.8 |
 | Items | two windows. The first holds the search, its filters and the full export. The second holds the active filters, the grouped results and the card of the chosen item | 4.5, 4.6, 4.13 |
 | Collection | three windows. The first holds the list of the collections, their actions and the summary. The second holds the wall, its filter, its search and its legend. The third holds the statistics. The cards of the entries float over the wall | 4.20 |
-| Transfer *(item move)* | three sub-tabs. Move holds two owners with their free room and their grids, the move buffer between them, the Favourites panel under them, drag and drop, the pick bar and "Move to…", and the floating item cards. Favourites holds the favourite lists, the items of the open list, the search to add items, and the floating item cards. Sort out holds the copies better than what is worn, the copies that you do not need, and the floating item cards | 4.5, 4.14, 4.16 |
+| Transfer *(item move)* | three sub-tabs. Move holds two owners with their free room and their grids, the move buffer between them, the Favourites panel under them, drag and drop, the pick bar and "Move to…", and the floating item cards. Favourites holds the favourite lists, the items of the open list, the search to add items, and the floating item cards. Sort out holds the copies better than what is worn, the spare copies, and the floating item cards | 4.5, 4.14, 4.16 |
 | Backups | four windows on one screen: the state of the backups with "Back up now", the dated backups to restore (their characters, read-only sheet, restore), the backup history, the backup and git settings | 4.9, 4.15 |
 | Scans | two windows on one screen. The first holds the state of the scans, "Scan now" and the scan history. The second holds the scan settings | 4.1 |
 | ⚙ Settings (dialogue) | General tab: the settings in titled groups. Log tab: the last events of the log of the application or of the overlay. Data tab: export, import, place of the files | 4.10, 4.11, 4.17, 4.21 |
