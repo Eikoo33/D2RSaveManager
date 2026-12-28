@@ -289,6 +289,8 @@ fn per_level(value: i32, character_level: i32, op_param: i32) -> i64 {
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use super::SummedStatText;
     use crate::describe::item_describer::ItemDescriber;
     use crate::game_mode::GameKind;
@@ -326,6 +328,7 @@ mod tests {
     const ITEM_ARMOR_BYTIME: i32 = 268;
     const ITEM_ARMORPERCENT_BYTIME: i32 = 269;
 
+    #[tag(unit)]
     #[test]
     fn function_19_formats_the_value() {
         assert_eq!(
@@ -334,6 +337,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_negative_value_takes_the_negative_text() {
         assert_eq!(texts(HPREGEN, 5), pair("Replenish Life +5", "Rend +5 PV"));
@@ -341,6 +345,7 @@ mod tests {
         assert_eq!(texts(HPREGEN, -3), pair("Drain Life -3", "Drain de vie -3"));
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unknown_stat_or_a_stat_without_function_has_no_text() {
         assert_eq!(texts(HITPOINTS, 10), (None, None));
@@ -348,6 +353,7 @@ mod tests {
         assert_eq!(texts(-1, 10), (None, None));
     }
 
+    #[tag(unit)]
     #[test]
     fn function_5_takes_the_value_in_128ths() {
         assert_eq!(
@@ -374,6 +380,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn function_10_takes_the_value_in_128ths_like_function_5() {
         // no stat of the game uses function 10
@@ -384,6 +391,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn function_11_repairs_one_point_per_second_or_in_some_seconds() {
         assert_eq!(
@@ -407,6 +415,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn function_11_repairs_one_point_per_second_up_to_30_seconds() {
         let per_second = pair(
@@ -419,6 +428,7 @@ mod tests {
         assert_eq!(texts(ITEM_REPLENISH_DURABILITY, -4), per_second);
     }
 
+    #[tag(unit)]
     #[test]
     fn function_12_is_a_text_followed_by_the_value_over_1() {
         assert_eq!(
@@ -431,6 +441,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn functions_17_and_18_take_bits_12_to_21_minus_256() {
         // (300 & 0x3FF) - 256 = 44; the 12 low bits are ignored
@@ -450,6 +461,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn function_29_takes_the_absolute_value() {
         assert_eq!(
@@ -468,6 +480,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_shown_sign_of_function_29_is_opposite_under_0_only() {
         let describer = ItemDescriber::game(GameKind::Warlock);
@@ -476,6 +489,7 @@ mod tests {
         assert_eq!(signs, [-1, 1, 1]);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_stat_per_level_grows_with_the_character_level_and_has_a_second_text() {
         // 12 * 50 / 2^3 = 75
@@ -496,6 +510,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_stat_per_level_is_rounded_down() {
         // 13 * 5 / 8 = 8.125 → 8
@@ -544,6 +559,7 @@ mod tests {
     const PALADIN: i32 = 3;
     const BARBARIAN: i32 = 4;
 
+    #[tag(unit)]
     #[test]
     fn function_13_adds_the_skill_levels_of_the_class_of_the_parameter() {
         assert_eq!(
@@ -555,11 +571,13 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn function_13_has_no_text_for_0() {
         assert_eq!(texts_with(ITEM_ADDCLASSSKILLS, PALADIN, 0), (None, None));
     }
 
+    #[tag(unit)]
     #[test]
     fn function_14_adds_the_skill_levels_of_a_tab_of_the_class() {
         assert_eq!(
@@ -585,6 +603,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn function_14_has_no_text_for_an_unknown_class_or_tab() {
         assert_eq!(
@@ -594,6 +613,7 @@ mod tests {
         assert_eq!(texts_with(ITEM_ADDSKILL_TAB, 8 << 3, 1), (None, None));
     }
 
+    #[tag(unit)]
     #[test]
     fn function_15_casts_a_skill_of_a_level() {
         assert_eq!(
@@ -605,6 +625,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn function_16_names_the_skill_of_the_parameter() {
         assert_eq!(
@@ -616,6 +637,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn function_28_names_the_skill_of_the_parameter() {
         assert_eq!(
@@ -624,6 +646,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unknown_skill_is_named_by_its_identifier() {
         assert_eq!(
@@ -632,6 +655,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_skill_without_string_is_named_by_its_key() {
         assert_eq!(
@@ -640,6 +664,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn function_24_gives_the_charges_of_a_skill_of_a_level() {
         // 18 charges out of 20
@@ -652,6 +677,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn function_27_adds_the_class_of_the_skill() {
         assert_eq!(
@@ -670,6 +696,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn function_27_without_class_adds_nothing() {
         assert_eq!(
@@ -682,6 +709,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn functions_22_and_23_name_the_monster_of_the_parameter() {
         assert_eq!(
@@ -701,6 +729,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unknown_monster_is_named_by_its_index() {
         assert_eq!(
@@ -749,6 +778,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_summed_stat_takes_the_text_of_the_game_with_its_number() {
         for (id, value, en, fr) in [
@@ -823,6 +853,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_summed_stat_whose_text_has_no_place_for_the_number_is_not_numbered() {
         for (id, value, en, fr) in [
@@ -850,6 +881,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_summed_stat_with_a_parameter_names_its_skill() {
         assert_summed(
@@ -870,6 +902,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_summed_stat_per_level_is_not_resolved_again() {
         assert_summed(
@@ -882,6 +915,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_summed_stat_by_time_unknown_or_without_function_has_no_text() {
         for id in [ITEM_ARMOR_BYTIME, ITEM_ARMORPERCENT_BYTIME, HITPOINTS, 9999] {
@@ -889,11 +923,13 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_negative_sum_takes_the_negative_text() {
         assert_summed(HPREGEN, 0, -3, true, "Drain Life -3", "Drain de vie -3");
     }
 
+    #[tag(unit)]
     #[test]
     fn a_sum_in_128ths_is_a_percentage() {
         assert_summed(
@@ -906,6 +942,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_sum_of_function_12_shows_its_number_over_1() {
         assert_summed(
@@ -926,6 +963,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_sum_may_exceed_the_value_of_one_item() {
         // 128 * 2^31 128ths: over i32, even before the percentage is taken
@@ -939,6 +977,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn every_summed_text_is_numbered_when_its_number_changes_it() {
         for kind in [GameKind::Expansion, GameKind::Warlock] {

@@ -33,6 +33,8 @@ trash = { version = "5.4.2", default-features = false, features = ["coinit_apart
 zip = { version = "9.9.0", default-features = false, features = ["deflate"] }
 
 [dev-dependencies]
+# The type of each test (`#[tag(unit)]`).
+d2r-test-tag = { path = "../d2r-test-tag" }
 # fakes of the ports (clock of the `.xlsx` writer)
 d2r-app = { path = "../d2r-app", features = ["testing"] }
 # The folder of a test, deleted when dropped.

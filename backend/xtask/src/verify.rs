@@ -218,6 +218,8 @@ fn compare_to_ledger(root: &Path, relative: &str, found: &[String]) -> Vec<Strin
 mod tests {
     use std::fs;
 
+    use d2r_test_tag::tag;
+
     use crate::fakes::{TOOLCHAIN, Workspace, mutation_report};
 
     fn strings(values: &[&str]) -> Vec<String> {
@@ -226,6 +228,7 @@ mod tests {
 
     const ALL: [&str; 6] = ["fmt", "clippy", "test", "llvm-cov", "mutants", "deny"];
 
+    #[tag(unit)]
     #[test]
     fn when_everything_passes_the_commands_run_in_order_without_gaps() {
         let mut workspace = Workspace::new();
@@ -248,6 +251,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_launch_error_stops_the_verification_with_its_message() {
         let mut workspace = Workspace::new();
@@ -258,6 +262,7 @@ mod tests {
         assert_eq!(workspace.runner.subcommands(), ["fmt", "clippy"]);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_fmt_failure_stops_the_verification() {
         let mut workspace = Workspace::new();
@@ -266,6 +271,7 @@ mod tests {
         assert_eq!(workspace.runner.subcommands(), ["fmt"]);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_clippy_failure_stops_the_verification() {
         let mut workspace = Workspace::new();
@@ -274,6 +280,7 @@ mod tests {
         assert_eq!(workspace.runner.subcommands(), ["fmt", "clippy"]);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_test_failure_stops_the_verification() {
         let mut workspace = Workspace::new();
@@ -282,6 +289,7 @@ mod tests {
         assert_eq!(workspace.runner.subcommands(), ["fmt", "clippy", "test"]);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_coverage_toolchain_is_read_from_its_file() {
         let mut workspace = Workspace::new();
@@ -296,6 +304,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_missing_toolchain_file_is_an_error() {
         let mut workspace = Workspace::new();
@@ -314,6 +323,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_toolchain_file_without_channel_is_an_error() {
         let mut workspace = Workspace::new();
@@ -334,6 +344,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_llvm_cov_failure_stops_the_verification() {
         let mut workspace = Workspace::new();
@@ -345,6 +356,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_invalid_coverage_summary_is_an_error() {
         let mut workspace = Workspace::new();
@@ -353,6 +365,7 @@ mod tests {
         assert!(gaps.iter().any(|e| e.contains("JSON")), "gaps: {gaps:?}");
     }
 
+    #[tag(unit)]
     #[test]
     fn a_coverage_gap_is_reported_with_its_counts_without_stopping() {
         let mut workspace = Workspace::new();
@@ -369,6 +382,7 @@ mod tests {
         assert_eq!(workspace.runner.subcommands(), ALL);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_stale_coverage_ledger_line_is_reported() {
         let mut workspace = Workspace::new();
@@ -383,6 +397,7 @@ mod tests {
         assert_eq!(workspace.runner.subcommands(), ALL);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_gap_listed_in_the_coverage_ledger_is_compliant() {
         let mut workspace = Workspace::new();
@@ -406,6 +421,7 @@ mod tests {
         assert_eq!(workspace.runner.subcommands(), ALL);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_missing_coverage_ledger_is_an_error() {
         let mut workspace = Workspace::new();
@@ -416,6 +432,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unreadable_coverage_ledger_is_an_error() {
         let mut workspace = Workspace::new();
@@ -428,6 +445,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_missing_mutants_ledger_is_an_error() {
         let mut workspace = Workspace::new();
@@ -438,6 +456,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_missed_mutant_is_reported_without_stopping() {
         let mut workspace = Workspace::new();
@@ -459,6 +478,7 @@ mod tests {
         assert_eq!(workspace.runner.subcommands(), ALL);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_compliant_mutants_ledger_reports_nothing() {
         let mut workspace = Workspace::new();
@@ -473,6 +493,7 @@ mod tests {
         assert_eq!(workspace.verify(), Vec::<String>::new());
     }
 
+    #[tag(unit)]
     #[test]
     fn the_mutants_exit_code_is_not_a_failure() {
         let mut workspace = Workspace::new();
@@ -481,6 +502,7 @@ mod tests {
         assert_eq!(workspace.runner.subcommands(), ALL);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_missing_mutation_report_stops_the_verification() {
         let mut workspace = Workspace::new();
@@ -494,6 +516,7 @@ mod tests {
         assert!(!workspace.runner.subcommands().contains(&"deny".to_string()));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_failed_mutation_baseline_scenario_is_an_error() {
         let mut workspace = Workspace::new();
@@ -510,6 +533,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn without_mutants_every_other_gate_runs_in_order() {
         let mut workspace = Workspace::new();
@@ -521,6 +545,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn without_mutants_the_coverage_gaps_are_still_reported() {
         let mut workspace = Workspace::new();
@@ -533,6 +558,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_deny_failure_is_reported() {
         let mut workspace = Workspace::new();
@@ -541,6 +567,7 @@ mod tests {
         assert_eq!(workspace.runner.subcommands(), ALL);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_layer_gap_is_reported_with_its_detail_without_stopping() {
         let mut workspace = Workspace::new();
@@ -559,6 +586,7 @@ mod tests {
         assert_eq!(workspace.runner.subcommands(), ALL);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_layer_gap_listed_in_its_ledger_is_compliant() {
         let mut workspace = Workspace::new();
@@ -570,6 +598,7 @@ mod tests {
         assert_eq!(workspace.verify(), Vec::<String>::new());
     }
 
+    #[tag(unit)]
     #[test]
     fn a_stale_layers_ledger_line_is_reported() {
         let mut workspace = Workspace::new();
@@ -583,6 +612,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_errors_of_the_layers_are_reported() {
         let mut workspace = Workspace::new();
@@ -593,6 +623,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_layers_gate_runs_first_and_does_not_stop_the_others() {
         let mut workspace = Workspace::new();
@@ -607,6 +638,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_missing_layers_file_is_an_error() {
         let mut workspace = Workspace::new();
@@ -614,6 +646,7 @@ mod tests {
         assert_ledger_error_without_stop(&mut workspace, &["layers: quality/app-layers.txt: "]);
     }
 
+    #[tag(unit)]
     #[test]
     fn an_invalid_layers_file_is_an_error() {
         let mut workspace = Workspace::new();
@@ -624,6 +657,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_missing_layers_ledger_is_an_error() {
         let mut workspace = Workspace::new();
@@ -634,6 +668,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unreadable_source_folder_is_an_error() {
         let mut workspace = Workspace::new();
@@ -644,6 +679,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn without_mutants_the_layer_gaps_are_still_reported() {
         let mut workspace = Workspace::new();

@@ -115,6 +115,7 @@ mod tests {
 
     use d2r_core::language::Language::{En, Fr};
     use d2r_core::save_files::FolderNameError;
+    use d2r_test_tag::tag;
 
     use crate::backup::restore_error::RestoreError;
     use crate::error_messages::{ErrorCode, ErrorReport, ToErrorReport};
@@ -137,6 +138,7 @@ mod tests {
         name.to_owned()
     }
 
+    #[tag(unit)]
     #[test]
     fn a_running_game_refuses_with_its_own_code() {
         assert_eq!(
@@ -151,6 +153,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_running_backup_refuses_the_deletion_of_a_backup_with_its_own_code() {
         assert_eq!(
@@ -163,6 +166,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_running_deletion_of_a_backup_refuses_another_deletion_with_its_own_code() {
         assert_eq!(
@@ -176,6 +180,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_running_import_or_restore_of_the_collection_refuses_the_deletion_with_its_own_code() {
         assert_eq!(
@@ -199,6 +204,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_backup_that_cannot_go_to_the_recycle_bin_is_an_input_output_error() {
         assert_eq!(
@@ -214,6 +220,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn what_the_request_names_and_does_not_exist_is_not_found() {
         let errors = [
@@ -252,6 +259,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_request_that_cannot_be_served_as_asked_is_a_bad_request() {
         let errors = [
@@ -274,6 +282,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn what_the_restore_would_overwrite_or_mix_up_is_an_existing_file() {
         let errors = [
@@ -311,6 +320,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_character_of_another_game_mode_is_refused_with_the_code_of_the_moves() {
         assert_eq!(
@@ -328,6 +338,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_set_aside_copy_that_differs_from_its_original_is_an_input_output_error() {
         assert_eq!(
@@ -342,6 +353,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_failed_write_is_an_input_output_error_with_its_path_and_reason() {
         let failure = SaveStoreError::Unwritable {

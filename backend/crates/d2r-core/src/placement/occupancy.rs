@@ -150,6 +150,7 @@ mod tests {
     use d2r_save::codec_tables::CodecSources;
     use d2r_save::item::{Item, Mode};
     use d2r_save::stash::{StashTab, TabKind, read_d2i};
+    use d2r_test_tag::tag;
 
     use super::{
         GridError, Occupancy, UnknownSize, character_occupancy, has_cube, item_size,
@@ -231,6 +232,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_inventory_the_personal_stash_and_the_cube_are_grids_with_the_cells_of_their_items() {
         let character = character();
@@ -257,6 +259,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn items_outside_the_grids_take_none_of_their_cells() {
         let character = Character {
@@ -281,6 +284,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_on_the_ground_or_of_another_mode_takes_its_cells_in_the_grid_of_its_page() {
         // filed like the scan files them (`character_location`), so as the application shows
@@ -307,6 +311,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_socketed_item_takes_no_cell_of_its_own() {
         let character = Character {
@@ -322,6 +327,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_occupant_of_unknown_base_or_of_size_zero_takes_one_cell() {
         let tables = tables_with(
@@ -350,6 +356,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_equipment_the_belt_and_the_stash_tabs_are_not_grids_of_a_character() {
         let character = character();
@@ -381,6 +388,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_character_has_a_cube_only_with_a_horadric_cube_in_its_inventory_or_its_stash() {
         assert!(has_cube(&holding(stored("box", 0, 0, 0))));
@@ -414,6 +422,7 @@ mod tests {
         ]
     }
 
+    #[tag(unit)]
     #[test]
     fn a_normal_tab_of_a_shared_stash_is_numbered_among_the_normal_tabs_only() {
         let tabs = shared_stash();
@@ -433,6 +442,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_tab_number_outside_the_normal_tabs_is_no_such_tab() {
         let tabs = shared_stash();
@@ -444,6 +454,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_materials_tabs_and_the_grids_of_a_character_are_not_grids_of_a_shared_stash() {
         let tabs = shared_stash();
@@ -465,6 +476,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn an_occupant_of_a_base_unknown_to_its_tables_takes_its_size_in_reign_of_the_warlock() {
         // the Crafted Sunder Charm, 1 × 3, is only in the tables of Reign of the Warlock
@@ -485,6 +497,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_occupant_of_a_tab_of_unknown_base_or_of_size_zero_takes_one_cell() {
         let tables = tables_with("code\tinvwidth\tinvheight\nflat\t0\t2\n");
@@ -498,6 +511,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_size_of_an_item_to_move_is_that_of_its_base() {
         assert_eq!(item_size(game(), &stored("cap", 0, 0, 0)), Ok(size(2, 2)));
@@ -506,6 +520,7 @@ mod tests {
         assert_eq!(item_size(&tables, &stored("big", 0, 0, 0)), Ok(size(2, 3)));
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_to_move_of_unknown_base_or_of_size_zero_has_no_size() {
         let tables = tables_with("code\tinvwidth\tinvheight\nflat\t0\t2\nthin\t2\t0\n");
@@ -547,6 +562,7 @@ mod tests {
     const STASH: &[u8] =
         include_bytes!("../../../../testdata/saves/ModernSharedStashSoftCoreV2.d2i");
 
+    #[tag(integration)]
     #[test]
     fn each_item_of_the_normal_tabs_of_the_reference_stash_takes_its_own_cells_in_the_tab() {
         let tabs = read_d2i(STASH);
@@ -565,6 +581,7 @@ mod tests {
 
     const EIKAR: &[u8] = include_bytes!("../../../../testdata/saves/Eikar.d2s");
 
+    #[tag(integration)]
     #[test]
     fn the_items_of_the_grids_of_a_reference_character_lie_inside_and_apart() {
         let character = read_d2s(EIKAR).expect("readable reference save");

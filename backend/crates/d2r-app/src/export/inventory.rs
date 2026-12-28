@@ -114,6 +114,7 @@ pub fn file_name(format: ExportFormat, language: Language, day: DateTime) -> Str
 #[cfg(test)]
 mod tests {
     use d2r_core::game_mode::GameKind;
+    use d2r_test_tag::tag;
     use std::collections::{BTreeSet, HashMap};
     use std::path::PathBuf;
 
@@ -231,6 +232,7 @@ mod tests {
         ]
     }
 
+    #[tag(unit)]
     #[test]
     fn the_tables_hold_the_rows_of_every_exported_item_sheet_by_sheet() {
         let items = inventory();
@@ -249,6 +251,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_tables_are_in_the_interface_language_of_the_snapshot() {
         let items = inventory();
@@ -259,6 +262,7 @@ mod tests {
         assert_eq!(english[0].rows[1], row(&items[3], En));
     }
 
+    #[tag(unit)]
     #[test]
     fn nothing_to_export_gives_no_table() {
         assert_eq!(tables(&snapshot(&[], En)), []);
@@ -306,6 +310,7 @@ mod tests {
         names.into_iter().collect()
     }
 
+    #[tag(integration)]
     #[test]
     fn while_the_miscellaneous_items_are_hidden_none_is_exported() {
         let snapshot = scanned(MiscItems::Hidden);
@@ -323,6 +328,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn with_the_miscellaneous_items_listed_they_are_all_exported_but_the_potions() {
         assert_eq!(
@@ -343,6 +349,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_file_is_named_after_the_inventory_in_the_interface_language_and_dated() {
         let names = [En, Fr].map(|language| {
@@ -365,6 +372,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_month_and_the_day_of_the_file_name_have_two_digits() {
         assert_eq!(
@@ -393,6 +401,7 @@ mod tests {
         )
     }
 
+    #[tag(unit)]
     #[test]
     fn the_csv_export_is_the_zip_written_from_the_tables_dated_of_the_local_day() {
         let (csv, xlsx) = writers();
@@ -409,6 +418,7 @@ mod tests {
         assert_eq!(xlsx.received(), Vec::<Vec<_>>::new());
     }
 
+    #[tag(unit)]
     #[test]
     fn the_excel_export_is_the_workbook_written_from_the_tables() {
         let (csv, xlsx) = writers();
@@ -425,6 +435,7 @@ mod tests {
         assert_eq!(csv.received(), Vec::<Vec<_>>::new());
     }
 
+    #[tag(unit)]
     #[test]
     fn the_json_export_is_the_sheets_of_the_items_of_the_snapshot_without_writer() {
         let (csv, xlsx) = writers();
@@ -463,6 +474,7 @@ mod tests {
         assert_eq!(xlsx.received(), Vec::<Vec<_>>::new());
     }
 
+    #[tag(unit)]
     #[test]
     fn a_writer_that_fails_gives_its_error() {
         let snapshot = snapshot(&inventory(), En);

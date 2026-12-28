@@ -17,4 +17,6 @@ clap = { version = "4.6.10", default-features = false, features = ["std", "deriv
 serde_json = { version = "1.0.157", features = ["preserve_order"] }
 
 [dev-dependencies]
+# The type of each test (`#[tag(unit)]`).
+d2r-test-tag = { path = "../crates/d2r-test-tag" }
 tempfile = "3.27.0"

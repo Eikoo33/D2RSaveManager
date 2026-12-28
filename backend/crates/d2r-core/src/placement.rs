@@ -155,6 +155,8 @@ pub fn first_free_cell(grid: Grid, occupied: &[Rect], size: Size) -> Option<Cell
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use super::{Cell, Grid, Rect, Refusal, Size, check_cell, first_free_cell};
 
     fn size(width: u32, height: u32) -> Size {
@@ -174,6 +176,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_size_with_a_zero_side_does_not_exist() {
         assert_eq!(Size::new(0, 1), None);
@@ -182,6 +185,7 @@ mod tests {
         assert_eq!((two_by_three.width(), two_by_three.height()), (2, 3));
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_fits_anywhere_inside_an_empty_grid() {
         assert_eq!(
@@ -195,6 +199,7 @@ mod tests {
         assert_eq!(check_cell(Grid::CUBE, &[], size(1, 1), cell(2, 3)), Ok(()));
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_that_crosses_an_edge_or_starts_beyond_it_is_outside_the_grid() {
         let outside = Err(Refusal::OutsideGrid);
@@ -220,6 +225,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_that_covers_a_taken_cell_is_refused_as_occupied() {
         let taken = [rect(3, 1, 2, 2)];
@@ -238,6 +244,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_that_touches_a_taken_rectangle_without_covering_it_fits() {
         let taken = [rect(3, 1, 2, 2)];
@@ -259,6 +266,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn leaving_the_grid_wins_over_covering_a_taken_cell() {
         let taken = [rect(9, 0, 1, 1)];
@@ -268,6 +276,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_larger_than_the_grid_never_fits() {
         assert_eq!(
@@ -278,6 +287,7 @@ mod tests {
         assert_eq!(first_free_cell(Grid::CUBE, &[], size(1, 5)), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_taken_rectangle_that_overflows_the_grid_does_not_panic() {
         let damaged = [
@@ -299,6 +309,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_first_free_cell_is_searched_column_by_column_top_to_bottom() {
         assert_eq!(
@@ -317,6 +328,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_full_grid_has_no_free_cell() {
         let full = [rect(0, 0, 10, 10)];
@@ -330,6 +342,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_hole_exactly_the_size_of_the_item_is_found() {
         // The cube is full but for the 2 × 2 hole whose top left cell is (1, 2).

@@ -286,6 +286,7 @@ impl ToErrorReport for InvalidMoveRequest {
 #[cfg(test)]
 mod tests {
     use d2r_core::game_mode::GameKind;
+    use d2r_test_tag::tag;
     use std::path::PathBuf;
 
     use d2r_core::game_mode::GameKind::{Expansion, Warlock};
@@ -335,6 +336,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_move_is_refused_while_the_game_runs_with_its_own_code() {
         assert_eq!(
@@ -349,6 +351,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unknown_owner_item_or_tab_is_not_found() {
         assert_eq!(
@@ -391,6 +394,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_place_the_save_does_not_have_is_a_bad_request() {
         let in_stash = expected(
@@ -426,6 +430,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_save_that_cannot_be_read_entirely_gives_its_file_name_and_its_read_error() {
         let error = ItemMoveError::Unreadable {
@@ -443,6 +448,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_failure_of_the_store_is_an_input_output_error_without_its_technical_detail() {
         assert_eq!(
@@ -455,6 +461,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_source_the_move_refuses_says_why() {
         let place = expected(
@@ -501,6 +508,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn saves_of_different_versions_give_both_versions() {
         let error = ItemMoveError::VersionMismatch {
@@ -519,6 +527,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn saves_of_different_game_modes_give_both_modes() {
         let cases = [
@@ -562,6 +571,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_save_of_no_known_game_mode_is_named_as_such() {
         let error = ItemMoveError::DifferentGameMode {
@@ -581,6 +591,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_dead_hardcore_character_is_named() {
         let error = ItemMoveError::DeadHardcoreCharacter(owner("Archive", "Azula"));
@@ -595,6 +606,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_refusals_of_a_grid_have_their_own_codes() {
         let cases = [
@@ -695,6 +707,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_refused_equipment_says_why() {
         let cases = [
@@ -780,6 +793,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_that_changed_since_it_was_seen_asks_for_a_rescan() {
         let item = ItemId {
@@ -796,6 +810,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_graft_that_fails_is_a_failed_move_that_changed_nothing() {
         let failed = expected(
@@ -814,6 +829,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_rewrite_that_fails_is_an_input_output_error_that_changed_nothing() {
         let error = ItemMoveError::Rewrite(RewriteError::Failed {
@@ -832,6 +848,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_rewrite_that_could_not_be_put_back_names_the_safety_copies_that_hold_the_originals() {
         let not_restored = |file: &str| NotRestored {
@@ -864,6 +881,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_invalid_field_of_a_request_is_a_bad_request_naming_its_value() {
         let cases = [

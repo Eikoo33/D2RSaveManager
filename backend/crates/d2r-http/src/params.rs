@@ -440,6 +440,7 @@ mod tests {
     use axum::http::StatusCode;
     use d2r_app::error_messages::{ErrorCode, ErrorReport, ToErrorReport};
     use d2r_core::language::Language::{self, En, Fr};
+    use d2r_test_tag::tag;
     use serde::Deserialize;
     use serde::de::Visitor;
     use serde_json::Value;
@@ -458,6 +459,7 @@ mod tests {
         name: String,
     }
 
+    #[tag(unit)]
     #[test]
     fn texts_are_decoded_their_repeated_values_joined_and_a_required_one_may_be_empty() {
         let texts = |folder: Option<&str>, name: &str| Texts {
@@ -511,6 +513,7 @@ mod tests {
         })
     }
 
+    #[tag(unit)]
     #[test]
     fn a_number_out_of_its_range_is_refused_with_its_value_and_the_range() {
         let range = IntegerRange {
@@ -553,6 +556,7 @@ mod tests {
         read_query(Some(query))
     }
 
+    #[tag(unit)]
     #[test]
     fn a_typed_parameter_takes_its_first_value_none_if_absent_or_empty() {
         let cases = [
@@ -579,6 +583,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_number_is_a_decimal_integer_its_surrounding_whitespace_ignored() {
         let cases = [
@@ -601,6 +606,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_number_that_is_not_a_decimal_integer_is_refused_with_its_value() {
         let refused = [
@@ -625,6 +631,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_boolean_is_exactly_true_or_false() {
         assert_eq!(typed("ethereal=true").map(|t| t.ethereal), Ok(Some(true)));
@@ -649,6 +656,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_wrongly_typed_parameter_is_refused_in_the_order_of_the_fields() {
         assert_eq!(
@@ -664,6 +672,7 @@ mod tests {
         id: i32,
     }
 
+    #[tag(unit)]
     #[test]
     fn a_required_number_is_missing_when_absent_or_empty_and_refused_when_blank() {
         let id = |query| read_query::<Required>(Some(query)).map(|required| required.id);
@@ -676,6 +685,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn parameters_are_only_read_into_a_struct() {
         assert_eq!(
@@ -686,6 +696,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_visitors_only_take_their_type() {
         let unreadable = |expected: &str| {
@@ -699,6 +710,7 @@ mod tests {
         assert_eq!(required, Err(unreadable("an integer")));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_wrongly_typed_parameter_is_a_bad_request_naming_it_with_its_value() {
         let cases = [
@@ -746,6 +758,7 @@ mod tests {
         }
     }
 
+    #[tag(golden)]
     #[test]
     fn a_wrongly_typed_parameter_answers_the_message_of_its_golden_file() {
         let cases = [
@@ -795,6 +808,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_refused_parameter_tells_why_in_english() {
         let missing = ParamError::Missing("id").to_string();
@@ -818,6 +832,7 @@ mod tests {
         )
     }
 
+    #[tag(unit)]
     #[tokio::test]
     async fn a_missing_parameter_is_named_in_the_language_of_the_interface() {
         let missing = error_now("MISSING_PARAMETER", "Missing parameter: id");
@@ -827,6 +842,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[tokio::test]
     async fn an_unreadable_struct_is_a_bad_request_telling_why() {
         // a mistake of the declaration of the struct, never of the request

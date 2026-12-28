@@ -8,6 +8,7 @@ use d2r_core::game_mode::GameKind::{Expansion, Warlock};
 use d2r_core::game_mode::{GameMode, is_classic};
 use d2r_save::character::read_d2s;
 use d2r_save::stash::read_d2i;
+use d2r_test_tag::tag;
 
 /// Path of a save of `backend/testdata/saves/`.
 fn path(name: &str) -> PathBuf {
@@ -16,6 +17,7 @@ fn path(name: &str) -> PathBuf {
         .join(name)
 }
 
+#[tag(integration)]
 #[test]
 fn the_mode_of_a_reference_character_is_its_game_version_and_its_hardcore_flag() {
     for (file, game_version, mode) in [
@@ -45,6 +47,7 @@ fn the_mode_of_a_reference_character_is_its_game_version_and_its_hardcore_flag()
     }
 }
 
+#[tag(integration)]
 #[test]
 fn the_mode_of_a_reference_shared_stash_is_read_from_its_file_name() {
     for (file, mode) in [

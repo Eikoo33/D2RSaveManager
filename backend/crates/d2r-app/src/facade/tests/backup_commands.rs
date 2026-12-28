@@ -1,5 +1,7 @@
 //! The commands of the backups through the facade: their settings, their schedule and a backup asked.
 
+use d2r_test_tag::tag;
+
 use crate::backup::{BackupError, BackupTrigger};
 use crate::inbound::{Application, BackupCommands};
 use crate::settings::{BackupUpdate, SettingsError};
@@ -7,6 +9,7 @@ use crate::time::timestamp::Timestamp;
 
 use super::{COPIES, Fixture, T0};
 
+#[tag(unit)]
 #[test]
 fn a_daily_copy_set_then_rescheduled_is_scheduled() {
     let facade = Fixture::new().facade();
@@ -25,6 +28,7 @@ fn a_daily_copy_set_then_rescheduled_is_scheduled() {
     assert!(facade.next_daily_backup_at().unwrap() > Timestamp::from_millis(T0));
 }
 
+#[tag(unit)]
 #[test]
 fn a_refused_copy_setting_changes_nothing() {
     let facade = Fixture::new().facade();
@@ -36,6 +40,7 @@ fn a_refused_copy_setting_changes_nothing() {
     assert!(!facade.settings().backup.enabled);
 }
 
+#[tag(unit)]
 #[test]
 fn a_copy_asked_runs_even_disabled_but_needs_a_folder() {
     let mut fixture = Fixture::new();

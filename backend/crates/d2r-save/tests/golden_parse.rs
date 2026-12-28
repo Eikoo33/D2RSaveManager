@@ -12,6 +12,7 @@ use d2r_save::character::{Character, read_d2s};
 use d2r_save::error::ReadError;
 use d2r_save::item::{CharmAffix, Item, ItemStat, QualityData, RareName};
 use d2r_save::stash::{StashTab, read_d2i};
+use d2r_test_tag::tag;
 use serde_json::{Map, Value, json};
 
 /// Folder `backend/testdata/`.
@@ -211,71 +212,85 @@ fn check_character(name: &str) {
     assert_matches_golden(name, &golden_text(&character_value(&character)));
 }
 
+#[tag(golden)]
 #[test]
 fn baltazar_matches_its_golden_file() {
     check_character("Baltazar.d2s");
 }
 
+#[tag(golden)]
 #[test]
 fn clood_matches_its_golden_file() {
     check_character("Clood.d2s");
 }
 
+#[tag(golden)]
 #[test]
 fn eikar_matches_its_golden_file() {
     check_character("Eikar.d2s");
 }
 
+#[tag(golden)]
 #[test]
 fn ilda_matches_its_golden_file() {
     check_character("Ilda.d2s");
 }
 
+#[tag(golden)]
 #[test]
 fn lydia_matches_its_golden_file() {
     check_character("Lydia.d2s");
 }
 
+#[tag(golden)]
 #[test]
 fn mule_one_hand_matches_its_golden_file() {
     check_character("Mule-OneHand.d2s");
 }
 
+#[tag(golden)]
 #[test]
 fn mule_item_iii_matches_its_golden_file() {
     check_character("MuleItemIII.d2s");
 }
 
+#[tag(golden)]
 #[test]
 fn mule_item_v_matches_its_golden_file() {
     check_character("MuleItemV.d2s");
 }
 
+#[tag(golden)]
 #[test]
 fn mule_item_vi_matches_its_golden_file() {
     check_character("MuleItemVI.d2s");
 }
 
+#[tag(golden)]
 #[test]
 fn picsou_matches_its_golden_file() {
     check_character("Picsou.d2s");
 }
 
+#[tag(golden)]
 #[test]
 fn qarom_matches_its_golden_file() {
     check_character("Qarom.d2s");
 }
 
+#[tag(golden)]
 #[test]
 fn toto_i_matches_its_golden_file() {
     check_character("TotoI.d2s");
 }
 
+#[tag(golden)]
 #[test]
 fn valhara_matches_its_golden_file() {
     check_character("Valhara.d2s");
 }
 
+#[tag(golden)]
 #[test]
 fn shared_stash_matches_its_golden_file() {
     let name = "ModernSharedStashSoftCoreV2.d2i";

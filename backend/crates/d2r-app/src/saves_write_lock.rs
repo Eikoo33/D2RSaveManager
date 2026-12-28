@@ -41,6 +41,8 @@ mod tests {
     use std::thread;
     use std::time::Duration;
 
+    use d2r_test_tag::tag;
+
     use super::SavesWriteLock;
 
     /// How long a write that does not wait would take to start: past it, the second write is
@@ -48,6 +50,7 @@ mod tests {
     /// broken one depends on it.
     const DURING_THE_FIRST: Duration = Duration::from_millis(200);
 
+    #[tag(unit)]
     #[test]
     fn a_second_write_through_a_clone_waits_for_the_end_of_the_first() {
         let lock = SavesWriteLock::default();
@@ -71,6 +74,7 @@ mod tests {
         });
     }
 
+    #[tag(unit)]
     #[test]
     fn the_lock_is_seen_held_through_its_clones_only_while_a_guard_lives() {
         let lock = SavesWriteLock::default();
@@ -82,6 +86,7 @@ mod tests {
         assert!(!lock.is_held());
     }
 
+    #[tag(unit)]
     #[test]
     fn a_write_that_panicked_does_not_block_the_next_ones() {
         let lock = SavesWriteLock::default();

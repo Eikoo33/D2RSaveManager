@@ -47,10 +47,12 @@ mod tests {
     use std::fs;
 
     use d2r_app::logs::log_files::LogFiles;
+    use d2r_test_tag::tag;
     use tempfile::TempDir;
 
     use super::LogFolder;
 
+    #[tag(unit)]
     #[test]
     fn the_lines_of_the_current_file_then_of_the_rolled_ones_are_read() {
         let dir = TempDir::new().expect("temporary folder");
@@ -68,6 +70,7 @@ mod tests {
         assert_eq!(files.lines(3), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_missing_folder_has_no_file() {
         let dir = TempDir::new().expect("temporary folder");
@@ -75,6 +78,7 @@ mod tests {
         assert_eq!(files.lines(0), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unreadable_file_has_no_line() {
         let dir = TempDir::new().expect("temporary folder");

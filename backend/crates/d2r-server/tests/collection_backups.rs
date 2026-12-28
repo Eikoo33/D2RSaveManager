@@ -15,6 +15,7 @@ use d2r_infra::system_clock::SystemClock;
 use d2r_server::config::Config;
 use d2r_server::logging::{self, LevelSwitch};
 use d2r_server::services::{Services, services};
+use d2r_test_tag::tag;
 use tempfile::TempDir;
 use tracing::Level;
 use tracing_subscriber::fmt::writer::BoxMakeWriter;
@@ -63,6 +64,7 @@ fn application(dir: &Path) -> Services {
     )
 }
 
+#[tag(integration)]
 #[test]
 fn a_dated_collection_or_trophies_that_cannot_be_read_are_logged_once_by_a_backup() {
     let dir = TempDir::new().unwrap();

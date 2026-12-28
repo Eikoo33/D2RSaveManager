@@ -14,6 +14,7 @@ use d2r_core::language::Language;
 use d2r_core::placement::Cell;
 use d2r_core::placement::equipment::{EquipRefusal, EquipWarning, Slot, Wearer};
 use d2r_save::item_position::{Placement, StoragePage};
+use d2r_test_tag::tag;
 use serde_json::{Value, json};
 use tracing::Level;
 
@@ -69,6 +70,7 @@ fn eikar_charm_to(destination: &str) -> String {
     format!(r#"{{"destination":{destination},"items":[{{"itemId":"/Eikar#0"}}]}}"#)
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn a_series_answers_each_item_in_its_order_in_the_interface_language() {
     let page = StoragePage::Inventory;
@@ -113,6 +115,7 @@ async fn a_series_answers_each_item_in_its_order_in_the_interface_language() {
     assert!(app.scanned_with.lock().unwrap().is_empty());
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn the_slot_of_the_destination_is_taken_unless_the_item_names_its_own() {
     let warnings = vec![EquipWarning::Level {
@@ -180,6 +183,7 @@ async fn the_slot_of_the_destination_is_taken_unless_the_item_names_its_own() {
     );
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn an_equipment_without_a_slot_goes_to_the_slot_the_server_finds() {
     let outcome = Ok(vec![
@@ -243,6 +247,7 @@ async fn an_equipment_without_a_slot_goes_to_the_slot_the_server_finds() {
     );
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn a_missing_field_is_named_by_its_json_path_before_any_command() {
     let cases = [
@@ -299,6 +304,7 @@ async fn a_missing_field_is_named_by_its_json_path_before_any_command() {
     );
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn an_invalid_field_is_a_bad_request_naming_its_value_before_any_command() {
     let cases = [
@@ -366,6 +372,7 @@ async fn an_invalid_field_is_a_bad_request_naming_its_value_before_any_command()
     );
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn a_wrongly_typed_field_is_a_malformed_body_before_any_command() {
     for body in [
@@ -390,6 +397,7 @@ async fn a_wrongly_typed_field_is_a_malformed_body_before_any_command() {
 /// A refusal of a whole series, made anew for each request.
 type MakeRefusal = fn() -> ItemMoveError;
 
+#[tag(unit)]
 #[tokio::test]
 async fn a_series_refused_as_a_whole_is_answered_with_the_status_and_the_code_of_its_refusal() {
     let cases: [(MakeRefusal, u16, &str); 3] = [
@@ -427,6 +435,7 @@ fn store_failure() -> ItemMoveError {
     })
 }
 
+#[tag(unit)]
 #[test]
 fn a_failure_of_the_server_is_logged_once_with_its_technical_detail_and_a_refusal_is_not() {
     let runtime = tokio::runtime::Builder::new_current_thread()
@@ -465,6 +474,7 @@ fn a_failure_of_the_server_is_logged_once_with_its_technical_detail_and_a_refusa
     assert!(logged.is_empty(), "{logged:?}");
 }
 
+#[tag(integration)]
 #[tokio::test]
 async fn the_answers_of_the_preview_of_a_series_respect_the_contract() {
     let accepted_and_refused = to_lydia_inventory(

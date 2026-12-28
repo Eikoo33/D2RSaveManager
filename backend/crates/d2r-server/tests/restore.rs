@@ -21,6 +21,7 @@ use d2r_infra::system_clock::SystemClock;
 use d2r_server::config::Config;
 use d2r_server::logging::{self, LevelSwitch};
 use d2r_server::services::services;
+use d2r_test_tag::tag;
 use serde_json::{Value, json};
 use tempfile::TempDir;
 use tower::ServiceExt;
@@ -186,6 +187,7 @@ async fn characters(app: &axum::Router) -> BTreeMap<String, Value> {
         .collect()
 }
 
+#[tag(integration)]
 #[tokio::test]
 async fn a_character_is_restored_from_a_daily_backup_on_real_files() {
     let dir = TempDir::new().unwrap();

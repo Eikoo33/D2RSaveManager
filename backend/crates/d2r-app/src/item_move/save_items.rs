@@ -97,6 +97,7 @@ mod tests {
 
     use d2r_save::character::read_d2s;
     use d2r_save::stash::read_d2i;
+    use d2r_test_tag::tag;
 
     use super::{OwnerFileError, movable, owner_file};
     use crate::item_move::move_service::RefusedSource;
@@ -116,6 +117,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_character_of_a_backup_folder_holding_a_save_has_its_save_found() {
         let disk = FakeDisk::default()
@@ -128,6 +130,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_shared_stash_is_found_in_the_saves_folder_only() {
         // the game only keeps shared stashes in the saves folder: one of an archive folder,
@@ -152,6 +155,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn the_items_of_a_character_and_of_its_mercenary_move_but_not_those_of_a_corpse_or_a_golem() {
         // Lydia's first item, Venom Grip, also given in memory to her mercenary, a corpse and
@@ -173,6 +177,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn the_items_of_a_normal_tab_move_but_not_the_stacks_of_the_materials_tab() {
         let tabs = read_d2i(STASH);

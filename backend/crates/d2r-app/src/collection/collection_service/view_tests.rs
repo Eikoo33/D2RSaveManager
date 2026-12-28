@@ -8,6 +8,7 @@ use d2r_core::codec_tables::Category;
 use d2r_core::game_mode::GameMode;
 use d2r_core::language::Language;
 use d2r_core::scan_labels::Location;
+use d2r_test_tag::tag;
 
 use super::tests::{
     EXPANSION, NOW, WARLOCK, clock, described, held, reference_saves, reference_snapshot, runeword,
@@ -147,6 +148,7 @@ fn english_origins() -> OriginLabels {
     }
 }
 
+#[tag(unit)]
 #[test]
 fn a_collection_not_started_gives_the_totals_of_its_catalogue_alone() {
     let store = FakeCollectionStore::default();
@@ -196,6 +198,7 @@ fn a_collection_not_started_gives_the_totals_of_its_catalogue_alone() {
     assert_eq!(store.writes(), 0);
 }
 
+#[tag(unit)]
 #[test]
 fn an_unreadable_collection_is_a_state_of_its_own_with_nothing_else() {
     let store = FakeCollectionStore::default().unreadable(WARLOCK, "bad json");
@@ -217,6 +220,7 @@ fn an_unreadable_collection_is_a_state_of_its_own_with_nothing_else() {
     assert_eq!(store.writes(), 0);
 }
 
+#[tag(unit)]
 #[test]
 fn the_wall_has_four_categories_and_the_uniques_three_families_split_by_type_then_tier() {
     let shown = view(
@@ -422,6 +426,7 @@ fn the_wall_has_four_categories_and_the_uniques_three_families_split_by_type_the
     assert_eq!(runewords.entries.len(), 99);
 }
 
+#[tag(unit)]
 #[test]
 fn a_missing_entry_gives_its_name_and_its_picture_without_find() {
     let shown = view(
@@ -512,6 +517,7 @@ fn copy(indexed: &IndexedItem, socketed_in: Option<&str>) -> CollectionCopy {
     }
 }
 
+#[tag(unit)]
 #[test]
 fn a_found_entry_is_owned_while_the_scan_sees_a_copy_and_each_copy_says_where_it_lies() {
     let found = scanned(NOW);
@@ -589,6 +595,7 @@ fn a_found_entry_is_owned_while_the_scan_sees_a_copy_and_each_copy_says_where_it
     );
 }
 
+#[tag(unit)]
 #[test]
 fn the_copies_of_a_found_entry_are_sorted_by_owner_a_ligature_as_its_two_letters() {
     let store = holding(WARLOCK, &[("rune:r30", scanned(NOW))]);
@@ -603,6 +610,7 @@ fn the_copies_of_a_found_entry_are_sorted_by_owner_a_ligature_as_its_two_letters
     assert_eq!(owners, ["Odin", "Œuf", "Ofir", "Zed"]);
 }
 
+#[tag(unit)]
 #[test]
 fn a_find_gives_its_date_its_origin_its_source_and_whether_it_is_a_novelty() {
     let andariel = Find {
@@ -676,6 +684,7 @@ fn a_find_gives_its_date_its_origin_its_source_and_whether_it_is_a_novelty() {
     );
 }
 
+#[tag(unit)]
 #[test]
 fn names_are_in_the_language_of_the_items_and_labels_in_that_of_the_interface() {
     let store = holding(WARLOCK, &[("rune:r01", scanned(NOW))]);
@@ -760,6 +769,7 @@ fn names_are_in_the_language_of_the_items_and_labels_in_that_of_the_interface() 
     assert_eq!(french_items.last_finds[0].name, "Rune El");
 }
 
+#[tag(unit)]
 #[test]
 fn the_counts_go_up_from_each_entry_to_its_groups_and_ignore_what_the_catalogue_lost() {
     let found = scanned(NOW);
@@ -819,6 +829,7 @@ fn the_counts_go_up_from_each_entry_to_its_groups_and_ignore_what_the_catalogue_
     );
 }
 
+#[tag(unit)]
 #[test]
 fn a_novelty_the_catalogue_no_longer_holds_is_not_counted() {
     let new = Find {
@@ -841,6 +852,7 @@ fn a_novelty_the_catalogue_no_longer_holds_is_not_counted() {
     assert_eq!(service.novelties(EXPANSION), 0);
 }
 
+#[tag(unit)]
 #[test]
 fn the_last_finds_are_the_twenty_most_recent_ties_by_key() {
     let codes: Vec<String> = (1..=25).map(|n| format!("rune:r{n:02}")).collect();
@@ -887,6 +899,7 @@ fn the_last_finds_are_the_twenty_most_recent_ties_by_key() {
     assert_eq!(shown.last_finds[19], recent("rune:r07", "Tal Rune", 6));
 }
 
+#[tag(unit)]
 #[test]
 fn the_last_finds_leave_out_the_finds_found_before() {
     let before = |at| Find {
@@ -931,6 +944,7 @@ fn the_last_finds_leave_out_the_finds_found_before() {
     assert_eq!(only_before.found, 2);
 }
 
+#[tag(unit)]
 #[test]
 fn the_progress_counts_the_finds_by_the_end_of_each_local_day_holding_one() {
     let store = holding(
@@ -966,6 +980,7 @@ fn the_progress_counts_the_finds_by_the_end_of_each_local_day_holding_one() {
     );
 }
 
+#[tag(unit)]
 #[test]
 fn the_view_reads_the_collection_kept_in_memory_and_records_nothing() {
     let store = FakeCollectionStore::default();
@@ -998,6 +1013,7 @@ fn the_view_reads_the_collection_kept_in_memory_and_records_nothing() {
     assert_eq!((store.loads(), store.writes()), (1, 1));
 }
 
+#[tag(integration)]
 #[test]
 fn the_view_of_the_reference_saves_after_their_take_over() {
     let saves = reference_saves();

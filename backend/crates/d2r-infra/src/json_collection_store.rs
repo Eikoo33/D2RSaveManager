@@ -291,6 +291,7 @@ mod tests {
     use d2r_app::time::timestamp::Timestamp;
     use d2r_core::game_mode::GameKind::Warlock;
     use d2r_core::game_mode::GameMode;
+    use d2r_test_tag::tag;
     use tempfile::TempDir;
     use tracing::Level;
 
@@ -364,6 +365,7 @@ mod tests {
         names
     }
 
+    #[tag(unit)]
     #[test]
     fn a_collection_is_written_sorted_by_key_and_read_back() {
         let dir = TempDir::new().expect("temporary folder");
@@ -379,6 +381,7 @@ mod tests {
         assert_eq!(logs, []);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_collection_with_nothing_found_is_read_back_started() {
         let dir = TempDir::new().expect("temporary folder");
@@ -396,6 +399,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_collection_kept_without_rune_counts_is_read_without_them() {
         let dir = TempDir::new().expect("temporary folder");
@@ -419,6 +423,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_collection_without_file_is_not_started() {
         let dir = TempDir::new().expect("temporary folder");
@@ -427,6 +432,7 @@ mod tests {
         assert_eq!(logs, []);
     }
 
+    #[tag(unit)]
     #[test]
     fn each_mode_keeps_its_collection_in_its_own_file() {
         let dir = TempDir::new().expect("temporary folder");
@@ -492,6 +498,7 @@ mod tests {
         reason
     }
 
+    #[tag(unit)]
     #[test]
     fn a_file_that_is_not_a_collection_is_reported_logged_and_kept() {
         assert!(unreadable_reason("{").contains("EOF"));
@@ -517,6 +524,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_folder_in_place_of_the_file_is_reported_and_kept() {
         let dir = TempDir::new().expect("temporary folder");
@@ -529,6 +537,7 @@ mod tests {
         assert!(warlock_file(&dir).is_dir());
     }
 
+    #[tag(unit)]
     #[test]
     fn a_file_that_cannot_be_opened_is_reported_and_kept() {
         let dir = TempDir::new().expect("temporary folder");
@@ -553,6 +562,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_folder_that_cannot_be_created_fails_the_write() {
         let dir = TempDir::new().expect("temporary folder");
@@ -561,6 +571,7 @@ mod tests {
         assert!(store.save(WARLOCK, &collection()).is_err());
     }
 
+    #[tag(unit)]
     #[test]
     fn a_file_that_cannot_be_replaced_fails_the_write_without_leaving_a_temporary_one() {
         let dir = TempDir::new().expect("temporary folder");
@@ -581,6 +592,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_copy_is_written_in_the_format_of_the_collections_and_read_back() {
         let dir = TempDir::new().expect("temporary folder");
@@ -607,6 +619,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_copy_that_cannot_be_read_is_reported_without_a_log() {
         let dir = TempDir::new().expect("temporary folder");
@@ -629,6 +642,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_copy_that_cannot_be_written_is_refused() {
         let dir = TempDir::new().expect("temporary folder");
@@ -641,6 +655,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_file_of_a_collection_is_set_aside_as_it_is() {
         let dir = TempDir::new().expect("temporary folder");
@@ -662,6 +677,7 @@ mod tests {
         assert_eq!(fs::read_to_string(&to).expect("read"), "{");
     }
 
+    #[tag(unit)]
     #[test]
     fn a_collection_that_cannot_be_read_leaves_no_file_set_aside() {
         let dir = TempDir::new().expect("temporary folder");

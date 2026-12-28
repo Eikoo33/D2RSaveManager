@@ -149,6 +149,7 @@ mod tests {
     };
     use d2r_app::saves_write_lock::SavesWriteLock;
     use d2r_app::settings::{AppSettings, ConfiguredSettings};
+    use d2r_test_tag::tag;
     use sysinfo::{Pid, ProcessesToUpdate, System};
 
     use super::{ProcessGit, spawn_in_job, stop};
@@ -208,6 +209,7 @@ mod tests {
         String::from_utf8_lossy(&output.stdout).trim().to_owned()
     }
 
+    #[tag(integration)]
     #[test]
     fn each_call_accepts_any_owner_never_converts_the_line_endings_and_runs_in_its_folder() {
         let dir = TempDir::new().expect("temporary folder");
@@ -222,6 +224,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn the_output_mixes_the_errors_and_the_exit_code_is_kept() {
         let dir = TempDir::new().expect("temporary folder");
@@ -232,6 +235,7 @@ mod tests {
         assert!(output.output.contains("not a git repository"), "{output:?}");
     }
 
+    #[tag(integration)]
     #[test]
     fn git_runs_without_terminal_in_english_with_the_ssh_command_if_any() {
         let dir = TempDir::new().expect("temporary folder");
@@ -255,6 +259,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn git_reads_nothing_from_the_console() {
         let dir = TempDir::new().expect("temporary folder");
@@ -274,6 +279,7 @@ $count = [Probe.Console]::GetConsoleProcessList($list, 256)
 if ($count -gt 0) { ($list[0..($count - 1)]) -join ' ' }
 "#;
 
+    #[tag(integration)]
     #[test]
     fn git_and_its_children_have_their_own_console() {
         let dir = TempDir::new().expect("temporary folder");
@@ -298,6 +304,7 @@ if ($count -gt 0) { ($list[0..($count - 1)]) -join ' ' }
         assert!(!attached.contains(&std::process::id()), "{output:?}");
     }
 
+    #[tag(integration)]
     #[test]
     fn only_the_first_8000_bytes_of_the_output_are_kept() {
         let dir = TempDir::new().expect("temporary folder");
@@ -307,6 +314,7 @@ if ($count -gt 0) { ($list[0..($count - 1)]) -join ' ' }
         assert_eq!((output.code, output.output.len()), (3, 8000));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_missing_git_or_folder_is_not_started() {
         let dir = TempDir::new().expect("temporary folder");
@@ -330,6 +338,7 @@ if ($count -gt 0) { ($list[0..($count - 1)]) -join ' ' }
             })
     }
 
+    #[tag(integration)]
     #[test]
     fn a_git_without_answer_is_stopped_with_its_children() {
         let dir = TempDir::new().expect("temporary folder");
@@ -351,6 +360,7 @@ if ($count -gt 0) { ($list[0..($count - 1)]) -join ' ' }
         assert!(ends(shell));
     }
 
+    #[tag(integration)]
     #[test]
     fn an_orphan_left_by_a_git_without_answer_is_stopped_too() {
         let dir = TempDir::new().expect("temporary folder");
@@ -370,6 +380,7 @@ if ($count -gt 0) { ($list[0..($count - 1)]) -join ' ' }
         assert!(ends(orphan));
     }
 
+    #[tag(integration)]
     #[test]
     fn the_real_git_is_stopped_with_its_job() {
         let dir = TempDir::new().expect("temporary folder");
@@ -391,6 +402,7 @@ if ($count -gt 0) { ($list[0..($count - 1)]) -join ' ' }
         assert!(ended);
     }
 
+    #[tag(integration)]
     #[test]
     fn an_output_kept_open_by_a_child_is_abandoned() {
         let dir = TempDir::new().expect("temporary folder");
@@ -456,6 +468,7 @@ if ($count -gt 0) { ($list[0..($count - 1)]) -join ' ' }
         (repo, saves)
     }
 
+    #[tag(integration)]
     #[test]
     fn only_the_folder_of_the_saves_is_committed_then_pushed_to_the_upstream() {
         let temp = TempDir::new().expect("temporary folder");
@@ -520,6 +533,7 @@ if ($count -gt 0) { ($list[0..($count - 1)]) -join ' ' }
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn the_safety_copies_and_the_temporary_files_are_neither_added_nor_committed() {
         let temp = TempDir::new().expect("temporary folder");
@@ -554,6 +568,7 @@ if ($count -gt 0) { ($list[0..($count - 1)]) -join ' ' }
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn a_folder_named_backup_is_added_and_committed_like_any_other() {
         let temp = TempDir::new().expect("temporary folder");
@@ -584,6 +599,7 @@ if ($count -gt 0) { ($list[0..($count - 1)]) -join ' ' }
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn without_key_the_push_runs_ssh_without_question() {
         let temp = TempDir::new().expect("temporary folder");
@@ -624,6 +640,7 @@ if ($count -gt 0) { ($list[0..($count - 1)]) -join ' ' }
         assert!(ssh.contains("git@d2r.invalid"), "{ssh}");
     }
 
+    #[tag(integration)]
     #[test]
     fn the_files_are_committed_as_they_are_even_with_autocrlf() {
         let temp = TempDir::new().expect("temporary folder");
@@ -647,6 +664,7 @@ if ($count -gt 0) { ($list[0..($count - 1)]) -join ' ' }
         assert_eq!(blob.stdout, b"line 1\r\nline 2\r\n");
     }
 
+    #[tag(integration)]
     #[test]
     fn without_identity_the_commit_takes_the_fallback_one() {
         let temp = TempDir::new().expect("temporary folder");
@@ -667,6 +685,7 @@ if ($count -gt 0) { ($list[0..($count - 1)]) -join ' ' }
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn the_identity_of_the_repository_is_kept() {
         let temp = TempDir::new().expect("temporary folder");
@@ -687,6 +706,7 @@ if ($count -gt 0) { ($list[0..($count - 1)]) -join ' ' }
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn a_folder_outside_a_repository_is_reported() {
         let temp = TempDir::new().expect("temporary folder");

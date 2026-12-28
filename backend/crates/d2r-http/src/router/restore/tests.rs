@@ -11,6 +11,7 @@ use d2r_app::backup::restore_dto::BackupCopy;
 use d2r_app::backup::restore_error::RestoreError;
 use d2r_app::save_store::SaveStoreError;
 use d2r_core::language::Language;
+use d2r_test_tag::tag;
 use serde_json::{Value, json};
 use tower::ServiceExt;
 
@@ -68,6 +69,7 @@ fn day(day: &str) -> String {
 
 // ------------------------------------------------------------------ list of the backups
 
+#[tag(unit)]
 #[tokio::test]
 async fn the_backups_are_listed_as_the_application_gives_them() {
     let mut app = FakeApp::new();
@@ -97,6 +99,7 @@ async fn the_backups_are_listed_as_the_application_gives_them() {
     assert_eq!(received(&app), [RestoreCommand::Copies]);
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn without_a_folder_of_the_copies_the_backups_are_a_bad_request_in_the_interface_language() {
     // golden `api/en|fr/error-backup-copies-without-dir.json`
@@ -114,6 +117,7 @@ async fn without_a_folder_of_the_copies_the_backups_are_a_bad_request_in_the_int
 
 // ------------------------------------------------------------------ characters of a backup
 
+#[tag(unit)]
 #[tokio::test]
 async fn the_characters_of_a_backup_are_listed_their_errors_in_the_interface_language() {
     let app = Arc::new(app_in(Language::Fr));
@@ -136,6 +140,7 @@ async fn the_characters_of_a_backup_are_listed_their_errors_in_the_interface_lan
     );
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn the_characters_of_an_unknown_backup_are_not_found() {
     // golden `api/en/error-backup-characters-unknown-day.json`
@@ -157,6 +162,7 @@ async fn the_characters_of_an_unknown_backup_are_not_found() {
 
 // ------------------------------------------------------------------ character of a backup
 
+#[tag(unit)]
 #[tokio::test]
 async fn a_character_of_a_backup_is_read_by_folder_name_and_auras_the_top_by_default() {
     let app = Arc::new(app_in(Language::En));
@@ -190,6 +196,7 @@ async fn a_character_of_a_backup_is_read_by_folder_name_and_auras_the_top_by_def
     );
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn a_character_missing_from_a_backup_is_not_found_in_the_interface_language() {
     // goldens `api/en|fr/error-backup-character-unknown.json`
@@ -211,6 +218,7 @@ async fn a_character_missing_from_a_backup_is_not_found_in_the_interface_languag
     }
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn a_character_of_a_backup_without_name_is_refused_naming_the_parameter() {
     let app = Arc::new(app_in(Language::En));
@@ -236,6 +244,7 @@ async fn restore(app: &Arc<FakeApp>, day: &str, body: &str) -> (u16, Value) {
     send(app, "POST", &uri, Some(body)).await
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn a_character_is_restored_as_the_body_asks_its_result_answered() {
     let app = Arc::new(app_in(Language::En));
@@ -276,6 +285,7 @@ async fn a_character_is_restored_as_the_body_asks_its_result_answered() {
     );
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn a_restore_without_name_or_with_a_malformed_body_is_refused_before_any_command() {
     let app = Arc::new(app_in(Language::En));
@@ -291,6 +301,7 @@ async fn a_restore_without_name_or_with_a_malformed_body_is_refused_before_any_c
     assert_eq!(received(&app), []);
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn a_refused_restore_is_answered_with_the_code_and_status_of_its_error() {
     let unwritable = SaveStoreError::Unwritable {
@@ -377,6 +388,7 @@ async fn delete(app: &Arc<FakeApp>, day: &str) -> (u16, Option<String>, Vec<u8>)
     without_body(app, "DELETE", &format!("/api/backup/copies/{day}")).await
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn a_deleted_backup_is_answered_without_content() {
     let app = Arc::new(app_in(Language::En));
@@ -389,6 +401,7 @@ async fn a_deleted_backup_is_answered_without_content() {
     );
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn a_refused_deletion_is_answered_with_the_code_and_status_of_its_error() {
     let refusals = [
@@ -454,6 +467,7 @@ async fn a_refused_deletion_is_answered_with_the_code_and_status_of_its_error() 
     }
 }
 
+#[tag(integration)]
 #[tokio::test]
 async fn the_answers_of_a_deletion_respect_the_contract() {
     let contract = contract();
@@ -499,6 +513,7 @@ async fn open(app: &Arc<FakeApp>, uri: &str) -> (u16, Option<String>, String) {
     (status, content_type, String::from_utf8(bytes).unwrap())
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn the_folder_of_the_copies_and_a_backup_are_opened_without_an_answer_body() {
     let app = Arc::new(FakeApp::new());
@@ -519,6 +534,7 @@ async fn the_folder_of_the_copies_and_a_backup_are_opened_without_an_answer_body
     );
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn a_folder_that_cannot_be_opened_is_answered_with_the_code_and_status_of_its_error() {
     let refusals = [

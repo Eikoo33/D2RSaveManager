@@ -91,11 +91,13 @@ pub fn same_name(name: &str, other: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
     use serde_json::json;
 
     use super::{FavouriteList, LastSeen, StoredFavourite, same_name};
     use crate::scan::items_dto::OwnerKind;
 
+    #[tag(unit)]
     #[test]
     fn a_list_is_written_as_camel_case_json_and_read_back() {
         let list = FavouriteList {
@@ -157,6 +159,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_entry_written_before_its_last_location_is_read_without_it() {
         let written = json!({
@@ -183,6 +186,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_new_list_is_empty() {
         assert_eq!(
@@ -194,6 +198,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn names_are_compared_regardless_of_case() {
         assert!(same_name("Tal Rasha", "tal RASHA"));

@@ -19,6 +19,7 @@ use d2r_core::game_mode::GameMode;
 use d2r_core::language::Language;
 use d2r_core::scan_labels::Location;
 use d2r_save::item::{Item, QualityData};
+use d2r_test_tag::tag;
 use serde_json::{Value, json};
 use tower::ServiceExt;
 use tracing::Level;
@@ -138,6 +139,7 @@ fn writers() -> (FakeTableWriter, FakeTableWriter) {
     )
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn the_csv_export_is_the_zip_of_the_tables_of_the_inventory_as_an_attachment() {
     let (csv, xlsx) = writers();
@@ -167,6 +169,7 @@ async fn the_csv_export_is_the_zip_of_the_tables_of_the_inventory_as_an_attachme
     );
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn the_excel_export_is_the_workbook_of_the_tables_named_in_the_interface_language() {
     let (csv, xlsx) = writers();
@@ -186,6 +189,7 @@ async fn the_excel_export_is_the_workbook_of_the_tables_named_in_the_interface_l
     assert_eq!(csv.received(), Vec::<Vec<_>>::new());
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn the_json_export_is_the_sheets_of_the_items_written_like_the_other_answers() {
     let (csv, xlsx) = writers();
@@ -210,6 +214,7 @@ async fn the_json_export_is_the_sheets_of_the_items_written_like_the_other_answe
     assert_eq!(xlsx.received(), Vec::<Vec<_>>::new());
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn the_format_is_required_and_refused_before_any_scan() {
     let (csv, xlsx) = writers();
@@ -235,6 +240,7 @@ async fn the_format_is_required_and_refused_before_any_scan() {
     assert!(french.scanned_with.lock().unwrap().is_empty());
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn an_unknown_format_is_refused_naming_the_formats_before_any_scan() {
     let (csv, xlsx) = writers();
@@ -266,6 +272,7 @@ async fn an_unknown_format_is_refused_naming_the_formats_before_any_scan() {
     assert_eq!(xlsx.received(), Vec::<Vec<_>>::new());
 }
 
+#[tag(unit)]
 #[test]
 fn a_file_that_cannot_be_written_is_an_input_output_error_logged_with_its_reason() {
     let csv = FakeTableWriter::failing("out of memory");
@@ -299,6 +306,7 @@ fn a_file_that_cannot_be_written_is_an_input_output_error_logged_with_its_reason
     );
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn the_export_is_only_served_to_a_get() {
     let (csv, xlsx) = writers();
@@ -320,6 +328,7 @@ async fn the_export_is_only_served_to_a_get() {
 /// its parameters.
 type ContractRequest<'a> = (&'a Arc<FakeApp>, &'a [(&'a str, &'a str)]);
 
+#[tag(integration)]
 #[tokio::test]
 async fn the_answers_respect_the_contract() {
     let (csv, xlsx) = writers();

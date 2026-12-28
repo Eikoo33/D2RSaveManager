@@ -308,6 +308,7 @@ mod tests {
     use d2r_core::scan_labels::Location;
     use d2r_core::statistics::auras::AuraOrigin;
     use d2r_save::item::Item;
+    use d2r_test_tag::tag;
 
     use super::{
         NotFound, SnapshotStatus, character, characters, owner_items, runeword_info, set_info,
@@ -572,6 +573,7 @@ mod tests {
         characters.into_iter().map(|c| c.id.as_str()).collect()
     }
 
+    #[tag(unit)]
     #[test]
     fn the_characters_are_all_or_those_of_a_folder() {
         let library = library();
@@ -587,6 +589,7 @@ mod tests {
         assert!(characters(&library, Some("mules")).is_empty());
     }
 
+    #[tag(unit)]
     #[test]
     fn the_status_counts_the_active_and_archived_characters_and_the_items() {
         let mut library = library();
@@ -612,6 +615,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_status_of_an_empty_snapshot_counts_nothing() {
         assert_eq!(
@@ -627,6 +631,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_revision_is_the_fingerprint_on_64_bits_in_lower_case_hexadecimal() {
         let mut library = snapshot(Vec::new(), Vec::new());
@@ -636,6 +641,7 @@ mod tests {
         assert_eq!(snapshot_status(&library).revision, "f00ba5e");
     }
 
+    #[tag(unit)]
     #[test]
     fn the_items_of_an_owner_are_those_it_holds_in_their_order() {
         let library = library();
@@ -650,6 +656,7 @@ mod tests {
         assert!(ids("/azula").is_empty());
     }
 
+    #[tag(unit)]
     #[test]
     fn a_stash_holds_its_items_and_its_hidden_ones_and_an_unknown_one_nothing() {
         let mut library = library();
@@ -678,6 +685,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_character_is_found_regardless_of_case_with_its_items_cells_conflicts_and_statistics() {
         let library = library();
@@ -727,6 +735,7 @@ mod tests {
 
     /// Valhara (Fanaticism of her weapon set II) and her mercenary (Might, Concentration of its
     /// Pride), then Baltazar, a Paladin whose mercenary has Holy Freeze.
+    #[tag(integration)]
     #[test]
     fn the_values_with_the_skills_count_the_auras_chosen() {
         let store = FakeStore::new(&[], &[""])
@@ -802,6 +811,7 @@ mod tests {
         assert_eq!(physical(&concentration, 0)[0], Some((4, 9)));
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unknown_character_is_not_found_by_its_name() {
         let library = library();
@@ -835,6 +845,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_unique_item_gathers_its_copies_active_first_then_by_normalized_owner_name() {
         let unique = |owner_id: &str, n, name: &str| {
@@ -873,6 +884,7 @@ mod tests {
         assert_eq!(unique_info(&library, 12), Err(NotFound::Unique { id: 12 }));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_runeword_gathers_its_copies_of_the_same_category_active_first_then_by_owner_name() {
         let runeword = |owner_id: &str, n, name: &str, category: Category| {
@@ -944,6 +956,7 @@ mod tests {
             .collect()
     }
 
+    #[tag(unit)]
     #[test]
     fn the_copies_of_a_unique_are_sorted_by_owner_a_ligature_as_its_two_letters() {
         let copies =
@@ -955,6 +968,7 @@ mod tests {
 
     const MAVINAS_BATTLE_HYMN: &str = "M'avina's Battle Hymn";
 
+    #[tag(unit)]
     #[test]
     fn the_copies_of_a_set_item_are_sorted_by_owner_a_ligature_as_its_two_letters() {
         let copies = OWNERS.map(|owner| {
@@ -971,6 +985,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_set_lists_its_items_with_their_copies_active_first_then_by_owner_name() {
         let set_item = |owner_id: &str, n, set_key: &str, set_item_id| {

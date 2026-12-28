@@ -2,6 +2,7 @@ use std::collections::BTreeSet;
 
 use d2r_save::codec_tables::CodecSources;
 use d2r_save::item::{FLAG_RUNEWORD, Item, ItemFlags, QualityData};
+use d2r_test_tag::tag;
 
 use super::{
     Catalogue, CatalogueEntry, CatalogueTables, EntryKind, Localized, TABLES_CATALOGUE,
@@ -87,6 +88,7 @@ fn localized(en: &str, fr: &str) -> Localized {
     Localized([(En, en.to_owned()), (Fr, fr.to_owned())].into())
 }
 
+#[tag(unit)]
 #[test]
 fn the_uniques_and_set_items_by_identifier_then_the_runes_by_code_then_the_runewords() {
     assert_eq!(
@@ -104,6 +106,7 @@ fn the_uniques_and_set_items_by_identifier_then_the_runes_by_code_then_the_runew
     );
 }
 
+#[tag(unit)]
 #[test]
 fn a_row_the_chronicle_leaves_out_is_left_out_unless_its_base_is_a_charm() {
     let catalogue = catalogue();
@@ -113,6 +116,7 @@ fn a_row_the_chronicle_leaves_out_is_left_out_unless_its_base_is_a_charm() {
     assert!(catalogue.entry("unique:401").is_some());
 }
 
+#[tag(unit)]
 #[test]
 fn a_row_without_a_known_base_is_left_out() {
     let catalogue = catalogue();
@@ -120,6 +124,7 @@ fn a_row_without_a_known_base_is_left_out() {
     assert!(catalogue.entry("set:3").is_none());
 }
 
+#[tag(unit)]
 #[test]
 fn a_row_whose_base_is_a_quest_item_is_left_out() {
     let catalogue = catalogue();
@@ -128,11 +133,13 @@ fn a_row_whose_base_is_a_quest_item_is_left_out() {
     assert!(catalogue.entry("set:4").is_none());
 }
 
+#[tag(unit)]
 #[test]
 fn a_runeword_the_game_does_not_make_is_left_out() {
     assert!(catalogue().entry("runeword:armageddon").is_none());
 }
 
+#[tag(unit)]
 #[test]
 fn an_entry_by_its_key() {
     let catalogue = catalogue();
@@ -190,6 +197,7 @@ fn an_entry_by_its_key() {
     assert_eq!(catalogue.entry("unique:1"), None);
 }
 
+#[tag(unit)]
 #[test]
 fn a_unique_is_in_the_family_of_its_base() {
     let catalogue = catalogue();
@@ -224,6 +232,7 @@ fn item(code: &str, quality: QualityData) -> Item {
 
 const NORMAL: QualityData = QualityData::Normal { charm_affix: None };
 
+#[tag(unit)]
 #[test]
 fn the_key_of_a_described_item() {
     let harlequin_crest = item("uap", QualityData::Unique { row: 248 });
@@ -241,6 +250,7 @@ fn the_key_of_a_described_item() {
     assert_eq!(game_key(&spirit, Fr), Some("runeword:spirit"));
 }
 
+#[tag(unit)]
 #[test]
 fn an_item_the_catalogue_does_not_hold_has_no_key() {
     // a plain helm, a gem, Azurewrath, Warlord's Conquest, an unknown runeword
@@ -277,6 +287,7 @@ fn saved_runeword(code: &str, runeword_id: Option<u16>) -> Item {
     }
 }
 
+#[tag(unit)]
 #[test]
 fn the_key_of_a_saved_item_is_the_key_of_its_description() {
     let items = [
@@ -361,17 +372,20 @@ fn counts(kind: GameKind) -> [usize; 4] {
     ]
 }
 
+#[tag(unit)]
 #[test]
 fn the_catalogue_of_reign_of_the_warlock_counts_409_uniques_135_set_items_33_runes_and_99_runewords()
  {
     assert_eq!(counts(Warlock), [409, 135, 33, 99]);
 }
 
+#[tag(unit)]
 #[test]
 fn the_catalogue_of_the_expansion_counts_385_uniques_127_set_items_33_runes_and_94_runewords() {
     assert_eq!(counts(Expansion), [385, 127, 33, 94]);
 }
 
+#[tag(unit)]
 #[test]
 fn the_catalogue_of_each_kind_of_game_leaves_out_the_list_of_the_other_kind() {
     let expansion = Catalogue::game(Expansion);
@@ -424,6 +438,7 @@ fn the_catalogue_of_each_kind_of_game_leaves_out_the_list_of_the_other_kind() {
     assert_eq!(kind_key(Warlock, &cold_rupture, En), None);
 }
 
+#[tag(unit)]
 #[test]
 fn a_runeword_entry_gives_its_runes_in_order() {
     let runes = |key| match Catalogue::game(Warlock).entry(key).map(|entry| &entry.kind) {
@@ -436,6 +451,7 @@ fn a_runeword_entry_gives_its_runes_in_order() {
     assert_eq!(runes("runeword:enigma"), "r31 r06 r30");
 }
 
+#[tag(unit)]
 #[test]
 fn the_catalogue_of_the_tables_leaves_out_the_quest_items_and_what_the_chronicle_leaves_out_but_the_twelve_charms()
  {
@@ -471,6 +487,7 @@ fn the_catalogue_of_the_tables_leaves_out_the_quest_items_and_what_the_chronicle
     }
 }
 
+#[tag(unit)]
 #[test]
 fn the_catalogue_of_the_expansion_leaves_out_what_the_chronicle_of_reign_of_the_warlock_leaves_out()
 {
@@ -523,6 +540,7 @@ fn id_of(id: i32) -> u16 {
     u16::try_from(id).expect("a row of the tables")
 }
 
+#[tag(unit)]
 #[test]
 fn the_game_catalogue_names_its_entries_and_their_sets() {
     let catalogue = Catalogue::game(Warlock);
@@ -536,6 +554,7 @@ fn the_game_catalogue_names_its_entries_and_their_sets() {
     assert_eq!(set_name.text(En), "M'avina's Battle Hymn");
 }
 
+#[tag(unit)]
 #[test]
 fn the_keys_of_the_game_catalogues_and_the_names_of_their_runewords_are_unique() {
     for (kind, runewords) in [(Warlock, 99), (Expansion, 94)] {

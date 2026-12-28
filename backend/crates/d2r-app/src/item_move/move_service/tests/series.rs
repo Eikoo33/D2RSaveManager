@@ -8,6 +8,7 @@ use d2r_core::placement::equipment::{EquipRefusal, EquipWarning, Slot, Wearer};
 use d2r_core::placement::{Cell, Refusal};
 use d2r_save::graft::{ListKind, insert_item};
 use d2r_save::item_position::{Placement, StoragePage, place_item};
+use d2r_test_tag::tag;
 
 use super::{
     EIKAR, Game, LYDIA, TOTO, equip, hash, item, item_range, owner, preview, store, stored,
@@ -88,6 +89,7 @@ fn in_inventory(item_hash: u64, x: u8, y: u8) -> Result<MovePreview, ItemMoveErr
 // of column 2, a grand charm on the top three cells of columns 3 to 8, a small charm on the
 // bottom cell of columns 3 to 9. Free: column 2 from row 1, column 9 down to row 2.
 
+#[tag(integration)]
 #[test]
 fn each_item_of_a_series_goes_after_the_previous_ones() {
     // Eikar's grand charms Flame Rift (0), Shimmering (8) and Gheed's Fortune (7), one
@@ -115,6 +117,7 @@ fn each_item_of_a_series_goes_after_the_previous_ones() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn a_refused_item_takes_no_room_and_does_not_stop_the_series() {
     let moves = [
@@ -140,6 +143,7 @@ fn a_refused_item_takes_no_room_and_does_not_stop_the_series() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn the_horadric_cube_of_a_series_stays_with_its_character_and_out_of_itself() {
     // Eikar's cube (item 17) refused by Lydia, and by the cube of Eikar, taking no room
@@ -163,6 +167,7 @@ fn the_horadric_cube_of_a_series_stays_with_its_character_and_out_of_itself() {
     assert!(previews[1].is_ok(), "{:?}", previews[1]);
 }
 
+#[tag(integration)]
 #[test]
 fn a_chosen_cell_replaces_the_first_free_one_and_is_taken_for_the_next_items() {
     let moves = [
@@ -180,6 +185,7 @@ fn a_chosen_cell_replaces_the_first_free_one_and_is_taken_for_the_next_items() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn each_grid_of_a_character_counts_the_items_placed_before_in_it() {
     // Lydia's cube, three columns by four rows, is empty
@@ -206,6 +212,7 @@ fn each_grid_of_a_character_counts_the_items_placed_before_in_it() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn inside_the_destination_file_each_item_leaves_its_own_cells_for_the_next_ones() {
     // Lydia's grand charms of columns 5, 6 and 7: the first goes below the key, the second
@@ -225,6 +232,7 @@ fn inside_the_destination_file_each_item_leaves_its_own_cells_for_the_next_ones(
     );
 }
 
+#[tag(integration)]
 #[test]
 fn each_item_of_a_series_goes_after_the_previous_ones_in_a_tab_of_a_shared_stash() {
     // the fourth normal tab is empty
@@ -242,6 +250,7 @@ fn each_item_of_a_series_goes_after_the_previous_ones_in_a_tab_of_a_shared_stash
     );
 }
 
+#[tag(integration)]
 #[test]
 fn an_equipped_item_takes_its_slot_for_the_next_items_even_with_warnings() {
     // TotoI, a necromancer of level 1, wears nothing; Eikar's Stone Grip requires a higher
@@ -278,6 +287,7 @@ fn an_equipped_item_takes_its_slot_for_the_next_items_even_with_warnings() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn the_hands_of_a_series_follow_the_rules_of_the_game() {
     // Lydia's bow Ice (50), two-handed, then her shield Lidless Wall (47), for TotoI: the
@@ -310,6 +320,7 @@ fn the_hands_of_a_series_follow_the_rules_of_the_game() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn an_item_equipped_on_the_mercenary_takes_its_slot_for_the_next_items() {
     // Eikar's Harlequin Crest, then the one of the first tab of the shared stash (item 23),
@@ -338,6 +349,7 @@ fn an_item_equipped_on_the_mercenary_takes_its_slot_for_the_next_items() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn each_item_without_a_slot_goes_to_the_first_free_slot_that_takes_it() {
     // TotoI wears nothing: Stone Grip (Eikar 20) on the right ring, Death Hold (Lydia 22) on
@@ -358,6 +370,7 @@ fn each_item_without_a_slot_goes_to_the_first_free_slot_that_takes_it() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn a_two_handed_weapon_without_a_slot_skips_the_hands_the_rules_refuse() {
     // Lydia's shield Lidless Wall (47) takes TotoI's right hand; her bow Ice (50), two-handed,
@@ -383,6 +396,7 @@ fn a_two_handed_weapon_without_a_slot_skips_the_hands_the_rules_refuse() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn the_mercenary_gets_only_the_free_slots_its_rules_allow() {
     // Eikar's Harlequin Crest on the free head of Lydia's desert mercenary; the one of the
@@ -413,6 +427,7 @@ fn the_mercenary_gets_only_the_free_slots_its_rules_allow() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn a_free_slot_is_checked_against_the_version_of_the_destination() {
     let moves = [to_free_slot(item("MuleItemIII", 16), Wearer::Character)];
@@ -425,6 +440,7 @@ fn a_free_slot_is_checked_against_the_version_of_the_destination() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn a_series_is_refused_as_a_whole_while_the_game_runs() {
     let service = MoveService::new(store(&[]), Game(true), FakeRewriter::default(), ());
@@ -440,6 +456,7 @@ fn a_series_is_refused_as_a_whole_while_the_game_runs() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn a_series_to_an_owner_without_a_readable_save_is_refused_as_a_whole() {
     let moves = [to_grid(item("Eikar", 0), StoragePage::Inventory, None)];
@@ -471,6 +488,7 @@ fn a_series_to_an_owner_without_a_readable_save_is_refused_as_a_whole() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn a_source_that_cannot_be_read_refuses_its_item_only() {
     let moves = [
@@ -498,6 +516,7 @@ fn a_source_that_cannot_be_read_refuses_its_item_only() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn the_unique_charms_placed_by_a_series_count_and_those_it_takes_out_free_the_inventory() {
     // the Hellfire Torches of the shared stash (tab 1: items 38 to 40) to Lydia, who has none
@@ -536,6 +555,7 @@ fn the_unique_charms_placed_by_a_series_count_and_those_it_takes_out_free_the_in
     assert!(previews.iter().all(Result::is_ok), "{previews:?}");
 }
 
+#[tag(integration)]
 #[test]
 fn a_charm_that_leaves_the_inventory_no_longer_raises_the_next_items_of_the_series() {
     // Lydia's small charm of +2 strength goes to her stash, then her Wizardspike (strength 38)
@@ -566,6 +586,7 @@ fn a_charm_that_leaves_the_inventory_no_longer_raises_the_next_items_of_the_seri
 // TotoI's inventory, ten columns by four rows, is full: with some of its items put in its
 // personal stash, the cells they took are free.
 
+#[tag(integration)]
 #[test]
 fn a_larger_item_left_without_room_by_the_series_order_takes_the_larger_room() {
     // TotoI's items 30, two columns by four rows, and 17, two by three, out of the inventory:
@@ -589,6 +610,7 @@ fn a_larger_item_left_without_room_by_the_series_order_takes_the_larger_room() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn the_search_fits_the_most_items_the_first_free_cells_left_out() {
     // TotoI's items 17, two columns by three rows, and 22, one by three, out of the
@@ -620,6 +642,7 @@ fn the_search_fits_the_most_items_the_first_free_cells_left_out() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn an_item_moved_inside_the_destination_keeps_its_cell_and_its_former_cells_stay_taken() {
     // TotoI's items 30, two columns by four rows, and 17, two by three, out of the inventory:
@@ -643,6 +666,7 @@ fn an_item_moved_inside_the_destination_keeps_its_cell_and_its_former_cells_stay
     );
 }
 
+#[tag(integration)]
 #[test]
 fn the_cells_an_item_of_the_destination_leaves_before_the_arriving_items_are_free_to_the_search() {
     // TotoI's items 30, two columns by four rows, and 17, two by three, out of the inventory:
@@ -673,6 +697,7 @@ fn the_cells_an_item_of_the_destination_leaves_before_the_arriving_items_are_fre
     );
 }
 
+#[tag(integration)]
 #[test]
 fn the_cells_an_item_of_the_destination_leaves_after_an_arriving_item_stay_taken_to_the_search() {
     // the same series, the grand charm 22 moving after Eikar's Flame Rift: the column 8 it

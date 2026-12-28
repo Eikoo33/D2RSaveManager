@@ -12,6 +12,7 @@ use d2r_core::statistics::skills::{
 };
 use d2r_core::statistics::{Contribution, Source};
 use d2r_save::character::{Character, read_d2s};
+use d2r_test_tag::tag;
 
 /// Reads a character of `backend/testdata/saves/`.
 fn read(name: &str) -> Character {
@@ -60,6 +61,7 @@ fn detail(lines: &[(Source, i64)]) -> Vec<Contribution> {
 /// +2 to all skills each, Arachnid Mesh (27, belt) +1, Magefist (9, gloves) +1 to Fire Skills
 /// (Ring of Fire is a fire skill), and, in the left hand of the weapon set I, Measured Wrath
 /// (37): +1 to Warlock skills, +2 to Ring of Fire and Flame Wave, +1 to Summon Tainted.
+#[tag(integration)]
 #[test]
 fn skill_levels_of_the_reference_warlock() {
     let eikar = read("Eikar.d2s");
@@ -89,6 +91,7 @@ fn skill_levels_of_the_reference_warlock() {
 
 /// Lydia, Amazon: Highlord's Wrath (item 44, amulet) +1 to all skills, and four grand charms
 /// of her inventory (14, 15, 16, 19), +1 to Bow and Crossbow Skills each (tab 0: her tree 1).
+#[tag(integration)]
 #[test]
 fn skill_levels_of_the_reference_amazon() {
     let lydia = skills(&read("Lydia.d2s"), WeaponSet::First);
@@ -129,6 +132,7 @@ fn skill_levels_of_the_reference_amazon() {
 /// and, with another piece of its set worn, +1 to Sorceress skills. She wears the five pieces
 /// of Tal Rasha's Wrappings: the full set gives +3 to Sorceress skills. The levels the game
 /// shows: Warmth 10, Fire Mastery 11.
+#[tag(integration)]
 #[test]
 fn skill_levels_of_the_reference_sorceress() {
     let ilda = read("Ilda.d2s");
@@ -220,6 +224,7 @@ fn skill_levels_of_the_reference_sorceress() {
 /// skills; in the hand of the weapon set II, Mania (40): Level 1 Fanaticism Aura When
 /// Equipped, of the level of its stat alone. Her mercenary's Pride gives Concentration, an
 /// aura of the mercenary, not hers.
+#[tag(integration)]
 #[test]
 fn item_skills_and_item_auras_of_the_reference_amazon() {
     let valhara = read("Valhara.d2s");
@@ -273,6 +278,7 @@ fn item_skills_and_item_auras_of_the_reference_amazon() {
 }
 
 /// Valhara's mercenary wears Pride (its item 1): Level 20 Concentration Aura When Equipped.
+#[tag(integration)]
 #[test]
 fn item_auras_of_the_mercenary_of_the_reference_amazon() {
     let auras = mercenary_item_auras(GameKind::Warlock, &read("Valhara.d2s"))

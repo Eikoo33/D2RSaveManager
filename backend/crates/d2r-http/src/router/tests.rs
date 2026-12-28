@@ -40,6 +40,7 @@ use d2r_core::move_buffer::{ItemList, ItemPlace, ItemReference, SaveFile};
 use d2r_core::scan_labels::Location;
 use d2r_save::error::ReadError;
 use d2r_save::item::Item;
+use d2r_test_tag::tag;
 use serde_json::{Value, json};
 use tower::ServiceExt;
 
@@ -166,6 +167,7 @@ fn item(owner_id: &str, n: usize) -> IndexedItem {
 
 // ------------------------------------------------------------------ errors of the HTTP layer
 
+#[tag(unit)]
 #[tokio::test]
 async fn an_unknown_route_is_not_found_naming_the_method_and_the_path() {
     // golden `api/en/error-route-unknown.json`
@@ -188,6 +190,7 @@ async fn an_unknown_route_is_not_found_naming_the_method_and_the_path() {
     assert_eq!(answer.body["message"], "Route inconnue : GET /api/nope");
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn a_method_that_the_route_does_not_serve_is_not_allowed_with_the_methods_it_serves() {
     // golden `api/en/error-method-not-allowed.json`
@@ -215,6 +218,7 @@ async fn a_method_that_the_route_does_not_serve_is_not_allowed_with_the_methods_
 
 // ------------------------------------------------------------------ status and settings
 
+#[tag(unit)]
 #[tokio::test]
 async fn the_status_tells_the_settings_the_last_scan_and_the_schedule() {
     let mut app = FakeApp::new();
@@ -267,6 +271,7 @@ async fn the_status_tells_the_settings_the_last_scan_and_the_schedule() {
     );
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn without_a_next_scan_the_status_says_0() {
     let app = Arc::new(FakeApp::new());
@@ -276,6 +281,7 @@ async fn without_a_next_scan_the_status_says_0() {
     assert_eq!(body["revision"], "0");
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn the_status_tells_the_version_of_the_application() {
     let app = Arc::new(FakeApp::new());
@@ -283,6 +289,7 @@ async fn the_status_tells_the_version_of_the_application() {
     assert_eq!(body["version"], env!("CARGO_PKG_VERSION"));
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn the_settings_are_served_as_they_are() {
     // golden `api/en/settings.json`
@@ -326,6 +333,7 @@ fn app_with(language: Language, snapshot: Snapshot) -> Arc<FakeApp> {
     Arc::new(app)
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn the_folders_are_those_of_the_snapshot() {
     let mut snapshot = snapshot_in(Language::En);
@@ -363,6 +371,7 @@ fn ids(characters: &Value) -> Vec<&str> {
         .collect()
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn the_characters_are_filtered_by_folder_their_errors_written_as_text() {
     let app = app_with(Language::Fr, characters_snapshot(Language::Fr));
@@ -386,6 +395,7 @@ async fn the_characters_are_filtered_by_folder_their_errors_written_as_text() {
     assert_eq!(unknown.text(), "[]");
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn a_character_is_found_by_folder_and_name_its_error_written_as_text() {
     let mut snapshot = characters_snapshot(Language::En);
@@ -403,6 +413,7 @@ async fn a_character_is_found_by_folder_and_name_its_error_written_as_text() {
     assert_eq!(archived.body["character"]["error"], Value::Null);
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn an_unknown_character_is_not_found_in_the_interface_language() {
     // goldens `api/en|fr/error-character-unknown-folder.json`
@@ -423,6 +434,7 @@ async fn an_unknown_character_is_not_found_in_the_interface_language() {
     }
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn a_character_without_name_is_refused_naming_the_parameter_before_any_scan() {
     // golden `api/en/error-character-missing-name.json`
@@ -458,6 +470,7 @@ fn stash(file: &str, error: Option<SaveError>) -> StashInfo {
     }
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn the_stashes_are_those_of_the_snapshot_their_errors_written_as_text() {
     let mut snapshot = snapshot_in(Language::En);
@@ -474,6 +487,7 @@ async fn the_stashes_are_those_of_the_snapshot_their_errors_written_as_text() {
     assert_eq!(answer.body[1]["error"], Value::Null);
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn the_items_of_a_stash_and_its_hidden_ones_are_served_none_for_an_unknown_one() {
     let mut snapshot = snapshot_in(Language::En);
@@ -502,6 +516,7 @@ async fn the_items_of_a_stash_and_its_hidden_ones_are_served_none_for_an_unknown
 
 // ------------------------------------------------------------------ uniques and sets
 
+#[tag(unit)]
 #[tokio::test]
 async fn a_unique_is_found_by_its_number() {
     let mut snapshot = snapshot_in(Language::En);
@@ -515,6 +530,7 @@ async fn a_unique_is_found_by_its_number() {
     assert_eq!(answer.body["owners"][0]["itemId"], "/Lydia#0");
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn an_unknown_unique_is_not_found_in_the_interface_language() {
     // goldens `api/en|fr/error-unique-unknown.json`
@@ -537,6 +553,7 @@ async fn an_unknown_unique_is_not_found_in_the_interface_language() {
     }
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn a_unique_number_is_required_and_a_decimal_integer() {
     let app = Arc::new(FakeApp::new());
@@ -571,6 +588,7 @@ async fn a_unique_number_is_required_and_a_decimal_integer() {
     }
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn a_runeword_lists_its_copies_made_in_a_base_of_the_category_asked() {
     let mut snapshot = snapshot_in(Language::En);
@@ -597,6 +615,7 @@ async fn a_runeword_lists_its_copies_made_in_a_base_of_the_category_asked() {
     assert_eq!(answer.body["owners"][0]["itemId"], "/Lydia#1");
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn an_unknown_runeword_is_not_found_and_its_name_and_category_required() {
     // goldens `api/en|fr/error-runeword-unknown.json`, `api/en/error-runeword-missing-name.json`,
@@ -631,6 +650,7 @@ async fn an_unknown_runeword_is_not_found_and_its_name_and_category_required() {
     assert!(app.scanned_with.lock().unwrap().is_empty());
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn a_set_lists_its_members_in_the_language_of_the_items() {
     let answer = get(
@@ -645,6 +665,7 @@ async fn a_set_lists_its_members_in_the_language_of_the_items() {
     assert_eq!(answer.body["members"].as_array().unwrap().len(), 6);
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn an_unknown_set_is_not_found_and_its_key_required() {
     // goldens `api/en/error-set-unknown.json`, `api/en/error-set-missing-key.json`
@@ -705,6 +726,7 @@ fn searched_items() -> Vec<IndexedItem> {
     ]
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn the_item_search_reads_each_parameter_with_its_default() {
     let mut snapshot = snapshot_in(Language::En);
@@ -891,6 +913,7 @@ fn app_with_buffer(buffer: BufferListing) -> Arc<FakeApp> {
     Arc::new(app)
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn buffered_keeps_the_items_of_the_buffer_the_other_filters_applying_to_them() {
     let app = app_with_buffer(buffer_of(&["/Aaron#1", "Archive/Zoe#0", "/Nobody#3"]));
@@ -921,6 +944,7 @@ async fn buffered_keeps_the_items_of_the_buffer_the_other_filters_applying_to_th
     );
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn without_buffered_the_buffer_is_neither_read_nor_used() {
     let app = app_with_buffer(buffer_of(&["/Aaron#1"]));
@@ -940,6 +964,7 @@ async fn without_buffered_the_buffer_is_neither_read_nor_used() {
     assert!(app.buffer.received.lock().unwrap().is_empty());
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn an_empty_buffer_keeps_no_item() {
     let app = app_with_buffer(BufferListing::default());
@@ -949,6 +974,7 @@ async fn an_empty_buffer_keeps_no_item() {
     assert_eq!(answer.body["entries"], json!([]));
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn a_wrongly_typed_search_parameter_is_refused_in_the_order_of_the_fields() {
     // goldens `api/en/error-items-*.json`
@@ -1016,6 +1042,7 @@ fn scan_record(id: u64) -> ScanRecord {
     }
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn the_scans_are_served_by_page_their_errors_in_the_interface_language() {
     let mut app = FakeApp::new();
@@ -1053,6 +1080,7 @@ async fn the_scans_are_served_by_page_their_errors_in_the_interface_language() {
     );
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn the_unchanged_scans_are_hidden_on_request_only() {
     let mut app = FakeApp::new();
@@ -1082,6 +1110,7 @@ async fn the_unchanged_scans_are_hidden_on_request_only() {
     }
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn a_wrong_choice_of_the_unchanged_scans_is_refused_after_the_page_and_the_size() {
     let app = Arc::new(FakeApp::new());
@@ -1132,6 +1161,7 @@ fn backup_rows(ids: &[u64]) -> Vec<Value> {
     rows.map(|row| serde_json::to_value(row).unwrap()).collect()
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn the_copies_are_served_by_page() {
     let mut app = FakeApp::new();
@@ -1161,6 +1191,7 @@ async fn the_copies_are_served_by_page() {
 /// The routes of the histories.
 const HISTORIES: [&str; 2] = ["/api/scans", "/api/backup/runs"];
 
+#[tag(unit)]
 #[tokio::test]
 async fn the_histories_refuse_a_page_or_a_size_out_of_range_naming_the_range() {
     let app = Arc::new(FakeApp::new());
@@ -1190,6 +1221,7 @@ async fn the_histories_refuse_a_page_or_a_size_out_of_range_naming_the_range() {
     }
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn the_histories_name_the_range_in_the_interface_language() {
     let mut app = FakeApp::new();
@@ -1216,6 +1248,7 @@ async fn the_histories_name_the_range_in_the_interface_language() {
     }
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn the_histories_serve_the_bounds_of_a_page_and_a_page_beyond_the_end_empty() {
     let mut app = FakeApp::new();
@@ -1251,6 +1284,7 @@ async fn the_histories_serve_the_bounds_of_a_page_and_a_page_beyond_the_end_empt
     }
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn the_item_search_refuses_a_page_or_a_size_out_of_range_naming_the_range() {
     let refusals = [
@@ -1298,6 +1332,7 @@ async fn the_item_search_refuses_a_page_or_a_size_out_of_range_naming_the_range(
     }
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn the_item_search_serves_the_bounds_of_a_page_and_a_page_beyond_the_end_empty() {
     let mut snapshot = snapshot_in(Language::En);
@@ -1326,6 +1361,7 @@ async fn the_item_search_serves_the_bounds_of_a_page_and_a_page_beyond_the_end_e
     }
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn the_backup_overview_tells_the_settings_the_state_and_the_last_copy() {
     let mut app = FakeApp::new();
@@ -1369,6 +1405,7 @@ async fn the_backup_overview_tells_the_settings_the_state_and_the_last_copy() {
     assert_eq!(*app.git_asked.lock().unwrap(), [PathBuf::from(r"C:\saves")]);
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn the_default_commit_message_is_that_of_the_language_of_the_interface() {
     let mut app = FakeApp::new();
@@ -1380,6 +1417,7 @@ async fn the_default_commit_message_is_that_of_the_language_of_the_interface() {
     );
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn without_copy_nor_schedule_the_backup_overview_says_0_and_null() {
     // golden `api/en/backup.json`
@@ -1409,6 +1447,7 @@ pub(super) fn contract() -> Contract {
     Contract::parse(&std::fs::read_to_string(path).unwrap()).unwrap()
 }
 
+#[tag(integration)]
 #[tokio::test]
 async fn the_routes_are_all_the_operations_of_the_contract() {
     let served: BTreeSet<String> = routes()
@@ -1474,6 +1513,7 @@ type ContractRequest = (
     &'static [(&'static str, &'static str)],
 );
 
+#[tag(integration)]
 #[tokio::test]
 async fn the_answers_respect_the_contract() {
     let app = filled_app();

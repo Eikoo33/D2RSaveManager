@@ -73,6 +73,8 @@ impl fmt::Display for ItemKey {
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use super::ItemKey;
     use crate::scan::item_id::{ItemId, OwnerId};
 
@@ -97,6 +99,7 @@ mod tests {
         })
     }
 
+    #[tag(unit)]
     #[test]
     fn parses_the_game_identifier_of_an_item() {
         assert_eq!(ItemKey::parse("1a2b3c4d"), Some(ItemKey::Game(0x1a2b_3c4d)));
@@ -104,6 +107,7 @@ mod tests {
         assert_eq!(ItemKey::parse("ffffffff"), Some(ItemKey::Game(u32::MAX)));
     }
 
+    #[tag(unit)]
     #[test]
     fn parses_a_duplicated_item_by_its_owner_and_its_game_identifier() {
         assert_eq!(
@@ -121,6 +125,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn parses_a_compact_item_by_its_owner_and_its_rank() {
         assert_eq!(ItemKey::parse("/Lydia#12"), Some(compact("", "Lydia", 12)));
@@ -134,6 +139,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn refuses_what_is_not_an_item_key() {
         for key in [
@@ -160,6 +166,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_key_is_written_as_the_api_names_it() {
         assert_eq!(ItemKey::Game(0x1a2b_3c4d).to_string(), "1a2b3c4d");
@@ -175,6 +182,7 @@ mod tests {
         assert_eq!(compact("", "Lydia", 12).to_string(), "/Lydia#12");
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_key_is_read_back_as_written() {
         for key in [

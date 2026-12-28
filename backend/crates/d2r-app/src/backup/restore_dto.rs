@@ -33,8 +33,11 @@ pub struct RestoreResult {
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use super::{BackupCopy, RestoreResult};
 
+    #[tag(unit)]
     #[test]
     fn a_backup_copy_is_written_with_the_names_of_the_api() {
         let copy = BackupCopy {
@@ -48,6 +51,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_restore_result_is_written_with_the_names_of_the_api() {
         let restored = RestoreResult {

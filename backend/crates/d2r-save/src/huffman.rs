@@ -107,11 +107,14 @@ pub fn read_item_code(reader: &mut BitReader<'_>) -> Result<String, ReadError> {
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use super::{TABLE, build_table, read_item_code};
     use crate::bit_reader::BitReader;
     use crate::bit_writer::{BitWriter, HUFFMAN_CODES};
     use crate::error::ReadError;
 
+    #[tag(unit)]
     #[test]
     fn table_computed_at_run_time_matches_the_compile_time_one() {
         // `TABLE` is evaluated by the compiler, which coverage measurement does not see:
@@ -121,6 +124,7 @@ mod tests {
         assert_eq!(table.lengths, TABLE.lengths);
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_two_item_codes_in_a_row_spaces_included() {
         let data = BitWriter::default().write_code("r30 uap ").bytes;
@@ -131,6 +135,7 @@ mod tests {
         assert_eq!(reader.bit_position(), 39);
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_each_of_the_37_symbols() {
         for (symbol, _, length) in HUFFMAN_CODES {
@@ -142,6 +147,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn only_one_9_bit_pattern_starts_no_code() {
         // the table covers 511 of the 512 9-bit patterns; the zeros after the pattern read as
@@ -158,6 +164,7 @@ mod tests {
         assert_eq!(refused, vec![0b000101111]);
     }
 
+    #[tag(unit)]
     #[test]
     fn refuses_the_pattern_without_a_symbol() {
         let data = BitWriter::default()
@@ -170,6 +177,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn refuses_a_code_running_past_the_end_of_data() {
         // « r3 » takes 12 bits: the 4 padding bits (0000) start the code of « w », which needs

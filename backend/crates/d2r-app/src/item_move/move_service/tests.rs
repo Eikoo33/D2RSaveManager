@@ -17,6 +17,7 @@ use d2r_save::graft::{GraftError, ListKind, insert_item, move_item, remove_item}
 use d2r_save::item::{Item, Mode, QualityData};
 use d2r_save::item_position::{Placement, StoragePage, place_item};
 use d2r_save::stash_graft::StashGraftError;
+use d2r_test_tag::tag;
 
 use super::{
     Destination, ItemMoveError, MovePreview, MoveService, RefusedSource, Save, Target,
@@ -296,6 +297,7 @@ fn with_page(save: &[u8], number: usize, page: u8) -> Vec<u8> {
     changed
 }
 
+#[tag(integration)]
 #[test]
 fn a_move_is_refused_while_the_game_runs() {
     let service = MoveService::new(store(&[]), Game(true), FakeRewriter::default(), ());
@@ -308,6 +310,7 @@ fn a_move_is_refused_while_the_game_runs() {
     assert_eq!(refused, Err(ItemMoveError::GameRunning));
 }
 
+#[tag(integration)]
 #[test]
 fn an_item_goes_to_a_chosen_free_cell_of_another_character() {
     let moved = preview(
@@ -318,6 +321,7 @@ fn an_item_goes_to_a_chosen_free_cell_of_another_character() {
     assert_eq!(moved, Ok(stored(hash(EIKAR, 0), StoragePage::Stash, 5, 5)));
 }
 
+#[tag(integration)]
 #[test]
 fn an_item_goes_to_a_character_of_an_archive_folder() {
     let destination = Destination {
@@ -331,6 +335,7 @@ fn an_item_goes_to_a_character_of_an_archive_folder() {
     assert_eq!(moved, Ok(stored(hash(EIKAR, 0), StoragePage::Stash, 5, 5)));
 }
 
+#[tag(integration)]
 #[test]
 fn without_a_chosen_cell_the_first_free_one_column_by_column_is_taken() {
     // Lydia's inventory: columns 0 and 1 full, the key on the top cell of column 2
@@ -345,6 +350,7 @@ fn without_a_chosen_cell_the_first_free_one_column_by_column_is_taken() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn a_taken_cell_or_a_cell_outside_the_grid_is_refused() {
     // a grand charm, one column by three rows
@@ -361,6 +367,7 @@ fn a_taken_cell_or_a_cell_outside_the_grid_is_refused() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn the_cube_takes_an_item_only_if_the_character_has_a_cube() {
     let charm = item("Eikar", 0);
@@ -386,6 +393,7 @@ fn the_cube_takes_an_item_only_if_the_character_has_a_cube() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn the_horadric_cube_does_not_go_into_itself() {
     // Eikar's cube (item 17), in his inventory, then in his personal stash
@@ -406,6 +414,7 @@ fn the_horadric_cube_does_not_go_into_itself() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn the_horadric_cube_does_not_leave_its_character() {
     let cube = item("Eikar", 17);
@@ -450,6 +459,7 @@ fn the_horadric_cube_does_not_leave_its_character() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn the_horadric_cube_moves_between_the_inventory_and_the_stash_of_its_character() {
     let cube = item("Eikar", 17);
@@ -473,6 +483,7 @@ fn the_horadric_cube_moves_between_the_inventory_and_the_stash_of_its_character(
     }
 }
 
+#[tag(integration)]
 #[test]
 fn a_refused_move_of_the_horadric_cube_writes_nothing() {
     let cube = item("Eikar", 17);
@@ -493,6 +504,7 @@ fn a_refused_move_of_the_horadric_cube_writes_nothing() {
     }
 }
 
+#[tag(integration)]
 #[test]
 fn a_grid_without_room_for_the_item_is_refused() {
     // Radament's Sphere, two columns by four rows
@@ -504,6 +516,7 @@ fn a_grid_without_room_for_the_item_is_refused() {
     assert_eq!(refused, Err(ItemMoveError::NoRoom));
 }
 
+#[tag(integration)]
 #[test]
 fn inside_its_file_an_item_leaves_its_own_cells_and_slot() {
     // Eikar's grand charm is at (3, 1) of the inventory
@@ -537,6 +550,7 @@ fn inside_its_file_an_item_leaves_its_own_cells_and_slot() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn an_item_does_not_count_for_its_own_requirement() {
     // Eikar's boots (+14 strength), ethereal Scarabshell Boots, need 91 - 10; his strength is
@@ -560,6 +574,7 @@ fn an_item_does_not_count_for_its_own_requirement() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn an_equipped_item_goes_to_a_grid() {
     // Eikar's Magefist, two by two, goes to the first free cell of Eikar's stash
@@ -571,6 +586,7 @@ fn an_equipped_item_goes_to_a_grid() {
     assert_eq!(moved, Ok(stored(hash(EIKAR, 9), StoragePage::Stash, 0, 0)));
 }
 
+#[tag(integration)]
 #[test]
 fn an_item_is_equipped_with_the_warnings_of_the_preview() {
     // Lycander's Aim, an amazon bow of level 42, for TotoI, a necromancer of level 1,
@@ -608,6 +624,7 @@ fn an_item_is_equipped_with_the_warnings_of_the_preview() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn the_level_warning_is_against_the_complete_required_level() {
     // Lydia's Archer's War Gauntlets of Alacrity: base level 25, level 45 by their affixes;
@@ -637,6 +654,7 @@ fn the_level_warning_is_against_the_complete_required_level() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn the_required_level_of_the_move_is_the_one_of_the_description() {
     // every item of the character lists of the reference characters, with or without
@@ -666,6 +684,7 @@ fn the_required_level_of_the_move_is_the_one_of_the_description() {
     assert!(levels.contains(&None));
 }
 
+#[tag(unit)]
 #[test]
 fn the_required_level_of_the_move_is_that_of_the_tables_of_the_kind_of_game() {
     // The Battlebranch requires level 25 in the Expansion, 17 in Reign of the Warlock
@@ -684,6 +703,7 @@ fn the_required_level_of_the_move_is_that_of_the_tables_of_the_kind_of_game() {
     );
 }
 
+#[tag(unit)]
 #[test]
 fn a_save_is_of_the_kind_of_its_character_or_of_the_name_of_its_stash() {
     let character = |game_version| {
@@ -708,6 +728,7 @@ fn a_save_is_of_the_kind_of_its_character_or_of_the_name_of_its_stash() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn a_slot_that_does_not_take_the_item_is_refused() {
     let amulet_on_the_head = preview(
@@ -732,6 +753,7 @@ fn a_slot_that_does_not_take_the_item_is_refused() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn the_mercenary_is_equipped_by_its_own_rule() {
     // Eikar's helm on the free head of Lydia's mercenary, a desert mercenary
@@ -776,6 +798,7 @@ fn with_mercenary_experience(save: &[u8], experience: u32) -> Vec<u8> {
     bytes
 }
 
+#[tag(integration)]
 #[test]
 fn the_mercenary_is_warned_against_its_own_level() {
     // Eikar's Harlequin Crest requires level 62; Lydia's mercenary is of level 94, and of
@@ -804,6 +827,7 @@ fn the_mercenary_is_warned_against_its_own_level() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn an_item_of_the_mercenary_can_be_moved() {
     // Eikar's mercenary wears a copy of Eikar's helm: item 38, after the 38 of Eikar
@@ -817,6 +841,7 @@ fn an_item_of_the_mercenary_can_be_moved() {
     assert_eq!(moved, Ok(stored(hash(EIKAR, 13), StoragePage::Stash, 0, 0)));
 }
 
+#[tag(integration)]
 #[test]
 fn inside_its_file_an_item_of_the_mercenary_leaves_its_own_slot() {
     // Eikar's mercenary wears a copy of Eikar's helm on its head: item 38
@@ -837,6 +862,7 @@ fn inside_its_file_an_item_of_the_mercenary_leaves_its_own_slot() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn files_of_different_versions_are_refused() {
     let refused = preview(
@@ -853,6 +879,7 @@ fn files_of_different_versions_are_refused() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn an_unknown_character_or_item_is_not_found() {
     assert_eq!(
@@ -881,6 +908,7 @@ fn an_unknown_character_or_item_is_not_found() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn a_save_that_cannot_be_read_is_reported() {
     let unreadable = preview(
@@ -910,6 +938,7 @@ fn a_save_that_cannot_be_read_is_reported() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn a_folder_that_is_not_an_archive_folder_or_does_not_exist_holds_no_save() {
     let in_an_invalid_folder = ItemId {
@@ -965,6 +994,7 @@ fn a_folder_that_is_not_an_archive_folder_or_does_not_exist_holds_no_save() {
     );
 }
 
+#[tag(unit)]
 #[test]
 fn every_error_has_an_english_text_for_the_logs() {
     let unreadable = SaveStoreError::Unreadable {
@@ -1070,6 +1100,7 @@ fn every_error_has_an_english_text_for_the_logs() {
     }
 }
 
+#[tag(unit)]
 #[test]
 fn a_store_or_reading_error_is_given_as_the_source() {
     let unreadable = SaveStoreError::Unreadable {
@@ -1118,6 +1149,7 @@ fn a_store_or_reading_error_is_given_as_the_source() {
     assert!(ItemMoveError::NoRoom.source().is_none());
 }
 
+#[tag(integration)]
 #[test]
 fn a_source_or_destination_with_a_reading_error_is_refused() {
     let mut not_a_save = LYDIA.to_vec();
@@ -1152,6 +1184,7 @@ fn a_source_or_destination_with_a_reading_error_is_refused() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn an_item_of_the_belt_of_the_cursor_or_of_another_page_is_not_moved() {
     let to_lydia = grid("Lydia", StoragePage::Stash, None);
@@ -1186,6 +1219,7 @@ fn an_item_of_the_belt_of_the_cursor_or_of_another_page_is_not_moved() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn an_item_of_a_corpse_or_of_the_golem_is_not_moved() {
     let charm = EIKAR[item_range(EIKAR, 2)].to_vec();
@@ -1212,6 +1246,7 @@ fn an_item_of_a_corpse_or_of_the_golem_is_not_moved() {
     }
 }
 
+#[tag(integration)]
 #[test]
 fn an_item_moves_to_another_character_after_a_safety_copy_of_both_files() {
     let charm = item_range(EIKAR, 0);
@@ -1256,6 +1291,7 @@ fn an_item_moves_to_another_character_after_a_safety_copy_of_both_files() {
     assert!(eikar.items.iter().all(|item| item.identifier != identifier));
 }
 
+#[tag(integration)]
 #[test]
 fn inside_its_file_an_item_moves_in_place() {
     let to_the_stash = grid("Eikar", StoragePage::Stash, None);
@@ -1278,6 +1314,7 @@ fn inside_its_file_an_item_moves_in_place() {
     assert_eq!(executed.invalidations, 1);
 }
 
+#[tag(integration)]
 #[test]
 fn an_item_of_the_mercenary_moves_to_its_character() {
     // Eikar's mercenary wears a copy of Eikar's helm: item 38, after the 38 of Eikar
@@ -1303,6 +1340,7 @@ fn an_item_of_the_mercenary_moves_to_its_character() {
     assert_eq!(executed.invalidations, 1);
 }
 
+#[tag(integration)]
 #[test]
 fn an_item_is_equipped_on_another_character() {
     // Lycander's Aim, an amazon bow, in TotoI's right hand
@@ -1333,6 +1371,7 @@ fn an_item_is_equipped_on_another_character() {
     assert_eq!(executed.invalidations, 1);
 }
 
+#[tag(integration)]
 #[test]
 fn an_item_is_equipped_on_the_mercenary_of_another_character() {
     // Eikar's helm on the free head of Lydia's mercenary
@@ -1363,6 +1402,7 @@ fn an_item_is_equipped_on_the_mercenary_of_another_character() {
     assert_eq!(executed.invalidations, 1);
 }
 
+#[tag(integration)]
 #[test]
 fn a_refused_move_writes_nothing() {
     let while_the_game_runs = execute_with(
@@ -1388,6 +1428,7 @@ fn a_refused_move_writes_nothing() {
     }
 }
 
+#[tag(integration)]
 #[test]
 fn an_item_that_changed_since_it_was_seen_is_not_moved() {
     // the item 0 of Eikar was seen with the hash of his item 1
@@ -1405,6 +1446,7 @@ fn an_item_that_changed_since_it_was_seen_is_not_moved() {
     assert_eq!(executed.invalidations, 0);
 }
 
+#[tag(integration)]
 #[test]
 fn a_full_destination_list_is_refused() {
     // Lydia's list filled up to 65535 items with copies of a potion of Eikar's belt
@@ -1432,6 +1474,7 @@ fn a_full_destination_list_is_refused() {
     assert_eq!(executed.invalidations, 0);
 }
 
+#[tag(integration)]
 #[test]
 fn a_failed_rewrite_is_reported_and_changes_no_save() {
     let executed = execute_with(
@@ -1462,6 +1505,7 @@ fn a_failed_rewrite_is_reported_and_changes_no_save() {
     assert_eq!(executed.invalidations, 1);
 }
 
+#[tag(integration)]
 #[test]
 fn a_rewritten_file_must_read_back_with_the_expected_items() {
     let file = saves("Eikar.d2s");

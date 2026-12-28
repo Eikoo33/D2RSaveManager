@@ -267,6 +267,7 @@ mod tests {
     use d2r_core::codec_tables::Category;
     use d2r_core::game_mode::{GameKind, GameMode};
     use d2r_core::scan_labels::Location;
+    use d2r_test_tag::tag;
 
     use super::{
         CollectionBackup, CollectionCopy, CollectionEntry, CollectionGroup, CollectionRestored,
@@ -300,11 +301,13 @@ mod tests {
 
     const SOCKETED_COPY: &str = r#"{"itemId":"/Azula#3","ownerType":"character","ownerId":"/Azula","ownerName":"Azula","ownerClass":"Warlock","folder":"","archived":false,"location":"equipped","locationLabel":"Equipped — Right hand","socketedIn":"Spirit"}"#;
 
+    #[tag(unit)]
     #[test]
     fn a_copy_is_written_as_the_copy_of_a_unique_and_the_item_that_holds_it() {
         assert_eq!(json(&socketed_copy()), SOCKETED_COPY);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_states_and_origins_are_written_with_the_names_of_the_api() {
         assert_eq!(
@@ -329,6 +332,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_entry_is_written_with_the_names_of_the_api() {
         let owned = CollectionEntry {
@@ -372,6 +376,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_view_is_written_with_the_names_of_the_api() {
         let view = CollectionView {
@@ -412,6 +417,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_copies_of_a_collection_and_a_restore_are_written_with_the_names_of_the_api() {
         let readable = CollectionBackup {

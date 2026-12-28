@@ -319,6 +319,8 @@ impl<'a> Reader<'a> {
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use super::{DamageByLevel, ElementalDamage, FormulaLevel, SkillNumbers, evaluate};
 
     /// `Param1` to `Param14` of the skill of these tests: each one tells its number.
@@ -361,12 +363,14 @@ mod tests {
         evaluate(formula, &with_params(params), level, &|_| None)
     }
 
+    #[tag(unit)]
     #[test]
     fn a_number_is_its_own_value() {
         assert_eq!(value("1"), Some(1));
         assert_eq!(value("250"), Some(250));
     }
 
+    #[tag(unit)]
     #[test]
     fn additions_and_subtractions_are_done_from_left_to_right() {
         assert_eq!(value("10+4"), Some(14));
@@ -374,6 +378,7 @@ mod tests {
         assert_eq!(value("3-10+2"), Some(-5));
     }
 
+    #[tag(unit)]
     #[test]
     fn multiplications_and_integer_divisions_come_before_additions_from_left_to_right() {
         assert_eq!(value("2+3*4"), Some(14));
@@ -382,6 +387,7 @@ mod tests {
         assert_eq!(value("7/2*2"), Some(6));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_minus_before_an_operand_changes_its_sign() {
         assert_eq!(value("-5"), Some(-5));
@@ -390,6 +396,7 @@ mod tests {
         assert_eq!(value("4--1"), Some(5));
     }
 
+    #[tag(unit)]
     #[test]
     fn what_is_between_parentheses_is_done_first() {
         assert_eq!(value("(2+3)*4"), Some(20));
@@ -397,11 +404,13 @@ mod tests {
         assert_eq!(value("((7))"), Some(7));
     }
 
+    #[tag(unit)]
     #[test]
     fn the_spaces_around_the_parts_of_a_formula_do_not_count() {
         assert_eq!(value(" 2 * ( 3 + 4 ) "), Some(14));
     }
 
+    #[tag(unit)]
     #[test]
     fn min_and_max_keep_one_of_two_values() {
         assert_eq!(value("min(2+3,50)"), Some(5));
@@ -411,6 +420,7 @@ mod tests {
         assert_eq!(value("-1*min(max(1,3),50)"), Some(-3));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_calculation_without_a_result_is_not_evaluated() {
         // divided by zero
@@ -428,6 +438,7 @@ mod tests {
         assert_eq!(value(&format!("-{least}")), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_parameter_is_named_by_its_number() {
         assert_eq!(value("par1"), Some(1001));
@@ -439,6 +450,7 @@ mod tests {
         assert_eq!(value("pa15"), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_level_is_read_with_the_items_or_as_the_points_invested() {
         assert_eq!(value("lvl"), Some(12));
@@ -447,6 +459,7 @@ mod tests {
     }
 
     /// `lnXY`: Param X + (level - 1) × Param Y.
+    #[tag(unit)]
     #[test]
     fn a_linear_formula_adds_its_second_parameter_at_each_level_after_the_first() {
         let linear = |formula, level| at_level(formula, &[50, 12], level);
@@ -459,6 +472,7 @@ mod tests {
     }
 
     /// The digits are not always the numbers: after 8 the pairs are `91`, `21` and `43`.
+    #[tag(unit)]
     #[test]
     fn a_pair_of_digits_names_two_parameters_that_follow_each_other() {
         // at level 1, the first parameter of the pair alone; at level 2, the sum of both
@@ -478,6 +492,7 @@ mod tests {
     }
 
     /// `dmXY`: Param X + (Param Y - Param X) × floor(110 × level / (level + 6)) / 100.
+    #[tag(unit)]
     #[test]
     fn a_diminishing_formula_goes_from_its_first_parameter_to_its_second_ever_more_slowly() {
         // the parameters of Natural Resistance, 0 and 80
@@ -498,6 +513,7 @@ mod tests {
         assert_eq!(natural(-6), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_level_of_another_skill_is_the_one_the_caller_gives() {
         assert_eq!(value("skill('Blessed Aim'.blvl)"), Some(3));
@@ -520,6 +536,7 @@ mod tests {
     }
 
     /// `toht`: ToHit + (level - 1) × LevToHit.
+    #[tag(unit)]
     #[test]
     fn the_attack_rating_of_a_skill_grows_by_the_same_amount_at_each_level() {
         let of = |to_hit, level| {
@@ -560,6 +577,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_damage_of_a_skill_grows_by_another_amount_in_each_bracket_of_levels() {
         let whole = damaging(8, "");
@@ -585,6 +603,7 @@ mod tests {
     }
 
     /// `enms` and `exms` are in 256ths of a point, `edmn` in whole points.
+    #[tag(unit)]
     #[test]
     fn the_damage_of_a_skill_is_counted_in_256ths_of_a_point_by_its_shift() {
         let of = |formula, hit_shift| of_numbers(formula, &damaging(hit_shift, ""), 2);
@@ -601,6 +620,7 @@ mod tests {
         assert_eq!(of("enms", 64), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_other_skills_add_a_percentage_to_the_damage_in_256ths() {
         let of = |formula, synergy| of_numbers(formula, &damaging(7, synergy), 1);
@@ -621,6 +641,7 @@ mod tests {
         assert_eq!(of("enms", "9223372036854775807"), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_formula_with_anything_unknown_is_not_evaluated() {
         let left_out = [

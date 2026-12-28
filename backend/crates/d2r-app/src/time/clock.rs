@@ -20,6 +20,8 @@ pub trait Clock {
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use super::Clock;
     use crate::testing::clock::FakeClock;
     use crate::time::local_time::DateTime;
@@ -28,6 +30,7 @@ mod tests {
     /// 2026-01-01T00:00:00Z.
     const NEW_YEAR: i64 = 1_767_225_600_000;
 
+    #[tag(unit)]
     #[test]
     fn the_local_date_time_adds_the_offset_of_the_instant() {
         // one hour ahead of UTC before the new year, two hours behind from it

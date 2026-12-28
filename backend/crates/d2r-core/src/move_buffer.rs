@@ -259,6 +259,7 @@ mod tests {
     use d2r_save::character::Character;
     use d2r_save::item::Item;
     use d2r_save::stash::{StashTab, TabKind};
+    use d2r_test_tag::tag;
 
     use super::{
         AlreadyInBuffer, Candidate, ItemList, ItemPlace, ItemReference, MoveBuffer, Resolution,
@@ -368,6 +369,7 @@ mod tests {
 
     // ------------------------------------------------------------------ hash
 
+    #[tag(unit)]
     #[test]
     fn fnv1a_gives_the_published_64bit_values() {
         assert_eq!(fnv1a(b""), 0xcbf2_9ce4_8422_2325);
@@ -375,6 +377,7 @@ mod tests {
         assert_eq!(fnv1a(b"foobar"), 0x8594_4171_f739_67e8);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_hash_of_an_item_is_that_of_its_bytes_when_its_position_bits_are_zero() {
         // bits 35 to 52: bits 3 to 7 of byte 4, byte 5, bits 0 to 4 of byte 6
@@ -382,6 +385,7 @@ mod tests {
         assert_eq!(content_hash(&item), fnv1a(&item));
     }
 
+    #[tag(unit)]
     #[test]
     fn the_hash_of_an_item_leaves_out_bits_35_to_52_only() {
         let item = [1, 2, 3, 4, 5, 6, 7, 8, 9];
@@ -400,6 +404,7 @@ mod tests {
 
     // ------------------------------------------------------------------ reference
 
+    #[tag(unit)]
     #[test]
     fn a_reference_keeps_the_file_the_place_the_identifier_the_hash_and_the_name() {
         let save = CharacterFile::new("Archive", &[(None, 1)], &[(Some(7), 2)]);
@@ -428,6 +433,7 @@ mod tests {
 
     // ------------------------------------------------------------------ with an identifier
 
+    #[tag(unit)]
     #[test]
     fn an_item_with_an_identifier_unchanged_in_its_place_is_found_there() {
         let save = CharacterFile::new("", &[(Some(1), 1), (Some(2), 2)], &[]);
@@ -438,6 +444,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_with_an_identifier_is_found_at_its_new_bytes_in_any_list() {
         let before = CharacterFile::new("", &[(Some(1), 1), (Some(2), 2)], &[]);
@@ -450,6 +457,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_whose_identifier_is_found_with_other_bytes_is_modified() {
         let before = CharacterFile::new("", &[(Some(1), 1)], &[]);
@@ -463,6 +471,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_first_candidate_file_that_holds_the_identifier_decides() {
         let before = CharacterFile::new("", &[(Some(1), 1)], &[]);
@@ -482,6 +491,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_with_an_identifier_absent_from_its_file_is_found_in_a_later_candidate() {
         let before = CharacterFile::new("", &[(Some(1), 1)], &[]);
@@ -494,6 +504,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_with_an_identifier_found_nowhere_is_missing() {
         let before = CharacterFile::new("", &[(Some(1), 1)], &[]);
@@ -507,6 +518,7 @@ mod tests {
         assert_eq!(resolve(&reference, &[]), Resolution::Missing);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_socketed_item_is_not_searched_on_its_own() {
         let before = CharacterFile::new("", &[(Some(1), 1)], &[]);
@@ -528,6 +540,7 @@ mod tests {
 
     // ------------------------------------------------------------------ without an identifier
 
+    #[tag(unit)]
     #[test]
     fn an_item_without_identifier_unchanged_in_its_place_is_found_there() {
         // two identical runes: the second one is found at its own bytes, not the first one
@@ -539,6 +552,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_without_identifier_out_of_its_place_is_the_first_identical_one_of_its_list() {
         let before = CharacterFile::new("", &[(None, 1), (None, 2)], &[]);
@@ -551,6 +565,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_without_identifier_is_only_searched_in_its_list() {
         let before = CharacterFile::new("", &[(None, 1)], &[]);
@@ -562,6 +577,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_without_identifier_and_with_other_bytes_is_missing_not_modified() {
         let before = CharacterFile::new("", &[(None, 1)], &[]);
@@ -573,6 +589,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_without_identifier_is_found_in_a_later_candidate() {
         let before = CharacterFile::new("", &[(None, 1)], &[]);
@@ -585,6 +602,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_lists_of_a_shared_stash_are_its_tabs() {
         let mut bytes = vec![0xEE; 4];
@@ -654,6 +672,7 @@ mod tests {
 
     // ------------------------------------------------------------------ buffer
 
+    #[tag(unit)]
     #[test]
     fn the_buffer_keeps_its_references_in_the_order_they_were_added() {
         let save = CharacterFile::new("", &[(Some(1), 1), (None, 2)], &[]);
@@ -665,6 +684,7 @@ mod tests {
         assert_eq!(buffer.references(), [first, second]);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_same_identifier_in_a_file_of_the_same_name_is_the_same_item() {
         let save = CharacterFile::new("", &[(Some(1), 1), (Some(2), 2)], &[]);
@@ -691,6 +711,7 @@ mod tests {
         assert_eq!(buffer.references().len(), 3);
     }
 
+    #[tag(unit)]
     #[test]
     fn without_identifier_the_same_item_is_the_same_bytes_of_the_same_list_of_the_same_file() {
         let save = CharacterFile::new("", &[(None, 1), (None, 1)], &[(None, 1)]);

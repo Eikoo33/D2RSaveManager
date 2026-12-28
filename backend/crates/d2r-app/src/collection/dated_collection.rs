@@ -224,6 +224,7 @@ mod tests {
 
     use d2r_core::collection_catalogue::Catalogue;
     use d2r_core::game_mode::GameKind;
+    use d2r_test_tag::tag;
 
     use super::{DatedCollection, DatedRecorded, Pause, SeenInMode};
     use crate::collection::mode_collection::{Find, Origin, Sighting};
@@ -248,6 +249,7 @@ mod tests {
         ]))
     }
 
+    #[tag(unit)]
     #[test]
     fn a_dated_collection_starts_with_nothing_found_and_the_runes_of_its_snapshot() {
         let dated = DatedCollection::start(at(0), StartSnapshot::new([], runes()));
@@ -289,6 +291,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_not_held_at_the_start_is_a_new_find() {
         let mut dated = DatedCollection::start(at(0), StartSnapshot::new([id(1)], runes()));
@@ -303,6 +306,7 @@ mod tests {
         assert_eq!(dated.collection().find("unique:3"), Some(&scan_find(at(5))));
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_held_at_the_start_never_counts_whatever_it_became() {
         // the base of identifier 1 became a runeword after the start
@@ -315,6 +319,7 @@ mod tests {
         assert_eq!(dated.collection().finds().count(), 0);
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_of_identifier_zero_is_old_only_with_the_content_of_the_snapshot() {
         let start = StartSnapshot::new([ItemIdentity::Content(0xAB)], runes());
@@ -334,6 +339,7 @@ mod tests {
         assert_eq!(dated.collection().find("set:7"), Some(&scan_find(at(5))));
     }
 
+    #[tag(unit)]
     #[test]
     fn the_novelties_are_cleared_once_seen_and_the_finds_stay() {
         let mut dated = DatedCollection::start(at(0), StartSnapshot::new([], runes()));
@@ -350,6 +356,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_entry_found_again_keeps_its_first_find() {
         let mut dated = DatedCollection::start(at(0), StartSnapshot::new([], runes()));
@@ -369,6 +376,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_chronicle_find_dated_from_the_start_enters_with_its_date_and_source() {
         let mut dated = DatedCollection::start(at(0), StartSnapshot::new([], runes()));
@@ -394,6 +402,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_chronicle_find_dated_before_the_start_never_counts() {
         let mut dated = DatedCollection::start(at(0), StartSnapshot::new([], runes()));
@@ -403,6 +412,7 @@ mod tests {
         assert_eq!(dated.collection().find("unique:3"), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_chronicle_dates_an_entry_a_scan_found_first() {
         let mut dated = DatedCollection::start(at(0), StartSnapshot::new([], runes()));
@@ -425,6 +435,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_chronicle_is_recorded_before_the_items_of_the_same_scan() {
         let mut dated = DatedCollection::start(at(0), StartSnapshot::new([], runes()));
@@ -461,6 +472,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_rune_picked_up_after_the_start_is_a_new_find() {
         let mut dated = DatedCollection::start(at(0), StartSnapshot::new([], runes()));
@@ -478,6 +490,7 @@ mod tests {
         assert_eq!(dated.collection().rune_counts(), Some(&held));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_rune_made_in_the_cube_is_not_a_find() {
         let mut dated = DatedCollection::start(at(0), StartSnapshot::new([], runes()));
@@ -495,6 +508,7 @@ mod tests {
         assert_eq!(dated.collection().rune_counts(), Some(&held));
     }
 
+    #[tag(unit)]
     #[test]
     fn the_runes_held_at_the_start_are_not_finds() {
         let mut dated = DatedCollection::start(at(0), StartSnapshot::new([], runes()));
@@ -503,6 +517,7 @@ mod tests {
         assert_eq!(dated.collection().finds().count(), 0);
     }
 
+    #[tag(unit)]
     #[test]
     fn without_every_save_read_no_rune_is_recorded_and_the_numbers_are_kept() {
         let mut dated = DatedCollection::start(at(0), StartSnapshot::new([], runes()));
@@ -522,6 +537,7 @@ mod tests {
             .collect()
     }
 
+    #[tag(unit)]
     #[test]
     fn the_collection_is_complete_when_every_entry_of_the_catalogue_is_found() {
         let mut dated = DatedCollection::start(at(0), StartSnapshot::new([], runes()));
@@ -542,6 +558,7 @@ mod tests {
         assert_eq!(dated.ended_at(), Some(at(9)));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_dated_collection_kept_by_a_store_is_restored_as_it_was() {
         let mut dated = DatedCollection::start(at(0), StartSnapshot::new([id(1)], runes()));
@@ -560,6 +577,7 @@ mod tests {
         assert_eq!(restored.collection().find("unique:4"), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_complete_collection_kept_by_a_store_is_restored_complete() {
         let mut dated = DatedCollection::start(at(0), StartSnapshot::new([], runes()));
@@ -574,6 +592,7 @@ mod tests {
         assert_eq!(restored.ended_at(), Some(at(5)));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_complete_collection_records_nothing_more() {
         let mut dated = DatedCollection::start(at(0), StartSnapshot::new([], runes()));
@@ -597,6 +616,7 @@ mod tests {
         dated
     }
 
+    #[tag(unit)]
     #[test]
     fn a_paused_collection_records_nothing() {
         let mut dated = paused();
@@ -622,6 +642,7 @@ mod tests {
         assert_eq!(dated, before);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_paused_or_complete_collection_is_not_paused_again() {
         let mut dated = paused();
@@ -634,6 +655,7 @@ mod tests {
         assert!(complete.pauses().is_empty());
     }
 
+    #[tag(unit)]
     #[test]
     fn the_resume_adds_the_items_held_to_the_snapshot_and_keeps_the_runes_held() {
         let mut dated = paused();
@@ -676,6 +698,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_collection_not_paused_is_not_resumed() {
         let mut dated = DatedCollection::start(at(0), StartSnapshot::new([], runes()));
@@ -684,6 +707,7 @@ mod tests {
         assert_eq!(dated, before);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_chronicle_find_dated_in_a_pause_never_counts() {
         let mut dated = paused();
@@ -705,6 +729,7 @@ mod tests {
         assert_eq!(found, ["set:10", "set:12", "unique:3"]);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_collection_kept_paused_by_a_store_stays_paused() {
         let dated = paused();

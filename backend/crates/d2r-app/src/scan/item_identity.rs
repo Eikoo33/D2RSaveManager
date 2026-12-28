@@ -66,12 +66,15 @@ impl FromStr for ItemIdentity {
 mod tests {
     use std::num::NonZeroU32;
 
+    use d2r_test_tag::tag;
+
     use super::{InvalidItemIdentity, ItemIdentity};
 
     fn id(identifier: u32) -> ItemIdentity {
         ItemIdentity::Id(NonZeroU32::new(identifier).expect("not zero"))
     }
 
+    #[tag(unit)]
     #[test]
     fn an_identity_is_written_as_a_stable_text() {
         assert_eq!(id(0xCAFE).to_string(), "id:0000cafe");
@@ -82,6 +85,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_identity_is_read_back_from_its_text() {
         for identity in [
@@ -94,6 +98,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_text_that_is_not_an_identity_is_refused() {
         for text in [
@@ -115,6 +120,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_is_known_by_its_game_identifier_when_it_is_not_zero() {
         assert_eq!(
@@ -123,6 +129,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_item_of_identifier_zero_is_known_by_its_content() {
         assert_eq!(
@@ -131,6 +138,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_compact_item_has_no_identity() {
         assert_eq!(ItemIdentity::of(None, || 7), None);

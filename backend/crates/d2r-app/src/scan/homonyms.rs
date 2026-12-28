@@ -28,6 +28,7 @@ mod tests {
     use crate::scan::saves_dto::CharacterInfo;
     use crate::time::timestamp::Timestamp;
     use d2r_core::game_mode::GameKind;
+    use d2r_test_tag::tag;
 
     /// The character `name` of `folder`.
     fn character(folder: &str, name: &str) -> CharacterInfo {
@@ -80,6 +81,7 @@ mod tests {
             .collect()
     }
 
+    #[tag(unit)]
     #[test]
     fn a_unique_name_has_no_homonym_folder() {
         assert_eq!(
@@ -88,6 +90,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn two_copies_of_a_name_regardless_of_case_name_the_folder_of_each_other() {
         assert_eq!(
@@ -100,6 +103,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn three_copies_name_the_two_other_folders_in_the_order_of_the_scan() {
         assert_eq!(
@@ -116,6 +120,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_character_of_another_mode_not_listed_is_a_homonym_all_the_same() {
         let mut characters = vec![character("", "Eikar"), character("Mules", "Azula")];

@@ -7,6 +7,7 @@ use d2r_save::character::read_d2s;
 use d2r_save::graft::{ListKind, insert_item};
 use d2r_save::item_position::StoragePage;
 use d2r_save::stash::read_d2i;
+use d2r_test_tag::tag;
 use tracing::Level;
 
 use super::{
@@ -19,6 +20,7 @@ use crate::testing::log_capture::captured;
 use crate::testing::save_rewriter::{FakeRewriter, Operation};
 use crate::testing::save_store::saves;
 
+#[tag(integration)]
 #[test]
 fn a_moved_item_is_logged_with_its_origin_and_its_destination() {
     let (executed, logs) = captured(|| {
@@ -71,6 +73,7 @@ fn stash_item(number: usize, tab: usize, in_tab: usize) -> (ItemId, u64) {
     (item, content_hash(&STASH[range]))
 }
 
+#[tag(integration)]
 #[test]
 fn an_equipped_item_and_the_slot_of_a_mercenary_are_named_by_their_slot() {
     let line = moved_line(
@@ -85,6 +88,7 @@ fn an_equipped_item_and_the_slot_of_a_mercenary_are_named_by_their_slot() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn an_item_of_the_mercenary_is_named_by_its_slot() {
     // Eikar's mercenary wears a copy of Eikar's helm: item 38, after the 38 of Eikar
@@ -102,6 +106,7 @@ fn an_item_of_the_mercenary_is_named_by_its_slot() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn the_first_free_slot_is_named_by_the_slot_taken() {
     // Lycander's Aim, an amazon bow of Lydia's stash, in TotoI's first free slot: the right hand
@@ -122,6 +127,7 @@ fn the_first_free_slot_is_named_by_the_slot_taken() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn a_tab_of_a_shared_stash_and_an_archive_folder_are_named() {
     let (first, first_hash) = stash_item(0, 0, 0);
@@ -185,6 +191,7 @@ fn refused_line_on(
     info_line(logs)
 }
 
+#[tag(integration)]
 #[test]
 fn a_refused_move_is_logged_with_its_code_the_item_and_the_destination_asked() {
     // Radament's Sphere, two columns by four rows, does not fit in Lydia's inventory
@@ -219,6 +226,7 @@ fn a_refused_move_is_logged_with_its_code_the_item_and_the_destination_asked() {
     );
 }
 
+#[tag(integration)]
 #[test]
 fn a_refused_move_names_the_slot_or_the_tab_asked_and_the_cause_of_the_error() {
     let on_the_head = refused_line(
@@ -266,6 +274,7 @@ fn failed_line(
     }
 }
 
+#[tag(integration)]
 #[test]
 fn a_failed_move_is_logged_as_a_failure_with_its_code() {
     let changed = [("Lydia.d2s", Err("locked"))];

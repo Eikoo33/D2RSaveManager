@@ -243,6 +243,8 @@ fn by_identifier<T>(text: &str, read: impl Fn(&TxtTable, usize, i32) -> T) -> Ha
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use super::{SetBonuses, SetItemDef, UniqueDef, UniquesAndSets};
     use crate::game_mode::GameKind;
     use crate::properties::Property;
@@ -261,6 +263,7 @@ mod tests {
         UniquesAndSets::parse("", setitems, "", SkillsAndClasses::game(GameKind::Warlock))
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_a_unique_by_its_identifier() {
         let tables = uniques(
@@ -286,6 +289,7 @@ mod tests {
         assert_eq!(tables.unique(1), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_the_carry_group_of_a_unique() {
         let tables = uniques(
@@ -298,6 +302,7 @@ mod tests {
         assert_eq!(group(248), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_uniques_and_set_items_by_identifier_and_whether_the_chronicle_leaves_them_out() {
         let tables = UniquesAndSets::parse(
@@ -324,6 +329,7 @@ mod tests {
         assert_eq!(set_items, [(0, false), (127, true)]);
     }
 
+    #[tag(unit)]
     #[test]
     fn ignores_a_unique_with_a_negative_or_absent_identifier() {
         let tables = uniques(
@@ -336,6 +342,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_a_set_item_by_its_identifier() {
         let tables = set_items(
@@ -366,6 +373,7 @@ mod tests {
         assert_eq!(tables.set_item(1), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn ignores_a_set_item_with_a_negative_or_absent_identifier() {
         let tables = set_items(
@@ -378,6 +386,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_members_of_a_set_by_identifier() {
         let tables = set_items(
@@ -399,6 +408,7 @@ mod tests {
         assert_eq!(ids("not a set"), [0; 0]);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_name_of_a_set_or_its_index_if_it_has_none() {
         let tables = UniquesAndSets::parse(
@@ -427,6 +437,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_bonuses_of_a_whole_set() {
         let tables = UniquesAndSets::parse(
@@ -467,6 +478,7 @@ mod tests {
         assert_eq!(tables.set_bonuses("Unknown"), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn bonuses_of_the_sets_of_the_game() {
         // Isenhart's Armory: +10 strength with 2 items, +10 dexterity with 3
@@ -491,6 +503,7 @@ mod tests {
         assert_eq!(trang_oul.full[6], property("oskill", 61, 3));
     }
 
+    #[tag(unit)]
     #[test]
     fn uniques_of_the_game() {
         let harlequin_crest = UniquesAndSets::game(GameKind::Warlock).unique(248);
@@ -507,6 +520,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn sets_of_the_game() {
         let tables = UniquesAndSets::game(GameKind::Warlock);
@@ -545,6 +559,7 @@ mod tests {
         assert_eq!(tables.set_name_key("Expansion"), "Expansion");
     }
 
+    #[tag(unit)]
     #[test]
     fn each_kind_of_game_has_its_own_uniques_and_sets() {
         let expansion = UniquesAndSets::game(GameKind::Expansion);

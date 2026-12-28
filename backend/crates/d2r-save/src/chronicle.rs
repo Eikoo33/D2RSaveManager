@@ -85,6 +85,8 @@ pub fn read_chronicle(body: &[u8], offset: usize) -> Result<Chronicle, ReadError
 
 #[cfg(test)]
 pub(crate) mod tests {
+    use d2r_test_tag::tag;
+
     use super::{Chronicle, ChronicleFind, read_chronicle};
     use crate::error::ReadError;
 
@@ -118,6 +120,7 @@ pub(crate) mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_an_empty_chronicle() {
         assert_eq!(
@@ -126,6 +129,7 @@ pub(crate) mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_the_finds_of_the_three_blocks_in_order() {
         let finds = [
@@ -150,6 +154,7 @@ pub(crate) mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn ignores_the_trailer_after_the_finds() {
         let finds = [find(5, 6, 7)];
@@ -163,6 +168,7 @@ pub(crate) mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn refuses_a_body_without_the_chronicle_magic() {
         let mut body = header(0, 0, 0);
@@ -173,6 +179,7 @@ pub(crate) mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_truncated_header_is_an_end_of_data_at_its_start() {
         // positions in bits, from the start of the file: the body starts at byte 100
@@ -185,6 +192,7 @@ pub(crate) mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_find_missing_in_any_block_is_an_end_of_data_after_the_header() {
         for counts in [(1, 0, 0), (0, 1, 0), (0, 0, 1)] {
@@ -198,6 +206,7 @@ pub(crate) mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn counts_larger_than_the_data_are_an_end_of_data_at_the_first_missing_find() {
         // one find of each block announced, two and a half written

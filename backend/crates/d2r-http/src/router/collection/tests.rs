@@ -19,6 +19,7 @@ use d2r_app::save_store::SaveStoreError;
 use d2r_app::time::timestamp::Timestamp;
 use d2r_core::game_mode::{GameKind, GameMode};
 use d2r_core::language::Language;
+use d2r_test_tag::tag;
 use serde_json::{Value, json};
 use tower::ServiceExt;
 
@@ -60,6 +61,7 @@ fn received(app: &FakeApp) -> Vec<CollectionCommand> {
     std::mem::take(&mut *app.collections.received.lock().unwrap())
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn the_collection_of_the_mode_shown_is_read() {
     let app = app_with(None, Language::En);
@@ -77,6 +79,7 @@ async fn the_collection_of_the_mode_shown_is_read() {
     assert_eq!(received(&app), [CollectionCommand::View]);
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn the_novelties_seen_are_cleared_and_counted() {
     let app = app_with(None, Language::En);
@@ -87,6 +90,7 @@ async fn the_novelties_seen_are_cleared_and_counted() {
     assert_eq!(received(&app), [CollectionCommand::MarkSeen]);
 }
 
+#[tag(unit)]
 #[test]
 fn a_refused_clearing_is_answered_with_the_status_and_the_code_of_its_refusal() {
     let runtime = tokio::runtime::Builder::new_current_thread()
@@ -110,6 +114,7 @@ fn a_refused_clearing_is_answered_with_the_status_and_the_code_of_its_refusal() 
     assert_eq!(received(&app), [CollectionCommand::MarkSeen]);
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn the_status_counts_the_novelties_of_the_collection_of_the_mode_shown() {
     let mut app = FakeApp::new();
@@ -124,6 +129,7 @@ async fn the_status_counts_the_novelties_of_the_collection_of_the_mode_shown() {
     assert_eq!(received(&app), [CollectionCommand::Novelties(expansion)]);
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn the_copies_of_the_collection_are_listed() {
     let mut app = FakeApp::new();
@@ -169,6 +175,7 @@ async fn the_copies_of_the_collection_are_listed() {
     assert_eq!(received(&app), [CollectionCommand::Copies]);
 }
 
+#[tag(unit)]
 #[test]
 fn copies_that_cannot_be_listed_are_a_disk_error_logged_by_the_route() {
     let runtime = tokio::runtime::Builder::new_current_thread()
@@ -190,6 +197,7 @@ fn copies_that_cannot_be_listed_are_a_disk_error_logged_by_the_route() {
     assert_eq!(logged.len(), 1, "{logged:?}");
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn a_copy_is_restored_by_its_day() {
     let app = app_with(None, Language::En);
@@ -226,6 +234,7 @@ async fn a_copy_is_restored_by_its_day() {
     );
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn a_restore_without_a_day_is_refused_before_any_command() {
     let app = app_with(None, Language::En);
@@ -257,6 +266,7 @@ async fn a_restore_without_a_day_is_refused_before_any_command() {
 /// A refusal of the copies, made anew for each request.
 type MakeCopyRefusal = fn() -> CollectionCopyError;
 
+#[tag(unit)]
 #[test]
 fn a_refused_restore_is_answered_with_the_status_and_the_code_of_its_refusal() {
     let runtime = tokio::runtime::Builder::new_current_thread()
@@ -345,6 +355,7 @@ fn a_refused_restore_is_answered_with_the_status_and_the_code_of_its_refusal() {
     }
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn the_collection_shown_is_the_global_one_by_default() {
     let app = app_with(None, Language::En);
@@ -370,6 +381,7 @@ async fn the_collection_shown_is_the_global_one_by_default() {
     );
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn the_dated_collection_and_a_trophy_are_shown_like_the_global_one() {
     let app = app_with(None, Language::En);
@@ -387,6 +399,7 @@ async fn the_dated_collection_and_a_trophy_are_shown_like_the_global_one() {
     );
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn a_collection_shown_badly_named_is_refused_before_any_command() {
     let app = app_with(None, Language::En);
@@ -425,6 +438,7 @@ async fn a_collection_shown_badly_named_is_refused_before_any_command() {
     assert_eq!(received(&app), []);
 }
 
+#[tag(unit)]
 #[test]
 fn a_dated_collection_refused_is_answered_with_its_code_and_not_logged_again() {
     let runtime = tokio::runtime::Builder::new_current_thread()
@@ -506,6 +520,7 @@ fn dated_collections() -> DatedCollections {
     }
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn the_dated_collections_of_the_mode_shown_are_listed_started_and_deleted() {
     let mut app = FakeApp::new();
@@ -543,6 +558,7 @@ async fn the_dated_collections_of_the_mode_shown_are_listed_started_and_deleted(
     );
 }
 
+#[tag(integration)]
 #[tokio::test]
 async fn the_answers_of_the_dated_collections_respect_the_contract() {
     let contract = super::super::tests::contract();
@@ -666,6 +682,7 @@ async fn the_answers_of_the_dated_collections_respect_the_contract() {
     }
 }
 
+#[tag(integration)]
 #[tokio::test]
 async fn a_start_or_a_deletion_refused_while_a_work_runs_names_it_in_the_contract() {
     let contract = super::super::tests::contract();
@@ -710,6 +727,7 @@ async fn a_start_or_a_deletion_refused_while_a_work_runs_names_it_in_the_contrac
     }
 }
 
+#[tag(integration)]
 #[tokio::test]
 async fn the_copies_and_their_restore_respect_the_contract() {
     let contract = super::super::tests::contract();

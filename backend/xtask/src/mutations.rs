@@ -98,12 +98,15 @@ fn mutant_key(mutant: &Value) -> Option<String> {
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use super::*;
 
     fn gaps(outcomes_json: &str) -> Result<Vec<String>, String> {
         read(outcomes_json).map(|report| report.survivors)
     }
 
+    #[tag(unit)]
     #[test]
     fn the_mutants_are_counted_by_outcome() {
         let json = report(vec![
@@ -190,6 +193,7 @@ mod tests {
 
     const DESCRIPTION: &str = "replace > with >= in compare";
 
+    #[tag(unit)]
     #[test]
     fn a_tally_is_shown_as_its_three_counts() {
         let tally = Tally {
@@ -203,6 +207,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn tallies_are_added_count_by_count() {
         let mut total = Tally {
@@ -225,6 +230,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_caught_mutant_is_ignored() {
         let json = report(vec![
@@ -234,6 +240,7 @@ mod tests {
         assert_eq!(gaps(&json).unwrap(), Vec::<String>::new());
     }
 
+    #[tag(unit)]
     #[test]
     fn a_missed_mutant_makes_a_gap_without_line_nor_column() {
         let json = report(vec![
@@ -246,6 +253,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_timed_out_mutant_makes_a_gap() {
         let json = report(vec![
@@ -266,6 +274,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unviable_mutant_is_ignored() {
         let json = report(vec![
@@ -275,6 +284,7 @@ mod tests {
         assert_eq!(gaps(&json).unwrap(), Vec::<String>::new());
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unknown_mutant_outcome_is_neither_counted_nor_a_survivor() {
         let json = report(vec![
@@ -284,6 +294,7 @@ mod tests {
         assert_eq!(read(&json).unwrap(), Report::default());
     }
 
+    #[tag(unit)]
     #[test]
     fn a_failed_baseline_scenario_is_an_error() {
         let json = report(vec![
@@ -297,6 +308,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn duplicates_are_kept() {
         let json = report(vec![
@@ -313,6 +325,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_windows_path_is_normalized() {
         let json = report(vec![
@@ -331,6 +344,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn invalid_json_is_refused() {
         let error = gaps("{ not json").unwrap_err();
@@ -340,6 +354,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unexpected_format_is_refused() {
         let without_name = {
@@ -396,6 +411,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn gaps_are_sorted() {
         let json = report(vec![

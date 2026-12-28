@@ -99,23 +99,28 @@ fn quest_reward(index: usize, word: u16) -> Option<QuestReward> {
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use super::*;
 
     fn status(state: QuestState, reward: Option<QuestReward>) -> QuestStatus {
         QuestStatus { state, reward }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_completed_word_is_done_without_reward() {
         assert_eq!(quest_status(0, 0x101d), status(QuestState::Done, None));
         assert_eq!(quest_status(5, 0x1001), status(QuestState::Done, None));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_word_without_bit_0_nor_1_is_started() {
         assert_eq!(quest_status(0, 0x000c), status(QuestState::Started, None));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_closed_or_current_game_word_without_bit_0_nor_1_is_started() {
         assert_eq!(quest_status(0, CLOSED), status(QuestState::Started, None));
@@ -125,11 +130,13 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_zero_word_is_not_started() {
         assert_eq!(quest_status(0, 0), status(QuestState::NotStarted, None));
     }
 
+    #[tag(unit)]
     #[test]
     fn tools_of_the_trade_with_requirements_met_has_the_imbue_to_collect() {
         assert_eq!(
@@ -138,6 +145,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn siege_on_harrogath_with_requirements_met_has_the_socket_to_collect() {
         assert_eq!(
@@ -146,6 +154,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn betrayal_of_harrogath_with_requirements_met_has_the_personalization_to_collect() {
         // Word of the reference save Eikar, Nightmare and Hell, act V quest 4.
@@ -155,6 +164,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_quest_next_to_betrayal_of_harrogath_with_the_same_word_has_a_pending_reward() {
         assert_eq!(
@@ -163,6 +173,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn another_quest_with_requirements_met_has_a_pending_reward() {
         assert_eq!(
@@ -171,6 +182,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn requirements_met_with_the_reward_received_has_no_reward() {
         assert_eq!(
@@ -179,6 +191,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn prison_of_ice_done_with_the_scroll_read_has_no_reward() {
         assert_eq!(
@@ -187,6 +200,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn prison_of_ice_done_with_the_scroll_unread_has_the_scroll_to_read() {
         assert_eq!(
@@ -195,6 +209,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn prison_of_ice_not_completed_has_no_scroll() {
         assert_eq!(
@@ -203,11 +218,13 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_completed_quest_other_than_prison_of_ice_has_no_scroll() {
         assert_eq!(quest_status(22, COMPLETED), status(QuestState::Done, None));
     }
 
+    #[tag(unit)]
     #[test]
     fn the_status_serializes_in_camel_case() {
         let value = serde_json::to_value([

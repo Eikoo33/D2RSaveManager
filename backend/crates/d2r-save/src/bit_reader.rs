@@ -168,10 +168,13 @@ fn utf8(bytes: &[u8]) -> String {
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use super::BitReader;
     use crate::bit_writer::BitWriter;
     use crate::error::ReadError;
 
+    #[tag(unit)]
     #[test]
     fn reads_least_significant_bits_first() {
         // 0b1011_0101: bits read in the order 1, 0, 1, 0, 1, 1, 0, 1
@@ -185,6 +188,7 @@ mod tests {
         assert_eq!(reader.bits_remaining(), 0);
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_a_value_spanning_two_bytes() {
         let data = [0xF0, 0x0F];
@@ -196,6 +200,7 @@ mod tests {
         assert_eq!(reader.byte_position(), 1);
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_little_endian_integers() {
         let data = [
@@ -208,6 +213,7 @@ mod tests {
         assert_eq!(reader.read_u64(), Ok(0x0000_0002_0000_0001));
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_32_bits_but_no_more() {
         let data = [1, 0, 0, 0x80, 0];
@@ -220,6 +226,7 @@ mod tests {
         assert_eq!(reader.bit_position(), 32);
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_up_to_8_bits_as_a_u8() {
         let data = [0b1110_1101, 0b0101_1110];
@@ -233,6 +240,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_up_to_16_bits_as_a_u16() {
         let data = [0xED, 0x5E, 0xFF];
@@ -245,12 +253,14 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_a_u32_of_all_ones() {
         let data = [0xFF; 4];
         assert_eq!(BitReader::new(&data).read_u32(), Ok(0xFFFF_FFFF));
     }
 
+    #[tag(unit)]
     #[test]
     fn peek_does_not_move_forward() {
         let data = [0x2A];
@@ -262,6 +272,7 @@ mod tests {
         assert_eq!(reader.read_u8(), Ok(0x2A));
     }
 
+    #[tag(unit)]
     #[test]
     fn aligns_and_moves() {
         let data = [0; 4];
@@ -280,6 +291,7 @@ mod tests {
         assert_eq!(reader.bits_remaining(), 0);
     }
 
+    #[tag(unit)]
     #[test]
     fn reading_zero_bits_returns_zero_even_past_the_end() {
         assert_eq!(BitReader::new(&[]).read_bits(0), Ok(0));
@@ -291,6 +303,7 @@ mod tests {
         assert_eq!(reader.bits_remaining(), 0);
     }
 
+    #[tag(unit)]
     #[test]
     fn reports_the_end_of_data_with_the_position() {
         let data = [1];
@@ -304,6 +317,7 @@ mod tests {
         assert_eq!(reader.read_bits(1), Err(ReadError::EndOfFile { bit: 10 }));
     }
 
+    #[tag(unit)]
     #[test]
     fn typed_reads_report_the_end_of_data() {
         let data = [0; 3];
@@ -321,6 +335,7 @@ mod tests {
         assert_eq!(reader.read_u64(), Err(ReadError::EndOfFile { bit: 32 }));
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_a_fixed_string_up_to_the_first_null() {
         let data = *b"Azula\0xx";
@@ -338,6 +353,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn replaces_invalid_utf8_with_the_replacement_character() {
         // invalid byte, then a truncated sequence (start of « é » without its continuation)
@@ -352,6 +368,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_a_null_terminated_8bit_string() {
         let data = *b"Ella\0Z";
@@ -364,6 +381,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn cuts_an_8bit_string_after_64_bytes() {
         // 70 bytes without a null: reading stops at the 64th, the next one is left to read
@@ -375,6 +393,7 @@ mod tests {
         assert_eq!(reader.read_u8(), Ok(b'b'));
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_a_null_terminated_7bit_string() {
         let data = BitWriter::default()
@@ -392,6 +411,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn cuts_a_7bit_string_after_32_characters() {
         let mut writer = BitWriter::default();

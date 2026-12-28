@@ -236,6 +236,8 @@ mod tests {
     use std::collections::VecDeque;
     use std::rc::Rc;
 
+    use d2r_test_tag::tag;
+
     const MIB: u64 = 1024 * 1024;
 
     /// Fake clock: `sleep` moves the time forward.
@@ -430,6 +432,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_startup_the_scan_and_the_peak_memory_are_measured_then_the_server_stopped() {
         let clock = Rc::new(FakeClock::default());
@@ -465,6 +468,7 @@ mod tests {
         assert_eq!(http.remaining(), 0);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_port_already_answering_is_refused_without_launching_anything() {
         let clock = Rc::new(FakeClock::default());
@@ -478,6 +482,7 @@ mod tests {
         assert_eq!(launcher.record.launched_at.get(), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_launch_failure_is_reported() {
         let clock = Rc::new(FakeClock::default());
@@ -490,6 +495,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_server_exiting_before_answering_is_reported_and_stopped() {
         let clock = Rc::new(FakeClock::default());
@@ -504,6 +510,7 @@ mod tests {
         assert_eq!(http.remaining(), 0);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_server_not_answering_within_the_startup_timeout_is_reported_and_stopped() {
         let clock = Rc::new(FakeClock::default());
@@ -539,6 +546,7 @@ mod tests {
         (measured, launcher.record.stops.get())
     }
 
+    #[tag(unit)]
     #[test]
     fn a_failed_rescan_is_reported_and_the_server_stopped() {
         assert_eq!(
@@ -550,6 +558,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_rescan_answering_another_status_than_200_is_reported_and_the_server_stopped() {
         assert_eq!(
@@ -558,6 +567,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unreadable_peak_memory_is_reported_and_the_server_stopped() {
         assert_eq!(
@@ -572,6 +582,7 @@ mod tests {
         (code, String::from_utf8(text).unwrap())
     }
 
+    #[tag(unit)]
     #[test]
     fn the_measurements_are_printed_in_milliseconds_and_mebibytes() {
         assert_eq!(
@@ -590,6 +601,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_failure_is_printed_and_exits_with_code_1() {
         assert_eq!(
@@ -601,6 +613,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_port_is_a_number_from_1_to_65535_but_8080() {
         assert_eq!(parse_port("18191"), Ok(18191));
@@ -619,6 +632,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_variable_is_a_name_then_its_value_after_the_first_equals_sign() {
         assert_eq!(
@@ -655,6 +669,7 @@ mod tests {
         (measured, launcher.record.stops.get())
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unreadable_scan_history_is_reported_and_the_server_stopped() {
         for (page, error) in [
@@ -683,6 +698,7 @@ mod tests {
         assert_eq!(stops, 1);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_startup_scan_missing_from_the_history_within_the_timeout_is_reported() {
         let clock = Rc::new(FakeClock::default());

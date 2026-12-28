@@ -227,6 +227,7 @@ mod tests {
     use std::sync::{Arc, Mutex};
     use std::time::Duration;
 
+    use d2r_test_tag::tag;
     use tracing::Level;
 
     use super::{BackupScheduler, Backups};
@@ -389,6 +390,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_start_copies_and_schedules_the_daily_copy_and_the_checks_of_the_game() {
         let f = fixture(true, true, 30, "22:00");
@@ -408,6 +410,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_start_does_not_copy_when_the_option_is_off() {
         let f = fixture(true, false, 30, "22:00");
@@ -419,6 +422,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn nothing_is_copied_nor_scheduled_daily_while_the_copy_is_not_active() {
         let f = fixture(false, true, 30, "22:00");
@@ -431,6 +435,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_next_daily_copy_is_today_or_tomorrow() {
         let f = fixture(true, false, 30, "22:00");
@@ -465,6 +470,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn there_is_no_daily_copy_without_time_or_when_the_copy_is_disabled() {
         let f = fixture(true, false, 30, "");
@@ -488,6 +494,7 @@ mod tests {
         assert_eq!(f.scheduler.next_daily_at().map(Timestamp::as_millis), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_daily_copy_runs_at_its_time_and_the_next_one_is_computed_after_it() {
         let f = fixture(true, false, 30, "00:00");
@@ -514,6 +521,7 @@ mod tests {
         assert_eq!(logs, []);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_daily_copy_disabled_during_the_copy_is_not_scheduled_again() {
         let f = fixture(true, false, 30, "22:00");
@@ -536,6 +544,7 @@ mod tests {
         assert_eq!(f.backups.triggers(), [Daily]);
     }
 
+    #[tag(unit)]
     #[test]
     fn scheduling_again_replaces_the_previous_daily_copy() {
         let f = fixture(true, false, 30, "00:00");
@@ -555,6 +564,7 @@ mod tests {
         assert_eq!(f.backups.triggers(), []);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_daily_copy_follows_the_offset_of_its_own_day() {
         // 2026-03-29 01:00 UTC: Paris goes from UTC+1 to UTC+2
@@ -594,6 +604,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_minutes_of_the_daily_time_count() {
         let f = fixture(true, false, 30, "7:05");
@@ -605,6 +616,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_daily_time_just_before_the_change_of_offset_keeps_the_offset_of_that_time() {
         // 2026-03-29 01:00 UTC: Paris goes from UTC+1 to UTC+2
@@ -629,6 +641,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_game_is_copied_at_its_launch_every_interval_and_at_its_closing() {
         let f = fixture(true, false, 30, "22:00");
@@ -658,6 +671,7 @@ mod tests {
         assert_eq!(f.backups.triggers().len(), 3);
     }
 
+    #[tag(unit)]
     #[test]
     fn without_interval_or_active_copy_the_game_is_not_looked_for_and_its_state_reset() {
         let f = fixture(true, false, 30, "22:00");
@@ -697,6 +711,7 @@ mod tests {
         assert_eq!(f.backups.triggers(), [GameStart, GameStart, GameStart]);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_copy_disabled_while_the_game_is_looked_for_does_not_run() {
         let f = fixture(true, false, 30, "22:00");
@@ -714,6 +729,7 @@ mod tests {
         assert_eq!(f.backups.triggers(), []);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_refused_copy_is_logged_and_the_schedule_goes_on() {
         let f = fixture(true, false, 30, "22:00");
@@ -733,6 +749,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_game_is_checked_every_15_seconds_after_the_end_of_the_previous_check() {
         let f = fixture(true, false, 30, "22:00");
@@ -763,6 +780,7 @@ mod tests {
         backups.run(trigger)
     }
 
+    #[tag(unit)]
     #[test]
     fn shared_copies_copy_like_the_copies() {
         let backups = FakeBackups::default();
