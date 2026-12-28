@@ -12,6 +12,7 @@ pub mod game_mode;
 pub mod gems;
 pub mod language;
 pub mod mercenaries;
+pub mod missiles;
 pub mod move_buffer;
 mod per_kind;
 pub mod placement;
