@@ -4,7 +4,7 @@ use d2r_save::character::Character;
 
 use super::SkillLevel;
 use super::auras::AuraChoice;
-use super::selected_skill::{SelectedSkill, character_selected_skill};
+use super::selected_skill::{SelectedSkill, SkillOptions, character_selected_skill};
 use super::skills::{CharacterSkill, character_skills};
 use crate::game_mode::GameKind;
 use crate::placement::attributes::WeaponSet;
@@ -89,7 +89,14 @@ fn has_the_weapon(
     skill_id: i32,
 ) -> bool {
     let no_aura = AuraChoice::default();
-    let values = character_selected_skill(kind, character, weapon_set, &no_aura, skill_id);
+    let values = character_selected_skill(
+        kind,
+        character,
+        weapon_set,
+        &no_aura,
+        skill_id,
+        SkillOptions::default(),
+    );
     values != Some(SelectedSkill::OtherWeaponNeeded)
 }
 

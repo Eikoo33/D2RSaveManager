@@ -4878,6 +4878,906 @@
         "withSkills": [
           null,
           null
+        ],
+        "skillButtons": [
+          {
+            "usable": [
+              {
+                "id": 0,
+                "name": "Attack",
+                "icon": "attack",
+                "element": null,
+                "base": 0,
+                "level": null,
+                "cell": null,
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 373,
+                "name": "Summon Goatman",
+                "icon": "summongoatman",
+                "element": null,
+                "base": 1,
+                "level": 7,
+                "cell": {
+                  "tree": 1,
+                  "row": 1,
+                  "column": 3
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 376,
+                "name": "Summon Tainted",
+                "icon": "summontainted",
+                "element": "fire",
+                "base": 1,
+                "level": 9,
+                "cell": {
+                  "tree": 1,
+                  "row": 3,
+                  "column": 3
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 377,
+                "name": "Summon Defiler",
+                "icon": "summondefiler",
+                "element": null,
+                "base": 16,
+                "level": 22,
+                "cell": {
+                  "tree": 1,
+                  "row": 4,
+                  "column": 3
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 381,
+                "name": "Consume",
+                "icon": "consume",
+                "element": null,
+                "base": 1,
+                "level": 7,
+                "cell": {
+                  "tree": 1,
+                  "row": 6,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 385,
+                "name": "Hex: Bane",
+                "icon": "hexbane",
+                "element": "magic",
+                "base": 1,
+                "level": 7,
+                "cell": {
+                  "tree": 2,
+                  "row": 1,
+                  "column": 3
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 386,
+                "name": "Hex: Siphon",
+                "icon": "hexsiphon",
+                "element": null,
+                "base": 1,
+                "level": 7,
+                "cell": {
+                  "tree": 2,
+                  "row": 5,
+                  "column": 3
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 389,
+                "name": "Hex: Purge",
+                "icon": "hexpurge",
+                "element": "magic",
+                "base": 1,
+                "level": 7,
+                "cell": {
+                  "tree": 2,
+                  "row": 3,
+                  "column": 3
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 393,
+                "name": "Sigil: Lethargy",
+                "icon": "sigillethargy",
+                "element": null,
+                "base": 1,
+                "level": 7,
+                "cell": {
+                  "tree": 3,
+                  "row": 2,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 394,
+                "name": "Ring of Fire",
+                "icon": "ringoffire",
+                "element": "fire",
+                "base": 20,
+                "level": 29,
+                "cell": {
+                  "tree": 3,
+                  "row": 2,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 396,
+                "name": "Sigil: Rancor",
+                "icon": "sigilrancor",
+                "element": null,
+                "base": 1,
+                "level": 7,
+                "cell": {
+                  "tree": 3,
+                  "row": 3,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 398,
+                "name": "Flame Wave",
+                "icon": "flamewave",
+                "element": "fire",
+                "base": 20,
+                "level": 29,
+                "cell": {
+                  "tree": 3,
+                  "row": 4,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 400,
+                "name": "Sigil: Death",
+                "icon": "sigildeath",
+                "element": "fire",
+                "base": 1,
+                "level": 8,
+                "cell": {
+                  "tree": 3,
+                  "row": 5,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 401,
+                "name": "Apocalypse",
+                "icon": "apocalypse",
+                "element": "fire",
+                "base": 20,
+                "level": 27,
+                "cell": {
+                  "tree": 3,
+                  "row": 6,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              }
+            ],
+            "left": {
+              "skillId": 0,
+              "savedSkillId": 0,
+              "shapes": [],
+              "shape": null,
+              "holyShield": null,
+              "values": {
+                "kind": "hits",
+                "hits": [
+                  {
+                    "name": null,
+                    "itemId": null,
+                    "attackRating": {
+                      "value": 209,
+                      "sources": [
+                        {
+                          "kind": "base",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 70
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Stone Grip",
+                          "itemId": "75cc2269",
+                          "pieces": null,
+                          "value": 28
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Doom Turn",
+                          "itemId": "32013c61",
+                          "pieces": null,
+                          "value": 76
+                        },
+                        {
+                          "kind": "dexterity",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 35
+                        }
+                      ]
+                    },
+                    "damage": [
+                      {
+                        "kind": "physical",
+                        "min": 1,
+                        "max": 4,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "base",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 1,
+                            "max": 2
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Doom Turn",
+                            "itemId": "32013c61",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 1
+                          },
+                          {
+                            "kind": "strength",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 0,
+                            "max": 1
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "fire",
+                        "min": 1,
+                        "max": 6,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Magefist",
+                            "itemId": "117b8379",
+                            "pieces": null,
+                            "min": 1,
+                            "max": 6
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              }
+            },
+            "right": {
+              "skillId": 398,
+              "savedSkillId": 398,
+              "shapes": [],
+              "shape": null,
+              "holyShield": null,
+              "values": {
+                "kind": "damagePerSecond",
+                "hits": [],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [
+                  {
+                    "kind": "fire",
+                    "min": 2772,
+                    "max": 3101,
+                    "seconds": null,
+                    "sources": [
+                      {
+                        "kind": "skill",
+                        "name": "Flame Wave",
+                        "itemId": null,
+                        "pieces": null,
+                        "level": 29,
+                        "min": 396,
+                        "max": 443
+                      },
+                      {
+                        "kind": "synergy",
+                        "name": "Ring of Fire",
+                        "itemId": null,
+                        "pieces": null,
+                        "points": 20,
+                        "min": 1188,
+                        "max": 1329
+                      },
+                      {
+                        "kind": "synergy",
+                        "name": "Apocalypse",
+                        "itemId": null,
+                        "pieces": null,
+                        "points": 20,
+                        "min": 1188,
+                        "max": 1329
+                      }
+                    ]
+                  }
+                ],
+                "perSecond": {
+                  "kind": "fire",
+                  "min": 1085,
+                  "max": 1450,
+                  "seconds": null,
+                  "sources": [
+                    {
+                      "kind": "skill",
+                      "name": "Flame Wave",
+                      "itemId": null,
+                      "pieces": null,
+                      "level": 29,
+                      "min": 217,
+                      "max": 290
+                    },
+                    {
+                      "kind": "synergy",
+                      "name": "Ring of Fire",
+                      "itemId": null,
+                      "pieces": null,
+                      "points": 20,
+                      "min": 434,
+                      "max": 580
+                    },
+                    {
+                      "kind": "synergy",
+                      "name": "Apocalypse",
+                      "itemId": null,
+                      "pieces": null,
+                      "points": 20,
+                      "min": 434,
+                      "max": 580
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "usable": [
+              {
+                "id": 0,
+                "name": "Attack",
+                "icon": "attack",
+                "element": null,
+                "base": 0,
+                "level": null,
+                "cell": null,
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 373,
+                "name": "Summon Goatman",
+                "icon": "summongoatman",
+                "element": null,
+                "base": 1,
+                "level": 6,
+                "cell": {
+                  "tree": 1,
+                  "row": 1,
+                  "column": 3
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 376,
+                "name": "Summon Tainted",
+                "icon": "summontainted",
+                "element": "fire",
+                "base": 1,
+                "level": 7,
+                "cell": {
+                  "tree": 1,
+                  "row": 3,
+                  "column": 3
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 377,
+                "name": "Summon Defiler",
+                "icon": "summondefiler",
+                "element": null,
+                "base": 16,
+                "level": 21,
+                "cell": {
+                  "tree": 1,
+                  "row": 4,
+                  "column": 3
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 381,
+                "name": "Consume",
+                "icon": "consume",
+                "element": null,
+                "base": 1,
+                "level": 6,
+                "cell": {
+                  "tree": 1,
+                  "row": 6,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 385,
+                "name": "Hex: Bane",
+                "icon": "hexbane",
+                "element": "magic",
+                "base": 1,
+                "level": 6,
+                "cell": {
+                  "tree": 2,
+                  "row": 1,
+                  "column": 3
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 386,
+                "name": "Hex: Siphon",
+                "icon": "hexsiphon",
+                "element": null,
+                "base": 1,
+                "level": 6,
+                "cell": {
+                  "tree": 2,
+                  "row": 5,
+                  "column": 3
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 389,
+                "name": "Hex: Purge",
+                "icon": "hexpurge",
+                "element": "magic",
+                "base": 1,
+                "level": 6,
+                "cell": {
+                  "tree": 2,
+                  "row": 3,
+                  "column": 3
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 393,
+                "name": "Sigil: Lethargy",
+                "icon": "sigillethargy",
+                "element": null,
+                "base": 1,
+                "level": 6,
+                "cell": {
+                  "tree": 3,
+                  "row": 2,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 394,
+                "name": "Ring of Fire",
+                "icon": "ringoffire",
+                "element": "fire",
+                "base": 20,
+                "level": 26,
+                "cell": {
+                  "tree": 3,
+                  "row": 2,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 396,
+                "name": "Sigil: Rancor",
+                "icon": "sigilrancor",
+                "element": null,
+                "base": 1,
+                "level": 6,
+                "cell": {
+                  "tree": 3,
+                  "row": 3,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 398,
+                "name": "Flame Wave",
+                "icon": "flamewave",
+                "element": "fire",
+                "base": 20,
+                "level": 26,
+                "cell": {
+                  "tree": 3,
+                  "row": 4,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 400,
+                "name": "Sigil: Death",
+                "icon": "sigildeath",
+                "element": "fire",
+                "base": 1,
+                "level": 7,
+                "cell": {
+                  "tree": 3,
+                  "row": 5,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 401,
+                "name": "Apocalypse",
+                "icon": "apocalypse",
+                "element": "fire",
+                "base": 20,
+                "level": 26,
+                "cell": {
+                  "tree": 3,
+                  "row": 6,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              }
+            ],
+            "left": {
+              "skillId": 0,
+              "savedSkillId": 0,
+              "shapes": [],
+              "shape": null,
+              "holyShield": null,
+              "values": {
+                "kind": "hits",
+                "hits": [
+                  {
+                    "name": null,
+                    "itemId": null,
+                    "attackRating": {
+                      "value": 209,
+                      "sources": [
+                        {
+                          "kind": "base",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 70
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Stone Grip",
+                          "itemId": "75cc2269",
+                          "pieces": null,
+                          "value": 28
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Doom Turn",
+                          "itemId": "32013c61",
+                          "pieces": null,
+                          "value": 76
+                        },
+                        {
+                          "kind": "dexterity",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 35
+                        }
+                      ]
+                    },
+                    "damage": [
+                      {
+                        "kind": "physical",
+                        "min": 1,
+                        "max": 4,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "base",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 1,
+                            "max": 2
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Doom Turn",
+                            "itemId": "32013c61",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 1
+                          },
+                          {
+                            "kind": "strength",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 0,
+                            "max": 1
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "fire",
+                        "min": 1,
+                        "max": 6,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Magefist",
+                            "itemId": "117b8379",
+                            "pieces": null,
+                            "min": 1,
+                            "max": 6
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              }
+            },
+            "right": {
+              "skillId": 0,
+              "savedSkillId": 0,
+              "shapes": [],
+              "shape": null,
+              "holyShield": null,
+              "values": {
+                "kind": "hits",
+                "hits": [
+                  {
+                    "name": null,
+                    "itemId": null,
+                    "attackRating": {
+                      "value": 209,
+                      "sources": [
+                        {
+                          "kind": "base",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 70
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Stone Grip",
+                          "itemId": "75cc2269",
+                          "pieces": null,
+                          "value": 28
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Doom Turn",
+                          "itemId": "32013c61",
+                          "pieces": null,
+                          "value": 76
+                        },
+                        {
+                          "kind": "dexterity",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 35
+                        }
+                      ]
+                    },
+                    "damage": [
+                      {
+                        "kind": "physical",
+                        "min": 1,
+                        "max": 4,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "base",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 1,
+                            "max": 2
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Doom Turn",
+                            "itemId": "32013c61",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 1
+                          },
+                          {
+                            "kind": "strength",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 0,
+                            "max": 1
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "fire",
+                        "min": 1,
+                        "max": 6,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Magefist",
+                            "itemId": "117b8379",
+                            "pieces": null,
+                            "min": 1,
+                            "max": 6
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              }
+            }
+          }
         ]
       },
       "mercenaryStats": {

@@ -21,6 +21,7 @@ use crate::saves_write_lock::SavesWriteLock;
 use crate::scan::MiscItems;
 use crate::scan::library::ScanTrigger;
 use crate::scan::read_queries;
+use crate::scan::sheet_choice::SheetChoice;
 use crate::scan::snapshot::Snapshot;
 use crate::settings::SettingsUpdate;
 use crate::testing::bounded_wait::received;
@@ -189,7 +190,7 @@ fn without_a_folder_of_the_copies_the_backups_are_refused() {
         Err(RestoreError::NoBackupFolder)
     );
     assert_eq!(
-        facade.backup_character("20261216-ROTW", "", "Lydia", None),
+        facade.backup_character("20261216-ROTW", "", "Lydia", &SheetChoice::default()),
         Err(RestoreError::NoBackupFolder)
     );
     assert_eq!(
@@ -319,7 +320,7 @@ fn the_characters_of_a_backup_are_read_with_their_folders() {
     );
     assert!(
         facade
-            .backup_character("20261216-ROTW", "Mules", "Eikar", None)
+            .backup_character("20261216-ROTW", "Mules", "Eikar", &SheetChoice::default())
             .is_ok()
     );
 }
@@ -366,14 +367,14 @@ fn a_character_of_a_backup_is_read_as_in_the_saves_in_the_languages_of_the_setti
         })
         .unwrap();
     let live = facade.snapshot(&scan_settings(&facade));
-    let live_lydia = read_queries::character(&live, "", "Lydia", None).unwrap();
+    let live_lydia = read_queries::character(&live, "", "Lydia", &SheetChoice::default()).unwrap();
     assert_eq!(
         (live.languages.ui, live.languages.items, live.misc_items),
         (Language::Fr, Language::En, MiscItems::Listed)
     );
 
     let lydia = facade
-        .backup_character("20261215-ROTW", "", "lydia", None)
+        .backup_character("20261215-ROTW", "", "lydia", &SheetChoice::default())
         .unwrap();
 
     assert_eq!(lydia, live_lydia);
@@ -399,7 +400,7 @@ fn an_unknown_backup_or_character_of_a_backup_is_not_found() {
     ] {
         assert_eq!(facade.backup_characters(day), Err(not_found(day)));
         assert_eq!(
-            facade.backup_character(day, "", "Lydia", None),
+            facade.backup_character(day, "", "Lydia", &SheetChoice::default()),
             Err(not_found(day))
         );
     }
@@ -410,16 +411,16 @@ fn an_unknown_backup_or_character_of_a_backup_is_not_found() {
         })
     };
     assert_eq!(
-        facade.backup_character("20261216-ROTW", "", "Eikar", None),
+        facade.backup_character("20261216-ROTW", "", "Eikar", &SheetChoice::default()),
         character_not_found("Eikar")
     );
     assert_eq!(
-        facade.backup_character("20261216-ROTW", "Mules", "Ilda", None),
+        facade.backup_character("20261216-ROTW", "Mules", "Ilda", &SheetChoice::default()),
         character_not_found("Ilda")
     );
     assert_eq!(
         facade
-            .backup_character("20261216-ROTW", "Mules", "Eikar", None)
+            .backup_character("20261216-ROTW", "Mules", "Eikar", &SheetChoice::default())
             .map(|eikar| eikar.character.id),
         Ok("Mules/Eikar".to_owned())
     );

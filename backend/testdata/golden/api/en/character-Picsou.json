@@ -10195,6 +10195,1168 @@
               "withSkills": null
             }
           ]
+        ],
+        "skillButtons": [
+          {
+            "usable": [
+              {
+                "id": 0,
+                "name": "Attack",
+                "icon": "attack",
+                "element": null,
+                "base": 0,
+                "level": null,
+                "cell": null,
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 126,
+                "name": "Bash",
+                "icon": "bash",
+                "element": null,
+                "base": 1,
+                "level": 6,
+                "cell": {
+                  "tree": 1,
+                  "row": 1,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 130,
+                "name": "Howl",
+                "icon": "howl",
+                "element": null,
+                "base": 15,
+                "level": 25,
+                "cell": {
+                  "tree": 3,
+                  "row": 1,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 131,
+                "name": "Find Potion",
+                "icon": "findpotion",
+                "element": null,
+                "base": 20,
+                "level": 30,
+                "cell": {
+                  "tree": 3,
+                  "row": 1,
+                  "column": 3
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 138,
+                "name": "Shout",
+                "icon": "shout",
+                "element": null,
+                "base": 1,
+                "level": 11,
+                "cell": {
+                  "tree": 3,
+                  "row": 2,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 139,
+                "name": "Stun",
+                "icon": "stun",
+                "element": null,
+                "base": 1,
+                "level": 6,
+                "cell": {
+                  "tree": 1,
+                  "row": 3,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 142,
+                "name": "Find Item",
+                "icon": "finditem",
+                "element": null,
+                "base": 1,
+                "level": 11,
+                "cell": {
+                  "tree": 3,
+                  "row": 3,
+                  "column": 3
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 144,
+                "name": "Concentrate",
+                "icon": "concentrate",
+                "element": "magic",
+                "base": 1,
+                "level": 6,
+                "cell": {
+                  "tree": 1,
+                  "row": 4,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 149,
+                "name": "Battle Orders",
+                "icon": "battleorders",
+                "element": null,
+                "base": 20,
+                "level": 30,
+                "cell": {
+                  "tree": 3,
+                  "row": 5,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 152,
+                "name": "Berserk",
+                "icon": "berserk",
+                "element": "magic",
+                "base": 20,
+                "level": 25,
+                "cell": {
+                  "tree": 1,
+                  "row": 6,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 155,
+                "name": "Battle Command",
+                "icon": "battlecommand",
+                "element": null,
+                "base": 1,
+                "level": 11,
+                "cell": {
+                  "tree": 3,
+                  "row": 6,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              }
+            ],
+            "left": {
+              "skillId": 152,
+              "savedSkillId": 152,
+              "shapes": [],
+              "shape": null,
+              "holyShield": null,
+              "values": {
+                "kind": "hits",
+                "hits": [
+                  {
+                    "name": "Grief",
+                    "itemId": "044c2505",
+                    "attackRating": {
+                      "value": 6195,
+                      "sources": [
+                        {
+                          "kind": "base",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 500
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Raven Frost",
+                          "itemId": "5667752c",
+                          "pieces": null,
+                          "value": 243
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Chance Guards",
+                          "itemId": "c2b37ad4",
+                          "pieces": null,
+                          "value": 25
+                        },
+                        {
+                          "kind": "dexterity",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 200
+                        },
+                        {
+                          "kind": "skill",
+                          "name": "Blade Mastery",
+                          "itemId": null,
+                          "pieces": null,
+                          "level": 6,
+                          "value": 774
+                        },
+                        {
+                          "kind": "skill",
+                          "name": "Berserk",
+                          "itemId": null,
+                          "pieces": null,
+                          "level": 25,
+                          "value": 4452
+                        },
+                        {
+                          "kind": "rounding",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 1
+                        }
+                      ]
+                    },
+                    "damage": [
+                      {
+                        "kind": "physical",
+                        "min": 728,
+                        "max": 771,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Grief",
+                            "itemId": "044c2505",
+                            "pieces": null,
+                            "min": 431,
+                            "max": 435
+                          },
+                          {
+                            "kind": "strength",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 14,
+                            "max": 16
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Blade Mastery",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 6,
+                            "min": 16,
+                            "max": 18
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Berserk",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 25,
+                            "min": 266,
+                            "max": 301
+                          },
+                          {
+                            "kind": "rounding",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 1,
+                            "max": 1
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "fire",
+                        "min": 17,
+                        "max": 63,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Grief",
+                            "itemId": "044c2505",
+                            "pieces": null,
+                            "min": 5,
+                            "max": 30
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Infernostride",
+                            "itemId": "53dfe6b0",
+                            "pieces": null,
+                            "min": 12,
+                            "max": 33
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "cold",
+                        "min": 15,
+                        "max": 45,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Raven Frost",
+                            "itemId": "5667752c",
+                            "pieces": null,
+                            "min": 15,
+                            "max": 45
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "lightning",
+                        "min": 1,
+                        "max": 8,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Sapphire Small Charm of Lightning",
+                            "itemId": "21e767f6",
+                            "pieces": null,
+                            "min": 1,
+                            "max": 8
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "poison",
+                        "min": 46,
+                        "max": 46,
+                        "seconds": 4,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Sapphire Small Charm of Blight",
+                            "itemId": "58c19771",
+                            "pieces": null,
+                            "min": 9,
+                            "max": 9
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Sounding Grand Charm of Anthrax",
+                            "itemId": "39b03f77",
+                            "pieces": null,
+                            "min": 37,
+                            "max": 37
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "name": "Phase Blade",
+                    "itemId": "f6382abc",
+                    "attackRating": {
+                      "value": 6195,
+                      "sources": [
+                        {
+                          "kind": "base",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 500
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Raven Frost",
+                          "itemId": "5667752c",
+                          "pieces": null,
+                          "value": 243
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Chance Guards",
+                          "itemId": "c2b37ad4",
+                          "pieces": null,
+                          "value": 25
+                        },
+                        {
+                          "kind": "dexterity",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 200
+                        },
+                        {
+                          "kind": "skill",
+                          "name": "Blade Mastery",
+                          "itemId": null,
+                          "pieces": null,
+                          "level": 6,
+                          "value": 774
+                        },
+                        {
+                          "kind": "skill",
+                          "name": "Berserk",
+                          "itemId": null,
+                          "pieces": null,
+                          "level": 25,
+                          "value": 4452
+                        },
+                        {
+                          "kind": "rounding",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 1
+                        }
+                      ]
+                    },
+                    "damage": [
+                      {
+                        "kind": "physical",
+                        "min": 328,
+                        "max": 371,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Phase Blade",
+                            "itemId": "f6382abc",
+                            "pieces": null,
+                            "min": 31,
+                            "max": 35
+                          },
+                          {
+                            "kind": "strength",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 14,
+                            "max": 16
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Blade Mastery",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 6,
+                            "min": 16,
+                            "max": 18
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Berserk",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 25,
+                            "min": 266,
+                            "max": 301
+                          },
+                          {
+                            "kind": "rounding",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 1,
+                            "max": 1
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "fire",
+                        "min": 12,
+                        "max": 33,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Infernostride",
+                            "itemId": "53dfe6b0",
+                            "pieces": null,
+                            "min": 12,
+                            "max": 33
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "cold",
+                        "min": 15,
+                        "max": 45,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Raven Frost",
+                            "itemId": "5667752c",
+                            "pieces": null,
+                            "min": 15,
+                            "max": 45
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "lightning",
+                        "min": 1,
+                        "max": 8,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Sapphire Small Charm of Lightning",
+                            "itemId": "21e767f6",
+                            "pieces": null,
+                            "min": 1,
+                            "max": 8
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "poison",
+                        "min": 46,
+                        "max": 46,
+                        "seconds": 4,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Sapphire Small Charm of Blight",
+                            "itemId": "58c19771",
+                            "pieces": null,
+                            "min": 9,
+                            "max": 9
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Sounding Grand Charm of Anthrax",
+                            "itemId": "39b03f77",
+                            "pieces": null,
+                            "min": 37,
+                            "max": 37
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "converted": {
+                  "kind": "magic",
+                  "percent": 100
+                },
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              }
+            },
+            "right": {
+              "skillId": 155,
+              "savedSkillId": 155,
+              "shapes": [],
+              "shape": null,
+              "holyShield": null,
+              "values": {
+                "kind": "none",
+                "hits": [],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              }
+            }
+          },
+          {
+            "usable": [
+              {
+                "id": 0,
+                "name": "Attack",
+                "icon": "attack",
+                "element": null,
+                "base": 0,
+                "level": null,
+                "cell": null,
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 126,
+                "name": "Bash",
+                "icon": "bash",
+                "element": null,
+                "base": 1,
+                "level": 8,
+                "cell": {
+                  "tree": 1,
+                  "row": 1,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 130,
+                "name": "Howl",
+                "icon": "howl",
+                "element": null,
+                "base": 15,
+                "level": 27,
+                "cell": {
+                  "tree": 3,
+                  "row": 1,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 131,
+                "name": "Find Potion",
+                "icon": "findpotion",
+                "element": null,
+                "base": 20,
+                "level": 32,
+                "cell": {
+                  "tree": 3,
+                  "row": 1,
+                  "column": 3
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 138,
+                "name": "Shout",
+                "icon": "shout",
+                "element": null,
+                "base": 1,
+                "level": 13,
+                "cell": {
+                  "tree": 3,
+                  "row": 2,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 139,
+                "name": "Stun",
+                "icon": "stun",
+                "element": null,
+                "base": 1,
+                "level": 8,
+                "cell": {
+                  "tree": 1,
+                  "row": 3,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 142,
+                "name": "Find Item",
+                "icon": "finditem",
+                "element": null,
+                "base": 1,
+                "level": 13,
+                "cell": {
+                  "tree": 3,
+                  "row": 3,
+                  "column": 3
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 144,
+                "name": "Concentrate",
+                "icon": "concentrate",
+                "element": "magic",
+                "base": 1,
+                "level": 8,
+                "cell": {
+                  "tree": 1,
+                  "row": 4,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 149,
+                "name": "Battle Orders",
+                "icon": "battleorders",
+                "element": null,
+                "base": 20,
+                "level": 32,
+                "cell": {
+                  "tree": 3,
+                  "row": 5,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 152,
+                "name": "Berserk",
+                "icon": "berserk",
+                "element": "magic",
+                "base": 20,
+                "level": 27,
+                "cell": {
+                  "tree": 1,
+                  "row": 6,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 155,
+                "name": "Battle Command",
+                "icon": "battlecommand",
+                "element": null,
+                "base": 1,
+                "level": 13,
+                "cell": {
+                  "tree": 3,
+                  "row": 6,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              }
+            ],
+            "left": {
+              "skillId": 152,
+              "savedSkillId": 152,
+              "shapes": [],
+              "shape": null,
+              "holyShield": null,
+              "values": {
+                "kind": "hits",
+                "hits": [
+                  {
+                    "name": "Suicide Branch",
+                    "itemId": "cb29c451",
+                    "attackRating": {
+                      "value": 5711,
+                      "sources": [
+                        {
+                          "kind": "base",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 500
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Raven Frost",
+                          "itemId": "5667752c",
+                          "pieces": null,
+                          "value": 243
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Chance Guards",
+                          "itemId": "c2b37ad4",
+                          "pieces": null,
+                          "value": 25
+                        },
+                        {
+                          "kind": "dexterity",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 200
+                        },
+                        {
+                          "kind": "skill",
+                          "name": "Berserk",
+                          "itemId": null,
+                          "pieces": null,
+                          "level": 27,
+                          "value": 4743
+                        }
+                      ]
+                    },
+                    "damage": [
+                      {
+                        "kind": "physical",
+                        "min": 83,
+                        "max": 186,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Suicide Branch",
+                            "itemId": "cb29c451",
+                            "pieces": null,
+                            "min": 8,
+                            "max": 18
+                          },
+                          {
+                            "kind": "strength",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 3,
+                            "max": 8
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Berserk",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 27,
+                            "min": 71,
+                            "max": 160
+                          },
+                          {
+                            "kind": "rounding",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 1,
+                            "max": 0
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "fire",
+                        "min": 12,
+                        "max": 33,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Infernostride",
+                            "itemId": "53dfe6b0",
+                            "pieces": null,
+                            "min": 12,
+                            "max": 33
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "cold",
+                        "min": 15,
+                        "max": 45,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Raven Frost",
+                            "itemId": "5667752c",
+                            "pieces": null,
+                            "min": 15,
+                            "max": 45
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "lightning",
+                        "min": 1,
+                        "max": 8,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Sapphire Small Charm of Lightning",
+                            "itemId": "21e767f6",
+                            "pieces": null,
+                            "min": 1,
+                            "max": 8
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "poison",
+                        "min": 46,
+                        "max": 46,
+                        "seconds": 4,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Sapphire Small Charm of Blight",
+                            "itemId": "58c19771",
+                            "pieces": null,
+                            "min": 9,
+                            "max": 9
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Sounding Grand Charm of Anthrax",
+                            "itemId": "39b03f77",
+                            "pieces": null,
+                            "min": 37,
+                            "max": 37
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "name": "Suicide Branch",
+                    "itemId": "c0099671",
+                    "attackRating": {
+                      "value": 5711,
+                      "sources": [
+                        {
+                          "kind": "base",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 500
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Raven Frost",
+                          "itemId": "5667752c",
+                          "pieces": null,
+                          "value": 243
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Chance Guards",
+                          "itemId": "c2b37ad4",
+                          "pieces": null,
+                          "value": 25
+                        },
+                        {
+                          "kind": "dexterity",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 200
+                        },
+                        {
+                          "kind": "skill",
+                          "name": "Berserk",
+                          "itemId": null,
+                          "pieces": null,
+                          "level": 27,
+                          "value": 4743
+                        }
+                      ]
+                    },
+                    "damage": [
+                      {
+                        "kind": "physical",
+                        "min": 83,
+                        "max": 186,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Suicide Branch",
+                            "itemId": "c0099671",
+                            "pieces": null,
+                            "min": 8,
+                            "max": 18
+                          },
+                          {
+                            "kind": "strength",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 3,
+                            "max": 8
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Berserk",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 27,
+                            "min": 71,
+                            "max": 160
+                          },
+                          {
+                            "kind": "rounding",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 1,
+                            "max": 0
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "fire",
+                        "min": 12,
+                        "max": 33,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Infernostride",
+                            "itemId": "53dfe6b0",
+                            "pieces": null,
+                            "min": 12,
+                            "max": 33
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "cold",
+                        "min": 15,
+                        "max": 45,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Raven Frost",
+                            "itemId": "5667752c",
+                            "pieces": null,
+                            "min": 15,
+                            "max": 45
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "lightning",
+                        "min": 1,
+                        "max": 8,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Sapphire Small Charm of Lightning",
+                            "itemId": "21e767f6",
+                            "pieces": null,
+                            "min": 1,
+                            "max": 8
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "poison",
+                        "min": 46,
+                        "max": 46,
+                        "seconds": 4,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Sapphire Small Charm of Blight",
+                            "itemId": "58c19771",
+                            "pieces": null,
+                            "min": 9,
+                            "max": 9
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Sounding Grand Charm of Anthrax",
+                            "itemId": "39b03f77",
+                            "pieces": null,
+                            "min": 37,
+                            "max": 37
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "converted": {
+                  "kind": "magic",
+                  "percent": 100
+                },
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              }
+            },
+            "right": {
+              "skillId": 155,
+              "savedSkillId": 155,
+              "shapes": [],
+              "shape": null,
+              "holyShield": null,
+              "values": {
+                "kind": "none",
+                "hits": [],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              }
+            }
+          }
         ]
       },
       "mercenaryStats": {

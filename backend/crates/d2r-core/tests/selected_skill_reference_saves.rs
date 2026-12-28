@@ -5,7 +5,9 @@
 use d2r_core::game_mode::GameKind;
 use d2r_core::placement::attributes::WeaponSet::{self, First, Second};
 use d2r_core::statistics::auras::{AuraChoice, available_auras};
-use d2r_core::statistics::selected_skill::{SelectedSkill, SkillHits, character_selected_skill};
+use d2r_core::statistics::selected_skill::{
+    SelectedSkill, SkillHits, SkillOptions, character_selected_skill,
+};
 use d2r_save::character::{Character, read_d2s};
 use d2r_save::item::{Item, ItemStat, Mode};
 use d2r_test_tag::tag;
@@ -44,7 +46,16 @@ fn hits(
     choice: &AuraChoice,
     skill_id: i32,
 ) -> SkillHits {
-    match character_selected_skill(GameKind::Warlock, character, weapon_set, choice, skill_id) {
+    let kind = GameKind::Warlock;
+    let options = SkillOptions::default();
+    of_hits(character_selected_skill(
+        kind, character, weapon_set, choice, skill_id, options,
+    ))
+}
+
+/// The hits of `selected`, a skill that hits.
+fn of_hits(selected: Option<SelectedSkill>) -> SkillHits {
+    match selected {
         Some(SelectedSkill::Hits(hits)) => hits,
         other => panic!("{other:?}"),
     }
@@ -205,13 +216,27 @@ fn zeal_of_the_reference_paladin_with_bare_hands() {
 #[test]
 fn smite_of_the_reference_paladin_with_his_shield() {
     let qarom = reference!("Qarom");
-    assert_eq!(alone(&qarom, Second, SMITE), [(None, 125, 394)]);
+    let smite = |holy_shield| {
+        let choice = AuraChoice::default();
+        let options = SkillOptions {
+            holy_shield,
+            ..SkillOptions::default()
+        };
+        let kind = GameKind::Warlock;
+        screen(&of_hits(character_selected_skill(
+            kind, &qarom, Second, &choice, SMITE, options,
+        )))
+    };
+    assert_eq!(smite(true), [(None, 125, 394)]);
+    // 10 × 349 / 100, and 84 × 349 / 100
+    assert_eq!(smite(false), [(None, 34, 293)]);
     let without_a_shield = character_selected_skill(
         GameKind::Warlock,
         &qarom,
         First,
         &AuraChoice::default(),
         SMITE,
+        SkillOptions::default(),
     );
     assert_eq!(without_a_shield, Some(SelectedSkill::OtherWeaponNeeded));
 }

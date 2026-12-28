@@ -2835,7 +2835,58 @@
                 }
               ]
             },
-            "damage": null,
+            "damage": [
+              {
+                "kind": "physical",
+                "min": 4,
+                "max": 9,
+                "seconds": null,
+                "sources": [
+                  {
+                    "kind": "base",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "min": 1,
+                    "max": 2
+                  },
+                  {
+                    "kind": "skill",
+                    "name": "Concentration",
+                    "itemId": null,
+                    "pieces": null,
+                    "level": 20,
+                    "origin": "own",
+                    "min": 3,
+                    "max": 6
+                  },
+                  {
+                    "kind": "rounding",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "min": 0,
+                    "max": 1
+                  }
+                ]
+              },
+              {
+                "kind": "cold",
+                "min": 2,
+                "max": 4,
+                "seconds": null,
+                "sources": [
+                  {
+                    "kind": "item",
+                    "name": "Snowy Small Charm of Sustenance",
+                    "itemId": "1d1a0897",
+                    "pieces": null,
+                    "min": 2,
+                    "max": 4
+                  }
+                ]
+              }
+            ],
             "advanced": []
           },
           {
@@ -2876,6 +2927,710 @@
             },
             "damage": null,
             "advanced": []
+          }
+        ],
+        "skillButtons": [
+          {
+            "usable": [
+              {
+                "id": 0,
+                "name": "Attack",
+                "icon": "attack",
+                "element": null,
+                "base": 0,
+                "level": null,
+                "cell": null,
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 97,
+                "name": "Smite",
+                "icon": "smite",
+                "element": null,
+                "base": 1,
+                "level": 6,
+                "cell": {
+                  "tree": 1,
+                  "row": 1,
+                  "column": 3
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 98,
+                "name": "Might",
+                "icon": "might",
+                "element": null,
+                "base": 1,
+                "level": 1,
+                "cell": {
+                  "tree": 2,
+                  "row": 1,
+                  "column": 1
+                },
+                "aura": true,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 99,
+                "name": "Prayer",
+                "icon": "prayer",
+                "element": null,
+                "base": 1,
+                "level": 1,
+                "cell": {
+                  "tree": 3,
+                  "row": 1,
+                  "column": 1
+                },
+                "aura": true,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 101,
+                "name": "Holy Bolt",
+                "icon": "holybolt",
+                "element": "magic",
+                "base": 1,
+                "level": 6,
+                "cell": {
+                  "tree": 1,
+                  "row": 2,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 104,
+                "name": "Defiance",
+                "icon": "defiance",
+                "element": null,
+                "base": 1,
+                "level": 1,
+                "cell": {
+                  "tree": 3,
+                  "row": 2,
+                  "column": 2
+                },
+                "aura": true,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 107,
+                "name": "Charge",
+                "icon": "charge",
+                "element": null,
+                "base": 1,
+                "level": 6,
+                "cell": {
+                  "tree": 1,
+                  "row": 3,
+                  "column": 3
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 108,
+                "name": "Blessed Aim",
+                "icon": "blessedaim",
+                "element": null,
+                "base": 20,
+                "level": 20,
+                "cell": {
+                  "tree": 2,
+                  "row": 3,
+                  "column": 1
+                },
+                "aura": true,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 109,
+                "name": "Cleansing",
+                "icon": "cleansing",
+                "element": null,
+                "base": 1,
+                "level": 1,
+                "cell": {
+                  "tree": 3,
+                  "row": 3,
+                  "column": 1
+                },
+                "aura": true,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 112,
+                "name": "Blessed Hammer",
+                "icon": "blessedhammer",
+                "element": "magic",
+                "base": 20,
+                "level": 25,
+                "cell": {
+                  "tree": 1,
+                  "row": 4,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 113,
+                "name": "Concentration",
+                "icon": "concentration",
+                "element": null,
+                "base": 20,
+                "level": 20,
+                "cell": {
+                  "tree": 2,
+                  "row": 4,
+                  "column": 1
+                },
+                "aura": true,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 115,
+                "name": "Vigor",
+                "icon": "vigor",
+                "element": null,
+                "base": 20,
+                "level": 20,
+                "cell": {
+                  "tree": 3,
+                  "row": 4,
+                  "column": 2
+                },
+                "aura": true,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 117,
+                "name": "Holy Shield",
+                "icon": "holyshield",
+                "element": null,
+                "base": 10,
+                "level": 15,
+                "cell": {
+                  "tree": 1,
+                  "row": 5,
+                  "column": 3
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              }
+            ],
+            "left": {
+              "skillId": 112,
+              "savedSkillId": 112,
+              "shapes": [],
+              "shape": null,
+              "holyShield": null,
+              "values": {
+                "kind": "spell",
+                "hits": [],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [
+                  {
+                    "kind": "magic",
+                    "min": 4658,
+                    "max": 4730,
+                    "seconds": null,
+                    "sources": [
+                      {
+                        "kind": "skill",
+                        "name": "Blessed Hammer",
+                        "itemId": null,
+                        "pieces": null,
+                        "level": 25,
+                        "min": 259,
+                        "max": 263
+                      },
+                      {
+                        "kind": "synergy",
+                        "name": "Blessed Aim",
+                        "itemId": null,
+                        "pieces": null,
+                        "points": 20,
+                        "min": 725,
+                        "max": 736
+                      },
+                      {
+                        "kind": "synergy",
+                        "name": "Vigor",
+                        "itemId": null,
+                        "pieces": null,
+                        "points": 20,
+                        "min": 725,
+                        "max": 736
+                      },
+                      {
+                        "kind": "skill",
+                        "name": "Concentration",
+                        "itemId": null,
+                        "pieces": null,
+                        "level": 20,
+                        "origin": "own",
+                        "min": 2948,
+                        "max": 2994
+                      },
+                      {
+                        "kind": "rounding",
+                        "name": null,
+                        "itemId": null,
+                        "pieces": null,
+                        "min": 1,
+                        "max": 1
+                      }
+                    ]
+                  }
+                ],
+                "perSecond": null
+              }
+            },
+            "right": {
+              "skillId": 113,
+              "savedSkillId": 113,
+              "shapes": [],
+              "shape": null,
+              "holyShield": null,
+              "values": {
+                "kind": "none",
+                "hits": [],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              }
+            }
+          },
+          {
+            "usable": [
+              {
+                "id": 0,
+                "name": "Attack",
+                "icon": "attack",
+                "element": null,
+                "base": 0,
+                "level": null,
+                "cell": null,
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 97,
+                "name": "Smite",
+                "icon": "smite",
+                "element": null,
+                "base": 1,
+                "level": 6,
+                "cell": {
+                  "tree": 1,
+                  "row": 1,
+                  "column": 3
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 98,
+                "name": "Might",
+                "icon": "might",
+                "element": null,
+                "base": 1,
+                "level": 1,
+                "cell": {
+                  "tree": 2,
+                  "row": 1,
+                  "column": 1
+                },
+                "aura": true,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 99,
+                "name": "Prayer",
+                "icon": "prayer",
+                "element": null,
+                "base": 1,
+                "level": 1,
+                "cell": {
+                  "tree": 3,
+                  "row": 1,
+                  "column": 1
+                },
+                "aura": true,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 101,
+                "name": "Holy Bolt",
+                "icon": "holybolt",
+                "element": "magic",
+                "base": 1,
+                "level": 6,
+                "cell": {
+                  "tree": 1,
+                  "row": 2,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 104,
+                "name": "Defiance",
+                "icon": "defiance",
+                "element": null,
+                "base": 1,
+                "level": 1,
+                "cell": {
+                  "tree": 3,
+                  "row": 2,
+                  "column": 2
+                },
+                "aura": true,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 107,
+                "name": "Charge",
+                "icon": "charge",
+                "element": null,
+                "base": 1,
+                "level": 6,
+                "cell": {
+                  "tree": 1,
+                  "row": 3,
+                  "column": 3
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 108,
+                "name": "Blessed Aim",
+                "icon": "blessedaim",
+                "element": null,
+                "base": 20,
+                "level": 20,
+                "cell": {
+                  "tree": 2,
+                  "row": 3,
+                  "column": 1
+                },
+                "aura": true,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 109,
+                "name": "Cleansing",
+                "icon": "cleansing",
+                "element": null,
+                "base": 1,
+                "level": 1,
+                "cell": {
+                  "tree": 3,
+                  "row": 3,
+                  "column": 1
+                },
+                "aura": true,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 112,
+                "name": "Blessed Hammer",
+                "icon": "blessedhammer",
+                "element": "magic",
+                "base": 20,
+                "level": 25,
+                "cell": {
+                  "tree": 1,
+                  "row": 4,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 113,
+                "name": "Concentration",
+                "icon": "concentration",
+                "element": null,
+                "base": 20,
+                "level": 20,
+                "cell": {
+                  "tree": 2,
+                  "row": 4,
+                  "column": 1
+                },
+                "aura": true,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 115,
+                "name": "Vigor",
+                "icon": "vigor",
+                "element": null,
+                "base": 20,
+                "level": 20,
+                "cell": {
+                  "tree": 3,
+                  "row": 4,
+                  "column": 2
+                },
+                "aura": true,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 117,
+                "name": "Holy Shield",
+                "icon": "holyshield",
+                "element": null,
+                "base": 10,
+                "level": 15,
+                "cell": {
+                  "tree": 1,
+                  "row": 5,
+                  "column": 3
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              }
+            ],
+            "left": {
+              "skillId": 0,
+              "savedSkillId": 0,
+              "shapes": [],
+              "shape": null,
+              "holyShield": null,
+              "values": {
+                "kind": "hits",
+                "hits": [
+                  {
+                    "name": null,
+                    "itemId": null,
+                    "attackRating": {
+                      "value": 1050,
+                      "sources": [
+                        {
+                          "kind": "base",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 525
+                        },
+                        {
+                          "kind": "skill",
+                          "name": "Blessed Aim",
+                          "itemId": null,
+                          "pieces": null,
+                          "level": 20,
+                          "passiveAuraPoints": 20,
+                          "value": 525
+                        }
+                      ]
+                    },
+                    "damage": [
+                      {
+                        "kind": "physical",
+                        "min": 1,
+                        "max": 2,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "base",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 1,
+                            "max": 2
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "cold",
+                        "min": 2,
+                        "max": 4,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Snowy Small Charm of Sustenance",
+                            "itemId": "1d1a0897",
+                            "pieces": null,
+                            "min": 2,
+                            "max": 4
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              }
+            },
+            "right": {
+              "skillId": 0,
+              "savedSkillId": 0,
+              "shapes": [],
+              "shape": null,
+              "holyShield": null,
+              "values": {
+                "kind": "hits",
+                "hits": [
+                  {
+                    "name": null,
+                    "itemId": null,
+                    "attackRating": {
+                      "value": 1050,
+                      "sources": [
+                        {
+                          "kind": "base",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 525
+                        },
+                        {
+                          "kind": "skill",
+                          "name": "Blessed Aim",
+                          "itemId": null,
+                          "pieces": null,
+                          "level": 20,
+                          "passiveAuraPoints": 20,
+                          "value": 525
+                        }
+                      ]
+                    },
+                    "damage": [
+                      {
+                        "kind": "physical",
+                        "min": 1,
+                        "max": 2,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "base",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 1,
+                            "max": 2
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "cold",
+                        "min": 2,
+                        "max": 4,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Snowy Small Charm of Sustenance",
+                            "itemId": "1d1a0897",
+                            "pieces": null,
+                            "min": 2,
+                            "max": 4
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              }
+            }
           }
         ]
       },
@@ -3432,7 +4187,68 @@
         ],
         "unusableItems": [],
         "withSkills": [
-          null,
+          {
+            "stamina": null,
+            "resistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
+            },
+            "maxResistances": {
+              "fire": null,
+              "cold": null,
+              "lightning": null,
+              "poison": null
+            },
+            "defense": null,
+            "attackRating": null,
+            "damage": [
+              {
+                "kind": "physical",
+                "min": 391,
+                "max": 443,
+                "seconds": null,
+                "sources": [
+                  {
+                    "kind": "base",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "min": 60,
+                    "max": 68
+                  },
+                  {
+                    "kind": "strength",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "min": 124,
+                    "max": 140
+                  },
+                  {
+                    "kind": "skill",
+                    "name": "Concentration",
+                    "itemId": null,
+                    "pieces": null,
+                    "level": 20,
+                    "origin": "own",
+                    "min": 207,
+                    "max": 234
+                  },
+                  {
+                    "kind": "rounding",
+                    "name": null,
+                    "itemId": null,
+                    "pieces": null,
+                    "min": 0,
+                    "max": 1
+                  }
+                ]
+              }
+            ],
+            "advanced": []
+          },
           null
         ]
       },
@@ -5567,66 +6383,6 @@
         ]
       },
       "auras": [
-        {
-          "key": "own:98",
-          "skillId": 98,
-          "name": "Might",
-          "origin": "own",
-          "levels": [
-            1,
-            1
-          ],
-          "sources": [],
-          "levelSources": []
-        },
-        {
-          "key": "own:104",
-          "skillId": 104,
-          "name": "Defiance",
-          "origin": "own",
-          "levels": [
-            1,
-            1
-          ],
-          "sources": [],
-          "levelSources": []
-        },
-        {
-          "key": "own:108",
-          "skillId": 108,
-          "name": "Blessed Aim",
-          "origin": "own",
-          "levels": [
-            20,
-            20
-          ],
-          "sources": [],
-          "levelSources": []
-        },
-        {
-          "key": "own:113",
-          "skillId": 113,
-          "name": "Concentration",
-          "origin": "own",
-          "levels": [
-            20,
-            20
-          ],
-          "sources": [],
-          "levelSources": []
-        },
-        {
-          "key": "own:115",
-          "skillId": 115,
-          "name": "Vigor",
-          "origin": "own",
-          "levels": [
-            20,
-            20
-          ],
-          "sources": [],
-          "levelSources": []
-        },
         {
           "key": "mercenary:114",
           "skillId": 114,

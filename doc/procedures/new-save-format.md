@@ -539,7 +539,7 @@ Only if step 4 or 5 adds a `ReadError` variant or a `Section`:
    | introduction | "the 13 characters" | the characters of Reign of the Warlock softcore only. The folders `parse/` and `describe/` hold no other character |
    | section "Server conditions" | "the 21 reference saves" | all the reference saves |
 
-   The README also says "234 names per language" for the requests of the API. This count is the length of the list `API_REQUESTS` of `d2r-replay`. It changes only when you add a request. A new save does not change it.
+   The README also says "235 names per language" for the requests of the API. This count is the length of the list `API_REQUESTS` of `d2r-replay`. It changes only when you add a request. A new save does not change it.
 4. The contract does not change for a format version alone: `doc/technical/openapi.yaml` and `backend/testdata/openapi.yaml` stay identical. Check with:
 
    ```bash

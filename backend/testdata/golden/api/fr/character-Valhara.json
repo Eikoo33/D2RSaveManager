@@ -8111,6 +8111,1707 @@
             ],
             "advanced": []
           }
+        ],
+        "skillButtons": [
+          {
+            "usable": [
+              {
+                "id": 0,
+                "name": "Attaque",
+                "icon": "attack",
+                "element": null,
+                "base": 0,
+                "level": null,
+                "cell": null,
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 6,
+                "name": "Flèche magique",
+                "icon": "magicarrow",
+                "element": null,
+                "base": 1,
+                "level": 10,
+                "cell": {
+                  "tree": 1,
+                  "row": 1,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 8,
+                "name": "Vision intérieure",
+                "icon": "innersight",
+                "element": null,
+                "base": 1,
+                "level": 7,
+                "cell": {
+                  "tree": 2,
+                  "row": 1,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 11,
+                "name": "Flèche de Froid",
+                "icon": "coldarrow",
+                "element": "cold",
+                "base": 1,
+                "level": 10,
+                "cell": {
+                  "tree": 1,
+                  "row": 2,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 12,
+                "name": "Tirs multiples",
+                "icon": "multipleshot",
+                "element": null,
+                "base": 20,
+                "level": 29,
+                "cell": {
+                  "tree": 1,
+                  "row": 2,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 17,
+                "name": "Ralentir les projectiles",
+                "icon": "slowmissiles",
+                "element": null,
+                "base": 1,
+                "level": 7,
+                "cell": {
+                  "tree": 2,
+                  "row": 3,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 22,
+                "name": "Trait intelligent",
+                "icon": "guidedarrow",
+                "element": null,
+                "base": 20,
+                "level": 29,
+                "cell": {
+                  "tree": 1,
+                  "row": 4,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 26,
+                "name": "Rafale",
+                "icon": "strafe",
+                "element": null,
+                "base": 20,
+                "level": 29,
+                "cell": {
+                  "tree": 1,
+                  "row": 5,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 28,
+                "name": "Leurre",
+                "icon": "dopplezon",
+                "element": null,
+                "base": 1,
+                "level": 7,
+                "cell": {
+                  "tree": 2,
+                  "row": 5,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 32,
+                "name": "Valkyrie",
+                "icon": "valkyrie",
+                "element": null,
+                "base": 20,
+                "level": 26,
+                "cell": {
+                  "tree": 2,
+                  "row": 6,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 95,
+                "name": "Réanimation",
+                "icon": "revive",
+                "element": null,
+                "base": 0,
+                "level": 8,
+                "cell": null,
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              }
+            ],
+            "left": {
+              "skillId": 0,
+              "savedSkillId": 0,
+              "shapes": [],
+              "shape": null,
+              "holyShield": null,
+              "values": {
+                "kind": "hits",
+                "hits": [
+                  {
+                    "name": "Éternité",
+                    "itemId": "00000000",
+                    "attackRating": {
+                      "value": 5446,
+                      "sources": [
+                        {
+                          "kind": "base",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 1905
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Tour de la Mort",
+                          "itemId": "17c661fd",
+                          "pieces": null,
+                          "value": 63
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Cercle inéluctable",
+                          "itemId": "584dcc74",
+                          "pieces": null,
+                          "value": 54
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Charme majeur aiguisé du glacier",
+                          "itemId": "37555085",
+                          "pieces": null,
+                          "value": 57
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Charme majeur aiguisé de subsistance",
+                          "itemId": "37a6e21c",
+                          "pieces": null,
+                          "value": 76
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Charme majeur aiguisé de subsistance",
+                          "itemId": "4444f456",
+                          "pieces": null,
+                          "value": 53
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Charme majeur aiguisé de qualité",
+                          "itemId": "a16a4e92",
+                          "pieces": null,
+                          "value": 69
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Charme majeur aiguisé d’avidité",
+                          "itemId": "6399746f",
+                          "pieces": null,
+                          "value": 52
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Charme majeur aiguisé de force",
+                          "itemId": "475e6f7f",
+                          "pieces": null,
+                          "value": 72
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Charme mineur superbe d’inertie",
+                          "itemId": "addd29bd",
+                          "pieces": null,
+                          "value": 11
+                        },
+                        {
+                          "kind": "dexterity",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 245
+                        },
+                        {
+                          "kind": "skill",
+                          "name": "Pénétrer",
+                          "itemId": null,
+                          "pieces": null,
+                          "level": 8,
+                          "value": 2789
+                        }
+                      ]
+                    },
+                    "damage": [
+                      {
+                        "kind": "physical",
+                        "min": 1502,
+                        "max": 10349,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Cimier arlequin",
+                            "itemId": "8ad894b5",
+                            "pieces": null,
+                            "min": 10,
+                            "max": 30
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Éternité",
+                            "itemId": "00000000",
+                            "pieces": null,
+                            "min": 77,
+                            "max": 619
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Tour de la Mort",
+                            "itemId": "17c661fd",
+                            "pieces": null,
+                            "min": 6,
+                            "max": 0
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Tranchant du rasoir",
+                            "itemId": "ae071192",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 10
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Foule-guerre",
+                            "itemId": "934f13ad",
+                            "pieces": null,
+                            "min": 15,
+                            "max": 25
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Charme majeur aiguisé du glacier",
+                            "itemId": "37555085",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 10
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Charme majeur aiguisé de subsistance",
+                            "itemId": "37a6e21c",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 9
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Charme majeur aiguisé de subsistance",
+                            "itemId": "4444f456",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 10
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Charme majeur aiguisé de qualité",
+                            "itemId": "a16a4e92",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 12
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Charme majeur aiguisé d’avidité",
+                            "itemId": "6399746f",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 8
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Charme majeur aiguisé de force",
+                            "itemId": "475e6f7f",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 9
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Charme mineur superbe d’inertie",
+                            "itemId": "addd29bd",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 2
+                          },
+                          {
+                            "kind": "dexterity",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 470,
+                            "max": 3243
+                          },
+                          {
+                            "kind": "percent",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 324,
+                            "max": 2232
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Puissance",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 18,
+                            "origin": "mercenary",
+                            "min": 226,
+                            "max": 1562
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Concentration",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 20,
+                            "origin": "mercenaryItem",
+                            "min": 372,
+                            "max": 2566
+                          },
+                          {
+                            "kind": "rounding",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 2,
+                            "max": 2
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "fire",
+                        "min": 13,
+                        "max": 46,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Coulée de lave",
+                            "itemId": "eec19569",
+                            "pieces": null,
+                            "min": 13,
+                            "max": 46
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "cold",
+                        "min": 3,
+                        "max": 7,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Charme majeur aiguisé du glacier",
+                            "itemId": "37555085",
+                            "pieces": null,
+                            "min": 3,
+                            "max": 7
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "lightning",
+                        "min": 1,
+                        "max": 30,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Courroux du Seigneur",
+                            "itemId": "019aaf81",
+                            "pieces": null,
+                            "min": 1,
+                            "max": 30
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              }
+            },
+            "right": {
+              "skillId": 26,
+              "savedSkillId": 26,
+              "shapes": [],
+              "shape": null,
+              "holyShield": null,
+              "values": {
+                "kind": "hits",
+                "hits": [
+                  {
+                    "name": "Éternité",
+                    "itemId": "00000000",
+                    "attackRating": {
+                      "value": 12939,
+                      "sources": [
+                        {
+                          "kind": "base",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 1905
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Tour de la Mort",
+                          "itemId": "17c661fd",
+                          "pieces": null,
+                          "value": 63
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Cercle inéluctable",
+                          "itemId": "584dcc74",
+                          "pieces": null,
+                          "value": 54
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Charme majeur aiguisé du glacier",
+                          "itemId": "37555085",
+                          "pieces": null,
+                          "value": 57
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Charme majeur aiguisé de subsistance",
+                          "itemId": "37a6e21c",
+                          "pieces": null,
+                          "value": 76
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Charme majeur aiguisé de subsistance",
+                          "itemId": "4444f456",
+                          "pieces": null,
+                          "value": 53
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Charme majeur aiguisé de qualité",
+                          "itemId": "a16a4e92",
+                          "pieces": null,
+                          "value": 69
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Charme majeur aiguisé d’avidité",
+                          "itemId": "6399746f",
+                          "pieces": null,
+                          "value": 52
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Charme majeur aiguisé de force",
+                          "itemId": "475e6f7f",
+                          "pieces": null,
+                          "value": 72
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Charme mineur superbe d’inertie",
+                          "itemId": "addd29bd",
+                          "pieces": null,
+                          "value": 11
+                        },
+                        {
+                          "kind": "dexterity",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 245
+                        },
+                        {
+                          "kind": "skill",
+                          "name": "Pénétrer",
+                          "itemId": null,
+                          "pieces": null,
+                          "level": 8,
+                          "value": 2789
+                        },
+                        {
+                          "kind": "skill",
+                          "name": "Rafale",
+                          "itemId": null,
+                          "pieces": null,
+                          "level": 29,
+                          "value": 7492
+                        },
+                        {
+                          "kind": "rounding",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 1
+                        }
+                      ]
+                    },
+                    "damage": [
+                      {
+                        "kind": "physical",
+                        "min": 1982,
+                        "max": 13659,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Cimier arlequin",
+                            "itemId": "8ad894b5",
+                            "pieces": null,
+                            "min": 10,
+                            "max": 30
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Éternité",
+                            "itemId": "00000000",
+                            "pieces": null,
+                            "min": 77,
+                            "max": 619
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Tour de la Mort",
+                            "itemId": "17c661fd",
+                            "pieces": null,
+                            "min": 6,
+                            "max": 0
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Tranchant du rasoir",
+                            "itemId": "ae071192",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 10
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Foule-guerre",
+                            "itemId": "934f13ad",
+                            "pieces": null,
+                            "min": 15,
+                            "max": 25
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Charme majeur aiguisé du glacier",
+                            "itemId": "37555085",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 10
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Charme majeur aiguisé de subsistance",
+                            "itemId": "37a6e21c",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 9
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Charme majeur aiguisé de subsistance",
+                            "itemId": "4444f456",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 10
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Charme majeur aiguisé de qualité",
+                            "itemId": "a16a4e92",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 12
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Charme majeur aiguisé d’avidité",
+                            "itemId": "6399746f",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 8
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Charme majeur aiguisé de force",
+                            "itemId": "475e6f7f",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 9
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Charme mineur superbe d’inertie",
+                            "itemId": "addd29bd",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 2
+                          },
+                          {
+                            "kind": "dexterity",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 470,
+                            "max": 3243
+                          },
+                          {
+                            "kind": "percent",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 324,
+                            "max": 2232
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Puissance",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 18,
+                            "origin": "mercenary",
+                            "min": 226,
+                            "max": 1562
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Concentration",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 20,
+                            "origin": "mercenaryItem",
+                            "min": 372,
+                            "max": 2566
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Rafale",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 29,
+                            "min": 480,
+                            "max": 3310
+                          },
+                          {
+                            "kind": "rounding",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 2,
+                            "max": 2
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "fire",
+                        "min": 13,
+                        "max": 46,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Coulée de lave",
+                            "itemId": "eec19569",
+                            "pieces": null,
+                            "min": 13,
+                            "max": 46
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "cold",
+                        "min": 3,
+                        "max": 7,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Charme majeur aiguisé du glacier",
+                            "itemId": "37555085",
+                            "pieces": null,
+                            "min": 3,
+                            "max": 7
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "lightning",
+                        "min": 1,
+                        "max": 30,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Courroux du Seigneur",
+                            "itemId": "019aaf81",
+                            "pieces": null,
+                            "min": 1,
+                            "max": 30
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              }
+            }
+          },
+          {
+            "usable": [
+              {
+                "id": 0,
+                "name": "Attaque",
+                "icon": "attack",
+                "element": null,
+                "base": 0,
+                "level": null,
+                "cell": null,
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 6,
+                "name": "Flèche magique",
+                "icon": "magicarrow",
+                "element": null,
+                "base": 1,
+                "level": 7,
+                "cell": {
+                  "tree": 1,
+                  "row": 1,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 8,
+                "name": "Vision intérieure",
+                "icon": "innersight",
+                "element": null,
+                "base": 1,
+                "level": 7,
+                "cell": {
+                  "tree": 2,
+                  "row": 1,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 11,
+                "name": "Flèche de Froid",
+                "icon": "coldarrow",
+                "element": "cold",
+                "base": 1,
+                "level": 7,
+                "cell": {
+                  "tree": 1,
+                  "row": 2,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 12,
+                "name": "Tirs multiples",
+                "icon": "multipleshot",
+                "element": null,
+                "base": 20,
+                "level": 26,
+                "cell": {
+                  "tree": 1,
+                  "row": 2,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 17,
+                "name": "Ralentir les projectiles",
+                "icon": "slowmissiles",
+                "element": null,
+                "base": 1,
+                "level": 7,
+                "cell": {
+                  "tree": 2,
+                  "row": 3,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 22,
+                "name": "Trait intelligent",
+                "icon": "guidedarrow",
+                "element": null,
+                "base": 20,
+                "level": 26,
+                "cell": {
+                  "tree": 1,
+                  "row": 4,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 26,
+                "name": "Rafale",
+                "icon": "strafe",
+                "element": null,
+                "base": 20,
+                "level": 26,
+                "cell": {
+                  "tree": 1,
+                  "row": 5,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 28,
+                "name": "Leurre",
+                "icon": "dopplezon",
+                "element": null,
+                "base": 1,
+                "level": 7,
+                "cell": {
+                  "tree": 2,
+                  "row": 5,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 32,
+                "name": "Valkyrie",
+                "icon": "valkyrie",
+                "element": null,
+                "base": 20,
+                "level": 26,
+                "cell": {
+                  "tree": 2,
+                  "row": 6,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              }
+            ],
+            "left": {
+              "skillId": 0,
+              "savedSkillId": 0,
+              "shapes": [],
+              "shape": null,
+              "holyShield": null,
+              "values": {
+                "kind": "hits",
+                "hits": [
+                  {
+                    "name": "Mania",
+                    "itemId": "6926f596",
+                    "attackRating": {
+                      "value": 6632,
+                      "sources": [
+                        {
+                          "kind": "base",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 1905
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Tour de la Mort",
+                          "itemId": "17c661fd",
+                          "pieces": null,
+                          "value": 63
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Cercle inéluctable",
+                          "itemId": "584dcc74",
+                          "pieces": null,
+                          "value": 54
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Charme majeur aiguisé du glacier",
+                          "itemId": "37555085",
+                          "pieces": null,
+                          "value": 57
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Charme majeur aiguisé de subsistance",
+                          "itemId": "37a6e21c",
+                          "pieces": null,
+                          "value": 76
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Charme majeur aiguisé de subsistance",
+                          "itemId": "4444f456",
+                          "pieces": null,
+                          "value": 53
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Charme majeur aiguisé de qualité",
+                          "itemId": "a16a4e92",
+                          "pieces": null,
+                          "value": 69
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Charme majeur aiguisé d’avidité",
+                          "itemId": "6399746f",
+                          "pieces": null,
+                          "value": 52
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Charme majeur aiguisé de force",
+                          "itemId": "475e6f7f",
+                          "pieces": null,
+                          "value": 72
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Charme mineur superbe d’inertie",
+                          "itemId": "addd29bd",
+                          "pieces": null,
+                          "value": 11
+                        },
+                        {
+                          "kind": "dexterity",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 295
+                        },
+                        {
+                          "kind": "skill",
+                          "name": "Pénétrer",
+                          "itemId": null,
+                          "pieces": null,
+                          "level": 8,
+                          "value": 2842
+                        },
+                        {
+                          "kind": "skill",
+                          "name": "Fanatisme",
+                          "itemId": null,
+                          "pieces": null,
+                          "level": 1,
+                          "origin": "item",
+                          "value": 1082
+                        },
+                        {
+                          "kind": "rounding",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 1
+                        }
+                      ]
+                    },
+                    "damage": [
+                      {
+                        "kind": "physical",
+                        "min": 478,
+                        "max": 1973,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Cimier arlequin",
+                            "itemId": "8ad894b5",
+                            "pieces": null,
+                            "min": 10,
+                            "max": 30
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Tour de la Mort",
+                            "itemId": "17c661fd",
+                            "pieces": null,
+                            "min": 6,
+                            "max": 0
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Tranchant du rasoir",
+                            "itemId": "ae071192",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 10
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Foule-guerre",
+                            "itemId": "934f13ad",
+                            "pieces": null,
+                            "min": 15,
+                            "max": 25
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Mania",
+                            "itemId": "6926f596",
+                            "pieces": null,
+                            "min": 2,
+                            "max": 11
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Charme majeur aiguisé du glacier",
+                            "itemId": "37555085",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 10
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Charme majeur aiguisé de subsistance",
+                            "itemId": "37a6e21c",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 9
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Charme majeur aiguisé de subsistance",
+                            "itemId": "4444f456",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 10
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Charme majeur aiguisé de qualité",
+                            "itemId": "a16a4e92",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 12
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Charme majeur aiguisé d’avidité",
+                            "itemId": "6399746f",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 8
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Charme majeur aiguisé de force",
+                            "itemId": "475e6f7f",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 9
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Charme mineur superbe d’inertie",
+                            "itemId": "addd29bd",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 2
+                          },
+                          {
+                            "kind": "dexterity",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 147,
+                            "max": 606
+                          },
+                          {
+                            "kind": "percent",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 99,
+                            "max": 408
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Fanatisme",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 1,
+                            "origin": "item",
+                            "min": 16,
+                            "max": 68
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Puissance",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 18,
+                            "origin": "mercenary",
+                            "min": 69,
+                            "max": 285
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Concentration",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 20,
+                            "origin": "mercenaryItem",
+                            "min": 113,
+                            "max": 469
+                          },
+                          {
+                            "kind": "rounding",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 1,
+                            "max": 1
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "fire",
+                        "min": 13,
+                        "max": 46,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Coulée de lave",
+                            "itemId": "eec19569",
+                            "pieces": null,
+                            "min": 13,
+                            "max": 46
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "cold",
+                        "min": 3,
+                        "max": 7,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Charme majeur aiguisé du glacier",
+                            "itemId": "37555085",
+                            "pieces": null,
+                            "min": 3,
+                            "max": 7
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "lightning",
+                        "min": 1,
+                        "max": 30,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Courroux du Seigneur",
+                            "itemId": "019aaf81",
+                            "pieces": null,
+                            "min": 1,
+                            "max": 30
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              }
+            },
+            "right": {
+              "skillId": 26,
+              "savedSkillId": 26,
+              "shapes": [],
+              "shape": null,
+              "holyShield": null,
+              "values": {
+                "kind": "hits",
+                "hits": [
+                  {
+                    "name": "Mania",
+                    "itemId": "6926f596",
+                    "attackRating": {
+                      "value": 13535,
+                      "sources": [
+                        {
+                          "kind": "base",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 1905
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Tour de la Mort",
+                          "itemId": "17c661fd",
+                          "pieces": null,
+                          "value": 63
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Cercle inéluctable",
+                          "itemId": "584dcc74",
+                          "pieces": null,
+                          "value": 54
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Charme majeur aiguisé du glacier",
+                          "itemId": "37555085",
+                          "pieces": null,
+                          "value": 57
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Charme majeur aiguisé de subsistance",
+                          "itemId": "37a6e21c",
+                          "pieces": null,
+                          "value": 76
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Charme majeur aiguisé de subsistance",
+                          "itemId": "4444f456",
+                          "pieces": null,
+                          "value": 53
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Charme majeur aiguisé de qualité",
+                          "itemId": "a16a4e92",
+                          "pieces": null,
+                          "value": 69
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Charme majeur aiguisé d’avidité",
+                          "itemId": "6399746f",
+                          "pieces": null,
+                          "value": 52
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Charme majeur aiguisé de force",
+                          "itemId": "475e6f7f",
+                          "pieces": null,
+                          "value": 72
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Charme mineur superbe d’inertie",
+                          "itemId": "addd29bd",
+                          "pieces": null,
+                          "value": 11
+                        },
+                        {
+                          "kind": "dexterity",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 295
+                        },
+                        {
+                          "kind": "skill",
+                          "name": "Pénétrer",
+                          "itemId": null,
+                          "pieces": null,
+                          "level": 8,
+                          "value": 2842
+                        },
+                        {
+                          "kind": "skill",
+                          "name": "Fanatisme",
+                          "itemId": null,
+                          "pieces": null,
+                          "level": 1,
+                          "origin": "item",
+                          "value": 1082
+                        },
+                        {
+                          "kind": "skill",
+                          "name": "Rafale",
+                          "itemId": null,
+                          "pieces": null,
+                          "level": 26,
+                          "value": 6902
+                        },
+                        {
+                          "kind": "rounding",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 2
+                        }
+                      ]
+                    },
+                    "damage": [
+                      {
+                        "kind": "physical",
+                        "min": 620,
+                        "max": 2558,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Cimier arlequin",
+                            "itemId": "8ad894b5",
+                            "pieces": null,
+                            "min": 10,
+                            "max": 30
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Tour de la Mort",
+                            "itemId": "17c661fd",
+                            "pieces": null,
+                            "min": 6,
+                            "max": 0
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Tranchant du rasoir",
+                            "itemId": "ae071192",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 10
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Foule-guerre",
+                            "itemId": "934f13ad",
+                            "pieces": null,
+                            "min": 15,
+                            "max": 25
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Mania",
+                            "itemId": "6926f596",
+                            "pieces": null,
+                            "min": 2,
+                            "max": 11
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Charme majeur aiguisé du glacier",
+                            "itemId": "37555085",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 10
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Charme majeur aiguisé de subsistance",
+                            "itemId": "37a6e21c",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 9
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Charme majeur aiguisé de subsistance",
+                            "itemId": "4444f456",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 10
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Charme majeur aiguisé de qualité",
+                            "itemId": "a16a4e92",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 12
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Charme majeur aiguisé d’avidité",
+                            "itemId": "6399746f",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 8
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Charme majeur aiguisé de force",
+                            "itemId": "475e6f7f",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 9
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Charme mineur superbe d’inertie",
+                            "itemId": "addd29bd",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 2
+                          },
+                          {
+                            "kind": "dexterity",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 147,
+                            "max": 606
+                          },
+                          {
+                            "kind": "percent",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 99,
+                            "max": 408
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Fanatisme",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 1,
+                            "origin": "item",
+                            "min": 16,
+                            "max": 68
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Puissance",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 18,
+                            "origin": "mercenary",
+                            "min": 69,
+                            "max": 285
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Concentration",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 20,
+                            "origin": "mercenaryItem",
+                            "min": 113,
+                            "max": 469
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Rafale",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 26,
+                            "min": 141,
+                            "max": 584
+                          },
+                          {
+                            "kind": "rounding",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 2,
+                            "max": 2
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "fire",
+                        "min": 13,
+                        "max": 46,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Coulée de lave",
+                            "itemId": "eec19569",
+                            "pieces": null,
+                            "min": 13,
+                            "max": 46
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "cold",
+                        "min": 3,
+                        "max": 7,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Charme majeur aiguisé du glacier",
+                            "itemId": "37555085",
+                            "pieces": null,
+                            "min": 3,
+                            "max": 7
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "lightning",
+                        "min": 1,
+                        "max": 30,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Courroux du Seigneur",
+                            "itemId": "019aaf81",
+                            "pieces": null,
+                            "min": 1,
+                            "max": 30
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              }
+            }
+          }
         ]
       },
       "mercenaryStats": {
