@@ -235,7 +235,7 @@ A justification that starts with **`DEBT`** would mark code written outside this
 
 | Side | Tests | Coverage (lines and branches) | Ledgers |
 | --- | --- | --- | --- |
-| Front end | 5635, in 201 files | 100% | empty |
+| Front end | 5653, in 202 files | 100% | empty |
 | Rust backend | 4383 passed, 3 ignored (`measure_scan` and `measure_store_queries`, run by hand on a copy of the saves, and `native_windows`, which starts WebView2) | 100%, except four files of `d2r-overlay` that act on the desktop of the user | coverage: these four files. Mutations and layers: empty |
 
 Number of tests of each type:
@@ -243,8 +243,8 @@ Number of tests of each type:
 | Type | Front end | Rust backend |
 | --- | ---: | ---: |
 | `unit` | 904 | 3584 |
-| `component` | 3323 | — |
-| `integration` | 1408 | 748 |
+| `component` | 3336 | — |
+| `integration` | 1413 | 748 |
 | `golden` | — | 52 |
 | `measure` | — | 2 |
 
@@ -542,6 +542,10 @@ There is no mocking library. The ports of `d2r-app` have fakes in its `testing` 
 - `src/resizeObserver.fixture.ts` serves the tests of the floating cards and of the height of the overlay. happy-dom has a `ResizeObserver` but never calls it. `stubResizeObserver()` replaces it until `vi.unstubAllGlobals()`:
   - `resized(el)` tells the observers of an element that its size has changed;
   - `isObserved(el)` tells whether the element is still watched.
+- `src/intersectionObserver.fixture.ts` serves the tests of the long lists. happy-dom has no `IntersectionObserver`. `stubIntersectionObserver()` gives one until `vi.unstubAllGlobals()`:
+  - `seen()` tells that the watched elements have come into view, and `seen(false)` that they have left it. An observer never says the same thing twice, like in a browser;
+  - `count()` gives the number of elements still watched.
+- `LONG_SPARE` of `src/spare.fixture.ts` has 50 rows in each list. A list draws 20 of them at first.
 - `src/components/overlay/OverlayApp.test.ts` tests **the page of the overlay** through `OverlayApp`, in two ways:
   - As in a window of the overlay. The test provides `window.ipc` and reads the messages that the page posts.
   - As in an ordinary browser. There is no `window.ipc`. The fake shell (`src/overlayFakeShell.ts`) replaces the program of the overlay. It opens and closes the surfaces.

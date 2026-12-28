@@ -18,14 +18,15 @@ import {
   toBufferText,
 } from '../../../spareCopies'
 import ItemPairCard from '../../common/item-card/ItemPairCard.vue'
+import GrowingRows from '../../common/item-list/GrowingRows.vue'
 import SpareOutcome from '../../common/item-list/SpareOutcome.vue'
 import SpareRow from './SpareRow.vue'
 
 /**
  * Sort out sub-tab of the Transfer tab: a search field, then two windows that it filters, as high as the room left,
- * each scrolling inside its frame. They hold the stored copies better than a worn one, and the copies that can be given
- * away, with the button that puts those shown in the buffer in its foot. The hovering of a row opens
- * the floating cards of its two copies, side by side, which are one card (`ItemPairCard`).
+ * each scrolling inside its frame. They hold the stored copies better than a worn one, and the copies that the player
+ * does not need, with the button that puts those shown in the buffer in its foot. The hovering of a row opens the
+ * floating cards of its two copies, side by side, which are one card (`ItemPairCard`).
  */
 followSpareCopies()
 followBuffer()
@@ -113,16 +114,18 @@ onDeactivated(() => (active.value = false))
         <h2 class="window-title">{{ t('spare.better') }}</h2>
         <div :key="foundItems.text" class="window-body">
           <ul v-if="better.length">
-            <SpareRow
-              v-for="{ id, copy, other } in better"
-              :key="id"
-              :row-id="id"
-              :copy="copy"
-              :other="other"
-              against="worn"
-              :shown="id === shownId"
-              @hover="hover({ list: 'better', id })"
-            />
+            <GrowingRows v-slot="{ shown }" :rows="better">
+              <SpareRow
+                v-for="{ id, copy, other } in shown"
+                :key="id"
+                :row-id="id"
+                :copy="copy"
+                :other="other"
+                against="worn"
+                :shown="id === shownId"
+                @hover="hover({ list: 'better', id })"
+              />
+            </GrowingRows>
           </ul>
           <p v-else-if="lacking" class="empty muted">{{ lacking('better', 'spare.noBetter') }}</p>
         </div>
@@ -131,17 +134,19 @@ onDeactivated(() => (active.value = false))
         <h2 class="window-title">{{ spareTitle() }}</h2>
         <div :key="foundItems.text" class="window-body">
           <ul v-if="spare.length">
-            <SpareRow
-              v-for="{ id, copy, other, cells } in spare"
-              :key="id"
-              :row-id="id"
-              :copy="copy"
-              :other="other"
-              against="kept"
-              :cells="cells"
-              :shown="id === shownId"
-              @hover="hover({ list: 'spare', id })"
-            />
+            <GrowingRows v-slot="{ shown }" :rows="spare">
+              <SpareRow
+                v-for="{ id, copy, other, cells } in shown"
+                :key="id"
+                :row-id="id"
+                :copy="copy"
+                :other="other"
+                against="kept"
+                :cells="cells"
+                :shown="id === shownId"
+                @hover="hover({ list: 'spare', id })"
+              />
+            </GrowingRows>
           </ul>
           <p v-else-if="lacking" class="empty muted">{{ lacking('spare', 'spare.none') }}</p>
         </div>

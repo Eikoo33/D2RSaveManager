@@ -12,9 +12,10 @@ import {
   type Status,
 } from '../../../api'
 import { foundItems } from '../../../foundItems'
+import { stubIntersectionObserver } from '../../../intersectionObserver.fixture'
 import { moveBuffer } from '../../../moveBuffer'
 import { stubResizeObserver } from '../../../resizeObserver.fixture'
-import { copy, LOW_RING, MULE_CREST, OLD_CREST, SPARE, STORED, WORN } from '../../../spare.fixture'
+import { copy, LONG_SPARE, LOW_RING, MULE_CREST, OLD_CREST, SPARE, STORED, WORN } from '../../../spare.fixture'
 import { spareCopies, spareSending } from '../../../spareCopies'
 import { store } from '../../../store'
 import SpareView from './SpareView.vue'
@@ -242,6 +243,22 @@ describe('SpareView, buffer', () => {
     expect(texts(w, '.spare-column .spare-outcome p')).toEqual(['2 items put in the buffer.'])
     await w.get('.spare-outcome button').trigger('click')
     expect(w.find('.spare-outcome').exists()).toBe(false)
+  })
+})
+
+describe('SpareView, long lists', () => {
+  it('draws the first rows of each window, then the next ones on the way down', async () => {
+    const end = stubIntersectionObserver()
+    vi.mocked(api.spare).mockResolvedValue(LONG_SPARE)
+    const w = await open()
+    const drawn = () => [rows(w, 'better').length, rows(w, 'spare').length]
+    expect(drawn()).toEqual([20, 20])
+    expect(texts(w, '.window-title')[1]).toBe('Not as good or the same: 200 cells to free')
+    for (const length of [40, 50]) {
+      end.seen()
+      await flushPromises()
+      expect(drawn()).toEqual([length, length])
+    }
   })
 })
 

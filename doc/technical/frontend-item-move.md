@@ -53,6 +53,7 @@ The item move of the web application, with its buffer, the favourite lists and t
 - [Spare copies](#spare-copies)
   - [Reading the spare copies](#reading-the-spare-copies)
   - [Comparison of two copies (`SpareValues`)](#comparison-of-two-copies-sparevalues)
+  - [Rows drawn little by little (`GrowingRows`)](#rows-drawn-little-by-little-growingrows)
   - [Putting them all in the buffer](#putting-them-all-in-the-buffer)
   - [Sort out sub-tab](#sort-out-sub-tab)
 
@@ -1742,6 +1743,7 @@ The backend finds the spare copies and the copies better than a worn one ([Spare
 | `foundItems.ts` | asks the backend which items a text finds |
 | `SpareValues` | the comparison of the two copies of a row |
 | `SpareOutcome` | the result of "Put all in the buffer", with its ✕ |
+| `GrowingRows` | the rows of a long list, drawn little by little |
 
 The texts are under the keys `spare.*`. The title of the sub-tab is `transfer.tab.spare`.
 
@@ -1815,6 +1817,32 @@ A text filters the spare copies, as well as the [lists of the overlay](frontend.
 - `ROW_SIDES` of `cardPair.ts` gives the label, the tone and the order of the lines. The [two cards of the row](frontend.md#two-cards-side-by-side-itempaircard) read it too.
 - The better copy is always the last line. Against a worn copy, it is the copy of the row. Against a kept copy, it is the kept one.
 - When no value differs, only the line of `other` shows, with `spare.sameValues`.
+
+### Rows drawn little by little (`GrowingRows`)
+
+The lists can hold hundreds of rows. Drawn all at once, they freeze the page for a moment. `GrowingRows` draws the first 20 rows, then 20 more each time the user comes near the last one.
+
+```mermaid
+flowchart TD
+  open["the list opens, or shows another text"] --> first["20 rows, then an empty li at the end"]
+  first --> near{"is the end less than 1000 px from the part in view?"}
+  near -- yes --> more["20 more rows"]
+  more --> all{"are all the rows drawn?"}
+  all -- no --> near
+  all -- yes --> gone["the empty li leaves"]
+  near -- "no: the user scrolls" --> near
+```
+
+- The component goes inside the `ul`. Its prop `rows` is the whole list. Its slot gets `shown`, the rows to draw.
+- What counts the rows or acts on them reads the whole list. So the title and "Put all in the buffer" never depend on `shown`.
+- An `IntersectionObserver` watches the empty `li`. This `li` holds an invisible box, 1000 px high, that goes up over the last rows. So the box comes into view before the end does. The component does not need to know which element scrolls.
+- An observer only tells a change. So each growth starts a new observer, which tells whether the end is still near.
+- The number of rows drawn stays when the list is read again. The scroll stays too.
+- Another text gives another `:key` to the list. The component starts again, with 20 rows at the top.
+- The keyboard reaches every row. The focus scrolls the list, so the next rows come. A screen reader does not read the empty `li` (`aria-hidden`).
+- `OverlaySpare` adds `content-visibility: auto` to its rows. The browser then skips the layout of the rows out of view. Without it, each growth lays out all the rows again.
+
+`OverlaySpare`, `OverlayBetter` and both windows of `SpareView` use this component.
 
 ### Putting them all in the buffer
 

@@ -5533,6 +5533,7 @@ Two parts of the view Mules show the lists of `spareCopies`. They share their re
 - `OverlaySpareList` calls `followSpareCopies()`. The answer is in a module. So a change of part asks the backend for the lists only in three cases: the saves have changed, the setting [`muleRegex`](configuration.md#muleregex) has changed, or the last reading failed.
 - The rows are [`OverlayListRow`](#lists-of-the-overlay), without a ✕. In `OverlaySpare`, the slot `end` holds the cells and `BufferToggle`. A copy worn by a mule takes no cell. Its `.cells` stays, without text, so the rows stay aligned.
 - Only `OverlaySpare` reads the buffer, with `useOverlayList(readBuffer, …)`. It reads it when it shows, and when a card or the application may have changed it. So the buffer buttons of the rows stay up to date.
+- [`GrowingRows`](frontend-item-move.md#rows-drawn-little-by-little-growingrows) draws the rows of both lists little by little.
 - A click on a row opens the [two cards](#two-cards-in-the-overlay-overlaypair) of its copies. The prop `comparedWith` of `OverlayListRow` names the other copy.
 - The prop `toggle` of `BufferToggle` goes through `act`. The page has no toast. So `OverlaySpare` gives the refusals to the frame (prop `errors`).
 

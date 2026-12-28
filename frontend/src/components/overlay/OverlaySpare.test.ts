@@ -12,11 +12,12 @@ import {
 } from '../../api'
 import { page } from '../../favourites.fixture'
 import { foundItems } from '../../foundItems'
+import { stubIntersectionObserver } from '../../intersectionObserver.fixture'
 import { moveBuffer } from '../../moveBuffer'
 import { openCopiesList, openedCard, receiveOrder } from '../../overlayOrders'
 import { type MulesPart, overlayPanelView } from '../../overlayPanelView'
 import { overlaySearch } from '../../overlaySearch'
-import { copy, LOW_RING, MULE_CREST, SPARE, STORED, WORN } from '../../spare.fixture'
+import { copy, LONG_SPARE, LOW_RING, MULE_CREST, SPARE, STORED, WORN } from '../../spare.fixture'
 import { spareCopies, spareSending } from '../../spareCopies'
 import { store } from '../../store'
 import OverlayPanel from './OverlayPanel.vue'
@@ -470,6 +471,63 @@ describe('filter of the spare copies and of the better ones', () => {
     await type(w, 'shako')
     expect(errors(w)).toEqual(['Unreadable'])
     expect(rows(w, part as 'spare')).toHaveLength(before)
+  })
+})
+
+describe('long lists of the view Mules', () => {
+  let end: ReturnType<typeof stubIntersectionObserver>
+  beforeEach(() => {
+    end = stubIntersectionObserver()
+    vi.mocked(api.spare).mockResolvedValue(LONG_SPARE)
+  })
+  /** the player comes near the last row drawn */
+  async function goDown() {
+    end.seen()
+    await flushPromises()
+  }
+
+  it.each(['spare', 'better'] as const)('draw their first rows, then more on the way down: %s', async (part) => {
+    const w = await open(part)
+    expect(rows(w, part)).toHaveLength(20)
+    await goDown()
+    expect(rows(w, part)).toHaveLength(40)
+    await goDown()
+    expect(rows(w, part)).toHaveLength(50)
+    expect(w.findAll(`.${part}-rows > li`)).toHaveLength(50)
+  })
+
+  it('count and send every row, drawn or not', async () => {
+    const add = vi.spyOn(api, 'addToBuffer').mockResolvedValue(buffer())
+    const w = await open()
+    expect(titles(w)).toEqual(['Not as good or the same: 200 cells to free'])
+    await click(w, '.put-all')
+    expect(add.mock.calls.map(([id]) => id)).toEqual(LONG_SPARE.spare.map(({ copy: { id } }) => id))
+    expect(outcome(w)).toEqual(['50 items put in the buffer.'])
+  })
+
+  it('keep the rows drawn, the chosen one and their place when the saves change', async () => {
+    const w = await open()
+    await goDown()
+    await rows(w, 'spare')[30].get('.copy').trigger('click')
+    const list = w.get('.spare-rows').element
+    list.scrollTop = 900
+    store.revision++
+    await flushPromises()
+    expect(rows(w, 'spare')).toHaveLength(40)
+    expect(rows(w, 'spare')[30].get('.copy').attributes('aria-current')).toBe('true')
+    expect(w.get('.spare-rows').element).toBe(list)
+    expect(list.scrollTop).toBe(900)
+  })
+
+  it('start again from their first rows for another text', async () => {
+    vi.useFakeTimers()
+    vi.mocked(api.itemIds).mockResolvedValue(LONG_SPARE.spare.map(({ copy: { id } }) => id))
+    const w = await open()
+    await goDown()
+    await w.get('input').setValue('shako')
+    await vi.advanceTimersByTimeAsync(220)
+    expect(putAll(w).text()).toBe('Put these 50 in the buffer')
+    expect(rows(w, 'spare')).toHaveLength(20)
   })
 })
 
