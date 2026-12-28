@@ -305,7 +305,7 @@ Case: an unknown `Class` in `hireling.txt`.
 | Class filter of the Characters list | `CharactersView.vue`, `classes`, built from `classId` / `className` of the characters | an entry "?" with its count; works |
 | Skills summary | `SkillsSummary.vue`, `CLASSES[classId]` undefined | "+N to class skills" (`skills.bonus.anyClassSkills`) instead of the class name |
 | Grand charm badge "+1 to … Skills (X Only)" | `itemBadges.ts`, `skillTab`: `CLASS_IMAGE[classId]` undefined | no class icon, the class stays in the text |
-| Skill icon | `skillIcons.ts` → `undefined` | the skill name is written instead (`SkillTreesPanel.vue`, `SkillDetails.vue`) |
+| Skill icon | `skillIcons.ts` → `undefined` | the skill name is written instead (`SkillTreesPanel.vue`, `SkillDetails.vue`, `SkillPicture.vue`) |
 | Prerequisite in another tree | `SkillArrows.vue`, `arrows`: `props.tree.skills.find(...)` | the arrow is left out, the rest of the panel renders |
 | Skill at row 7 or column 4 | `SkillTreesPanel.vue`, `grid-template` of `.grid` | the browser adds a row or a column to the grid. The arrows of the tree are misplaced |
 

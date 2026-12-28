@@ -50,10 +50,13 @@ import {
   answer,
   wearer,
   columns,
+  combat,
   rows,
   strength,
 } from '../../characterSheet.fixture'
-import { auraChoice, chooseOwnAura, switchAura } from '../../auraChoice'
+import { auraChoice, switchAura } from '../../auraChoice'
+import { ATTACK, MIGHT, skillButton, SMITE } from '../../selectedSkills.fixture'
+import { chooseShape, chooseSkill, skillChoice, switchHolyShield } from '../../skillChoice'
 import {
   advancedLine,
   breakdown,
@@ -971,7 +974,7 @@ describe('sheet of the character', () => {
 
     it('reads the items of the character, grouped in the order of the game', async () => {
       const w = await sheet({ ...CHARACTER, folder: 'old' })
-      expect(api.character).toHaveBeenCalledWith('old', 'Azula', undefined)
+      expect(api.character).toHaveBeenCalledWith('old', 'Azula', {})
       expect(groupTitles(w)).toEqual(['Equipment (1)', 'Inventory (2)', 'Belt (1)', 'Horadric Cube (1)'])
       // belt folded by default
       expect(listed(w)).toEqual(['Shako', 'Épée', 'Anneau', 'Jah'])
@@ -2340,7 +2343,7 @@ describe('sheet of a character of a backup copy, read-only', () => {
 
   it('reads the sheet in the copy of that day, never the one of the saves', async () => {
     const w = await backupSheet()
-    expect(api.backupCharacter).toHaveBeenCalledWith('20261216-ROTW', 'old', 'Azula', undefined)
+    expect(api.backupCharacter).toHaveBeenCalledWith('20261216-ROTW', 'old', 'Azula', {})
     expect(api.character).not.toHaveBeenCalled()
     expect(w.findAll('.list .item .item-text > span:first-child').map((s) => s.text())).toEqual(['Shako', 'Épée'])
   })
@@ -2457,14 +2460,13 @@ describe('auras that count in the values with the skills', () => {
     return { key, skillId: Number(id), name, origin, levels, sources, levelSources: [] } as AuraOption
   }
   const AURAS = [
-    aura('own:113', 'Concentration', [20, 20]),
     aura('item:122', 'Fanaticism', [null, 1], [{ name: 'Mania', itemId: 'mania', slot: 11 }]),
     aura('mercenary:98', 'Might', [18, 18]),
   ]
   const defense = (value: number) => statsWithSkills({ defense: { value, sources: [] } })
   /** sheet that the API gives for a choice of auras: the defense with the skills tells the one it counts */
   const answerOf = (auras?: string) => {
-    const value = { 'item:122,mercenary:98': 1000, 'item:122': 2000, '': 3000, 'item:122,own:113': 4000 }[
+    const value = { 'item:122,mercenary:98': 1000, 'item:122': 2000, '': 3000 }[
       auras ?? 'item:122,mercenary:98'
     ]!
     return {
@@ -2476,7 +2478,7 @@ describe('auras that count in the values with the skills', () => {
       auras: AURAS,
     } as unknown as Sheet
   }
-  const asked = () => vi.mocked(api.character).mock.calls.map((call) => call[2])
+  const asked = () => vi.mocked(api.character).mock.calls.map((call) => call[2]?.auras)
   const skilled = (w: W) => tabPanel(w).get('table.combat td.skilled').text()
   const tick = (w: W, name: string, on: boolean) =>
     tabPanel(w)
@@ -2487,13 +2489,13 @@ describe('auras that count in the values with the skills', () => {
 
   beforeEach(() => {
     localStorage.clear()
-    vi.spyOn(api, 'character').mockImplementation(async (_folder, _name, auras) => answerOf(auras))
+    vi.spyOn(api, 'character').mockImplementation(async (_folder, _name, choice) => answerOf(choice?.auras))
   })
   afterEach(() => localStorage.clear())
 
   it('are offered under the statistics; the first reading asks for no choice', async () => {
     const w = await sheet(WITH_MERC, {}, 'Character')
-    expect(tabPanel(w).get('.stats-main .aura-choice').findAll('input')).toHaveLength(4)
+    expect(tabPanel(w).get('.stats-main .aura-choice').findAll('input')).toHaveLength(2)
     expect(asked()).toEqual([undefined])
     expect(skilled(w)).toBe('1,000')
   })
@@ -2505,8 +2507,6 @@ describe('auras that count in the values with the skills', () => {
         .findAll('.aura-choice label')
         .map((label) => label.text().replace(/\s+/g, ' '))
     const expected = [
-      'None',
-      'Concentration · lvl 20 · skill (Azula)',
       'Fanaticism · lvl 1 · Mania (Azula, right hand, weapon set II)',
       `Might · lvl 18 · mercenary (${INFO.name})`,
     ]
@@ -2519,7 +2519,7 @@ describe('auras that count in the values with the skills', () => {
     const w = await sheet(WITH_MERC, {}, 'Character')
     let give = () => {}
     vi.mocked(api.character).mockImplementationOnce(
-      (_folder, _name, auras) => new Promise((resolve) => (give = () => resolve(answerOf(auras)))),
+      (_folder, _name, choice) => new Promise((resolve) => (give = () => resolve(answerOf(choice?.auras)))),
     )
     await tick(w, 'Might', false)
     expect(asked()).toEqual([undefined, 'item:122'])
@@ -2535,7 +2535,7 @@ describe('auras that count in the values with the skills', () => {
     const w = await sheet(WITH_MERC, {}, 'Character')
     let give = () => {}
     vi.mocked(api.character).mockImplementationOnce(
-      (_folder, _name, auras) => new Promise((resolve) => (give = () => resolve(answerOf(auras)))),
+      (_folder, _name, choice) => new Promise((resolve) => (give = () => resolve(answerOf(choice?.auras)))),
     )
     await tick(w, 'Might', false)
     await tick(w, 'Might', true)
@@ -2563,25 +2563,24 @@ describe('auras that count in the values with the skills', () => {
   })
 
   it('follow the choice remembered for the character, without showing the values of another one', async () => {
-    chooseOwnAura(MODE, '/Azula', 'own:113')
     switchAura(MODE, '/Azula', 'mercenary:98', false)
     let give = () => {}
     vi.mocked(api.character)
       .mockImplementationOnce(async () => answerOf())
       .mockImplementationOnce(
-        (_folder, _name, auras) => new Promise((resolve) => (give = () => resolve(answerOf(auras)))),
+        (_folder, _name, choice) => new Promise((resolve) => (give = () => resolve(answerOf(choice?.auras)))),
       )
     const w = await sheet(WITH_MERC, {}, 'Character')
-    expect(asked()).toEqual([undefined, 'item:122,own:113'])
+    expect(asked()).toEqual([undefined, 'item:122'])
     expect(tabPanel(w).text()).toBe('Loading…')
     give()
     await flushPromises()
-    expect(skilled(w)).toBe('4,000')
+    expect(skilled(w)).toBe('2,000')
     // the files changed: the same choice is asked again
     await w.setProps({ character: { ...WITH_MERC } })
     await flushPromises()
-    expect(skilled(w)).toBe('4,000')
-    expect(asked().at(-1)).toBe('item:122,own:113')
+    expect(skilled(w)).toBe('2,000')
+    expect(asked().at(-1)).toBe('item:122')
   })
 
   it('are the same in the Mercenary tab, which shows its values for the weapon set chosen there', async () => {
@@ -2648,7 +2647,9 @@ describe('auras that count in the values with the skills', () => {
 
   it('are chosen on the sheet of a backup copy too, with the same remembered choice', async () => {
     switchAura(MODE, '/Azula', 'mercenary:98', false)
-    vi.spyOn(api, 'backupCharacter').mockImplementation(async (_day, _folder, _name, auras) => answerOf(auras))
+    vi.spyOn(api, 'backupCharacter').mockImplementation(async (_day, _folder, _name, choice) =>
+      answerOf(choice?.auras),
+    )
     const w = await sheet(WITH_MERC, { backupDay: '20261216-ROTW' }, 'Character')
     expect(skilled(w)).toBe('2,000')
     await chooseWeaponSet(w, 'II')
@@ -2656,8 +2657,229 @@ describe('auras that count in the values with the skills', () => {
     await flushPromises()
     expect(skilled(w)).toBe('3,001')
     expect(vi.mocked(api.backupCharacter).mock.calls).toEqual(
-      [undefined, 'item:122', ''].map((auras) => ['20261216-ROTW', '', 'Azula', auras]),
+      [undefined, 'item:122', ''].map((auras) => ['20261216-ROTW', '', 'Azula', { auras }]),
     )
     expect(api.character).not.toHaveBeenCalled()
+  })
+})
+
+describe('skills chosen for the buttons', () => {
+  const MODE: GameMode = { gameKind: 'expansion', hardcore: false }
+  /** answer whose defense tells the request that it answers */
+  const answerOf = (value: number, over: object = {}) =>
+    ({
+      ...EMPTY_SHEET,
+      items: ITEMS,
+      stats: { ...WEARER_STATS, defense: [detailedValue(5, value), detailedValue(5, value)], ...over },
+      mercenary: INFO,
+      mercenaryStats: MERC,
+    }) as unknown as Sheet
+  const defense = (w: W) => combat(w, 'character')[0]![2]
+  const might = (skillId: number) => {
+    const usable = [
+      { id: 0, name: 'Attack', aura: false },
+      { id: 98, name: 'Might', aura: true },
+    ]
+    return { usable, left: { skillId: 0 }, right: { skillId } }
+  }
+
+  beforeEach(() => {
+    localStorage.clear()
+    vi.spyOn(api, 'character').mockResolvedValue(answerOf(100))
+  })
+  afterEach(() => localStorage.clear())
+
+  it('are in the first request of the sheet, with the shape and Holy Shield', async () => {
+    chooseSkill(MODE, '/Azula', 'leftSkill1', 0, 97)
+    chooseSkill(MODE, '/Azula', 'rightSkill2', 98, 0)
+    chooseShape(MODE, '/Azula', 'werebear')
+    switchHolyShield(MODE, '/Azula', true)
+    await sheet(CHARACTER)
+    expect(vi.mocked(api.character).mock.calls).toEqual([
+      ['', 'Azula', { leftSkill1: 0, rightSkill2: 98, shape: 'werebear', holyShield: true }],
+    ])
+  })
+
+  it('stay in the request that the choice of the auras asks for', async () => {
+    chooseSkill(MODE, '/Azula', 'rightSkill1', 98, 0)
+    switchAura(MODE, '/Azula', 'mercenary:98', false)
+    const auras = [
+      { key: 'mercenary:98', skillId: 98, name: 'Might', origin: 'mercenary', levels: [18, 18], sources: [] },
+    ]
+    vi.mocked(api.character).mockResolvedValue({ ...answerOf(100), auras } as unknown as Sheet)
+    await sheet(CHARACTER)
+    expect(vi.mocked(api.character).mock.calls.map((call) => call[2])).toEqual([
+      { rightSkill1: 98 },
+      { rightSkill1: 98, auras: '' },
+    ])
+  })
+
+  it('are in the request of the sheet of a backup copy too', async () => {
+    chooseSkill(MODE, '/Azula', 'rightSkill1', 98, 0)
+    vi.spyOn(api, 'backupCharacter').mockResolvedValue(answerOf(100))
+    await sheet(CHARACTER, { backupDay: '20261216-ROTW' })
+    expect(api.backupCharacter).toHaveBeenCalledWith('20261216-ROTW', '', 'Azula', { rightSkill1: 98 })
+  })
+
+  it('are read again with the character; a late answer to an older choice does not replace the last one', async () => {
+    const w = await sheet(CHARACTER, {}, 'Character')
+    let giveOlder = () => {}
+    vi.mocked(api.character)
+      .mockImplementationOnce(() => new Promise((resolve) => (giveOlder = () => resolve(answerOf(200)))))
+      .mockResolvedValueOnce(answerOf(300))
+    chooseSkill(MODE, '/Azula', 'rightSkill1', 98, 0)
+    await w.setProps({ character: { ...CHARACTER } })
+    chooseSkill(MODE, '/Azula', 'rightSkill1', 113, 0)
+    await w.setProps({ character: { ...CHARACTER } })
+    await flushPromises()
+    expect(vi.mocked(api.character).mock.calls.map((call) => call[2]?.rightSkill1)).toEqual([undefined, 98, 113])
+    expect(defense(w)).toBe('300')
+    giveOlder()
+    await flushPromises()
+    expect(defense(w)).toBe('300')
+  })
+
+  it('offer the weapon set in the Mercenary tab when the right button of a set holds an aura', async () => {
+    const offered = async (skillButtons: unknown[]) => {
+      vi.mocked(api.character).mockResolvedValue(answerOf(100, { skillButtons }))
+      return weaponSetChoice(await sheet(WITH_MERC, {}, 'Mercenary')).exists()
+    }
+    expect(await offered([might(0), might(98)])).toBe(true)
+    expect(await offered([might(0), might(0)])).toBe(false)
+    expect(await offered([null, null])).toBe(false)
+  })
+  describe('in the Skills block of the Character tab', () => {
+    const buttons = (left: number, right: number, over: object = {}) => ({
+      usable: [ATTACK, SMITE, MIGHT],
+      left: skillButton(left, over),
+      right: skillButton(right),
+    })
+    const TREES = [
+      { name: 'Combat Skills', skills: [] },
+      { name: 'Offensive Auras', skills: [] },
+    ]
+    /** answer with these skills on the buttons of the two weapon sets, and the names of their trees */
+    const withTrees = (value: number, skillButtons: unknown[]) =>
+      ({
+        ...answerOf(value, { skillButtons }),
+        skills: { trees: TREES, itemSkills: [], bonuses: [[], []] },
+      }) as unknown as Sheet
+    const cards = (w: W) => tabPanel(w).findAllComponents({ name: 'SelectedSkillCard' })
+    const shown = (w: W) =>
+      tabPanel(w)
+        .findAll('.skill-card')
+        .map((c) => [c.get('.side').text(), c.get('.name').text(), c.findAll('.note').map((n) => n.text())])
+    const requests = () => vi.mocked(api.character).mock.calls.map((call) => call[2])
+    const opened = (skillButtons: unknown[] = [buttons(97, 98), buttons(0, 0)], character = CHARACTER) => {
+      vi.mocked(api.character).mockResolvedValue(withTrees(100, skillButtons))
+      return sheet(character, {}, 'Character')
+    }
+    const NO_DAMAGE = 'No damage to show for this skill.'
+
+    it('are under the doll, for the weapon set shown', async () => {
+      const w = await opened()
+      const block = tabPanel(w).get('.selected-skills')
+      expect(layoutPart(w, 'equipment').element.nextElementSibling).toBe(block.element)
+      expect(shown(w)).toEqual([
+        ['Left', 'Smite', [NO_DAMAGE]],
+        ['Right', 'Might', ['Active aura: it counts in the column “With skills”.']],
+      ])
+      await chooseWeaponSet(w, 'II')
+      expect(shown(w)).toEqual([
+        ['Left', 'Attack', [NO_DAMAGE]],
+        ['Right', 'Attack', [NO_DAMAGE]],
+      ])
+    })
+
+    it('offer to each button the skills that it accepts, under the trees of the class', async () => {
+      const w = await opened()
+      expect([0, 1].map((i) => cards(w)[i]!.props('options'))).toEqual([
+        [ATTACK, SMITE],
+        [ATTACK, SMITE, MIGHT],
+      ])
+      expect(cards(w)[0]!.props('trees')).toEqual(['Combat Skills', 'Offensive Auras'])
+    })
+
+    it('have no block for a mule nor without skills on the buttons', async () => {
+      expect((await opened([null, null])).find('.selected-skills').exists()).toBe(false)
+      store.status = { language: 'en', muleRegex: '^Mule' } as Status
+      const mule = await opened(undefined, { ...CHARACTER, name: 'MuleA' })
+      expect(mule.find('.selected-skills').exists()).toBe(false)
+    })
+
+    it('are chosen with a single request, the former values shown until the answer', async () => {
+      const w = await opened()
+      let give = () => {}
+      vi.mocked(api.character).mockImplementationOnce(
+        () => new Promise((resolve) => (give = () => resolve(withTrees(200, [buttons(0, 98), null])))),
+      )
+      await cards(w)[0]!.get('.trigger').trigger('click')
+      await cards(w)[0]!.get('[aria-label="Attack"]').trigger('click')
+      await flushPromises()
+      expect(requests()).toEqual([{}, { leftSkill1: 0, auras: '' }])
+      expect(defense(w)).toBe('100')
+      expect(shown(w)[0]![1]).toBe('Smite')
+      give()
+      await flushPromises()
+      expect(defense(w)).toBe('200')
+      expect(shown(w)[0]![1]).toBe('Attack')
+    })
+
+    it('are chosen for the second weapon set too, the auras counted staying in the request', async () => {
+      switchAura(MODE, '/Azula', 'mercenary:98', false)
+      const w = await opened()
+      await chooseWeaponSet(w, 'II')
+      cards(w)[1]!.vm.$emit('choose', 98)
+      await flushPromises()
+      expect(requests().at(-1)).toEqual({ rightSkill2: 98, auras: '' })
+    })
+
+    it('ask for the default auras again after a reading that failed', async () => {
+      const w = await opened()
+      vi.mocked(api.character).mockRejectedValueOnce(new ApiError(500, 'IO', 'disk full'))
+      cards(w)[0]!.vm.$emit('choose', 0)
+      await flushPromises()
+      expect(store.toasts.map((toast) => toast.text)).toEqual(['disk full'])
+      cards(w)[0]!.vm.$emit('choose', 97)
+      await flushPromises()
+      expect(requests().slice(1)).toEqual([{ leftSkill1: 0, auras: '' }, {}])
+    })
+
+    it('go back to those of the game, the shape and Holy Shield staying', async () => {
+      const w = await opened()
+      const back = () => w.find('.selected-skills .reset')
+      expect(back().exists()).toBe(false)
+      cards(w)[0]!.vm.$emit('shape', 'werebear')
+      await flushPromises()
+      cards(w)[0]!.vm.$emit('holyShield', true)
+      await flushPromises()
+      expect(requests().at(-1)).toEqual({ shape: 'werebear', holyShield: true, auras: '' })
+      expect(back().exists()).toBe(false)
+      cards(w)[0]!.vm.$emit('choose', 0)
+      await flushPromises()
+      expect(requests().at(-1)).toMatchObject({ leftSkill1: 0 })
+      await back().trigger('click')
+      await flushPromises()
+      expect(requests().at(-1)).toEqual({ shape: 'werebear', holyShield: true, auras: '' })
+      expect(back().exists()).toBe(false)
+      expect(skillChoice(MODE, '/Azula')).toEqual({ shape: 'werebear', holyShield: true })
+    })
+
+    it('show the card of an item named in the detail of their values', async () => {
+      const w = await opened()
+      cards(w)[0]!.vm.$emit('pick', 'Shako')
+      await flushPromises()
+      expect(tooltipItem(w).props('item')).toMatchObject({ name: 'Shako' })
+    })
+
+    it('are chosen on the sheet of a backup copy, read in that copy', async () => {
+      const read = vi.spyOn(api, 'backupCharacter')
+      read.mockResolvedValue(withTrees(100, [buttons(97, 98), null]))
+      const w = await sheet(CHARACTER, { backupDay: '20261216-ROTW' }, 'Character')
+      cards(w)[0]!.vm.$emit('choose', 0)
+      await flushPromises()
+      expect(read).toHaveBeenLastCalledWith('20261216-ROTW', '', 'Azula', { leftSkill1: 0, auras: '' })
+      expect(api.character).not.toHaveBeenCalled()
+    })
   })
 })

@@ -102,7 +102,7 @@ The full, numbered list of requirements is in the [functional specification](fun
   | **Items** | the list of the items, grouped by location: equipment, mercenary, inventory, belt, cube, stash, corpse, golem |
 
 - **Bar of the Overview tab:** the list **Archive to…**, which moves the character to a folder (**Move to…** for an archived character), and a filter. The items that do not match the filter are dimmed.
-- **Weapon set:** a choice **I** / **II** at the right of the Overview, Character and Skills tabs. The Mercenary tab has it too when there is an aura to choose. These tabs share the choice. You can choose set **II** even when it is empty. The sheet then shows the values of the character with bare hands. Each character opens on set **I**.
+- **Weapon set:** a choice **I** / **II** at the right of the Overview, Character and Skills tabs. The Mercenary tab has it too when an aura can act on the mercenary. These tabs share the choice. You can choose set **II** even when it is empty. The sheet then shows the values of the character with bare hands. Each character opens on set **I**.
 - **Sheet of a mule:** it draws no equipment, and has no choice of weapon set. The equipment of a mule is only in the list of the **Items** tab.
 - **In-game layout:** the inventory (10 × 4) and the personal stash (10 × 10). The Horadric Cube is right below the inventory, when the character owns one and is not a mule. Each item is shown at its real size and position. A **Legend** line above the layout explains the marks of the items.
   - **Red background:** as in the game, it marks an item its wearer cannot use. The level, the strength or the dexterity of the wearer is too low, or the item is for another class. Such an item gives nothing to the statistics.
@@ -123,7 +123,7 @@ The full, numbered list of requirements is in the [functional specification](fun
   | **Advanced statistics** | the lines of the Advanced Stats screen of the game: the speeds, the magic and gold find, the damage reductions and the rest. The application adds some lines and leaves out others (see **Advanced statistics** below) |
 
   - **Items counted:** those of the weapon set displayed, with their set bonuses, runewords and socketed items.
-  - **Values with the skills:** they count the items, the passive skills of the character and the auras you choose (see **Choice of the auras** below). Natural Resistance, Iron Skin and the mastery of the weapon are passive skills. The skills you cast are not counted. A block shows these values only when a passive skill or an aura changes one of them. The words **With skills** mark them:
+  - **Values with the skills:** they count the items, the passive skills of the character and the auras you choose (see **Choice of the auras** below). Natural Resistance, Iron Skin and the mastery of the weapon are passive skills. The skills you cast are not counted here. A block shows these values only when a passive skill or an aura changes one of them. The words **With skills** mark them:
 
     | Block | Where the values with the skills are |
     |---|---|
@@ -134,13 +134,9 @@ The full, numbered list of requirements is in the [functional specification](fun
     The detail of such a value names each skill that counts, with its level. For example: "Levitation Mastery (level 5)". For an active aura, it also tells where the aura comes from. For example: "Might (level 18, mercenary)".
   - **Choice of the auras:** it is under the statistics of the **Character** and **Mercenary** tabs. It shows only when an aura can change a value.
 
-    | Part | What you choose |
-    |---|---|
-    | **Active aura of the character** | one of the auras of the character, or **None** |
-    | **Other auras** | the auras of the items, of the mercenary and of the items of the mercenary |
-
-    - At the start, the active aura is **None** and all the other auras are ticked.
-    - Untick the other auras that must not count.
+    - The list **Other auras** holds the auras of the items, of the mercenary and of the items of the mercenary.
+    - The active aura of the character is not in this list. It is the skill of its right button (see **Skills of the two buttons** below).
+    - At the start, all the auras are ticked. Untick those that must not count.
     - The values change as soon as you change the choice.
     - The choice is the same in both tabs and for both weapon sets. Your browser remembers it for each character.
     - Each line tells where the aura comes from and who carries it. For an item, it also gives its place on the equipment. For example: "Fanaticism · lvl 1 · Mania (Valhara, right hand, weapon set II)".
@@ -151,6 +147,22 @@ The full, numbered list of requirements is in the [functional specification](fun
       - The bonus counts without any choice. When the aura is active, its full effect replaces the bonus.
       - The bonus is for the Paladin only, not for his mercenary.
       - In the detail of a value, its line says that it is a passive bonus. It gives the points invested in the aura, without the items. For example: "Blessed Aim, passive bonus (20 base points)".
+  - **Skills of the two buttons:** the block **Skills** is under the equipment of the **Character** tab. It has one card for the left button and one for the right button. At the start, they hold the skills of your save.
+
+    | Part of a card | What it shows |
+    |---|---|
+    | the top | the skill, its level, then the points you invested, in brackets. The level is blue when items raise it |
+    | the values | the attack rating and the damage of the skill. With two weapons, each weapon has its own. A spell has one line per type of damage. Some spells have their damage per second |
+    | a sentence | the skill needs another weapon, or it has no damage to show |
+
+    - Click a skill to choose another one. The menu shows the skills that this button accepts, by tree. The skills that only your items give come last.
+    - Click an underlined value to see where it comes from.
+    - An aura on the right button is the active aura of the character. It counts in the values **With skills** of the character and of its mercenary.
+    - A Druid can use some skills as a werewolf and as a werebear. Choose the shape on the card.
+    - For Smite, tick **Holy Shield** when it is active. The save does not tell it.
+    - Each weapon set has its own two skills. Your browser remembers your choices for each character.
+    - **Back to the skills of the game** forgets the skills you chose, for both weapon sets.
+    - Your choices change nothing in the game nor in the save.
   - **Values in town:** the sheet gives the values outside town. In town, the game leaves out some auras. Untick them to see the values in town:
 
     | Values in town | Auras to untick |
@@ -247,7 +259,7 @@ The full, numbered list of requirements is in the [functional specification](fun
 
 ![The sheet of a character](images/user-guide/character-sheet.png)
 
-*The **Character** tab of a sheet: under the header (class, level, gold) and the tabs, the level and experience of the character. Then come the legend of the colours, its equipment, and its statistics: base, with its items and with its skills. The statistics end with the defense, then the attack rating and the damage of each of its two weapons. Under them is the choice of the auras: here, the Holy Freeze of the mercenary. The resistances for the three difficulties and the advanced statistics are below. The skills raise the four resistances of this Barbarian, so each one has a row **With skills**.*
+*The **Character** tab of a sheet: under the header (class, level, gold) and the tabs, the level and experience of the character. Then come the legend of the colours, its equipment, the skills of its two buttons, and its statistics: base, with its items and with its skills. The statistics end with the defense, then the attack rating and the damage of each of its two weapons. Under them is the choice of the auras: here, the Holy Freeze of the mercenary. The resistances for the three difficulties and the advanced statistics are below. The skills raise the four resistances of this Barbarian, so each one has a row **With skills**.*
 
 ![The detail of a statistic](images/user-guide/stat-sources.png)
 

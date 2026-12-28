@@ -242,7 +242,7 @@ The interface is a web application, served on the user's machine by the backend,
     | Tab | Content | Requirement |
     |---|---|---|
     | **Overview** | the filter, the dolls and the grids of the layout, every item at once | below |
-    | **Character** | its level and its experience, its equipment doll and its statistics | [`EF-PERS-08`](#ef-pers-08) |
+    | **Character** | its level and its experience, its equipment doll, the skills of its two buttons and its statistics | [`EF-PERS-08`](#ef-pers-08) |
     | **Mercenary** | its card, its doll, its statistics and its auras. No tab without a mercenary | [`EF-PERS-09`](#ef-pers-09), [`EF-PERS-10`](#ef-pers-10), [`EF-PERS-11`](#ef-pers-11) |
     | **Skills** | the skill trees | [`RG-SKL-01`](#rg-skl-01) |
     | **Quests and Waypoints** | the quests or the waypoints, per difficulty | [`RG-QUE-01`](#rg-que-01) |
@@ -425,16 +425,20 @@ The interface is a web application, served on the user's machine by the backend,
     | the titles of the blocks and the headings of the columns | interface language |
     | the legend | interface language |
     | the words of the choice of the auras | interface language |
+    | in the Skills block: the names of the values, of the shapes and of Holy Shield | item language |
+    | in the Skills block: the title, "Left" and "Right", the levels and the sentences | interface language |
     | the other words of a detail | interface language |
 
   - **Two weapons**: each weapon has its own attack rating and its own damage, under its name. A click on the name opens the card of the weapon ([`RG-PERS-07`](#rg-pers-07)).
+  - **Skills of the two buttons**: a block under the equipment doll ([`RG-PERS-08`](#rg-pers-08)).
   - **Choice of the auras**: it is under the main statistics ([`RG-PERS-03`](#rg-pers-03)).
   - **Weapon set**: it is chosen in the bar under the tabs ([`EF-PERS-05`](#ef-pers-05)). Switching the set switches these values:
     - the values "with its items";
     - the values "with the skills";
     - the damage;
+    - the skills of the two buttons;
     - the advanced statistics.
-  - **Save that cannot be read**: the tab shows no statistics, no resistances and no advanced statistics. The values of the character are not known. The tab also hides the legend of the colours and its help sentence. The equipment doll stays, except for a mule. The sheet of a mule never draws the equipment, so this tab is then empty. The error stays at the top of the sheet.
+  - **Save that cannot be read**: the tab shows no skills, no statistics, no resistances and no advanced statistics. The values of the character are not known. The tab also hides the legend of the colours and its help sentence. The equipment doll stays, except for a mule. The sheet of a mule never draws the equipment, so this tab is then empty. The error stays at the top of the sheet.
   - **Save read in part** ([`EF-SCAN-03`](#ef-scan-03)): the statistics are shown. They only count the items read.
   - **Unused points**: the items do not change them. Their number is written once, in gold above 0.
   - **Detail**: a value with its items or with the skills gives its detail by source ([`RG-PERS-05`](#rg-pers-05)).
@@ -887,7 +891,14 @@ The interface is a web application, served on the user's machine by the backend,
   - **Detail**: each value comes with its sources, as in [`RG-PERS-05`](#rg-pers-05). A synergy has its own line, with the points invested in the other skill.
   - **Shape of a Druid**: some skills need the shape of a werewolf or of a werebear. When the character can use the skill in both, the shape can be chosen. Without a choice, it is the werewolf.
   - **Holy Shield**: the save does not tell whether it is active. Its damage counts in Smite only when the user says so. This choice exists only for Smite, when the character can use Holy Shield.
-  - **Limit**: the interface does not offer these choices yet, nor shows the values of the two skills. The aura of the right button already counts in the statistics.
+  - **Interface**: the block "Skills" / « Compétences » of the Character tab, under the equipment doll. It has one card per button, for the weapon set shown.
+    - **Card**: the icon, the name and the level of the skill, the points invested in it, then its values. A sentence replaces the values when there is none. For an aura, a sentence says that it is active.
+    - **Menu**: a click on the skill opens the skills that the button accepts. They are in groups: Attack and the throws, each tree of the class, then the skills that come only from the items.
+    - **Keyboard**: the arrows or Tab go from skill to skill, Enter chooses, Escape closes the menu.
+    - **Way back**: the link "Back to the skills of the game" / « Reprendre celles du jeu » gives the buttons of both weapon sets back to the save. It shows only when a skill was changed. The shape and Holy Shield do not change.
+    - **Memory**: the browser remembers the choices for each character.
+    - **Mule**: its sheet has no such block.
+    - **Sheet of a backup**: the block is there too, with the same choices.
   - **Rules**: [Skills of the two buttons](business-rules.md#skills-of-the-two-buttons) and [Values of a selected skill](business-rules.md#values-of-a-selected-skill).
 
     | Mastery | Value with the skills |

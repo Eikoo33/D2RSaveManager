@@ -155,6 +155,7 @@ describe('StatSources', () => {
       { ...part, kind: 'cold', seconds: null },
       { ...part, kind: 'lightning', seconds: null },
       { ...part, kind: 'poison', seconds: 3 },
+      { ...part, kind: 'magic', seconds: null },
     ]
     damage[0]!.sources = [{ kind: 'percent', name: null, pieces: null, itemId: null, min: 1, max: 4 }]
     const labels = () =>
@@ -169,6 +170,7 @@ describe('StatSources', () => {
       'Cold damage',
       'Lightning damage',
       'Poison damage (3 s)',
+      'Magic damage',
       'Total',
     ])
     store.status = { language: 'en', itemLanguage: 'fr' } as Status
@@ -179,6 +181,7 @@ describe('StatSources', () => {
       'Dégâts de froid',
       'Dégâts de foudre',
       'Dégâts de poison (3 s)',
+      'Dégâts magiques',
       'Total',
     ])
   })
@@ -191,6 +194,7 @@ describe('StatSources', () => {
       { ...part, kind: 'cold', seconds: null },
       { ...part, kind: 'lightning', seconds: null },
       { ...part, kind: 'poison', seconds: 3 },
+      { ...part, kind: 'magic', seconds: null },
     ]
     const labels = () =>
       mount(StatSources, { props: { damage, total: { min: 4, max: 16 }, enhanced: 'damage' } })
@@ -202,6 +206,7 @@ describe('StatSources', () => {
       '% to Cold Skill Damage',
       '% to Lightning Skill Damage',
       '% to Poison Skill Damage',
+      '% to Magic Skill Damage',
     ])
     store.status = { language: 'fr', itemLanguage: 'en' } as Status
     expect(labels()).toEqual([
@@ -209,6 +214,7 @@ describe('StatSources', () => {
       '% aux dégâts de Froid',
       '% aux dégâts de Foudre',
       '% aux dégâts de Poison',
+      '% aux dégâts magiques',
     ])
   })
 
@@ -220,6 +226,29 @@ describe('StatSources', () => {
     const w = mount(StatSources, { props: { damage, total: { min: 41, max: 82 }, enhanced: 'damage' } })
     expect(w.findAll('tbody tr.sub').map((tr) => tr.findAll('th, td').map((c) => c.text()))).toEqual([
       ['Levitate (level 5)', '+41', '+82'],
+    ])
+  })
+
+  it('names the skill of a synergy, with the points invested in it, in the language of the interface', () => {
+    const synergy = { kind: 'synergy', pieces: null, itemId: null, min: 10, max: 12 } as const
+    const sources = [
+      { ...synergy, name: 'Teeth', points: 20 },
+      { ...synergy, name: 'Bone Spear', points: 1 },
+    ]
+    const damage: DamageLine[] = [{ kind: 'magic', min: 20, max: 24, seconds: null, sources }]
+    const rows = () =>
+      mount(StatSources, { props: { damage, total: { min: 20, max: 24 } } })
+        .findAll('tbody tr.sub')
+        .map((tr) => tr.findAll('th, td').map((c) => c.text()))
+    store.status = { language: 'en', itemLanguage: 'fr' } as Status
+    expect(rows()).toEqual([
+      ['Teeth, synergy (20 base points)', '+10', '+12'],
+      ['Bone Spear, synergy (1 base point)', '+10', '+12'],
+    ])
+    store.status = { language: 'fr', itemLanguage: 'en' } as Status
+    expect(rows().map((row) => row[0])).toEqual([
+      'Teeth, synergie (20 points de base)',
+      'Bone Spear, synergie (1 point de base)',
     ])
   })
 })

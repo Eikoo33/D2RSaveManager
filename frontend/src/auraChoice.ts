@@ -1,65 +1,39 @@
 import type { AuraOption, GameMode } from './api'
+import { choiceKey, storeChoice, storedChoice } from './storedChoice'
 
 /**
- * Auras that count in the values "With skills" of a character, chosen by the user and remembered in the browser, per
- * game mode and per character. An aura is named by its key `<origin>:<skill id>`. The origin is `own` (the character's
- * own auras, at most one counts) or, for an aura from elsewhere, `item`, `mercenary` or `mercenaryItem`.
+ * Auras of the items and of the mercenary that count in the values "With skills" of a character, chosen by the user and
+ * remembered in the browser, per game mode and per character. An aura is named by its key `<origin>:<skill id>`. The
+ * origin is `item`, `mercenary` or `mercenaryItem`. The aura of the character itself is the one of its right button
+ * (`skillChoice.ts`).
  */
 
-/** choice of a character; by default no own aura counts, and every aura from elsewhere does */
+/** choice of a character; by default every aura counts */
 export interface AuraChoice {
-  /** key of the own aura chosen, null for none */
-  own: string | null
-  /** keys of the auras from elsewhere that the user switched off */
+  /** keys of the auras that the user switched off */
   off: string[]
 }
 
-/** browser key of a character (`CharacterInfo.id`) in a game mode */
-const storageKey = (mode: GameMode, characterId: string) =>
-  `d2r.auras.${mode.gameKind}.${mode.hardcore ? 'hardcore' : 'softcore'}.${characterId}`
-
 /** choice remembered for a character, the default when there is none or when it is unreadable */
 export function auraChoice(mode: GameMode, characterId: string): AuraChoice {
-  try {
-    const saved = JSON.parse(localStorage.getItem(storageKey(mode, characterId)) ?? 'null')
-    if (isAuraChoice(saved)) return saved
-  } catch {
-    // unreadable value: default
-  }
-  return defaultChoice()
+  const saved = storedChoice(choiceKey('auras', mode, characterId)) as Partial<AuraChoice> | null
+  // an older version also stored the own aura of the character (`own`): it is left out
+  return isKeys(saved?.off) ? { off: saved.off } : defaultChoice()
 }
 
-const defaultChoice = (): AuraChoice => ({ own: null, off: [] })
+const defaultChoice = (): AuraChoice => ({ off: [] })
 
-function isAuraChoice(saved: Partial<AuraChoice> | null): saved is AuraChoice {
-  const isKey = (key: unknown) => typeof key === 'string'
-  return (
-    saved !== null &&
-    (saved.own === null || isKey(saved.own)) &&
-    Array.isArray(saved.off) &&
-    saved.off.every(isKey)
-  )
-}
+const isKeys = (off: unknown): off is string[] => Array.isArray(off) && off.every((key) => typeof key === 'string')
 
-/** chooses the own aura that counts, in place of the previous one; null for none */
-export function chooseOwnAura(mode: GameMode, characterId: string, own: string | null) {
-  remember(mode, characterId, { ...auraChoice(mode, characterId), own })
-}
-
-/** switches an aura from elsewhere on or off */
+/** switches an aura on or off */
 export function switchAura(mode: GameMode, characterId: string, key: string, on: boolean) {
-  const { own, off } = auraChoice(mode, characterId)
-  const others = off.filter((k) => k !== key)
-  remember(mode, characterId, { own, off: on ? others : [...others, key] })
-}
-
-function remember(mode: GameMode, characterId: string, choice: AuraChoice) {
-  localStorage.setItem(storageKey(mode, characterId), JSON.stringify(choice))
+  const others = auraChoice(mode, characterId).off.filter((k) => k !== key)
+  storeChoice(choiceKey('auras', mode, characterId), { off: on ? others : [...others, key] })
 }
 
 /** keys of the `available` auras that count; an aura of the choice that is no longer available is ignored */
 export function countedAuras(available: string[], choice: AuraChoice): Set<string> {
-  return new Set(available.filter((key) => (key.startsWith('own:') ? key === choice.own : !choice.off.includes(key))))
+  return new Set(available.filter((key) => !choice.off.includes(key)))
 }
 
 /** the auras of `options` that count, as the backend reads them; without a `choice`, those that it counts by default */

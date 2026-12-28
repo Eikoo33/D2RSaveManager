@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type {
-  DamageKind,
   DamageLine,
   DetailedValue,
   SourceLine,
@@ -11,7 +10,8 @@ import type {
   ValueWithSkills,
   WeaponStats,
 } from '../../../api'
-import { formatNumber, formatRange, t, tItem } from '../../../i18n'
+import { damageValue } from '../../../damageText'
+import { formatNumber, t, tItem } from '../../../i18n'
 import SourcedValue from './SourcedValue.vue'
 
 /**
@@ -140,22 +140,6 @@ const head = computed(() => [
   ...simple('mana'),
 ])
 
-/** elements of a damage, the one that gives its colour first: the order of the game, whatever their values */
-const ELEMENTS: DamageKind[] = ['poison', 'cold', 'lightning', 'fire']
-/** colour of a damage, as in the game: the one of its first element, none for a physical damage alone */
-const damageColor = (lines: DamageLine[]) => {
-  const element = ELEMENTS.find((kind) => lines.some((d) => d.kind === kind))
-  return element ? ['damage', element] : []
-}
-/** damage of every type added up, the poison for its total over its duration */
-const damageValue = (lines: DamageLine[]): Value => {
-  const total = lines.reduce((sum, d) => ({ min: sum.min + d.min, max: sum.max + d.max }), { min: 0, max: 0 })
-  return {
-    text: formatRange(total.min, total.max),
-    tone: damageColor(lines),
-    detail: { damage: lines, total, enhanced: 'damage' },
-  }
-}
 /** row of the damage; none without damage */
 const damageRow = (lines: DamageLine[], skills?: DamageLine[] | null): Row[] =>
   lines.length

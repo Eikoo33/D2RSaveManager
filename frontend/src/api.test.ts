@@ -138,9 +138,16 @@ describe('routes', { tags: ['unit'] }, () => {
     ],
     [
       'backupCharacter (auras chosen)',
-      () => api.backupCharacter('20261216-ROTW', '', 'Azula', 'own:98'),
+      () => api.backupCharacter('20261216-ROTW', '', 'Azula', { auras: 'mercenary:98' }),
       'GET',
-      '/api/backup/copies/20261216-ROTW/character?folder=&name=Azula&auras=own%3A98',
+      '/api/backup/copies/20261216-ROTW/character?folder=&name=Azula&auras=mercenary%3A98',
+      undefined,
+    ],
+    [
+      'backupCharacter (skills chosen)',
+      () => api.backupCharacter('20261216-ROTW', '', 'Azula', { rightSkill1: 98 }),
+      'GET',
+      '/api/backup/copies/20261216-ROTW/character?folder=&name=Azula&rightSkill1=98',
       undefined,
     ],
     [
@@ -186,16 +193,39 @@ describe('routes', { tags: ['unit'] }, () => {
     ],
     [
       'character (auras chosen)',
-      () => api.character('', 'Azula', 'item:122,own:98'),
+      () => api.character('', 'Azula', { auras: 'item:122,mercenary:98' }),
       'GET',
-      '/api/character?folder=&name=Azula&auras=item%3A122%2Cown%3A98',
+      '/api/character?folder=&name=Azula&auras=item%3A122%2Cmercenary%3A98',
       undefined,
     ],
     [
       'character (no aura counts)',
-      () => api.character('', 'Azula', ''),
+      () => api.character('', 'Azula', { auras: '' }),
       'GET',
       '/api/character?folder=&name=Azula&auras=',
+      undefined,
+    ],
+    [
+      'character (skills of the buttons chosen, Attack included)',
+      () =>
+        api.character('', 'Azula', {
+          leftSkill1: 0,
+          rightSkill1: 98,
+          leftSkill2: 97,
+          rightSkill2: 113,
+          shape: 'werebear',
+          holyShield: true,
+        }),
+      'GET',
+      '/api/character?folder=&name=Azula&leftSkill1=0&rightSkill1=98&leftSkill2=97&rightSkill2=113' +
+        '&shape=werebear&holyShield=true',
+      undefined,
+    ],
+    [
+      'character (what is not chosen is not sent)',
+      () => api.character('', 'Azula', { auras: undefined, leftSkill1: undefined }),
+      'GET',
+      '/api/character?folder=&name=Azula',
       undefined,
     ],
     [
