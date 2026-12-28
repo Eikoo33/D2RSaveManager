@@ -447,6 +447,8 @@ frontend/src/
                     and ItemCardColumn
   moveUndo.ts       offerUndo(): message of the last drop, with its button "Undo", for ten seconds. withdrawUndo() takes it
                     away, as does any newer message. Used by MoveView; ItemMoveDialog withdraws the offer
+  answerOrder.ts    createAnswerOrder(): tells whether the answer of a reading is older than what is shown. Used by
+                    moveBuffer.ts and favourites.ts
   moveBuffer.ts     state and actions of the move buffer (entries, accumulated messages); showBuffer() applies a
                     buffer view (routes of the buffer, or a favourite list put in the buffer)
   favourites.ts     favourite lists shared by every view that shows them (TASK-26): followFavourites() (read when

@@ -1013,6 +1013,16 @@ Every route answers the whole view, applied as received:
 - each message is closed by its ✕ "Close";
 - messages keep their data, not their text, so they follow a change of language.
 
+<a id="order-of-the-answers"></a>**Order of the answers.** A reading can still run when another reading or a change answers. `createAnswerOrder` of `answerOrder.ts` tells whether the answer of a reading is late:
+
+| Answer | What happens |
+|---|---|
+| the answer of a change | it always shows. Every reading in progress becomes late |
+| the answer of a reading, not late | it shows |
+| the late answer or the late failure of a reading | it is dropped |
+
+The messages of the removed items are still added from a late answer. The backend tells them once.
+
 ### Buffer button (`BufferToggle`)
 
 An icon-only button `.buffer-toggle`:
@@ -1189,6 +1199,7 @@ An entry dropped on a cell or slot:
 
 - The reactive `favourites` holds `lists`: the `FavouriteList[]` of the API.
 - Every route of the favourites answers the whole `FavouritesView` (the view of the API), which replaces the lists.
+- A late answer of a reading is dropped, like for the buffer ([Order of the answers](#order-of-the-answers)).
 
 Each view that shows the lists calls `followFavourites()` in its `setup`:
 

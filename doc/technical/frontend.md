@@ -5352,6 +5352,8 @@ A card of the overlay is another page. When it changes the buffer or a list, `st
 | `errors` | the refusal of the last action, the failures of the readings and the text `offline`, each text once |
 | `act(action)` | runs an action and keeps its refusal. After a refusal, it reads the list again |
 
+A reading can cross a removal. `readFavourites` and `readBuffer` drop the answer of a reading older than the list shown ([Order of the answers](frontend-item-move.md#order-of-the-answers)). So a removed item does not come back for a moment.
+
 **A row.** `OverlayListRow` shows an item and its copies.
 
 - An item in the saves is described by its first copy. An item without a copy is described by the snapshot of the favourite.

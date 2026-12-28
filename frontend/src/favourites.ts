@@ -1,4 +1,5 @@
 import { onMounted, onUnmounted, reactive, watch } from 'vue'
+import { createAnswerOrder } from './answerOrder'
 import { api, type FavouriteList, type FavouritesBufferResult, type FavouritesView, type ItemRecord } from './api'
 import { t } from './i18n'
 import { showBuffer } from './moveBuffer'
@@ -22,24 +23,34 @@ import { store, toast, toastError } from './store'
  */
 export const favourites = reactive({ lists: [] as FavouriteList[], loadError: null as string | null })
 
+const order = createAnswerOrder()
+
 /**
  * reads the lists; a failure is an error toast, and is kept until the next successful reading for a page without toasts
- * (the overlay). The lists then stay as they are
+ * (the overlay). The lists then stay as they are. An answer or a failure older than the lists shown is dropped
  */
 export async function readFavourites(): Promise<void> {
+  const reading = order.ask()
   try {
-    favourites.lists = (await api.favourites()).lists
+    const { lists } = await api.favourites()
+    if (order.isLate(reading)) return
+    order.show(reading)
+    favourites.lists = lists
     favourites.loadError = null
   } catch (e) {
+    if (order.isLate(reading)) return
     favourites.loadError = (e as Error).message
     toastError(e)
   }
 }
 
-/** applies the lists returned by a route of the favourites; a refusal is thrown, the lists stay as they are */
-async function apply(change: Promise<FavouritesView>): Promise<void> {
-  favourites.lists = (await change).lists
+/** shows the lists that a change has returned */
+function showLists({ lists }: FavouritesView) {
+  order.show()
+  favourites.lists = lists
 }
+/** applies the lists returned by a route of the favourites; a refusal is thrown, the lists stay as they are */
+const apply = async (change: Promise<FavouritesView>): Promise<void> => showLists(await change)
 export const createList = (name: string) => apply(api.createFavouriteList(name))
 export const renameList = (name: string, newName: string) => apply(api.renameFavouriteList(name, newName))
 export const deleteList = (name: string) => apply(api.deleteFavouriteList(name))
@@ -60,7 +71,7 @@ export type BufferOutcome = Pick<FavouritesBufferResult, 'added' | 'alreadyInBuf
  */
 export async function favouritesToBuffer(list: string): Promise<BufferOutcome> {
   const r = await api.favouritesToBuffer(list)
-  favourites.lists = r.favourites.lists
+  showLists(r.favourites)
   showBuffer(r.buffer)
   return r
 }

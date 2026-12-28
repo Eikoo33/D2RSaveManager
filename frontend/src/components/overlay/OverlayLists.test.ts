@@ -442,6 +442,62 @@ describe('lists that follow what changes elsewhere', () => {
   })
 })
 
+describe('answers of the lists that cross', () => {
+  /** an answer of the API that comes when it is told to */
+  function late<T>() {
+    let answer = (_: T) => {}
+    let fail = (_: Error) => {}
+    const promise = new Promise<T>((resolve, reject) => ([answer, fail] = [resolve, reject]))
+    return { promise, answer: (value: T) => answer(value), fail: (e: Error) => fail(e) }
+  }
+
+  it('do not show again an item removed during a reading of the favourites', async () => {
+    const reading = late<FavouritesView>()
+    vi.spyOn(api, 'removeFavourite').mockResolvedValue({ lists: [list('Build', [SHAKO])] })
+    const w = await open('favourites')
+    vi.mocked(api.favourites).mockReturnValueOnce(reading.promise)
+    await answerStatus()
+    await click(w, 'button.remove')
+    reading.answer({ lists: [list('Build', [GRIP, SHAKO])] })
+    await flushPromises()
+    expect(names(w)).toEqual(['Harlequin Crest'])
+    vi.mocked(api.favourites).mockResolvedValue({ lists: [list('Build', [RING])] })
+    await answerStatus()
+    expect(names(w)).toEqual(['Bul-Kathos Wedding Band'])
+  })
+
+  it('do not show again an item taken out during a reading of the buffer, and still tell what has left it', async () => {
+    const reading = late<BufferView>()
+    const unverified = [{ reference: 'r9', name: 'Ring', file: 'Eikar.d2s' }]
+    const removed = [{ name: 'Shako', reason: 'missing' as const, message: 'Not in the saves any more.' }]
+    vi.spyOn(api, 'removeFromBuffer').mockResolvedValue(buffer([]))
+    const w = await open('buffer')
+    vi.mocked(api.buffer).mockReturnValueOnce(reading.promise)
+    await answerStatus()
+    await click(w, 'button.remove')
+    reading.answer(buffer([buffered({})], { removed, unverified }))
+    await flushPromises()
+    expect(names(w)).toEqual([])
+    expect(w.findAll('.notice span').map((n) => n.text())).toEqual([
+      'Removed from the buffer: Shako. Not in the saves any more.',
+    ])
+  })
+
+  it.each(['favourites', 'buffer'] as const)('keep the newest reading: %s', async (part) => {
+    const [first, second] = [late<never>(), late<never>()]
+    const w = await open(part)
+    vi.mocked(api[part]).mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise)
+    await answerStatus()
+    await answerStatus()
+    second.answer((part === 'buffer' ? buffer([]) : { lists: [] }) as never)
+    await flushPromises()
+    first.fail(new Error('late'))
+    await flushPromises()
+    expect(names(w)).toEqual([])
+    expect(errors(w)).toEqual([])
+  })
+})
+
 describe('view Lists in French', () => {
   it('has its texts', async () => {
     store.status = { ...store.status!, language: 'fr' }
