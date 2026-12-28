@@ -376,7 +376,7 @@ The full, numbered list of requirements is in the [functional specification](fun
   - the Favourites panel of the Transfer tab.
 
 **Spare copies**
-- **Doubles you can give away:** you may own the same unique, set item or runeword several times. The application finds the copies you can give away: you keep another one, as good or better.
+- **Doubles you can give away:** you may own the same unique, set item or runeword several times. The application finds the copies you can give away. You keep another one, as good or better.
 - **Better than what is worn:** it also finds the stored copies that are better than the one a character or a mercenary wears.
 - **Nothing moves by itself:** you choose what to do with each copy.
 
@@ -605,7 +605,8 @@ The button **Full export** is in the Items tab, at the bottom of the **Search** 
 
 **Buffer.** It keeps items aside to drop them later.
 
-- **Putting an item in it:** the buffer button at the end of the row of an item (sheets and Items tab) puts it in the buffer, or takes it out. In the Transfer tab, you can also drop an item on the buffer. Two buttons put several items in it at once: **Put in the buffer** for a [favourite list](#favourite-lists), **Put all in the buffer** for the [spare copies](#spare-copies).
+- **Putting an item in it:** the buffer button at the end of the row of an item puts it in the buffer, or takes it out. In the Transfer tab, you can also drop an item on the buffer.
+- **Putting several items in it at once:** two buttons do it. **Put in the buffer** is for a [favourite list](#favourite-lists). **Put all in the buffer** is for the [spare copies](#spare-copies).
 - **The item stays in its save** until you drag it from the buffer onto a grid.
 - **Taking out:** ✕ takes an item out of the buffer. **Empty the buffer** takes them all out, after a confirmation.
 - Runes, gems, potions and the other compact items have no buffer button: they only move inside their own save.
@@ -689,13 +690,18 @@ Hover an item or a result to open its card beside its row. The card floats, as i
 
 ### Spare copies
 
-A **spare copy** is a double you can give away without losing anything. You keep another copy of the same item, and that copy is as good or better on every value.
+A **spare copy** is a double you can give away without losing anything. You keep another copy of the same item. The copy you keep is as good or better on every value.
 
-The **Spare copies** sub-tab of the Transfer tab lists these doubles. It looks at every character, mule and shared stash of the game mode shown, archive folders included.
+The **Spare copies** sub-tab of the Transfer tab lists these doubles. It looks at every character, mule and shared stash of the game mode shown. It looks in the archive folders too.
 
 **Nothing moves nor disappears by itself.** The application only shows the copies. You decide what to do with them.
 
-**Which copies are compared.** Only the uniques, the set items and the runewords are compared. Two copies are compared only when they are alike: same base, same number of sockets, both ethereal or both not.
+**Which copies are compared.** Only the uniques, the set items and the runewords are compared. Two copies are compared only when they are alike:
+
+- they have the same base;
+- they have the same number of sockets;
+- they are both ethereal, or neither is;
+- they differ only by their variable values. For example, two Hellfire Torches of different classes are not doubles.
 
 **Which copies are never spare.**
 
@@ -704,21 +710,25 @@ The **Spare copies** sub-tab of the Transfer tab lists these doubles. It looks a
 | an item worn by a character or its mercenary, on either weapon set | it is in use |
 | a charm in the inventory of a character that is not a mule | it is in use |
 | a copy that is better than the other one on at least one value | you would lose that value |
-| a copy better than the one worn | it is in the other list, **Better than what is worn** |
-| a copy with a rune, a gem or a jewel in a socket. The runes of a runeword do not count | it is worth more than its own values |
+| a copy shown in the other list, **Better than what is worn** | you may want to wear it |
+| a copy with a rune, a gem or a jewel in a socket | it is worth more than its own values |
 | an item that is not identified | its values are not known yet |
+| a unique used by a quest, like the Horadric Staff | it is not an item to give away |
+| an item on a corpse or on the mouse pointer | it is not stored |
+
+The runes of a runeword do not count as runes in a socket.
 
 An old copy of a character in an archive folder holds the same items as the character itself. These items are not doubles. They count once.
 
 **The two windows.**
 
-- **Better than what is worn**, on the left: the stored copies that are better than the copy worn by a character or a mercenary. Each one is better on at least one value and worse on none. The sockets do not count here. So look at what the worn item has in its sockets before you change it.
+- **Better than what is worn**, on the left: the stored copies that are better than the copy worn by a character or a mercenary. Each one is better on at least one value and worse on none. When several copies are better, only the best ones are shown. The sockets do not count here. So look at what the worn item has in its sockets before you change it.
 - **Spare copies**, on the right: the doubles you can give away. The title gives the number of cells they take in all.
 
 **A row.**
 
 - It gives the name of the copy, its owner and its place. A click on an owner opens the owner on the item.
-- Under them, two lines compare the copy with the other one: **This one** and **Worn**, or **This one** and **Kept**. They show only the values that differ. The better copy is in green. Two equal copies have one line, with **same values**.
+- Under them, two lines compare the copy with the other one: **Worn** and **This one** on the left, **This one** and **Kept** on the right. They show only the values that differ. The better copy is in green. Two equal copies have one line, with **same values**.
 - A spare copy also gives the cells it takes.
 - The buffer button puts the copy in the buffer, or takes it out.
 - Hover the row to open the card of the copy. The card floats, as in the **Move** sub-tab.
