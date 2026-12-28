@@ -4,6 +4,7 @@ title: 'Characters tab: a nicer card for each character'
 status: To Do
 assignee: []
 created_date: '2026-12-28T23:22:36Z'
+updated_date: '2026-12-28T23:22:53Z'
 labels:
   - frontend
   - docs
@@ -24,7 +25,7 @@ What the new design must keep:
 
 - the states: hover, ticked, dragged, hardcore banner, dead, mule and its free room, partial read, homonym folders, ladder;
 - the checkbox on hover, the click that opens the sheet, the drag to a folder;
-- the contrast of the names of the seven darkest cases listed in ui-design.md;
+- the contrast of the names in the colour of the class (ui-design.md gives those of the Barbarian, the Assassin and the Sorceress);
 - a readable list with many characters: the number of cards visible without scrolling is compared before and after.
 
 Open points, to ask the user through the question dialog when the task starts, with mockups (two or three designs side by side, on the reference saves):
