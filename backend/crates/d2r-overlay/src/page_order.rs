@@ -38,11 +38,16 @@ pub(crate) fn panel(open: bool) -> String {
     serde_json::json!({ "open": open, "type": "panel" }).to_string()
 }
 
+/// The opacity to show at once, in percent.
+pub(crate) fn opacity(percent: i32) -> String {
+    serde_json::json!({ "percent": percent, "type": "opacity" }).to_string()
+}
+
 #[cfg(test)]
 mod tests {
     use d2r_test_tag::tag;
 
-    use super::{card_closed, copies_closed, copy_key, pair_closed, panel};
+    use super::{card_closed, copies_closed, copy_key, opacity, pair_closed, panel};
     use crate::page_message::{CopyKey, PageMessage};
     use crate::view::CardItem;
 
@@ -102,5 +107,16 @@ mod tests {
     fn the_panel_is_told_open_or_folded() {
         assert_eq!(panel(true), r#"{"open":true,"type":"panel"}"#);
         assert_eq!(panel(false), r#"{"open":false,"type":"panel"}"#);
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn an_opacity_is_told_in_percent() {
+        for (percent, order) in [
+            (10, r#"{"percent":10,"type":"opacity"}"#),
+            (100, r#"{"percent":100,"type":"opacity"}"#),
+        ] {
+            assert_eq!(opacity(percent), order);
+        }
     }
 }

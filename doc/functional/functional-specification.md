@@ -3929,8 +3929,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     - the chosen row;
     - the ticked list of a card;
     - the row under the pointer.
-  - The surfaces in view follow the slider while it moves. The opacity is saved when the user releases the slider.
-  - The other windows of the overlay take the new opacity a few seconds later.
+  - Every window of the overlay follows the slider while it moves: the settings, the band, the open cards and the list of the copies. The opacity is saved when the user releases the slider.
   - The place is saved as soon as it is chosen.
   - To change the shortcut, the user activates its field, then presses the keys. The shortcut is saved at once.
     - A shortcut needs Ctrl or Alt. Shift can be added. The last key is a letter, a digit, F1 to F12, Space or Tab.
@@ -4172,7 +4171,8 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     - The list marks the piece and the copy described.
     - The user cannot open an owner from the card. A click on a piece or on an owner does nothing.
     - When the pieces cannot be read, the tab gives the reason in red. The pieces already read stay under it. The card tries again every few seconds while the application runs.
-  - **Fixed parts**: the head, the two buttons and the tab bar never move. The list of the open tab scrolls. When the window is too low for the whole card, the list gets shorter first. If the room is still too small, the description scrolls in its own area.
+  - **Height**: the card shows whole. When it would pass the bottom of the screen, it goes up, just enough. It does not go up over the band. The card is shorter than its content only when the content is higher than the screen under the band.
+  - **Fixed parts**: the head, the two buttons and the tab bar never move. The list of the open tab scrolls. When the screen is too low for the whole card, the list gets shorter first. If the room is still too small, the description scrolls in its own area.
   - **Changes**: the card follows the saves. It keeps the copy that the user has opened, whatever its rank.
   - **Item gone**: the card says "This item is no longer in the saves." / "Cet objet n'est plus dans les sauvegardes." as soon as its copy is gone. It does so even when other copies are left. It never shows another copy in its place.
   - **Item lost by the card**: the card shows the same message when it no longer recognises its item. The item can still be in the saves. A new search then finds it.

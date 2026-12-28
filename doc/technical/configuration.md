@@ -516,6 +516,7 @@ The line `Cannot <action> of the overlay: <error>` has one row in the table for 
 | `tell a closed list of the copies to the panel` | the page does not learn that the list closed | the overlay goes on |
 | `tell a key to the list of the copies` | the list does not get this key of the panel. The key does nothing | the overlay goes on |
 | `tell the state of the panel to a page` | the page does not learn the state of the panel | the overlay goes on |
+| `tell the opacity to a page` | the page does not follow the slider of the opacity. It takes the saved opacity later | the overlay goes on |
 
 What becomes of a dated collection brought back by a restore or an import: one line per case. `<from>` is `the backup <dated folder>` or `the import`.
 
