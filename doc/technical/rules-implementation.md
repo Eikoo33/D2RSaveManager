@@ -1395,7 +1395,7 @@ The category of a base is `DescribedItem.category` (`Category` of `d2r-core` `co
 | Where | Crate | Module, function or field | What it does |
 |---|---|---|---|
 | search results | `d2r-app` | `scan/item_search.rs` `group_key`, through `copies_key` | the key of the row of a runeword (below). The row is `ItemGroup`, its key `ItemGroup.key` |
-| lists of the overlay | front end | `itemGroups.ts` `groupKey` | the same key, computed from an item of a favourite list or of the buffer. The card of the overlay asks for its row with it |
+| lists of the overlay | front end | `itemGroups.ts` `groupKey` | the same key, for an item of a favourite list, of the buffer, or of the two lists of the spare copies. The card of the overlay uses it to ask for the row |
 | box of the copies | `d2r-app` | `scan/read_queries.rs` `runeword_info` | the copies of a runeword of a category (below) |
 | box of the copies | `d2r-app` | `scan/sets_and_uniques_dto.rs` `RunewordInfo` | the answer: `name` and `categoryLabel` of the first copy, `category`, the copies as `SetOwner` |
 | route | `d2r-http` | `router.rs` `runeword` | `GET /api/runeword?name=&category=`. A missing parameter is [`MISSING_PARAMETER`](api.md#missing-parameter) (400) |
@@ -1544,36 +1544,43 @@ The test `the_rolls_of_the_game_are_read_as_the_item_saves_them` checks the uniq
 
 | Crate | Module, function or type | What it does |
 |---|---|---|
-| `d2r-core` | `describe::rolls::UnrolledStat` | a statistic saved with an item that no served roll explains. `DescribedItem.unrolled_stats` holds them, sorted. The API never serves this field |
+| `d2r-core` | `describe::rolls::UnrolledStat` | a statistic saved with an item. No served roll explains it. `DescribedItem.unrolled_stats` holds them, sorted. The API never serves this field |
 | `d2r-core` | `spare_copies::spare_copies` | the spare copies among the copies of one item, each with the kept one (`SpareCopy`) |
 | `d2r-core` | `spare_copies::better_copies` | the stored copies better than a worn one |
-| `d2r-core` | `spare_copies::Holding` | `Needed` or `Stored`: whether a copy can be given away. A copy in use is `Needed`, and so is a stored copy better than a worn one |
-| `d2r-app` | `settings::mule_pattern::MulePattern` | tells whether a name is that of a mule. An empty or invalid pattern makes no mule, like `isMule` of the front end |
+| `d2r-core` | `spare_copies::Holding` | tells whether a copy can be given away. `Needed`: a copy in use, or a stored copy better than a worn one. `Stored`: any other copy |
+| `d2r-app` | `settings::mule_pattern::MulePattern` | tells whether a character is a mule, from its name. An empty or invalid pattern makes no mule, like `isMule` of the front end |
 | `d2r-app` | `scan::item_search::copies_key` | the key shared by the copies of a unique item, a set item or a runeword. The item search uses it too |
 | `d2r-app` | `spare::spare_items::spare_items` | groups the copies of a snapshot, compares them and orders the rows. The answer is `SpareItems` |
 | `d2r-http` | `router.rs` `spare` | [`GET /api/spare`](api.md#spare-copies) |
 
 How `d2r-core` compares two copies:
 
-- `Compared::of` reduces a copy to `Alike` (what two copies must share) and to its values. It gives `None` for a copy that is never compared.
-- `Alike` holds the code of the base, the ethereal state, the number of sockets and `unrolled_stats`. For a worn copy (`Sockets::Ignored`), the number of sockets is left out.
-- The value of a roll is the opposite of its distance to `RolledValue.max`. So the higher value is always the better one. `DescribedItem.defense` comes after the rolls.
-- `is_replaced` tells whether another copy beats a copy, or equals it and comes before it. This relation has no loop. So a kept copy always stands behind a spare one.
+- `Compared::of` reduces a copy to two parts: `Alike` and its values. It gives `None` for a copy that is never compared.
+- `Alike` holds what two copies must share: the code of the base, the ethereal state, the number of sockets and `unrolled_stats`. The comparison with a worn copy (`Sockets::Ignored`) leaves out the sockets: their number, the roll of this number and what they hold.
+- The values are those of the rolls, then `DescribedItem.defense`. The value of a roll is the opposite of its distance to `RolledValue.max`. So the higher value is always the better one.
+- `is_replaced` tells whether another copy replaces the copy given. The other copy beats it, or equals it and comes before it. This relation has no loop. So there is always a kept copy behind a spare one.
+- The texts of the card are not compared. They add what the sockets give. The text of a value per level also changes with the level of the owner.
 
-`ItemDescriber::rolls` fills `unrolled_stats` with the rolls:
+`ItemDescriber::rolls` gives `unrolled_stats` together with the rolls:
 
-- it reads the lists saved with the item: its own statistics, those of its runeword and its own set bonuses. It never reads those of its sockets;
-- a roll explains every statistic of its property that holds its value. Example: the four resistances of `res-all`;
-- the charges of a skill (`item_charged_skill`, statistic 204) keep only their highest number. The number left, in the low 8 bits of the value, is dropped;
-- the texts of the card are not compared. They add the sockets, and a value per level changes with the level of the owner.
+- It reads the lists of statistics saved with the item: its own, those of its runeword and those of its own set bonuses. It never reads those of its sockets.
+- A roll explains every statistic of its property that holds its value. Example: the four resistances of `res-all`, the property "All Resistances".
+- For the charges of a skill (`item_charged_skill`, statistic 204), it keeps only the highest number of charges. The low 8 bits of the value hold the number left. It drops them.
 
 How `spare_items` sorts the copies:
 
-- `place` reads `ItemRecord.location`. It gives `Worn`, `ActingCharm`, `Stored`, or `None` for a copy left out. A new `Location` is left out until it gets its arm there.
-- A quest item is known by `ItemBase.quest_item`.
-- `identity` gives what makes two records one item: the game identifier, found by `ItemKeys::identifier` from `ItemRecord.id`, and `ItemRecord.contentHash`. `copies_of_each_item` keeps the first record of each identity, before any comparison. The active records come first, then those in use, then the order of the scan. A record whose place is left out counts there too.
-- `better_than_worn` comes first. Each stored copy it gives is `Needed` for `spare_rows`. So no copy is in both lists.
-- A spare copy and a kept one are positions in the group. The group is sorted before the comparison: the copies in use, then the active ones, then the archived ones.
+| Function | What it does |
+|---|---|
+| `place` | reads `ItemRecord.location`. It gives `Worn`, `ActingCharm`, `Stored`, or `None` for a copy left out |
+| `copies_of_each_item` | groups the copies of each item. It leaves out the quest items, known by `ItemBase.quest_item` |
+| `identity` | gives what makes two records one item: the game identifier and `ItemRecord.contentHash`. `ItemKeys::identifier` finds the game identifier from `ItemRecord.id`. A record without a game identifier has no identity: it is never the same item as another one |
+| `better_than_worn` | gives the stored copies better than a worn one |
+| `spare_rows` | gives the spare copies |
+
+- `place` leaves out a new `Location` until the function has an arm for it.
+- `copies_of_each_item` keeps the first record of each identity, before any comparison. The active records come first, then those in use, then the order of the scan. A record whose place is left out counts there too.
+- `better_than_worn` runs before `spare_rows`. Each stored copy it gives is `Needed` for `spare_rows`. So no copy is in both lists.
+- `SpareCopy` names a spare copy and its kept copy by their positions in the group. `copies_of_each_item` sorts the group before the comparison: the copies in use, then the stored ones. In each of these two parts, the active copies come before the archived ones, then the order of the scan counts.
 
 ## Active items
 

@@ -95,7 +95,7 @@ The diagram leaves out `d2r-test-tag`. Every other crate uses it, for its tests 
 | Crate | Zone | Role | Depends on (workspace) | Main external crates |
 |---|---|---|---|---|
 | `d2r-save` | domain | save format without input / output (bytes in, model out): reading of the `.d2s` v97 to v105 and of the `.d2i` (materials and Chronicle tabs included), graft of the bytes of an item for the item move; writing of a whole file designed, not implemented. Modules and fields read: [d2r-save modules](#d2r-save-modules) | — | `serde`, `thiserror` |
-| `d2r-core` | domain | embedded game tables, en / fr strings, item description (`DescribedItem`), search (normalisation, query syntax, matching), scan labels, name rules (mules, Windows folder names), placement rules of the item move (free space, equipment). Modules: [d2r-core modules](#d2r-core-modules) | `d2r-save` | `thiserror`, `serde`, `serde_json`, `unicode-normalization` |
+| `d2r-core` | domain | embedded game tables, en / fr strings, item description (`DescribedItem`), search (normalisation, query syntax, matching), scan labels, name rules (mules, Windows folder names), placement rules of the item move (free space, equipment), comparison of the copies of an item. Modules: [d2r-core modules](#d2r-core-modules) | `d2r-save` | `thiserror`, `serde`, `serde_json`, `unicode-normalization` |
 | `d2r-app` | application | use cases and their ports, API DTOs, typed errors, fakes for the tests: see [Content of d2r-app](#content-of-d2r-app) below | `d2r-core`, `d2r-save` | `regex`, `thiserror`, `serde`, `tracing` |
 | `d2r-infra` | outbound adapters | file system (`FsSaveStore`, `FsBackupTarget`: temporary file then rename), the Windows Recycle Bin (`RecycleBin`), `settings.json`, histories, move buffer and favourite lists in JSON, git process, D2R process detection, system clock, rolling log file, writers of the inventory export (zip of CSV files, `.xlsx`), the data folder as a whole and the zip of its export (`FsDataFolder`) | `d2r-app`, `d2r-core` | `jiff`, `process-wrap`, `serde`, `serde_json`, `sysinfo`, `trash`, `zip`, `rust_xlsxwriter` |
 | `d2r-http` | inbound adapter | axum router of `/api/*`: parameters, strict JSON bodies, views, HTTP status of each error code, `{ code, message, timestamp }` errors, those of the HTTP layer included (unknown route, method not allowed, refused body, missing parameter); OpenAPI validator (test-only feature) | `d2r-app`, `d2r-core` | `axum`, `serde`, `serde_json`, `regex`, `serde-saphyr` |
@@ -256,15 +256,14 @@ frontend/src/
                     openCopiesList: the open list of copies. copyKey: the last key of the panel for this list. Used by
                     overlayShell.ts, overlayFakeShell.ts, OverlayBand, OverlayCard, OverlayReferenceCard,
                     OverlayCardActions, OverlayCopyCount, OverlayCopiesList, OverlaySearch and overlayCards.ts
-  overlayCards.ts   openCard(), closeOpenedCard(), closeCopiesList(): the messages that open and close a card and the
-                    list of the copies. isOpened(): whether a row has opened this card. Used by OverlaySearch and
-                    OverlayListRow
-  overlayPanelView.ts  view of the panel of the overlay: the open tab, the part of the view Mules, the size looked for on
-                    the mules, the part of the view Lists, the chosen favourite list. showRoom() opens the free room,
-                    showSpare() the spare copies, showLists() a part of the lists
-  overlayList.ts    useOverlayList(): reads a list of the overlay again when another window may have changed it, and
-                    keeps the refusal of an action. Used by OverlayFavourites, OverlayBuffer
-                    and OverlaySpare
+  overlayCards.ts   openCard(), closeOpenedCard(): send the messages that open and close a card. closeCopiesList(): sends
+                    the one that closes the list of the copies. isOpened(): whether a row has opened this card. Used by
+                    OverlaySearch and OverlayListRow
+  overlayPanelView.ts  what the panel of the overlay shows: the open tab, the part of the view Mules, the size looked for on
+                    the mules, the part of the view Lists, the chosen favourite list. showRoom() opens the free room.
+                    showSpare() opens the spare copies. showLists() opens a part of the view Lists
+  overlayList.ts    useOverlayList(): reads a list of the overlay again when another window may have changed it. It
+                    also keeps the refusal of an action. Used by OverlayFavourites, OverlayBuffer and OverlaySpare
   overlayFakeShell.ts  stand-in for the windows of the overlay in an ordinary browser. It holds what is open and does
                     what each message asks. Used by overlayShell.ts and OverlayStage
   overlayItemCopies.ts  useItemCopies(): reads the copies of a row, and finds the one that a card describes. A text of
@@ -273,8 +272,8 @@ frontend/src/
                     failed. The page keeps them until it closes. searchOverlay() searches. QUICK_FILTERS: what each
                     filter asks
   overlayRecent.ts  recent searches of the overlay, kept in localStorage. rememberSearch() adds one
-  overlayCommands.ts  commands of the overlay typed after "/": their list, the reading of the size of /room, and
-                    what /backup and /scan asked
+  overlayCommands.ts  commands of the overlay typed after "/": their list, and what /backup and /scan asked. It also
+                    reads the size typed after /room
   overlayOpacity.ts applyOverlayOpacity(): turns a percentage into --overlay-opacity, the opacity of the
                     surfaces of the overlay
   overlayShortcut.ts  shortcutOf(): writes the shortcut of the overlay from the keys pressed. shortcutState: the
@@ -305,6 +304,8 @@ frontend/src/
                     character sheet
   onDemand.ts       onDemand(): component of a view loaded on demand. It shows "Loading…" after 200 ms, and an error when
                     the load fails. Used by App and CharactersView (see frontend.md, Views loaded on demand)
+  gameMode.ts       modeName(): the name of a game mode. sameMode(): whether two modes are the same.
+                    noSaveInMode: the text of the empty lists when the mode shown has no save
   i18n.ts           LANGUAGES (single list of the languages, Lang type), t(), tCount(), tItem(), tItemCount(),
                     formatNumber, formatDate, formatDay (a calendar day YYYY-MM-DD), formatDayOf,
                     formatTime and formatHour (local day and time of an instant)…
@@ -322,22 +323,23 @@ frontend/src/
                     for each copy, the lines that are not the same on every copy. Used by ItemsView
   itemGroups.ts     groupBase(): base shared by the copies of a group. groupOwners(): its first three owners and the
                     number of the other ones. Shared by ItemsView and OverlayResult. groupKey(): key of the row of the
-                    search that holds an item, by the rule of the backend. Used by OverlayListRow
+                    search that holds an item. It follows the rule of the backend. Used by OverlayListRow
   classIcons.ts     images and tints of the classes, by class identifier
   skillIcons.ts     skillIcon(): image of a skill (assets/skills, file = skill identifier in lower case without
                     spaces), the variant icon of the mercenary card
   skillKeys.ts      skillKey(): selection key of a skill of the Skills tab (tree-, item- or aura-<id>)
   questIcons.ts     questIcon(): image of a quest (assets/quests, file = API quest id a1q1 … a5q6), Quests tab
-  freeSpace.ts      freeSpace(): free and taken cells and number of storable items per size of a character (inventory + personal
-                    stash). gridSpace(): free cells of one grid. stashSpace(): free cells of each normal tab of a shared
-                    stash, and their total (Transfer tab). freeCellsText(): sentence that gives a number of free cells.
+  freeSpace.ts      freeSpace(): free and taken cells of a character (inventory + personal stash), and number of items
+                    of each size that still fit. gridSpace(): free cells of one grid. stashSpace(): free cells of each
+                    normal tab of a shared stash, and their total (Transfer tab). freeCellsText(): sentence that gives a number of free cells.
                     sizeText(): a size as the interface writes it
-  muleRooms.ts      free room of every mule of the game mode shown, archives included, read a few sheets at a time and kept
-                    until the saves change. followMuleRooms(): reads while a view shows it. Used by OverlayRooms
-  spareCopies.ts    spare copies, and copies better than a worn one: followSpareCopies() (reads while a view shows them),
-                    differentValues() (the values that differ between two copies), spareToBuffer() (puts every spare
-                    copy in the buffer), outcomeLines() (its result). Used by SpareView, OverlaySpareList, OverlaySpare,
-                    SpareValues and SpareOutcome
+  muleRooms.ts      free room of every mule of the game mode shown, archives included. It reads a few sheets at a time. It keeps
+                    what it has read until the saves change. followMuleRooms(): reads while a view shows the rooms. Used by
+                    OverlayRooms
+  spareCopies.ts    spare copies, and copies better than a worn one. followSpareCopies(): reads them while a view shows them.
+                    differentValues(): the values that differ between two copies. spareToBuffer(): puts every spare
+                    copy in the buffer. outcomeLines(): the lines that tell the result of spareToBuffer(). Used by
+                    SpareView, OverlaySpareList, OverlaySpare, SpareValues and SpareOutcome
   shownOwners.ts    owners shown in the Transfer tab, remembered in the browser per game mode and per side:
                     shownOwner(), rememberOwner(). Used by MoveView
   auraChoice.ts     auras that count for a character, remembered in the browser per game mode and per character:
@@ -435,9 +437,11 @@ frontend/src/
     backups/           Backups tab
     scans/             Scans tab
     settings/          Settings window
-    overlay/           overlay above the game, page overlay.html. overlayCardPart.css: the content of a tab of a card
-                       of the overlay, shared by OverlayCard, OverlayCardSet, OverlayCopiesList and
-                       OverlayReferenceCard
+    overlay/           overlay above the game, page overlay.html. Style sheets shared by several components:
+                       overlayCardPart.css: the content of a tab of a card of the overlay, shared by OverlayCard,
+                       OverlayCardSet, OverlayCopiesList and OverlayReferenceCard.
+                       overlayChip.css: the small buttons of a choice.
+                       overlayListPart.css: the parts of the views Lists and Mules
     common/            what several screens share, and the general parts
       owner/           characters and shared stashes: rows, names, folders, badges
       item-card/       card of an item and its blocks. itemText.css: the text of an item, shared by ItemTooltip and
@@ -447,7 +451,7 @@ frontend/src/
       item-move/       move of the picked items
   selection.ts      items picked for the item move (ordered, kept across sheets)
   itemDrag.ts       start of the drag of an item (its id as text/plain, effect move); startRecordDrag() for a read item, shared by ItemGrid and EquipmentDoll
-  searchText.ts     normalizeSearchText(): text as the filters compare it (no accents nor other marks, lower case, straight apostrophes, no-break spaces as spaces, ligatures as two letters), used by nameFilter() and itemMatch.ts. plainText(): the same without the ligatures, like normalize() of the backend. nameFilter(): tells whether a name holds the text typed, shared by CharactersView and collectionWall.ts
+  searchText.ts     normalizeSearchText(): text as the filters compare it (no accents nor other marks, lower case, straight apostrophes, no-break spaces as spaces, ligatures as two letters), used by nameFilter() and itemMatch.ts. plainText(): the same, but it leaves the ligatures as they are. It follows normalize() of the backend. nameFilter(): tells whether a name holds the text typed, shared by CharactersView and collectionWall.ts
   itemMatch.ts      itemFilter(): tells whether an item matches the text of a filter (name, base, properties), shared by SheetItems and StashStacks. leftOut(): ids of the items that this filter leaves out. CharacterLayout and StashOverview dim them
   itemPlace.ts      itemPlace(): place of an item in its group (slot of a worn item, column and row in a grid), on the rows of SheetItems
   ownerLabel.ts     ownerLabel(): name of an owner in the owner lists (followed by its folder when archived), shared by ItemMoveDialog, OwnerPicker, OwnerTitle, MoveView and BufferPanel
@@ -671,7 +675,7 @@ The pure domain.
 | `quest_names` | names of the quests and of the waypoints in a language: [below](#quest_names) |
 | `chronicle_sources` | names of the sources of the Chronicle finds in a language, and texts of some words of the magic and rare names: [below](#chronicle_sources) |
 | `rune_upgrades` | the rune upgrades of the Horadric Cube: `cube_upgrade(code)` gives the rune of the rank just below and how many of it make one rune `code`: 3 up to Pul, 2 from Um, none for El. Deduced from the game, since `cubemain.txt` is not embedded ([rules-implementation.md](rules-implementation.md#a-rune-made-in-the-horadric-cube-is-not-a-find)) |
-| `spare_copies` | the copies of a same item compared by their rolls: `spare_copies` gives those that can be given away, `better_copies` those better than a worn one ([rules-implementation.md](rules-implementation.md#spare-copies)) |
+| `spare_copies` | compares the copies of one item by their rolls and their defense. `spare_copies` gives the copies that can be given away. `better_copies` gives the copies better than a worn one ([rules-implementation.md](rules-implementation.md#spare-copies)) |
 | `translations` | texts the backend writes for the user, looked up by key: `text`, `text_with`, and `text_counted` for a text that agrees with a count |
 | `donnees/excel/reign-of-the-warlock/`, `donnees/excel/expansion/` | embedded tables of each kind of game (below). Each save is described with the tables of its kind ([rules-implementation.md](rules-implementation.md#tables-of-each-kind-of-game)) |
 | `donnees/strings/` | embedded texts of the game (below) |
@@ -745,7 +749,7 @@ A formula can use the level of another skill. The caller gives `evaluate` a func
 | `span` | `Span`: the values a stat can take, from the lowest to the highest. A stat of a saved item has a single value |
 | `table_rows` | `describe_rows`: the lines of a unique item or of a set item from its row in the tables, with the ranges. See [Lines of an item described from its row](rules-implementation.md#lines-of-an-item-described-from-its-row) |
 | `random_skills` | the texts of a skill or of a class that the game picks at random. The row of the item names neither of them |
-| `rolls` | `RolledValue`, `RollPlace`: the values that the game picked in a range, for a unique item, a set item or a runeword. Each value has its range and its line. `UnrolledStat`: a statistic of the item that no roll explains, read by `spare_copies`. Reads `properties::ranges` |
+| `rolls` | `RolledValue`, `RollPlace`: the values that the game picked in a range, for a unique item, a set item or a runeword. Each value has its range and its line. `UnrolledStat`: a statistic of the item that no roll explains. `spare_copies` reads it. The module `rolls` reads `properties::ranges` |
 | `described_item` | `DescribedItem` (with `RequiredClass`) |
 | `item_describer` | the describer of the items: `ItemDescriber::game(kind)` gathers the tables of a kind of game |
 | `badges` | `Badge`, `BadgeStat`: the statistics shown as icons in the item lists, chosen by stat identifier while the property lines are written |
@@ -2036,12 +2040,14 @@ The rules: [Dated collections](rules-implementation.md#dated-collections).
 
 #### spare/
 
-The copies that can be given away, and the stored copies better than the worn ones ([rules-implementation.md](rules-implementation.md#spare-copies)).
+This folder finds the copies that can be given away. It also finds the stored copies better than the worn ones.
+
+The rules: [Spare copies](rules-implementation.md#spare-copies).
 
 | Module | What it does |
 |---|---|
-| `spare_items` | `spare_items(snapshot, mules)`: groups the copies of each unique item, set item and runeword of a snapshot, then calls `d2r_core::spare_copies`. The route `GET /api/spare` calls it directly |
-| `spare_dto` | the API DTOs: `SpareItems`, `BetterCopy`, `SpareItem` |
+| `spare_items` | `spare_items(snapshot, mules)`: groups the copies of each unique item, set item and runeword of a snapshot. It then calls `d2r_core::spare_copies`, which compares them. The route `GET /api/spare` calls it directly |
+| `spare_dto` | the API DTOs. `SpareItems`: the whole answer. `BetterCopy`: a stored copy better than a worn one. `SpareItem`: a copy that can be given away |
 
 #### favourites/
 
@@ -2137,7 +2143,7 @@ A test of `d2r-server` `logging` reads back with `read_line` a line written by t
 |---|---|
 | `settings` | `AppSettings`, `detect_saves_dir`, the typed updates and `applying_log_level` (below) |
 | `settings::log_level` | `LogLevel` (`Error`, `Warn`, `Info` by default, `Debug`, ordered from the most to the least serious): its key in the settings (`key`, `from_key`: `info`) and its label in a log line (`label`, `from_label`: `INFO`); the port `LogLevelSwitch` |
-| `settings::mule_pattern` | `MulePattern`: tells whether the name of a character is that of a mule, by the pattern of the settings |
+| `settings::mule_pattern` | `MulePattern`: tells whether a character is a mule. It compares its name with the pattern of the settings |
 | `settings::overlay_place` | `OverlayPlace` (`Left`, `Centre` by default, `Right`): the place of the overlay. `key` gives its key in the settings. `from_key` finds the place of a key |
 | `settings::overlay_shortcut` | `OverlayShortcut`: the shortcut of the overlay. `parse` reads its text and accepts only the exact form. `Display` writes this text |
 | `settings_store` | the port `SettingsStore` |
@@ -3157,7 +3163,7 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Favourite lists | `ItemFavouriteLists` | `common/item-card/` | block of the lists that hold an item, second block of its card. A click on a name opens that list in the Favourites sub-tab, among the lists of the item |
 | Favourite lists | `FavouriteMark` | `common/item-list/` | gold ★ of an item in a list, next to BufferMark on rows and tiles |
 | Spare copies | `SpareView` | `transfer/spare/` | Spare copies sub-tab: the copies better than a worn one, the copies that can be given away, "Put all in the buffer", the floating cards |
-| Spare copies | `SpareRow` | `transfer/spare/` | row of this sub-tab: a copy, its comparison, its cells, its buffer button |
+| Spare copies | `SpareRow` | `transfer/spare/` | row of the Spare copies sub-tab: a copy, its comparison, its cells, its buffer button |
 | Spare copies | `SpareValues` | `common/item-list/` | comparison of two copies: the values that differ, one line per copy, the better one last |
 | Spare copies | `SpareOutcome` | `common/item-list/` | result of "Put all in the buffer", with its ✕ |
 | Backups and Scans tabs | `BackupView` | `backups/` | Backups tab: one page of four windows. It reads the state and the history for them (backups.ts), and shows BackupSheet |
@@ -3186,19 +3192,19 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Overlay | `OverlayStage` | `overlay/` | the overlay in an ordinary browser, in one page: the band, then only what is open |
 | Overlay | `OverlayBand` | `overlay/` | the band: the dot of the game, the arrow that opens or folds, the place of a count |
 | Overlay | `OverlayPanel` | `overlay/` | the panel of the overlay: the field of the search, the tabs, the view of the open tab, the time of the data |
-| Overlay | `OverlayTabs` | `overlay/` | the tab bar of the panel, with its keys |
-| Overlay | `OverlayMules` | `overlay/` | the view Mules: the choice of its part, the free room, the spare copies or the copies better than a worn one |
+| Overlay | `OverlayTabs` | `overlay/` | the tab bar of the panel, and the keys that change the tab |
+| Overlay | `OverlayMules` | `overlay/` | the view Mules. The user chooses its part: the free room, the spare copies or the copies better than a worn one |
 | Overlay | `OverlayParts` | `overlay/` | the buttons of the parts of a view, then the part chosen. Used by OverlayMules and OverlayLists |
 | Overlay | `OverlaySpare` | `overlay/` | the spare copies in the overlay, with "Put all in the buffer" |
 | Overlay | `OverlayBetter` | `overlay/` | the stored copies better than a worn one, in the overlay |
-| Overlay | `OverlaySpareList` | `overlay/` | frame of these two parts: the sentence, the messages, then the list once it is read |
-| Overlay | `OverlayRooms` | `overlay/` | the free room of the mules: the choice of a size, then the mules, the most room first |
-| Overlay | `OverlayRoomRow` | `overlay/` | a mule: how many items of the size it takes, its free cells, its two grids |
+| Overlay | `OverlaySpareList` | `overlay/` | frame of OverlaySpare and OverlayBetter: the sentence that says what the list is, the messages, then the list once it is read |
+| Overlay | `OverlayRooms` | `overlay/` | the free room of the mules: the choice of a size, then the mules. The mule with the most room comes first |
+| Overlay | `OverlayRoomRow` | `overlay/` | row of a mule: how many items of the size it takes, its free cells, its two grids |
 | Overlay | `OverlayRoomGrid` | `overlay/` | small drawing of a grid: the taken cells, and the spots of the size in green |
-| Overlay | `OverlayLists` | `overlay/` | the view Lists: the choice of its part, the favourites or the buffer |
-| Overlay | `OverlayFavourites` | `overlay/` | the favourite lists in the overlay. An item can be removed from its list |
-| Overlay | `OverlayBuffer` | `overlay/` | the move buffer in the overlay. An item can be removed |
-| Overlay | `OverlayListRow` | `overlay/` | an item of the view Lists or a spare copy, with the place of each copy. The view Lists gives it a ✕. A click opens its card |
+| Overlay | `OverlayLists` | `overlay/` | the view Lists. The user chooses its part: the favourites or the buffer |
+| Overlay | `OverlayFavourites` | `overlay/` | the favourite lists in the overlay. The user can remove an item from its list |
+| Overlay | `OverlayBuffer` | `overlay/` | the move buffer in the overlay. The user can remove an item |
+| Overlay | `OverlayListRow` | `overlay/` | row of an item of the view Lists, of a spare copy or of a copy better than a worn one, with the place of each copy. It has a ✕ in the view Lists. A click opens its card |
 | Overlay | `OverlayNotice` | `overlay/` | message about an item of the buffer, with a ✕ |
 | Overlay | `OverlaySearch` | `overlay/` | the search of the overlay: quick filters, rows, lines "do I own it?", recent searches, commands, messages. What the player owns comes first |
 | Overlay | `OverlayResult` | `overlay/` | row of a result of the overlay. When it is the only row of an entry of the catalogue, it also says "do I own it?" |
@@ -3213,7 +3219,7 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Overlay | `OverlayReferenceCard` | `overlay/` | the card of a unique or of a set item without a copy to show, described from the game tables (`ReferenceItemText`). `CardTools` draws its pin and its ✕ |
 | Overlay | `OverlayCardActions` | `overlay/` | the buttons of the card: the buffer and the menu of the favourite lists, with their refusals |
 | Overlay | `OverlayCardSet` | `overlay/` | the tab "Set" of the card: the pieces of the set of the item and their owners |
-| Overlay | `OverlayPlace` | `overlay/` | owner and place of a copy, in the head of the card, in the list of the copies and in the view Lists |
+| Overlay | `OverlayPlace` | `overlay/` | owner and place of a copy, in the head of the card, in the list of the copies and in the views Lists and Mules |
 | Overlay | `OverlaySurface` | `overlay/` | frame, head and content of the panel, of the settings, of the card and of the list of the copies |
 | Overlay | `OverlayTexture` | `overlay/` | texture of a surface, on the layer that takes the opacity |
 | Overlay | `OverlayButton` | `overlay/` | icon button of the head of a surface |

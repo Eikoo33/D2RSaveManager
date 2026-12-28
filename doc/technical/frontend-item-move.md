@@ -1023,11 +1023,11 @@ Every route answers the whole view, applied as received:
 
 | Answer | What happens |
 |---|---|
-| the answer of a change | it always shows. Every reading in progress becomes late |
+| the answer of a change | it always shows, and every reading in progress becomes late |
 | the answer of a reading, not late | it shows |
 | the late answer or the late failure of a reading | it is dropped |
 
-The messages of the removed items are still added from a late answer. The backend tells them once.
+A late answer of the buffer still adds its messages of removed items, because the backend tells them only once.
 
 ### Buffer button (`BufferToggle`)
 
@@ -1044,9 +1044,10 @@ It is rendered only for an item that the buffer accepts (`isBufferable`):
   - the bottom rule;
   - a right padding of 10 px;
   - the background of hover, copy and selection (through `.result:has(> .row.sel)`), so the highlight covers the buttons;
+- on each entry of the Favourites sub-tab found in the saves (`FavouriteEntries`), for its first copy;
 - at the end of each row of the [Spare copies sub-tab](#spare-copies-sub-tab) (`SpareRow`), and of each spare copy of the overlay (`OverlaySpare`).
 
-A click toggles (`toggleBuffer`). The optional prop `toggle(item)` takes the place of this function. The overlay gives it, because its page has no toast.
+A click toggles (`toggleBuffer`). The optional prop `toggle(item)` replaces this function. The overlay gives this prop, because its page has no toast.
 
 | Case | What happens |
 |---|---|
@@ -1072,6 +1073,7 @@ The colour is the CSS variable `--buffer` (`#4fc3d9`, `style.css`).
 ### Reading the buffer
 
 - `followBuffer()` is called by `CharacterDetail`, `StashDetail`, `ItemsView`, `BufferPanel`, `FavouritesView`, `SpareView` and `OverlayCardActions`. It reads the buffer when a view opens and counts the open views.
+- The parts Move buffer and Spare copies of the overlay (`OverlayBuffer`, `OverlaySpare`) do not call it. They call `readBuffer` through `useOverlayList`.
 - A single module-level `watch` of `store.revision` reads it again while at least one view is open.
 
 ### Place of a buffer entry (`bufferPlace.ts`)
@@ -1178,7 +1180,7 @@ An entry dropped on a cell or slot:
 | File or component | What it does |
 |---|---|
 | `favourites.ts` | shared module: the lists, their reading and their actions |
-| `TransferView` | the Transfer tab, with its Move and Favourites sub-tabs |
+| `TransferView` | the Transfer tab, with its Move, Favourites and Spare copies sub-tabs |
 | `FavouritesView` | the Favourites sub-tab: its three windows, the chosen list, the filter on an item, the floating cards |
 | `FavouriteLists` | the window of the lists |
 | `ListRename` | the renaming of a list, in its row |
@@ -1206,7 +1208,7 @@ An entry dropped on a cell or slot:
 
 - The reactive `favourites` holds `lists`: the `FavouriteList[]` of the API.
 - Every route of the favourites answers the whole `FavouritesView` (the view of the API), which replaces the lists.
-- A late answer of a reading is dropped, like for the buffer ([Order of the answers](#order-of-the-answers)).
+- A late answer of a reading is dropped, as for the buffer ([Order of the answers](#order-of-the-answers)).
 
 Each view that shows the lists calls `followFavourites()` in its `setup`:
 
@@ -1744,7 +1746,7 @@ The texts are under the keys `spare.*`. The title of the sub-tab is `transfer.ta
 
 ### Reading the spare copies
 
-`spareCopies` holds what is read. It is in a module, so it outlives the view.
+`spareCopies` holds what is read. It belongs to the module, so it stays when the view closes.
 
 | Field | What it is |
 |---|---|
@@ -1753,18 +1755,19 @@ The texts are under the keys `spare.*`. The title of the sub-tab is `transfer.ta
 
 `followSpareCopies()` reads while its view shows. A view that a `KeepAlive` hides reads nothing.
 
-- A reading depends on `store.revision` and on `muleRegex` of the status, because the charms of a mule are stored, not in use. The lists are read again when one of the two has changed.
-- After a failure, each new `store.status` tries again. The former lists stay.
-- `createAnswerOrder` drops the answer of a reading older than what is shown ([Order of the answers](#order-of-the-answers)).
+- A reading depends on `store.revision` and on `muleRegex` of the status. The lists are read again when one of the two has changed.
+- `muleRegex` counts because the charms of a mule are stored, not in use.
+- After a failure, each new `store.status` starts another reading. The former lists stay.
+- A late answer of a reading is dropped, as for the buffer ([Order of the answers](#order-of-the-answers)).
 
 ### Comparison of two copies (`SpareValues`)
 
-`differentValues(one, other)` gives the texts of the values that differ, first those of `one`, then those of `other`:
+`differentValues(one, other)` gives the texts of the values that differ. The texts of `one` come first, then those of `other`:
 
 1. It takes the defense, then the rolls in the order of the backend. It leaves out the rolls of the sockets, as the backend does.
 2. It keeps the values that are not equal.
-3. It writes each one with the line of the item that holds it (`textOf` of `rolls.ts`). Two rolls of one line give one text.
-4. The line of an item with socketed items can show another number than the value compared. `tip.withoutSocketed` then adds the value. A runeword is left out of this case: its runes are the same on both copies.
+3. It writes the defense with `tip.defense`. It writes each roll with the line of the item that holds it (`textOf` of `rolls.ts`). Two rolls of one line give one text.
+4. It adds the value with `tip.withoutSocketed` when the line does not show it. The line of an item also counts its socketed items, and the comparison does not. This step leaves out a runeword, because its runes are the same on both copies.
 
 `SpareValues` draws a `dl` with one line per copy.
 
@@ -1773,14 +1776,17 @@ The texts are under the keys `spare.*`. The title of the sub-tab is `transfer.ta
 | `copy` | the copy of the row |
 | `other` | the copy it is compared with |
 | `against` | what `other` is: `worn` or `kept` |
-| `plain?` | the owner of `other` as plain text. The overlay uses it: its page opens no sheet |
+| `plain?` | shows the owner of `other` as plain text |
 
-- The better copy is always the last line, in `--ok`: the copy of the row against a worn one, the kept one against a spare one.
+- The overlay gives `plain`, because its page opens no sheet.
+- The better copy is always the last line, in `--ok`. Against a worn copy, it is the copy of the row. Against a kept copy, it is the kept one.
 - When no value differs, only the line of `other` shows, with `spare.sameValues`.
 
 ### Putting them all in the buffer
 
-`spareToBuffer()` puts every copy of `lists.spare` in the buffer, one after the other. No route does it at once. `spareSending` holds its state: `running`, then `outcome`. It is in a module, so the action goes on when the view closes.
+`spareToBuffer()` puts every copy of `lists.spare` in the buffer, one after the other. No route adds them all at once.
+
+`spareSending` holds the state of the action: `running`, then `outcome`. It belongs to the module, so the action goes on when the view closes.
 
 ```mermaid
 flowchart TD
@@ -1798,7 +1804,7 @@ flowchart TD
   more -- no --> outcome["spareSending.outcome"]
 ```
 
-- The lists can be read again during the action. An `ItemRecord.id` can then name another item. That is why the copy is looked for again in the lists.
+- The lists can be read again during the action. An `ItemRecord.id` can then name another item. So `spareToBuffer` looks for each copy again in the lists.
 - `outcomeLines(outcome)` writes the result, one line per kind. The refused copies have one line per reason. `SpareOutcome` draws these lines.
 
 ### Spare copies sub-tab
@@ -1810,13 +1816,14 @@ flowchart TD
 | Window | Rows | Title |
 |---|---|---|
 | `.better-column` | `better`: a stored copy and the worn one | `spare.better` |
-| `.spare-column` | `spare`: a copy, the kept one and its cells | `spare.title` with the cells, or `transfer.tab.spare` without a row |
+| `.spare-column` | `spare`: a spare copy with its cells, and the kept one | `spare.title` with the cells, or `transfer.tab.spare` without a row |
 
-- `SpareRow` draws a row of both windows: `ItemTypeIcon`, the name, an `OwnerLink`, `SpareValues`, the cells, then `BufferToggle`. It emits `hover`.
-- Its image has the size of the image of a tile, by the rule `.type-icon` of `style.css` that the [buffer panel](#buffer-panel-bufferpanel) uses.
+- `SpareRow` draws a row of both windows: `ItemTypeIcon`, the name, an `OwnerLink`, `SpareValues`, then `BufferToggle`. A spare copy also shows its cells, before the button. It emits `hover`.
+- Its image has the size of the image of a tile. The rule `.type-icon` of `style.css` sets it, as in the [buffer panel](#buffer-panel-bufferpanel).
 - The foot of `.spare-column` holds `spare.toBufferHelp` and the button. `SpareOutcome` is above the foot.
-- In an empty window, `lacking` gives the text: `loading`, `noSaveInMode`, or the text of the empty list. After a first reading that failed, the windows are empty and only the error shows.
+- In a window without a row, `lacking` gives the text: `loading`, `noSaveInMode`, or the text of the empty list.
+- When the first reading fails, the windows stay empty. Only the error shows.
 - The floating cards come from [`useHoverCards`](frontend.md#cards-of-the-hovered-items-usehovercards), as in the Favourites sub-tab:
-  - one stored copy can be better than several worn ones. So several rows have the same `data-item-id`. `openers` finds the row by its `data-key`;
+  - one stored copy can be better than several worn ones. Several rows then have the same `data-item-id`. So `openers` finds the row by its `data-key`;
   - a scroll in a window closes the card without a pin;
   - a new reading refreshes the cards. The card of a row that is gone closes.

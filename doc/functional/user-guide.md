@@ -45,7 +45,10 @@ The application opens in your browser, at http://127.0.0.1:8080/.
   - a click on a card opens the sheet of the character on the right. The cards then become a narrow list, with one line per character. ✕ closes the sheet and brings the cards back.
 - **Items tab:** the **Search** window on the left, with its filters, and the results on the right. The card of the item you click is at the right of the rows.
 - **Collection tab:** what you have found among the uniques, set items, runes and runewords of the game. The collections are on the left, the wall of every entry in the middle, the statistics on the right (see [Collection](#collection)).
-- **Transfer tab:** two sub-tabs, **Move** (two owners side by side, the move buffer between them, the favourites under them) and **Favourites** (your favourite lists of items).
+- **Transfer tab:** three sub-tabs:
+  - **Move**: two owners side by side, the move buffer between them, the favourites under them;
+  - **Favourites**: your favourite lists of items;
+  - **Spare copies**: the doubles you can give away (see [Spare copies](#spare-copies)).
 - **Backups tab:** one screen with four windows: the state of the backups, **Restore**, **History** and **Settings**.
 - **Scans tab:** the state of the scans and their history on the left, their settings on the right.
 - **Size:** the windows fill the height of the browser window. Each list scrolls inside its own window. On a large window, the whole interface is enlarged.
@@ -372,6 +375,11 @@ The full, numbered list of requirements is in the [functional specification](fun
   - a box on the item card, which names its lists;
   - the Favourites panel of the Transfer tab.
 
+**Spare copies**
+- **Doubles you can give away:** you may own the same unique, set item or runeword several times. The application finds the copies you can give away. You keep another one, as good or better.
+- **Better than what is worn:** it also finds the stored copies that are better than the one a character or a mercenary wears.
+- **Nothing moves by itself:** you choose what to do with each copy.
+
 **Collection**
 - **Everything there is to find:** the **Collection** tab follows what you have found among every unique, set item, rune and runeword of the game (the "Holy Grail"), one global collection per game mode.
 - **Started by itself:** the global collection of a game mode starts at the first scan that finds saves of that mode. It takes over what the game's Chronicle and your saves already hold.
@@ -489,7 +497,7 @@ Classic, the game without its expansions, is not supported: the application exis
 
 1. Read the mode shown in the header, written in full: for example **Reign of the Warlock · Softcore**.
 2. To see another mode, choose the kind of game and **Softcore** or **Hardcore** in the two selectors under it.
-3. Press **Switch**. Every tab then shows that mode: characters, shared stash, items, search, transfer, buffer, favourite lists.
+3. Press **Switch**. Every tab then shows that mode: characters, shared stash, items, search, transfer, buffer, favourite lists, spare copies.
 
 | What | Rule |
 |---|---|
@@ -597,7 +605,8 @@ The button **Full export** is in the Items tab, at the bottom of the **Search** 
 
 **Buffer.** It keeps items aside to drop them later.
 
-- **Putting an item in it:** the buffer button at the end of the row of an item (sheets and Items tab) puts it in the buffer, or takes it out. In the Transfer tab, you can also drop an item on the buffer.
+- **Putting an item in it:** the buffer button at the end of the row of an item puts it in the buffer, or takes it out. In the Transfer tab, you can also drop an item on the buffer.
+- **Putting several items in it at once:** two buttons do it. **Put in the buffer** is for a [favourite list](#favourite-lists). **Put all in the buffer** is for the [spare copies](#spare-copies).
 - **The item stays in its save** until you drag it from the buffer onto a grid.
 - **Taking out:** ✕ takes an item out of the buffer. **Empty the buffer** takes them all out, after a confirmation.
 - Runes, gems, potions and the other compact items have no buffer button: they only move inside their own save.
@@ -615,7 +624,7 @@ The button **Full export** is in the Items tab, at the bottom of the **Search** 
 
 ![The Transfer tab](images/user-guide/transfer.png)
 
-*The **Move** sub-tab of the Transfer tab: Eikar on the left, the mule MuleItemV on the right, and three items in the buffer between them. Magefist is picked: the selection bar is at the top. The Favourites panel, at the bottom, is open on the list "For Ilda", with the owner and the place of each item under its name. The card of the hovered favourite floats over the windows, with the box of its lists. The items in a favourite list carry a small gold ★ on their image.*
+*The **Move** sub-tab of the Transfer tab: Eikar on the left, the mule MuleItemV on the right, and three items in the buffer between them. Magefist is picked: the selection bar is at the top. The Favourites panel, at the bottom, is open on the list "For Ilda", with the owner and the place of each item under its name. The card of the hovered favourite floats over the windows, with the box of its lists and the box of its rolls. The items in a favourite list carry a small gold ★ on their image.*
 
 ![The Undo button after a move](images/user-guide/transfer-undo.png)
 
@@ -678,6 +687,63 @@ Hover an item or a result to open its card beside its row. The card floats, as i
 ![The Favourites sub-tab](images/user-guide/favourites.png)
 
 *The **Favourites** sub-tab: three lists on the left, the list "Magic find" open in the middle. Goblin Toe is found twice: it is a duplicated item. The Meat Scraper is no longer in the saves. It was last seen in the inventory of MuleItemVI. On the right, a search for "harlequin": **+ Add** adds a result to Magic find. Eikar's Harlequin Crest is already in it, so it is marked "✓ Already in the list". The card of the hovered Harlequin Crest of shared stash tab 1 floats beside its row, with the box naming its list, Trade.*
+
+### Spare copies
+
+A **spare copy** is a double you can give away without losing anything. You keep another copy of the same item. The copy you keep is as good or better on every value.
+
+The **Spare copies** sub-tab of the Transfer tab lists these doubles. It looks at every character, mule and shared stash of the game mode shown. It looks in the archive folders too.
+
+**Nothing moves nor disappears by itself.** The application only shows the copies. You decide what to do with them.
+
+**Which copies are compared.** Only the uniques, the set items and the runewords are compared. Two copies are compared only when they are alike:
+
+- they have the same base;
+- they have the same number of sockets;
+- they are both ethereal, or neither is;
+- they differ only by their variable values. For example, two Hellfire Torches of different classes are not doubles.
+
+**Which copies are never spare.**
+
+| Copy | Why |
+|---|---|
+| an item worn by a character or its mercenary, on either weapon set | it is in use |
+| a charm in the inventory of a character that is not a mule | it is in use |
+| a copy that is better than the other one on at least one value | you would lose that value |
+| a copy shown in the other list, **Better than what is worn** | you may want to wear it |
+| a copy with a rune, a gem or a jewel in a socket | it is worth more than its own values |
+| an item that is not identified | its values are not known yet |
+| a unique used by a quest, like the Horadric Staff | it is not an item to give away |
+| an item on a corpse or on the mouse pointer | it is not stored |
+
+The runes of a runeword do not count as runes in a socket.
+
+An old copy of a character in an archive folder holds the same items as the character itself. These items are not doubles. They count once.
+
+**The two windows.**
+
+- **Better than what is worn**, on the left: the stored copies that are better than the copy worn by a character or a mercenary. Each one is better on at least one value and worse on none. When several copies are better, only the best ones are shown. The sockets do not count here. So look at what the worn item has in its sockets before you change it.
+- **Spare copies**, on the right: the doubles you can give away. The title gives the number of cells they take in all.
+
+**A row.**
+
+- It gives the name of the copy, its owner and its place. A click on an owner opens the owner on the item.
+- Under them, two lines compare the copy with the other one: **Worn** and **This one** on the left, **This one** and **Kept** on the right. They show only the values that differ. The better copy is in green. Two equal copies have one line, with **same values**.
+- A spare copy also gives the cells it takes.
+- The buffer button puts the copy in the buffer, or takes it out.
+- Hover the row to open the card of the copy. The card floats, as in the **Move** sub-tab.
+
+**Giving the doubles away.**
+
+1. Click **Put all in the buffer**, under the spare copies. Every spare copy goes into the move buffer. To take only some of them, use the buffer button of their rows.
+2. Read the result above the button. It gives the number of items put in the buffer, and the number of those already there. It also names the items left out, with the reason. It stays until you close it with ✕ or use the button again.
+3. Open the **Move** sub-tab and choose an owner, for example a mule. Drag the items from the buffer onto its grids.
+
+The first two steps write nothing to the saves. So they work while the game is running. Quit the game before the third one.
+
+![The Spare copies sub-tab](images/user-guide/spare-copies.png)
+
+*The **Spare copies** sub-tab. On the left, the Harlequin Crest of shared stash tab 1 has a defense of 141. It is better than the ones that Baltazar, Eikar and Valhara wear, so it has three rows. On the right, MuleItemV can give away Aldur's Advance: Clood keeps a better one. The Dwarf Star of Picsou has the same values as the one he wears.*
 
 ### Collection
 

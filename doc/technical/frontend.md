@@ -3482,7 +3482,8 @@ The page places the column and gives its width. A moved card keeps its place whe
 | `SheetItems`, card of the chosen item | `place`, `wearer`, `read-only`, `onClose` |
 | `StashDetail`, cards of the Overview | `place`, `floating`, then what `bind` of `useFloatingCards` gives. Neither `wearer` nor `read-only`: no one wears these items, and a backup has no stash sheet |
 | `MoveView`, cards of the hovered items | `place`, `copies` false, `floating`, then what `bind` of [`useHoverCards`](#cards-of-the-hovered-items-usehovercards) gives. The `place` of a buffer entry comes from `bufferPlace` |
-| `FavouritesView`, cards of the hovered items and results; `SpareView`, cards of the hovered rows | `place`, `copies` false, `floating`, then what `bind` of `useHoverCards` gives |
+| `FavouritesView`, cards of the hovered items and results | `place`, `copies` false, `floating`, then what `bind` of `useHoverCards` gives |
+| `SpareView`, cards of the hovered rows | the same as `FavouritesView` |
 
 #### Tabs of the item card
 
@@ -3830,7 +3831,7 @@ How `raisedPlace` chooses the `top`:
 
 #### Card that closes by itself (`useCardAutoClose`)
 
-`useCardAutoClose(page)` of `cardAutoClose.ts` closes a card 1 second after it is left. Only `useHoverCards` calls it. So the rule holds in `MoveView`, `FavouritesView` and `SpareView`. It holds for every source: grids, dolls, buffer, favourites and search results. The other pages keep their cards open.
+`useCardAutoClose(page)` of `cardAutoClose.ts` closes a card 1 second after it is left. Only `useHoverCards` calls it. So the rule holds in `MoveView`, `FavouritesView` and `SpareView`. It holds for every source: grids, dolls, buffer, favourites, search results and spare copies. The other pages keep their cards open.
 
 **What `useHoverCards` gives** (`AutoClosePage`):
 
@@ -4572,7 +4573,7 @@ A function needed by several components lives in one module of `src/`, never cop
 
 | Function | Module | What it does | Used by |
 |---|---|---|---|
-| `plainText(s)` | `searchText.ts` | gives the text as `normalize` of the backend does: the replacements of `normalizeSearchText`, without the ligatures | `normalizeSearchText`, `groupKey` |
+| `plainText(s)` | `searchText.ts` | gives the text as `normalize` of the backend does: the replacements of `normalizeSearchText`, except those of the ligatures | `normalizeSearchText`, `groupKey` |
 | `normalizeSearchText(s)` | `searchText.ts` | gives the text as the filters compare it: NFD, combining marks removed, lower case, `’` → `'`, no-break space → space, ligatures as two letters (`œ` → `oe`, `æ` → `ae`). The backend makes the same replacements for the item search. The function keeps the spaces. No sort uses it | `nameFilter`, `itemFilter` |
 | `nameFilter(text)` | `searchText.ts` | gives the filter by name for a text, see below | the character filter of `CharactersView`, the search by name of the collection wall (`filterByName` of `collectionWall.ts`) |
 | `itemFilter(text)` | `itemMatch.ts` | gives the filter of the items for a text, see below | `SheetItems`, `StashStacks`, `leftOut` |
@@ -4959,7 +4960,7 @@ One window shows one view. The hash of the address names the view. `viewOf(hash)
 | Address | Component | Width × height |
 |---|---|---|
 | `overlay.html#/band` | `OverlayBand`: the [band](#band-of-the-overlay) | 148 × 26 px |
-| `overlay.html#/panel` | `OverlayPanel`: the [tabs](#tabs-of-the-panel), with the search or the lists | 640 px × its content |
+| `overlay.html#/panel` | `OverlayPanel`: the [tabs](#tabs-of-the-panel), with the search, the mules or the lists | 640 px × its content |
 | `overlay.html#/settings` | `OverlaySettings`: the settings of the overlay | 640 px × its content |
 | `overlay.html#/card/<key>/copy/<id>` | `OverlayCard`: the [card of one copy](#card-of-an-item-in-the-overlay) | 304 px × its content |
 | `overlay.html#/card/<key>/copy/<id>/pinned` | `OverlayCard`: the same card, pinned | 304 px × its content |
@@ -5009,7 +5010,7 @@ The band is one button, with three parts: a dot, an arrow and the place of a cou
 
 (`OverlayPanel`, `OverlayTabs`, `overlayPanelView.ts`, [`EF-OVL-09`](../functional/functional-specification.md#ef-ovl-09))
 
-`OverlayPanel` draws the field, the tab bar, the view of the open tab, then the foot. `TABS` of `OverlayPanel` is the list of the tabs. Each entry has three fields:
+`OverlayPanel` draws the field, the tab bar, the view of the open tab, then the foot. Its constant `TABS` lists the tabs. Each entry has three fields:
 
 | Field | Role |
 |---|---|
@@ -5018,13 +5019,20 @@ The band is one button, with three parts: a dot, an arrow and the place of a cou
 | `component` | its view. The search has none |
 
 - To add a tab, add its name to `OverlayTab` and its entry to `TABS`.
-- `OverlayPanel` gives the class `tab-view` to the root of each view. This class limits the view to 390 px, so that the panel fits in the 544 px of its window. The rows of a view scroll inside it. The press of the mouse in a view does not take the keyboard from the field.
-- `overlayPanelView` holds the open tab, the part of the view Mules, the size looked for on the mules, the part of the view Lists and the name of the chosen favourite list. This state is in a module. So it is still there when the panel shows again.
+- `OverlayPanel` gives the class `tab-view` to the root of each view. This class limits the height of the view to 390 px. So the panel fits in the 544 px of its window. The rows of a view scroll inside it.
+- A press of the mouse in a view leaves the keyboard in the field.
+- `overlayPanelView` is in a module. So its state is still there when the panel shows again. It holds:
+  - the open tab;
+  - the part shown in the view Mules;
+  - the size looked for on the mules;
+  - the part shown in the view Lists;
+  - the name of the chosen favourite list.
 - The tabs have no address. The shell only knows `#/panel`.
 - `OverlaySearch` stays mounted behind another view (`v-show`). It keeps its choice and follows the saves. The other views are mounted only while their tab is open.
 - An `input` event of the field and its ✕ open the tab of the search. A text that the page writes itself does not.
 - While another tab is open, the field has no `aria-activedescendant` and its `aria-expanded` is `false`.
-- `OverlayTabs` is a `tablist`. Only the open tab has the `tabindex` 0. ←, →, Home and End act on the bar only when a tab has the focus. They open another tab and give it the focus. The bar ignores ↑ and ↓.
+- `OverlayTabs` is a `tablist`. Only the open tab has the `tabindex` 0.
+- ←, →, Home and End act on the bar only when a tab has the focus. They open another tab and give it the focus. The bar ignores ↑ and ↓.
 - `usePostedHeight` watches the whole surface. So the page posts the new height at each change of tab.
 - `openSearch` of `OverlaySettings` opens the tab of the search before it sends the message `openSearch`.
 
@@ -5081,7 +5089,7 @@ The text of the field decides which list the panel shows. `mode` of `OverlaySear
 
 The computed `failure` chooses the message, in the order `error`, `catalogueError`, `offline`. So the search shows one red message at a time. The lines of the [commands](#commands-of-the-overlay) are apart, in `.report`. They can be red at the same time. The message of a failed request stays until a search succeeds, or until the text becomes blank or a command.
 
-**The keyboard.** The field always keeps the keyboard.
+**The keyboard.** The field keeps the keyboard, except while the user moves in the tab bar with the keyboard.
 
 - The field takes the focus when the panel shows and at each `focus` event of the window. The page stays loaded while its window is hidden.
 - A click anywhere in the panel gives the focus back to the field. A press on a row leaves the focus in the field.
@@ -5275,7 +5283,7 @@ The search never finds a copy set in a socket. So `OverlayCopies` removes `socke
 |---|---|
 | `name` | what the user types, with its "/" |
 | `label` | the key of its text |
-| `run` | what it does, with the text typed after the name. The field is missing while the command is not available. `run` returns a text when it refuses what was typed |
+| `run` | what it does. It receives the text typed after the name. It returns the reason when it refuses this text. The field is missing while the command is not available |
 | `inFull` | `true` for `/quit` only. The start of its name is not enough for Enter to run it |
 
 - To make a command available, add its `run`. It then goes up with the available ones by itself.
@@ -5289,7 +5297,13 @@ The search never finds a copy set in a socket. So `OverlayCopies` removes `socke
   | any other text | the first available command of `matchingCommands(text)` that has no `inFull` |
   | any other text, when there is no such command, for example `/q` | none |
 
-- `runCommand` of `OverlaySearch` gives `run` the text typed after the name (`typedAfterName`), then empties the field. When `run` refuses this text, the field stays and the reason shows under the list (`refused`). `runCommand` does nothing for a command without `run`.
+- `runCommand` of `OverlaySearch` gives `run` the text typed after the name (`typedAfterName`). It does nothing for a command without `run`.
+
+  | Answer of `run` | What `runCommand` does |
+  |---|---|
+  | none | it empties the field |
+  | a reason | it keeps the text of the field. The reason shows under the list (`refused`) |
+
 - When the field becomes empty, `chosenLine` and `overlaySearch.selected` become empty too. So no row stays chosen.
 - A command without `run` has `aria-disabled`.
 - `/quit` runs in three cases:
@@ -5314,13 +5328,15 @@ The search never finds a copy set in a socket. So `OverlayCopies` removes `socke
 |---|---|
 | `/fold` | sends the message `fold` |
 | `/backup` | calls `api.runBackup()`, the route of the Backups tab. The backend logs the backup as a manual one |
-| `/room` | reads the size (`room`), then calls `showRoom(size)`, which opens the [free room of the mules](#free-room-of-the-mules). The size is compared with `ITEM_SIZES`, once written by `sizeText`. An unknown size gives `overlay.unknownSize` |
-| `/spare` | calls `showSpare()`, which opens the [spare copies](#spare-copies-of-the-overlay) |
+| `/room` | reads the size (`room`), then calls `showRoom(size)`. The [free room of the mules](#free-room-of-the-mules) opens. See below for the size |
+| `/spare` | calls `showSpare()`. The [spare copies](#spare-copies-of-the-overlay) open |
 | `/scan` | calls `api.rescan()`, the route of "Scan now", then `changed()` of `store.ts` |
 | `/settings` | sends the message `openSettings` |
 | `/close` | sends the message `closeCards` |
 | `/quit` | sends the message `quit` |
-| `/buffer`, `/fav` | call `showLists(part)`, which opens a part of the [view Lists](#lists-of-the-overlay) |
+| `/buffer`, `/fav` | call `showLists(part)`. This part of the [view Lists](#lists-of-the-overlay) opens |
+
+**The size of `/room`.** `room` compares the size typed with those of `ITEM_SIZES`, as `sizeText` writes them. It refuses an unknown size with the text `overlay.unknownSize`. Without a size, the tab opens with the last size chosen.
 
 **After a scan.** `changed()` reads the status and raises `store.revision`. The field is empty by then, so the panel sends no search. If the user has typed a search during the scan, the panel sends it again.
 
@@ -5356,9 +5372,10 @@ The search never finds a copy set in a socket. So `OverlayCopies` removes `socke
 | `spare` | `OverlaySpare`: the [spare copies](#spare-copies-of-the-overlay) |
 | `better` | `OverlayBetter`: the copies [better than a worn one](#spare-copies-of-the-overlay) |
 
-`OverlayParts` draws the buttons of the parts and the part chosen. The view Lists uses it too. To add a part to a view, add its entry to the `parts` given to `OverlayParts`: `id`, `label` and `component`.
+`OverlayParts` draws the buttons of the parts, then the part chosen. The view Lists uses it too. To add a part to a view, add its entry to the prop `parts` of `OverlayParts`. An entry has an `id`, a `label` and a `component`.
 
-- `freeSpace` computes the room of a mule from its sheet, hidden cells included. `OverlayRoomGrid` draws `taken` of each grid and the `spots` of the size. No component computes the room again.
+- `freeSpace` computes the room of a mule from its sheet, hidden cells included. No component computes it again.
+- `OverlayRoomGrid` draws a grid: its taken cells (`taken`) and the `spots` of the size.
 - A change of size only sorts the rows. It asks the backend for nothing.
 - `overlayPanelView.size` holds the size, as `sizeText` writes it (`2×3`).
 
@@ -5379,11 +5396,19 @@ flowchart TD
   same -- no --> drop["drop the answer"] --> start
 ```
 
-- The room of a mule is kept with its revision (`store.revision`). It is not read again until the revision changes. The former room stays shown until the new answer.
-- A sheet that fails keeps its reason in its row. The other sheets go on. What has failed is asked again at each new `store.status`.
-- `CharacterInfo.error` tells that a save cannot be read. Its sheet is not asked: it has no item, so the mule would look empty.
-- The panel does not know that the overlay is folded. The view stays mounted then, and follows the saves if its tab is open.
-- `CharactersView` has its own reading (`loadSpaces`). It reads one folder at once, shows its counts together and tells a failure in a toast. `muleRooms.ts` shows each mule as it comes and tells a failure in its row. The two only share `freeSpace`.
+- `muleRooms.ts` keeps the room of a mule with its revision (`store.revision`). It reads the room again only when the revision changes. The former room stays shown until the new answer.
+- When the reading of a sheet fails, the row of the mule shows the reason. The reading of the other sheets goes on. Each new `store.status` asks again for what has failed.
+- `CharacterInfo.error` tells that a save cannot be read. `muleRooms.ts` does not ask for the sheet of this save. This sheet has no item, so the mule would look empty.
+- `muleRooms.error` tells why the list of the characters cannot be read. `OverlayRooms` shows it in red, above the rows.
+- The panel does not know that the overlay is folded. An open view stays mounted then, and still follows the saves.
+
+`CharactersView` has its own reading (`loadSpaces`). The two readings only share `freeSpace`:
+
+| | `loadSpaces` | `muleRooms.ts` |
+|---|---|---|
+| What it reads | the sheets of one folder, at once | four sheets at a time at most |
+| What shows | all the counts together | each mule as it comes |
+| A failure | in a toast | in the row of the mule |
 
 ### Spare copies of the overlay
 
@@ -5393,14 +5418,15 @@ Two parts of the view Mules show the lists of `spareCopies`. They share their re
 
 | Component | What it shows |
 |---|---|
-| `OverlaySpareList` | the frame of both parts: the sentence (prop `help`), the messages in red, then its slot. The slot receives `lists` once they are read. Before that, the frame shows `loading`. In a mode without any save, it shows `noSaveInMode` |
+| `OverlaySpareList` | the frame of both parts: the sentence (prop `help`), the messages in red, then its slot |
 | `OverlaySpare` | `lists.spare`: `SpareOutcome`, the title with the button, the rows |
 | `OverlayBetter` | `lists.better`: the rows |
 
-- `OverlaySpareList` calls `followSpareCopies()`. The answer is in a module. So a change of part asks the backend for the lists only when the saves have changed or when the last reading failed.
+- The slot of `OverlaySpareList` receives `lists` once they are read. Before that, the frame shows `loading`. When the first reading fails, it shows only the reason, in red. In a mode without any save, it shows `noSaveInMode`.
+- `OverlaySpareList` calls `followSpareCopies()`. The answer is in a module. So a change of part asks the backend for the lists only in three cases: the saves have changed, the setting [`muleRegex`](configuration.md#muleregex) has changed, or the last reading failed.
 - The rows are [`OverlayListRow`](#lists-of-the-overlay), without a ✕. In `OverlaySpare`, the slot `end` holds the cells and `BufferToggle`.
-- `OverlaySpare` alone reads the buffer, with `useOverlayList(readBuffer, …)`: when it shows, and when a card or the application may have changed it. So the buffer buttons of the rows follow.
-- `BufferToggle` receives `toggle`, which goes through `act`. `OverlaySpare` gives the refusals to the frame (prop `errors`), because the page has no toast.
+- Only `OverlaySpare` reads the buffer, with `useOverlayList(readBuffer, …)`. It reads it when it shows, and when a card or the application may have changed it. So the buffer buttons of the rows stay up to date.
+- The prop `toggle` of `BufferToggle` goes through `act`. The page has no toast. So `OverlaySpare` gives the refusals to the frame (prop `errors`).
 
 ### Lists of the overlay
 
@@ -5424,22 +5450,23 @@ A card of the overlay is another page. When it changes the buffer or a list, `st
 | Result of `useOverlayList` | Role |
 |---|---|
 | `answered` | the first reading has ended. The messages of an empty list wait for it |
-| `errors` | the refusal of the last action, the failures of the readings and the text `offline`, each text once |
+| `errors` | the messages in red, each once: the refusal of the last action, the failures of the readings, the text `offline` |
 | `act(action)` | runs an action and keeps its refusal. After a refusal, it reads the list again |
 
-A reading can cross a removal. `readFavourites` and `readBuffer` drop the answer of a reading older than the list shown ([Order of the answers](frontend-item-move.md#order-of-the-answers)). So a removed item does not come back for a moment.
+A reading can start before a removal and end after it. `readFavourites` and `readBuffer` drop the answer of a reading older than the list shown ([Order of the answers](frontend-item-move.md#order-of-the-answers)). So a removed item does not come back for a moment.
 
 **A row.** `OverlayListRow` shows an item and its copies.
 
 - An item in the saves is described by its first copy. An item without a copy is described by the snapshot of the favourite.
-- A click on a copy sends `openCard`, then `closeCards` at the second click. The functions of `overlayCards.ts` send these messages. The search uses them too.
+- A click on a copy sends `openCard`. A second click sends `closeCards`. The functions of `overlayCards.ts` send these messages. The search uses them too.
 - The button of the first copy covers the whole row (`::after`). The ✕ and the other copies are above it.
-- The card needs the key of the row of the search. The routes of the favourites and of the buffer do not give it. `groupKey` of `itemGroups.ts` computes it, by the rule of `group_key` of the backend ([Copies of a runeword](rules-implementation.md#copies-of-a-runeword)).
+- The card needs the key of the row of the search. The routes of the favourites and of the buffer do not give this key. `groupKey` of `itemGroups.ts` computes it with the rule of `group_key` of the backend ([Copies of a runeword](rules-implementation.md#copies-of-a-runeword)).
 - `aria-current` marks the copy whose card is open (`openedCard`).
-- The ✕ needs `removeLabel`, its tooltip. Without it, the row has no ✕.
+- `removeLabel` is the tooltip of the ✕. Without this prop, the row has no ✕.
+- The slot `lost` takes the place of the copies when the item has none. `OverlayFavourites` writes there where the item was last seen.
 - The slot `end` is before the ✕. The default slot is under the row. The [spare copies](#spare-copies-of-the-overlay) use both.
 
-**Favourites.** `overlayPanelView.list` holds the name of the chosen list. Without this list, the first one shows. The ✕ of an item without a copy opens a question under the row. The page of the overlay has no `DialogHost`, so it cannot use `confirmDialog`.
+**Favourites.** `overlayPanelView.list` holds the name of the chosen list. When no list has this name, the first one shows. The ✕ of an item without a copy opens a question under the row. The page of the overlay has no `DialogHost`, so it cannot use `confirmDialog`.
 
 **Buffer.**
 
@@ -6032,7 +6059,7 @@ Three places read this variable:
 |---|---|
 | `OverlayTexture` | the texture of a surface, on a layer under its texts |
 | the button rule of the overlay, in `textures.css` | the stone plate of a text button, on its `::before` layer |
-| `--overlay-veil`, in `textures.css` | the dark background of a field, of a small grid of the view Mules, or of a quick filter, a size or a place that is not chosen |
+| `--overlay-veil`, in `textures.css` | the dark background of a field, of a small grid of the view Mules, or of a button that is not chosen: a quick filter, a part of a view, a favourite list, a size, a place |
 
 The texts, the icons and the outlines stay opaque. The gold strip is part of the texture `metal`, so it takes the opacity. The band and the head of the panel have this texture. The head of the card has no gold strip.
 
@@ -6040,7 +6067,7 @@ Some backgrounds are a gold veil. The opacity does not change them:
 
 | Element | Veil |
 |---|---|
-| the chosen quick filter, the chosen size, the chosen place, the chosen row, a ticked line of the menu of the lists | 28 % |
+| the chosen quick filter, the chosen part of a view, the chosen favourite list, the chosen size, the chosen place, the chosen row, a ticked line of the menu of the lists | 28 % |
 | the row under the pointer, the line of this menu under the pointer or with the focus | 12 % |
 
 A new surface of the overlay follows two rules:
