@@ -1820,11 +1820,13 @@ A text filters the spare copies, as well as the [lists of the overlay](frontend.
 
 ### Rows drawn little by little (`GrowingRows`)
 
-The lists can hold hundreds of rows. Drawn all at once, they freeze the page for a moment. `GrowingRows` draws the first 20 rows, then 20 more each time the user comes near the last one.
+The lists can hold hundreds of rows. The page freezes for a moment when it draws them all at once. So `GrowingRows` draws the first 20 rows. It draws 20 more each time the user comes near the last one.
 
 ```mermaid
 flowchart TD
-  open["the list opens, or shows another text"] --> first["20 rows, then an empty li at the end"]
+  open["the list opens, or shows another text"] --> long{"has the list more than 20 rows?"}
+  long -- no --> whole["all the rows, without an empty li"]
+  long -- yes --> first["20 rows, then an empty li at the end"]
   first --> near{"is the end less than 1000 px from the part in view?"}
   near -- yes --> more["20 more rows"]
   more --> all{"are all the rows drawn?"}
@@ -1834,11 +1836,11 @@ flowchart TD
 ```
 
 - The component goes inside the `ul`. Its prop `rows` is the whole list. Its slot gets `shown`, the rows to draw.
-- What counts the rows or acts on them reads the whole list. So the title and "Put all in the buffer" never depend on `shown`.
-- An `IntersectionObserver` watches the empty `li`. This `li` holds an invisible box, 1000 px high, that goes up over the last rows. So the box comes into view before the end does. The component does not need to know which element scrolls.
-- An observer only tells a change. So each growth starts a new observer, which tells whether the end is still near.
+- The code that counts the rows or acts on them reads the whole list. So the title and "Put all in the buffer" never depend on `shown`.
+- An `IntersectionObserver` watches the empty `li`. This `li` holds an invisible box. The box is 1000 px high and goes up over the last rows. So it comes into view before the end does. The component does not need to know which element scrolls.
+- An observer only reports a change. So each growth starts a new observer. The new one tells whether the end is still near.
 - The number of rows drawn stays when the list is read again. The scroll stays too.
-- Another text gives another `:key` to the list. The component starts again, with 20 rows at the top.
+- Another text gives another `:key` to the list. The component then starts again from the top, with 20 rows.
 - The keyboard reaches every row. The focus scrolls the list, so the next rows come. A screen reader does not read the empty `li` (`aria-hidden`).
 - `OverlaySpare` adds `content-visibility: auto` to its rows. The browser then skips the layout of the rows out of view. Without it, each growth lays out all the rows again.
 
@@ -1890,9 +1892,9 @@ flowchart TD
 - In a window without a row, `lacking` gives the text: `loading`, `noSaveInMode`, or `emptyText`.
 - `foundItems.text` is the `key` of the body of each window. So the rows of a new text start from the top.
 - When the first reading fails, the windows stay empty. Only the error shows.
-- `followFavourites()` reads the favourite lists, which the cards show.
+- The cards show the favourite lists. `followFavourites()` reads these lists.
 - The floating cards come from [`useHoverCards`](frontend.md#cards-of-the-hovered-items-usehovercards), as in the Favourites sub-tab. Each one is an [`ItemPairCard`](frontend.md#two-cards-side-by-side-itempaircard) with the two copies of the row:
-  - one stored copy can be better than several worn ones. So the `data-item-id` of a row is the id of the row, not of a copy. For a pair of `better`, it holds the ids of both copies;
+  - one stored copy can be better than several worn ones. So the `data-item-id` of a row names the row. For a spare copy, it is the id of the copy. For a pair of `better`, it holds the ids of both copies;
   - the width of the pair follows the room beside the row. The CSS of `SpareView` computes it from the width of the sub-tab;
   - a scroll in a window closes the card without a pin;
   - a new reading or another text refreshes the cards. The card of a row that is gone closes, even with a pin.
