@@ -3,10 +3,10 @@ id: TASK-182
 title: >-
   Overlay wave 4: store (free room of the mules, buffer, favourites, spare
   copies)
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-23T22:10:46Z'
-updated_date: '2026-12-23T22:34:44Z'
+updated_date: '2026-12-28T13:41:20Z'
 labels:
   - backend
   - frontend
@@ -41,3 +41,53 @@ Fourth wave: where to put an item and what can be given away. Shown in the overl
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+| Wave | # | Agent | Content | Commits work / merge | Runner | State |
+|---|---|---|---|---|---|---|
+| 1 | R1 | rust-developer | rule of the spare copies and of "better than what is worn", route GET /api/spare, contract, golden files, business-rules.md | 5d3b4907, 871ae269, 0b18cfbe, d23ce915 / 46eb5f9f | Rust GATES OK at d23ce915 (4373, 3 ignored); front green: 5358 tests, build ok | merged |
+| 1 | F1 | frontend-developer | overlay: tab bar Search / Lists, view Lists (favourites and buffer, see and remove), commands /buffer and /fav | 77988a79 … 10bc70fd / c0376572 | front green: 5302 tests, 192 files, 100 %, gate 253 files, build ok | merged |
+| 2 | F2 | frontend-developer | overlay: tab Mules, free room for a size over every folder, command /room with a size; fix: an older reading no longer brings back a removed item | de562951, c2ba426c, 88c310bc / fa20846c | front green: 5358 tests, 193 files, 100 %, gate 259 files, build ok | merged |
+| 3 | F3 | frontend-developer | spare copies: view of the overlay with /spare, view of the Transfer tab with "Put all in the buffer" (needs R1) | | | in progress |
+| 4 | D | developers, doc-reviewer | wording review, user guide, screenshots, PDF | | | to do |
+
+| Route | Answer |
+|---|---|
+| GET /api/spare | better: pairs worn / stored; spare: copy, the kept copy that makes it spare, cells; cells: total |
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-28 | Wave 4 is launched while TASK-181, TASK-198 and TASK-201 are still open | user |
+| 2026-12-28 | Spare copy: a double that a kept copy equals or beats on every roll. No score (TASK-200 is not needed) | user |
+| 2026-12-28 | A worn copy, or a charm in the inventory of a character that is not a mule, is never spare. It counts as a kept copy | user |
+| 2026-12-28 | Only alike copies are compared: same base, same ethereal state, same number of sockets. A filled copy and an empty one are never compared | user |
+| 2026-12-28 | Better than what is worn: same item only, better on at least one roll and worse on none. No try-on (TASK-199 is not needed) | user |
+| 2026-12-28 | Free room and spare copies: every folder, archives included, for the game mode shown | user |
+| 2026-12-28 | Overlay: tab bar Search / Mules / Lists, plus the commands /room, /spare, /buffer and /fav | user |
+| 2026-12-28 | Application: spare copies in a new view of the Transfer tab | user |
+| 2026-12-28 | View Lists of the overlay: see and remove. Lists are created, renamed and deleted in the application | user |
+| 2026-12-28 | A roll without value or out of its range is not compared. Random skills or class that differ make two copies unlike | orchestrator, to show the user |
+| 2026-12-28 | A filled copy is never spare and makes no copy spare, even beside another filled copy | orchestrator, to show the user |
+| 2026-12-28 | Better than what is worn ignores the sockets and their content, since a worn item is nearly always filled | orchestrator, to show the user |
+| 2026-12-28 | Overlay: any change of the text goes back to the tab Search. Removing an item asks a question only when the item is no longer in the saves | developer, told to the user |
+| 2026-12-28 | An item that has left the buffer is announced once, by the first of the overlay and the application that reads it | developer, told to the user |
+| 2026-12-28 | The defence of an item counts as a roll, the higher the better: a Harlequin Crest has no other variable value | developer, from the example given to the user |
+| 2026-12-28 | The charges left are ignored, since a vendor recharges them. The skill, its level and its maximum of charges must be the same | orchestrator, to show the user |
+| 2026-12-28 | A stored copy better than a worn one is never spare | orchestrator, to show the user |
+| 2026-12-28 | What a mule wears counts as worn. Belt, cursor, corpse and iron golem are left out, and so are the quest uniques | developer, to show the user |
+| 2026-12-28 | The stored items of an archived character of the same name as an active one are spare behind the active ones | developer, to show the user |
+| 2026-12-28 | Free room: equal mules are sorted by name then by folder. The last size is kept until the overlay restarts. The mules without room come last, muted | developer, told to the user |
+| 2026-12-28 | While the panel is folded on the tab Mules, the mules are read again at each change of the saves: the cost is low (61 mules, 0.04 s for the server) | orchestrator, told to the user |
+| 2026-12-28 | Groma finding readFavourites / readBuffer accepted (48d62a17) | user |
+
+| Reference saves | Rows |
+|---|---|
+| better than what is worn | 6 |
+| spare copies | 43, 129 cells |
+<!-- SECTION:NOTES:END -->

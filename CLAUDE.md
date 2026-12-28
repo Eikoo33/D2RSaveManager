@@ -32,6 +32,7 @@ cd frontend && npm run test:coverage         # Vitest + coverage gate (coverage-
 cd frontend && npm run build                 # vue-tsc --noEmit + vite build (this is the type check)
 python3 tools/doc_links.py                   # checks that every EF- / RG- / ENF- identifier, every API error code and every key of settings.json cited in README.md, llm.md and doc/ is a link to its definition (--fix adds the missing anchors and links)
 python3 tools/groma_lint.py                  # groma lint without the accepted findings (tools/groma-accepted.txt; a new line requires the user's approval)
+./tools/game-data/extract.sh                # tables and texts of the installed game, after a new version of the game: asks a folder for the copy (deleted at the end) and one for the result, then compares with the embedded files (doc/procedures/game-data-extraction.md)
 ```
 
 Details (running on a copy, `measure_scan`, WSL pitfalls): [doc/development/development.md](doc/development/development.md). `release.sh` runs the mechanical steps of a release (documentation checked, version bump, PDF, checks, commit, tag, confirmed push, workflow followed, next beta; see `doc/development/release.md`). `installer/windows/build.sh` builds the setup of the Rust binary (`installer/dist/`); never run the setup itself on the user's machine without their consent.

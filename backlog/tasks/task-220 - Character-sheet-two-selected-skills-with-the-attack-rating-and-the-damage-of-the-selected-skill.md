@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-27T19:45:03Z'
-updated_date: '2026-12-28T12:01:04Z'
+updated_date: '2026-12-28T13:10:20Z'
 labels:
   - backend
   - frontend
@@ -26,7 +26,7 @@ User's request (2026-12-27): on the character sheet, the user selects two skills
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Several mockups of the interface are shown to the user, who chooses one before any code
+- [x] #1 Several mockups of the interface are shown to the user, who chooses one before any code
 - [ ] #2 The user selects two skills or auras on the character sheet; a Paladin has at most one aura per selection
 - [ ] #3 The sheet shows the attack rating and the damage of the selected skill
 - [ ] #4 The values agree with a capture of the game for each skill delivered, on a reference save
@@ -44,6 +44,38 @@ User's request (2026-12-27): on the character sheet, the user selects two skills
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Branch `feature/selected-skills`, worktrees `wt/skills-*`.
+
+| Wave | # | Agent | Content | Commits work / merge | Runner result | State |
+| --- | --- | --- | --- | --- | --- | --- |
+| 0 | 0 | orchestrator | Mockups, variant B chosen; `doc/design/selected-skills-mockup/` | on the branch | no code | done |
+| 1 | 1 | rust-developer | `d2r-save`: the four skill buttons of the header (left and right, weapon sets I and II), every version read | `3edcb9a0` / `5b3a463a` | verify without mutants green, 3731 tests | done |
+| 1 | 2 | rust-developer | `d2r-core`: `skilldesc.txt` gives the formula of the damage (`descdam`) and of the attack rating (`descatt`) of each skill; the formula reader learns the words these columns use | `713f3662` / `382438ba` | verify without mutants green, 3729 tests | done |
+| 1 | 2b | rust-developer | `d2r-core`: `missiles.txt` of both kinds of game embedded, damage of a missile by level | `735b067d` / `fd05fc94` | verify without mutants green, 3742 tests | done |
+| 2 | 3 | rust-developer | Weapon skills: attack rating and damage, `descdam` 7, 1, 19, 13, 14, 26 | `ba6243ec` / `c8943ae0` | verify without mutants green, 3766 tests | done |
+| 2 | 3b | rust-developer | Shield and kick skills: `descdam` 10, 15, 16 (Smite, Dragon Talon, Dragon Flight, Dragon Tail) | | | to do |
+| 2 | 4 | rust-developer | Direct spells and elemental arrows: `descdam` 5 and 12, with synergies and masteries | `a5490afb` / | checked with 4b | in progress |
+| 2 | 4b | rust-developer | Weapon skills and spells joined in one entry point; skills that use both (Fire Arrow, Power Strike, Fire Claws...) | | | in progress |
+| 2 | 5 | rust-developer | API: usable skills, selected pair, values of each; `openapi.yaml`, golden files; the own aura follows the selection | | | to do |
+| 3 | 6 | frontend-developer | Skills block, menu, choice kept by the browser, way back to the skills of the game; radio buttons of the own aura removed | | | to do |
+| 3 | 7 | rust-developer | Damage over time and by second: `descdam` 8, 9, 23, 27 | | | to do |
+| 3 | 8 | rust-developer | Mixed and own formulas: `descdam` 6, 11, 17, 18, 20, 21, 22, 24, 28 | | | to do |
+| 3 | 9 | rust-developer | Auras with damage: `descdam` 25 (captures of Clood) | | | to do |
+| 4 | 10 | rust-developer, frontend-developer | Mercenary: own skills of each act | | | to do |
+| 5 | 11 | orchestrator, user | Captures of the game per family, skills without a capture marked to check in business-rules.md | | | to do |
+| 5 | 12 | orchestrator, doc-reviewer | Documents, user guide, screenshots, PDF, merge | | | to do |
+
+| Formulas of the damage (`descdam`) | Skills of a class, passive ones left out |
+| --- | --- |
+| none | 91 (curses, most summons, war cries, most auras) |
+| 5 | 55 |
+| 7 | 17 |
+| the 25 others | 1 to 5 each |
+<!-- SECTION:PLAN:END -->
+
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
@@ -59,4 +91,49 @@ Game reference for the damage of a selected skill (user's captures, 2026-12-27, 
 | Finding (2026-12-28) | Detail |
 | --- | --- |
 | The save holds the four buttons | In the eight reference saves read (version 105), four 32-bit words from byte 104: left and right of weapon set I, left and right of weapon set II. Picsou: Berserk / Battle Command; Ilda: Chain Lightning / Telekinesis. The other versions (97 to 99) are to check |
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-28 | Mockup B: a Skills block under the equipment, one card per skill | user |
+| 2026-12-28 | The menu offers the active skills of level 1 or more, items included; no passive skill | user |
+| 2026-12-28 | Delivery by family of formula. A skill without a capture of the game is delivered and marked to check in business-rules.md | user |
+| 2026-12-28 | The families are the formulas `descdam` of skilldesc.txt, which the character screen of the game reads | orchestrator |
+
+| Open point | Detail |
+| --- | --- |
+| missiles.txt | Not in the repository. Some formulas read a missile (`descmissile1`, `m1en`): Fire Ball, Fire Wall, Fist of the Heavens, Flame Wave... The file is to add before increments 4, 7 and 8 |
+| Meaning of each `descdam` | The number names a function of the game, not described by the tables. Each one is deduced, then checked with a capture |
+
+| Date | Finding or decision | By |
+| --- | --- | --- |
+| 2026-12-28 | The user allows the extraction of the game tables, from a copy of the archives in another folder | user |
+| 2026-12-28 | missiles.txt taken from build 3.4.95032 with CascLib (commit 52f2edc), read from the copy: Reign of the Warlock 231770 bytes, 742 rows; Expansion 218529 bytes, 736 rows. This closes the open point missiles.txt | orchestrator |
+| 2026-12-28 | skills.txt, skilldesc.txt and hireling.txt of the repository equal those of the game on every cell, in both sets | orchestrator |
+| 2026-12-28 | Every missile named by descmissile1 to 3 exists in missiles.txt (24 names in Reign of the Warlock, 17 in the Expansion) | orchestrator |
+| 2026-12-28 | skillcalc.txt and misscalc.txt of the game give the meaning of each code of the formulas (m1en, ln12, edns...). They do not give the meaning of the descdam numbers | orchestrator |
+
+| Point to check in the game (2026-12-28) | Detail |
+| --- | --- |
+| Order of the weapon sets | Baltazar: set I must show Blessed Hammer / Concentration, set II Attack / Attack |
+| Rounding of dm12 | Natural Resistance level 2: 21 with two divisions (the application), 22 with the single division skillcalc.txt describes |
+| enms and exms | skillcalc.txt says they include the elemental mastery, the reader does not add it. To settle before increment 4 |
+
+| Value to check in the game (reference saves) | Attack rating | Damage |
+| --- | --- | --- |
+| Picsou, set I, Berserk 25 | 6195 / 6195 | 807-933 and 402-503 |
+| Picsou, set II, Berserk 27 | 5711 / 5711 | 157-318 for each weapon |
+| Valhara, set I, Strafe 29 | 12939 | 1400-9613 |
+| Valhara, set II, Strafe 26 | 12452 | 438-1818 |
+| Qarom, set I, bare hands, Zeal 23 | 3580 | 21-71 |
+| Ilda, set I, Chain Lightning 28 | none | 15-6314 |
+| Ilda, set II, Chain Lightning 22 | none | 13-4050 |
+| Baltazar, no aura, Blessed Hammer 25 | none | 1709-1735 |
+| Baltazar, Concentration active, Blessed Hammer 25 | none | 4658-4730 |
+| Clood, Fist of the Heavens 22 | none | 1836-1956 |
+
+| Left without a value | Reason |
+| --- | --- |
+| Damage of Multiple Shot, Blade Sentinel, Blade Shield | 96/128 of the weapon: what the share applies to is not known |
+| Hunger | its 75 % penalty is not understood |
+| Enhanced Entropy | no damage in the tables |
 <!-- SECTION:NOTES:END -->
