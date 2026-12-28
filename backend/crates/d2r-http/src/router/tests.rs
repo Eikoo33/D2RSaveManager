@@ -538,6 +538,38 @@ async fn a_unique_is_found_by_its_number() {
 
 #[tag(unit)]
 #[tokio::test]
+async fn the_spare_items_are_read_with_the_mules_of_the_settings() {
+    let mut snapshot = snapshot_in(Language::En);
+    let copy = |owner: &str, number| {
+        let mut copy = item(owner, number);
+        copy.record.item.unique_id = Some(275);
+        copy.record.item.identified = true;
+        copy.record.item.category = Category::Charm;
+        copy.record.location = Location::Inventory;
+        copy
+    };
+    snapshot.items = vec![
+        copy("/Lydia", 0),
+        copy("/MuleItemV", 0),
+        copy("/MuleItemV", 1),
+    ];
+    let answer = get(&app_with(Language::En, snapshot), "/api/spare").await;
+    assert_eq!(answer.status, 200);
+    assert_eq!(answer.content_type.as_deref(), Some("application/json"));
+    assert_eq!(answer.body["better"], json!([]));
+    assert_eq!(answer.body["spare"][0]["copy"]["id"], "/MuleItemV#0");
+    assert_eq!(answer.body["spare"][0]["kept"]["id"], "/Lydia#0");
+    assert_eq!(answer.body["spare"][1]["copy"]["id"], "/MuleItemV#1");
+    assert_eq!(answer.body["cells"], 2);
+    let empty = app_with(Language::En, snapshot_in(Language::En));
+    assert_eq!(
+        get(&empty, "/api/spare").await.text(),
+        r#"{"better":[],"spare":[],"cells":0}"#
+    );
+}
+
+#[tag(unit)]
+#[tokio::test]
 async fn an_unknown_unique_is_not_found_in_the_interface_language() {
     // goldens `api/en|fr/error-unique-unknown.json`
     for (language, message) in [
@@ -1537,7 +1569,7 @@ type ContractRequest = (
 #[tokio::test]
 async fn the_answers_respect_the_contract() {
     let app = filled_app();
-    let requests: [ContractRequest; 30] = [
+    let requests: [ContractRequest; 31] = [
         ("GET", "/api/status", &[]),
         ("GET", "/api/settings", &[]),
         ("GET", "/api/scans", &[("page", "-1"), ("size", "500")]),
@@ -1575,6 +1607,7 @@ async fn the_answers_respect_the_contract() {
         ("GET", "/api/unique", &[("id", "abc")]),
         ("GET", "/api/set", &[("key", "Immortal King")]),
         ("GET", "/api/set", &[("key", "Nope")]),
+        ("GET", "/api/spare", &[]),
         ("GET", "/api/items", &[("q", "rune"), ("size", "2")]),
         ("GET", "/api/items", &[("ethereal", "maybe")]),
         ("GET", "/api/nope", &[]),

@@ -304,6 +304,11 @@ Order of the checks of a move:
 
 The mule pattern is the setting [`muleRegex`](configuration.md#muleregex).
 
+| Side | Function | Used by |
+|---|---|---|
+| front end | `isMule` of `store.ts` | the screens |
+| `d2r-app` | `settings::mule_pattern::MulePattern::is_mule` | the [spare copies](#spare-copies) |
+
 ## Saves backup
 
 | Crate | Module or type | What it does |
@@ -905,7 +910,7 @@ Both sides of the search go through `word_list`:
 
 | Use of `normalize` | Function | File |
 |---|---|---|
-| key of the group of a runeword | `group_key` | `d2r-app` `scan/item_search.rs` |
+| key of the group of a runeword | `copies_key` | `d2r-app` `scan/item_search.rs` |
 | copies of a runeword, found by its name | `runeword_info` | `d2r-app` `scan/read_queries.rs` |
 | key of a runeword in the catalogue of the collection, from its English name | `build` | `d2r-core` `collection_catalogue.rs` |
 | entry of a runeword in the catalogue, found by its name in the language of the items | `of_entries` (the index), `key_of` (the reading) | `d2r-core` `collection_catalogue.rs` |
@@ -1389,7 +1394,7 @@ The category of a base is `DescribedItem.category` (`Category` of `d2r-core` `co
 
 | Where | Crate | Module, function or field | What it does |
 |---|---|---|---|
-| search results | `d2r-app` | `scan/item_search.rs` `group_key` | the key of the row of a runeword (below). The row is `ItemGroup`, its key `ItemGroup.key` |
+| search results | `d2r-app` | `scan/item_search.rs` `group_key`, through `copies_key` | the key of the row of a runeword (below). The row is `ItemGroup`, its key `ItemGroup.key` |
 | box of the copies | `d2r-app` | `scan/read_queries.rs` `runeword_info` | the copies of a runeword of a category (below) |
 | box of the copies | `d2r-app` | `scan/sets_and_uniques_dto.rs` `RunewordInfo` | the answer: `name` and `categoryLabel` of the first copy, `category`, the copies as `SetOwner` |
 | route | `d2r-http` | `router.rs` `runeword` | `GET /api/runeword?name=&category=`. A missing parameter is [`MISSING_PARAMETER`](api.md#missing-parameter) (400) |
@@ -1533,6 +1538,38 @@ The test `the_rolls_of_the_game_are_read_as_the_item_saves_them` checks the uniq
 - nine rolls have no text;
 - no range holds 0;
 - no other property of the same list adds to the value of a roll. The properties of a row are one list. Its own set bonuses are another one. An item saves these lists apart.
+
+### Spare copies
+
+| Crate | Module, function or type | What it does |
+|---|---|---|
+| `d2r-core` | `describe::rolls::UnrolledStat` | a statistic saved with an item that no served roll explains. `DescribedItem.unrolled_stats` holds them, sorted. The API never serves this field |
+| `d2r-core` | `spare_copies::spare_copies` | the spare copies among the copies of one item, each with the kept one (`SpareCopy`) |
+| `d2r-core` | `spare_copies::better_copies` | the stored copies better than a worn one |
+| `d2r-core` | `spare_copies::Holding` | `InUse` or `Stored`: whether a copy can be given away |
+| `d2r-app` | `settings::mule_pattern::MulePattern` | tells whether a name is that of a mule. An empty or invalid pattern makes no mule, like `isMule` of the front end |
+| `d2r-app` | `scan::item_search::copies_key` | the key shared by the copies of a unique item, a set item or a runeword. The item search uses it too |
+| `d2r-app` | `spare::spare_items::spare_items` | groups the copies of a snapshot, compares them and orders the rows. The answer is `SpareItems` |
+| `d2r-http` | `router.rs` `spare` | [`GET /api/spare`](api.md#spare-copies) |
+
+How `d2r-core` compares two copies:
+
+- `Compared::of` reduces a copy to `Alike` (what two copies must share) and to its values. It gives `None` for a copy that is never compared.
+- `Alike` holds the code of the base, the ethereal state, the number of sockets and `unrolled_stats`. For a worn copy (`Sockets::Ignored`), the number of sockets is left out.
+- The value of a roll is the opposite of its distance to `RolledValue.max`. So the higher value is always the better one. `DescribedItem.defense` comes after the rolls.
+- `is_replaced` tells whether another copy beats a copy, or equals it and comes before it. This relation has no loop. So a kept copy always stands behind a spare one.
+
+`ItemDescriber::rolls` fills `unrolled_stats` with the rolls:
+
+- it reads the lists saved with the item: its own statistics, those of its runeword and its own set bonuses. It never reads those of its sockets;
+- a roll explains every statistic of its property that holds its value. Example: the four resistances of `res-all`;
+- the texts of the card are not compared. They add the sockets, and a value per level changes with the level of the owner.
+
+How `spare_items` sorts the copies:
+
+- `place` reads `ItemRecord.location`. It gives `Worn`, `ActingCharm`, `Stored`, or `None` for a copy left out. A new `Location` is left out until it gets its arm there.
+- A quest item is known by `ItemBase.quest_item`.
+- A spare copy and a kept one are positions in the group. The group is sorted before the comparison: the copies in use, then the active ones, then the archived ones.
 
 ## Active items
 

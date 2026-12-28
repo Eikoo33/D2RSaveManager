@@ -27,6 +27,7 @@ The JSON DTOs returned by the API.
 | `backend/crates/d2r-app/src/scan/statistics_dto.rs` | `CharacterStats`, `MercenaryStats`, `DetailedValue`, `StatValues`, `Elements`, `StatBreakdown`, `SourceLine`, `SourceKind`, `StatsWithSkills`, `ValueWithSkills`, `AdvancedStatLine`, `DamageLine`, `DamageKind`, `DamageSourceLine`, `WeaponStats`, `MercenaryWeaponStats`, `WeaponStatsWithSkills`. Made from the values and the breakdowns of `d2r_core::statistics`, the defense of `d2r_core::statistics::defense`, the attack rating of `d2r_core::statistics::attack`, the damages of `d2r_core::statistics::damage`, the lines of `d2r_core::statistics::advanced`, the values of `d2r_core::statistics::with_skills` and those of `d2r_core::statistics::two_weapons` |
 | `backend/crates/d2r-app/src/scan/items_dto.rs` | `ItemRecord`, `ItemPage`, `ItemGroup`, `Facet`, and `OwnerKind`, the type of an owner, written `character` or `stash` |
 | `backend/crates/d2r-app/src/scan/sets_and_uniques_dto.rs` | `SetInfo`, `SetMember`, `UniqueInfo`, `RunewordInfo`, `SetOwner` |
+| `backend/crates/d2r-app/src/spare/spare_dto.rs` | `SpareItems`, `BetterCopy`, `SpareItem` |
 | `backend/crates/d2r-app/src/archive/archive_dto.rs` | `MoveResult` |
 | `backend/crates/d2r-app/src/logs/logs_dto.rs` | `RecentLogs`, `LogEntry` |
 | `backend/crates/d2r-app/src/backup/restore_dto.rs` | `BackupCopy`, `RestoreResult` |
@@ -902,6 +903,27 @@ SetOwner        { itemId, ownerType, ownerId, ownerName, ownerClass?, folder, ar
 | `RunewordInfo` | `category` | the category key of the base of its copies: `weap`, `tors`, `helm` or `shld` (`DescribedItem.category`) |
 | `RunewordInfo` | `categoryLabel` | the label of that category, that of its first copy (`DescribedItem.categoryLabel`) |
 | `RunewordInfo` | `owners` | the copies made in a base of that category, at least one. Active owners come first, then by owner name. The sort ignores accents and capitals. It reads a ligature as its two letters ([`RG-OBJ-06`](../functional/functional-specification.md#rg-obj-06)) |
+
+### Spare copies of an item
+
+```ts
+SpareItems      { better: BetterCopy[], spare: SpareItem[], cells: number }
+BetterCopy      { worn: ItemRecord, stored: ItemRecord }
+SpareItem       { copy: ItemRecord, kept: ItemRecord, cells: number }
+```
+
+| Type | Field | Meaning |
+|---|---|---|
+| `SpareItems` | `better` | the stored copies better than a worn one. A worn copy has one row for each stored copy that no other one beats |
+| `SpareItems` | `spare` | the copies that can be given away ([`RG-OBJ-08`](../functional/functional-specification.md#rg-obj-08)) |
+| `SpareItems` | `cells` | the number of cells that all the spare copies take: the sum of the `cells` of `spare` |
+| `BetterCopy` | `worn` | the copy worn by a character or its mercenary |
+| `BetterCopy` | `stored` | the better copy |
+| `SpareItem` | `copy` | the spare copy |
+| `SpareItem` | `kept` | the kept copy that makes it spare. The same copy can be in several rows |
+| `SpareItem` | `cells` | `invWidth` × `invHeight` of `copy` |
+
+A stored copy can be in both lists. It is then better than the copy of one wearer, and spare behind the copy of another one.
 
 ### State and settings
 

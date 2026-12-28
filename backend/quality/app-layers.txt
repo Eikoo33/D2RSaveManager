@@ -32,6 +32,7 @@ archive | 6
 collection | 6
 export | 6
 item_move | 6
+spare | 6
 
 backup | 7
 data | 7
