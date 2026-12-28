@@ -6,6 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-28T08:48:00Z'
+updated_date: '2026-12-28T08:52:13Z'
 labels:
   - backend
   - frontend
@@ -40,3 +41,26 @@ The user wants to know which types of tests the project runs, and how long each 
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+| Wave | # | Agent | Content | Commits work / merge | Runner | State |
+|---|---|---|---|---|---|---|
+| 0 | 0 | runners | Baseline of the tests and their durations | - | - | in progress |
+| 1 | 1 | rust-developer | Macro crate, tag on every Rust test, gate of cargo xtask verify | - | - | to do |
+| 1 | 2 | frontend-developer | Tags declared in Vitest, tag on every front end test, guard test | - | - | to do |
+| 2 | 3 | orchestrator, doc-reviewer | testing.md, CLAUDE.md, agents, report by type | - | - | to do |
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-28 | Five types: unit, component, integration, golden, measure | user |
+| 2026-12-28 | Backend: one attribute above each test, from a small macro of the workspace | user |
+| 2026-12-28 | Front end: the tag is at the top of the file; a file that mixes types tags its groups or its tests instead, so that each test has exactly one type | user (mixed files), orchestrator (form) |
+| 2026-12-28 | No full mutation run in the report | user |
+| 2026-12-28 | integration = reference saves, real executables, whole App.vue, or a real file of the project read as data (contract, style sheets, index.html); golden = output compared to a file of testdata/golden | orchestrator |
+<!-- SECTION:NOTES:END -->
