@@ -936,6 +936,12 @@ const messages = {
   'selectedSkills.holyShield': 'Holy Shield',
   'selectedSkills.holyShieldHint': 'The save does not tell whether it is active. Tick it to count its damage.',
   'selectedSkills.reset': 'Back to the skills of the game',
+  // skills of a mercenary, in the same block of the Mercenary tab
+  'selectedSkills.attack': 'Attack',
+  'selectedSkills.auraCard': 'Aura',
+  'selectedSkills.alwaysActive': 'It is always active.',
+  'selectedSkills.withoutItems': 'Level without its items',
+  'selectedSkills.resetMercenary': 'Back to the default skill',
   // auras of the items and of the mercenary that count in the values with the skills of a character
   'auras.others': 'Other auras',
   'auras.mercenary': 'mercenary',

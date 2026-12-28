@@ -1,15 +1,14 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, useTemplateRef } from 'vue'
-import type { UsableSkill } from '../../../api'
+import { onMounted, onUnmounted, ref, useTemplateRef } from 'vue'
 import { trapFocus } from '../../../focusTrap'
-import { formatNumber, t, tItem } from '../../../i18n'
+import { formatNumber, t } from '../../../i18n'
+import type { CardSkill, SkillGroup } from '../../../skillCards'
 import SkillPicture from './SkillPicture.vue'
 
 /**
- * Menu of the skills that a button can hold, opened under its card; the parent shows and closes it. Pure component: it
+ * Menu of the skills that a card can hold, opened under its card; the parent shows and closes it. Pure component: it
  * receives the skills and emits the one chosen.
- * - icons with their level, in groups: Attack and the throws, each tree of the class, then the skills that the items
- *   give outside the class. The chosen one is outlined;
+ * - icons with their level, in groups, a group having a name or not. The chosen one is outlined;
  * - a line at the bottom names the icon under the pointer or with the focus;
  * - the arrows and Tab go from icon to icon, Enter chooses, Escape emits `escape`. The other keys do not reach the
  *   sheet behind.
@@ -19,36 +18,20 @@ import SkillPicture from './SkillPicture.vue'
 const props = defineProps<{
   /** name of the menu, for a screen reader */
   label: string
-  options: UsableSkill[]
-  /** names of the trees of the class, in their order */
-  trees: string[]
-  /** skill that the button holds, one of `options` */
+  groups: SkillGroup[]
+  /** skill that the card holds, one of `groups` */
   selectedId: number
 }>()
 const emit = defineEmits<{ choose: [skillId: number]; escape: [] }>()
 
-/** groups that hold a skill; `name`: none for Attack and the throws */
-const groups = computed(() =>
-  [
-    { name: null, skills: props.options.filter((s) => s.level === null) },
-    ...props.trees.map((name, i) => ({
-      name,
-      skills: props.options
-        .flatMap((s) => (s.cell?.tree === i + 1 ? [{ ...s, cell: s.cell }] : []))
-        .sort((a, b) => a.cell.row - b.cell.row || a.cell.column - b.cell.column),
-    })),
-    { name: tItem('skills.fromItems'), skills: props.options.filter((s) => s.level !== null && !s.cell) },
-  ].filter((group) => group.skills.length),
-)
-
-const describe = (s: UsableSkill) =>
+const describe = (s: CardSkill) =>
   [
     s.name,
     ...(s.level === null ? [] : [t('chars.level', { n: formatNumber(s.level) })]),
     ...(s.aura ? [t('selectedSkills.aura')] : []),
   ].join(' · ')
 /** skill named at the bottom: the chosen one until another one is pointed */
-const pointed = ref(props.options.find((s) => s.id === props.selectedId)!)
+const pointed = ref(props.groups.flatMap((group) => group.skills).find((s) => s.id === props.selectedId)!)
 
 const menu = useTemplateRef('menu')
 const icons = () => [...menu.value!.querySelectorAll('button')]

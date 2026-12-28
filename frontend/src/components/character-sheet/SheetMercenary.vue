@@ -8,10 +8,10 @@ import MercenaryCard from './MercenaryCard.vue'
 import StatsPanel from './statistics/StatsPanel.vue'
 
 /**
- * Mercenary tab of the sheet: its card, its doll (none for a mule) and its main statistics (with its defence, its
- * attack rating and its damage), below its resistances and its advanced statistics. Each block also shows the values
- * that its passive skill and the auras change. With two swords, each sword has its attack rating and its damage. The
- * auras of its items are in the side window of the sheet.
+ * Mercenary tab of the sheet: its card, its doll with its skills under it (none for a mule) and its main statistics
+ * (with its defence, its attack rating and its damage), below its resistances and its advanced statistics. Each block
+ * also shows the values that its passive skill and the auras change. With two swords, each sword has its attack rating
+ * and its damage. The auras of its items are in the side window of the sheet.
  */
 const props = defineProps<{
   character: CharacterInfo
@@ -34,8 +34,11 @@ const emit = defineEmits<{
   /** id of the item clicked in the detail of a value or of the level of its skill */
   pick: [itemId: string]
 }>()
-/** `auras`: the choice of the auras that count, under the main statistics */
-defineSlots<{ auras?(): unknown }>()
+/**
+ * - `skills`: its skills, under the doll, so not for a mule;
+ * - `auras`: the choice of the auras that count, under the main statistics.
+ */
+defineSlots<{ skills?(): unknown; auras?(): unknown }>()
 
 /** values that its passive skill and the auras change, with the weapon set shown */
 const withSkills = computed(() => props.stats?.withSkills[props.weaponSet])
@@ -51,18 +54,20 @@ const weapons = computed(() =>
       <p v-if="stats" class="help-line">{{ t('stats.help') }}</p>
       <div class="merc-body">
         <div class="wearer-body">
-          <CharacterLayout
-            v-if="!mule"
-            class="wearer-doll"
-            part="mercenary"
-            :name="character.name"
-            :items="items"
-            :has-mercenary="character.hasMercenary"
-            :selected-id="selectedId"
-            :mercenary-unusable="stats?.unusableItems"
-            :read-only="readOnly"
-            @select="emit('select', $event)"
-          />
+          <div v-if="!mule" class="equipment-column">
+            <CharacterLayout
+              class="wearer-doll"
+              part="mercenary"
+              :name="character.name"
+              :items="items"
+              :has-mercenary="character.hasMercenary"
+              :selected-id="selectedId"
+              :mercenary-unusable="stats?.unusableItems"
+              :read-only="readOnly"
+              @select="emit('select', $event)"
+            />
+            <slot name="skills" />
+          </div>
           <div v-if="stats" class="stats-columns">
             <div class="stats-column panel stats-main">
               <h4 class="panel-title">{{ t('stats.main') }}</h4>

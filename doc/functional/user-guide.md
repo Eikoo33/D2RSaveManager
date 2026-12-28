@@ -96,7 +96,7 @@ The full, numbered list of requirements is in the [functional specification](fun
   |---|---|
   | **Overview** | every item at once: the equipment of the character and of its mercenary, the inventory, the cube and the personal stash. The sheet opens on it |
   | **Character** | its level and experience, its equipment and its statistics |
-  | **Mercenary** | its card, its equipment, its statistics and its auras. No tab without a mercenary |
+  | **Mercenary** | its card, its equipment, its skills, its statistics and its auras. No tab without a mercenary |
   | **Skills** | the skill trees. Not for a mule |
   | **Quests and Waypoints** | the quests or the waypoints. Not for a mule |
   | **Items** | the list of the items, grouped by location: equipment, mercenary, inventory, belt, cube, stash, corpse, golem |
@@ -199,6 +199,12 @@ The full, numbered list of requirements is in the [functional specification](fun
   - **Lines added:** the application adds the auras, the chances to cast a spell and the "Reanimate as" lines of the items. The game does not show them on its Advanced Stats screen. The effect of these auras counts only in the values with the skills.
 - **Statistics of the mercenary:** the same, without vitality, energy, mana, stamina nor points. Its values with the skills count the auras you choose. For a Barbarian with two swords, they also count Iron Skin.
   - **Two swords:** a Barbarian can hold two swords. When it can use both, each sword has its own attack rating and its own damage, under its name, as for a character with two weapons.
+- **Skills of the mercenary:** the block **Skills** is under the equipment of the **Mercenary** tab.
+  - The card **Attack** shows one attack skill, with its attack rating and its damage. At the start, it is the first skill that deals damage. Click it to choose another one.
+  - The card **Aura** shows the aura of the mercenary, when it has one. This aura is always active, so there is nothing to choose.
+  - The number in brackets is the level of the skill without the items of the mercenary.
+  - Your browser remembers the skill you chose. **Back to the default skill** forgets it.
+  - The values follow the weapon set you choose for the character, because the auras of the character depend on it.
 - **Damage:** the total of every type, for the character and for the mercenary. It has the same colour as in the game. The first line that applies gives the colour, whatever the size of each element:
 
   | The damage has | Colour |

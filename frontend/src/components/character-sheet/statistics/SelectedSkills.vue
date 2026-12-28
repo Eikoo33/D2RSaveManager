@@ -5,15 +5,13 @@ import { t } from '../../../i18n'
 import SelectedSkillCard from './SelectedSkillCard.vue'
 
 /**
- * Skills block of a wearer: one card per selected skill (`SelectedSkillCard`), and the way back to the skills of the
- * game when one was changed. Pure component: the parent makes the cards (`skillCards.ts`) and keeps the choices.
+ * Skills block of a wearer: one card per selected skill (`SelectedSkillCard`), and the way back to the first
+ * skills when one was changed. Pure component: the parent makes the cards (`skillCards.ts`) and keeps the choices.
  */
 defineProps<{
   cards: SkillCard<K>[]
-  /** names of the trees of the class, in their order */
-  trees: string[]
-  /** the user changed a skill: there is something to go back to */
-  changed: boolean
+  /** words of the way back, null when no skill was changed */
+  back: string | null
 }>()
 const emit = defineEmits<{
   /** skill chosen on the card `key` */
@@ -35,8 +33,8 @@ const emit = defineEmits<{
         :side="card.side"
         :skill="card.skill"
         :button="card.button"
-        :options="card.options"
-        :trees="trees"
+        :base-hint="card.baseHint"
+        :groups="card.groups"
         :note="card.note"
         @choose="emit('choose', card.key, $event)"
         @shape="emit('shape', $event)"
@@ -44,8 +42,8 @@ const emit = defineEmits<{
         @pick="emit('pick', $event)"
       />
     </div>
-    <button v-if="changed" type="button" class="link reset" @click="emit('reset')">
-      <span aria-hidden="true">↺</span>{{ ' ' }}{{ t('selectedSkills.reset') }}
+    <button v-if="back" type="button" class="link reset" @click="emit('reset')">
+      <span aria-hidden="true">↺</span>{{ ' ' }}{{ back }}
     </button>
   </section>
 </template>

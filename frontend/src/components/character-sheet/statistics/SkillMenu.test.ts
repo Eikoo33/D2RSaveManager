@@ -1,7 +1,7 @@
 /** @module-tag component */
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { Status, UsableSkill } from '../../../api'
+import type { Status } from '../../../api'
 import { ATTACK, MIGHT, SMITE, usableSkill } from '../../../selectedSkills.fixture'
 import { store } from '../../../store'
 import SkillMenu from './SkillMenu.vue'
@@ -10,12 +10,15 @@ const THROW = usableSkill(2, 'Throw', { level: null, base: 0, cell: null })
 const TELEPORT = usableSkill(54, 'Teleport', { base: 0, cell: null })
 const ZEAL = usableSkill(106, 'Zeal', { base: 20, level: 20, cell: { tree: 1, row: 4, column: 2 } })
 const CHARGE = usableSkill(107, 'Charge', { base: 1, level: 1, cell: { tree: 1, row: 4, column: 1 } })
-// not in the order of the menu
-const OPTIONS = [TELEPORT, ATTACK, MIGHT, ZEAL, CHARGE, SMITE, THROW]
-const TREES = ['Combat Skills', 'Offensive Auras', 'Defensive Auras']
+const GROUPS = [
+  { name: null, skills: [ATTACK, THROW] },
+  { name: 'Combat Skills', skills: [SMITE, CHARGE, ZEAL] },
+  { name: 'Offensive Auras', skills: [MIGHT] },
+  { name: 'Skills from items', skills: [TELEPORT] },
+]
 
-const menu = (options: UsableSkill[] = OPTIONS, selectedId = 97) =>
-  mount(SkillMenu, { props: { label: 'Left', options, trees: TREES, selectedId }, attachTo: document.body })
+const menu = () =>
+  mount(SkillMenu, { props: { label: 'Left', groups: GROUPS, selectedId: 97 }, attachTo: document.body })
 type W = ReturnType<typeof menu>
 const icons = (w: W) => w.findAll('[role="menuitemradio"]')
 const icon = (w: W, name: string) => icons(w).find((b) => b.attributes('aria-label')!.startsWith(name))!
@@ -28,7 +31,7 @@ beforeEach(() => {
 })
 
 describe('SkillMenu', () => {
-  it('has Attack and Throw first, then each tree in the order of its cells, then the skills of the items', () => {
+  it('has the groups received, each under its name', () => {
     const groups = menu()
       .findAll('[role="group"]')
       .map((g) => [
@@ -102,10 +105,9 @@ describe('SkillMenu', () => {
     document.body.removeEventListener('keydown', heard)
   })
 
-  it('writes its words in the language of the interface, and names the items in their own language', () => {
+  it('writes its words in the language of the interface', () => {
     store.status = { language: 'fr', itemLanguage: 'en' } as Status
     const w = menu()
     expect(icons(w).at(-2)!.attributes('aria-label')).toBe('Might · niv. 12 · aura')
-    expect(w.findAll('.tree-name').at(-1)!.text()).toBe('Skills from items')
   })
 })

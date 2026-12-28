@@ -222,6 +222,13 @@ describe('routes', { tags: ['unit'] }, () => {
       undefined,
     ],
     [
+      'character (skill of the mercenary chosen)',
+      () => api.character('', 'Azula', { mercenarySkill: 47 }),
+      'GET',
+      '/api/character?folder=&name=Azula&mercenarySkill=47',
+      undefined,
+    ],
+    [
       'character (what is not chosen is not sent)',
       () => api.character('', 'Azula', { auras: undefined, leftSkill1: undefined }),
       'GET',

@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { GameMode } from './api'
 import {
   backToSavedSkills,
+  chooseMercenarySkill,
   chooseShape,
   chooseSkill,
   hasChosenSkills,
@@ -18,6 +19,8 @@ const KEY = 'd2r.skills.rotw.softcore./Qarom'
 const ATTACK = 0
 const SMITE = 97
 const MIGHT = 98
+const FIRE_BOLT = 36
+const FIRE_BALL = 47
 const chosen = () => skillChoice(SOFTCORE, '/Qarom')
 const stored = () => localStorage.getItem(KEY)
 
@@ -60,6 +63,14 @@ describe('skills chosen for a character', () => {
     expect(stored()).toBe('{}')
   })
 
+  it('keeps the skill of the mercenary, until the default one is chosen again', () => {
+    chooseSkill(SOFTCORE, '/Qarom', 'leftSkill1', SMITE, ATTACK)
+    chooseMercenarySkill(SOFTCORE, '/Qarom', FIRE_BALL, FIRE_BOLT)
+    expect(chosen()).toEqual({ leftSkill1: SMITE, mercenarySkill: FIRE_BALL })
+    chooseMercenarySkill(SOFTCORE, '/Qarom', FIRE_BOLT, FIRE_BOLT)
+    expect(chosen()).toEqual({ leftSkill1: SMITE })
+  })
+
   it('keeps the choice of a character for itself, in the game mode it was made in only', () => {
     chooseSkill(SOFTCORE, '/Qarom', 'leftSkill1', SMITE, ATTACK)
     expect(skillChoice(SOFTCORE, 'Archive/Qarom')).toEqual({})
@@ -73,6 +84,7 @@ describe('skills chosen for a character', () => {
     ['a text', '"smite"'],
     ['a skill that is not a number', '{"leftSkill1":"smite"}'],
     ['a skill that is not an integer', '{"rightSkill2":1.5}'],
+    ['a skill of the mercenary that is not a number', '{"leftSkill1":97,"mercenarySkill":"jab"}'],
     ['a shape that does not exist', '{"leftSkill1":97,"shape":"cat"}'],
     ['a Holy Shield that is neither on nor off', '{"holyShield":"yes"}'],
   ])('starts again from the save when the stored value is malformed: %s', (_, value) => {
@@ -98,20 +110,21 @@ describe('skills chosen for a character', () => {
 })
 
 describe('back to the skills of the game', () => {
-  it('forgets the chosen buttons of both weapon sets, and keeps the shape and Holy Shield', () => {
+  it('forgets the chosen buttons of both weapon sets, and keeps the shape, Holy Shield and the mercenary', () => {
     chooseSkill(SOFTCORE, '/Qarom', 'leftSkill1', SMITE, ATTACK)
     chooseSkill(SOFTCORE, '/Qarom', 'rightSkill1', MIGHT, ATTACK)
     chooseSkill(SOFTCORE, '/Qarom', 'leftSkill2', SMITE, ATTACK)
     chooseSkill(SOFTCORE, '/Qarom', 'rightSkill2', MIGHT, ATTACK)
     chooseShape(SOFTCORE, '/Qarom', 'werebear')
     switchHolyShield(SOFTCORE, '/Qarom', true)
+    chooseMercenarySkill(SOFTCORE, '/Qarom', FIRE_BALL, FIRE_BOLT)
     backToSavedSkills(SOFTCORE, '/Qarom')
-    expect(chosen()).toEqual({ shape: 'werebear', holyShield: true })
+    expect(chosen()).toEqual({ shape: 'werebear', holyShield: true, mercenarySkill: FIRE_BALL })
   })
 
   it('has something to forget only when a button was changed, Attack included', () => {
     expect(hasChosenSkills({})).toBe(false)
-    expect(hasChosenSkills({ shape: 'werebear', holyShield: true })).toBe(false)
+    expect(hasChosenSkills({ shape: 'werebear', holyShield: true, mercenarySkill: FIRE_BALL })).toBe(false)
     expect(hasChosenSkills({ rightSkill2: ATTACK })).toBe(true)
   })
 })
