@@ -102,7 +102,8 @@ pub struct SkillButton {
 pub enum SkillValuesKind {
     /// The skill hits: its values are in [`SkillValues::hits`].
     Hits,
-    /// The skill is a spell: its damages are in [`SkillValues::damage`].
+    /// The skill is a spell, or an aura that deals damage around its bearer: its damages are in
+    /// [`SkillValues::damage`].
     Spell,
     /// The skill is a spell whose damage lasts ([`SkillValues::per_second`]).
     DamagePerSecond,

@@ -875,11 +875,14 @@ The interface is a web application, served on the user's machine by the backend,
     | Smite | the damage of the shield. The game shows no attack rating |
     | a kick | its attack rating and its damage. The fire of Dragon Tail is apart from its physical damage |
     | a skill whose damage is not known | its attack rating alone |
-    | a skill that also has a damage of its own, such as Leap Attack | the values of its hits, and its own damage apart. This damage can be of any type |
+    | a skill that also has a damage of its own, such as Leap Attack or Charged Strike | the values of its hits, and its own damage apart. This damage can be of any type |
     | a spell | its damage, one line per type |
+    | Holy Fire, Holy Freeze, Holy Shock, Sanctuary | the damage of the aura around the character, one line per type |
     | a spell whose damage lasts | its average damage per second, and what it deals at once |
     | a skill that asks for a weapon that the character does not hold | no value. The application says that another weapon is needed |
     | any other skill | no value |
+
+    The rule lists the [skills without a value](business-rules.md#skills-without-a-value), with the reason of each.
 
   - **Detail**: each value comes with its sources, as in [`RG-PERS-05`](#rg-pers-05). A synergy has its own line, with the points invested in the other skill.
   - **Shape of a Druid**: some skills need the shape of a werewolf or of a werebear. When the character can use the skill in both, the shape can be chosen. Without a choice, it is the werewolf.

@@ -10,7 +10,7 @@ use d2r_save::character::Character;
 
 use super::attack::character_rating;
 use super::auras::AuraChoice;
-use super::damage::{Damage, DamageKind, Weapon, hands, held_weapons, parts, sums, weapon_damage};
+use super::damage::{Damage, DamageKind, Weapon, hands, held_weapons, weapon_damage};
 use super::selected_skill::{SelectedSkill, SkillHit, SkillHits, level_of};
 use super::skill_bonuses::SkillBonuses;
 use super::skills::{CharacterSkills, character_skills};
@@ -208,33 +208,11 @@ impl Strike<'_> {
         damages.find(|damage| damage.kind == DamageKind::Physical)
     }
 
-    /// The damage of fire that the skill adds to the physical damage `kick`: `share` % of it,
-    /// raised by the sum of the percents of the fire, those of the items and of the skills, rounded
-    /// down once.
+    /// The damage of fire that the skill adds to the physical damage `kick`: `share` % of it.
     fn fire(&self, kick: &Damage, share: i64) -> Damage {
         let caster = Caster::of(&self.bonuses, &self.totals.total);
-        let percents = caster.percents("passive_fire_mastery");
-        let of = |percent: i64| {
-            [kick.min, kick.max].map(|bound| (bound * share * percent).div_euclid(100 * 100))
-        };
-        let total: i64 = percents.iter().map(|(_, percent)| percent).sum();
-        let [min, max] = of(100 + total);
-        let lines = std::iter::once((self.source.clone(), 100)).chain(percents);
-        let mut lines: Vec<(Source, i64, i64)> = lines
-            .map(|(source, percent)| {
-                let [min, max] = of(percent);
-                (source, min, max)
-            })
-            .collect();
-        let (lines_min, lines_max) = sums(&lines);
-        lines.push((Source::Rounding, min - lines_min, max - lines_max));
-        Damage {
-            kind: DamageKind::Fire,
-            min,
-            max,
-            seconds: None,
-            detail: parts(lines),
-        }
+        let fire = crate::skills_and_classes::SkillElement::Fire;
+        caster.part_of(kick, fire, self.source.clone(), share)
     }
 }
 

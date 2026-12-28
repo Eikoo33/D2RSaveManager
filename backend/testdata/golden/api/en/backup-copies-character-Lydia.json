@@ -5413,7 +5413,7 @@
               "shape": null,
               "holyShield": null,
               "values": {
-                "kind": "none",
+                "kind": "otherWeapon",
                 "hits": [],
                 "converted": null,
                 "ownDamage": null,
@@ -5805,7 +5805,7 @@
               "shape": null,
               "holyShield": null,
               "values": {
-                "kind": "none",
+                "kind": "otherWeapon",
                 "hits": [],
                 "converted": null,
                 "ownDamage": null,

@@ -2589,7 +2589,7 @@ components:
       required: [kind, hits, converted, ownDamage, damage, perSecond]
       properties:
         kind:
-          description: 'hits: the skill hits with a weapon, with bare hands, with the shield or with a kick (hits); spell: a spell, without attack rating (damage); damagePerSecond: a spell whose damage lasts (perSecond, and damage for what it deals at once); otherWeapon: the weapon that the skill asks for is not held; none: the skill deals no damage, or its calculation is not known'
+          description: 'hits: the skill hits with a weapon, with bare hands, with the shield or with a kick (hits); spell: a spell, or an aura that deals damage around its bearer, such as Holy Fire, without attack rating (damage); damagePerSecond: a spell whose damage lasts (perSecond, and damage for what it deals at once); otherWeapon: the weapon that the skill asks for is not held; none: the skill deals no damage, or its calculation is not known'
           type: string
           enum: [hits, spell, damagePerSecond, otherWeapon, none]
         hits:
@@ -2602,7 +2602,7 @@ components:
             - $ref: '#/components/schemas/ConvertedPart'
             - type: 'null'
         ownDamage:
-          description: 'hits only: the damage of the skill itself, shown apart, of any type: its kind gives the type (physical for Leap Attack); it does not add up with those of hits; null without one'
+          description: 'hits only: the damage of the skill itself, shown apart, of any type: its kind gives the type (physical for Leap Attack, lightning for Charged Strike); it does not add up with those of hits; null without one'
           oneOf:
             - $ref: '#/components/schemas/DamageLine'
             - type: 'null'
@@ -2629,7 +2629,7 @@ components:
             - $ref: '#/components/schemas/ValueWithSkills'
             - type: 'null'
         damage:
-          description: 'the damages, one line per kind that is not 0; the game shows their sum. Dragon Tail has two lines, its kick (physical) and the fire that it adds: 7 to 19 and 28 to 77 for 35 to 96 in the game; null when a part of them is not known: the skill then has an attack rating alone, as Multiple Shot'
+          description: 'the damages, one line per kind that is not 0; the game shows their sum. Dragon Tail has two lines, its kick (physical) and the fire that it adds: 7 to 19 and 28 to 77 for 35 to 96 in the game; null when a part of them is not known: the skill then has an attack rating alone, as Multiple Shot, Blade Fury or Echoing Strike'
           oneOf:
             - type: array
               items: { $ref: '#/components/schemas/DamageLine' }

@@ -384,7 +384,7 @@ Then update [Formulas of a skill](../functional/business-rules.md#formulas-of-a-
 
 | Test | When it fails | What to do |
 |---|---|---|
-| `the_class_skills_that_have_a_value_are_these` of `selected_skill.rs` | a class has a new skill with a `descdam`, or a skill gained or lost a value | check the value of the skill in the game, then change the lists `EXPANSION` and `WARLOCK_KIND` of the test. For a new class, raise the range `0..8`. For a new type of weapon, add it to the weapons of `best_result`. That function also wears a shield and boots |
+| `the_class_skills_that_have_a_value_are_these` of `selected_skill.rs` | a class has a new skill with a `descdam`, or a skill gained or lost a value | check the value of the skill in the game, then change the lists `EXPANSION` and `WARLOCK_KIND` of the test. For a new class, raise the range `0..8`. For a new type of weapon, add it to the weapons of `best_result`, as its javelin. That function also wears a shield and boots |
 | `the_description_of_a_skill_gives_the_part_of_the_physical_damage_that_it_converts` of `skill_screen.rs` | the converted part of an arrow changed | check the formula in `skilldesc.txt`. For a new text, add its key to `CONVERSION_TEXTS` |
 | `the_descriptions_of_the_skills_give_the_hits_per_second` of `lasting_damage.rs` | the damage per second of a skill of the calculation 8 or 9 has another formula, or a skill has a new one of these calculations | check the formula in `skilldesc.txt`, then change `CHANNELLED_HITS` or `ON_THE_GROUND_HITS`, or the number of skills of the test |
 | `the_missile_that_a_skill_leaves_has_the_element_of_the_skill` of `lasting_damage.rs` | a skill of the calculation 27 changed | give the missile its own element in `Caster::missile_per_second` |
