@@ -569,7 +569,7 @@ An `AuraSource` is an item or the bonuses of a whole set:
 AdvancedStatLine { stat, layer, text, value, numbered: boolean, sources: SourceLine[] }
 ```
 
-A line of the Advanced Stats screen of the game. It gives the sum of one statistic over the active items. Rules: [Advanced statistics](../functional/business-rules.md#advanced-statistics). Computed by `d2r-core` `statistics::advanced`.
+A line of the advanced statistics. It gives the sum of one statistic over the active items. Most lines are those of the Advanced Stats screen of the game. The application adds the lines of the auras, of the chances to cast and of the reanimations. The game does not list them. The application leaves out the lines that vary with the time of day in the game. Rules: [Advanced statistics](../functional/business-rules.md#advanced-statistics). Computed by `d2r-core` `statistics::advanced`.
 
 | Field | Meaning |
 |---|---|
@@ -586,7 +586,7 @@ A line of the Advanced Stats screen of the game. It gives the sum of one statist
 | a chance to cast | the skill × 64 + the level |
 | a reanimation | the monster |
 
-- **Order.** The lines are in the order of the screen of the game.
+- **Order.** The lines are in the order of the rows of `itemstatcost.txt`. The screen of the game has the same order.
 - **Key.** Two lines can have the same `stat`, such as two auras. `stat` and `layer` together identify a line in its list.
 - **Text without number.** `numbered` is false for "Monster Fire Immunity is Sundered". Its `value` is 300. This number means nothing to a player. The interface lists the sources of such a line and shows no value.
 - **Monsters that flee** (`item_howl`). The save counts this statistic in 128ths. `value` and the parts are the percentages of the text. Each one is the number of the save × 100 / 128, rounded toward 0.

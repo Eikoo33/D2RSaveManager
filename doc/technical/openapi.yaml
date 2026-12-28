@@ -2396,7 +2396,7 @@ components:
           minItems: 2
           items: { $ref: '#/components/schemas/StatBreakdown' }
         advanced:
-          description: 'the advanced statistics with the active items, one list of lines per weapon set, parallel to equipped (weapon set I, then II), in the order of the Advanced Stats screen of the game; every list empty when no item gives any or when the save could not be read'
+          description: 'the advanced statistics with the active items, one list of lines per weapon set, parallel to equipped (weapon set I, then II), in the order of the rows of itemstatcost.txt, as on the Advanced Stats screen of the game; every list empty when no item gives any or when the save could not be read'
           type: array
           minItems: 2
           items: { $ref: '#/components/schemas/AdvancedStatLines' }
@@ -2547,7 +2547,7 @@ components:
             - type: array
               items: { $ref: '#/components/schemas/DamageLine' }
             - type: 'null'
-        advanced: { $ref: '#/components/schemas/AdvancedStatLines', description: 'the advanced statistics that the skills change or add, in the order of the Advanced Stats screen of the game; stat and layer give the line of advanced that each one replaces, if any; the lines that no skill changes are not there' }
+        advanced: { $ref: '#/components/schemas/AdvancedStatLines', description: 'the advanced statistics that the skills change or add, in the order of the rows of itemstatcost.txt, as on the Advanced Stats screen of the game; stat and layer give the line of advanced that each one replaces, if any; the lines that no skill changes are not there' }
     ResistancesWithSkills:
       description: 'a resistance with the items and the skills, three values: Normal, Nightmare and Hell; null when no skill changes it, by itself or by its maximum'
       oneOf:
@@ -2649,7 +2649,7 @@ components:
       type: array
       items: { $ref: '#/components/schemas/AdvancedStatLine' }
     AdvancedStatLine:
-      description: 'a line of the Advanced Stats screen of the game: the sum of a statistic over the active items of the wearer, never 0; stat and layer together identify the line in its list'
+      description: 'a line of the advanced statistics: the sum of a statistic over the active items of the wearer, never 0; the lines are those of the Advanced Stats screen of the game, plus those that the application adds and the game does not list (item_aura, the chances to cast, item_reanimate); stat and layer together identify the line in its list'
       type: object
       additionalProperties: false
       required: [stat, layer, text, value, numbered, sources]

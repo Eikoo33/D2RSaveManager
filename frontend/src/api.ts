@@ -897,7 +897,10 @@ export interface DetailedValue {
   sources: SourceLine[]
 }
 
-/** line of the Advanced Stats screen of the game; `stat` and `layer` together identify it in its list */
+/**
+ * Line of the advanced statistics; `stat` and `layer` together identify it in its list. The Advanced Stats screen of
+ * the game does not list the auras, the chances to cast nor the reanimations: the application adds these lines.
+ */
 export interface AdvancedStatLine {
   /** name of the statistic in `itemstatcost.txt`, the same in every language */
   stat: string

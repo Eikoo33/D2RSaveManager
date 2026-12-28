@@ -58,7 +58,8 @@ pub struct StatDef {
     pub op_param: i32,
     /// `op stat1`: name of the first stat the operation changes.
     pub op_stat1: String,
-    /// `advdisplay`: 0 if the stat is not on the Advanced Stats screen of the game.
+    /// `advdisplay`: 0 if the stat is not one of the advanced statistics (see
+    /// [`CodecTables::advanced_stats`]).
     pub adv_display: i32,
     /// `damagerelated`: whether the stat acts on the hits. On a weapon, it then acts on the
     /// hits of this weapon alone.
@@ -290,8 +291,9 @@ impl CodecTables {
             .map(|stat| stat.id)
     }
 
-    /// Stats of the Advanced Stats screen of the game (`advdisplay` neither empty nor 0), in
-    /// row order, which is the order of that screen.
+    /// Stats of the advanced statistics (`advdisplay` neither empty nor 0), in row order, which is
+    /// the order of the Advanced Stats screen of the game. That screen does not show the auras, the
+    /// chances to cast nor the reanimations, which are among these stats.
     pub fn advanced_stats(&self) -> Vec<&StatDef> {
         let mut stats: Vec<&StatDef> = self
             .stats

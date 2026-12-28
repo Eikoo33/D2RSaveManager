@@ -5,8 +5,9 @@ import { t } from '../../../i18n'
 import SourcedValue from './SourcedValue.vue'
 
 /**
- * Advanced statistics of a wearer (character or mercenary): the lines of the Advanced Stats screen of the game, in the
- * order received, or a dash without any line. A line is the text of the game, in the language of the items. It opens
+ * Advanced statistics of a wearer (character or mercenary), in the order received, or a dash without any line. They are
+ * the lines of the Advanced Stats screen of the game, plus those of the auras, the chances to cast and the
+ * reanimations, which the application adds. A line is the text of the game, in the language of the items. It opens
  * its detail by source like any value of the sheet; the sources of a text without a number are only named.
  * The lines that the passive skills change or add follow, under their title.
  */
