@@ -165,7 +165,7 @@ mod tests {
     use crate::placement::attributes::WeaponSet;
     use crate::skills_and_classes::SkillsAndClasses;
     use crate::statistics::Source;
-    use crate::statistics::damage::{Damage, DamageKind, DamagePart};
+    use crate::statistics::damage::{Damage, DamageKind, DamagePart, character_damage};
 
     /// Identifiers of skills (`skills.txt`).
     const PENETRATE: i32 = 23;
@@ -589,6 +589,27 @@ mod tests {
             without_skills(&barbarian),
             [(820, (275, 395)), (820, (320, 350))]
         );
+    }
+
+    /// Deduced from the game, which keeps this damage beside a shield (`with_skills`).
+    #[test]
+    fn a_two_handed_sword_beside_another_weapon_has_its_damage_in_one_hand() {
+        // Two-Handed Sword: 2–9 in one hand, 8–17 in both; Hand Axe: 3–6; × 300 %
+        let items = vec![worn("2hs", 4, &[]), worn("hax", 5, &[])];
+        let damages = without_skills(&character(BARBARIAN, &[], items)).map(|(_, damage)| damage);
+        assert_eq!(damages, [(6, 27), (9, 18)]);
+    }
+
+    /// Deduced from the game, which keeps this damage beside a shield he cannot use
+    /// (`with_skills`).
+    #[test]
+    fn a_two_handed_sword_beside_an_unusable_weapon_has_one_damage_in_one_hand() {
+        // Two-Handed Sword: 2–9 in one hand, 8–17 in both, × 300 %
+        let beyond = worn("hax", 5, &[(LEVEL_REQUIREMENT, 95)]);
+        let barbarian = character(BARBARIAN, &[], vec![worn("2hs", 4, &[]), beyond]);
+        assert_eq!(two_weapons(&barbarian, WeaponSet::First), None);
+        let single = character_damage(GameKind::Warlock, &barbarian, WeaponSet::First);
+        assert_eq!(single.as_deref().map(total), Some((6, 27)));
     }
 
     /// The attack rating and the total damage of a weapon with the skills.

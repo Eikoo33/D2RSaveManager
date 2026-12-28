@@ -860,6 +860,10 @@ The interface is a web application, served on the user's machine by the backend,
   - **Weapon that the character cannot use**: it does not count.
     - If the character can use the weapon of the other hand, only this other weapon has values. The game does the same.
     - If the character holds no weapon that it can use, it has bare hands.
+  - **Two-handed sword of a Barbarian**: a Barbarian can hold this sword in one hand. Its damage depends on his other hand ([rule](business-rules.md#two-handed-sword-of-a-barbarian)).
+    - If the other hand is empty, the sword has its two-hand damage.
+    - If the other hand holds an item, the sword has its one-hand damage. This item can be a shield or a second weapon.
+    - The sword keeps its one-hand damage even if he cannot use the item of the other hand. This item counts for nothing else.
   - **Bare hands**: a character has the damage of its bare hands when it holds no weapon that it can use. No mastery of a weapon raises it. An aura can raise it, or add elemental damage to it.
   - **Mastery of the weapon**: it counts for the weapons of its type. It gives the attack rating and the damage a second value, "with the skills". The detail of this value names the mastery, with its level. The table gives what the game confirms.
 

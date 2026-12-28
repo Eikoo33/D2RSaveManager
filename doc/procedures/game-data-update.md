@@ -491,7 +491,7 @@ What the columns are:
 | `namestr` | item tables | key of the name in the strings |
 | `normcode`, `ubercode`, `ultracode` | item tables | codes of the normal, exceptional and elite versions (the tier) |
 | `levelreq`, `reqstr`, `reqdex` | item tables | required level, strength, dexterity |
-| `2handed`, `1or2handed` | item tables | `2handed`: held in both hands. `1or2handed`: a two-handed weapon a barbarian holds in one hand |
+| `2handed`, `1or2handed` | item tables | `2handed`: held in both hands. `1or2handed`: a two-handed sword a barbarian can hold in one hand |
 | `mindam`, `maxdam`, `2handmindam`, `2handmaxdam` | item tables | damage held in one hand, in both hands |
 | `StrBonus`, `DexBonus` | item tables | damage percent a point of strength / dexterity gives, in hundredths |
 | `invwidth`, `invheight` | item tables | size in the inventory |

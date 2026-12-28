@@ -203,8 +203,8 @@ impl<'a> Reader<'a> {
 
     /// The elemental damage of the skill at its level, in 256ths of a point: the bound that
     /// `bound` chooses, shifted, then raised by the percentage of the other skills. The
-    /// elemental mastery of the character, which `enms` and `exms` may hold in the game, is
-    /// not added.
+    /// percent of the element of the character ("+x% to Fire Skill Damage"), which `enms` and
+    /// `exms` may hold in the game, is not added.
     fn damage(&self, bound: fn(&ElementalDamage) -> &DamageByLevel) -> Option<i64> {
         let damage = &self.numbers?.damage;
         let unit = 1_i64.checked_shl(damage.hit_shift)?;

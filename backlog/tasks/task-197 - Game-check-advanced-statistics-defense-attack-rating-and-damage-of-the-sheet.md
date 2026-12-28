@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-26T15:19:26Z'
-updated_date: '2026-12-27T23:35:06Z'
+updated_date: '2026-12-28T07:21:48Z'
 labels:
   - game-data
 milestone: m-12
@@ -146,4 +146,7 @@ All the rules are checked. 34, 35 and 36 cannot be checked.
 |---|---|---|
 | 2026-12-27 | The lines of the auras and of the chances to cast stay in the advanced statistics of the application, although the game does not list them. The documents say that they are an addition of the application. No bug task for rules 4 and 5 | user |
 | 2026-12-28 | The 'Reanimate as' line stays in the advanced statistics of the application, although the game does not list it. The documents say that it is an addition of the application. No bug task for rule 6 | user |
+
+| 2026-12-28 | The marks "to check" of four cases outside the 36 rules are removed when the captures prove them: terms 5 and 7 of the attack rating, values of the mercenary of Ilda, dexterity bonus of a one-handed weapon with Claw Mastery, bonus of Trang-Oul's Claws | user |
+| 2026-12-28 | The user guide, data-model.md, api.md, architecture.md and openapi.yaml say too that the aura, chance to cast and reanimate lines are an addition of the application | user |
 <!-- SECTION:NOTES:END -->

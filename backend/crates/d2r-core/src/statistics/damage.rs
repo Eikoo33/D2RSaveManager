@@ -5,7 +5,7 @@
 //! [`two_weapons`](super::two_weapons)).
 
 use d2r_save::character::Character;
-use d2r_save::item::Item;
+use d2r_save::item::{Item, Mode};
 
 use super::Source;
 use crate::codec_tables::{Category, CodecTables, ItemBase};
@@ -109,7 +109,8 @@ pub(super) fn mercenary_weapon_damage(
         dexterity: attributes.dexterity,
         damage: (min + hands_min, max + hands_max),
         attribute_bonuses: weapon.map_or(BARE_HANDS_BONUSES, Weapon::attribute_bonuses),
-        // the barbarian is the only mercenary that can hold a sword of both hands
+        // the barbarian is the only mercenary that can hold a sword of both hands: in one hand,
+        // even with the other one empty
         weapon: weapon.map(|weapon| (weapon.index, weapon.damage(true))),
         skills: auras,
         skill_damage: false,
@@ -150,13 +151,15 @@ pub(super) fn weapon_damage(
     skills: &[(Source, StatTotals)],
 ) -> Vec<Damage> {
     let is_barbarian = character.class_id == BARBARIAN;
+    // a barbarian holds a `1or2handed` sword in both hands when the other one is empty
+    let base_damage = |weapon: &Weapon| weapon.damage(is_barbarian && !weapon.alone);
     let wearer = Wearer {
         level: character.level,
         strength: character.strength,
         dexterity: character.dexterity,
         damage: weapon.map_or(BARE_HANDS_DAMAGE, |_| (0, 0)),
         attribute_bonuses: weapon.map_or(BARE_HANDS_BONUSES, Weapon::attribute_bonuses),
-        weapon: weapon.map(|weapon| (weapon.index, weapon.damage(is_barbarian))),
+        weapon: weapon.map(|weapon| (weapon.index, base_damage(weapon))),
         skills,
         skill_damage: true,
     };
@@ -330,7 +333,8 @@ pub(super) fn held_weapons(
     weapon_set: WeaponSet,
 ) -> [Option<Weapon>; 2] {
     let counted = character_counted_items(kind, character, weapon_set);
-    in_hands(CodecTables::game(kind), &counted, hands(weapon_set))
+    let tables = CodecTables::game(kind);
+    in_hands(tables, &character.items, &counted, hands(weapon_set))
 }
 
 /// The weapons that the mercenary of `character`, of type and level `mercenary`, can use in its
@@ -352,23 +356,29 @@ fn mercenary_held_weapons(
     mercenary: (u16, u8),
 ) -> [Option<Weapon>; 2] {
     let counted = mercenary_counted(kind, character, mercenary);
-    in_hands(CodecTables::game(kind), &counted, hands(WeaponSet::First))
+    let tables = CodecTables::game(kind);
+    let hands = hands(WeaponSet::First);
+    in_hands(tables, &character.merc_items, &counted, hands)
 }
 
-/// A weapon in a hand of a wearer: its index in the items of the wearer and its base.
+/// A weapon in a hand of a wearer: its index in the items of the wearer, its base and what the
+/// other hand holds.
 pub(super) struct Weapon {
     pub(super) index: usize,
     pub(super) base: &'static ItemBase,
     ethereal: bool,
+    /// The other hand holds nothing: neither a weapon nor a shield, a grimoire or a quiver, even
+    /// one the wearer cannot use.
+    alone: bool,
 }
 
 impl Weapon {
     /// The base damage of the weapon as its wearer holds it: in both hands for a weapon of
-    /// both hands (`2handed`) but a `1or2handed` sword a barbarian holds in one hand
-    /// (`by_a_barbarian`), otherwise in one hand; half more for an ethereal weapon, rounded
+    /// both hands (`2handed`) but a `1or2handed` sword its wearer holds in one hand
+    /// (`sword_in_one_hand`), otherwise in one hand; half more for an ethereal weapon, rounded
     /// down.
-    fn damage(&self, by_a_barbarian: bool) -> (i64, i64) {
-        let in_one_hand = by_a_barbarian && self.base.one_or_two_handed;
+    fn damage(&self, sword_in_one_hand: bool) -> (i64, i64) {
+        let in_one_hand = sword_in_one_hand && self.base.one_or_two_handed;
         let (min, max) = if self.base.two_handed && !in_one_hand {
             self.base.two_hand_damage
         } else {
@@ -393,13 +403,20 @@ impl Weapon {
 }
 
 /// The weapon on each of the slots `hands` among the items `counted` of a wearer (those it can
-/// use, with their index), its base read in `tables`.
+/// use, with their index), its base read in `tables`. All its items, `items`, tell whether the
+/// other hand is empty.
 fn in_hands(
     tables: &'static CodecTables,
+    items: &[Item],
     counted: &[(usize, &Item)],
     hands: [u8; 2],
 ) -> [Option<Weapon>; 2] {
     hands.map(|hand| {
+        let alone = !items.iter().any(|item| {
+            item.mode == Mode::Equipped
+                && item.body_location != hand
+                && hands.contains(&item.body_location)
+        });
         counted
             .iter()
             .filter(|(_, item)| item.body_location == hand)
@@ -411,6 +428,7 @@ fn in_hands(
                         index,
                         base,
                         ethereal: item.flags.is_ethereal(),
+                        alone,
                     })
             })
     })
@@ -1255,8 +1273,8 @@ mod tests {
         );
     }
 
-    /// Checked in the game on Eikrud: 22–68 of fire with the 8 % of his Harlequin Crest count for
-    /// 23–73.
+    /// Checked in the game on Eikrud: 22–68 of fire count for 23–73. The application lists +8 % to
+    /// Fire Skill Damage on his helm, what is socketed in it included.
     #[test]
     fn the_fire_skill_damage_of_an_item_raises_the_fire_damage_as_the_game_shows_it() {
         let ring = worn("rin", 6, &[(FIRE_MIN, 22), (FIRE_MAX, 68)]);
@@ -1482,7 +1500,8 @@ mod tests {
     }
 
     #[test]
-    fn a_two_handed_sword_has_its_damage_in_one_hand_for_a_barbarian_only() {
+    fn a_two_handed_sword_has_its_damage_in_both_hands_unless_a_barbarian_holds_an_item_in_the_other()
+     {
         let classes = SkillsAndClasses::game(GameKind::Warlock);
         let only = |class_id: u8| {
             classes
@@ -1493,30 +1512,114 @@ mod tests {
             (only(BARBARIAN), only(PALADIN)),
             (Some("BarOnly"), Some("PalOnly"))
         );
-        let sword = || barbarian(vec![worn("2hs", 4, &[])]);
         // Two-Handed Sword: 2–9 in one hand, 8–17 in both, 1 % per point of strength
-        assert_eq!(
-            physical_of(&sword()),
-            (
-                6,
-                27,
-                vec![
-                    part(Source::Item { index: 0 }, 2, 9),
-                    part(Source::Strength, 4, 18),
-                ]
-            )
+        let in_one_hand = (
+            6,
+            27,
+            vec![
+                part(Source::Item { index: 0 }, 2, 9),
+                part(Source::Strength, 4, 18),
+            ],
         );
-        assert_eq!(
-            physical_of(&of_class(PALADIN, sword())),
-            (
-                24,
-                51,
-                vec![
-                    part(Source::Item { index: 0 }, 8, 17),
-                    part(Source::Strength, 16, 34),
-                ]
-            )
+        let in_both_hands = (
+            24,
+            51,
+            vec![
+                part(Source::Item { index: 0 }, 8, 17),
+                part(Source::Strength, 16, 34),
+            ],
         );
+        for (class_id, slot, other, expected) in [
+            (BARBARIAN, 4, None, &in_both_hands),
+            (BARBARIAN, 5, None, &in_both_hands),
+            (BARBARIAN, 4, Some(worn("buc", 5, &[])), &in_one_hand),
+            (BARBARIAN, 5, Some(worn("buc", 4, &[])), &in_one_hand),
+            // a shield of the other weapon set, a cap
+            (BARBARIAN, 4, Some(worn("buc", 12, &[])), &in_both_hands),
+            (BARBARIAN, 4, Some(worn("cap", 1, &[])), &in_both_hands),
+            (PALADIN, 4, None, &in_both_hands),
+            (WARLOCK, 4, Some(worn("wa1", 5, &[])), &in_both_hands),
+        ] {
+            let mut items = vec![worn("2hs", slot, &[])];
+            items.extend(other);
+            let wearer = of_class(class_id, barbarian(items));
+            assert_eq!(
+                &physical_of(&wearer),
+                expected,
+                "{class_id} {:?}",
+                wearer.items
+            );
+        }
+    }
+
+    /// The game shows it with a shield (`with_skills`). Deduced from it for a weapon and for a
+    /// grimoire.
+    #[test]
+    fn an_item_a_barbarian_cannot_use_keeps_his_two_handed_sword_in_one_hand() {
+        // beyond the level 90 of the character; its maximum damage would show if it counted
+        let beyond = |code, slot| worn(code, slot, &[(LEVEL_REQUIREMENT, 95), (MAX_DAMAGE, 5)]);
+        // a grimoire is for a Warlock
+        let grimoire = |slot| worn("wa1", slot, &[(MAX_DAMAGE, 5)]);
+        // Two-Handed Sword: 2–9 in one hand, 8–17 in both, × 300 %
+        let (in_one_hand, in_both_hands) = ((6, 27), (24, 51));
+        let cases = [
+            ("shield", BARBARIAN, 4, beyond("buc", 5), in_one_hand),
+            ("shield, right", BARBARIAN, 5, beyond("buc", 4), in_one_hand),
+            ("weapon", BARBARIAN, 4, beyond("hax", 5), in_one_hand),
+            ("weapon, right", BARBARIAN, 5, beyond("hax", 4), in_one_hand),
+            ("grimoire", BARBARIAN, 4, grimoire(5), in_one_hand),
+            ("other set", BARBARIAN, 4, beyond("buc", 12), in_both_hands),
+            ("other class", PALADIN, 4, beyond("buc", 5), in_both_hands),
+        ];
+        let expected = cases.each_ref().map(|case| (case.0, case.4));
+        let bounds = cases.map(|(name, class_id, slot, other, _)| {
+            let items = vec![worn("2hs", slot, &[]), other];
+            let (min, max, _) = physical_of(&of_class(class_id, barbarian(items)));
+            (name, (min, max))
+        });
+        assert_eq!(bounds, expected);
+    }
+
+    #[test]
+    fn an_item_that_is_not_worn_leaves_the_other_hand_of_a_barbarian_empty() {
+        // the save can keep the number of a slot on a stored item
+        let stored = Item {
+            mode: Mode::Stored,
+            ..worn("buc", 5, &[])
+        };
+        let (min, max, _) = physical_of(&barbarian(vec![worn("2hs", 4, &[]), stored]));
+        assert_eq!((min, max), (24, 51));
+    }
+
+    #[test]
+    fn a_two_handed_sword_of_a_barbarian_follows_the_other_hand_of_its_weapon_set() {
+        // the sword alone in the set II: 8–17 × 300 %; beside a shield in the set I: 2–9 × 300 %
+        let swords = barbarian(vec![
+            worn("2hs", 4, &[]),
+            worn("buc", 5, &[]),
+            worn("2hs", 11, &[]),
+        ]);
+        let bounds = |weapon_set| {
+            let damages = character_damage(GameKind::Warlock, &swords, weapon_set);
+            damages.map(|damages| (damages[0].min, damages[0].max))
+        };
+        assert_eq!(bounds(WeaponSet::First), Some((6, 27)));
+        assert_eq!(bounds(WeaponSet::Second), Some((24, 51)));
+    }
+
+    #[test]
+    fn a_two_handed_sword_of_a_barbarian_mercenary_keeps_its_damage_in_one_hand() {
+        let with = |code| {
+            let (min, max, detail) = physical(&hiring_a_barbarian(vec![worn(code, 4, &[])]));
+            let sword = detail
+                .into_iter()
+                .find(|part| part.source == Source::Item { index: 0 });
+            (min, max, sword)
+        };
+        // Colossus Blade: 25–65 in one hand, 58–115 in both; strength 222, damage 73–77:
+        // (73 + 25) and (77 + 65) × 322 %
+        let sword = part(Source::Item { index: 0 }, 25, 65);
+        assert_eq!(with("7gd"), (315, 457, Some(sword)));
     }
 
     /// The rule comes from the capture of a character with two weapons
