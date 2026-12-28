@@ -742,7 +742,7 @@ See [data-model.md](data-model.md).
 
 The advanced statistics are the lines of the Advanced Stats screen of the game, with two differences:
 
-- The application leaves out the lines that vary with the time of the game.
+- The application leaves out the lines that vary with the time of day in the game.
 - The application adds the lines of the auras, of the chances to cast and of the reanimations. The game does not list them.
 
 Rules: [Advanced statistics](../functional/business-rules.md#advanced-statistics).
