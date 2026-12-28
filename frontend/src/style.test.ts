@@ -1341,13 +1341,31 @@ describe('card of the overlay', { tags: ['integration'] }, () => {
     expect(rule(scoped('OverlayCardActions'), '.card-actions')).toContain('flex: none;')
     expect(rule(scoped('CardTabs'), '.subtabs')).toContain('flex: none;')
     const part = components['./components/overlay/overlayCardPart.css']
-    expect(rule(part, '.card-part')).toContain('flex: 0 1000000 auto;')
+    expect(rule(part, '.card-part')).toContain('flex: 0 10000000000 auto;')
     expect(rule(part, '.card-part')).toContain('min-height: 104px;')
-    expect(rule(part, '.card-part .scroll')).toContain('max-height: 240px;')
+    expect(rule(part, '.text')).toContain('flex: 0 100000 auto;')
     for (const name of ['OverlayCard', 'OverlayCardSet', 'OverlayReferenceCard'])
       expect(components[`./components/overlay/${name}.vue`]).toContain('<style scoped src="./overlayCardPart.css">')
     expect(rule(part, '.text')).toContain('overflow: hidden auto;')
     expect(rule(scoped('OverlayReferenceCard'), '.no-copy')).toContain('flex: none;')
+  })
+
+  // its window grows up to the height of the screen: a limit of their own would make them scroll for nothing
+  it('never limits the height of its lists: neither the one of a tab, nor the menu of the favourite lists', () => {
+    expect(components['./components/overlay/overlayCardPart.css']).not.toContain('max-height')
+    expect(scoped('OverlayCopiesList')).not.toContain('max-height')
+    expect(rule(scoped('OverlayCardActions'), '.card-actions .lists-menu :deep(.lines)')).toContain('max-height: none;')
+  })
+
+  // the last part to give its height: the card would cut the lists that its window has no room for
+  it('scrolls the menu of the favourite lists when its text has no more height to give', () => {
+    const actions = scoped('OverlayCardActions')
+    const block = rule(actions, '.card-actions:has(> .lists-menu)')
+    for (const line of ['display: flex;', 'flex-direction: column;', 'flex-shrink: 1;', 'min-height: 118px;'])
+      expect(block).toContain(line)
+    const menu = rule(actions, '.card-actions .lists-menu')
+    for (const line of ['display: flex;', 'flex-direction: column;', 'min-height: 0;']) expect(menu).toContain(line)
+    expect(rule(actions, '.buttons,\n.message')).toContain('flex: none;')
   })
 
   it('gives a pair the same limit: both cards scroll together under their bands, without a shadow of their own', () => {

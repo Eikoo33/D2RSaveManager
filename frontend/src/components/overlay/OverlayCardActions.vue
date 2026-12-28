@@ -136,6 +136,18 @@ function toggleList(list: string, on: boolean) {
   flex: none;
   padding: 0 10px 10px;
 }
+/* with the menu open, the last part of the card to give its height, down to the buttons and one list
+   (overlayCardPart.css): the card would cut what its window has no room for */
+.card-actions:has(> .lists-menu) {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 1;
+  min-height: 118px;
+}
+.buttons,
+.message {
+  flex: none;
+}
 /* two halves, and the text that needs more takes more; alone, a button takes the whole width */
 .buttons {
   display: flex;
@@ -177,10 +189,17 @@ function toggleList(list: string, on: boolean) {
    game show through, like the ones of the overlay */
 .card-actions .lists-menu {
   position: static;
+  display: flex;
+  flex-direction: column;
   width: auto;
+  min-height: 0;
   margin-top: 8px;
   background: none;
   box-shadow: none;
+}
+/* whole as long as the window has room */
+.card-actions .lists-menu :deep(.lines) {
+  max-height: none;
 }
 .card-actions .lists-menu :deep(.card-band) {
   background: none;
