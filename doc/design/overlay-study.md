@@ -1325,7 +1325,7 @@ The user tried `d2r-overlay.exe` above the game, on a screen of 3840 × 2160, wi
 **Limits of this test:**
 
 - the results were judged by eye, without any measurement;
-- the opacity then reached the other cards late, and a high card scrolled. The order `opacity` and [the height of a card](#the-height-of-a-card) come from these two remarks. Nobody has tried them in the game yet.
+- the opacity then reached the other cards late, and a high card scrolled. The order `opacity` and [the height of a card](#height-of-a-card) come from these two remarks. Nobody has tried them in the game yet.
 
 ### Memory
 
