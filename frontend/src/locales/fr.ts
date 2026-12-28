@@ -961,6 +961,7 @@ const messages: Record<Key, string> = {
   'stats.base': 'Base',
   'stats.equipped': 'Avec objets',
   'stats.withSkills': 'Avec compétences',
+  'stats.passiveSkills': 'Compétences passives',
   'stats.withItemsBase': 'avec objets (base)',
   'stats.help': "Cliquez sur une valeur soulignée pour voir d'où elle vient.",
   'stats.legend.raised': 'Augmenté par les objets ou les compétences',

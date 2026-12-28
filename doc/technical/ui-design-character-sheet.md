@@ -696,7 +696,12 @@ The size of each element does not matter. Example: fire 13–46 with lightning 1
 - 2 px above and below the text, 4 px on its sides;
 - the text in `--text`. It is never blue, because a line has no base to compare with;
 - after the lines of the items, the lines that a passive skill or an aura changes or adds. Their title is "With skills" / « Avec compétences », 11 px, in `--muted`, 8 px above. Without such a line, there is no title;
-- the text underlined with muted dots, like any value that has a detail. The whole line opens the detail;
+- then the passive skills of a character whose effect no other value shows. Their title is "Passive skills" / « Compétences passives », in the same style. Without such a skill, there is no title:
+  - one row per skill, in `--text`. The name and the level are on the left: "Dodge (level 7)". What the skill gives is on the right: "42% chance";
+  - several lines of a skill are one under the other, aligned on the right;
+  - when both sides do not fit on the row, the right side goes under the name. It stays aligned on the right;
+  - a row has no detail. It is not underlined and a click does nothing;
+- the text of the first two groups underlined with muted dots, like any value that has a detail. The whole line opens the detail;
 - a long text wraps. There is never a horizontal scroll;
 - the box has no scroll of its own. It takes the height of its lines. The whole sheet scrolls;
 - a faint `—` when the items give no line.

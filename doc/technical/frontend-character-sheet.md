@@ -144,7 +144,7 @@ flowchart TD
   mercenary --> cards
   cards -- "click on the head of a card, except the aura of the mercenary" --> menu["SkillMenu: the skills that can take its place"]
   mercenary --> values
-  character --> advanced["AdvancedStats: each line in a SourcedValue"]
+  character --> advanced["AdvancedStats: each line in a SourcedValue, then the passive skills of a character as plain text"]
   mercenary --> advanced
   mercenary --> skilllevel["MercenaryCard: the level of the skill in a SourcedValue"]
   right --> rquests["Quests tab: QuestDetails"]
@@ -1319,9 +1319,9 @@ The statistics are rendered once the sheet is read. The sheet shows none for a c
 |---|---|---|
 | Statistics | `stats.main` | `CharacterDetail.stats`: `base`, `equipped[weaponSet]`, `equippedSources[weaponSet]`, `defense[weaponSet]`, `attackRating[weaponSet]`, `damage[weaponSet]`, `withSkills[weaponSet]`, `twoWeapons[weaponSet]`, unused stat and skill points |
 | Resistances | `stats.resistances` | `CharacterDetail.stats`: `base`, `equipped[weaponSet]`, `equippedSources[weaponSet]`, `withSkills[weaponSet]` |
-| Advanced statistics | `stats.advanced` | `CharacterDetail.stats`: `advanced[weaponSet]`, `withSkills[weaponSet].advanced` |
+| Advanced statistics | `stats.advanced` | `CharacterDetail.stats`: `advanced[weaponSet]`, `withSkills[weaponSet].advanced`, `passiveSkills[weaponSet]` |
 
-The Mercenary tab has the same three columns, under the same keys, when `mercenaryStats` is not null. Their data are these fields of `mercenaryStats`: `base`, `equipped`, `equippedSources`, `defense`, `attackRating`, `damage`, `twoWeapons` and `advanced`. `withSkills[weaponSet]` gives the values that the auras and the passive skill of the mercenary change. `twoWeapons[].withSkills[weaponSet]` gives those of each sword. `mercenaryStats` holds no points (see [Wearer blocks](#wearer-blocks)).
+The Mercenary tab has the same three columns, under the same keys, when `mercenaryStats` is not null. Their data are these fields of `mercenaryStats`: `base`, `equipped`, `equippedSources`, `defense`, `attackRating`, `damage`, `twoWeapons` and `advanced`. `withSkills[weaponSet]` gives the values that the auras and the passive skill of the mercenary change. `twoWeapons[].withSkills[weaponSet]` gives those of each sword. `mercenaryStats` holds neither points nor `passiveSkills` (see [Wearer blocks](#wearer-blocks)).
 
 The weapon set of the character is the `weaponSet` of the sheet, chosen in the [bar under the tabs](#bar-under-the-tabs). The mercenary has a single one. Its values with the skills are those of the weapon set of the character.
 
@@ -1643,6 +1643,7 @@ The component reads the stored choice again in these cases:
 |---|---|
 | prop `lines: AdvancedStatLine[]` | the lines of the items, in the order of the API |
 | prop `withSkills: AdvancedStatLine[]` (optional) | the lines that the skills change or add, in the order of the API |
+| prop `passiveSkills: PassiveSkill[]` (optional) | the passive skills whose effect no other value shows, in the order of the API. Only `SheetCharacter` gives it |
 | event `pick: [itemId]` | an item was clicked in the detail of a line |
 
 - The lines are a list (`ul`), one `li` per line. The key of a line is its `stat` and its `layer`, because two auras have the same `stat`.
@@ -1651,6 +1652,11 @@ The component reads the stored choice again in these cases:
 - The detail opens on the left, under the start of the text: `li :deep(.sources) { right: auto; left: 0 }`.
 - Without any line of the items, a faint dash `—` replaces their list (`p.none`).
 - The lines of `withSkills` make a second list, under its title ([Values with the skills](#values-with-the-skills)).
+- The passive skills make the last list ([`RG-PERS-06`](../functional/functional-specification.md#rg-pers-06)):
+  - its title is an `h5` too, with the key `stats.passiveSkills`: "Passive skills" / « Compétences passives »;
+  - an empty list has no title;
+  - each skill is one `li.passive`. `.skill` holds its name and its level, with the key `stats.source.skill`: "Dodge (level 7)". `.given` holds its `lines`, one under the other;
+  - a row is plain text. The API gives no source for it, so it has no detail.
 
 The field `numbered` tells whether the text of the line shows a number. It decides what the detail shows:
 
@@ -1681,6 +1687,9 @@ The texts of the statistics are in two languages:
 | the titles of the blocks | interface (`t`) |
 | the headings of the columns | interface (`t`) |
 | "With skills", everywhere | interface (`t`) |
+| the title "Passive skills" | interface (`t`) |
+| the rows of the passive skills: the name and the lines | item, as received |
+| the rows of the passive skills: "(level 7)" | item (`tItem`) |
 | the legend of the colours and the help sentence | interface (`t`) |
 | the other words of a detail: "Base", "Total", "(level 5)", "(set bonus)"… | interface (`t`) |
 | the words of [`AuraChoice`](#aurachoice) | interface (`t`) |

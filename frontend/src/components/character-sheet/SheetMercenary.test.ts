@@ -15,6 +15,7 @@ import {
   INFO,
   MERC_ITEM,
   WITH_MERC,
+  WEARER_STATS,
   answer,
   wearer,
   columns,
@@ -144,5 +145,15 @@ describe('Mercenary tab', () => {
         expect(tooltipItem(w).exists()).toBe(false)
       }
     }
+  })
+
+  it('Mercenary: no group of passive skills, even when the character has some', async () => {
+    const dodge = { skillId: 13, name: 'Dodge', level: 7, lines: ['42% chance'] }
+    const stats = { ...WEARER_STATS, passiveSkills: [[dodge], [dodge]] }
+    answer({ stats, mercenaryStats: MERC, mercenary: INFO, items: [...ITEMS, MERC_ITEM] })
+    const w = await sheet(WITH_MERC, {}, 'Mercenary')
+    const block = column(w, 'mercenary', 'Advanced statistics')
+    expect(block.find('h5').exists()).toBe(false)
+    expect(advanced(w, 'mercenary')).toEqual(['Level 12 Meditation Aura When Equipped'])
   })
 })

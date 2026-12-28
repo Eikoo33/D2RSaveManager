@@ -1,13 +1,16 @@
 /** @module-tag component */
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import type { AdvancedStatLine, Status } from '../../../api'
+import type { AdvancedStatLine, PassiveSkill, Status } from '../../../api'
 import { advancedLine, skillLine } from '../../../statValues.fixture'
 import { store } from '../../../store'
 import AdvancedStats from './AdvancedStats.vue'
 
-const panel = (lines: AdvancedStatLine[], withSkills?: AdvancedStatLine[]) =>
-  mount(AdvancedStats, { props: { lines, withSkills }, attachTo: document.body })
+const panel = (lines: AdvancedStatLine[], withSkills?: AdvancedStatLine[], passiveSkills?: PassiveSkill[]) =>
+  mount(AdvancedStats, { props: { lines, withSkills, passiveSkills }, attachTo: document.body })
+/** titles and rows of the block, in the order of the page */
+const shown = (w: ReturnType<typeof panel>) =>
+  [...w.element.parentElement!.querySelectorAll('li, h5')].map((e) => e.textContent)
 /** lines of the detail shown: [label, share] */
 const detail = (w: ReturnType<typeof panel>) =>
   w.findAll('.sources tr').map((tr) => tr.findAll('th, td').map((c) => c.text()))
@@ -34,7 +37,7 @@ describe('advanced statistics of a wearer', () => {
   it('keeps its lines as received, in the language of the items, under a title in the one of the interface', () => {
     const texts = () => {
       const w = panel([advancedLine({ text: 'As received' })], [advancedLine({ text: 'With a skill' })])
-      return [...w.element.parentElement!.querySelectorAll('li, h5')].map((e) => e.textContent)
+      return shown(w)
     }
     store.status = { language: 'fr', itemLanguage: 'en' } as Status
     expect(texts()).toEqual(['As received', 'Avec compétences', 'With a skill'])
@@ -92,9 +95,7 @@ describe('advanced statistics of a wearer', () => {
 
     it('lists the lines that the skills change or add under their title, after those of the items', () => {
       const w = panel([advancedLine(REGENERATE)], SKILLED)
-      // in the order of the page
-      const shown = [...w.element.parentElement!.querySelectorAll('li, h5')]
-      expect(shown.map((e) => e.textContent)).toEqual([
+      expect(shown(w)).toEqual([
         'Regenerate Mana 45%',
         'With skills',
         'Regenerate Mana 183%',
@@ -125,6 +126,60 @@ describe('advanced statistics of a wearer', () => {
       await fire.trigger('click')
       await w.get('.sources button.link').trigger('click')
       expect(w.emitted('pick')).toEqual([['Shako']])
+    })
+  })
+
+  describe('passive skills', () => {
+    const DODGE: PassiveSkill = { skillId: 13, name: 'Dodge', level: 7, lines: ['42% chance'] }
+    const THROWING: PassiveSkill = {
+      skillId: 134,
+      name: 'Throwing Mastery',
+      level: 6,
+      lines: ['19% Chance of Critical Strike', '30% Chance to Pierce'],
+    }
+    /** rows of the group: the skill with its level, then each of its lines */
+    const passives = (w: ReturnType<typeof panel>) =>
+      w.findAll('li.passive').map((row) => row.findAll('.skill, .given > *').map((cell) => cell.text()))
+
+    it('lists each skill with its level and its lines, one under the other, in the last group', () => {
+      const items = [advancedLine({ text: 'Of an item' })]
+      const w = panel(items, [advancedLine({ text: 'With a skill' })], [DODGE, THROWING])
+      expect(shown(w).slice(0, 4)).toEqual(['Of an item', 'With skills', 'With a skill', 'Passive skills'])
+      expect(passives(w)).toEqual([
+        ['Dodge (level 7)', '42% chance'],
+        ['Throwing Mastery (level 6)', '19% Chance of Critical Strike', '30% Chance to Pierce'],
+      ])
+    })
+
+    it('has no title without a passive skill', () => {
+      expect(shown(panel([advancedLine({ text: 'Of an item' })], [], []))).toEqual(['Of an item'])
+    })
+
+    it('keeps the dash of the items when the passive skills alone give lines', () => {
+      const w = panel([], [], [DODGE])
+      expect(w.get('.none').text()).toBe('—')
+      expect(passives(w)).toHaveLength(1)
+    })
+
+    it('has no detail by source: nothing to click nor to hover', async () => {
+      const w = panel([], [], [DODGE])
+      const row = w.get('li.passive')
+      expect(row.find('button').exists()).toBe(false)
+      await row.trigger('mouseenter')
+      await row.trigger('click')
+      expect(w.find('.sources').exists()).toBe(false)
+    })
+
+    it('writes the level in the language of the items, under a title in the one of the interface', () => {
+      store.status = { language: 'fr', itemLanguage: 'en' } as Status
+      const english = panel([], [], [DODGE])
+      expect(english.get('h5').text()).toBe('Compétences passives')
+      expect(passives(english)).toEqual([['Dodge (level 7)', '42% chance']])
+      english.unmount()
+      store.status = { language: 'en', itemLanguage: 'fr' } as Status
+      const french = panel([], [], [DODGE])
+      expect(french.get('h5').text()).toBe('Passive skills')
+      expect(passives(french)).toEqual([['Dodge (niveau 7)', '42% chance']])
     })
   })
 })

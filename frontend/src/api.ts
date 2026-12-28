@@ -736,6 +736,8 @@ export interface CharacterStats {
   advanced: AdvancedStatLine[][]
   /** values that the passive skills and the auras change, parallel to `equipped`; null: none with this weapon set */
   withSkills: (StatsWithSkills | null)[]
+  /** passive skills whose effect no other value shows, always two lists: weapon set I, weapon set II */
+  passiveSkills: PassiveSkill[][]
   /**
    * weapon of the right hand then of the left one, parallel to `equipped`; null for a weapon set without two usable
    * weapons, absent when neither weapon set has them
@@ -743,6 +745,17 @@ export interface CharacterStats {
   twoWeapons?: (WeaponStats[] | null)[]
   /** skills of the two buttons, parallel to `equipped`; null: a save that could not be read */
   skillButtons: (SkillButtons | null)[]
+}
+
+/** what a passive skill gives and no other value shows; texts of the game, in the language of the items */
+export interface PassiveSkill {
+  /** `*Id` of skills.txt */
+  skillId: number
+  name: string
+  /** with the items of the weapon set */
+  level: number
+  /** at least one */
+  lines: string[]
 }
 
 /** skills of the two buttons of a character with a weapon set */

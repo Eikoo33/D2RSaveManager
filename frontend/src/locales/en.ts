@@ -954,6 +954,7 @@ const messages = {
   'stats.base': 'Base',
   'stats.equipped': 'With items',
   'stats.withSkills': 'With skills',
+  'stats.passiveSkills': 'Passive skills',
   'stats.withItemsBase': 'with items (base)',
   'stats.help': 'Click an underlined value to see where it comes from.',
   'stats.legend.raised': 'Raised by items or skills',

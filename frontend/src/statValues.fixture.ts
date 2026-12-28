@@ -137,5 +137,6 @@ export const characterStats = (damage: CharacterStats['damage'] = [[], []]): Cha
   damage,
   advanced: [[], []],
   withSkills: [null, null],
+  passiveSkills: [[], []],
   skillButtons: [null, null],
 })

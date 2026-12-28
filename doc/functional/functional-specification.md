@@ -412,7 +412,7 @@ The interface is a web application, served on the user's machine by the backend,
     | Advanced statistics ("Advanced statistics" / « Statistiques avancées ») | the lines of the Advanced Stats screen of the game: speeds, magic and gold find, reductions… The application leaves out the statistics that vary with the time of day in the game. It adds the auras, the chances to cast and the reanimations ([`RG-PERS-06`](#rg-pers-06)) |
 
   - **Resistances**: one column each for Normal, Nightmare and Hell. Each cell gives the value with its items, then the base in parentheses. The header of the table says it: "with items (base)" / « avec objets (base) ». The maximum resistance is shown by each label. An aura can raise the maximum. The bonus of an aura that is not active can raise it too ([`RG-PERS-03`](#rg-pers-03)). The label then shows the raised maximum. A row "With skills" / « Avec compétences » follows a resistance when a skill or an aura changes it in at least one difficulty. The row also shows when only the detail changes. Example: a resistance that was already at its maximum. The other resistances have no such row.
-  - **Advanced statistics**: one line of text per statistic. They have no base column. The lines of the items come first. The lines that a skill or an aura changes or adds come next. Their title is "With skills" / « Avec compétences ». The title shows only when there is such a line. A click on a line opens its detail by source.
+  - **Advanced statistics**: one line of text per statistic. They have no base column. The lines of the items come first. The lines that a skill or an aura changes or adds come next. Their title is "With skills" / « Avec compétences ». The title shows only when there is such a line. A click on a line of these two groups opens its detail by source. For a character, a last group gives the passive skills whose effect no other value shows. Its title is "Passive skills" / « Compétences passives ». Its rows have no detail. Without such a skill, there is no title ([`RG-PERS-06`](#rg-pers-06)).
   - **Languages**: each text follows one of the two languages ([`EF-LANG-01`](#ef-lang-01)). The rule is the same for the mercenary.
 
     | Text | Language |
@@ -420,7 +420,7 @@ The interface is a web application, served on the user's machine by the backend,
     | the names of the statistics and of the resistances | item language |
     | the names of the types of damage ("Fire damage" / « Dégâts de feu ») | item language |
     | the maximum of a resistance | item language |
-    | the lines of the advanced statistics | item language |
+    | the lines of the advanced statistics, passive skills included | item language |
     | the names of the skills, of the auras and of the items | item language |
     | the titles of the blocks and the headings of the columns | interface language |
     | the legend | interface language |

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { AdvancedStatLine } from '../../../api'
-import { t } from '../../../i18n'
+import type { AdvancedStatLine, PassiveSkill } from '../../../api'
+import { t, tItem } from '../../../i18n'
 import SourcedValue from './SourcedValue.vue'
 
 /**
@@ -10,14 +10,17 @@ import SourcedValue from './SourcedValue.vue'
  * reanimations, which the application adds. A line is the text of the game, in the language of the items. It opens
  * its detail by source like any value of the sheet; the sources of a text without a number are only named.
  * The lines that the passive skills change or add follow, under their title.
+ * The last group gives the passive skills of a character whose effect no other value shows. Its rows have no detail.
  */
 const props = withDefaults(
   defineProps<{
     lines: AdvancedStatLine[]
     /** lines that the skills change or add, their values with the items included */
     withSkills?: AdvancedStatLine[]
+    /** passive skills whose effect no other value shows; a mercenary has none */
+    passiveSkills?: PassiveSkill[]
   }>(),
-  { withSkills: () => [] },
+  { withSkills: () => [], passiveSkills: () => [] },
 )
 /** item of a source to show (its `ItemRecord.id`), clicked in the pinned detail of a line */
 const emit = defineEmits<{ pick: [itemId: string] }>()
@@ -40,10 +43,21 @@ const lists = computed(() => [
     </ul>
     <p v-else class="none faint">—</p>
   </template>
+  <template v-if="passiveSkills.length">
+    <h5>{{ t('stats.passiveSkills') }}</h5>
+    <ul>
+      <li v-for="s in passiveSkills" :key="s.skillId" class="passive">
+        <span class="skill">{{ tItem('stats.source.skill', { name: s.name, level: s.level }) }}</span>
+        <span class="given">
+          <span v-for="line in s.lines" :key="line">{{ line }}</span>
+        </span>
+      </li>
+    </ul>
+  </template>
 </template>
 
 <style scoped>
-/* title of the lines of the skills, like the header of a table of statistics */
+/* title of a group of the skills, like the header of a table of statistics */
 h5 {
   margin: 8px 4px 2px;
   font-size: 11px;
@@ -65,6 +79,19 @@ li > * {
 li :deep(.sources) {
   right: auto;
   left: 0;
+}
+/* the skill on the left, what it gives on the right, or under it when both do not fit on the row */
+.passive {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.given {
+  margin-left: auto;
+  text-align: right;
+}
+.given > * {
+  display: block;
 }
 .none {
   margin: 2px 4px;

@@ -209,6 +209,7 @@ export const WEARER_STATS: CharacterStats = {
     [advancedLine({ stat: 'item_fastercastrate', text: '+20% Faster Cast Rate', value: 20 })],
   ],
   withSkills: [null, null],
+  passiveSkills: [[], []],
   skillButtons: [null, null],
 }
 export const MERC: MercenaryStats = {
