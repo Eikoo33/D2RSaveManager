@@ -27,6 +27,11 @@ impl Shape {
     /// Every shape, the default one first.
     const ALL: [Shape; 2] = [Shape::Werewolf, Shape::Werebear];
 
+    /// The shape of state `state`.
+    fn of_state(state: &str) -> Option<Shape> {
+        Shape::ALL.into_iter().find(|shape| shape.state() == state)
+    }
+
     /// Its state: a skill asks for it, and `aurastate` names it for the skill that gives the shape.
     fn state(self) -> &'static str {
         match self {
@@ -74,6 +79,40 @@ fn learned_shapes<'a>(
             Some((shape, skill, effects))
         })
     })
+}
+
+/// The shape that the active skills `active` give, `None` without one.
+pub(super) fn active_shape(
+    skills: &SkillsAndClasses,
+    active: &[(Source, StatTotals)],
+) -> Option<Shape> {
+    active.iter().find_map(|(source, _)| {
+        let effects = skills.skill_effects(skill_of(source)?)?;
+        Shape::of_state(&effects.aura_state)
+    })
+}
+
+/// Whether the bonus of `source`, an active skill, stays with a skill that asks for a shape and
+/// has it from the source `shape`: neither the skill of a shape, whose bonus counts apart, nor one
+/// that asks for another shape do.
+pub(super) fn stays_with_the_shape(
+    skills: &SkillsAndClasses,
+    source: &Source,
+    shape: &Source,
+) -> bool {
+    let state = |source| Some(&skills.skill_effects(skill_of(source)?)?.aura_state);
+    let gives_one = state(source).is_some_and(|state| Shape::of_state(state).is_some());
+    let asked = skill_of(source).and_then(|id| skills.skill_use(id));
+    let asked = asked.map_or(&[][..], |skill_use| &skill_use.states);
+    !gives_one && (asked.is_empty() || state(shape).is_some_and(|state| asked.contains(state)))
+}
+
+/// The identifier of the skill `source`, `None` for another source.
+fn skill_of(source: &Source) -> Option<i32> {
+    match source {
+        Source::Skill { skill_id, .. } => Some(*skill_id),
+        _ => None,
+    }
 }
 
 /// What the shape of a Druid that a skill asks for gives, the shapes being the `states` of the

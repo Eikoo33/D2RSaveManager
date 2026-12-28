@@ -646,6 +646,10 @@ pub(super) fn times(lines: Vec<(Source, i64, i64)>, factor: i64) -> Vec<(Source,
 /// 200 give 67. Verified with two poisons in the sockets of one weapon: 154 over 125 frames and 143
 /// over 179 give 176. Verified with a percent, with bare hands: 175 over 6 seconds and 25 % give
 /// 218.
+///
+/// A skill (Venom) then adds its own damage per frame, that no percent raises here, and gives its
+/// length to every poison in the place of the average: this rule comes from the name of its
+/// statistic, to check in the game.
 fn poison(tables: &CodecTables, wearer: &Wearer, detailed: &DetailedTotals) -> DamageSteps {
     let id = |name: &str| tables.stat_id(name).expect("a stat of the game");
     let (min_id, max_id) = (id("poisonmindam"), id("poisonmaxdam"));
@@ -653,7 +657,11 @@ fn poison(tables: &CodecTables, wearer: &Wearer, detailed: &DetailedTotals) -> D
     let lengths: Vec<i64> = sources()
         .flat_map(|source| source.poison_lengths.iter().copied())
         .collect();
-    let average = mean_length(&lengths);
+    let override_id = id("skill_poison_override_length");
+    let mut of_the_skills = wearer.skills.iter();
+    let of_a_skill = of_the_skills
+        .find_map(|(_, totals)| Some(totals.get(override_id)).filter(|&frames| frames != 0));
+    let average = of_a_skill.or_else(|| mean_length(&lengths));
     let frames = average.unwrap_or(0);
     let items: Vec<(Source, i64, i64)> = sources()
         .map(|source| {
@@ -669,6 +677,10 @@ fn poison(tables: &CodecTables, wearer: &Wearer, detailed: &DetailedTotals) -> D
     // the lines in hundredths of a 256th of a point
     let mut lines = times(items, 100);
     lines.push((Source::Percent, min * percent, max * percent));
+    for (source, totals) in wearer.skills {
+        let bound = |id| totals.get(id) * frames * 100;
+        lines.push((source.clone(), bound(min_id), bound(max_id)));
+    }
     DamageSteps {
         seconds: average.map(|frames| frames.div_euclid(FRAMES_PER_SECOND)),
         ..DamageSteps::of(DamageKind::Poison, lines, 256 * 100)

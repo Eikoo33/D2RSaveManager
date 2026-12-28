@@ -15,6 +15,7 @@ use super::selected_skill::{SelectedSkill, SkillHit, SkillHits, level_of};
 use super::skill_bonuses::SkillBonuses;
 use super::skills::{CharacterSkills, character_skills};
 use super::spell_damage::Caster;
+use super::timed_skills::HOLY_SHIELD;
 use super::with_skills::ValueWithSkills;
 use super::{Bonuses, Source};
 use crate::codec_tables::CodecTables;
@@ -45,9 +46,6 @@ const SHIELD: &str = "shld";
 /// The slot of the boots.
 const FEET: u8 = 9;
 
-/// The skill whose damage is added to that of the shield (`skill` of `skills.txt`).
-const HOLY_SHIELD: &str = "Holy Shield";
-
 /// The physical damages that a weapon can give besides its enhanced damage (`itemstatcost.txt`).
 const DAMAGES_OF_A_WEAPON: [&str; 4] = [
     "mindamage",
@@ -62,7 +60,7 @@ const DAMAGES_OF_A_WEAPON: [&str; 4] = [
 ///
 /// A kick has one value, whatever the weapons. The statistics of the weapons in hand that act on
 /// their hits do not count, nor do their masteries. The charges are not counted. The damage of Holy
-/// Shield counts for Smite with `holy_shield`.
+/// Shield counts for Smite with `holy_shield`, or when `choice` makes Holy Shield active.
 pub(super) fn character_strike(
     kind: GameKind,
     character: &Character,
@@ -75,6 +73,12 @@ pub(super) fn character_strike(
     let calculation = bonuses.skills.skill_screen(skill_id)?.damage?;
     let level = level_of(&bonuses.levels, skill_id)?;
     let numbers = &bonuses.skills.skill_effects(skill_id)?.numbers;
+    let is_shielded = holy_shield || {
+        let id = bonuses.skills.skill_named(HOLY_SHIELD)?.id;
+        let mut active = bonuses.active().iter();
+        active
+            .any(|(source, _)| matches!(source, Source::Skill { skill_id, .. } if *skill_id == id))
+    };
     let value = |formula: &str| evaluate(formula, numbers, level, &|_| None);
     let weapons = held_weapons(kind, character, weapon_set).into_iter();
     let weapons: Vec<usize> = weapons.flatten().map(|weapon| weapon.index).collect();
@@ -90,7 +94,7 @@ pub(super) fn character_strike(
         bonuses,
     };
     let hit = match calculation {
-        SMITE => match strike.smite(value(SMITE_PERCENT)?, holy_shield) {
+        SMITE => match strike.smite(value(SMITE_PERCENT)?, is_shielded) {
             None => return Some(SelectedSkill::OtherWeaponNeeded),
             Some(smite) => smite,
         },

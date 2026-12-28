@@ -1602,6 +1602,7 @@ pub(crate) mod tests {
                 detail: Vec::new(),
             }]),
             advanced: vec![line.clone()],
+            ..WithSkills::default()
         };
         let json = |value| format!(r#"{{"value":{value},"sources":{}}}"#, base_json(value));
         assert_eq!(

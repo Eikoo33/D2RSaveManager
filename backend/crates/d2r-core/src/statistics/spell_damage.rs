@@ -249,7 +249,7 @@ impl From<SkillElement> for DamageKind {
 }
 
 /// The statistic of the percent of the damage of `element` (`itemstatcost.txt`).
-fn mastery(element: SkillElement) -> &'static str {
+pub(super) fn mastery(element: SkillElement) -> &'static str {
     match element {
         SkillElement::Fire => "passive_fire_mastery",
         SkillElement::Cold => "passive_cold_mastery",

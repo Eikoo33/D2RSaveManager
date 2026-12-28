@@ -444,15 +444,21 @@ fn wearers(
             .map(|weapons| weapons.map(|weapon| WeaponStats::new(weapon, character_names)))
     });
     let passive_skills = [WeaponSet::First, WeaponSet::Second].map(|weapon_set| {
-        character_passive_lines(kind, character, weapon_set, languages.items)
+        character_passive_lines(kind, character, weapon_set, &auras, languages.items)
             .into_iter()
             .map(|skill| PassiveSkill::new(skill, character_names))
             .collect()
     });
     let [first, second] = [WeaponSet::First, WeaponSet::Second].map(|weapon_set| {
         let advanced = character_advanced_lines(kind, character, weapon_set, languages.items);
-        let (chances, advanced) =
-            character_passive_chances(kind, character, weapon_set, languages.items, advanced);
+        let (chances, advanced) = character_passive_chances(
+            kind,
+            character,
+            weapon_set,
+            &auras,
+            languages.items,
+            advanced,
+        );
         let chances: Vec<PassiveChance> = chances
             .into_iter()
             .map(|chance| PassiveChance::new(chance, character_names))

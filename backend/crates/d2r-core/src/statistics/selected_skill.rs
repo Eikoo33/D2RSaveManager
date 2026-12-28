@@ -8,7 +8,7 @@ use super::attacker::Attacker;
 use super::auras::{AuraChoice, character_level};
 use super::damage::{Damage, DamageKind, DamageSteps, Weapon, in_whole_points};
 use super::lasting_damage::{Lasting, LastingSpell};
-use super::shapes::{Shape, shape_bonuses};
+use super::shapes::{Shape, active_shape, shape_bonuses};
 use super::shield_and_boots::{FIRE_KICK, KICK, SMITE, character_strike};
 use super::skills::CharacterSkills;
 use super::spell_damage::{Caster, joined};
@@ -59,11 +59,12 @@ pub struct SkillHits {
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct SkillOptions {
     /// The shape of a Druid, for a skill that it can use in several shapes
-    /// ([`possible_shapes`](super::shapes::possible_shapes)). Without a shape, or with one that is
-    /// not possible, the values are those of the first possible shape.
+    /// ([`possible_shapes`](super::shapes::possible_shapes)). Without a shape, it is the
+    /// active one ([`AuraChoice::timed`]). When it is not possible, the values are those of the
+    /// first possible one.
     pub shape: Option<Shape>,
-    /// Whether Holy Shield is active: its damage then counts for Smite
-    /// ([`holy_shield_can_count`]).
+    /// Whether the damage of Holy Shield counts for Smite ([`holy_shield_can_count`]). It counts
+    /// too when Holy Shield is one of the active skills ([`AuraChoice::timed`]).
     pub holy_shield: bool,
 }
 
@@ -241,11 +242,15 @@ fn selected_skill(
         THROW | LEFT_HAND_THROW | DOUBLE_THROW | OWN_DAMAGE_THROWN => true,
         _ => return None,
     };
-    let bonuses = attacker.bonuses(choice);
+    let mut bonuses = attacker.bonuses(choice);
     let level = attacker.level_of(&bonuses.levels, skill_id)?;
     let skill_use = skills.skill_use(skill_id)?;
     // no value without the shape that the skill asks for, whatever the skill
+    let shape = shape.or_else(|| active_shape(skills, bonuses.active()));
     let shape = shape_bonuses(tables, skills, &bonuses.levels, &skill_use.states, shape)?;
+    if let Some((source, _)) = shape.first() {
+        bonuses.keep_for_the_shape(source);
+    }
     let items = attacker.items();
     let caster = Caster::of(&bonuses, &items);
     if let Some(lasting) = lasting {
