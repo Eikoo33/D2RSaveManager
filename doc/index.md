@@ -50,7 +50,7 @@ The ideas, features and bugs to come are the tasks of the Backlog board, in the 
 | [Configuration](technical/configuration.md) | properties, environment variables, `settings.json` |
 | [Front end](technical/frontend.md) | views, components, navigation, translations |
 | [Front end: character sheet](technical/frontend-character-sheet.md) | the sheet of a character and its tabs |
-| [Front end: item move, buffer and favourite lists](technical/frontend-item-move.md) | selection, "Move to…" window, Transfer tab, move buffer, favourite lists |
+| [Front end: item move, buffer and favourite lists](technical/frontend-item-move.md) | selection, "Move to…" window, Transfer tab, move buffer, favourite lists, spare copies |
 | [Shared base of the mockups](design/common/README.md) | the style layers and the graphic components shared by the mockups |
 | [Mockup of the Characters tab](design/characters-tab-mockup/README.md) | the mockup kept as the reference of the new look and of the new Characters tab |
 | [Mockup of the Items tab](design/items-tab-mockup/README.md) | the mockup kept as the reference of the new Items tab |

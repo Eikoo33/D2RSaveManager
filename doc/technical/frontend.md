@@ -23,6 +23,7 @@ Behaviour of the web application (`frontend/src/`): its components, its global s
 - [Character present in several folders](#character-present-in-several-folders)
 - [Move buffer](#move-buffer)
 - [Favourite lists](#favourite-lists)
+- [Spare copies](#spare-copies)
 - [Shared stash](#shared-stash)
 - [Items tab](#items-tab)
 - [Collection tab](#collection-tab)
@@ -420,6 +421,10 @@ Described in [frontend-item-move.md](frontend-item-move.md#move-buffer).
 ## Favourite lists
 
 Described in [frontend-item-move.md](frontend-item-move.md#favourite-lists).
+
+## Spare copies
+
+Described in [frontend-item-move.md](frontend-item-move.md#spare-copies).
 
 ## Shared stash
 
@@ -3110,9 +3115,10 @@ The components are in `frontend/src/components/`, one folder per screen. The fol
 | `stash/` | the sheet of a shared stash |
 | `items/` | the Items tab: its search, its results, its export |
 | `collection/` | the Collection tab |
-| `transfer/` | the Transfer tab itself, which holds the two sub-tabs |
+| `transfer/` | the Transfer tab itself, which holds the three sub-tabs |
 | `transfer/move/` | the Move sub-tab: the owners, the buffer, the panel of the favourites |
 | `transfer/favourites/` | the Favourites sub-tab |
+| `transfer/spare/` | the Spare copies sub-tab |
 | `backups/` | the Backups tab |
 | `scans/` | the Scans tab |
 | `settings/` | the Settings window |
@@ -3476,7 +3482,7 @@ The page places the column and gives its width. A moved card keeps its place whe
 | `SheetItems`, card of the chosen item | `place`, `wearer`, `read-only`, `onClose` |
 | `StashDetail`, cards of the Overview | `place`, `floating`, then what `bind` of `useFloatingCards` gives. Neither `wearer` nor `read-only`: no one wears these items, and a backup has no stash sheet |
 | `MoveView`, cards of the hovered items | `place`, `copies` false, `floating`, then what `bind` of [`useHoverCards`](#cards-of-the-hovered-items-usehovercards) gives. The `place` of a buffer entry comes from `bufferPlace` |
-| `FavouritesView`, cards of the hovered items and results | `place`, `copies` false, `floating`, then what `bind` of `useHoverCards` gives |
+| `FavouritesView`, cards of the hovered items and results; `SpareView`, cards of the hovered rows | `place`, `copies` false, `floating`, then what `bind` of `useHoverCards` gives |
 
 #### Tabs of the item card
 
@@ -3552,7 +3558,7 @@ The favourite lists keep their height.
 
 #### Card kept inside its page (`.in-view`)
 
-`MoveView` and `FavouritesView` never scroll as a whole. They give the class `in-view` to their floating cards. The rules of this class are in `style.css`.
+`MoveView`, `FavouritesView` and `SpareView` never scroll as a whole. They give the class `in-view` to their floating cards. The rules of this class are in `style.css`.
 
 - The root of each view is a size container (`container-type: size`). The `max-height` of the card is `100cqh`. This is the height of the container without its padding. No script computes it. The zoom of the page does not change it.
 - When the blocks are higher than this height, they shrink in this order. Each block has two lowest heights. The smaller one applies:
@@ -3824,7 +3830,7 @@ How `raisedPlace` chooses the `top`:
 
 #### Card that closes by itself (`useCardAutoClose`)
 
-`useCardAutoClose(page)` of `cardAutoClose.ts` closes a card 1 second after it is left. Only `useHoverCards` calls it. So the rule holds in `MoveView` and `FavouritesView`. It holds for every source: grids, dolls, buffer, favourites and search results. The other pages keep their cards open.
+`useCardAutoClose(page)` of `cardAutoClose.ts` closes a card 1 second after it is left. Only `useHoverCards` calls it. So the rule holds in `MoveView`, `FavouritesView` and `SpareView`. It holds for every source: grids, dolls, buffer, favourites and search results. The other pages keep their cards open.
 
 **What `useHoverCards` gives** (`AutoClosePage`):
 
@@ -3887,7 +3893,7 @@ flowchart TD
 
 | Page | Function | What it adds |
 |---|---|---|
-| `MoveView`, `FavouritesView` | [`useHoverCards`](#cards-of-the-hovered-items-usehovercards) of `hoverCards.ts` | the opening at the hover of an item |
+| `MoveView`, `FavouritesView`, `SpareView` | [`useHoverCards`](#cards-of-the-hovered-items-usehovercards) of `hoverCards.ts` | the opening at the hover of an item |
 | `CharacterDetail`, `StashDetail` | `useSheetCards` of `sheetCards.ts` | the chosen item that the tabs share. See [Shared state of the tabs](frontend-character-sheet.md#shared-state-of-the-tabs) |
 
 The cards of each page:
@@ -3899,6 +3905,7 @@ The cards of each page:
 | `CollectionWall` ([`EF-COL-07`](../functional/functional-specification.md#ef-col-07)) | `CollectionEntryDetail`, `CollectionReferenceCard` | a found entry of the collection; a missing unique or set item |
 | `MoveView` ([`EF-DEP-04`](../functional/functional-specification.md#ef-dep-04)) | `ItemCardColumn` | an item of an owner, of the buffer or of the favourites panel |
 | `FavouritesView` ([`EF-FAV-02`](../functional/functional-specification.md#ef-fav-02)) | `ItemCardColumn` | an item of the open list, or a result of the search |
+| `SpareView` ([`EF-DEP-08`](../functional/functional-specification.md#ef-dep-08)) | `ItemCardColumn` | the copy of a row |
 
 **What the page gives** (`CardsPage`):
 
@@ -3912,7 +3919,7 @@ The cards of each page:
 | `still` | optional: the page never scrolls as a whole. `follow` then keeps the cards in the window | left out | left out | `true` |
 | `onEscape` | optional: what Escape closes instead of the front card. It returns true when it has closed something | `closeOpened` | none | none |
 
-The values of `MoveView` and `FavouritesView` are in [Cards of the hovered items](#cards-of-the-hovered-items-usehovercards).
+The values of `MoveView`, `FavouritesView` and `SpareView` are in [Cards of the hovered items](#cards-of-the-hovered-items-usehovercards).
 
 **What it returns:**
 
@@ -3926,7 +3933,7 @@ The values of `MoveView` and `FavouritesView` are in [Cards of the hovered items
 | `closeFront()` | closes the front card. It returns false when the page draws no card |
 | `hold()` | to call before a read that takes the cards away |
 | `refresh(find)` | to call after a new read of the items |
-| `follow()` | to call when the page has moved what opens the cards. `CollectionWall`, `MoveView` and `FavouritesView` call it, see below |
+| `follow()` | to call when the page has moved what opens the cards. `CollectionWall`, `MoveView`, `FavouritesView` and `SpareView` call it, see below |
 | `bind(card)` | the props, the style and the listeners of the component that draws a card |
 | `elementOf(card)` | the element drawn for a card. `undefined` while the page does not draw it |
 
@@ -3995,14 +4002,14 @@ A card keeps its place in two cases:
 | Escape, while no window is open over the page | `front`. In a sheet, all of them (`onEscape`) | back to the tile of the item of `front` |
 | click outside the cards and outside `keep` | those without a pin | stays on the control clicked. When nothing took it, back to the tile |
 
-- In `MoveView` and `FavouritesView`, a card also closes 1 second after it is left ([Card that closes by itself](#card-that-closes-by-itself-usecardautoclose)).
+- In `MoveView`, `FavouritesView` and `SpareView`, a card also closes 1 second after it is left ([Card that closes by itself](#card-that-closes-by-itself-usecardautoclose)).
 - A card is known by its drawn element, whatever its component.
 - These callers also use `closeUnpinned`:
 
   | Caller | When |
   |---|---|
   | `MoveView` | at the start of a drag |
-  | `FavouritesView` | when a window scrolls |
+  | `FavouritesView`, `SpareView` | when a window scrolls |
   | `useHoverCards` | at the hover of a source without an item: an entry not found of `FavouritesView` |
 
 - `useFloatingCards` listens to Escape on the document. When a window holds the page, it listens on this window instead. This is the case of the sheet of a backup.
@@ -4019,12 +4026,13 @@ A card keeps its place in two cases:
 
 **After a new read of the collection**, `CollectionWall` calls `refresh` alone: its cards stay drawn.
 
-**After a new read in `MoveView` or `FavouritesView`**, the view calls `refresh` alone: its cards stay drawn.
+**After a new read in `MoveView`, `FavouritesView` or `SpareView`**, the view calls `refresh` alone: its cards stay drawn.
 
 | View | What is read |
 |---|---|
 | `MoveView` | the items of the owners shown, the buffer, the favourite lists, or the lists of characters and of shared stashes. These two lists give the place of a buffer item |
 | `FavouritesView` | the favourite lists |
+| `SpareView` | the spare copies |
 
 **After a new read of the owner**, in `CharacterDetail` (a scan, for example):
 
@@ -4047,20 +4055,20 @@ When the cards come back, the card that had the focus gets it back, unless anoth
 
 ### Cards of the hovered items (`useHoverCards`)
 
-`useHoverCards(page)` of `hoverCards.ts` holds the floating cards that open at the hover of an item. `MoveView` and `FavouritesView` use it. It is built on [`useFloatingCards`](#several-floating-cards-usefloatingcards).
+`useHoverCards(page)` of `hoverCards.ts` holds the floating cards that open at the hover of an item. `MoveView`, `FavouritesView` and `SpareView` use it. It is built on [`useFloatingCards`](#several-floating-cards-usefloatingcards).
 
 A **source** tells where an item was hovered. It names a window, and what finds the item in that window. Each view has its own type `Source`.
 
 **What the page gives** (`HoverPage`):
 
-| Field | What it gives | In `MoveView` | In `FavouritesView` |
-|---|---|---|---|
-| `root` | the element that places the cards. No card opens above its top | `.move-view` | `.favourites-view` |
-| `describe(source)` | the item of the source, with its `id` and its `source`. `undefined` without an item. The next table tells which item | `Described` | `Shown` |
-| `openers(source)` | the elements drawn where the source was hovered | `tilesOf`: the visible tiles of the window | `rowsOf`: the rows of the open list, or those of the results |
-| `anchor` | the selector of the element beside which the card opens | `.grid, .entry` | `.entry, .result` |
-| `keep` | the selector of what can be clicked without closing the cards | `.tile, .entry` | `.entry, .result` |
-| `idAt(spot)`, optional | the id of the item read at this spot. `undefined` without an item. It serves the [items just moved](#items-just-moved-justmoved) | among the items read by the two sides, the one that has this owner, place, cell and content. Hidden items and the items of a closed stash tab count too | left out: nothing is moved in this view |
+| Field | What it gives | In `MoveView` | In `FavouritesView` | In `SpareView` |
+|---|---|---|---|---|
+| `root` | the element that places the cards. No card opens above its top | `.move-view` | `.favourites-view` | `.spare-view` |
+| `describe(source)` | the item of the source, with its `id` and its `source`. `undefined` without an item. The next table tells which item | `Described` | `Shown` | `Shown` |
+| `openers(source)` | the elements drawn where the source was hovered | `tilesOf`: the visible tiles of the window | `rowsOf`: the rows of the open list, or those of the results | the row hovered, found by its `data-key` |
+| `anchor` | the selector of the element beside which the card opens | `.grid, .entry` | `.entry, .result` | `.entry` |
+| `keep` | the selector of what can be clicked without closing the cards | `.tile, .entry` | `.entry, .result` | `.entry` |
+| `idAt(spot)`, optional | the id of the item read at this spot. `undefined` without an item. It serves the [items just moved](#items-just-moved-justmoved) | among the items read by the two sides, the one that has this owner, place, cell and content. Hidden items and the items of a closed stash tab count too | left out: nothing is moved in this view | left out, for the same reason |
 
 The item that `describe` gives:
 
@@ -4070,6 +4078,7 @@ The item that `describe` gives:
 | `MoveView` | an entry of the buffer | the entry as it is now |
 | `MoveView`, `FavouritesView` | an entry of a favourite list | its first copy as it is now |
 | `FavouritesView` | a search result | the record received at the hover, always the same |
+| `SpareView` | a row | its copy as the last reading gives it |
 
 The element that opens a card is the one of `openers` whose `data-item-id` is the id of the item. The card opens beside the first of these elements that exists:
 
@@ -4161,7 +4170,7 @@ The item is kept when `idAt` does not find it at its new place. This happens in 
 - the reading of its owner has failed;
 - no side shows its owner;
 - the item has left this place since, for example in the game. A new move in the application replaces the whole list instead;
-- the page gives no `idAt`, like `FavouritesView`.
+- the page gives no `idAt`, like `FavouritesView` and `SpareView`.
 
 Two more facts:
 
@@ -4299,6 +4308,7 @@ The windows of each tab:
 | `BackupView` | the state (`BackupState`), the backups to restore (`BackupRestore`), the history (`BackupHistory`) and the settings (`BackupSettings`), in a `.settings-page`. The sheet of a character of a backup opens in a `PopWindow`, so it is not a window of the page |
 | `MoveView` | the left owner (`OwnerPanel`, title: the owner shown), the buffer (title `buffer.title`), the right owner, the favourites panel (title `favourites.panelTitle`). The cards of the hovered items are not windows |
 | `FavouritesView` | the lists (`FavouriteLists`, title `favourites.title`), the open list (`FavouriteEntries`, title: its name, or `favourites.panelList` without a list) and the search (`FavouriteAddItems`, title `favourites.addItems`, then "·" and `favourites.addItemsTo` when a list is open). The cards of the hovered items are not windows |
+| `SpareView` | the copies better than a worn one (title `spare.better`) and the spare copies (title `spare.title`, or `transfer.tab.spare` without a row). The cards of the hovered items are not windows |
 
 Seven of these windows are side windows:
 
@@ -4325,7 +4335,7 @@ Seven of these windows are side windows:
 | `.in-view` | a floating card never higher than its page (see [Card kept inside its page](#card-kept-inside-its-page-in-view)) |
 | `.floats` | the look of what floats over the page: an open list, a menu, a floating collection entry, a toast. The blocks of a floating item card (`.card-column.floating > .card-block`) share the same rule. `textures.css` puts the floating item card and the floating collection entry on very dark stone |
 | `.grip` | the top band by which a floating card is moved: the move cursor and a mark of six dots |
-| `.tile-grid` | a grid of item tiles: the buffer, the favourites panel. Its rule for the size of the image also covers the rows of `FavouriteEntries` |
+| `.tile-grid` | a grid of item tiles: the buffer, the favourites panel. Its rule for the size of the image also covers the rows of `FavouriteEntries` and of `SpareRow` |
 | `.item-frame` | the same tile outside a `.tile-grid`: the tiles of `ItemMoveDialog` |
 | `.subtabs` | a bar of sub-tabs (see [Tabs and sub-tabs](#tabs-and-sub-tabs)) |
 | `.settings-page`, `.settings-grid` | the page of a tab with its settings in a column on the right, see below |
@@ -4450,7 +4460,7 @@ A bar changes the look of its tabs with these variables, set on the bar:
 |---|---|---|
 | a tile of the item shown | `.tile.sel` (`ItemGrid`, `EquipmentDoll`), `.tile.shown` (`CollectionTile`) | a gold frame and a gold background |
 | a tile of a picked item | `.tile.picked` (`ItemGrid`, `EquipmentDoll`) | the same gold frame and background, and the tick `PickMark` |
-| a row of the item shown | `.result:has(> .row.sel)` of the Items tab, `.row:has(> .item.sel)` of the sheets, `.favourites-view li.shown` of the Favourites sub-tab (open list and results of "Add items") | a gold highlight, and a gold bar on its left (`--selection-bar`). The status icons change too, see below |
+| a row of the item shown | `.result:has(> .row.sel)` of the Items tab, `.row:has(> .item.sel)` of the sheets, `li.shown` in `.favourites-view` (open list and results of "Add items") and in `.spare-view` (both windows) | a gold highlight, and a gold bar on its left (`--selection-bar`). The status icons change too, see below |
 | a row of a picked item, in a sheet | none | its ticked checkbox `input.pick` tells it |
 
 - In the Items tab, the banner of a closed group has the bar and the highlight too, when the item shown is one of its copies.
@@ -4721,6 +4731,10 @@ They can hold full paths.
 - `ImportedFavouriteList` is `{ mode, name, exists }`.
 - `ImportedHistory` is `{ history, exists }`, with `history` `scans` or `backups`.
 - In both, `exists` says the file replaces one of the application.
+
+### Route of the spare copies
+
+`spare()` reads `GET /api/spare`. It takes no argument. It answers `SpareItems` ([data-model.md](data-model.md#spare-copies-of-an-item)): `better`, `spare` and `cells`.
 
 ### Routes of the favourite lists
 
@@ -5005,7 +5019,7 @@ The band is one button, with three parts: a dot, an arrow and the place of a cou
 
 - To add a tab, add its name to `OverlayTab` and its entry to `TABS`.
 - `OverlayPanel` gives the class `tab-view` to the root of each view. This class limits the view to 390 px, so that the panel fits in the 544 px of its window. The rows of a view scroll inside it. The press of the mouse in a view does not take the keyboard from the field.
-- `overlayPanelView` holds the open tab, the size looked for on the mules, the part of the view Lists and the name of the chosen favourite list. This state is in a module. So it is still there when the panel shows again.
+- `overlayPanelView` holds the open tab, the part of the view Mules, the size looked for on the mules, the part of the view Lists and the name of the chosen favourite list. This state is in a module. So it is still there when the panel shows again.
 - The tabs have no address. The shell only knows `#/panel`.
 - `OverlaySearch` stays mounted behind another view (`v-show`). It keeps its choice and follows the saves. The other views are mounted only while their tab is open.
 - An `input` event of the field and its ✕ open the tab of the search. A text that the page writes itself does not.
@@ -5301,6 +5315,7 @@ The search never finds a copy set in a socket. So `OverlayCopies` removes `socke
 | `/fold` | sends the message `fold` |
 | `/backup` | calls `api.runBackup()`, the route of the Backups tab. The backend logs the backup as a manual one |
 | `/room` | reads the size (`room`), then calls `showRoom(size)`, which opens the [free room of the mules](#free-room-of-the-mules). The size is compared with `ITEM_SIZES`, once written by `sizeText`. An unknown size gives `overlay.unknownSize` |
+| `/spare` | calls `showSpare()`, which opens the [spare copies](#spare-copies-of-the-overlay) |
 | `/scan` | calls `api.rescan()`, the route of "Scan now", then `changed()` of `store.ts` |
 | `/settings` | sends the message `openSettings` |
 | `/close` | sends the message `closeCards` |
@@ -5331,9 +5346,16 @@ The search never finds a copy set in a socket. So `OverlayCopies` removes `socke
 
 ### Free room of the mules
 
-(`OverlayMules`, `OverlayRooms`, `OverlayRoomRow`, `OverlayRoomGrid`, `muleRooms.ts`, `freeSpace.ts`, [`EF-OVL-10`](../functional/functional-specification.md#ef-ovl-10), [`RG-MULE-01`](../functional/functional-specification.md#rg-mule-01))
+(`OverlayMules`, `OverlayParts`, `OverlayRooms`, `OverlayRoomRow`, `OverlayRoomGrid`, `muleRooms.ts`, `freeSpace.ts`, [`EF-OVL-10`](../functional/functional-specification.md#ef-ovl-10), [`RG-MULE-01`](../functional/functional-specification.md#rg-mule-01))
 
-`OverlayMules` is the view of the tab. It holds one part, `OverlayRooms`: the choice of a size, then one `OverlayRoomRow` per mule.
+`OverlayMules` is the view of the tab. It shows one part at a time, the one of `overlayPanelView.mulesPart`:
+
+| Part | Component |
+|---|---|
+| `room` | `OverlayRooms`: the choice of a size, then one `OverlayRoomRow` per mule |
+| `spare` | `OverlaySpare`: the [spare copies](#spare-copies-of-the-overlay) |
+
+`OverlayParts` draws the buttons of the parts and the part chosen. The view Lists uses it too. To add a part to a view, add its entry to the `parts` given to `OverlayParts`: `id`, `label` and `component`.
 
 - `freeSpace` computes the room of a mule from its sheet, hidden cells included. `OverlayRoomGrid` draws `taken` of each grid and the `spots` of the size. No component computes the room again.
 - A change of size only sorts the rows. It asks the backend for nothing.
@@ -5361,6 +5383,19 @@ flowchart TD
 - `CharacterInfo.error` tells that a save cannot be read. Its sheet is not asked: it has no item, so the mule would look empty.
 - The panel does not know that the overlay is folded. The view stays mounted then, and follows the saves if its tab is open.
 - `CharactersView` has its own reading (`loadSpaces`). It reads one folder at once, shows its counts together and tells a failure in a toast. `muleRooms.ts` shows each mule as it comes and tells a failure in its row. The two only share `freeSpace`.
+
+### Spare copies of the overlay
+
+(`OverlaySpare`, `SpareValues`, `SpareOutcome`, `spareCopies.ts`, [`EF-OVL-11`](../functional/functional-specification.md#ef-ovl-11), [`RG-OBJ-08`](../functional/functional-specification.md#rg-obj-08))
+
+`OverlaySpare` is the second part of the view Mules. It shares its readings, its comparison and its button with the Transfer tab. [Spare copies](frontend-item-move.md#spare-copies) describes these shared parts.
+
+What the overlay adds:
+
+- `useOverlayList(readBuffer, …)` reads the buffer again when a card or the application has changed it. So the buffer buttons of the rows follow.
+- The rows are [`OverlayListRow`](#lists-of-the-overlay), without a ✕. Its slot `end` holds the cells and `BufferToggle`.
+- `BufferToggle` receives `toggle`, which goes through `act`. A refusal shows above the rows, because the page has no toast.
+- The rows of a mode without any save show `noSaveInMode`.
 
 ### Lists of the overlay
 
@@ -5396,6 +5431,8 @@ A reading can cross a removal. `readFavourites` and `readBuffer` drop the answer
 - The button of the first copy covers the whole row (`::after`). The ✕ and the other copies are above it.
 - The card needs the key of the row of the search. The routes of the favourites and of the buffer do not give it. `groupKey` of `itemGroups.ts` computes it, by the rule of `group_key` of the backend ([Copies of a runeword](rules-implementation.md#copies-of-a-runeword)).
 - `aria-current` marks the copy whose card is open (`openedCard`).
+- The ✕ needs `removeLabel`, its tooltip. Without it, the row has no ✕.
+- The slot `end` is before the ✕. The default slot is under the row. The [spare copies](#spare-copies-of-the-overlay) use both.
 
 **Favourites.** `overlayPanelView.list` holds the name of the chosen list. Without this list, the first one shows. The ✕ of an item without a copy opens a question under the row. The page of the overlay has no `DialogHost`, so it cannot use `confirmDialog`.
 

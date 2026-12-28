@@ -2,7 +2,7 @@
 
 [← Index](../../llm.md)
 
-The item move of the web application, with its buffer and the favourite lists: components, props, events and keys. It is a part of [frontend.md](frontend.md), which describes the rest of the front end. Its visual design is in [ui-design.md](ui-design.md).
+The item move of the web application, with its buffer, the favourite lists and the spare copies: components, props, events and keys. It is a part of [frontend.md](frontend.md), which describes the rest of the front end. Its visual design is in [ui-design.md](ui-design.md).
 
 ## Contents
 
@@ -50,6 +50,11 @@ The item move of the web application, with its buffer and the favourite lists: c
   - [Favourites sub-tab](#favourites-sub-tab)
   - [Search of items to add](#search-of-items-to-add)
   - [Favourites panel](#favourites-panel)
+- [Spare copies](#spare-copies)
+  - [Reading the spare copies](#reading-the-spare-copies)
+  - [Comparison of two copies (`SpareValues`)](#comparison-of-two-copies-sparevalues)
+  - [Putting them all in the buffer](#putting-them-all-in-the-buffer)
+  - [Spare copies sub-tab](#spare-copies-sub-tab)
 
 ## Selection of the items to move
 
@@ -323,7 +328,7 @@ Every item drawn in the preview is draggable: arriving or already at the place, 
 
 | File or component | What it does |
 |---|---|
-| `TransferView` | the Transfer tab: its strip and its two sub-tabs |
+| `TransferView` | the Transfer tab: its strip and its three sub-tabs |
 | `MoveView` | the Move sub-tab: the windows, the drops, the floating cards |
 | `OwnerPanel` | the window of an owner: its choice, its title, its messages, its grids |
 | `OwnerPicker` | the choice of the owner, at the top of this window |
@@ -339,16 +344,17 @@ Every item drawn in the preview is draggable: arriving or already at the place, 
 
 The tab "Transfer" / "Transfert" (id `transfer`, kept like the others) comes after Items.
 
-The tab is `TransferView` (TASK-26), with two sub-tabs ([`EF-FAV-01`](../functional/functional-specification.md#ef-fav-01)):
+The tab is `TransferView` (TASK-26), with three sub-tabs ([`EF-FAV-01`](../functional/functional-specification.md#ef-fav-01)):
 
 | Sub-tab | Component | i18n key |
 |---|---|---|
 | **Move** / « Déplacer » | `MoveView`, described here | `transfer.tab.move` |
 | **Favourites** / « Favoris » | `FavouritesView`, see [Favourite lists](#favourite-lists) | `transfer.tab.favourites` |
+| **Spare copies** / « Exemplaires en trop » | `SpareView`, see [Spare copies sub-tab](#spare-copies-sub-tab) | `transfer.tab.spare` |
 
 - The bar of the sub-tabs is a `div.subtabs` (`role="tablist"`). Its buttons have `role="tab"` and `aria-selected`. The shared rules of `style.css` give the look of the open one (see [frontend.md, Tabs and sub-tabs](frontend.md#tabs-and-sub-tabs)).
-- Under the strip comes `div.tab-panel` (`role="tabpanel"`). It holds both views in a `KeepAlive`. So the owners chosen and the open cards of Move survive a trip through Favourites.
-- The last sub-tab chosen is kept in `localStorage`, key `transferTab`: `move` or `favourites`. Any other value falls back on Move.
+- Under the strip comes `div.tab-panel` (`role="tabpanel"`). It holds the views in a `KeepAlive`. So the owners chosen and the open cards of Move survive a trip through another sub-tab.
+- The last sub-tab chosen is kept in `localStorage`, key `transferTab`: `move`, `favourites` or `spare`. Any other value falls back on Move.
 - A request of `openFavourites` (`store.ts`) switches to Favourites. This works even for a request made before the tab was mounted (`immediate` watch).
 
 ### Layout of the Move sub-tab
@@ -357,8 +363,8 @@ The tab is `TransferView` (TASK-26), with two sub-tabs ([`EF-FAV-01`](../functio
 
 `TransferView` holds a `div.strip` under the header of the application. It wraps in a narrow window. It holds, in order:
 
-1. the bar of the sub-tabs, on both sub-tabs;
-2. the help line (`p.help`): `moveView.help` on Move, `favourites.help` on Favourites;
+1. the bar of the sub-tabs, on every sub-tab;
+2. the help line (`p.help`): `moveView.help` on Move, `favourites.help` on Favourites, `spare.help` on Spare copies;
 3. on Move only, the [`MoveSelectionBar`](#moveselectionbar), with `always`;
 4. on Favourites only, `.item-filter`, when the lists are filtered on an item (see [Navigation to the favourites](#navigation-to-the-favourites)).
 
@@ -1037,9 +1043,10 @@ It is rendered only for an item that the buffer accepts (`isBufferable`):
 - in the column of the buttons (`.row-buttons`) of each result or unfolded copy of the Items tab (`ItemResultRow`). When the item has no buffer button, the place of the button stays empty. A `div.result` holds the row and this column. This `div.result` carries:
   - the bottom rule;
   - a right padding of 10 px;
-  - the background of hover, copy and selection (through `.result:has(> .row.sel)`), so the highlight covers the buttons.
+  - the background of hover, copy and selection (through `.result:has(> .row.sel)`), so the highlight covers the buttons;
+- at the end of each row of the [Spare copies sub-tab](#spare-copies-sub-tab) (`SpareRow`), and of each spare copy of the overlay (`OverlaySpare`).
 
-A click toggles (`toggleBuffer`):
+A click toggles (`toggleBuffer`). The optional prop `toggle(item)` takes the place of this function. The overlay gives it, because its page has no toast.
 
 | Case | What happens |
 |---|---|
@@ -1064,7 +1071,7 @@ The colour is the CSS variable `--buffer` (`#4fc3d9`, `style.css`).
 
 ### Reading the buffer
 
-- `followBuffer()` is called by `CharacterDetail`, `StashDetail`, `ItemsView`, `BufferPanel`, `FavouritesView` and `OverlayCardActions`. It reads the buffer when a view opens and counts the open views.
+- `followBuffer()` is called by `CharacterDetail`, `StashDetail`, `ItemsView`, `BufferPanel`, `FavouritesView`, `SpareView` and `OverlayCardActions`. It reads the buffer when a view opens and counts the open views.
 - A single module-level `watch` of `store.revision` reads it again while at least one view is open.
 
 ### Place of a buffer entry (`bufferPlace.ts`)
@@ -1132,7 +1139,7 @@ The image and three lines are the component `ItemTile`, shared with the item til
 | `times` (optional) | the ×N after the name |
 
 - The global `.tile-grid` of `style.css` gives the grid, the frame and the background of the tiles. Its sizes are `--tile-width`, `--tile-height` and `--tile-gap`, on `:root` (TASK-26). The tiles of "Move to…" share the frame and the background through the class `.item-frame`.
-- The rule `#app :is(.tile-grid, .item-frame, .favourites-view .entries) .type-icon` of `style.css` sets the size of the image frame. Its `max-height` wins over the height that `ItemTypeIcon` gives to a tall item. The image therefore stays inside its tile.
+- The rule `#app :is(.tile-grid, .item-frame, .favourites-view .entries, .spare-view .entry) .type-icon` of `style.css` sets the size of the image frame. Its `max-height` wins over the height that `ItemTypeIcon` gives to a tall item. The image therefore stays inside its tile.
 - The drag and the ✕ stay in `BufferPanel`.
 - The panel has no card of its own. Hovering a tile emits `hover(entry)`. `MoveView` then opens its card.
 - A click on a tile chooses nothing.
@@ -1187,7 +1194,7 @@ An entry dropped on a cell or slot:
 
 | Key prefix | Texts |
 |---|---|
-| `transfer.*` | the two sub-tabs |
+| `transfer.*` | the three sub-tabs |
 | `favourites.*` | the sub-tab, the panel, and the outcome of "Put in the buffer" |
 | `favourite.*` | the star of a row, the menu of the lists, "Add to a list…" and its summary, the title of the lists block in a card |
 
@@ -1533,7 +1540,7 @@ The foot depends on the entries:
 
 An entry holds:
 
-- `ItemTypeIcon`, with the snapshot of the entry as `item`, as in `ItemTile`. So the frame of the image follows the height of the item. The rule `#app :is(.tile-grid, .item-frame, .favourites-view .entries) .type-icon` of `style.css` limits the height of the frame;
+- `ItemTypeIcon`, with the snapshot of the entry as `item`, as in `ItemTile`. So the frame of the image follows the height of the item. The rule `#app :is(.tile-grid, .item-frame, .favourites-view .entries, .spare-view .entry) .type-icon` of `style.css` limits the height of the frame;
 - its name, with the global class `.item-name`;
 - with several copies:
   - `DuplicateMark` on its image;
@@ -1720,3 +1727,96 @@ It is shown wherever `BufferMark` is, right after it:
 
 - `ItemGrid`, `EquipmentDoll` and `CharacterLayout` take the optional `readOnly` (a backup sheet). With it, neither mark is rendered on their tiles.
 - It does not read the lists itself: the views around it call `followFavourites()`. In Transfer › Move, `FavouritesPanel` does it for the tiles of `OwnerPanel`. The favourites panel is always mounted with them.
+
+## Spare copies
+
+(`spareCopies.ts`, [`RG-OBJ-08`](../functional/functional-specification.md#rg-obj-08), [`EF-DEP-08`](../functional/functional-specification.md#ef-dep-08), [`EF-OVL-11`](../functional/functional-specification.md#ef-ovl-11))
+
+The backend finds the spare copies and the copies better than a worn one ([Spare copies](rules-implementation.md#spare-copies)). The front end only shows them. The Transfer tab and the [overlay](frontend.md#spare-copies-of-the-overlay) share these parts:
+
+| File or component | What it does |
+|---|---|
+| `spareCopies.ts` | reads the lists, compares two copies, puts the spare copies in the buffer |
+| `SpareValues` | the comparison of the two copies of a row |
+| `SpareOutcome` | the result of "Put all in the buffer", with its ✕ |
+
+The texts are under the keys `spare.*`. The title of the sub-tab is `transfer.tab.spare`.
+
+### Reading the spare copies
+
+`spareCopies` holds what is read. It is in a module, so it outlives the view.
+
+| Field | What it is |
+|---|---|
+| `lists` | the [`SpareItems`](data-model.md#spare-copies-of-an-item) of `api.spare()`. `null` before the first answer |
+| `error` | why the last reading failed. `null` when it succeeded |
+
+`followSpareCopies()` reads while its view shows. A view that a `KeepAlive` hides reads nothing.
+
+- A reading depends on `store.revision` and on `muleRegex` of the status, because the charms of a mule are stored, not in use. The lists are read again when one of the two has changed.
+- After a failure, each new `store.status` tries again. The former lists stay.
+- `createAnswerOrder` drops the answer of a reading older than what is shown ([Order of the answers](#order-of-the-answers)).
+
+### Comparison of two copies (`SpareValues`)
+
+`differentValues(one, other)` gives the texts of the values that differ, first those of `one`, then those of `other`:
+
+1. It takes the defense, then the rolls in the order of the backend. It leaves out the rolls of the sockets, as the backend does.
+2. It keeps the values that are not equal.
+3. It writes each one with the line of the item that holds it (`textOf` of `rolls.ts`). Two rolls of one line give one text.
+4. The line of an item with socketed items can show another number than the value compared. `tip.withoutSocketed` then adds the value. A runeword is left out of this case: its runes are the same on both copies.
+
+`SpareValues` draws a `dl` with one line per copy.
+
+| Prop | What it is |
+|---|---|
+| `copy` | the copy of the row |
+| `other` | the copy it is compared with |
+| `against` | what `other` is: `worn` or `kept` |
+| `plain?` | the owner of `other` as plain text. The overlay uses it: its page opens no sheet |
+
+- The better copy is always the last line, in `--ok`: the copy of the row against a worn one, the kept one against a spare one.
+- When no value differs, only the line of `other` shows, with `spare.sameValues`.
+
+### Putting them all in the buffer
+
+`spareToBuffer()` puts every copy of `lists.spare` in the buffer, one after the other. No route does it at once. `spareSending` holds its state: `running`, then `outcome`. It is in a module, so the action goes on when the view closes.
+
+```mermaid
+flowchart TD
+  start["next copy of the list"] --> there{"is it in the buffer?"}
+  there -- yes --> already["already"]
+  there -- no --> still{"is it still in the lists, with the same id and contentHash?"}
+  still -- no --> gone["gone"]
+  still -- yes --> can{"does the buffer accept it? (isBufferable)"}
+  can -- no --> refused["refused, with the reason"]
+  can -- yes --> post["api.addToBuffer(id)"]
+  post -- accepted --> added["added, and the buffer shown is the new one"]
+  post -- refused --> refused
+  already & gone & refused & added --> more{"is there another copy?"}
+  more -- yes --> start
+  more -- no --> outcome["spareSending.outcome"]
+```
+
+- The lists can be read again during the action. An `ItemRecord.id` can then name another item. That is why the copy is looked for again in the lists.
+- `outcomeLines(outcome)` writes the result, one line per kind. The refused copies have one line per reason. `SpareOutcome` draws these lines.
+
+### Spare copies sub-tab
+
+(`SpareView`, `SpareRow`)
+
+`SpareView` has two windows:
+
+| Window | Rows | Title |
+|---|---|---|
+| `.better-column` | `better`: a stored copy and the worn one | `spare.better` |
+| `.spare-column` | `spare`: a copy, the kept one and its cells | `spare.title` with the cells, or `transfer.tab.spare` without a row |
+
+- `SpareRow` draws a row of both windows: `ItemTypeIcon`, the name, an `OwnerLink`, `SpareValues`, the cells, then `BufferToggle`. It emits `hover`.
+- Its image has the size of the image of a tile, by the rule `.type-icon` of `style.css` that the [buffer panel](#buffer-panel-bufferpanel) uses.
+- The foot of `.spare-column` holds `spare.toBufferHelp` and the button. `SpareOutcome` is above the foot.
+- In an empty window, `lacking` gives the text: `loading`, `noSaveInMode`, or the text of the empty list. After a first reading that failed, the windows are empty and only the error shows.
+- The floating cards come from [`useHoverCards`](frontend.md#cards-of-the-hovered-items-usehovercards), as in the Favourites sub-tab:
+  - one stored copy can be better than several worn ones. So several rows have the same `data-item-id`. `openers` finds the row by its `data-key`;
+  - a scroll in a window closes the card without a pin;
+  - a new reading refreshes the cards. The card of a row that is gone closes.

@@ -59,7 +59,7 @@ The state `card` shows the search with the card of an item. It is the best start
 | `runes` | [runes](shots/runes.webp) | the runes in stock and the runewords they allow |
 | `cube` | [cube](shots/cube.webp) | the runes to upgrade with the Horadric Cube |
 | `room` | [room](shots/room.webp) | the mules that have room for an item of a given size. The overlay has this view, in the tab Mules ([`EF-OVL-10`](../../functional/functional-specification.md#ef-ovl-10)) |
-| `spare` | [spare](shots/spare.webp) | the spare copies, and the copies better than the one worn |
+| `spare` | [spare](shots/spare.webp) | the spare copies, and the copies better than the one worn. The overlay has this view, in the tab Mules ([`EF-OVL-11`](../../functional/functional-specification.md#ef-ovl-11)). It shows the values that differ in place of the score |
 | `buffer` | [buffer](shots/buffer.webp) | the items put in the buffer, to move once the game is closed. The overlay has this view, in the tab Lists |
 
 ### Follow the progress

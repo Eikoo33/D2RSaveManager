@@ -1388,7 +1388,7 @@ The column "Exists" was checked in this repository. A requirement is linked when
 | `rest` | the time of the last scan, the move buffer (`/buffer`) | the window |
 | `search` | the search `/items` ([`EF-RECH-02`](../functional/functional-specification.md#ef-rech-02)), the search in the panel ([`EF-OVL-03`](../functional/functional-specification.md#ef-ovl-03)), the recent searches ([`EF-OVL-06`](../functional/functional-specification.md#ef-ovl-06)) | the number of items found beside each recent search |
 | `card` | the search, the item card, the list of the copies, the card of the overlay with its buffer button and its favourite button ([`EF-OVL-04`](../functional/functional-specification.md#ef-ovl-04)). The application also shows the lines that differ between copies | the lines that differ, in the card of the overlay, two chosen values shown for each copy |
-| `commands` | the list of the 18 commands ([`EF-OVL-07`](../functional/functional-specification.md#ef-ovl-07)). Nine work: `/fold`, `/backup`, `/room`, `/scan`, `/settings`, `/close`, `/quit`, `/buffer` and `/fav` | the 9 other commands. The list shows them greyed, with "soon" |
+| `commands` | the list of the 18 commands ([`EF-OVL-07`](../functional/functional-specification.md#ef-ovl-07)). Ten work: `/fold`, `/backup`, `/room`, `/spare`, `/scan`, `/settings`, `/close`, `/quit`, `/buffer` and `/fav` | the 8 other commands. The list shows them greyed, with "soon" |
 | `settings` | the opacity, the place, the shortcut and the start with the game, in the settings view of the overlay ([`EF-OVL-01`](../functional/functional-specification.md#ef-ovl-01)) | the other settings of the mockup |
 
 The front end reads the commands. Each command works once the view or the function it needs exists. Until then, the list shows it greyed. The available commands come first, `/fold` before `/backup`. So "/" then Enter never starts a backup. To run `/quit`, the user types it in full or chooses its row. The start of its name, such as "/q", is not enough. Enter then does nothing.
@@ -1398,7 +1398,7 @@ The front end reads the commands. Each command works once the view or the functi
 | `/run` | counts one more run | the counter of runs, which is missing |
 | `/backup` | backs up the saves now | nothing: it works |
 | `/room 2x3` | finds a mule with room for this size | nothing: it works |
-| `/spare` | lists the spare copies | the view of the spare copies. The route `/spare` exists |
+| `/spare` | lists the spare copies | nothing: it works |
 | `/cube` | lists the runes to upgrade | the list of the possible upgrades, which is missing |
 | `/goals` | opens the goals | the goals, which are missing |
 | `/char` | opens the character | the view of the character |
@@ -1431,7 +1431,7 @@ The front end reads the commands. Each command works once the view or the functi
 | `runes` | the runes of a shared stash, the runes of each runeword | the runes counted over every owner, the runewords that can be made, those one rune short |
 | `cube` | the number of runes each upgrade takes, used by the collection ([`EF-COL-09`](../functional/functional-specification.md#ef-col-09)) | the gem of each recipe, the gems in stock, the list of the possible upgrades |
 | `room` | the seven sizes, the mules sorted by room, the number of items that still fit ([`EF-MULE-04`](../functional/functional-specification.md#ef-mule-04)), the free spots in green ([`EF-MULE-03`](../functional/functional-specification.md#ef-mule-03)). The tab Mules shows them for every folder ([`EF-OVL-10`](../functional/functional-specification.md#ef-ovl-10)) | nothing. The cells of the small grids are 8 px wide instead of 10, so that three mules show |
-| `spare` | the spare copies and the copies better than what is worn ([`RG-OBJ-08`](../functional/functional-specification.md#rg-obj-08)). The route `/spare` gives both lists | the display |
+| `spare` | the spare copies and the copies better than what is worn ([`RG-OBJ-08`](../functional/functional-specification.md#rg-obj-08)). The route `/spare` gives both lists. The tab Mules shows them ([`EF-OVL-11`](../functional/functional-specification.md#ef-ovl-11)). So does the Transfer tab of the application ([`EF-DEP-08`](../functional/functional-specification.md#ef-dep-08)) | nothing. The values that differ show in place of the score of the mockup |
 | `buffer` | everything. The buffer works while the game runs ([`RG-DEP-10`](../functional/functional-specification.md#rg-dep-10)). The view Lists shows it ([`EF-OVL-09`](../functional/functional-specification.md#ef-ovl-09)) | nothing |
 
 ### States that follow the progress
