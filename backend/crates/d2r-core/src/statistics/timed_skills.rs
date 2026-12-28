@@ -1588,6 +1588,11 @@ mod tests {
             assert_eq!(level("Battle Command"), Some((5, 5)));
             assert_eq!(level("Shout"), Some((3, 4)));
             assert_eq!(level("Berserk"), Some((0, 0)));
+            // no weapon set gives it: the choice changes nothing
+            let without = character(BARBARIAN, &[("Shout", 3)], Vec::new());
+            let [with, without] = [choice, AuraChoice::default()]
+                .map(|choice| levels_with(kind, &without, WeaponSet::First, &choice));
+            assert_eq!(with, without);
         }
     }
 
