@@ -107,6 +107,7 @@ mod tests {
     use std::cell::RefCell;
 
     use d2r_app::testing::log_capture::captured;
+    use d2r_test_tag::tag;
     use tao::dpi::{LogicalSize, PhysicalPosition};
     use tracing::Level;
 
@@ -134,6 +135,7 @@ mod tests {
         })
     }
 
+    #[tag(unit)]
     #[test]
     fn a_window_is_a_bare_transparent_surface_above_the_game_and_out_of_the_taskbar() {
         let look = WindowLook::at(PLACE, &main_screen(1.0), true, true);
@@ -147,6 +149,7 @@ mod tests {
         assert!(!look.undecorated_shadow);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_window_never_takes_the_keyboard_at_its_creation() {
         for (visible, focusable) in [(true, false), (false, true)] {
@@ -159,6 +162,7 @@ mod tests {
     }
 
     /// A logical position could be on several screens, a physical one is on the main screen.
+    #[tag(unit)]
     #[test]
     fn a_window_has_a_physical_position_and_a_logical_size() {
         for (scale_factor, left, top) in [(1.0, 886, 60), (1.25, 1108, 75), (1.5, 1329, 90)] {
@@ -175,6 +179,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_window_of_another_screen_starts_from_its_corner() {
         for (left, top, position) in [(1920, -200, (3249, -110)), (-2560, 0, (-1231, 90))] {
@@ -193,6 +198,7 @@ mod tests {
         PageLook::of(sender, "http://127.0.0.1:8080/overlay.html", INTERFACE)
     }
 
+    #[tag(unit)]
     #[test]
     fn a_page_is_transparent_does_not_take_the_keyboard_and_has_no_tool_of_a_browser() {
         let look = page(Window::Panel);
@@ -205,6 +211,7 @@ mod tests {
         assert!(!look.browser_accelerator_keys);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_message_of_the_page_is_sent_with_its_window_and_any_other_text_is_not() {
         let sent = RefCell::new(vec![]);
@@ -222,6 +229,7 @@ mod tests {
         assert_eq!(logs[0].0, Level::WARN);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_page_only_loads_the_backend() {
         let gate = page(Window::Card(CardId(7))).gate;

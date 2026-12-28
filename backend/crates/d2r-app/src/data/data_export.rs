@@ -153,6 +153,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_file_that_cannot_be_read_fails_the_export_with_an_error_in_the_logs() {
         let folder = FakeDataFolder::default()

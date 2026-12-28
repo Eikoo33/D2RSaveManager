@@ -303,6 +303,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[tokio::test]
     async fn the_number_of_floating_cards_of_the_body_is_ignored_and_the_one_in_use_served() {
         let mut app = FakeApp::new();
@@ -491,6 +492,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[tokio::test]
     async fn an_opacity_of_the_overlay_out_of_its_range_reaches_the_application_which_refuses_it() {
         for opacity in [-5, 9, 101] {
@@ -513,6 +515,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_change_made_on_another_version_is_refused_before_its_values_and_logged() {
         // golden `api/<language>/error-settings-changed.json`

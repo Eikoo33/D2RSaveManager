@@ -177,6 +177,8 @@ enum Kind {
 mod tests {
     use std::num::NonZeroU32;
 
+    use d2r_test_tag::tag;
+
     use super::{CopyKey, PageMessage};
     use crate::view::CardItem;
 
@@ -185,6 +187,7 @@ mod tests {
         PageMessage::parse(text).map_err(|refused| refused.to_string())
     }
 
+    #[tag(unit)]
     #[test]
     fn each_message_of_the_list_is_read() {
         for (text, message) in [
@@ -262,6 +265,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_text_that_is_not_a_message_of_the_list_is_refused() {
         for text in [
@@ -297,6 +301,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_message_with_a_field_missing_empty_or_of_another_message_is_refused() {
         for text in [

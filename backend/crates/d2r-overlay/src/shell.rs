@@ -294,6 +294,7 @@ mod tests {
     use d2r_app::settings::overlay_place::OverlayPlace;
     use d2r_app::settings::overlay_shortcut::OverlayShortcut;
     use d2r_app::testing::log_capture::{Logged, captured};
+    use d2r_test_tag::tag;
     use tracing::Level;
 
     use super::{Failure, OverlayWindows, Shell};
@@ -520,6 +521,7 @@ mod tests {
         )
     }
 
+    #[tag(unit)]
     #[test]
     fn the_start_is_logged() {
         let (_, logs) = captured(unplaced);
@@ -533,6 +535,7 @@ mod tests {
     }
 
     /// The game may have come, or changed screen, since the start.
+    #[tag(unit)]
     #[test]
     fn the_band_is_shown_at_the_first_place_on_the_screen_of_the_game() {
         let left = OverlayPlace::Left;
@@ -552,6 +555,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_band_that_cannot_be_shown_is_logged_and_stops_the_overlay() {
         let mut windows = FakeWindows {
@@ -571,6 +575,7 @@ mod tests {
         assert_eq!(windows.asked, Vec::<String>::new());
     }
 
+    #[tag(unit)]
     #[test]
     fn each_command_of_the_overlay_is_applied_to_its_window_in_order() {
         let events = [
@@ -616,6 +621,7 @@ mod tests {
         assert_eq!(logs, []);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_panel_that_opens_on_another_screen_first_takes_its_height_there() {
         let windows = || FakeWindows {
@@ -640,6 +646,7 @@ mod tests {
     }
 
     /// Neither the panel, whose height does not change, nor the open card is touched.
+    #[tag(unit)]
     #[test]
     fn the_next_card_opens_beside_the_panel_at_its_new_place() {
         let left = OverlayPlace::Left;
@@ -668,6 +675,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn an_open_card_that_is_not_pinned_follows_the_panel_to_its_new_place() {
         let left = OverlayPlace::Left;
@@ -689,6 +697,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_pinned_cards_come_to_the_new_screen_before_the_panel_is_shown() {
         let mut windows = FakeWindows {
@@ -723,6 +732,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_change_of_the_shortcut_is_told_to_the_page_at_once_or_when_it_asks() {
         let chosen = Event::ShortcutChosen(OverlayShortcut::default());
@@ -742,6 +752,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_keyboard_refused_by_windows_is_logged_once_per_opening() {
         let windows = FakeWindows {
@@ -759,6 +770,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_window_that_cannot_be_changed_is_logged_and_the_overlay_goes_on() {
         let windows = FakeWindows {
@@ -801,6 +813,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_card_that_cannot_change_its_page_is_logged_and_closed() {
         let mut windows = FakeWindows::default();
@@ -828,6 +841,7 @@ mod tests {
     /// The panel tells its row that the list is closed, whatever closed it.
     const COPIES_CLOSED: &str = r#"tell Panel: {"itemId":"7","type":"copiesClosed"}"#;
 
+    #[tag(unit)]
     #[test]
     fn each_command_of_the_list_of_the_copies_is_applied_to_its_window_in_order() {
         let events = [
@@ -853,6 +867,7 @@ mod tests {
         assert_eq!(logs, []);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_list_of_the_copies_follows_the_panel_to_its_new_place() {
         let left = OverlayPlace::Left;
@@ -877,6 +892,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_list_of_the_copies_that_cannot_be_shown_is_logged_and_opens_again() {
         let show = "copies at 1296, 60: http://127.0.0.1:8080/overlay.html#/copies/7";
@@ -893,6 +909,7 @@ mod tests {
     }
 
     /// On a screen where the panel has to make room for the list and the card.
+    #[tag(unit)]
     #[test]
     fn the_panel_moves_for_the_list_of_the_copies_and_comes_back_even_when_it_cannot_be_shown() {
         let screen = Screen {
@@ -928,6 +945,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_list_of_the_copies_that_cannot_change_its_page_is_logged_and_closed() {
         let load = "copies: http://127.0.0.1:8080/overlay.html#/copies/8";
@@ -952,6 +970,7 @@ mod tests {
     }
 
     /// The player goes on: the next key may arrive.
+    #[tag(unit)]
     #[test]
     fn a_key_of_the_panel_is_told_to_the_list_of_the_copies_and_a_failure_is_logged() {
         let next = Event::Page(Window::Panel, PageMessage::CopyKey(CopyKey::Next));
@@ -969,6 +988,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_closed_list_of_the_copies_that_cannot_be_told_is_logged() {
         let windows = FakeWindows {
@@ -981,6 +1001,7 @@ mod tests {
         assert_eq!(logs, [(Level::ERROR, failure.to_owned())]);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_order_to_stop_ends_the_overlay_without_touching_its_windows() {
         for event in [Event::Tray(TrayOrder::Stop), Event::BackendLost] {
@@ -993,6 +1014,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_stop_asked_by_the_panel_is_logged_and_one_of_another_page_is_ignored() {
         let quit = |from| {

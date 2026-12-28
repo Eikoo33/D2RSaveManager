@@ -124,6 +124,7 @@ async fn the_catalogue_is_searched_by_name() {
     );
 }
 
+#[tag(integration)]
 #[tokio::test]
 async fn an_entry_without_a_state_respects_the_contract() {
     let mut app = FakeApp::new();
@@ -156,6 +157,7 @@ async fn an_entry_without_a_state_respects_the_contract() {
     assert!(errors.is_empty(), "{errors:?}");
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn the_name_searched_in_the_catalogue_is_required_but_may_be_blank() {
     let app = app_with(None, Language::Fr);
@@ -190,6 +192,7 @@ fn app_with_french_items() -> Arc<FakeApp> {
     Arc::new(app)
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn a_unique_or_set_item_is_described_from_the_tables_in_the_language_of_the_items() {
     let app = app_with_french_items();
@@ -216,6 +219,7 @@ async fn a_unique_or_set_item_is_described_from_the_tables_in_the_language_of_th
     );
 }
 
+#[tag(integration)]
 #[tokio::test]
 async fn every_unique_and_set_item_described_from_the_tables_respects_the_contract() {
     let contract = super::super::tests::contract();
@@ -244,6 +248,7 @@ async fn every_unique_and_set_item_described_from_the_tables_respects_the_contra
     }
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn an_item_that_the_tables_do_not_describe_is_not_found_in_the_interface_language() {
     let app = app_with_french_items();
@@ -261,6 +266,7 @@ async fn an_item_that_the_tables_do_not_describe_is_not_found_in_the_interface_l
     }
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn the_key_of_the_item_described_from_the_tables_is_required() {
     let app = app_with(None, Language::Fr);
@@ -273,6 +279,7 @@ async fn the_key_of_the_item_described_from_the_tables_is_required() {
     );
 }
 
+#[tag(unit)]
 #[tokio::test]
 async fn the_novelties_seen_are_cleared_and_counted() {
     let app = app_with(None, Language::En);

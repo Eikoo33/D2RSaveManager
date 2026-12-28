@@ -9,6 +9,7 @@ use std::path::Path;
 use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::game_mode::GameKind;
 use d2r_core::language::Language;
+use d2r_test_tag::tag;
 use serde_json::{Value, json};
 
 /// Rewrites the golden files instead of comparing them when it is `1`.
@@ -68,6 +69,7 @@ fn described(kind: GameKind, keys: &[&str], language: Language) -> Value {
         .collect()
 }
 
+#[tag(golden)]
 #[test]
 fn some_reference_items_match_their_golden_file_in_every_language() {
     for language in Language::ALL {

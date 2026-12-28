@@ -552,6 +552,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn without_a_known_description_the_name_of_a_skill_is_its_name_in_the_table() {
         let tables = skills(

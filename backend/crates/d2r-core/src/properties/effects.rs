@@ -159,6 +159,7 @@ mod tests {
     use std::collections::BTreeMap;
 
     use d2r_save::item::ItemStat;
+    use d2r_test_tag::tag;
 
     use super::Effect;
     use crate::describe::item_describer::ItemDescriber;
@@ -224,6 +225,7 @@ mod tests {
         Some([vec![en.to_owned()], vec![fr.to_owned()]])
     }
 
+    #[tag(unit)]
     #[test]
     fn the_charges_of_a_skill_are_written_as_on_a_new_item() {
         // function 19: Spellsteel, Teleport of level 1 with 20 charges
@@ -238,6 +240,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn charges_that_are_not_a_number_of_charges_and_a_level_are_not_described() {
         let charged = |skill, charges, level| {
@@ -256,6 +259,7 @@ mod tests {
         assert!(!charged(9999, 20, 1));
     }
 
+    #[tag(unit)]
     #[test]
     fn an_indestructible_item_holds_the_stat_of_the_game() {
         // function 20: The Grandfather
@@ -267,6 +271,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_reanimation_names_its_monster_when_the_strings_do() {
         // function 24: Tomb Reaver, the monster 1
@@ -285,6 +290,7 @@ mod tests {
         assert_eq!(effect(Warlock, &burning_dead), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_state_is_described_without_any_line() {
         // function 24: the full bonus of a set, a visual effect the game never writes
@@ -294,6 +300,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_other_functions_give_their_stats_with_the_minimum() {
         // The Gnasher: function 7
@@ -308,6 +315,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_skill_cast_without_level_is_not_described() {
         // function 11: Boneslayer Blade, 50 % chance to cast Holy Bolt, whose row gives no level
@@ -324,6 +332,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unknown_skill_is_not_described() {
         // functions 11 and 22
@@ -332,6 +341,7 @@ mod tests {
         assert!(effect(Warlock, &property("oskill", 54, 1, 1)).is_some());
     }
 
+    #[tag(unit)]
     #[test]
     fn a_value_per_level_without_parameter_is_in_the_minimum() {
         // function 17: `abs-cold/lvl` of Griswold's Valor, 2 and 2, and `hp/lvl` of Harlequin
@@ -347,6 +357,7 @@ mod tests {
         assert_eq!(values(&property("dmg-cold", 0, 3, 6)), [3, 6, 0]);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_code_the_tables_do_not_explain_is_not_described() {
         // no row in `properties.txt`, whatever the known code it looks like
@@ -379,6 +390,7 @@ mod tests {
         warlock
     }
 
+    #[tag(unit)]
     #[test]
     fn the_number_of_sockets_is_the_range_of_the_row_or_its_parameter() {
         let sockets = |min, max| Some(Effect::Sockets { min, max });
@@ -396,6 +408,7 @@ mod tests {
         assert_eq!(effect_on(Warlock, "uap", &property("sock", 0, 0, 0)), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn an_ethereal_property_is_the_flag_of_the_item() {
         // function 23: Ethereal Edge
@@ -405,6 +418,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_skill_picked_at_random_gives_its_levels_and_its_class() {
         // function 12: Ormus' Robes, 3 levels of a skill of the Sorceress (class 1), 36 to 60
@@ -419,6 +433,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn skills_picked_at_random_in_no_class_or_in_two_are_not_described() {
         let random = |first, last| effect(Warlock, &property("skill-rand", 3, first, last));
@@ -430,6 +445,7 @@ mod tests {
         assert_eq!(random(9999, 9999), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_class_picked_at_random_gives_the_levels_of_the_table_of_the_properties() {
         // function 36: Hellfire Torch, `val1` is 3
@@ -512,6 +528,7 @@ mod tests {
         )
     }
 
+    #[tag(unit)]
     #[test]
     fn every_property_of_the_unique_items_is_described_or_counted() {
         let unwritten = [("bloody", 2), ("cold-len", 2), ("dur", 37), ("pois-len", 2)];
@@ -568,6 +585,7 @@ mod tests {
         assert!(others.contains(&"182 reanimate".to_owned()));
     }
 
+    #[tag(unit)]
     #[test]
     fn every_property_of_the_set_items_is_described_or_counted() {
         let count = |kind| {

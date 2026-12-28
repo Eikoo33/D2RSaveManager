@@ -3,6 +3,8 @@
 
 use std::fs;
 
+use d2r_test_tag::tag;
+
 /// The subsystem of the Windows executable at `path`, read from its PE header.
 fn subsystem(path: &str) -> u16 {
     let image = fs::read(path).unwrap();
@@ -14,6 +16,7 @@ fn subsystem(path: &str) -> u16 {
     word(pe + 4 + 20 + 68)
 }
 
+#[tag(integration)]
 #[test]
 fn the_overlay_opens_no_console_above_the_game() {
     const WINDOWS_GUI: u16 = 2;
@@ -37,6 +40,7 @@ fn images_of(path: &str) -> Vec<Vec<u8>> {
         .collect()
 }
 
+#[tag(integration)]
 #[test]
 fn the_overlay_carries_the_icon_of_the_application() {
     let icon = concat!(

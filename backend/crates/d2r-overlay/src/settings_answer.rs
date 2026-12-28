@@ -47,6 +47,7 @@ mod tests {
 
     use d2r_app::settings::overlay_place::OverlayPlace;
     use d2r_app::settings::overlay_shortcut::OverlayShortcut;
+    use d2r_test_tag::tag;
 
     use super::{Settings, read};
 
@@ -63,6 +64,7 @@ mod tests {
     }
 
     /// The golden file of the route: the overlay reads what the backend writes.
+    #[tag(integration)]
     #[test]
     fn the_settings_of_the_overlay_are_read_among_those_that_the_backend_serves() {
         let golden = include_str!("../../../testdata/golden/api/en/settings.json");
@@ -77,6 +79,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_setting_missing_or_invalid_leaves_the_other_ones() {
         let shortcut = Settings {
@@ -121,6 +124,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn an_answer_that_is_not_whole_or_does_not_hold_the_settings_gives_nothing() {
         for body in [

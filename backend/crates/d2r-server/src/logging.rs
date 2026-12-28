@@ -384,6 +384,7 @@ mod tests {
         assert!(!logs.join("d2r-save-manager.log").exists());
     }
 
+    #[tag(unit)]
     #[test]
     fn the_lines_are_timed_in_local_time_with_milliseconds_and_without_the_offset() {
         for (offset, time) in [

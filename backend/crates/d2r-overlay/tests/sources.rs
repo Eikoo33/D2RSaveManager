@@ -4,6 +4,8 @@
 use std::fs;
 use std::path::Path;
 
+use d2r_test_tag::tag;
+
 /// The sources of the overlay, tests included: their name and their lines of code, without the
 /// comments.
 fn sources() -> Vec<(String, Vec<String>)> {
@@ -38,12 +40,14 @@ fn files_with(words: &[&str]) -> Vec<String> {
     files
 }
 
+#[tag(integration)]
 #[test]
 fn only_the_module_of_the_win32_calls_holds_unsafe_code() {
     assert_eq!(files_with(&["unsafe"]), ["win32.rs"]);
 }
 
 /// `set_focus` of `tao` sends a left Alt when Windows refuses the foreground.
+#[tag(integration)]
 #[test]
 fn no_source_sends_a_key_to_windows() {
     let calls = ["set_focus", "SendInput", "keybd_event"];
@@ -51,6 +55,7 @@ fn no_source_sends_a_key_to_windows() {
 }
 
 /// The keyboard is taken in one place: when the panel opens.
+#[tag(integration)]
 #[test]
 fn only_the_desktop_takes_the_foreground() {
     let calls = ["SetForegroundWindow", "take_foreground", ".focus("];

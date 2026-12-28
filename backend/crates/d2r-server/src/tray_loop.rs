@@ -522,6 +522,7 @@ mod tests {
         assert!(removed.lock().unwrap().is_some());
     }
 
+    #[tag(unit)]
     #[test]
     fn the_commands_of_the_overlay_follow_its_state() {
         let data = TempDir::new().expect("temporary folder");
@@ -543,6 +544,7 @@ mod tests {
         assert_eq!(enabled(), [true, false, false]);
     }
 
+    #[tag(unit)]
     #[test]
     fn without_the_program_of_the_overlay_the_menu_is_the_one_of_the_application_alone() {
         let browser = Arc::default();

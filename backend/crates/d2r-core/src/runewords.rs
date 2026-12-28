@@ -198,6 +198,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_properties_of_a_runeword_in_the_order_of_the_columns() {
         let strings =
@@ -220,6 +221,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn else_a_runeword_by_its_row_in_the_table() {
         let runewords = runewords();
@@ -291,6 +293,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn each_kind_of_game_has_its_own_runewords() {
         // Coven: a runeword of Reign of the Warlock only, that the Expansion does not make

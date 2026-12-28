@@ -48,21 +48,26 @@ impl Span {
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use super::{Arg, Span};
 
     const RANGE: Span = Span { min: -20, max: -10 };
 
+    #[tag(unit)]
     #[test]
     fn a_single_value_is_its_two_ends() {
         assert_eq!(Span::fixed(7), Span { min: 7, max: 7 });
     }
 
+    #[tag(unit)]
     #[test]
     fn the_ends_converted_stay_in_order() {
         assert_eq!(RANGE.map(|value| value * 2), Span { min: -40, max: -20 });
         assert_eq!(RANGE.map(i64::abs), Span { min: 10, max: 20 });
     }
 
+    #[tag(unit)]
     #[test]
     fn a_sum_adds_each_end() {
         assert_eq!(
@@ -71,6 +76,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_argument_of_a_text_is_the_range_of_the_values() {
         assert_eq!(RANGE.arg(), Arg::Range(-20, -10));

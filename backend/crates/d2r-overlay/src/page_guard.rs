@@ -33,12 +33,14 @@ fn site(address: &str) -> String {
 #[cfg(test)]
 mod tests {
     use d2r_app::testing::log_capture::captured;
+    use d2r_test_tag::tag;
     use tracing::Level;
 
     use super::{may_load, refuse_new_window};
 
     const INTERFACE: &str = "http://127.0.0.1:8080/";
 
+    #[tag(unit)]
     #[test]
     fn a_page_of_the_backend_is_loaded_without_a_log() {
         for address in [
@@ -53,6 +55,7 @@ mod tests {
     }
 
     /// The refusal logged names the site alone: neither credentials, nor path, nor query.
+    #[tag(unit)]
     #[test]
     fn any_other_address_is_refused_and_logged_without_its_details() {
         for (address, site) in [
@@ -79,6 +82,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_new_window_is_logged() {
         let ((), logs) = captured(|| refuse_new_window("https://example.com/a?token=1"));

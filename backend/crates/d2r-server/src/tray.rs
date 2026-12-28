@@ -390,6 +390,7 @@ mod tests {
         assert_eq!(shown(), (false, "Overlay non lancé"));
     }
 
+    #[tag(unit)]
     #[test]
     fn quit_stops_the_overlay_first_and_quits_even_if_it_takes_no_order() {
         let dir = TempDir::new().expect("temporary folder");
@@ -417,6 +418,7 @@ mod tests {
         assert!(quit.load(Ordering::SeqCst));
     }
 
+    #[tag(unit)]
     #[test]
     fn quit_asks_the_backend_to_stop_once_the_overlay_has_ended() {
         let dir = TempDir::new().expect("temporary folder");
@@ -441,6 +443,7 @@ mod tests {
         assert_eq!(program.forced(), 0);
     }
 
+    #[tag(unit)]
     #[test]
     fn without_the_program_of_the_overlay_the_menu_says_nothing_of_it_and_quit_only_quits() {
         let (tray, _, quit) = tray_with(FakeApp::default(), &Arc::default(), None, "[::1]:1");
@@ -463,6 +466,7 @@ mod tests {
         assert_eq!(logs, [(Level::INFO, asked)]);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_copy_without_a_folder_is_logged() {
         let browser = Arc::default();

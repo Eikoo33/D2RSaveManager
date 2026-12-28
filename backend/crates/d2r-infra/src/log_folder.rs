@@ -91,6 +91,7 @@ mod tests {
         assert_eq!(files.lines(1), Some(vec!["first".to_owned()]));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_missing_folder_has_no_file() {
         let dir = TempDir::new().expect("temporary folder");

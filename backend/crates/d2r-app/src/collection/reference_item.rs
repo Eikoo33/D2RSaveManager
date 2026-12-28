@@ -24,11 +24,13 @@ mod tests {
     use d2r_core::describe::reference_base::ReferenceBaseError;
     use d2r_core::game_mode::{GameKind, GameMode};
     use d2r_core::language::Language::{En, Fr};
+    use d2r_test_tag::tag;
 
     use super::reference_item;
     use crate::collection::collection_service::tests::snapshot;
     use crate::scan::Languages;
 
+    #[tag(unit)]
     #[test]
     fn an_item_that_no_save_holds_is_described_in_the_language_of_the_items() {
         let mut snapshot = snapshot(GameMode::default(), Vec::new(), Vec::new());
@@ -40,6 +42,7 @@ mod tests {
         assert_eq!(Ok(item), expected);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_item_is_read_in_the_tables_of_the_mode_shown() {
         // Dreadfang only exists in Reign of the Warlock: its row of the Expansion has no base

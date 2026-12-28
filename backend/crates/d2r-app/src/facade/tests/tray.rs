@@ -70,6 +70,7 @@ fn the_icon_reads_whether_the_overlay_starts_with_the_game() {
     assert!(!facade.overlay_starts_with_game());
 }
 
+#[tag(unit)]
 #[test]
 fn the_menu_of_the_tray_sees_a_failed_copy() {
     let mut fixture = Fixture::new().with_copies(false);

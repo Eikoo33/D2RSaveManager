@@ -104,6 +104,8 @@ fn entries_of(lines: &[String]) -> Vec<LogEntry> {
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use super::{LogLineCount, LogQuery, LogSource, recent_logs};
     use crate::logs::log_line::categories;
     use crate::logs::logs_dto::LogEntry;
@@ -165,6 +167,7 @@ mod tests {
         assert_eq!(LogSource::default(), LogSource::Application);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_entries_are_the_dated_lines_with_their_further_lines_oldest_first() {
         let files = FakeLogFiles(vec![vec![
@@ -248,6 +251,7 @@ mod tests {
         assert_eq!(messages, ["file 2", "file 1"]);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_rolled_file_is_not_read_once_the_entries_are_found() {
         // the second file would answer, but it is never asked for

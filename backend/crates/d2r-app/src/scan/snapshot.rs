@@ -1723,7 +1723,7 @@ mod tests {
         assert!(listed.hidden_cells.values().all(Vec::is_empty));
     }
 
-    #[tag(unit)]
+    #[tag(integration)]
     #[test]
     fn the_key_of_a_hidden_item_finds_it_only_while_the_misc_items_are_listed() {
         let store = eikar_and_stash();
@@ -1743,6 +1743,7 @@ mod tests {
         assert_eq!(found(MiscItems::Hidden, &key), 0);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_hash_of_a_path_folds_its_bytes() {
         // the bytes of the path, unsigned, with the overflows of an `i32`

@@ -91,6 +91,7 @@ mod tests {
 
     use d2r_app::settings::overlay_shortcut::OverlayShortcut;
     use d2r_app::testing::log_capture::{Logged, captured};
+    use d2r_test_tag::tag;
     use global_hotkey::Error;
     use global_hotkey::hotkey::{Code, HotKey, Modifiers};
     use tracing::Level;
@@ -101,6 +102,7 @@ mod tests {
         OverlayShortcut::parse(text).expect(text)
     }
 
+    #[tag(unit)]
     #[test]
     fn each_key_of_a_shortcut_is_that_of_the_keyboard() {
         use Code::{
@@ -131,6 +133,7 @@ mod tests {
         assert_eq!(count, 50);
     }
 
+    #[tag(unit)]
     #[test]
     fn each_set_of_modifiers_is_held_and_the_shortcut_is_not_repeated() {
         let (ctrl, alt, shift) = (Modifiers::CONTROL, Modifiers::ALT, Modifiers::SHIFT);
@@ -209,6 +212,7 @@ mod tests {
         vec![(Level::WARN, text.to_owned())]
     }
 
+    #[tag(unit)]
     #[test]
     fn the_shortcut_of_the_settings_is_taken_once() {
         let system = System::default();
@@ -232,6 +236,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn another_shortcut_is_taken_before_the_former_one_is_given_back() {
         let system = System::default();
@@ -249,6 +254,7 @@ mod tests {
         assert_eq!(system.done(), ["give control+F5 back"]);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_shortcut_refused_leaves_the_former_one_and_is_said_once() {
         let system = System::default();
@@ -285,6 +291,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_first_shortcut_refused_leaves_the_overlay_without_any() {
         let system = System::default();
@@ -302,6 +309,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_setting_put_back_on_the_shortcut_listened_to_forgets_the_refusal() {
         let system = System::default();

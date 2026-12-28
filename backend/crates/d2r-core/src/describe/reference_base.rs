@@ -275,6 +275,8 @@ impl<'a> ItemDescriber<'a> {
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use super::{BaseRange, ReferenceBase, ReferenceBaseError};
     use crate::codec_tables::{Category, Tier};
     use crate::describe::described_item::RequiredClass;
@@ -300,6 +302,7 @@ mod tests {
         Some(BaseRange { min, max })
     }
 
+    #[tag(unit)]
     #[test]
     fn a_unique_body_armour_has_the_names_the_sizes_and_the_defense_range_of_its_base() {
         let english = ReferenceBase {
@@ -339,6 +342,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_weapon_has_the_damage_of_its_base_in_one_hand_and_in_both_hands() {
         // The Grandfather, a Colossus Blade: a two-handed sword a barbarian holds in one hand
@@ -356,6 +360,7 @@ mod tests {
         assert_eq!(redemption.two_hand_damage, None);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_thrown_weapon_has_the_damage_of_its_base_when_thrown() {
         // Titan's Revenge, a Ceremonial Javelin
@@ -365,6 +370,7 @@ mod tests {
         assert_eq!(titan.throw_damage, range(18, 54));
     }
 
+    #[tag(unit)]
     #[test]
     fn an_ethereal_armour_has_half_more_defense_than_its_base() {
         // no armour of the game is always ethereal: Skullder's Ire (225 to 243), as if it were
@@ -374,6 +380,7 @@ mod tests {
         assert_eq!(ethereal.defense, range(337, 364));
     }
 
+    #[tag(unit)]
     #[test]
     fn the_skills_of_the_item_raise_its_required_level() {
         for kind in GameKind::ALL {
@@ -386,6 +393,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_shield_and_boots_show_no_damage_though_the_tables_give_one() {
         // Lance Guard, a Barbed Shield (18 to 35), and Gore Rider, War Boots (39 to 80)
@@ -398,6 +406,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_maximum_durability_is_that_of_the_base_none_when_it_is_0_or_absent() {
         // Skystrike, an Edge Bow: `nodurability`, but a number that the saves hold too
@@ -410,6 +419,7 @@ mod tests {
         assert_eq!(base("unique:122").max_durability, None);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_jewel_of_the_body_has_neither_defense_nor_damage_nor_requirement_of_attributes() {
         let jordan = base("unique:122");
@@ -421,6 +431,7 @@ mod tests {
         assert_eq!(jordan.level_req, Some(29));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_fixed_requirement_percent_of_the_item_changes_its_strength_and_its_dexterity() {
         // The Reaper's Toll, a Thresher (152 strength, 118 dexterity): -25%
@@ -439,6 +450,7 @@ mod tests {
         assert_eq!(base("set:86").strength_req, Some(84));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_requirement_percent_in_a_range_leaves_the_requirement_of_the_base() {
         // no row of the game has one: a table of one unique, on a Field Plate (55 strength)
@@ -456,6 +468,7 @@ mod tests {
         assert_eq!(ranged.strength_req, Some(55));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_class_item_names_its_class_in_the_language_asked() {
         // Titan's Revenge, a Ceremonial Javelin of the Amazons
@@ -470,6 +483,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_set_item_has_its_set_and_the_level_of_its_base_when_it_is_the_highest() {
         let charge = base("set:115");
@@ -484,6 +498,7 @@ mod tests {
         assert_eq!(charge.level_req, Some(63));
     }
 
+    #[tag(unit)]
     #[test]
     fn the_requirements_are_those_of_the_tables_of_the_kind_of_game() {
         // The Atlantean, an Ancient Sword (127 / 88): -20% in Reign of the Warlock only
@@ -501,6 +516,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_key_of_no_unique_nor_set_item_is_an_error() {
         let describer = ItemDescriber::game(GameKind::Warlock);
@@ -529,6 +545,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_base_unknown_to_the_tables_of_the_kind_of_game_is_an_error() {
         // Dreadfang and Horazon's Legacy only exist in Reign of the Warlock: their rows of the
@@ -550,6 +567,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_base_part_is_written_with_the_names_of_the_described_items() {
         assert_eq!(

@@ -32,9 +32,12 @@ pub(crate) fn panel(open: bool) -> String {
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use super::{card_closed, copies_closed, copy_key, panel};
     use crate::page_message::{CopyKey, PageMessage};
 
+    #[tag(unit)]
     #[test]
     fn a_closed_card_is_told_by_the_key_that_opened_it() {
         for (key, order) in [
@@ -48,6 +51,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_closed_list_of_copies_is_told_by_the_key_of_its_row() {
         assert_eq!(
@@ -56,6 +60,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_key_for_the_list_of_the_copies_is_told_as_the_panel_sent_it() {
         for (key, order) in [
@@ -69,6 +74,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_panel_is_told_open_or_folded() {
         assert_eq!(panel(true), r#"{"open":true,"type":"panel"}"#);

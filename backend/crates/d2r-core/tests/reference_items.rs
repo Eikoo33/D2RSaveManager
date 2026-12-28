@@ -6,6 +6,7 @@ use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::describe::reference::{ReferenceItem, ReferenceSetBonus};
 use d2r_core::game_mode::GameKind;
 use d2r_core::language::Language::{self, En, Fr};
+use d2r_test_tag::tag;
 
 /// The keys of the unique and set items of the catalogue of `kind`.
 fn catalogue_keys(kind: GameKind) -> Vec<String> {
@@ -101,6 +102,7 @@ fn count(items: &[ReferenceItem]) -> Count {
     count
 }
 
+#[tag(unit)]
 #[test]
 fn every_unique_and_set_item_of_the_catalogue_is_described() {
     for (kind, expected) in [
@@ -146,6 +148,7 @@ fn every_unique_and_set_item_of_the_catalogue_is_described() {
     }
 }
 
+#[tag(unit)]
 #[test]
 fn every_unique_and_set_item_of_the_tables_is_described() {
     for (kind, expected) in [
@@ -189,6 +192,7 @@ fn every_unique_and_set_item_of_the_tables_is_described() {
     }
 }
 
+#[tag(unit)]
 #[test]
 fn the_two_set_items_without_a_list_show_their_own_bonuses_among_their_properties() {
     for kind in GameKind::ALL {

@@ -746,6 +746,7 @@ mod tests {
         program.started()
     }
 
+    #[tag(integration)]
     #[test]
     fn the_overlay_starts_with_the_game_but_never_without_the_icon() {
         assert_eq!(starts_of_the_overlay("true", 1, FakeProgram::default()), 1);
@@ -753,6 +754,7 @@ mod tests {
         assert_eq!(starts_of_the_overlay("false", 1, FakeProgram::default()), 0);
     }
 
+    #[tag(integration)]
     #[test]
     fn an_overlay_that_is_not_installed_is_never_started() {
         let absent = FakeProgram {
@@ -762,6 +764,7 @@ mod tests {
         assert_eq!(starts_of_the_overlay("true", 1, absent), 0);
     }
 
+    #[tag(integration)]
     #[test]
     fn an_overlay_that_is_not_installed_is_said_once_at_the_start_and_left_out_of_the_menu() {
         for (absent, lines) in [(true, 1), (false, 0)] {
@@ -800,6 +803,7 @@ mod tests {
         }
     }
 
+    #[tag(integration)]
     #[test]
     fn quit_from_the_icon_stops_the_backend_like_ctrl_c() {
         let dir = TempDir::new().expect("temporary folder");

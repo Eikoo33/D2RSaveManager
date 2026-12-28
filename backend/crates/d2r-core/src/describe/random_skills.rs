@@ -29,10 +29,13 @@ impl ItemDescriber<'_> {
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use crate::describe::item_describer::ItemDescriber;
     use crate::game_mode::GameKind;
     use crate::language::Language::{En, Fr};
 
+    #[tag(unit)]
     #[test]
     fn the_skills_of_a_random_class_take_the_text_of_the_game() {
         // Hellfire Torch
@@ -48,6 +51,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_random_skill_is_followed_by_its_class() {
         // Ormus' Robes: a skill of the Sorceress

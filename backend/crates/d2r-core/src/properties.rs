@@ -348,6 +348,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_chance_to_cast_gives_its_stat_with_the_skill_and_its_level() {
         // Cow King's Leathers complete: 25 % chance to cast level 5 of the skill 42 when struck,

@@ -63,6 +63,7 @@ mod tests {
     use std::time::Duration;
 
     use d2r_app::testing::log_capture::captured;
+    use d2r_test_tag::tag;
     use tempfile::TempDir;
     use tracing::Level;
 
@@ -100,6 +101,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_overlay_starts_with_the_game_once_and_stops_when_it_closes() {
         let followed = followed(FakeApp::default());
@@ -133,6 +135,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn without_the_setting_the_overlay_does_not_start_with_the_game_but_still_stops_with_it() {
         let followed = followed(FakeApp {
@@ -147,6 +150,7 @@ mod tests {
         assert_eq!(order, "stop");
     }
 
+    #[tag(unit)]
     #[test]
     fn each_look_sees_an_overlay_that_crashed() {
         let followed = followed(FakeApp::default());
@@ -162,6 +166,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_overlay_started_by_hand_without_the_game_goes_on() {
         let followed = followed(FakeApp::default());
@@ -171,6 +176,7 @@ mod tests {
         assert!(followed.follower.overlay.running());
     }
 
+    #[tag(unit)]
     #[test]
     fn the_game_is_looked_at_again_after_each_pause_even_after_a_failure() {
         let followed = followed(FakeApp {

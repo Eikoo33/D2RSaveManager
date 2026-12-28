@@ -93,6 +93,7 @@ mod tests {
         assert_eq!(ProcessProbe::d2r().among(&[id]), Vec::<u32>::new());
     }
 
+    #[tag(unit)]
     #[test]
     fn an_absent_image_is_not_found() {
         assert!(!ProcessProbe::named("no-such-image-d2r.exe").is_running());

@@ -126,6 +126,7 @@ mod tests {
     use d2r_app::testing::bounded_wait::received as awaited;
     use d2r_app::testing::log_capture::{Logged, captured};
     use d2r_server::overlay_link::{self, Delivery, pipe_name};
+    use d2r_test_tag::tag;
     use tempfile::TempDir;
     use tracing::Level;
 
@@ -201,6 +202,7 @@ mod tests {
         (Level::WARN, text)
     }
 
+    #[tag(unit)]
     #[test]
     fn each_order_of_the_icon_becomes_its_event_and_is_logged() {
         let (events, logs) = events_of(&[(b"open-settings", true), (b"stop", true)]);
@@ -214,6 +216,7 @@ mod tests {
         assert_eq!(logs, [received("open-settings"), received("stop")]);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_message_that_is_not_an_order_is_refused_and_the_next_order_is_received() {
         for refused in [b"".as_slice(), b"stop\n", b"--quit"] {
@@ -223,6 +226,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_client_that_never_closes_the_pipe_does_not_keep_the_next_orders_away() {
         for (written, reason) in [
@@ -237,6 +241,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_orders_sent_by_the_icon_reach_the_overlay_until_its_channel_closes() {
         let dir = TempDir::new().expect("temporary folder");
@@ -256,6 +261,7 @@ mod tests {
         assert!(File::options().write(true).open(name).is_err());
     }
 
+    #[tag(unit)]
     #[test]
     fn a_channel_that_cannot_be_opened_is_logged_and_the_overlay_goes_on_without_it() {
         let dir = TempDir::new().expect("temporary folder");
@@ -273,6 +279,7 @@ mod tests {
     }
 
     /// Windows lets every account of the machine read a pipe: nobody can hold this one so.
+    #[tag(unit)]
     #[test]
     fn a_client_that_only_reads_never_connects_not_even_after_an_order() {
         let dir = TempDir::new().expect("temporary folder");
@@ -288,6 +295,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_listening_ends_with_the_error_that_refuses_the_next_clients() {
         let dir = TempDir::new().expect("temporary folder");

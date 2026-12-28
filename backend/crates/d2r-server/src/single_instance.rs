@@ -154,6 +154,7 @@ mod tests {
         assert_eq!(refused, 0);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_lock_file_that_cannot_be_opened_is_an_error() {
         let dir = TempDir::new().expect("temporary folder");

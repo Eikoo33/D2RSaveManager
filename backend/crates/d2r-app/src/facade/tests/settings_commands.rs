@@ -114,6 +114,7 @@ fn the_settings_of_the_overlay_do_not_scan_again() {
     assert_eq!(scans(), scans_before);
 }
 
+#[tag(integration)]
 #[test]
 fn choosing_another_mode_scans_again_and_shows_it_even_without_saves() {
     let facade = with_lydia("en").facade();

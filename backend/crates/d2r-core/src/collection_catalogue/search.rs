@@ -56,6 +56,8 @@ fn base_name(entry: &CatalogueEntry, codec: &CodecTables, language: Language) ->
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use super::{Catalogue, NameMatch, search_names};
     use crate::game_mode::GameKind::{self, Expansion, Warlock};
     use crate::language::Language::{self, En, Fr};
@@ -68,12 +70,14 @@ mod tests {
             .collect()
     }
 
+    #[tag(unit)]
     #[test]
     fn a_unique_is_found_by_a_word_of_its_name() {
         // Tyrael's Might
         assert_eq!(keys(Warlock, "tyrael", En), ["unique:311"]);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_case_and_the_accents_are_ignored_in_the_language_of_the_items() {
         // Puissance de Tyraël
@@ -81,6 +85,7 @@ mod tests {
         assert_eq!(keys(Warlock, "tyraël", Fr), ["unique:311"]);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_ligature_and_its_two_letters_find_the_same_names() {
         for text in ["l'oeil", "L’ŒIL"] {
@@ -95,6 +100,7 @@ mod tests {
         assert_eq!(keys(Warlock, "oeil", Fr), keys(Warlock, "œil", Fr));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_set_item_comes_with_its_name_and_its_base_in_the_language_of_the_items() {
         let found = search_names(Warlock, "garde de civerb", Fr);
@@ -110,18 +116,21 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn every_term_must_be_in_the_name_in_any_order() {
         assert_eq!(keys(Warlock, "might tyrael", En), ["unique:311"]);
         assert_eq!(keys(Warlock, "tyrael rasha", En), Vec::<&str>::new());
     }
 
+    #[tag(unit)]
     #[test]
     fn a_term_is_searched_at_the_start_of_a_word() {
         assert_eq!(keys(Warlock, "yrael", En), Vec::<&str>::new());
         assert_eq!(keys(Warlock, "tyr mig", En), ["unique:311"]);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_text_without_a_word_finds_nothing() {
         for text in ["", " \t\u{A0}", "!!"] {
@@ -129,6 +138,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn an_exact_name_comes_first_then_the_order_of_the_catalogue() {
         // the runeword Spirit is the last of the catalogue, after The Spirit Shroud,
@@ -145,6 +155,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn only_the_catalogue_of_the_kind_of_game_is_searched() {
         // Dreadfang only exists in Reign of the Warlock, plain Cold Rupture only in the Expansion
@@ -158,11 +169,13 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_name_the_game_does_not_hold_finds_nothing() {
         assert_eq!(keys(Warlock, "nosuchname", En), Vec::<&str>::new());
     }
 
+    #[tag(unit)]
     #[test]
     fn the_name_of_the_base_is_not_searched() {
         // the base of Harlequin Crest
@@ -171,6 +184,7 @@ mod tests {
         assert_eq!(keys(Warlock, "shako", En), Vec::<&str>::new());
     }
 
+    #[tag(unit)]
     #[test]
     fn a_runeword_keeps_the_key_of_its_english_name_and_has_no_base() {
         let found = search_names(Warlock, "esprit", Fr);
@@ -179,6 +193,7 @@ mod tests {
         assert_eq!(found[0].base_name, None);
     }
 
+    #[tag(unit)]
     #[test]
     fn every_entry_with_a_base_has_the_name_of_its_base() {
         for kind in [Expansion, Warlock] {
@@ -192,6 +207,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_rune_is_found_like_any_entry() {
         assert_eq!(keys(Warlock, "ber rune", En), ["rune:r30"]);

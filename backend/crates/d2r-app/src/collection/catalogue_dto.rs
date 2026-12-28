@@ -58,10 +58,12 @@ impl CatalogueKind {
 #[cfg(test)]
 mod tests {
     use d2r_core::codec_tables::Category;
+    use d2r_test_tag::tag;
 
     use super::{CatalogueKind, CatalogueMatch};
     use crate::collection::collection_dto::{EntryPicture, EntryState};
 
+    #[tag(unit)]
     #[test]
     fn a_match_is_written_with_the_names_of_the_api() {
         let found = CatalogueMatch {
@@ -86,6 +88,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_kind_is_written_with_the_names_of_the_api() {
         assert_eq!(

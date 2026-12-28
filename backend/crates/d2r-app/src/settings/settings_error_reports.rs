@@ -238,6 +238,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unknown_language_is_a_bad_request_naming_it_and_the_accepted_codes() {
         let error = SettingsError::UnknownLanguage {
@@ -285,6 +286,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_invalid_shortcut_of_the_overlay_is_a_bad_request_naming_it_and_what_is_expected() {
         let error = SettingsError::InvalidOverlayShortcut {
@@ -304,6 +306,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_change_of_a_locked_game_mode_is_a_bad_request() {
         assert_eq!(

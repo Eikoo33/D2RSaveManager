@@ -168,6 +168,7 @@ fn the_catalogue_of_the_mode_shown_is_searched_with_its_copies_and_its_collectio
     assert_eq!(gheed(), (name, None, 0));
 }
 
+#[tag(integration)]
 #[test]
 fn the_commands_of_the_collection_and_the_scans_share_the_collection_of_the_mode_shown() {
     let fixture = with_lydia("en");

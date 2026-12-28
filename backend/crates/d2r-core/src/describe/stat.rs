@@ -321,6 +321,8 @@ fn per_level(value: i64, character_level: i32, op_param: i32) -> i64 {
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use super::{PerLevel, Span, SummedStatText};
     use crate::describe::item_describer::ItemDescriber;
     use crate::game_mode::GameKind;
@@ -1026,6 +1028,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn every_stat_per_level_of_the_game_adds_its_value_over_a_power_of_two_at_each_level() {
         for kind in GameKind::ALL {

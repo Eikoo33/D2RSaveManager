@@ -806,6 +806,7 @@ mod tests {
     use d2r_app::settings::overlay_place::OverlayPlace;
     use d2r_app::settings::overlay_shortcut::OverlayShortcut;
     use d2r_app::testing::log_capture::captured;
+    use d2r_test_tag::tag;
     use tracing::Level;
 
     use super::{CardId, Command, Event, Foreground, Overlay, StopCause, TrayOrder, Window};
@@ -1036,6 +1037,7 @@ mod tests {
             .unwrap()
     }
 
+    #[tag(unit)]
     #[test]
     fn the_band_waits_for_the_first_place_of_the_settings_then_shows_once() {
         for place in OverlayPlace::ALL {
@@ -1051,6 +1053,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn an_opening_asked_before_the_place_is_known_is_logged_and_forgotten() {
         for gesture in [SHORTCUT, TRAY_SETTINGS] {
@@ -1066,6 +1069,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn an_overlay_without_its_place_hears_its_page_its_shortcut_and_the_orders_to_stop() {
         for (event, command) in [
@@ -1088,6 +1092,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_shortcut_or_a_click_on_the_band_opens_the_panel() {
         for gesture in [SHORTCUT, TOGGLE] {
@@ -1095,6 +1100,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_shortcut_the_band_or_a_fold_hides_the_open_panel() {
         for gesture in [SHORTCUT, TOGGLE, FOLD] {
@@ -1104,6 +1110,7 @@ mod tests {
 
     /// Each message is received by an overlay where it has an effect: the panel is open on the
     /// settings, with a card and the list of the copies.
+    #[tag(unit)]
     #[test]
     fn a_page_only_acts_for_its_own_window() {
         use Window::{Band, Copies, Panel};
@@ -1171,6 +1178,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn only_the_panel_goes_to_its_settings() {
         for (from, commands) in [
@@ -1187,6 +1195,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn only_the_band_opens_the_folded_overlay() {
         for (from, commands) in [
@@ -1202,6 +1211,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_result_opens_its_card_in_place_of_the_one_shown() {
         assert_eq!(
@@ -1214,6 +1224,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_result_whose_card_is_open_puts_it_above_the_others() {
         let pinned = [SHORTCUT, open_card("/Eikar#1"), PIN];
@@ -1233,6 +1244,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_result_whose_card_is_open_closes_the_other_cards_that_are_not_pinned() {
         let two_unpinned = [&two_cards()[..], &[UNPIN]].concat();
@@ -1256,6 +1268,7 @@ mod tests {
         assert_eq!(last_commands(&events), [Command::RaiseCard(CardId(1))]);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_result_opens_its_card_beside_the_pinned_ones() {
         assert_eq!(
@@ -1264,6 +1277,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_copy_of_a_row_has_a_card_of_its_own_beside_that_of_the_row() {
         let first = (1296.0, 60.0);
@@ -1292,6 +1306,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_count_of_the_copies_opens_their_list_beside_the_panel_then_closes_it() {
         let open = open_copies("/Eikar#1");
@@ -1312,6 +1327,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_count_of_another_row_shows_its_copies_in_the_same_window() {
         let events = [SHORTCUT, open_copies("/Eikar#1"), open_copies("/Eikar#2")];
@@ -1327,6 +1343,7 @@ mod tests {
         assert_eq!(last_commands(&closed), close_copies("/Eikar#2"));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_copy_chosen_in_the_list_opens_its_card_beside_it_and_the_list_stays() {
         let choose = page(Window::Copies, PageMessage::OpenCard(copy()));
@@ -1348,6 +1365,7 @@ mod tests {
     }
 
     /// The place of a card that the player has moved is his, even pinned.
+    #[tag(unit)]
     #[test]
     fn the_list_of_the_copies_leaves_a_card_moved_by_the_player_where_it_is() {
         let first = [SHORTCUT, open_card("/Eikar#1"), GRAB, drag(0, 50)];
@@ -1358,6 +1376,7 @@ mod tests {
     }
 
     /// The list and the card never stand on both sides of the panel while one side has room for both.
+    #[tag(unit)]
     #[test]
     fn without_room_for_both_at_the_right_the_list_and_the_card_open_at_the_left() {
         // the player has put the pinned card in one of the two columns at the right
@@ -1373,6 +1392,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn at_the_right_of_the_screen_the_list_and_the_cards_follow_the_same_rules_to_the_left() {
         let places = places_at(OverlayPlace::Right, 1920, 1080);
@@ -1391,6 +1411,7 @@ mod tests {
         assert_eq!(overlay.handle(CLOSE_COPIES), close_copies("/Eikar#1"));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_pinned_card_leaves_its_place_against_the_panel_to_the_list_of_the_copies() {
         let open = open_copies("/Eikar#1");
@@ -1414,6 +1435,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_card_beside_the_list_of_the_copies_comes_back_against_the_panel_with_its_end() {
         let open = open_copies("/Eikar#1");
@@ -1443,6 +1465,7 @@ mod tests {
     }
 
     /// The panel, the list, then the card, from left to right.
+    #[tag(unit)]
     #[test]
     fn a_list_of_copies_opens_against_the_panel_and_the_card_goes_beside_it() {
         let events = [SHORTCUT, open_card("/Eikar#2"), open_copies("/Eikar#1")];
@@ -1460,6 +1483,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn once_the_list_of_the_copies_is_closed_the_next_card_stands_against_the_panel() {
         let shown = [SHORTCUT, open_copies("/Eikar#1"), open_copy()];
@@ -1484,6 +1508,7 @@ mod tests {
 
     /// The places of the panel, of the list and of the card. They are the same with or without a card
     /// before the list.
+    #[tag(unit)]
     #[test]
     fn without_room_for_the_list_and_the_card_the_panel_goes_the_shorter_way() {
         use OverlayPlace::{Centre, Left, Right};
@@ -1526,6 +1551,7 @@ mod tests {
     }
 
     /// On a screen with a single column at each side of the panel.
+    #[tag(unit)]
     #[test]
     fn the_panel_comes_back_to_its_place_with_the_end_of_the_list_of_the_copies() {
         let panel = |left| Command::MovePanel(left, 26.0);
@@ -1582,6 +1608,7 @@ mod tests {
     }
 
     /// The card opened in the meantime takes the last column at the right.
+    #[tag(unit)]
     #[test]
     fn a_card_that_has_no_room_beside_the_list_and_a_pinned_card_makes_the_panel_leave_its_own() {
         let shown = [SHORTCUT, open_copies("/Eikar#1"), open_copy(), PIN];
@@ -1607,6 +1634,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_list_of_the_copies_takes_the_height_of_its_content_up_to_that_of_a_card() {
         let open = [SHORTCUT, open_copies("/Eikar#1")];
@@ -1622,6 +1650,7 @@ mod tests {
         assert_eq!(last_commands(&[&open[..], &late].concat()), []);
     }
 
+    #[tag(unit)]
     #[test]
     fn folding_the_panel_closes_the_list_of_the_copies_first() {
         let open = [SHORTCUT, open_card("/Eikar#1"), open_copies("/Eikar#1")];
@@ -1636,6 +1665,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_key_of_the_panel_goes_to_the_list_of_the_copies_only_while_it_is_open() {
         let open = [SHORTCUT, open_copies("/Eikar#1")];
@@ -1654,6 +1684,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn escape_closes_the_list_of_the_copies_then_folds_the_overlay() {
         let open = [SHORTCUT, open_card("/Eikar#1"), open_copies("/Eikar#1")];
@@ -1677,6 +1708,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn escape_does_nothing_in_the_folded_overlay() {
         for escape in [ESCAPE, ESCAPE_FROM_CARD, ESCAPE_FROM_COPIES] {
@@ -1685,6 +1717,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_folded_overlay_opens_neither_the_list_of_the_copies_nor_a_card_from_it() {
         for message in [
@@ -1700,6 +1733,7 @@ mod tests {
     }
 
     /// The page marks its row as soon as it asks for the list.
+    #[tag(unit)]
     #[test]
     fn a_list_of_copies_asked_once_the_overlay_is_folded_is_told_closed() {
         let asked = open_copies("/Eikar#2");
@@ -1717,6 +1751,7 @@ mod tests {
         assert_eq!(unplaced(1920, 1080).handle(asked), []);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_list_of_the_copies_stays_beside_the_settings_and_after_the_cards_are_closed() {
         for event in [OPEN_SETTINGS, TRAY_SETTINGS, CLOSE_CARDS] {
@@ -1726,6 +1761,7 @@ mod tests {
     }
 
     /// The setting of the place moves the panel, and the list stays beside it.
+    #[tag(unit)]
     #[test]
     fn a_new_place_of_the_panel_takes_the_list_of_the_copies_with_it() {
         let mut overlay = started();
@@ -1763,6 +1799,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_list_of_copies_whose_window_failed_opens_again() {
         let mut overlay = started();
@@ -1776,6 +1813,7 @@ mod tests {
     }
 
     /// The page of the panel would no longer mark the row, whose card is still in view.
+    #[tag(unit)]
     #[test]
     fn a_row_is_told_closed_only_with_the_last_of_its_cards() {
         let raise = Command::RaiseCard(CardId(0));
@@ -1811,6 +1849,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_card_whose_window_failed_leaves_its_row_to_the_other_card_of_this_row() {
         let mut overlay = started();
@@ -1822,6 +1861,7 @@ mod tests {
     }
 
     /// Two cards can be unpinned at once: the one opened last leaves its window, the other one closes.
+    #[tag(unit)]
     #[test]
     fn a_result_replaces_the_card_not_pinned_that_was_opened_last() {
         let open_3 = open_card("/Eikar#3");
@@ -1859,6 +1899,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn beyond_the_limit_the_oldest_card_closes_even_pinned() {
         let mut overlay = started();
@@ -1894,6 +1935,7 @@ mod tests {
         assert_eq!(logs.len(), 2, "{logs:?}");
     }
 
+    #[tag(unit)]
     #[test]
     fn a_card_is_pinned_then_unpinned_and_its_page_learns_it() {
         let open = [SHORTCUT, open_card("/Eikar#1")];
@@ -1912,6 +1954,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_pinned_card_stays_frozen_while_the_overlay_is_folded() {
         for gesture in [SHORTCUT, TOGGLE, FOLD] {
@@ -1946,6 +1989,7 @@ mod tests {
     }
 
     /// The page of a card can send a message just before the fold, received after it.
+    #[tag(unit)]
     #[test]
     fn a_pinned_card_unpinned_or_closed_too_late_closes_and_does_nothing_else() {
         let folded = [&two_cards()[..], &[FOLD]].concat();
@@ -1961,6 +2005,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_card_follows_the_mouse_from_where_it_was_grabbed() {
         let mut overlay = started();
@@ -1984,6 +2029,7 @@ mod tests {
         assert_eq!(overlay.handle(drag(1, 1)), to(1397.0, 761.0));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_fold_ends_the_move_of_a_pinned_card_which_keeps_its_place() {
         let events = [&two_cards()[..], &[GRAB, drag(-900, 0), FOLD, SHORTCUT]].concat();
@@ -1996,6 +2042,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_moved_card_that_grows_goes_up_to_stay_inside_the_screen() {
         let mut overlay = started();
@@ -2042,6 +2089,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn every_open_card_goes_to_the_new_screen_at_the_same_place() {
         let mut overlay = started();
@@ -2082,6 +2130,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_card_keeps_the_height_of_its_content_from_a_screen_to_another() {
         for (content, on_low, on_high) in [(300, 300.0, 300.0), (600, 474.0, 600.0)] {
@@ -2101,6 +2150,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn on_the_new_screen_a_card_follows_the_same_rules_as_one_opened_there() {
         let mut overlay = started();
@@ -2133,6 +2183,7 @@ mod tests {
         assert_eq!(overlay.handle(open_card("/Eikar#2")), replace_card(CARD_2));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_card_follows_the_panel_to_its_new_place_unless_the_player_has_pinned_or_moved_it() {
         let beside = Command::MoveCard(CardId(0), 944.0, 60.0);
@@ -2153,6 +2204,7 @@ mod tests {
     }
 
     /// The window of the card is still the one that the player has moved.
+    #[tag(unit)]
     #[test]
     fn a_card_that_replaces_another_keeps_its_place() {
         let mut overlay = started();
@@ -2174,6 +2226,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_card_whose_window_failed_opens_again() {
         let mut overlay = started();
@@ -2191,6 +2244,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn closing_the_card_leaves_the_panel_open() {
         assert_eq!(
@@ -2203,6 +2257,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_panel_closes_the_cards_that_are_not_pinned() {
         let mut overlay = started();
@@ -2234,6 +2289,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_panel_closes_nothing_without_a_card_that_is_not_pinned() {
         for before in [
@@ -2250,6 +2306,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn folding_the_panel_closes_the_card_first() {
         for gesture in [SHORTCUT, TOGGLE, FOLD] {
@@ -2264,6 +2321,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_panel_goes_from_the_search_to_the_settings_and_back() {
         assert_eq!(
@@ -2276,12 +2334,14 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_view_already_shown_is_not_loaded_again() {
         assert_eq!(last_commands(&[SHORTCUT, OPEN_SEARCH]), []);
         assert_eq!(last_commands(&[SHORTCUT, OPEN_SETTINGS, OPEN_SETTINGS]), []);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_card_stays_beside_the_settings() {
         assert_eq!(
@@ -2290,6 +2350,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_panel_opens_again_on_the_last_view_it_showed() {
         for gesture in [SHORTCUT, TOGGLE] {
@@ -2304,6 +2365,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_icon_opens_the_settings_even_when_the_overlay_is_folded() {
         assert_eq!(
@@ -2316,6 +2378,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_icon_gives_the_keyboard_again_to_the_settings_already_open() {
         assert_eq!(
@@ -2324,6 +2387,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_icon_that_opens_the_settings_keeps_the_card() {
         assert_eq!(
@@ -2332,6 +2396,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_page_of_the_folded_overlay_only_opens_the_panel_by_the_band() {
         for message in [
@@ -2345,6 +2410,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_panel_and_the_card_take_the_height_of_their_content_up_to_their_first_height() {
         let mut overlay = started();
@@ -2370,6 +2436,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn no_window_grows_higher_than_a_small_screen() {
         let mut overlay = started_on(800, 400);
@@ -2385,6 +2452,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn on_another_screen_the_windows_take_the_height_of_their_content_up_to_its_limits() {
         let mut overlay = started();
@@ -2404,6 +2472,7 @@ mod tests {
     }
 
     /// The hidden panel loads its page before its first opening: it then opens at the right size.
+    #[tag(unit)]
     #[test]
     fn a_folded_overlay_takes_the_height_of_its_contents_too() {
         let folded = [&two_cards()[..], &[FOLD]].concat();
@@ -2418,6 +2487,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_card_already_closed_asks_for_nothing() {
         for closed in [CLOSE_CARD, FOLD] {
@@ -2444,6 +2514,7 @@ mod tests {
         assert_eq!(last_commands(&escape), []);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_band_keeps_its_height() {
         assert_eq!(last_commands(&[content_height(Window::Band, 300)]), []);
@@ -2453,11 +2524,13 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn closing_a_card_when_none_is_shown_does_nothing() {
         assert_eq!(last_commands(&[SHORTCUT, CLOSE_CARD]), []);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_panel_folds_with_its_card_when_the_player_goes_back_to_the_game() {
         for gesture in [SHORTCUT, TOGGLE] {
@@ -2474,6 +2547,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_foreground_lost_for_an_instant_does_not_fold_the_panel() {
         for looks in [
@@ -2492,6 +2566,7 @@ mod tests {
 
     /// Windows may give the foreground late, or refuse it: the game then keeps the keyboard and
     /// the player folds the panel.
+    #[tag(unit)]
     #[test]
     fn a_panel_that_has_not_had_the_foreground_since_its_opening_does_not_fold() {
         for before in [
@@ -2505,6 +2580,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn another_application_than_the_game_leaves_the_panel_open_until_the_game_comes_back() {
         assert_eq!(last_commands(&[SHORTCUT, OURS, OTHER, OTHER, OTHER]), []);
@@ -2516,6 +2592,7 @@ mod tests {
         assert_eq!(last_commands(&[SHORTCUT, OTHER, GAME, GAME, GAME]), []);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_overlay_stops_on_the_order_of_the_icon_or_without_its_backend() {
         for event in [TRAY_STOP, Event::BackendLost] {
@@ -2527,6 +2604,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn closing_the_panel_stops_the_overlay_as_asked_by_the_player_only_while_it_is_open() {
         let asked = [Command::Stop(StopCause::AskedInPanel)];
@@ -2536,6 +2614,7 @@ mod tests {
         assert_eq!(last_commands(&[SHORTCUT, FOLD, Event::PanelClosed]), [STOP]);
     }
 
+    #[tag(unit)]
     #[test]
     fn only_the_page_of_the_panel_stops_the_overlay_even_folded_since() {
         for (from, commands) in [
@@ -2551,6 +2630,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_shortcut_of_the_settings_is_taken_folded_or_open() {
         let taken = [Command::TakeShortcut(OverlayShortcut::default())];
@@ -2558,6 +2638,7 @@ mod tests {
         assert_eq!(last_commands(&[SHORTCUT, shortcut_chosen()]), taken);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_place_of_the_settings_is_taken_folded_or_open() {
         for place in OverlayPlace::ALL {
@@ -2568,6 +2649,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_page_of_the_panel_alone_asks_the_shortcut_or_a_reading_of_the_settings() {
         for (message, command) in [
@@ -2588,6 +2670,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_stopped_overlay_does_nothing_more() {
         for event in [
@@ -2883,6 +2966,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn no_window_takes_the_keyboard_without_a_gesture_of_the_player() {
         let gestures = [SHORTCUT, TOGGLE, TRAY_SETTINGS];
@@ -2892,6 +2976,7 @@ mod tests {
         });
     }
 
+    #[tag(unit)]
     #[test]
     fn nothing_opens_before_the_band_is_shown() {
         at_each_event(|event, before, _, after| {
@@ -2902,6 +2987,7 @@ mod tests {
         });
     }
 
+    #[tag(unit)]
     #[test]
     fn the_panel_has_the_keyboard_when_it_opens_and_the_game_when_it_is_folded() {
         at_each_event(|event, before, _, after| {
@@ -2910,6 +2996,7 @@ mod tests {
         });
     }
 
+    #[tag(unit)]
     #[test]
     fn folding_always_gives_the_keyboard_back_to_the_game() {
         at_each_event(|event, before, _, after| {
@@ -2921,6 +3008,7 @@ mod tests {
         });
     }
 
+    #[tag(unit)]
     #[test]
     fn the_folded_overlay_only_shows_pinned_cards_and_all_are_frozen() {
         at_each_event(|event, before, _, after| {
@@ -2932,6 +3020,7 @@ mod tests {
         });
     }
 
+    #[tag(unit)]
     #[test]
     fn the_list_of_the_copies_is_never_open_without_the_panel() {
         at_each_event(|event, before, _, after| {
@@ -2940,6 +3029,7 @@ mod tests {
         });
     }
 
+    #[tag(unit)]
     #[test]
     fn the_panel_leaves_its_place_only_for_a_list_of_the_copies_which_stands_against_it() {
         at_each_event(|event, before, _, after| {
@@ -2954,6 +3044,7 @@ mod tests {
 
     /// Whatever closes the list, or shows another row in it. A list asked once the overlay is folded
     /// is told too: it does not open.
+    #[tag(unit)]
     #[test]
     fn a_row_whose_copies_are_no_longer_listed_is_told_to_the_page_of_the_panel() {
         at_each_event(|event, before, commands, after| {
@@ -2979,6 +3070,7 @@ mod tests {
         });
     }
 
+    #[tag(unit)]
     #[test]
     fn a_fold_closes_no_pinned_card() {
         at_each_event(|event, before, _, after| {
@@ -2992,6 +3084,7 @@ mod tests {
         });
     }
 
+    #[tag(unit)]
     #[test]
     fn a_card_asked_for_is_the_only_one_that_is_not_pinned() {
         at_each_event(|event, before, _, after| {
@@ -3008,6 +3101,7 @@ mod tests {
         });
     }
 
+    #[tag(unit)]
     #[test]
     fn two_cards_never_show_the_same_row_nor_the_same_copy() {
         at_each_event(|event, before, _, after| {
@@ -3022,6 +3116,7 @@ mod tests {
         });
     }
 
+    #[tag(unit)]
     #[test]
     fn the_band_and_a_card_ask_whether_the_panel_is_open_and_the_panel_does_not() {
         let folded = [&two_cards()[..], &[FOLD]].concat();
@@ -3042,6 +3137,7 @@ mod tests {
     }
 
     /// A page that was told, or that asked once loaded, always knows the state of the panel.
+    #[tag(unit)]
     #[test]
     fn the_band_and_the_open_cards_are_told_when_the_panel_opens_or_folds() {
         at_each_event(|event, before, _, after| {
@@ -3064,6 +3160,7 @@ mod tests {
 
     /// Whatever closes a card, or shows another item in its window. A row can have several cards,
     /// one of them for each of its copies: it is told with the last one.
+    #[tag(unit)]
     #[test]
     fn every_row_left_without_a_card_is_told_once_to_the_page_of_the_panel() {
         at_each_event(|event, before, commands, after| {
@@ -3082,6 +3179,7 @@ mod tests {
         });
     }
 
+    #[tag(unit)]
     #[test]
     fn only_a_request_for_a_view_changes_the_view_of_the_panel() {
         let requests = [OPEN_SETTINGS, OPEN_SEARCH, TRAY_SETTINGS];
@@ -3093,6 +3191,7 @@ mod tests {
         });
     }
 
+    #[tag(unit)]
     #[test]
     fn only_the_height_of_a_content_resizes_a_window() {
         let heights = [Window::Panel, Window::Copies, CARD].map(|from| content_height(from, 300));
@@ -3109,6 +3208,7 @@ mod tests {
         });
     }
 
+    #[tag(unit)]
     #[test]
     fn every_command_but_an_opening_a_raise_a_resize_the_place_or_the_shortcut_changes_the_windows()
     {
@@ -3142,6 +3242,7 @@ mod tests {
         });
     }
 
+    #[tag(unit)]
     #[test]
     fn nothing_moves_once_the_overlay_is_stopped() {
         at_each_event(|event, before, commands, _| {

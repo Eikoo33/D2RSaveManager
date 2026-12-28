@@ -11,6 +11,7 @@ use d2r_server::browser::Browser;
 use d2r_server::notification_area;
 use d2r_server::overlay_control::{Executable, OverlayControl};
 use d2r_server::tray::Tray;
+use d2r_test_tag::tag;
 use tempfile::TempDir;
 
 /// An application whose menu is never used.

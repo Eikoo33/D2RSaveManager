@@ -204,6 +204,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_copy_of_a_collection_unknown_or_unreadable_is_refused_with_its_own_code() {
         let day = || "20261208-ROTW".to_owned();

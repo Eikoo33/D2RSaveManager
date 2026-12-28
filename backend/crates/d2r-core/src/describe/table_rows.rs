@@ -182,6 +182,8 @@ fn with_known_value(function: Option<i32>, property: &Property) -> Option<Proper
 
 #[cfg(test)]
 mod tests {
+    use d2r_test_tag::tag;
+
     use super::{RowLine, WithoutLine};
     use crate::describe::item_describer::ItemDescriber;
     use crate::game_mode::GameKind;
@@ -231,6 +233,7 @@ mod tests {
         describe(rows, En).1
     }
 
+    #[tag(unit)]
     #[test]
     fn a_fixed_value_is_written_as_on_an_item() {
         assert_eq!(
@@ -243,6 +246,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_roll_is_written_with_its_range() {
         assert_eq!(
@@ -255,6 +259,7 @@ mod tests {
         assert_eq!(ranges(&[("mag%", 0, 15, 30)])[0].1, Some((15, 30)));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_roll_of_enhanced_damage_makes_one_line() {
         assert_eq!(
@@ -267,6 +272,7 @@ mod tests {
         assert_eq!(ranges(&[("dmg%", 0, 150, 200)])[0].1, Some((150, 200)));
     }
 
+    #[tag(unit)]
     #[test]
     fn one_roll_of_every_resistance_makes_one_line() {
         assert_eq!(
@@ -279,6 +285,7 @@ mod tests {
         assert_eq!(ranges(&[("res-all", 0, 30, 50)])[0].1, Some((30, 50)));
     }
 
+    #[tag(unit)]
     #[test]
     fn four_rolls_of_resistances_stay_four_lines() {
         assert_eq!(
@@ -305,6 +312,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn four_equal_fixed_resistances_make_one_line() {
         assert_eq!(
@@ -318,6 +326,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_fixed_value_added_to_a_member_of_a_roll_breaks_its_group() {
         // "10 to 20" of every resistance, and 5 more against poison
@@ -332,6 +341,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_same_property_on_two_rows_is_added_up() {
         assert_eq!(
@@ -345,6 +355,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_two_ends_of_a_damage_are_no_range() {
         let rows = [
@@ -370,6 +381,7 @@ mod tests {
         assert!(ranges(&rows).iter().all(|(_, range)| range.is_none()));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_damage_whose_two_ends_are_rolled_writes_two_ranges_and_carries_none() {
         let rows = [("dmg-min", 0, 5, 10), ("dmg-max", 0, 20, 30)];
@@ -388,6 +400,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_damage_with_one_end_rolled_carries_its_range() {
         for (rows, text, range) in [
@@ -406,6 +419,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_rolled_poison_damage_is_spread_over_its_length() {
         // 128 to 256 over 50 frames of 256ths: 25 to 50, in 2 seconds
@@ -430,6 +444,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_negative_range_keeps_its_signs() {
         assert_eq!(
@@ -442,6 +457,7 @@ mod tests {
         assert_eq!(ranges(&[("res-fire", 0, -90, -70)])[0].1, Some((-90, -70)));
     }
 
+    #[tag(unit)]
     #[test]
     fn the_range_of_a_line_is_the_one_its_text_writes() {
         // the text of a negative reduction says "Increased" and writes no minus
@@ -462,6 +478,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_text_without_number_is_followed_by_the_range_once_it_goes_over_1() {
         assert_eq!(
@@ -475,6 +492,7 @@ mod tests {
         assert_eq!(texts(&[("freeze", 0, 1, 1)])[0], ["Freezes target"]);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_roll_of_skill_levels_keeps_its_skill_its_tab_or_its_class() {
         // skills 61 and 119, tab 1 of the Paladin
@@ -496,6 +514,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_chance_to_cast_a_skill_has_no_line_without_its_level() {
         assert_eq!(
@@ -511,6 +530,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_value_per_level_is_its_rule() {
         assert_eq!(
@@ -541,6 +561,7 @@ mod tests {
         assert_eq!(ranges(&[("hp/lvl", 10, 0, 0)])[0].1, None);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_value_per_level_without_parameter_is_in_its_equal_bounds() {
         // Griswold's Valor
@@ -555,6 +576,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_repair_over_time_is_no_value_per_level() {
         assert_eq!(
@@ -563,6 +585,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_lines_are_in_the_order_of_the_stats_an_item_saves() {
         // equal priorities: by identifier, 108 then 117
@@ -577,6 +600,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn each_property_without_line_gives_its_reason() {
         assert_eq!(

@@ -379,6 +379,7 @@ mod tests {
     use std::time::{Duration, Instant};
 
     use d2r_app::testing::log_capture::{Logged, captured};
+    use d2r_test_tag::tag;
     use process_wrap::std::ChildWrapper;
     use tempfile::TempDir;
     use tracing::Level;
@@ -398,6 +399,7 @@ mod tests {
         (level, text.to_owned())
     }
 
+    #[tag(unit)]
     #[test]
     fn the_overlay_starts_with_the_three_properties_of_the_backend() {
         let dir = TempDir::new().expect("temporary folder");
@@ -426,6 +428,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_overlay_already_started_is_not_started_again_until_it_ends() {
         let dir = TempDir::new().expect("temporary folder");
@@ -452,6 +455,7 @@ mod tests {
         assert_eq!(program.started(), 2);
     }
 
+    #[tag(unit)]
     #[test]
     fn an_overlay_started_by_hand_on_the_data_folder_is_seen_and_not_started_again() {
         let dir = TempDir::new().expect("temporary folder");
@@ -467,6 +471,7 @@ mod tests {
         assert!(!overlay.running());
     }
 
+    #[tag(unit)]
     #[test]
     fn a_program_that_cannot_be_started_is_logged_and_the_application_goes_on() {
         let dir = TempDir::new().expect("temporary folder");
@@ -488,6 +493,7 @@ mod tests {
         assert!(!overlay.running());
     }
 
+    #[tag(unit)]
     #[test]
     fn the_orders_of_the_menu_are_sent_to_the_overlay_and_logged() {
         let dir = TempDir::new().expect("temporary folder");
@@ -510,6 +516,7 @@ mod tests {
         assert_eq!(logs, [logged(Level::INFO, "Settings of the overlay asked")]);
     }
 
+    #[tag(unit)]
     #[test]
     fn without_an_overlay_nothing_is_stopped_and_the_settings_are_not_opened() {
         let dir = TempDir::new().expect("temporary folder");
@@ -528,6 +535,7 @@ mod tests {
         assert_eq!(program.started(), 0);
     }
 
+    #[tag(unit)]
     #[test]
     fn an_order_that_the_overlay_refuses_is_logged() {
         let dir = TempDir::new().expect("temporary folder");
@@ -552,6 +560,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn an_overlay_started_by_the_application_that_takes_no_order_is_ended_by_force() {
         let dir = TempDir::new().expect("temporary folder");
@@ -575,6 +584,7 @@ mod tests {
         assert!(!overlay.running());
     }
 
+    #[tag(unit)]
     #[test]
     fn an_end_that_nobody_asked_is_logged_once_with_its_exit_code_and_starts_nothing() {
         let dir = TempDir::new().expect("temporary folder");
@@ -601,6 +611,7 @@ mod tests {
         assert_eq!(logs, [logged(Level::WARN, text)]);
     }
 
+    #[tag(unit)]
     #[test]
     fn an_end_asked_by_the_user_from_the_panel_is_logged_once_without_a_warning() {
         let dir = TempDir::new().expect("temporary folder");
@@ -623,6 +634,7 @@ mod tests {
         assert_eq!(captured(|| overlay.watch()).1, []);
     }
 
+    #[tag(unit)]
     #[test]
     fn an_end_asked_by_an_order_or_forced_is_not_a_crash() {
         let dir = TempDir::new().expect("temporary folder");
@@ -644,6 +656,7 @@ mod tests {
         assert_eq!(captured(|| overlay.watch()).1.len(), 1);
     }
 
+    #[tag(unit)]
     #[test]
     fn an_overlay_that_took_the_order_and_still_closes_is_not_ended_by_a_second_stop() {
         let dir = TempDir::new().expect("temporary folder");
@@ -676,6 +689,7 @@ mod tests {
 
     const STILL_RAN: &str = "Overlay ended by force, it still ran 5s after its stop was asked";
 
+    #[tag(unit)]
     #[test]
     fn an_overlay_that_took_the_order_but_does_not_end_is_ended_by_force_after_five_seconds() {
         let dir = TempDir::new().expect("temporary folder");
@@ -696,6 +710,7 @@ mod tests {
         assert_eq!(program.forced(), 1);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_second_stop_leaves_no_more_time_to_the_overlay() {
         let dir = TempDir::new().expect("temporary folder");
@@ -707,6 +722,7 @@ mod tests {
         assert_eq!(program.forced(), 1);
     }
 
+    #[tag(unit)]
     #[test]
     fn an_overlay_that_nobody_asked_to_stop_runs_as_long_as_it_wants() {
         let dir = TempDir::new().expect("temporary folder");
@@ -730,6 +746,7 @@ mod tests {
         overlay
     }
 
+    #[tag(unit)]
     #[test]
     fn the_application_that_quits_waits_for_the_end_of_the_overlay() {
         let dir = TempDir::new().expect("temporary folder");
@@ -749,6 +766,7 @@ mod tests {
         assert_eq!(program.forced(), 0);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_application_that_quits_ends_a_frozen_overlay_by_force() {
         let dir = TempDir::new().expect("temporary folder");
@@ -764,6 +782,7 @@ mod tests {
     }
 
     /// As if an overlay was started and asked to stop again at each look: none is ever late.
+    #[tag(unit)]
     #[test]
     fn the_application_that_quits_waits_five_seconds_at_most_whatever_still_closes() {
         let dir = TempDir::new().expect("temporary folder");
@@ -782,6 +801,7 @@ mod tests {
         assert_eq!(time.passed(), Duration::from_secs(5));
     }
 
+    #[tag(unit)]
     #[test]
     fn the_time_of_the_machine_passes_during_a_pause() {
         let pause = Duration::from_millis(20);
@@ -791,6 +811,7 @@ mod tests {
     }
 
     /// Nothing of the application holds its process: it is neither waited for nor ended.
+    #[tag(unit)]
     #[test]
     fn the_application_that_quits_does_not_wait_for_an_overlay_started_without_it() {
         let dir = TempDir::new().expect("temporary folder");
@@ -806,6 +827,7 @@ mod tests {
         assert_eq!(logs, [logged(Level::INFO, asked)]);
     }
 
+    #[tag(integration)]
     #[test]
     fn a_program_started_can_be_ended_by_force() {
         // a program of Windows without any window, which lasts a minute
@@ -819,6 +841,7 @@ mod tests {
         assert!(ended(&mut *started).is_some());
     }
 
+    #[tag(unit)]
     #[test]
     fn the_program_of_the_overlay_is_beside_the_executable_of_the_application() {
         let Executable(path) = Executable::beside(Path::new(r"C:\app\d2r-save-manager.exe"));
@@ -839,6 +862,7 @@ mod tests {
         })
     }
 
+    #[tag(integration)]
     #[test]
     fn a_program_started_gets_its_arguments_and_gives_its_exit_code() {
         let args = ["/d", "/c", "exit", "3"].map(str::to_owned);
@@ -849,6 +873,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_program_missing_on_the_disk_is_an_error_that_names_it() {
         let dir = TempDir::new().expect("temporary folder");
@@ -869,6 +894,7 @@ mod tests {
     /// Not a test by itself: the process of an application, run by the tests below. It starts a
     /// program without any window, whose own child lasts a minute, then goes on until its input
     /// closes.
+    #[tag(integration)]
     #[test]
     fn an_application_that_starts_a_program() {
         let Ok(file) = env::var(APPLICATION) else {
@@ -894,7 +920,7 @@ mod tests {
     fn ends_with_the_application(end: impl FnOnce(&mut dyn ChildWrapper)) -> bool {
         let dir = TempDir::new().expect("temporary folder");
         let file = dir.path().join("kept-open.txt");
-        let test = "overlay_control::tests::an_application_that_starts_a_program";
+        let test = "overlay_control::tests::an_application_that_starts_a_program__integration";
         let mut command = Command::new(env::current_exe().expect("test executable"));
         command
             .args(["--exact", test])
@@ -912,6 +938,7 @@ mod tests {
         within_twenty_seconds(|| fs::remove_file(&file).is_ok())
     }
 
+    #[tag(integration)]
     #[test]
     fn a_program_started_ends_with_the_application_that_is_killed() {
         assert!(ends_with_the_application(|application| {
@@ -919,6 +946,7 @@ mod tests {
         }));
     }
 
+    #[tag(integration)]
     #[test]
     fn a_program_started_ends_with_the_application_that_stops() {
         assert!(ends_with_the_application(|application| {
@@ -926,6 +954,7 @@ mod tests {
         }));
     }
 
+    #[tag(integration)]
     #[test]
     fn a_program_that_no_job_takes_starts_all_the_same_and_the_log_says_so() {
         let args = ["/d", "/c", "exit", "3"].map(str::to_owned);

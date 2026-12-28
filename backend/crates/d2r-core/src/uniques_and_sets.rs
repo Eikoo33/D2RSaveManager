@@ -294,6 +294,7 @@ mod tests {
     use std::collections::HashSet;
 
     use d2r_save::txt_table::TxtTable;
+    use d2r_test_tag::tag;
 
     use super::{OwnBonusCondition, SetBonuses, SetItemDef, UniqueDef, UniquesAndSets};
     use crate::game_mode::GameKind;
@@ -368,6 +369,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_uniques_and_set_items_by_identifier_and_whether_the_chronicle_leaves_them_out() {
         let tables = UniquesAndSets::parse(
@@ -454,6 +456,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_own_set_bonus_needs_a_number_of_pieces_or_a_given_piece() {
         let tables = UniquesAndSets::game(GameKind::Warlock);
@@ -468,6 +471,7 @@ mod tests {
         assert_eq!(condition(cudgel, 1), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_the_own_set_bonuses_of_a_set_item_with_the_number_of_their_list() {
         let tables = set_items(
@@ -485,6 +489,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn ignores_a_set_item_with_a_negative_or_absent_identifier() {
         let tables = set_items(
@@ -553,6 +558,7 @@ mod tests {
         range(code, param, value, value)
     }
 
+    #[tag(unit)]
     #[test]
     fn the_bonuses_of_a_whole_set() {
         let tables = UniquesAndSets::parse(
@@ -669,6 +675,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_parameter_of_a_property_of_a_unique_is_a_number_or_the_skill_it_names() {
         for kind in [GameKind::Expansion, GameKind::Warlock] {
@@ -685,6 +692,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn sets_of_the_game() {
         let tables = UniquesAndSets::game(GameKind::Warlock);
@@ -788,6 +796,7 @@ mod tests {
             .collect()
     }
 
+    #[tag(integration)]
     #[test]
     fn the_codes_of_the_game_that_properties_txt_does_not_have_are_kept() {
         // every one of them belongs to a unique
@@ -863,6 +872,7 @@ mod tests {
         assert_eq!(unknown, []);
     }
 
+    #[tag(integration)]
     #[test]
     fn every_skill_name_of_the_game_gives_its_skill() {
         let of_uniques: Vec<String> = (1..=12).map(|n| format!("par{n}")).collect();
@@ -894,6 +904,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn each_kind_of_game_has_its_own_uniques_and_sets() {
         let expansion = UniquesAndSets::game(GameKind::Expansion);

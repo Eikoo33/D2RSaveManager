@@ -132,6 +132,7 @@ mod tests {
 
     use d2r_app::testing::log_capture::{Logged, captured};
     use d2r_server::overlay_link;
+    use d2r_test_tag::tag;
     use tempfile::TempDir;
     use tracing::{Dispatch, Level};
 
@@ -177,6 +178,7 @@ mod tests {
         (code, given.into_inner(), logs)
     }
 
+    #[tag(unit)]
     #[test]
     fn the_arguments_are_those_after_the_name_of_the_program() {
         let given = ["d2r-overlay.exe", "--d2r.port=18192", "--d2r.address=::1"];
@@ -186,6 +188,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_variable_is_read_in_the_environment_of_the_process() {
         // set by Cargo for its tests
@@ -194,6 +197,7 @@ mod tests {
         assert_eq!(variable("D2R_OVERLAY_NO_SUCH_VARIABLE"), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_windows_get_the_address_of_the_backend_and_a_folder_of_the_data_folder() {
         let dir = TempDir::new().expect("temporary folder");
@@ -218,6 +222,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn the_overlay_writes_its_own_log_file_in_the_folder_of_the_logs() {
         let dir = TempDir::new().expect("temporary folder");
@@ -227,6 +232,7 @@ mod tests {
         assert!(!dir.path().join("logs/d2r-save-manager.log").exists());
     }
 
+    #[tag(unit)]
     #[test]
     fn the_log_file_is_rolled_at_the_size_of_the_property_in_megabytes() {
         for (size, rolled) in [(1 << 19, false), (1 << 20, true)] {
@@ -239,6 +245,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn without_webview2_the_overlay_stops_before_its_windows() {
         let dir = TempDir::new().expect("temporary folder");
@@ -255,6 +262,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_overlay_ends_with_the_code_of_the_end_of_its_windows() {
         let dir = TempDir::new().expect("temporary folder");
@@ -270,6 +278,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn windows_that_cannot_be_created_are_a_failure() {
         let dir = TempDir::new().expect("temporary folder");
@@ -284,6 +293,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn an_invalid_configuration_stops_the_overlay_without_a_log_file() {
         let dir = TempDir::new().expect("temporary folder");
@@ -297,6 +307,7 @@ mod tests {
         assert!(!dir.path().join("logs").exists());
     }
 
+    #[tag(unit)]
     #[test]
     fn a_second_overlay_on_the_same_data_folder_stops_without_any_window() {
         let dir = TempDir::new().expect("temporary folder");
@@ -317,6 +328,7 @@ mod tests {
         assert!(launch.is_some());
     }
 
+    #[tag(unit)]
     #[test]
     fn a_data_folder_that_cannot_be_locked_stops_the_overlay_before_its_windows() {
         let dir = TempDir::new().expect("temporary folder");
@@ -331,6 +343,7 @@ mod tests {
         assert!(logs[0].1.starts_with(start), "{logs:?}");
     }
 
+    #[tag(unit)]
     #[test]
     fn the_overlay_is_seen_running_as_long_as_its_windows() {
         let dir = TempDir::new().expect("temporary folder");

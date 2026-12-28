@@ -1007,6 +1007,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_checked_zip_holds_its_files_in_order() {
         let folder = FakeDataFolder::default();

@@ -553,6 +553,7 @@ mod tests {
         assert_eq!(messages, ["Rolled", "Current"]);
     }
 
+    #[tag(integration)]
     #[test]
     fn the_older_logs_of_each_source_are_read_while_its_current_one_is_renamed() {
         let fixture = Fixture::new();
@@ -574,6 +575,7 @@ mod tests {
         assert_eq!(read, [["d2r-save-manager.1.log"], ["d2r-overlay.1.log"]]);
     }
 
+    #[tag(integration)]
     #[test]
     fn a_backup_deleted_by_the_user_goes_to_the_recycle_bin_of_the_services() {
         let fixture = Fixture::new().with_copies();

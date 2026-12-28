@@ -1995,6 +1995,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_change_from_the_interface_keeps_the_number_of_floating_cards_of_the_file() {
         for (store, kept) in [
@@ -2206,6 +2207,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_typed_log_level_is_exactly_a_key_and_a_blank_one_changes_nothing() {
         for level in LogLevel::ALL {
@@ -2248,6 +2250,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_typed_shortcut_of_the_overlay_is_exactly_its_text_and_a_blank_one_changes_nothing() {
         for text in ["Ctrl+Space", "Ctrl+Alt+Shift+F12"] {
@@ -2273,6 +2276,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unknown_game_kind_of_the_file_is_ignored_with_a_warning() {
         // Classic is no longer a kind of game: the application does not support it
@@ -2489,6 +2493,7 @@ mod tests {
         assert_eq!(settings.current().overlay_opacity, 100);
     }
 
+    #[tag(unit)]
     #[test]
     fn turning_the_start_of_the_overlay_with_the_game_off_or_on_is_logged_and_an_unchanged_value_is_not()
      {
@@ -2516,6 +2521,7 @@ mod tests {
         assert!(settings.current().overlay_start_with_game);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_change_of_the_place_of_the_overlay_is_logged_and_an_unchanged_one_is_not() {
         let (settings, _) = app_settings();
@@ -2537,6 +2543,7 @@ mod tests {
         assert_eq!(settings.current().overlay_place, OverlayPlace::Right);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_change_of_the_shortcut_of_the_overlay_is_logged_and_an_unchanged_one_is_not() {
         let (settings, _) = app_settings();
@@ -2559,6 +2566,7 @@ mod tests {
         assert_eq!(settings.current().overlay_shortcut, chosen);
     }
 
+    #[tag(unit)]
     #[test]
     fn an_opacity_of_the_overlay_out_of_its_range_is_refused_before_anything_changes() {
         let (settings, store) = app_settings();
@@ -2582,6 +2590,7 @@ mod tests {
         assert_eq!(store.saved(), []);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_level_of_the_logs_is_applied_once_read_then_after_each_change() {
         let store = FakeSettingsStore::holding(StoredSettings {

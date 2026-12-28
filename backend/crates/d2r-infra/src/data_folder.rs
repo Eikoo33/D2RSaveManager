@@ -459,6 +459,7 @@ mod tests {
     }
 
     /// The overlay renames its full log before it creates the next one.
+    #[tag(unit)]
     #[test]
     fn the_older_logs_of_the_overlay_are_exported_while_the_current_one_is_renamed() {
         let dir = TempDir::new().expect("temporary folder");
@@ -476,6 +477,7 @@ mod tests {
         assert_eq!(held, [DataFile::OverlayLog(1), DataFile::OverlayLog(2)]);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_logs_of_the_overlay_that_cannot_be_read_are_left_out_and_told() {
         let dir = TempDir::new().expect("temporary folder");
@@ -521,6 +523,7 @@ mod tests {
     }
 
     /// A folder has the name of a rolled log: it cannot be read, and it is not a log.
+    #[tag(unit)]
     #[test]
     fn the_logs_of_the_overlay_stop_at_an_unreadable_one_that_is_not_a_file() {
         let dir = TempDir::new().expect("temporary folder");
@@ -543,6 +546,7 @@ mod tests {
         assert_eq!(left_out, ["logs/d2r-overlay.1.log"]);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_buffer_the_versions_set_aside_the_logs_of_the_backend_and_the_other_files_are_left_out()
     {

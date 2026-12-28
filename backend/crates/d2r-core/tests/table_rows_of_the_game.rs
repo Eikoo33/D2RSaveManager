@@ -8,6 +8,7 @@ use d2r_core::describe::table_rows::{RowsDescription, WithoutLine};
 use d2r_core::game_mode::GameKind;
 use d2r_core::language::Language::{self, En, Fr};
 use d2r_core::properties::Property;
+use d2r_test_tag::tag;
 
 /// The key of the name and the properties of every unique item, then of every set item.
 fn rows(kind: GameKind) -> Vec<(&'static str, &'static [Property])> {
@@ -37,6 +38,7 @@ fn lines(name: &str, language: Language) -> Vec<String> {
     warlock
 }
 
+#[tag(unit)]
 #[test]
 fn a_rolled_enhanced_damage_beside_fixed_values() {
     assert_eq!(
@@ -59,6 +61,7 @@ fn a_rolled_enhanced_damage_beside_fixed_values() {
     );
 }
 
+#[tag(unit)]
 #[test]
 fn a_rolled_value_of_every_resistance() {
     assert_eq!(
@@ -85,6 +88,7 @@ fn a_rolled_value_of_every_resistance() {
     );
 }
 
+#[tag(unit)]
 #[test]
 fn resistances_rolled_one_by_one() {
     assert_eq!(
@@ -113,6 +117,7 @@ fn resistances_rolled_one_by_one() {
     );
 }
 
+#[tag(unit)]
 #[test]
 fn values_per_level() {
     assert_eq!(
@@ -139,6 +144,7 @@ fn values_per_level() {
     );
 }
 
+#[tag(unit)]
 #[test]
 fn a_fixed_lightning_damage_and_a_fraction_per_level() {
     assert_eq!(
@@ -165,6 +171,7 @@ fn a_fixed_lightning_damage_and_a_fraction_per_level() {
     );
 }
 
+#[tag(unit)]
 #[test]
 fn a_negative_range() {
     assert_eq!(
@@ -183,6 +190,7 @@ fn a_negative_range() {
     );
 }
 
+#[tag(unit)]
 #[test]
 fn a_cold_damage_whose_two_ends_are_rolled() {
     assert_eq!(
@@ -207,6 +215,7 @@ fn a_cold_damage_whose_two_ends_are_rolled() {
     );
 }
 
+#[tag(unit)]
 #[test]
 fn a_set_item_whose_value_per_level_is_in_its_bounds() {
     assert_eq!(
@@ -300,6 +309,7 @@ fn count(kind: GameKind) -> Count {
     count
 }
 
+#[tag(unit)]
 #[test]
 fn every_unique_and_set_item_is_described() {
     assert_eq!(
@@ -330,6 +340,7 @@ fn every_unique_and_set_item_is_described() {
     );
 }
 
+#[tag(unit)]
 #[test]
 fn the_properties_without_text_are_the_durability_the_length_of_the_cold_and_the_visual_ones() {
     let mut codes = BTreeSet::new();
@@ -346,6 +357,7 @@ fn the_properties_without_text_are_the_durability_the_length_of_the_cold_and_the
     assert_eq!(codes, BTreeSet::from(["bloody", "cold-len", "dur"]));
 }
 
+#[tag(unit)]
 #[test]
 fn every_own_bonus_of_a_set_item_is_described() {
     for (kind, expected) in [(GameKind::Expansion, 154), (GameKind::Warlock, 174)] {

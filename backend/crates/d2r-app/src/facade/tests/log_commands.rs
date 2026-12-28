@@ -53,6 +53,7 @@ fn the_last_entries_of_the_overlay_are_read_from_its_own_log_files_with_the_same
     assert_eq!(messages(Some(LogLevel::Warn)), ["Shortcut refused"]);
 }
 
+#[tag(unit)]
 #[test]
 fn an_overlay_that_never_ran_has_no_entry() {
     let mut fixture = Fixture::new();
@@ -65,6 +66,7 @@ fn an_overlay_that_never_ran_has_no_entry() {
     assert_eq!(fixture.facade().recent_logs(&query).entries, []);
 }
 
+#[tag(unit)]
 #[test]
 fn the_folder_of_the_logs_of_the_data_folder_is_opened_from_the_routes_and_from_the_icon() {
     let fixture = Fixture::new();

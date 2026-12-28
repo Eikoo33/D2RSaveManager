@@ -880,6 +880,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_line_written_in_place_of_a_stat_comes_after_those_of_its_priority() {
         let describer = ItemDescriber::game(GameKind::Warlock);
@@ -898,6 +899,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn ranges_of_poison_add_up_over_the_mean_of_the_lengths_of_their_sources() {
         let describer = ItemDescriber::game(GameKind::Warlock);

@@ -72,6 +72,7 @@ impl Properties {
 #[cfg(test)]
 mod tests {
     use d2r_save::txt_table::TxtTable;
+    use d2r_test_tag::tag;
 
     use super::{Carrier, Roll};
     use crate::codec_tables::CodecTables;
@@ -106,6 +107,7 @@ mod tests {
         Some(Roll { carrier, min, max })
     }
 
+    #[tag(unit)]
     #[test]
     fn a_plain_property_whose_bounds_differ_is_a_roll_on_its_stat() {
         // function 1: Nagelring, The Minataur
@@ -113,6 +115,7 @@ mod tests {
         assert_eq!(roll("str", 0, 15, 20), on_stats(&[0], 0, 15, 20));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_roll_repeated_on_several_stats_is_read_on_the_first_one() {
         // functions 1 then 3: The Ward, Annihilus
@@ -120,12 +123,14 @@ mod tests {
         assert_eq!(roll("all-stats", 0, 10, 20), on_stats(&[0], 0, 10, 20));
     }
 
+    #[tag(unit)]
     #[test]
     fn an_enhanced_defense_whose_bounds_differ_is_a_roll() {
         // function 2: Arachnid Mesh
         assert_eq!(roll("ac%", 0, 90, 120), on_stats(&[16], 0, 90, 120));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_roll_of_damage_is_saved_on_the_stats_its_function_implies() {
         // function 7: The Gnasher
@@ -142,6 +147,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn a_speed_whose_bounds_differ_is_a_roll() {
         // function 8: the three speeds of Gheed's Wager
@@ -150,6 +156,7 @@ mod tests {
         assert_eq!(roll("balance1", 0, 10, 20), on_stats(&[99], 0, 10, 20));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_roll_of_class_skills_is_saved_on_the_layer_of_the_class() {
         // function 21: Eschuta's temper, Alma Negra; no row rolls `fireskill`
@@ -164,6 +171,7 @@ mod tests {
         assert_eq!(roll_of(GameKind::Expansion, "war", 0, 1, 2), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_roll_of_a_skill_or_of_an_aura_is_saved_on_the_layer_of_the_skill() {
         // function 22: Fire Mastery of Tal Rasha's Lidless Eye, Guided Arrow of Widowmaker,
@@ -173,6 +181,7 @@ mod tests {
         assert_eq!(roll("aura", 119, 10, 13), on_stats(&[151], 119, 10, 13));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_roll_of_a_skill_tab_is_saved_on_the_layer_of_the_class_and_of_the_tab() {
         // function 10: Stoneraven (Amazon), Seraph's Hymn (Paladin), Jadetalon (Assassin); the
@@ -182,6 +191,7 @@ mod tests {
         assert_eq!(roll("skilltab", 19, 1, 2), on_stats(&[188], 49, 1, 2));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_roll_of_sockets_is_the_number_of_sockets_of_the_item() {
         // function 14: Crown of Ages; the item saves no stat for it
@@ -193,6 +203,7 @@ mod tests {
         assert_eq!(roll("sock", 0, 1, 2), Some(sockets));
     }
 
+    #[tag(unit)]
     #[test]
     fn a_property_whose_bounds_are_equal_is_never_a_roll() {
         assert_eq!(roll("str", 0, 10, 10), None);
@@ -201,6 +212,7 @@ mod tests {
         assert_eq!(roll("hp/lvl", 12, 0, 0), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_two_bounds_of_a_damage_are_no_roll() {
         // function 15, then 16: Hellplague, Rusthandle, Azurewrath, Hellrack
@@ -210,6 +222,7 @@ mod tests {
         assert_eq!(roll("dmg-elem", 33, 63, 324), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_chance_and_the_level_of_a_skill_cast_are_no_roll() {
         // function 11: Pompe's Wrath, Stormrider
@@ -217,12 +230,14 @@ mod tests {
         assert_eq!(roll("gethit-skill", 38, 15, 5), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_charges_and_the_level_of_a_skill_are_no_roll() {
         // function 19: Spellsteel
         assert_eq!(roll("charged", 54, 20, 1), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_skill_or_a_class_picked_at_random_is_no_roll() {
         // function 12: the skills 36 to 60 of Ormus' Robes, whose level is the parameter
@@ -233,6 +248,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_fixed_property_is_no_roll_whatever_its_bounds() {
         // functions 20, 23 and 24: no row gives them two bounds that differ
@@ -241,6 +257,7 @@ mod tests {
         assert_eq!(roll("reanimate", 1, 10, 15), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_value_per_level_is_no_roll_whatever_its_bounds() {
         // function 17: the runeword Fortitude, the only row of the game with such bounds, and
@@ -249,6 +266,7 @@ mod tests {
         assert_eq!(roll("str/lvl", 0, 4, 8), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn an_unknown_code_is_no_roll() {
         // Reign of the Warlock: codes of `uniqueitems.txt` without row in `properties.txt`
@@ -263,6 +281,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_negative_range_keeps_the_order_of_the_table() {
         // the sunder charm Flame Rift: -70 is better than -90
@@ -335,6 +354,7 @@ mod tests {
             .collect()
     }
 
+    #[tag(integration)]
     #[test]
     fn every_unique_item_is_classified() {
         let columns = columns("", (1..=12).map(|n| n.to_string()));
@@ -368,6 +388,7 @@ mod tests {
         );
     }
 
+    #[tag(integration)]
     #[test]
     fn every_set_item_is_classified() {
         let expansion = include_str!("../../donnees/excel/expansion/setitems.txt");
@@ -413,6 +434,7 @@ mod tests {
         }
     }
 
+    #[tag(integration)]
     #[test]
     fn every_runeword_is_classified() {
         let columns: Vec<[String; 3]> = (1..=7)

@@ -384,6 +384,7 @@ mod tests {
         assert_eq!(format("%d", &[Arg::Range(0, 5)]), "(0-5)");
     }
 
+    #[tag(unit)]
     #[test]
     fn format_sets_the_dash_of_a_negative_range_apart_from_the_minus_signs() {
         for (min, max, text) in [
@@ -396,6 +397,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn format_writes_a_range_of_a_single_value_as_a_number() {
         for value in [7, 0, -7] {
@@ -408,6 +410,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn format_writes_a_range_for_every_conversion() {
         for conversion in ["%i", "%u", "%s", "%0"] {
@@ -427,6 +430,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn format_writes_a_fraction_with_the_fewest_exact_decimals() {
         for (numerator, bits, text) in [
@@ -447,6 +451,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn format_signs_a_fraction_like_a_number() {
         assert_eq!(format("%+d to Life", &[fraction(10, 3)]), "+1.25 to Life");
@@ -456,6 +461,7 @@ mod tests {
         assert_eq!(format("%d", &[fraction(-10, 3)]), "-1.25");
     }
 
+    #[tag(unit)]
     #[test]
     fn format_writes_a_fraction_with_the_decimal_separator_of_the_language() {
         let language = Language::Fr;
@@ -468,6 +474,7 @@ mod tests {
         assert_eq!(format("%+d à la vie", &[french(16)]), "+2 à la vie");
     }
 
+    #[tag(unit)]
     #[test]
     fn format_writes_a_fraction_for_every_conversion() {
         for conversion in ["%i", "%u", "%s", "%0"] {
@@ -475,6 +482,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn format_takes_the_conversions_in_order() {
         assert_eq!(

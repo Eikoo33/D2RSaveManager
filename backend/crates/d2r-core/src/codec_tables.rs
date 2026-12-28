@@ -1268,6 +1268,7 @@ mod tests {
         assert_eq!(old_book(GameKind::Expansion), None);
     }
 
+    #[tag(unit)]
     #[test]
     fn a_base_without_both_defense_columns_filled_has_no_defense() {
         let tables = items(
@@ -1296,6 +1297,7 @@ mod tests {
         )
     }
 
+    #[tag(unit)]
     #[test]
     fn every_armour_of_the_game_has_a_defense_range_and_no_other_base_has_one() {
         // the 15 grimoires are armours of Reign of the Warlock only
@@ -1317,11 +1319,13 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn an_ethereal_item_has_half_more_defense_or_damage_rounded_down() {
         assert_eq!([0, 1, 6, 7].map(ethereal_value), [0, 1, 9, 10]);
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_the_durability_of_the_game_tables() {
         for kind in [GameKind::Expansion, GameKind::Warlock] {
@@ -1339,6 +1343,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn an_empty_negative_or_invalid_durability_is_none() {
         let tables = items(
@@ -1354,6 +1359,7 @@ mod tests {
         );
     }
 
+    #[tag(unit)]
     #[test]
     fn the_weapons_and_the_armours_alone_have_a_durability_0_for_phase_blade() {
         for kind in [GameKind::Expansion, GameKind::Warlock] {
@@ -1371,6 +1377,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn reads_the_throw_damage_of_the_game_tables() {
         for kind in [GameKind::Expansion, GameKind::Warlock] {
@@ -1386,6 +1393,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_base_without_both_throw_damage_columns_filled_has_no_throw_damage() {
         let tables = items(
@@ -1398,6 +1406,7 @@ mod tests {
         assert_eq!(["a", "b", "c"].map(damage), [Some((0, 3)), None, None]);
     }
 
+    #[tag(unit)]
     #[test]
     fn the_javelins_and_the_throwing_knives_and_axes_are_the_bases_with_a_throw_damage() {
         for kind in [GameKind::Expansion, GameKind::Warlock] {
@@ -1411,6 +1420,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn labels_of_the_categories_in_french_and_in_english() {
         let labels: Vec<_> = Category::PRIORITY

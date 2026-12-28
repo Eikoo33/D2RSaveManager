@@ -457,6 +457,7 @@ mod tests {
         }
     }
 
+    #[tag(unit)]
     #[test]
     fn a_minimum_of_sockets_keeps_the_items_with_as_many_or_more() {
         let items = [
