@@ -18,6 +18,7 @@ backend/crates/d2r-http/src/router.rs unique + backend/crates/d2r-http/src/route
 backend/crates/d2r-http/src/router/backup_writes.rs run_backup + backend/crates/d2r-http/src/router/restore.rs backup_characters | two routes with their own answer
 backend/crates/d2r-http/src/router/item_move.rs execute_move + backend/crates/d2r-http/src/router/item_move.rs preview_move | the preview and the move, which alone checks the hash
 backend/crates/d2r-infra/src/fs_backup_target.rs is_directory + backend/crates/d2r-infra/src/fs_save_store.rs is_directory | one line, two ports with their own adapter
+backend/crates/d2r-overlay/src/session.rs move_beside + backend/crates/d2r-overlay/src/session.rs resize_beside | one places a window, the other changes its size; what they share is already in `on`
 backend/crates/d2r-save/src/bit_reader.rs read_8bit_string + backend/crates/d2r-save/src/bit_reader.rs read_7bit_string | two encodings with their own limits
 frontend/src/components/common/item-layout/EquipmentDoll.vue dragStart + frontend/src/components/common/item-layout/ItemGrid.vue dragStart | two lines in two components of different layout
 frontend/src/components/character-sheet/MercenaryAuras.vue choose + frontend/src/components/character-sheet/QuestsPanel.vue choose + frontend/src/components/character-sheet/skills/SkillTreesPanel.vue choose | one line in three panels with their own selection
