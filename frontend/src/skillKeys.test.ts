@@ -1,3 +1,4 @@
+/** @module-tag unit */
 import { describe, expect, it } from 'vitest'
 import type { ItemSkillLine, SkillCell } from './api'
 import { skillKey } from './skillKeys'

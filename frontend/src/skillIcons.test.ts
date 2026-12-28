@@ -1,3 +1,4 @@
+/** @module-tag unit */
 import { describe, expect, it } from 'vitest'
 import { skillIcon } from './skillIcons'
 import chillingArmor from './assets/skills/chillingarmor.png'

@@ -1,3 +1,4 @@
+/** @module-tag unit */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { api, ApiError, type Status } from './api'
 import {

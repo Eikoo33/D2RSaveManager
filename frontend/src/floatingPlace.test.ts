@@ -1,3 +1,4 @@
+/** @module-tag unit */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { floatingPlace, measureFloating, raisedPlace } from './floatingPlace'
 

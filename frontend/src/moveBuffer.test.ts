@@ -44,7 +44,7 @@ beforeEach(() => {
   clearPicks()
 })
 
-describe('item in the buffer, by its id', () => {
+describe('item in the buffer, by its id', { tags: ['unit'] }, () => {
   it('gives the item of the buffer that has this id, where it is now', () => {
     moveBuffer.entries = [ENTRY]
     expect(bufferEntryOf('/Azula#4')).toEqual(ENTRY)
@@ -52,7 +52,7 @@ describe('item in the buffer, by its id', () => {
   })
 })
 
-describe('button of the buffer: putting or removing an item', () => {
+describe('button of the buffer: putting or removing an item', { tags: ['unit'] }, () => {
   it('puts an item missing from the buffer, applies the view received and confirms it with a toast', async () => {
     const add = vi.spyOn(api, 'addToBuffer').mockResolvedValue(view({ entries: [ENTRY] }))
     await toggleBuffer(CHARM)
@@ -111,7 +111,7 @@ describe('button of the buffer: putting or removing an item', () => {
   })
 })
 
-describe('reading of the buffer by the views that show it', () => {
+describe('reading of the buffer by the views that show it', { tags: ['component'] }, () => {
   /** view that follows the buffer */
   const Follower = defineComponent({
     setup() {

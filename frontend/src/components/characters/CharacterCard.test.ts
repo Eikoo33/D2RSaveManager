@@ -1,3 +1,4 @@
+/** @module-tag component */
 import { mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it } from 'vitest'
 import type { CharacterInfo, Status } from '../../api'

@@ -1,3 +1,4 @@
+/** @module-tag component */
 import { mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it } from 'vitest'
 import type { MercenaryInfo, SourceLine, Status } from '../../api'

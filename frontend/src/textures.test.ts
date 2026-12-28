@@ -1,3 +1,4 @@
+/** @module-tag integration */
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
 import ViewSelector from './components/common/ViewSelector.vue'

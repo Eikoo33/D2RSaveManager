@@ -1,3 +1,4 @@
+/** @module-tag component */
 import { enableAutoUnmount, mount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { ItemRecord, OccupiedCells, StashInfo, Status } from '../../../api'
