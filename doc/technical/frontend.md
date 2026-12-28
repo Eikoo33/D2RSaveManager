@@ -3593,55 +3593,65 @@ flowchart TD
   view -- "slot lists" --> lists["ItemFavouriteLists"]
 ```
 
-`cardPair(copy, other, against)` of `cardPair.ts` compares the copies. `against` is `kept` or `worn`, as in [`SpareValues`](frontend-item-move.md#comparison-of-two-copies-sparevalues). It gives a `CardPair`:
+`cardPair(copy, other, against)` of `cardPair.ts` compares the copies. `against` is `kept` or `worn`, as in [`SpareValues`](frontend-item-move.md#comparison-of-two-copies-sparevalues). `cardPair` gives a `CardPair`:
 
 | Field | What it is |
 |---|---|
-| `sides` | the first card, then the second one. Each has its `record`, its `tone` (`worse` or `better`), the keys `title` and `note` of its band, and its `lines` |
+| `sides` | the first card, then the second one |
+| `rows` | the rows of the grid, as a value of `grid-template-rows` |
+
+Each row of the grid has the name of its part. Two variables of `ComparedCards` give heights to these rows. `--band` is the height of the band. `--block-gap` is the gap between two blocks.
+
+Each card of `sides` has these fields:
+
+| Field | What it is |
+|---|---|
+| `record` | the copy |
+| `tone` | `worse` or `better` |
+| `title`, `note` | the keys of the words of its band |
 | `lines.gaps` | the lines that differ, by part. `defense` is the defence. `properties-3` is the line 3 of `properties` |
 | `lines.rows` | the row of each line of a list, by part |
-| `rows` | the rows of the grid, as a value of `grid-template-rows`. Each row has the name of its part. The variables `--band` and `--block-gap` of `ComparedCards` give the height of the band and the gap between two blocks |
 
 **The words of the bands.** `ROW_SIDES` holds the keys of the title and of the note, the tone and the order of both copies. `SpareValues` reads the same constant. So a row and its cards always have the same words. When both copies have the same values, `SAME_NOTES` gives the two notes instead: `spare.same` and `spare.sameValues`.
 
 **The gaps.** They come from `comparedValues` of `spareCopies.ts`: the defence, then the rolls.
 
 - A gap is the absolute difference of two values. The arrow follows the card: ▼ on the first one, ▲ on the second one.
-- `gaps` has one number per roll of the line. A line without any difference is not in `lines.gaps`.
+- `gaps` has one number per compared value of the line: a roll or the defense. A line without any difference is not in `lines.gaps`.
 - `bare` holds the compared values, when the line also counts what the socketed items add.
 - A roll without a line on the card gives no gap. The backend compares no copy with a missing roll.
-- `ComparedLine` draws the line. The arrow is hidden from a screen reader, which reads `tip.gap.worse` ("5 less") or `tip.gap.better` ("5 more").
+- `ComparedLine` draws the line. A screen reader does not read the arrow. It reads `tip.gap.worse` ("5 less") or `tip.gap.better` ("5 more").
 
 **The alignment.** Both cards share the rows of one grid. No script measures a height.
 
-1. Each part has its own row, down to each line of the description and of the rolls. A part that a card lacks leaves its row empty there.
+1. Each part has its own row, down to each line of the description and of the rolls. When a card lacks a part, the row of this part stays empty on this card.
 2. Every level of a card is a subgrid (`grid-template: subgrid / subgrid`). `ItemTooltip` puts each line in the row of its name.
 3. The description ends above the next block of its card. So both cards have the same bottom.
 
 A level must be a subgrid in both directions. With columns of its own, the browser counts its lines in a column without any width, and the rows get too high.
 
-No row has a name in `-start` or `-end`. CSS gives these names another meaning.
+The name of a row never ends in `-start` or `-end`. CSS gives these names another meaning.
 
-**The lines of a list** (`properties`, `setBonuses`, `socketed`) are matched in their order, as many as possible. Two lines match in one of these cases:
+**The lines of a list.** The lists are `properties`, `setBonuses` and `socketed`. `cardPair` matches their lines in their order. It matches as many lines as possible. Two lines match in one of these cases:
 
 - they show the same roll;
 - they have the same text once their numbers are left out.
 
 A line without a match gets a row of its own. So the next lines stay level.
 
-**`ComparedCards`** holds what a page shares with another one:
+**`ComparedCards`** draws both cards. `ItemPairCard` and `OverlayPair` share it:
 
 | Prop, event or slot | What it is |
 |---|---|
 | `pair` | the `CardPair` |
-| `folded?` | leaves the bands and what `compact` leaves of `ItemTooltip`, on the rows `FOLDED_ROWS` |
+| `folded?` | shows only the bands and what `compact` leaves of `ItemTooltip`, on the rows `FOLDED_ROWS` |
 | `press` | the pointer is down on a band. The page starts the move |
 | slot `tools` | the buttons, in the top right corner |
 | slot `place` | where the copy is, in a root with the class `where`. It has four lines at most |
 | slot `lists` | the block between the description and the rolls. Its root has the class `item-favourite-lists` or `card-actions` |
 | `cards` (exposed) | the element that holds both cards, whole |
 
-- Under 510 px of width, the second card goes under the first one. Each card then has its own rows. It is a container query: the component follows its own width.
+- Under 510 px of width, the second card goes under the first one. Each card then has its own rows. This rule is a container query. So the component follows its own width.
 - One under the other, the cards are `display: contents`. A band is `sticky` inside its containing block only. So this block must hold both cards. The band of the second card can then stay at the bottom (`bottom: 0`) while the first card shows.
 - A page limits the height with the variable `--pair-height`. Both cards then scroll together, and their bands stay in view.
 - Each card is a `role="group"`. Its name (`itemCard.compared`) holds the words of its band and the name of the item.
@@ -3653,11 +3663,11 @@ A line without a match gets a row of its own. So the next lines stay level.
 | `kept` | no value of `other` is lower than the one of `copy` |
 | `worn` | `other` is worn by a character or a mercenary. No value of `copy` is lower, and one at least is higher |
 
-In both cases, no roll is missing nor out of its range.
+In both cases, both copies have the same number of values. No roll is missing nor out of its range, except the sockets, which are not looked at.
 
 **`ItemPairCard`** is a `role="dialog"` with the name `itemCard.pair`. It takes what `bind` of [`useHoverCards`](#cards-of-the-hovered-items-usehovercards) gives. It moves with [`useDraggableCard`](#floating-card-moved-by-its-band-usedraggablecard).
 
-An `ItemTooltip` without `compared` has neither the class `aligned`, nor a row, nor a gap. A test compares its page with the former one.
+An `ItemTooltip` without `compared` has neither the class `aligned`, nor a row, nor a gap. A test compares its HTML with a snapshot.
 
 ### Rolls of an item (`RollsList`)
 
@@ -4148,7 +4158,7 @@ A **source** tells where an item was hovered. It names a window, and what finds 
 |---|---|---|---|---|
 | `root` | the element that places the cards. No card opens above its top | `.move-view` | `.favourites-view` | `.spare-view` |
 | `describe(source)` | the item of the source, with its `id` and its `source`. `undefined` without an item. The next table tells which item | `Described` | `Shown` | `Shown` |
-| `openers(source)` | the elements drawn where the source was hovered | `tilesOf`: the visible tiles of the window | `rowsOf`: the rows of the open list, or those of the results | the rows of the window hovered |
+| `openers(source)` | the elements drawn where the source was hovered | `tilesOf`: the visible tiles of the window | `rowsOf`: the rows of the open list, or those of the results | the rows of the hovered window |
 | `anchor` | the selector of the element beside which the card opens | `.grid, .entry` | `.entry, .result` | `.entry` |
 | `keep` | the selector of what can be clicked without closing the cards | `.tile, .entry` | `.entry, .result` | `.entry` |
 | `idAt(spot)`, optional | the id of the item read at this spot. `undefined` without an item. It serves the [items just moved](#items-just-moved-justmoved) | among the items read by the two sides, the one that has this owner, place, cell and content. Hidden items and the items of a closed stash tab count too | left out: nothing is moved in this view | left out, for the same reason |
@@ -5859,15 +5869,16 @@ flowchart TD
   copy -- no --> gone["overlay.itemGone, as for any card"]
   copy -- yes --> pair{"is the other copy there, and is isPair() true?"}
   pair -- yes --> both["OverlayPair: both cards"]
-  pair -- no --> single["the card of the copy alone, 618 px wide"]
+  pair -- no --> single["the card of the copy alone, as wide as a pair"]
 ```
 
 - `viewOf` of `overlayViews.ts` reads the address. It decodes `with`. A text that it cannot decode is left out, and the card is the one of the copy alone.
 - `withOther(against, other)` writes the field `with`. `comparisonOf(text)` reads it. It gives nothing for a text that it does not know.
 - `useItemCopies` finds the other copy with `otherId`. It makes no other request, because both copies are in the same row.
-- The card works out the pair again at each reading. So it goes from a pair to a single card and back. It does not read `GET /api/spare`. This answer holds the copies of every item, and `isPair` needs only two of them.
+- The card works out the pair again at each reading. So it goes from a pair to a single card and back. The single card keeps the width of a pair.
+- The card does not read `GET /api/spare`. This answer holds every row of the two lists, and `isPair` needs only two copies.
 - The pair does not follow the choice of the backend. A third copy can become the kept one. The pair stays, because its bands are still true.
-- `OverlayPair` gives `ComparedCards` the slots of the overlay: `CardTools`, `OverlayPlace` and `OverlayCardActions`. The last one goes on the card of the copy of the row only.
+- `OverlayPair` gives `ComparedCards` the slots of the overlay: `CardTools`, `OverlayPlace` and `OverlayCardActions`. `OverlayCardActions` is only on the card of the copy of the row.
 - A pair does not show the pieces of the set. So the card does not read them.
 - Its messages are those of a single card. `usePostedHeight` posts the height of both cards.
 - When the pair gives way to a single card, the surface of the window is another element. `usePostedHeight` watches this new surface and posts its height, even the same one.
@@ -6091,7 +6102,7 @@ The fields of `openCard` and of `openCopies`:
 
 - **`itemId`** is the key of a row of the search results. In `openCard`, it can also be the one of a [reference card](#reference-card-of-the-overlay), for example `reference:unique:7`. In `openCopies`, the [text of the search](#the-text-of-the-search-in-the-list) follows the key, for example `unique:7?q=shako`.
 - **`copy`**, in `openCard` only, is the [`id`](data-model.md#forms-of-id) of one copy of this row, for example `/Eikar#0`. Every `openCard` has this field, except the one of a reference card.
-- **`with`**, in `openCard` only, names the other copy of a pair: `spare:<id>` for the kept copy, `better:<id>` for the worn copy. For example `spare:/Toto#3`. It is a part of the identity of the card. So a pair and the card of its copy can be open together.
+- **`with`**, in `openCard` only, names the other copy of a pair. It is `spare:<id>` for the kept copy, for example `spare:/Toto#3`. It is `better:<id>` for the worn copy. It is a part of the identity of the card. So a pair and the card of its copy can be open together.
 
 The new card takes the place of the last card that is not pinned. The shell closes the other cards that are not pinned. It does so even when the card asked for is already open. When every card is pinned, one more card opens ([`EF-OVL-04`](../functional/functional-specification.md#ef-ovl-04)). The shell alone chooses the place of the card.
 
@@ -6143,7 +6154,7 @@ In an ordinary browser, `window.ipc` does not exist. `overlayFakeShell.ts` then 
   - `escape` closes the list of the copies when it is open. Otherwise, it folds the overlay.
   - `previousCopy`, `nextCopy` and `chooseCopy` go to the list of the copies as they are.
   - Each opening and each fold gives the order `panel`.
-  - A card that closes or takes another item gives the order `cardClosed`, unless another card shows the same item. A pair always gives its own order, with `copy` and `with`. There are two exceptions: `quit`, and a new address that replaces the cards.
+  - A card that closes or takes another item gives the order `cardClosed`, unless another card shows the same item. A pair gives its own order, with `copy` and `with`, whatever the other cards show. Two events give no `cardClosed`: `quit`, and a new address that replaces the cards.
   - `openCard` closes every other card that is not pinned. The pinned cards stay. When a card with the same item, the same copy and the same `with` is already open, it stays, pinned or not. Otherwise, a new card opens after the others.
   - `fakeShell.copies` holds the name of the open list of copies.
 
