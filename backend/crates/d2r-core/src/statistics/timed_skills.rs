@@ -122,7 +122,7 @@ type LevelsOfTheSets = [(WeaponSet, CharacterSkills); 2];
 /// The skills that `levels` gives for each weapon set, `shown` being the one shown.
 fn of_both_sets(
     shown: WeaponSet,
-    levels: impl Fn(WeaponSet) -> CharacterSkills,
+    levels: &dyn Fn(WeaponSet) -> CharacterSkills,
 ) -> LevelsOfTheSets {
     let other = match shown {
         WeaponSet::First => WeaponSet::Second,
@@ -139,7 +139,7 @@ fn without_timed_skills(
     shown: WeaponSet,
 ) -> LevelsOfTheSets {
     let skills = SkillsAndClasses::game(kind);
-    of_both_sets(shown, |set| character_skills(kind, skills, character, set))
+    of_both_sets(shown, &|set| character_skills(kind, skills, character, set))
 }
 
 /// Each skill of `sets` at the highest level of the two weapon sets, with the set that gives it, the
@@ -182,7 +182,7 @@ pub fn available_timed_skills(
     weapon_set: WeaponSet,
 ) -> Vec<TimedSkill> {
     let sets = without_timed_skills(kind, character, weapon_set);
-    timed_skills(kind, character, &sets, |_| true)
+    timed_skills(kind, character, &sets, &|_| true)
 }
 
 /// The skills with a duration of `character` among its skills `sets`, as if it only had those that
@@ -191,7 +191,7 @@ fn timed_skills(
     kind: GameKind,
     character: &Character,
     sets: &LevelsOfTheSets,
-    counts: impl Fn(i32) -> bool,
+    counts: &dyn Fn(i32) -> bool,
 ) -> Vec<TimedSkill> {
     let skills = SkillsAndClasses::game(kind);
     let group = |effects: &SkillEffects| States::game(kind).group(&effects.aura_state);
@@ -289,7 +289,7 @@ fn active(
 ) -> Vec<TimedSkill> {
     let is_chosen = |skill_id: i32| choice.timed.contains(&skill_id);
     let mut active: Vec<TimedSkill> = Vec::new();
-    for skill in timed_skills(kind, character, sets, is_chosen) {
+    for skill in timed_skills(kind, character, sets, &is_chosen) {
         let mut kept = active.iter();
         if !kept.any(|kept| kept.excludes.contains(&skill.skill_id)) {
             active.push(skill);
@@ -394,7 +394,7 @@ impl TimedCaster<'_> {
     /// What each skill with a duration that `choice` makes active gives to the character, a source
     /// per skill.
     pub(super) fn bonuses(&self, choice: &AuraChoice) -> Vec<(Source, StatTotals)> {
-        self.bonuses_of(choice, |_| true)
+        self.bonuses_of(choice, &|_| true)
     }
 
     /// What those that reach the mercenary give to it.
@@ -402,14 +402,14 @@ impl TimedCaster<'_> {
         &self,
         choice: &AuraChoice,
     ) -> Vec<(Source, StatTotals)> {
-        self.bonuses_of(choice, |skill| skill.reaches_the_mercenary)
+        self.bonuses_of(choice, &|skill| skill.reaches_the_mercenary)
     }
 
     /// What each active skill that `counts` gives, those without a value of the sheet left out.
     fn bonuses_of(
         &self,
         choice: &AuraChoice,
-        counts: impl Fn(&TimedSkill) -> bool,
+        counts: &dyn Fn(&TimedSkill) -> bool,
     ) -> Vec<(Source, StatTotals)> {
         let TimedCaster {
             kind,
@@ -420,7 +420,7 @@ impl TimedCaster<'_> {
         if choice.timed.is_empty() {
             return Vec::new();
         }
-        let sets = of_both_sets(weapon_set, |set| levels_with(kind, character, set, choice));
+        let sets = of_both_sets(weapon_set, &|set| levels_with(kind, character, set, choice));
         active(kind, character, &sets, choice)
             .into_iter()
             .filter(counts)
