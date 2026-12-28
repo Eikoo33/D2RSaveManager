@@ -88,6 +88,9 @@ const { errors, act } = useOverlayList(readBuffer, () => [moveBuffer.loadError, 
   gap: 10px;
   padding: 12px 6px 4px 0;
 }
+.head .section-title {
+  flex: 1;
+}
 .put-all {
   flex: none;
   white-space: nowrap;
@@ -96,7 +99,10 @@ const { errors, act } = useOverlayList(readBuffer, () => [moveBuffer.loadError, 
 .why {
   grid-column: 2 / -1;
 }
+/* one width for "1 cell" and "12 cells": the places stay aligned from row to row */
 .cells {
+  min-width: 56px;
+  text-align: right;
   color: var(--muted);
   font-size: 13px;
   white-space: nowrap;
