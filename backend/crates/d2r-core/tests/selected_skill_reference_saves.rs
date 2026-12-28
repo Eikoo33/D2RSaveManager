@@ -294,8 +294,8 @@ fn the_damage_of_holy_freeze_and_of_holy_shock_that_the_game_shows() {
 }
 
 /// Holy Fire of Clood, level 3: 2 and 5, with 21 % per point of Resist Fire. The save has 6
-/// points: 4.5 and 11.3. The capture of the game shows 31–82 and 4–24. A seventh point gives these
-/// four values: 4.9 and 12.35. That Clood had this point in the capture is deduced, not known.
+/// points: 4.5 and 11.3. It is an older copy: Clood had 7 points when the game showed 31–82 and
+/// 4–24. With them, 4.9 and 12.35 give these four values.
 #[tag(integration)]
 #[test]
 fn the_damage_of_holy_fire_that_the_game_shows_with_one_more_point_in_resist_fire() {

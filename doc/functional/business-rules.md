@@ -5223,7 +5223,7 @@ Clood has bare hands. The two lines of the screen are read with the aura active.
 | Clood | Holy Fire 3 | 147 %: 7 points in Resist Fire | 4–24 | 4–24 |
 | Qarom, weapon set I | Holy Fire 29 | 620 % | [457–1144](#what-the-game-confirms-for-holy-fire) | 457–1144 |
 
-**Holy Fire of Clood.** The reference save has 6 points in Resist Fire. With 6 points, the application gives 4–22 around him and 29–75 for the attack. The game shows 4–24 and 31–82. A seventh point gives these four values. So Clood probably had 7 points when the game was read. This is deduced, and is to confirm. The Holy Fire of Qarom needs no such change.
+**Holy Fire of Clood.** The reference save has 6 points in Resist Fire. With 6 points, the application gives 4–22 around him and 29–75 for the attack. The game shows 4–24 and 31–82. In the game, Clood had 7 points when these values were read: his save of that moment holds them. The reference save is an older copy. With 7 points, the application gives the four values of the game.
 
 Calculation of the maximum of Holy Shock 22:
 
@@ -5818,7 +5818,7 @@ The [mercenary of Lydia](#bare-hands-of-the-mercenary) and the [mercenary of Val
 
 - The attack rating is 570 in the four cases.
 - The game also has a line for the damage of the aura itself: 4–10 for Holy Freeze, 1–604 for Holy Shock and 4–24 for Holy Fire. These are the values of the [selected aura](#captures-of-the-damage-around-the-bearer).
-- The reference save of Clood has 6 points in Resist Fire. It gives 29–75 with Holy Fire. The [seventh point](#captures-of-the-damage-around-the-bearer) is deduced.
+- The reference save of Clood has 6 points in Resist Fire. It gives 29–75 with Holy Fire. Clood had [7 points](#captures-of-the-damage-around-the-bearer) when the game was read.
 
 #### Examples of auras
 
