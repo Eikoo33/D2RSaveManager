@@ -2486,7 +2486,7 @@ The logic, without any window:
 |---|---|---|
 | `overlay` | `Overlay`, `Event`, `Window`, `CardId`, `Foreground`, `TrayOrder`, `Command`, `StopCause` | the state of the overlay, its cards and its list of the copies. The overlay has four states: place not known yet, folded, open, stopped. `CardId` is the number of a card. No number serves twice. The front end has another type `CardId`. It names a card by its row, and by its copy when there is one. `Overlay::handle` receives an event and returns the ordered commands to apply to the windows. Its open list of the copies decides [what Escape closes](#message-of-escape). It also decides whether a key of the panel goes to the list |
 | `page_message` | `PageMessage`, `CopyKey`, `RefusedMessage` | the messages of the page. `PageMessage::parse` reads their JSON text and refuses any message outside the closed list. `CopyKey` is a key for the list of the copies: previous, next or choose. The messages `previousCopy`, `nextCopy` and `chooseCopy` give it |
-| `page_order` | functions `card_closed`, `pair_closed`, `copies_closed`, `copy_key`, `panel` | writes the text of four orders for the pages: the [order of a closed card](#order-of-a-closed-card), for a row or for a pair, the [order of a closed list of the copies](#order-of-a-closed-list-of-the-copies), the [order of a key for the list of the copies](#order-of-a-key-for-the-list-of-the-copies) and the [order of the panel](#order-of-the-panel) |
+| `page_order` | functions `card_closed`, `pair_closed`, `copies_closed`, `copy_key`, `panel`, `opacity` | writes the text of five orders for the pages: the [order of a closed card](#order-of-a-closed-card), for a row or for a pair, the [order of a closed list of the copies](#order-of-a-closed-list-of-the-copies), the [order of a key for the list of the copies](#order-of-a-key-for-the-list-of-the-copies), the [order of the panel](#order-of-the-panel) and the [order of the opacity](#order-of-the-opacity) |
 | `placement` | `Screen`, `Place`, `Places` | the place of the windows. `Places::on` computes it in logical pixels. It takes the size and the scale factor of the screen of the overlay. It also takes the `OverlayPlace` of `d2r-app`: left, centre or right. The button is over the band. Otherwise, the band, the panel and the first card do not cover one another at their opening. Other functions give the place of a card and of the list of the copies (list below) |
 | `game_window` | `Monitor`, `Chosen`, `Area`, trait `AllWindows`, `UserWindows`, functions `chosen`, `is_of_game`, `area_of_game` | recognises the window of the game and chooses the screen of the overlay (below) |
 | `view` | `View`, `CardItem` | the views of the page. `View::address` gives the address of a view. The address of a card holds the encoded key of the row of the search results. The card of a copy adds `/copy/` and the encoded identifier of this copy. The address of a pair then adds `/with/` and the encoded `with` of `openCard`. The address of a pinned card ends with `/pinned`. The address of the list of the copies holds the encoded `itemId` of `openCopies`. `CardItem` says what a card shows: the key of the row, the copy if there is one, and the other copy of a pair |
@@ -2508,7 +2508,7 @@ These functions of `Places` give the place of the panel and of the windows besid
 - `with_pairs`: the same places without a list, with the panel moved when a pair needs room;
 - `next_place`: a new card or a new pair, or an open one that `Overlay::place_again` places again. It calls `next_card` for a window as wide as a card;
 - `moved`: a card that the player moves;
-- `resized`: a card whose height changes.
+- `resized`: a card whose height changes. `highest_card` gives its largest height: the screen under the band.
 
 `with_room` chooses among the places of `further_from`:
 
@@ -2538,7 +2538,7 @@ The opening of the list goes through `make_room` and `place_beside` too. Its com
 
 A pair is a card whose `CardItem` has a `with`. Its window takes its height by the command `ResizePair` instead of `ResizeCard`. `Session` then gives it the width of a pair.
 
-`Overlay::place_again` moves open cards to the place where a new card would open now. It counts the other open cards and the list of the copies. The caller chooses the cards that move. It never moves a card that the player has moved. The field `moved` of `Card` marks such a card. `Overlay` calls it in these cases:
+`Overlay::place_again` moves open cards to the place where a new card would open now. It counts the other open cards and the list of the copies. The caller chooses the cards that move. `Places::moved` keeps a high card whole inside the screen there. The field `top_beside_panel` of `Card` holds the top of the place until the next `contentHeight`. The card [comes back to it](../design/overlay-study.md#height-of-a-card) for a lower item. `place_again` never moves a card that the player has moved. The field `moved` of `Card` marks such a card. `Overlay` calls it in these cases:
 
 | Case | Cards that move |
 |---|---|
@@ -2737,7 +2737,7 @@ When a card or the list of the copies is in the foreground, `session` first puts
 
 A request to close any window stops the overlay. This request comes from Alt + F4, from another program or from Windows. `of_window` gives `Event::PanelClosed` for the panel and the order "stop" for the other windows.
 
-The panel, the cards and the list of the copies start at their height in `Places`. This height is also their largest height. The list has the width and the largest height of a card.
+The panel, the cards and the list of the copies start at their height in `Places`. This height is also the largest one of the panel and of the list. A card can be higher: `Places::highest_card` gives its limit. The list has the width of a card, and starts at the same height.
 
 **Events and commands of `overlay`.** The table lists the events that give commands in each state. Any other event gives no command.
 
@@ -2765,9 +2765,10 @@ The panel, the cards and the list of the copies start at their height in `Places
 | open | `closeCards` | close each card that is not pinned, the oldest one first |
 | folded | `unpinCard` | close the card |
 | folded or open | `settingsSaved` | read the settings at once |
+| folded or open | `opacity` | tell this opacity to the page of the band, to that of each open card, then to that of the list of the copies when it is open |
 | folded or open | `askPanel` | tell the page that sent it whether the panel is open |
 | open | `openSettings`, `openSearch` | load this view in the panel, unless the panel already shows it |
-| folded or open | `contentHeight` | give this height to the window that sent the message. The height of this window in `Places` is the limit. A card that would pass the bottom of the screen first goes up. The list of the copies exists only while the panel is open |
+| folded or open | `contentHeight` | give this height to the window that sent the message. For the panel and the list, the limit is their height in `Places`. For a card, it is `Places::highest_card`. A card that would pass the bottom of the screen first goes up. The list of the copies exists only while the panel is open |
 | folded | "open the settings" from the notification-area icon | load the settings in the panel, unless the panel already shows them. Unfreeze the pinned cards, then show the panel. Tell the pages that the panel is open |
 | open | "open the settings" from the notification-area icon | load the settings in the panel, unless the panel already shows them. Then show the panel |
 | folded or open | the shortcut of the settings (`ShortcutChosen`) | take this shortcut |
@@ -2837,6 +2838,7 @@ When the window of a card cannot be created or cannot load its page, `Shell` clo
 | `openSettings` | none | panel |
 | `openSearch` | none | panel |
 | `contentHeight` | `height`, the height of the content in logical pixels | panel, card, list of the copies |
+| `opacity` | `percent`, the opacity in percent, from 10 to 100 | panel |
 | `askShortcut` | none | panel |
 | `askPanel` | none | band, card |
 | `settingsSaved` | none | panel |
@@ -2874,15 +2876,18 @@ An `escape` of a card already closed gives no command, even when the list is ope
 | a field that no message has, or a field written twice | `Unknown` |
 | an `itemId` or a `copy` that is not a text | `Unknown` |
 | a `height` that is not an integer from 1 to 4294967295 | `Unknown` |
-| an `x` or a `y` that is not an integer from -2147483648 to 2147483647 | `Unknown` |
+| an `x`, a `y` or a `percent` that is not an integer from -2147483648 to 2147483647 | `Unknown` |
 | `openCard` or `openCopies` when its `itemId` is missing, empty or `null` | `Field` |
 | `openCard` when its `copy` is empty | `Field` |
 | `contentHeight` when its `height` is missing or `null` | `Field` |
 | `moveCard` when its `x` or its `y` is missing or `null` | `Field` |
+| `opacity` when its `percent` is missing or `null` | `Field` |
+| `opacity` when its `percent` is outside `MIN_OVERLAY_OPACITY` to `MAX_OVERLAY_OPACITY` of `d2r_app::settings`, 10 to 100 | `Field` |
 | an `itemId` outside `openCard` and `openCopies` | `Field` |
 | a `copy` outside `openCard` | `Field` |
 | a `height` outside `contentHeight` | `Field` |
 | an `x` or a `y` outside `moveCard` | `Field` |
+| a `percent` outside `opacity` | `Field` |
 
 A reference card is the card of an item without a copy to show. Its key looks like `reference:unique:7`. The overlay reads nothing in an `itemId`. So its tables hold this card as the card of a row. Only the page [tells it apart](frontend.md#reference-card-of-the-overlay).
 
@@ -3045,6 +3050,36 @@ window.overlayShell?.receive({"open":true,"type":"panel"})
 | the page of the band or of a card has sent `askPanel` | this page only |
 
 An order sent before the page is loaded is lost. A page therefore sends `askPanel` once, when it is ready. The page of the panel never receives this order. The list of the copies never receives it either. This list closes when the panel folds.
+
+<a id="order-of-the-opacity"></a>**Order of the opacity.** The player moves the slider of the opacity in the settings. The overlay tells the other pages which opacity to show at once.
+
+```js
+window.overlayShell?.receive({"percent":35,"type":"opacity"})
+```
+
+| Field | Type | Value |
+|---|---|---|
+| `type` | text | always `opacity` |
+| `percent` | integer | the opacity in percent, from 10 to 100 |
+
+```mermaid
+sequenceDiagram
+  participant Panel as Page of the panel
+  participant Overlay
+  participant Others as Pages of the band, of the cards and of the list
+  participant Backend
+  loop while the slider moves
+    Panel->>Overlay: opacity, with percent
+    Overlay->>Others: opacity, with the same percent
+  end
+  Panel->>Backend: saves the setting overlayOpacity
+```
+
+- The order goes to the band, to each open card or pair, then to the list of the copies when it is open. It goes once per message.
+- The page of the panel never receives it. The button of the band has no page.
+- The overlay keeps nothing for it and saves nothing. The page of the panel saves [`overlayOpacity`](configuration.md#overlayopacity) itself.
+- An order sent before a page is loaded is lost. This page shows the saved opacity.
+- The message and the order are not logged, because many come each second. Only a refused message or an order that cannot be given [is logged](configuration.md#what-the-logs-record).
 
 **Rules on the keyboard.** The tests of `overlay` check these rules over every sequence of three events. The looks at the foreground are among these events. The sequences start from seven states:
 

@@ -501,6 +501,7 @@ The fake lets the front end of the overlay be written, tested and captured witho
 | `{"type":"grabCard"}` | start a move of the card that sends it | card |
 | `{"type":"moveCard","x":<integer>,"y":<integer>}` | move the card that sends it | card |
 | `{"type":"contentHeight","height":<integer>}` | the height of the content of the window | panel, card, list of the copies |
+| `{"type":"opacity","percent":<integer>}` | the player moves the slider of the opacity. Show this opacity in the other windows at once, with [an order](../technical/architecture.md#order-of-the-opacity). The number goes from 10 to 100, like the setting [`overlayOpacity`](../technical/configuration.md#overlayopacity) | panel |
 | `{"type":"askShortcut"}` | which shortcut the overlay listens to. The process answers with [an order](../technical/architecture.md#order-of-the-shortcut) | panel |
 | `{"type":"askPanel"}` | whether the panel is open. The process answers with [an order](../technical/architecture.md#order-of-the-panel) | band, card |
 | `{"type":"settingsSaved"}` | the settings of the overlay have just been saved. The process reads them at once | panel |
@@ -524,6 +525,7 @@ While the overlay is folded, only these messages have an effect:
 - `askShortcut` and `askPanel` get their answer. The panel stays hidden.
 - `openCopies` gets the order `copiesClosed`. No list opens.
 - `settingsSaved` makes the process read the settings. The panel stays hidden.
+- `opacity` goes on to the other pages. The panel stays hidden.
 - `quit` stops the overlay. The page can send it just before a fold. The process then reads it after the fold.
 
 **The orders.** The process runs a script in a page to tell it something. The orders are in this table:
@@ -535,6 +537,15 @@ While the overlay is folded, only these messages have an effect:
 | [`copiesClosed`](../technical/architecture.md#order-of-a-closed-list-of-the-copies) | which row the list of the copies no longer shows. This row is then no longer marked | panel |
 | [`previousCopy`, `nextCopy`, `chooseCopy`](../technical/architecture.md#order-of-a-key-for-the-list-of-the-copies) | which key the player typed in the panel for the list | list of the copies |
 | [`panel`](../technical/architecture.md#order-of-the-panel) | whether the panel is open. The arrow of the band points up or down. The buttons of a pinned card show or not | band, card |
+| [`opacity`](../technical/architecture.md#order-of-the-opacity) | which opacity to show at once | band, card, list of the copies |
+
+**The opacity.** The other windows follow the slider while it moves.
+
+1. The page of the panel sends `opacity` each time the value of the slider changes.
+2. The process gives the value to the other pages. It keeps nothing of it.
+3. The page of the panel saves the setting itself. The process does not save it.
+
+A message with a number outside the limits is refused. So is a number that is not an integer.
 
 **The pin.** The page of a card learns from its address whether the card is pinned.
 
@@ -562,7 +573,7 @@ The encoded parts of the address never hold a `/`. A `/copy/`, a `/with/` or a `
 - The page sends the height that its content needs, not the height of the window.
 - The page sends the height once its view is drawn. It sends it again each time the height changes. A hidden page sends it too.
 - The band and its button keep their height.
-- The process limits the height. The section [One small window per surface](#one-small-window-per-surface) gives the largest height of each window. A card taller than its window [scrolls its open tab, then its description](../technical/frontend.md#height-of-a-card). The search and the settings scroll as a whole.
+- The process limits the height. The section [One small window per surface](#one-small-window-per-surface) gives the largest height of each window. A card is cut only when its content is higher than the screen under the band. It then [scrolls its open tab, then its description](../technical/frontend.md#height-of-a-card). The search and the settings scroll as a whole.
 
 ### One small window per surface
 
@@ -594,18 +605,37 @@ The first five windows exist. The goals and the alert are to build. One part of 
 | band | 148 × 26 | top centre |
 | button of the band | 40 × 26 | top centre, over the arrow of the band |
 | panel | 640 × 544 at most | centred, right under the band |
-| first card | 304 × 728 at most | 16 to the right of the panel, 60 below the top of the screen |
-| pair | 618 × 728 at most | 16 to the right of the panel, 60 below the top of the screen. See [Place of a pair](#place-of-a-pair) |
+| first card | 304 × 728 at its opening, then the height of its content | 16 to the right of the panel, 60 below the top of the screen |
+| pair | 618 × 728 at its opening, then the height of its content | 16 to the right of the panel, 60 below the top of the screen. See [Place of a pair](#place-of-a-pair) |
 | list of the copies | 304 × 728 at most | the free column nearest to the panel. See [The list of the copies](#list-of-the-copies) |
 
 - The widths come from the mockup. So does the place of the card.
-- The heights of the panel and of the card come from the state `card` of the mockup. These two windows start at these heights. They never grow taller.
+- The heights of the panel and of the card come from the state `card` of the mockup. These two windows start at these heights. The panel never grows taller. A card can.
 - The panel and the card then take the height of their content. The message `contentHeight` gives it (see [The page](#the-page)).
 - The band, the panel and the first card do not overlap at their opening. The button of the band can therefore be clicked while the panel is open.
 - The overlay creates the window of a card when the card opens. It destroys this window when the card closes. No card window waits hidden, because each window costs memory (see [Memory](#memory)).
 - Another reason is in `tao` (read in the sources). `tao` shows a new window without activating it. It activates a window that it shows again. A card window shown again would then take the keyboard from the search.
 - An open card can take a new item. It then keeps its window.
 - The height that a card needs depends on its item. Some cards need more than 728 (see [Height of the cards](#height-of-the-cards)).
+- The [height of a card](#height-of-a-card) follows its content. A pair has the same rule.
+
+<a id="height-of-a-card"></a>**The height of a card.** A card shows whole, unless the screen is too low. Its largest height is that of the screen minus that of the band. On a screen 1080 high, it is 1054.
+
+```mermaid
+flowchart TB
+    Content["The page gives the height of its content"] --> Fits{"Does the content fit between the top of the card and the bottom of the screen?"}
+    Fits -->|"yes"| Keeps["The card keeps its top"]
+    Fits -->|"no"| Room{"Is the content higher than the screen under the band?"}
+    Room -->|"no"| Up["The card goes up, just enough"]
+    Room -->|"yes"| Cut["The card goes up to the bottom of the band. It ends at the bottom of the screen. Its page scrolls"]
+```
+
+- The height never puts a card over the band. Only the player can do it. The card then keeps its top while its content fits.
+- The place of a new card counts a height of 728. The page has not given its height yet.
+- The card that is not pinned goes to its place again when the windows around it change. If it is too high for this place, it stands higher, just enough.
+- A card that went up can take a lower item. It then comes back to its opening place, unless the player has pinned or moved it.
+- With the same item, a card that went up keeps its top when its content gets lower.
+- A card that goes up can cover the head of a card behind it. This happens only when the two cards share a column.
 
 <a id="on-a-small-screen"></a>**On a small screen.** The sizes of the screen in the table below are in logical pixels. At a Windows scale of 200 %, a screen of 1920 × 1080 has 960 × 540 logical pixels.
 
@@ -617,12 +647,13 @@ The first five windows exist. The goals and the alert are to build. One part of 
 | 960 to 976 wide, overlay at the left or at the right | it reduces the margin of the panel, just enough for the card |
 | less than 960 wide | it narrows the panel, the gap and the card in the same proportion. The panel has no margin left |
 | less than 788 high | it moves the card up, no higher than the bottom of the band |
-| less than 754 high | it also shortens the card |
+| less than 754 high | it also shortens the card at its opening |
 | less than 570 high | it also shortens the panel |
 
 - The panel has the same place with or without a card. Only the [list of the copies](#side-of-the-list) and a [pair](#place-of-a-pair) can move it.
 - A pair is one card wide on a screen less than 1274 wide.
 - `Places` keeps every window inside the screen.
+- The heights of the table are those of the opening. A higher content makes the card [go up](#height-of-a-card) on a higher screen too.
 
 **Several cards.** The overlay follows the rule of the [floating cards](../technical/frontend.md#several-floating-cards-usefloatingcards) of the application, with one difference. In the overlay, the choice of an item closes every other card that is not pinned. This diagram starts when the player chooses an item in the search:
 
@@ -741,7 +772,7 @@ flowchart TB
 - It closes when the text of the search or the quick filter changes. Its copies would no longer be those of the row.
 - It also closes each time the overlay folds. The folded overlay never shows it.
 - The message that closes the cards leaves the list open.
-- The list is as wide as a card. Its largest height is that of a card.
+- The list is as wide as a card. Its largest height is 728, the height of a card at its opening. A higher list scrolls.
 - The [side of the list](#side-of-the-list) depends on the free columns.
 - A new card does not take the column of the list, as long as another column is free. Without a free column, the new card opens near the place of the first card, by steps of 32. It can then cover a part of the list.
 - On a small screen, there may be no free column. The list then takes the place of the first card, above the cards. It never covers the panel nor the band.
@@ -822,7 +853,7 @@ A change of the setting has [its own rules](#place-on-the-top-edge): the card th
 
 - The whole card stays inside its screen.
 - It keeps its place until it closes. If the overlay goes to another screen, the card keeps [the same place there](#screen-of-the-overlay). Once the card is closed, the overlay does not remember its place.
-- When a growing card would pass the bottom of the screen, it goes up.
+- When a growing card would pass the bottom of the screen, it [goes up](#height-of-a-card).
 - The card can take the item of another row. It then stays where the player has put it, unless it [becomes a pair](#place-of-a-pair). Neither the opening nor the end of the list moves it.
 - When the player grabs a card, it goes above the others. It also goes above the band, until the next opening or fold.
 
@@ -921,7 +952,7 @@ flowchart TB
 - Every open card goes to the new screen with the overlay. Only pinned cards are open at this moment. The other cards close when the panel folds.
 - A card keeps the same distances from the left side and from the top of the screen, in logical pixels. The rule is the same for a card that the player has moved. There is one exception: a pinned [pair](#place-of-a-pair) that the panel cannot avoid goes beside the panel.
 - A card that would leave the new screen moves just enough to be whole inside it. Two cards can then overlap.
-- A card takes the width of the cards of the new screen. A pair takes the width of a pair there. The panel then [makes room](#place-of-a-pair) for it. The card and the pair keep the height of their content. If the screen is not high enough, they are shorter.
+- A card takes the width of the cards of the new screen. A pair takes the width of a pair there. The panel then [makes room](#place-of-a-pair) for it. The card and the pair keep the height of their content. If the screen under the band is not high enough, they are [shorter](#height-of-a-card).
 - From then on, the card follows the limits of the new screen when it moves and grows.
 - A small screen can force a card to move. On the next screen, this card does not go back to its former place.
 - The distances start from the corner of the whole screen, like every place of the overlay. The taskbar does not count.
@@ -960,7 +991,7 @@ flowchart TB
 
 `tao` also has `drag_window`. The overlay does not use it. This function hands the move to a loop of Windows. The overlay would then not decide the place. Nobody knows whether this loop activates the window.
 
-The background of a WebView2 page is opaque or fully transparent, with nothing between. The opacity is therefore a matter of CSS. The setting [`overlayOpacity`](../technical/configuration.md#overlayopacity) gives its value, from 10 to 100 %. Each surface of the page draws itself at the chosen opacity.
+The background of a WebView2 page is opaque or fully transparent, with nothing between. The opacity is therefore a matter of CSS. The setting [`overlayOpacity`](../technical/configuration.md#overlayopacity) gives its value, from 10 to 100 %. Each surface of the page draws itself at the chosen opacity. While the player moves the slider, the process gives the value to the other pages with the [order `opacity`](../technical/architecture.md#order-of-the-opacity).
 
 ### Keyboard and mouse
 
@@ -1334,7 +1365,9 @@ Edge drew one card for each of 232 rows of search results. It ran without a wind
 | cards higher than 728 | 5 of 232 |
 | highest card | 929, the runeword Ice with two copies |
 
-The heights are in logical pixels. They were measured before the card had its two buttons. The buttons add 46 to each card.
+The heights are in logical pixels. They were measured before the card had its two buttons. The buttons add 46 to each card. The highest card therefore needs 975.
+
+728 is only the height of a card at its opening. The card then takes [the height of its content](#height-of-a-card). The highest card shows whole on a screen at least 1001 high. On a screen of 1920 × 1080 at a Windows scale of 125 %, the room under the band is 838. This card is then cut.
 
 ### Ways to lower the memory
 
