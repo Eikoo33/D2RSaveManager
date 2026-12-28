@@ -12,7 +12,7 @@ import {
 } from '../../api'
 import { moveBuffer } from '../../moveBuffer'
 import { openCopiesList, openedCard } from '../../overlayOrders'
-import { overlayPanelView } from '../../overlayPanelView'
+import { type MulesPart, overlayPanelView } from '../../overlayPanelView'
 import { overlaySearch } from '../../overlaySearch'
 import { copy, SPARE, STORED } from '../../spare.fixture'
 import { spareCopies, spareSending } from '../../spareCopies'
@@ -30,9 +30,9 @@ const buffer = (...ids: string[]): BufferView => ({
 })
 
 let posted: unknown[]
-/** opens the panel on the spare copies */
-async function open() {
-  Object.assign(overlayPanelView, { tab: 'mules', mulesPart: 'spare' })
+/** opens the panel on a part of the view Mules, the spare copies by default */
+async function open(mulesPart: MulesPart = 'spare') {
+  Object.assign(overlayPanelView, { tab: 'mules', mulesPart })
   const w = mount(OverlayPanel, { attachTo: document.body })
   await flushPromises()
   posted.length = 0
@@ -81,29 +81,47 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals())
 
 describe('parts of the view Mules', () => {
-  it('are the free room and the spare copies, one at a time; the field keeps the keyboard', async () => {
+  it('are the free room, the spare copies and the better ones, one at a time; the field keeps the keyboard', async () => {
     overlayPanelView.tab = 'mules'
     const w = mount(OverlayPanel, { attachTo: document.body })
     await flushPromises()
     expect(parts(w)).toEqual([
       ['Free room', 'true'],
       ['Spare copies', 'false'],
+      ['Better than worn', 'false'],
     ])
     expect(w.get('.parts').attributes('aria-label')).toBe('Mules')
     expect(api.spare).not.toHaveBeenCalled()
-    await click(w, '.parts button:last-child')
-    expect(parts(w).map(([, pressed]) => pressed)).toEqual(['false', 'true'])
-    expect(rows(w, 'spare')).toHaveLength(2)
+    await click(w, '.parts button:nth-child(2)')
+    expect(parts(w).map(([, pressed]) => pressed)).toEqual(['false', 'true', 'false'])
+    expect([rows(w, 'spare').length, rows(w, 'better').length]).toEqual([2, 0])
     expect(w.find('.sizes').exists()).toBe(false)
+    await click(w, '.parts button:nth-child(3)')
+    expect(parts(w).map(([, pressed]) => pressed)).toEqual(['false', 'false', 'true'])
+    expect([rows(w, 'spare').length, rows(w, 'better').length]).toEqual([0, 1])
     expect(document.activeElement).toBe(w.get('input').element)
   })
 
-  it('stay as they were when the panel opens again', async () => {
-    const first = await open()
+  it('share one reading of the copies, made again when the saves change', async () => {
+    const w = await open()
+    await click(w, '.parts button:nth-child(3)')
+    await click(w, '.parts button:nth-child(2)')
+    await click(w, '.parts button:nth-child(3)')
+    expect(api.spare).toHaveBeenCalledTimes(1)
+    store.revision++
+    await flushPromises()
+    expect(api.spare).toHaveBeenCalledTimes(2)
+  })
+
+  it.each<[MulesPart, number]>([
+    ['spare', 1],
+    ['better', 2],
+  ])('stay as they were when the panel opens again: %s', async (part, i) => {
+    const first = await open(part)
     first.unmount()
     const w = mount(OverlayPanel)
     await flushPromises()
-    expect(parts(w)[1]).toEqual(['Spare copies', 'true'])
+    expect(parts(w)[i][1]).toBe('true')
   })
 
   it.each([
@@ -136,19 +154,12 @@ describe('spare copies in the overlay', () => {
     expect(w.get('.mules .note').text()).toBe(HELP)
   })
 
-  it('come after the stored copies better than a worn one, each list under its title', async () => {
+  it('come under their title, which gives the cells to free, and stay alone', async () => {
     const w = await open()
-    expect(titles(w)).toEqual(['Better than what is worn', 'Spare copies: 5 cells to free'])
-    const [better] = rows(w, 'better')
-    expect(better.get('.item-name').text()).toBe('Harlequin Crest')
-    expect(texts(better, '.where > *')).toEqual(['Shared stash', 'Tab 1'])
-    expect(texts(better, '.spare-values > *')).toEqual([
-      'Worn',
-      'Defense: 102 Eikar · Equipped — Head',
-      'This one',
-      'Defense: 141',
-    ])
-    expect(better.find('.cells').exists()).toBe(false)
+    expect(titles(w)).toEqual(['Spare copies: 5 cells to free'])
+    // the title and its button stay above the rows, which alone scroll
+    expect(w.find('.rows .put-all').exists()).toBe(false)
+    expect(rows(w, 'better')).toHaveLength(0)
   })
 
   it('say where they are, their cells, and why they are spare', async () => {
@@ -177,11 +188,9 @@ describe('spare copies in the overlay', () => {
     await rows(w, 'spare')[1].get('.copy').trigger('click')
     expect(rows(w, 'spare').map((r) => r.get('.copy').attributes('aria-current'))).toEqual([undefined, 'true'])
     await rows(w, 'spare')[1].get('.copy').trigger('click')
-    await rows(w, 'better')[0].get('.copy').trigger('click')
     expect(posted).toEqual([
       { type: 'openCard', itemId: 'unique:122', copy: 'ring-low' },
       { type: 'closeCards' },
-      { type: 'openCard', itemId: 'unique:248', copy: 'stored' },
     ])
     expect(document.activeElement).toBe(w.get('input').element)
   })
@@ -193,11 +202,8 @@ describe('spare copies in the overlay', () => {
     expect(empty(w)).toEqual(['Loading…'])
     answer(EMPTY)
     await flushPromises()
-    expect(empty(w)).toEqual([
-      'No stored copy is better than the one worn.',
-      'Nothing to give away: you have no spare copy.',
-    ])
-    expect(titles(w)).toEqual(['Better than what is worn', 'Spare copies'])
+    expect(empty(w)).toEqual(['Nothing to give away: you have no spare copy.'])
+    expect(titles(w)).toEqual([])
     expect(w.find('.put-all').exists()).toBe(false)
   })
 
@@ -223,14 +229,68 @@ describe('spare copies in the overlay', () => {
   })
 })
 
+describe('stored copies better than a worn one, in the overlay', () => {
+  it('are explained in a sentence of their own, whatever is found', async () => {
+    const HELP = 'Stored copies that are better than the one worn by a character or a mercenary.'
+    const w = await open('better')
+    expect(w.get('.mules .note').text()).toBe(HELP)
+    vi.mocked(api.spare).mockResolvedValue(EMPTY)
+    store.revision++
+    await flushPromises()
+    expect(w.get('.mules .note').text()).toBe(HELP)
+    expect(empty(w)).toEqual(['No stored copy is better than the one worn.'])
+  })
+
+  it('say where they are, and what they are compared with', async () => {
+    const [better] = rows(await open('better'), 'better')
+    expect(better.get('.item-name').text()).toBe('Harlequin Crest')
+    expect(texts(better, '.where > *')).toEqual(['Shared stash', 'Tab 1'])
+    expect(texts(better, '.spare-values > *')).toEqual([
+      'Worn',
+      'Defense: 102 Eikar · Equipped — Head',
+      'This one',
+      'Defense: 141',
+    ])
+    expect(better.find('.cells').exists()).toBe(false)
+  })
+
+  it('open the card of the copy, and have no other button', async () => {
+    const w = await open('better')
+    expect(w.findAll('.better-rows button')).toHaveLength(1)
+    expect(w.find('.put-all').exists()).toBe(false)
+    await click(w, '.better-rows .copy')
+    expect(posted).toEqual([{ type: 'openCard', itemId: 'unique:248', copy: 'stored' }])
+  })
+
+  it('load, then stay under the reason of a failed reading', async () => {
+    let fail = (_: Error) => {}
+    vi.mocked(api.spare).mockReturnValueOnce(new Promise((_, reject) => (fail = reject)))
+    const w = await open('better')
+    expect(empty(w)).toEqual(['Loading…'])
+    fail(new ApiError(500, 'IO_ERROR', 'Unreadable'))
+    await flushPromises()
+    expect([errors(w), empty(w)]).toEqual([['Unreadable'], []])
+    await answerStatus()
+    store.offline = true
+    await flushPromises()
+    expect(errors(w)).toEqual(['Backend unreachable: is it running?'])
+    expect(rows(w, 'better')).toHaveLength(1)
+  })
+
+  it('say that the game mode has no save', async () => {
+    vi.mocked(api.spare).mockResolvedValue(EMPTY)
+    store.status = { ...store.status!, gameModes: [] }
+    expect(empty(await open('better'))).toEqual(['No save in Reign of the Warlock, Softcore.'])
+  })
+})
+
 describe('buffer, from the spare copies of the overlay', () => {
   const toggle = (w: VueWrapper, i: number) => rows(w, 'spare')[i].get('.buffer-toggle')
 
-  it('takes the copy of a row, or gives it back; the rows of the better copies have no button', async () => {
+  it('takes the copy of a row, or gives it back', async () => {
     const add = vi.spyOn(api, 'addToBuffer').mockResolvedValue(buffer('ring-low'))
     const remove = vi.spyOn(api, 'removeFromBuffer').mockResolvedValue(buffer())
     const w = await open()
-    expect(rows(w, 'better')[0].findAll('button')).toHaveLength(1)
     await toggle(w, 1).trigger('click')
     await flushPromises()
     expect(add.mock.calls).toEqual([['ring-low']])
@@ -286,14 +346,17 @@ describe('spare copies of the overlay in French', () => {
     store.status = { ...store.status!, language: 'fr', itemLanguage: 'fr' }
     vi.mocked(api.spare).mockResolvedValue({ ...SPARE, spare: [{ copy: copy({ id: 'x' }), kept: STORED, cells: 1 }] })
     const w = await open()
-    expect(parts(w).map(([name]) => name)).toEqual(['Place libre', 'Exemplaires en trop'])
+    expect(parts(w).map(([name]) => name)).toEqual(['Place libre', 'Exemplaires en trop', 'Mieux que porté'])
     expect(w.get('.mules .note').text()).toBe(
       "Des doubles que vous pouvez donner : vous gardez le même objet, en aussi bien ou en mieux. L'application ne déplace et ne supprime rien d'elle-même.",
     )
-    expect(titles(w)).toEqual(['Mieux que ce qui est porté', 'Exemplaires en trop : 5 cases à libérer'])
-    expect(texts(w, '.spare-values dt')).toEqual(['Porté', 'Celui-ci', 'Gardé'])
+    expect(titles(w)).toEqual(['Exemplaires en trop : 5 cases à libérer'])
+    expect(texts(w, '.spare-values dt')).toEqual(['Gardé'])
     expect(texts(w, '.spare-rows dd')).toEqual(['mêmes valeurs Shared stash · Tab 1'])
     expect(w.get('.cells').text()).toBe('1 case')
     expect(putAll(w).text()).toBe('Tout mettre dans le tampon')
+    await click(w, '.parts button:nth-child(3)')
+    expect(w.get('.mules .note').text()).toBe('Des exemplaires rangés qui sont meilleurs que celui porté par un personnage ou un mercenaire.')
+    expect(texts(w, '.spare-values dt')).toEqual(['Porté', 'Celui-ci'])
   })
 })

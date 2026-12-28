@@ -995,7 +995,7 @@ The row of a command has three parts:
 - The list of the commands is too long for the panel. It shows nearly ten rows, then scrolls. The cut row shows that the list goes on.
 - The result of the commands `/backup` and `/scan` is a line above the list. The reason of a failure is in the error red. A long result scrolls inside a height of 56 px.
 
-**Mules.** The two parts, "Free room" and "Spare copies", are flat buttons with the look of the quick filters.
+**Mules.** The three parts, "Free room", "Spare copies" and "Better than worn", are flat buttons with the look of the quick filters.
 
 **Free room.** From top to bottom, under these buttons:
 
@@ -1013,11 +1013,14 @@ A row has no veil under the pointer, because a click on it does nothing.
 
 **Spare copies.** From top to bottom, under the buttons of the parts:
 
-1. The sentence that says what a spare copy is, in `--muted`. It never scrolls.
+1. The sentence that says what a spare copy is, in `--muted`.
 2. The result of "Put all in the buffer", when there is one: the block of the [Spare copies sub-tab](#spare-copies-sub-tab).
-3. The rows, which scroll. The copies better than a worn one come first. Each list has a gold title in the display font (`.section-title`). The text button "Put all in the buffer" is at the end of the title of the spare copies.
+3. The gold title in the display font (`.section-title`), with the cells to free. The text button "Put all in the buffer" is at its end.
+4. The rows. They alone scroll.
 
-A row is the one of the view Lists, without the ✕:
+**Better than worn.** The sentence of this part, in `--muted`, then the rows. The part has no title: its button already names it.
+
+In both parts, a row is the one of the view Lists, without the ✕:
 
 - The [comparison of the two copies](#spare-copies-sub-tab) is under the name, up to the end of the row. Its owner is a plain text.
 - The number of cells of a spare copy is in 13 px and in `--muted`, aligned to the right. The buffer button follows.
@@ -1051,7 +1054,7 @@ The head, the tabs, the filters and the foot never scroll. The whole panel fits 
 - the list of the panel, with the results and the lines of the entries;
 - the rows of the view Mules. The bar keeps its room when nothing scrolls. So the names of the grids stay above their columns;
 - the items of the view Lists;
-- the rows of the spare copies;
+- the rows of the spare copies, and those of the copies better than a worn one;
 - the result of "Put all in the buffer", beyond 80 px;
 - the names of the favourite lists, beyond two lines;
 - a long result of a command;

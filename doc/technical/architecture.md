@@ -336,8 +336,8 @@ frontend/src/
                     until the saves change. followMuleRooms(): reads while a view shows it. Used by OverlayRooms
   spareCopies.ts    spare copies, and copies better than a worn one: followSpareCopies() (reads while a view shows them),
                     differentValues() (the values that differ between two copies), spareToBuffer() (puts every spare
-                    copy in the buffer), outcomeLines() (its result). Used by SpareView, OverlaySpare, SpareValues and
-                    SpareOutcome
+                    copy in the buffer), outcomeLines() (its result). Used by SpareView, OverlaySpareList, OverlaySpare,
+                    SpareValues and SpareOutcome
   shownOwners.ts    owners shown in the Transfer tab, remembered in the browser per game mode and per side:
                     shownOwner(), rememberOwner(). Used by MoveView
   auraChoice.ts     auras that count for a character, remembered in the browser per game mode and per character:
@@ -3187,9 +3187,11 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Overlay | `OverlayBand` | `overlay/` | the band: the dot of the game, the arrow that opens or folds, the place of a count |
 | Overlay | `OverlayPanel` | `overlay/` | the panel of the overlay: the field of the search, the tabs, the view of the open tab, the time of the data |
 | Overlay | `OverlayTabs` | `overlay/` | the tab bar of the panel, with its keys |
-| Overlay | `OverlayMules` | `overlay/` | the view Mules: the choice of its part, the free room or the spare copies |
+| Overlay | `OverlayMules` | `overlay/` | the view Mules: the choice of its part, the free room, the spare copies or the copies better than a worn one |
 | Overlay | `OverlayParts` | `overlay/` | the buttons of the parts of a view, then the part chosen. Used by OverlayMules and OverlayLists |
-| Overlay | `OverlaySpare` | `overlay/` | the spare copies in the overlay |
+| Overlay | `OverlaySpare` | `overlay/` | the spare copies in the overlay, with "Put all in the buffer" |
+| Overlay | `OverlayBetter` | `overlay/` | the stored copies better than a worn one, in the overlay |
+| Overlay | `OverlaySpareList` | `overlay/` | frame of these two parts: the sentence, the messages, then the list once it is read |
 | Overlay | `OverlayRooms` | `overlay/` | the free room of the mules: the choice of a size, then the mules, the most room first |
 | Overlay | `OverlayRoomRow` | `overlay/` | a mule: how many items of the size it takes, its free cells, its two grids |
 | Overlay | `OverlayRoomGrid` | `overlay/` | small drawing of a grid: the taken cells, and the spots of the size in green |

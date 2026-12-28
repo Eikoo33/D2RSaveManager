@@ -1180,6 +1180,8 @@ const messages: Record<Key, string> = {
     "Aucun personnage n'est une mule. Le réglage « Motif des mules » de l'application les choisit par leur nom.",
   'overlay.unknownSize': 'Taille inconnue : {size}. Choisissez parmi {sizes}.',
   'overlay.part.room': 'Place libre',
+  'overlay.part.better': 'Mieux que porté',
+  'overlay.betterHelp': 'Des exemplaires rangés qui sont meilleurs que celui porté par un personnage ou un mercenaire.',
   'overlay.part.buffer': 'Tampon de déplacement',
   'overlay.bufferNote':
     "Rien ne bouge pendant que le jeu tourne. Quittez le jeu, puis déposez ces objets depuis l'onglet Transfert de l'application.",

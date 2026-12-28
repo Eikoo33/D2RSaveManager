@@ -4485,7 +4485,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     | Tab | View |
     |---|---|
     | "Search" / "Recherche" | the search ([EF-OVL-03](#ef-ovl-03)). It is open first |
-    | "Mules" / "Mules" | the free room of the mules ([EF-OVL-10](#ef-ovl-10)) or the spare copies ([EF-OVL-11](#ef-ovl-11)) |
+    | "Mules" / "Mules" | the free room of the mules ([EF-OVL-10](#ef-ovl-10)), the spare copies or the copies better than a worn one ([EF-OVL-11](#ef-ovl-11)) |
     | "Lists" / "Listes" | the favourite lists or the move buffer |
 
     - A click opens a tab. The field keeps the keyboard and its text.
@@ -4525,7 +4525,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     | an item cannot be removed | the reason, in red. It leaves at the next action, or when the saves change |
 
 - <a id="ef-ovl-10"></a>**EF-OVL-10** Free room of the mules in the overlay. It answers "Which mule can take an item of this size?" / "Quelle mule peut prendre un objet de cette taille ?".
-  - **Two parts of the tab "Mules"**: "Free room" / "Place libre" and "Spare copies" / "Exemplaires en trop" ([EF-OVL-11](#ef-ovl-11)). One part shows at a time. "Free room" is open first. The chosen part is still there when the overlay opens again.
+  - **Three parts of the tab "Mules"**: "Free room" / "Place libre", "Spare copies" / "Exemplaires en trop" and "Better than worn" / "Mieux que porté" ([EF-OVL-11](#ef-ovl-11)). One part shows at a time. "Free room" is open first. The chosen part is still there when the overlay opens again.
   - **Size**: seven buttons give the sizes 1×1, 1×2, 1×3, 2×1, 2×2, 2×3 and 2×4, each with its shape. The size is 2×3 at first. The chosen size stays when the overlay closes and opens again. The command `/room` chooses it too ([EF-OVL-07](#ef-ovl-07)).
   - **Mules shown**: the mules ([EF-MULE-01](#ef-mule-01)) of every folder of the game mode shown, archives included.
   - **Computation**: it is the one of [RG-MULE-01](#rg-mule-01).
@@ -4554,29 +4554,35 @@ The overlay is a small window above Diablo II: Resurrected. The application star
 
     The overlay reads again by itself what has failed.
 
-- <a id="ef-ovl-11"></a>**EF-OVL-11** Spare copies in the overlay. They are the part "Spare copies" / "Exemplaires en trop" of the tab "Mules". The command `/spare` opens it too ([EF-OVL-07](#ef-ovl-07)).
+- <a id="ef-ovl-11"></a>**EF-OVL-11** Spare copies in the overlay, and copies better than a worn one. Each list is a part of the tab "Mules". The command `/spare` opens the spare copies too ([EF-OVL-07](#ef-ovl-07)).
   - **Rule**: [RG-OBJ-08](#rg-obj-08) says which copies are listed, and in which order.
-  - **Sentence**: it always shows, above the rows: "Doubles you can give away: you keep the same item, as good or better. The application moves and deletes nothing by itself." / "Des doubles que vous pouvez donner : vous gardez le même objet, en aussi bien ou en mieux. L'application ne déplace et ne supprime rien d'elle-même.".
-  - **Two lists**, one under the other:
+  - **Two parts**:
 
-    | List | Rows |
+    | Part | Rows |
     |---|---|
-    | "Better than what is worn" / "Mieux que ce qui est porté" | the stored copies better than a worn one |
-    | "Spare copies: 129 cells to free" / "Exemplaires en trop : 129 cases à libérer" | the copies that can be given away |
+    | "Spare copies" / "Exemplaires en trop" | the copies that can be given away. Their title gives the room to gain: "Spare copies: 129 cells to free" / "Exemplaires en trop : 129 cases à libérer" |
+    | "Better than worn" / "Mieux que porté" | the stored copies better than a worn one |
+
+  - **Sentence**: each part has its own. It always shows, above the rows.
+
+    | Part | Sentence |
+    |---|---|
+    | "Spare copies" | "Doubles you can give away: you keep the same item, as good or better. The application moves and deletes nothing by itself." / "Des doubles que vous pouvez donner : vous gardez le même objet, en aussi bien ou en mieux. L'application ne déplace et ne supprime rien d'elle-même." |
+    | "Better than worn" | "Stored copies that are better than the one worn by a character or a mercenary." / "Des exemplaires rangés qui sont meilleurs que celui porté par un personnage ou un mercenaire." |
 
   - **Content of a row**: the image, the name and the base of the copy, its owner and its place. A mule has its badge. An archived character shows the name of its folder.
   - <a id="comparison-of-two-copies"></a>**Comparison**: under the name, one line per copy gives the values that differ. The line of the better copy comes last, in green. The line of the other copy also gives its owner and its place.
 
-    | List | First line | Second line |
+    | Copy | First line | Second line |
     |---|---|---|
-    | better than what is worn | "Worn" / "Porté" | "This one" / "Celui-ci" |
-    | spare copies | "This one" / "Celui-ci" | "Kept" / "Gardé" |
+    | a spare copy | "This one" / "Celui-ci" | "Kept" / "Gardé" |
+    | a copy better than a worn one | "Worn" / "Porté" | "This one" / "Celui-ci" |
 
     - Two copies with the same values have one line: "Kept: same values" / "Gardé : mêmes valeurs".
     - A line of the item can also count what its socketed items add. The comparison leaves them out. The value alone then follows: "(141 without its socketed items)" / "(141 sans ses objets sertis)".
   - **Cells**: a spare copy also gives the cells it takes, such as "4 cells" / "4 cases".
   - **Buffer button**: a spare copy has the [buffer button](#ef-dep-05). A copy better than a worn one has none: its card has one.
-  - **"Put all in the buffer"** / "Tout mettre dans le tampon": it is beside the title of the spare copies. It acts as in the application ([EF-DEP-08](#ef-dep-08)). Its result shows above the rows until its ✕ or the next use of the button.
+  - **"Put all in the buffer"** / "Tout mettre dans le tampon": it is beside the title of the spare copies. Both stay in view while the rows scroll. It acts as in the application ([EF-DEP-08](#ef-dep-08)). Its result shows above the rows until its ✕ or the next use of the button.
   - **Click on a row**: it opens the [card](#ef-ovl-04) of the copy. A second click closes the card, unless it is pinned.
   - **Changes of the saves**: the rows follow each scan. The former rows stay until the new ones are read.
   - **Messages**:
