@@ -213,7 +213,7 @@ mod tests {
         }
     }
 
-    #[tag(unit)]
+    #[tag(integration)]
     #[test]
     fn every_translation_file_is_the_file_of_a_language_of_all() {
         let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("translations");
@@ -252,7 +252,7 @@ mod tests {
         assert!(error.to_string().contains("an object of texts"), "{error}");
     }
 
-    #[tag(unit)]
+    #[tag(integration)]
     #[test]
     fn every_key_is_used_by_the_sources() {
         let sources = sources();
@@ -267,7 +267,7 @@ mod tests {
         }
     }
 
-    #[tag(unit)]
+    #[tag(integration)]
     #[test]
     fn a_counted_key_has_its_singular_with_the_same_parameters_in_every_language() {
         let sources = sources();

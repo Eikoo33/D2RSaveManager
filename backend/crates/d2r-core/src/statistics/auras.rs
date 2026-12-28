@@ -458,7 +458,7 @@ mod tests {
     }
 
     /// A new aura of the game shows here.
-    #[tag(unit)]
+    #[tag(integration)]
     #[test]
     fn the_auras_that_help_the_allies_are_these() {
         // the Paladin's, without Holy Fire, Holy Freeze, Holy Shock, Sanctuary, Conviction and
@@ -538,7 +538,7 @@ mod tests {
 
     /// The code reads one skill of a mercenary, `Skill2`: no other one is an aura nor a passive
     /// skill. Iron Skin is the only passive skill.
-    #[tag(unit)]
+    #[tag(integration)]
     #[test]
     fn the_aura_or_the_passive_skill_of_a_mercenary_is_always_its_second_skill() {
         for (kind, table) in [

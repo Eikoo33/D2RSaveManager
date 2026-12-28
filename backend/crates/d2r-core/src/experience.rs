@@ -131,7 +131,7 @@ mod tests {
         assert_eq!(experience.level(u8::MAX), None);
     }
 
-    #[tag(unit)]
+    #[tag(integration)]
     #[test]
     fn every_class_needs_the_same_experience() {
         // only the column `Amazon` is read: the other classes have the same values

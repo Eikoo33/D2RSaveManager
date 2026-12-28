@@ -1045,7 +1045,7 @@ mod tests {
         );
     }
 
-    #[tag(unit)]
+    #[tag(integration)]
     #[test]
     fn the_reads_of_the_golden_files_of_the_api_are_all_compared() {
         let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../testdata/golden/api/en");
@@ -1242,7 +1242,7 @@ mod tests {
         );
     }
 
-    #[tag(unit)]
+    #[tag(integration)]
     #[test]
     fn the_golden_files_of_the_api_are_all_compared_with_the_writes() {
         let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../testdata/golden/api/en");

@@ -48,7 +48,7 @@ fn golden_exchanges(method: &str, path: &str) -> Vec<(Language, String, Value)> 
     exchanges
 }
 
-#[tag(unit)]
+#[tag(integration)]
 #[test]
 fn the_backup_updates_of_the_golden_files_are_read() {
     let read: BTreeMap<_, _> = golden_exchanges("PUT", "/api/backup")
