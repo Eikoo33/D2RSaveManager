@@ -6,7 +6,7 @@ use d2r_save::character::Character;
 
 use super::damage::{Weapon, held_weapons};
 use super::passives::passive_statistics;
-use super::skills::character_skills;
+use super::skills::{CharacterSkill, character_skills};
 use crate::codec_tables::CodecTables;
 use crate::describe::text_format::{Arg, format};
 use crate::game_mode::GameKind;
@@ -49,15 +49,41 @@ pub struct PassiveSkillLines {
 }
 
 /// The passive skills of `character` that give something that no value of its sheet shows, with
-/// its items of `weapon_set`, their texts in `language`: those of its class in the order of the
-/// save, then those that its items give. A skill that asks for a type of weapon (`passiveitype`)
-/// counts with a weapon of this type that the character can use, in either hand.
+/// its items of `weapon_set`, their texts in `language`, in the order of [`counted_passives`].
 pub fn character_passive_lines(
     kind: GameKind,
     character: &Character,
     weapon_set: WeaponSet,
     language: Language,
 ) -> Vec<PassiveSkillLines> {
+    let tables = CodecTables::game(kind);
+    let skills = SkillsAndClasses::game(kind);
+    counted_passives(kind, character, weapon_set)
+        .into_iter()
+        .map(|(skill, totals)| {
+            // the game writes the first line of the table at the bottom
+            let description = skills.skill_description(skill.skill_id).iter().rev();
+            PassiveSkillLines {
+                skill_id: skill.skill_id,
+                level: skill.level.with_items,
+                lines: description
+                    .filter_map(|line| text(tables, line, &totals, language))
+                    .collect(),
+            }
+        })
+        .filter(|skill| !skill.lines.is_empty())
+        .collect()
+}
+
+/// The passive skills of `character` that count with its items of `weapon_set`, each one with the
+/// statistics that it gives: those of its class in the order of the save, then those that its
+/// items give. A skill that asks for a type of weapon (`passiveitype`) counts with a weapon of
+/// this type that the character can use, in either hand.
+pub(super) fn counted_passives(
+    kind: GameKind,
+    character: &Character,
+    weapon_set: WeaponSet,
+) -> Vec<(CharacterSkill, StatTotals)> {
     let tables = CodecTables::game(kind);
     let skills = SkillsAndClasses::game(kind);
     let levels = character_skills(kind, skills, character, weapon_set);
@@ -78,18 +104,7 @@ pub fn character_passive_lines(
     };
     passive_statistics(tables, skills, &levels, has_weapon)
         .filter(|(skill, _)| has_both_weapons(skill.skill_id))
-        .map(|(skill, totals)| {
-            // the game writes the first line of the table at the bottom
-            let description = skills.skill_description(skill.skill_id).iter().rev();
-            PassiveSkillLines {
-                skill_id: skill.skill_id,
-                level: skill.level.with_items,
-                lines: description
-                    .filter_map(|line| text(tables, line, &totals, language))
-                    .collect(),
-            }
-        })
-        .filter(|skill| !skill.lines.is_empty())
+        .map(|(skill, totals)| (skill.clone(), totals))
         .collect()
 }
 
@@ -111,7 +126,7 @@ fn text(
 }
 
 #[cfg(test)]
-mod tests {
+pub(super) mod tests {
     use std::collections::BTreeSet;
 
     use d2r_save::character::Character;
@@ -126,27 +141,27 @@ mod tests {
     use crate::string_table::StringTable;
 
     /// Classes (`Character.class_id`).
-    const AMAZON: u8 = 0;
-    const BARBARIAN: u8 = 4;
+    pub(in crate::statistics) const AMAZON: u8 = 0;
+    pub(in crate::statistics) const BARBARIAN: u8 = 4;
     const ASSASSIN: u8 = 6;
     const WARLOCK: u8 = 7;
 
     /// Identifier of the statistic `item_nonclassskill` (`itemstatcost.txt`).
     const ANY_CLASS_SKILL: i32 = 97;
 
-    const NECK: u8 = 2;
-    const RIGHT_HAND: u8 = 4;
-    const LEFT_HAND: u8 = 5;
+    pub(in crate::statistics) const NECK: u8 = 2;
+    pub(in crate::statistics) const RIGHT_HAND: u8 = 4;
+    pub(in crate::statistics) const LEFT_HAND: u8 = 5;
     const RIGHT_HAND_OF_SET_II: u8 = 11;
 
     /// The identifier of the skill `name`.
-    fn id(name: &str) -> i32 {
+    pub(in crate::statistics) fn id(name: &str) -> i32 {
         let skills = SkillsAndClasses::game(GameKind::Warlock);
         skills.skill_named(name).expect(name).id
     }
 
     /// Item of base `code` on the slot `slot`, that gives the skills `skills` with their levels.
-    fn worn(code: &str, slot: u8, skills: &[(&str, i32)]) -> Item {
+    pub(in crate::statistics) fn worn(code: &str, slot: u8, skills: &[(&str, i32)]) -> Item {
         Item {
             code: code.to_owned(),
             stats: skills
@@ -164,7 +179,11 @@ mod tests {
     }
 
     /// A character of class `class_id`, with the points `points` in its skills, wearing `items`.
-    fn character(class_id: u8, points: &[(&str, u8)], items: Vec<Item>) -> Character {
+    pub(in crate::statistics) fn character(
+        class_id: u8,
+        points: &[(&str, u8)],
+        items: Vec<Item>,
+    ) -> Character {
         let ids = SkillsAndClasses::game(GameKind::Warlock).class_skill_ids(class_id);
         let points: Vec<(i32, u8)> = points.iter().map(|&(name, n)| (id(name), n)).collect();
         let points_of = |skill: i32| points.iter().find(|&&(id, _)| id == skill);

@@ -28,6 +28,7 @@ pub mod damage;
 pub mod defense;
 pub mod lasting_damage;
 pub mod mercenary_skills;
+pub mod passive_chances;
 pub mod passive_lines;
 mod passives;
 pub mod selected_skill;
