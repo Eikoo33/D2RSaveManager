@@ -46,3 +46,14 @@ async function onKey(e: KeyboardEvent) {
     </button>
   </div>
 </template>
+
+<style scoped>
+/* right under the head: the tabs share its width */
+.subtabs {
+  --tab-spacing: 0.03em;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  margin: -10px 0 10px;
+}
+</style>

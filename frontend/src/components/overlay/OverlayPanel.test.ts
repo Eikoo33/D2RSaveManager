@@ -1492,20 +1492,20 @@ describe('commands', () => {
       ['/settings', 'Open the settings of the overlay', ''],
       ['/close', 'Close the cards that are not pinned', ''],
       ['/quit', 'Stop the overlay', ''],
+      ['/buffer', 'List the items put in the buffer', ''],
+      ['/fav', 'Open your favourite lists', ''],
       ['/run', 'Count one more run', 'soon'],
       ['/room', 'Find a mule with room for an item', 'soon'],
       ['/spare', 'List the copies you can part with', 'soon'],
       ['/cube', 'List the runes you can upgrade', 'soon'],
       ['/goals', 'Open your goals', 'soon'],
       ['/char', 'Show the resistances, speeds and quests of a character', 'soon'],
-      ['/buffer', 'List the items put in the buffer', 'soon'],
-      ['/fav', 'Open your favourite lists', 'soon'],
       ['/rw', 'List the runewords you can make with your runes', 'soon'],
       ['/grail', 'Show what the Collection still misses', 'soon'],
       ['/sets', 'Show the owned and missing pieces of a set', 'soon'],
       ['/last', 'Show the last finds seen by the scans', 'soon'],
     ])
-    expect(greyed(w)).toEqual(commands(w).slice(6))
+    expect(greyed(w)).toEqual(commands(w).slice(8))
     expect(w.get('.section-title').text()).toBe('Commands')
     expect(w.get('[role="listbox"]').attributes('aria-label')).toBe('Commands')
     expect(w.find('.filters').exists()).toBe(false)
@@ -1568,11 +1568,11 @@ describe('commands', () => {
     const posted = nativeShell()
     const w = await open()
     await type(w, '/')
-    for (let n = 0; n < 8; n++) await press(w, 'ArrowDown')
-    expect(selected(w)).toEqual(['/quit'])
-    expect(field(w).attributes('aria-activedescendant')).toBe(rows(w)[5].attributes('id'))
-    expect(rows(w)[5].text()).toContain('Enter')
-    await press(w, 'ArrowUp')
+    for (let n = 0; n < 10; n++) await press(w, 'ArrowDown')
+    expect(selected(w)).toEqual(['/fav'])
+    expect(field(w).attributes('aria-activedescendant')).toBe(rows(w)[7].attributes('id'))
+    expect(rows(w)[7].text()).toContain('Enter')
+    for (let n = 0; n < 3; n++) await press(w, 'ArrowUp')
     expect(selected(w)).toEqual(['/close'])
     await press(w, 'ArrowUp')
     await press(w, 'Enter')
@@ -1679,7 +1679,7 @@ describe('commands', () => {
     const posted = nativeShell()
     const w = await open()
     await type(w, '/')
-    await rows(w)[6].trigger('click')
+    await rows(w)[8].trigger('click')
     expect(field(w).element.value).toBe('/')
     expect(selected(w)).toEqual(['/fold'])
     expect(posted).toEqual([])
@@ -1707,10 +1707,31 @@ describe('commands', () => {
     store.status = { ...store.status!, language: 'fr' }
     await type(w, '/')
     expect(w.find('.command-hint').exists()).toBe(false)
-    expect(rows(w)[6].text()).toContain('bientôt')
+    expect(rows(w)[8].text()).toContain('bientôt')
     expect(rows(w)[1].text()).toContain('Faire un backup maintenant')
     expect(rows(w)[5].findAll('span')[1].text()).toBe("Arrêter l'overlay")
     expect(w.get('.section-title').text()).toBe('Commandes')
+  })
+})
+
+describe('commands that open a part of the view Lists', () => {
+  it.each([
+    ['/buffer', 'Move buffer'],
+    ['/fav', 'Favourites'],
+  ])('%s empties the field and shows it: %s', async (command, part) => {
+    const w = await open()
+    await type(w, command)
+    await press(w, 'Enter')
+    await flushPromises()
+    expect(field(w).element.value).toBe('')
+    expect(w.findAll('.parts [aria-pressed="true"]').map((b) => b.text())).toEqual([part])
+    expect(document.activeElement).toBe(field(w).element)
+    // the other part, then the same command again
+    await w.get('.parts [aria-pressed="false"]').trigger('click')
+    await type(w, command)
+    expect(w.find('.parts').exists()).toBe(false)
+    await rows(w)[0].trigger('click')
+    expect(w.findAll('.parts [aria-pressed="true"]').map((b) => b.text())).toEqual([part])
   })
 })
 

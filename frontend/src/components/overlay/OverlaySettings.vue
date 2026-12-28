@@ -5,6 +5,7 @@ import { config, saveSettings } from '../../config'
 import { t } from '../../i18n'
 import { usePostedHeight } from '../../overlayHeight'
 import { applyOverlayOpacity } from '../../overlayOpacity'
+import { overlayPanelView } from '../../overlayPanelView'
 import { sendToShell } from '../../overlayShell'
 import { keepRefusal } from '../../refusal'
 import { store } from '../../store'
@@ -71,6 +72,12 @@ async function save(choice: Choice) {
 const percentOf = (e: Event) => ({ overlayOpacity: (e.target as HTMLInputElement).valueAsNumber })
 const startOf = (e: Event) => ({ overlayStartWithGame: (e.target as HTMLInputElement).checked })
 
+/** the button names the search: the panel shows it, not the tab left */
+function openSearch() {
+  overlayPanelView.tab = 'search'
+  sendToShell({ type: 'openSearch' })
+}
+
 const surface = useTemplateRef('surface')
 usePostedHeight(computed(() => surface.value!.$el as HTMLElement))
 </script>
@@ -78,7 +85,7 @@ usePostedHeight(computed(() => surface.value!.$el as HTMLElement))
 <template>
   <OverlaySurface ref="surface" kind="panel" :title="t('settings')">
     <template #tools>
-      <OverlayButton icon="search" :label="t('items.searchLabel')" @click="sendToShell({ type: 'openSearch' })" />
+      <OverlayButton icon="search" :label="t('items.searchLabel')" @click="openSearch" />
     </template>
     <template v-if="shown">
       <div class="setting field opacity">

@@ -15,3 +15,6 @@ export const overlayPanelView = reactive({
   /** name of the favourite list chosen, null before any choice */
   list: null as string | null,
 })
+
+/** opens a part of the view Lists */
+export const showLists = (part: ListsPart) => void Object.assign(overlayPanelView, { tab: 'lists', part })

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { ItemRecord } from '../../api'
+import type { ItemPlace } from '../../bufferPlace'
 import { isMule } from '../../store'
 import { t } from '../../i18n'
 import FolderBadge from '../common/owner/FolderBadge.vue'
@@ -8,7 +8,7 @@ import FolderBadge from '../common/owner/FolderBadge.vue'
  * Where a copy of an item is, on two lines: its owner, with the badge of a mule and the folder of an archived
  * character, then its place. Plain text: the overlay opens the sheet of no owner.
  */
-defineProps<{ copy: ItemRecord }>()
+defineProps<{ copy: Omit<ItemPlace, 'ownerId' | 'ownerClass' | 'id'> }>()
 </script>
 
 <template>

@@ -13,6 +13,7 @@ import {
   type OverlayCommand,
   overlayScan,
 } from '../../overlayCommands'
+import { closeCopiesList, closeOpenedCard, isOpened, openCard } from '../../overlayCards'
 import { type CopyKey, openCopiesList, openedCard } from '../../overlayOrders'
 import { overlayPanelView as view } from '../../overlayPanelView'
 import { recentSearches, rememberSearch } from '../../overlayRecent'
@@ -52,12 +53,6 @@ watch([() => search.q, () => search.filter, () => store.revision], ([q], [before
   if (q !== before && mode.value === 'results') timer = window.setTimeout(searchOverlay, 220)
   else void searchOverlay()
 })
-function closeCopiesList() {
-  if (openCopiesList.value === null) return
-  sendToShell({ type: 'closeCopies' })
-  // at once, not when the window says it: the keys are for the panel again
-  openCopiesList.value = null
-}
 // an open list holds the copies of the search that opened it: it would no longer be the one of its row
 watch([typed, () => search.filter], closeCopiesList)
 // the arrows and Enter are for the list only while the search shows
@@ -126,11 +121,7 @@ function choose(key: string) {
  */
 function openRow({ key, items }: ItemGroup) {
   choose(key)
-  if (items.length === 1) {
-    closeCopiesList()
-    openedCard.value = { itemId: key, copy: items[0].id }
-    return sendToShell({ type: 'openCard', ...openedCard.value })
-  }
+  if (items.length === 1) return openCard({ itemId: key, copy: items[0].id })
   openedCard.value = null
   const list = copiesId(key, typed.value)
   const closes = openCopiesList.value === list
@@ -149,23 +140,16 @@ watch(
 )
 /** a second click on a row with a single copy closes its card, unless it is pinned. Enter never closes it */
 function clickRow(group: ItemGroup) {
-  const { itemId, copy } = openedCard.value ?? {}
-  if (group.items.length > 1 || itemId !== group.key || copy !== group.items[0].id) return openRow(group)
-  closeOpenedCard()
-}
-function closeOpenedCard() {
-  openedCard.value = null
-  sendToShell({ type: 'closeCards' })
+  if (group.items.length === 1 && isOpened({ itemId: group.key, copy: group.items[0].id })) closeOpenedCard()
+  else openRow(group)
 }
 function openReference(id: string) {
   choose(id)
-  closeCopiesList()
-  openedCard.value = { itemId: id }
-  sendToShell({ type: 'openCard', itemId: id })
+  openCard({ itemId: id })
 }
 /** the same second click as on a row with a single copy */
 function clickReference(id: string) {
-  if (openedCard.value?.itemId === id) closeOpenedCard()
+  if (isOpened({ itemId: id })) closeOpenedCard()
   else openReference(id)
 }
 function searchAgain(text: string) {
@@ -421,25 +405,13 @@ defineExpose({
   <p v-if="refused" class="hint refused" role="status">{{ t('overlay.commandNotYet') }}</p>
 </template>
 
+<style scoped src="./overlayChip.css"></style>
 <style scoped>
 .filters {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
   margin-bottom: 8px;
-}
-.chip,
-.chip:hover:not(:disabled) {
-  height: 30px;
-  padding: 0 12px;
-  background: var(--overlay-veil);
-  font-size: 13.5px;
-}
-.chip[aria-pressed='true'],
-.chip[aria-pressed='true']:hover:not(:disabled) {
-  border-color: var(--gold);
-  background: color-mix(in srgb, var(--gold) 28%, transparent);
-  color: var(--gold-pale);
 }
 .failure {
   margin: 0;

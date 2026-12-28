@@ -1,0 +1,134 @@
+<script setup lang="ts">
+import type { DescribedItem, FavouriteItem, ItemRecord } from '../../api'
+import type { ItemPlace } from '../../bufferPlace'
+import { groupKey } from '../../itemGroups'
+import { closeOpenedCard, isOpened, openCard } from '../../overlayCards'
+import { qualityClass } from '../../store'
+import ItemTypeIcon from '../common/item-list/ItemTypeIcon.vue'
+import OverlayPlace from './OverlayPlace.vue'
+
+/**
+ * Item of the view Lists of the overlay: its picture, its name and its base, then the owner and the place of each copy,
+ * and the ✕ that removes it. A click on a copy opens its card, like a row of the search. A click elsewhere on the row is
+ * a click on the first copy. An item without a copy is dimmed, and the slot `lost` stands in place of its copies. The
+ * other slot is under the row.
+ */
+const props = defineProps<{
+  item: DescribedItem | FavouriteItem
+  /** where the item is: a favourite that was duplicated has several copies */
+  copies: (ItemPlace & Pick<ItemRecord, 'item'>)[]
+  /** what the ✕ does */
+  removeLabel: string
+}>()
+const emit = defineEmits<{ remove: [] }>()
+
+/** the snapshot of a favourite does not say that it is a runeword: a runeword has no such colour there */
+const tone = () =>
+  qualityClass(props.item.quality, 'runeword' in props.item && props.item.runeword, props.item.category)
+
+const cardOf = (copy: (typeof props.copies)[number]) => ({ itemId: groupKey(copy), copy: copy.id })
+/** a second click on a copy closes its card, unless it is pinned */
+function toggleCard(copy: (typeof props.copies)[number]) {
+  if (isOpened(cardOf(copy))) closeOpenedCard()
+  else openCard(cardOf(copy))
+}
+</script>
+
+<template>
+  <li class="list-row" :class="{ missing: !copies.length }">
+    <ItemTypeIcon :item="item" small />
+    <div class="cell">
+      <span class="item-name line" :class="tone()">{{ item.name }}</span>
+      <span v-if="item.baseName !== item.name" class="base line">{{ item.baseName }}</span>
+    </div>
+    <div class="copies">
+      <button
+        v-for="copy in copies"
+        :key="copy.id"
+        type="button"
+        class="ghost copy"
+        :aria-label="[item.name, copy.ownerName, copy.locationLabel].join(', ')"
+        :aria-current="isOpened(cardOf(copy)) || undefined"
+        @click="toggleCard(copy)"
+      >
+        <OverlayPlace :copy="copy" />
+      </button>
+      <slot name="lost" />
+    </div>
+    <button type="button" class="ghost remove" :title="removeLabel" :aria-label="removeLabel" @click="emit('remove')">
+      ✕
+    </button>
+    <slot />
+  </li>
+</template>
+
+<style scoped>
+.list-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) 230px 32px;
+  align-items: center;
+  column-gap: 10px;
+  min-height: 47px;
+  padding: 4px 4px 4px 8px;
+  border-bottom: 1px solid var(--border);
+}
+/* only its picture is dimmed: what to do about it stays readable */
+.missing > :first-child {
+  opacity: 0.35;
+}
+.cell {
+  display: grid;
+  min-width: 0;
+}
+.line {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.base {
+  font-size: 13px;
+  color: var(--muted);
+}
+.copies {
+  display: grid;
+  gap: 2px;
+}
+.copy,
+.copy:hover:not(:disabled) {
+  position: relative;
+  padding: 1px 6px;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+}
+/* the first copy takes the clicks of the whole row; the other ones and the ✕ are above it */
+.copy:first-child {
+  position: static;
+}
+.copy:first-child::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.remove {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+}
+.list-row:has(.copy:first-child:hover),
+.copy:hover:not(:first-child) {
+  background: color-mix(in srgb, var(--gold) 12%, transparent);
+}
+/* the look of the chosen row of the search: the row of a single copy, or the copy among several ones */
+.list-row:has(.copy[aria-current]:only-child),
+.copy[aria-current]:not(:only-child) {
+  background: color-mix(in srgb, var(--gold) 28%, transparent);
+  box-shadow: inset var(--selection-bar) 0 0 var(--gold);
+}
+.copy:focus-visible {
+  outline-offset: -2px;
+}
+</style>
