@@ -6,7 +6,7 @@ title: >-
 status: Done
 assignee: []
 created_date: '2026-12-27T23:16:59Z'
-updated_date: '2026-12-28T07:55:53Z'
+updated_date: '2026-12-28T08:03:00Z'
 labels:
   - backend
   - game-data
@@ -93,6 +93,8 @@ Check to make in the game: Picsou, Shadowfang, and in the other hand a shield he
 | Date | Decision | By |
 |---|---|---|
 | 2026-12-28 | The task is reopened to fix this case: only a hand that holds nothing gives the two-hand damage | orchestrator, from the capture of the user |
+
+Correction of the decision about the mercenary of act 5: its row of business-rules.md ("mindam / maxdam") carries no mark "to check" and was left as it is; no capture of the game shows a mercenary of act 5 with a two-handed sword.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

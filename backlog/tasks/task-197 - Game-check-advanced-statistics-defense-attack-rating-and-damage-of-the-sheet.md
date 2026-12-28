@@ -6,7 +6,7 @@ title: >-
 status: Done
 assignee: []
 created_date: '2026-12-26T15:19:26Z'
-updated_date: '2026-12-28T07:58:40Z'
+updated_date: '2026-12-28T08:02:59Z'
 labels:
   - game-data
 milestone: m-12
@@ -169,6 +169,8 @@ All the rules are checked. 34, 35 and 36 cannot be checked.
 | 2026-12-28 | Rule 14 checked a third time: Picsou, Shadowfang and a Monarch he cannot use: 92-198. Fixed by TASK-225 | user (capture) |
 
 Left open, told to the user: the enhanced damage of a weapon with two weapons (the capture of Anjali may prove it, not computed); an unusable weapon with an empty other hand (no compared capture: a new one is needed); the aura with an attack rating percent of the items, marked in business-rules.md but absent from the table of RG-PERS-07.
+
+Correction of the note of rules 2 and 26: the capture of Ilda (whole Tal Rasha's set) confirms the own bonuses and the bonuses of the whole set in the lines and in the defense, but not the enhanced defense of an own set bonus: no piece of that set has one (setitems.txt gives only a fixed +60 defense on the belt). business-rules.md keeps that case marked to check, and the table of RG-PERS-07 lists it. Rule 26 is proved in part.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
