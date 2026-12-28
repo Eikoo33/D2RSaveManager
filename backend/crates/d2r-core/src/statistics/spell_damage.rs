@@ -141,14 +141,7 @@ impl<'a> Caster<'a> {
 
     /// The parameter `number` of the skill or of the missile `named`.
     fn param(&self, named: Named, number: usize) -> Option<i64> {
-        let params = match named {
-            Named::Skill(name) => {
-                let skill_id = self.skills.skill_named(name)?.id;
-                &self.skills.skill_effects(skill_id)?.numbers.params
-            }
-            Named::Missile(name) => &self.missiles.missile(name)?.params,
-        };
-        params.get(number.checked_sub(1)?).copied()
+        param_of(self.skills, self.missiles, named, number)
     }
 
     /// The skill `skill_id` at `level`, `None` when it is unknown.
@@ -248,8 +241,27 @@ impl From<SkillElement> for DamageKind {
     }
 }
 
+/// The parameter `number` of the skill or of the missile `named`, from `skills` or `missiles`.
+pub(super) fn param_of(
+    skills: &SkillsAndClasses,
+    missiles: &Missiles,
+    named: Named,
+    number: usize,
+) -> Option<i64> {
+    let params = match named {
+        Named::Skill(name) => {
+            &skills
+                .skill_effects(skills.skill_named(name)?.id)?
+                .numbers
+                .params
+        }
+        Named::Missile(name) => &missiles.missile(name)?.params,
+    };
+    params.get(number.checked_sub(1)?).copied()
+}
+
 /// The statistic of the percent of the damage of `element` (`itemstatcost.txt`).
-fn mastery(element: SkillElement) -> &'static str {
+pub(super) fn mastery(element: SkillElement) -> &'static str {
     match element {
         SkillElement::Fire => "passive_fire_mastery",
         SkillElement::Cold => "passive_cold_mastery",
@@ -994,9 +1006,7 @@ mod tests {
                     ];
                     let of_the_missile = missile.map(|missile| &missile.elemental.synergy);
                     for formula in of_the_skill.into_iter().chain(of_the_missile) {
-                        let Some(lines) = cast.synergies(formula) else {
-                            continue;
-                        };
+                        let lines = cast.synergies(formula).expect("a synergy with a value");
                         formulas += usize::from(lines.len() > 1);
                         assert_eq!(lines[0].1, 100, "{skill_id}: {formula}");
                     }

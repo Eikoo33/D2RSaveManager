@@ -31,6 +31,7 @@ pub mod skill_formulas;
 pub mod skill_screen;
 pub mod skill_use;
 pub mod skills_and_classes;
+pub mod states;
 pub mod statistics;
 pub mod string_table;
 pub mod text;

@@ -29,6 +29,7 @@ use d2r_core::statistics::selected_skill::{
     SelectedSkill, SkillOptions, character_selected_skill, mercenary_selected_skill,
 };
 use d2r_core::statistics::skills::character_skills;
+use d2r_core::statistics::timed_skills::{TimedSkill, available_timed_skills};
 use d2r_core::statistics::two_weapons::{HeldWeapon, character_two_weapons, mercenary_two_weapons};
 use d2r_core::statistics::with_skills::{
     ValueWithSkills, WithSkills, character_with_skills, mercenary_with_skills,
@@ -179,6 +180,8 @@ impl Walk {
             values.max_resistances.clone().map(|value| {
                 self.with_skill("maximum resistance with the skills", value.as_ref());
             });
+            self.with_skill("life with the skills", values.life.as_ref());
+            self.with_skill("mana with the skills", values.mana.as_ref());
             self.with_skill("stamina with the skills", values.stamina.as_ref());
             self.with_skill("defense with the skills", values.defense.as_ref());
             self.with_skill("rating with the skills", values.attack_rating.as_ref());
@@ -334,8 +337,9 @@ impl Walk {
     }
 }
 
-/// No aura, the auras of the others, then those with each aura of the character itself.
-fn choices(available: &[AvailableAura]) -> Vec<AuraChoice> {
+/// No aura, the auras of the others, those with each aura of the character itself, then the skills
+/// with a duration `timed` without any aura.
+fn choices(available: &[AvailableAura], timed: &[TimedSkill]) -> Vec<AuraChoice> {
     let of_the_others = AuraChoice::by_default(available);
     let own = available
         .iter()
@@ -344,9 +348,21 @@ fn choices(available: &[AvailableAura]) -> Vec<AuraChoice> {
             own: [Some(aura.skill_id); 2],
             ..of_the_others.clone()
         });
+    // each skill with a duration, with the shape it asks for, then all of them
+    let one = timed.iter().map(|skill| {
+        std::iter::once(skill.skill_id)
+            .chain(skill.asks_for)
+            .collect()
+    });
+    let all = timed.iter().map(|skill| skill.skill_id).collect();
+    let timed = one.chain([all]).map(|timed| AuraChoice {
+        timed,
+        ..AuraChoice::default()
+    });
     [AuraChoice::default(), of_the_others.clone()]
         .into_iter()
         .chain(own)
+        .chain(timed)
         .collect()
 }
 
@@ -377,7 +393,8 @@ fn walk_the_character(
         .chain(basic_attacks)
         .chain([(SMITE, true)])
         .collect();
-    for choice in choices(&available_auras(KIND, character, weapon_set)) {
+    let timed = available_timed_skills(KIND, character, weapon_set);
+    for choice in choices(&available_auras(KIND, character, weapon_set), &timed) {
         let place = walk.place.clone();
         walk.place += &format!(", {choice:?}");
         let with_skills = character_with_skills(KIND, character, weapon_set, &choice, Language::En);
@@ -414,7 +431,9 @@ fn walk_the_mercenary(walk: &mut Walk, character: &Character, weapon_set: Weapon
     walk.damages("damage", damage.as_ref());
     let skills = mercenary_skills(KIND, character);
     let skills: Vec<i32> = skills.iter().map(|skill| skill.skill_id).collect();
-    for choice in choices(&available_mercenary_auras(KIND, character, weapon_set)) {
+    let auras = available_mercenary_auras(KIND, character, weapon_set);
+    let timed = available_timed_skills(KIND, character, weapon_set);
+    for choice in choices(&auras, &timed) {
         let place = walk.place.clone();
         walk.place += &format!(", {choice:?}");
         let with_skills = mercenary_with_skills(KIND, character, weapon_set, &choice, Language::En);

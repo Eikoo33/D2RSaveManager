@@ -5,7 +5,7 @@ use d2r_save::character::Character;
 use serde::Serialize;
 
 use super::Source;
-use super::auras::{character_level, sheet_totals};
+use super::auras::sheet_totals;
 use super::skills::{CharacterSkill, CharacterSkills, character_skills};
 use crate::codec_tables::CodecTables;
 use crate::game_mode::GameKind;
@@ -26,6 +26,11 @@ pub enum Shape {
 impl Shape {
     /// Every shape, the default one first.
     const ALL: [Shape; 2] = [Shape::Werewolf, Shape::Werebear];
+
+    /// The shape of state `state`.
+    fn of_state(state: &str) -> Option<Shape> {
+        Shape::ALL.into_iter().find(|shape| shape.state() == state)
+    }
 
     /// Its state: a skill asks for it, and `aurastate` names it for the skill that gives the shape.
     fn state(self) -> &'static str {
@@ -76,6 +81,40 @@ fn learned_shapes<'a>(
     })
 }
 
+/// The shape that the active skills `active` give, `None` without one.
+pub(super) fn active_shape(
+    skills: &SkillsAndClasses,
+    active: &[(Source, StatTotals)],
+) -> Option<Shape> {
+    active.iter().find_map(|(source, _)| {
+        let effects = skills.skill_effects(skill_of(source)?)?;
+        Shape::of_state(&effects.aura_state)
+    })
+}
+
+/// Whether the bonus of `source`, an active skill, stays with a skill that asks for a shape and
+/// has it from the source `shape`: neither the skill of a shape, whose bonus counts apart, nor one
+/// that asks for another shape do.
+pub(super) fn stays_with_the_shape(
+    skills: &SkillsAndClasses,
+    source: &Source,
+    shape: &Source,
+) -> bool {
+    let state = |source| Some(&skills.skill_effects(skill_of(source)?)?.aura_state);
+    let gives_one = state(source).is_some_and(|state| Shape::of_state(state).is_some());
+    let asked = skill_of(source).and_then(|id| skills.skill_use(id));
+    let asked = asked.map_or(&[][..], |skill_use| &skill_use.states);
+    !gives_one && (asked.is_empty() || state(shape).is_some_and(|state| asked.contains(state)))
+}
+
+/// The identifier of the skill `source`, `None` for another source.
+fn skill_of(source: &Source) -> Option<i32> {
+    match source {
+        Source::Skill { skill_id, .. } => Some(*skill_id),
+        _ => None,
+    }
+}
+
 /// What the shape of a Druid that a skill asks for gives, the shapes being the `states` of the
 /// skill: that of the shape `chosen`, or of the first possible one when it is not possible.
 /// Nothing for a skill without a shape. `None` when the character has no skill that gives a shape
@@ -94,9 +133,9 @@ pub(super) fn shape_bonuses(
     let (_, skill, effects) = possible()
         .find(|&(shape, ..)| Some(shape) == chosen)
         .or_else(|| possible().next())?;
-    let level_of_another = |name: &str| character_level(skills, levels, name);
     let lines = effects.aura_stats.iter();
-    let totals = sheet_totals(tables, effects, lines, &skill.level, &level_of_another);
+    // only the life reads another skill, and a hit has no value for it
+    let totals = sheet_totals(tables, effects, lines, &skill.level, &|_| None);
     let source = Source::Skill {
         skill_id: skill.skill_id,
         level: skill.level.with_items,

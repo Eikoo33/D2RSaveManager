@@ -5,9 +5,11 @@
 
 use d2r_save::character::Character;
 
+use super::auras::AuraChoice;
 use super::damage::{Weapon, held_weapons};
 use super::passives::passive_statistics;
-use super::skills::{CharacterSkill, character_skills};
+use super::skills::CharacterSkill;
+use super::timed_skills::levels_with;
 use crate::codec_tables::CodecTables;
 use crate::describe::text_format::{Arg, format};
 use crate::game_mode::GameKind;
@@ -44,16 +46,18 @@ pub struct PassiveSkillLines {
 }
 
 /// The passive skills of `character` that give something that no value of its sheet shows, with
-/// its items of `weapon_set`, their texts in `language`, in the order of [`counted_passives`].
+/// its items of `weapon_set` and the active skills of `choice`, their texts in `language`, in the
+/// order of [`counted_passives`].
 pub fn character_passive_lines(
     kind: GameKind,
     character: &Character,
     weapon_set: WeaponSet,
+    choice: &AuraChoice,
     language: Language,
 ) -> Vec<PassiveSkillLines> {
     let tables = CodecTables::game(kind);
     let skills = SkillsAndClasses::game(kind);
-    counted_passives(kind, character, weapon_set)
+    counted_passives(kind, character, weapon_set, choice)
         .into_iter()
         .map(|(skill, totals)| {
             // the game writes the first line of the table at the bottom
@@ -73,15 +77,17 @@ pub fn character_passive_lines(
 /// The passive skills of `character` that count with its items of `weapon_set`, each one with the
 /// statistics that it gives: those of its class in the order of the save, then those that its
 /// items give. A skill that asks for a type of weapon (`passiveitype`) counts with a weapon of
-/// this type that the character can use, in either hand.
+/// this type that the character can use, in either hand. Battle Command raises their levels when
+/// `choice` makes it active.
 pub(super) fn counted_passives(
     kind: GameKind,
     character: &Character,
     weapon_set: WeaponSet,
+    choice: &AuraChoice,
 ) -> Vec<(CharacterSkill, StatTotals)> {
     let tables = CodecTables::game(kind);
     let skills = SkillsAndClasses::game(kind);
-    let levels = character_skills(kind, skills, character, weapon_set);
+    let levels = levels_with(kind, character, weapon_set, choice);
     let weapons = held_weapons(kind, character, weapon_set);
     let is_of_type = |weapon: &Option<Weapon>, asked: &str| {
         let weapon = weapon.as_ref();
@@ -133,6 +139,7 @@ pub(super) mod tests {
     use crate::language::Language;
     use crate::placement::attributes::WeaponSet;
     use crate::skills_and_classes::SkillsAndClasses;
+    use crate::statistics::auras::AuraChoice;
     use crate::string_table::StringTable;
 
     /// Classes (`Character.class_id`).
@@ -202,13 +209,19 @@ pub(super) mod tests {
     ) -> Vec<(String, i64, Vec<String>)> {
         let kind = GameKind::Warlock;
         let names = SkillsAndClasses::game(kind);
-        character_passive_lines(kind, character, weapon_set, language)
-            .into_iter()
-            .map(|skill| {
-                let name = names.skill_name(StringTable::game(), skill.skill_id, language);
-                (name, skill.level, skill.lines)
-            })
-            .collect()
+        character_passive_lines(
+            kind,
+            character,
+            weapon_set,
+            &AuraChoice::default(),
+            language,
+        )
+        .into_iter()
+        .map(|skill| {
+            let name = names.skill_name(StringTable::game(), skill.skill_id, language);
+            (name, skill.level, skill.lines)
+        })
+        .collect()
     }
 
     /// The same with the weapon set I, in English.
@@ -287,7 +300,7 @@ pub(super) mod tests {
     fn counted(character: &Character, weapon_set: WeaponSet) -> Vec<String> {
         let kind = GameKind::Warlock;
         let names = SkillsAndClasses::game(kind);
-        counted_passives(kind, character, weapon_set)
+        counted_passives(kind, character, weapon_set, &AuraChoice::default())
             .into_iter()
             .map(|(skill, _)| names.skill_name(StringTable::game(), skill.skill_id, Language::En))
             .collect()
@@ -407,7 +420,13 @@ pub(super) mod tests {
                     })
                 })
                 .flat_map(|character| {
-                    character_passive_lines(kind, &character, WeaponSet::First, Language::En)
+                    character_passive_lines(
+                        kind,
+                        &character,
+                        WeaponSet::First,
+                        &AuraChoice::default(),
+                        Language::En,
+                    )
                 })
                 .map(|skill| skill.skill_id)
                 .collect();

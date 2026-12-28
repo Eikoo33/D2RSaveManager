@@ -72,6 +72,7 @@ fn choice(own: Option<i32>, others: &[(AuraOrigin, i32)]) -> AuraChoice {
     AuraChoice {
         own: [own; 2],
         others: others.iter().copied().collect(),
+        ..AuraChoice::default()
     }
 }
 

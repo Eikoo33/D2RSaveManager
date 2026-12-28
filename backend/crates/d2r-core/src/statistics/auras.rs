@@ -11,9 +11,8 @@ use std::collections::BTreeSet;
 
 use d2r_save::character::Character;
 
-use super::skills::{
-    CharacterSkill, CharacterSkills, character_skills, mercenary_item_auras, mercenary_skill,
-};
+use super::skills::{CharacterSkill, CharacterSkills, mercenary_item_auras};
+use super::timed_skills::{levels_with, mercenary_skills_with};
 use super::{SkillLevel, Source};
 use crate::codec_tables::CodecTables;
 use crate::game_mode::GameKind;
@@ -106,6 +105,9 @@ pub struct AuraChoice {
     pub own: [Option<i32>; 2],
     /// The auras of the other origins, by origin and skill.
     pub others: BTreeSet<(AuraOrigin, i32)>,
+    /// The skills with a duration that are active, by skill
+    /// ([`timed_skills`](super::timed_skills)).
+    pub timed: BTreeSet<i32>,
 }
 
 impl AuraChoice {
@@ -118,13 +120,14 @@ impl AuraChoice {
         AuraChoice {
             own: [None; 2],
             others: others.map(|aura| (aura.origin, aura.skill_id)).collect(),
+            timed: BTreeSet::new(),
         }
     }
 }
 
 /// Who the auras act on.
 #[derive(Clone, Copy, PartialEq, Eq)]
-enum Wearer {
+pub(super) enum Wearer {
     /// The character.
     Character,
     /// Its mercenary.
@@ -140,7 +143,8 @@ pub fn available_auras(
     character: &Character,
     weapon_set: WeaponSet,
 ) -> Vec<AvailableAura> {
-    auras_on(Wearer::Character, kind, character, weapon_set)
+    let no_choice = AuraChoice::default();
+    auras_with(Wearer::Character, kind, character, weapon_set, &no_choice)
 }
 
 /// The auras that can act on the mercenary of `character`, dead or alive, like
@@ -151,26 +155,30 @@ pub fn available_mercenary_auras(
     character: &Character,
     weapon_set: WeaponSet,
 ) -> Vec<AvailableAura> {
-    auras_on(Wearer::Mercenary, kind, character, weapon_set)
+    let no_choice = AuraChoice::default();
+    auras_with(Wearer::Mercenary, kind, character, weapon_set, &no_choice)
 }
 
-/// The auras that can act on `wearer`, those it bears first, then in the order of their origins.
-fn auras_on(
+/// The auras that can act on `wearer`, those it bears first, then in the order of their origins, at
+/// the levels that Battle Command gives when `choice` makes it active.
+pub(super) fn auras_with(
     wearer: Wearer,
     kind: GameKind,
     character: &Character,
     weapon_set: WeaponSet,
+    choice: &AuraChoice,
 ) -> Vec<AvailableAura> {
     let skills = SkillsAndClasses::game(kind);
     let tables = CodecTables::game(kind);
-    let levels = character_skills(kind, skills, character, weapon_set);
+    let levels = levels_with(kind, character, weapon_set, choice);
     let level_of = |name: &str| character_level(skills, &levels, name);
     let own = levels.class.iter().chain(&levels.items);
     let own = own.filter(|skill| skill.level.with_items > 0);
     let own = own.map(|skill| (AuraOrigin::Own, skill.skill_id, skill.level.clone()));
     let worn = levels.auras.iter();
     let worn = worn.map(|aura| (AuraOrigin::Item, aura.skill_id, aura.level.clone()));
-    let hired = mercenary_skill(kind, skills, character)
+    let hired = mercenary_skills_with(kind, character, weapon_set, choice)
+        .into_iter()
         .map(|skill| (AuraOrigin::Mercenary, skill.skill_id, skill.level));
     let worn_by_the_mercenary = mercenary_item_auras(kind, character)
         .into_iter()
@@ -1064,6 +1072,7 @@ mod tests {
             let choice = AuraChoice {
                 own: [own, None],
                 others: others.iter().copied().collect(),
+                ..AuraChoice::default()
             };
             active_auras(&auras, &choice, WeaponSet::First)
                 .iter()
@@ -1094,6 +1103,7 @@ mod tests {
         let choice = AuraChoice {
             own: [Some(CONCENTRATION), Some(MIGHT)],
             others: [(Item, FANATICISM)].into(),
+            ..AuraChoice::default()
         };
         let active = |weapon_set| {
             let active = active_auras(&auras, &choice, weapon_set);
@@ -1120,6 +1130,7 @@ mod tests {
                 (MercenaryItem, THORNS),
             ]
             .into(),
+            ..AuraChoice::default()
         };
         assert_eq!(AuraChoice::by_default(&auras), choice);
         assert_eq!(AuraChoice::by_default(&auras[..1]), AuraChoice::default());
@@ -1137,6 +1148,7 @@ mod tests {
             let choice = AuraChoice {
                 own: [None, Some(MIGHT)],
                 others: [(Mercenary, MIGHT), (MercenaryItem, MIGHT)].into(),
+                ..AuraChoice::default()
             };
             active_auras(&auras, &choice, WeaponSet::Second)
                 .iter()
