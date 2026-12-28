@@ -1,9 +1,10 @@
-//! Formulas of the skills (the `…calc…` columns of `skills.txt`), evaluated for a level of the
-//! skill.
+//! Formulas of the skills (the `…calc…` columns of `skills.txt`, `ddam calc1` and `ddam calc2` of
+//! `skilldesc.txt`), evaluated for a level of the skill.
 //!
-//! Only the grammar of the passive skills and of the auras is known: integers, `+ - * /`,
-//! parentheses, `min(a,b)`, `max(a,b)`, the parameters, the levels, the attack rating and the
-//! elemental damage of the skill. Anything else is not evaluated.
+//! Only the grammar of the passive skills, of the auras and of the damage of the active skills is
+//! known: integers, `+ - * /`, `<`, `>`, `a ? b : c`, parentheses, `min(a,b)`, `max(a,b)`, the
+//! parameters, the levels, the attack rating, the elemental damage and the numbered formulas of
+//! the skill. Anything else is not evaluated, the values of a missile included.
 
 /// The level of a skill, as its formulas read it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -35,6 +36,8 @@ pub struct SkillNumbers {
     pub to_hit: Option<(i64, i64)>,
     /// Its elemental damage.
     pub damage: ElementalDamage,
+    /// Its formulas `calc1` to `calc10`, that its other formulas can use.
+    pub calcs: Vec<String>,
 }
 
 /// The elemental damage of a skill.
@@ -120,8 +123,33 @@ struct Reader<'a> {
 impl<'a> Reader<'a> {
     /// The value of the formula, `None` when something is left after it.
     fn whole(mut self) -> Option<i64> {
-        let value = self.sum()?;
+        let value = self.choice()?;
         self.rest.trim().is_empty().then_some(value)
+    }
+
+    /// A comparison alone, or `<condition> ? <a> : <b>`: `a` when the condition is not 0, else
+    /// `b`. Both are calculated: the one that is not chosen must have a value too.
+    fn choice(&mut self) -> Option<i64> {
+        let condition = self.comparison()?;
+        if !self.takes('?') {
+            return Some(condition);
+        }
+        let first = self.choice()?;
+        self.expects(':')?;
+        let second = self.choice()?;
+        Some(if condition == 0 { second } else { first })
+    }
+
+    /// A sum alone, or two sums compared by `<` or `>`: 1 when the comparison is true, else 0.
+    fn comparison(&mut self) -> Option<i64> {
+        let first = self.sum()?;
+        if self.takes('<') {
+            return Some(i64::from(first < self.sum()?));
+        }
+        if self.takes('>') {
+            return Some(i64::from(first > self.sum()?));
+        }
+        Some(first)
     }
 
     /// Terms added and subtracted from left to right.
@@ -158,7 +186,7 @@ impl<'a> Reader<'a> {
             return self.operand()?.checked_neg();
         }
         if self.takes('(') {
-            let value = self.sum()?;
+            let value = self.choice()?;
             self.expects(')')?;
             return Some(value);
         }
@@ -172,7 +200,8 @@ impl<'a> Reader<'a> {
 
     /// The value of the symbol `word`: a level of the skill, its attack rating (`toht`), its
     /// elemental damage in whole points (`edmn`) or in 256ths (`enms`, `exms`), a parameter
-    /// (`par8`, `pa11`) or a value that two of them give at its level (`ln12`, `dm12`).
+    /// (`par8`, `pa11`), a value that two of them give at its level (`ln12`, `dm12`) or another
+    /// formula of the skill (`clc1`).
     fn symbol(&self, word: &str) -> Option<i64> {
         if let Some(level) = self.level.named(word) {
             return Some(level);
@@ -190,10 +219,22 @@ impl<'a> Reader<'a> {
         if let Some(pair) = word.strip_prefix("dm") {
             return self.diminishing(pair);
         }
+        if let Some(number) = word.strip_prefix("clc") {
+            return self.calc(number.parse().ok()?);
+        }
         let number = word
             .strip_prefix("par")
             .or_else(|| word.strip_prefix("pa"))?;
         self.param(number.parse().ok()?)
+    }
+
+    /// The value of the formula `calc<number>` of the skill, 0 standing for `calc10`. It is
+    /// calculated without that formula in the numbers: a formula that uses itself has no value.
+    fn calc(&self, number: usize) -> Option<i64> {
+        let mut numbers = self.numbers?.clone();
+        let index = number.checked_sub(1).unwrap_or(9);
+        let formula = std::mem::take(numbers.calcs.get_mut(index)?);
+        evaluate(&formula, &numbers, self.level, self.skill_level)
     }
 
     /// The attack rating of the skill at its level.
@@ -274,9 +315,9 @@ impl<'a> Reader<'a> {
     /// The two values between parentheses of `min` and `max`.
     fn pair(&mut self) -> Option<(i64, i64)> {
         self.expects('(')?;
-        let first = self.sum()?;
+        let first = self.choice()?;
         self.expects(',')?;
-        let second = self.sum()?;
+        let second = self.choice()?;
         self.expects(')')?;
         Some((first, second))
     }
@@ -643,6 +684,79 @@ mod tests {
 
     #[tag(unit)]
     #[test]
+    fn a_comparison_is_one_when_it_is_true_and_zero_when_it_is_not() {
+        assert_eq!(
+            ["4<5", "5<5", "6<5"].map(value),
+            [Some(1), Some(0), Some(0)]
+        );
+        assert_eq!(
+            ["4>5", "5>5", "6>5"].map(value),
+            [Some(0), Some(0), Some(1)]
+        );
+        // after the additions, on both sides
+        assert_eq!(value("lvl-8 < 2+3"), Some(1));
+        assert_eq!(value("(lvl-8 > 2+3)"), Some(0));
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn a_condition_chooses_between_two_values() {
+        assert_eq!(value("(lvl < 13) ? 10 : 20"), Some(10));
+        assert_eq!(value("(lvl < 12) ? 10 : 20"), Some(20));
+        // any value but 0 is true
+        assert_eq!(value("2?10:20"), Some(10));
+        assert_eq!(value("-1?10:20"), Some(10));
+        assert_eq!(value("0?10:20"), Some(20));
+        // a condition in each branch, and as a part of a formula
+        assert_eq!(value("(lvl>15)?1:((lvl>10)?2:3)"), Some(2));
+        assert_eq!(value("lvl>15?1:lvl>13?2:3"), Some(3));
+        assert_eq!(value("lvl>10?lvl>11?1:2:3"), Some(1));
+        assert_eq!(value("((lvl<5)?0:(lvl-4)*2)+100"), Some(116));
+        assert_eq!(value("min((lvl<5)?1:2,50)"), Some(2));
+        // both values are calculated, the one that is not chosen too
+        assert_eq!(value("1?10:5/0"), None);
+        assert_eq!(value("0?5/0:20"), None);
+        assert_eq!(value("(5/0)?10:20"), None);
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn a_formula_can_use_the_numbered_formulas_of_its_skill() {
+        let calcs = [
+            "lvl*2",
+            "clc1+par1",
+            // it uses itself, alone or through another one
+            "clc3+1",
+            "clc5",
+            "clc4",
+            // no formula
+            "",
+            "clc1*clc2",
+            "enms",
+            "9",
+            "10",
+        ];
+        let numbers = SkillNumbers {
+            calcs: calcs.map(str::to_owned).to_vec(),
+            ..damaging(0, "clc1")
+        };
+        let of = |formula| of_numbers(formula, &numbers, 12);
+        assert_eq!(of("clc1"), Some(24));
+        assert_eq!(of("clc2-1"), Some(73));
+        // a formula used twice does not use itself
+        assert_eq!(of("clc7+clc1"), Some(24 * 74 + 24));
+        assert_eq!(of("clc9"), Some(9));
+        // a single digit: 0 stands for 10
+        assert_eq!(of("clc0"), Some(10));
+        for left_out in ["clc3", "clc4", "clc5", "clc6", "clc11", "clc", "clcx"] {
+            assert_eq!(of(left_out), None, "{left_out}");
+        }
+        // the percentage of the other skills does not read them
+        assert_eq!(of("clc8"), None);
+    }
+
+    #[tag(unit)]
+    #[test]
     fn a_formula_with_anything_unknown_is_not_evaluated() {
         let left_out = [
             // no formula, or only a part of one
@@ -677,9 +791,23 @@ mod tests {
             "enma",
             "ulvl",
             "clc3",
+            "m1en",
+            "miss('abysscenter'.par1)",
             "stat('armorclass'.accr)",
             "rand(1,2)",
-            "(lvl<5)?1:2",
+            "lvl >= 5",
+            "lvl == 5",
+            "1<2<3",
+            "1<",
+            "1>",
+            "1<é",
+            "é<1",
+            "1?",
+            "1?2",
+            "1?2:",
+            "1?:3",
+            "1?2 3",
+            "1:2",
             "lvl=5",
             // symbols that look like known ones
             "ln",

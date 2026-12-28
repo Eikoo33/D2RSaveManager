@@ -4,7 +4,9 @@
 use std::path::Path;
 
 use d2r_save::bit_reader::BitReader;
-use d2r_save::character::{Character, FIXED_POINT, QUEST_COUNT, WAYPOINT_COUNT, read_d2s};
+use d2r_save::character::{
+    Character, FIXED_POINT, QUEST_COUNT, SkillButtons, WAYPOINT_COUNT, read_d2s,
+};
 use d2r_save::chronicle::{Chronicle, ChronicleFind};
 use d2r_save::codec_tables::CodecTables;
 use d2r_save::item::{Item, ItemListSpan, Mode, QualityData, read_item};
@@ -737,5 +739,51 @@ fn a_level_1_character_has_no_point_invested() {
         "MuleItemIII.d2s",
     ] {
         assert_eq!(read(name).skills, [0; 30], "{name}");
+    }
+}
+
+#[tag(integration)]
+#[test]
+fn reads_the_skill_buttons_of_the_reference_characters() {
+    // left and right of weapon set I, left and right of weapon set II
+    for (file, [left_1, right_1, left_2, right_2]) in [
+        // Blessed Hammer, Concentration, Attack, Attack
+        ("Baltazar.d2s", [112, 113, 0, 0]),
+        // Fist of the Heavens, Holy Shield
+        ("Clood.d2s", [121, 117, 121, 117]),
+        // Attack, Flame Wave
+        ("Eikar.d2s", [0, 398, 0, 0]),
+        // Chain Lightning, Telekinesis
+        ("Ilda.d2s", [53, 43, 53, 43]),
+        // Freezing Arrow, Attack
+        ("Lydia.d2s", [31, 0, 31, 0]),
+        // Berserk, Battle Command
+        ("Picsou.d2s", [152, 155, 152, 155]),
+        // Zeal, Attack
+        ("Qarom.d2s", [106, 0, 0, 0]),
+        // Attack, Strafe
+        ("Valhara.d2s", [0, 26, 0, 26]),
+        ("Mule-OneHand.d2s", [0; 4]),
+        ("TestClassic.d2s", [0; 4]),
+        ("TotoI.d2s", [0; 4]),
+        // versions 99, 97 and 98: the unassigned hotkeys before the buttons are 0xFFFF
+        ("MuleItemIII.d2s", [0; 4]),
+        ("MuleItemV.d2s", [0; 4]),
+        ("MuleItemVI.d2s", [0; 4]),
+    ] {
+        assert_eq!(
+            read(file).skill_buttons,
+            [
+                SkillButtons {
+                    left: left_1,
+                    right: right_1
+                },
+                SkillButtons {
+                    left: left_2,
+                    right: right_2
+                },
+            ],
+            "{file}"
+        );
     }
 }

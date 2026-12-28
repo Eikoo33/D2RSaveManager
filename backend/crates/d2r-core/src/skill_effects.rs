@@ -7,6 +7,8 @@ use crate::skill_formulas::{DamageByLevel, ElementalDamage, FormulaLevel, SkillN
 
 /// Number of the parameters of a skill (`Param1`, `Param2`…).
 const PARAM_COUNT: usize = 20;
+/// Number of the formulas that the other formulas of a skill can use (`calc1`, `calc2`…).
+const CALC_COUNT: usize = 10;
 /// Number of the passive statistics of a skill (`passivestat1`, `passivestat2`…).
 const PASSIVE_STAT_COUNT: usize = 14;
 /// Number of the statistics of an aura (`aurastat1`, `aurastat2`…).
@@ -16,7 +18,8 @@ const AURA_STAT_COUNT: usize = 6;
 #[derive(Debug, PartialEq, Eq)]
 pub struct SkillEffects {
     /// The numbers its formulas use, 0 for an empty cell: its parameters (`Param1` to
-    /// `Param20`), its attack rating and its elemental damage.
+    /// `Param20`), its attack rating, its elemental damage and its numbered formulas (`calc1` to
+    /// `calc10`).
     pub numbers: SkillNumbers,
     /// Whether it is a passive skill (`passive`).
     pub passive: bool,
@@ -70,6 +73,9 @@ impl SkillEffects {
                     hit_shift: table.get_number(row, "HitShift"),
                     synergy: formula(table, row, "EDmgSymPerCalc"),
                 },
+                calcs: (1..=CALC_COUNT)
+                    .map(|number| formula(table, row, &format!("calc{number}")))
+                    .collect(),
             },
             passive: table.get(row, "passive") == "1",
             passive_state: table.get(row, "passivestate").to_owned(),
@@ -129,7 +135,9 @@ mod tests {
     use d2r_save::txt_table::TxtTable;
     use d2r_test_tag::tag;
 
-    use super::{AURA_STAT_COUNT, PARAM_COUNT, PASSIVE_STAT_COUNT, SkillEffects, StatFormula};
+    use super::{
+        AURA_STAT_COUNT, CALC_COUNT, PARAM_COUNT, PASSIVE_STAT_COUNT, SkillEffects, StatFormula,
+    };
     use crate::game_mode::GameKind;
     use crate::per_kind::excel;
     use crate::skill_formulas::{
@@ -420,6 +428,7 @@ mod tests {
                 columns(table).iter().copied().filter(is_numbered).count()
             };
             assert_eq!(count("Param"), PARAM_COUNT);
+            assert_eq!(count("calc"), CALC_COUNT);
             assert_eq!(count("passivestat"), PASSIVE_STAT_COUNT);
             assert_eq!(count("passivecalc"), PASSIVE_STAT_COUNT);
             assert_eq!(count("aurastat"), AURA_STAT_COUNT);
@@ -535,6 +544,8 @@ mod tests {
                     hit_shift: u32::MAX,
                     synergy: "par1".to_owned(),
                 },
+                // each one uses itself
+                calcs: vec!["clc1+clc2+clc0".to_owned(); CALC_COUNT],
             };
             // each formula, with the numbers of its row
             let formulas: Vec<(&str, SkillNumbers)> = (0..table.size())

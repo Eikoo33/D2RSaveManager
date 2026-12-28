@@ -65,6 +65,7 @@ The columns of the game tables read for a class:
 | `skills.txt` | `reqskill1`–`3` | the prerequisite skills |
 | `skills.txt` | `EType` | the damage element |
 | `skills.txt` | `Param1`–`20` | the parameters of the skill, used by its formulas |
+| `skills.txt` | `calc1`–`10` | numbered formulas, used by the symbols `clc1` to `clc9` and `clc0` |
 | `skills.txt` | `ToHit`, `LevToHit`, `ToHitCalc` | the attack rating of the skill, used by the symbol `toht` |
 | `skills.txt` | `EMin`, `EMinLev1`–`5`, `EMax`, `EMaxLev1`–`5`, `HitShift`, `EDmgSymPerCalc` | the elemental damage of the skill, used by the symbols `edmn`, `enms` and `exms` |
 | `skills.txt` | `passive`, `passivestate`, `passiveitype`, `passivereqweaponcount` | whether the skill is passive, its state, the type and the number of the weapons it asks for |
@@ -82,6 +83,8 @@ The columns of the game tables read for a class:
 | `missiles.txt` | `Range` | the formula of its range |
 | `missiles.txt` | `SrcDamage` | the share of the damage of the weapon it adds |
 | `missiles.txt` | `Skill` | the skill that gives its damage |
+| `skilldesc.txt` | `descatt`, `descdam` | the numbers of the calculations of the attack rating and of the damage on the character screen |
+| `skilldesc.txt` | `ddam calc1`, `ddam calc2` | the formulas that the calculation of the damage uses |
 | `charstats.txt` | `StrAllSkills` | the key of the "+n to <class> Skill Levels" modifier |
 | `charstats.txt` | `StrSkillTab1`–`3` | the keys of the "+n to <tab> Skills" modifiers |
 | `charstats.txt` | `StrClassOnly` | the key of the "(<class> Only)" suffix |
@@ -115,9 +118,10 @@ The item statistics of a class:
 | Class name | `ui.json` of the strings (`Amazon` … `Warlock`) | `skills_and_classes.rs`, `CLASS_KEYS`, `class_name` |
 | Tree names | `skills.json` of the strings (`SkillCategoryAm1` …) | `skills_and_classes.rs`, `TREE_KEYS`, `tree_name` |
 | Skills: id, class, required level, prerequisites, element | `backend/crates/d2r-core/donnees/excel/reign-of-the-warlock/skills.txt` (`skill`, `*Id`, `charclass`, `skilldesc`, `reqlevel`, `reqskill1`–`3`, `EType`) | `skills_and_classes.rs`, `parse_skills`. A row without `*Id` is left out: the skill is unknown to that set of tables (the Warlock's skills in `donnees/excel/expansion/skills.txt`) |
-| What a skill gives to the statistics | the same `skills.txt` (`Param1`–`20`, `passive…`, `aura…`, `ToHit…`, `EMin…`, `EMax…`) | `backend/crates/d2r-core/src/skill_effects.rs`, `SkillEffects::read`. The formulas are calculated by `evaluate` of `skill_formulas.rs` |
+| What a skill gives to the statistics | the same `skills.txt` (`Param1`–`20`, `calc1`–`10`, `passive…`, `aura…`, `ToHit…`, `EMin…`, `EMax…`) | `backend/crates/d2r-core/src/skill_effects.rs`, `SkillEffects::read`. The formulas are calculated by `evaluate` of `skill_formulas.rs` |
 | Place of a skill in its tree, its name key | `donnees/excel/reign-of-the-warlock/skilldesc.txt` (`SkillPage`, `SkillRow`, `SkillColumn`, `str name`) | `parse_skills` → `SkillTreeCell` |
 | Damage of the missiles of a skill | `donnees/excel/reign-of-the-warlock/missiles.txt` (`Missile`, the columns of the table above) | `backend/crates/d2r-core/src/missiles.rs`, `Missiles::parse` → `Missile` |
+| What the character screen shows for a skill | the same `skilldesc.txt` (`descatt`, `descdam`, `ddam calc1`, `ddam calc2`) | `backend/crates/d2r-core/src/skill_screen.rs`, `SkillScreen::read` |
 | Class rates and modifier keys | `donnees/excel/reign-of-the-warlock/charstats.txt` (`StrAllSkills`, `StrSkillTab1`–`3`, `StrClassOnly`, `LifePerVitality`, `StaminaPerVitality`, `ManaPerMagic`, `ToHitFactor`) | `parse_classes` → `ClassDef`. It skips the `Expansion` separator row. `ToHitFactor` goes into `ClassDef.to_hit_factor`, a signed number |
 | Class skill properties of items (`ama` … `war` codes) | `donnees/excel/reign-of-the-warlock/properties.txt` (function 21, `val1` = class id, stat `item_addclassskills`) | `backend/crates/d2r-core/src/properties.rs` |
 | Class-only item types | `backend/crates/d2r-save/donnees/codec/105/itemtypes.txt`, column `Class` (`amaz` → `ama`, `grim` → `war`…) | `backend/crates/d2r-core/src/placement/equipment.rs`, `EquipmentTypes::class_id`, `required_class_id` |
@@ -166,6 +170,7 @@ What the files of `d2r-core` do:
 | `src/skill_effects.rs` | the parameters of a skill, its attack rating, its elemental damage, and the statistics it gives with their formulas |
 | `src/skill_formulas.rs` | the value of a formula for a level of the skill |
 | `src/missiles.rs` | the missiles of the skills, and their damage by level |
+| `src/skill_screen.rs` | what the character screen of the game shows for a skill |
 | `src/describe/stat.rs` | the text of the item statistics, class modifiers included |
 | `src/placement/equipment.rs` | where an item can be equipped, class restrictions, hand rules, mercenary slots |
 | `src/mercenaries.rs` | the mercenary types and identity |
@@ -344,13 +349,15 @@ A missing string shows as its key. When a key is missing, `StringTable::get` (`s
 - `classes_of_the_game` in `skills_and_classes.rs`: extend `(-1..=8)` to the new bound, and assert the `ClassDef` of the new class (its keys and rates);
 - a test of `properties.rs` for the new class property (layer = its id).
 
-**The formulas of the skills.** The tests of `skill_effects.rs` read the new tables. They fail when a skill brings something new:
+**The formulas of the skills.** The tests of `skill_effects.rs` and `skill_screen.rs` read the new tables. They fail when a skill brings something new:
 
 | Test | When it fails | What to do |
 |---|---|---|
-| `every_numbered_column_of_the_tables_is_read` | the table has more `Param…`, `passivestat…`, `passivecalc…`, `aurastat…`, `aurastatcalc…`, `EMinLev…` or `EMaxLev…` columns | for `EMinLev…` and `EMaxLev…`, add a bracket of levels to `BRACKETS` and to `DamageByLevel` (`skill_formulas.rs`), and its number to the list `[1, 2, 3, 4, 5]` of the function `damage` (`skill_effects.rs`). For the other columns, raise `PARAM_COUNT`, `PASSIVE_STAT_COUNT` or `AURA_STAT_COUNT` |
+| `every_numbered_column_of_the_tables_is_read` | the table has more `Param…`, `calc…`, `passivestat…`, `passivecalc…`, `aurastat…`, `aurastatcalc…`, `EMinLev…` or `EMaxLev…` columns | for `EMinLev…` and `EMaxLev…`, add a bracket of levels to `BRACKETS` and to `DamageByLevel` (`skill_formulas.rs`), and its number to the list `[1, 2, 3, 4, 5]` of the function `damage` (`skill_effects.rs`). For the other columns, raise `PARAM_COUNT`, `CALC_COUNT`, `PASSIVE_STAT_COUNT` or `AURA_STAT_COUNT` |
 | `every_formula_of_the_passive_skills_and_of_the_auras_is_evaluated_but_these` | a passive skill or an aura of the Paladin has a new formula | calculate its new symbol in `evaluate`, or add the formula to the list of the test. For a new class, raise the range of class identifiers that the test reads (`0..8`). Then set the number of formulas |
 | `every_formula_of_a_row_marked_as_an_aura_is_evaluated_but_these` | an aura of any class, or of no class, has a new formula | calculate its new symbol in `evaluate`, or add the formula to the list of the test. The test reads the skill identifiers `0..1000`, not the classes. Raise this range when an identifier reaches 1000. Then set the number of formulas |
+| `every_damage_formula_of_the_active_skills_is_evaluated_but_these` | an active skill has a new damage formula | calculate its new symbol in `evaluate`, or add the formula to the list of the test. For a new class, raise the range of class identifiers that the test reads (`0..8`). Then set the number of formulas |
+| `the_screen_of_a_skill_names_its_calculations_and_gives_the_formulas_of_its_damage`, `the_damage_formulas_of_berserk_zeal_strafe_and_jab_at_some_levels`, `the_damage_formulas_of_the_warlock_use_the_formulas_of_the_skill` | a column of `skilldesc.txt`, a parameter or a formula of one of their skills changed | check the new values by hand from the table |
 | `the_values_of_skills_of_the_game_at_some_levels`, and the tests of Fanaticism, Thorns, Holy Fire, Holy Freeze and Holy Shock | the parameters, the attack rating or the damage of a skill changed | check the new values by hand from the table |
 
 Then update [Formulas of a skill](../functional/business-rules.md#formulas-of-a-skill).
@@ -705,8 +712,8 @@ Languages of the names:
 - [ ] Tables replaced and differences reported: `skills.txt`, `skilldesc.txt`, `missiles.txt`, `charstats.txt`, `properties.txt`, `hireling.txt`, codec `itemtypes.txt` / `itemstatcost.txt`, strings `skills.json`, `ui.json`, `item-modifiers.json`, `mercenaries.json`
 - [ ] `CLASS_CODES`, `CLASS_KEYS`, `TREE_KEYS` appended (sizes changed), tree order checked against `StrSkillTab*`
 - [ ] `CLASS_SKILL_COUNT` checked (skills per class)
-- [ ] Formulas of the skills: the tests of `skill_effects.rs` are green, their lists reviewed
 - [ ] Missiles of the skills: the tests of `missiles.rs` are green
+- [ ] Formulas of the skills: the tests of `skill_effects.rs` and `skill_screen.rs` are green, their lists reviewed
 - [ ] Passive skills: the list of `the_passive_skills_of_the_classes_that_count_are_these` reviewed
 - [ ] Auras: the tests of `statistics/auras.rs` are green, their lists reviewed
 - [ ] `describe/stat.rs` function 13 comment / `expect` reviewed; `describe/stats` golden cases for stats 83 and 188 of the new class
