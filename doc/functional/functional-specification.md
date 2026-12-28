@@ -4530,7 +4530,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     | Part | What the text searches | Text of the empty field |
     |---|---|---|
     | "Free room" | the name of the mule | "Filter the mules by name…" / "Filtrer les mules par nom…" |
-    | "Not as good or the same" | the spare copy, as in the Items tab | "Filter the not as good or the same…" / "Filtrer les moins bons ou pareils…" |
+    | "Not as good or the same" | the spare copy, as in the Items tab | "Filter these copies…" / "Filtrer les moins bons ou pareils…" |
     | "Upgrades" | the stored copy, as in the Items tab | "Filter the upgrades…" / "Filtrer les améliorations…" |
     | "Favourites" | every copy of the item, as in the Items tab. For an item that is no longer in the saves, its name and its base | "Filter the favourites…" / "Filtrer les favoris…" |
     | "Move buffer" | the item, as in the Items tab | "Filter the move buffer…" / "Filtrer le tampon…" |
