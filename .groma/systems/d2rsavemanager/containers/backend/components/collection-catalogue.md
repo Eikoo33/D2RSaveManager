@@ -13,6 +13,8 @@ groma:
       symbol: cube_upgrade
     - scanner: rust
       file: backend/crates/d2r-core/src/collection_catalogue/kind_only_list.rs
+    - scanner: rust
+      file: backend/crates/d2r-core/src/collection_catalogue/search.rs
   technology: Rust, crate d2r-core
 description: Everything there is to find in a kind of game, and how the cube upgrades runes
 ---

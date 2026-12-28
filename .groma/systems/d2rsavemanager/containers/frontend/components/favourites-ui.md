@@ -38,4 +38,5 @@ The favourites module holds the lists for every view, reads them when the first 
 | Source | Target | Description | Technology |
 | --- | --- | --- | --- |
 | [frontend/src/components/common/item-list/FavouriteListMenu.vue](../../../../../../frontend/src/components/common/item-list/FavouriteListMenu.vue) | [frontend/src/components/common/item-move/MoveSelectionBar.vue](../../../../../../frontend/src/components/common/item-move/MoveSelectionBar.vue) | Invokes supplied callback: add | vue |
+| [frontend/src/components/common/item-list/FavouriteListMenu.vue](../../../../../../frontend/src/components/common/item-list/FavouriteListMenu.vue) | [frontend/src/components/overlay/OverlayCardActions.vue](../../../../../../frontend/src/components/overlay/OverlayCardActions.vue) | Invokes supplied callback: toggle | vue |
 | [frontend/src/components/common/item-list/FavouriteListMenu.vue](../../../../../../frontend/src/components/common/item-list/FavouriteListMenu.vue) | [frontend/src/dropdown.ts](../../../../../../frontend/src/dropdown.ts) | Invokes supplied callback: escape | vue |

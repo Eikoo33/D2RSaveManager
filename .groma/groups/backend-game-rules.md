@@ -19,3 +19,5 @@ Pure domain computations (crate d2r-core): item descriptions, placement and equi
 - [Backend texts and labels](../systems/d2rsavemanager/containers/backend/components/texts-and-labels.md "texts-and-labels")
 - [Skill levels](../systems/d2rsavemanager/containers/backend/components/skill-levels.md "skill-levels")
 - [Collection catalogue](../systems/d2rsavemanager/containers/backend/components/collection-catalogue.md "collection-catalogue")
+- [Reference description](../systems/d2rsavemanager/containers/backend/components/reference-description.md "reference-description")
+- [Item rolls](../systems/d2rsavemanager/containers/backend/components/item-rolls.md "item-rolls")

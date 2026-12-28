@@ -26,6 +26,10 @@ groma:
       file: frontend/src/cardAutoClose.ts
     - scanner: vue
       file: frontend/src/cardAutoClose.ts
+    - scanner: typescript
+      file: frontend/src/setInfo.ts
+    - scanner: vue
+      file: frontend/src/setInfo.ts
   technology: Vue
 description: The card of the chosen item, with its copies, its set or runeword and its favourite lists
 ---

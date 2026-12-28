@@ -22,6 +22,14 @@ groma:
       file: backend/crates/d2r-app/src/collection/collection_dto.rs
     - scanner: rust
       file: backend/crates/d2r-app/src/collection/collection_error_reports.rs
+    - scanner: rust
+      file: backend/crates/d2r-app/src/collection/catalogue_dto.rs
+      symbol: of
+    - scanner: rust
+      file: backend/crates/d2r-app/src/collection/catalogue_search.rs
+    - scanner: rust
+      file: backend/crates/d2r-app/src/collection/reference_item.rs
+      symbol: reference_item
   technology: Rust, crate d2r-app
 description: What the player has found among the uniques, set items, runes and runewords
 ---

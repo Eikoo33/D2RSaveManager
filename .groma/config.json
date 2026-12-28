@@ -115,6 +115,7 @@
     "**/*.fixture.ts",
     "/frontend/vitest.config.ts",
     "/frontend/vite.config.ts",
+    "/frontend/vite.overlay.config.ts",
     "/doc/design/",
     "/frontend/src/vitest.setup.ts"
   ],

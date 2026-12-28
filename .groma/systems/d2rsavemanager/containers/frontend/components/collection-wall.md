@@ -20,6 +20,8 @@ groma:
       file: frontend/src/components/collection/NotOwnedMark.vue
     - scanner: vue
       file: frontend/src/components/common/item-list/CollectionPicture.vue
+    - scanner: vue
+      file: frontend/src/components/collection/CollectionReferenceCard.vue
   technology: Vue
 description: Every entry of the collection as a tile, found or missing, and where a found item is
 ---
