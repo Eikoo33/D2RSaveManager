@@ -20,7 +20,9 @@ const fit = computed(() => props.room.space?.fits.find(({ w, h }) => sizeText(w,
         <FolderBadge v-if="mule.archived">{{ mule.folder }}</FolderBadge>
       </div>
       <template v-if="room.space">
-        <div class="takes">{{ fit!.n ? tCount('overlay.roomTakes', fit!.n, { n: fit!.n, size }) : t('overlay.roomNone') }}</div>
+        <div class="takes">
+          {{ fit!.n ? tCount('overlay.roomTakes', fit!.n, { n: fit!.n, size }) : t('overlay.roomNone') }}
+        </div>
         <div class="free">{{ freeCellsText(room.space) }}</div>
       </template>
       <div v-else class="error-text">{{ room.error }}</div>
