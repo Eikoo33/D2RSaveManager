@@ -1192,6 +1192,26 @@ mod tests {
         assert_ne!(of("Attack", &["Wearbear"], None), of("Attack", &[], None));
     }
 
+    /// Neither Battle Command itself nor a skill of level 0 gets a level.
+    #[tag(unit)]
+    #[test]
+    fn battle_command_raises_the_other_skills_that_have_a_level() {
+        let points = [("Battle Command", 5), ("Shout", 3)];
+        let barbarian = character(BARBARIAN, &points, Vec::new());
+        for kind in BOTH {
+            let choice = choice(&["Battle Command"]);
+            let levels = levels_with(kind, &barbarian, WeaponSet::First, &choice);
+            let level = |name: &str| {
+                let mut skills = levels.class.iter();
+                let skill = skills.find(|skill| skill.skill_id == id(name));
+                skill.map(|skill| (skill.level.base, skill.level.with_items))
+            };
+            assert_eq!(level("Battle Command"), Some((5, 5)));
+            assert_eq!(level("Shout"), Some((3, 4)));
+            assert_eq!(level("Berserk"), Some((0, 0)));
+        }
+    }
+
     /// Battle Command raises the level of the passive skills too: Critical Strike, 1 point, then
     /// level 2.
     #[tag(unit)]

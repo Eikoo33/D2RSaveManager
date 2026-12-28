@@ -896,6 +896,7 @@ mod tests {
     const FIRE_RESISTANCE_PER_LEVEL: i32 = 231;
     const STAMINA_PER_LEVEL: i32 = 242;
     const LIFE_PER_LEVEL: i32 = 216;
+    const STAMINA_PERCENT: i32 = 162;
     const CLASS_SKILLS: i32 = 83;
     const SKILL: i32 = 97;
     const SINGLE_SKILL: i32 = 107;
@@ -944,6 +945,7 @@ mod tests {
             (VITALITY_PER_LEVEL, "item_vitality_perlevel"),
             (FIRE_RESISTANCE_PER_LEVEL, "item_resist_fire_perlevel"),
             (STAMINA_PER_LEVEL, "item_stamina_perlevel"),
+            (STAMINA_PERCENT, "skill_staminapercent"),
             (LIFE_PER_LEVEL, "item_hp_perlevel"),
             (CLASS_SKILLS, "item_addclassskills"),
             (SKILL, "item_nonclassskill"),
@@ -1127,6 +1129,17 @@ mod tests {
                 ..naked()
             }
         );
+    }
+
+    /// The percent of the stamina does not raise what the vitality gives. No item of the game has
+    /// this statistic.
+    #[tag(unit)]
+    #[test]
+    fn the_percent_of_the_stamina_raises_the_base_and_the_points() {
+        let stats = [(STAMINA, 15), (VITALITY, 10), (STAMINA_PERCENT, 20)];
+        let [first, _] = of(&amazon(vec![worn("amu", 2, &stats)])).equipped;
+        // 300 + 15 + 20 % of these 315, and 10 of the vitality
+        assert_eq!(first.stamina, Some(388));
     }
 
     #[tag(unit)]
