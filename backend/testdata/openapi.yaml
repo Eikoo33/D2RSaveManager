@@ -672,6 +672,23 @@ paths:
         '400': { $ref: '#/components/responses/BadRequestQuery' }
         '404': { $ref: '#/components/responses/NotFound' }
 
+  /spare:
+    get:
+      operationId: getSpareItems
+      tags: [items]
+      summary: The copies that can be given away, and the stored copies better than those that are worn
+      description: |
+        Built from the last scan, for the game mode shown, in every folder. The copies of a same unique item, set item
+        or runeword are compared by their rolls and their defense. An item in a socket of another one is not a copy.
+        Both lists follow the names in the language of the items, then the order of the scan. Records nothing; served
+        while the game runs.
+      responses:
+        '200':
+          description: The two lists, each empty when it has nothing to show
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SpareItems' }
+
   /items:
     get:
       operationId: searchItems
@@ -3357,6 +3374,31 @@ components:
         key: { type: string }
         label: { type: string }
         count: { type: integer, format: int32, minimum: 1 }
+    SpareItems:
+      type: object
+      additionalProperties: false
+      required: [better, spare, cells]
+      properties:
+        better: { type: array, items: { $ref: '#/components/schemas/BetterCopy' }, description: 'the stored copies better than a worn one; a worn copy has several rows when none of them is the best on every value' }
+        spare: { type: array, items: { $ref: '#/components/schemas/SpareItem' }, description: 'the copies that can be given away; none of them is the stored copy of a row of `better`' }
+        cells: { type: integer, format: int32, minimum: 0, description: 'number of cells that all the spare copies take' }
+    BetterCopy:
+      description: A stored copy better than a worn one on at least one value, and worse on none
+      type: object
+      additionalProperties: false
+      required: [worn, stored]
+      properties:
+        worn: { $ref: '#/components/schemas/ItemRecord' }
+        stored: { $ref: '#/components/schemas/ItemRecord' }
+    SpareItem:
+      description: A copy that can be given away without losing anything
+      type: object
+      additionalProperties: false
+      required: [copy, kept, cells]
+      properties:
+        copy: { $ref: '#/components/schemas/ItemRecord' }
+        kept: { $ref: '#/components/schemas/ItemRecord', description: 'the copy that makes it spare: alike, at least as good, and kept' }
+        cells: { type: integer, format: int32, minimum: 1, description: 'width × height of `copy` in the inventory' }
     SetInfo:
       type: object
       additionalProperties: false

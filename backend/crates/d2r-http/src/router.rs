@@ -27,7 +27,10 @@ use d2r_app::scan::scan_history::ScanFilter;
 use d2r_app::scan::search_index::{ItemQuery, Scope, Sort};
 use d2r_app::scan::sets_and_uniques_dto::{RunewordInfo, SetInfo, UniqueInfo};
 use d2r_app::scan::snapshot::Snapshot;
+use d2r_app::settings::mule_pattern::MulePattern;
 use d2r_app::settings::{Settings, VersionedSettings, daily_time_text, default_git_message};
+use d2r_app::spare::spare_dto::SpareItems;
+use d2r_app::spare::spare_items::spare_items;
 use d2r_app::time::timestamp::Timestamp;
 use d2r_core::translations::{text, text_with};
 use serde::{Deserialize, Serialize};
@@ -119,6 +122,7 @@ pub(crate) fn routes() -> Vec<Route> {
         read("/api/unique", unique),
         read("/api/runeword", runeword),
         read("/api/set", set),
+        read("/api/spare", spare),
         read("/api/items", items),
         route(
             Method::GET,
@@ -762,6 +766,15 @@ fn set(state: &ApiState, Query(SetParams { key }): Query<SetParams>) -> Result<S
     let settings = state.app.settings();
     let snapshot = snapshot(state, &settings);
     read_queries::set_info(&snapshot, &key).map_err(|error| app_error(&error, &settings))
+}
+
+/// `GET /api/spare`: the copies that can be given away, and the stored copies better than those
+/// that are worn, in every folder.
+fn spare(state: &ApiState, (): ()) -> Result<SpareItems, Failure> {
+    let settings = state.app.settings();
+    let snapshot = snapshot(state, &settings);
+    let mules = MulePattern::of(&settings.mule_regex);
+    Ok(spare_items(&snapshot, &mules))
 }
 
 /// Parameters of `GET /api/items`, in a fixed order (the first wrongly typed one is

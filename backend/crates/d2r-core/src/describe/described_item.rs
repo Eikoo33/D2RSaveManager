@@ -8,7 +8,7 @@ use serde::Serialize;
 use super::badges::{Badge, item_badges};
 use super::item_describer::ItemDescriber;
 use super::required_attributes::{RequiredAttributes, required_attributes};
-use super::rolls::RolledValue;
+use super::rolls::{RolledValue, UnrolledStat};
 use super::stats::Properties;
 use super::text_format::plain;
 use crate::codec_tables::{Category, ItemBase, Tier};
@@ -76,6 +76,10 @@ pub struct DescribedItem {
     /// runeword, in the order of the columns of its row; left out of the JSON when empty.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub rolls: Vec<RolledValue>,
+    /// Stats it saves that no roll of `rolls` explains, sorted: what two copies must share to be
+    /// compared by their rolls alone. Never served.
+    #[serde(skip)]
+    pub unrolled_stats: Vec<UnrolledStat>,
     /// Bonuses of the set.
     pub set_bonuses: Vec<String>,
     /// Socketed items, in the order of the sockets.
@@ -164,7 +168,7 @@ impl ItemDescriber<'_> {
         let required_class = self.required_class(base, language);
         let (quality, quality_label) = quality(item.quality.kind(), runeword, language);
         let properties = self.describe_properties(&stats, character_level, language);
-        let rolls = self.rolls(item, base, &properties, &set_bonuses, language);
+        let (rolls, unrolled_stats) = self.rolls(item, base, &properties, &set_bonuses, language);
         let Properties { lines, badges, .. } = properties;
 
         DescribedItem {
@@ -196,6 +200,7 @@ impl ItemDescriber<'_> {
             properties: lines,
             badges: item_badges(&item.code, badges),
             rolls,
+            unrolled_stats,
             set_bonuses: set_bonuses
                 .into_iter()
                 .flat_map(|list| list.lines)
@@ -415,6 +420,7 @@ mod tests {
             properties: Vec::new(),
             badges: Vec::new(),
             rolls: Vec::new(),
+            unrolled_stats: Vec::new(),
             set_bonuses: Vec::new(),
             socketed: Vec::new(),
             set_key: None,

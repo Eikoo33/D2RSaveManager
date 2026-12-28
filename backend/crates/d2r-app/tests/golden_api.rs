@@ -24,6 +24,9 @@ use d2r_app::scan::read_queries::{
 use d2r_app::scan::search_index::{ItemPageSize, ItemQuery, Scope, Sort, matching};
 use d2r_app::scan::snapshot::Snapshot;
 use d2r_app::scan::{Languages, MiscItems};
+use d2r_app::settings::DEFAULT_MULE_REGEX;
+use d2r_app::settings::mule_pattern::MulePattern;
+use d2r_app::spare::spare_items::spare_items;
 use d2r_app::time::clock::Clock;
 use d2r_app::time::timestamp::Timestamp;
 use d2r_core::describe::item_describer::ItemDescriber;
@@ -242,6 +245,7 @@ fn requests() -> Vec<Request> {
             "/api/runeword",
             &[("name", "mania"), ("category", "weap")],
         ),
+        get("spare", "/api/spare", &[]),
         get("items", items, &[]),
         get(
             "items-page1-size10",
@@ -458,6 +462,10 @@ fn answer(snapshot: &Snapshot, _describer: &ItemDescriber<'_>, request: &Request
             runeword_info(snapshot, &param("name"), &param("category")).unwrap(),
         ),
         "/api/set" => golden_text(request, set_info(snapshot, &param("key")).unwrap()),
+        "/api/spare" => golden_text(
+            request,
+            spare_items(snapshot, &MulePattern::of(DEFAULT_MULE_REGEX)),
+        ),
         "/api/items" => golden_text(request, search_items(snapshot, &request.item_query())),
         other => panic!("route {other} not compared"),
     }

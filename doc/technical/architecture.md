@@ -107,7 +107,7 @@ The diagram leaves out `d2r-test-tag`. Every other crate uses it, for its tests 
 
 #### Content of d2r-app
 
-- **Use cases**: scan and `SaveLibrary`, reads and search index, inventory export, archive, backup and git, settings, histories, item move and move buffer, favourite lists, export of the data of the data folder (`data`).
+- **Use cases**: scan and `SaveLibrary`, reads and search index, inventory export, archive, backup and git, settings, histories, item move and move buffer, favourite lists, spare copies (`spare`), export of the data of the data folder (`data`).
 - **Domain of its own**: the collection of a game mode (`collection`).
 - **Their ports**: [Ports of d2r-app](#ports-of-d2r-app).
 - **API DTOs**: in the folder of their domain, in files named `<topic>_dto`. The DTOs of the item move and the buffer are in `move_answer` and `buffer_view` of `item_move`. Those of the favourite lists are in `favourites_view` of `favourites`.
@@ -223,6 +223,7 @@ backend/
       src/history/            what the histories share: their port, their page
       src/item_move/          item move and move buffer, and their API DTOs
       src/export/             inventory export and its API DTO
+      src/spare/              copies that can be given away, copies better than the worn ones, and their API DTOs
       src/favourites/         favourite lists and their API DTOs
       src/collection/         collection of the items found, per game mode, the port of its backups and their restore, the dated collection, its trophies and their port, and their API DTOs
       src/data/               export and import of the data of the data folder, and the API DTOs of the import
@@ -662,6 +663,7 @@ The pure domain.
 | `quest_names` | names of the quests and of the waypoints in a language: [below](#quest_names) |
 | `chronicle_sources` | names of the sources of the Chronicle finds in a language, and texts of some words of the magic and rare names: [below](#chronicle_sources) |
 | `rune_upgrades` | the rune upgrades of the Horadric Cube: `cube_upgrade(code)` gives the rune of the rank just below and how many of it make one rune `code`: 3 up to Pul, 2 from Um, none for El. Deduced from the game, since `cubemain.txt` is not embedded ([rules-implementation.md](rules-implementation.md#a-rune-made-in-the-horadric-cube-is-not-a-find)) |
+| `spare_copies` | the copies of a same item compared by their rolls: `spare_copies` gives those that can be given away, `better_copies` those better than a worn one ([rules-implementation.md](rules-implementation.md#spare-copies)) |
 | `translations` | texts the backend writes for the user, looked up by key: `text`, `text_with`, and `text_counted` for a text that agrees with a count |
 | `donnees/excel/reign-of-the-warlock/`, `donnees/excel/expansion/` | embedded tables of each kind of game (below). Each save is described with the tables of its kind ([rules-implementation.md](rules-implementation.md#tables-of-each-kind-of-game)) |
 | `donnees/strings/` | embedded texts of the game (below) |
@@ -735,7 +737,7 @@ A formula can use the level of another skill. The caller gives `evaluate` a func
 | `span` | `Span`: the values a stat can take, from the lowest to the highest. A stat of a saved item has a single value |
 | `table_rows` | `describe_rows`: the lines of a unique item or of a set item from its row in the tables, with the ranges. See [Lines of an item described from its row](rules-implementation.md#lines-of-an-item-described-from-its-row) |
 | `random_skills` | the texts of a skill or of a class that the game picks at random. The row of the item names neither of them |
-| `rolls` | `RolledValue`, `RollPlace`: the values that the game picked in a range, for a unique item, a set item or a runeword. Each value has its range and its line. Reads `properties::ranges` |
+| `rolls` | `RolledValue`, `RollPlace`: the values that the game picked in a range, for a unique item, a set item or a runeword. Each value has its range and its line. `UnrolledStat`: a statistic of the item that no roll explains, read by `spare_copies`. Reads `properties::ranges` |
 | `described_item` | `DescribedItem` (with `RequiredClass`) |
 | `item_describer` | the describer of the items: `ItemDescriber::game(kind)` gathers the tables of a kind of game |
 | `badges` | `Badge`, `BadgeStat`: the statistics shown as icons in the item lists, chosen by stat identifier while the property lines are written |
@@ -1202,7 +1204,7 @@ A top-level module of `d2r-app` is a file or a folder directly under `crates/d2r
 | 2 | `error_messages`, `save_files` |
 | 3 | `settings` |
 | 5 | `scan`, `logs` |
-| 6 | `archive`, `collection`, `export`, `item_move` |
+| 6 | `archive`, `collection`, `export`, `item_move`, `spare` |
 | 7 | `backup`, `data` |
 | 8 | `favourites` |
 | 9 | `inbound` |
@@ -1494,7 +1496,7 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 | `read_queries` | the read queries on a snapshot; `snapshot_status`: the counts and the revision of the status |
 | `scan_error_reports` | the code and the en / fr text of each `NotFound` |
 | `search_index` | the search index of the items. `ItemQuery`: its filters, its page (from 0) and its size (`ItemPageSize`). The filter `ids` keeps only the items named. The filter `key` keeps only the copies of one group |
-| `item_search` | the item search: facets, groups, sort, pages |
+| `item_search` | the item search: facets, groups, sort, pages. `copies_key`: the key shared by the copies of an item |
 | `saves_dto` | the API DTOs of the characters, the shared stashes and the folders: `CharacterInfo`, `StashInfo`, `CharacterDetail`, `StashDetail`, `CharacterExperience`, `MercenaryInfo`, `MercenaryAura`, `CarryConflict`, `OccupiedCells`, `FolderInfo` |
 | `items_dto` | the API DTOs of the items found by the search: `ItemRecord` with its `OwnerKind` and its `ContentHash`, `ItemPage`, `ItemGroup`, `Facet` |
 | `sets_and_uniques_dto` | the API DTOs of the sets, the unique items and the runewords, with the copies owned of each one: `SetInfo`, `SetMember`, `UniqueInfo`, `RunewordInfo`, `SetOwner` |
@@ -2024,6 +2026,15 @@ What the restore and the import then do:
 
 The rules: [Dated collections](rules-implementation.md#dated-collections).
 
+#### spare/
+
+The copies that can be given away, and the stored copies better than the worn ones ([rules-implementation.md](rules-implementation.md#spare-copies)).
+
+| Module | What it does |
+|---|---|
+| `spare_items` | `spare_items(snapshot, mules)`: groups the copies of each unique item, set item and runeword of a snapshot, then calls `d2r_core::spare_copies`. The route `GET /api/spare` calls it directly |
+| `spare_dto` | the API DTOs: `SpareItems`, `BetterCopy`, `SpareItem` |
+
 #### favourites/
 
 The favourite lists (Backlog task TASK-26).
@@ -2118,6 +2129,7 @@ A test of `d2r-server` `logging` reads back with `read_line` a line written by t
 |---|---|
 | `settings` | `AppSettings`, `detect_saves_dir`, the typed updates and `applying_log_level` (below) |
 | `settings::log_level` | `LogLevel` (`Error`, `Warn`, `Info` by default, `Debug`, ordered from the most to the least serious): its key in the settings (`key`, `from_key`: `info`) and its label in a log line (`label`, `from_label`: `INFO`); the port `LogLevelSwitch` |
+| `settings::mule_pattern` | `MulePattern`: tells whether the name of a character is that of a mule, by the pattern of the settings |
 | `settings::overlay_place` | `OverlayPlace` (`Left`, `Centre` by default, `Right`): the place of the overlay. `key` gives its key in the settings. `from_key` finds the place of a key |
 | `settings::overlay_shortcut` | `OverlayShortcut`: the shortcut of the overlay. `parse` reads its text and accepts only the exact form. `Display` writes this text |
 | `settings_store` | the port `SettingsStore` |
