@@ -1785,7 +1785,15 @@ The label of a `skill` line depends on its `origin` and on its `passiveAuraPoint
 
 `passiveAuraPoints` holds the points invested in the aura, without the items. The bonus depends on these points alone. So the label gives them, not the `level` of the line. `tCount` chooses the singular or the plural text. Only a `SourceLine` has this field, never a `DamageSourceLine`.
 
-An aura can add elemental damage. Its line is then in the section of this damage, after the items. Example: "Holy Fire (level 5, character)".
+An aura can add elemental damage. Its line is then in the section of this damage. Example: "Holy Fire (level 5, character)".
+
+The component keeps the order of the API for the lines of an elemental damage:
+
+1. the items and the set bonuses;
+2. the `percent` line;
+3. Fire Mastery or Lightning Mastery;
+4. the auras;
+5. the rounding.
 
 The prop `enhanced` chooses the label of a `percent` line, among the keys `stats.source.enhanced.*`:
 
@@ -1793,7 +1801,18 @@ The prop `enhanced` chooses the label of a `percent` line, among the keys `stats
 |---|---|
 | `defense` | "Enhanced defense" |
 | `attackRating` | "Attack rating bonus" |
-| `damage` | "Enhanced damage" |
+| `damage` | "Enhanced damage", for the physical damage |
+
+The section of an element ignores `enhanced`. Its `percent` line takes the key of the element. The label is the text of the items, without the number:
+
+| Section | Key | English | French |
+|---|---|---|---|
+| fire | `stats.source.enhanced.fire` | "% to Fire Skill Damage" | "% aux dégâts de Feu" |
+| cold | `stats.source.enhanced.cold` | "% to Cold Skill Damage" | "% aux dégâts de Froid" |
+| lightning | `stats.source.enhanced.lightning` | "% to Lightning Skill Damage" | "% aux dégâts de Foudre" |
+| poison | `stats.source.enhanced.poison` | "% to Poison Skill Damage" | "% aux dégâts de Poison" |
+
+These labels are in the interface language, like the other `percent` labels.
 
 The labels of the `strength` and `dexterity` lines are `stats.source.strength` / `dexterity`. They are always in the item language, like the rows of these statistics in `StatsPanel`.
 

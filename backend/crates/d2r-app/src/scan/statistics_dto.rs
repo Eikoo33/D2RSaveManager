@@ -128,7 +128,8 @@ pub enum SourceKind {
     /// A passive skill or an aura, at its level with the items.
     Skill,
     /// The percent bonuses of the maximum life or mana or of the attack rating, or the
-    /// enhanced damage of the items other than the weapon.
+    /// enhanced damage of the items other than the weapon, or their percents of the damage of an
+    /// element.
     Percent,
     /// The damage the strength gives with the weapon, or with the bare hands.
     Strength,
@@ -538,8 +539,8 @@ pub struct StatsWithSkills {
     pub defense: Option<ValueWithSkills>,
     /// The attack rating.
     pub attack_rating: Option<ValueWithSkills>,
-    /// The damages, every kind that is not 0, that the mastery of the only weapon of the wearer
-    /// or an aura changes; null with a weapon it can use in each hand, whose damages are in
+    /// The damages, every kind that is not 0, that the mastery of the only weapon of the wearer,
+    /// an elemental mastery or an aura changes; null with a weapon it can use in each hand, whose damages are in
     /// `two_weapons`.
     pub damage: Option<Vec<DamageLine>>,
     /// The advanced statistics that the skills change or add, in the order of the game; the

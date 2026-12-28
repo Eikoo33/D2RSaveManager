@@ -1020,7 +1020,6 @@ Both give a `HeldWeapon` for each weapon. A `HeldWeapon` holds the attack rating
 | the statistics that count for the hits of a weapon | `attributes::character_hit_totals` | `attributes::mercenary_hit_totals` |
 | the masteries of the weapon | `passives::weapon_mastery` | none |
 | the auras | `auras::available_auras`, then `auras::aura_bonuses` | `auras::available_mercenary_auras`, then `auras::aura_bonuses` |
-| whether there are damages with the skills | `damage::change_the_damage` | `damage::change_the_damage` |
 | the values | `attack::character_rating` and `damage::weapon_damage` | `attack::mercenary_rating` and `damage::mercenary_weapon_damage` |
 
 The details are in [Two weapons in hand](rules-implementation.md#two-weapons-in-hand) and [Two weapons of a mercenary](rules-implementation.md#two-weapons-of-a-mercenary).

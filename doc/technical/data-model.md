@@ -444,6 +444,7 @@ The field `damage` of `StatsWithSkills`:
 
 - It counts the auras.
 - It counts the mastery of the only weapon that the character can use.
+- It counts Fire Mastery and Lightning Mastery. They raise the damage of their element.
 - It is null when no mastery and no aura changes the damages.
 - It is null with a usable weapon in each hand. The damages with the skills are then in `twoWeapons`.
 
@@ -715,9 +716,9 @@ The lines of a `DamageLine` add up to its `min` and to its `max`. A line at 0 on
 | `item`, `ownSetBonus`, `setBonus` | as in `SourceLine`. The line of the weapon also holds the damage of the weapon itself |
 | `strength` | physical only: the damage the strength gives, with the weapon or with the bare hands |
 | `dexterity` | physical only: the damage the dexterity gives with the weapon |
-| `percent` | physical only: the damage the enhanced damage of the other items gives |
-| `skill` | only in a `withSkills`: the physical damage that a mastery or an aura gives, or the elemental damage that an aura gives |
-| `rounding` | the rounding of the physical damage and of the poison damage |
+| `percent` | physical: the damage the enhanced damage of the other items gives. Element: the damage the percents of the items give, such as "+x% to Cold Skill Damage". The line of an element exists for a character only |
+| `skill` | only in a `withSkills`. Physical: the damage the mastery of a weapon or an aura gives. Element: the damage Fire Mastery, Lightning Mastery or an aura gives |
+| `rounding` | the rounding of the damage |
 
 - `name`: a name in the item language, by `kind`:
   - `item`, `ownSetBonus`: the name of the item;
