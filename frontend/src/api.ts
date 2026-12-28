@@ -975,7 +975,6 @@ export type DamageSourceKind =
   | 'dexterity'
   | 'skill'
   | 'synergy'
-  | 'rounding'
 
 /** share of a source in the damage of a type: its minimum and its maximum */
 export interface DamageSourceLine {
@@ -1009,7 +1008,6 @@ export type SourceKind =
   | 'skill'
   | 'percent'
   | 'dexterity'
-  | 'rounding'
   | 'penalty'
   | 'cap'
 
