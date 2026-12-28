@@ -923,7 +923,7 @@ SpareItem       { copy: ItemRecord, kept: ItemRecord, cells: number }
 | `SpareItem` | `kept` | the kept copy that makes it spare. The same copy can be in several rows |
 | `SpareItem` | `cells` | `invWidth` × `invHeight` of `copy` |
 
-A stored copy can be in both lists. It is then better than the copy of one wearer, and spare behind the copy of another one.
+A stored copy of `better` is never a `copy` of `spare`. It can be the `kept` of another copy.
 
 ### State and settings
 

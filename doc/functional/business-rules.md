@@ -4606,9 +4606,10 @@ Some copies are never compared:
 
 The runes of a runeword are the runeword itself. They do not count as something in a socket.
 
-Three values are not rolls here. They make two copies different:
+The charges left of a skill do not count, because a vendor recharges them. Example: a copy with 5 charges out of 11 and a copy with 11 are alike. The skill, its level and its highest number of charges must be the same.
 
-- the charges left of a skill. Example: a copy with 5 charges out of 11 and a copy with 11 are not alike;
+Two values are not rolls here. They make two copies different:
+
 - a value per level that the game rolls. Only the life of the runeword Fortitude is in this case;
 - a roll [left out of the card](#rolls-without-a-line-on-the-card), such as the durability.
 
@@ -4625,13 +4626,15 @@ A copy is at least as good as another one when it is better or equal on every va
 
 #### Copy kept among several ones
 
-A copy is spare only behind a copy that is itself kept.
+A copy is spare only behind a copy that is itself kept. A stored copy [better than what is worn](#better-than-what-is-worn) is always kept: giving it away loses something.
 
 ```mermaid
 flowchart TD
     A[Copy of a unique, a set item or a runeword] --> B{In use?}
     B -- yes --> K[Kept]
-    B -- no --> C{Is an alike copy better on a value and worse on none?}
+    B -- no --> E{Is it given as better than a worn copy?}
+    E -- yes --> K
+    E -- no --> C{Is an alike copy better on a value and worse on none?}
     C -- yes --> S[Spare]
     C -- no --> D{Is an equal copy before it in the order?}
     D -- yes --> S
@@ -4655,7 +4658,8 @@ A stored copy is better than a worn one when it is better on at least one value 
 - The number of sockets and their content do not count. A roll of the number of sockets does not count either. A worn item nearly always has its socket filled.
 - A charm in use is not worn. No stored copy is shown as better than it.
 - Several stored copies can be better than a worn one. Only those that no other one beats are given. Among equal copies, the first one of the order above is given.
-- A stored copy can be better than the copy of one wearer, and spare behind the copy of another one.
+- A stored copy given as better is never spare, even when another wearer has a better one. Example: Harlequin Crests of defense 102 and 141 are worn, and one of 130 is stored. The stored one is better than the first, so it is kept.
+- The other stored copies can still be spare behind it. Example: a stored one of defense 120 is spare.
 
 ### Identifier and ethereal
 

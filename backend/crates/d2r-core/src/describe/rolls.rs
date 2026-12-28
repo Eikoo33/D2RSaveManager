@@ -61,9 +61,14 @@ pub struct UnrolledStat {
     pub id: i32,
     /// Layer of the stat.
     pub layer: i32,
-    /// Value of the stat.
+    /// Value of the stat; for the charges of a skill, their highest number alone: those left
+    /// change with use, and a vendor recharges them.
     pub value: i32,
 }
+
+/// Stat of the charges of a skill (`item_charged_skill`): its value is their highest number,
+/// then those left in its low 8 bits.
+const CHARGED_SKILL: i32 = 204;
 
 /// [`UnrolledStat::list`] of the stats of the item itself.
 const OWN_LIST: u8 = 0;
@@ -226,7 +231,11 @@ fn unrolled_stat(list: u8, stat: &ItemStat) -> UnrolledStat {
         list,
         id,
         layer,
-        value,
+        value: if id == CHARGED_SKILL {
+            value >> 8
+        } else {
+            value
+        },
     }
 }
 

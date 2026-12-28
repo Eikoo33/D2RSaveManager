@@ -1546,7 +1546,7 @@ The test `the_rolls_of_the_game_are_read_as_the_item_saves_them` checks the uniq
 | `d2r-core` | `describe::rolls::UnrolledStat` | a statistic saved with an item that no served roll explains. `DescribedItem.unrolled_stats` holds them, sorted. The API never serves this field |
 | `d2r-core` | `spare_copies::spare_copies` | the spare copies among the copies of one item, each with the kept one (`SpareCopy`) |
 | `d2r-core` | `spare_copies::better_copies` | the stored copies better than a worn one |
-| `d2r-core` | `spare_copies::Holding` | `InUse` or `Stored`: whether a copy can be given away |
+| `d2r-core` | `spare_copies::Holding` | `Needed` or `Stored`: whether a copy can be given away. A copy in use is `Needed`, and so is a stored copy better than a worn one |
 | `d2r-app` | `settings::mule_pattern::MulePattern` | tells whether a name is that of a mule. An empty or invalid pattern makes no mule, like `isMule` of the front end |
 | `d2r-app` | `scan::item_search::copies_key` | the key shared by the copies of a unique item, a set item or a runeword. The item search uses it too |
 | `d2r-app` | `spare::spare_items::spare_items` | groups the copies of a snapshot, compares them and orders the rows. The answer is `SpareItems` |
@@ -1563,12 +1563,14 @@ How `d2r-core` compares two copies:
 
 - it reads the lists saved with the item: its own statistics, those of its runeword and its own set bonuses. It never reads those of its sockets;
 - a roll explains every statistic of its property that holds its value. Example: the four resistances of `res-all`;
+- the charges of a skill (`item_charged_skill`, statistic 204) keep only their highest number. The number left, in the low 8 bits of the value, is dropped;
 - the texts of the card are not compared. They add the sockets, and a value per level changes with the level of the owner.
 
 How `spare_items` sorts the copies:
 
 - `place` reads `ItemRecord.location`. It gives `Worn`, `ActingCharm`, `Stored`, or `None` for a copy left out. A new `Location` is left out until it gets its arm there.
 - A quest item is known by `ItemBase.quest_item`.
+- `better_than_worn` comes first. Each stored copy it gives is `Needed` for `spare_rows`. So no copy is in both lists.
 - A spare copy and a kept one are positions in the group. The group is sorted before the comparison: the copies in use, then the active ones, then the archived ones.
 
 ## Active items

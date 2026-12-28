@@ -1081,6 +1081,7 @@ The copies are sorted like those of `/unique`: active owners first, then by owne
 - The copies are those of the game mode shown, in every folder. `folder` and `archived` of each `ItemRecord` tell where it lies.
 - The setting [`muleRegex`](configuration.md#muleregex) tells which characters are mules.
 - Both lists follow the names in the item language ([`itemLanguage`](configuration.md#itemlanguage)), then the order of the scan.
+- No copy is both a `stored` of `better` and a `copy` of `spare`. A `stored` can be the `kept` of a spare copy.
 - No text explains a comparison. The client compares `item.rolls` and `item.defense` of the two records.
 - With no save, the answer is `{ "better": [], "spare": [], "cells": 0 }`.
 - The route writes nothing. It is served while the game runs.

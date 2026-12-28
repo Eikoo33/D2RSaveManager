@@ -8,8 +8,9 @@ use crate::describe::rolls::{RollPlace, RolledValue, UnrolledStat};
 /// Whether a copy can be given away.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Holding {
-    /// It stays where it is: worn, or a charm that acts on its owner.
-    InUse,
+    /// It is kept whatever the other copies are: worn, a charm that acts on its owner, or better
+    /// than a worn copy.
+    Needed,
     /// It is only stored.
     Stored,
 }
@@ -329,7 +330,7 @@ mod tests {
         let [low, high] = [30, 38].map(|magic_find| war_traveler(magic_find, 170, 7));
         let among = |in_use: &Item, stored: &Item| {
             spare_among(&[
-                (Holding::InUse, in_use.clone()),
+                (Holding::Needed, in_use.clone()),
                 (Holding::Stored, stored.clone()),
             ])
         };
@@ -493,15 +494,23 @@ mod tests {
 
     #[tag(unit)]
     #[test]
-    fn copies_whose_remaining_charges_differ_are_not_alike() {
-        // Arachnid Mesh: 11 charges of Venom of level 3, all left or only 5
-        let mesh = |defense, left| {
-            let charges = (204, (278 << 6) | 3, (11 << 8) | left);
+    fn the_charges_left_do_not_count_but_their_skill_and_their_number_do() {
+        // Arachnid Mesh: charges of a skill, `left` out of `most`; its own are 11 of Venom, level 3
+        let mesh = |defense, skill, level, left, most| {
+            let charges = (204, (skill << 6) | level, (most << 8) | left);
             unique("ulc", 373, &[(ITEM_ARMOR_PERCENT, 0, defense), charges])
         };
-        assert_eq!(spare([mesh(100, 11), mesh(101, 11)]), [(0, 1)]);
-        assert_eq!(spare([mesh(100, 11), mesh(101, 5)]), []);
-        assert_eq!(better(&mesh(100, 11), [mesh(101, 5)]), NONE);
+        let full = || mesh(100, 278, 3, 11, 11);
+        assert_eq!(spare([full(), mesh(101, 278, 3, 5, 11)]), [(0, 1)]);
+        assert_eq!(better(&full(), [mesh(101, 278, 3, 5, 11)]), [0]);
+        for other in [
+            mesh(101, 277, 3, 11, 11),
+            mesh(101, 278, 4, 11, 11),
+            mesh(101, 278, 3, 11, 12),
+        ] {
+            assert_eq!(spare([full(), other.clone()]), []);
+            assert_eq!(better(&full(), [other]), NONE);
+        }
     }
 
     /// Insight in the base `code`, of the four rolls `rolls`: its damage, its attack rating, its

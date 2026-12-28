@@ -38,7 +38,7 @@ impl Place {
         if self == Place::Stored {
             Holding::Stored
         } else {
-            Holding::InUse
+            Holding::Needed
         }
     }
 }
@@ -49,8 +49,9 @@ pub fn spare_items(snapshot: &Snapshot, mules: &MulePattern) -> SpareItems {
     let mut better = Vec::new();
     let mut spare = Vec::new();
     for copies in copies_of_each_item(snapshot, mules).into_values() {
-        better.extend(better_rows(&copies));
-        spare.extend(spare_rows(&copies));
+        let better_copies = better_than_worn(&copies);
+        spare.extend(spare_rows(&copies, &better_copies));
+        better.extend(better_copies.into_iter().map(better_row));
     }
     let spare = in_order(spare);
     SpareItems {
@@ -125,8 +126,11 @@ fn row_place(first: &PlacedCopy, second: &PlacedCopy) -> (String, usize, usize) 
     (sort_text(&first.record.item.name), first.rank, second.rank)
 }
 
+/// A worn copy, then a stored one better than it.
+type BetterThanWorn<'a> = (&'a PlacedCopy<'a>, &'a PlacedCopy<'a>);
+
 /// The worn copies of `copies`, the copies of one item, each with the stored ones better than it.
-fn better_rows(copies: &[PlacedCopy]) -> Vec<Ordered<BetterCopy>> {
+fn better_than_worn<'a>(copies: &'a [PlacedCopy<'a>]) -> Vec<BetterThanWorn<'a>> {
     let at = |place| copies.iter().filter(move |copy| copy.place == place);
     let stored: Vec<&PlacedCopy> = at(Place::Stored).collect();
     let items: Vec<_> = stored.iter().map(|copy| &copy.record.item).collect();
@@ -134,13 +138,13 @@ fn better_rows(copies: &[PlacedCopy]) -> Vec<Ordered<BetterCopy>> {
         .flat_map(|worn| {
             let stored = &stored;
             let better = better_copies(&worn.record.item, &items).into_iter();
-            better.map(move |position| better_row(worn, stored[position]))
+            better.map(move |position| (worn, stored[position]))
         })
         .collect()
 }
 
-/// The row of the copy `stored`, better than the copy `worn`.
-fn better_row(worn: &PlacedCopy, stored: &PlacedCopy) -> Ordered<BetterCopy> {
+/// The row of a stored copy better than a worn one.
+fn better_row((worn, stored): BetterThanWorn) -> Ordered<BetterCopy> {
     let row = BetterCopy {
         worn: worn.record.clone(),
         stored: stored.record.clone(),
@@ -148,13 +152,18 @@ fn better_row(worn: &PlacedCopy, stored: &PlacedCopy) -> Ordered<BetterCopy> {
     (row_place(worn, stored), row)
 }
 
-/// The spare copies among `copies`, the copies of one item.
-fn spare_rows(copies: &[PlacedCopy]) -> Vec<Ordered<SpareItem>> {
+/// The spare copies among `copies`, the copies of one item; those of `better`, better than a worn
+/// one, are needed.
+fn spare_rows(copies: &[PlacedCopy], better: &[BetterThanWorn]) -> Vec<Ordered<SpareItem>> {
     let held: Vec<HeldCopy> = copies
         .iter()
         .map(|copy| HeldCopy {
             item: &copy.record.item,
-            holding: copy.place.holding(),
+            holding: if better.iter().any(|(_, stored)| stored.rank == copy.rank) {
+                Holding::Needed
+            } else {
+                copy.place.holding()
+            },
         })
         .collect();
     spare_copies(&held)
@@ -417,6 +426,43 @@ mod tests {
         assert_eq!(
             better(vec![worn("b", "/Zed"), stored, worn("a", "/Eikar")]),
             pairs(&[("b", "stored"), ("a", "stored")])
+        );
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn a_copy_better_than_a_worn_one_is_never_spare() {
+        let worn = |id, owner, defense| held(id, owner, WORN, &crest(defense));
+        let stored = |id, defense| held(id, "/MuleA", Location::Stash, &crest(defense));
+        let wearers = || vec![worn("low", "/Eikar", 102), worn("high", "/Zed", 141)];
+        // it is not as good as the copy of the second wearer, but the first one needs it
+        let mut copies = wearers();
+        copies.push(stored("middle", 130));
+        assert_eq!(better(copies.clone()), pairs(&[("low", "middle")]));
+        assert_eq!(spare(copies.clone()), []);
+        assert_eq!(found(copies).cells, 0);
+        // the copies it equals or beats are still spare, even when they improve a wearer too
+        let mut copies = wearers();
+        copies.extend([stored("lower", 120), stored("middle", 130)]);
+        copies.push(stored("equal", 130));
+        assert_eq!(better(copies.clone()), pairs(&[("low", "middle")]));
+        assert_eq!(
+            spare(copies),
+            pairs(&[("lower", "high"), ("equal", "high")])
+        );
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn a_copy_is_spare_behind_a_copy_better_than_a_worn_one() {
+        let copy = |id, location, value| held(id, "/MuleA", location, &crest(value));
+        assert_eq!(
+            spare(vec![
+                copy("worn", WORN, 102),
+                copy("lower", Location::Stash, 120),
+                copy("better", Location::Stash, 130),
+            ]),
+            pairs(&[("lower", "better")])
         );
     }
 
