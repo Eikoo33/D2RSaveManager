@@ -25,6 +25,7 @@ import {
   advanced,
   combat,
 } from '../../characterSheet.fixture'
+import { PIERCE } from '../../statValues.fixture'
 
 // the views that follow the favourites close after each test: the next one reads them again when it opens
 enableAutoUnmount(afterEach)
@@ -147,9 +148,9 @@ describe('Mercenary tab', () => {
     }
   })
 
-  it('Mercenary: no group of passive skills, even when the character has some', async () => {
+  it('Mercenary: no group of passive skills nor of their chances, even when the character has some', async () => {
     const dodge = { skillId: 13, name: 'Dodge', level: 7, lines: ['42% chance'] }
-    const stats = { ...WEARER_STATS, passiveSkills: [[dodge], [dodge]] }
+    const stats = { ...WEARER_STATS, passiveChances: [[PIERCE], [PIERCE]], passiveSkills: [[dodge], [dodge]] }
     answer({ stats, mercenaryStats: MERC, mercenary: INFO, items: [...ITEMS, MERC_ITEM] })
     const w = await sheet(WITH_MERC, {}, 'Mercenary')
     const block = column(w, 'mercenary', 'Advanced statistics')

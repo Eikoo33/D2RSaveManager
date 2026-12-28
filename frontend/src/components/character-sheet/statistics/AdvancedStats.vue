@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { AdvancedStatLine, PassiveSkill } from '../../../api'
+import type { AdvancedStatLine, PassiveChance, PassiveSkill } from '../../../api'
 import { t, tItem } from '../../../i18n'
 import SourcedValue from './SourcedValue.vue'
 
@@ -10,17 +10,21 @@ import SourcedValue from './SourcedValue.vue'
  * reanimations, which the application adds. A line is the text of the game, in the language of the items. It opens
  * its detail by source like any value of the sheet; the sources of a text without a number are only named.
  * The lines that the passive skills change or add follow, under their title.
- * The last group gives the passive skills of a character whose effect no other value shows. Its rows have no detail.
+ * The last group is the one of the passive skills of a character. Its first rows give the chances of critical strike
+ * and of pierce, with the text of the game and the detail of their rolls. The next ones give the skills whose effect no
+ * other value shows, without a detail.
  */
 const props = withDefaults(
   defineProps<{
     lines: AdvancedStatLine[]
     /** lines that the skills change or add, their values with the items included */
     withSkills?: AdvancedStatLine[]
+    /** chances of critical strike and of pierce, with those of the items; a mercenary has none */
+    passiveChances?: PassiveChance[]
     /** passive skills whose effect no other value shows; a mercenary has none */
     passiveSkills?: PassiveSkill[]
   }>(),
-  { withSkills: () => [], passiveSkills: () => [] },
+  { withSkills: () => [], passiveChances: () => [], passiveSkills: () => [] },
 )
 /** item of a source to show (its `ItemRecord.id`), clicked in the pinned detail of a line */
 const emit = defineEmits<{ pick: [itemId: string] }>()
@@ -29,6 +33,24 @@ const lists = computed(() => [
   { skilled: false, lines: props.lines },
   ...(props.withSkills.length ? [{ skilled: true, lines: props.withSkills }] : []),
 ])
+
+/** names of the skills of a chance */
+const skillsOf = (c: PassiveChance) =>
+  c.rolls.flatMap((r) => r.sources.filter((l) => l.kind === 'skill').map((l) => l.name))
+/**
+ * what tells a chance from another one with the same text, or nothing: the thrown weapons, or, for the critical strike
+ * of each of two weapons, the skills that the other one does not have (its mastery)
+ */
+const precision = (c: PassiveChance) => {
+  if (c.kind === 'thrownCriticalStrike') return tItem('stats.thrownWeapons')
+  const others = props.passiveChances.filter((o) => o !== c && o.kind === c.kind)
+  if (!others.length) return ''
+  const shared = others.flatMap(skillsOf)
+  return skillsOf(c)
+    .filter((name) => !shared.includes(name))
+    .join(', ')
+}
+const chances = computed(() => props.passiveChances.map((chance) => ({ ...chance, precision: precision(chance) })))
 </script>
 
 <template>
@@ -43,9 +65,18 @@ const lists = computed(() => [
     </ul>
     <p v-else class="none faint">—</p>
   </template>
-  <template v-if="passiveSkills.length">
+  <template v-if="chances.length || passiveSkills.length">
     <h5>{{ t('stats.passiveSkills') }}</h5>
     <ul>
+      <!-- two critical strikes have the same kind: the place of a chance is its key -->
+      <li v-for="(c, i) in chances" :key="i">
+        <SourcedValue tag="span" :rolls="c.rolls" :total="c.value" @pick="emit('pick', $event)">
+          <template #default>{{ c.text }}</template>
+          <template v-if="c.precision" #after
+            >{{ ' ' }}<span class="precision">({{ c.precision }})</span></template
+          >
+        </SourcedValue>
+      </li>
       <li v-for="s in passiveSkills" :key="s.skillId" class="passive">
         <span class="skill">{{ tItem('stats.source.skill', { name: s.name, level: s.level }) }}</span>
         <span class="given">
@@ -92,6 +123,10 @@ li :deep(.sources) {
 }
 .given > * {
   display: block;
+}
+/* what tells two chances with the same text apart */
+.precision {
+  color: var(--muted);
 }
 .none {
   margin: 2px 4px;

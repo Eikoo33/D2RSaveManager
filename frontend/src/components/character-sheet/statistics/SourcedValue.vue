@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import type { DamageLine, SourceLine } from '../../../api'
+import type { ChanceRoll, DamageLine, SourceLine } from '../../../api'
 import { useSheetPart } from '../../../escape'
 import StatSources from './StatSources.vue'
 
@@ -21,6 +21,8 @@ const props = withDefaults(
     lines?: SourceLine[]
     /** damage of the character or of the mercenary, by type: replaces `lines` */
     damage?: DamageLine[]
+    /** rolls of a chance, in percent: replaces `lines` */
+    rolls?: ChanceRoll[]
     /** value, or minimum and maximum of damage; null for a text without a number, whose sources are only named */
     total: number | { min: number; max: number } | null
     /** names the `percent` line of this value: enhanced defense or damage, bonus of the attack rating */
@@ -32,7 +34,7 @@ const props = withDefaults(
 /** item of a source to show (its `ItemRecord.id`), clicked in the pinned detail */
 const emit = defineEmits<{ pick: [itemId: string] }>()
 
-const detailed = computed(() => !!props.damage || props.lines.length > 0)
+const detailed = computed(() => !!props.damage || !!props.rolls || props.lines.length > 0)
 const hovered = ref(false)
 const value = ref<HTMLButtonElement | null>(null)
 /** the focus is in the cell, and Escape has not closed the detail since */
@@ -70,6 +72,7 @@ useSheetPart({ isOpen: () => open.value && pinned.value, close: unpin })
       v-if="open"
       :lines="lines"
       :damage="damage"
+      :rolls="rolls"
       :total="total"
       :enhanced="enhanced"
       :pickable="pinned && !damage"

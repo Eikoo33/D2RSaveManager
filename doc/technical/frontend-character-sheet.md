@@ -144,7 +144,7 @@ flowchart TD
   mercenary --> cards
   cards -- "click on the head of a card, except the aura of the mercenary" --> menu["SkillMenu: the skills that can take its place"]
   mercenary --> values
-  character --> advanced["AdvancedStats: each line in a SourcedValue, then the passive skills of a character as plain text"]
+  character --> advanced["AdvancedStats: each line in a SourcedValue, then the chances of a character in a SourcedValue each, then its passive skills as plain text"]
   mercenary --> advanced
   mercenary --> skilllevel["MercenaryCard: the level of the skill in a SourcedValue"]
   right --> rquests["Quests tab: QuestDetails"]
@@ -1319,9 +1319,9 @@ The statistics are rendered once the sheet is read. The sheet shows none for a c
 |---|---|---|
 | Statistics | `stats.main` | `CharacterDetail.stats`: `base`, `equipped[weaponSet]`, `equippedSources[weaponSet]`, `defense[weaponSet]`, `attackRating[weaponSet]`, `damage[weaponSet]`, `withSkills[weaponSet]`, `twoWeapons[weaponSet]`, unused stat and skill points |
 | Resistances | `stats.resistances` | `CharacterDetail.stats`: `base`, `equipped[weaponSet]`, `equippedSources[weaponSet]`, `withSkills[weaponSet]` |
-| Advanced statistics | `stats.advanced` | `CharacterDetail.stats`: `advanced[weaponSet]`, `withSkills[weaponSet].advanced`, `passiveSkills[weaponSet]` |
+| Advanced statistics | `stats.advanced` | `CharacterDetail.stats`: `advanced[weaponSet]`, `withSkills[weaponSet].advanced`, `passiveChances[weaponSet]`, `passiveSkills[weaponSet]` |
 
-The Mercenary tab has the same three columns, under the same keys, when `mercenaryStats` is not null. Their data are these fields of `mercenaryStats`: `base`, `equipped`, `equippedSources`, `defense`, `attackRating`, `damage`, `twoWeapons` and `advanced`. `withSkills[weaponSet]` gives the values that the auras and the passive skill of the mercenary change. `twoWeapons[].withSkills[weaponSet]` gives those of each sword. `mercenaryStats` holds neither points nor `passiveSkills` (see [Wearer blocks](#wearer-blocks)).
+The Mercenary tab has the same three columns, under the same keys, when `mercenaryStats` is not null. Their data are these fields of `mercenaryStats`: `base`, `equipped`, `equippedSources`, `defense`, `attackRating`, `damage`, `twoWeapons` and `advanced`. `withSkills[weaponSet]` gives the values that the auras and the passive skill of the mercenary change. `twoWeapons[].withSkills[weaponSet]` gives those of each sword. `mercenaryStats` holds neither points, nor `passiveChances`, nor `passiveSkills` (see [Wearer blocks](#wearer-blocks)).
 
 The weapon set of the character is the `weaponSet` of the sheet, chosen in the [bar under the tabs](#bar-under-the-tabs). The mercenary has a single one. Its values with the skills are those of the weapon set of the character.
 
@@ -1643,6 +1643,7 @@ The component reads the stored choice again in these cases:
 |---|---|
 | prop `lines: AdvancedStatLine[]` | the lines of the items, in the order of the API |
 | prop `withSkills: AdvancedStatLine[]` (optional) | the lines that the skills change or add, in the order of the API |
+| prop `passiveChances: PassiveChance[]` (optional) | the chances of critical strike and of pierce of the passive skills and of the items, in the order of the API. Only `SheetCharacter` gives it |
 | prop `passiveSkills: PassiveSkill[]` (optional) | the passive skills whose effect no other value shows, in the order of the API. Only `SheetCharacter` gives it |
 | event `pick: [itemId]` | an item was clicked in the detail of a line |
 
@@ -1652,11 +1653,12 @@ The component reads the stored choice again in these cases:
 - The detail opens on the left, under the start of the text: `li :deep(.sources) { right: auto; left: 0 }`.
 - Without any line of the items, a faint dash `—` replaces their list (`p.none`).
 - The lines of `withSkills` make a second list, under its title ([Values with the skills](#values-with-the-skills)).
-- The passive skills make the last list ([`RG-PERS-06`](../functional/functional-specification.md#rg-pers-06)):
+- The chances and the passive skills make the last list ([`RG-PERS-06`](../functional/functional-specification.md#rg-pers-06)):
   - its title is an `h5` too, with the key `stats.passiveSkills`: "Passive skills" / « Compétences passives »;
-  - an empty list has no title;
+  - it has no title when both are empty;
+  - the chances come first, see [Chances of critical strike and of pierce](#chances-of-critical-strike-and-of-pierce);
   - each skill is one `li.passive`. `.skill` holds its name and its level, with the key `stats.source.skill`: "Dodge (level 7)". `.given` holds its `lines`, one under the other;
-  - a row is plain text. The API gives no source for it, so it has no detail.
+  - the row of a skill is plain text. The API gives no source for it, so it has no detail.
 
 The field `numbered` tells whether the text of the line shows a number. It decides what the detail shows:
 
@@ -1665,7 +1667,21 @@ The field `numbered` tells whether the text of the line shows a number. It decid
 | true | `value` | each source with its share, then the total |
 | false, for example "Monster Fire Immunity is Sundered" | null | the names of the sources only |
 
-The shares and the total have no percent sign. The API does not give the unit of a line.
+The shares and the total of a line have no percent sign. The API does not give the unit of a line.
+
+##### Chances of critical strike and of pierce
+
+Each `PassiveChance` is one `li`. It is a [`SourcedValue`](#sourcedvalue) that shows the `text` as received. Its `rolls` give the detail ([Rolls of a chance](#rolls-of-a-chance)).
+
+Two chances can have the same text. Words in parentheses then follow the text, in `.precision`. They are not underlined.
+
+| Chance | Words | Example |
+|---|---|---|
+| `thrownCriticalStrike` | the key `stats.thrownWeapons` | "19% Chance of Critical Strike (thrown weapons)" / « (armes lancées) » |
+| `criticalStrike`, twice in the list: one per weapon | the names of its skills that the other chance does not have, so its mastery | "19% Chance of Critical Strike (Blade Mastery)" |
+| any other | none | "98% Chance to Pierce" |
+
+The key of a chance is its place in the list, because `criticalStrike` can come twice.
 
 #### Formats and labels
 
@@ -1688,6 +1704,9 @@ The texts of the statistics are in two languages:
 | the headings of the columns | interface (`t`) |
 | "With skills", everywhere | interface (`t`) |
 | the title "Passive skills" | interface (`t`) |
+| the chances of critical strike and of pierce: the text and the names of the skills | item, as received |
+| the chances of critical strike and of pierce: "thrown weapons", and "Deadly Strike" in their detail | item (`tItem`) |
+| the detail of a chance: "of the rest" | interface (`t`) |
 | the rows of the passive skills: the name and the lines | item, as received |
 | the rows of the passive skills: "(level 7)" | item (`tItem`) |
 | the legend of the colours and the help sentence | interface (`t`) |
@@ -1776,7 +1795,7 @@ With the prop `pickable`, the label of a line with an `itemId` is a `button.link
 A value and its detail by source. Four components use it:
 
 - `StatsPanel`, for its values;
-- [`AdvancedStats`](#advancedstats), for its lines;
+- [`AdvancedStats`](#advancedstats), for its lines and for the chances of critical strike and of pierce;
 - `MercenaryCard`, for the level of the skill;
 - [`SelectedSkillCard`](#selectedskillcard), for the values of a skill.
 
@@ -1785,6 +1804,7 @@ A value and its detail by source. Four components use it:
 | `tag` | the element of the cell: `td` (default) or `span` |
 | `lines` | the sources. Without any line, the value is plain text |
 | `damage` | the damage of the wearer, character or mercenary, by type. It replaces `lines` |
+| `rolls` | the rolls of a chance, in percent. They replace `lines` |
 | `total` | the value, or `{ min, max }` for damage. Null for a text without a number |
 | `enhanced: 'defense' \| 'attackRating' \| 'damage'` | chooses the label of the `percent` line, see [Lines of `StatSources`](#lines-of-statsources) |
 | default slot | the value |
@@ -1898,6 +1918,7 @@ For a mercenary, only the auras count in the `withSkills` of a sword. It is null
 
 - `SourceLine` or `DamageSourceLine` lines;
 - or `damage: DamageLine[]`, one section per type;
+- or `rolls: ChanceRoll[]`, the rolls of a chance (see [Rolls of a chance](#rolls-of-a-chance));
 - and a `total`: a number, `{ min, max }` or null.
   - A `{ min, max }` total switches it to two value columns ("Min" / "Max" headers, `stats.source.min` / `max`).
   - A null total shows no value and no total row.
@@ -1940,6 +1961,36 @@ The component keeps the order of the API for the lines of an elemental damage:
 2. the `percent` line;
 3. Fire Mastery or Lightning Mastery;
 4. the auras.
+
+##### Rolls of a chance
+
+With `rolls`, every number is a percent, through `stats.percent` ("63%", « 63 % »). A roll after the first one only counts when the ones before it failed. So the detail holds:
+
+1. the sources of the first roll, as in an ordinary detail;
+2. for each next roll:
+   1. a row with what the roll adds to the chance (`value`). Its label is `stats.source.ofTheRest`: "{name}: {chance} of the rest" / « {name} : {chance} du reste »;
+   2. its sources, in rows `tr.sub.part`. They are indented and in `--muted`. Their percent has no sign, because they add up to the `chance` of the roll;
+3. the total, equal to the whole chance.
+
+The `{name}` of a next roll depends on its sources:
+
+| Sources of the roll | Name |
+|---|---|
+| at least one skill | the skills with their levels, separated by commas: "Blade Mastery (level 6)" |
+| items and set bonuses only | `stats.source.deadlyStrike`, in the item language: "Deadly Strike" / « Coup mortel » |
+
+Example, the reference character Valhara:
+
+| Label | Value |
+|---|---|
+| Critical Strike (level 15) | +63% |
+| Deadly Strike: 33% of the rest | +12% |
+| Highlord's Wrath (indented) | 33% |
+| Total | 75% |
+
+A chance with a single roll, such as the pierce, has an ordinary detail with percents.
+
+##### Labels of the percent lines
 
 The prop `enhanced` chooses the label of a `percent` line, among the keys `stats.source.enhanced.*`:
 
