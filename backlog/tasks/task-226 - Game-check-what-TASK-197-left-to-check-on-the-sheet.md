@@ -4,6 +4,7 @@ title: 'Game check: what TASK-197 left to check on the sheet'
 status: To Do
 assignee: []
 created_date: '2026-12-28T08:05:00Z'
+updated_date: '2026-12-28T08:11:58Z'
 labels:
   - game-data
   - docs
@@ -45,3 +46,9 @@ Open points to ask the user when the task starts: which characters and items to 
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Two more points of wording, found while closing TASK-227 (2026-12-28): api.md, in the description of the sources of a damage, cites the rounding line for the physical damage and the poison only, while the fire, cold and lightning damage of a character can have one too; functional-specification.md (RG-PERS-06 and the table of the Character tab) and user-guide.md say that the lines that vary with the time of day in the game are left out, without saying that it is not checked whether the game shows them.
+<!-- SECTION:NOTES:END -->
