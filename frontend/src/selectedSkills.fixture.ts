@@ -1,4 +1,13 @@
-import type { DamageKind, DamageLine, SkillButton, SkillHit, SkillValues, UsableSkill } from './api'
+import type {
+  DamageKind,
+  DamageLine,
+  MercenarySkill,
+  MercenarySkills,
+  SkillButton,
+  SkillHit,
+  SkillValues,
+  UsableSkill,
+} from './api'
 
 /** skill that a character can put on both buttons, of its class by default; `over` replaces the given fields */
 export const usableSkill = (id: number, name: string, over: Partial<UsableSkill> = {}): UsableSkill => ({
@@ -67,5 +76,32 @@ export const skillButton = (skillId: number, over: Partial<SkillButton> = {}): S
   shape: null,
   holyShield: null,
   values: skillValues(),
+  ...over,
+})
+
+export const mercenarySkill = (id: number, name: string, over: Partial<MercenarySkill> = {}): MercenarySkill => ({
+  id,
+  name,
+  icon: name.toLowerCase().replace(/\s+/g, ''),
+  element: null,
+  base: 23,
+  level: 23,
+  aura: false,
+  ...over,
+})
+export const JAB = mercenarySkill(10, 'Jab')
+export const HOLY_FREEZE = mercenarySkill(114, 'Holy Freeze', { base: 16, level: 18, aura: true })
+
+/** skills of a mercenary of act 2: Jab, a hit whose damage differs with the weapon set, and Holy Freeze */
+export const mercenarySkills = (over: Partial<MercenarySkills> = {}): MercenarySkills => ({
+  usable: [JAB, HOLY_FREEZE],
+  attack: {
+    skillId: 10,
+    defaultSkillId: 10,
+    values: [10, 30].map((min) =>
+      skillValues({ kind: 'hits', hits: [skillHit({ damage: [damageLine('physical', min, 50)] })] }),
+    ),
+  },
+  aura: { skillId: 114, values: skillValues({ kind: 'spell', damage: [damageLine('cold', 38, 41)] }) },
   ...over,
 })

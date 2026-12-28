@@ -16,14 +16,15 @@ import {
 import { store } from '../../../store'
 import SelectedSkillCard from './SelectedSkillCard.vue'
 
+const GROUPS = [{ name: null, skills: [ATTACK, SMITE, MIGHT] }]
 const card = (skill: UsableSkill, over: Partial<SkillButton> = {}, note?: string) =>
   mount(SelectedSkillCard, {
     props: {
       side: 'Left',
       skill,
       button: skillButton(skill.id, over),
-      options: [ATTACK, SMITE, MIGHT],
-      trees: ['Combat Skills', 'Offensive Auras'],
+      baseHint: 'Points invested',
+      groups: GROUPS,
       note,
     },
     attachTo: document.body,
@@ -42,19 +43,18 @@ beforeEach(() => {
 })
 
 describe('head of the card', () => {
-  it('gives the side, the name, the level and the points invested', () => {
+  it('gives the side, the name, the level and the level without the items', () => {
     const w = card(SMITE)
     expect(w.get('.side').text()).toBe('Left')
     expect(w.get('.name').text()).toBe('Smite')
     expect(text(w.get('.levels').text())).toBe('lvl 6 (1)')
-    expect(w.get('.levels .points').attributes('title')).toBe('1 point invested')
+    expect(w.get('.levels .points').attributes('title')).toBe('Points invested')
     expect(w.get('.levels .level').classes('raised')).toBe(true)
   })
 
   it('leaves in the colour of the text a level that the items do not raise', () => {
     const w = card(MIGHT)
     expect(w.get('.levels .level').classes('raised')).toBe(false)
-    expect(w.get('.levels .points').attributes('title')).toBe('12 points invested')
   })
 
   it('has no level for Attack', () => {
@@ -217,11 +217,20 @@ describe('menu of the card', () => {
     expect(menu(w).props()).toMatchObject({
       label: 'Left',
       selectedId: 97,
-      trees: ['Combat Skills', 'Offensive Auras'],
+      groups: GROUPS,
     })
     expect(opener(w).attributes('aria-expanded')).toBe('true')
     await opener(w).trigger('click')
     expect(menu(w).exists()).toBe(false)
+  })
+
+  it('has none without skills to choose from: the head is then not a button', () => {
+    const { groups, ...props } = card(MIGHT).props()
+    const w = mount(SelectedSkillCard, { props })
+    expect(groups).toEqual(GROUPS)
+    expect(w.get('.name').text()).toBe('Might')
+    expect(w.find('button').exists()).toBe(false)
+    expect(w.find('.chevron').exists()).toBe(false)
   })
 
   it('closes on the skill chosen and gives the focus back to the head', async () => {

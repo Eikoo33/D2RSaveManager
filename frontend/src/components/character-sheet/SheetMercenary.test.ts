@@ -51,7 +51,7 @@ describe('Mercenary tab', () => {
     ])
     expect(body.element.lastElementChild!.classList.contains('stats-row')).toBe(true)
     const doll = layoutPart(w, 'mercenary')
-    expect(merc.get('.wearer-body').element.firstElementChild).toBe(doll.element)
+    expect(merc.get('.wearer-body').element.firstElementChild!.firstElementChild).toBe(doll.element)
     expect(doll.props()).toMatchObject({ name: 'Azula', items: [...ITEMS, MERC_ITEM], hasMercenary: true })
     expect(layoutPart(w, 'equipment')).toBeUndefined()
     expect(columns(w, 'mercenary')).toEqual([['Statistics'], ['Resistances'], ['Advanced statistics']])

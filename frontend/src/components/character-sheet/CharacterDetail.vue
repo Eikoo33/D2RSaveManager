@@ -23,9 +23,10 @@ import { isMule, toastError } from '../../store'
 import { formatDate, t } from '../../i18n'
 import { moveCharacters } from '../../dialogs'
 import { auraChoice, chosenAuras } from '../../auraChoice'
-import { characterSkillCards } from '../../skillCards'
+import { characterSkillCards, mercenarySkillCards } from '../../skillCards'
 import {
   backToSavedSkills,
+  chooseMercenarySkill,
   chooseShape,
   chooseSkill,
   hasChosenSkills,
@@ -259,8 +260,14 @@ function chooseAuras(chosen: string) {
 /** cards of the two buttons with the weapon set shown, none for a save that could not be read */
 const skillCards = computed(() => {
   const buttons = stats.value?.skillButtons[weaponSet.value]
-  return buttons && characterSkillCards(buttons, weaponSet.value)
+  const trees = skills.value.trees.map((tree) => tree.name)
+  return buttons && characterSkillCards(buttons, weaponSet.value, trees)
 })
+/**
+ * skills of the mercenary. A remembered skill that it does not have (another one was hired) is ignored by the API: the
+ * default one is then shown, with nothing to go back to
+ */
+const mercenarySkills = computed(() => mercenaryStats.value?.skills)
 /** a choice of the Skills block is remembered: the sheet is read again, with the same auras */
 const readSkills = () => load(countedAuras ?? undefined)
 function chooseSkillOf(key: SkillButtonKey, skillId: number) {
@@ -274,6 +281,10 @@ function chooseShapeOf(shape: Shape) {
 }
 function countHolyShield(on: boolean) {
   switchHolyShield(mode.value, props.character.id, on)
+  void readSkills()
+}
+function chooseSkillOfMercenary(skillId: number) {
+  chooseMercenarySkill(mode.value, props.character.id, skillId, mercenarySkills.value!.attack.defaultSkillId)
   void readSkills()
 }
 function forgetSkills() {
@@ -636,8 +647,7 @@ async function restore() {
           <template v-if="skillCards" #skills>
             <SelectedSkills
               :cards="skillCards"
-              :trees="skills.trees.map((tree) => tree.name)"
-              :changed="skillsChanged"
+              :back="skillsChanged ? t('selectedSkills.reset') : null"
               @choose="chooseSkillOf"
               @shape="chooseShapeOf"
               @holy-shield="countHolyShield"
@@ -688,6 +698,19 @@ async function restore() {
           @select="selected = $event"
           @pick="selectItem"
         >
+          <template v-if="mercenarySkills" #skills>
+            <SelectedSkills
+              :cards="mercenarySkillCards(mercenarySkills, weaponSet)"
+              :back="
+                mercenarySkills.attack.skillId === mercenarySkills.attack.defaultSkillId
+                  ? null
+                  : t('selectedSkills.resetMercenary')
+              "
+              @choose="(_, skillId) => chooseSkillOfMercenary(skillId)"
+              @reset="chooseSkillOfMercenary(mercenarySkills.attack.defaultSkillId)"
+              @pick="selectItem"
+            />
+          </template>
           <template #auras>
             <AuraChoice
               :options="auras"

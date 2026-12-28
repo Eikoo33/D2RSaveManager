@@ -903,6 +903,44 @@ export interface MercenaryStats {
   withSkills: (StatsWithSkills | null)[]
   /** weapon of the right hand then of the left one (a single weapon set); absent without two usable weapons */
   twoWeapons?: MercenaryWeaponStats[]
+  /** its skills, the values of its attack skill and those of its aura */
+  skills: MercenarySkills
+}
+
+/** skills of a mercenary, and the values of those that are shown */
+export interface MercenarySkills {
+  /** every skill of its type, those without a value included */
+  usable: MercenarySkill[]
+  attack: MercenaryAttack
+  /** its aura, always active; null for a mercenary without one */
+  aura: MercenaryAuraSkill | null
+}
+
+/** skill of a mercenary; its fields are those of `UsableSkill`, except these */
+export interface MercenarySkill extends Pick<UsableSkill, 'id' | 'name' | 'icon' | 'element'> {
+  /** at the level of the mercenary, without its items: not a number of points */
+  base: number
+  /** with its items */
+  level: number
+  /** its aura: never the skill of `MercenaryAttack` */
+  aura: boolean
+}
+
+/** attack skill of a mercenary; the save holds no choice for it */
+export interface MercenaryAttack {
+  /** among those of `MercenarySkills.usable` that are not an aura */
+  skillId: number
+  /** skill without a choice of the user */
+  defaultSkillId: number
+  /** one element per weapon set of the character (I, II), whose auras depend on it */
+  values: SkillValues[]
+}
+
+export interface MercenaryAuraSkill {
+  /** among those of `MercenarySkills.usable` */
+  skillId: number
+  /** what it deals around the mercenary, whether it counts in the statistics or not */
+  values: SkillValues
 }
 
 /**
@@ -1743,6 +1781,8 @@ export interface SheetChoice {
   shape?: Shape
   /** whether Holy Shield counts for Smite; default: no */
   holyShield?: boolean
+  /** attack skill of the mercenary (`MercenarySkill.id`); default: its first one that deals damage */
+  mercenarySkill?: number
 }
 
 /** character of a sheet and what is chosen on it, in the address */

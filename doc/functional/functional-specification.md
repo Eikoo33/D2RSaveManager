@@ -243,7 +243,7 @@ The interface is a web application, served on the user's machine by the backend,
     |---|---|---|
     | **Overview** | the filter, the dolls and the grids of the layout, every item at once | below |
     | **Character** | its level and its experience, its equipment doll, the skills of its two buttons and its statistics | [`EF-PERS-08`](#ef-pers-08) |
-    | **Mercenary** | its card, its doll, its statistics and its auras. No tab without a mercenary | [`EF-PERS-09`](#ef-pers-09), [`EF-PERS-10`](#ef-pers-10), [`EF-PERS-11`](#ef-pers-11) |
+    | **Mercenary** | its card, its doll, its skills, its statistics and its auras. No tab without a mercenary | [`EF-PERS-09`](#ef-pers-09), [`EF-PERS-10`](#ef-pers-10), [`EF-PERS-11`](#ef-pers-11) |
     | **Skills** | the skill trees | [`RG-SKL-01`](#rg-skl-01) |
     | **Quests and Waypoints** | the quests or the waypoints, per difficulty | [`RG-QUE-01`](#rg-que-01) |
     | **Items** | the filter and the list of the items | below |
@@ -473,6 +473,7 @@ The interface is a web application, served on the user's machine by the backend,
   - **Base**: the values of its type at its level, from the game's table of mercenaries: life, strength, dexterity, resistances ([Base values at level L](business-rules.md#base-values-at-level-l)).
   - **With its items**: the items it wears. It has no second weapon set.
   - **With the skills**: with its items, its passive skill and the auras that count ([`RG-PERS-03`](#rg-pers-03)). The values have the same places as those of the character. The column, the rows and the lines show only when its passive skill or an aura changes a value.
+  - **Skills**: a block under the equipment doll ([`RG-PERS-09`](#rg-pers-09)).
   - **Choice of the auras**: it is under the main statistics. It is the same choice as on the Character tab.
   - **Not shown**: it has no vitality, energy, mana, stamina nor unused points.
   - **Advanced statistics**: the lines given by the items it wears ([`RG-PERS-06`](#rg-pers-06)). An aura of its items appears in this panel and in the side window.
@@ -507,7 +508,7 @@ The interface is a web application, served on the user's machine by the backend,
     - The game confirms the damage of each sword and the order of the two swords. The bonus "+400 Damage" of a sword such as Grief is to check ([rules](business-rules.md#two-weapons-of-a-mercenary)). The game does not show the attack rating of a mercenary. So the attack rating of each sword cannot be checked.
   - **Layout**:
     1. its identity card;
-    2. a first row: its equipment doll, then a **Statistics** panel, with its defense, its attack rating and its damage;
+    2. a first row: its equipment doll with its skills under it, then a **Statistics** panel, with its defense, its attack rating and its damage;
     3. a second row: **Resistances** and **Advanced statistics** side by side, one under the other on a narrow window.
 
     Its auras are in the side window ([`EF-PERS-11`](#ef-pers-11)).
@@ -908,7 +909,13 @@ The interface is a web application, served on the user's machine by the backend,
   - **Values**: they are those of a skill of a character ([`RG-PERS-08`](#rg-pers-08)). They start from the attack rating and from the damage of the mercenary. The auras that act on it count.
   - **Weapon sets**: the mercenary has one set of weapons. Its values can still differ with the weapon set of the character, because the auras of the character differ.
   - **Limit**: an item of the mercenary can raise the damage of an element, such as "+x% to Fire Skill Damage". A skill of this element then has no damage.
-  - **Limit**: the interface does not show these values yet.
+  - **Interface**: the block "Skills" / « Compétences » of the Mercenary tab, under the equipment doll. It looks like the one of the character ([`RG-PERS-08`](#rg-pers-08)). Its values follow the weapon set of the character shown.
+    - **Card "Attack" / « Attaque »**: the attack skill. A click on it opens the attack skills of the mercenary.
+    - **Card "Aura"**: the aura, without a menu. A sentence says that it is always active. A mercenary without an aura has no such card.
+    - **Level**: the level with its items, then the level without them in parentheses.
+    - **Way back**: the link "Back to the default skill" / « Revenir à la compétence par défaut ». It shows only when another skill is chosen. It does not change the skills of the character.
+    - **Memory**: the browser remembers the choice with those of the character. When another mercenary does not have the chosen skill, the default skill is shown.
+    - **Mule**: its sheet has no such block.
   - **To check in the game**: every value. The game does not show the attack rating of a mercenary.
   - **Rules**: [Skills of the mercenary](business-rules.md#skills-of-the-mercenary).
 

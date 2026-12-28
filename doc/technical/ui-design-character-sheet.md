@@ -559,7 +559,7 @@ The tab holds the legend of the colours, then its blocks. It has no block title:
 
 *(mercenary information)* The Character tab and the Mercenary tab each hold one wearer block. It is made of the doll and the statistics of their wearer. The Character tab has four blocks, on one to four rows (see "Character tab" above). The Mercenary tab has the identity card, then two rows:
 
-- **First row**: the doll, then the main statistics. They wrap. The doll keeps its ideal width (cells of 34 px). It shrinks down to cells of 18 px before the statistics go under it.
+- **First row**: the doll with the Skills block under it, then the main statistics. The Skills block is 272 px wide. It shrinks to 204 px, the width of the doll, before the statistics go under it.
 - **Second row**, 12 px below: Resistances and Advanced statistics side by side.
 
 Widths of the statistics columns of the Mercenary tab, with 16 px between columns:
@@ -578,9 +578,9 @@ They are left-aligned and never stretched. A column only shrinks when the tab it
 |---|---|
 | 796 px or more | Resistances and Advanced statistics side by side (440 + 16 + 340) |
 | under 796 px | Advanced statistics go under Resistances |
-| under 560 px | Statistics go under the doll too (doll of 6 columns, 204 px, + 16 + 340) |
+| under 560 px | Statistics go under the doll and the Skills block too (doll of 6 columns, 204 px, + 16 + 340) |
 
-- A mercenary with an item outside its four slots has the full doll of 8 columns (272 px). Its first row then needs 628 px.
+- A mercenary with an item outside its four slots has the full doll of 8 columns (272 px). Its cells shrink when the tab is under 628 px.
 - The CSS rules of these blocks: [frontend-character-sheet.md, Mercenary tab](frontend-character-sheet.md#mercenary-tab).
 
 ### Mercenary card
@@ -717,11 +717,11 @@ The size of each element does not matter. Example: fire 13–46 with lightning 1
 
 ### Skills of the buttons
 
-`SelectedSkills`, on the Character tab. The block is a thin box (`.panel`), 12 px under the doll and of the same width. It holds one card per button, 10 px apart. The [mockup](../design/selected-skills-mockup/README.md) is its model.
+`SelectedSkills`, on the Character and Mercenary tabs. The block is a thin box (`.panel`), 12 px under the doll. It is 272 px wide, less in a narrow tab. It holds one card per skill, 10 px apart: "Left" and "Right" for a character, "Attack" and "Aura" for a mercenary. The [mockup](../design/selected-skills-mockup/README.md) is its model.
 
 **Card** (`SelectedSkillCard`). A thin box too, with a padding of 7 × 8 px. From top to bottom:
 
-1. the head: the icon at 44 px, then "Left" or "Right" in `--muted`, the name in semi-bold, the level, and the points invested in parentheses. A ▾ at the right tells that it opens a menu. The border of the icon turns `--gold` on hover and while the menu is open;
+1. the head: the icon at 44 px, then the name of the card in `--muted`, the name of the skill in semi-bold, the level, and a number in parentheses. This number is the points invested. For a mercenary, it is the level without its items. A ▾ at the right tells that it opens a menu. The border of the icon turns `--gold` on hover and while the menu is open. The aura of a mercenary has no menu: its head has no ▾ and does not react;
 2. the shape of a Druid or the box of Holy Shield, when the skill has this choice;
 3. the values, 12.5 px, one row per value: the name at the left, the value at the right;
 4. a sentence in `--muted`, for an aura or for a skill without a value.
@@ -731,13 +731,13 @@ The size of each element does not matter. Example: fire 13–46 with lightning 1
 - With two weapons, the name of each weapon is a link. Its rows are set back by 14 px, as in the statistics.
 - The detail of a value opens under its row, from the left edge of the row. The card is at the left of the sheet, which would cut a detail aligned on the right.
 - The card keeps its former values until the new ones are there. So the sheet does not flicker.
-- Under the cards, a gold link goes back to the skills of the game. It is there only when a skill was changed.
+- Under the cards, a gold link goes back: "Back to the skills of the game" for a character, "Back to the default skill" for a mercenary. It is there only when a skill was changed.
 
 **Menu** (`SkillMenu`). It floats under the head of the card, 330 px wide at most, with the look of a menu. It is never higher than the sheet: its icons scroll, and its last line stays in view.
 
 - The icons are 40 px, 6 px apart, with their level in the bottom right corner. The level is `--blue` when the items raise it.
-- They are in groups: Attack and the throws, then each tree under its name in `--gold`, then the skills of the items.
-- The skill of the button has a gold outline.
+- For a character, they are in groups: Attack and the throws, then each tree under its name in `--gold`, then the skills of the items. For a mercenary, they are in one group without a title.
+- The skill of the card has a gold outline.
 - The last line names the icon under the pointer or with the focus: "Concentration · lvl 20 · aura".
 - Attack and the throws have no image. Each has a gold pictogram drawn by the project.
 
