@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-27T19:45:03Z'
-updated_date: '2026-12-28T12:36:07Z'
+updated_date: '2026-12-28T13:10:20Z'
 labels:
   - backend
   - frontend
@@ -55,9 +55,10 @@ Branch `feature/selected-skills`, worktrees `wt/skills-*`.
 | 1 | 1 | rust-developer | `d2r-save`: the four skill buttons of the header (left and right, weapon sets I and II), every version read | `3edcb9a0` / `5b3a463a` | verify without mutants green, 3731 tests | done |
 | 1 | 2 | rust-developer | `d2r-core`: `skilldesc.txt` gives the formula of the damage (`descdam`) and of the attack rating (`descatt`) of each skill; the formula reader learns the words these columns use | `713f3662` / `382438ba` | verify without mutants green, 3729 tests | done |
 | 1 | 2b | rust-developer | `d2r-core`: `missiles.txt` of both kinds of game embedded, damage of a missile by level | `735b067d` / `fd05fc94` | verify without mutants green, 3742 tests | done |
-| 2 | 3 | rust-developer | Weapon skills: attack rating and damage, `descdam` 7, 1, 19, 13, 14, 26 | | | in progress |
+| 2 | 3 | rust-developer | Weapon skills: attack rating and damage, `descdam` 7, 1, 19, 13, 14, 26 | `ba6243ec` / `c8943ae0` | verify without mutants green, 3766 tests | done |
 | 2 | 3b | rust-developer | Shield and kick skills: `descdam` 10, 15, 16 (Smite, Dragon Talon, Dragon Flight, Dragon Tail) | | | to do |
-| 2 | 4 | rust-developer | Direct spells and elemental arrows: `descdam` 5 and 12, with synergies and masteries | | | in progress |
+| 2 | 4 | rust-developer | Direct spells and elemental arrows: `descdam` 5 and 12, with synergies and masteries | `a5490afb` / | checked with 4b | in progress |
+| 2 | 4b | rust-developer | Weapon skills and spells joined in one entry point; skills that use both (Fire Arrow, Power Strike, Fire Claws...) | | | in progress |
 | 2 | 5 | rust-developer | API: usable skills, selected pair, values of each; `openapi.yaml`, golden files; the own aura follows the selection | | | to do |
 | 3 | 6 | frontend-developer | Skills block, menu, choice kept by the browser, way back to the skills of the game; radio buttons of the own aura removed | | | to do |
 | 3 | 7 | rust-developer | Damage over time and by second: `descdam` 8, 9, 23, 27 | | | to do |
@@ -116,4 +117,23 @@ Game reference for the damage of a selected skill (user's captures, 2026-12-27, 
 | Order of the weapon sets | Baltazar: set I must show Blessed Hammer / Concentration, set II Attack / Attack |
 | Rounding of dm12 | Natural Resistance level 2: 21 with two divisions (the application), 22 with the single division skillcalc.txt describes |
 | enms and exms | skillcalc.txt says they include the elemental mastery, the reader does not add it. To settle before increment 4 |
+
+| Value to check in the game (reference saves) | Attack rating | Damage |
+| --- | --- | --- |
+| Picsou, set I, Berserk 25 | 6195 / 6195 | 807-933 and 402-503 |
+| Picsou, set II, Berserk 27 | 5711 / 5711 | 157-318 for each weapon |
+| Valhara, set I, Strafe 29 | 12939 | 1400-9613 |
+| Valhara, set II, Strafe 26 | 12452 | 438-1818 |
+| Qarom, set I, bare hands, Zeal 23 | 3580 | 21-71 |
+| Ilda, set I, Chain Lightning 28 | none | 15-6314 |
+| Ilda, set II, Chain Lightning 22 | none | 13-4050 |
+| Baltazar, no aura, Blessed Hammer 25 | none | 1709-1735 |
+| Baltazar, Concentration active, Blessed Hammer 25 | none | 4658-4730 |
+| Clood, Fist of the Heavens 22 | none | 1836-1956 |
+
+| Left without a value | Reason |
+| --- | --- |
+| Damage of Multiple Shot, Blade Sentinel, Blade Shield | 96/128 of the weapon: what the share applies to is not known |
+| Hunger | its 75 % penalty is not understood |
+| Enhanced Entropy | no damage in the tables |
 <!-- SECTION:NOTES:END -->
