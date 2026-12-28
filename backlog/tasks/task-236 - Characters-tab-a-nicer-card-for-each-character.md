@@ -1,10 +1,10 @@
 ---
 id: TASK-236
 title: 'Characters tab: a nicer card for each character'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-28T23:22:36Z'
-updated_date: '2026-12-28T23:22:53Z'
+updated_date: '2026-12-28T23:23:40Z'
 labels:
   - frontend
   - docs
