@@ -509,7 +509,16 @@ Try the new class in the game. If it has such a rule, add:
 - a case in `check_hands`, with its test;
 - a line in `business-rules.md`.
 
-If the new class holds a `1or2handed` sword in one hand, the damage must follow too. `weapon_damage` (`statistics/damage.rs`) gives the one-handed damage of such a sword to one class, when the other hand holds an item. With the other hand empty, the sword gives its two-handed damage. The constant `BARBARIAN` of `statistics/damage.rs` names this class. It is not the constant of `equipment.rs`: it holds the class identifier, not the class code.
+If the new class holds a `1or2handed` sword in one hand, the damage must follow too. `weapon_damage` (`statistics/damage.rs`) has a rule for one class. The constant `BARBARIAN` of `statistics/damage.rs` names this class. It is not the constant of `equipment.rs`: it holds the class identifier, not the class code.
+
+For this class, the damage of such a sword depends on the other hand:
+
+| Other hand | Damage of the sword |
+|---|---|
+| holds an item | one-handed damage |
+| empty | two-handed damage |
+
+To give the same rule to the new class:
 
 1. Add the new class to the test `a_two_handed_sword_has_its_damage_in_both_hands_unless_a_barbarian_holds_an_item_in_the_other` (`statistics/damage.rs`).
 2. Add a constant next to `BARBARIAN`, and compare the class with both in `weapon_damage`.

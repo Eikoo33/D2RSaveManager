@@ -2883,7 +2883,7 @@ A weapon is an item of category `weap` on a hand of the weapon set. A shield, a 
 | a bow or a crossbow | `2handmindam` / `2handmaxdam` | `DexBonus` | `weapons.txt`: `StrBonus` is empty for these weapons. The choice of the columns is deduced from the game, to check |
 | a two-handed sword (`1or2handed`) held by a Barbarian, the other hand empty | `2handmindam` / `2handmaxdam` | `StrBonus` and `DexBonus` | `weapons.txt`. The choice of the columns is seen in the game: see [below](#two-handed-sword-of-a-barbarian) |
 | the same sword held by a Barbarian, a shield in the other hand | `mindam` / `maxdam` | `StrBonus` and `DexBonus` | `weapons.txt`. The choice of the columns is seen in the game: see [below](#two-handed-sword-of-a-barbarian) |
-| the same sword held by a Barbarian, any other item he can use in the other hand, such as a second weapon | `mindam` / `maxdam` | `StrBonus` and `DexBonus` | `weapons.txt`. The choice of the columns is deduced from the game, from the case of the shield |
+| the same sword held by a Barbarian, any other usable item in the other hand, such as a second weapon | `mindam` / `maxdam` | `StrBonus` and `DexBonus` | `weapons.txt`. The choice of the columns is deduced from the game. The case of the shield is the basis |
 | the same sword held by another class | `2handmindam` / `2handmaxdam` | `StrBonus` and `DexBonus` | `weapons.txt`. The choice of the columns is deduced from the game, to check |
 | two weapons the character can use, one in each hand | those of each weapon | those of each weapon | one damage per weapon: see [Two weapons in hand](#two-weapons-in-hand) |
 
@@ -2901,9 +2901,9 @@ Two captures of Picsou show the choice of the columns. He holds Shadowfang, a tw
 | empty | 16–34 | 32–68 | 116–230 |
 | the shield Stormguild | 4–18 | 8–36 | 93–204 |
 
-- These damages count his skills. The physical damage is raised by 48 % for the strength and by 53 % for Blade Mastery.
+- These damages count his skills. His strength adds 48 % to the physical damage. Blade Mastery adds 53 %.
 - The elemental damages of his items give 84–162. Stormguild adds 1–6 lightning damage.
-- The other hand is the one of the same weapon set.
+- The other hand belongs to the same weapon set.
 - An item that the character cannot use leaves the other hand empty for this rule. A grimoire is such an item for a Barbarian. This is a choice of the application. No capture of the game shows this case.
 - This rule is for the character. The mercenary of act 5 has [its own rule](#physical-damage).
 

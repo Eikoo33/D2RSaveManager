@@ -1227,7 +1227,7 @@ Rules: [Damage of the character](../functional/business-rules.md#damage-of-the-c
 
 One rule differs. The items can give a [percent of an element](#percent-of-an-element). This percent counts for a character only.
 
-The [two-handed sword of a Barbarian](../functional/business-rules.md#two-handed-sword-of-a-barbarian) differs too. The caller of `Weapon::damage` chooses the hands:
+The rule of the [two-handed sword of a Barbarian](../functional/business-rules.md#two-handed-sword-of-a-barbarian) differs too. The caller of `Weapon::damage` chooses the hands:
 
 | Wearer | Function | A `1or2handed` sword is held in one hand |
 |---|---|---|
