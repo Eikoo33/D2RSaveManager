@@ -59,6 +59,15 @@ describe('row of a character', () => {
     expect(portrait.attributes('draggable')).toBe('false')
   })
 
+  it.each([
+    ['Azula', []],
+    ['Mule-OneHand', ['long']],
+    ['MuleSocketVIII', ['longest']],
+  ])('writes a long name smaller: %s', (name, steps) => {
+    const w = row({ name })
+    expect(w.get('.name').classes().filter((c) => c.startsWith('long'))).toEqual(steps)
+  })
+
   it('without an image of the class, shows the first two letters of its name', () => {
     const w = row({ classId: 8, className: 'Bard' })
     expect(w.find('img').exists()).toBe(false)

@@ -1010,11 +1010,10 @@ describe('narrow list of the characters beside an open sheet', { tags: ['integra
     expect(rule(view, '.rows')).toMatch(/display: flex;\s*flex-direction: column;\s*gap: 3px;/)
   })
 
-  it('cuts neither the name, nor the class, nor the level of a row: a long name wraps, the marks go under', () => {
+  it('cuts neither the name, nor the class, nor the level of a row: the marks go under them', () => {
     const row = scoped('CharacterRow')
     expect(row).not.toContain('text-overflow')
     expect(row).not.toContain('nowrap')
-    expect(rule(row, '.name')).toContain('overflow-wrap: anywhere;')
     expect(rule(row, '.second')).toContain('flex-wrap: wrap;')
   })
 
@@ -1028,6 +1027,32 @@ describe('narrow list of the characters beside an open sheet', { tags: ['integra
   })
 })
 
+describe('names of the characters, on the cards and on the rows', { tags: ['integration'] }, () => {
+  const sizes = (component: string, selector: string) =>
+    [...rule(scoped(component), selector)!.matchAll(/(--name[\w-]*): ([\d.]+)px;/g)].map(([, name, px]) => [name, Number(px)])
+
+  it('follow one shared rule: a long name is smaller, one that still does not fit wraps', () => {
+    expect(rule(css, '.character-name')).toMatch(/font-size: var\(--name\);[^}]*overflow-wrap: anywhere;/)
+    expect(rule(css, '.character-name.long')).toContain('font-size: var(--name-long);')
+    expect(rule(css, '.character-name.longest')).toContain('font-size: var(--name-longest);')
+    for (const component of ['CharacterCard', 'CharacterRow'])
+      expect(rule(scoped(component), '.name')).not.toMatch(/font-size|letter-spacing/)
+  })
+
+  it('are never under 12 px, smaller where the banner or a narrow list takes the room', () => {
+    expect(sizes('CharacterCard', '.card')).toEqual([['--name', 15.5], ['--name-long', 14], ['--name-longest', 13]])
+    expect(sizes('CharacterCard', '.card.hardcore')).toEqual([['--name-long', 13], ['--name-longest', 12]])
+    expect(sizes('CharacterRow', '.texts')).toEqual([['--name', 14], ['--name-long', 13], ['--name-longest', 13]])
+    const narrow = scoped('CharacterRow').split('@container character-row (width < 210px) {')[1]?.split('\n}')[0] ?? ''
+    expect(narrow).toContain('--name-longest: 12px;')
+  })
+
+  it('keep the height of their line, whatever their size', () => {
+    expect(rule(scoped('CharacterCard'), '.name')).toContain('line-height: 21px;')
+    expect(rule(scoped('CharacterRow'), '.name')).toContain('line-height: 17.5px;')
+  })
+})
+
 describe('cards of the characters', { tags: ['integration'] }, () => {
   const card = scoped('CharacterCard')
 
@@ -1035,8 +1060,7 @@ describe('cards of the characters', { tags: ['integration'] }, () => {
     expect(rule(scoped('CharactersView'), '.grid')).toContain('repeat(auto-fill, minmax(270px, 1fr))')
   })
 
-  it('never cut a name: a long one wraps before the checkbox and the banner', () => {
-    expect(rule(card, '.name')).toContain('overflow-wrap: anywhere;')
+  it('never cut a name, and keep it clear of the checkbox and of the banner', () => {
     expect(rule(card, '.name')).toContain('padding-right: 20px;')
     expect(rule(card, '.card.hardcore .name')).toContain('padding-right: 44px;')
     expect(card).not.toContain('text-overflow')

@@ -111,6 +111,15 @@ describe('character card', () => {
     expect(w.get('.homonym').attributes('title')).toBe('Also in: Active characters, Mules')
   })
 
+  it.each([
+    ['Azula', []],
+    ['Mule-OneHand', ['long']],
+    ['MuleSocketVIII', ['longest']],
+  ])('writes a long name smaller: %s', (name, steps) => {
+    const w = mount(CharacterCard, { props: { character: character({ name }) } })
+    expect(w.get('.name').classes().filter((c) => c.startsWith('long'))).toEqual(steps)
+  })
+
   it('without an image of the class, shows the first two letters of the class name sent by the backend', () => {
     // class added to the game, not known by the front end yet
     const w = mount(CharacterCard, { props: { character: character({ classId: 8, className: 'Bard' }) } })

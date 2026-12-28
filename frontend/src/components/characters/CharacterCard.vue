@@ -8,6 +8,7 @@ import { computed } from 'vue'
 import type { CharacterInfo } from '../../api'
 import { isMule } from '../../store'
 import { formatDate, t, tCount } from '../../i18n'
+import { nameSize } from '../../characterName'
 import { CLASS_IMAGE, classColor } from '../../classIcons'
 import HomonymBadge from '../common/owner/HomonymBadge.vue'
 import HardcoreBanner from '../common/owner/HardcoreBanner.vue'
@@ -56,7 +57,13 @@ const levelText = computed(() => t('chars.level', { n: '|' }).split('|'))
       </div>
     </div>
     <div class="info">
-      <div class="name character-name" :style="{ color: classColor(character.classId) }">{{ character.name }}</div>
+      <div
+        class="name character-name"
+        :class="nameSize(character.name)"
+        :style="{ color: classColor(character.classId) }"
+      >
+        {{ character.name }}
+      </div>
       <div class="tags">
         <span class="class muted">{{ character.className }}</span>
         <!-- drawn on the portrait, read after the class -->
@@ -79,8 +86,12 @@ const levelText = computed(() => t('chars.level', { n: '|' }).split('|'))
 </template>
 
 <style scoped>
-/* worn metal (textures.css), in a dark groove. Its content gives its height */
+/* worn metal (textures.css), in a dark groove. Its content gives its height. The variables are the sizes of the name
+   (.character-name of style.css) */
 .card {
+  --name: 15.5px;
+  --name-long: 14px;
+  --name-longest: 13px;
   position: relative;
   display: flex;
   min-height: 104px;
@@ -185,13 +196,15 @@ const levelText = computed(() => t('chars.level', { n: '|' }).split('|'))
   flex-direction: column;
   padding: 8px 10px 8px 0;
 }
-/* neither the checkbox nor the banner covers the name. A long name wraps: it is never cut */
+/* neither the checkbox nor the banner covers the name */
 .name {
-  font-size: 15.5px;
-  letter-spacing: 0.02em;
-  line-height: 1.35;
+  line-height: 21px;
   padding-right: 20px;
-  overflow-wrap: anywhere;
+}
+/* the banner takes room: a long name is smaller still */
+.card.hardcore {
+  --name-long: 13px;
+  --name-longest: 12px;
 }
 .card.hardcore .name {
   padding-right: 44px;

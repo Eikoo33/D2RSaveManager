@@ -200,6 +200,20 @@ button[role='tab'] {
   font-family: var(--display);
   font-weight: 600;
 }
+/* name of a character on its card and on its row, smaller when it is long (characterName.ts), so that it keeps one
+   line. The card and the row give the three sizes. A name that still does not fit wraps: it is never cut */
+.character-name {
+  font-size: var(--name);
+  letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
+}
+.character-name.long {
+  font-size: var(--name-long);
+}
+.character-name.longest {
+  font-size: var(--name-longest);
+  letter-spacing: -0.01em;
+}
 .sheet-name,
 .detail-name {
   letter-spacing: 0.04em;

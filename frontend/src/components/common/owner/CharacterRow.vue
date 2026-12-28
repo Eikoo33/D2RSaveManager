@@ -7,6 +7,7 @@
  */
 import type { CharacterInfo } from '../../../api'
 import { t } from '../../../i18n'
+import { nameSize } from '../../../characterName'
 import { CLASS_IMAGE, classColor } from '../../../classIcons'
 import HomonymBadge from './HomonymBadge.vue'
 
@@ -46,7 +47,12 @@ defineEmits<{
       character.className.slice(0, 2)
     }}</span>
     <div class="texts">
-      <div class="name character-name" :title="character.name" :style="{ color: classColor(character.classId) }">
+      <div
+        class="name character-name"
+        :class="nameSize(character.name)"
+        :title="character.name"
+        :style="{ color: classColor(character.classId) }"
+      >
         {{ character.name }}
       </div>
       <div class="second">
@@ -86,9 +92,9 @@ defineEmits<{
   position: relative;
   display: flex;
   align-items: center;
-  gap: 8px;
   min-height: 46px;
-  padding: 3px 8px 3px 66px;
+  padding: 3px 0;
+  container: character-row / inline-size;
   border: 1px solid var(--border);
   box-shadow: inset 0 0 0 1px var(--black);
   cursor: pointer;
@@ -124,16 +130,17 @@ defineEmits<{
   border-left: 3px solid;
   mask: linear-gradient(90deg, var(--black) 55%, transparent);
 }
+/* the variables are the sizes of the name (.character-name of style.css) */
 .texts {
+  --name: 14px;
+  --name-long: 13px;
+  --name-longest: 13px;
   flex: 1;
   min-width: 0;
+  margin-left: 66px;
 }
-/* a long name wraps: it is never cut */
 .name {
-  font-size: 14px;
-  letter-spacing: 0.02em;
-  line-height: 1.25;
-  overflow-wrap: anywhere;
+  line-height: 17.5px;
 }
 /* the class and the level, then the marks, on another line when they do not fit */
 .second {
@@ -150,6 +157,7 @@ defineEmits<{
 .check {
   display: flex;
   flex: none;
+  margin: 0 8px;
 }
 .check input {
   width: 16px;
@@ -157,5 +165,18 @@ defineEmits<{
   margin: 0;
   accent-color: var(--gold);
   cursor: pointer;
+}
+/* narrow list (236 px): a narrower portrait and tighter gaps leave their room to the longest names */
+@container character-row (width < 210px) {
+  .portrait {
+    width: 56px;
+  }
+  .texts {
+    --name-longest: 12px;
+    margin-left: 57px;
+  }
+  .check {
+    margin: 0 5px 0 4px;
+  }
 }
 </style>
