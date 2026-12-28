@@ -1582,6 +1582,7 @@ All but `App` are files of `frontend/src/components/`. [architecture.md](archite
 | `SpareRow` | a row of the Sort out sub-tab |
 | `SpareValues` | the comparison of two copies. The overlay uses it too |
 | `SpareOutcome` | the result of "Put all in the buffer". The overlay uses it too |
+| `GrowingRows` | the rows of a long list, drawn as the user goes down. It has no look of its own. The scroll bar gets shorter as the rows come |
 | `ItemTile` | the content of an item tile (buffer, favourites panel, "Move to…") |
 | `CollectionView` | the Collection tab: its three windows |
 | `CollectionSummary`, `CollectionBar` | the summary of the collection under the list of the collections, the bar of a percentage |

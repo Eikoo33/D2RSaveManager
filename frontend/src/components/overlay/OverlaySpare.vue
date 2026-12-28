@@ -6,6 +6,7 @@ import { useOverlayList } from '../../overlayList'
 import { withOther } from '../../overlayViews'
 import { shownSpare, spareSending, spareTitle, spareToBuffer, toBufferText } from '../../spareCopies'
 import BufferToggle from '../common/item-list/BufferToggle.vue'
+import GrowingRows from '../common/item-list/GrowingRows.vue'
 import SpareOutcome from '../common/item-list/SpareOutcome.vue'
 import SpareValues from '../common/item-list/SpareValues.vue'
 import OverlayListRow from './OverlayListRow.vue'
@@ -31,19 +32,21 @@ const { errors, act } = useOverlayList(readBuffer, () => [moveBuffer.loadError])
       </div>
       <!-- the rows of another text start from their top -->
       <ul :key="foundItems.text" class="rows spare-rows">
-        <OverlayListRow
-          v-for="{ copy, kept, cells } in shownSpare"
-          :key="copy.id"
-          :item="copy.item"
-          :copies="[copy]"
-          :compared-with="withOther('kept', kept.id)"
-        >
-          <template #end>
-            <span class="cells">{{ cells ? tCount('spare.cells', cells, { n: cells }) : '' }}</span>
-            <BufferToggle class="buffer" :item="copy" :toggle="(item) => act(() => changeBuffer(item))" />
-          </template>
-          <SpareValues class="why" :copy="copy" :other="kept" against="kept" plain />
-        </OverlayListRow>
+        <GrowingRows v-slot="{ shown }" :rows="shownSpare">
+          <OverlayListRow
+            v-for="{ copy, kept, cells } in shown"
+            :key="copy.id"
+            :item="copy.item"
+            :copies="[copy]"
+            :compared-with="withOther('kept', kept.id)"
+          >
+            <template #end>
+              <span class="cells">{{ cells ? tCount('spare.cells', cells, { n: cells }) : '' }}</span>
+              <BufferToggle class="buffer" :item="copy" :toggle="(item) => act(() => changeBuffer(item))" />
+            </template>
+            <SpareValues class="why" :copy="copy" :other="kept" against="kept" plain />
+          </OverlayListRow>
+        </GrowingRows>
       </ul>
     </template>
     <p v-else class="empty">{{ emptyText(lists.spare, 'spare.none') }}</p>
@@ -70,6 +73,12 @@ const { errors, act } = useOverlayList(readBuffer, () => [moveBuffer.loadError])
 .put-all {
   flex: none;
   white-space: nowrap;
+}
+/* hundreds of rows on the way down: the browser lays out and paints only those near the part in view. The others keep
+   the height they had, or the usual one */
+.spare-rows :deep(.list-row) {
+  content-visibility: auto;
+  contain-intrinsic-height: auto 84px;
 }
 /* one width for "1 cell", "12 cells" and the empty place of a copy worn by a mule: the owners and the buttons stay
    aligned from row to row */

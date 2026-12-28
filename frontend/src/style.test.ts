@@ -1407,6 +1407,15 @@ describe('card of the overlay', { tags: ['integration'] }, () => {
   })
 })
 
+describe('long list of the spare copies of the overlay', { tags: ['integration'] }, () => {
+  // each growth would lay out again every row already drawn
+  it('leaves to the browser no work for its rows out of view, whose room it keeps', () => {
+    const row = rule(scoped('OverlaySpare'), '.spare-rows :deep(.list-row)')
+    expect(row).toContain('content-visibility: auto;')
+    expect(row).toContain('contain-intrinsic-height: auto 84px;')
+  })
+})
+
 describe('vertical gold bar of a selection', () => {
   const WIDTH = 'var(--selection-bar)'
   // on a border of the row: its first pixel is the gold left border, the rest is inside
