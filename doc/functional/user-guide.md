@@ -202,6 +202,7 @@ The full, numbered list of requirements is in the [functional specification](fun
     - **Several rolls:** a critical strike can have several chances, one after the other. The next one only counts when the first one fails. Example: Critical Strike gives 63%. The items give 33% of Deadly Strike. It counts for the rest only, so it adds 12%. The total is 75%.
     - **Two weapons:** a Barbarian with a sword and an axe has one line per weapon. Each line names the mastery of its weapon.
     - **Thrown weapons:** Throwing Mastery gives a line of its own, with the words "thrown weapons".
+    - **Lines of the items:** Deadly Strike and Piercing Attack then leave the lines of the items, so that they show once only. Deadly Strike stays there beside a line for thrown weapons alone, because it also counts in melee.
   - **Passive skills:** the last group of this block, for a character only. After these chances, it gives the passive skills whose effect no other value shows, such as Dodge or Increased Speed. Each row gives the skill, its level with the items and its effect. Example: "Dodge (level 7)", then "42% chance". A skill that needs a type of weapon shows only when the character holds this weapon. Example: Claw Mastery needs a claw. So the group can change with the weapon set.
   - **Lines without a number:** some lines have no number, such as "Monster Fire Immunity is Sundered". Their detail only names the items.
   - **Lines left out:** a statistic whose total is 0 has no line. The lines that change with the time of day in the game are left out too.
