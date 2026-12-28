@@ -7,16 +7,16 @@
 //! the three hexes of the Warlock. Two skills whose states have the same group (`states.txt`)
 //! exclude each other, but for a skill and the shape that it asks for.
 //!
-//! Not counted: what the sheet has no value for (the speeds, the damage absorbed, the chance to
-//! block), and the magic damage of Hex Bane, left out like that of the items.
+//! Not counted: what the sheet has no value for (the damage absorbed, the chance to block), and the magic damage of Hex Bane, left out like that of the items.
 
 use std::collections::BTreeSet;
 
 use d2r_save::character::Character;
 
 use super::auras::{AuraChoice, character_level};
-use super::damage::hands;
+use super::damage::{hands, held_weapons};
 use super::mercenary_skills::mercenary_skills;
+use super::passive_lines::has_both_weapons;
 use super::skills::{CharacterSkill, CharacterSkills, character_skills};
 use super::spell_damage::{mastery, param_of};
 use super::{Contribution, SkillLevel, Source};
@@ -30,7 +30,8 @@ use crate::skills_and_classes::SkillsAndClasses;
 use crate::states::States;
 
 /// The skills with a duration that change a value of the sheet (`skill` of `skills.txt`).
-const TIMED_SKILLS: [&str; 21] = [
+const TIMED_SKILLS: [&str; 24] = [
+    "Blaze",
     "Frozen Armor",
     "Shiver Armor",
     "Enchant",
@@ -40,12 +41,14 @@ const TIMED_SKILLS: [&str; 21] = [
     "Concentrate",
     "Battle Orders",
     "Berserk",
+    "Frenzy",
     BATTLE_COMMAND,
     "Wearwolf",
     "Wearbear",
     "Feral Rage",
     "Maul",
     "Cloak of Shadows",
+    "Quickness",
     "Fade",
     "Venom",
     "Consume",
@@ -71,7 +74,7 @@ const HIGHEST_CHARGE: &str = "clc2";
 const DEFENSE_PERCENT: &str = "skill_armor_percent";
 
 /// The statistics that the sheet has a value for.
-const SHEET_STATS: [&str; 20] = [
+const SHEET_STATS: [&str; 22] = [
     "damagepercent",
     "item_tohit_percent",
     DEFENSE_PERCENT,
@@ -92,6 +95,8 @@ const SHEET_STATS: [&str; 20] = [
     "lifedrainmindam",
     "item_healafterkill",
     "item_manaafterkill",
+    "velocitypercent",
+    "attackrate",
 ];
 
 /// A skill with a duration that a character can have active.
@@ -244,7 +249,8 @@ fn timed_skills(
 }
 
 /// Whether `character` holds with `weapon_set` the shield or the weapon that the skill `skill_id`
-/// asks for to be cast. Always for a skill that hits: its bonus stays after the hit.
+/// asks for. A skill that hits asks for nothing, its bonus stays after the hit, but for one that uses
+/// both hands: Frenzy asks for a weapon in each hand.
 fn holds_what_it_asks_for(
     kind: GameKind,
     character: &Character,
@@ -261,12 +267,14 @@ fn holds_what_it_asks_for(
                 .iter()
                 .filter(|(_, item)| hands(weapon_set).contains(&item.body_location))
                 .filter_map(|(_, item)| tables.item(&item.code));
-            asked.allowed.is_empty()
+            let holds_one = asked.allowed.is_empty()
                 || skill_use.weapon_share.is_some()
                 || held.any(|base| {
                     let is = |root: &String| tables.is_type(&base.type_code, root);
                     asked.allowed.iter().any(is) && !asked.refused.iter().any(is)
-                })
+                });
+            let weapons = held_weapons(kind, character, weapon_set);
+            holds_one && has_both_weapons(tables, &weapons, skill_use)
         })
 }
 
@@ -488,12 +496,14 @@ impl TimedCaster<'_> {
 }
 
 /// The statistics that a skill of effects `effects` gives to the one that uses it: those of its
-/// state, or its passive ones when its state is for the enemies.
+/// state, or its passive ones when its state is for the enemies or gives none (Blaze).
 fn own_statistics(effects: &SkillEffects) -> &[StatFormula] {
-    if effects.aura_target_state.is_empty() || effects.aura_target_state == effects.aura_state {
-        &effects.aura_stats
-    } else {
+    let target = &effects.aura_target_state;
+    let is_for_the_enemies = !target.is_empty() && *target != effects.aura_state;
+    if is_for_the_enemies || effects.aura_stats.is_empty() {
         &effects.passive_stats
+    } else {
+        &effects.aura_stats
     }
 }
 
@@ -511,7 +521,6 @@ mod tests {
     use crate::language::Language;
     use crate::placement::attributes::WeaponSet;
     use crate::skills_and_classes::SkillsAndClasses;
-    use crate::statistics::Source;
     use crate::statistics::auras::AuraChoice;
     use crate::statistics::damage::{Damage, DamageKind};
     use crate::statistics::passive_chances::character_passive_chances;
@@ -521,6 +530,7 @@ mod tests {
     };
     use crate::statistics::shapes::Shape;
     use crate::statistics::with_skills::{WithSkills, character_with_skills};
+    use crate::statistics::{Contribution, Source};
 
     const BOTH: [GameKind; 2] = [GameKind::Expansion, GameKind::Warlock];
 
@@ -661,19 +671,14 @@ mod tests {
         let of_the_expansion = [
             // a summon has these statistics
             "Dopplezon",
-            // the speed of the caster: no value of the sheet
-            "Blaze",
             // the damage absorbed: no value of the sheet
             "Bone Armor",
             // a summon
             "IronGolem",
-            // the speeds: no value of the sheet
-            "Frenzy",
+            // the damage absorbed: no value of the sheet
             "Cyclone Armor",
             // the charges of the Assassin: they go to the finishing move
             "Tiger Strike",
-            // the speeds: no value of the sheet
-            "Quickness",
             "Fists of Fire",
             "Cobra Strike",
             // a summon
@@ -734,8 +739,7 @@ mod tests {
                 };
                 let defense = worn("rin", RING + 1, &[(31, 0, 100)]);
                 let sword = worn("ssd", RIGHT, &[]);
-                let shield = worn("buc", LEFT, &[]);
-                let items = vec![ring(name), ring(shape), defense, sword, shield];
+                let items = vec![ring(name), ring(shape), defense, sword, other_hand(name)];
                 let mut wearer = character(SORCERESS, &[], items);
                 (wearer.max_life, wearer.max_mana) = (100 * 256, 100 * 256);
                 let with = values(kind, &wearer, &[name, shape]);
@@ -749,8 +753,15 @@ mod tests {
         }
     }
 
+    /// The item of the left hand that the skill `name` asks for beside a sword.
+    fn other_hand(name: &str) -> Item {
+        let code = if name == "Frenzy" { "ssd" } else { "buc" };
+        worn(code, LEFT, &[])
+    }
+
     /// The statistics that the skill `name` gives to a character of class `class_id`, with the
-    /// points `points` in its skills, the skills `names` active and a sword and a shield in hand.
+    /// points `points` in its skills, the skills `names` active, a sword in the right hand and what `name` asks for in
+    /// the other one.
     fn given(
         kind: GameKind,
         class_id: u8,
@@ -758,7 +769,7 @@ mod tests {
         names: &[&str],
         name: &str,
     ) -> Vec<(&'static str, i64)> {
-        let in_hand = vec![worn("ssd", RIGHT, &[]), worn("buc", LEFT, &[])];
+        let in_hand = vec![worn("ssd", RIGHT, &[]), other_hand(name)];
         let character = character(class_id, points, in_hand);
         let (set, choice) = (WeaponSet::First, choice(names));
         let caster = TimedCaster {
@@ -788,7 +799,12 @@ mod tests {
         const ARMOR: &str = "skill_armor_percent";
         const RATING: &str = "item_tohit_percent";
         const LIFE: &str = "item_maxhp_percent";
-        let of_both: [(u8, &str, Lines); 17] = [
+        const MOVE: &str = "velocitypercent";
+        const ATTACK: &str = "attackrate";
+        let of_both: [(u8, &str, Lines); 20] = [
+            (SORCERESS, "Blaze", &[(MOVE, 2, 40)]),
+            (BARBARIAN, "Frenzy", &[(MOVE, 47, 171), (ATTACK, 7, 42)]),
+            (ASSASSIN, "Quickness", &[(MOVE, 23, 61), (ATTACK, 21, 52)]),
             (SORCERESS, "Frozen Armor", &[(ARMOR, 30, 125)]),
             (SORCERESS, "Shiver Armor", &[(ARMOR, 45, 159)]),
             (
@@ -827,6 +843,7 @@ mod tests {
                     (RATING, 50, 335),
                     (LIFE, 25, 25),
                     ("skill_staminapercent", 25, 25),
+                    (ATTACK, 20, 68),
                 ],
             ),
             (
@@ -835,8 +852,16 @@ mod tests {
                 &[("damagepercent", 55, 340), (ARMOR, 40, 230), (LIFE, 75, 75)],
             ),
             // 3 then 13 charges
-            (DRUID, "Feral Rage", &[("lifedrainmindam", 12, 52)]),
-            (DRUID, "Maul", &[("damagepercent", 90, 390)]),
+            (
+                DRUID,
+                "Feral Rage",
+                &[("lifedrainmindam", 12, 52), (MOVE, 31, 55)],
+            ),
+            (
+                DRUID,
+                "Maul",
+                &[("damagepercent", 90, 390), (ATTACK, 9, 39)],
+            ),
             (ASSASSIN, "Cloak of Shadows", &[(ARMOR, 10, 67)]),
             (
                 ASSASSIN,
@@ -861,7 +886,7 @@ mod tests {
             ),
         ];
         let of_the_warlock: [(u8, &str, Lines); 4] = [
-            (WARLOCK, "Consume", &[(LIFE, 5, 24)]),
+            (WARLOCK, "Consume", &[(LIFE, 5, 24), (MOVE, 15, 40)]),
             (WARLOCK, "Hex Bane", &[(RATING, 20, 191)]),
             (
                 WARLOCK,
@@ -872,7 +897,7 @@ mod tests {
                     ("item_manaafterkill", 1, 20),
                 ],
             ),
-            (WARLOCK, "Hex Purge", &[(RATING, 20, 191)]),
+            (WARLOCK, "Hex Purge", &[(RATING, 20, 191), (ATTACK, 10, 29)]),
         ];
         for (kind, more) in [
             (GameKind::Expansion, &[][..]),
@@ -900,6 +925,105 @@ mod tests {
                 assert_eq!(at(1), first, "{name} 1 {kind:?}");
                 assert_eq!(at(20), last, "{name} 20 {kind:?}");
             }
+        }
+    }
+
+    /// The lines of the speeds of `values`, `(statistic, value, text, parts)`.
+    fn speeds(values: &WithSkills) -> Vec<(&'static str, i64, &str, Vec<(&'static str, i64)>)> {
+        let lines = values.advanced.iter();
+        let lines = lines.filter(|line| ["attackrate", "velocitypercent"].contains(&line.stat));
+        let part = |part: &Contribution| match part.source {
+            Source::Skill { skill_id, .. } => (names([skill_id])[0], part.value),
+            _ => ("another source", part.value),
+        };
+        lines
+            .map(|line| {
+                let parts = line.detail.iter().map(part).collect();
+                (line.stat, line.value, line.text.as_str(), parts)
+            })
+            .collect()
+    }
+
+    /// The speeds of the active skills have their two lines after the others, with the texts of the
+    /// game. They add up, without the speeds of the items nor that of a passive skill, which has its own
+    /// line. At level 1: Frenzy gives 7 and 47 %, Quickness 21 and 23 %.
+    #[tag(unit)]
+    #[test]
+    fn the_speeds_of_the_active_skills_have_their_lines() {
+        // the increased attack speed and the faster run/walk of the items
+        let ring = [(93, 0, 20), (96, 0, 30), (OTHER_SKILL, id("Quickness"), 1)];
+        let swords = [RIGHT, LEFT].map(|hand| worn("ssd", hand, &[]));
+        let items = [vec![worn("rin", RING, &ring)], swords.to_vec()].concat();
+        let points = [("Frenzy", 1), ("Increased Speed", 1)];
+        let barbarian = character(BARBARIAN, &points, items);
+        for kind in BOTH {
+            assert_eq!(speeds(&values(kind, &barbarian, &["Shout"])), []);
+            let frenzy = values(kind, &barbarian, &["Frenzy"]);
+            let of_frenzy = [
+                ("attackrate", 7, "Attack Speed: +7%", vec![("Frenzy", 7)]),
+                (
+                    "velocitypercent",
+                    47,
+                    "Run/Walk Speed: +47%",
+                    vec![("Frenzy", 47)],
+                ),
+            ];
+            assert_eq!(speeds(&frenzy), of_frenzy);
+            assert!(
+                frenzy
+                    .advanced
+                    .iter()
+                    .all(|line| line.numbered && line.layer == 0)
+            );
+            let both = values(kind, &barbarian, &["Frenzy", "Quickness"]);
+            let of_both = [
+                (
+                    "attackrate",
+                    28,
+                    "Attack Speed: +28%",
+                    vec![("Frenzy", 7), ("Quickness", 21)],
+                ),
+                (
+                    "velocitypercent",
+                    70,
+                    "Run/Walk Speed: +70%",
+                    vec![("Frenzy", 47), ("Quickness", 23)],
+                ),
+            ];
+            assert_eq!(speeds(&both), of_both);
+        }
+    }
+
+    /// Frenzy asks for a melee weapon in each hand of the weapon set shown.
+    #[tag(unit)]
+    #[test]
+    fn frenzy_asks_for_a_weapon_in_each_hand() {
+        let of = |items: Vec<Item>, set| {
+            let barbarian = character(BARBARIAN, &[("Frenzy", 1)], items);
+            BOTH.map(|kind| !available_timed_skills(kind, &barbarian, set).is_empty())
+        };
+        let (first, second) = (WeaponSet::First, WeaponSet::Second);
+        let both = || vec![worn("ssd", RIGHT, &[]), worn("hax", LEFT, &[])];
+        assert_eq!(of(both(), first), [true; 2]);
+        assert_eq!(of(both(), second), [false; 2]);
+        assert_eq!(of(vec![worn("ssd", RIGHT, &[])], first), [false; 2]);
+        let with_a_shield = vec![worn("ssd", RIGHT, &[]), worn("buc", LEFT, &[])];
+        assert_eq!(of(with_a_shield, first), [false; 2]);
+    }
+
+    /// Quickness and Fade have the same group.
+    #[tag(unit)]
+    #[test]
+    fn quickness_and_fade_exclude_each_other() {
+        let points = [("Quickness", 1), ("Fade", 1), ("Venom", 1)];
+        let assassin = character(ASSASSIN, &points, Vec::new());
+        for kind in BOTH {
+            let expected = [
+                ("Quickness", vec!["Fade"]),
+                ("Fade", vec!["Quickness"]),
+                ("Venom", vec![]),
+            ];
+            assert_eq!(exclusions(kind, &assassin), expected);
         }
     }
 

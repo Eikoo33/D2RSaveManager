@@ -7,16 +7,18 @@
 use d2r_save::character::Character;
 
 use super::shares::shared_lines;
-use super::{Bonuses, Detail, detail};
+use super::{Bonuses, Detail, Source, detail};
 use crate::codec_tables::CodecTables;
 use crate::describe::item_describer::ItemDescriber;
 use crate::describe::stat::shown_fraction;
+use crate::describe::text_format::{Arg, format};
 use crate::game_mode::GameKind;
 use crate::language::Language;
 use crate::placement::attributes::{
     StatTotals, WeaponSet, character_detailed_totals, mercenary_items_detailed_totals,
     mercenary_level,
 };
+use crate::string_table::StringTable;
 
 /// A line of the advanced statistics: the sum of a statistic, never 0.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -102,6 +104,40 @@ pub(super) fn advanced_lines(
         }
     }
     lines
+}
+
+/// The speeds that the skills with a duration give (`itemstatcost.txt`), each one with the key of its
+/// text in the descriptions of the skills (`skilldesc.txt`).
+const SPEEDS: [(&str, &str); 2] = [
+    ("attackrate", "StrSkill106"),
+    ("velocitypercent", "StrSkill89"),
+];
+
+/// The lines of the speeds that the `active` skills give, their texts in `language`. These speeds are
+/// not those of the items (`item_fasterattackrate`, `item_fastermovevelocity`), so they are lines of
+/// their own. The values of several skills add up: no table says it, to check in the game.
+pub(super) fn speed_lines(
+    tables: &CodecTables,
+    active: &[(Source, StatTotals)],
+    language: Language,
+) -> Vec<AdvancedLine> {
+    let speeds = SPEEDS.into_iter().map(|(stat, key)| {
+        let id = tables.stat_id(stat).expect("a stat of the game");
+        let given = active.iter();
+        let given = given.map(|(source, totals)| (source.clone(), totals.get(id)));
+        let detail = detail(given.collect());
+        let value = detail.iter().map(|part| part.value).sum();
+        let text = StringTable::game().get(key, language);
+        AdvancedLine {
+            stat,
+            layer: 0,
+            value,
+            text: format(text, &[Arg::Int(value)]),
+            numbered: true,
+            detail,
+        }
+    });
+    speeds.filter(|line| line.value != 0).collect()
 }
 
 /// The value of `totals` for the statistic `id` with the parameter `layer`, 0 without it.

@@ -5,7 +5,7 @@
 
 use d2r_save::character::Character;
 
-use super::advanced::{AdvancedLine, advanced_lines};
+use super::advanced::{AdvancedLine, advanced_lines, speed_lines};
 use super::attack::{character_rating, mercenary_rating};
 use super::auras::AuraChoice;
 use super::damage::{Damage, held_weapons, in_whole_points, mercenary_damage_with, weapon_damage};
@@ -49,7 +49,7 @@ pub struct WithSkills {
     /// hand, which has the damages of each weapon ([`two_weapons`](super::two_weapons)).
     pub damage: Option<Vec<Damage>>,
     /// The lines of the advanced statistics that the skills change or add, in the order of the
-    /// game.
+    /// game, then the speeds that the active skills of a character give.
     pub advanced: Vec<AdvancedLine>,
 }
 
@@ -100,13 +100,15 @@ pub fn character_with_skills(
     let base = character_base(kind, character);
     let dexterity = base.with(tables, &bonuses.total).dexterity;
     let defense = character_defense(kind, character, weapon_set, dexterity);
+    let mut advanced = advanced_lines(kind, &bonuses, language);
+    advanced.extend(speed_lines(tables, skills.active(), language));
     changed_values(
         base.breakdown(tables, &bonuses),
         base.breakdown(tables, &totals.into()).resistances,
         raised_defense(tables, defense.detail, &skills_and_auras),
         rating.detail,
         damage,
-        advanced_lines(kind, &bonuses, language),
+        advanced,
     )
 }
 
