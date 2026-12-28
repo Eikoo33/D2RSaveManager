@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-23T22:10:46Z'
-updated_date: '2026-12-28T13:28:51Z'
+updated_date: '2026-12-28T13:41:20Z'
 labels:
   - backend
   - frontend
@@ -47,7 +47,7 @@ Fourth wave: where to put an item and what can be given away. Shown in the overl
 <!-- SECTION:PLAN:BEGIN -->
 | Wave | # | Agent | Content | Commits work / merge | Runner | State |
 |---|---|---|---|---|---|---|
-| 1 | R1 | rust-developer | rule of the spare copies and of "better than what is worn", route GET /api/spare, contract, golden files, business-rules.md | | | in progress |
+| 1 | R1 | rust-developer | rule of the spare copies and of "better than what is worn", route GET /api/spare, contract, golden files, business-rules.md | 5d3b4907, 871ae269, 0b18cfbe, d23ce915 / 46eb5f9f | Rust GATES OK at d23ce915 (4373, 3 ignored); front green: 5358 tests, build ok | merged |
 | 1 | F1 | frontend-developer | overlay: tab bar Search / Lists, view Lists (favourites and buffer, see and remove), commands /buffer and /fav | 77988a79 … 10bc70fd / c0376572 | front green: 5302 tests, 192 files, 100 %, gate 253 files, build ok | merged |
 | 2 | F2 | frontend-developer | overlay: tab Mules, free room for a size over every folder, command /room with a size; fix: an older reading no longer brings back a removed item | de562951, c2ba426c, 88c310bc / fa20846c | front green: 5358 tests, 193 files, 100 %, gate 259 files, build ok | merged |
 | 3 | F3 | frontend-developer | spare copies: view of the overlay with /spare, view of the Transfer tab with "Put all in the buffer" (needs R1) | | | in progress |
@@ -84,4 +84,10 @@ Fourth wave: where to put an item and what can be given away. Shown in the overl
 | 2026-12-28 | The stored items of an archived character of the same name as an active one are spare behind the active ones | developer, to show the user |
 | 2026-12-28 | Free room: equal mules are sorted by name then by folder. The last size is kept until the overlay restarts. The mules without room come last, muted | developer, told to the user |
 | 2026-12-28 | While the panel is folded on the tab Mules, the mules are read again at each change of the saves: the cost is low (61 mules, 0.04 s for the server) | orchestrator, told to the user |
+| 2026-12-28 | Groma finding readFavourites / readBuffer accepted (48d62a17) | user |
+
+| Reference saves | Rows |
+|---|---|
+| better than what is worn | 6 |
+| spare copies | 43, 129 cells |
 <!-- SECTION:NOTES:END -->
