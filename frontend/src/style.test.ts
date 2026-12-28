@@ -319,9 +319,26 @@ describe('frame of the windows of the page and of the dialogs', { tags: ['integr
     for (const source of Object.values(components)) expect(source).not.toContain('frame.svg')
   })
 
-  it('leaves an inner panel a thin border, without a gold frame nor a title strip', () => {
-    expect(rule(css, '.panel')).toContain('border: 1px solid var(--border);')
+  it('leaves a block of the character sheet without a visible border, its width still counted in --panel-frame', () => {
+    const panel = rule(css, '.panel')
+    expect(panel).toContain('padding: 12px 12px 13px;')
+    expect(panel).toContain('border: 1px solid transparent;')
+    expect(root('--panel-frame')).toBe(`${2 * (12 + 1)}px`)
     expect(css).not.toMatch(/\.panel::before|\.panel > /)
+  })
+
+  it('gives a block inside a block a thin border', () => {
+    expect(rule(css, '.panel .panel')).toContain('border-color: var(--border);')
+  })
+
+  // the look of the block is the one of the sheet: another screen that wants it is a decision of the user
+  it('draws the block on the character sheet only, with no copy of its rule in a tab', () => {
+    const users = Object.entries(components).filter(([, text]) => /class="(?:[^"]* )?panel[ "]/.test(text))
+    expect(users.length).toBeGreaterThan(0)
+    for (const [path, text] of users) {
+      expect(path).toMatch(/^\.\/components\/character-sheet\//)
+      expect(text).not.toMatch(/\.panel \{/)
+    }
   })
 
   it('writes the title of an inner block in plain small gold capitals', () => {

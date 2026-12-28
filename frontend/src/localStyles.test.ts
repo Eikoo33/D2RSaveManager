@@ -280,6 +280,11 @@ describe('Skills tab and its summary, 250 px wide', () => {
     expect(source('SkillTreesPanel')).toMatch(/\(width < 562px\) \{[^@]*\.tree \.name \{\s*letter-spacing: -0\.2px;/)
   })
 
+  // no arrow passes behind a name: it starts under it (SkillTreesPanel.test.ts) and goes round the skills on its way
+  it('draws no background under the name of a skill: the one of its block fades', () => {
+    expect(rule('SkillTreesPanel', '.name')).not.toContain('background')
+  })
+
   it('lays the level on the corner of its icon: it shows its composition and is clicked like the icon', () => {
     expect(rule('SkillLevel', '.level')).toMatch(/position: absolute;[^}]*cursor: pointer;/)
     expect(rule('SkillLevel', '.level')).not.toContain('pointer-events')
