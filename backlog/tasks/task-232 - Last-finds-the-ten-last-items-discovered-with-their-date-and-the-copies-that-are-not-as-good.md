@@ -6,6 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-28T17:27:31Z'
+updated_date: '2026-12-28T17:27:53Z'
 labels:
   - backend
   - frontend
@@ -21,7 +22,7 @@ ordinal: 240000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-User's request (2026-12-28): follow the discovery date of the items, but only for the ten last scanned items that have a unique identifier. A tab shows them. It also tells whether a mule or a character holds a copy that is not as good, so that the player knows at once whether a find replaces something.
+User's request (2026-12-28): follow the discovery date of the items, but only for the ten last scanned items that have a unique identifier. A tab shows them, in the overlay and in the application (user decision, 2026-12-28). It also tells whether a mule or a character holds a copy that is not as good, so that the player knows at once whether a find replaces something.
 
 What was found in the save format when the user asked the question:
 
@@ -43,7 +44,7 @@ Open points, to ask the user when the task is launched (proposals of the orchest
 | 4 | A character or an old save restored, or copied from another computer: its items look new | an identifier already seen keeps its date. The others count as finds |
 | 5 | An item sold, dropped or lost since | it stays in the ten, marked as no longer in the saves |
 | 6 | "Not as good" for a magic or rare item, which has no other copy to compare | no comparison is shown |
-| 7 | Place of the tab: a tab of the header, a sub-tab of Transfer beside Spare copies, or a part of the overlay | a sub-tab of Transfer, and a part of the overlay |
+| 7 | Place in each of the two. Application: a tab of the header, or a sub-tab of Transfer beside Spare copies. Overlay: a tab of its own, or a part of the tab Mules | a sub-tab of Transfer, and a tab of its own in the overlay |
 | 8 | Actions on a row: buffer button, favourite, opening of the owner | the same as in Spare copies |
 | 9 | Ten items per game mode, or ten in all | per game mode |
 | 10 | Should the skipped block of 128 bits be looked at first, in case it holds a date | yes, a short check on a copy of the saves before any code |
@@ -58,6 +59,7 @@ Open points, to ask the user when the task is launched (proposals of the orchest
 - [ ] #5 Each row tells whether a mule or a character holds a copy of the same item that is not as good, with its owner, its place and the values that differ
 - [ ] #6 The record of the dates survives a restart of the application, stays of a bounded size, and its format is in storage.md
 - [ ] #7 A failed write of the record is logged and does not stop the scan
+- [ ] #8 The list and its comparison are shown both in the overlay and in the application
 <!-- AC:END -->
 
 ## Definition of Done
