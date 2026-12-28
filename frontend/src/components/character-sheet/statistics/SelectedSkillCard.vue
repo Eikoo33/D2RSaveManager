@@ -12,12 +12,12 @@ import SourcedValue from './SourcedValue.vue'
 
 /**
  * Card of a selected skill. Its head (picture, side, name, level, level without the items) opens the menu of the
- * skills (`SkillMenu`), unless the skill cannot be changed. Under it, the values of the skill by its kind, each with
- * its detail by source (`SourcedValue`): the attack rating and the damage of each hit, named by its weapon when there
- * are two; the damage of a spell by type; the damage per second. A sentence replaces them when there is none. Then the
- * choices that act on the values: the shape of a Druid and Holy Shield. The rows are named in the language of the
- * items, the sentences in the one of the interface. Pure component: the values come from the props, the choices go to
- * the parent.
+ * skills (`SkillMenu`), unless the skill cannot be changed. Under it, the choices that act on the values: the shape of
+ * a Druid and Holy Shield. Then the values of the skill by its kind, each with its detail by source (`SourcedValue`):
+ * the attack rating and the damage of each hit, named by its weapon when there are two; the damage of a spell by type;
+ * the damage per second. A sentence replaces them when there is none. The rows are named in the language of the items,
+ * the sentences in the one of the interface. Pure component: the values come from the props, the choices go to the
+ * parent.
  */
 const props = defineProps<{
   /** place of the skill: "Left", "Right", "Attack"… */

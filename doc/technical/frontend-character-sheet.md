@@ -287,8 +287,10 @@ Two readings can cross, and a reading can fail:
 
 The values depend on two choices that the browser remembers for the character:
 
-- the skills of the buttons and the attack skill of the mercenary ([Skills chosen](#skills-chosen-skillchoicets)). They are known before any reading. So every request of `load` carries them (`skillChoice`);
-- the auras that count ([Auras chosen](#auras-chosen-aurachoicets)). The sheet must be read first to know which auras exist.
+- the skills of the buttons and the attack skill of the mercenary ([Skills chosen](#skills-chosen-skillchoicets));
+- the auras that count ([Auras chosen](#auras-chosen-aurachoicets)).
+
+The skills chosen are known before any reading. So every request of `load` carries them (`skillChoice`). For the auras, the sheet must be read first to know which ones exist.
 
 So `load` works in this order:
 
@@ -298,7 +300,7 @@ So `load` works in this order:
 
 When the user changes the auras, `chooseAuras` calls `load` with the new choice. One reading is then enough. The tab stays drawn with its former values until the answer. The checkbox changes at once.
 
-When the user changes a skill, its own or the one of the mercenary, the shape or Holy Shield, `CharacterDetail` stores the choice with `skillChoice.ts`. It then calls `load` with the auras of the last reading. One reading is enough here too, and the former values stay until the answer.
+The user can also change a skill of the buttons, the attack skill of the mercenary, the shape or Holy Shield. `CharacterDetail` then stores the choice with `skillChoice.ts`. It calls `load` with the auras of the last reading. One reading is enough here too. The former values stay until the answer.
 
 `AuraChoice` also emits `change` when it is created, so each time its tab opens. `chooseAuras` ignores a choice equal to the one of the last reading (`countedAuras`). So opening the tab does not read the sheet again. After a reading that failed, `countedAuras` is null. The next `change` then reads the sheet again, even with the same choice.
 
@@ -335,7 +337,9 @@ When the user changes a skill, its own or the one of the mercenary, the shape or
 - A save that could not be read has no choice either. Its character has no class (`classId` -1). The bar of its Skills tab holds the help sentence alone. Its Character tab has no bar.
 - A save read in part keeps the choice.
 - `chosenWeaponSet` keeps the set chosen. It goes back to 0 (the set I) whenever the character id changes. The chosen tab goes back to the Overview at the same time. A reload of the same character keeps the set chosen.
-- `weaponSetTabs` lists the tabs that offer the choice: Overview, Character, Skills, and Mercenary in two cases: there is an aura to choose (`auras`), or the right button of a weapon set holds an aura (`hasOwnAura`).
+- `weaponSetTabs` lists the tabs that offer the choice: Overview, Character and Skills. Mercenary joins them in two cases:
+  - there is an aura to choose (`auras`);
+  - the right button of a weapon set holds an aura (`hasOwnAura`).
 - The mercenary has a single set. But the auras of the character act on the mercenary. These auras depend on the weapon set of the character.
 
 ### Help sentences
@@ -1163,13 +1167,13 @@ Each wearer has its own tab (character sheet in tabs).
 
 | Block | Content | `flex` |
 |---|---|---|
-| `.equipment-column` | the doll of the character. Under it, the slot `skills`: the block [`SelectedSkills`](#selectedskills) | `0 1 272px` |
+| `.equipment-column` | the doll of the character, then the slot `skills` with the block [`SelectedSkills`](#selectedskills) | `0 1 272px` |
 | `.stats-main` | the main statistics, the [combat table](#defense-attack-rating-and-damage), then [`AuraChoice`](#aurachoice) | `0 1 340px` |
 | `.stats-side` | a wrapping flex too: `.stats-resistances` (`0 1 440px`) and `.stats-advanced` (`0 1 340px`) | `1 1 440px` |
 
 - Beside the two others, `.stats-side` has no room for its two parts on one line. The two parts then stack. Below the two others, they stand side by side. The rows by width are in [ui-design-character-sheet.md, Character tab](ui-design-character-sheet.md#character-tab).
-- A mule has no `.equipment-column`: neither doll nor skills.
-- A save that could not be read has no legend, no `.stats-main` and no `.stats-side`. It has no skills either: the API gives null for them. Only the doll stays. Its character has no class (`classId` -1). The API gives zeros for its values.
+- A mule has no `.equipment-column`. So it has neither doll nor skills.
+- A save that could not be read has no legend, no `.stats-main` and no `.stats-side`. It has no skills either. The API gives null for them. Only the doll stays. Its character has no class (`classId` -1). The API gives zeros for its values.
 - A save read in part has a class. `SheetCharacter` draws its legend and its statistics, although `character.error` is set.
 - The level and the experience of the character are in the [bar under the tabs](#bar-under-the-tabs).
 
@@ -1183,15 +1187,15 @@ The tab is shown when the character has a mercenary (`mercenary`, `mercenaryStat
    - `.wearer-body`: `.equipment-column`, then the main statistics (`.stats-column.panel.stats-main`). Only this `StatsPanel` receives `defense`, `attackRating`, `damage` and `weapons`, for the combat table. [`AuraChoice`](#aurachoice) comes under it, in the same panel;
    - `div.stats-columns.stats-row`: the resistances (`.stats-resistances`) and the advanced statistics (`.stats-advanced`) side by side.
 
-`.equipment-column` holds the doll. Under it comes the slot `skills`: the block [`SelectedSkills`](#selectedskills). The mercenary of a mule has neither.
+`.equipment-column` holds the doll, then the slot `skills` with the block [`SelectedSkills`](#selectedskills). The mercenary of a mule has neither doll nor skills.
 
-When `mercenaryStats` is null, the tab has no statistics, so it has neither `AuraChoice` nor skills. The bar under the tabs still offers the weapon set when an aura can act.
+When `mercenaryStats` is null, the tab has no statistics. So it has neither `AuraChoice` nor skills. The bar under the tabs still offers the weapon set when an aura can act.
 
 The widths come from `components/character-sheet/wearer.css`:
 
 | Block | Width |
 |---|---|
-| `.equipment-column` | from 204 to 272 px (`1 1 204px`): it takes the room beside the main statistics |
+| `.equipment-column` | from 204 to 272 px (`1 1 204px`), depending on the room beside the main statistics |
 | the main statistics, the advanced statistics | 340 px |
 | the resistances | 440 px |
 
@@ -1390,7 +1394,7 @@ The origin is one of these:
 
 Each aura is switched on or off separately.
 
-The choice is an `AuraChoice`. Its only field, `off`, holds the keys of the auras switched off. By default it is empty: every aura counts.
+The choice is an `AuraChoice`. Its only field is `off`. It holds the keys of the auras switched off. By default, `off` is empty. Every aura then counts.
 
 The functions of the module:
 
@@ -1404,13 +1408,18 @@ The functions of the module:
 
 - `aurasParameter` gives an empty text when no aura counts.
 - `countedAuras` ignores a key of the choice that is not available. The key stays in the choice. It applies again when the aura is back.
-- An older version also stored the own aura of the character, in a field `own`. `auraChoice` ignores this field and keeps `off`.
+- A stored choice can also hold a field `own`, the own aura of the character. `auraChoice` ignores this field and keeps `off`.
 
 The browser keeps the choice as told in [Choices kept in the browser](#choices-kept-in-the-browser-storedchoicets).
 
 #### Skills chosen (`skillChoice.ts`)
 
-This module remembers in the browser the skills chosen for the two buttons of a character ([`RG-PERS-08`](../functional/functional-specification.md#rg-pers-08)), and the attack skill of its mercenary ([`RG-PERS-09`](../functional/functional-specification.md#rg-pers-09)). `CharacterDetail` puts the choice in the request of the sheet.
+This module remembers in the browser the skills chosen for a character:
+
+- the skills of its two buttons ([`RG-PERS-08`](../functional/functional-specification.md#rg-pers-08));
+- the attack skill of its mercenary ([`RG-PERS-09`](../functional/functional-specification.md#rg-pers-09)).
+
+`CharacterDetail` puts the choice in the request of the sheet.
 
 The choice is a `SkillChoice`. Its fields are the parameters of the request ([Skills of the buttons](api.md#skills-of-the-buttons)):
 
@@ -1426,23 +1435,23 @@ The module stores only what the user changed. A field left out follows the save,
 | Function | What it does |
 |---|---|
 | `skillChoice(mode, characterId)` | gives the choice remembered for the character |
-| `chooseSkill(mode, characterId, button, skillId, savedSkillId)` | chooses the skill of a button. The skill of the save (`savedSkillId`) leaves the button to the save again |
+| `chooseSkill(mode, characterId, button, skillId, savedSkillId)` | chooses the skill of a button. With the skill of the save (`savedSkillId`), the button follows the save again |
 | `chooseShape(mode, characterId, shape)` | chooses the shape |
 | `switchHolyShield(mode, characterId, on)` | makes Holy Shield count or not |
 | `hasChosenSkills(choice)` | tells whether a button was changed |
 | `backToSavedSkills(mode, characterId)` | gives the four buttons back to the save. The shape, Holy Shield and the skill of the mercenary stay |
-| `chooseMercenarySkill(mode, characterId, skillId, defaultSkillId)` | chooses the attack skill of the mercenary. The default skill (`defaultSkillId`) forgets the choice |
+| `chooseMercenarySkill(mode, characterId, skillId, defaultSkillId)` | chooses the attack skill of the mercenary. With the default skill (`defaultSkillId`), the module forgets the choice |
 
-The API refuses the whole sheet for a value that it cannot read. So `skillChoice` checks each field. One wrong field gives the default choice. An unknown field is left out.
+The API refuses the whole sheet for a value that it cannot read. So `skillChoice` checks each field. When one field is wrong, it gives the default choice. It leaves out an unknown field.
 
 #### `SelectedSkills`
 
-`SelectedSkills` is the Skills block of a wearer: its title, one card per selected skill, and the way back to the first skills. The Character and Mercenary tabs use it. It does not read the API. It receives cards, and it emits the choices.
+`SelectedSkills` is the Skills block of a wearer. The Character and Mercenary tabs use it. It draws a title, one card per selected skill, and a link back to the first skills. It does not read the API. It receives the cards and emits the choices.
 
 | Prop or event | What it is |
 |---|---|
 | prop `cards: SkillCard[]` | the cards, in their order |
-| prop `back: string \| null` | the words of the link of the way back. Null hides the link |
+| prop `back: string \| null` | the text of the link back. Null hides the link |
 | event `choose: [key, skillId]` | a skill was chosen on the card `key` |
 | event `shape: [shape]`, `holyShield: [on]` | the shape or Holy Shield was changed |
 | event `reset` | the link was clicked |
@@ -1467,7 +1476,7 @@ The API refuses the whole sheet for a value that it cannot read. So `skillChoice
 
 `CharacterDetail` fills the slot `skills` of the two tabs:
 
-| Tab | No block | Link of the way back | When the link shows |
+| Tab | When there is no block | Text of the link back | When the link shows |
 |---|---|---|---|
 | Character | `stats.skillButtons[weaponSet]` is null | `selectedSkills.reset`: "Back to the skills of the game" | a button of either weapon set was changed (`hasChosenSkills`) |
 | Mercenary | `mercenaryStats` is null | `selectedSkills.resetMercenary`: "Back to the default skill" | `skillId` of `MercenaryAttack` is not `defaultSkillId` |
@@ -1476,7 +1485,7 @@ The API ignores a remembered skill that the mercenary does not have. This happen
 
 #### `SelectedSkillCard`
 
-One card. Its head holds the picture, the side, the name, the level and the number in parentheses. With `groups`, the head is a button that opens the menu (`useDropdown`). Without them, it is a plain element without the ▾. A choice, Escape or a press outside closes the menu. The focus then goes back to the head.
+`SelectedSkillCard` draws one card. Its head holds the picture, the side, the name, the level and the number in parentheses. With `groups`, the head is a button that opens the menu (`useDropdown`). Without them, it is a plain element without the ▾. A choice, Escape or a press outside closes the menu. The focus then goes back to the head.
 
 Two choices can follow the head:
 
@@ -1501,19 +1510,21 @@ At most one sentence stands under the values. The first case that applies gives 
 |---|---|
 | the card has a `note` | the note |
 | `kind` is `otherWeapon` | `selectedSkills.otherWeapon`: "This skill needs another weapon or a shield." |
-| there is no row | `selectedSkills.noDamage`: "No damage to show for this skill." It also stands for a skill whose calculation is not known |
+| there is no row | `selectedSkills.noDamage`: "No damage to show for this skill." |
+
+`selectedSkills.noDamage` also stands for a skill whose calculation is not known.
 
 `damageText.ts` gives the text, the colour and the name of a damage. `StatsPanel`, `StatSources` and this card share it.
 
 #### `SkillMenu`
 
-The menu of a card (`role="menu"`, class `floats`). Its icons are in the `groups` of the card. For a character, `skillCards.ts` makes them. A group without a skill is left out:
+`SkillMenu` is the menu of a card (`role="menu"`, class `floats`). It draws the skills of the `groups` of the card as icons. For a character, `skillCards.ts` makes these groups, in this order. It leaves out a group without a skill.
 
 1. Attack and the throws, without a title. They are the skills whose `level` is null;
 2. one group per tree, sorted by row then by column (`cell`);
 3. "Skills from items" (`skills.fromItems`): the skills with a level but without a `cell`.
 
-- Each icon is a `menuitemradio`. Its label gives the name, the level and "aura". The line at the bottom shows the same words for the icon under the pointer or with the focus.
+- Each icon is a `menuitemradio`. Its label gives the name, then the level, then "aura" for an aura. The line at the bottom shows the same words for the icon under the pointer or with the focus.
 - The skill of the button takes the focus when the menu opens. `trapFocus` keeps the focus in the menu.
 - An arrow goes to the previous or to the next icon, across the groups. After the last icon comes the first.
 - Escape emits `escape`. The other keys do not reach the sheet, except Tab.
@@ -1540,7 +1551,7 @@ The menu of a card (`role="menu"`, class `floats`). Its icons are in the `groups
 - The character id is `CharacterInfo.id`. Its form is `<folder>/<name>`. The folder is empty for an active character. Example: `/Eikar`.
 - The id changes when the character moves to another folder. The choice does not follow the character.
 - The moved character takes the choice already stored for its new id. Without one, it takes the default.
-- No choice is erased by a move. So a character put back in its first folder finds its old choice again.
+- A move erases no choice. So a character put back in its first folder finds its old choice again.
 - A malformed value gives the default. A storage that cannot be read gives the default too.
 - A write is not guarded, as in most other modules that use `localStorage`. When the browser refuses it, the function that changes the choice throws the error of the browser. The stored choice does not change.
 
@@ -1909,7 +1920,7 @@ The label of a `skill` line depends on its `origin` and on its `passiveAuraPoint
 
 `passiveAuraPoints` holds the points invested in the aura, without the items. The bonus depends on these points alone. So the label gives them, not the `level` of the line. `tCount` chooses the singular or the plural text. Only a `SourceLine` has this field, never a `DamageSourceLine`.
 
-A `synergy` line is in the damage of a skill of the buttons only. Its label is `stats.source.synergy`, or `stats.source.synergyOne` for one point. It gives the name of the other skill and the points invested in it (`points`). Example: "Teeth, synergy (20 base points)" / « Dents, synergie (20 points de base) ».
+Only the damage of a skill of the buttons has a `synergy` line. Its label is `stats.source.synergy`, or `stats.source.synergyOne` for one point. It gives the name of the other skill and the points invested in it (`points`). Example: "Teeth, synergy (20 base points)" / « Dents, synergie (20 points de base) ».
 
 An aura can add elemental damage. Its line is then in the section of this damage. Example: "Holy Fire (level 5, character)".
 

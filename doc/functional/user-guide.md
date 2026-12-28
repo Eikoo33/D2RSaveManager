@@ -95,7 +95,7 @@ The full, numbered list of requirements is in the [functional specification](fun
   | Tab | What it shows |
   |---|---|
   | **Overview** | every item at once: the equipment of the character and of its mercenary, the inventory, the cube and the personal stash. The sheet opens on it |
-  | **Character** | its level and experience, its equipment and its statistics |
+  | **Character** | its level and experience, its equipment, the skills of its two buttons and its statistics |
   | **Mercenary** | its card, its equipment, its skills, its statistics and its auras. No tab without a mercenary |
   | **Skills** | the skill trees. Not for a mule |
   | **Quests and Waypoints** | the quests or the waypoints. Not for a mule |
@@ -135,7 +135,7 @@ The full, numbered list of requirements is in the [functional specification](fun
   - **Choice of the auras:** it is under the statistics of the **Character** and **Mercenary** tabs. It shows only when an aura can change a value.
 
     - The list **Other auras** holds the auras of the items, of the mercenary and of the items of the mercenary.
-    - The active aura of the character is not in this list. It is the skill of its right button (see **Skills of the two buttons** below).
+    - The active aura of the character is not in this list. It is the aura on its right button (see **Skills of the two buttons** below).
     - At the start, all the auras are ticked. Untick those that must not count.
     - The values change as soon as you change the choice.
     - The choice is the same in both tabs and for both weapon sets. Your browser remembers it for each character.
@@ -151,18 +151,22 @@ The full, numbered list of requirements is in the [functional specification](fun
 
     | Part of a card | What it shows |
     |---|---|
-    | the top | the skill, its level, then the points you invested, in brackets. The level is blue when items raise it |
-    | the values | the attack rating and the damage of the skill. With two weapons, each weapon has its own. A spell has one line per type of damage. Some spells have their damage per second |
-    | a sentence | the skill needs another weapon, or it has no damage to show |
+    | the top | the skill, its level, then the points you invested, in brackets |
+    | the values | the attack rating and the damage of the skill |
+    | a sentence | the skill needs another weapon or a shield, it has no damage to show, or it is the active aura |
 
     - Click a skill to choose another one. The menu shows the skills that this button accepts, by tree. The skills that only your items give come last.
+    - The level is blue when items raise it.
+    - With two weapons, each weapon has its own values.
+    - A spell has one line per type of damage. Some spells show their damage per second.
     - Click an underlined value to see where it comes from.
     - An aura on the right button is the active aura of the character. It counts in the values **With skills** of the character and of its mercenary.
-    - A Druid can use some skills as a werewolf and as a werebear. Choose the shape on the card.
-    - For Smite, tick **Holy Shield** when it is active. The save does not tell it.
-    - Each weapon set has its own two skills. Your browser remembers your choices for each character.
-    - **Back to the skills of the game** forgets the skills you chose, for both weapon sets.
-    - Your choices change nothing in the game nor in the save.
+    - A Druid can use some skills both as a werewolf and as a werebear. Choose the shape on the card. At the start, it is the werewolf.
+    - For Smite, tick **Holy Shield** when it is active. Your save does not tell whether it is active. The box shows only when the character can use Holy Shield.
+    - Each weapon set has its own two skills.
+    - Your browser remembers your choices for each character.
+    - **Back to the skills of the game** forgets the skills you chose, for both weapon sets. It shows only after you changed a skill. It keeps the shape and the box **Holy Shield**.
+    - Your choices change neither the game nor your save.
   - **Values in town:** the sheet gives the values outside town. In town, the game leaves out some auras. Untick them to see the values in town:
 
     | Values in town | Auras to untick |
@@ -201,10 +205,10 @@ The full, numbered list of requirements is in the [functional specification](fun
   - **Two swords:** a Barbarian can hold two swords. When it can use both, each sword has its own attack rating and its own damage, under its name, as for a character with two weapons.
 - **Skills of the mercenary:** the block **Skills** is under the equipment of the **Mercenary** tab.
   - The card **Attack** shows one attack skill, with its attack rating and its damage. At the start, it is the first skill that deals damage. Click it to choose another one.
-  - The card **Aura** shows the aura of the mercenary, when it has one. This aura is always active, so there is nothing to choose.
+  - The card **Aura** shows the aura of the mercenary, when it has one. This aura is always active. There is nothing to choose.
   - The number in brackets is the level of the skill without the items of the mercenary.
-  - Your browser remembers the skill you chose. **Back to the default skill** forgets it.
-  - The values follow the weapon set you choose for the character, because the auras of the character depend on it.
+  - Your browser remembers the skill you chose. **Back to the default skill** forgets it. It shows only when you chose another skill.
+  - The auras of the character depend on its weapon set. So the values of the mercenary follow the weapon set you choose for the character.
 - **Damage:** the total of every type, for the character and for the mercenary. It has the same colour as in the game. The first line that applies gives the colour, whatever the size of each element:
 
   | The damage has | Colour |
@@ -265,11 +269,19 @@ The full, numbered list of requirements is in the [functional specification](fun
 
 ![The sheet of a character](images/user-guide/character-sheet.png)
 
-*The **Character** tab of a sheet: under the header (class, level, gold) and the tabs, the level and experience of the character. Then come the legend of the colours, its equipment, the skills of its two buttons, and its statistics: base, with its items and with its skills. The statistics end with the defense, then the attack rating and the damage of each of its two weapons. Under them is the choice of the auras: here, the Holy Freeze of the mercenary. The resistances for the three difficulties and the advanced statistics are below. The skills raise the four resistances of this Barbarian, so each one has a row **With skills**.*
+*The **Character** tab of a sheet: under the header (class, level, gold) and the tabs, the level and experience of the character. Then come the legend of the colours, its equipment and the skills of its two buttons. Its statistics follow: base, with its items and with its skills. They end with the defense, then the attack rating and the damage of each of its two weapons. Under them is the choice of the auras: here, the Holy Freeze of the mercenary. The resistances for the three difficulties and the advanced statistics are below. The skills raise the four resistances of this Barbarian, so each one has a row **With skills**.*
 
 ![The detail of a statistic](images/user-guide/stat-sources.png)
 
-*In the **Character** tab, hovering an underlined value shows where it comes from. Here, the stamina with the skills: the base, each item, then the passive skill Increased Stamina with its level.*
+*In the **Character** tab, a click on an underlined value shows where it comes from, and keeps the detail open. Here, the stamina with the skills: the base, each item, then the passive skill Increased Stamina with its level.*
+
+![The menu of the skills](images/user-guide/selected-skills.png)
+
+*The block **Skills** of a Paladin. The menu of the right button is open: its skills by tree, with their level. Concentration is on this button, so it is the active aura. It raises the damage of Blessed Hammer, the skill of the left button.*
+
+![The mercenary of a character](images/user-guide/mercenary-sheet.png)
+
+*The **Mercenary** tab: the card of the mercenary, its equipment, the cards **Attack** and **Aura** of its skills, then its statistics.*
 
 ![The choice of the auras](images/user-guide/aura-choice.png)
 
@@ -1273,6 +1285,13 @@ The application writes what it does to a log file: the scans, the backups, each 
   - the skills it casts;
   - the same effects of the auras as for a character;
   - the stamina that Vigor gives and the mana regeneration that Meditation gives. The sheet of a mercenary shows neither stamina nor mana.
+- The block **Skills** shows no damage for some skills, because their calculation is not known or depends on an item:
+  - Multiple Shot, Blade Fury, Blade Sentinel, Blade Shield and Echoing Strike;
+  - Thorns, Lightning Bolt and Hunger;
+  - Smite with an ethereal shield, or with a weapon that adds damage to every attack, such as Grief;
+  - the kicks of an Assassin without boots, or with ethereal boots;
+  - the skill of a mercenary when one of its items raises the damage of the same element.
+- Many damages of the block **Skills** were calculated from the tables of the game, and were not compared with the game yet.
 - The mana regeneration of a Sorceress can be higher than in the game when her items raise the skill Warmth. The application counts the full level of the skill. The game showed less for the one Sorceress that was checked.
 - The game may let a Warlock with the skill Levitation Mastery use a weapon that the application shows as unusable.
 - A rune made in the Horadric Cube is told from a rune picked up by comparing two scans: in case of doubt, a rune is found late rather than wrongly.
