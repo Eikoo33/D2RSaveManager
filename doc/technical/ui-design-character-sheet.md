@@ -706,7 +706,7 @@ The size of each element does not matter. Example: fire 13–46 with lightning 1
   - several lines of a skill are one under the other, aligned on the right;
   - when both sides do not fit on the row, the right side goes under the name. It stays aligned on the right;
   - the row of a skill has no detail. It is not underlined and a click does nothing;
-- the text of the first two groups underlined with muted dots, like any value that has a detail. The whole line opens the detail;
+- the text of the first two groups and of the chances underlined with muted dots, like any value that has a detail. The whole line opens the detail;
 - a long text wraps. There is never a horizontal scroll;
 - the box has no scroll of its own. It takes the height of its lines. The whole sheet scrolls;
 - a faint `—` when the items give no line.
