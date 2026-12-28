@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-27T19:45:03Z'
-updated_date: '2026-12-28T17:08:58Z'
+updated_date: '2026-12-28T17:28:58Z'
 labels:
   - backend
   - frontend
@@ -66,7 +66,7 @@ Branch `feature/selected-skills`, worktrees `wt/skills-*`.
 | 3 | 7 | rust-developer | Damage over time and by second: `descdam` 8, 9, 23, 27 | `078be5cf` / `707e0680` | joined: verify without mutants green, 3853 tests | done |
 | 3 | 8 | rust-developer | Mixed and own formulas: `descdam` 6, 11, 17, 18, 20, 21, 22, 24, 28 | `5a174c57` / `66059aae` | verify without mutants green, 3862 tests | done |
 | 3 | 9 | rust-developer | Auras with damage: `descdam` 25 (captures of Clood) | `48de3c38`, `689eaddd` / `66059aae` | with 8 and the API: verify without mutants green, 3885 tests | done |
-| 4 | 10 | rust-developer, frontend-developer | Mercenary: own skills of each act. 10a calculation and API, 10b block of the Mercenary tab |  |  | 10a in progress |
+| 4 | 10 | rust-developer, frontend-developer | Mercenary: own skills of each act. 10a calculation and API, 10b block of the Mercenary tab | 10a `4eb20d57` / `95f7d365` | 10a: verify without mutants green, 3911 tests | 10a done, 10b in progress |
 | 5 | 11 | orchestrator, user | Captures of the game per family, skills without a capture marked to check in business-rules.md | | | to do |
 | 5 | 12 | orchestrator, doc-reviewer | Documents, user guide, screenshots, PDF, merge | | | to do |
 
@@ -190,4 +190,24 @@ Correction (2026-12-28), Dragon Tail of Anjali: 35-96 (set I) and 24-66 (set II)
 | --- | --- | --- |
 | Own aura of Baltazar, set I | none by default, chosen with a radio button | Concentration, from the right button |
 | Damage of the mercenary of Baltazar, set I | 184-208 without the own aura | 391-443 |
+
+| Date | Decision (mercenary) | By |
+| --- | --- | --- |
+| 2026-12-28 | The skill shown first is the first one of hireling.txt that deals damage, whatever the weapon | orchestrator |
+| 2026-12-28 | Jab is accepted with every weapon of the act 2 mercenary, polearms included. The table asks for a spear: to check | developer, accepted by the orchestrator |
+| 2026-12-28 | No synergy for a mercenary. No damage when its items give a percent of the element of the skill. To check | developer, accepted by the orchestrator |
+
+| Mercenary of (weapon set I), to check in the game | Attack rating of Jab | Damage without aura | Damage with the auras |
+| --- | --- | --- | --- |
+| Anjali | 8664 | 257-285 | 382-415 |
+| Baltazar | 7182 | 214-243 | 339-373 |
+| Clood | 7860 | 228-256 | 353-386 |
+| Eikar | 8254 | 242-271 | 367-401 |
+| Ilda | 13996 | 703-3690 | the same |
+| Lydia | 8254 | 242-271 | 392-438 |
+| Picsou | 6717 | 1005-4747 | 1130-4877 |
+| Qarom | 6646 | 188-215 | 294-336 |
+| Valhara | 15211 | 480-1123 | 1163-2461 |
+
+The game shows the normal attack of a mercenary, not the one of its skill: the comparison is limited. No reference save has a mercenary of acts 1, 3 or 5.
 <!-- SECTION:NOTES:END -->
