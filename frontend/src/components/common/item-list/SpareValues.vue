@@ -11,22 +11,20 @@ import OwnerLink from '../owner/OwnerLink.vue'
  * Why the copy of a row is there, compared with another copy of the item: the values that differ, one line per copy,
  * the better one last and in green, and where the other copy is. `against` tells the other copy: the kept one, at least
  * as good, or the worn one, which the copy of the row beats. Two equal copies have one line. With `plain`, the owner is
- * a plain text. With `toned`, the label and
- * the values of each copy have the colour of its card (`ComparedCards`).
+ * a plain text. The label and the values of each copy have the colour of its card (`ComparedCards`).
  */
 const props = defineProps<{
   copy: ItemRecord
   other: ItemRecord
   against: Against
   plain?: boolean
-  toned?: boolean
 }>()
 
 const lines = computed(() => {
   const [own, others] = differentValues(props.copy, props.other)
   const lines = ROW_SIDES[props.against].map(({ of, title, tone }) => ({
     label: title,
-    tone: props.toned && tone,
+    tone,
     values: (of === 'copy' ? own : others).join(' · ') || t('spare.sameValues'),
     place: of === 'other' && props.other,
   }))
@@ -66,21 +64,16 @@ const lines = computed(() => {
   font-size: 13px;
   line-height: 1.35;
 }
-dt {
-  color: var(--muted);
-}
 dd {
   margin: 0;
   overflow-wrap: anywhere;
-}
-dd:last-child .values {
-  color: var(--ok);
 }
 dt.worse,
 .worse .values {
   color: var(--worse);
 }
-dt.better {
+dt.better,
+.better .values {
   color: var(--ok);
 }
 .other {

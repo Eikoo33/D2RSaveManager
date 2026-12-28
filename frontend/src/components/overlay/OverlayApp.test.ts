@@ -20,6 +20,7 @@ import { overlayPanelView } from '../../overlayPanelView'
 import { overlaySearch } from '../../overlaySearch'
 import { sendToShell } from '../../overlayShell'
 import { referenceItem } from '../../referenceItem.fixture'
+import { BEST_RING, LOW_RING } from '../../spare.fixture'
 import { store } from '../../store'
 import OverlayApp from './OverlayApp.vue'
 
@@ -133,6 +134,20 @@ describe('page of a window of the overlay', () => {
     await vi.waitFor(() => expect(w.get('.pin').attributes('aria-pressed')).toBe('true'))
     expect(owner()).toBe('Ilda')
     expect(api.items).toHaveBeenCalledTimes(1)
+  })
+
+  it('shows the two copies of its address, pinned or not, then one of them alone', async () => {
+    vi.mocked(api.items).mockResolvedValue({
+      entries: [{ key: 'unique:122', items: [LOW_RING, BEST_RING] }],
+    } as unknown as ItemPage)
+    nativeShell()
+    const w = await open('#/card/unique%3A122/copy/ring-low/with/spare%3Aring-best')
+    expect(surfaces(w)).toEqual(['Two cards of the same item'])
+    location.hash = '#/card/unique%3A122/copy/ring-low/with/spare%3Aring-best/pinned'
+    await vi.waitFor(() => expect(w.get('.pin').attributes('aria-pressed')).toBe('true'))
+    expect(surfaces(w)).toEqual(['Two cards of the same item'])
+    location.hash = '#/card/unique%3A122/copy/ring-low'
+    await vi.waitFor(() => expect(surfaces(w)).toEqual(['Item card']))
   })
 
   it('follows the pin of its address without reading the item again', async () => {
@@ -370,6 +385,22 @@ describe('page in an ordinary browser', () => {
     expect(surfaces(w)).toEqual(['band', 'Search', 'Item card'])
     await press('Escape')
     expect(surfaces(w)).toEqual(['band'])
+  })
+
+  it('shows a pair and the card of its first copy, each one closed on its own', async () => {
+    vi.mocked(api.items).mockResolvedValue({
+      entries: [{ key: 'unique:122', items: [LOW_RING, BEST_RING] }],
+    } as unknown as ItemPage)
+    const w = await open('#/panel')
+    const card = { itemId: 'unique:122', copy: 'ring-low' }
+    sendToShell({ type: 'openCard', ...card, with: 'spare:ring-best' })
+    await flushPromises()
+    await w.get('.overlay-pair .pin').trigger('click')
+    sendToShell({ type: 'openCard', ...card })
+    await flushPromises()
+    expect(surfaces(w).slice(2)).toEqual(['Two cards of the same item', 'Item card'])
+    await w.get('.overlay-pair button[aria-label="Close"]').trigger('click')
+    expect(surfaces(w).slice(2)).toEqual(['Item card'])
   })
 
   it('shows several cards beside the panel, each one with its own buttons', async () => {

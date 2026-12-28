@@ -186,7 +186,7 @@ body {
   scrollbar-width: none;
 }
 /* the window of a card: the card scrolls inside itself */
-:root:has(> body > #app > .overlay-surface.floats) {
+:root:has(> body > #app > :is(.overlay-surface.floats, .overlay-pair)) {
   overflow: hidden;
 }
 

@@ -62,6 +62,7 @@ onUnmounted(() => {
     v-else-if="view.name === 'card'"
     :item-id="view.itemId"
     :copy-id="view.copy!"
+    :compared-with="view.with"
     :pinned="view.pinned"
   />
   <OverlayCopiesList v-else-if="view.name === 'copies'" :item-id="view.itemId" />

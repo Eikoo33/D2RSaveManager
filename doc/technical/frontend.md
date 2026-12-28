@@ -3578,7 +3578,7 @@ The favourite lists keep their height.
 
 ### Two cards side by side (`ItemPairCard`)
 
-`ItemPairCard` shows two copies of an item side by side, and what differs between them ([`EF-DEP-08`](../functional/functional-specification.md#ef-dep-08)). Only `SpareView` uses it.
+`ItemPairCard` shows two copies of an item side by side, and what differs between them ([`EF-DEP-08`](../functional/functional-specification.md#ef-dep-08)). Only `SpareView` uses it. The overlay shows the same cards with [`OverlayPair`](#two-cards-in-the-overlay-overlaypair).
 
 ```mermaid
 flowchart TD
@@ -3600,7 +3600,7 @@ flowchart TD
 | `sides` | the first card, then the second one. Each has its `record`, its `tone` (`worse` or `better`), the keys `title` and `note` of its band, and its `lines` |
 | `lines.gaps` | the lines that differ, by part. `defense` is the defence. `properties-3` is the line 3 of `properties` |
 | `lines.rows` | the row of each line of a list, by part |
-| `rows` | the rows of the grid, as a value of `grid-template-rows`. Each row has the name of its part |
+| `rows` | the rows of the grid, as a value of `grid-template-rows`. Each row has the name of its part. The variables `--band` and `--block-gap` of `ComparedCards` give the height of the band and the gap between two blocks |
 
 **The words of the bands.** `ROW_SIDES` holds the keys of the title and of the note, the tone and the order of both copies. `SpareValues` reads the same constant. So a row and its cards always have the same words. When both copies have the same values, `SAME_NOTES` gives the two notes instead: `spare.same` and `spare.sameValues`.
 
@@ -3638,11 +3638,22 @@ A line without a match gets a row of its own. So the next lines stay level.
 | `press` | the pointer is down on a band. The page starts the move |
 | slot `tools` | the buttons, in the top right corner |
 | slot `place` | where the copy is, in a root with the class `where`. It has four lines at most |
-| slot `lists` | the favourite lists of the copy |
+| slot `lists` | the block between the description and the rolls. Its root has the class `item-favourite-lists` or `card-actions` |
+| `cards` (exposed) | the element that holds both cards, whole |
 
 - Under 510 px of width, the second card goes under the first one. Each card then has its own rows. It is a container query: the component follows its own width.
+- One under the other, the cards are `display: contents`. A band is `sticky` inside its containing block only. So this block must hold both cards. The band of the second card can then stay at the bottom (`bottom: 0`) while the first card shows.
 - A page limits the height with the variable `--pair-height`. Both cards then scroll together, and their bands stay in view.
 - Each card is a `role="group"`. Its name (`itemCard.compared`) holds the words of its band and the name of the item.
+
+**`isPair(copy, other, against)`** of `cardPair.ts` says whether the bands would be true. It follows the rule of the backend ([Spare copies](../functional/business-rules.md#spare-copies)): a higher value is always the better one. The overlay calls it, because its cards stay open after a change of the saves.
+
+| `against` | Both copies make a pair when |
+|---|---|
+| `kept` | no value of `other` is lower than the one of `copy` |
+| `worn` | `other` is worn by a character or a mercenary. No value of `copy` is lower, and one at least is higher |
+
+In both cases, no roll is missing nor out of its range.
 
 **`ItemPairCard`** is a `role="dialog"` with the name `itemCard.pair`. It takes what `bind` of [`useHoverCards`](#cards-of-the-hovered-items-usehovercards) gives. It moves with [`useDraggableCard`](#floating-card-moved-by-its-band-usedraggablecard).
 
@@ -5038,6 +5049,7 @@ One window shows one view. The hash of the address names the view. `viewOf(hash)
 | `overlay.html#/settings` | `OverlaySettings`: the settings of the overlay | 640 px × its content |
 | `overlay.html#/card/<key>/copy/<id>` | `OverlayCard`: the [card of one copy](#card-of-an-item-in-the-overlay) | 304 px × its content |
 | `overlay.html#/card/<key>/copy/<id>/pinned` | `OverlayCard`: the same card, pinned | 304 px × its content |
+| `overlay.html#/card/<key>/copy/<id>/with/<with>`, with or without `/pinned` | `OverlayCard`: the [two cards](#two-cards-in-the-overlay-overlaypair) of a copy and of the one it is compared with | 618 px × its content, or 304 px on a narrow screen |
 | `overlay.html#/card/reference%3Aunique%3A<id>`, `overlay.html#/card/reference%3Aset%3A<id>` | `OverlayReferenceCard`: the [reference card](#reference-card-of-the-overlay) of an item without a copy to show | 304 px × its content |
 | the same address, then `/pinned` | `OverlayReferenceCard`: the same card, pinned | 304 px × its content |
 | `overlay.html#/copies/<list>` | `OverlayCopiesList`: the [list of the copies](#list-of-the-copies-of-a-row) of a row | 304 px × its content |
@@ -5521,6 +5533,7 @@ Two parts of the view Mules show the lists of `spareCopies`. They share their re
 - `OverlaySpareList` calls `followSpareCopies()`. The answer is in a module. So a change of part asks the backend for the lists only in three cases: the saves have changed, the setting [`muleRegex`](configuration.md#muleregex) has changed, or the last reading failed.
 - The rows are [`OverlayListRow`](#lists-of-the-overlay), without a ✕. In `OverlaySpare`, the slot `end` holds the cells and `BufferToggle`. A copy worn by a mule takes no cell. Its `.cells` stays, without text, so the rows stay aligned.
 - Only `OverlaySpare` reads the buffer, with `useOverlayList(readBuffer, …)`. It reads it when it shows, and when a card or the application may have changed it. So the buffer buttons of the rows stay up to date.
+- A click on a row opens the [two cards](#two-cards-in-the-overlay-overlaypair) of its copies. The prop `comparedWith` of `OverlayListRow` names the other copy.
 - The prop `toggle` of `BufferToggle` goes through `act`. The page has no toast. So `OverlaySpare` gives the refusals to the frame (prop `errors`).
 
 ### Lists of the overlay
@@ -5824,6 +5837,7 @@ flowchart TD
 - The function measures the surface without its limit of height. It puts the limit back at once, with the scroll of each area. Otherwise, a card limited by its window would send the height of this window. The window could then never grow again.
 - A `ResizeObserver` watches the surface. In a window too low, a content can grow while the card keeps its size. So the card also gives its `contents` to watch: the description, the buttons with their menu, and the list of the open tab.
 - A change of tab puts another list in the card. The observer watches this list at once. So the card posts its new height.
+- The card can also change its surface, between [two cards](#two-cards-in-the-overlay-overlaypair) and one. The observer then leaves the former surface for the new one.
 
 **No scroll bar around a surface.** `:root.overlay` of `style.css` has `scrollbar-width: none`. A window has the size of its surface, so it has no room for a bar. But the height of a window has a limit: 544 for the panel and 728 for a card and for the list of the copies. The limit is lower on a low screen. Without this rule, a window too low for an instant would keep two bars:
 
@@ -5832,6 +5846,32 @@ flowchart TD
 3. Both bars then stay.
 
 In a window too low for the search or the settings, the page still scrolls, without a bar. The page of a card does not (`overflow: hidden`). The lists inside a surface keep their own bar.
+
+#### Two cards in the overlay (`OverlayPair`)
+
+A row of the [spare copies](#spare-copies-of-the-overlay) opens the cards of its two copies in one window ([`EF-OVL-11`](../functional/functional-specification.md#ef-ovl-11)).
+
+```mermaid
+flowchart TD
+  address["address .../copy/id/with/spare:other"] --> card["OverlayCard: reads the copies of the row"]
+  card --> copy{"is the copy of the row there?"}
+  copy -- no --> gone["overlay.itemGone, as for any card"]
+  copy -- yes --> pair{"is the other copy there, and is isPair() true?"}
+  pair -- yes --> both["OverlayPair: both cards"]
+  pair -- no --> single["the card of the copy alone, 618 px wide"]
+```
+
+- `viewOf` of `overlayViews.ts` reads the address. It decodes `with`. A text that it cannot decode is left out, and the card is the one of the copy alone.
+- `withOther(against, other)` writes the field `with`. `comparisonOf(text)` reads it. It gives nothing for a text that it does not know.
+- `useItemCopies` finds the other copy with `otherId`. It makes no other request, because both copies are in the same row.
+- The card works out the pair again at each reading. So it goes from a pair to a single card and back. It does not read `GET /api/spare`. This answer holds the copies of every item, and `isPair` needs only two of them.
+- The pair does not follow the choice of the backend. A third copy can become the kept one. The pair stays, because its bands are still true.
+- `OverlayPair` gives `ComparedCards` the slots of the overlay: `CardTools`, `OverlayPlace` and `OverlayCardActions`. The last one goes on the card of the copy of the row only.
+- A pair does not show the pieces of the set. So the card does not read them.
+- Its messages are those of a single card. `usePostedHeight` posts the height of both cards.
+- When the pair gives way to a single card, the surface of the window is another element. `usePostedHeight` watches this new surface and posts its height, even the same one.
+- The surface has the limit of height of a card. `.scroll` of `ComparedCards` then scrolls both cards.
+- In `textures.css`, the stone of each block is on a `::before` layer that takes `--overlay-opacity`.
 
 #### Buttons of the card
 
@@ -6028,6 +6068,7 @@ flowchart TD
 | `{"type":"openSettings"}` | show the settings in the panel | the settings button of the search, the command `/settings` |
 | `{"type":"openCard","itemId":"…"}` | show the card of an item | the choice of the line of a unique or set item without a row |
 | `{"type":"openCard","itemId":"…","copy":"…"}` | show the card of one copy of this item | the choice of a result, for its first copy found. The first answer of the list of the copies that holds a copy, for its first copy. The choice of a copy in this list |
+| `{"type":"openCard","itemId":"…","copy":"…","with":"…"}` | show the [two cards](#two-cards-in-the-overlay-overlaypair) of this copy and of another one | the choice of a row of the spare copies, or of the copies better than a worn one |
 | `{"type":"openCopies","itemId":"…"}` | show this [list of copies](#the-text-of-the-search-in-the-list), or close it when it is already open | the choice of a result with several copies found |
 | `{"type":"closeCopies"}` | close the list of the copies | the ✕ of the list. While the list is open, a change of the text or of the quick filter, the choice of a line without a list, and the opening of the settings. Also the answer to a new text, when it fails or does not hold the row of the list |
 | `{"type":"previousCopy"}` | give ↑ to the list of the copies | ↑ in the search, while the list is open |
@@ -6049,6 +6090,7 @@ The fields of `openCard` and of `openCopies`:
 
 - **`itemId`** is the key of a row of the search results. In `openCard`, it can also be the one of a [reference card](#reference-card-of-the-overlay), for example `reference:unique:7`. In `openCopies`, the [text of the search](#the-text-of-the-search-in-the-list) follows the key, for example `unique:7?q=shako`.
 - **`copy`**, in `openCard` only, is the [`id`](data-model.md#forms-of-id) of one copy of this row, for example `/Eikar#0`. Every `openCard` has this field, except the one of a reference card.
+- **`with`**, in `openCard` only, names the other copy of a pair: `spare:<id>` for the kept copy, `better:<id>` for the worn copy. For example `spare:/Toto#3`. It is a part of the identity of the card. So a pair and the card of its copy can be open together.
 
 The new card takes the place of the last card that is not pinned. The shell closes the other cards that are not pinned. It does so even when the card asked for is already open. When every card is pinned, one more card opens ([`EF-OVL-04`](../functional/functional-specification.md#ef-ovl-04)). The shell alone chooses the place of the card.
 
@@ -6066,13 +6108,14 @@ A view never changes by itself after a message. The shell changes it with a new 
 |---|---|
 | `{"type":"shortcut","listened":"Ctrl+Space","refused":null}` | keeps [the shortcut that works](#shortcut-that-works) in `shortcutState` |
 | `{"type":"cardClosed","itemId":"…"}` | empties `overlaySearch.selected` and [`openedCard`](#second-click-on-a-row) when they hold this key. The line is then no longer chosen. The page of the panel receives this order |
+| `{"type":"cardClosed","itemId":"…","copy":"…","with":"…"}` | empties `openedCard` when it holds this pair. The chosen line of the search stays chosen |
 | `{"type":"copiesClosed","itemId":"…"}` | empties `openCopiesList` of `overlayOrders.ts` when it holds this list. The count of the row is then no longer marked. The page of the panel receives this order |
 | `{"type":"previousCopy"}`, `{"type":"nextCopy"}`, `{"type":"chooseCopy"}` | keeps the key in `copyKey`. The page of the list receives this order. It acts on its [highlighted copy](#list-of-the-copies-of-a-row) |
 | `{"type":"panel","open":true}` | keeps `open` in `panelOpen`. The [band](#band-of-the-overlay) turns its arrow. The [card](#card-while-the-panel-is-folded) shows or hides its buttons |
 
 - [Order of the shortcut](architecture.md#order-of-the-shortcut) gives the meaning of `listened` and `refused`.
 - `cardClosed` also comes when a card takes an item of another row. It then holds the key of the former row. The row just chosen has another key, so it stays chosen.
-- `cardClosed` does not come while another card shows the same item.
+- `cardClosed` does not come while another card shows the same item. A pair does not count among these cards. It has its own order, with `copy` and `with`.
 - `copiesClosed` also comes when the window takes another list. It then holds the name of the former list. The page then keeps the name of the new one.
 - `copiesClosed` also comes when the shell receives `openCopies` while the overlay is folded. No list opens then.
 - `copiesClosed` does not come when the overlay stops.
@@ -6099,8 +6142,8 @@ In an ordinary browser, `window.ipc` does not exist. `overlayFakeShell.ts` then 
   - `escape` closes the list of the copies when it is open. Otherwise, it folds the overlay.
   - `previousCopy`, `nextCopy` and `chooseCopy` go to the list of the copies as they are.
   - Each opening and each fold gives the order `panel`.
-  - A card that closes or takes another item gives the order `cardClosed`, unless another card shows the same item. There are two exceptions: `quit`, and a new address that replaces the cards.
-  - `openCard` closes every other card that is not pinned. The pinned cards stay. When a card with the same item and the same copy is already open, it stays, pinned or not. Otherwise, a new card opens after the others.
+  - A card that closes or takes another item gives the order `cardClosed`, unless another card shows the same item. A pair always gives its own order, with `copy` and `with`. There are two exceptions: `quit`, and a new address that replaces the cards.
+  - `openCard` closes every other card that is not pinned. The pinned cards stay. When a card with the same item, the same copy and the same `with` is already open, it stays, pinned or not. Otherwise, a new card opens after the others.
   - `fakeShell.copies` holds the name of the open list of copies.
 
     | Event | List of the copies |

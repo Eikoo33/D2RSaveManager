@@ -160,7 +160,7 @@ describe('colours of two copies compared', { tags: ['integration'] }, () => {
 
   it('are the same in a row, on a band and on a line', () => {
     for (const [name, worse, better] of [
-      ['SpareValues', 'dt.worse,\n.worse .values', 'dt.better'],
+      ['SpareValues', 'dt.worse,\n.worse .values', 'dt.better,\n.better .values'],
       ['CardBand', '.worse', '.better'],
       ['ComparedLine', '.worse', '.better'],
     ]) {
@@ -176,6 +176,10 @@ describe('two cards side by side', { tags: ['integration'] }, () => {
   // happy-dom computes no layout: the tops themselves were measured in a browser
   it('share the rows of one grid down to the lines of their texts and of their rolls', () => {
     expect(rule(cards, '.cards')).toContain('grid-template-rows: var(--rows);')
+    // the card of the favourite lists or of the buttons of the overlay leaves its row to the one that has none
+    expect(rule(cards, '.card :deep(:is(.item-favourite-lists, .card-actions))')).toContain('grid-row: lists;')
+    const ends = ".card.floating:has(> :is(.item-favourite-lists, .card-actions:not([style*='none']))) > .description"
+    expect(rule(cards, ends)).toContain('grid-row-end: lists-gap;')
     const levels = rule(cards, '.card,\n.description,\n.card :deep(:is(.where, .rolls-panel, .rolls))')
     expect(levels).toContain('grid-template: subgrid / subgrid;')
     expect(rule(tooltip, '.aligned')).toContain('grid-template: subgrid / subgrid;')
@@ -198,7 +202,17 @@ describe('two cards side by side', { tags: ['integration'] }, () => {
   })
 
   it('are one under the other, each with its rows, where they would be too narrow', () => {
-    expect(cards).toMatch(/@container \(width < 510px\) \{\s*\.cards \{\s*display: flex;[^@]*grid-template: var\(--rows\)/)
+    const stacked = cards.split('@container (width < 510px) {')[1]
+    // both cards are in one block: the band of the second one can stay in view below the first card
+    expect(rule(stacked, '.cards')).toContain('display: block;')
+    expect(rule(stacked, '.card')).toContain('display: contents;')
+    expect(rule(stacked, '.card.floating > .description')).toMatch(
+      /--band: 0px;[^}]*--block-gap: 0px;[^}]*grid-template: var\(--rows\) \/ minmax\(0, 1fr\);/,
+    )
+    expect(rule(stacked, '.card:last-child .band')).toContain('bottom: 0;')
+    // the tools are over the band in view, whichever it is
+    const bands = '.with-tools .card:first-child .band,\n  .with-tools .card:last-child .band'
+    expect(rule(stacked, bands)).toContain('padding-right: 98px;')
     // the band spans every row: without this column, the grid of a single card would put the text beside it
     expect(rule(cards, '.card > :deep(*)')).toContain('grid-column: 1;')
     // the widths of the sub-tab under which a card would have less than 250 px beside its row
@@ -1335,6 +1349,16 @@ describe('card of the overlay', { tags: ['integration'] }, () => {
     expect(rule(scoped('OverlayReferenceCard'), '.no-copy')).toContain('flex: none;')
   })
 
+  it('gives a pair the same limit: both cards scroll together under their bands, without a shadow of their own', () => {
+    const pair = scoped('OverlayPair')
+    const height = rule(pair, '.overlay-pair')
+    for (const line of ['width: 618px;', 'max-width: 100%;', 'max-height: calc(var(--screen-height) + 1px);'])
+      expect(height).toContain(line)
+    const cards = rule(pair, '.overlay-pair > :deep(.compared-cards)')
+    for (const line of ['display: flex;', 'min-height: 0;', 'filter: none;']) expect(cards).toContain(line)
+    expect(rule(pair, '.bare :deep(.tools),\n.bare :deep(.grip::before)')).toContain('visibility: hidden;')
+  })
+
   // a bar that took some width would cut the lines elsewhere: the text would need another height, and call it again
   it('keeps the lines of its text whether they scroll or not', () => {
     expect(rule(scoped('OverlaySurface'), '.floats .overlay-content')).toContain('container-type: inline-size;')
@@ -1342,7 +1366,8 @@ describe('card of the overlay', { tags: ['integration'] }, () => {
   })
 
   it('never scrolls the page of its window, which the panel still does on a low screen', () => {
-    expect(rule(css, ':root:has(> body > #app > .overlay-surface.floats)')).toContain('overflow: hidden;')
+    const page = ':root:has(> body > #app > :is(.overlay-surface.floats, .overlay-pair))'
+    expect(rule(css, page)).toContain('overflow: hidden;')
     expect(rule(css, ':root.overlay')).not.toContain('overflow')
   })
 

@@ -917,6 +917,16 @@ The message is centred, and the card shrinks to it. The head then shows the titl
 - One copy is highlighted, for the arrows and Enter. The first one is highlighted when the list opens. Its card opens too. The highlighted copy looks like the [chosen row](#marks-of-a-row) of the search: a veil of 28 % gold and the gold bar on its left. It keeps this look under the pointer.
 - The head stays in view. The lines scroll when the window is too low.
 
+**Two cards in one window.** A row of the spare copies opens the [two cards side by side](#two-cards-side-by-side) of the application.
+
+- The window is 618 px wide: two cards of 304 px and a gap of 10 px. On a narrow screen, it is 304 px wide and the second card is under the first one.
+- The pin and the ✕ are in the band of the second card. When the cards are one under the other, they stay in the corner of the window. The band under them keeps their room.
+- The two text buttons are in a block of their own, between the description and the rolls. Only the card of the copy of the row has it. The description of the other card is longer by this height.
+- Each block has the very dark stone of a card, on a layer that takes the opacity. The game shows between the blocks. The cards have no shadow, because the window would cut it.
+- The bands and the highlighted lines stay opaque. The texts scroll under the bands.
+- When one card alone can show, it takes the whole width of the window. An empty part of the window would take the clicks of the game.
+- While the overlay is folded, the pin, the ✕, the dots and the two text buttons do not show.
+
 **Pinned card.** Its pin is filled and `--gold`. The pin of the other cards is only an outline, in the colour of the ✕. The pin has no background, because a background would hide the game. Like every icon of the overlay, it stays opaque.
 
 **Card without buttons.** While the overlay is folded, a card shows no button at all: no pin, no ✕, no text button, no tab. Its head has no dots. The clicks go through the card to the game, so a button would be a false promise.
@@ -1061,7 +1071,7 @@ A click anywhere on a row opens the card of the first copy. The row has the [mar
 
 The head, the tabs, the filters and the foot never scroll. The whole panel fits in its window of 640 × 544 px.
 
-**Scroll bars.** No surface of the overlay has a scroll bar around it. Eleven parts scroll with a bar:
+**Scroll bars.** No surface of the overlay has a scroll bar around it. Twelve parts scroll with a bar:
 
 - the list of the panel, with the results and the lines of the entries;
 - the rows of the part "Free room" of the view Mules. The bar keeps its room when nothing scrolls. So the names of the grids stay above their columns;
@@ -1072,6 +1082,7 @@ The head, the tabs, the filters and the foot never scroll. The whole panel fits 
 - a long result of a command;
 - the open tab of a card: the rolls, or the pieces of a set;
 - the description of a card, when the window is too low;
+- the two cards of a row, together, when the window is too low;
 - the lines of the list of the copies, when the window is too low;
 - the menu of the favourite lists of a card.
 
@@ -1584,7 +1595,7 @@ All but `App` are files of `frontend/src/components/`. [architecture.md](archite
 | `ItemCardColumn` | the card of an item: a column of blocks |
 | `CardTools` | the fold button, the pin and the ✕ in the corner of a card |
 | `ItemPairCard` | the two cards of a row of the Sort out sub-tab, side by side |
-| `ComparedCards`, `CardBand`, `ComparedLine` | the parts of these two cards: the grid of both, a band, a line that differs |
+| `ComparedCards`, `CardBand`, `ComparedLine` | the parts of these two cards: the grid of both, a band, a line that differs. The overlay uses them too |
 | `CardPlace` | the owner, the place and the size of an item, above its description |
 | `ItemTooltip` | the description of an item, the first block of its card |
 | `ReferenceItemText` | the text of a unique or of a set item described from the game tables |
@@ -3043,11 +3054,10 @@ A search field is under the strip, above the left window. It is 420 px wide at m
 
 **The comparison of two copies** (`SpareValues`, 13 px) has one line per copy:
 
-- In the application, the word and the values of the worse copy are in `--worse`. Those of the better copy are in `--ok`. They are the colours of the [two cards](#two-cards-side-by-side) of the row.
-- In the overlay, the words are in `--muted`, and the values of the worse copy in the colour of the text.
+- The word and the values of the worse copy are in `--worse`. Those of the better copy are in `--ok`. They are the colours of the [two cards](#two-cards-side-by-side) of the row, in the application and in the overlay.
 - The values start at the same place, one above the other. So the user compares them at a glance.
 - Only the values that differ show.
-- The better copy is always the last line. Its values are in `--ok`.
+- The better copy is always the last line.
 - The owner and the place of the other copy follow its values.
 - Two equal copies have one line: "Kept", then "same values" in `--ok`.
 
@@ -3077,6 +3087,8 @@ A search field is under the strip, above the left window. It is 420 px wide at m
 | "Upgrades" | the room on the right of the row, 618 px at most | in a sub-tab narrower than 860 px |
 
 A pair of 618 px has two cards of 304 px and a gap of 10 px. The thresholds keep 250 px or more for each card.
+
+**Cards one under the other.** The band of the second card stays at the bottom of the visible part until the user reaches it. So the user sees that a second card exists. The band then goes up with its card, and takes the place of the first band. The blocks of a card are 6 px apart. The second card is 10 px under the first one.
 
 **Height.** A pair is never higher than the sub-tab. Beyond that, both cards scroll together. Their bands and their buttons stay in view.
 

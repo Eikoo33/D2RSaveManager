@@ -13,7 +13,7 @@ import {
 import { page } from '../../favourites.fixture'
 import { foundItems } from '../../foundItems'
 import { moveBuffer } from '../../moveBuffer'
-import { openCopiesList, openedCard } from '../../overlayOrders'
+import { openCopiesList, openedCard, receiveOrder } from '../../overlayOrders'
 import { type MulesPart, overlayPanelView } from '../../overlayPanelView'
 import { overlaySearch } from '../../overlaySearch'
 import { copy, LOW_RING, MULE_CREST, SPARE, STORED, WORN } from '../../spare.fixture'
@@ -190,7 +190,8 @@ describe('spare copies in the overlay', () => {
       '+75 to Attack Rating Lydia · Personal stash',
     ])
     // without the colours of the two cards of the application
-    expect(ring.find('.spare-values :is(.worse, .better)').exists()).toBe(false)
+    const tones = ring.findAll('.spare-values > *').map((e) => e.classes())
+    expect(tones).toEqual([['worse'], ['worse'], ['better'], ['better']])
     // the overlay opens the sheet of no owner
     expect(ring.find('[role="link"]').exists()).toBe(false)
   })
@@ -220,13 +221,13 @@ describe('spare copies in the overlay', () => {
     expect(crest.find('.end .cells + .buffer-toggle').exists()).toBe(true)
   })
 
-  it('open the card of the copy, closed by a second click', async () => {
+  it('open the two cards of the row, closed by a second click', async () => {
     const w = await open()
     await rows(w, 'spare')[1].get('.copy').trigger('click')
     expect(rows(w, 'spare').map((r) => r.get('.copy').attributes('aria-current'))).toEqual([undefined, 'true'])
     await rows(w, 'spare')[1].get('.copy').trigger('click')
     expect(posted).toEqual([
-      { type: 'openCard', itemId: 'unique:122', copy: 'ring-low' },
+      { type: 'openCard', itemId: 'unique:122', copy: 'ring-low', with: 'spare:ring-best' },
       { type: 'closeCards' },
     ])
     expect(document.activeElement).toBe(w.get('input').element)
@@ -301,12 +302,29 @@ describe('stored copies better than a worn one, in the overlay', () => {
     ])
   })
 
-  it('open the card of the copy, and have no other button', async () => {
+  it('open the two cards of the row, and have no other button', async () => {
     const w = await open('better')
     expect(w.findAll('.better-rows button')).toHaveLength(1)
     expect(w.find('.put-all').exists()).toBe(false)
     await click(w, '.better-rows .copy')
-    expect(posted).toEqual([{ type: 'openCard', itemId: 'unique:248', copy: 'stored' }])
+    expect(posted).toEqual([{ type: 'openCard', itemId: 'unique:248', copy: 'stored', with: 'better:worn' }])
+  })
+
+  it('are marked alone, even when the same copy is better than two worn ones, until their pair closes', async () => {
+    const second = { worn: copy({ ...WORN, id: 'worn-too' }, { defense: 110 }), stored: STORED }
+    vi.mocked(api.spare).mockResolvedValue({ ...EMPTY, better: [...SPARE.better, second] })
+    const w = await open('better')
+    const marked = () => rows(w, 'better').map((r) => r.get('.copy').attributes('aria-current'))
+    await rows(w, 'better')[1].get('.copy').trigger('click')
+    expect(marked()).toEqual([undefined, 'true'])
+    const closed = { type: 'cardClosed', itemId: 'unique:248', copy: 'stored' } as const
+    receiveOrder({ type: 'cardClosed', itemId: 'unique:248' })
+    receiveOrder({ ...closed, with: 'better:worn' })
+    await flushPromises()
+    expect(marked()).toEqual([undefined, 'true'])
+    receiveOrder({ ...closed, with: 'better:worn-too' })
+    await flushPromises()
+    expect(marked()).toEqual([undefined, undefined])
   })
 
   it('load, then stay under the reason of a failed reading', async () => {

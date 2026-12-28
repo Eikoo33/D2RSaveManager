@@ -2278,7 +2278,7 @@ Moving items between saves, and inside one save.
     - Both cards are aligned. Each part starts at the same height on both. A part that only one copy has leaves an empty space on the other card.
     - Each card gives the owner and the place of its copy. The rolls and the favourite lists of the copy are under it.
     - Both cards are one card for the user. They open, move, fold, are pinned and close together, with one set of buttons. Their other gestures are those of the floating cards of Move ([EF-DEP-04](#ef-dep-04)).
-    - In a narrow window, the second card is under the first one. Cards higher than the sub-tab scroll together.
+    - In a narrow window, the second card is under the first one. Cards higher than the sub-tab scroll together. The band of the second card then stays at the bottom until the user reaches it.
   - **"Put all in the buffer"** / "Tout mettre dans le tampon", in the foot of the right window. It puts every spare copy in the buffer.
     - When the search field filters the rows, the button takes the rows shown only. Its text gives their number: "Put these 12 in the buffer" / "Mettre ces 12 dans le tampon". For one row, it is "Put 1 copy in the buffer" / "Mettre 1 exemplaire dans le tampon".
     - A sentence beside it says: "The buffer is in the Move sub-tab. Nothing moves before you drop an item there." / "Le tampon est dans le sous-onglet Déplacer. Rien ne bouge avant que vous y déposiez un objet.".
@@ -4084,7 +4084,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     - When the backend refuses the search, a new search starts every few seconds.
     - When the backend does not answer, a new search starts once it answers again.
 
-- <a id="ef-ovl-04"></a>**EF-OVL-04** Card of an item in the overlay. The first card opens beside the search or the settings. Several cards can be open at once.
+- <a id="ef-ovl-04"></a>**EF-OVL-04** Card of an item in the overlay. The first card opens beside the search or the settings. Several cards can be open at once. A row of the spare copies opens [two cards](#two-cards-in-the-overlay) in one window. They count as one card.
   - **Choice of a copy**: a row of the search can have several copies. A click on this row, or Enter on it, opens the list of these copies. It also opens the card of the first copy. The list is a small window beside the search. It shows the copies that the search finds. The number counts the same copies. It can also count the copies set in a socket. These copies have no line in the list ([EF-OVL-08](#ef-ovl-08)).
 
     | Action | What happens |
@@ -4630,7 +4630,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     | "Upgrades" | "Stored copies that are better than the one worn by a character or a mercenary." / "Des exemplaires rangés qui sont meilleurs que celui porté par un personnage ou un mercenaire." |
 
   - **Content of a row**: the image, the name and the base of the copy, its owner and its place. A mule has its badge. An archived character shows the name of its folder.
-  - <a id="comparison-of-two-copies"></a>**Comparison**: under the name, one line per copy gives the values that differ. The line of the better copy comes last, in green. The line "Kept" or "Worn" also gives the owner and the place of its copy.
+  - <a id="comparison-of-two-copies"></a>**Comparison**: under the name, one line per copy gives the values that differ. Each line has the colour of its card: amber for the worse copy, green for the better one. The better copy comes last. The line "Kept" or "Worn" also gives the owner and the place of its copy.
 
     | Copy | First line | Second line |
     |---|---|---|
@@ -4642,7 +4642,21 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   - **Cells**: a spare copy also gives the cells it takes in a grid, such as "4 cells" / "4 cases". A copy worn by a mule or by its mercenary takes none, so its row gives no number.
   - **Buffer button**: a spare copy has the [buffer button](#ef-dep-05). A copy better than a worn one has none: its card has one.
   - **"Put all in the buffer"** / "Tout mettre dans le tampon": it is beside the title of the spare copies. Both stay in view while the rows scroll. It acts as in the application ([EF-DEP-08](#ef-dep-08)). With a filter, it takes the rows shown only, and its text gives their number. Its result shows above the rows until its ✕ or the next use of the button.
-  - **Click on a row**: it opens the [card](#ef-ovl-04) of the copy. A second click closes the card, unless it is pinned.
+  - **Click on a row**: it opens the cards of its two copies, side by side. A second click closes them, unless they are pinned.
+  - <a id="two-cards-in-the-overlay"></a>**Two cards**: they have the bands, the highlighted lines and the alignment of the [Sort out sub-tab](#ef-dep-08). Each card gives the owner and the place of its copy, then its rolls.
+    - Both cards are one [card of the overlay](#ef-ovl-04) for the user. They move, are pinned and close together, with one pin and one ✕. Either band moves them.
+    - "Put in the buffer" and "☆ Favourite" are on the card of the copy of the row only.
+    - The two cards do not show the pieces of a set. The card opened from the search shows them.
+    - Two cards higher than their window scroll together. Their bands stay in view.
+    - On a narrow screen, the second card is under the first one. Its band stays at the bottom of the window until the user reaches it.
+    - The cards follow the saves: the values, the highlighted lines and the bands change with them.
+    - The card of the copy of the row stays alone in these cases:
+      - the other copy is gone from the saves;
+      - the other copy is no longer as good as this one, in "Not as good or the same";
+      - the other copy is no longer worn, or this one is no longer better, in "Upgrades".
+
+      The two cards come back when the comparison is true again.
+    - When the copy of the row is gone, the card says it, like any card.
   - **Changes of the saves**: the rows follow each scan. The former rows stay until the new ones are read.
   - **Messages**:
 

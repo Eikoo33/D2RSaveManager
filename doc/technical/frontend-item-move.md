@@ -1809,12 +1809,11 @@ A text filters the spare copies, as well as the [lists of the overlay](frontend.
 | `other` | the copy it is compared with |
 | `against` | what `other` is: `worn` or `kept` |
 | `plain?` | shows the owner of `other` as plain text |
-| `toned?` | gives each label and its values the colour of its card |
 
 - The overlay gives `plain`, because its page opens no sheet.
-- `SpareRow` gives `toned`. The worse copy is in `--worse`, the better one in `--ok`.
+- Each label and its values have the colour of their card. The worse copy is in `--worse`, the better one in `--ok`.
 - `ROW_SIDES` of `cardPair.ts` gives the label, the tone and the order of the lines. The [two cards of the row](frontend.md#two-cards-side-by-side-itempaircard) read it too.
-- The better copy is always the last line, in `--ok`. Against a worn copy, it is the copy of the row. Against a kept copy, it is the kept one.
+- The better copy is always the last line. Against a worn copy, it is the copy of the row. Against a kept copy, it is the kept one.
 - When no value differs, only the line of `other` shows, with `spare.sameValues`.
 
 ### Putting them all in the buffer

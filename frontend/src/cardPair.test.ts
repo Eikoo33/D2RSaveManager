@@ -1,7 +1,7 @@
 /** @module-tag unit */
 import { beforeEach, describe, expect, it } from 'vitest'
-import type { DescribedItem, RolledValue, Status } from './api'
-import { cardPair, FOLDED_ROWS } from './cardPair'
+import type { DescribedItem, ItemRecord, RolledValue, Status } from './api'
+import { cardPair, FOLDED_ROWS, isPair } from './cardPair'
 import { BEST_RING, copy, LOW_RING, OLD_CREST, STORED, WORN } from './spare.fixture'
 import { store } from './store'
 
@@ -156,8 +156,8 @@ describe('shared rows of the grid of a pair', () => {
     expect(gridOf(ring(1, 'Life'), ring(2, 'Mana'))).toBe(
       '[band] var(--band) [place] repeat(4, auto) [text picture] auto [name] auto [runes] auto [base] auto ' +
         '[meta] auto [defense] auto [durability] auto [quantity] auto [class] auto [dexterity] auto [strength] auto [level] auto ' +
-        '[unidentified] auto 6px [properties-0] auto [after-text lists-gap] 6px [lists] auto ' +
-        '[rolls-gap] 6px [rolls] repeat(2, auto)',
+        '[unidentified] auto 6px [properties-0] auto [after-text lists-gap] var(--block-gap) [lists] auto ' +
+        '[rolls-gap] var(--block-gap) [rolls] repeat(2, auto)',
     )
   })
 
@@ -179,5 +179,28 @@ describe('shared rows of the grid of a pair', () => {
   // CSS reads "text" as "text-end" where a part ends
   it('have no name that CSS reads in another way', () => {
     expect(gridOf({}, {})).not.toMatch(/-(start|end)\b/)
+  })
+})
+
+describe('pair that is still true', () => {
+  const crest = (defense: number, over: Partial<ItemRecord> = {}) => copy({ location: 'stash', ...over }, { defense })
+  const ring = (...rolls: Partial<RolledValue>[]) => copy({}, { defense: null, rolls: rolls.map((r) => roll(5, r)) })
+  const worn = { location: 'equipped' }
+
+  it.each([
+    ['a kept copy that is better', crest(100), crest(120), 'kept', true],
+    ['a kept copy with the same values', crest(100), crest(100), 'kept', true],
+    ['a kept copy that is worse', crest(120), crest(100), 'kept', false],
+    ['a kept copy that is worse on one roll', ring({ value: 1 }, { value: 9 }), ring({ value: 2 }, {}), 'kept', false],
+    ['a worn copy that is worse', crest(120), crest(100, worn), 'worn', true],
+    ['a copy worn by a mercenary', crest(120), crest(100, { location: 'mercenary' }), 'worn', true],
+    ['a worn copy with the same values', crest(100), crest(100, worn), 'worn', false],
+    ['a worn copy that is better', crest(100), crest(120, worn), 'worn', false],
+    ['a copy that is no longer worn', crest(120), crest(100), 'worn', false],
+    ['a copy without the same rolls', ring({}, {}), ring({}), 'kept', false],
+    ['a roll without its value', ring({ value: null, inRange: false }), ring({}), 'kept', false],
+    ['a roll out of its range', ring({}), ring({ value: 200, inRange: false }), 'kept', false],
+  ] as const)('says whether the bands are right: %s', (_, one, other, against, still) => {
+    expect(isPair(one, other, against)).toBe(still)
   })
 })

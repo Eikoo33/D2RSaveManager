@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed, useTemplateRef } from 'vue'
 import { type CardPair, type CardSide, FOLDED_ROWS } from '../../../cardPair'
 import { t } from '../../../i18n'
 import CardBand from './CardBand.vue'
@@ -10,16 +11,23 @@ import RollsPanel from './RollsPanel.vue'
  * the other one, then its rolls. Shared by the pages, which give the rest through the slots:
  * - `tools`: the buttons of the pair, in its top right corner. The band under them leaves them their room;
  * - `place`: where the copy is, up to four lines, in the class `where`;
- * - `lists`: the block of the favourite lists of the copy, in the class `item-favourite-lists`.
+ * - `lists`: the block between the text of the copy and its rolls, in the class `item-favourite-lists` (its favourite
+ *   lists) or `card-actions` (its buttons in the overlay).
  * `press`: the pointer is down on a band. `folded` leaves the bands and what tells the items.
  *
  * Both cards share the rows of one grid (`CardPair.rows`), down to the lines of their text and of their rolls: each
  * part starts at the same height on both, and the row of a missing part stays empty. In less than 510 px, the second card
  * goes under the first one, and each one has its own rows. A page that limits the height of the pair gives it in
- * `--pair-height`: both cards then scroll together, under their bands.
+ * `--pair-height`: both cards then scroll together, under their bands. One under the other, the band of the second card
+ * stays at the bottom until it is reached: the player sees that there is a second card.
  */
-defineProps<{ pair: CardPair; folded?: boolean }>()
+const props = defineProps<{ pair: CardPair; folded?: boolean }>()
 const emit = defineEmits<{ press: [down: PointerEvent] }>()
+/** both cards, whole: a page follows their size there when it limits the height of the pair */
+defineExpose({ cards: useTemplateRef<HTMLElement>('cards') })
+
+/** the description takes them too: one card under the other, it has its own height of band and its own gaps */
+const rows = computed(() => ({ '--rows': props.folded ? FOLDED_ROWS : props.pair.rows }))
 
 /** name of a card for a screen reader: the words of its band, then the item */
 function label({ title, note, record }: CardSide) {
@@ -32,7 +40,7 @@ function label({ title, note, record }: CardSide) {
   <div class="compared-cards" :class="{ 'with-tools': $slots.tools }">
     <slot name="tools" />
     <div class="scroll">
-      <div class="cards" :style="{ '--rows': folded ? FOLDED_ROWS : pair.rows }">
+      <div ref="cards" class="cards" :style="rows">
         <section
           v-for="(side, i) in pair.sides"
           :key="i"
@@ -47,7 +55,7 @@ function label({ title, note, record }: CardSide) {
             :note="side.note && t(side.note)"
             @pointerdown="emit('press', $event)"
           />
-          <div class="card-block description">
+          <div class="card-block description" :style="rows">
             <slot v-if="!folded" name="place" :copy="side.record" />
             <ItemTooltip :item="side.record.item" :compact="folded" :compared="side.lines" />
           </div>
@@ -74,6 +82,7 @@ function label({ title, note, record }: CardSide) {
 }
 .cards {
   --band: 31px;
+  --block-gap: 6px;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-template-rows: var(--rows);
@@ -120,7 +129,7 @@ function label({ title, note, record }: CardSide) {
 .card.floating:has(> .rolls-panel) > .description {
   grid-row-end: rolls-gap;
 }
-.card.floating:has(> .item-favourite-lists) > .description {
+.card.floating:has(> :is(.item-favourite-lists, .card-actions:not([style*='none']))) > .description {
   grid-row-end: lists-gap;
 }
 .card.worse > .description {
@@ -136,7 +145,7 @@ function label({ title, note, record }: CardSide) {
 .description > .tooltip {
   grid-row: text / after-text;
 }
-.card :deep(.item-favourite-lists) {
+.card :deep(:is(.item-favourite-lists, .card-actions)) {
   grid-row: lists;
 }
 .card :deep(.rolls-panel) {
@@ -152,18 +161,30 @@ function label({ title, note, record }: CardSide) {
 }
 @container (width < 510px) {
   .cards {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
+    display: block;
   }
+  /* a band stays in view inside its block: this block is the one of both cards */
   .card {
+    display: contents;
+  }
+  .card.floating > .description {
+    --band: 0px;
+    --block-gap: 0px;
     grid-template: var(--rows) / minmax(0, 1fr);
   }
-  .with-tools .card:first-child .band {
-    padding-right: 98px;
+  .card :deep(:is(.rolls-panel, .rolls)) {
+    display: block;
   }
+  .card > :deep(.card-block:not(.description)) {
+    margin-top: 6px;
+  }
+  .card:last-child .band {
+    bottom: 0;
+    margin-top: 10px;
+  }
+  .with-tools .card:first-child .band,
   .with-tools .card:last-child .band {
-    padding-right: 12px;
+    padding-right: 98px;
   }
 }
 </style>

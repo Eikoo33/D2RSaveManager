@@ -3,6 +3,7 @@ import { emptyText, foundItems } from '../../foundItems'
 import { t, tCount } from '../../i18n'
 import { changeBuffer, moveBuffer, readBuffer } from '../../moveBuffer'
 import { useOverlayList } from '../../overlayList'
+import { withOther } from '../../overlayViews'
 import { shownSpare, spareSending, spareTitle, spareToBuffer, toBufferText } from '../../spareCopies'
 import BufferToggle from '../common/item-list/BufferToggle.vue'
 import SpareOutcome from '../common/item-list/SpareOutcome.vue'
@@ -35,6 +36,7 @@ const { errors, act } = useOverlayList(readBuffer, () => [moveBuffer.loadError])
           :key="copy.id"
           :item="copy.item"
           :copies="[copy]"
+          :compared-with="withOther('kept', kept.id)"
         >
           <template #end>
             <span class="cells">{{ cells ? tCount('spare.cells', cells, { n: cells }) : '' }}</span>

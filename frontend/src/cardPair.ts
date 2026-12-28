@@ -6,6 +6,7 @@ import { comparedValues, type ComparedValue } from './spareCopies'
  * Two copies of an item, compared line by line on two cards side by side (`ComparedCards`):
  * - `ROW_SIDES`: the word, the tone and the order of both copies, the same in a row (`SpareValues`) and on the cards;
  * - `cardPair(copy, other, against)`: both cards, what differs on their lines, and the rows of the grid they share.
+ * - `isPair(copy, other, against)`: whether these cards would tell the truth.
  * The cards are aligned by this grid alone: every part has its row, which stays empty on the card that lacks the part.
  */
 
@@ -54,7 +55,7 @@ export interface CardSide extends Omit<RowSide, 'of'> {
 }
 export interface CardPair {
   sides: CardSide[]
-  /** `grid-template-rows` of both cards, with the name of each row */
+  /** `grid-template-rows` of both cards, with the name of each row; the page gives `--band` and `--block-gap` */
   rows: string
 }
 
@@ -62,6 +63,26 @@ export interface CardPair {
 const SAME_NOTES: Partial<Record<Key, Key>> = {
   'spare.notAsGood': 'spare.same',
   'spare.best': 'spare.sameValues',
+}
+
+/** whether the backend compares the item: none of its rolls is missing nor out of its range */
+const isComparable = ({ item }: ItemRecord) =>
+  (item.rolls ?? []).every(({ place, value, inRange }) => place === 'sockets' || (value !== null && inRange))
+
+/**
+ * Whether the bands of the pair are still right after a change of the saves. The copy to compare with is at least as
+ * good (`kept`), or it is worn and the copy of the row beats it (`worn`). A higher value is always the better one.
+ */
+export function isPair(copy: ItemRecord, other: ItemRecord, against: Against): boolean {
+  if (![copy, other].every(isComparable)) return false
+  const [worse, better] = ROW_SIDES[against].map(({ of }) =>
+    comparedValues({ copy, other }[of]).map(({ value }) => value),
+  )
+  if (worse.length !== better.length || better.some((value, i) => value < worse[i])) return false
+  return (
+    against === 'kept' ||
+    (['equipped', 'mercenary'].includes(other.location) && better.some((value, i) => value > worse[i]))
+  )
 }
 
 const partOf = ({ place, line }: Pick<ComparedValue, 'place' | 'line'>) =>
@@ -155,8 +176,8 @@ export function cardPair(copy: ItemRecord, other: ItemRecord, against: Against):
     ...(items.some((item) => item.ethereal || item.sockets) ? ['6px', ...auto(['sockets'])] : []),
     ...listRows('setBonuses', '8px', ['set']),
     ...listRows('socketed', '8px', ['socketed']),
-    '[after-text lists-gap] 6px [lists] auto',
-    ...(rolls ? [`[rolls-gap] 6px [rolls] repeat(${rolls + 1}, auto)`] : []),
+    '[after-text lists-gap] var(--block-gap) [lists] auto',
+    ...(rolls ? [`[rolls-gap] var(--block-gap) [rolls] repeat(${rolls + 1}, auto)`] : []),
   ]
   return {
     sides: [first, second].map((side, i) => ({

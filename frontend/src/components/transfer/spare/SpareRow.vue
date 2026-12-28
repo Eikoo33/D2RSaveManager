@@ -48,7 +48,7 @@ const emit = defineEmits<{ hover: [] }>()
           :detail="copy.locationLabel"
         />
       </div>
-      <SpareValues :copy="copy" :other="other" :against="against" toned />
+      <SpareValues :copy="copy" :other="other" :against="against" />
     </div>
     <span v-if="cells" class="cells muted">{{ tCount('spare.cells', cells, { n: cells }) }}</span>
     <BufferToggle :item="copy" />

@@ -267,7 +267,7 @@ frontend/src/
   overlayFakeShell.ts  stand-in for the windows of the overlay in an ordinary browser. It holds what is open and does
                     what each message asks. Used by overlayShell.ts and OverlayStage
   overlayItemCopies.ts  useItemCopies(): reads the copies of a row, and finds the one that a card describes. A text of
-                    the search can limit these copies. Used by OverlayCard, OverlayCopiesList and OverlayReferenceCard
+                    the search can limit these copies. It also finds the copy that a pair compares. Used by OverlayCard, OverlayCopiesList and OverlayReferenceCard
   overlaySearch.ts  search of the overlay: text, filter, chosen line, results, entries of the catalogue, why a search
                     failed. The page keeps them until it closes. searchOverlay() searches. QUICK_FILTERS: what each
                     filter asks. listFilter(): the text that filters the views Mules and Lists
@@ -341,8 +341,9 @@ frontend/src/
                     between two copies. spareToBuffer(): puts the spare copies shown in the buffer. shownSpare, shownBetter: the rows that a text finds. outcomeLines(): the lines that tell the result of spareToBuffer(). Used by
                     SpareView, OverlaySpareList, OverlaySpare, SpareValues, SpareOutcome and cardPair.ts
   cardPair.ts       two copies of an item compared line by line. ROW_SIDES: the words and the colours of both copies, in a
-                    row and on the cards. cardPair(): both cards, their gaps, and the rows of the grid they share. Used
-                    by SpareView, SpareValues and ComparedCards
+                    row and on the cards. cardPair(): both cards, their gaps, and the rows of the grid they share.
+                    isPair(): whether the bands of both cards are still true. Used by SpareView, SpareValues,
+                    ComparedCards, OverlayCard and overlayViews.ts
   shownOwners.ts    owners shown in the Transfer tab, remembered in the browser per game mode and per side:
                     shownOwner(), rememberOwner(). Used by MoveView
   auraChoice.ts     auras that count for a character, remembered in the browser per game mode and per character:
@@ -3098,7 +3099,7 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Items | `CardTools` | `common/item-card/` | the buttons in the corner of a card: the fold button, the pin and the ✕. Shared by ItemCardColumn, ItemPairCard, CollectionEntryDetail, CollectionReferenceCard and OverlayCard. Only ItemCardColumn and ItemPairCard have the fold button |
 | Items | `CardPlace` | `common/item-card/` | the owner, the place, the size and the archive folder of an item, above its description. Shared by ItemCardColumn and ItemPairCard |
 | Items | `ItemPairCard` | `common/item-card/` | floating card of two copies of an item: one dialog, moved by either band, with one set of buttons. Used by SpareView |
-| Items | `ComparedCards` | `common/item-card/` | the two cards side by side, aligned line by line. The page gives the buttons, the place and the favourite lists |
+| Items | `ComparedCards` | `common/item-card/` | the two cards side by side, aligned line by line. The page gives the buttons, the place and the favourite lists. ItemPairCard and OverlayPair use it |
 | Items | `CardBand` | `common/item-card/` | the coloured band above one of the two cards |
 | Items | `ComparedLine` | `common/item-card/` | a line of the description. When it differs from the other card, it has a colour and a gap |
 | Items | `ItemTooltip` | `common/item-card/` | description of an item, first block of its card |
@@ -3226,7 +3227,8 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Overlay | `OverlayEntry` | `overlay/` | picture, name and base of an entry of the catalogue, in the line of OverlayAnswer |
 | Overlay | `OverlaySettings` | `overlay/` | the settings of the overlay: its opacity, its place, its shortcut, its start with the game |
 | Overlay | `OverlayShortcut` | `overlay/` | the shortcut in the settings of the overlay, captured from the keys pressed |
-| Overlay | `OverlayCard` | `overlay/` | the card of an item in the overlay: its description (`ItemTooltip`), its buttons, its tabs, then its rolls or the pieces of its set. `CardTools` draws its pin and its ✕ |
+| Overlay | `OverlayCard` | `overlay/` | the card of an item in the overlay: its description (`ItemTooltip`), its buttons, its tabs, then its rolls or the pieces of its set. `CardTools` draws its pin and its ✕. It shows OverlayPair in place of all this while two copies are compared |
+| Overlay | `OverlayPair` | `overlay/` | the two cards of a row of the spare copies, side by side in one window (`ComparedCards`), with one pin and one ✕ |
 | Overlay | `OverlayReferenceCard` | `overlay/` | the card of a unique or of a set item without a copy to show, described from the game tables (`ReferenceItemText`). `CardTools` draws its pin and its ✕ |
 | Overlay | `OverlayCardActions` | `overlay/` | the buttons of the card: the buffer and the menu of the favourite lists, with their refusals |
 | Overlay | `OverlayCardSet` | `overlay/` | the tab "Set" of the card: the pieces of the set of the item and their owners |
