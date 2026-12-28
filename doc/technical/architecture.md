@@ -2538,7 +2538,7 @@ The opening of the list goes through `make_room` and `place_beside` too. Its com
 
 A pair is a card whose `CardItem` has a `with`. Its window takes its height by the command `ResizePair` instead of `ResizeCard`. `Session` then gives it the width of a pair.
 
-`Overlay::place_again` moves open cards to the place where a new card would open now. It counts the other open cards and the list of the copies. The caller chooses the cards that move. `Places::moved` keeps a high card whole inside the screen there. The field `top_beside_panel` of `Card` holds the top of the place until the next `contentHeight`. The card [comes back to it](../design/overlay-study.md#height-of-a-card) for a lower item. `place_again` never moves a card that the player has moved. The field `moved` of `Card` marks such a card. `Overlay` calls it in these cases:
+`Overlay::place_again` moves open cards to the place where a new card would open now. It counts the other open cards and the list of the copies. The caller chooses the cards that move. `Places::moved` keeps a high card whole inside the screen there. The field `top_beside_panel` of `Card` holds the top of the place until the next `contentHeight`. If the card is neither pinned nor moved by the player, it then [comes down towards this top](../design/overlay-study.md#height-of-a-card), as far as its new height lets it. `place_again` never moves a card that the player has moved. The field `moved` of `Card` marks such a card. `Overlay` calls it in these cases:
 
 | Case | Cards that move |
 |---|---|
@@ -2788,7 +2788,7 @@ Each time the list of the copies closes, the overlay also tells the panel.
 Before the place is known, the overlay treats these events as when it is folded:
 
 - the shortcut of the settings;
-- `contentHeight`, `askShortcut` and `settingsSaved` of the panel, whose page is loaded before the band shows;
+- `contentHeight`, `askShortcut`, `settingsSaved` and `opacity` of the panel, whose page is loaded before the band shows. No page receives this opacity, because the band does not exist yet;
 - every stop.
 
 The looks at the foreground come from the module `session`.

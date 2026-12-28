@@ -633,8 +633,8 @@ flowchart TB
 - The height never puts a card over the band. Only the player can do it. The card then keeps its top while its content fits.
 - The place of a new card counts a height of 728. The page has not given its height yet.
 - The card that is not pinned goes to its place again when the windows around it change. If it is too high for this place, it stands higher, just enough.
-- A card that went up can take a lower item. It then comes back to its opening place, unless the player has pinned or moved it.
-- With the same item, a card that went up keeps its top when its content gets lower.
+- The overlay can place a card that went up again, for another item or beside the list of the copies. At the next height that its page gives, the card comes down as far as its content lets it, at most to the top of this place. A card that the player has pinned or moved does not come down.
+- Otherwise, a card that went up keeps its top when its content gets lower.
 - A card that goes up can cover the head of a card behind it. This happens only when the two cards share a column.
 
 <a id="on-a-small-screen"></a>**On a small screen.** The sizes of the screen in the table below are in logical pixels. At a Windows scale of 200 %, a screen of 1920 × 1080 has 960 × 540 logical pixels.
@@ -1365,9 +1365,9 @@ Edge drew one card for each of 232 rows of search results. It ran without a wind
 | cards higher than 728 | 5 of 232 |
 | highest card | 929, the runeword Ice with two copies |
 
-The heights are in logical pixels. They were measured before the card had its two buttons. The buttons add 46 to each card. The highest card therefore needs 975.
+The heights are in logical pixels. They were measured before the card had its two buttons. The buttons add 46 to each card. The highest card therefore needs about 975. This is deduced: nobody has measured the cards again.
 
-728 is only the height of a card at its opening. The card then takes [the height of its content](#height-of-a-card). The highest card shows whole on a screen at least 1001 high. On a screen of 1920 × 1080 at a Windows scale of 125 %, the room under the band is 838. This card is then cut.
+728 is only the height of a card at its opening. The card then takes [the height of its content](#height-of-a-card). The highest card then shows whole on a screen 1080 high. On a screen of 1920 × 1080 at a Windows scale of 125 %, the room under the band is 838. This card is then cut.
 
 ### Ways to lower the memory
 
