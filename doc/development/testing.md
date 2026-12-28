@@ -242,9 +242,9 @@ Number of tests of each type:
 
 | Type | Front end | Rust backend |
 | --- | ---: | ---: |
-| `unit` | 821 | 3536 |
-| `component` | 3114 | — |
-| `integration` | 1278 | 747 |
+| `unit` | 829 | 3536 |
+| `component` | 3155 | — |
+| `integration` | 1318 | 747 |
 | `golden` | — | 52 |
 | `measure` | — | 2 |
 
