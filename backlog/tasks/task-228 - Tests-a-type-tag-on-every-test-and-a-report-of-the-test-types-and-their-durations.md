@@ -6,7 +6,7 @@ title: >-
 status: Done
 assignee: []
 created_date: '2026-12-28T08:48:00Z'
-updated_date: '2026-12-28T09:57:44Z'
+updated_date: '2026-12-28T10:15:32Z'
 labels:
   - backend
   - frontend
@@ -82,6 +82,8 @@ The user wants to know which types of tests the project runs, and how long each 
 | Backend | measure | 2 | by hand |
 
 Front end durations on the Linux disk (whole suite 16 s, 5 min 13 s on /mnt/c). Backend durations measured just before nine tests moved from unit to integration.
+
+2026-12-28, user: the front end tests now always run on the Linux disk. This replaces the earlier answer of the same day.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
