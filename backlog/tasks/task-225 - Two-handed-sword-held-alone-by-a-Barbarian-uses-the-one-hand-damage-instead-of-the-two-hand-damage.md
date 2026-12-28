@@ -3,10 +3,10 @@ id: TASK-225
 title: >-
   Two-handed sword held alone by a Barbarian uses the one-hand damage instead of
   the two-hand damage
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-27T23:16:59Z'
-updated_date: '2026-12-27T23:23:33Z'
+updated_date: '2026-12-28T07:04:27Z'
 labels:
   - backend
   - game-data
@@ -47,8 +47,27 @@ Open points: with a shield or a second weapon in the other hand the one-hand dam
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+| Wave | # | Agent | Content | Commits work / merge | Runner result | State |
+|---|---|---|---|---|---|---|
+| 1 | 1 | rust-developer | two-hand damage of a two-handed sword held alone by a Barbarian, tests of Picsou (116-230 alone, 93-204 with a shield), documents | - | - | in progress |
+| 2 | 2 | doc-reviewer | wording of the documents changed | - | - | to do |
+| 3 | 3 | orchestrator | merge into main after TASK-224, groma scan and lint | - | - | to do |
+
+Branch wt/t225, created from wt/t224 (9c9a93cb): both tasks change damage.rs, TASK-224 is merged first.
+<!-- SECTION:PLAN:END -->
+
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-28, game check: Picsou with Shadowfang and the shield Stormguild in the other hand shows Attack Damage 93-204, Attack Rating 1742, Defense 450, the values of the application. The one-hand damage stays when the other hand holds an item: only the empty hand changes.
+
+Decisions:
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-28 | The task starts in parallel with the end of TASK-224, on a branch created from wt/t224 | user (start), orchestrator (branch) |
+| 2026-12-28 | The mercenary of act 5 keeps the one-hand damage; the rule stays marked to check, no capture of the game | orchestrator |
 <!-- SECTION:NOTES:END -->
