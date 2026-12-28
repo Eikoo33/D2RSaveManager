@@ -2646,7 +2646,7 @@ The strings of the game hold the words of these texts. The column `descstrneg` o
 
 None of these 12 statistics has a parameter. So Eikar confirms the plain statistics and the order of the rows. The game does not show the lines of an aura, of a chance to cast or of a reanimation. The application adds them.
 
-A character can lose two lines of its items: Deadly Strike (`item_deadlystrike`) and Piercing Attack (`item_pierce`). They leave the list when a passive skill gives the same chance. See [Critical strike and pierce](#critical-strike-and-pierce).
+A character can lose two lines of its items: Deadly Strike (`item_deadlystrike`) and Piercing Attack (`item_pierce`). They leave the list when a passive skill gives the same chance. One case keeps Deadly Strike: a skill that only counts for the throws. See [Critical strike and pierce](#critical-strike-and-pierce).
 
 The lines of the items leave out the skills. The passive skills and the auras give lines of their own. See [Passive skills in the statistics](#passive-skills-in-the-statistics) and [How an active aura changes a value](#how-an-active-aura-changes-a-value).
 
@@ -3251,7 +3251,7 @@ Levitate asks for one weapon. Its column `passivereqweaponcount` is 1. A Warlock
 - Without the percent of the dexterity, the right claw would have 134–283 physical damage. The total would be too low.
 - The attack rating is 766 before the percents. Each claw gives 20 %. Claw Mastery gives 30 + 6 × 10 = 90 %. The result is 766 × 210 / 100 = 1608. The game shows 1608 for each claw. So the percent of a claw counts for this claw alone. With the percents of both claws, the result would be 766 × 230 / 100 = 1761.
 
-**Effects of a mastery that no value counts:**
+**Effects of a mastery that the attack rating and the damage do not count:**
 
 - the critical chance (`passive_mastery_melee_crit`), for every mastery of the table;
 - the lower requirements of the weapon (`passive_mastery_item_req_percent`), for Levitate.
@@ -5666,7 +5666,7 @@ A resistance to an element has its values with the skills for the three difficul
 
 Some passive skills have an effect that no value of the sheet shows. The chance to dodge is an example. The application lists these skills. Each one has its level and the lines of its effect. The sheet shows these effects nowhere else.
 
-The chances of critical strike and of pierce are apart. The items give such chances too. So the application groups them with those of the items: see [Critical strike and pierce](#critical-strike-and-pierce). A skill that gives nothing else is not in the list.
+The chances of critical strike and of pierce are not in these lines. The items give such chances too. So the application groups the chances of the skills with those of the items: see [Critical strike and pierce](#critical-strike-and-pierce). A skill that gives nothing else is not in the list.
 
 **Which skills count.** The conditions are those of the [passive skills that count](#passive-skills-that-count). A skill that asks for a type of weapon has one more condition.
 
@@ -5705,7 +5705,7 @@ Penetrate has the same two types as Critical Strike, and the application counts 
 
 The texts of the table are examples: level 15 for Critical Strike, 8 for Pierce, 7 for Dodge, Avoid, Evade, Weapon Block and Claw Mastery, 6 for the skills of the Barbarian, 1 for Levitate.
 
-| Skill | Class | Statistic | Formula and parameters | Text of the game |
+| Skill | Class | Statistic | Formula and parameters | Text of the game, or grouped chance |
 |---|---|---|---|---|
 | Critical Strike | Amazon | `passive_critical_strike` (chance to deal double damage) | `dm12`: 5, 80 | grouped chance: 63 % |
 | Dodge | Amazon | `passive_dodge` (chance to dodge a melee attack, while attacking or standing still) | `dm12`: 10, 65 | "42% chance" |
@@ -5744,7 +5744,7 @@ Examples, with the items of each weapon set:
 
 ##### Critical strike and pierce
 
-A passive skill and an item can give the same chance. The application then shows one line for the character, with one weapon set. This line replaces those of the skills and that of the items.
+A passive skill and an item can give the same chance. The application then groups them in one line, for each weapon set of the character. The line also exists when only the skill gives the chance. It replaces the line of the skill. It replaces the line of the items too, with one exception: see **No double** below.
 
 These rules are a choice of the application. No table gives them. **To check in the game**: the successive rolls, the sum of the pierce, and the lines of two weapons.
 
@@ -5752,13 +5752,13 @@ These rules are a choice of the application. No table gives them. **To check in 
 
 | Line | When it exists | Text of the game |
 |---|---|---|
-| critical strike | a skill gives `passive_critical_strike` or `passive_mastery_melee_crit`. Two weapons of different masteries [have one each](#two-weapons-and-critical-strike) | "75% Chance of Critical Strike" |
+| critical strike | a skill gives `passive_critical_strike` or `passive_mastery_melee_crit`. Two weapons of different masteries [have one line each](#two-weapons-and-critical-strike) | "75% Chance of Critical Strike" |
 | critical strike of a thrown weapon | a skill gives `passive_mastery_throw_crit` (Throwing Mastery) | the same text |
 | pierce | a skill gives `skill_pierce` | "98% Chance to Pierce" |
 
 The texts are in `skilldesc.txt`, in the description of the masteries of the Barbarian. Their keys are `eskillincasemasteryX` and `StrSkillPiercingChance`.
 
-**The rolls.** A critical strike is decided by successive rolls. A roll only counts when the ones before it failed. The pierce has a single roll.
+**The rolls.** Successive rolls decide a critical strike. A roll only counts when the ones before it failed. The pierce has a single roll.
 
 | Line | Roll 1 | Roll 2 | Roll 3 |
 |---|---|---|---|
@@ -5768,14 +5768,14 @@ The texts are in `skilldesc.txt`, in the description of the masteries of the Bar
 
 - A roll that nothing gives is left out.
 - The chance of a roll is the sum of its sources, at most 100. The line of the cap takes off what is above 100.
-- The chance of the items is that of their [advanced statistic](#advanced-statistics). So a Deadly Strike per level (`item_deadlystrike_perlevel`) counts.
-- Throwing Mastery only counts for the throws. Its chance never rolls with that of the weapon in the hand. The Deadly Strike of the items is in both lines.
+- The chance of the items is the value of their [advanced statistic](#advanced-statistics). So a Deadly Strike per level (`item_deadlystrike_perlevel`) counts.
+- Throwing Mastery only counts for the throws. Its chance is never in the same line as the mastery of the weapon in the hand. The Deadly Strike of the items is in both lines.
 
 **Computation:**
 
 - the chance after the roll n is `100 − (100 − roll 1) × … × (100 − roll n) / 100^(n−1)`, rounded down;
 - the whole chance is the chance after the last roll;
-- the part of a roll is the chance after it minus the chance after the roll before. So the parts add up to the whole chance.
+- the part of a roll is the chance after this roll minus the chance after the previous roll. So the parts add up to the whole chance.
 
 | Character | Weapon set | Line | Computation |
 |---|---|---|---|
@@ -5796,7 +5796,7 @@ The texts are in `skilldesc.txt`, in the description of the masteries of the Bar
 | pierce | the line Piercing Attack of the advanced statistics |
 
 - Without such a skill, the line of the items stays in the advanced statistics. Example: Qarom, a Paladin, keeps his Deadly Strike of 15 %.
-- With Throwing Mastery alone, the line Deadly Strike of the items stays. The line of the thrown weapon counts this chance too. But the chance also acts on the hits in the hand, and no other line shows it.
+- With Throwing Mastery alone, the line Deadly Strike of the items stays. The line of the thrown weapon counts this chance too. But this chance also acts on the hits in the hand. No other line shows it for these hits.
 - The mercenary has no such line. The advanced statistics keep the lines of its items.
 
 ###### Two weapons and critical strike
@@ -5807,9 +5807,13 @@ A hit uses one weapon. So the masteries of two weapons never add up. This is to 
 |---|---|
 | two weapons of different masteries, such as a sword and an axe | one per weapon: the right hand, then the left hand |
 | two weapons of the same mastery, such as two swords | one |
-| one weapon with a mastery, the other without | one, that of the mastery |
-| two weapons without a mastery | one with Critical Strike, none without it |
-| two weapons that can be thrown | the rows above for the hand, and one line for the throws. Throwing Mastery is a single skill |
+| one weapon with a mastery, the other without | one, that of the mastery. The hits of the other weapon do not have this chance |
+| two weapons without a mastery | one if the character has the skill Critical Strike, otherwise none |
+| two weapons that can be thrown | the rows above for the hits in the hand. With Throwing Mastery, one more line for the throws |
+
+The throws have a single line because Throwing Mastery is a single skill.
+
+A mastery that the character does not have counts as no mastery.
 
 Each line has the same rolls: Critical Strike, the mastery of this weapon, then the Deadly Strike of the items.
 
@@ -5820,7 +5824,7 @@ Example: a Barbarian holds a sword in the right hand and an axe in the left hand
 | sword | Blade Mastery 6: 19 % | 19 %, then 20 % of the 81 % left: 35.2. The parts are 19 and 16 | 35 % |
 | axe | Axe Mastery 12: 25 % | 25 %, then 20 % of the 75 % left: 40. The parts are 25 and 15 | 40 % |
 
-- **To check.** The Deadly Strike and the pierce of the two weapons add up, as in the advanced statistics. `itemstatcost.txt` marks both statistics with `damagerelated`. In the game, such a statistic of a weapon may count for the hits of this weapon alone. Example: one of the two swords of Picsou gives his 20 %.
+**To check.** The Deadly Strike and the pierce of the two weapons add up, as in the advanced statistics. The column `damagerelated` of `itemstatcost.txt` marks both statistics. In the game, such a statistic of a weapon may count for the hits of this weapon alone. Example: one of the two swords of Picsou gives his 20 %.
 
 #### What the passive skills do not change
 
@@ -5828,7 +5832,7 @@ These skills change no value of the sheet. The first two rows have [lines of the
 
 | Left out | Why |
 |---|---|
-| Critical Strike, Dodge, Avoid, Evade, Pierce (Amazon), Weapon Block (Assassin), Throwing Mastery (Barbarian) | the table gives them chances. No value of the sheet counts these chances |
+| Critical Strike, Dodge, Avoid, Evade, Pierce (Amazon), Weapon Block (Assassin), Throwing Mastery (Barbarian) | the table gives them chances. The attack rating and the damage do not count these chances |
 | Increased Speed (Barbarian) | it gives `velocitypercent` (speed of movement). This is not the statistic `item_fastermovevelocity` (faster run/walk of the items) |
 | Summon Resist (Necromancer), Blood Oath (Warlock) | they give a resistance to the summoned monsters, not to the character |
 | Skeleton Mastery, Golem Mastery (Necromancer), Lycanthropy (Druid, `Shape Shifting` in `skills.txt`), Demonic Mastery, Enhanced Entropy (Warlock) | the table gives no passive statistic for them. They act on the summoned monsters, on a shape or on other skills |
