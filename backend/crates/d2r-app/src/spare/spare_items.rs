@@ -27,11 +27,11 @@ struct PlacedCopy<'a> {
 /// What a copy does where it lies.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Place {
-    /// Worn by a character or by its mercenary.
+    /// Worn by a character that is not a mule, or by its mercenary.
     Worn,
     /// A charm that acts on the character whose inventory holds it.
     ActingCharm,
-    /// Only stored.
+    /// Only stored, like all that a mule holds, worn or not.
     Stored,
 }
 
@@ -117,20 +117,15 @@ fn identity(record: &ItemRecord, keys: &ItemKeys) -> Option<(u32, u64)> {
 /// What `record` does where it lies; none where it is neither used nor stored: held by the
 /// cursor, on a corpse, turned into an iron golem.
 fn place(record: &ItemRecord, mules: &MulePattern) -> Option<Place> {
-    match record.location {
+    let in_use = match record.location {
         Location::Equipped(_) | Location::Mercenary => Some(Place::Worn),
-        Location::Inventory => {
-            let acts =
-                record.item.category == Category::Charm && !mules.is_mule(&record.owner_name);
-            Some(if acts {
-                Place::ActingCharm
-            } else {
-                Place::Stored
-            })
-        }
-        Location::Cube | Location::Stash | Location::StashTab(_) => Some(Place::Stored),
-        _ => None,
-    }
+        Location::Inventory if record.item.category == Category::Charm => Some(Place::ActingCharm),
+        Location::Inventory | Location::Cube | Location::Stash | Location::StashTab(_) => None,
+        _ => return None,
+    };
+    // a mule uses nothing: it only stores what it holds
+    let in_use = in_use.filter(|_| !mules.is_mule(&record.owner_name));
+    Some(in_use.unwrap_or(Place::Stored))
 }
 
 /// A row of the answer and its place: the name of the item, then the ranks of its copies.
@@ -191,15 +186,22 @@ fn spare_rows(copies: &[PlacedCopy], better: &[BetterThanWorn]) -> Vec<Ordered<S
         .into_iter()
         .map(|SpareCopy { copy, kept }| {
             let (copy, kept) = (&copies[copy], &copies[kept]);
-            let item = &copy.record.item;
             let row = SpareItem {
                 copy: copy.record.clone(),
                 kept: kept.record.clone(),
-                cells: item.inv_width * item.inv_height,
+                cells: cells(copy.record),
             };
             (row_place(copy, kept), row)
         })
         .collect()
+}
+
+/// The number of cells of a grid that `record` takes: none when it is worn.
+fn cells(record: &ItemRecord) -> u32 {
+    match record.location {
+        Location::Equipped(_) | Location::Mercenary => 0,
+        _ => record.item.inv_width * record.item.inv_height,
+    }
 }
 
 #[cfg(test)]
@@ -346,16 +348,57 @@ mod tests {
 
     #[tag(unit)]
     #[test]
-    fn a_worn_copy_is_never_spare_whoever_wears_it() {
+    fn a_spare_copy_worn_by_a_mule_takes_no_cell() {
+        let copy = |id, location| held(id, "/MuleA", location, &crest(102));
+        let found = found(vec![
+            held("best", "/Shared.d2i", Location::StashTab(1), &crest(141)),
+            copy("equipped", WORN),
+            copy("mercenary", Location::Mercenary),
+            copy("stored", Location::Stash),
+        ]);
+        let cells: Vec<u32> = found.spare.iter().map(|row| row.cells).collect();
+        assert_eq!((cells, found.cells), (vec![0, 0, 4], 4));
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn a_copy_worn_by_a_character_that_is_no_mule_is_never_spare() {
         let high = || held("high", "/Shared.d2i", Location::StashTab(1), &crest(141));
         for location in [WORN, Location::Equipped(11), Location::Mercenary] {
-            for owner in ["/Eikar", "/MuleA", "Old/Eikar"] {
+            for owner in ["/Eikar", "Old/Eikar"] {
                 let worn = |defense| held("worn", owner, location, &crest(defense));
                 assert_eq!(spare(vec![worn(102), high()]), []);
                 assert_eq!(better(vec![worn(102), high()]), pairs(&[("worn", "high")]));
                 // it counts as a kept copy, even after the other one in the scan
                 assert_eq!(spare(vec![high(), worn(141)]), pairs(&[("high", "worn")]));
             }
+        }
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn a_copy_worn_by_a_mule_or_its_mercenary_is_spare_like_a_stored_one() {
+        let best = || held("best", "/Shared.d2i", Location::StashTab(1), &crest(141));
+        for location in [WORN, Location::Equipped(11), Location::Mercenary] {
+            for owner in ["/MuleA", "Old/MuleA"] {
+                let worn = held("worn", owner, location, &crest(102));
+                assert_eq!(spare(vec![worn, best()]), pairs(&[("worn", "best")]));
+            }
+        }
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn a_copy_worn_by_a_mule_can_be_better_than_a_worn_one_and_nothing_is_better_than_it() {
+        for location in [WORN, Location::Equipped(11), Location::Mercenary] {
+            let on_mule = |defense| held("mule", "/MuleA", location, &crest(defense));
+            let worn = held("worn", "/Eikar", WORN, &crest(102));
+            let copies = vec![worn, on_mule(141)];
+            assert_eq!(better(copies.clone()), pairs(&[("worn", "mule")]));
+            // the wearer needs it
+            assert_eq!(spare(copies), []);
+            let best = held("best", "/Shared.d2i", Location::StashTab(1), &crest(141));
+            assert_eq!(better(vec![on_mule(102), best]), []);
         }
     }
 
@@ -478,12 +521,12 @@ mod tests {
     #[tag(unit)]
     #[test]
     fn a_copy_is_spare_behind_a_copy_better_than_a_worn_one() {
-        let copy = |id, location, value| held(id, "/MuleA", location, &crest(value));
+        let copy = |id, value| held(id, "/MuleA", Location::Stash, &crest(value));
         assert_eq!(
             spare(vec![
-                copy("worn", WORN, 102),
-                copy("lower", Location::Stash, 120),
-                copy("better", Location::Stash, 130),
+                held("worn", "/Eikar", WORN, &crest(102)),
+                copy("lower", 120),
+                copy("better", 130),
             ]),
             pairs(&[("lower", "better")])
         );
