@@ -2489,11 +2489,11 @@ Choices of the application:
 
 The game has a screen named "Advanced Stats". It lists the statistics that the active items give to the wearer. The advanced statistics are the lines of that screen. The character has them, with the weapon set chosen. Its mercenary has them too.
 
-**What the application adds.** The application also gives a line to the auras, to the chances to cast and to the reanimations. The game shows none of these lines. They are an addition of the application.
+**What the application adds.** The application adds lines for the auras, the chances to cast and the reanimations. The game shows none of these lines.
 
-**Lines of the mercenary.** They are checked in the game on the mercenary of Ilda. The game shows the same lines of the items, in the same order. It also shows "Regenerate Mana 575%". This is the effect of his own Meditation aura. The application [does not count it](#auras-that-act-on-the-mercenary) in the lines of the mercenary.
+**Lines of the mercenary.** The mercenary of Ilda confirms them in the game. The lines of his items are the same in the game and in the application, in the same order. The game also shows "Regenerate Mana 575%". This is the effect of his own Meditation aura. The application [does not count it](#auras-that-act-on-the-mercenary) in the lines of the mercenary.
 
-**Which statistics.** A statistic is on the screen when its column `advdisplay` of `itemstatcost.txt` is neither empty nor 0. 97 statistics have one. The strength, the life and the resistances have none. The auras, the chances to cast and the reanimations have one too, but the game does not show them.
+**Which statistics.** A statistic is on the screen when its column `advdisplay` of `itemstatcost.txt` is neither empty nor 0. 97 statistics have one. The strength, the life and the resistances have none. The auras, the chances to cast and the reanimations are among these 97 statistics. Yet the game does not show them.
 
 The values come from the table. That this column chooses the lines of the screen is deduced from the game, to check. The 12 lines of Eikar support it. They do not prove it for the 97 statistics.
 
@@ -2506,16 +2506,18 @@ The values come from the table. That this column chooses the lines of the screen
 | Kind | Statistics | Lines | Source of the rule |
 |---|---|---|---|
 | plain | most of them, such as `item_magicbonus` (magic find) | one line, the sum | deduced from the game. The 12 lines of Eikar confirm it |
-| per level | those with `op` 2, such as `item_find_magic_perlevel` (magic find per level) | no line of their own. Their value counts in the line of their target | `itemstatcost.txt` `op`, `op param`, `op stat1`. See [Per character level stats](#per-character-level-stats). A capture of the game confirms that this value and its target share one line. Urdyl wears Skullder's Ire, which gives 112 % magic find per level. His other items give 19 %. The game shows one line of 131 % |
-| aura | `item_aura` ("Level 12 Meditation Aura When Equipped") | one line per skill. The levels of the same aura are added | the parameter of the statistic is the skill (save format). The game does not show these lines. They are an addition of the application. Checked on Valhara, with the Fanaticism of her bow |
-| chance to cast | `item_skillonattack`, `item_skillonkill`, `item_skillondeath`, `item_skillonhit`, `item_skillonlevelup`, `item_skillongethit`: a chance to cast a skill when the wearer attacks, kills, dies, strikes, gains a level or is struck | one line per skill and level. The chances of the same skill at the same level are added | the parameter is the skill × 64 + its level (save format). The game does not show these lines. They are an addition of the application. Checked on Valhara, with each weapon set |
-| reanimation | `item_reanimate` ("4% Reanimate as: Returned") | one line per monster. The chances for the same monster are added | the parameter is the monster (save format). The game does not show these lines. They are an addition of the application. Checked on a mercenary with Tomb Reaver |
+| per level | those with `op` 2, such as `item_find_magic_perlevel` (magic find per level) | no line of their own. Their value counts in the line of their target | `itemstatcost.txt` `op`, `op param`, `op stat1`. See [Per character level stats](#per-character-level-stats). A capture of the game confirms that this value and its target share one line. See the example under this table |
+| aura | `item_aura` ("Level 12 Meditation Aura When Equipped") | one line per skill. The levels of the same aura are added | the parameter of the statistic is the skill (save format). The application adds these lines. The game does not show them. This is checked on Valhara, with the Fanaticism of her bow |
+| chance to cast | `item_skillonattack`, `item_skillonkill`, `item_skillondeath`, `item_skillonhit`, `item_skillonlevelup`, `item_skillongethit`: a chance to cast a skill when the wearer attacks, kills, dies, strikes, gains a level or is struck | one line per skill and level. The chances of the same skill at the same level are added | the parameter is the skill × 64 + its level (save format). The application adds these lines. The game does not show them. This is checked on Valhara, with each weapon set |
+| reanimation | `item_reanimate` ("4% Reanimate as: Returned") | one line per monster. The chances for the same monster are added | the parameter is the monster (save format). The application adds these lines. The game does not show them. This is checked on a mercenary with Tomb Reaver |
 | by time of the game | those with `op` 6, such as `item_absorb_cold_bytime` (cold absorbed, by time) | no line. The saved value packs several numbers, so a sum has no meaning | `itemstatcost.txt` `op`. The missing line is a choice of the application |
+
+Example of a per level statistic: Urdyl wears Skullder's Ire. This armour gives 112 % magic find per level. His other items give 19 %. The game shows one line of 131 %.
 
 **What gives no line.**
 
-- A sum of 0 gives no line. This is checked in the game on Urdyl. His Goblin Toe gives -1 to Light Radius and his belt Lenymo gives +1. The game shows no line. A sum that is not 0 has its line: a mercenary shows "+4 to Light Radius".
-- A sum that the text would show as 0 gives no line either, such as 1/128 of `item_howl` (monsters that flee). This is a choice of the application too.
+- A sum of 0 gives no line. This is checked in the game on Urdyl. His Goblin Toe gives -1 to Light Radius and his belt Lenymo gives +1. The game shows no line. A sum that is not 0 has its line. For example, a mercenary shows "+4 to Light Radius".
+- A sum that the text would show as 0 gives no line either, such as 1/128 of `item_howl` (monsters that flee). This is a choice of the application.
 - A statistic without text gives no line. Its column `descfunc` is empty.
 
 **Text.** The text of a line is the text of the game for the statistic, with the sum. The columns `descfunc`, `descstrpos` and `descstrneg` of `itemstatcost.txt` give it.
@@ -2881,12 +2883,12 @@ A weapon is an item of category `weap` on a hand of the weapon set. A shield, a 
 |---|---|---|---|
 | bare hands: no weapon | 1–2 | strength: 100 | the game confirms the two values for a character and for a [mercenary](#bare-hands-of-the-mercenary). No table gives them. See [below](#what-the-game-confirms-for-the-bare-hands) |
 | a weapon the character cannot use (see [Active items](#active-items)) | as bare hands | as bare hands | checked in the game on Eikar: [2–10](#what-the-game-confirms-for-the-bare-hands) |
-| a one-handed weapon, with or without a shield | `mindam` / `maxdam` | `StrBonus` and `DexBonus` | `weapons.txt`. The choice of the columns is confirmed by the capture of Picsou, with [two weapons](#two-weapons-in-hand). A capture of Urdyl with an axe confirms it too. His damage is the same with and without a shield. `DexBonus` is to check |
-| a two-handed weapon (`2handed`) | `2handmindam` / `2handmaxdam` | `StrBonus` and `DexBonus` | `weapons.txt`. The choice of the columns is confirmed by a capture of Urdyl, with the axe Ethereal Edge |
-| a two-handed weapon held by a Warlock with a grimoire in the other hand (see [Two-handed weapon of a Warlock](#two-handed-weapon-of-a-warlock)) | `2handmindam` / `2handmaxdam`, as without the grimoire | `StrBonus` and `DexBonus` | `weapons.txt`. The choice of the columns is confirmed by two captures of Eikrud. His damage is the same with and without the grimoire |
-| a bow or a crossbow | `2handmindam` / `2handmaxdam` | `DexBonus` | `weapons.txt`: `StrBonus` is empty for these weapons. The choice of the columns is confirmed by a capture of Valhara with a bow, and by a capture of Urdyl with a crossbow |
+| a one-handed weapon, with or without a shield | `mindam` / `maxdam` | `StrBonus` and `DexBonus` | `weapons.txt`. The capture of Picsou, with [two weapons](#two-weapons-in-hand), confirms the choice of the columns. A capture of Urdyl with an axe confirms it too. The damage of Urdyl is the same with and without a shield. `DexBonus` is to check |
+| a two-handed weapon (`2handed`) | `2handmindam` / `2handmaxdam` | `StrBonus` and `DexBonus` | `weapons.txt`. A capture of Urdyl with the axe Ethereal Edge confirms the choice of the columns |
+| a two-handed weapon held by a Warlock with a grimoire in the other hand (see [Two-handed weapon of a Warlock](#two-handed-weapon-of-a-warlock)) | `2handmindam` / `2handmaxdam`, as without the grimoire | `StrBonus` and `DexBonus` | `weapons.txt`. Two captures of Eikrud confirm the choice of the columns. His damage is the same with and without the grimoire |
+| a bow or a crossbow | `2handmindam` / `2handmaxdam` | `DexBonus` | `weapons.txt`: `StrBonus` is empty for these weapons. A capture of Valhara with a bow and a capture of Urdyl with a crossbow confirm the choice of the columns |
 | a two-handed sword (`1or2handed`) held by a Barbarian | `mindam` / `maxdam`, even with the other hand empty | `StrBonus` and `DexBonus` | `weapons.txt`. The choice of the columns is deduced from the game, to check |
-| the same sword held by another class | `2handmindam` / `2handmaxdam` | `StrBonus` and `DexBonus` | `weapons.txt`. The choice of the columns is confirmed by a capture of Urdyl, a Druid, with The Patriarch |
+| the same sword held by another class | `2handmindam` / `2handmaxdam` | `StrBonus` and `DexBonus` | `weapons.txt`. A capture of Urdyl, a Druid, with The Patriarch confirms the choice of the columns |
 | two weapons the character can use, one in each hand | those of each weapon | those of each weapon | one damage per weapon: see [Two weapons in hand](#two-weapons-in-hand) |
 
 - Eikar checks the case of the unusable weapon with weapon set I. He cannot use his staff. He holds a grimoire in the other hand.
@@ -3029,7 +3031,7 @@ Suicide Branch is a wand. The mastery of the wands is Mace Mastery. Picsou has n
 
 The Barbarian is the only mercenary that can hold two swords ([What each kind wears](#what-each-kind-wears)). Each sword has its own attack rating and its own damage. The sword of the right hand comes first.
 
-These rules are deduced from those of a character. A capture confirms the [damage of each sword](#what-the-game-confirms-for-the-two-swords). The normal damage of a sword is to check in the game. The attack rating of each sword cannot be checked there: the game does not show the [attack rating of a mercenary](#attack-rating-of-the-mercenary).
+These rules are deduced from those of a character. A capture confirms the [damage of each sword](#what-the-game-confirms-for-the-two-swords). The normal damage of a sword is to check in the game. The game does not show the [attack rating of a mercenary](#attack-rating-of-the-mercenary). So the attack rating of each sword cannot be checked in the game.
 
 - The table "What counts for each weapon" applies to each sword, except the row of the percents of an element. These percents [do not count for a mercenary](#elements-of-a-mercenary).
 - The [damage](#physical-damage) of a sword follows the steps of the mercenary. The damage of the type of the mercenary counts for each sword.
@@ -3239,7 +3241,7 @@ In the formulas, `Level` is the level of that row.
 | dexterity ([`RG-DEP-08`](functional-specification.md#rg-dep-08)) | `Dex` + `Dex/Lvl` × (L − `Level`) / 8 | eighths | down: a **hypothesis of the application** |
 | life ([`EF-PERS-09`](functional-specification.md#ef-pers-09)) | `HP` + `HP/Lvl` × (L − `Level`) | whole points | none |
 | minimum and maximum damage | `Dmg-Min` and `Dmg-Max`, each + `Dmg/Lvl` × (L − `Level`) / 8 | eighths | down |
-| attack rating | `AR` + `AR/Lvl` × (L − `Level`) | whole points | none. The formula is deduced from the game. The game does not show this value, so it cannot be checked there |
+| attack rating | `AR` + `AR/Lvl` × (L − `Level`) | whole points | none. The formula is deduced from the game. The game does not show this value. So the formula cannot be checked in the game |
 | each resistance | `ResistFire` + `ResistFire/Lvl` × (L − `Level`) / 4, the same for `ResistCold`, `ResistLightning`, `ResistPoison` | quarters | down: a **hypothesis** |
 
 What supports each formula:
@@ -3247,7 +3249,7 @@ What supports each formula:
 - **Strength, dexterity**: not checked in the game nor in D2MOO. The rows of the table are consistent with the formula for the dexterity. For the strength, some rows are one point above: the Rogue gives 76 at level 36 by the formula, 77 in its row.
 - **Strength, dexterity**: the mercenaries of Eikar and Lydia (types 34 and 11, level 94) have 206 strength and 167 dexterity.
 - **Damage**: the rows of the table follow from each other so. The desert mercenary has 24–31 at level 43, that is 7–14 + 4 × 34 / 8, and 67–74 at level 94 in Hell.
-- **Attack rating**: the formula is deduced from the game. The game does not show the attack rating of a mercenary. So the formula cannot be checked there. The rows of the table follow from each other so. The Rogue has 406 at level 36, that is 10 + 12 × 33.
+- **Attack rating**: the formula is deduced from the game. The game does not show the attack rating of a mercenary. So the formula cannot be checked in the game. The rows of the table follow from each other so. The Rogue has 406 at level 36, that is 10 + 12 × 33.
 - **Resistances**: the rows of the table follow from each other so. The desert mercenary has 86 at level 43, that is 18 + 8 × 34 / 4.
 
 - The strength and the dexterity of a mercenary are not read in the save.
@@ -3428,7 +3430,7 @@ The same items count as for the statistics of the character ([Active items](#act
 
 #### Base of the character
 
-The base is `floor(dexterity / 4)`. The dexterity is the one of the character without its items. The classes have no other defense of their own. The game confirms it for every class except the Paladin. For the Barbarian, it confirms it [with Iron Skin](#examples-of-values-with-the-skills). For the Paladin, it is deduced from the game, to check.
+The base is `floor(dexterity / 4)`. The dexterity is the one of the character without its items. The classes have no other defense of their own. The game confirms it for every class except the Paladin. The Barbarian confirms it [with Iron Skin](#examples-of-values-with-the-skills). For the Paladin, this rule is deduced from the game, to check.
 
 #### What its items add
 
@@ -3437,11 +3439,13 @@ Each source adds its part to the base. A source is an item with what its sockets
 | What | What it gives | Source |
 |---|---|---|
 | an **armour**: an item with a defense of its own, saved in the item | `floor(defense × (100 + item_armor_percent) / 100)`. The statistic `item_armor_percent` is the enhanced defense of this item alone | `itemstatcost.txt`, `item_armor_percent`, column `op` (13). It is a percent of the defense of the item itself |
-| a shield or a grimoire in hand | the same as an armour, with the weapon set that holds it | checked in the game with the grimoire of Eikar, in the example below. Also checked with a shield: the Civerb's Ward of Urdyl raises his defense from 13 to 40 |
+| a shield or a grimoire in hand | the same as an armour, with the weapon set that holds it | checked in the game with the grimoire of Eikar, in the example below. It is also checked with a shield. Civerb's Ward raises the defense of Urdyl from 13 to 40 |
 | the own set bonuses of an armour | what their enhanced defense adds to this armour | the same as an armour. This enhanced defense is deduced from the game, to check. The game confirms the flat defense of an own set bonus, on Ilda with the whole set of Tal Rasha |
 | every source | its flat defense, the statistic `armorclass` | `itemstatcost.txt`, `armorclass` |
-| every source | its defense per level, the statistic `item_armor_perlevel`. It gives `floor(value × L / 8)`. L is the level of the character | `itemstatcost.txt`, `item_armor_perlevel`, columns `op` (4) and `op param` (3). The game confirms the use of the level, on Urdyl at level 90 with Darksight Helm. The helm gives 16 × 90 / 8 = 180. The defense on its card, 261, already holds these 180. They count once |
+| every source | its defense per level, the statistic `item_armor_perlevel`. It gives `floor(value × L / 8)`. L is the level of the character | `itemstatcost.txt`, `item_armor_perlevel`, columns `op` (4) and `op param` (3). The game confirms the use of the level. See the example under this table |
 | the dexterity of its items | `floor(dexterity with items / 4) − floor(dexterity without items / 4)` | deduced from the game. The defense of Eikar confirms it |
+
+Example of a defense per level: Urdyl has level 90 and wears Darksight Helm. The helm gives 16 × 90 / 8 = 180. Its card shows a defense of 261. These 261 already hold the 180. So the 180 count once.
 
 The enhanced defense of an item without a defense of its own gives nothing, as for the mercenary. What gives nothing to the mercenary gives nothing to the character either. See [What gives nothing](#what-gives-nothing).
 
@@ -3491,9 +3495,14 @@ The same items count as for the statistics of the character ([Active items](#act
 | 7 points of dexterity taken away | deduced from the game, to check |
 | the bonus of the class | `charstats.txt`, column `ToHitFactor`. The game confirms its use for every class except the Paladin. For the Paladin, it is deduced from the game, to check |
 | the attack rating of the items | `itemstatcost.txt`, the statistic `tohit` |
-| the attack rating per level of the items | `itemstatcost.txt`, the statistic `item_tohit_perlevel`. Its column `op stat1` names `tohit`. See [Per character level stats](#per-character-level-stats). A capture of the game confirms that it counts in this line. Urdyl has 240 without Pus Spitter and 690 with it. This crossbow gives 5 per level, and he has level 90 |
+| the attack rating per level of the items | `itemstatcost.txt`, the statistic `item_tohit_perlevel`. Its column `op stat1` names `tohit`. See [Per character level stats](#per-character-level-stats). A capture of the game confirms that it counts in this line. See the examples under this table |
 | the percent of the items | `itemstatcost.txt`, the statistic `item_tohit_percent` |
-| the percent applies to the whole, the base included | confirmed by captures of the game, with the [percent of Penetrate](#examples-of-values-with-the-skills) and with the percent of an item. Urdyl has 240 without Atma's Scarab and 288 with its 20 % |
+| the percent applies to the whole, the base included | confirmed by captures of the game, with the [percent of Penetrate](#examples-of-values-with-the-skills) and with the percent of an item. See the examples under this table |
+
+Two examples on Urdyl. He has level 90. His attack rating is 240 without the item of the example:
+
+- **Per level**: the crossbow Pus Spitter gives 5 per level. With it, he has 690.
+- **Percent**: Atma's Scarab gives 20 %. With it, he has 288.
 
 The total of Eikar, a Warlock, confirms three terms together. The game shows 209 for him. This total is 5 × (27 − 7) + 5 + 104:
 
@@ -3505,15 +3514,26 @@ So this total confirms the 5 points, the 7 points and the bonus of the class tog
 
 Other rules:
 
-- The bonus of the class is negative for some classes. Valhara is an Amazon. Her total checks the bonus 5 of her class ([with Penetrate](#examples-of-values-with-the-skills)). Picsou is a Barbarian. His total checks the bonus 20 of his class ([with Blade Mastery](#values-of-two-weapons)). Urdyl is a Druid. He has 56 dexterity. His total without items is 250. It checks the bonus 5 of his class. The totals of the game also check the bonus −10 of the Necromancer, the bonus −15 of the Sorceress, and the bonus 15 of the Assassin with Claw Mastery. No total checks the Paladin.
+- The bonus of the class is negative for some classes. The table below gives the bonuses that the totals of the game confirm.
 - The percent per level `item_tohitpercent_perlevel` counts in `item_tohit_percent`. Its column `op stat1` of `itemstatcost.txt` names this target. That the game counts it in this line is deduced from the game, to check.
-- The percents of the items are added. This is checked in the game on Urdyl. He has 240 without the two items of this example. Atma's Scarab gives 20 %. Grim Master gives 5 % and 33 points. The game shows 341, that is (240 + 33) × 125 / 100. Multiplied, the two percents would give 343.
+- The percents of the items are added. This is checked in the game on Urdyl. He has 240 without the two items of this example. Atma's Scarab gives 20 %. Grim Master gives 5 % and 33 points. The game shows 341, that is (240 + 33) × 125 / 100. If the two percents were multiplied, the result would be 343.
+
+| Class | Bonus | What confirms it |
+|---|---|---|
+| Amazon | 5 | the total of Valhara, [with Penetrate](#examples-of-values-with-the-skills) |
+| Barbarian | 20 | the total of Picsou, [with Blade Mastery](#values-of-two-weapons) |
+| Druid | 5 | the total of Urdyl without items: 250 with 56 dexterity |
+| Necromancer | −10 | a total of the game |
+| Sorceress | −15 | a total of the game |
+| Assassin | 15 | a total of the game, with Claw Mastery |
+| Warlock | 5 | the total of Eikar, above |
+| Paladin | | no total of the game |
 
 #### What gives no attack rating
 
 | Not counted | Why |
 |---|---|
-| the bonuses against demons or undead: `item_demon_tohit`, `item_undead_tohit` and their values per level | they only count against these monsters. The line of the game leaves them out. The game confirms it for the undead: the 195 of the Gravepalm of Urdyl do not change his attack rating. For the demons and for the values per level, it is deduced from the game, to check |
+| the bonuses against demons or undead: `item_demon_tohit`, `item_undead_tohit` and their values per level | they only count against these monsters. The line of the game leaves them out. The game confirms it for the undead. The Gravepalm of Urdyl gives 195 against them, and his attack rating does not change. For the demons and for the values per level, this is deduced from the game, to check |
 | the skills that are cast | [`RG-PERS-03`](functional-specification.md#rg-pers-03) |
 | the auras | they count in the value with the skills only. See [Auras that act on a character](#auras-that-act-on-a-character) |
 | the masteries of a weapon | they count in the value with the skills only. See [Mastery of a weapon](#mastery-of-a-weapon) |
@@ -3548,7 +3568,7 @@ Example: the reference character Eikar, a warlock. The bonus of its class is 5. 
 
 (Backlog task TASK-194)
 
-This rule gives the attack rating of a mercenary, without its skills. The whole computation is **deduced from the game**. The game does not show the attack rating of a mercenary. So this rule cannot be checked there.
+This rule gives the attack rating of a mercenary, without its skills. The whole computation is **deduced from the game**. The game does not show the attack rating of a mercenary. So this rule cannot be checked in the game.
 
 The computation is the one of the [character](#computation-of-the-attack-rating), with another base:
 
@@ -3560,13 +3580,13 @@ A Barbarian can hold two swords. Each sword then has its own attack rating, as f
 | Term | Where it comes from |
 |---|---|
 | the attack rating of its type at its level | `hireling.txt`, columns `AR`, `AR/Lvl` and `Level`. See [Base values at level L](#base-values-at-level-l) |
-| 5 × (dexterity − 7) | deduced from the game. It cannot be checked there. It is the term of the character. No table says that a mercenary has it |
-| no bonus of a class | deduced from the game. It cannot be checked there. A mercenary is not a character of its equivalent class |
+| 5 × (dexterity − 7) | deduced from the game. It cannot be checked in the game. It is the term of the character. No table says that a mercenary has it |
+| no bonus of a class | deduced from the game. It cannot be checked in the game. A mercenary is not a character of its equivalent class |
 | the bonuses of the items | the same statistics as for the character |
 
 What gives no attack rating is the same as for the character. The lines are the same too.
 
-Example: Ilda's mercenary, a desert mercenary hired in Hell, at level 90. Its dexterity is 161 without its items and 166 with them. The values are deduced. The game does not show them.
+Example: Ilda's mercenary, a desert mercenary hired in Hell, at level 90. Its dexterity is 161 without its items and 166 with them. These attack ratings are deduced. The game does not show them.
 
 | Line | Attack rating |
 |---|---|
