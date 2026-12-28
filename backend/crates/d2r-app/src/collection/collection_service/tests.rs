@@ -610,14 +610,14 @@ fn reference_take_over(
 fn the_take_over_of_the_reference_saves_gives_their_chronicle_then_what_their_characters_hold() {
     let (logged, collections) = reference_take_over(WARLOCK, MiscItems::Hidden);
     // the 126 set items, 363 uniques and 20 runewords of the Chronicle all are in the
-    // catalogue; the scan sees 237 entries of it, 187 of them already in the Chronicle
+    // catalogue; the scan sees 241 entries of it, 190 of them already in the Chronicle
     assert!(
-        logged.contains(&started_with(WARLOCK, 509, 50)),
+        logged.contains(&started_with(WARLOCK, 509, 51)),
         "{logged:?}"
     );
     let collection = store_of(&collections, WARLOCK);
-    assert_eq!(collection.finds().count(), 559);
-    // found before: every rune (the Chronicle holds none), 7 runewords, 2 set items and
+    assert_eq!(collection.finds().count(), 560);
+    // found before: every rune (the Chronicle holds none), 8 runewords, 2 set items and
     // 8 uniques
     let mut found_before: HashMap<&str, usize> = HashMap::new();
     for (key, find) in collection.finds() {
@@ -628,7 +628,7 @@ fn the_take_over_of_the_reference_saves_gives_their_chronicle_then_what_their_ch
     }
     assert_eq!(
         found_before,
-        HashMap::from([("rune", 33), ("runeword", 7), ("set", 2), ("unique", 8)])
+        HashMap::from([("rune", 33), ("runeword", 8), ("set", 2), ("unique", 8)])
     );
     assert_eq!(
         collection.find("unique:436"),

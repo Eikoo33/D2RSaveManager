@@ -188,6 +188,12 @@ fn check(name: &str) {
 
 #[tag(golden)]
 #[test]
+fn anjali_matches_its_golden_file_in_every_language() {
+    check("Anjali.d2s");
+}
+
+#[tag(golden)]
+#[test]
 fn baltazar_matches_its_golden_file_in_every_language() {
     check("Baltazar.d2s");
 }

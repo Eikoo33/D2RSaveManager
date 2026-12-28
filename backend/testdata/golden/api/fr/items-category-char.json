@@ -12,8 +12,8 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 142,
-      "entryTotal": 129,
+      "total": 164,
+      "entryTotal": 149,
       "page": 0,
       "size": 5,
       "entries": [
@@ -368,27 +368,27 @@
         {
           "key": "char",
           "label": "Charmes",
-          "count": 142
+          "count": 164
         },
         {
           "key": "ring",
           "label": "Anneaux",
-          "count": 47
+          "count": 50
         },
         {
           "key": "amul",
           "label": "Amulettes",
-          "count": 34
+          "count": 44
         },
         {
           "key": "helm",
           "label": "Casques",
-          "count": 31
+          "count": 33
         },
         {
           "key": "tors",
           "label": "Armures de corps",
-          "count": 28
+          "count": 30
         },
         {
           "key": "shld",
@@ -398,39 +398,39 @@
         {
           "key": "glov",
           "label": "Gants",
-          "count": 29
+          "count": 33
         },
         {
           "key": "boot",
           "label": "Bottes",
-          "count": 22
+          "count": 25
         },
         {
           "key": "belt",
           "label": "Ceintures",
-          "count": 20
+          "count": 22
         },
         {
           "key": "weap",
           "label": "Armes",
-          "count": 120
+          "count": 124
         },
         {
           "key": "misc",
           "label": "Divers",
-          "count": 26
+          "count": 27
         }
       ],
       "qualities": [
         {
           "key": "unique",
           "label": "Unique",
-          "count": 21
+          "count": 24
         },
         {
           "key": "magic",
           "label": "Magique",
-          "count": 121
+          "count": 140
         }
       ],
       "owners": [
@@ -438,6 +438,11 @@
           "key": "/Picsou",
           "label": "Picsou",
           "count": 29
+        },
+        {
+          "key": "/Anjali",
+          "label": "Anjali",
+          "count": 22
         },
         {
           "key": "/ModernSharedStashSoftCoreV2.d2i",
@@ -494,17 +499,17 @@
         {
           "key": "cm1",
           "label": "Charme mineur",
-          "count": 74
+          "count": 90
         },
         {
           "key": "cm2",
           "label": "Grand charme",
-          "count": 6
+          "count": 7
         },
         {
           "key": "cm3,cs2",
           "label": "Charme majeur",
-          "count": 62
+          "count": 67
         }
       ]
     }

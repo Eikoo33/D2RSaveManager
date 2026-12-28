@@ -3354,7 +3354,7 @@ Why the number is counted from 0:
 
 - it follows d2s-rs, where the number 0 is valid;
 - it is the only reading that reaches the last name of a list;
-- the reference saves (act 2, numbers 1, 9, 14, 16, 17 and 18) cannot tell it apart from counting from 1;
+- the reference saves (act 2, numbers 1, 9, 14, 16, 17, 18 and 19) cannot tell it apart from counting from 1;
 - checked in the game on 2026-12-14: Ilda's mercenary, shown as Zanarhi, has that name in the game.
 
 #### Kind
@@ -4901,10 +4901,14 @@ The captures of the game confirm the damage and the attack rating of the plain a
 | Qarom, II | Zeal 25 | 250 %, 162 % | 3797 | 21–71 | not checked |
 | Clood, I, bare hands | Attack | none | 570 | 2–8 | yes |
 | Qarom, II | Smite 6, with Holy Shield 11 | none, 90 % | none | 125–394 | not checked |
+| Anjali, I | Dragon Talon 17 | 580 %, 117 % | 5208 | 12–31 | not checked |
+| Anjali, I | Dragon Tail 15 | 230 %, 330 % as fire | 2527 | 35–96, of which 28–77 of fire | not checked |
+| Anjali, II | Dragon Talon 13 | 440 %, 89 % | 4136 | 11–28 | not checked |
+| Anjali, II | Dragon Tail 11 | 170 %, 250 % as fire | 2068 | 24–66, of which 17–47 of fire | not checked |
 
 Lydia does not have the strength nor the dexterity that her bow asks for. Her arrows cannot be used. A test puts a short bow without a bonus in its place, in memory. Fire Arrow 25 then has an attack rating of 3888 and 396–578 of damage, of which 377–428 of fire. This case cannot be checked in the game with her save.
 
-No reference character has a kick. A test gives the three kicks to Qarom, in memory, at level 10. He wears War Boots (39–80) and has 159 strength. This case cannot be checked in the game with his save:
+No reference character has Dragon Flight. A test gives the three kicks to Qarom, in memory, at level 10. He wears War Boots (39–80) and has 159 strength. This case cannot be checked in the game with his save:
 
 | Skill | Percents of the skill: attack rating, damage | Attack rating | Damage |
 |---|---|---|---|
@@ -4918,6 +4922,14 @@ Calculation of Smite of Qarom, weapon set II:
 2. Holy Shield 11 adds 26–29. The sum is 36–113.
 3. The percents: 159 % for his strength of 159, and 15 + 5 × 15 = 90 % for Smite.
 4. 36–113 × (100 + 159 + 90) / 100 = 125–394.
+
+Calculation of Dragon Tail of Anjali, weapon set I:
+
+1. Her Heavy Boots have 4–10. Her strength of 82 gives 82 × 120 / 100 = 98 %.
+2. The kick has 4–10 × (100 + 98) / 100 = 7–19.
+3. Dragon Tail 15 gives 50 + 14 × 20 = 330 % of the kick as fire. Her two claws give 10 % and 14 % of fire skill damage.
+4. The fire is 7–19 × 330 / 100 × (100 + 24) / 100 = 28–77.
+5. The sum is 35–96.
 
 Calculation of Berserk of Picsou with Grief, weapon set I:
 

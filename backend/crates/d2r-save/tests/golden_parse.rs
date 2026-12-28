@@ -214,6 +214,12 @@ fn check_character(name: &str) {
 
 #[tag(golden)]
 #[test]
+fn anjali_matches_its_golden_file() {
+    check_character("Anjali.d2s");
+}
+
+#[tag(golden)]
+#[test]
 fn baltazar_matches_its_golden_file() {
     check_character("Baltazar.d2s");
 }
