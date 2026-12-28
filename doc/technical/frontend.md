@@ -5354,6 +5354,7 @@ The search never finds a copy set in a socket. So `OverlayCopies` removes `socke
 |---|---|
 | `room` | `OverlayRooms`: the choice of a size, then one `OverlayRoomRow` per mule |
 | `spare` | `OverlaySpare`: the [spare copies](#spare-copies-of-the-overlay) |
+| `better` | `OverlayBetter`: the copies [better than a worn one](#spare-copies-of-the-overlay) |
 
 `OverlayParts` draws the buttons of the parts and the part chosen. The view Lists uses it too. To add a part to a view, add its entry to the `parts` given to `OverlayParts`: `id`, `label` and `component`.
 
@@ -5386,16 +5387,20 @@ flowchart TD
 
 ### Spare copies of the overlay
 
-(`OverlaySpare`, `SpareValues`, `SpareOutcome`, `spareCopies.ts`, [`EF-OVL-11`](../functional/functional-specification.md#ef-ovl-11), [`RG-OBJ-08`](../functional/functional-specification.md#rg-obj-08))
+(`OverlaySpare`, `OverlayBetter`, `OverlaySpareList`, `SpareValues`, `SpareOutcome`, `spareCopies.ts`, [`EF-OVL-11`](../functional/functional-specification.md#ef-ovl-11), [`RG-OBJ-08`](../functional/functional-specification.md#rg-obj-08))
 
-`OverlaySpare` is the second part of the view Mules. It shares its readings, its comparison and its button with the Transfer tab. [Spare copies](frontend-item-move.md#spare-copies) describes these shared parts.
+Two parts of the view Mules show the lists of `spareCopies`. They share their readings and their comparison with the Transfer tab. [Spare copies](frontend-item-move.md#spare-copies) describes these shared parts.
 
-What the overlay adds:
+| Component | What it shows |
+|---|---|
+| `OverlaySpareList` | the frame of both parts: the sentence (prop `help`), the messages in red, then its slot. The slot receives `lists` once they are read. Before that, the frame shows `loading`. In a mode without any save, it shows `noSaveInMode` |
+| `OverlaySpare` | `lists.spare`: `SpareOutcome`, the title with the button, the rows |
+| `OverlayBetter` | `lists.better`: the rows |
 
-- `useOverlayList(readBuffer, …)` reads the buffer again when a card or the application has changed it. So the buffer buttons of the rows follow.
-- The rows are [`OverlayListRow`](#lists-of-the-overlay), without a ✕. Its slot `end` holds the cells and `BufferToggle`.
-- `BufferToggle` receives `toggle`, which goes through `act`. A refusal shows above the rows, because the page has no toast.
-- The rows of a mode without any save show `noSaveInMode`.
+- `OverlaySpareList` calls `followSpareCopies()`. The answer is in a module. So a change of part asks the backend for the lists only when the saves have changed or when the last reading failed.
+- The rows are [`OverlayListRow`](#lists-of-the-overlay), without a ✕. In `OverlaySpare`, the slot `end` holds the cells and `BufferToggle`.
+- `OverlaySpare` alone reads the buffer, with `useOverlayList(readBuffer, …)`: when it shows, and when a card or the application may have changed it. So the buffer buttons of the rows follow.
+- `BufferToggle` receives `toggle`, which goes through `act`. `OverlaySpare` gives the refusals to the frame (prop `errors`), because the page has no toast.
 
 ### Lists of the overlay
 

@@ -4,7 +4,7 @@ import { sizeText } from './freeSpace'
 /** view of the panel of the overlay that has a tab */
 export type OverlayTab = 'search' | 'mules' | 'lists'
 /** part of the view Mules */
-export type MulesPart = 'room' | 'spare'
+export type MulesPart = 'room' | 'spare' | 'better'
 /** part of the view Lists */
 export type ListsPart = 'favourites' | 'buffer'
 
