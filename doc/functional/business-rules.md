@@ -3175,7 +3175,7 @@ Levitate asks for one weapon. Its column `passivereqweaponcount` is 1. A Warlock
 - Without the percent of the dexterity, the right claw would have 134–283 physical damage. The total would be too low.
 - The attack rating is 766 before the percents. Each claw gives 20 %. Claw Mastery gives 30 + 6 × 10 = 90 %. The result is 766 × 210 / 100 = 1608. The game shows 1608 for each claw. So the percent of a claw counts for this claw alone. With the percents of both claws, the result would be 766 × 230 / 100 = 1761.
 
-**What a mastery gives and no value counts:**
+**Effects of a mastery that no value counts:**
 
 - the critical chance (`passive_mastery_melee_crit`), for every mastery of the table;
 - the lower requirements of the weapon (`passive_mastery_item_req_percent`), for Levitate.
@@ -5589,21 +5589,44 @@ A resistance to an element has its values with the skills for the three difficul
 
 #### Lines of the passive skills
 
-Some passive skills have an effect that no value of the sheet shows, such as the chance to dodge. The application lists these skills with their level and the lines of this effect. It is the only place where the sheet shows them.
+Some passive skills have an effect that no value of the sheet shows. The chance to dodge is an example. The application lists these skills. Each one has its level and the lines of its effect. The sheet shows these effects nowhere else.
 
 **Which skills count.** The conditions are those of the [passive skills that count](#passive-skills-that-count). A skill that asks for a type of weapon has one more condition.
 
 | Skill | Weapon | Source |
 |---|---|---|
 | a skill with an empty `passiveitype` | any weapon, or none | `skills.txt` |
-| a mastery, Throwing Mastery, Levitate | a weapon of the type `passiveitype`, in either hand | `skills.txt`, `itemtypes.txt`. No table says whether one hand is enough. It is a choice of the application, to check |
-| Weapon Block | a claw (`h2h`) in each hand | `skills.txt`: `itypea1` and `itypeb1` name the weapons of the two hands. They are both `h2h`. Claw Mastery only has `itypea1`. The description of the skill in the game also says "dual claw class weapons". To check |
+| a mastery, Throwing Mastery, Levitate | a weapon of the type `passiveitype`, in either hand | `skills.txt`, `itemtypes.txt` |
+| Weapon Block | a claw (`h2h`) in each hand | `skills.txt`, description of the skill in the game |
+
+**One hand is enough for a mastery.** No table says it. It is a choice of the application, to check.
+
+**Critical Strike and Pierce count with any weapon.** Their `passiveitype` is empty. Their columns `itypea1` and `itypea2` still name weapons:
+
+- Critical Strike: `spea` (spears) and `miss` (missile weapons);
+- Pierce: `miss`.
+
+Penetrate has the same two types as Critical Strike, and the application counts it with any weapon too. It is a choice of the application, to check with an Amazon who holds another weapon.
+
+**Weapon Block asks for two claws.** This is to check. Two sources say it:
+
+- The columns `itypea1` and `itypeb1` of `skills.txt` name the weapons of the two hands. Both are `h2h` for Weapon Block. Claw Mastery only has `itypea1`.
+- The description of the skill in the game says "dual claw class weapons".
+
+**Weapons and weapon sets:**
 
 - The character must be able to use the weapon.
-- The list is computed for each weapon set. The levels and the weapons can change with the set.
-- A Warlock can need the lower requirements of Levitate to use his weapon. The application then sees no usable weapon, so Levitate has no line. This is to check.
+- The application computes the list for each weapon set. The levels and the weapons can change with the set.
+- A Warlock can need the lower requirements of Levitate to use his weapon. The application then sees no usable weapon. So Levitate has no line. This is to check.
 
-**What each skill gives.** The [formula](#formulas-of-a-skill) of the statistic gives the value, at the level of the skill with the items. Sources: `skills.txt` for the statistic, its formula and its parameters, `skilldesc.txt` for the text. Both kinds of game have the same values. Levitate only exists in Reign of the Warlock.
+**What each skill gives.** The [formula](#formulas-of-a-skill) of the statistic gives the value. It uses the level of the skill with the items. Both kinds of game have the same values. Levitate only exists in Reign of the Warlock.
+
+| Source | What it gives |
+|---|---|
+| `skills.txt` | the statistic, its formula and its parameters |
+| `skilldesc.txt` | the text |
+
+The texts of the table are examples: level 15 for Critical Strike, 8 for Pierce, 7 for Dodge, Avoid, Evade, Weapon Block and Claw Mastery, 6 for the skills of the Barbarian, 1 for Levitate.
 
 | Skill | Class | Statistic | Formula and parameters | Text of the game |
 |---|---|---|---|---|
@@ -5625,11 +5648,11 @@ Some passive skills have an effect that no value of the sheet shows, such as the
 
 - **To check.** No capture of the game shows these values yet.
 - **Left out of the lines.** The attack rating and the damage of a mastery are in the statistics. Those of Throwing Mastery only count for a [skill that throws a weapon](#thrown-weapons).
-- **Text.** It is the line of the description of the skill in the game (`desctexta1` to `desctexta6` of `skilldesc.txt`), in the item language. "42% chance" does not say of what: the name of the skill is beside it.
+- **Text.** It is the line of the description of the skill in the game, in the item language. Its columns are `desctexta1` to `desctexta6` of `skilldesc.txt`. The text "42% chance" does not say what the chance is. The name of the skill is beside it.
 - **Value of 0.** It gives no line. A skill without a line is not listed.
-- **Order of the skills.** The skills of the class come first, in the order of `skills.txt`. Those that the items give come after.
-- **Order of the lines of a skill.** It goes from the last line of `skilldesc.txt` to the first. That the game does so is to check, on Throwing Mastery and Levitate.
-- **Mercenary.** It has no such line. Iron Skin is the [only passive skill](#passive-skill-of-the-mercenary) of `hireling.txt`, and the defense counts it.
+- **Order of the skills.** The skills of the class come first, in the order of `skills.txt`. The skills that the items give come after.
+- **Order of the lines of a skill.** It goes from the last line of `skilldesc.txt` to the first. The order of the game is to check on Throwing Mastery and Levitate.
+- **Mercenary.** It has no such line. Iron Skin is the [only passive skill](#passive-skill-of-the-mercenary) of `hireling.txt`. The defense counts it.
 
 Examples, with the items of each weapon set:
 
@@ -5647,12 +5670,14 @@ These skills change no value of the sheet. The first two rows have [lines of the
 
 | Left out | Why |
 |---|---|
-| Critical Strike, Dodge, Avoid, Evade, Pierce (Amazon), Weapon Block (Assassin), Throwing Mastery (Barbarian) | the table gives them chances, which no value of the sheet counts. The attack rating and the damage of Throwing Mastery only count for a [skill that throws a weapon](#thrown-weapons) |
+| Critical Strike, Dodge, Avoid, Evade, Pierce (Amazon), Weapon Block (Assassin), Throwing Mastery (Barbarian) | the table gives them chances. No value of the sheet counts these chances |
 | Increased Speed (Barbarian) | it gives `velocitypercent` (speed of movement). This is not the statistic `item_fastermovevelocity` (faster run/walk of the items) |
 | Summon Resist (Necromancer), Blood Oath (Warlock) | they give a resistance to the summoned monsters, not to the character |
 | Skeleton Mastery, Golem Mastery (Necromancer), Lycanthropy (Druid, `Shape Shifting` in `skills.txt`), Demonic Mastery, Enhanced Entropy (Warlock) | the table gives no passive statistic for them. They act on the summoned monsters, on a shape or on other skills |
 | the auras | they are not passive skills. They have [their own rules](#auras-that-act-on-a-character), also when they [are not active](#what-an-aura-gives-when-it-is-not-active) |
 | the skills that are cast | they are not passive skills |
+
+Throwing Mastery also gives an attack rating and a damage. They only count for a [skill that throws a weapon](#thrown-weapons).
 
 #### Passive skill of the mercenary
 
