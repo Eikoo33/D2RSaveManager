@@ -230,8 +230,9 @@ fn active(
     active
 }
 
-/// What Battle Command adds to the level of each other skill of `character`, whose skills
-/// are `levels`, and of its mercenary; `None` when `choice` does not make it active or when the character does not have it.
+/// What Battle Command adds to the level of each other skill of `character`, whose skills are
+/// `levels`, and of its mercenary; `None` when `choice` does not make it active or when the
+/// character does not have it.
 fn battle_command(
     kind: GameKind,
     character: &Character,
@@ -978,7 +979,8 @@ mod tests {
             ("Fury", 1),
             ("Maul", 4),
         ];
-        let druid = character(DRUID, &points, vec![worn("hax", RIGHT, &[])]);
+        let ring = worn("rin", RING, &[(OTHER_SKILL, id("Enchant"), 5)]);
+        let druid = character(DRUID, &points, vec![worn("hax", RIGHT, &[]), ring]);
         let of = |name, timed: &[&str], shape| {
             let options = SkillOptions {
                 shape,
@@ -998,6 +1000,10 @@ mod tests {
             of("Fury", &["Wearbear", "Maul"], None),
             of("Fury", &[], None)
         );
+        // a skill without a shape stays
+        let with_enchant = of("Fury", &["Enchant"], None);
+        assert_ne!(with_enchant, of("Fury", &[], None));
+        assert_eq!(of("Fury", &["Enchant", "Wearbear"], None), with_enchant);
         // the charges of Maul stay with its shape
         assert_ne!(
             of("Maul", &["Wearbear", "Maul"], None),
@@ -1029,14 +1035,14 @@ mod tests {
                     Language::En,
                     Vec::new(),
                 );
-                let of_a_chance = chances[0].rolls[0].detail[0].source.clone();
-                let Source::Skill { level, .. } = of_a_chance else {
-                    panic!("a skill");
-                };
-                (lines[0].level, level)
+                (lines[0].level, chances[0].rolls[0].detail[0].source.clone())
             };
-            assert_eq!(levels(&[]), (1, 1));
-            assert_eq!(levels(&["Battle Command"]), (2, 2));
+            let critical_strike = |level| Source::Skill {
+                skill_id: id("Critical Strike"),
+                level,
+            };
+            assert_eq!(levels(&[]), (1, critical_strike(1)));
+            assert_eq!(levels(&["Battle Command"]), (2, critical_strike(2)));
         }
     }
 
