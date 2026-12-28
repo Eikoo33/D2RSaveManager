@@ -196,7 +196,7 @@ backend/
                   name rules, placement, statistics                                → d2r-core modules
       src/describe/           description of an item
       src/placement/          free space, equipment and attributes of the item move
-      src/statistics/         statistics of a wearer (skills, passives, passive_lines, auras, skill_bonuses, with_skills, two_weapons, usable_skills,
+      src/statistics/         statistics of a wearer (skills, passives, passive_lines, passive_chances, auras, skill_bonuses, with_skills, two_weapons, usable_skills,
                               button_choice, mercenary_skills, selected_skill, attacker, shapes, shield_and_boots, spell_damage, lasting_damage, defense, attack, damage, advanced)
       donnees/excel/          embedded tables, one folder per kind of game: reign-of-the-warlock/, expansion/
       donnees/strings/        embedded texts of the game
@@ -1069,7 +1069,9 @@ An `AdvancedLine` holds the statistic, its layer, its value, its text in the lan
 
 `Bonuses` of `statistics` holds the bonuses of a wearer by `Source`. It comes from the `DetailedTotals` of the items. `Bonuses::and_skills` adds the skills to it, as sources of kind `Source::Skill`, then the bonuses of the auras that are not active, of kind `Source::PassiveAura`, then the active auras, of kind `Source::Aura`. The code computes the breakdown, the attack rating and the advanced lines from a `Bonuses`, with or without the skills. The details are in [Passive skills in the statistics](rules-implementation.md#passive-skills-in-the-statistics).
 
-**Submodule `statistics/passive_lines.rs`.** `character_passive_lines` gives the passive skills of a character whose effect no value of the sheet shows, with the texts of the game. It reads the statistics of `passives::passive_statistics` and the texts of `SkillsAndClasses::skill_description`. `character_scan` of `d2r-app` calls it. The rules are in [Lines of the passive skills](../functional/business-rules.md#lines-of-the-passive-skills).
+**Submodule `statistics/passive_lines.rs`.** `character_passive_lines` gives the passive skills of a character whose effect no value of the sheet shows, with the texts of the game. It takes the skills of `counted_passives`, which reads the statistics of `passives::passive_statistics` and checks the weapons. It takes the texts of `SkillsAndClasses::skill_description`. `character_scan` of `d2r-app` calls it. The rules are in [Lines of the passive skills](../functional/business-rules.md#lines-of-the-passive-skills).
+
+**Submodule `statistics/passive_chances.rs`.** `character_passive_chances` groups the chances of critical strike and of pierce of the passive skills with those of the items. It takes the skills of `passive_lines::counted_passives` and the lines of `advanced::character_advanced_lines`. It gives the `PassiveChance`s, and the advanced lines that no chance counts. `character_scan` of `d2r-app` calls it. The rules are in [Critical strike and pierce](../functional/business-rules.md#critical-strike-and-pierce).
 
 **Submodule `statistics/auras.rs`.** It tells which auras can act on a character and on its mercenary:
 
@@ -1530,6 +1532,7 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 | `items_dto` | the API DTOs of the items found by the search: `ItemRecord` with its `OwnerKind` and its `ContentHash`, `ItemPage`, `ItemGroup`, `Facet` |
 | `sets_and_uniques_dto` | the API DTOs of the sets, the unique items and the runewords, with the copies owned of each one: `SetInfo`, `SetMember`, `UniqueInfo`, `RunewordInfo`, `SetOwner` |
 | `statistics_dto` | the API DTOs of the statistics: `CharacterStats`, `MercenaryStats`, `DetailedValue`, `StatValues`, `Elements`, `StatBreakdown`, `SourceLine`, `SourceKind`, `StatsWithSkills`, `ValueWithSkills`, `AdvancedStatLine`, `DamageLine`, `DamageKind`, `DamageSourceLine`, `WeaponStats`, `MercenaryWeaponStats`, `WeaponStatsWithSkills` (below) |
+| `passive_chances_dto` | the API DTOs of the chances of critical strike and of pierce: `PassiveChance`, `PassiveChanceKind`, `ChanceRoll`. They are a part of `CharacterStats` |
 | `passive_skills_dto` | the API DTO of the passive skills with their lines: `PassiveSkill`. It is a part of `CharacterStats` |
 | `auras_dto` | the API DTO of the auras to choose from: `AuraOption` (below) |
 | `sheet_choice` | `SheetChoice`: the choices of a user on the sheet of a character. They are the auras, the skills of the buttons, the shape, Holy Shield and the skill of the mercenary. The scan uses the default one |

@@ -822,18 +822,25 @@ The interface is a web application, served on the user's machine by the backend,
   - **Order**: the order of the game.
   - **Text**: the text of the game, in the item language. Its value is the sum of the active items ([`RG-PERS-01`](#rg-pers-01)).
   - **With the skills**: a passive skill or an aura can change a line or add one. This gives a second value, apart from the sum of the items ([`RG-PERS-03`](#rg-pers-03)).
-  - **Passive skills**: a group of its own gives what the passive skills of the character do and no other value shows. Examples: the chance of Dodge, the critical chance of Blade Mastery, the speed of Increased Speed.
+  - **Passive skills**: a group of its own gives what the passive skills of the character do and no other value shows. Examples: the chance of Dodge, the speed of Increased Speed.
     - Each skill has its name, its level with the items, then its lines. The texts are those of the game, in the item language.
     - A skill counts from level 1, by its points or by its items.
     - A skill that asks for a type of weapon counts when the character holds such a weapon and can use it. Weapon Block asks for a claw in each hand.
     - A skill that gives nothing is not listed.
     - The mercenary has no such group. Its only passive skill, Iron Skin, is in its defense.
     - Rules: [Lines of the passive skills](business-rules.md#lines-of-the-passive-skills).
+  - **Critical strike and pierce**: when a passive skill of the character gives such a chance, one line groups the skills and the items.
+    - The critical strike of a thrown weapon has a line of its own. Only Throwing Mastery gives it.
+    - A critical strike is made of successive rolls: Critical Strike, the masteries, then the Deadly Strike of the items. A roll only counts when the ones before it failed. The line gives the whole chance and the part of each roll. This rule is to check in the game.
+    - The chances to pierce add up, at most 100 %.
+    - The line replaces those of the skills. It also replaces the line Deadly Strike or Piercing Attack of the items.
+    - Without such a skill, the line of the items stays among the advanced statistics. This is always the case of the mercenary.
+    - Rules: [Critical strike and pierce](business-rules.md#critical-strike-and-pierce).
   - **Sum of 0**: a statistic whose sum is 0 has no line. A sum that the text would show as 0 has no line either. A panel without any line shows a dash.
   - **Auras**: one line per skill. The levels of the same aura are added. The line gives the name and the level of the aura. Its effect is not in the lines of the items. It counts in the values with the skills ([`RG-PERS-03`](#rg-pers-03)).
   - **Chances to cast**: one line per skill and level of the skill. The chances of the same skill at the same level are added.
   - **Reanimation**: one line per monster. The chances to reanimate the same monster are added.
-  - **Weapon set**: the lines of the character follow the weapon set displayed. The mercenary has a single set. The auras of the character depend on the weapon set of the character. So the lines of the mercenary with the skills follow this set. The group of the passive skills follows the weapon set displayed too.
+  - **Weapon set**: the lines of the character follow the weapon set displayed. The mercenary has a single set. The auras of the character depend on the weapon set of the character. So the lines of the mercenary with the skills follow this set. The group of the passive skills and the chances of critical strike and of pierce follow the weapon set displayed too.
   - **Rules**: [Advanced statistics](business-rules.md#advanced-statistics).
 
 - <a id="rg-pers-07"></a>**RG-PERS-07** Defense, attack rating and damage of the character. They are under its main statistics. They follow the weapon set displayed. Each one has one line. With two weapons, each weapon has its own line of attack rating and its own line of damage.

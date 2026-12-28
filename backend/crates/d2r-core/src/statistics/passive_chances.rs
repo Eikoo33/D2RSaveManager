@@ -224,8 +224,11 @@ mod tests {
         chances_in(GameKind::Warlock, character, Language::En)
     }
 
-    /// The kind, the value and the rolls (chance, value) of each of `chances`.
-    fn summary(chances: &[PassiveChance]) -> Vec<(PassiveChanceKind, i64, Vec<(i64, i64)>)> {
+    /// The kind, the value and the rolls (chance, value) of a chance.
+    type Summary = (PassiveChanceKind, i64, Vec<(i64, i64)>);
+
+    /// The [`Summary`] of each of `chances`.
+    fn summary(chances: &[PassiveChance]) -> Vec<Summary> {
         let rolls = |chance: &PassiveChance| {
             let rolls = chance.rolls.iter();
             rolls.map(|roll| (roll.chance, roll.value)).collect()

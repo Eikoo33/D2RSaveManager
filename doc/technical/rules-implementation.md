@@ -1833,7 +1833,8 @@ Rules: [Passive skills in the statistics](../functional/business-rules.md#passiv
 
 | Function or type | What it does |
 |---|---|
-| `passive_lines::character_passive_lines(kind, character, weapon_set, language)` | the skills with a line, as `PassiveSkillLines { skill_id, level, lines }`. It checks the weapons with `damage::held_weapons` |
+| `passive_lines::character_passive_lines(kind, character, weapon_set, language)` | the skills with a line, as `PassiveSkillLines { skill_id, level, lines }` |
+| `passive_lines::counted_passives(kind, character, weapon_set)` | the passive skills that count, each one with its statistics. It checks the weapons with `damage::held_weapons`. `passive_chances` reads it too |
 | `passive_lines::LINES` | the statistics that give a line, each one with the formula of its line in `skilldesc.txt` |
 | `passives::passive_statistics` | the statistics of the passive skills whose type of weapon counts. `passive_bonuses` and `weapon_mastery` read it too |
 | `SkillUse.weapon_types` | the types of weapon of the two hands. The second one makes Weapon Block ask for two claws |
@@ -1841,6 +1842,22 @@ Rules: [Passive skills in the statistics](../functional/business-rules.md#passiv
 | `d2r-app` `PassiveSkill::new` | the skill of the API, with its name. Served as `CharacterStats.passiveSkills`, one list per weapon set |
 
 A line of `skilldesc.txt` names its value by a symbol of `skillcalc.txt`, such as `macr`. `skill_formulas` does not evaluate these symbols. So the value comes from the statistic of `skills.txt`, and the description only gives the text.
+
+**Critical strike and pierce.** Rules: [Critical strike and pierce](../functional/business-rules.md#critical-strike-and-pierce).
+
+| Function or type | What it does |
+|---|---|
+| `passive_chances::character_passive_chances(kind, character, weapon_set, language, advanced)` | the chances, as a list of `PassiveChance { kind, value, text, rolls }`. It takes the advanced lines of the items and gives back those that no chance counts |
+| `passive_chances::chance` | a chance from its rolls: the whole value, the part of each roll and the text |
+| `passive_chances::capped` | the chance of a roll: the sum of its sources, at most 100, closed by a line `Source::Cap` |
+| `Roll` | a roll: its `chance`, its `value` in the whole chance and its `detail` |
+| `d2r-app` `PassiveChance::new` | the chance of the API, its sources named. Served as `CharacterStats.passiveChances`, one list per weapon set |
+
+- The computation only uses integers. `chance` keeps the product of the failed chances and the matching power of 100.
+- The part of the items is the `detail` of their `AdvancedLine`. So the statistic per level counts, with the same parts as in the advanced statistics.
+- `advanced_lines` does not know the chances. The mercenary and the values with the skills use this function too.
+- No passive skill and no aura gives `item_deadlystrike` or `item_pierce`. So the advanced lines of `WithSkills` never hold them.
+- `LINES` does not name the four statistics of the chances. So no line of a skill repeats a chance.
 
 What `WithSkills` holds when no skill changes a value:
 
@@ -1895,6 +1912,8 @@ Eikrud is not a reference save. The test builds him in memory.
 | `the_passive_skills_of_the_classes_that_count_are_these` | `passives.rs` | the exact list of the passive skills that ask for no weapon, with their statistics, in both kinds of game |
 | `the_skills_listed_are_these_in_both_kinds_of_game` | `passive_lines.rs` | the exact list of the passive skills with a line, in both kinds of game |
 | the tests of `passive_lines_reference_saves.rs` | `d2r-core/tests/` | the lines of Valhara, Picsou and Anjali with each weapon set |
+| `the_skills_that_give_a_chance_are_these_in_both_kinds_of_game` | `passive_chances.rs` | the exact list of the skills that give a chance of critical strike or of pierce, in both kinds of game |
+| the tests of `passive_chances_reference_saves.rs` | `d2r-core/tests/` | the chances of Valhara, Lydia, Picsou, Anjali and Qarom. The parts add up on every reference save |
 | the tests of the reference characters | `with_skills.rs` | the examples of the rule: Lydia, Valhara, Ilda and Picsou |
 
 ### Auras that act on a character

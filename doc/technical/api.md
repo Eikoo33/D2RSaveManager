@@ -891,6 +891,7 @@ Rules: [Advanced statistics](../functional/business-rules.md#advanced-statistics
 
 - In `stats`, there is one list of lines per weapon set, parallel to `equipped`.
 - In `mercenaryStats`, there is one list.
+- In `stats`, the lines `item_deadlystrike` and `item_pierce` are not there when a chance of [`passiveChances`](#passivechances-of-stats) counts them.
 - A list is empty when the active items give no advanced statistic. Both lists of `stats` are also empty when the save could not be read.
 
 A line is an `AdvancedStatLine { stat, layer, text, value, numbered, sources }`:
@@ -906,11 +907,55 @@ A line is an `AdvancedStatLine { stat, layer, text, value, numbered, sources }`:
 
 `stat` and `layer` together identify a line in its list. See [data-model.md](data-model.md).
 
+#### `passiveChances` of `stats`
+
+This field gives the chances of critical strike and of pierce that the passive skills of the character give, with those of its items ([`RG-PERS-06`](../functional/functional-specification.md#rg-pers-06)). It is an array of two lists, one per weapon set, parallel to `equipped`. `mercenaryStats` has no such field.
+
+- A list holds one `PassiveChance { kind, value, text, rolls }` per chance, in the order `criticalStrike`, `thrownCriticalStrike`, `pierce`.
+- `value` is the whole chance, in percent. `text` is the text of the game for it, in the item language.
+- `rolls` holds the successive rolls, `ChanceRoll { chance, value, sources }`:
+  - `chance` is the chance of this roll alone. Its `sources` are `SourceLine`s that add up to it;
+  - `value` is what the roll adds to the whole chance. The values of the rolls add up to the `value` of the chance.
+- `pierce` has one roll.
+- A chance that no passive skill gives is not in the list. The line of the items is then in [`advanced`](#advanced).
+- Both lists are empty when the save could not be read.
+- The parameters `auras`, `leftSkill1` to `rightSkill2` and the others do not change it.
+
+Example: the reference character Picsou, a Barbarian. He holds two swords with the weapon set I and two wands with the weapon set II.
+
+```json
+"passiveChances": [
+  [
+    {
+      "kind": "criticalStrike", "value": 35, "text": "35% Chance of Critical Strike",
+      "rolls": [
+        {
+          "chance": 19, "value": 19,
+          "sources": [
+            { "kind": "skill", "name": "Blade Mastery", "itemId": null, "pieces": null, "level": 6, "value": 19 }
+          ]
+        },
+        {
+          "chance": 20, "value": 16,
+          "sources": [
+            { "kind": "item", "name": "Grief", "itemId": "044c2505", "pieces": null, "value": 20 }
+          ]
+        }
+      ]
+    }
+  ],
+  []
+]
+```
+
+Rules: [Critical strike and pierce](../functional/business-rules.md#critical-strike-and-pierce).
+
 #### `passiveSkills` of `stats`
 
 This field gives what the passive skills of the character do and no other field shows, such as the chance to dodge ([`RG-PERS-06`](../functional/functional-specification.md#rg-pers-06)). It is an array of two lists, one per weapon set, parallel to `equipped`. `mercenaryStats` has no such field.
 
 - A list holds one `PassiveSkill { skillId, name, level, lines }` per skill that gives something.
+- The chances of critical strike and of pierce are not there. They are in [`passiveChances`](#passivechances-of-stats).
 - `name` and `lines` are texts of the game, in the item language. `level` is the level with the items.
 - A list is empty when no skill gives anything. Both lists are empty when the save could not be read.
 - The parameters `auras`, `leftSkill1` to `rightSkill2` and the others do not change it.
@@ -920,7 +965,6 @@ Example: the reference character Anjali, an Assassin. She holds two claws with t
 ```json
 "passiveSkills": [
   [
-    { "skillId": 252, "name": "Claw Mastery", "level": 7, "lines": ["14% Chance of Critical Strike"] },
     { "skillId": 263, "name": "Weapon Block", "level": 7, "lines": ["46% chance"] }
   ],
   []
