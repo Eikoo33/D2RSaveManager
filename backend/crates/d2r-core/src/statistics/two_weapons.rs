@@ -328,7 +328,7 @@ mod tests {
             kind,
             min,
             max,
-            seconds: None,
+            frames: None,
             detail,
         }
     }
@@ -399,7 +399,7 @@ mod tests {
         let cold = || damage(DamageKind::Cold, (15, 45), vec![item(48, 15, 45)]);
         let lightning = || damage(DamageKind::Lightning, (1, 8), vec![item(27, 1, 8)]);
         let poison = || Damage {
-            seconds: Some(4),
+            frames: Some(112),
             ..damage(
                 DamageKind::Poison,
                 (46, 46),
@@ -735,7 +735,7 @@ mod tests {
         assert_eq!(
             right.damage[1..],
             [Damage {
-                seconds: Some(3),
+                frames: Some(75),
                 ..damage(
                     DamageKind::Poison,
                     (58, 117),

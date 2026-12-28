@@ -484,7 +484,7 @@ impl DamageLine {
             kind: damage.kind.into(),
             min: damage.min,
             max: damage.max,
-            seconds: damage.seconds,
+            seconds: damage.seconds(),
             sources: damage
                 .detail
                 .into_iter()
@@ -1202,7 +1202,7 @@ pub(crate) mod tests {
                 kind: DamageKind::Physical,
                 min: 0,
                 max,
-                seconds: None,
+                frames: None,
                 detail: Vec::new(),
             }]
         };
@@ -1251,11 +1251,11 @@ pub(crate) mod tests {
     #[test]
     fn damages_are_written_with_the_names_of_the_api() {
         let part = |source, min, max| DamagePart { source, min, max };
-        let damage = |kind, seconds, detail| Damage {
+        let damage = |kind, frames, detail| Damage {
             kind,
             min: 10,
             max: 20,
-            seconds,
+            frames,
             detail,
         };
         let damages = [
@@ -1290,7 +1290,7 @@ pub(crate) mod tests {
             damage(DamageKind::Fire, None, Vec::new()),
             damage(DamageKind::Cold, None, Vec::new()),
             damage(DamageKind::Lightning, None, Vec::new()),
-            damage(DamageKind::Poison, Some(3), Vec::new()),
+            damage(DamageKind::Poison, Some(75), Vec::new()),
         ];
         let lines: Vec<DamageLine> = damages
             .into_iter()
@@ -1485,7 +1485,7 @@ pub(crate) mod tests {
             kind: DamageKind::Magic,
             min: 548,
             max: 560,
-            seconds: None,
+            frames: None,
             detail: vec![DamagePart {
                 source: Source::Synergy {
                     skill_id: 115,
@@ -1542,7 +1542,7 @@ pub(crate) mod tests {
             kind: DamageKind::Physical,
             min: 5,
             max: 9,
-            seconds: None,
+            frames: None,
             detail: [AuraOrigin::Own, AuraOrigin::Item, AuraOrigin::MercenaryItem]
                 .map(|origin| DamagePart {
                     source: aura(origin),
@@ -1598,7 +1598,7 @@ pub(crate) mod tests {
                 kind: DamageKind::Physical,
                 min: 9,
                 max: 19,
-                seconds: None,
+                frames: None,
                 detail: Vec::new(),
             }]),
             advanced: vec![line.clone()],

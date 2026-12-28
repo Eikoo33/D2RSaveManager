@@ -231,7 +231,7 @@ mod tests {
             let hit = hits.weapons.remove(0);
             assert_eq!(hit.index, Some(0));
             let poison = hit.damage.expect("a damage");
-            assert_eq!((poison.len(), poison[0].seconds), (1, Some(11)));
+            assert_eq!((poison.len(), poison[0].seconds()), (1, Some(11)));
             (
                 hit.attack_rating.expect("a rating").value,
                 bounds(&poison[0]),
@@ -270,7 +270,7 @@ mod tests {
     /// The damage per second of the spell `points[0]`, and the damage that it deals at once.
     fn lasting(points: &[(&str, u8)], ring: &[(i32, i32)]) -> (Bounds, Option<Bounds>) {
         let spell = lasting_spell(points, ring).expect("a spell that lasts");
-        assert_eq!(spell.per_second.seconds, None);
+        assert_eq!(spell.per_second.seconds(), None);
         (bounds(&spell.per_second), spell.hit.as_ref().map(bounds))
     }
 
@@ -494,7 +494,7 @@ mod tests {
             kind: DamageKind::Fire,
             min: 1171,
             max: 1373,
-            seconds: None,
+            frames: None,
             detail: vec![
                 part(skill("Blaze", 20), 436, 511),
                 // 60 % of 1488–1744: 892 and 1046

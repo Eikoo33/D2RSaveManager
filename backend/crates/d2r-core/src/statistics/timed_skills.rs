@@ -659,7 +659,7 @@ mod tests {
     fn bounds(damages: Option<&Vec<Damage>>, kind: DamageKind) -> Option<(i64, i64, Option<i64>)> {
         let mut damages = damages?.iter();
         let damage = damages.find(|damage| damage.kind == kind)?;
-        Some((damage.min, damage.max, damage.seconds))
+        Some((damage.min, damage.max, damage.seconds()))
     }
 
     /// Every skill of a class that puts a state on its user and gives statistics, but for the auras
@@ -1371,6 +1371,10 @@ mod tests {
         let poison = |kind, items| {
             let assassin = character(ASSASSIN, &[("Venom", 10)], items);
             let with = values(kind, &assassin, &["Venom"]);
+            let mut damages = with.damage.iter().flatten();
+            let poison = damages.find(|damage| damage.kind == DamageKind::Poison);
+            // 10 frames of 25 per second
+            assert_eq!(poison.and_then(Damage::tenths), Some(4));
             bounds(with.damage.as_ref(), DamageKind::Poison)
         };
         for kind in BOTH {

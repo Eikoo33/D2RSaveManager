@@ -510,7 +510,7 @@ mod tests {
             kind,
             min,
             max,
-            seconds: None,
+            frames: None,
             detail,
         });
         assert_eq!(damage, Some(expected.to_vec()));
@@ -581,7 +581,7 @@ mod tests {
                 kind: DamageKind::Lightning,
                 min: 8,
                 max: 14,
-                seconds: None,
+                frames: None,
                 detail: vec![
                     part(Source::Item { index: 0 }, 5, 9),
                     part(Source::Percent, 1, 1),

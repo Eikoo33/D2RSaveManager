@@ -55,18 +55,33 @@ pub struct Damage {
     pub min: i64,
     /// The maximum.
     pub max: i64,
-    /// The length of a poison damage, in seconds; `None` for the other kinds.
-    pub seconds: Option<i64>,
+    /// The length of a poison damage, in frames; `None` for the other kinds.
+    pub frames: Option<i64>,
     /// The parts, adding up to the minimum and to the maximum; none at 0 on both.
     pub detail: Vec<DamagePart>,
+}
+
+impl Damage {
+    /// The length of a poison damage, in whole seconds; `None` for the other kinds.
+    pub fn seconds(&self) -> Option<i64> {
+        self.frames
+            .map(|frames| frames.div_euclid(FRAMES_PER_SECOND))
+    }
+
+    /// The length of a poison damage of less than a second, in tenths of a second; `None` for a
+    /// longer one, whose length is read in whole seconds ([`Damage::seconds`]).
+    pub fn tenths(&self) -> Option<i64> {
+        let frames = self.frames.filter(|&frames| frames < FRAMES_PER_SECOND);
+        frames.map(|frames| frames * 10 / FRAMES_PER_SECOND)
+    }
 }
 
 /// A damage in steps: its lines keep their exact values until they are shown.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct DamageSteps {
     pub(super) kind: DamageKind,
-    /// The length of a poison damage ([`Damage::seconds`]).
-    pub(super) seconds: Option<i64>,
+    /// The length of a poison damage ([`Damage::frames`]).
+    pub(super) frames: Option<i64>,
     /// The lines, of the minimum then of the maximum.
     pub(super) steps: Steps<2>,
 }
@@ -78,7 +93,7 @@ impl DamageSteps {
         let lines = lines.map(|(source, min, max)| (source, [min, max]));
         DamageSteps {
             kind,
-            seconds: None,
+            frames: None,
             steps: Steps::of(lines.collect(), unit),
         }
     }
@@ -98,7 +113,7 @@ impl From<DamageSteps> for Damage {
             kind: damage.kind,
             min,
             max,
-            seconds: damage.seconds,
+            frames: damage.frames,
             detail: lines
                 .filter(|(_, bounds)| *bounds != [0, 0])
                 .map(|(source, [min, max])| DamagePart { source, min, max })
@@ -682,13 +697,13 @@ fn poison(tables: &CodecTables, wearer: &Wearer, detailed: &DetailedTotals) -> D
         lines.push((source.clone(), bound(min_id), bound(max_id)));
     }
     DamageSteps {
-        seconds: average.map(|frames| frames.div_euclid(FRAMES_PER_SECOND)),
+        frames: average,
         ..DamageSteps::of(DamageKind::Poison, lines, 256 * 100)
     }
 }
 
 /// Frames of the game in a second.
-pub(super) const FRAMES_PER_SECOND: i64 = 25;
+const FRAMES_PER_SECOND: i64 = 25;
 
 /// The slots of the hands of the weapon set `weapon_set`; a mercenary only has the set I.
 pub(super) fn hands(weapon_set: WeaponSet) -> [u8; 2] {
@@ -845,7 +860,7 @@ mod tests {
                 kind: DamageKind::Physical,
                 min: 208,
                 max: 232,
-                seconds: None,
+                frames: None,
                 detail: vec![part(Source::Base, 68, 76), part(Source::Strength, 140, 156),],
             }]
         );
@@ -1097,7 +1112,7 @@ mod tests {
             kind,
             min,
             max,
-            seconds: None,
+            frames: None,
             detail,
         }
     }
@@ -1262,7 +1277,7 @@ mod tests {
                 // 139.1, 612 × 100 / 256 = 239.1
                 min: 139,
                 max: 239,
-                seconds: Some(4),
+                frames: Some(100),
                 detail: vec![
                     part(Source::Item { index: 1 }, 39, 39),
                     part(Source::Item { index: 0 }, 100, 200),
@@ -1317,11 +1332,29 @@ mod tests {
                 of_the_weapon(DamageKind::Cold, 100, 200),
                 of_the_weapon(DamageKind::Lightning, 23, 333),
                 Damage {
-                    seconds: Some(4),
+                    frames: Some(100),
                     ..of_the_weapon(DamageKind::Poison, 100, 200)
                 },
             ]
         );
+    }
+
+    /// 25 frames in a second. The tenths are only there under a second.
+    #[tag(unit)]
+    #[test]
+    fn a_length_is_in_whole_seconds_then_in_tenths_under_a_second() {
+        let lengths = |frames| {
+            let poison = Damage {
+                frames,
+                ..elemental(DamageKind::Poison, 1, 2, Vec::new())
+            };
+            (poison.seconds(), poison.tenths())
+        };
+        assert_eq!(lengths(None), (None, None));
+        assert_eq!(lengths(Some(10)), (Some(0), Some(4)));
+        assert_eq!(lengths(Some(24)), (Some(0), Some(9)));
+        assert_eq!(lengths(Some(25)), (Some(1), None));
+        assert_eq!(lengths(Some(90)), (Some(3), None));
     }
 
     /// Checked in the game on Urdyl with bare hands: a charm of 175 poison damage over 6 seconds
@@ -1340,7 +1373,7 @@ mod tests {
                 kind: DamageKind::Poison,
                 min: 218,
                 max: 218,
-                seconds: Some(6),
+                frames: Some(150),
                 detail: vec![
                     part(Source::Item { index: 0 }, 175, 175),
                     part(Source::Percent, 43, 43),
@@ -1400,7 +1433,7 @@ mod tests {
                 // over 75 frames: 200 and 400 × 75 / 256 × 110 % = 64.45 and 128.9
                 min: 64,
                 max: 128,
-                seconds: Some(3),
+                frames: Some(75),
                 detail: vec![
                     part(Source::Item { index: 0 }, 29, 58),
                     part(Source::Item { index: 1 }, 29, 58),
@@ -1480,7 +1513,7 @@ mod tests {
                     // (63 + 92) × 330 % = 511.5, (70 + 822) × 330 % = 2943.6
                     min: 511,
                     max: 2943,
-                    seconds: None,
+                    frames: None,
                     detail: vec![
                         part(Source::Base, 63, 70),
                         part(insight.clone(), 92, 822),
@@ -1492,7 +1525,7 @@ mod tests {
                     kind: DamageKind::Poison,
                     min: 75,
                     max: 75,
-                    seconds: Some(5),
+                    frames: Some(125),
                     detail: vec![part(insight, 75, 75)],
                 },
             ]
@@ -1538,7 +1571,10 @@ mod tests {
             .expect("no weapon in each hand");
         assert_eq!(damages.len(), 1, "a physical damage alone");
         let damage = damages.remove(0);
-        assert_eq!((damage.kind, damage.seconds), (DamageKind::Physical, None));
+        assert_eq!(
+            (damage.kind, damage.seconds()),
+            (DamageKind::Physical, None)
+        );
         (damage.min, damage.max, damage.detail)
     }
 
@@ -1929,7 +1965,7 @@ mod tests {
                         // 1 × 154 % = 1.54, (2 + 1) × 154 % = 4.62
                         min: 1,
                         max: 4,
-                        seconds: None,
+                        frames: None,
                         detail: vec![
                             part(Source::Base, 1, 2),
                             part(ring.clone(), 0, 1),
@@ -1966,7 +2002,7 @@ mod tests {
                     // 108 × 836 % = 902.88, 744 × 836 % = 6219.84
                     min: 902,
                     max: 6219,
-                    seconds: None,
+                    frames: None,
                     detail: vec![
                         // Harlequin Crest: "Adds 10-30 damage"
                         item(31, 10, 30),

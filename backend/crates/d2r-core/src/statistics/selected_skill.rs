@@ -1135,7 +1135,7 @@ mod tests {
                 // 15 + 13 and 30 + 18
                 min: 28,
                 max: 48,
-                seconds: None,
+                frames: None,
                 detail: vec![
                     part(Source::Item { index: 1 }, 10, 20),
                     // 5 + 4 and 10 + 6
@@ -1270,7 +1270,7 @@ mod tests {
             kind: DamageKind::Magic,
             min: 34,
             max: 37,
-            seconds: None,
+            frames: None,
             detail: vec![
                 part(Source::Skill { skill_id, level: 5 }, 20, 22),
                 part(synergy("Echoing Strike", 2), 9, 10),
@@ -1516,7 +1516,7 @@ mod tests {
             kind: DamageKind::Fire,
             min,
             max,
-            seconds: None,
+            frames: None,
             detail: vec![DamagePart { source, min, max }],
         };
         let spell = Some(SelectedSkill::Spell(vec![fire]));

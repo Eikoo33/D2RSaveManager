@@ -212,8 +212,21 @@ fn an_armor_of_the_sorceress_raises_the_whole_defense() {
 #[tag(integration)]
 #[test]
 fn consume_raises_the_life_of_the_warlock() {
-    let life = values(&reference!("Eikar"), &["Consume"]).life;
-    assert_eq!(raised(life), (2081, vec![(id("Consume"), 7, 184)]));
+    let values = values(&reference!("Eikar"), &["Consume"]);
+    assert_eq!(raised(values.life), (2081, vec![(id("Consume"), 7, 184)]));
+}
+
+/// Quickness of Anjali, level 7: 15 + 45 × 59 / 100 = 41 % of attack speed and 15 + 55 × 59 / 100 =
+/// 47 % of movement. Consume of Eikar, level 7: 10 + 36 × 59 / 100 = 31 % of movement.
+#[tag(integration)]
+#[test]
+fn the_speeds_of_quickness_and_of_consume_have_their_lines() {
+    let anjali = values(&reference!("Anjali"), &["Quickness"]);
+    assert_eq!(advanced(&anjali, "attackrate"), Some(41));
+    assert_eq!(advanced(&anjali, "velocitypercent"), Some(47));
+    let eikar = values(&reference!("Eikar"), &["Consume"]);
+    assert_eq!(advanced(&eikar, "attackrate"), None);
+    assert_eq!(advanced(&eikar, "velocitypercent"), Some(31));
 }
 
 /// Qarom holds his shield with the weapon set II: 25 + 10 × 15 = 175 % of a defense of 604, with
