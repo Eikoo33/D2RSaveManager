@@ -20,6 +20,7 @@ The JSON DTOs returned by the API.
 | `backend/crates/d2r-app/src/scan/quests_dto.rs` | `QuestAct`, `QuestLine`, `WaypointLine`. `QuestStatus` is `d2r_core::quest_status::QuestStatus` |
 | `backend/crates/d2r-app/src/scan/skills_dto.rs` | `SkillTrees`, `SkillTree`, `SkillCell`, `SkillBonus`, `ItemSkillLine`. Made from the skill levels of `d2r_core::statistics::skills` for both weapon sets, with their sources as `SourceLine`s |
 | `backend/crates/d2r-app/src/scan/auras_dto.rs` | `AuraOption`, and the text of the origin of an aura. Made from the auras of `d2r_core::statistics::auras` for both weapon sets |
+| `backend/crates/d2r-app/src/scan/skill_buttons_dto.rs` | `SkillButtons`, `UsableSkill`, `TreePlace`, `Buttons`, `SkillButton`, `SkillValues`, `SkillValuesKind`, `SkillHit`, `ConvertedPart`. Made from `usable_skills`, `button_choice`, `selected_skill` and `shapes` of `d2r_core::statistics` |
 | `backend/crates/d2r-app/src/scan/statistics_dto.rs` | `CharacterStats`, `MercenaryStats`, `DetailedValue`, `StatValues`, `Elements`, `StatBreakdown`, `SourceLine`, `SourceKind`, `StatsWithSkills`, `ValueWithSkills`, `AdvancedStatLine`, `DamageLine`, `DamageKind`, `DamageSourceLine`, `WeaponStats`, `MercenaryWeaponStats`, `WeaponStatsWithSkills`. Made from the values and the breakdowns of `d2r_core::statistics`, the defense of `d2r_core::statistics::defense`, the attack rating of `d2r_core::statistics::attack`, the damages of `d2r_core::statistics::damage`, the lines of `d2r_core::statistics::advanced`, the values of `d2r_core::statistics::with_skills` and those of `d2r_core::statistics::two_weapons` |
 | `backend/crates/d2r-app/src/scan/items_dto.rs` | `ItemRecord`, `ItemPage`, `ItemGroup`, `Facet`, and `OwnerKind`, the type of an owner, written `character` or `stash` |
 | `backend/crates/d2r-app/src/scan/sets_and_uniques_dto.rs` | `SetInfo`, `SetMember`, `UniqueInfo`, `RunewordInfo`, `SetOwner` |
@@ -392,7 +393,7 @@ WaypointLine    { name: string, active: boolean[3] }
 CharacterStats  { unusedStatPoints, unusedSkillPoints, base: StatValues, equipped: StatValues[],
                   equippedSources: StatBreakdown[], advanced: AdvancedStatLine[][], defense: DetailedValue[],
                   attackRating: DetailedValue[], damage: (DamageLine[] | null)[], unusableItems: string[][],
-                  withSkills: (StatsWithSkills | null)[],
+                  withSkills: (StatsWithSkills | null)[], skillButtons: (SkillButtons | null)[],
                   twoWeapons?: (WeaponStats[] | null)[] }
 ```
 
@@ -405,6 +406,7 @@ CharacterStats  { unusedStatPoints, unusedSkillPoints, base: StatValues, equippe
 | `defense` | the defense with each weapon set, parallel to `equipped`. The auras and the skills do not count. See `DetailedValue` |
 | `attackRating` | the attack rating with each weapon set, parallel to `equipped`. The auras, the skills and the bonuses against demons and undead do not count. See `DetailedValue` |
 | `damage` | the damages with each weapon set, parallel to `equipped`. Only the kinds that are not 0 are there, in the order physical, fire, cold, lightning, poison. The auras and the skills do not count. See `DamageLine` |
+| `skillButtons` | the skills of the two buttons with each weapon set, and their values. See [Skills of the buttons](#skills-of-the-buttons) |
 | `unusableItems` | parallel to `equipped`. The ids (`ItemRecord.id`) of the active items (worn items, charms of the inventory) that do not count with that weapon set, because the character does not meet their requirements ([`RG-PERS-01`](../functional/functional-specification.md#rg-pers-01)). `[]` when everything counts. An item the scan ignores ([`RG-OBJ-07`](../functional/functional-specification.md#rg-obj-07)) is never there. Computed by `d2r-core` `placement::attributes::character_unusable` |
 
 ```ts
@@ -418,8 +420,8 @@ ValueWithSkills { value, sources: SourceLine[] }
 
 `withSkills` holds the values that the passive skills and the auras change ([`RG-PERS-03`](../functional/functional-specification.md#rg-pers-03)). It has one element per weapon set, parallel to `equipped`.
 
-- The auras are those that the parameter `auras` of the request [chooses](api.md#auras-that-count). Without it, they are those [counted by default](../functional/business-rules.md#auras-counted-by-default).
-- In `CharacterStats`, only `withSkills` and the `withSkills` of each weapon of `twoWeapons` count the skills.
+- The aura of the character itself is that of its right button. The other auras are those that the parameter `auras` of the request [chooses](api.md#auras-that-count). Without it, they are those [counted by default](../functional/business-rules.md#auras-counted-by-default).
+- In `CharacterStats`, only `withSkills`, the `withSkills` of each weapon of `twoWeapons` and `skillButtons` count the skills.
 - Rules: [Passive skills in the statistics](../functional/business-rules.md#passive-skills-in-the-statistics) and [Auras that act on a character](../functional/business-rules.md#auras-that-act-on-a-character).
 - `statistics::with_skills` of `d2r-core` computes the values.
 
@@ -516,7 +518,7 @@ AuraSource      { name, itemId: string | null, slot: number | null }
 AuraOrigin      = "own" | "item" | "mercenary" | "mercenaryItem"
 ```
 
-An `AuraOption` is an aura that a user can switch on. The list `auras` of `CharacterDetail` has one element per origin and skill. It is sorted by origin, in the order of `AuraOrigin`, then by `skillId`. `AuraOption::all` makes this list. Rules: [Where the auras come from](../functional/business-rules.md#where-the-auras-come-from).
+An `AuraOption` is an aura that a user can switch on. Those of the character itself are not there: they are on its [buttons](#skills-of-the-buttons). So no `AuraOption` has the origin `own`. Only the lines of a detail have it. The list `auras` of `CharacterDetail` has one element per origin and skill. It is sorted by origin, in the order of `AuraOrigin`, then by `skillId`. `AuraOption::all` makes this list. Rules: [Where the auras come from](../functional/business-rules.md#where-the-auras-come-from).
 
 | Field | Meaning |
 |---|---|
@@ -539,7 +541,6 @@ The `origin` tells which list is filled. The other one is always `[]`:
 
 | `origin` | `sources` | `levelSources` |
 |---|---|---|
-| `own` | `[]` | the items of the character that raise its level |
 | `item` | the active items of the character that give the aura (`item_aura`) | `[]` |
 | `mercenary` | `[]` | the items of the mercenary that raise its level |
 | `mercenaryItem` | the items of the mercenary that give the aura (`item_aura`) | `[]` |
@@ -547,10 +548,7 @@ The `origin` tells which list is filled. The other one is always `[]`:
 - `levelSources` is `[]` too when no item raises the level.
 - A bonus to the skills does not raise an aura that an item gives.
 
-The bonuses that raise the level depend on `origin`:
-
-- `own`: a bonus to this skill, to its tree, to its class, to its element (`item_elemskill`) or to all skills;
-- `mercenary`: only a bonus to all skills (`item_allskills`), or to this skill for any class (`item_nonclassskill`).
+The bonuses that raise the level of the aura of the mercenary are only a bonus to all skills (`item_allskills`), or to this skill for any class (`item_nonclassskill`).
 
 An `AuraSource` is an item or the bonuses of a whole set:
 
@@ -695,17 +693,18 @@ Order of the lines:
 A part at 0 is left out.
 
 ```ts
-DamageLine      { kind: "physical" | "fire" | "cold" | "lightning" | "poison", min, max,
+DamageLine      { kind: "physical" | "fire" | "cold" | "lightning" | "poison" | "magic", min, max,
                   seconds: number | null, sources: DamageSourceLine[] }
 ```
 
 - For poison, `min` / `max` are the total damage over its length, and `seconds` its length in seconds ([Poison damage](../functional/business-rules.md#poison-damage)).
 - `seconds` is null for the other kinds.
+- `magic` is only in [`skillButtons`](#skills-of-the-buttons): the damage of a spell, or the part of a hit that a skill converts.
 
 ```ts
 DamageSourceLine { kind: "base" | "item" | "ownSetBonus" | "setBonus" | "percent" | "strength" | "dexterity"
-                  | "skill" | "rounding", name: string | null, itemId: string | null, pieces: number | null,
-                  level?: number, origin?: AuraOrigin, min, max }
+                  | "skill" | "synergy" | "rounding", name: string | null, itemId: string | null,
+                  pieces: number | null, level?: number, points?: number, origin?: AuraOrigin, min, max }
 ```
 
 The lines of a `DamageLine` add up to its `min` and to its `max`. A line at 0 on both is left out. Rules of each line: [Damage of the mercenary](../functional/business-rules.md#damage-of-the-mercenary) and [Damage of the character](../functional/business-rules.md#damage-of-the-character). In order:
@@ -718,18 +717,57 @@ The lines of a `DamageLine` add up to its `min` and to its `max`. A line at 0 on
 | `dexterity` | physical only: the damage the dexterity gives with the weapon |
 | `percent` | physical: the damage the enhanced damage of the other items gives. Element: the damage the percents of the items give, such as "+x% to Cold Skill Damage". The line of an element exists for a character only |
 | `skill` | only in a `withSkills`. Physical: the damage the mastery of a weapon or an aura gives. Element: the damage Fire Mastery, Lightning Mastery or an aura gives |
+| `synergy` | only in `skillButtons`: what the points invested in another skill add to the damage of the selected skill |
 | `rounding` | the rounding of the damage |
 
 - `name`: a name in the item language, by `kind`:
   - `item`, `ownSetBonus`: the name of the item;
   - `setBonus`: the name of the set;
   - `skill`: the name of the skill;
+  - `synergy`: the name of the other skill;
   - the other kinds: null.
 - `itemId`: as in `SourceLine`.
 - `pieces`: `setBonus` only.
 - `level`: `skill` only. It is the level of the skill. The other lines have no `level`.
+- `points`: `synergy` only. They are the points invested in the other skill, without the items.
 - `origin`: as in `SourceLine`.
 - There is no `passiveAuraPoints`. The bonus of an aura that is not active never changes a damage.
+
+#### Skills of the buttons
+
+```ts
+SkillButtons    { usable: UsableSkill[], left: SkillButton, right: SkillButton }
+UsableSkill     { id, name, icon, element, base, level: number | null, cell: TreePlace | null, aura: boolean,
+                  buttons: { left: boolean, right: boolean } }
+TreePlace       { tree: 1–3, row: 1–6, column: 1–3 }
+SkillButton     { skillId, savedSkillId, shapes: Shape[], shape: Shape | null, holyShield: boolean | null,
+                  values: SkillValues }
+Shape           = "werewolf" | "werebear"
+SkillValues     { kind: "hits" | "spell" | "damagePerSecond" | "otherWeapon" | "none", hits: SkillHit[],
+                  converted: ConvertedPart | null, ownDamage: DamageLine | null, damage: DamageLine[],
+                  perSecond: DamageLine | null }
+SkillHit        { name: string | null, itemId: string | null, attackRating: ValueWithSkills | null,
+                  damage: DamageLine[] | null }
+ConvertedPart   { kind: "fire" | "cold" | "lightning" | "poison" | "magic", percent }
+```
+
+The field `skillButtons` of `CharacterStats` has one `SkillButtons` per weapon set, parallel to `equipped`. An element is null when the save could not be read. The parameters of the request [choose the skills](api.md#skills-of-the-buttons). What each `kind` of `SkillValues` fills is in [`skillButtons` of `stats`](api.md#skillbuttons-of-stats). Rules: [Skills of the two buttons](../functional/business-rules.md#skills-of-the-two-buttons) and [Values of a selected skill](../functional/business-rules.md#values-of-a-selected-skill).
+
+| Type | Field | Meaning |
+|---|---|---|
+| `UsableSkill` | `id`, `name`, `icon`, `element`, `base` | as in `SkillCell`. The skills of the character that are not in its trees, such as Attack (id 0), have them too |
+| `UsableSkill` | `level` | its level with the items of the weapon set. Null for Attack, Throw and Left Hand Throw |
+| `UsableSkill` | `cell` | its place in the skill trees. `tree` is the index in `SkillTrees.trees` plus 1. Null for a skill that is not of the class |
+| `UsableSkill` | `aura` | whether it is an aura |
+| `UsableSkill` | `buttons` | the buttons that accept it |
+| `SkillButton` | `skillId` | the skill that the button holds. It is always in `usable` |
+| `SkillButton` | `savedSkillId` | the skill that the button holds without a choice: the one of the save, or 0 (Attack) when the character cannot use it any more |
+| `SkillButton` | `shapes`, `shape` | the shapes in which the character can use the skill, and the one of the values. `[]` and null for a skill that asks for no shape |
+| `SkillButton` | `holyShield` | whether the damage of Holy Shield counts. Null when the skill is not Smite, or when the character cannot use Holy Shield |
+| `SkillHit` | `name`, `itemId` | the weapon, the shield (Smite) or the boots (a kick). Null with bare hands, and for a kick without boots |
+| `SkillHit` | `attackRating`, `damage` | each one can be null alone. Smite has no attack rating. A skill whose damage is not known has an attack rating without any damage |
+| `SkillValues` | `ownDamage` | the damage of the skill itself, shown apart, of any type: its `kind` gives the type. It does not add up with the damages of `hits` |
+| `ConvertedPart` | `percent` | the part of the physical damage of the hits that becomes the type `kind` |
 
 ### Mercenary
 

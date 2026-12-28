@@ -2602,7 +2602,7 @@ components:
             - $ref: '#/components/schemas/ConvertedPart'
             - type: 'null'
         ownDamage:
-          description: 'hits only: the physical damage that the skill deals by itself, besides that of hits (Leap Attack): the two do not add up; null without one'
+          description: 'hits only: the damage of the skill itself, shown apart, of any type: its kind gives the type (physical for Leap Attack); it does not add up with those of hits; null without one'
           oneOf:
             - $ref: '#/components/schemas/DamageLine'
             - type: 'null'
@@ -2629,7 +2629,7 @@ components:
             - $ref: '#/components/schemas/ValueWithSkills'
             - type: 'null'
         damage:
-          description: 'the damages, one line per kind that is not 0; null when a part of them is not known'
+          description: 'the damages, one line per kind that is not 0; the game shows their sum. Dragon Tail has two lines, its kick (physical) and the fire that it adds: 7 to 19 and 28 to 77 for 35 to 96 in the game; null when a part of them is not known: the skill then has an attack rating alone, as Multiple Shot'
           oneOf:
             - type: array
               items: { $ref: '#/components/schemas/DamageLine' }

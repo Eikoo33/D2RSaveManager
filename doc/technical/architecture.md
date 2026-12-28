@@ -1047,7 +1047,7 @@ An `AdvancedLine` holds the statistic, its layer, its value, its text in the lan
 - `auras::aura_bonuses(available, choice, WeaponSet)` gives the active auras as sources. `skill_bonuses` calls it for a character. `with_skills` and `two_weapons` call it for its mercenary.
 - `auras::permanent_bonuses(tables, skills, levels, active)` gives the statistics that some auras give when they are not active. `skill_bonuses` calls it.
 
-`character_scan` of `d2r-app` computes the values with the default `AuraChoice`, or with the one of the request. The details are in [Auras that act on a character](rules-implementation.md#auras-that-act-on-a-character).
+`character_scan` of `d2r-app` computes the values with the default `AuraChoice`, or with the one of the request. The aura of the character comes from its right button in both cases. The details are in [Auras that act on a character](rules-implementation.md#auras-that-act-on-a-character).
 
 **Submodule `statistics/two_weapons.rs`.** It gives the values of a wearer with each of its two weapons:
 
@@ -1067,14 +1067,15 @@ The details are in [Two weapons in hand](rules-implementation.md#two-weapons-in-
 
 **Submodule `statistics/selected_skill.rs`.** It gives the values of a character with a skill selected:
 
-- `selected_skill::character_selected_skill(kind, character, WeaponSet, AuraChoice, skill_id)` gives a `SelectedSkill`. It gives none for a skill whose calculation is not known.
-- `selected_skill::character_selected_skill_in_shape` does the same in a chosen shape of a Druid.
+- `selected_skill::character_selected_skill(kind, character, WeaponSet, AuraChoice, skill_id, SkillOptions)` gives a `SelectedSkill`. It gives none for a skill whose calculation is not known.
+- `selected_skill::SkillOptions` holds what the save does not tell: the shape of a Druid, and whether Holy Shield is active.
+- `selected_skill::holy_shield_can_count` tells whether Holy Shield changes a skill of the character.
 - `SelectedSkill::OtherWeaponNeeded` tells that the character does not hold the weapon that the skill asks for.
 - `SelectedSkill::Hits` holds a `SkillHits`: the attack rating and the damages with each weapon that the skill uses. It holds one value for Smite and for a kick.
 - `SelectedSkill::Spell` holds the damages of a spell. It has no weapon and no attack rating.
 - `SelectedSkill::Lasting` holds a `LastingSpell`: the damage per second of a spell, and its damage at once when it leaves a missile.
 
-It reads `skill_screen` and `skill_use` for the skill, and `SkillBonuses` for the other bonuses. `d2r-app` does not call it yet. The details are in [Values of a selected skill](rules-implementation.md#values-of-a-selected-skill).
+It reads `skill_screen` and `skill_use` for the skill, and `SkillBonuses` for the other bonuses. `skill_buttons_dto` of `d2r-app` calls it. The details are in [Values of a selected skill](rules-implementation.md#values-of-a-selected-skill).
 
 **Submodule `statistics/shapes.rs`.** It holds the shapes of a Druid, `Shape`:
 
@@ -1087,7 +1088,7 @@ It reads `skill_screen` and `skill_use` for the skill, and `SkillBonuses` for th
 - `button_choice::ChosenButtons::of(usable, saved, asked)` gives the skills of the two buttons of a weapon set, from those that the user asks for and those of the save.
 - `ChosenButtons::own_aura(usable)` gives the aura of the character for this weapon set.
 
-`d2r-app` does not call them yet. The details are in [Skills of the two buttons](rules-implementation.md#skills-of-the-two-buttons).
+`skill_buttons_dto` of `d2r-app` calls them. The details are in [Skills of the two buttons](rules-implementation.md#skills-of-the-two-buttons).
 
 **Submodule `statistics/shield_and_boots.rs`.** It is private to `statistics`. Only `selected_skill` uses it. `character_strike` gives the values of the skills that hit with the shield (Smite) or with a kick (Dragon Talon, Dragon Flight, Dragon Tail). It reads:
 
@@ -1449,7 +1450,7 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 | `numbered_items` | the items of a save numbered as by the scan (below) |
 | `item_keys` | `ItemKeys`: the game identifiers of the snapshot, the duplicates and the item each `ItemKey` names (TASK-49) |
 | `homonyms` | `mark_homonyms` (below, TASK-50) |
-| `character_scan` | scan of a character: its `.d2s`, its information, its items described and located. `statistics_with_auras`: its statistics for another choice of auras |
+| `character_scan` | scan of a character: its `.d2s`, its information, its items described and located. `statistics_with`: its statistics for the choices of a user (`SheetChoice`) |
 | `stash_scan` | scan of a shared stash: its `.d2i`, its information and counters, its items described and located; `units`, how many items a record holds (the quantity of a stack of the materials tab, otherwise 1), shared by the counters and the numbers of runes of the collection |
 | `mode_entries` | `ModeEntries`: what the scan sees of a mode it does not show, for the collection of that mode: the keys of the collection catalogue its saves hold (`Catalogue::key_of_saved`, the items not described), the Chronicles of its shared stashes and the identities of its items |
 | `item_identities` | `ItemIdentities`: the identities of the complete items of a mode, for its dated collection (below); `SeenItem`, an entry of the catalogue held by a complete item |
@@ -1470,6 +1471,8 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 | `sets_and_uniques_dto` | the API DTOs of the sets, the unique items and the runewords, with the copies owned of each one: `SetInfo`, `SetMember`, `UniqueInfo`, `RunewordInfo`, `SetOwner` |
 | `statistics_dto` | the API DTOs of the statistics: `CharacterStats`, `MercenaryStats`, `DetailedValue`, `StatValues`, `Elements`, `StatBreakdown`, `SourceLine`, `SourceKind`, `StatsWithSkills`, `ValueWithSkills`, `AdvancedStatLine`, `DamageLine`, `DamageKind`, `DamageSourceLine`, `WeaponStats`, `MercenaryWeaponStats`, `WeaponStatsWithSkills` (below) |
 | `auras_dto` | the API DTO of the auras to choose from: `AuraOption` (below) |
+| `sheet_choice` | `SheetChoice`: what a user chooses on the sheet of a character, the auras, the skills of the buttons, the shape and Holy Shield. The default one is that of the scan |
+| `skill_buttons_dto` | the API DTOs of the skills of the two buttons: `SkillButtons`, `UsableSkill`, `SkillButton`, `SkillValues`, `SkillHit`, `ConvertedPart` (below) |
 | `quests_dto` | the API DTOs of the quests and waypoints: `QuestAct`, `QuestLine`, `WaypointLine` (below) |
 | `skills_dto` | the API DTOs of the skill trees: `SkillTrees`, `SkillTree`, `SkillCell`, `ItemSkillLine`, `SkillBonus`, `SkillBonusKind` (below) |
 
@@ -1518,9 +1521,16 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 - `AuraOption`: an aura that acts on the character or on its mercenary, of `CharacterDetail.auras`.
 - Made by `AuraOption::all` from the `AvailableAura`s of the two weapon sets. It names the items of the character or those of its mercenary, by the origin of the aura.
 - `AuraSource`: an item that gives the aura (`sources`) or that only raises its level (`levelSources`), with its slot. The origin of the aura chooses the list. `character_scan::slot_of` gives the slot.
+- The auras of the character itself are left out. They are on its buttons.
 - `origin_text` writes an `AuraOrigin`: `own`, `item`, `mercenary` or `mercenaryItem`. `SourceNames::name` uses it too.
 - Stored by the scan in `Snapshot.auras`.
-- `choice_of` makes an `AuraChoice` from the keys of a request. `read_queries::character` calls it, then `character_scan::statistics_with_auras`, which computes the statistics of the character again.
+- `aura_choice` makes an `AuraChoice` from the keys of a request and from the aura of the buttons. `character_scan` calls it.
+
+`skill_buttons_dto`:
+
+- `HeldSkills::of_each_set` finds the skills that the buttons hold with each weapon set. `character_scan` then takes `HeldSkills::own_aura` for the `AuraChoice`, and calls `HeldSkills::with_values` for the DTO.
+- `SkillValues::new` makes the values of the API from a `SelectedSkill`.
+- Part of `CharacterStats`, so stored by the scan in the snapshot. With a `SheetChoice` other than the default one, `read_queries::character` calls `character_scan::statistics_with`. It computes the statistics again.
 
 `quests_dto`:
 
@@ -2157,6 +2167,7 @@ The inbound HTTP adapter (axum `Router`).
 |---|---|
 | `router` | the route table; the 404 / 405 answers; the refused bodies (codes below) |
 | `router/body.rs` | strict JSON bodies: missing, malformed (with the text of serde_json), not JSON, or larger than axum's 2 MiB limit; `zip_body`, the body of an import: missing, not `application/zip`, or larger than its own limit of 64 MiB |
+| `router/character.rs` | `CharacterParams`, the parameters of the two routes of the sheet of a character (`/api/character`, `/api/backup/copies/{day}/character`). `sheet` makes its `SheetChoice`, or refuses the shape |
 | `router/settings_update.rs` | `PUT /api/settings` and `POST /api/rescan` |
 | `router/archive.rs` | the archiving routes |
 | `router/export.rs` | `GET /api/items/export`: the file of the inventory export as a download, through the `download` handler of the router, for an answer that is not JSON |

@@ -108,8 +108,9 @@ fn key_of(origin: AuraOrigin, skill_id: i32) -> String {
 
 impl AuraOption {
     /// The options of the auras of `available`, those that act with the weapon set I, then II, but
-    /// for those of the character itself, which are on its buttons: each origin and skill once, sorted by origin, then by skill. `character` names the items
-    /// of the character, `mercenary` those of its mercenary.
+    /// for those of the character itself, which are on its buttons: each origin and skill once,
+    /// sorted by origin, then by skill. `character` names the items of the character, `mercenary`
+    /// those of its mercenary.
     pub(crate) fn all(
         available: &[Vec<AvailableAura>; 2],
         character: &SourceNames<'_>,

@@ -79,7 +79,7 @@ The inventory export is there for its JSON form and its two parameter errors onl
   | `/api/backup/copies/20260101-ROTW/character` | `Lydia` at the top and in `Archive` |
   | `/api/scans` | with and without pagination, the largest page size, `hideUnchanged=true` |
   | `/api/characters` | all, active, `Archive`, unknown folder |
-  | `/api/character` | each reference character, the archived `Lydia` included, and a lower-case name. With `auras`: `Baltazar` with no aura then with its own Concentration only, `Valhara` without the Might of her mercenary |
+  | `/api/character` | each reference character, the archived `Lydia` included, and a lower-case name. With `auras`: `Baltazar` with no aura then with `own:113`, a key that is ignored, `Valhara` without the Might of her mercenary. With other skills on the buttons: `Qarom`, with Smite, Might and Holy Shield active on its weapon set II |
   | `/api/stash` | each stash, and an unknown stash: `200 []` |
   | `/api/unique` | 275, 367, 400 |
   | `/api/set` | a set with a copy of each piece, two sets with pieces missing, a set without any copy |

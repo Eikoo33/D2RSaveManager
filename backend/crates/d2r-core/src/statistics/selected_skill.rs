@@ -52,8 +52,8 @@ pub struct SkillHits {
     /// The part of the physical damage that the skill deals as another damage. The damages are
     /// those before this change: it keeps their sum.
     pub converted: Option<ConvertedPart>,
-    /// The physical damage that the skill deals by itself, as a second value that the damages do
-    /// not hold: `None` without one.
+    /// The damage that the skill deals by itself, as a second value that the damages do not hold:
+    /// `None` without one.
     pub own_damage: Option<Damage>,
 }
 

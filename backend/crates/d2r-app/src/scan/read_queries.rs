@@ -332,8 +332,8 @@ mod tests {
     use crate::scan::skills_dto::{SkillTree, SkillTrees};
     use crate::scan::snapshot::{Snapshot, scan_saves};
     use crate::scan::statistics_dto::{
-        CharacterStats, DetailedValue, MercenaryStats, SourceKind, SourceLine, StatBreakdown,
-        StatValues,
+        CharacterStats, DamageKind, DetailedValue, MercenaryStats, SourceKind, SourceLine,
+        StatBreakdown, StatValues,
     };
     use crate::scan::{Languages, MiscItems};
     use crate::testing::clock::FakeClock;
@@ -897,7 +897,41 @@ mod tests {
         let mut attack = SheetChoice::default();
         attack.buttons[0].right = Some(0);
         assert_eq!(hammer(SheetChoice::default()), 4730);
-        assert_eq!(hammer(attack), 1735);
+        assert_eq!(hammer(attack.clone()), 1735);
+
+        // without any aura, the values of the sheet have no change of the damage
+        attack.auras = Some(String::new());
+        let detail = character(&snapshot, "", "Baltazar", &attack).expect("found");
+        let [first, _] = detail.stats.with_skills;
+        assert_eq!(first.and_then(|values| values.damage), None);
+        let mercenary = detail.mercenary_stats.expect("a mercenary");
+        assert_eq!(mercenary.with_skills[0], None);
+    }
+
+    /// Dragon Tail of Anjali. The game shows the sum of its two damages, 35–96: the kick, and the
+    /// fire that the kick adds.
+    #[tag(integration)]
+    #[test]
+    fn dragon_tail_holds_its_kick_and_its_fire_apart() {
+        const DRAGON_TAIL: i32 = 270;
+        let anjali = include_bytes!("../../../../testdata/saves/Anjali.d2s");
+        let snapshot = reference_snapshot(&[("Anjali.d2s", anjali)]);
+        let mut choice = SheetChoice::default();
+        choice.buttons[0].left = Some(DRAGON_TAIL);
+        let detail = character(&snapshot, "", "Anjali", &choice).expect("found");
+        let [first, _] = detail.stats.skill_buttons;
+        let values = first.expect("readable").left.values;
+        assert_eq!(values.kind, SkillValuesKind::Hits);
+        assert_eq!(values.hits.len(), 1);
+        let kick = &values.hits[0];
+        assert_eq!(kick.name.as_deref(), Some("Matrice de Sander"));
+        assert_eq!(kick.attack_rating.as_ref().map(|it| it.value), Some(2527));
+        let damages = kick.damage.as_deref().expect("known");
+        let shown: Vec<_> = damages.iter().map(|it| (it.kind, it.min, it.max)).collect();
+        assert_eq!(
+            shown,
+            [(DamageKind::Physical, 7, 19), (DamageKind::Fire, 28, 77)]
+        );
     }
 
     #[tag(unit)]

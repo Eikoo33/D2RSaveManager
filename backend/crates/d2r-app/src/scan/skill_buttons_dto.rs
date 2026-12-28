@@ -125,7 +125,8 @@ pub struct SkillValues {
     /// The part of the physical damage of the hits that the skill deals as another damage. The
     /// damages are those before this change (`hits` only).
     pub converted: Option<ConvertedPart>,
-    /// The physical damage that the skill deals by itself, besides that of the hits (`hits` only).
+    /// The damage of the skill itself, shown apart from that of the hits, of any type: its kind
+    /// gives the type (`hits` only).
     pub own_damage: Option<DamageLine>,
     /// The damages of the spell, a line per kind (`spell`), or those that a spell whose damage lasts
     /// also deals at once (`damagePerSecond`).
@@ -145,7 +146,8 @@ pub struct SkillHit {
     pub item_id: Option<String>,
     /// The attack rating, null when the game shows none.
     pub attack_rating: Option<ValueWithSkills>,
-    /// The damages, a line per kind that is not 0; null when a part of them is not known.
+    /// The damages, a line per kind that is not 0; null when a part of them is not known: a skill can
+    /// have an attack rating alone.
     pub damage: Option<Vec<DamageLine>>,
 }
 
@@ -415,7 +417,7 @@ mod tests {
                 kind: DamageKind::Magic,
                 percent: 46,
             }),
-            own_damage: Some(damage(DamageKind::Physical, 47, 95)),
+            own_damage: Some(damage(DamageKind::Lightning, 47, 95)),
         };
         let expected = json!({
             "hits": [
@@ -429,7 +431,37 @@ mod tests {
                 { "name": null, "itemId": null, "attackRating": null, "damage": null },
             ],
             "converted": { "kind": "magic", "percent": 46 },
-            "ownDamage": damage_line("physical", 47, 95),
+            "ownDamage": damage_line("lightning", 47, 95),
+        });
+        assert_eq!(
+            json_of(Some(SelectedSkill::Hits(hits))),
+            values("hits", expected)
+        );
+    }
+
+    /// As Multiple Shot, whose damage is not known.
+    #[tag(unit)]
+    #[test]
+    fn a_skill_can_have_an_attack_rating_alone() {
+        let rating = ValueWithSkills {
+            value: 150,
+            detail: Vec::new(),
+        };
+        let hits = SkillHits {
+            weapons: vec![SkillHit {
+                index: Some(4),
+                attack_rating: Some(rating),
+                damage: None,
+            }],
+            converted: None,
+            own_damage: None,
+        };
+        let expected = json!({
+            "hits": [{
+                "name": "Item 4", "itemId": "/Owner#4",
+                "attackRating": { "value": 150, "sources": [] },
+                "damage": null,
+            }],
         });
         assert_eq!(
             json_of(Some(SelectedSkill::Hits(hits))),
