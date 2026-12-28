@@ -438,7 +438,7 @@ Their props and events:
 #### Trees
 
 - The three trees (`skills.trees`) stand side by side and wrap (`flex-wrap`).
-- Each tree is a framed `.panel` titled with the tree name. Two neighbours share one line.
+- Each tree is a `.panel` titled with the tree name. The transparent borders of two neighbours overlap (`margin-left: -1px`).
 - The trees and the frame of the skills from items stand in a `.trees-block`. The block is as wide as the trees of its first row, through the container `skill-trees` (see [ui-design-character-sheet.md, Skills tab](ui-design-character-sheet.md#skills-tab)).
 - `.skill-trees`, `.trees-block`, `.trees`, `.tree` and `.grid` are flex children that grow (`flex: 1 0 auto`, `1 1 0` for the width of a tree). So the trees fill the free width of the tab, and its free height when the body has two columns.
 - The grid of a tree has 3 equal columns and 6 equal rows of 84 px at least (`grid-template`). `min-width: 182px` of `.tree` keeps the columns at 60 px at least.
@@ -559,10 +559,10 @@ So a skill and the aura of the same id are chosen apart. So are a tree skill and
 
 From top to bottom:
 
-1. a framed panel `.points`, titled `skills.summary.points` ("Points invested"), holding `table.points`:
+1. a panel `.points`, titled `skills.summary.points` ("Points invested"), holding `table.points`:
    - one row per tree: its name and the sum of the `base` of its skills;
    - then `tr.total` (`skills.summary.total`) with their sum;
-2. a framed panel `.bonuses`, titled `skills.summary.bonuses` ("Skill bonuses from items, weapon set {set}", `{set}` = I / II), holding `table.bonuses`:
+2. a panel `.bonuses`, titled `skills.summary.bonuses` ("Skill bonuses from items, weapon set {set}", `{set}` = I / II), holding `table.bonuses`:
    - one row per `SkillBonus` of `skills.bonuses[weaponSet]`, in the order received;
    - each row gives the bonus worded by kind, then its source;
    - without bonus, the muted line `skills.summary.noBonus` ("No skill bonus from items.", `.none`) replaces the table.
@@ -672,7 +672,7 @@ A [`ViewSelector`](#viewselector-and-weaponsetsts) with `show-label` chooses the
 
 #### Blocks of the acts
 
-Each act is a framed block (`section.act.panel`) with one table. The blocks fill two columns when each block has room for 340 px and its frame. Otherwise, they fill one column. The rule is `columns: calc(340px + var(--panel-frame)) 2`. A block is never cut between two columns.
+Each act is a block (`section.act.panel`) with one table. The blocks fill two columns when each block has room for 340 px and its padding. Otherwise, they fill one column. The rule is `columns: calc(340px + var(--panel-frame)) 2`. A block is never cut between two columns.
 
 The header row of the table holds:
 
@@ -1046,7 +1046,7 @@ Hatched cells:
 #### Frames and columns
 
 - A panel of a layout is a `section.grid-block`: a `div.panel-title`, then its `ItemGrid` or its `EquipmentDoll`. It has no frame. The recessed look belongs to the grid and to the slots of the doll (see [ui-design-character-sheet.md, Layout panels](ui-design-character-sheet.md#layout-panels)).
-- The global `.panel` rule of `style.css` frames the other blocks of the sheet: the statistics columns, the Auras panel, the skill trees, the quest tables. `--panel-frame` is the width its border and its padding take (26 px).
+- The global `.panel` rule draws the other blocks of the sheet: the statistics columns, the Skills block, the Auras panel, the skill trees, the quest tables. `style.css` holds its padding and its border, `textures.css` its gold strip and its background (see [ui-design.md, Panels](ui-design.md#panels)). `--panel-frame` is the width its transparent border and its padding take (26 px).
 - The panels are laid out in columns (`.column`). `columnStyle` gives a column its width from the cell columns of its first panel. `panelWidth` gives a panel under the first one its share of this width. So its cells keep the same size.
 - The columns depend on `movable`:
 
@@ -1213,7 +1213,7 @@ The auras are in the side window ([`MercenaryAuras`](#mercenaryauras)).
 
 #### Stat panels
 
-- Every stat column of the Character and Mercenary tabs is a `.stats-column.panel` (global `.panel` frame of `style.css`).
+- Every stat column of the Character and Mercenary tabs is a `.stats-column.panel` (global `.panel` rule).
 - Its title is its first child, `h4.panel-title`. The global `.panel-title` rule of `style.css` styles it, with margin and weight reset for an `h4`.
 - The widths include the frame (`box-sizing: border-box`).
 - Look and alignment: [ui-design-character-sheet.md, Character tab](ui-design-character-sheet.md#character-tab).
@@ -1272,7 +1272,7 @@ Placement:
 - it is in the side window of the Mercenary tab, at the top;
 - the side window is there only when the mercenary has an aura. Otherwise the tab takes the whole width.
 
-Content: a framed `div.panel.merc-auras`, titled `h4.panel-title` (`mercenary.auras`, "Auras" in both languages). Then comes one `.aura` per aura, in the order of the API:
+Content: a `div.panel.merc-auras`, titled `h4.panel-title` (`mercenary.auras`, "Auras" in both languages). Then comes one `.aura` per aura, in the order of the API:
 
 1. `.aura-head`:
    - the icon `skillIcon(aura.skill)`, the aura name as `alt`, or the name alone without an image;
@@ -1311,7 +1311,7 @@ The look is in [ui-design-character-sheet.md, Auras of the mercenary](ui-design-
 
 The statistics are rendered once the sheet is read. The sheet shows none for a character whose save could not be read (see [Character tab](#character-tab)).
 
-- Each block is a framed `.stats-column.panel` with an `h4.panel-title`. See [Character tab](#character-tab) and [Mercenary tab](#mercenary-tab) for their places and widths.
+- Each block is a `.stats-column.panel` with an `h4.panel-title`. See [Character tab](#character-tab) and [Mercenary tab](#mercenary-tab) for their places and widths.
 - The Statistics and Resistances blocks each hold a `StatsPanel`, with `only` set to their part.
 - The Advanced statistics block holds an [`AdvancedStats`](#advancedstats).
 
