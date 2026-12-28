@@ -491,7 +491,7 @@ The interface is a web application, served on the user's machine by the backend,
       - each type in the game's colour of the type, with its minimum and maximum in two columns ("Physical damage", "Fire damage", "Poison damage (5 s)"). The name of the type is in the item language;
       - under the physical damage, its sources (base, items, strength…);
       - under each other type, its sources (items, set bonuses, auras), with their minimum and maximum. The line of an aura also gives its level and where it comes from;
-      - a rounding line at the end of a type, when its lines rounded down on their own do not add up to its damage. The physical damage and the poison can have this line. The fire, cold and lightning damage of a mercenary never has it, because no percent raises this damage;
+      - a rounding line at the end of a type. Each line of the type is rounded down on its own. The rounding line appears when these lines do not add up to the damage of the type. The physical damage and the poison can have it. The fire, cold and lightning damage of a mercenary never has it, because no percent raises this damage;
       - the total.
     - The bonus "+400 Damage" of Grief and the poison of several items follow the rules of the character. The game confirms the rule of the poison for a mercenary. The bonus of Grief is to check for a mercenary.
     - Rules in [business-rules.md](business-rules.md#damage-of-the-mercenary).

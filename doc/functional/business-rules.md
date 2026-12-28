@@ -2935,8 +2935,8 @@ Three captures of Picsou show the choice of the columns. He holds Shadowfang, a 
 - The sword has its two-hand damage only when the other hand holds nothing. With any item there, the sword has its one-hand damage. This is true even for an item that the character cannot use.
   - The case of the unusable shield is seen in the game. The Monarch asks for 156 strength, and Picsou has 48.
   - The cases of the unusable weapon and of the grimoire are deduced from the case of the shield. A Barbarian cannot use a grimoire.
-  - The application can also meet an item whose base it does not know. This is an item of a later version of the game. With this item in the other hand, the sword keeps its one-hand damage. This is a choice of the application. No capture of the game shows this case.
   - Such an item counts for nothing else ([Active items](#active-items)). With the Monarch, the game shows a defense of 354. This is his defense without a shield.
+  - The other hand can hold an item of a later version of the game. The application does not know the base of this item. The sword keeps its one-hand damage. This is a choice of the application. No capture of the game shows this case.
 - This rule is for the character. The mercenary of act 5 has [its own rule](#physical-damage).
 
 ##### What the game confirms for the bare hands

@@ -1246,7 +1246,7 @@ These tests check this choice:
 | `the_two_handed_sword_of_the_reference_barbarian_has_the_damage_the_game_shows` | `src/statistics/with_skills.rs` | Picsou with Shadowfang, as the game shows: 116–230 alone, 93–204 with a shield, 92–198 with a shield he cannot use |
 | `a_two_handed_sword_has_its_damage_in_both_hands_unless_a_barbarian_holds_an_item_in_the_other` | `src/statistics/damage.rs` | the cases of the other hand, for a Barbarian, a Paladin and a Warlock |
 | `an_item_a_barbarian_cannot_use_keeps_his_two_handed_sword_in_one_hand` | `src/statistics/damage.rs` | a shield, a weapon and a grimoire he cannot use. The same shield in the other weapon set, then beside the sword of a Paladin |
-| `an_item_of_unknown_base_keeps_the_two_handed_sword_of_a_barbarian_in_one_hand` | `src/statistics/damage.rs` | an item whose code names no base of the tables, in each hand. This is a choice of the application. No capture of the game shows it |
+| `an_item_of_unknown_base_keeps_the_two_handed_sword_of_a_barbarian_in_one_hand` | `src/statistics/damage.rs` | an item whose code names no base of the tables, in each hand. A choice of the application, without a capture of the game |
 | `an_item_that_is_not_worn_leaves_the_other_hand_of_a_barbarian_empty` | `src/statistics/damage.rs` | a stored item that keeps the number of a hand |
 | `a_two_handed_sword_of_a_barbarian_follows_the_other_hand_of_its_weapon_set` | `src/statistics/damage.rs` | a sword in each weapon set, one with a shield and one alone |
 | `a_two_handed_sword_beside_another_weapon_has_its_damage_in_one_hand` | `src/statistics/two_weapons.rs` | a second weapon in the other hand |
