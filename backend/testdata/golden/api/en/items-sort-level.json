@@ -12,8 +12,8 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 619,
-      "entryTotal": 514,
+      "total": 672,
+      "entryTotal": 552,
       "page": 0,
       "size": 10,
       "entries": [
@@ -541,6 +541,92 @@
           ]
         },
         {
+          "key": "item:7c268f94",
+          "items": [
+            {
+              "id": "7c268f94",
+              "item": {
+                "name": "Viper Heart",
+                "baseName": "Amulet",
+                "code": "amu",
+                "category": "amul",
+                "categoryLabel": "Amulets",
+                "quality": "crafted",
+                "qualityLabel": "Crafted",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 95,
+                "levelReq": 89,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+2 to Assassin Skill Levels",
+                  "+9% Faster Cast Rate",
+                  "+17 to Mana",
+                  "Regenerate Mana 4%",
+                  "Poison Resist +6%",
+                  "Damage Reduced by 2",
+                  "12% Better Chance of Getting Magic Items"
+                ],
+                "badges": [
+                  {
+                    "stat": "castRate",
+                    "property": 1,
+                    "value": 9
+                  },
+                  {
+                    "stat": "mana",
+                    "property": 2,
+                    "value": 17
+                  },
+                  {
+                    "stat": "magicFind",
+                    "property": 6,
+                    "value": 12
+                  },
+                  {
+                    "stat": "poisonResist",
+                    "property": 4,
+                    "value": 6
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  2
+                ],
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Personal stash",
+              "x": 5,
+              "y": 3,
+              "contentHash": "1bacf8f2cfe7be39",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
           "key": "unique:301",
           "items": [
             {
@@ -807,75 +893,6 @@
               "duplicateId": false
             }
           ]
-        },
-        {
-          "key": "unique:375",
-          "items": [
-            {
-              "id": "9559e5f7",
-              "item": {
-                "name": "Metalgrid",
-                "baseName": "Amulet",
-                "code": "amu",
-                "category": "amul",
-                "categoryLabel": "Amulets",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 95,
-                "levelReq": 81,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+433 to Attack Rating",
-                  "+340 Defense",
-                  "All Resistances +27",
-                  "Level 12 Iron Maiden (6/20 Charges)",
-                  "Level 22 Iron Golem (6/11 Charges)"
-                ],
-                "badges": [
-                  {
-                    "stat": "allResist",
-                    "property": 2,
-                    "value": 27
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 375,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [
-                  2
-                ],
-                "graphic": 0
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Shared stash SC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-tab-1",
-              "locationLabel": "Tab 1",
-              "x": 3,
-              "y": 7,
-              "contentHash": "84d4659df2fb5391",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
         }
       ],
       "categories": [
@@ -897,27 +914,27 @@
         {
           "key": "char",
           "label": "Charms",
-          "count": 142
+          "count": 164
         },
         {
           "key": "ring",
           "label": "Rings",
-          "count": 47
+          "count": 50
         },
         {
           "key": "amul",
           "label": "Amulets",
-          "count": 34
+          "count": 44
         },
         {
           "key": "helm",
           "label": "Helms",
-          "count": 31
+          "count": 33
         },
         {
           "key": "tors",
           "label": "Body armor",
-          "count": 28
+          "count": 30
         },
         {
           "key": "shld",
@@ -927,59 +944,59 @@
         {
           "key": "glov",
           "label": "Gloves",
-          "count": 29
+          "count": 33
         },
         {
           "key": "boot",
           "label": "Boots",
-          "count": 22
+          "count": 25
         },
         {
           "key": "belt",
           "label": "Belts",
-          "count": 20
+          "count": 22
         },
         {
           "key": "weap",
           "label": "Weapons",
-          "count": 120
+          "count": 124
         },
         {
           "key": "misc",
           "label": "Misc",
-          "count": 26
+          "count": 27
         }
       ],
       "qualities": [
         {
           "key": "unique",
           "label": "Unique",
-          "count": 221
+          "count": 236
         },
         {
           "key": "set",
           "label": "Set",
-          "count": 66
+          "count": 68
         },
         {
           "key": "runeword",
           "label": "Runeword",
-          "count": 24
+          "count": 27
         },
         {
           "key": "rare",
           "label": "Rare",
-          "count": 39
+          "count": 47
         },
         {
           "key": "crafted",
           "label": "Crafted",
-          "count": 12
+          "count": 13
         },
         {
           "key": "magic",
           "label": "Magic",
-          "count": 155
+          "count": 178
         },
         {
           "key": "superior",
@@ -989,7 +1006,7 @@
         {
           "key": "normal",
           "label": "Normal",
-          "count": 101
+          "count": 102
         }
       ],
       "owners": [
@@ -1002,6 +1019,11 @@
           "key": "/Picsou",
           "label": "Picsou",
           "count": 61
+        },
+        {
+          "key": "/Anjali",
+          "label": "Anjali",
+          "count": 53
         },
         {
           "key": "/Valhara",

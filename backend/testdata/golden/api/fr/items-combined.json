@@ -1442,12 +1442,12 @@
         {
           "key": "amul",
           "label": "Amulettes",
-          "count": 4
+          "count": 9
         },
         {
           "key": "glov",
           "label": "Gants",
-          "count": 2
+          "count": 4
         },
         {
           "key": "boot",

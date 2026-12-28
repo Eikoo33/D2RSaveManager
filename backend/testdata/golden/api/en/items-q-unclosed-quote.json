@@ -11,8 +11,8 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 32,
-      "entryTotal": 26,
+      "total": 35,
+      "entryTotal": 27,
       "page": 0,
       "size": 100,
       "entries": [
@@ -282,6 +282,65 @@
               "x": 7,
               "y": 1,
               "contentHash": "47d83cde990bf1ee",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:60908e58",
+          "items": [
+            {
+              "id": "60908e58",
+              "item": {
+                "name": "Cunning Coronet of Speed",
+                "baseName": "Coronet",
+                "code": "ci1",
+                "category": "helm",
+                "categoryLabel": "Helms",
+                "quality": "magic",
+                "qualityLabel": "Magic",
+                "tier": "normal",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 93,
+                "levelReq": 45,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 32,
+                "durability": 30,
+                "maxDurability": 30,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+3 to Traps (Assassin Only)",
+                  "+30% Faster Run/Walk"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 2,
+                "invHeight": 2,
+                "equipSlots": [
+                  1
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Personal stash",
+              "x": 5,
+              "y": 0,
+              "contentHash": "c45a980e3b28d9a6",
               "compact": false,
               "duplicateId": false
             }
@@ -1508,6 +1567,62 @@
           "key": "set:124",
           "items": [
             {
+              "id": "7f60db98",
+              "item": {
+                "name": "Sander's Riprap",
+                "baseName": "Heavy Boots",
+                "code": "vbt",
+                "category": "boot",
+                "categoryLabel": "Boots",
+                "quality": "set",
+                "qualityLabel": "Set",
+                "tier": "normal",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 90,
+                "levelReq": 20,
+                "strengthReq": 18,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 6,
+                "durability": 9,
+                "maxDurability": 14,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+40% Faster Run/Walk",
+                  "+100 to Attack Rating",
+                  "+5 to Strength",
+                  "+10 to Dexterity"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": "McAuley's Folly",
+                "setItemId": 124,
+                "uniqueId": null,
+                "invWidth": 2,
+                "invHeight": 2,
+                "equipSlots": [
+                  9
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Equipped — Feet",
+              "x": 9,
+              "y": 0,
+              "contentHash": "f51a64a7b0cee482",
+              "compact": false,
+              "duplicateId": false
+            },
+            {
               "id": "9811c4df",
               "item": {
                 "name": "Sander's Riprap",
@@ -1568,6 +1683,67 @@
         {
           "key": "unique:369",
           "items": [
+            {
+              "id": "9fec3209",
+              "item": {
+                "name": "Sandstorm Trek",
+                "baseName": "Scarabshell Boots",
+                "code": "uvb",
+                "category": "boot",
+                "categoryLabel": "Boots",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "elite",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 94,
+                "levelReq": 64,
+                "strengthReq": 91,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 66,
+                "durability": 14,
+                "maxDurability": 14,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+20% Faster Run/Walk",
+                  "+20% Faster Hit Recovery",
+                  "+170% Enhanced Defense",
+                  "+11 to Strength",
+                  "+15 to Vitality",
+                  "+97 Maximum Stamina (Based on Character Level)",
+                  "50% Slower Stamina Drain",
+                  "Poison Resist +42%",
+                  "Repairs 1 durability in 20 seconds"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 369,
+                "invWidth": 2,
+                "invHeight": 2,
+                "equipSlots": [
+                  9
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Personal stash",
+              "x": 0,
+              "y": 4,
+              "contentHash": "e3bec7d2e92579be",
+              "compact": false,
+              "duplicateId": false
+            },
             {
               "id": "817adb91",
               "item": {
@@ -2092,6 +2268,11 @@
           "count": 1
         },
         {
+          "key": "helm",
+          "label": "Helms",
+          "count": 1
+        },
+        {
           "key": "tors",
           "label": "Body armor",
           "count": 2
@@ -2099,7 +2280,7 @@
         {
           "key": "boot",
           "label": "Boots",
-          "count": 17
+          "count": 19
         },
         {
           "key": "belt",
@@ -2111,12 +2292,12 @@
         {
           "key": "unique",
           "label": "Unique",
-          "count": 13
+          "count": 14
         },
         {
           "key": "set",
           "label": "Set",
-          "count": 9
+          "count": 10
         },
         {
           "key": "rare",
@@ -2126,7 +2307,7 @@
         {
           "key": "magic",
           "label": "Magic",
-          "count": 8
+          "count": 9
         }
       ],
       "owners": [
@@ -2139,6 +2320,11 @@
           "key": "/MuleItemV",
           "label": "MuleItemV",
           "count": 4
+        },
+        {
+          "key": "/Anjali",
+          "label": "Anjali",
+          "count": 3
         },
         {
           "key": "/TotoI",

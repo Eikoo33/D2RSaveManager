@@ -21,18 +21,18 @@
           "itemLanguage": "en",
           "build": "1-dev",
           "fingerprint": "<REVISION>",
-          "characterCount": 14,
+          "characterCount": 15,
           "stashCount": 1,
-          "itemCount": 619,
+          "itemCount": 672,
           "errorCount": 0,
           "cachedFiles": 1,
           "changed": true,
-          "details": "REWRITTEN\t/Baltazar\nREWRITTEN\t/Clood\nREWRITTEN\t/Eikar\nREWRITTEN\t/Ilda\nREWRITTEN\t/Lydia\nREWRITTEN\t/ModernSharedStashHardCoreV2.d2i\nREWRITTEN\t/ModernSharedStashSoftCoreV2.d2i\nREWRITTEN\t/Mule-OneHand\nREWRITTEN\t/MuleItemIII\nREWRITTEN\t/MuleItemV\nREWRITTEN\t/MuleItemVI\nREWRITTEN\t/Picsou\nREWRITTEN\t/Qarom\nREWRITTEN\t/SharedStashHardCoreV2.d2i\nREWRITTEN\t/TestExpensionHC\nREWRITTEN\t/TestHardcore\nREWRITTEN\t/Testexpension\nREWRITTEN\t/TotoI\nREWRITTEN\t/Valhara\nREWRITTEN\tArchive/Lydia",
+          "details": "REWRITTEN\t/Anjali\nREWRITTEN\t/Baltazar\nREWRITTEN\t/Clood\nREWRITTEN\t/Eikar\nREWRITTEN\t/Ilda\nREWRITTEN\t/Lydia\nREWRITTEN\t/ModernSharedStashHardCoreV2.d2i\nREWRITTEN\t/ModernSharedStashSoftCoreV2.d2i\nREWRITTEN\t/Mule-OneHand\nREWRITTEN\t/MuleItemIII\nREWRITTEN\t/MuleItemV\nREWRITTEN\t/MuleItemVI\nREWRITTEN\t/Picsou\nREWRITTEN\t/Qarom\nREWRITTEN\t/SharedStashHardCoreV2.d2i\nREWRITTEN\t/TestExpensionHC\nREWRITTEN\t/TestHardcore\nREWRITTEN\t/Testexpension\nREWRITTEN\t/TotoI\nREWRITTEN\t/Valhara\nREWRITTEN\tArchive/Lydia",
           "fullRewrite": true,
           "id": 1,
           "removedFiles": 0,
-          "reparsedFiles": 21,
-          "writtenFiles": 20
+          "reparsedFiles": 22,
+          "writtenFiles": 21
         }
       ],
       "total": 1,

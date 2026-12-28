@@ -535,11 +535,17 @@ Only if step 4 or 5 adds a `ReadError` variant or a `Section`:
 
    | Place in the README | Text | What it counts |
    |---|---|---|
-   | introduction | "18 `.d2s` and 3 `.d2i`" | all the reference saves |
-   | introduction | "the 13 characters" | the characters of Reign of the Warlock softcore only. The folders `parse/` and `describe/` hold no other character |
-   | section "Server conditions" | "the 21 reference saves" | all the reference saves |
+   | introduction | "19 `.d2s` and 3 `.d2i`" | all the reference saves |
+   | introduction | "the 14 characters" | the characters of Reign of the Warlock softcore only. The folders `parse/` and `describe/` hold no other character |
+   | section "Server conditions" | "the 22 reference saves" | all the reference saves |
 
-   The README also says "234 names per language" for the requests of the API. This count is the length of the list `API_REQUESTS` of `d2r-replay`. It changes only when you add a request. A new save does not change it.
+   The README also says "235 names per language" for the requests of the API. This count is the length of the list `API_REQUESTS` of `d2r-replay`. It changes when you add a request. Each character of Reign of the Warlock softcore has its own request, `character-<name>`. To add one for a new character:
+
+   1. Add its name to `API_REQUESTS`, and to `requests()` of `backend/crates/d2r-app/tests/golden_api.rs`.
+   2. Write `character-<name>.json` in `api/en/` and `api/fr/`, with its `request` only. The update mode writes the `response`.
+   3. Update the counts of requests in `backend/crates/d2r-http/tests/contract_golden.rs` and in the tests of `backend/xtask/src/compare.rs`.
+
+   A new character of this mode also changes the counts of two other tests: `backend/crates/d2r-server/tests/restore.rs` and `collection/collection_service/tests.rs` of `d2r-app` (with its `view_tests.rs`).
 4. The contract does not change for a format version alone: `doc/technical/openapi.yaml` and `backend/testdata/openapi.yaml` stay identical. Check with:
 
    ```bash

@@ -1663,6 +1663,7 @@ The rule is in [business-rules.md](../functional/business-rules.md#smite-and-the
 |---|---|---|
 | the tests of `shield_and_boots.rs` | `src/statistics/shield_and_boots.rs` | the steps, Holy Shield, the auras, the items and the weapons that count or not, the cases without a value, the fire of Dragon Tail |
 | `smite_of_the_reference_paladin_with_his_shield` | `tests/selected_skill_reference_saves.rs` | the example of Smite |
+| `the_kicks_of_the_reference_assassin` | `tests/selected_skill_reference_saves.rs` | Dragon Talon and Dragon Tail of Anjali, with each weapon set |
 | `the_kicks_with_the_boots_of_the_reference_paladin` | `tests/selected_skill_reference_saves.rs` | the three kicks, given to Qarom by an amulet added in memory |
 
 #### Damage of a selected spell
@@ -2212,7 +2213,7 @@ Tests:
 What the reference saves give in `collection/collection_service/tests.rs`:
 
 - Reign of the Warlock softcore gives 509 finds from the Chronicle: its 126 set items, 363 uniques and 20 runewords. They are all in the catalogue.
-- It also gives 50 items found before: 33 runes, 7 runewords, 2 set items and 8 uniques.
+- It also gives 51 items found before: 33 runes, 8 runewords, 2 set items and 8 uniques.
 - The finds are the same with [`showMiscItems`](configuration.md#showmiscitems).
 - The other modes are taken over with no find, whether the mode is shown or not.
 

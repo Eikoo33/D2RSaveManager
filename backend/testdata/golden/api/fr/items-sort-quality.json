@@ -12,11 +12,74 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 619,
-      "entryTotal": 514,
+      "total": 672,
+      "entryTotal": 552,
       "page": 0,
       "size": 10,
       "entries": [
+        {
+          "key": "unique:82",
+          "items": [
+            {
+              "id": "35f5907b",
+              "item": {
+                "name": "Affres de la douleur",
+                "baseName": "Armure en cuir clouté",
+                "code": "stu",
+                "category": "tors",
+                "categoryLabel": "Armures de corps",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "normal",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 75,
+                "levelReq": 16,
+                "strengthReq": 27,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 33,
+                "durability": 17,
+                "maxDurability": 32,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+20% à la vitesse d’attaque",
+                  "Récupération très rapide après un coup : +20%",
+                  "25% de chances suppl. de bloquer",
+                  "+25 à la défense",
+                  "+10 à la Force",
+                  "+10 à la Dextérité"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 82,
+                "invWidth": 2,
+                "invHeight": 3,
+                "equipSlots": [
+                  3
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Équipé — Torse",
+              "x": 3,
+              "y": 0,
+              "contentHash": "b53e5c4342ecc37f",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
         {
           "key": "unique:291",
           "items": [
@@ -86,6 +149,134 @@
         {
           "key": "unique:120",
           "items": [
+            {
+              "id": "272c64b5",
+              "item": {
+                "name": "Anneau de Nagel",
+                "baseName": "Anneau",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Anneaux",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 49,
+                "levelReq": 7,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+71 au score d’attaque",
+                  "Dégâts magiques réduits de 3",
+                  "L’adversaire subit des dégâts de 3",
+                  "29% de chances suppl. d’obtenir des objets magiques"
+                ],
+                "badges": [
+                  {
+                    "stat": "magicFind",
+                    "property": 3,
+                    "value": 29
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 120,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
+                "graphic": 1
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 0,
+              "y": 6,
+              "contentHash": "6e3502ffbce4a686",
+              "compact": false,
+              "duplicateId": false
+            },
+            {
+              "id": "0c4c3ead",
+              "item": {
+                "name": "Anneau de Nagel",
+                "baseName": "Anneau",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Anneaux",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 49,
+                "levelReq": 7,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+55 au score d’attaque",
+                  "Dégâts magiques réduits de 3",
+                  "L’adversaire subit des dégâts de 3",
+                  "28% de chances suppl. d’obtenir des objets magiques"
+                ],
+                "badges": [
+                  {
+                    "stat": "magicFind",
+                    "property": 3,
+                    "value": 28
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 120,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
+                "graphic": 2
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 1,
+              "y": 6,
+              "contentHash": "a4561d3997e70724",
+              "compact": false,
+              "duplicateId": false
+            },
             {
               "id": "a234c43e",
               "item": {
@@ -1035,74 +1226,6 @@
               "duplicateId": false
             }
           ]
-        },
-        {
-          "key": "unique:147",
-          "items": [
-            {
-              "id": "0c37ef24",
-              "item": {
-                "name": "Broyeuse",
-                "baseName": "Massue barbelée",
-                "code": "9sp",
-                "category": "weap",
-                "categoryLabel": "Armes",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": "exceptional",
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 87,
-                "levelReq": 38,
-                "strengthReq": 30,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": 18,
-                "maxDurability": 36,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+2 en métamorphose (Druide uniquement)",
-                  "+1 aux niv. de comp. du druide",
-                  "+162% de dégâts supplémentaires",
-                  "Ajoute 35 à 50 pts de dégâts",
-                  "+20% de chances de coup écrasant",
-                  "+20% de chances de coup mortel",
-                  "+25% de chances de blessures ouvertes",
-                  "Empêche les monstres de guérir"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 147,
-                "invWidth": 1,
-                "invHeight": 3,
-                "equipSlots": [
-                  4,
-                  5,
-                  11,
-                  12
-                ],
-                "graphic": null
-              },
-              "ownerType": "character",
-              "ownerId": "/MuleItemVI",
-              "ownerName": "MuleItemVI",
-              "ownerClass": "Barbare",
-              "folder": "",
-              "archived": false,
-              "location": "stash",
-              "locationLabel": "Coffre personnel",
-              "x": 7,
-              "y": 4,
-              "contentHash": "dae9d0347a13210d",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
         }
       ],
       "categories": [
@@ -1124,27 +1247,27 @@
         {
           "key": "char",
           "label": "Charmes",
-          "count": 142
+          "count": 164
         },
         {
           "key": "ring",
           "label": "Anneaux",
-          "count": 47
+          "count": 50
         },
         {
           "key": "amul",
           "label": "Amulettes",
-          "count": 34
+          "count": 44
         },
         {
           "key": "helm",
           "label": "Casques",
-          "count": 31
+          "count": 33
         },
         {
           "key": "tors",
           "label": "Armures de corps",
-          "count": 28
+          "count": 30
         },
         {
           "key": "shld",
@@ -1154,59 +1277,59 @@
         {
           "key": "glov",
           "label": "Gants",
-          "count": 29
+          "count": 33
         },
         {
           "key": "boot",
           "label": "Bottes",
-          "count": 22
+          "count": 25
         },
         {
           "key": "belt",
           "label": "Ceintures",
-          "count": 20
+          "count": 22
         },
         {
           "key": "weap",
           "label": "Armes",
-          "count": 120
+          "count": 124
         },
         {
           "key": "misc",
           "label": "Divers",
-          "count": 26
+          "count": 27
         }
       ],
       "qualities": [
         {
           "key": "unique",
           "label": "Unique",
-          "count": 221
+          "count": 236
         },
         {
           "key": "set",
           "label": "Ensemble",
-          "count": 66
+          "count": 68
         },
         {
           "key": "runeword",
           "label": "Mot runique",
-          "count": 24
+          "count": 27
         },
         {
           "key": "rare",
           "label": "Rare",
-          "count": 39
+          "count": 47
         },
         {
           "key": "crafted",
           "label": "Artisanal",
-          "count": 12
+          "count": 13
         },
         {
           "key": "magic",
           "label": "Magique",
-          "count": 155
+          "count": 178
         },
         {
           "key": "superior",
@@ -1216,7 +1339,7 @@
         {
           "key": "normal",
           "label": "Normal",
-          "count": 101
+          "count": 102
         }
       ],
       "owners": [
@@ -1229,6 +1352,11 @@
           "key": "/Picsou",
           "label": "Picsou",
           "count": 61
+        },
+        {
+          "key": "/Anjali",
+          "label": "Anjali",
+          "count": 53
         },
         {
           "key": "/Valhara",

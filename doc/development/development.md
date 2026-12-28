@@ -124,7 +124,7 @@ Not normalised: the `version` of the status and the `build` of the scans. Two se
 
 The run has three parts:
 
-1. **The golden requests**: the 234 of the index (129 GET and 105 writes), in the order of the index.
+1. **The golden requests**: the 235 of the index (130 GET and 105 writes), in the order of the index.
    - Eleven of them are not sent, refusals included:
      - the six that ask to open a folder in the Explorer (`POST /api/backup/open-folder`, `POST /api/backup/copies/{day}/open-folder`, `POST /api/logs/open-folder`). They would open a window on the machine;
      - the four deletions of a backup (`DELETE /api/backup/copies/{day}`). They would send a dated backup of a server to the real Recycle Bin;

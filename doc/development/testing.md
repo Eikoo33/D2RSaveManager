@@ -470,6 +470,7 @@ There is no mocking library. The ports of `d2r-app` have fakes in its `testing` 
 | Qarom | 105 | added with the user's approval: Paladin of level 83, points in the auras Might, Holy Fire, Resist Fire and Salvation, an act 2 mercenary with Might |
 | Baltazar | 105 | added with the user's approval: Paladin of level 86, points in the auras Blessed Aim, Concentration, Vigor and Defiance, Harlequin Crest and Magefist worn without the strength they need |
 | Clood | 105 | added with the user's approval: Paladin of level 91, points in 14 auras, Resist Fire, Resist Lightning, Holy Shock and Conviction among them, 9 skill points and 10 stat points not spent |
+| Anjali | 105 | added with the user's approval: Assassin of level 97, points in Dragon Talon and Dragon Tail, two claws with Mosaic, an act 2 mercenary with Holy Freeze |
 | MuleItemIII | 99 | |
 | MuleItemVI | 98 | |
 | MuleItemV | 97 | |

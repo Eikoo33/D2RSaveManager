@@ -11,8 +11,8 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 76,
-      "entryTotal": 63,
+      "total": 79,
+      "entryTotal": 65,
       "page": 0,
       "size": 100,
       "entries": [
@@ -2687,6 +2687,69 @@
           "key": "unique:400",
           "items": [
             {
+              "id": "0457875f",
+              "item": {
+                "name": "Hellfire Torch",
+                "baseName": "Large Charm",
+                "code": "cm2",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 99,
+                "levelReq": 75,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "5% Chance to cast level 10 Firestorm on striking",
+                  "+3 to Assassin Skill Levels",
+                  "+12 to all Attributes",
+                  "All Resistances +15",
+                  "+8 to Light Radius",
+                  "Level 30 Hydra (10/10 Charges)"
+                ],
+                "badges": [
+                  {
+                    "stat": "allResist",
+                    "property": 3,
+                    "value": 15
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 400,
+                "invWidth": 1,
+                "invHeight": 2,
+                "equipSlots": [],
+                "graphic": 1
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 2,
+              "y": 1,
+              "contentHash": "5dda2291de47964d",
+              "compact": false,
+              "duplicateId": false
+            },
+            {
               "id": "75dc016b",
               "item": {
                 "name": "Hellfire Torch",
@@ -3731,6 +3794,98 @@
               "x": 5,
               "y": 0,
               "contentHash": "422033ed68ad36f6",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:7bec5ef1",
+          "items": [
+            {
+              "id": "7bec5ef1",
+              "item": {
+                "name": "Order Scarab",
+                "baseName": "Amulet",
+                "code": "amu",
+                "category": "amul",
+                "categoryLabel": "Amulets",
+                "quality": "rare",
+                "qualityLabel": "Rare",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 87,
+                "levelReq": 45,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+2 to Traps (Assassin Only)",
+                  "Adds 1-4 fire damage",
+                  "4% Life stolen per hit",
+                  "+17 to Energy",
+                  "Cold Resist +19%",
+                  "Lightning Resist +19%",
+                  "Fire Resist +19%",
+                  "Poison Resist +30%"
+                ],
+                "badges": [
+                  {
+                    "stat": "lifeLeech",
+                    "property": 2,
+                    "value": 4
+                  },
+                  {
+                    "stat": "coldResist",
+                    "property": 4,
+                    "value": 19
+                  },
+                  {
+                    "stat": "lightningResist",
+                    "property": 5,
+                    "value": 19
+                  },
+                  {
+                    "stat": "fireResist",
+                    "property": 6,
+                    "value": 19
+                  },
+                  {
+                    "stat": "poisonResist",
+                    "property": 7,
+                    "value": 30
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  2
+                ],
+                "graphic": 1
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Personal stash",
+              "x": 7,
+              "y": 3,
+              "contentHash": "d00da91193ede308",
               "compact": false,
               "duplicateId": false
             }
@@ -5456,6 +5611,98 @@
           ]
         },
         {
+          "key": "item:73cc39c4",
+          "items": [
+            {
+              "id": "73cc39c4",
+              "item": {
+                "name": "Storm Wing",
+                "baseName": "Amulet",
+                "code": "amu",
+                "category": "amul",
+                "categoryLabel": "Amulets",
+                "quality": "rare",
+                "qualityLabel": "Rare",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 63,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+2 to Martial Arts (Assassin Only)",
+                  "+25 to Strength",
+                  "+40 to Life",
+                  "Cold Resist +17%",
+                  "Lightning Resist +24%",
+                  "Fire Resist +17%",
+                  "Poison Resist +17%",
+                  "Level 4 Holy Bolt (28/30 Charges)"
+                ],
+                "badges": [
+                  {
+                    "stat": "life",
+                    "property": 2,
+                    "value": 40
+                  },
+                  {
+                    "stat": "coldResist",
+                    "property": 3,
+                    "value": 17
+                  },
+                  {
+                    "stat": "lightningResist",
+                    "property": 4,
+                    "value": 24
+                  },
+                  {
+                    "stat": "fireResist",
+                    "property": 5,
+                    "value": 17
+                  },
+                  {
+                    "stat": "poisonResist",
+                    "property": 6,
+                    "value": 17
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  2
+                ],
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Personal stash",
+              "x": 8,
+              "y": 3,
+              "contentHash": "f4fd8d7f26920074",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
           "key": "set:79",
           "items": [
             {
@@ -6018,7 +6265,7 @@
         {
           "key": "char",
           "label": "Charms",
-          "count": 20
+          "count": 21
         },
         {
           "key": "ring",
@@ -6028,7 +6275,7 @@
         {
           "key": "amul",
           "label": "Amulets",
-          "count": 6
+          "count": 8
         },
         {
           "key": "helm",
@@ -6070,7 +6317,7 @@
         {
           "key": "unique",
           "label": "Unique",
-          "count": 30
+          "count": 31
         },
         {
           "key": "set",
@@ -6085,7 +6332,7 @@
         {
           "key": "rare",
           "label": "Rare",
-          "count": 11
+          "count": 13
         },
         {
           "key": "crafted",
@@ -6153,6 +6400,11 @@
           "key": "Archive/Lydia",
           "label": "Lydia (Archive)",
           "count": 4
+        },
+        {
+          "key": "/Anjali",
+          "label": "Anjali",
+          "count": 3
         },
         {
           "key": "/Mule-OneHand",

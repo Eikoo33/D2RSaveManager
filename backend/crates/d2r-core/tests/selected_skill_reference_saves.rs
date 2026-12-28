@@ -5,6 +5,7 @@
 use d2r_core::game_mode::GameKind;
 use d2r_core::placement::attributes::WeaponSet::{self, First, Second};
 use d2r_core::statistics::auras::{AuraChoice, available_auras};
+use d2r_core::statistics::damage::DamageKind;
 use d2r_core::statistics::selected_skill::{SelectedSkill, SkillHits, character_selected_skill};
 use d2r_save::character::{Character, read_d2s};
 use d2r_save::item::{Item, ItemStat, Mode};
@@ -229,9 +230,41 @@ fn smite_of_the_reference_paladin_with_his_shield() {
     assert_eq!(without_a_shield, Some(SelectedSkill::OtherWeaponNeeded));
 }
 
-/// No reference save has a kick: an amulet added in memory gives the three kicks to Qarom, at
-/// level 10. He wears War Boots, 39–80, and his items have 2 of maximum damage. His strength of 159
-/// gives 159 × 120 / 100 = 190 %. His attack rating is 1085:
+/// The kicks of Anjali, an assassin. The values are those of the application: they are not compared
+/// with the game yet. She wears Heavy Boots, 4–10. Her strength of 82 gives 82 × 120 / 100 = 98 %.
+/// Her attack rating is 766:
+///
+/// - weapon set I, Dragon Talon at level 17: 5 + 16 × 7 = 117 % of damage and 20 + 16 × 35 = 580 %
+///   of attack rating. 4–10 × 315 / 100 = 12–31, and 766 × 680 / 100 = 5208.
+/// - weapon set I, Dragon Tail at level 15: 50 + 14 × 20 = 330 % of its kick as fire and
+///   20 + 14 × 15 = 230 %. The kick has 4–10 × 198 / 100 = 7–19. Her claws add 24 % to the fire:
+///   7–19 × 330 × 124 / 10000 = 28–77. The attack rating is 766 × 330 / 100 = 2527.
+/// - weapon set II, Dragon Talon at level 13: 89 % and 440 %. 4–10 × 287 / 100 = 11–28, and
+///   766 × 540 / 100 = 4136.
+/// - weapon set II, Dragon Tail at level 11: 250 % as fire and 170 %. The fire is
+///   7–19 × 250 / 100 = 17–47, and the attack rating 766 × 270 / 100 = 2068.
+#[tag(integration)]
+#[test]
+fn the_kicks_of_the_reference_assassin() {
+    let anjali = reference!("Anjali");
+    let kick = |weapon_set, skill_id| alone(&anjali, weapon_set, skill_id);
+    assert_eq!(kick(First, DRAGON_TALON), [(Some(5208), 12, 31)]);
+    assert_eq!(kick(First, DRAGON_TAIL), [(Some(2527), 35, 96)]);
+    assert_eq!(kick(Second, DRAGON_TALON), [(Some(4136), 11, 28)]);
+    assert_eq!(kick(Second, DRAGON_TAIL), [(Some(2068), 24, 66)]);
+    let fire = |weapon_set| {
+        let tail = hits(&anjali, weapon_set, &AuraChoice::default(), DRAGON_TAIL);
+        let damages = tail.weapons[0].damage.as_ref().expect("a damage");
+        let fire = damages.iter().find(|part| part.kind == DamageKind::Fire);
+        fire.map(|part| (part.min, part.max))
+    };
+    assert_eq!(fire(First), Some((28, 77)));
+    assert_eq!(fire(Second), Some((17, 47)));
+}
+
+/// An amulet added in memory gives the three kicks to Qarom, at level 10. No reference save has
+/// Dragon Flight. Qarom wears War Boots, 39–80, and his items have 2 of maximum damage. His strength
+/// of 159 gives 159 × 120 / 100 = 190 %. His attack rating is 1085:
 ///
 /// - Dragon Talon: 5 + 9 × 7 = 68 % of damage and 20 + 9 × 35 = 335 % of attack rating.
 ///   39–82 × 358 / 100 = 139–293, and 1085 × 435 / 100 = 4719.

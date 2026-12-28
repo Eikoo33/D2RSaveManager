@@ -9,8 +9,8 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 619,
-      "entryTotal": 514,
+      "total": 672,
+      "entryTotal": 552,
       "page": 0,
       "size": 100,
       "entries": [
@@ -539,6 +539,203 @@
           ]
         },
         {
+          "key": "item:caeb46e1",
+          "items": [
+            {
+              "id": "caeb46e1",
+              "item": {
+                "name": "Amber Small Charm of Dexterity",
+                "baseName": "Small Charm",
+                "code": "cm1",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "magic",
+                "qualityLabel": "Magic",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 32,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+2 to Dexterity",
+                  "Lightning Resist +10%"
+                ],
+                "badges": [
+                  {
+                    "stat": "lightningResist",
+                    "property": 1,
+                    "value": 10
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [],
+                "graphic": 2
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 8,
+              "y": 0,
+              "contentHash": "d53a9c6ca6414c28",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:1893eeaa",
+          "items": [
+            {
+              "id": "1893eeaa",
+              "item": {
+                "name": "Amber Small Charm of Dexterity",
+                "baseName": "Small Charm",
+                "code": "cm1",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "magic",
+                "qualityLabel": "Magic",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 87,
+                "levelReq": 32,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+2 to Dexterity",
+                  "Lightning Resist +10%"
+                ],
+                "badges": [
+                  {
+                    "stat": "lightningResist",
+                    "property": 1,
+                    "value": 10
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [],
+                "graphic": 2
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 9,
+              "y": 1,
+              "contentHash": "f1173a0efb46b208",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:cc4312a9",
+          "items": [
+            {
+              "id": "cc4312a9",
+              "item": {
+                "name": "Amber Small Charm of Good Luck",
+                "baseName": "Small Charm",
+                "code": "cm1",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "magic",
+                "qualityLabel": "Magic",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 83,
+                "levelReq": 33,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "Lightning Resist +11%",
+                  "6% Better Chance of Getting Magic Items"
+                ],
+                "badges": [
+                  {
+                    "stat": "magicFind",
+                    "property": 1,
+                    "value": 6
+                  },
+                  {
+                    "stat": "lightningResist",
+                    "property": 0,
+                    "value": 11
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [],
+                "graphic": 2
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 8,
+              "y": 3,
+              "contentHash": "65f07b1b46509dd4",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
           "key": "item:d327bad9",
           "items": [
             {
@@ -608,6 +805,75 @@
           ]
         },
         {
+          "key": "item:2b7c43c3",
+          "items": [
+            {
+              "id": "2b7c43c3",
+              "item": {
+                "name": "Amber Small Charm of Life",
+                "baseName": "Small Charm",
+                "code": "cm1",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "magic",
+                "qualityLabel": "Magic",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 32,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+7 to Life",
+                  "Lightning Resist +11%"
+                ],
+                "badges": [
+                  {
+                    "stat": "life",
+                    "property": 0,
+                    "value": 7
+                  },
+                  {
+                    "stat": "lightningResist",
+                    "property": 1,
+                    "value": 11
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [],
+                "graphic": 1
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 9,
+              "y": 2,
+              "contentHash": "1f1d41346e1b17dd",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
           "key": "item:a3a95457",
           "items": [
             {
@@ -666,6 +932,70 @@
               "x": 1,
               "y": 8,
               "contentHash": "6bcf1cac957cadf0",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:89475e5d",
+          "items": [
+            {
+              "id": "89475e5d",
+              "item": {
+                "name": "Amber Small Charm of Thunder",
+                "baseName": "Small Charm",
+                "code": "cm1",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "magic",
+                "qualityLabel": "Magic",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 88,
+                "levelReq": 32,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "Adds 1-12 lightning damage",
+                  "Lightning Resist +11%"
+                ],
+                "badges": [
+                  {
+                    "stat": "lightningResist",
+                    "property": 1,
+                    "value": 11
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [],
+                "graphic": 2
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 7,
+              "y": 3,
+              "contentHash": "528cebd3f6e10bd3",
               "compact": false,
               "duplicateId": false
             }
@@ -1031,6 +1361,64 @@
         {
           "key": "unique:373",
           "items": [
+            {
+              "id": "3de589c4",
+              "item": {
+                "name": "Arachnid Mesh",
+                "baseName": "Spiderweb Sash",
+                "code": "ulc",
+                "category": "belt",
+                "categoryLabel": "Belts",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "elite",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 99,
+                "levelReq": 80,
+                "strengthReq": 50,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 63,
+                "durability": 10,
+                "maxDurability": 12,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 to All Skills",
+                  "+20% Faster Cast Rate",
+                  "Slows Target by 10%",
+                  "+103% Enhanced Defense",
+                  "Increase Maximum Mana 5%",
+                  "Level 3 Venom (5/11 Charges)"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 373,
+                "invWidth": 2,
+                "invHeight": 1,
+                "equipSlots": [
+                  8
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Equipped — Belt",
+              "x": 8,
+              "y": 0,
+              "contentHash": "e33ccbb3df799d12",
+              "compact": false,
+              "duplicateId": false
+            },
             {
               "id": "2410c6f1",
               "item": {
@@ -1729,6 +2117,145 @@
               "x": 4,
               "y": 5,
               "contentHash": "c9f89a4c82101a04",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "unique:286",
+          "items": [
+            {
+              "id": "486a92d9",
+              "item": {
+                "name": "Bartuc's Cut-Throat",
+                "baseName": "Greater Talons",
+                "code": "9tw",
+                "category": "weap",
+                "categoryLabel": "Weapons",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "exceptional",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 85,
+                "levelReq": 42,
+                "strengthReq": 79,
+                "dexterityReq": 79,
+                "requiredClass": {
+                  "id": 6,
+                  "name": "Assassin"
+                },
+                "defense": null,
+                "durability": 39,
+                "maxDurability": 69,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 to Martial Arts (Assassin Only)",
+                  "+2 to Assassin Skill Levels",
+                  "+30% Faster Hit Recovery",
+                  "+192% Enhanced Damage",
+                  "Adds 25-50 damage",
+                  "20% Bonus to Attack Rating",
+                  "9% Life stolen per hit",
+                  "+20 to Strength",
+                  "+20 to Dexterity"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 286,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [
+                  4,
+                  5,
+                  11,
+                  12
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Personal stash",
+              "x": 1,
+              "y": 7,
+              "contentHash": "039f893969c98662",
+              "compact": false,
+              "duplicateId": false
+            },
+            {
+              "id": "33aac017",
+              "item": {
+                "name": "Bartuc's Cut-Throat",
+                "baseName": "Greater Talons",
+                "code": "9tw",
+                "category": "weap",
+                "categoryLabel": "Weapons",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "exceptional",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 96,
+                "levelReq": 42,
+                "strengthReq": 79,
+                "dexterityReq": 79,
+                "requiredClass": {
+                  "id": 6,
+                  "name": "Assassin"
+                },
+                "defense": null,
+                "durability": 53,
+                "maxDurability": 69,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 to Martial Arts (Assassin Only)",
+                  "+2 to Assassin Skill Levels",
+                  "+30% Faster Hit Recovery",
+                  "+198% Enhanced Damage",
+                  "Adds 25-50 damage",
+                  "20% Bonus to Attack Rating",
+                  "9% Life stolen per hit",
+                  "+20 to Strength",
+                  "+20 to Dexterity"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 286,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [
+                  4,
+                  5,
+                  11,
+                  12
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Personal stash",
+              "x": 0,
+              "y": 7,
+              "contentHash": "22cdc1c38e7fe289",
               "compact": false,
               "duplicateId": false
             }
@@ -3383,6 +3910,68 @@
           ]
         },
         {
+          "key": "item:7f52f621",
+          "items": [
+            {
+              "id": "7f52f621",
+              "item": {
+                "name": "Bone Knuckle",
+                "baseName": "Demonhide Gloves",
+                "code": "xlg",
+                "category": "glov",
+                "categoryLabel": "Gloves",
+                "quality": "rare",
+                "qualityLabel": "Rare",
+                "tier": "exceptional",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 68,
+                "levelReq": 35,
+                "strengthReq": 20,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 35,
+                "durability": 12,
+                "maxDurability": 12,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+2 to Martial Arts (Assassin Only)",
+                  "+20% Increased Attack Speed",
+                  "+14 to Mana",
+                  "Half Freeze Duration",
+                  "Repairs 1 durability in 33 seconds"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 2,
+                "invHeight": 2,
+                "equipSlots": [
+                  10
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Personal stash",
+              "x": 2,
+              "y": 8,
+              "contentHash": "f82b4c4cb2a1ccb8",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
           "key": "item:9704f016",
           "items": [
             {
@@ -3904,6 +4493,70 @@
               "x": 4,
               "y": 0,
               "contentHash": "826b5f103324ade6",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:93595461",
+          "items": [
+            {
+              "id": "93595461",
+              "item": {
+                "name": "Bronze Small Charm of Good Luck",
+                "baseName": "Small Charm",
+                "code": "cm1",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "magic",
+                "qualityLabel": "Magic",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 33,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+11 to Attack Rating",
+                  "7% Better Chance of Getting Magic Items"
+                ],
+                "badges": [
+                  {
+                    "stat": "magicFind",
+                    "property": 1,
+                    "value": 7
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [],
+                "graphic": 2
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 7,
+              "y": 0,
+              "contentHash": "0514df69c36020ba",
               "compact": false,
               "duplicateId": false
             }
@@ -6301,8 +6954,129 @@
           ]
         },
         {
+          "key": "item:fcf642e9",
+          "items": [
+            {
+              "id": "fcf642e9",
+              "item": {
+                "name": "Cobalt Small Charm of Good Luck",
+                "baseName": "Small Charm",
+                "code": "cm1",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "magic",
+                "qualityLabel": "Magic",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 33,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "Cold Resist +8%",
+                  "6% Better Chance of Getting Magic Items"
+                ],
+                "badges": [
+                  {
+                    "stat": "magicFind",
+                    "property": 1,
+                    "value": 6
+                  },
+                  {
+                    "stat": "coldResist",
+                    "property": 0,
+                    "value": 8
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [],
+                "graphic": 2
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 4,
+              "y": 0,
+              "contentHash": "d541b4bf534cb7d0",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
           "key": "unique:401",
           "items": [
+            {
+              "id": "ac52e23b",
+              "item": {
+                "name": "Cold Rupture",
+                "baseName": "Grand Charm",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 98,
+                "levelReq": 75,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "Monster Cold Immunity is Sundered",
+                  "Cold Resist -70%"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 401,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 3,
+              "y": 1,
+              "contentHash": "2008fa191f9d3ca5",
+              "compact": false,
+              "duplicateId": false
+            },
             {
               "id": "/Lydia#caf0e5f6",
               "item": {
@@ -6612,6 +7386,75 @@
           ]
         },
         {
+          "key": "item:d6e2680e",
+          "items": [
+            {
+              "id": "d6e2680e",
+              "item": {
+                "name": "Coral Small Charm of Vita",
+                "baseName": "Small Charm",
+                "code": "cm1",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "magic",
+                "qualityLabel": "Magic",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 99,
+                "levelReq": 39,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+17 to Life",
+                  "Lightning Resist +8%"
+                ],
+                "badges": [
+                  {
+                    "stat": "life",
+                    "property": 0,
+                    "value": 17
+                  },
+                  {
+                    "stat": "lightningResist",
+                    "property": 1,
+                    "value": 8
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [],
+                "graphic": 2
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 9,
+              "y": 0,
+              "contentHash": "f192e64765f25649",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
           "key": "unique:222",
           "items": [
             {
@@ -6674,894 +7517,6 @@
               "duplicateId": false
             }
           ]
-        },
-        {
-          "key": "runeword:coven:helm",
-          "items": [
-            {
-              "id": "7ee3b2bd",
-              "item": {
-                "name": "Coven",
-                "baseName": "Demonhead",
-                "code": "usk",
-                "category": "helm",
-                "categoryLabel": "Helms",
-                "quality": "normal",
-                "qualityLabel": "Runeword",
-                "tier": "elite",
-                "runeword": true,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 93,
-                "levelReq": 55,
-                "strengthReq": 102,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": 130,
-                "durability": 4,
-                "maxDurability": 20,
-                "quantity": null,
-                "sockets": 3,
-                "properties": [
-                  "5% Chance to cast level 10 Sigil: Lethargy when struck",
-                  "+1 to All Skills",
-                  "+20% Faster Cast Rate",
-                  "+46% Enhanced Defense",
-                  "+10 to Vitality",
-                  "Fire Resist +30%",
-                  "+4 Life after each Kill",
-                  "37% Better Chance of Getting Magic Items"
-                ],
-                "setBonuses": [],
-                "socketed": [
-                  {
-                    "name": "Ist Rune",
-                    "baseName": "Ist Rune",
-                    "code": "r24",
-                    "category": "rune",
-                    "categoryLabel": "Runes",
-                    "quality": "normal",
-                    "qualityLabel": "Normal",
-                    "tier": null,
-                    "runeword": false,
-                    "ethereal": false,
-                    "identified": true,
-                    "itemLevel": 1,
-                    "levelReq": 51,
-                    "strengthReq": null,
-                    "dexterityReq": null,
-                    "requiredClass": null,
-                    "defense": null,
-                    "durability": null,
-                    "maxDurability": null,
-                    "quantity": null,
-                    "sockets": 0,
-                    "properties": [],
-                    "setBonuses": [],
-                    "socketed": [],
-                    "setKey": null,
-                    "setItemId": null,
-                    "uniqueId": null,
-                    "invWidth": 1,
-                    "invHeight": 1,
-                    "equipSlots": [],
-                    "graphic": null
-                  },
-                  {
-                    "name": "Ral Rune",
-                    "baseName": "Ral Rune",
-                    "code": "r08",
-                    "category": "rune",
-                    "categoryLabel": "Runes",
-                    "quality": "normal",
-                    "qualityLabel": "Normal",
-                    "tier": null,
-                    "runeword": false,
-                    "ethereal": false,
-                    "identified": true,
-                    "itemLevel": 1,
-                    "levelReq": 19,
-                    "strengthReq": null,
-                    "dexterityReq": null,
-                    "requiredClass": null,
-                    "defense": null,
-                    "durability": null,
-                    "maxDurability": null,
-                    "quantity": null,
-                    "sockets": 0,
-                    "properties": [],
-                    "setBonuses": [],
-                    "socketed": [],
-                    "setKey": null,
-                    "setItemId": null,
-                    "uniqueId": null,
-                    "invWidth": 1,
-                    "invHeight": 1,
-                    "equipSlots": [],
-                    "graphic": null
-                  },
-                  {
-                    "name": "Io Rune",
-                    "baseName": "Io Rune",
-                    "code": "r16",
-                    "category": "rune",
-                    "categoryLabel": "Runes",
-                    "quality": "normal",
-                    "qualityLabel": "Normal",
-                    "tier": null,
-                    "runeword": false,
-                    "ethereal": false,
-                    "identified": true,
-                    "itemLevel": 1,
-                    "levelReq": 35,
-                    "strengthReq": null,
-                    "dexterityReq": null,
-                    "requiredClass": null,
-                    "defense": null,
-                    "durability": null,
-                    "maxDurability": null,
-                    "quantity": null,
-                    "sockets": 0,
-                    "properties": [],
-                    "setBonuses": [],
-                    "socketed": [],
-                    "setKey": null,
-                    "setItemId": null,
-                    "uniqueId": null,
-                    "invWidth": 1,
-                    "invHeight": 1,
-                    "equipSlots": [],
-                    "graphic": null
-                  }
-                ],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 2,
-                "invHeight": 2,
-                "equipSlots": [
-                  1
-                ],
-                "graphic": null
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Shared stash SC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-tab-1",
-              "locationLabel": "Tab 1",
-              "x": 0,
-              "y": 0,
-              "contentHash": "a5040cfcbcf9159b",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "set:99",
-          "items": [
-            {
-              "id": "b926358f",
-              "item": {
-                "name": "Credendum",
-                "baseName": "Mithril Coil",
-                "code": "umc",
-                "category": "belt",
-                "categoryLabel": "Belts",
-                "quality": "set",
-                "qualityLabel": "Set",
-                "tier": "elite",
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 87,
-                "levelReq": 65,
-                "strengthReq": 106,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": 65,
-                "durability": 13,
-                "maxDurability": 16,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+50 Defense",
-                  "+10 to Strength",
-                  "+10 to Dexterity",
-                  "All Resistances +15"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": "The Disciple",
-                "setItemId": 99,
-                "uniqueId": null,
-                "invWidth": 2,
-                "invHeight": 1,
-                "equipSlots": [
-                  8
-                ],
-                "graphic": null
-              },
-              "ownerType": "character",
-              "ownerId": "/MuleItemVI",
-              "ownerName": "MuleItemVI",
-              "ownerClass": "Barbarian",
-              "folder": "",
-              "archived": false,
-              "location": "stash",
-              "locationLabel": "Personal stash",
-              "x": 6,
-              "y": 9,
-              "contentHash": "77b1272e28d70153",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "unique:271",
-          "items": [
-            {
-              "id": "3f2d794f",
-              "item": {
-                "name": "Crescent Moon",
-                "baseName": "Amulet",
-                "code": "amu",
-                "category": "amul",
-                "categoryLabel": "Amulets",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 98,
-                "levelReq": 50,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "12% Mana stolen per hit",
-                  "5% Life stolen per hit",
-                  "+45 to Mana",
-                  "Magic Damage Reduced by 10",
-                  "+10% Damage Taken Goes To Mana",
-                  "-2 to Light Radius"
-                ],
-                "badges": [
-                  {
-                    "stat": "mana",
-                    "property": 2,
-                    "value": 45
-                  },
-                  {
-                    "stat": "lifeLeech",
-                    "property": 1,
-                    "value": 5
-                  },
-                  {
-                    "stat": "manaLeech",
-                    "property": 0,
-                    "value": 12
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 271,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [
-                  2
-                ],
-                "graphic": 0
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Shared stash SC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-tab-1",
-              "locationLabel": "Tab 1",
-              "x": 2,
-              "y": 7,
-              "contentHash": "c133c5814fb15e09",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "runeword:crescent moon:weap",
-          "items": [
-            {
-              "id": "9e2c9ad3",
-              "item": {
-                "name": "Crescent Moon",
-                "baseName": "Crystal Sword",
-                "code": "crs",
-                "category": "weap",
-                "categoryLabel": "Weapons",
-                "quality": "normal",
-                "qualityLabel": "Runeword",
-                "tier": "normal",
-                "runeword": true,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 35,
-                "levelReq": 47,
-                "strengthReq": 43,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": 18,
-                "maxDurability": 20,
-                "quantity": null,
-                "sockets": 3,
-                "properties": [
-                  "7% Chance to cast level 13 Static Field on striking",
-                  "10% Chance to cast level 17 Chain Lightning on striking",
-                  "+20% Increased Attack Speed",
-                  "+210% Enhanced Damage",
-                  "Ignore Target's Defense",
-                  "-35% to Enemy Lightning Resistance",
-                  "+25% Chance of Open Wounds",
-                  "+11 Magic Absorb",
-                  "+2 to Mana after each Kill",
-                  "Level 18 Summon Spirit Wolf (30/30 Charges)"
-                ],
-                "setBonuses": [],
-                "socketed": [
-                  {
-                    "name": "Shael Rune",
-                    "baseName": "Shael Rune",
-                    "code": "r13",
-                    "category": "rune",
-                    "categoryLabel": "Runes",
-                    "quality": "normal",
-                    "qualityLabel": "Normal",
-                    "tier": null,
-                    "runeword": false,
-                    "ethereal": false,
-                    "identified": true,
-                    "itemLevel": 1,
-                    "levelReq": 29,
-                    "strengthReq": null,
-                    "dexterityReq": null,
-                    "requiredClass": null,
-                    "defense": null,
-                    "durability": null,
-                    "maxDurability": null,
-                    "quantity": null,
-                    "sockets": 0,
-                    "properties": [],
-                    "setBonuses": [],
-                    "socketed": [],
-                    "setKey": null,
-                    "setItemId": null,
-                    "uniqueId": null,
-                    "invWidth": 1,
-                    "invHeight": 1,
-                    "equipSlots": [],
-                    "graphic": null
-                  },
-                  {
-                    "name": "Um Rune",
-                    "baseName": "Um Rune",
-                    "code": "r22",
-                    "category": "rune",
-                    "categoryLabel": "Runes",
-                    "quality": "normal",
-                    "qualityLabel": "Normal",
-                    "tier": null,
-                    "runeword": false,
-                    "ethereal": false,
-                    "identified": true,
-                    "itemLevel": 1,
-                    "levelReq": 47,
-                    "strengthReq": null,
-                    "dexterityReq": null,
-                    "requiredClass": null,
-                    "defense": null,
-                    "durability": null,
-                    "maxDurability": null,
-                    "quantity": null,
-                    "sockets": 0,
-                    "properties": [],
-                    "setBonuses": [],
-                    "socketed": [],
-                    "setKey": null,
-                    "setItemId": null,
-                    "uniqueId": null,
-                    "invWidth": 1,
-                    "invHeight": 1,
-                    "equipSlots": [],
-                    "graphic": null
-                  },
-                  {
-                    "name": "Tir Rune",
-                    "baseName": "Tir Rune",
-                    "code": "r03",
-                    "category": "rune",
-                    "categoryLabel": "Runes",
-                    "quality": "normal",
-                    "qualityLabel": "Normal",
-                    "tier": null,
-                    "runeword": false,
-                    "ethereal": false,
-                    "identified": true,
-                    "itemLevel": 1,
-                    "levelReq": 13,
-                    "strengthReq": null,
-                    "dexterityReq": null,
-                    "requiredClass": null,
-                    "defense": null,
-                    "durability": null,
-                    "maxDurability": null,
-                    "quantity": null,
-                    "sockets": 0,
-                    "properties": [],
-                    "setBonuses": [],
-                    "socketed": [],
-                    "setKey": null,
-                    "setItemId": null,
-                    "uniqueId": null,
-                    "invWidth": 1,
-                    "invHeight": 1,
-                    "equipSlots": [],
-                    "graphic": null
-                  }
-                ],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 2,
-                "invHeight": 3,
-                "equipSlots": [
-                  4,
-                  5,
-                  11,
-                  12
-                ],
-                "graphic": null
-              },
-              "ownerType": "character",
-              "ownerId": "/Mule-OneHand",
-              "ownerName": "Mule-OneHand",
-              "ownerClass": "Sorceress",
-              "folder": "",
-              "archived": false,
-              "location": "stash",
-              "locationLabel": "Personal stash",
-              "x": 0,
-              "y": 7,
-              "contentHash": "ccd25c893683eed0",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "item:27cc81ad",
-          "items": [
-            {
-              "id": "27cc81ad",
-              "item": {
-                "name": "Crimson Jewel of Wrath",
-                "baseName": "Jewel",
-                "code": "jew",
-                "category": "jewl",
-                "categoryLabel": "Jewels",
-                "quality": "magic",
-                "qualityLabel": "Magic",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 86,
-                "levelReq": 30,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+7 damage"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": 1
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Shared stash SC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-tab-5",
-              "locationLabel": "Tab 5",
-              "x": 9,
-              "y": 6,
-              "contentHash": "a2fd99be5495a415",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "item:043070d2",
-          "items": [
-            {
-              "id": "043070d2",
-              "item": {
-                "name": "Crimson Small Charm of Shock",
-                "baseName": "Small Charm",
-                "code": "cm1",
-                "category": "char",
-                "categoryLabel": "Charms",
-                "quality": "magic",
-                "qualityLabel": "Magic",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 6,
-                "levelReq": 9,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "Adds 1-6 lightning damage",
-                  "Fire Resist +5%"
-                ],
-                "badges": [
-                  {
-                    "stat": "fireResist",
-                    "property": 1,
-                    "value": 5
-                  }
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": 1
-              },
-              "ownerType": "character",
-              "ownerId": "/Qarom",
-              "ownerName": "Qarom",
-              "ownerClass": "Paladin",
-              "folder": "",
-              "archived": false,
-              "location": "inventory",
-              "locationLabel": "Inventory",
-              "x": 3,
-              "y": 0,
-              "contentHash": "a52bda7cf52838b5",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "unique:214",
-          "items": [
-            {
-              "id": "f2ebbcbf",
-              "item": {
-                "name": "Crow Caw",
-                "baseName": "Tigulated Mail",
-                "code": "xcl",
-                "category": "tors",
-                "categoryLabel": "Body armor",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": "exceptional",
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 87,
-                "levelReq": 37,
-                "strengthReq": 86,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": 191,
-                "durability": 21,
-                "maxDurability": 36,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+15% Increased Attack Speed",
-                  "+15% Faster Hit Recovery",
-                  "+35% Chance of Open Wounds",
-                  "+173% Enhanced Defense",
-                  "+15 to Dexterity"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 214,
-                "invWidth": 2,
-                "invHeight": 3,
-                "equipSlots": [
-                  3
-                ],
-                "graphic": null
-              },
-              "ownerType": "character",
-              "ownerId": "/MuleItemVI",
-              "ownerName": "MuleItemVI",
-              "ownerClass": "Barbarian",
-              "folder": "",
-              "archived": false,
-              "location": "inventory",
-              "locationLabel": "Inventory",
-              "x": 2,
-              "y": 0,
-              "contentHash": "a5b870a4458dc34d",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "unique:206",
-          "items": [
-            {
-              "id": "4d1f66d4",
-              "item": {
-                "name": "Crown of Thieves",
-                "baseName": "Grand Crown",
-                "code": "xrn",
-                "category": "helm",
-                "categoryLabel": "Helms",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": "exceptional",
-                "runeword": false,
-                "ethereal": true,
-                "identified": true,
-                "itemLevel": 87,
-                "levelReq": 49,
-                "strengthReq": 93,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": 171,
-                "durability": 26,
-                "maxDurability": 26,
-                "quantity": null,
-                "sockets": 1,
-                "properties": [
-                  "11% Life stolen per hit",
-                  "+161% Enhanced Defense",
-                  "+25 to Dexterity",
-                  "+50 to Life",
-                  "+35 to Mana",
-                  "Fire Resist +33%",
-                  "134% Extra Gold from Monsters"
-                ],
-                "setBonuses": [],
-                "socketed": [
-                  {
-                    "name": "Lem Rune",
-                    "baseName": "Lem Rune",
-                    "code": "r20",
-                    "category": "rune",
-                    "categoryLabel": "Runes",
-                    "quality": "normal",
-                    "qualityLabel": "Normal",
-                    "tier": null,
-                    "runeword": false,
-                    "ethereal": false,
-                    "identified": true,
-                    "itemLevel": 1,
-                    "levelReq": 43,
-                    "strengthReq": null,
-                    "dexterityReq": null,
-                    "requiredClass": null,
-                    "defense": null,
-                    "durability": null,
-                    "maxDurability": null,
-                    "quantity": null,
-                    "sockets": 0,
-                    "properties": [],
-                    "setBonuses": [],
-                    "socketed": [],
-                    "setKey": null,
-                    "setItemId": null,
-                    "uniqueId": null,
-                    "invWidth": 1,
-                    "invHeight": 1,
-                    "equipSlots": [],
-                    "graphic": null
-                  }
-                ],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 206,
-                "invWidth": 2,
-                "invHeight": 2,
-                "equipSlots": [
-                  1
-                ],
-                "graphic": null
-              },
-              "ownerType": "character",
-              "ownerId": "/Picsou",
-              "ownerName": "Picsou",
-              "ownerClass": "Barbarian",
-              "folder": "",
-              "archived": false,
-              "location": "mercenary",
-              "locationLabel": "Mercenary",
-              "x": 1,
-              "y": 0,
-              "contentHash": "39974fcd328a4863",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "unique:143",
-          "items": [
-            {
-              "id": "5d52d2e3",
-              "item": {
-                "name": "Dark Clan Crusher",
-                "baseName": "Cudgel",
-                "code": "9cl",
-                "category": "weap",
-                "categoryLabel": "Weapons",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": "exceptional",
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 87,
-                "levelReq": 34,
-                "strengthReq": 25,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": 17,
-                "maxDurability": 24,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+2 to Druid Skill Levels",
-                  "+195% Enhanced Damage",
-                  "25% Bonus to Attack Rating",
-                  "+200% Damage to Demons",
-                  "+200 to Attack Rating against Demons",
-                  "+15 Life after each Demon Kill"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 143,
-                "invWidth": 1,
-                "invHeight": 3,
-                "equipSlots": [
-                  4,
-                  5,
-                  11,
-                  12
-                ],
-                "graphic": null
-              },
-              "ownerType": "character",
-              "ownerId": "/MuleItemIII",
-              "ownerName": "MuleItemIII",
-              "ownerClass": "Barbarian",
-              "folder": "",
-              "archived": false,
-              "location": "stash",
-              "locationLabel": "Personal stash",
-              "x": 9,
-              "y": 6,
-              "contentHash": "2909a76770121be0",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "unique:83",
-          "items": [
-            {
-              "id": "b0012b6d",
-              "item": {
-                "name": "Darkglow",
-                "baseName": "Ring Mail",
-                "code": "rng",
-                "category": "tors",
-                "categoryLabel": "Body armor",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": "normal",
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 87,
-                "levelReq": 14,
-                "strengthReq": 36,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": 49,
-                "durability": 20,
-                "maxDurability": 26,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+20 to Attack Rating",
-                  "+88% Enhanced Defense",
-                  "+50 Defense vs. Melee",
-                  "+5% to Maximum Poison Resist",
-                  "+5% to Maximum Cold Resist",
-                  "+5% to Maximum Lightning Resist",
-                  "+5% to Maximum Fire Resist",
-                  "All Resistances +10",
-                  "+3 to Light Radius"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 83,
-                "invWidth": 2,
-                "invHeight": 3,
-                "equipSlots": [
-                  3
-                ],
-                "graphic": null
-              },
-              "ownerType": "character",
-              "ownerId": "/MuleItemIII",
-              "ownerName": "MuleItemIII",
-              "ownerClass": "Barbarian",
-              "folder": "",
-              "archived": false,
-              "location": "stash",
-              "locationLabel": "Personal stash",
-              "x": 8,
-              "y": 0,
-              "contentHash": "999f9790fef0283c",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
         }
       ],
       "categories": [
@@ -7583,27 +7538,27 @@
         {
           "key": "char",
           "label": "Charms",
-          "count": 142
+          "count": 164
         },
         {
           "key": "ring",
           "label": "Rings",
-          "count": 47
+          "count": 50
         },
         {
           "key": "amul",
           "label": "Amulets",
-          "count": 34
+          "count": 44
         },
         {
           "key": "helm",
           "label": "Helms",
-          "count": 31
+          "count": 33
         },
         {
           "key": "tors",
           "label": "Body armor",
-          "count": 28
+          "count": 30
         },
         {
           "key": "shld",
@@ -7613,59 +7568,59 @@
         {
           "key": "glov",
           "label": "Gloves",
-          "count": 29
+          "count": 33
         },
         {
           "key": "boot",
           "label": "Boots",
-          "count": 22
+          "count": 25
         },
         {
           "key": "belt",
           "label": "Belts",
-          "count": 20
+          "count": 22
         },
         {
           "key": "weap",
           "label": "Weapons",
-          "count": 120
+          "count": 124
         },
         {
           "key": "misc",
           "label": "Misc",
-          "count": 26
+          "count": 27
         }
       ],
       "qualities": [
         {
           "key": "unique",
           "label": "Unique",
-          "count": 221
+          "count": 236
         },
         {
           "key": "set",
           "label": "Set",
-          "count": 66
+          "count": 68
         },
         {
           "key": "runeword",
           "label": "Runeword",
-          "count": 24
+          "count": 27
         },
         {
           "key": "rare",
           "label": "Rare",
-          "count": 39
+          "count": 47
         },
         {
           "key": "crafted",
           "label": "Crafted",
-          "count": 12
+          "count": 13
         },
         {
           "key": "magic",
           "label": "Magic",
-          "count": 155
+          "count": 178
         },
         {
           "key": "superior",
@@ -7675,7 +7630,7 @@
         {
           "key": "normal",
           "label": "Normal",
-          "count": 101
+          "count": 102
         }
       ],
       "owners": [
@@ -7688,6 +7643,11 @@
           "key": "/Picsou",
           "label": "Picsou",
           "count": 61
+        },
+        {
+          "key": "/Anjali",
+          "label": "Anjali",
+          "count": 53
         },
         {
           "key": "/Valhara",
