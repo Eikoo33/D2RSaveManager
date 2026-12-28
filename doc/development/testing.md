@@ -30,7 +30,7 @@ How we test, what blocks a change, and who does what. The build commands are in 
 
 - A step is only finished if these commands pass.
 - The builds (`cargo build`, installers) do not run these gates.
-- `npm run test:coverage` takes about 15 seconds on the Linux disk. It takes about 5 minutes on `/mnt/c`: see [Front-end tests from WSL](development.md#front-end-tests-from-wsl).
+- `npm run test:coverage` takes about 15 seconds on the Linux disk. It takes about 5 minutes on `/mnt/c` (see [Front-end tests from WSL](development.md#front-end-tests-from-wsl)).
 - The full `cargo xtask verify` takes several minutes, mostly for the mutations.
 
 ### Front: coverage (Vitest)
@@ -116,7 +116,9 @@ The tests of the reading are in `xtask/src/layers.rs`. Those of the step are in 
 
 #### Step 2: types of the tests
 
-Each Rust test carries one tag, its type (see [Types of the tests](#types-of-the-tests)). The step runs no cargo command. `xtask/src/tags.rs` reads the sources of `src` and `tests`, in each crate and in `xtask`. It ignores the comments and the text literals.
+Each Rust test carries one tag. The tag is the type of the test (see [Types of the tests](#types-of-the-tests)).
+
+The step runs no cargo command. `xtask/src/tags.rs` reads the sources of `src` and `tests`, in each crate and in `xtask`. It ignores the comments and the text literals.
 
 Each message starts with `tags: `.
 
@@ -255,15 +257,24 @@ Each test carries exactly one tag. The tag is the type of the test.
 
 | Type | Side | What the test does |
 | --- | --- | --- |
-| `unit` | both | checks a function, a module, a store or a use case with fakes. An adapter on a temporary folder is `unit` too |
-| `component` | front end | mounts a Vue component and checks it. A small component mounted only to run a composable counts too |
+| `unit` | both | checks a function, a module, a store or a use case with fakes |
+| `component` | front end | mounts a Vue component and checks it |
 | `integration` | both | checks several real parts together (list below) |
 | `golden` | backend | compares an output to a file of `backend/testdata/golden/`, or checks these files against the contract or their index |
-| `measure` | backend | measures a real scan. It is ignored by default and run by hand on a copy of the saves |
+| `measure` | backend | measures a real scan |
+
+- A test of an adapter on a temporary folder is `unit` too.
+- A test that mounts a small component only to run a composable is `component` too.
+- A `measure` test is ignored by default. It is run by hand on a copy of the saves.
 
 A test is `integration` in one of these cases:
 
-- it reads a real file of the project as data: a reference save, a golden file taken as input, the contract `openapi.yaml`, a style sheet, `index.html`;
+- it reads a real file of the project as data:
+  - a reference save;
+  - a golden file taken as input;
+  - the contract `openapi.yaml`;
+  - a style sheet;
+  - `index.html`;
 - it mounts the whole application (`App.vue`);
 - it assembles the real backend, or listens on the real port of the application;
 - it runs a real program (`git`, our executables).
@@ -289,7 +300,8 @@ On the front end, the tags are those of Vitest. Their list is in `frontend/vites
 | File | Where the tag goes |
 | --- | --- |
 | all its tests have the same type | first line of the file: `/** @module-tag unit */` |
-| its tests have several types | on each `describe`, or on each test when a `describe` mixes types: `describe('…', { tags: ['unit'] }, () => {` |
+| its tests have several types | on each `describe`: `describe('…', { tags: ['unit'] }, () => {` |
+| a `describe` mixes types | on each test of this `describe` |
 
 Vitest adds up the tags of the file, of the `describe` and of the test. So a file that mixes types has no tag on its first line.
 
@@ -297,10 +309,10 @@ Vitest adds up the tags of the file, of the `describe` and of the test. So a fil
 
 | Side | Command |
 | --- | --- |
-| backend, `unit`, `integration` or `golden` | `cd backend && cargo.exe test --workspace __unit` |
+| backend | `cd backend && cargo.exe test --workspace __unit` (or `__integration`, `__golden`) |
 | backend, `measure` | see [Measuring a real scan](development.md#measuring-a-real-scan) |
 | backend, number of tests of each type | `cd backend && cargo.exe xtask test-types` |
-| front end | `cd frontend && npx vitest run --tagsFilter component` |
+| front end | `cd frontend && npx vitest run --tagsFilter unit` (or `component`, `integration`) |
 
 ### Checking the tags
 

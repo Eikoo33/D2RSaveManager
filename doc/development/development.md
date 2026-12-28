@@ -333,7 +333,7 @@ The crate `d2r-server` builds **two executables**. Both run the same code, `star
 
 ## Front-end tests from WSL
 
-The folder `/mnt/c` is the Windows disk. This disk is slow from WSL. The whole suite takes about 5 minutes there, and about 15 seconds on the Linux disk. Several runs of Vitest at the same time on this disk overload the machine:
+The folder `/mnt/c` is the Windows disk. This disk is slow from WSL. The whole suite takes about 5 minutes there. It takes about 15 seconds on the Linux disk. Several runs of Vitest at the same time on this disk overload the machine:
 
 - a run stops with `Failed to start forks worker`;
 - the other runs become very slow.
