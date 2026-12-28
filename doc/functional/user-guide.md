@@ -209,7 +209,7 @@ The full, numbered list of requirements is in the [functional specification](fun
     2. The items. The line of a weapon holds its base damage and its enhanced damage.
     3. **Strength**, then **Dexterity**.
     4. **Enhanced damage**: that of the items other than the weapon.
-    5. In a value with the skills, the mastery of the weapon.
+    5. In a value with the skills, the mastery of the weapon, then the auras you choose.
 
     A **Rounding** line can end each type.
 - **Mercenary card:** its name, its kind, its act and the difficulty it was hired in (Desert Mercenary · Act 2 · Hell). Under them come the icon and the name of its variant (Holy Freeze, Prayer…), with the level of that skill. This level is blue when its items raise it. Hover it to see the calculation. The card also gives the level of the mercenary, with an experience bar towards the next one. A **Dead** badge shows when the mercenary must be resurrected.

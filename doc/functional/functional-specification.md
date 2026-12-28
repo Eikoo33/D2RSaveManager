@@ -490,7 +490,8 @@ The interface is a web application, served on the user's machine by the backend,
     - Its detail gives:
       - each type in the game's colour of the type, with its minimum and maximum in two columns ("Physical damage", "Fire damage", "Poison damage (5 s)"). The name of the type is in the item language;
       - under the physical damage, its sources (base, items, strength…);
-      - under each other type, its sources (items, set bonuses, auras), with their minimum and maximum. The line of an aura also gives its level and where it comes from. The poison can have a rounding line;
+      - under each other type, its sources (items, set bonuses, auras), with their minimum and maximum. The line of an aura also gives its level and where it comes from;
+      - a rounding line at the end of a type, when its lines rounded down on their own do not add up to its damage. The physical damage and the poison can have this line. The fire, cold and lightning damage of a mercenary never has it, because no percent raises this damage;
       - the total.
     - The bonus "+400 Damage" of Grief and the poison of several items follow the rules of the character. The game confirms the rule of the poison for a mercenary. The bonus of Grief is to check for a mercenary.
     - Rules in [business-rules.md](business-rules.md#damage-of-the-mercenary).
@@ -845,7 +846,7 @@ The interface is a web application, served on the user's machine by the backend,
        - then each bonus of an aura that is not active, with the points invested in the aura;
        - then each active aura, with its level;
     7. for the attack rating only, the rounding.
-  - **Damage**: the total of every type, on one line. It has the same look and the same detail as the damage of the mercenary ([`EF-PERS-09`](#ef-pers-09)). In a value with the skills, the detail has more lines:
+  - **Damage**: the total of every type, on one line. It has the same look and the same detail as the damage of the mercenary ([`EF-PERS-09`](#ef-pers-09)). For a character, the fire, cold and lightning damage can have a rounding line too. In a value with the skills, the detail has more lines:
     - one line for the mastery of the weapon;
     - one line for each aura that raises the physical damage;
     - one line for Fire Mastery and one for Lightning Mastery, each under its element;
