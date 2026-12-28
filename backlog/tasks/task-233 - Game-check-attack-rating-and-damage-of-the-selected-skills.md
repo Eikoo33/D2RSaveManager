@@ -4,6 +4,7 @@ title: 'Game check: attack rating and damage of the selected skills'
 status: To Do
 assignee: []
 created_date: '2026-12-28T17:53:13Z'
+updated_date: '2026-12-28T20:45:42Z'
 labels:
   - game-data
   - backend
@@ -55,6 +56,7 @@ Points of rule to settle with the captures:
 - [ ] #2 A value that differs from the game is corrected with a test on a reference save, or gets its own bug task
 - [ ] #3 business-rules.md no longer says to check for what the captures confirm
 - [ ] #4 Each skill without a value either gets its rule from a capture, or keeps its reason in business-rules.md
+- [ ] #5 The values of the passive skills (TASK-219, table of the notes) are compared with the game, and the rules to check on the critical strike and the pierce are confirmed or corrected
 <!-- AC:END -->
 
 ## Definition of Done
@@ -65,3 +67,24 @@ Points of rule to settle with the captures:
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Values of TASK-219 to check too (user decision, 2026-12-28). The tooltip of a skill in the skill tree gives its own chance at its current level.
+
+| # | Character | Weapon set | What to capture | Value of the sheet |
+| --- | --- | --- | --- | --- |
+| 12 | Valhara | I or II | tooltips of Critical Strike, Dodge, Avoid, Evade, Pierce | level 15: 63 %; 7: 42 %; 7: 50 %; 7: 42 %; 8: 65 % |
+| 13 | Picsou | I, two swords | tooltips of Blade Mastery and Increased Speed | level 6: 19 % of critical strike; level 6: +30 % |
+| 14 | Picsou | II, two wands | tooltip of Increased Speed | level 8: +33 % |
+| 15 | Anjali | I, two claws | tooltips of Claw Mastery and Weapon Block | level 7: 14 % of critical strike; level 7: 46 % |
+| 16 | Valhara, Picsou | I | Advanced Stats screen of the game: is there a line for the critical strike, the Deadly Strike or the pierce, and which value | Valhara 75 % (63, then 33 of the rest) and 98 % (65 + 33); Picsou 35 % (19, then 20 of the rest) |
+
+Points of rule to settle, when a capture allows it:
+
+- the critical strike and the Deadly Strike are two successive rolls, and the chances to pierce add up;
+- with two weapons, the Deadly Strike and the pierce of both weapons count together, or those of the weapon that hits alone (Picsou: his 20 % come from one of his two swords);
+- two weapons of different masteries: each hit has the mastery of its own weapon;
+- the chance of Throwing Mastery only counts for the throws.
+<!-- SECTION:NOTES:END -->

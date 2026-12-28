@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-23T22:10:46Z'
-updated_date: '2026-12-28T17:45:40Z'
+updated_date: '2026-12-28T20:31:27Z'
 labels:
   - backend
   - frontend
@@ -63,6 +63,13 @@ Fourth wave: where to put an item and what can be given away. Shown in the overl
 |---|---|
 | GET /api/spare | better: pairs worn / stored; spare: copy, the kept copy that makes it spare, cells; cells: total |
 | GET /api/items/ids?q= | the ids of every copy that the text finds, in the order of the scan |
+| 8 | F7 | frontend-developer | application: the two cards of a row side by side, aligned, with bands, highlighted lines and gaps | 7e76991c / 6ea8524b | front green at 7e76991c: 5563 tests, 200 files, 100 %, gate 276 files, build ok | merged |
+| 8 | R5 | rust-developer | window of the overlay two cards wide, field `with`, place beside the panel, the panel makes room | 1bb16bd1, 91c00471, fd3b1805 / 6ea8524b | Rust GATES OK at 6ea8524b (unit 3615, integration 748, golden 52, measure 2; 3 ignored). Mutations of the diff at 91c00471: 214, 152 caught, 61 unviable, 1 missed, which has its test since fd3b1805 | merged |
+| 8 | F9 | frontend-developer | new names: Sort out, Upgrades, Not as good or the same; band "not as good" / "the same" | d914f3b5 / 6ea8524b | front green at d914f3b5: 5564 tests, 200 files, build ok | merged |
+| 9 | F8 | frontend-developer | overlay: the page shows the two cards in one window, colours of the rows | 0fcc0804 / 6ea8524b | front green at 59fcbf40: 5635 tests, 201 files, 100 %, gate 277 files, build ok | merged |
+| 9 | F10 | frontend-developer | no text speaks of giving, selling nor trading an item | 59fcbf40 / 6ea8524b | same run as F8 | merged |
+| 10 | F11 | frontend-developer | fix: the long lists of spare copies draw their rows little by little | 16338400 (same content as 5b2dde22) / cf6bb178 | front green at cf6bb178: 5653 tests, 202 files, 100 %, gate 279 files, build ok | merged |
+| 10 | D2 | frontend-developer, doc-reviewer, orchestrator | user guide, six screenshots, PDF; wording and facts of 6 documents reviewed | da88db69 … 0d5cf0f6 / dc97adbc | doc_links 0 problem | merged |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -121,4 +128,31 @@ Fourth wave: where to put an item and what can be given away. Shown in the overl
 | README.md; doc/index.md; user-guide.md and its PDF; functional-specification.md; business-rules.md |
 | api.md; openapi.yaml; data-model.md; rules-implementation.md; architecture.md; frontend.md; frontend-character-sheet.md; frontend-item-move.md; ui-design.md |
 | development.md; testing.md; overlay-study.md; overlay-v1-mockup/README.md; new-item-location.md; new-item-quality-or-field.md; new-language.md; new-save-format.md |
+
+| Date | Decision (two cards, names, wording) | By |
+|---|---|---|
+| 2026-12-28 | two cards side by side (mockup A), in the application and in the overlay, for both lists, with the numeric gap | user |
+| 2026-12-28 | the two cards are perfectly aligned, line by line | user |
+| 2026-12-28 | the bands use the words of the row ("This one", "Kept", "Worn"), the row the colours of the cards | user |
+| 2026-12-28 | names: "Faire le tri" / "Sort out", "Améliorations" / "Upgrades", "Moins bons ou pareils" / "Not as good or the same"; application and overlay; order of the windows and command /spare unchanged | user |
+| 2026-12-28 | band of the spare card: "moins bon" / "not as good" | user |
+| 2026-12-28 | the same band says "pareil" / "the same" when the values are equal | orchestrator, told to the user |
+| 2026-12-28 | no text speaks of giving, selling nor trading an item: the user plays offline (.claude/rules/offline-wording.md) | user |
+| 2026-12-28 | overlay: one wide window for the pair, not two windows; stacked on a screen under 1274 logical pixels | orchestrator, told to the user |
+| 2026-12-28 | overlay: the buttons of the buffer and of the favourites are only on the card of the copy of the row; when the comparison is no longer true, this card stays alone | developer, told to the user |
+
+| Freeze at the click, 585 rows, headless Edge | Before | After |
+|---|---|---|
+| overlay | 265 to 540 ms | 8 to 31 ms |
+| application | 80 to 130 ms | 11 to 18 ms |
+
+| Check on the final result (feature/overlay, dc97adbc) | Result |
+|---|---|
+| Rust, at 6ea8524b (the backend did not change after it) | GATES OK |
+| Front end, at cf6bb178 (the code did not change after it) | green |
+| Alignment of the two cards, headless Edge | 0.00 px on 25 to 28 parts per pair |
+| groma scan | aa53b81a |
+| groma lint, at 1f24c5c3 | 34 findings, 34 accepted by the user, 0 new; the 8 new elements are described |
+| Buffer and favourite lists of the overlay over 500 rows | they still freeze 100 to 160 ms, left as is by the user |
+| Window of the pair above the game | not tried yet |
 <!-- SECTION:NOTES:END -->

@@ -4,7 +4,7 @@ title: 'Character sheet: the statistics given by the skills in the advanced stat
 status: In Progress
 assignee: []
 created_date: '2026-12-27T19:43:16Z'
-updated_date: '2026-12-28T20:01:34Z'
+updated_date: '2026-12-28T20:26:36Z'
 labels:
   - backend
   - frontend
@@ -47,8 +47,9 @@ User's request (2026-12-27): the Advanced statistics block of the Character tab 
 | 1 | 1 | rust-developer | List of the passive skills per weapon set, API, contract, golden files, rules | `06578ddf` | verify without mutants green, 3930 tests (unit 3135, integration 742, golden 53) | done |
 | 2 | 2 | frontend-developer | Group Passive skills in the Advanced statistics block | `b1f02212` | 4414 tests (unit 644, component 2756, integration 1014), coverage 100 %, build green | done |
 | 2 | 2b | rust-developer | One reader of the numbered columns of a table (Groma finding) | `f4a03429` | verify without mutants green, 3931 tests (unit 3136, integration 742, golden 53); 10 mutants of the diff, 0 missed | done |
-| 3 | 3a | rust-developer | Grouped chances of critical strike and of pierce, by successive rolls: `stats.passiveChances`, contract, golden files, rules | | | in progress |
-| 3 | 3b | frontend-developer | The two lines with their detail in the group Passive skills | | | to do |
+| 3 | 3a | rust-developer | Grouped chances of critical strike and of pierce, by successive rolls: `stats.passiveChances`, contract, golden files, rules | `6e18e614` | checked by the developer: gates green, 37 mutants, 0 missed; runner after 3c | done |
+| 3 | 3b | frontend-developer | The two lines with their detail in the group Passive skills | | | in progress |
+| 3 | 3c | rust-developer | main merged (TASK-234), one critical line per weapon with two masteries, items' Deadly Strike kept beside a line of thrown weapons | `52ab8800` (merge) | | in progress |
 | 4 | 4 | orchestrator, doc-reviewer | Documents, PDF, Groma, merge | | | in progress |
 <!-- SECTION:PLAN:END -->
 
@@ -94,4 +95,10 @@ User's request (2026-12-27): the Advanced statistics block of the Character tab 
 | Date | Decision | By |
 | --- | --- | --- |
 | 2026-12-28 | The separate line for the critical strike of a thrown weapon is approved | user |
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-28 | Two weapons of different masteries: one line of critical strike per weapon, each with its own mastery. A hit uses one weapon. To check in the game | user |
+| 2026-12-28 | With Throwing Mastery alone, the Deadly Strike of the items stays in the group of the items: it also counts for a melee hit | user |
+| 2026-12-28 | Deadly Strike and pierce of two weapons are added, as in the advanced statistics today. `itemstatcost.txt` marks them `damagerelated`: the game may count one weapon only. To check in the game | developer, accepted by the orchestrator |
 <!-- SECTION:NOTES:END -->
