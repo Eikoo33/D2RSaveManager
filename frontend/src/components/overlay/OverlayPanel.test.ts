@@ -1488,6 +1488,7 @@ describe('commands', () => {
     expect(rows(w).map((r) => r.findAll('span').map((s) => s.text()))).toEqual([
       ['/fold', 'Fold the overlay', 'Enter'],
       ['/backup', 'Back up the saves now', ''],
+      ['/room', 'Find a mule with room for an item: /room 2x3', ''],
       ['/scan', 'Read the saves again now', ''],
       ['/settings', 'Open the settings of the overlay', ''],
       ['/close', 'Close the cards that are not pinned', ''],
@@ -1495,7 +1496,6 @@ describe('commands', () => {
       ['/buffer', 'List the items put in the buffer', ''],
       ['/fav', 'Open your favourite lists', ''],
       ['/run', 'Count one more run', 'soon'],
-      ['/room', 'Find a mule with room for an item', 'soon'],
       ['/spare', 'List the copies you can part with', 'soon'],
       ['/cube', 'List the runes you can upgrade', 'soon'],
       ['/goals', 'Open your goals', 'soon'],
@@ -1505,7 +1505,7 @@ describe('commands', () => {
       ['/sets', 'Show the owned and missing pieces of a set', 'soon'],
       ['/last', 'Show the last finds seen by the scans', 'soon'],
     ])
-    expect(greyed(w)).toEqual(commands(w).slice(8))
+    expect(greyed(w)).toEqual(commands(w).slice(9))
     expect(w.get('.section-title').text()).toBe('Commands')
     expect(w.get('[role="listbox"]').attributes('aria-label')).toBe('Commands')
     expect(w.find('.filters').exists()).toBe(false)
@@ -1528,7 +1528,7 @@ describe('commands', () => {
 
   it.each([
     ['/b', ['/backup', '/buffer']],
-    ['/R', ['/run', '/room', '/rw']],
+    ['/R', ['/room', '/run', '/rw']],
     ['/room 2x3', ['/room']],
   ])('that start with the word typed are listed: "%s"', async (text, listed) => {
     const w = await open()
@@ -1570,8 +1570,8 @@ describe('commands', () => {
     await type(w, '/')
     for (let n = 0; n < 10; n++) await press(w, 'ArrowDown')
     expect(selected(w)).toEqual(['/fav'])
-    expect(field(w).attributes('aria-activedescendant')).toBe(rows(w)[7].attributes('id'))
-    expect(rows(w)[7].text()).toContain('Enter')
+    expect(field(w).attributes('aria-activedescendant')).toBe(rows(w)[8].attributes('id'))
+    expect(rows(w)[8].text()).toContain('Enter')
     for (let n = 0; n < 3; n++) await press(w, 'ArrowUp')
     expect(selected(w)).toEqual(['/close'])
     await press(w, 'ArrowUp')
@@ -1679,7 +1679,7 @@ describe('commands', () => {
     const posted = nativeShell()
     const w = await open()
     await type(w, '/')
-    await rows(w)[8].trigger('click')
+    await rows(w)[9].trigger('click')
     expect(field(w).element.value).toBe('/')
     expect(selected(w)).toEqual(['/fold'])
     expect(posted).toEqual([])
@@ -1707,9 +1707,9 @@ describe('commands', () => {
     store.status = { ...store.status!, language: 'fr' }
     await type(w, '/')
     expect(w.find('.command-hint').exists()).toBe(false)
-    expect(rows(w)[8].text()).toContain('bientôt')
+    expect(rows(w)[9].text()).toContain('bientôt')
     expect(rows(w)[1].text()).toContain('Faire un backup maintenant')
-    expect(rows(w)[5].findAll('span')[1].text()).toBe("Arrêter l'overlay")
+    expect(rows(w)[6].findAll('span')[1].text()).toBe("Arrêter l'overlay")
     expect(w.get('.section-title').text()).toBe('Commandes')
   })
 })
@@ -1943,9 +1943,9 @@ describe('tabs of the panel', () => {
   const pressTab = (w: VueWrapper, key: string) => w.get('[role="tab"][aria-selected="true"]').trigger('keydown', { key })
   const isSearchShown = (w: VueWrapper) => w.get('.results').isVisible()
 
-  it('are the search, open first, and the lists, in a list of tabs with a name', async () => {
+  it('are the search, open first, the mules and the lists, in a list of tabs with a name', async () => {
     const w = await open()
-    expect(tabs(w).map((tab) => tab.text())).toEqual(['Search', 'Lists'])
+    expect(tabs(w).map((tab) => tab.text())).toEqual(['Search', 'Mules', 'Lists'])
     expect(openTab(w)).toEqual(['Search'])
     expect(w.find('[role="tablist"]').attributes('aria-label')).toBe('Views')
   })
@@ -1954,7 +1954,7 @@ describe('tabs of the panel', () => {
     const w = await open()
     await type(w, 'shako')
     field(w).element.blur()
-    await tabs(w)[1].trigger('click')
+    await tabs(w)[2].trigger('click')
     expect(openTab(w)).toEqual(['Lists'])
     expect(isSearchShown(w)).toBe(false)
     expect(w.find('.lists').exists()).toBe(true)
@@ -1970,10 +1970,10 @@ describe('tabs of the panel', () => {
   it('go back to the search as soon as the text changes', async () => {
     const w = await open()
     await type(w, 'shako')
-    await tabs(w)[1].trigger('click')
+    await tabs(w)[2].trigger('click')
     await field(w).setValue('shak')
     expect(openTab(w)).toEqual(['Search'])
-    await tabs(w)[1].trigger('click')
+    await tabs(w)[2].trigger('click')
     await w.get('button[aria-label="Clear the search"]').trigger('click')
     expect(openTab(w)).toEqual(['Search'])
   })
@@ -1983,11 +1983,11 @@ describe('tabs of the panel', () => {
     const chosenBy = async (key: string) => {
       await pressTab(w, key)
       expect(document.activeElement?.textContent?.trim()).toBe(openTab(w)[0])
-      expect(tabs(w).map((tab) => tab.attributes('tabindex'))).toEqual(
-        openTab(w)[0] === 'Search' ? ['0', '-1'] : ['-1', '0'],
-      )
+      const reached = tabs(w).filter((tab) => tab.attributes('tabindex') === '0')
+      expect(reached.map((tab) => tab.text())).toEqual(openTab(w))
       return openTab(w)[0]
     }
+    expect(await chosenBy('ArrowRight')).toBe('Mules')
     expect(await chosenBy('ArrowRight')).toBe('Lists')
     expect(await chosenBy('ArrowRight')).toBe('Search')
     expect(await chosenBy('ArrowLeft')).toBe('Lists')
@@ -2012,7 +2012,7 @@ describe('tabs of the panel', () => {
     const posted = nativeShell()
     recentSearches.value = ['shako']
     const w = await open()
-    await tabs(w)[1].trigger('click')
+    await tabs(w)[2].trigger('click')
     posted.length = 0
     await press(w, 'ArrowDown')
     await press(w, 'Enter')
@@ -2023,7 +2023,7 @@ describe('tabs of the panel', () => {
     expect(w.findAll('[role="option"][aria-selected="true"]')).toEqual([])
     await press(w, 'ArrowDown')
     expect(field(w).attributes('aria-activedescendant')).toBe('overlay-line-0')
-    await tabs(w)[1].trigger('click')
+    await tabs(w)[2].trigger('click')
     expect(field(w).attributes('aria-activedescendant')).toBeUndefined()
   })
 
@@ -2033,14 +2033,14 @@ describe('tabs of the panel', () => {
     await type(w, 'shako')
     await rows(w)[0].trigger('click')
     posted.length = 0
-    await tabs(w)[1].trigger('click')
+    await tabs(w)[2].trigger('click')
     expect(posted).toEqual([{ type: 'closeCopies' }])
     expect(openCopiesList.value).toBeNull()
   })
 
   it('show the same view again when the panel reopens', async () => {
     const w = await open()
-    await tabs(w)[1].trigger('click')
+    await tabs(w)[2].trigger('click')
     w.unmount()
     expect(openTab(await open())).toEqual(['Lists'])
   })
@@ -2052,7 +2052,7 @@ describe('tabs of the panel', () => {
     const surface = w.get('.overlay-surface').element
     const height = vi.spyOn(surface, 'getBoundingClientRect').mockReturnValue({ height: 412 } as DOMRect)
     resized(surface)
-    await tabs(w)[1].trigger('click')
+    await tabs(w)[2].trigger('click')
     height.mockReturnValue({ height: 233.5 } as DOMRect)
     resized(surface)
     expect(posted).toEqual([
@@ -2067,7 +2067,7 @@ describe('tabs of the panel', () => {
     const w = await open()
     await type(w, 'shako')
     expect(w.find('.rows-shown').exists()).toBe(true)
-    await tabs(w)[1].trigger('click')
+    await tabs(w)[2].trigger('click')
     expect(w.find('.rows-shown').exists()).toBe(false)
     expect(w.find('.read-at').exists()).toBe(true)
   })
@@ -2075,7 +2075,7 @@ describe('tabs of the panel', () => {
   it('are in the language of the interface', async () => {
     store.status = { ...store.status!, language: 'fr' }
     const w = await open()
-    expect(tabs(w).map((tab) => tab.text())).toEqual(['Recherche', 'Listes'])
+    expect(tabs(w).map((tab) => tab.text())).toEqual(['Recherche', 'Mules', 'Listes'])
     expect(w.get('[role="tablist"]').attributes('aria-label')).toBe('Vues')
   })
 })

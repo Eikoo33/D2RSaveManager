@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref } from 'vue'
 import { useDropdown } from '../../dropdown'
-import { ITEM_SIZES } from '../../freeSpace'
+import { ITEM_SIZES, sizeText } from '../../freeSpace'
 import { t } from '../../i18n'
 
 /**
@@ -26,7 +26,7 @@ interface Option {
 }
 const options = computed<Option[]>(() => [
   { value: '', label: t('chars.spaceAny'), w: 0, h: 0 },
-  ...ITEM_SIZES.map(([w, h]) => ({ value: `${w}x${h}`, label: `${w}×${h}`, w, h })),
+  ...ITEM_SIZES.map(([w, h]) => ({ value: `${w}x${h}`, label: sizeText(w, h), w, h })),
 ])
 const current = computed(() => options.value.find((o) => o.value === props.modelValue) ?? options.value[0])
 

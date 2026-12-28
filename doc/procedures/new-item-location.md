@@ -213,7 +213,8 @@ The body location codes come from the columns `BodyLoc1` and `BodyLoc2` of `item
 | `components/common/item-move/ItemMoveDialog.vue` | `places` | the destinations offered |
 | `components/common/item-layout/ItemGrid.vue` | `cols`, `rows` | draws a grid |
 | `components/common/item-layout/EquipmentDoll.vue` | `slots` | draws a doll |
-| `freeSpace.ts` | `GRIDS` | free room of a character (sheet of a mule, Transfer tab): `inventory` 10 × 4, `stash` 10 × 10 |
+| `freeSpace.ts` | `GRIDS` | free room of a character (sheet of a mule, Transfer tab, tab Mules of the overlay): `inventory` 10 × 4, `stash` 10 × 10 |
+| `components/overlay/OverlayRooms.vue`, `OverlayRoomRow.vue`, `OverlayRoomGrid.vue` | their columns and the names of the grids | the two grids of a mule in the overlay: one column each, `inventory` then `stash` |
 | `freeSpace.ts` | `STASH_COLS` / `STASH_ROWS` | the size of a normal tab of a stash, 10 × 10 |
 | `freeSpace.ts` | `stashSpace` | the normal tabs of a stash, with their free cells. `StashTabs.vue` and `StashGrids.vue` read their tabs from it |
 | `selection.ts` | `PICKABLE` | the locations an item can be picked from |
@@ -680,9 +681,10 @@ First ask the user:
    | `ItemMoveDialog.vue` | `places` and `GRID_SIZES` |
    | `selection.ts` | `PICKABLE` |
    | `freeSpace.ts` | `GRIDS`, if it counts in the free room of a character ([`RG-MULE-01`](../functional/functional-specification.md#rg-mule-01); ask the user) |
+   | `OverlayRooms.vue`, `OverlayRoomRow.vue`, `OverlayRoomGrid.vue` | with a new grid in `GRIDS`: its column, its title and its name. They are written for two grids |
    | i18n | `group.<key>` (used by `locationLabel` and `groupLabel`) and `layout.<key>` |
 
-   Tests in `CharacterLayout.test.ts`, `SheetItems.test.ts`, `itemPlace.test.ts`, `ItemMoveDialog.test.ts`, `selection.test.ts`, `ownerLabel.test.ts`, `freeSpace.test.ts`.
+   Tests in `CharacterLayout.test.ts`, `SheetItems.test.ts`, `itemPlace.test.ts`, `ItemMoveDialog.test.ts`, `selection.test.ts`, `ownerLabel.test.ts`, `freeSpace.test.ts`, `OverlayMules.test.ts`.
 6. **Documents**:
    - `business-rules.md` "Where an item lies" (pages), "Grids", the item move destinations;
    - `functional-specification.md` ([`RG-DEP-03`](../functional/functional-specification.md#rg-dep-03), [`RG-DEP-04`](../functional/functional-specification.md#rg-dep-04), `EF-PERS-*`);
