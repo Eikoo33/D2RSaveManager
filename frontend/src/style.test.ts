@@ -608,13 +608,13 @@ describe('frame of the windows of the page and of the dialogs', { tags: ['integr
     const basis = (selector: string) => Number(/flex: [01] 1 (\d+)px;/.exec(rule(tab, selector)!)![1])
     const gap = Number(/gap: 12px (\d+)px;/.exec(rule(tab, '.character')!)![1])
     // eight columns of cells of 34 px, the largest of CharacterLayout
-    expect(basis('.wearer-doll')).toBe(8 * 34)
+    expect(basis('.equipment-column')).toBe(8 * 34)
     expect([basis('.stats-main,\n.stats-advanced'), basis('.stats-resistances')]).toEqual([340, 440])
     // under the doll and the statistics, the resistances and the advanced statistics are side by side; on the same line
     // as them, one above the other. 844 px: window of a backup, narrower than the 848 px of the tab without its scroll
     // bar
     expect(rule(tab, '.stats-side')).toMatch(/flex: 1 1 440px;\s*display: flex;\s*flex-wrap: wrap;/)
-    expect(basis('.wearer-doll') + gap + 340).toBeLessThanOrEqual(844)
+    expect(basis('.equipment-column') + gap + 340).toBeLessThanOrEqual(844)
     expect(basis('.stats-resistances') + gap + 340).toBeLessThanOrEqual(844 - 10)
   })
 

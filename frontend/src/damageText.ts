@@ -1,0 +1,29 @@
+import type { DamageKind, DamageLine } from './api'
+import { formatNumber, formatRange, tItem } from './i18n'
+
+/** Texts and colours of a damage, on the statistics of a wearer and on the skills of the buttons */
+
+/** elements of a damage, the one that gives its colour first: the order of the game, whatever their values */
+const ELEMENTS: DamageKind[] = ['poison', 'cold', 'lightning', 'fire', 'magic']
+
+/** colour of a damage, as in the game: the one of its first element, none for a physical damage alone */
+export const damageColor = (lines: Pick<DamageLine, 'kind'>[]) => {
+  const element = ELEMENTS.find((kind) => lines.some((d) => d.kind === kind))
+  return element ? ['damage', element] : []
+}
+
+/** damage of every type added up, the poison for its total over its duration: its text, its classes and its detail */
+export const damageValue = (lines: DamageLine[]) => {
+  const total = lines.reduce((sum, d) => ({ min: sum.min + d.min, max: sum.max + d.max }), { min: 0, max: 0 })
+  return {
+    text: formatRange(total.min, total.max),
+    tone: damageColor(lines),
+    detail: { damage: lines, total, enhanced: 'damage' as const },
+  }
+}
+
+/** name of a damage type, in the language of the items, with the duration of the poison */
+export const damageName = (d: DamageLine) =>
+  d.kind === 'poison'
+    ? tItem('stats.damage.poisonLength', { seconds: formatNumber(d.seconds) })
+    : tItem(`stats.damage.${d.kind}`)

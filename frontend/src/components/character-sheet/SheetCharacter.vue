@@ -7,7 +7,8 @@ import LegendRow from '../common/LegendRow.vue'
 import StatsPanel from './statistics/StatsPanel.vue'
 
 /**
- * Character tab of the sheet, in three blocks: the doll (none for a mule), the main statistics (with the defence, the
+ * Character tab of the sheet, in three blocks: the doll with the skills of the buttons under it (none for a mule), the
+ * main statistics (with the defence, the
  * attack rating and the damage), then the resistances and the advanced statistics, under the first two or, in a wide
  * window, beside them. Each block also shows the values that the passive skills and the auras change. With two weapons
  * in hand, each weapon has its attack rating and its damage. A legend explains the colours of the values. A save that
@@ -35,8 +36,11 @@ const emit = defineEmits<{
   pick: [itemId: string]
 }>()
 
-/** `auras`: the choice of the auras that count, under the main statistics */
-defineSlots<{ auras?(): unknown }>()
+/**
+ * - `skills`: the skills of the two buttons, under the doll, so not for a mule;
+ * - `auras`: the choice of the auras that count, under the main statistics.
+ */
+defineSlots<{ skills?(): unknown; auras?(): unknown }>()
 
 /** colours of the values, in the order of the legend */
 const COLOURS = ['raised', 'lowered', 'capped'] as const
@@ -52,20 +56,22 @@ const COLOURS = ['raised', 'lowered', 'capped'] as const
         <template #help>{{ t('stats.help') }}</template>
       </LegendRow>
       <section class="wearer character">
-        <CharacterLayout
-          v-if="!mule"
-          class="wearer-doll"
-          part="equipment"
-          :name="character.name"
-          :items="items"
-          :hidden-items="hiddenItems"
-          :weapon-set="weaponSet"
-          hide-weapon-sets
-          :selected-id="selectedId"
-          :unusable="stats.unusableItems"
-          :read-only="readOnly"
-          @select="emit('select', $event)"
-        />
+        <div v-if="!mule" class="equipment-column">
+          <CharacterLayout
+            class="wearer-doll"
+            part="equipment"
+            :name="character.name"
+            :items="items"
+            :hidden-items="hiddenItems"
+            :weapon-set="weaponSet"
+            hide-weapon-sets
+            :selected-id="selectedId"
+            :unusable="stats.unusableItems"
+            :read-only="readOnly"
+            @select="emit('select', $event)"
+          />
+          <slot name="skills" />
+        </div>
         <!-- a save that could not be read has no class: its values are unknown, the API gives zeros -->
         <template v-if="character.classId >= 0">
           <div class="stats-column panel stats-main">
@@ -122,9 +128,15 @@ const COLOURS = ['raised', 'lowered', 'capped'] as const
   align-items: flex-start;
   gap: 12px 16px;
 }
-/* cells of 34 px, the largest of CharacterLayout */
-.wearer-doll {
+/* width of the doll with cells of 34 px, the largest of CharacterLayout; the skills take the same width under it */
+.equipment-column {
   flex: 0 1 272px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.wearer-doll {
   margin-bottom: 0;
 }
 /* fixed widths, so that the values stay close to their labels; they only shrink when they are alone on their row */

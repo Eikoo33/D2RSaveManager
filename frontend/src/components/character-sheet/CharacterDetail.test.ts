@@ -55,7 +55,8 @@ import {
   strength,
 } from '../../characterSheet.fixture'
 import { auraChoice, switchAura } from '../../auraChoice'
-import { chooseShape, chooseSkill, switchHolyShield } from '../../skillChoice'
+import { ATTACK, MIGHT, skillButton, SMITE } from '../../selectedSkills.fixture'
+import { chooseShape, chooseSkill, skillChoice, switchHolyShield } from '../../skillChoice'
 import {
   advancedLine,
   breakdown,
@@ -2746,5 +2747,139 @@ describe('skills chosen for the buttons', () => {
     expect(await offered([might(0), might(98)])).toBe(true)
     expect(await offered([might(0), might(0)])).toBe(false)
     expect(await offered([null, null])).toBe(false)
+  })
+  describe('in the Skills block of the Character tab', () => {
+    const buttons = (left: number, right: number, over: object = {}) => ({
+      usable: [ATTACK, SMITE, MIGHT],
+      left: skillButton(left, over),
+      right: skillButton(right),
+    })
+    const TREES = [
+      { name: 'Combat Skills', skills: [] },
+      { name: 'Offensive Auras', skills: [] },
+    ]
+    /** answer with these skills on the buttons of the two weapon sets, and the names of their trees */
+    const withTrees = (value: number, skillButtons: unknown[]) =>
+      ({
+        ...answerOf(value, { skillButtons }),
+        skills: { trees: TREES, itemSkills: [], bonuses: [[], []] },
+      }) as unknown as Sheet
+    const cards = (w: W) => tabPanel(w).findAllComponents({ name: 'SelectedSkillCard' })
+    const shown = (w: W) =>
+      tabPanel(w)
+        .findAll('.skill-card')
+        .map((c) => [c.get('.side').text(), c.get('.name').text(), c.findAll('.note').map((n) => n.text())])
+    const requests = () => vi.mocked(api.character).mock.calls.map((call) => call[2])
+    const opened = (skillButtons: unknown[] = [buttons(97, 98), buttons(0, 0)], character = CHARACTER) => {
+      vi.mocked(api.character).mockResolvedValue(withTrees(100, skillButtons))
+      return sheet(character, {}, 'Character')
+    }
+    const NO_DAMAGE = 'No damage to show for this skill.'
+
+    it('are under the doll, for the weapon set shown', async () => {
+      const w = await opened()
+      const block = tabPanel(w).get('.selected-skills')
+      expect(layoutPart(w, 'equipment').element.nextElementSibling).toBe(block.element)
+      expect(shown(w)).toEqual([
+        ['Left', 'Smite', [NO_DAMAGE]],
+        ['Right', 'Might', ['Active aura: it counts in the column “With skills”.']],
+      ])
+      await chooseWeaponSet(w, 'II')
+      expect(shown(w)).toEqual([
+        ['Left', 'Attack', [NO_DAMAGE]],
+        ['Right', 'Attack', [NO_DAMAGE]],
+      ])
+    })
+
+    it('offer to each button the skills that it accepts, under the trees of the class', async () => {
+      const w = await opened()
+      expect([0, 1].map((i) => cards(w)[i]!.props('options'))).toEqual([
+        [ATTACK, SMITE],
+        [ATTACK, SMITE, MIGHT],
+      ])
+      expect(cards(w)[0]!.props('trees')).toEqual(['Combat Skills', 'Offensive Auras'])
+    })
+
+    it('have no block for a mule nor without skills on the buttons', async () => {
+      expect((await opened([null, null])).find('.selected-skills').exists()).toBe(false)
+      store.status = { language: 'en', muleRegex: '^Mule' } as Status
+      const mule = await opened(undefined, { ...CHARACTER, name: 'MuleA' })
+      expect(mule.find('.selected-skills').exists()).toBe(false)
+    })
+
+    it('are chosen with a single request, the former values shown until the answer', async () => {
+      const w = await opened()
+      let give = () => {}
+      vi.mocked(api.character).mockImplementationOnce(
+        () => new Promise((resolve) => (give = () => resolve(withTrees(200, [buttons(0, 98), null])))),
+      )
+      await cards(w)[0]!.get('.trigger').trigger('click')
+      await cards(w)[0]!.get('[aria-label="Attack"]').trigger('click')
+      await flushPromises()
+      expect(requests()).toEqual([{}, { leftSkill1: 0, auras: '' }])
+      expect(defense(w)).toBe('100')
+      expect(shown(w)[0]![1]).toBe('Smite')
+      give()
+      await flushPromises()
+      expect(defense(w)).toBe('200')
+      expect(shown(w)[0]![1]).toBe('Attack')
+    })
+
+    it('are chosen for the second weapon set too, the auras counted staying in the request', async () => {
+      switchAura(MODE, '/Azula', 'mercenary:98', false)
+      const w = await opened()
+      await chooseWeaponSet(w, 'II')
+      cards(w)[1]!.vm.$emit('choose', 98)
+      await flushPromises()
+      expect(requests().at(-1)).toEqual({ rightSkill2: 98, auras: '' })
+    })
+
+    it('ask for the default auras again after a reading that failed', async () => {
+      const w = await opened()
+      vi.mocked(api.character).mockRejectedValueOnce(new ApiError(500, 'IO', 'disk full'))
+      cards(w)[0]!.vm.$emit('choose', 0)
+      await flushPromises()
+      expect(store.toasts.map((toast) => toast.text)).toEqual(['disk full'])
+      cards(w)[0]!.vm.$emit('choose', 97)
+      await flushPromises()
+      expect(requests().slice(1)).toEqual([{ leftSkill1: 0, auras: '' }, {}])
+    })
+
+    it('go back to those of the game, the shape and Holy Shield staying', async () => {
+      const w = await opened()
+      const back = () => w.find('.selected-skills .reset')
+      expect(back().exists()).toBe(false)
+      cards(w)[0]!.vm.$emit('shape', 'werebear')
+      await flushPromises()
+      cards(w)[0]!.vm.$emit('holyShield', true)
+      await flushPromises()
+      expect(requests().at(-1)).toEqual({ shape: 'werebear', holyShield: true, auras: '' })
+      expect(back().exists()).toBe(false)
+      cards(w)[0]!.vm.$emit('choose', 0)
+      await flushPromises()
+      expect(requests().at(-1)).toMatchObject({ leftSkill1: 0 })
+      await back().trigger('click')
+      await flushPromises()
+      expect(requests().at(-1)).toEqual({ shape: 'werebear', holyShield: true, auras: '' })
+      expect(back().exists()).toBe(false)
+      expect(skillChoice(MODE, '/Azula')).toEqual({ shape: 'werebear', holyShield: true })
+    })
+
+    it('show the card of an item named in the detail of their values', async () => {
+      const w = await opened()
+      cards(w)[0]!.vm.$emit('pick', 'Shako')
+      await flushPromises()
+      expect(tooltipItem(w).props('item')).toMatchObject({ name: 'Shako' })
+    })
+
+    it('are chosen on the sheet of a backup copy, read in that copy', async () => {
+      const read = vi.spyOn(api, 'backupCharacter')
+      read.mockResolvedValue(withTrees(100, [buttons(97, 98), null]))
+      const w = await sheet(CHARACTER, { backupDay: '20261216-ROTW' }, 'Character')
+      cards(w)[0]!.vm.$emit('choose', 0)
+      await flushPromises()
+      expect(read).toHaveBeenLastCalledWith('20261216-ROTW', '', 'Azula', { leftSkill1: 0, auras: '' })
+      expect(api.character).not.toHaveBeenCalled()
+    })
   })
 })

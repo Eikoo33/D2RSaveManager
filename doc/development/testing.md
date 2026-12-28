@@ -526,6 +526,7 @@ There is no mocking library. The ports of `d2r-app` have fakes in its `testing` 
   - `statValues(over)`: statistics of a wearer;
   - `characterStats()`: statistics of a character.
 - `src/characterSheet.fixture.ts` serves the tests of the character sheet: `CharacterDetail` and its tabs `SheetOverview`, `SheetCharacter`, `SheetMercenary` and `SheetItems`. These tests open the whole sheet, then the tab.
+- `src/selectedSkills.fixture.ts` serves the tests of the Skills block: skills, damages, hits and buttons.
 - `src/stashSheet.fixture.ts` serves the tests of the shared stash sheet: `StashDetail` and its tabs `StashOverview` and `StashStacks`. These tests open the whole sheet.
 - `src/backups.fixture.ts` serves the tests of the windows of the Backups tab. `backupOverview(over)` is a state of the backups.
 - `src/favourites.fixture.ts` serves the tests of the Favourites sub-tab: entries, lists, their view and a page of search results.

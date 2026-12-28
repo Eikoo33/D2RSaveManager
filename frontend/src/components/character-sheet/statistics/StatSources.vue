@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { DamageKind, DamageLine, DamageSourceLine, SourceLine } from '../../../api'
+import { damageName } from '../../../damageText'
 import { formatNumber, t, tCount, tItem } from '../../../i18n'
 import { useSourceTone } from '../../../charmTones'
 
@@ -45,12 +46,6 @@ const tr: typeof t = (key, params) => (props.itemTexts ? tItem : t)(key, params)
 const section = (d: DamageLine) => ({ head: d, lines: d.sources })
 /** sections of the detail: one per damage type; otherwise a single one, without a title */
 const sections = computed(() => props.damage?.map(section) ?? [{ head: null, lines: props.lines }])
-/** title of a damage type: its name, in the language of the items, with the duration of the poison */
-const heading = (d: DamageLine) =>
-  d.kind === 'poison'
-    ? tItem('stats.damage.poisonLength', { seconds: formatNumber(d.seconds) })
-    : tItem(`stats.damage.${d.kind}`)
-
 /** two columns of shares (minimum, maximum) for damage */
 const ranged = computed(() => totals.value.length > 1)
 /** what the `percent` line raises: the element of its section, otherwise what the caller says */
@@ -112,7 +107,7 @@ const tone = (l: SourceLine | DamageSourceLine) => sourceTone(l.itemId)
       <tbody>
         <template v-for="(s, k) in sections" :key="k">
           <tr v-if="s.head" class="section">
-            <th>{{ heading(s.head) }}</th>
+            <th>{{ damageName(s.head) }}</th>
             <td v-for="(n, j) in [s.head.min, s.head.max]" :key="j" class="damage" :class="s.head.kind">
               {{ formatNumber(n) }}
             </td>
