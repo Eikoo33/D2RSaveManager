@@ -1,13 +1,16 @@
 /** @module-tag component */
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import type { AdvancedStatLine, PassiveSkill, Status } from '../../../api'
-import { advancedLine, skillLine } from '../../../statValues.fixture'
+import type { AdvancedStatLine, PassiveChance, PassiveSkill, Status } from '../../../api'
+import { advancedLine, CRITICAL_STRIKE, itemLine, PIERCE, skillLine } from '../../../statValues.fixture'
 import { store } from '../../../store'
 import AdvancedStats from './AdvancedStats.vue'
 
 const panel = (lines: AdvancedStatLine[], withSkills?: AdvancedStatLine[], passiveSkills?: PassiveSkill[]) =>
   mount(AdvancedStats, { props: { lines, withSkills, passiveSkills }, attachTo: document.body })
+/** the block of a character without any line but its chances and its passive skills */
+const chances = (passiveChances: PassiveChance[], passiveSkills: PassiveSkill[] = []) =>
+  mount(AdvancedStats, { props: { lines: [], passiveChances, passiveSkills }, attachTo: document.body })
 /** titles and rows of the block, in the order of the page */
 const shown = (w: ReturnType<typeof panel>) =>
   [...w.element.parentElement!.querySelectorAll('li, h5')].map((e) => e.textContent)
@@ -129,13 +132,14 @@ describe('advanced statistics of a wearer', () => {
     })
   })
 
+  const DODGE: PassiveSkill = { skillId: 13, name: 'Dodge', level: 7, lines: ['42% chance'] }
+
   describe('passive skills', () => {
-    const DODGE: PassiveSkill = { skillId: 13, name: 'Dodge', level: 7, lines: ['42% chance'] }
     const THROWING: PassiveSkill = {
       skillId: 134,
       name: 'Throwing Mastery',
       level: 6,
-      lines: ['19% Chance of Critical Strike', '30% Chance to Pierce'],
+      lines: ['Replenish Quantity on Critical Strike', 'As received'],
     }
     /** rows of the group: the skill with its level, then each of its lines */
     const passives = (w: ReturnType<typeof panel>) =>
@@ -147,7 +151,7 @@ describe('advanced statistics of a wearer', () => {
       expect(shown(w).slice(0, 4)).toEqual(['Of an item', 'With skills', 'With a skill', 'Passive skills'])
       expect(passives(w)).toEqual([
         ['Dodge (level 7)', '42% chance'],
-        ['Throwing Mastery (level 6)', '19% Chance of Critical Strike', '30% Chance to Pierce'],
+        ['Throwing Mastery (level 6)', 'Replenish Quantity on Critical Strike', 'As received'],
       ])
     })
 
@@ -180,6 +184,146 @@ describe('advanced statistics of a wearer', () => {
       const french = panel([], [], [DODGE])
       expect(french.get('h5').text()).toBe('Passive skills')
       expect(passives(french)).toEqual([['Dodge (niveau 7)', '42% chance']])
+    })
+  })
+
+  describe('chances of critical strike and of pierce', () => {
+    /** chance of a critical strike with these rolls */
+    const critical = (...rolls: PassiveChance['rolls']): PassiveChance => ({ ...CRITICAL_STRIKE, rolls })
+    /** roll of a single skill, of level 6 */
+    const roll = (name: string, chance: number, value = chance) => ({
+      chance,
+      value,
+      sources: [skillLine(name, 6, chance)],
+    })
+    /** opens the detail of the only row, and gives its lines */
+    const opened = async (chance: PassiveChance) => {
+      const w = chances([chance])
+      await w.get('li button.value').trigger('click')
+      return detail(w)
+    }
+
+    it('come before the passive skills, under the same title, with the text of the game', () => {
+      expect(shown(chances([CRITICAL_STRIKE, PIERCE], [DODGE]))).toEqual([
+        'Passive skills',
+        '75% Chance of Critical Strike',
+        '98% Chance to Pierce',
+        'Dodge (level 7)42% chance',
+      ])
+    })
+
+    it('have their title without any passive skill, and no title without any chance', () => {
+      const w = chances([PIERCE])
+      expect(shown(w)).toEqual(['Passive skills', '98% Chance to Pierce'])
+      w.unmount()
+      expect(shown(chances([]))).toEqual([])
+    })
+
+    it('open the detail of their rolls: the first one as usual, the next one as a part of the rest', async () => {
+      const w = chances([CRITICAL_STRIKE])
+      await w.get('li > *').trigger('mouseenter')
+      expect(detail(w)).toEqual([
+        ['Critical Strike (level 15)', '+63%'],
+        ['Deadly Strike: 33% of the rest', '+12%'],
+        ['Highlord’s Wrath', '33%'],
+        ['Total', '75%'],
+      ])
+      // only the source of the second roll is set back: it does not add up with the other lines
+      expect(w.findAll('.sources tr.part').map((tr) => tr.get('th').text())).toEqual(['Highlord’s Wrath'])
+    })
+
+    it('ask to show the item clicked in the pinned detail', async () => {
+      const w = chances([CRITICAL_STRIKE])
+      await w.get('li button.value').trigger('click')
+      await w.get('.sources button.link').trigger('click')
+      expect(w.emitted('pick')).toEqual([['Highlord’s Wrath']])
+    })
+
+    it('open an ordinary detail with a single roll, its cap included', async () => {
+      expect(await opened(PIERCE)).toEqual([
+        ['Pierce (level 8)', '+65%'],
+        ['Razortail', '+33%'],
+        ['Total', '98%'],
+      ])
+      const cap = { kind: 'cap' as const, name: null, pieces: null, itemId: null, value: -8 }
+      const sources = [skillLine('Pierce', 10, 75), itemLine('Razortail', 33), cap]
+      expect(await opened({ ...PIERCE, value: 100, rolls: [{ chance: 100, value: 100, sources }] })).toEqual([
+        ['Pierce (level 10)', '+75%'],
+        ['Razortail', '+33%'],
+        ['Cap', '-8%'],
+        ['Total', '100%'],
+      ])
+    })
+
+    it('open the detail of a skill alone', async () => {
+      expect(await opened({ ...critical(roll('Claw Mastery', 14)), value: 14 })).toEqual([
+        ['Claw Mastery (level 6)', '+14%'],
+        ['Total', '14%'],
+      ])
+    })
+
+    it('name a next roll after its skills when they give it', async () => {
+      const two = [skillLine('Mace Mastery', 6, 20), skillLine('Levitate', 2, 8)]
+      const levitate = { chance: 28, value: 8, sources: two }
+      const rolls = [roll('Critical Strike', 63), roll('Blade Mastery', 20, 7), levitate]
+      expect(await opened({ ...critical(...rolls), value: 78 })).toEqual([
+        ['Critical Strike (level 6)', '+63%'],
+        ['Blade Mastery (level 6): 20% of the rest', '+7%'],
+        ['Blade Mastery (level 6)', '20%'],
+        ['Mace Mastery (level 6), Levitate (level 2): 28% of the rest', '+8%'],
+        ['Mace Mastery (level 6)', '20%'],
+        ['Levitate (level 2)', '8%'],
+        ['Total', '78%'],
+      ])
+    })
+
+    it('say which line is the one of the thrown weapons', () => {
+      const thrown: PassiveChance = { ...critical(roll('Throwing Mastery', 19)), kind: 'thrownCriticalStrike' }
+      expect(shown(chances([CRITICAL_STRIKE, thrown])).slice(1)).toEqual([
+        '75% Chance of Critical Strike',
+        '75% Chance of Critical Strike (thrown weapons)',
+      ])
+    })
+
+    it('name the mastery of each of two critical strikes, not the skill that both have', () => {
+      const both = roll('Critical Strike', 25)
+      const items = { chance: 33, value: 12, sources: [itemLine('Highlord’s Wrath', 33)] }
+      const sword = critical(both, roll('Blade Mastery', 19), items)
+      const axe = critical(both, roll('Axe Mastery', 25), items)
+      expect(shown(chances([sword, axe, PIERCE])).slice(1)).toEqual([
+        '75% Chance of Critical Strike (Blade Mastery)',
+        '75% Chance of Critical Strike (Axe Mastery)',
+        '98% Chance to Pierce',
+      ])
+    })
+
+    it('leave without a name one of two critical strikes whose skills are all in the other one', () => {
+      const both = roll('Critical Strike', 25)
+      expect(shown(chances([critical(both, roll('Blade Mastery', 19)), critical(both)])).slice(1)).toEqual([
+        '75% Chance of Critical Strike (Blade Mastery)',
+        '75% Chance of Critical Strike',
+      ])
+    })
+
+    it('name the game words in the language of the items, the sentences in the one of the interface', async () => {
+      const chance: PassiveChance = { ...CRITICAL_STRIKE, kind: 'thrownCriticalStrike' }
+      store.status = { language: 'fr', itemLanguage: 'en' } as Status
+      expect(shown(chances([chance]))).toEqual([
+        'Compétences passives',
+        '75% Chance of Critical Strike (thrown weapons)',
+      ])
+      document.body.innerHTML = ''
+      expect(await opened(chance)).toEqual([
+        ['Critical Strike (niveau 15)', '+63 %'],
+        ['Deadly Strike : 33 % du reste', '+12 %'],
+        ['Highlord’s Wrath', '33 %'],
+        ['Total', '75 %'],
+      ])
+      document.body.innerHTML = ''
+      store.status = { language: 'en', itemLanguage: 'fr' } as Status
+      expect(shown(chances([chance]))).toEqual(['Passive skills', '75% Chance of Critical Strike (armes lancées)'])
+      document.body.innerHTML = ''
+      expect((await opened(chance))[1]).toEqual(['Coup mortel: 33% of the rest', '+12%'])
     })
   })
 })

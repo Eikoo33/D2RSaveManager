@@ -23,7 +23,14 @@ import {
   advanced,
   combat,
 } from '../../characterSheet.fixture'
-import { advancedLine, characterStats, statsWithSkills, TWO_WEAPONS } from '../../statValues.fixture'
+import {
+  advancedLine,
+  characterStats,
+  CRITICAL_STRIKE,
+  PIERCE,
+  statsWithSkills,
+  TWO_WEAPONS,
+} from '../../statValues.fixture'
 import { store } from '../../store'
 
 // the views that follow the favourites close after each test: the next one reads them again when it opens
@@ -99,10 +106,18 @@ describe('Character tab', () => {
     expect(advanced(w, 'character')).toEqual(['+20% Faster Cast Rate'])
   })
 
+  it('Character: the chances of critical strike and of pierce of the weapon set shown', async () => {
+    answer({ stats: { ...WEARER_STATS, passiveChances: [[CRITICAL_STRIKE, PIERCE], [PIERCE]] } })
+    const w = await sheet(CHARACTER, {}, 'Character')
+    expect(advanced(w, 'character').slice(1)).toEqual(['75% Chance of Critical Strike', '98% Chance to Pierce'])
+    await chooseWeaponSet(w, 'II')
+    expect(advanced(w, 'character').slice(1)).toEqual(['98% Chance to Pierce'])
+  })
+
   it('Character: the passive skills of the weapon set shown, without their group when it has none', async () => {
     // the reference character Anjali: two claws with the weapon set I, no weapon with the other one
     const claws = [
-      { skillId: 252, name: 'Claw Mastery', level: 7, lines: ['14% Chance of Critical Strike'] },
+      { skillId: 252, name: 'Claw Mastery', level: 7, lines: ['-20% Requirements'] },
       { skillId: 263, name: 'Weapon Block', level: 7, lines: ['46% chance'] },
     ]
     answer({ stats: { ...WEARER_STATS, passiveSkills: [claws, []] } })
