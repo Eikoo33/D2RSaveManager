@@ -934,13 +934,15 @@ The message is centred, and the card shrinks to it. The head then shows the titl
 - The texts, the icons and the outlines stay opaque.
 - The page around the surfaces has no background.
 
+**Tabs of the panel.** They are a [sub-tab bar](#tabs-and-sub-tabs), right under the head. The tabs share its width equally. The bar stays in view with every tab.
+
 **Search.** From top to bottom:
 
 1. The field is in the head, in place of the title.
    - It has a magnifier and a `--gold-dim` outline.
    - It has a ✕ when it holds text.
    - Its outline is `--gold` when it has the keyboard.
-2. The quick filters are flat buttons, side by side. When one line is too short, they continue on a second line.
+2. The quick filters are flat buttons, side by side, under the tabs. When one line is too short, they continue on a second line.
    - The chosen one has a `--gold` outline, a veil of 28 % gold and a `--gold-pale` text.
 3. The rows are the results. A row is about 48 px high.
    - The image comes first.
@@ -990,8 +992,23 @@ The row of a command has three parts:
 
 - A command that is not available is greyed. Its name and its text are at 45 % opacity, like a disabled button. Its mention stays readable, because it gives the reason. The row has the default cursor and no veil under the pointer.
 - While the commands show, the quick filters are hidden.
-- The list of the commands is too long for the panel. It shows ten rows and a half, then scrolls. The half row shows that the list goes on.
+- The list of the commands is too long for the panel. It shows nearly ten rows, then scrolls. The cut row shows that the list goes on.
 - The result of the commands `/backup` and `/scan` is a line above the list. The reason of a failure is in the error red. A long result scrolls inside a height of 56 px.
+
+**Lists.** From top to bottom:
+
+1. The two parts, "Favourites" and "Move buffer", are flat buttons with the look of the quick filters.
+2. The favourites have a second line of the same buttons, one per list. A name wider than 200 px ends with "…". The buttons take two lines at most, then scroll.
+3. The buffer has its sentence there instead, in `--muted`.
+4. The rows are the items. A row is about 48 px high, like a row of the search.
+   - The image, the name and the base are on the left, like in the search.
+   - The owner and the place are on the right, on two lines, with the badge of a mule and the folder of an archived character.
+   - The ✕ is at the end of the row. It is an icon button, without a frame.
+   - An item without a copy has its image at 35 % opacity. The text that says so is in `--warn`. Its name stays readable.
+   - The question before the removal of such an item is under its row. It has a `.danger` button and "Cancel" / "Annuler".
+   - A message about an item of the buffer is a row in `--warn`, with a ✕.
+
+A click anywhere on a row opens the card of the first copy. The row has the marks below. When an item has several copies, only the copy whose card is open is marked.
 
 <a id="marks-of-a-row"></a>**Marks of a row.** Two rows stand out. The game shows through both.
 
@@ -1000,11 +1017,13 @@ The row of a command has three parts:
 | the row under the pointer | a veil of 12 % gold |
 | the chosen row | a veil of 28 % gold, and the gold bar on its left |
 
-The head, the filters and the foot never scroll. The whole panel fits in its window of 640 × 544 px.
+The head, the tabs, the filters and the foot never scroll. The whole panel fits in its window of 640 × 544 px.
 
-**Scroll bars.** No surface of the overlay has a scroll bar around it. Six parts scroll with a bar:
+**Scroll bars.** No surface of the overlay has a scroll bar around it. Eight parts scroll with a bar:
 
 - the list of the panel, with the results and the lines of the entries;
+- the items of the view Lists;
+- the names of the favourite lists, beyond two lines;
 - a long result of a command;
 - the open tab of a card: the rolls, or the pieces of a set;
 - the description of a card, when the window is too low;
@@ -1098,7 +1117,8 @@ A grid has no box around it. Its title is a `.panel-title` above it.
 | the open row of the narrow list of characters | `CharacterRow` |
 | the open favourite list | `FavouriteLists` |
 | a list that holds the item, in the menu of the star | `FavouriteListMenu` |
-| the chosen row of the panel of the overlay | `OverlayPanel` |
+| the chosen row of the search of the overlay | `OverlaySearch` |
+| the item whose card is open, in the view Lists of the overlay | `OverlayListRow` |
 | the highlighted copy, in the list of the copies of the overlay | `OverlayCopiesList` |
 | the piece described, in the tab "Set" of the card of the overlay | `OverlayCardSet` |
 | the collection shown | `CollectionSelector` |

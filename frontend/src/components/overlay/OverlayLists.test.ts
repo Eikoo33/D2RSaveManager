@@ -1,0 +1,456 @@
+/** @module-tag component */
+import { enableAutoUnmount, flushPromises, mount, type VueWrapper } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import {
+  api,
+  ApiError,
+  type BufferedItem,
+  type BufferView,
+  type CharacterInfo,
+  type FavouritesView,
+  type ItemRecord,
+  type StashInfo,
+  type Status,
+} from '../../api'
+import { favourites } from '../../favourites'
+import { entry, GRIP, list, RING, SHAKO, VIEW } from '../../favourites.fixture'
+import { moveBuffer } from '../../moveBuffer'
+import { openCopiesList, openedCard, receiveOrder } from '../../overlayOrders'
+import { overlayPanelView } from '../../overlayPanelView'
+import { overlaySearch } from '../../overlaySearch'
+import { store } from '../../store'
+import OverlayPanel from './OverlayPanel.vue'
+
+enableAutoUnmount(afterEach)
+
+const buffered = (over: Partial<BufferedItem>): BufferedItem =>
+  ({
+    reference: 'r1',
+    name: 'Venom Grip',
+    itemId: '1a2b3c4d',
+    ownerId: '/Eikar',
+    folder: '',
+    location: 'inventory',
+    locationLabel: 'Inventory',
+    x: 0,
+    y: 0,
+    item: GRIP.copies[0].item,
+    ...over,
+  }) as BufferedItem
+const buffer = (entries: BufferedItem[], over: Partial<BufferView> = {}): BufferView => ({
+  entries,
+  removed: [],
+  unverified: [],
+  ...over,
+})
+
+let posted: unknown[]
+/** opens the panel on a part of the view Lists */
+async function open(part: 'favourites' | 'buffer') {
+  Object.assign(overlayPanelView, { tab: 'lists', part })
+  const w = mount(OverlayPanel, { attachTo: document.body })
+  await flushPromises()
+  posted.length = 0
+  return w
+}
+const click = async (w: Pick<VueWrapper, 'get'>, selector: string) => {
+  await w.get(selector).trigger('click')
+  await flushPromises()
+}
+const rows = (w: VueWrapper) => w.findAll('.list-row')
+const names = (w: VueWrapper) => w.findAll('.list-row .item-name').map((name) => name.text())
+const pressed = (w: VueWrapper) => w.findAll('.lists [aria-pressed="true"]').map((b) => b.text())
+const errors = (w: VueWrapper) => w.findAll('.lists .error-text').map((e) => e.text())
+const empty = (w: VueWrapper) => w.findAll('.lists .empty').map((e) => e.text())
+/** owner and place of each copy of a row */
+const places = (row: ReturnType<typeof rows>[number]) =>
+  row.findAll('.where').map((where) => where.findAll('.owner, .badge, .place').map((e) => e.text()))
+/** the backend answers its status, which the page reads regularly */
+async function answerStatus() {
+  store.status = { ...store.status! }
+  await flushPromises()
+}
+
+beforeEach(() => {
+  posted = []
+  vi.stubGlobal('ipc', { postMessage: (message: string) => posted.push(JSON.parse(message)) })
+  store.status = { language: 'en', itemLanguage: 'en', muleRegex: '^Mule' } as Status
+  store.offline = false
+  Object.assign(overlaySearch, { q: '', filter: 'all', results: null, selected: null, error: '' })
+  Object.assign(overlayPanelView, { tab: 'search', part: 'favourites', list: null })
+  Object.assign(favourites, { lists: [], loadError: null })
+  Object.assign(moveBuffer, { entries: [], unverified: [], notices: [], loadError: null })
+  openCopiesList.value = null
+  openedCard.value = null
+  vi.spyOn(api, 'favourites').mockResolvedValue(VIEW)
+  vi.spyOn(api, 'buffer').mockResolvedValue(buffer([buffered({})]))
+  vi.spyOn(api, 'characters').mockResolvedValue([
+    { id: '/Eikar', name: 'Eikar', folder: '', archived: false },
+    { id: '/MuleOne', name: 'MuleOne', folder: '', archived: false },
+    { id: 'Old/Lydia', name: 'Lydia', folder: 'Old', archived: true },
+  ] as CharacterInfo[])
+  vi.spyOn(api, 'stashes').mockResolvedValue([{ id: 'softcore', name: 'Shared stash' }] as StashInfo[])
+})
+afterEach(() => vi.unstubAllGlobals())
+
+describe('parts of the view Lists', () => {
+  it('are the favourites and the move buffer, one at a time; the field keeps the keyboard', async () => {
+    const w = await open('favourites')
+    const parts = () => w.findAll('.parts button').map((b) => [b.text(), b.attributes('aria-pressed')])
+    expect(parts()).toEqual([
+      ['Favourites', 'true'],
+      ['Move buffer', 'false'],
+    ])
+    await click(w, '.parts button:last-child')
+    expect(parts()).toEqual([
+      ['Favourites', 'false'],
+      ['Move buffer', 'true'],
+    ])
+    expect(names(w)).toEqual(['Venom Grip'])
+    expect(document.activeElement).toBe(w.get('input').element)
+  })
+})
+
+describe('favourites in the overlay', () => {
+  it('show the lists, and the items of the first one with the place of each copy', async () => {
+    const w = await open('favourites')
+    expect(w.findAll('.list-names button').map((b) => b.text())).toEqual(['Build', 'runes'])
+    expect(pressed(w)).toEqual(['Favourites', 'Build'])
+    expect(names(w)).toEqual(['Venom Grip', 'Harlequin Crest', 'Bul-Kathos Wedding Band'])
+    const [grip, shako] = rows(w)
+    expect(grip.get('.item-name').classes()).toContain('q-unique')
+    expect(rows(w)[2].get('.base').text()).toBe('Demonhide Gloves')
+    expect(grip.find('.type-icon').exists()).toBe(true)
+    expect(places(grip)).toEqual([['Eikar', 'Personal stash']])
+    expect(places(shako)).toEqual([
+      ['Eikar', 'Personal stash'],
+      ['Lydia', 'Archive', 'Personal stash'],
+    ])
+  })
+
+  // the snapshot kept by the list is in the language of the day it was added, and does not know the runewords
+  it('describe an item as its copy in the saves', async () => {
+    const [copy] = GRIP.copies
+    const item = { ...copy.item, name: 'Esprit', baseName: 'Monarque', quality: 'normal', runeword: true }
+    const spirit = entry({ name: 'Spirit', quality: 'normal', copies: [{ ...copy, item }] })
+    vi.mocked(api.favourites).mockResolvedValue({ lists: [list('Build', [spirit])] })
+    const w = await open('favourites')
+    expect(names(w)).toEqual(['Esprit'])
+    expect(w.get('.list-row .item-name').classes()).toContain('q-runeword')
+    expect(w.get('.list-row .base').text()).toBe('Monarque')
+  })
+
+  it('do not repeat a base that has the name of its item', async () => {
+    vi.mocked(api.favourites).mockResolvedValue({ lists: [list('Build', [entry({ name: 'Ring', baseName: 'Ring' })])] })
+    expect((await open('favourites')).find('.base').exists()).toBe(false)
+  })
+
+  it('show an item gone from the saves dimmed, without a card, with the last place where it was seen', async () => {
+    const seen = entry({
+      id: 'feedf00d',
+      name: 'Wisp Projector',
+      lastSeen: {
+        ownerType: 'character',
+        ownerId: '/Eikar',
+        ownerName: 'Eikar',
+        folder: '',
+        archived: false,
+        location: 'inventory',
+        x: 0,
+        y: 0,
+      },
+    })
+    vi.mocked(api.favourites).mockResolvedValue({ lists: [list('Build', [RING, seen, GRIP])] })
+    const w = await open('favourites')
+    expect(rows(w).map((r) => r.classes('missing'))).toEqual([true, true, false])
+    expect(rows(w).map((r) => r.findAll('.not-found').map((e) => e.text()))).toEqual([
+      ['Not found'],
+      ['Not found — last seen: Eikar · Inventory'],
+      [],
+    ])
+    expect(rows(w).map((r) => r.findAll('.copy').length)).toEqual([0, 0, 1])
+  })
+
+  it('open the list clicked, still open when the panel shows again; the first one when it is gone', async () => {
+    vi.mocked(api.favourites).mockResolvedValue({ lists: [list('Build', [GRIP]), list('Trade', [SHAKO])] })
+    const w = await open('favourites')
+    await click(w, '.list-names button:last-child')
+    expect(pressed(w)).toEqual(['Favourites', 'Trade'])
+    expect(names(w)).toEqual(['Harlequin Crest'])
+    w.unmount()
+    const again = await open('favourites')
+    expect(names(again)).toEqual(['Harlequin Crest'])
+    vi.mocked(api.favourites).mockResolvedValue({ lists: [list('Build', [GRIP])] })
+    await answerStatus()
+    expect(names(again)).toEqual(['Venom Grip'])
+    expect(pressed(again)).toEqual(['Favourites', 'Build'])
+  })
+
+  it('say that a list is empty, or that there is no list, once they are read', async () => {
+    let answer = (_: FavouritesView) => {}
+    vi.mocked(api.favourites).mockReturnValue(new Promise((resolve) => (answer = resolve)))
+    const w = await open('favourites')
+    expect(empty(w)).toEqual([])
+    answer({ lists: [] })
+    await flushPromises()
+    expect(empty(w)).toEqual(['No favourite list yet. Create one in the application.'])
+    vi.mocked(api.favourites).mockResolvedValue({ lists: [list('Build')] })
+    await answerStatus()
+    expect(empty(w)).toEqual(['This list is empty.'])
+  })
+
+  it('remove an item from the open list alone', async () => {
+    vi.spyOn(api, 'removeFavourite').mockResolvedValue({ lists: [list('Build', [SHAKO, RING])] })
+    const w = await open('favourites')
+    const cross = rows(w)[0].get('button.remove')
+    expect(cross.attributes()).toMatchObject({ title: 'Remove from the list', 'aria-label': 'Remove from the list' })
+    await click(w, 'button.remove')
+    expect(vi.mocked(api.removeFavourite).mock.calls).toEqual([['Build', '1a2b3c4d']])
+    expect(names(w)).toEqual(['Harlequin Crest', 'Bul-Kathos Wedding Band'])
+    expect(posted).toEqual([])
+    expect(document.activeElement).toBe(w.get('input').element)
+  })
+
+  // nothing could put it back: the card of an item in the saves can
+  it('ask before they remove an item gone from the saves', async () => {
+    vi.spyOn(api, 'removeFavourite').mockResolvedValue({ lists: [list('Build', [GRIP, SHAKO])] })
+    const w = await open('favourites')
+    const lost = () => rows(w)[2]
+    await click(lost(), 'button.remove')
+    expect(lost().get('.confirm').text()).toContain('It is not found in the saves: this cannot be undone.')
+    await click(lost(), '.confirm .cancel')
+    expect(w.find('.confirm').exists()).toBe(false)
+    expect(api.removeFavourite).not.toHaveBeenCalled()
+    await click(lost(), 'button.remove')
+    await click(lost(), '.confirm .danger')
+    expect(vi.mocked(api.removeFavourite).mock.calls).toEqual([['Build', 'deadbeef']])
+    expect(names(w)).toEqual(['Venom Grip', 'Harlequin Crest'])
+    expect(w.find('.confirm').exists()).toBe(false)
+  })
+
+  it('have no button that creates, renames or deletes a list, nor puts one in the buffer', async () => {
+    const w = await open('favourites')
+    expect(w.findAll('.lists button:not(.copy, .remove)').map((b) => b.text())).toEqual([
+      'Favourites',
+      'Move buffer',
+      'Build',
+      'runes',
+    ])
+  })
+})
+
+describe('move buffer in the overlay', () => {
+  it('says that nothing moves while the game runs, then shows its items with their owner and place', async () => {
+    const spirit = { ...GRIP.copies[0].item, name: 'Spirit', baseName: 'Monarch', quality: 'normal', uniqueId: null }
+    vi.mocked(api.buffer).mockResolvedValue(
+      buffer([
+        buffered({}),
+        buffered({ reference: 'r2', itemId: '2', ownerId: '/MuleOne', item: { ...spirit, runeword: true } }),
+        buffered({ reference: 'r3', itemId: '3', ownerId: 'Old/Lydia', folder: 'Old' }),
+        buffered({ reference: 'r4', itemId: '4', ownerId: 'softcore', location: 'stash-tab-2', locationLabel: 'Tab 2' }),
+      ]),
+    )
+    const w = await open('buffer')
+    expect(w.get('.lists .note').text()).toBe(
+      'Nothing moves while the game runs. Quit the game, then drop these items from the Transfer tab of the application.',
+    )
+    expect(names(w)).toEqual(['Venom Grip', 'Spirit', 'Venom Grip', 'Venom Grip'])
+    expect(rows(w)[1].get('.item-name').classes()).toContain('q-runeword')
+    expect(rows(w)[1].get('.base').text()).toBe('Monarch')
+    expect(rows(w).map(places)).toEqual([
+      [['Eikar', 'Inventory']],
+      [['MuleOne', 'Mule', 'Inventory']],
+      [['Lydia', 'Old', 'Inventory']],
+      [['Shared stash', 'Tab 2']],
+    ])
+  })
+
+  it('says that it is empty, once it is read', async () => {
+    let answer = (_: BufferView) => {}
+    vi.mocked(api.buffer).mockReturnValue(new Promise((resolve) => (answer = resolve)))
+    const w = await open('buffer')
+    expect(empty(w)).toEqual([])
+    answer(buffer([]))
+    await flushPromises()
+    expect(empty(w)).toEqual(['The buffer is empty. Open the card of an item to put it here.'])
+  })
+
+  it('removes an item, and has no button that empties it', async () => {
+    vi.mocked(api.buffer).mockResolvedValue(buffer([buffered({}), buffered({ reference: 'r2', itemId: '2' })]))
+    vi.spyOn(api, 'removeFromBuffer').mockResolvedValue(buffer([buffered({})]))
+    const w = await open('buffer')
+    expect(rows(w)[1].get('button.remove').attributes('title')).toBe('Remove from the buffer')
+    await click(rows(w)[1] as never, 'button.remove')
+    expect(vi.mocked(api.removeFromBuffer).mock.calls).toEqual([['r2']])
+    expect(rows(w)).toHaveLength(1)
+    expect(w.findAll('.lists button:not(.copy, .remove)').map((b) => b.text())).toEqual(['Favourites', 'Move buffer'])
+  })
+
+  // the backend tells it once, to the first page that reads the buffer
+  it('keeps the message of an item that has left the buffer until it is closed', async () => {
+    const removed = [{ name: 'Shako', reason: 'missing' as const, message: 'Not in the saves any more.' }]
+    vi.mocked(api.buffer).mockResolvedValueOnce(buffer([], { removed }))
+    const w = await open('buffer')
+    await answerStatus()
+    expect(w.get('.notice').text()).toContain('Removed from the buffer: Shako. Not in the saves any more.')
+    await click(w, '.notice button[aria-label="Close"]')
+    expect(w.find('.notice').exists()).toBe(false)
+  })
+
+  it('names an item whose save cannot be read, which can be removed', async () => {
+    const unverified = [{ reference: 'r9', name: 'Shako', file: 'Eikar.d2s' }]
+    vi.mocked(api.buffer).mockResolvedValue(buffer([], { unverified }))
+    vi.spyOn(api, 'removeFromBuffer').mockResolvedValue(buffer([]))
+    const w = await open('buffer')
+    await answerStatus()
+    expect(empty(w)).toEqual([])
+    expect(w.findAll('.notice span').map((n) => n.text())).toEqual([
+      'Not checked: Shako (Eikar.d2s cannot be read), kept in the buffer.',
+    ])
+    await click(w, '.notice button[aria-label="Remove from the buffer"]')
+    expect(vi.mocked(api.removeFromBuffer).mock.calls).toEqual([['r9']])
+    expect(w.find('.notice').exists()).toBe(false)
+  })
+
+  it('gives the id of an owner whose name cannot be read, says why, then reads it again', async () => {
+    vi.mocked(api.characters).mockRejectedValueOnce(new ApiError(500, 'IO_ERROR', 'Unreadable'))
+    const w = await open('buffer')
+    expect(places(rows(w)[0])).toEqual([['/Eikar', 'Inventory']])
+    expect(errors(w)).toEqual(['Unreadable'])
+    await answerStatus()
+    expect(places(rows(w)[0])).toEqual([['Eikar', 'Inventory']])
+    expect(errors(w)).toEqual([])
+  })
+})
+
+describe('card of an item of the lists', () => {
+  const SHAKO_CARDS = SHAKO.copies.map(({ id }) => ({ type: 'openCard', itemId: 'unique:254', copy: id }))
+  const marked = (w: VueWrapper) => w.findAll('.copy').map((c) => c.attributes('aria-current') === 'true')
+
+  it('is the one of the copy clicked, by the key of its row in the search', async () => {
+    const w = await open('favourites')
+    const [first, second] = rows(w)[1].findAll('.copy')
+    await first.trigger('click')
+    expect(marked(w)).toEqual([false, true, false])
+    await second.trigger('click')
+    expect(marked(w)).toEqual([false, false, true])
+    expect(posted).toEqual(SHAKO_CARDS)
+    expect(document.activeElement).toBe(w.get('input').element)
+  })
+
+  it('closes at a second click, unless its window has closed it already', async () => {
+    const w = await open('favourites')
+    const copy = () => rows(w)[1].get('.copy')
+    await copy().trigger('click')
+    await copy().trigger('click')
+    expect(posted).toEqual([SHAKO_CARDS[0], { type: 'closeCards' }])
+    expect(marked(w)).toEqual([false, false, false])
+    await copy().trigger('click')
+    receiveOrder({ type: 'cardClosed', itemId: 'unique:254' })
+    await copy().trigger('click')
+    expect(posted.slice(2)).toEqual([SHAKO_CARDS[0], SHAKO_CARDS[0]])
+  })
+
+  it('opens from the buffer too, without joining the recent searches', async () => {
+    const item: ItemRecord['item'] = { ...GRIP.copies[0].item, uniqueId: null, runeword: true, name: 'Spirit', category: 'shld' }
+    vi.mocked(api.buffer).mockResolvedValue(buffer([buffered({ item })]))
+    const w = await open('buffer')
+    await click(w, '.copy')
+    expect(posted).toEqual([{ type: 'openCard', itemId: 'runeword:spirit:shld', copy: '1a2b3c4d' }])
+    expect(localStorage.getItem('d2r.overlay.recentSearches')).toBeNull()
+  })
+})
+
+describe('lists that follow what changes elsewhere', () => {
+  // the card is in another window, a page of its own: the revision of the saves says nothing of it
+  it.each([
+    ['at each status', answerStatus],
+    ['when the window gets the keyboard', () => void window.dispatchEvent(new Event('focus'))],
+    ['when the saves change', () => void store.revision++],
+  ])('are read again %s', async (_, happen) => {
+    const w = await open('favourites')
+    vi.mocked(api.favourites).mockResolvedValue({ lists: [list('Build', [SHAKO])] })
+    await happen()
+    await flushPromises()
+    expect(names(w)).toEqual(['Harlequin Crest'])
+    await click(w, '.parts button:last-child')
+    vi.mocked(api.buffer).mockResolvedValue(buffer([]))
+    await happen()
+    await flushPromises()
+    expect(names(w)).toEqual([])
+  })
+
+  it('are read only while their part shows', async () => {
+    const w = await open('favourites')
+    expect(api.buffer).not.toHaveBeenCalled()
+    await click(w, '.parts button:last-child')
+    vi.mocked(api.favourites).mockClear()
+    await answerStatus()
+    window.dispatchEvent(new Event('focus'))
+    expect(api.favourites).not.toHaveBeenCalled()
+    await click(w, '[role="tab"]')
+    vi.mocked(api.buffer).mockClear()
+    await answerStatus()
+    window.dispatchEvent(new Event('focus'))
+    expect(api.buffer).not.toHaveBeenCalled()
+  })
+
+  it('stay under the reason of a failed reading, in red', async () => {
+    const w = await open('favourites')
+    vi.mocked(api.favourites).mockRejectedValueOnce(new ApiError(500, 'IO_ERROR', 'Unreadable'))
+    await answerStatus()
+    expect(errors(w)).toEqual(['Unreadable'])
+    expect(names(w)).toHaveLength(3)
+    await answerStatus()
+    expect(errors(w)).toEqual([])
+  })
+
+  it('do not say that they are empty when they cannot be read', async () => {
+    vi.mocked(api.favourites).mockRejectedValue(new ApiError(500, 'IO_ERROR', 'Unreadable'))
+    vi.mocked(api.buffer).mockRejectedValue(new ApiError(500, 'IO_ERROR', 'Unreadable'))
+    const w = await open('favourites')
+    expect(empty(w)).toEqual([])
+    await click(w, '.parts button:last-child')
+    expect(errors(w)).toEqual(['Unreadable'])
+    expect(empty(w)).toEqual([])
+  })
+
+  it('say that the backend does not answer', async () => {
+    const w = await open('favourites')
+    store.offline = true
+    await flushPromises()
+    expect(errors(w)).toEqual(['Backend unreachable: is it running?'])
+  })
+
+  it('are read again after a refusal, whose reason stays until the next action or change of the saves', async () => {
+    const refusal = new ApiError(404, 'NOT_FOUND', 'Unknown list')
+    vi.spyOn(api, 'removeFavourite').mockRejectedValue(refusal)
+    const w = await open('favourites')
+    vi.mocked(api.favourites).mockResolvedValue({ lists: [list('Trade', [GRIP])] })
+    await click(w, 'button.remove')
+    expect(errors(w)).toEqual(['Unknown list'])
+    expect(pressed(w)).toEqual(['Favourites', 'Trade'])
+    await answerStatus()
+    expect(errors(w)).toEqual(['Unknown list'])
+    store.revision++
+    await flushPromises()
+    expect(errors(w)).toEqual([])
+    await click(w, 'button.remove')
+    vi.mocked(api.removeFavourite).mockResolvedValue({ lists: [] })
+    await click(w, 'button.remove')
+    expect(errors(w)).toEqual([])
+  })
+})
+
+describe('view Lists in French', () => {
+  it('has its texts', async () => {
+    store.status = { ...store.status!, language: 'fr' }
+    vi.mocked(api.buffer).mockResolvedValue(buffer([]))
+    const w = await open('buffer')
+    expect(w.findAll('.parts button').map((b) => b.text())).toEqual(['Favoris', 'Tampon de déplacement'])
+    expect(w.get('.lists .note').text()).toBe(
+      "Rien ne bouge pendant que le jeu tourne. Quittez le jeu, puis déposez ces objets depuis l'onglet Transfert de l'application.",
+    )
+    expect(empty(w)).toEqual(["Le tampon est vide. Ouvrez la carte d'un objet pour l'y mettre."])
+  })
+})

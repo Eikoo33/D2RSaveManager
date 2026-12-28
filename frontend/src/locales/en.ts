@@ -1139,6 +1139,12 @@ const messages = {
   'overlay.fold': 'Fold the overlay (Esc)',
   'overlay.gameRunning': 'The game is running.',
   'overlay.gameStopped': 'The game is not running.',
+  'overlay.tabs': 'Views',
+  'overlay.tab.lists': 'Lists',
+  'overlay.part.buffer': 'Move buffer',
+  'overlay.bufferNote':
+    'Nothing moves while the game runs. Quit the game, then drop these items from the Transfer tab of the application.',
+  'overlay.bufferEmpty': 'The buffer is empty. Open the card of an item to put it here.',
   'overlay.filter.unique': 'Unique',
   'overlay.filter.set': 'Set',
   'overlay.filter.runeword': 'Runeword',

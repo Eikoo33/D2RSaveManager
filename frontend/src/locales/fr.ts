@@ -1144,6 +1144,12 @@ const messages: Record<Key, string> = {
   'overlay.fold': "Replier l'overlay (Échap)",
   'overlay.gameRunning': 'Le jeu est lancé.',
   'overlay.gameStopped': "Le jeu n'est pas lancé.",
+  'overlay.tabs': 'Vues',
+  'overlay.tab.lists': 'Listes',
+  'overlay.part.buffer': 'Tampon de déplacement',
+  'overlay.bufferNote':
+    "Rien ne bouge pendant que le jeu tourne. Quittez le jeu, puis déposez ces objets depuis l'onglet Transfert de l'application.",
+  'overlay.bufferEmpty': "Le tampon est vide. Ouvrez la carte d'un objet pour l'y mettre.",
   'overlay.filter.unique': 'Unique',
   'overlay.filter.set': 'Ensemble',
   'overlay.filter.runeword': 'Mot runique',
