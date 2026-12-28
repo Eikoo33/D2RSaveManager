@@ -1685,7 +1685,7 @@ A base is one kind of item of the game: a Short Sword, a Ring, a Minor Healing P
 | its required level | `levelreq` |
 | its required strength and dexterity (empty, negative or invalid = 0) | `reqstr`, `reqdex` |
 | two-handed | `2handed` |
-| held in one hand by a barbarian | `1or2handed` |
+| can be held in one hand by a barbarian ([its damage](#two-handed-sword-of-a-barbarian)) | `1or2handed` |
 | its size in a grid, width × height | `invwidth` × `invheight` |
 | whether a quantity is saved | `stackable` |
 | quest item | `quest`, `questdiffcheck` |
@@ -1912,7 +1912,7 @@ No slot takes the item in these situations:
 |---|---|
 | a two-handed weapon (`2handed`) | the other hand of its weapon set must be free, except for its quiver or for the grimoire of a Warlock |
 | a two-handed weapon and a grimoire (`grim`) | only for a Warlock, and never with a bow or a crossbow. A barbarian holds a `1or2handed` sword in one hand, so it can also hold a grimoire (see [Two-handed weapon of a Warlock](#two-handed-weapon-of-a-warlock)) |
-| a sword that is `1or2handed` | a barbarian holds it in one hand |
+| a sword that is `1or2handed` | a barbarian holds it in one hand. Its damage depends on the other hand: see [Two-handed sword of a Barbarian](#two-handed-sword-of-a-barbarian) |
 | two weapons (both of the family `weap`) | only for a barbarian |
 | two claws (both of the family `h2h`) | only for an assassin |
 | a claw and another weapon | never |
@@ -1940,7 +1940,7 @@ A Warlock can hold a two-handed weapon with a grimoire. The two items are in the
 
 - [`RG-DEP-06`](functional-specification.md#rg-dep-06) gives the message of each refusal.
 - A grimoire is an item of the type `grim` or of a type that descends from it. `armor.txt` has 15 bases of this type, for example Old Book, Burnt Text and Forgotten Volume.
-- A barbarian holds a `1or2handed` sword in one hand. Its other hand follows the general rule of the class items: a grimoire is accepted there with a warning.
+- A barbarian holds a `1or2handed` sword in one hand. Its other hand follows the general rule of the class items: a grimoire is accepted there with a warning. The damage of the sword has [its own rule](#two-handed-sword-of-a-barbarian).
 - The rule does not concern the mercenaries. A grimoire is a class item. No mercenary takes it.
 
 ### Class items
@@ -2881,7 +2881,10 @@ A weapon is an item of category `weap` on a hand of the weapon set. A shield, a 
 | a two-handed weapon (`2handed`) | `2handmindam` / `2handmaxdam` | `StrBonus` and `DexBonus` | `weapons.txt`. The choice of the columns is deduced from the game, to check |
 | a two-handed weapon held by a Warlock with a grimoire in the other hand (see [Two-handed weapon of a Warlock](#two-handed-weapon-of-a-warlock)) | `2handmindam` / `2handmaxdam`, as without the grimoire | `StrBonus` and `DexBonus` | `weapons.txt`. The choice of the columns is deduced from the game, to check |
 | a bow or a crossbow | `2handmindam` / `2handmaxdam` | `DexBonus` | `weapons.txt`: `StrBonus` is empty for these weapons. The choice of the columns is deduced from the game, to check |
-| a two-handed sword (`1or2handed`) held by a Barbarian | `mindam` / `maxdam`, even with the other hand empty | `StrBonus` and `DexBonus` | `weapons.txt`. The choice of the columns is deduced from the game, to check |
+| a two-handed sword (`1or2handed`) held by a Barbarian, the other hand empty | `2handmindam` / `2handmaxdam` | `StrBonus` and `DexBonus` | `weapons.txt`. The choice of the columns is seen in the game: see [below](#two-handed-sword-of-a-barbarian) |
+| the same sword held by a Barbarian, a shield in the other hand | `mindam` / `maxdam` | `StrBonus` and `DexBonus` | `weapons.txt`. The choice of the columns is seen in the game: see [below](#two-handed-sword-of-a-barbarian) |
+| the same sword held by a Barbarian, an item he cannot use in the other hand | `2handmindam` / `2handmaxdam`, as with an empty hand | `StrBonus` and `DexBonus` | `weapons.txt`. The choice of the columns is deduced from the game, to check: see [below](#two-handed-sword-of-a-barbarian) |
+| the same sword held by a Barbarian, any other usable item in the other hand, such as a second weapon | `mindam` / `maxdam` | `StrBonus` and `DexBonus` | `weapons.txt`. The choice of the columns is deduced from the game. The case of the shield is the basis |
 | the same sword held by another class | `2handmindam` / `2handmaxdam` | `StrBonus` and `DexBonus` | `weapons.txt`. The choice of the columns is deduced from the game, to check |
 | two weapons the character can use, one in each hand | those of each weapon | those of each weapon | one damage per weapon: see [Two weapons in hand](#two-weapons-in-hand) |
 
@@ -2889,6 +2892,25 @@ A weapon is an item of category `weap` on a hand of the weapon set. A shield, a 
 - With one usable weapon and one unusable weapon, only the usable one counts. This is checked in the game on Picsou. He holds Grief and a Blade of Ali Baba. The Blade of Ali Baba asks for 70 strength, and he has 48. The capture shows one line: an attack rating of 1742 and a damage of 541–632. The skill of his right mouse button is not known. These are the values of Grief alone. They are the same with Grief in the right hand and in the left hand.
 - With one unusable weapon and nothing in the other hand, the game shows two identical lines. This was seen on Eikard with Buriza-Do Kyanon. Each line gives an attack rating of 1251 and a damage of 163–298. The application shows one line, as for bare hands. The values of the application were not compared. The equipment of Eikard changed after the capture. This case is to compare.
 - An ethereal weapon has half more base damage, rounded down, as for the mercenary. This is deduced from the game, to check. No table gives this bonus.
+
+##### Two-handed sword of a Barbarian
+
+Two captures of Picsou show the choice of the columns. He holds Shadowfang, a two-handed sword. Its card gives a one-hand damage of 4–18 and a two-hand damage of 16–34.
+
+| Other hand | Damage of the sword | Physical damage | Damage of every kind, in the game |
+|---|---|---|---|
+| empty | 16–34 | 32–68 | 116–230 |
+| the shield Stormguild | 4–18 | 8–36 | 93–204 |
+
+- The game shows the damage of the sword on its card. The two captures show the damage of every kind.
+- The physical damage is computed. It counts in the damage of every kind.
+- The physical damage and the damage of every kind count his skills. His strength adds 48 % to the physical damage. Blade Mastery adds 53 %.
+- The elemental damages of his items give 84–162. This value is computed too. Stormguild adds 1–6 lightning damage.
+- The other hand belongs to the same weapon set.
+- An item that the character cannot use leaves the other hand empty for this rule. The sword then has its two-hand damage.
+  - Such an item can be a shield or a weapon with too high requirements. For a Barbarian, a grimoire is such an item too.
+  - This is deduced from the game, to check. The game ignores a weapon that the character cannot use ([Weapon in hand](#weapon-in-hand)). No capture shows this case with a two-handed sword.
+- This rule is for the character. The mercenary of act 5 has [its own rule](#physical-damage).
 
 ##### What the game confirms for the bare hands
 

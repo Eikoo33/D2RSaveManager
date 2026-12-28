@@ -591,6 +591,15 @@ mod tests {
         );
     }
 
+    /// Deduced from the game, which keeps this damage beside a shield (`with_skills`).
+    #[test]
+    fn a_two_handed_sword_beside_another_weapon_has_its_damage_in_one_hand() {
+        // Two-Handed Sword: 2–9 in one hand, 8–17 in both; Hand Axe: 3–6; × 300 %
+        let items = vec![worn("2hs", 4, &[]), worn("hax", 5, &[])];
+        let damages = without_skills(&character(BARBARIAN, &[], items)).map(|(_, damage)| damage);
+        assert_eq!(damages, [(6, 27), (9, 18)]);
+    }
+
     /// The attack rating and the total damage of a weapon with the skills.
     type WithSkills = (Option<i64>, Option<(i64, i64)>);
 

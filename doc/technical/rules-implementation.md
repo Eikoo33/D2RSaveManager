@@ -1193,7 +1193,8 @@ Rules: [Damage of the character](../functional/business-rules.md#damage-of-the-c
 | `placement::attributes::character_counted_items` | the active items the character can use |
 | `placement::attributes::character_detailed_totals` | the statistics of these items, by source |
 | `hands` | the two hand slots of a weapon set |
-| `in_hands` | the weapon on each of the two slots, among the items that count |
+| `in_hands` | the weapon on each of the two slots, among the items that count. It also fills `Weapon.alone` |
+| `Weapon.alone` | whether the other hand is empty. An item that does not count leaves it empty |
 | `held_weapons` | the usable weapon of each hand of the character |
 | `character_weapons` | the weapons of `held_weapons` when there are two |
 | `mercenary_damage(kind, character)` | the damages of the mercenary. It returns `None` with a usable weapon in each hand ([Two weapons of a mercenary](#two-weapons-of-a-mercenary)). It also returns `None` without a mercenary of known type and experience. Served as `MercenaryStats.damage` |
@@ -1202,7 +1203,7 @@ Rules: [Damage of the character](../functional/business-rules.md#damage-of-the-c
 | `mercenary_weapon_damage` | the damages of the mercenary with a given weapon, or with bare hands. An argument holds what the active auras give |
 | `mercenary_damage_with` | the same computation as `mercenary_damage`, with the active auras |
 | `weapon_damage` | the damages of the character with a given weapon, or with bare hands. An argument holds what the passive skills, the masteries and the active auras give |
-| `Weapon::damage` | the base damage of a weapon: the columns of one or of two hands, then the ethereal bonus |
+| `Weapon::damage` | the base damage of a weapon: the columns of one or of two hands, then the ethereal bonus. Its argument tells whether the wearer holds a `1or2handed` sword in one hand |
 | `Weapon::attribute_bonuses` | `StrBonus` and `DexBonus` of a weapon |
 | `BARE_HANDS_DAMAGE`, `BARE_HANDS_BONUSES` | the damage and the attribute bonuses of a character or of a mercenary without a usable weapon. A mercenary adds this damage to that of its type. No table of the game gives them |
 | `Wearer` | what the computation needs besides the items: level, attributes, own damage, attribute bonuses, weapon, statistics of the passive skills, of the masteries and of the active auras |
@@ -1224,7 +1225,29 @@ Rules: [Damage of the character](../functional/business-rules.md#damage-of-the-c
 - a mercenary with bare hands;
 - a mercenary with one weapon or with two.
 
-One rule differs. The items can give a [percent of an element](#percent-of-an-element). This percent counts for a character only.
+Two rules depend on the wearer.
+
+The first rule is the [percent of an element](#percent-of-an-element) that the items can give. It counts for a character only.
+
+The second rule is the [two-handed sword of a Barbarian](../functional/business-rules.md#two-handed-sword-of-a-barbarian). The caller of `Weapon::damage` chooses the hands:
+
+| Wearer | Function | A `1or2handed` sword is held in one hand |
+|---|---|---|
+| Barbarian | `weapon_damage` | when `Weapon.alone` is false |
+| character of another class | `weapon_damage` | never |
+| mercenary | `mercenary_weapon_damage` | always |
+
+`Weapon.alone` is also true when the other hand holds an item that the Barbarian cannot use. This case is deduced from the game, to check.
+
+These tests check this choice:
+
+| Test | File | What it pins |
+|---|---|---|
+| `the_two_handed_sword_of_the_reference_barbarian_has_the_damage_the_game_shows` | `src/statistics/with_skills.rs` | Picsou with Shadowfang, as the game shows: 116–230 alone, 93–204 with a shield |
+| `a_two_handed_sword_has_its_damage_in_both_hands_unless_a_barbarian_holds_an_item_in_the_other` | `src/statistics/damage.rs` | the cases of the other hand, for a Barbarian, a Paladin and a Warlock |
+| `a_two_handed_sword_of_a_barbarian_follows_the_other_hand_of_its_weapon_set` | `src/statistics/damage.rs` | a sword in each weapon set, one with a shield and one alone |
+| `a_two_handed_sword_beside_another_weapon_has_its_damage_in_one_hand` | `src/statistics/two_weapons.rs` | a second weapon in the other hand |
+| `a_two_handed_sword_of_a_barbarian_mercenary_keeps_its_damage_in_one_hand` | `src/statistics/damage.rs` | the mercenary of act 5 with the sword alone |
 
 `damages` leaves out the magic damage of the items. `DamageKind` has no value for it.
 
@@ -1249,7 +1272,7 @@ Two more tests cover the poisons of one item:
 | `the_poisons_of_one_item_add_up_over_the_mean_of_their_lengths` | `src/describe/described_item.rs` | the poison line on the card of a Trident. The game shows the first case: a Tal rune and a Perfect Emerald |
 | `every_poison_of_every_item_has_its_length_in_the_mean` | `tests/auras_on_the_sheet.rs` | the two cases to check in the game. In the first, an item has a poison of its own and one in a socket. In the second, an item with two poisons is worn with another poison |
 
-The first test of the first table builds its mercenary. The game shows 208–232 for the mercenary of Lydia. Both have the same level and the same strength.
+`a_mercenary_without_a_weapon_adds_its_type_to_the_bare_hands_raised_by_its_strength` builds its mercenary. The game shows 208–232 for the mercenary of Lydia. Both have the same level and the same strength.
 
 The two tests on Valhara add up the damages of every kind, as the line of the game does.
 

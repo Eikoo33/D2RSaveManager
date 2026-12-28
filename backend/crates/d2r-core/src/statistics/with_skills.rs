@@ -265,18 +265,22 @@ mod tests {
     const COLD_MASTERY: i32 = 65;
 
     /// Identifiers of statistics (`itemstatcost.txt`): `vitality`, `maxstamina`,
-    /// `item_armor_percent`, `armorclass`, `fireresist`, `firemindam`, `firemaxdam`,
-    /// `lightmindam`, `lightmaxdam`, `item_levelreq`, `item_tohit_percent`, `passive_fire_mastery`
+    /// `item_armor_percent`, `item_maxdamage_percent`, `item_mindamage_percent`, `armorclass`, `fireresist`, `firemindam`, `firemaxdam`,
+    /// `lightmindam`, `lightmaxdam`, `coldmindam`, `coldmaxdam`, `item_levelreq`, `item_tohit_percent`, `passive_fire_mastery`
     /// and `passive_ltng_mastery`.
     const VITALITY: i32 = 3;
     const STAMINA: i32 = 11;
     const ENHANCED_DEFENSE: i32 = 16;
+    const ENHANCED_MAX_DAMAGE: i32 = 17;
+    const ENHANCED_MIN_DAMAGE: i32 = 18;
     const DEFENSE: i32 = 31;
     const FIRE_RESISTANCE: i32 = 39;
     const FIRE_MIN: i32 = 48;
     const FIRE_MAX: i32 = 49;
     const LIGHTNING_MIN: i32 = 50;
     const LIGHTNING_MAX: i32 = 51;
+    const COLD_MIN: i32 = 54;
+    const COLD_MAX: i32 = 55;
     const LEVEL_REQUIREMENT: i32 = 92;
     const ATTACK_RATING_PERCENT: i32 = 119;
     const FIRE_SKILL_DAMAGE: i32 = 329;
@@ -643,6 +647,48 @@ mod tests {
         });
         let rating = values.attack_rating.map(|rating| rating.value);
         assert_eq!((rating, total), (Some(1742), (541, 632)));
+    }
+
+    /// Picsou with Shadowfang, a two-handed sword: 4–18 in one hand and 16–34 in both with its
+    /// +100 %. The game shows 116–230 when his other hand is empty and 93–204 with the shield
+    /// Stormguild, which adds 1–6 lightning damage (captures of the user).
+    #[test]
+    fn the_two_handed_sword_of_the_reference_barbarian_has_the_damage_the_game_shows() {
+        let shadowfang = Item {
+            stats: ring(&[
+                (ENHANCED_MAX_DAMAGE, 100),
+                (ENHANCED_MIN_DAMAGE, 100),
+                (COLD_MIN, 10),
+                (COLD_MAX, 30),
+            ])
+            .stats,
+            ..weapon("2hs", 4)
+        };
+        let stormguild = Item {
+            stats: ring(&[(LIGHTNING_MIN, 1), (LIGHTNING_MAX, 6)]).stats,
+            ..weapon("lrg", 5)
+        };
+        // × 201 %, 48 % for the strength and 53 % for Blade Mastery
+        for (items, physical, total) in [
+            (vec![shadowfang.clone()], (32, 68), (116, 230)),
+            (vec![shadowfang, stormguild], (8, 36), (93, 204)),
+        ] {
+            let mut picsou = reference(include_bytes!("../../../../testdata/saves/Picsou.d2s"));
+            picsou.items.retain(|item| {
+                item.mode != Mode::Equipped || ![4, 5].contains(&item.body_location)
+            });
+            picsou.items.extend(items);
+            let values = with_skills(&picsou, WeaponSet::First).expect("a mastery");
+            let damages = values.damage.expect("a damage with the mastery");
+            let shown = damages.iter().fold((0, 0), |(min, max), damage| {
+                (min + damage.min, max + damage.max)
+            });
+            let rating = values.attack_rating.map(|rating| rating.value);
+            assert_eq!(
+                (rating, (damages[0].min, damages[0].max), shown),
+                (Some(1742), physical, total)
+            );
+        }
     }
 
     /// Levitate asks for one weapon of any type and gives the statistics of a mastery. Not
