@@ -31,6 +31,9 @@ groma:
     - scanner: rust
       file: backend/crates/d2r-app/src/scan/passive_skills_dto.rs
       symbol: new
+    - scanner: rust
+      file: backend/crates/d2r-app/src/scan/passive_chances_dto.rs
+      symbol: new
   technology: Rust, crate d2r-app, serde
 description: Data transfer objects the scan fills
 ---
