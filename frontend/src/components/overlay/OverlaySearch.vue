@@ -12,6 +12,7 @@ import {
   overlayBackup,
   type OverlayCommand,
   overlayScan,
+  typedAfterName,
 } from '../../overlayCommands'
 import { closeCopiesList, closeOpenedCard, isOpened, openCard } from '../../overlayCards'
 import { type CopyKey, openCopiesList, openedCard } from '../../overlayOrders'
@@ -37,15 +38,15 @@ const mode = computed(() => {
 })
 /** key of the chosen line of a list that is not the results */
 const chosenLine = ref<string | null>(null)
-/** Enter was pressed on a command that is not available yet */
-const refused = ref(false)
+/** why the command chosen did not run: it is not available yet, or refuses the text after its name */
+const refused = ref('')
 
 let timer: number | undefined
 watch([() => search.q, () => search.filter, () => store.revision], ([q], [before]) => {
   clearTimeout(timer)
   if (q !== before) {
     chosenLine.value = null
-    refused.value = false
+    refused.value = ''
     if (typed.value) forgetAnswers()
     scroller.value!.scrollTop = 0
   }
@@ -192,8 +193,8 @@ function answerLine({ key }: CatalogueMatch) {
 const commands = computed(() => matchingCommands(typed.value))
 function runCommand({ run }: OverlayCommand) {
   if (!run) return
-  search.q = ''
-  run()
+  refused.value = run(typedAfterName(typed.value)) ?? ''
+  if (!refused.value) search.q = ''
 }
 /** end of the line of a command: the key that runs the chosen one, or that it is still to come */
 function mentionOf(command: OverlayCommand, chosen: boolean) {
@@ -260,7 +261,7 @@ function onKey(e: KeyboardEvent) {
   if (mode.value === 'results') rememberSearch(typed.value)
   const chosen = shown.value.lines[chosenIndex.value]
   if (chosen) chosen.run!()
-  else refused.value = mode.value === 'commands' && commands.value.some((c) => !c.run)
+  else if (mode.value === 'commands' && commands.value.some((c) => !c.run)) refused.value = t('overlay.commandNotYet')
 }
 
 const failure = computed(() => search.error || search.catalogueError || (store.offline ? t('offline') : ''))
@@ -402,7 +403,7 @@ defineExpose({
     </div>
   </div>
   <p v-if="mode === 'recent'" class="hint command-hint">{{ t('overlay.commandHint') }}</p>
-  <p v-if="refused" class="hint refused" role="status">{{ t('overlay.commandNotYet') }}</p>
+  <p v-if="refused" class="hint refused" role="status">{{ refused }}</p>
 </template>
 
 <style scoped src="./overlayChip.css"></style>

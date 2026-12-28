@@ -1056,6 +1056,7 @@ The interface is a web application, served on the user's machine by the backend,
     |---|---|
     | the sheet of a mule ([EF-MULE-02](#ef-mule-02)) | the free cells and the room left per size |
     | the room search ([EF-MULE-04](#ef-mule-04)) | the room left for one size |
+    | the tab "Mules" of the overlay ([EF-OVL-10](#ef-ovl-10)) | the free cells, the room left for one size and its spots |
     | the Transfer tab, for a character that is a mule or not ([EF-DEP-04](#ef-dep-04)) | the free cells and the room left per size |
     | the Transfer tab, for each tab of a shared stash and for all of them together | the free cells only |
     | the Overview of the shared stash sheet, for the same tabs ([EF-COF-02](#ef-cof-02)) | the free cells only |
@@ -4376,6 +4377,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   |---|---|---|
   | `/fold` | "Fold the overlay" / "Replier l'overlay" | yes |
   | `/backup` | "Back up the saves now" / "Faire un backup maintenant" | yes |
+  | `/room` | "Find a mule with room for an item: /room 2x3" / "Trouver une mule qui a de la place pour un objet : /room 2x3" | yes |
   | `/scan` | "Read the saves again now" / "Relire les sauvegardes maintenant" | yes |
   | `/settings` | "Open the settings of the overlay" / "Ouvrir les réglages de l'overlay" | yes |
   | `/close` | "Close the cards that are not pinned" / "Fermer les cartes qui ne sont pas épinglées" | yes |
@@ -4383,7 +4385,6 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   | `/buffer` | "List the items put in the buffer" / "Lister les objets mis dans le tampon" | yes |
   | `/fav` | "Open your favourite lists" / "Ouvrir vos listes de favoris" | yes |
   | `/run` | "Count one more run" / "Compter une partie de plus" | no |
-  | `/room` | "Find a mule with room for an item" / "Trouver une mule qui a de la place pour un objet" | no |
   | `/spare` | "List the copies you can part with" / "Lister les exemplaires dont vous pouvez vous séparer" | no |
   | `/cube` | "List the runes you can upgrade" / "Lister les runes à améliorer" | no |
   | `/goals` | "Open your goals" / "Ouvrir vos objectifs" | no |
@@ -4407,6 +4408,15 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   - A command never joins the recent searches ([EF-OVL-06](#ef-ovl-06)).
   - **`/settings`** opens the settings of the overlay ([EF-OVL-01](#ef-ovl-01)), like the button of the search. `/set` then Enter opens them too.
   - **`/buffer`** and **`/fav`** open the tab "Lists" on the move buffer or on the favourite lists ([EF-OVL-09](#ef-ovl-09)).
+  - **`/room`** opens the tab "Mules" ([EF-OVL-10](#ef-ovl-10)):
+
+    | Text | What happens |
+    |---|---|
+    | `/room 2x3` | the tab opens with this size |
+    | `/room` | the tab opens with the last size used. It is 2×3 the first time |
+    | `/room 5x5`, or any other text that is not one of the seven sizes | nothing opens. The text stays in the field. The panel says "Unknown size: 5x5. Choose among 1×1, 1×2, 1×3, 2×1, 2×2, 2×3, 2×4." / "Taille inconnue : 5x5. Choisissez parmi 1×1, 1×2, 1×3, 2×1, 2×2, 2×3, 2×4." |
+
+    The size can hold an upper-case X, the sign × or spaces. The message leaves when the text changes.
   - **`/scan`** makes the same scan as "Scan now" ([EF-SCAN-04](#ef-scan-04)). The panel tells what happens, above the list:
 
     | Case | What the panel says |
@@ -4433,11 +4443,12 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     | Tab | View |
     |---|---|
     | "Search" / "Recherche" | the search ([EF-OVL-03](#ef-ovl-03)). It is open first |
+    | "Mules" / "Mules" | the free room of the mules ([EF-OVL-10](#ef-ovl-10)) |
     | "Lists" / "Listes" | the favourite lists or the move buffer |
 
     - A click opens a tab. The field keeps the keyboard and its text.
     - The Tab key also reaches the open tab. ← / →, Home and End then open another tab.
-    - ↑, ↓ and Enter in the field act in the search only. They do nothing while the tab "Lists" is open.
+    - ↑, ↓ and Enter in the field act in the search only. They do nothing while another tab is open.
     - A change of the text goes back to the tab "Search". So do the ✕ of the field and a typed command.
     - When the user leaves the tab "Search", the [list of the copies](#ef-ovl-04) closes. The cards stay.
     - The open tab is still there when the overlay opens again.
@@ -4470,6 +4481,35 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     | the buffer has no item | "The buffer is empty. Open the card of an item to put it here." / "Le tampon est vide. Ouvrez la carte d'un objet pour l'y mettre." |
     | the reading fails, or the backend does not answer | the reason, in red. The items already read stay |
     | an item cannot be removed | the reason, in red. It leaves at the next action, or when the saves change |
+
+- <a id="ef-ovl-10"></a>**EF-OVL-10** Free room of the mules in the overlay. The tab "Mules" answers "Which mule can take an item of this size?" / "Quelle mule peut prendre un objet de cette taille ?".
+  - **Size**: seven buttons give the sizes 1×1, 1×2, 1×3, 2×1, 2×2, 2×3 and 2×4, each with its shape. The size is 2×3 at first. The chosen size stays when the overlay closes and opens again. The command `/room` chooses it too ([EF-OVL-07](#ef-ovl-07)).
+  - **Mules shown**: the mules ([EF-MULE-01](#ef-mule-01)) of every folder of the game mode shown, archives included.
+  - **Computation**: it is the one of [RG-MULE-01](#rg-mule-01).
+  - **Content of a row**:
+
+    | Part | Content |
+    |---|---|
+    | name | the name of the mule. An archived mule also shows the name of its folder |
+    | room for the size | "Takes 4 more of 2×3" / "Peut prendre encore 4 objets 2×3", or "No room for this size" / "Pas de place pour cette taille" |
+    | free cells | "42 free cells out of 140" / "42 cases libres sur 140" |
+    | two small grids | the inventory and the personal stash, with their taken cells. The spots of the size are in green |
+
+  - **Order**: the mule with the most room comes first. Mules with the same room are sorted by name, then by folder. The mules without room come next. The mules that cannot be read come last.
+  - A click on a mule does nothing.
+  - **Changes of the saves**: the rows follow each scan. The former rows stay until the new ones are read.
+  - **Messages**:
+
+    | Case | Message |
+    |---|---|
+    | the mules are being read for the first time | "Loading…" / "Chargement…". Each mule shows as soon as it is read |
+    | no mule has room for the size | "No mule has room for a 2×3 item." / "Aucune mule n’a de place pour un objet 2×3.", above the rows |
+    | no character is a mule | "No character is a mule. The setting “Mule pattern” of the application chooses them by their name." / "Aucun personnage n'est une mule. Le réglage « Motif des mules » de l'application les choisit par leur nom." |
+    | the game mode has no save | the message of the empty lists ([RG-MOD-07](#rg-mod-07)) |
+    | a mule cannot be read | the reason, in red, in its row. The other mules stay |
+    | the characters cannot be read, or the backend does not answer | the reason, in red. The rows already read stay |
+
+    The overlay reads again by itself what has failed.
 
 ## 5. Interface: screens
 

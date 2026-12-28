@@ -16,8 +16,7 @@ const PARTS: Record<ListsPart, { label: Key; component: Component }> = {
 </script>
 
 <template>
-  <!-- the press of the mouse does not take the keyboard from the field -->
-  <div class="lists" @mousedown.prevent>
+  <div class="lists">
     <div class="parts" role="group" :aria-label="t('overlay.tab.lists')">
       <button
         v-for="({ label }, part) in PARTS"
@@ -36,12 +35,6 @@ const PARTS: Record<ListsPart, { label: Key; component: Component }> = {
 
 <style scoped src="./overlayChip.css"></style>
 <style scoped>
-/* the panel is never higher than its window (544 px): the rows give the height that the rest takes */
-.lists {
-  display: flex;
-  flex-direction: column;
-  max-height: 390px;
-}
 .parts {
   flex: none;
   display: flex;

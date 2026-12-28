@@ -1,4 +1,5 @@
 import { onMounted, onUnmounted, reactive, watch } from 'vue'
+import { createAnswerOrder } from './answerOrder'
 import { api, type BufferedItem, type BufferReference, type BufferView, type ItemRecord, type UnverifiedBufferItem } from './api'
 import { t } from './i18n'
 import { isPickable } from './selection'
@@ -35,20 +36,20 @@ export const moveBuffer = reactive({
   loadError: null as string | null,
 })
 
-/**
- * applies a view of the backend (routes of the buffer, or favourite list put in the buffer); a message still open (same
- * key) is not repeated
- */
-export function showBuffer(view: BufferView): void {
+const order = createAnswerOrder()
+
+/** adds messages to the ones still open; a message still open (same key) is not repeated */
+function addNotices(notices: BufferNotice[]) {
+  for (const n of notices) if (!moveBuffer.notices.some((o) => o.key === n.key)) moveBuffer.notices.push(n)
+}
+const removedNotices = ({ removed }: BufferView): BufferNotice[] =>
+  removed.map((r) => ({ key: `removed|${r.name}|${r.reason}`, kind: 'removed', name: r.name, message: r.message }))
+
+function applyView(view: BufferView) {
   moveBuffer.entries = view.entries
   moveBuffer.unverified = view.unverified
-  const notices: BufferNotice[] = [
-    ...view.removed.map((r) => ({
-      key: `removed|${r.name}|${r.reason}`,
-      kind: 'removed' as const,
-      name: r.name,
-      message: r.message,
-    })),
+  addNotices([
+    ...removedNotices(view),
     ...view.unverified.map((u) => ({
       key: `unverified|${u.reference}`,
       kind: 'unverified' as const,
@@ -56,17 +57,29 @@ export function showBuffer(view: BufferView): void {
       file: u.file,
       reference: u.reference,
     })),
-  ]
-  for (const n of notices) if (!moveBuffer.notices.some((o) => o.key === n.key)) moveBuffer.notices.push(n)
+  ])
 }
 
-/** reads the buffer; a failure is kept until the next successful reading */
+/** applies the view that a change has returned (routes of the buffer, or favourite list put in the buffer) */
+export function showBuffer(view: BufferView): void {
+  order.show()
+  applyView(view)
+}
+
+/**
+ * reads the buffer; a failure is kept until the next successful reading. An answer or a failure older than the buffer
+ * shown is dropped, but for the items removed: the backend tells them once
+ */
 export async function readBuffer(): Promise<void> {
+  const reading = order.ask()
   try {
-    showBuffer(await api.buffer())
+    const view = await api.buffer()
+    if (order.isLate(reading)) return addNotices(removedNotices(view))
+    order.show(reading)
+    applyView(view)
     moveBuffer.loadError = null
   } catch (e) {
-    moveBuffer.loadError = (e as Error).message
+    if (!order.isLate(reading)) moveBuffer.loadError = (e as Error).message
   }
 }
 
