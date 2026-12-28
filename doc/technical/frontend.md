@@ -247,27 +247,31 @@ It collapses. It scrolls on its own when there are many folders, so the page doe
 
 A character card carries:
 
-- the class portrait;
-- the name in the class colour (`classColor` / `CLASS_COLOR` of `classIcons.ts`: one colour per class id);
-- the class and the level;
-- a line of `.badge` pills, in this order:
+1. the class portrait (`.portrait`), over the whole height of the card. The bar on its left edge is in the class colour (`classColor` of `classIcons.ts`: one colour per class id, gold for an unknown class). Without an image, the portrait shows the first two letters of the class name;
+2. the name in the class colour (`.name`). The class `character-name` gives it the display font;
+3. a line `.tags`: the class (`.class`), then the `.badge` pills, in this order:
 
-  | Badge | Shown when |
-  |---|---|
-  | **Mule** (`mule.badge`) | the name matches the mule pattern (`isMule`) |
-  | the default slot | the parent fills it (free space of a mule) |
-  | Dead (`dead`, class `dead`) | the character is hardcore and dead |
-  | Ladder (`ladder`) | the character is a ladder character |
-  | RotW (`rotw`, `title` "Reign of the Warlock") | `gameVersion` is 3 |
-  | "⚠ partial read" (`partial`, class `warn`, `title` the error) | the save was read with an error (`error`) |
-  | `HomonymBadge` | the character is also in other folders (`homonymFolders`), see [Character present in several folders](#character-present-in-several-folders) |
-  | the item count (`count.items`, chosen by `tCount`) | always |
+   | Badge | Shown when |
+   |---|---|
+   | **Mule** (`mule.badge`) | the name matches the mule pattern (`isMule`) |
+   | the default slot | the parent fills it (free space of a mule) |
+   | Dead (`dead`, class `dead`) | the character is hardcore and dead |
+   | Ladder (`ladder`) | the character is a ladder character |
+   | "⚠ partial read" (`partial`, class `warn`, `title` the error) | the save was read with an error (`error`) |
+   | `HomonymBadge` | the character is also in other folders (`homonymFolders`), see [Character present in several folders](#character-present-in-several-folders) |
 
-- the date of the save.
+4. the number of items (`.items`, `count.items` chosen by `tCount`), in plain text;
+5. the date of the save (`.date`).
+
+**Level.** The level (`.level`, `chars.level`) is drawn on the portrait. In the page, it comes after the class, so a screen reader reads the name, the class, then the level. Its number is larger than its word. `levelText` cuts the translated text around the number, so the word can come before or after it.
+
+**Kind of game.** The card has no mark of *Reign of the Warlock*: the header of the application names the mode shown.
 
 A hardcore character has no HC badge: its `HardcoreBanner` shows it, see [Character card](#character-card-charactercard).
 
-The title of `CharacterDetail` uses the same class colour. A name that is too long is cut with "…".
+The title of `CharacterDetail` uses the same class colour.
+
+**Long name.** A name is never cut on a card nor on a row. A name that is too long wraps (`overflow-wrap: anywhere`), and the card or the row grows.
 
 ### Character row (`CharacterRow`)
 
@@ -278,26 +282,25 @@ The title of `CharacterDetail` uses the same class colour. A name that is too lo
 
 It is an `article.character-row.hover-check-host`. From left to right:
 
-1. the class portrait at 24 px (`CLASS_IMAGE`, `CLASS_COLOR` border), with the class name as its `title`. Without an image, it shows the first two letters of the class name;
-2. the name in the class colour (`.name`, `classColor`). A long name is cut with an ellipsis, and its `title` gives it whole;
-3. the class (`.class`). It only takes the room left by the name, and is cut first. Under 42 px, it is hidden (container query `row-class`). A screen reader still reads it;
-4. the alert marks, each a `.badge` with `role="img"`, a `title` and an `aria-label`:
+1. the class portrait (`.portrait`), on the whole height of the row, with a bar in the class colour (`classColor`). The class name is its `title`. Without an image, it shows the first two letters of the class name;
+2. the texts (`.texts`), on two lines:
+   - the name in the class colour (`.name`), in the display font (`character-name`). Its `title` repeats it;
+   - the line `.second`: the class and the level (`.class`, `chars.level`), the alert marks, then the default slot. `CharactersView` puts there the free spots of a mule. What does not fit goes on one more line;
+3. the checkbox (`label.check.hover-check`).
 
-   | Mark | Shown when |
-   |---|---|
-   | ☠ (`.dead`, "Dead", key `dead`) | the character is hardcore and dead |
-   | ⚠ (`.warn`, `detail.partial`) | the save was only partly read (`character.error`) |
-   | `HomonymBadge` with `compact` | the character is also in other folders (`homonymFolders`) |
+Each alert mark is a `.badge` with `role="img"`, a `title` and an `aria-label`:
 
-5. the default slot. `CharactersView` puts there the free spots of a mule;
-6. the level (`.level`, `chars.level`);
-7. the checkbox (`label.check.hover-check`).
+| Mark | Shown when |
+|---|---|
+| ☠ (`.dead`, "Dead", key `dead`) | the character is hardcore and dead |
+| ⚠ (`.warn`, `detail.partial`) | the save was only partly read (`character.error`) |
+| `HomonymBadge` with `compact` | the character is also in other folders (`homonymFolders`) |
 
 | Prop or event | What it is |
 |---|---|
 | prop `character` | the character shown (`CharacterInfo`) |
 | prop `selected` | the row is ticked |
-| prop `open` | the row is the one whose sheet is open: a gold line on its left |
+| prop `open` | the row is the one whose sheet is open: a gold frame |
 | event `click` | click on the row |
 | event `toggle` | click on the checkbox, which does not reach the row |
 | event `dragstart` | start of a drag |
@@ -407,7 +410,7 @@ Described in [frontend-item-move.md](frontend-item-move.md#compact-items-and-dup
 `HomonymBadge` (prop `folders`) shows "⧉ {n} copies" (`badge.homonymCopies`, n = folders + 1). With its prop `compact`, it shows the sign ⧉ alone. Its tooltip and its `aria-label` stay the same.
 
 - Its tooltip is `badge.homonymFolders`, "Also in: {folders}". The active characters are named by `activeCharacters`, and the folders are joined with ", ".
-- `CharacterCard` places it after the partial badge.
+- `CharacterCard` places it last of its badges, after the partial badge.
 - `CharacterRow` places it after the partial mark, with `compact`.
 - `CharacterDetail` places it last of its header status badges. The line of badges shows even when it is the only one.
 - Nothing is shown when the list is empty (characters of a backup).
@@ -1810,7 +1813,7 @@ A click on a dated backup reads `api.backupCharacters(day)`. The characters repl
 3. one section per folder of the backup, with its title and its count. The active characters come first (`activeCharacters`), then each archive folder in alphabetical order (`localeCompare`);
 4. in each section, one row `.character` per character, in the order received.
 
-A row `.character` holds a [`CharacterRow`](#character-row-characterrow) with `draggable="false"`, then the mark "›" (`.go`). The checkbox of the `CharacterRow` is hidden: nothing is selected here.
+A row `.character` holds a [`CharacterRow`](#character-row-characterrow) with `draggable="false"`, then the mark "›" (`.go`). The checkbox of the `CharacterRow` is hidden: nothing is selected here. A hovered `.character` lights the frame of its row, the mark "›" included.
 
 - The row is a `role="button"` with `tabindex="0"`. A click, Enter or Space emits `open` with the character and the backup.
 - `BackupView` listens to `open` and shows the sheet (see [Sheet of a character of a backup](#sheet-of-a-character-of-a-backup)). The characters stay listed under the sheet.
@@ -3962,12 +3965,13 @@ One rule of `style.css` gives the display font. Nothing else gives it. The rule 
 | a tab | `button[role='tab']` |
 | the name that opens a sheet (character, shared stash) | `.sheet-name` |
 | the name that opens a detail (mercenary, quest, skill) | `.detail-name` |
+| the name of a character, on its card and on its row | `.character-name` |
 
 How to use it:
 
 - The class gives the font, never the tag. A heading without one of these classes keeps the body font.
 - No component writes `var(--display)`. To put a text in the display font, give it one of the classes of the rule, or add its class to the rule.
-- Every other name keeps the body font: items and characters in lists, tiles and cards, and the name of a collection entry. The class `.item-name` gives the name of an item the body font in semi-bold.
+- Every other name keeps the body font: items in lists, tiles and cards, and the name of a collection entry. The class `.item-name` gives the name of an item the body font in semi-bold.
 
 Two rules bring the body font back inside a title:
 
@@ -4105,6 +4109,7 @@ What the file holds:
 | `#app .grid.cells` | the stone slot of each cell of a grid of items (`ItemGrid`). The slot follows `--cols` and `--rows` of the grid |
 | `.card-column.floating > .card-block`, `.entry-detail.floats` | the very dark stone of a floating card |
 | `.section-title`, `.subtabs` | the gold strip of the dividers |
+| `#app :is(.character-card, .character-row):not(.selected, .open)` | the metal of the card and of the row of a character. A ticked card or row, and the row of the open sheet, keep the flat background of their component |
 
 How it is written:
 
@@ -4620,7 +4625,7 @@ A view that shows several numbers calls `tCount` once per number. It joins the t
 | `StashDetail.vue` | the header of the stash sheet | `count.tabs`, `count.items` |
 | `StashOverview.vue` | the result of its filter | `stash.found` |
 | `StashStacks.vue` | the total of its stacks | `stash.stackSummary` |
-| `CharacterCard.vue` | the item badge of a character card | `count.items` |
+| `CharacterCard.vue` | the number of items of a character card | `count.items` |
 | `BackupRestore.vue` | the row of a dated backup | `count.characters` |
 | `FavouriteLists.vue` | the row of a favourite list | `count.items`, `favourites.notFoundCount` |
 | `FavouriteEntries.vue` | the summary of the open list | `count.items`, `favourites.foundCount`, `favourites.notFoundCount` |
@@ -4633,8 +4638,6 @@ They use the French terms of the game (`ui.json`, a string table of the game emb
 |---|---|---|---|
 | `hardcore` | "Hardcore" | "Extrême" | the text alternative of the hardcore banner |
 | `ladder` | "Ladder" | "Tournoi" | |
-| `rotw` | "RotW" | "RotW" | proper name, identical in both languages |
-| `rotwTitle` | "Reign of the Warlock" | "Reign of the Warlock" | the tooltip of `rotw`; the game does not translate it either |
 
 ### Untranslated texts
 

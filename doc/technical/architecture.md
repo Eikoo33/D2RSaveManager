@@ -2397,7 +2397,7 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 |---|---|---|---|
 | Characters tab | `CharactersView` | `characters/` | the tab |
 | Characters tab | `CharacterCard` | `characters/` | a character card, while no character sheet is open |
-| Characters tab | `CharacterRow` | `common/owner/` | a character as one row of a narrow list: small portrait, name, class, alert marks, level. Used by CharactersView beside an open character sheet, and by BackupRestore for the characters of a backup |
+| Characters tab | `CharacterRow` | `common/owner/` | a character as one row of a narrow list, on two lines: small portrait, name, then class, level and alert marks. Used by CharactersView beside an open character sheet, and by BackupRestore for the characters of a backup |
 | Characters tab | `FolderSidebar` | `characters/` | the folders: active characters and archive folders |
 | Characters tab | `MoveMenu` | `common/owner/` | "Move to…" list of the character moves |
 | Characters tab | `SizeSelect` | `characters/` | "Free space" list of the room search on mules |
